@@ -8,9 +8,25 @@ For active project documentation, start with `docs/active/README.md`. Do not
 read all active docs by default; use its task-type table to select relevant
 docs.
 
-## Codex Branch Workflow
+## Any Coding Agent
 
-Startup rule for Codex implementation work: before the first implementation
+These instructions apply to every coding client (Codex, Claude Code or another);
+`AGENTS.md` is the shared file and `CLAUDE.md` only imports it. "Agent" below
+means whichever client does the work. The `codex/*` branch prefix is the shared
+task-branch prefix for all agents, kept for continuity.
+
+The owner moves the three EWshop repositories (Atelier, ew-data and this one)
+to another coding agent on 2026-12-26 and may move back later. The standing
+cross-repository rules and the state at the switch are in Atelier's
+[owner working rules](https://github.com/AdBergman/Atelier/blob/main/docs/OWNER-WORKING-RULES.md),
+[agent client setup](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/AGENT-CLIENT-SETUP.md) and
+[agent switch handover](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/AGENT-SWITCH-HANDOVER-20261226.md).
+The site rebuild on Atelier's game data export is planned in
+[ew-data](https://github.com/AdBergman/ew-data); it starts only at that plan's step 2.
+
+## Agent Branch Workflow
+
+Startup rule for agent implementation work: before the first implementation
 edit, establish the current branch, understand the working-tree state, refresh
 `main`, and work from a fresh `codex/*` task branch created from that refreshed
 `main`, unless the user explicitly says this is a continuation of the same
@@ -30,15 +46,15 @@ refreshed `main`, preserve it and use a separate worktree or report the blocker;
 do not discard, reset, overwrite, rebase, merge, cherry-pick, or rewrite another
 branch or workstream unless explicitly instructed.
 
-Codex implementation work uses a dedicated `codex/*` task branch rather than
+Agent implementation work uses a dedicated `codex/*` task branch rather than
 directly on `main`. Task size, perceived risk level, solo-maintainer status, and
-lack of detected concurrent agents are not reasons for Codex to work directly on
-`main`. Codex does not need to infer whether other agents are running before
+lack of detected concurrent agents are not reasons for an agent to work directly on
+`main`. An agent does not need to infer whether other agents are running before
 creating a task branch. Human-maintainer direct-`main` work may still be
 reasonable when explicitly chosen by the maintainer. Keep this lightweight: this
 is task-branch development for a hobby project, not GitFlow.
 
-Standard lifecycle for Codex implementation work:
+Standard lifecycle for agent implementation work:
 
 ```text
 task branch -> PR into main -> maintainer merge/closeout -> delete task branch
@@ -51,9 +67,9 @@ Use simple branch names:
 - `codex/dependencies-<task>` for dependency, CI, Docker, runtime, or maintenance work.
 - `codex/<task>` for genuinely cross-cutting work.
 
-Within one interactive Codex session, continue using the same task branch when
+Within one interactive agent session, continue using the same task branch when
 follow-up requests are part of the same coherent development effort. Do not
-branch from the task branch for each follow-up. Treat a new Codex session as a
+branch from the task branch for each follow-up. Treat a new agent session as a
 new task branch unless the user explicitly says it is continuing an existing
 branch/PR. Start a fresh branch from refreshed `main` when the user begins a
 separate task or the work no longer belongs in the same reviewable PR.
@@ -62,9 +78,9 @@ Stay within the requested task scope, avoid unrelated cleanup, and preserve
 unrelated local changes. If significant overlap or a dependency on another
 branch is discovered, report it instead of silently absorbing unrelated work.
 
-Branch work should not be left as an unreviewable limbo branch. When Codex
+Branch work should not be left as an unreviewable limbo branch. When an agent
 finishes implementation work on a task branch, the normal handoff is to commit
-the coherent work, push the branch, and open a PR into `main`. If Codex cannot
+the coherent work, push the branch, and open a PR into `main`. If the agent cannot
 push or open the PR, report that clearly. Do not merge directly unless the
 maintainer explicitly asks for it, and do not amend, squash, or rewrite history
 unless the requested workflow permits it. Leave final PR review, branch
