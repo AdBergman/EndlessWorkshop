@@ -23,6 +23,9 @@ cross-repository rules and the state at the switch are in Atelier's
 [agent switch handover](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/AGENT-SWITCH-HANDOVER-20261226.md).
 The site rebuild on Atelier's game data export is planned in
 [ew-data](https://github.com/AdBergman/ew-data); it starts only at that plan's step 2.
+That rebuild replaces today's DB Exporter imports with Atelier's export; until it
+starts, the DB Exporter docs and `docs/current-action-priorities.md` still
+describe the live site, and their dates are older than this plan.
 
 ## Agent Branch Workflow
 
