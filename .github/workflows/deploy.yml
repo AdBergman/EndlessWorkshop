@@ -105,6 +105,8 @@ jobs:
             BACKUP_CONTAINER=\${CONTAINER_NAME}-backup
             HOST_SEO_DIR=/var/lib/ewshop/generated-seo
             CONTAINER_SEO_DIR=/app/generated-seo
+            HOST_DATA_DIR=/var/lib/ewshop/data
+            CONTAINER_DATA_DIR=/data
 
             rollback() {
               echo "❌ New container failed deploy smoke. Collecting logs..."
@@ -249,6 +251,15 @@ jobs:
             echo "Ensuring persistent SEO output directory exists..."
             sudo mkdir -p \$HOST_SEO_DIR
 
+            # The site's data lives in site.sqlite on this server. Never start a container on a
+            # missing or empty database: stop here and leave the running container untouched.
+            echo "Checking the site database..."
+            if ! sudo test -s \$HOST_DATA_DIR/site.sqlite; then
+              echo "❌ \$HOST_DATA_DIR/site.sqlite is missing or empty. Nothing was changed."
+              echo "   Copy the site database first: docs/backend/site-database-sqlite.md"
+              exit 1
+            fi
+
             # Backup running container (if any)
             if docker ps -a --format '{{.Names}}' | grep -q "^\$CONTAINER_NAME\$"; then
               echo "Stopping and backing up existing container..."
@@ -263,21 +274,16 @@ jobs:
               -p 8080:8080 \
               --restart=unless-stopped \
               -v \$HOST_SEO_DIR:\$CONTAINER_SEO_DIR \
+              -v \$HOST_DATA_DIR:\$CONTAINER_DATA_DIR \
               -e SPRING_PROFILES_ACTIVE=prod \
               -e SEO_OUTPUT_DIR=\$CONTAINER_SEO_DIR \
+              -e EWSHOP_SITE_DB_PATH=\$CONTAINER_DATA_DIR/site.sqlite \
               -e JAVA_OPTS="-Xms256m -Xmx512m -XX:MaxMetaspaceSize=192m" \
-              -e DB_HOST=${{ secrets.NEON_DB_HOST }} \
-              -e DB_PORT=${{ secrets.NEON_DB_PORT }} \
-              -e DB_NAME=${{ secrets.NEON_DB_NAME }} \
-              -e DB_USER=${{ secrets.NEON_DB_USER }} \
-              -e DB_PASSWORD=${{ secrets.NEON_DB_PASSWORD }} \
               -e ADMIN_TOKEN=${{ secrets.ADMIN_TOKEN }} \
               -e SERVICE_INSTANCE_ID=${{ secrets.SERVICE_INSTANCE_ID }} \
               -e OTLP_METRICS_ENABLED=true \
               -e OTLP_METRICS_URL="${{ secrets.OTLP_METRICS_URL }}" \
               -e OTLP_AUTH_HEADER="${{ secrets.OTLP_AUTH_HEADER }}" \
-              -e DB_SSLMODE=require \
-              -e DB_CHANNEL_BINDING=require \
               \$IMAGE_NAME:\$TAG; then
 
               echo "✅ New container started successfully!"
@@ -287,6 +293,7 @@ jobs:
               echo "Cleaning up old backup..."
               docker rm \$BACKUP_CONTAINER || true
               echo "SEO output is persisted at \$HOST_SEO_DIR and mounted to \$CONTAINER_SEO_DIR."
+              echo "Site database is \$HOST_DATA_DIR/site.sqlite, mounted to \$CONTAINER_DATA_DIR."
               echo "✅ Deployment complete!"
             else
               echo "❌ Failed to start new container."

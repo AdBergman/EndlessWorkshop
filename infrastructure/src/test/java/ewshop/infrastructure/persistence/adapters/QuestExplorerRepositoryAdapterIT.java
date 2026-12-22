@@ -24,7 +24,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(properties = "ewshop.cache-preload.enabled=false")
+@SpringBootTest
 @Transactional
 class QuestExplorerRepositoryAdapterIT {
 

@@ -94,6 +94,15 @@ Dependabot alerts and automatic security-update PRs were enabled on 1 October
 #80; GitHub reports zero open alerts as of 2 October 2026. Let fixes resolve
 alerts rather than dismissing them manually.
 
+## Site Database: Manual Server Setup
+
+The site's data lives in `site.sqlite` on the site server (no Neon). The
+one-time copy from Neon, the nightly backup cron job, the `sqlite3` tool and
+Lightsail automatic snapshots are maintainer actions on the server and in the
+Lightsail console; the steps are in `docs/backend/site-database-sqlite.md`.
+After the cutover the `NEON_DB_*` deploy secrets are unused and can be removed
+once Neon is retired.
+
 ## Live Faction Rollout: Manual Data Refresh
 
 After deploying live-faction support, use the production Admin Import UI/API to

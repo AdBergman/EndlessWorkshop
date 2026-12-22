@@ -45,6 +45,16 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- SQLite for site.sqlite on the site's own server (versions managed by Spring Boot) -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-community-dialects</artifactId>
+            <scope>runtime</scope>
+        </dependency>
         <!-- Spring Boot testing -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
