@@ -15,7 +15,7 @@ EWShop exists to demonstrate:
 - Backend architecture and layering in a real Spring Boot application
 - Clear separation of responsibilities between API, application, domain, and infrastructure
 - REST API design and DTO boundaries
-- Persistence with PostgreSQL and schema evolution using Flyway
+- Persistence with SQLite (production) and H2 (development), with schema evolution using Flyway
 - Testing strategies aligned with architectural boundaries
 - Operational considerations such as logging, caching, and database cost-awareness
 
@@ -28,7 +28,7 @@ The project originated from a series of Spring Boot experiments and prototypes, 
 ### Backend
 - JDK 26
 - Spring Boot
-- PostgreSQL
+- SQLite (production; site.sqlite on the site server)
 - JPA / Hibernate
 - Flyway
 - JUnit 5
@@ -42,7 +42,7 @@ The project originated from a series of Spring Boot experiments and prototypes, 
 ### Infrastructure & tooling
 - Docker (multi-stage builds)
 - CI-friendly build setup
-- Cloud-hosted PostgreSQL (Neon)
+- SQLite file on the site's own server, backed up nightly
 
 ---
 
@@ -149,13 +149,12 @@ match established project conventions.
 Contains:
 - JPA entities and repositories
 - Database adapters
-- Scheduled jobs (heartbeat, cache preload)
 - Infrastructure-specific mappers
 
 Special considerations:
-- Cloud-hosted PostgreSQL (Neon) may sleep
-- Infrastructure code avoids unnecessary DB wake-ups
-- Cache warmers and scheduled jobs are explicit and observable
+- The site database is one SQLite file (site.sqlite) on the site server
+- Repeated reads are served from in-memory caches
+- There are no cache warmers or scheduled database jobs
 
 ---
 
