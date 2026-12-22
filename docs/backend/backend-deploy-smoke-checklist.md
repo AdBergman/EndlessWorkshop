@@ -19,6 +19,11 @@ The production deploy workflow starts the new container, waits for health, runs
 smoke checks against `http://127.0.0.1:8080`, and rolls back if any required
 check fails.
 
+Before it touches the running container, the deploy checks that the site
+database `/var/lib/ewshop/data/site.sqlite` exists and is not empty, and stops
+with nothing changed if it is not. The container mounts `/var/lib/ewshop/data`
+at `/data`; see `docs/backend/site-database-sqlite.md`.
+
 Required checks:
 
 | Area | Expected behavior |
