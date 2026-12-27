@@ -1,0 +1,96 @@
+.dialog {
+  width: min(95%, 860px);
+  max-height: 88dvh;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid #506170;
+  border-radius: 8px;
+  background: #111e2a;
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: #020811bf;
+}
+
+.dialog h2 {
+  margin: 4px 0 12px;
+}
+
+.dialog p {
+  line-height: 1.55;
+}
+
+.close {
+  float: right;
+}
+
+.scroll {
+  margin-top: 16px;
+  overflow: auto;
+}
+
+.scroll table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll :is(th, td) {
+  min-width: 125px;
+  height: 48px;
+  padding: 6px 13px;
+  border-bottom: 1px solid #23303e;
+  text-align: right;
+}
+
+.scroll thead :is(th, td) {
+  height: 42px;
+  background: var(--surface-head);
+}
+
+.scroll tbody tr:nth-child(even) {
+  background: #0e1721;
+}
+
+.scroll th[scope="row"] {
+  color: var(--muted);
+  font-weight: 400;
+  text-align: left;
+}
+
+.more,
+.less {
+  margin-left: 6px;
+  color: var(--more);
+  font-size: 13px;
+}
+
+.less {
+  color: var(--less);
+}
+
+@media (max-width: 850px) {
+  .dialog {
+    padding: 14px;
+  }
+
+  .scroll :is(th, td) {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* What is compared stays in view while the others are scrolled. */
+  .scroll :is(th, td) {
+    min-width: 100px;
+  }
+
+  .scroll :is(th[scope="row"], thead td) {
+    position: sticky;
+    left: 0;
+    min-width: 84px;
+    background: #15222e;
+  }
+}

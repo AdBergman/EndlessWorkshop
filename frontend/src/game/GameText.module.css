@@ -1,0 +1,21 @@
+.text {
+  white-space: pre-line;
+}
+
+.icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+  vertical-align: -0.15em;
+}
+
+.effects {
+  list-style: none;
+  line-height: 1.5;
+}
+
+.under {
+  padding-left: 14px;
+}

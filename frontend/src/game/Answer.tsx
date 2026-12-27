@@ -7,18 +7,20 @@ interface AnswerProps {
   of: string;
   /** Shown while loading. Without it: a quiet line that appears after a moment. */
   waiting?: ReactNode;
+  /** Shown instead of "Try again", where a reader has no use for it. The next one who needs the answer asks again. */
+  failed?: ReactNode;
   children: ReactNode;
 }
 
 /** The place around everything that reads an answer: it shows waiting and failing, and the rest of the page goes on. */
-export function Answer({ of, waiting, children }: AnswerProps) {
+export function Answer({ of, waiting, failed, children }: AnswerProps) {
   const [attempt, setAttempt] = useState(0);
   const tryAgain = () => {
     forgetFailed();
     setAttempt(attempt + 1);
   };
   return (
-    <Failure key={attempt} of={of} tryAgain={tryAgain}>
+    <Failure key={attempt} of={of} failed={failed} tryAgain={tryAgain}>
       <Suspense fallback={waiting ?? <Loading of={of} />}>{children}</Suspense>
     </Failure>
   );
@@ -34,6 +36,7 @@ export function Loading({ of }: { of: string }) {
 
 interface FailureProps {
   of: string;
+  failed?: ReactNode;
   tryAgain: () => void;
   children: ReactNode;
 }
@@ -45,11 +48,15 @@ class Failure extends Component<FailureProps, { error: Error | null }> {
     return { error };
   }
 
+  componentDidCatch() {
+    if (this.props.failed) forgetFailed();
+  }
+
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
     if (error instanceof LoadFailed) {
-      return (
+      return this.props.failed ?? (
         <p className={styles.failed} role="alert">
           The {this.props.of} could not be loaded. <button onClick={this.props.tryAgain}>Try again</button>
         </p>

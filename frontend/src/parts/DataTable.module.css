@@ -1,0 +1,178 @@
+.box {
+  min-height: 320px;
+  max-height: 100%;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  scrollbar-color: #405567 #111b26;
+}
+
+.box table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.box th,
+.box td {
+  height: 48px;
+  padding: 0 13px;
+  border-bottom: 1px solid #23303e;
+  background: #101a25;
+  text-align: left;
+}
+
+.box .numeric {
+  text-align: right;
+}
+
+/* "Not known" is longer than any number and must not widen the columns. */
+.box .numeric :global(.muted) {
+  font-size: 12px;
+}
+
+.box tr:nth-child(even) td {
+  background: #0e1721;
+}
+
+.box tr:hover td,
+.box tr.picked td {
+  background: var(--surface-hover);
+}
+
+.box tr.open td {
+  background: var(--surface-open);
+}
+
+.box th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 42px;
+  background: var(--surface-head);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.box th button {
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+}
+
+.box th span {
+  font-size: 11px;
+}
+
+.box th[aria-sort] button {
+  color: var(--gold);
+}
+
+.box :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.box th:first-child {
+  z-index: 3;
+}
+
+.box tr.open td:first-child {
+  box-shadow: inset 3px 0 var(--gold);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.name input {
+  flex-shrink: 0;
+}
+
+.name img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: var(--gold-filter);
+}
+
+.name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.name button:hover,
+.open .name button {
+  color: var(--gold);
+}
+
+.compact td {
+  height: 34px;
+}
+
+.compact .name img {
+  height: 21px;
+}
+
+.empty {
+  padding: 35px;
+  text-align: center;
+}
+
+.narrow :is(th, td) {
+  padding-inline: 8px;
+}
+
+.narrow .name {
+  gap: 7px;
+}
+
+.narrow .name button {
+  max-width: 160px;
+  white-space: normal;
+}
+
+@media (min-width: 1101px) and (max-width: 1510px) {
+  .narrow :is(th, td) {
+    padding-inline: 4px;
+  }
+
+  .narrow .name {
+    gap: 5px;
+  }
+
+  .narrow .name button {
+    max-width: 128px;
+  }
+}
+
+@media (max-width: 850px) {
+  .box {
+    max-height: 60dvh;
+  }
+
+  .box :is(th, td) {
+    padding: 0 8px;
+  }
+
+  .name button {
+    max-width: 105px;
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .name img {
+    display: none;
+  }
+}

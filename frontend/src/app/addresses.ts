@@ -1,0 +1,37 @@
+import type { Kind, Ref } from "@/game/types";
+
+/** Kinds that still open in the old Codex, with the name of their category there. */
+const codexCategories: Partial<Record<Kind, string>> = {
+  ability: "abilities",
+  action: "actions",
+  constructionAction: "actions",
+  costModifier: "modifiers",
+  councilorEffect: "counciloreffects",
+  district: "districts",
+  equipment: "equipment",
+  extractor: "extractors",
+  factionAction: "actions",
+  hero: "heroes",
+  improvement: "improvements",
+  majorFaction: "factions",
+  minorFaction: "minorfactions",
+  naturalWonder: "naturalwonders",
+  partnerEffect: "partnereffects",
+  population: "populations",
+  resource: "resources",
+  status: "statuses",
+  technology: "tech",
+  trait: "traits",
+  treaty: "diplomatictreaties",
+  victoryCondition: "victoryconditions",
+  victoryPath: "victorypaths",
+};
+
+/** Where a thing opens. The only place that knows; undefined for a kind that has no page yet. */
+export function addressOf({ kind, key }: Ref): string | undefined {
+  const safeKey = encodeURIComponent(key);
+  if (kind === "unit") return `/units?open=${safeKey}`;
+  if (kind === "quest") return `/quests/${safeKey}`;
+  const category = codexCategories[kind];
+  return category && `/codex?category=${category}&entry=${safeKey}`;
+}

@@ -1,0 +1,51 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.toolbar select {
+  max-width: 180px;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 215px;
+  max-width: 420px;
+}
+
+.search input {
+  width: 100%;
+  padding-left: 37px;
+}
+
+.search svg {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  width: 18px;
+  color: var(--muted);
+}
+
+@media (max-width: 850px) {
+  .toolbar > .search {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+
+  .toolbar select {
+    flex: 1;
+    min-width: 120px;
+    padding-inline: 3px;
+  }
+}
+
+@media (max-width: 650px) {
+  .toolbar select {
+    min-width: 27%;
+    max-width: none;
+  }
+}
