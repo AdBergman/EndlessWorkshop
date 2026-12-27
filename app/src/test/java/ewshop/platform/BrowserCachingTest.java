@@ -2,6 +2,7 @@ package ewshop.platform;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.jayway.jsonpath.JsonPath;
 import ewshop.testing.SiteTest;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,6 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -39,9 +41,14 @@ class BrowserCachingTest {
     }
 
     @Test
-    void aSavedBuildIsNotGameData() {
-        assertThat(site.get().uri("/api/builds/00000000-0000-0000-0000-000000000000")).hasStatus(404)
-                .doesNotContainHeader("Cache-Control").doesNotContainHeader("X-Site-Version");
+    void aSavedBuildIsNeverKeptButNamesTheVersionOfItsTechnologies() throws IOException {
+        String saved = JsonPath.read(site.post().uri("/api/builds").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"selectedFaction\": \"F\", \"techIds\": []}").exchange().getResponse().getContentAsString(), "$.uuid");
+
+        for (String uuid : new String[] {saved, "00000000-0000-0000-0000-000000000000"}) {
+            assertThat(site.get().uri("/api/builds/" + uuid + "?v=" + version.value())).hasStatus(uuid.equals(saved) ? 200 : 404)
+                    .hasHeader("Cache-Control", "no-store").hasHeader("X-Site-Version", version.value());
+        }
     }
 
     @Test

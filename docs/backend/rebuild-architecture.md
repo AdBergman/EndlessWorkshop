@@ -10,7 +10,7 @@ plain Java core. Everything else uses that core.
 ```
 game-data.sqlite --> atelier --> core <-- web            JSON for the pages
                                       <-- encyclopedia   HTML for search engines
-site.sqlite <------> build                               saved builds
+site.sqlite <------------------> build -> core           saved builds
 ```
 
 | Package in `app` | What is in it | May use |
@@ -19,7 +19,7 @@ site.sqlite <------> build                               saved builds
 | `ewshop.atelier` | Reads the export into the core. The only place that knows its tables and fields | `core` |
 | `ewshop.web` | Controllers, and the shapes only a page needs | `core` |
 | `ewshop.encyclopedia` | Pages for search engines, sitemap, old addresses | `core` |
-| `ewshop.build` | Saved builds, with their own SQL | nothing of ours |
+| `ewshop.build` | Saved builds, with their own SQL | `core` |
 | `ewshop.platform` | Databases, errors, cache headers, start | all |
 
 A test reads the imports and fails when a border is crossed.
@@ -73,7 +73,8 @@ A check walks through everything that was read and reports a null where the reco
 
 **Version.** Every answer under `/api/game` carries `X-Site-Version`, made from the game version, the export's content hash and the time
 of our build. The page has it as `<html data-version>` and adds it to its requests as `?v=`. An answer to the current version may be
-kept for a year; everything else is `no-store`, errors included. An answer of another version than the page is not drawn: the
+kept for a year; everything else is `no-store`, errors included. A saved build under `/api/builds` is never kept, also not with the current
+version: it is what a visitor saved, answered with today's technologies. An answer of another version than the page is not drawn: the
 page offers to reload. The page itself is `no-cache`: the browser asks every time and gets a 304 while nothing has changed. That
 question is answered from the content, never from the date of the file, or new game data would leave browsers with an old version.
 A proxy in front, such as Cloudflare, must keep the query string in its key.

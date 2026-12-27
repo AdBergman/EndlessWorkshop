@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.jayway.jsonpath.JsonPath;
+import ewshop.testing.AnswerFile;
 import ewshop.testing.SiteTest;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -42,10 +44,35 @@ class BuildControllerTest {
         assertThat(saved).hasStatusOk();
         String uuid = JsonPath.read(saved.getResponse().getContentAsString(), "$.uuid");
         assertThat(site.get().uri("/api/builds/{uuid}", uuid)).hasStatusOk().bodyJson()
-                .isStrictlyEqualTo(saved.getResponse().getContentAsString())
+                .isLenientlyEqualTo(saved.getResponse().getContentAsString())
                 .hasPathSatisfying("$.name", name -> name.assertThat().isEqualTo("Rush"))
                 .hasPathSatisfying("$.selectedFaction", faction -> faction.assertThat().isEqualTo("Faction_Test"))
                 .hasPathSatisfying("$.techIds", keys -> keys.assertThat().asArray().containsExactly("Tech_C", "Tech_A", "Tech_B", "Tech_A"));
+    }
+
+    /** Of the five steps, one is another faction's, and two are gone from the game. */
+    @Test
+    void anOldBuildIsAnsweredWithTheTechnologiesOfToday() throws IOException {
+        var stored = List.of("Tech_Lens", "rope", "Endless Wick", "Necrophage_Technology_09_v2", "Candle Making");
+        builds.add(new SavedBuild(UUID.fromString("5a1f0c1e-0000-4000-8000-000000000001"), "Bright", "lantern", stored, LocalDateTime.of(2025, 11, 3, 20, 15)));
+
+        String json = site.get().uri("/api/builds/5a1f0c1e-0000-4000-8000-000000000001").exchange().getResponse().getContentAsString();
+
+        assertThat(JsonPath.<String>read(json, "$.faction.name")).isEqualTo("Lantern Guild");
+        assertThat(JsonPath.<List<String>>read(json, "$.technologies[*].stored")).isEqualTo(stored);
+        assertThat(JsonPath.<List<String>>read(json, "$.technologies[*].technology.key")).containsExactly("Tech_Lens", "Tech_Rope", "Tech_Wick");
+        assertThat(JsonPath.<List<Boolean>>read(json, "$.technologies[*].forThisFaction")).containsExactly(true, true, false, false, false);
+        assertThat(JsonPath.<List<String>>read(json, "$.technologies[3:].oldName")).containsExactly("Keystones");
+        AnswerFile.isUpToDate("build", "BuildAnswer", json);
+    }
+
+    @Test
+    void aBuildOfAFactionThatTheGameDoesNotHaveStillOpens() {
+        var build = new SavedBuild(UUID.randomUUID(), "", "Millers", List.of("Tech_Lens"), LocalDateTime.now());
+        builds.add(build);
+
+        assertThat(site.get().uri("/api/builds/{uuid}", build.uuid())).hasStatusOk().bodyJson()
+                .doesNotHavePath("$.faction").extractingPath("$.technologies[0].technology.name").isEqualTo("Ground Lens");
     }
 
     @Test
