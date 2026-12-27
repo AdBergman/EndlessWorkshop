@@ -6,7 +6,6 @@ import ewshop.facade.impl.*;
 import ewshop.facade.interfaces.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 
 @Configuration
 public class FacadeConfig {
@@ -19,12 +18,6 @@ public class FacadeConfig {
     @Bean
     public ImprovementFacade improvementFacade(ImprovementService improvementService) {
         return new ImprovementFacadeImpl(improvementService);
-    }
-
-    @Bean
-    @Primary
-    public SavedTechBuildFacade savedTechBuildFacade(SavedTechBuildService savedTechBuildService) {
-        return new SavedTechBuildFacadeImpl(savedTechBuildService);
     }
 
     @Bean

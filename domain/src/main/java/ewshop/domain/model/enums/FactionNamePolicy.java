@@ -90,13 +90,6 @@ public final class FactionNamePolicy {
         return humanizeFactionKey(withoutPrefix(value, "Faction_", "Faction "));
     }
 
-    public static String canonicalSavedFactionOrSelf(String raw) {
-        String value = trimToNull(raw);
-        if (value == null) return null;
-        MajorFaction known = knownMajorFaction(value);
-        return known == null ? value : known.getDisplayName();
-    }
-
     public static String canonicalMinorDisplayName(String raw) {
         String value = trimToNull(raw);
         if (value == null) return null;

@@ -1,0 +1,17 @@
+# The whole application, for tests. The old database is an empty H2 until it is deleted.
+spring:
+  datasource:
+    url: jdbc:h2:mem:site-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    locations:
+      - classpath:db/migration/common
+      - classpath:db/migration/dev
+
+ewshop:
+  site-data-file: target/test-data/site-${random.uuid}.sqlite
+  local-import:
+    enabled: false

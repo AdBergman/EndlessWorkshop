@@ -12,8 +12,6 @@ class FactionNamePolicyTest {
         assertThat(FactionNamePolicy.canonicalMajorDisplayName("Faction_KinOfSheredyn02")).isEqualTo("Kin Of Sheredyn02");
         assertThat(FactionNamePolicy.canonicalMinorDisplayName("MinorFaction_NewPeople")).isEqualTo("New People");
         assertThat(FactionNamePolicy.canonicalMajorDisplayName("Faction_Placeholder")).isNull();
-        assertThat(FactionNamePolicy.canonicalSavedFactionOrSelf("Faction_KinOfSheredyn02"))
-                .isEqualTo("Faction_KinOfSheredyn02");
     }
 
     @Test
