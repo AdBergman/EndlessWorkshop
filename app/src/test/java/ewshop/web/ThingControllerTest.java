@@ -49,6 +49,7 @@ class ThingControllerTest {
     @ParameterizedTest
     @CsvSource({
             "Tech_Lens, Lets a Spark become a Beacon|Unlocks [Hum]|Light ×2 for each Lamp|Light ×3 for each Lantern",
+            "Tech_Mirror, Strangers offer to carry the lamp",
             "Resource_Oil, Light ×2 for each Lamp|Light ×3 for each Lantern",
             "Ability_Kindle, +1 Range on everybody",
             "Improvement_Soup, -1 Supper eaten|+2 Songs",

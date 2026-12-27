@@ -9,8 +9,9 @@ import java.util.Optional;
  * @param rule     the game's own words, such as "40 + 10 × Lamp Posts"
  * @param currency a resource, or a term such as Industry
  * @param fromEra  the price holds from this Era until the next one in the same currency; empty when it is the same in every Era
+ * @param notConfirmed the game's data has this price, but it looks like a leftover, and nobody has seen it in the game
  */
-public record Cost(Purpose purpose, Optional<Integer> amount, Optional<String> rule, Ref currency, Optional<Integer> fromEra) {
+public record Cost(Purpose purpose, Optional<Integer> amount, Optional<String> rule, Ref currency, Optional<Integer> fromEra, boolean notConfirmed) {
 
     public enum Purpose {
         /** The price of a first form. */
@@ -25,7 +26,11 @@ public record Cost(Purpose purpose, Optional<Integer> amount, Optional<String> r
     }
 
     public static Cost of(Purpose purpose, int amount, Ref currency) {
-        return new Cost(purpose, Optional.of(amount), Optional.empty(), currency, Optional.empty());
+        return new Cost(purpose, Optional.of(amount), Optional.empty(), currency, Optional.empty(), false);
+    }
+
+    public Cost butNotConfirmed() {
+        return new Cost(purpose, amount, rule, currency, fromEra, true);
     }
 
     /**

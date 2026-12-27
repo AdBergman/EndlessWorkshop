@@ -7,6 +7,7 @@ import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
+import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Unit;
 import java.nio.file.Files;
@@ -72,6 +73,20 @@ class RealGameFileTest {
         assertThat(units).hasSameSizeAs(game.things().byKey().values().stream()
                 .filter(thing -> thing.listed() && thing.ref().kind() == Kind.UNIT).toList());
         assertThat(Completeness.missingIn(game)).isEmpty();
+    }
+
+    @Test
+    void theTechnologiesAreComplete() {
+        List<Technology> technologies = game.technologies().technologies();
+        System.out.printf("technologies: %d, with an Era %d, for everybody %d, unlocks %d, price lists %d%n", technologies.size(),
+                technologies.stream().filter(technology -> technology.era().isPresent()).count(),
+                technologies.stream().filter(technology -> technology.onlyFor().isEmpty()).count(),
+                technologies.stream().mapToInt(technology -> technology.unlocks().size()).sum(), game.technologies().priceLists().size());
+
+        assertThat(technologies).hasSameSizeAs(game.things().byKey().values().stream()
+                .filter(thing -> thing.listed() && thing.ref().kind() == Kind.TECHNOLOGY).toList());
+        assertThat(technologies).noneMatch(technology ->
+                technology.unlocks().isEmpty() && technology.gives().isEmpty() && technology.effects().isEmpty());
     }
 
     @Test

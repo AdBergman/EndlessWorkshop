@@ -35,7 +35,7 @@ export default function UnitsPage() {
   );
 }
 
-const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [] };
+const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [], criticalDamagePercent: null };
 
 interface UnitsProps {
   compact: boolean;

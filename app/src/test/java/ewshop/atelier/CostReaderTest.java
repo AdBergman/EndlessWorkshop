@@ -1,6 +1,7 @@
 package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import ewshop.core.Cost;
 import ewshop.core.Cost.Purpose;
@@ -13,9 +14,13 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 class CostReaderTest {
-    private final Export export = new Export(
-            JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + TestGameFile.create())), new BadRecords());
-    private final CostReader costs = new CostReader(export, new Catalogue(export, new RichText(Token.read(export), Map.of())));
+    private final JdbcClient database = JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + TestGameFile.create()));
+    private final CostReader costs = costs();
+
+    private CostReader costs() {
+        var export = new Export(database, new BadRecords());
+        return new CostReader(export, new Catalogue(export, new RichText(Token.read(export), Map.of())));
+    }
 
     @Test
     void aPriceThatGrowsKeepsItsRule() {
@@ -29,5 +34,16 @@ class CostReaderTest {
     void aPriceInWordsThatIsOnlyANumberIsAnAmount() {
         assertThat(costs.of("ImprovementDefinition/Improvement_Soup.json", Purpose.RECRUIT, 0))
                 .containsExactly(Cost.of(Purpose.RECRUIT, 80, new Ref(Kind.TERM, "GameIndustry", "Labour")));
+    }
+
+    @Test
+    void aFirstFormWithThePriceOfAnEvolutionShowsItWithADoubt() {
+        String heron = "UnitDefinition_Reed/Unit_Heron.json";
+        database.sql("INSERT INTO derived_fields (path, field, value) VALUES (?, 'instantCosts', ?)").params(heron, """
+                [{"field": "MoneyInstantCostDefinition", "constant": -1, "rule": "Price_Upgrade_Copper", "words": "600 Copper"}]""").update();
+
+        assertThat(costs().of(heron, Purpose.RECRUIT, 4)).extracting(cost -> cost.amount().orElseThrow() + " " + cost.currency().name(), Cost::notConfirmed)
+                .containsExactly(tuple("240 Labour", false), tuple("600 Copper", true));
+        assertThat(costs().of(heron, Purpose.UPGRADE, 4)).noneMatch(Cost::notConfirmed);
     }
 }

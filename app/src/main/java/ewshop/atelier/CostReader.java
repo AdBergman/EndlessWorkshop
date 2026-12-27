@@ -25,8 +25,11 @@ final class CostReader {
     /** @param words a number, or a rule such as "40 + 10 × Lamp Posts"; without them the value counts */
     private record Production(@Nullable Integer value, @Nullable String words) {}
 
-    /** @param words the amount or the rule with its currency: "300 Copper", or "Copper: 40 + 10 × Lamp Posts" */
-    private record Instant(String field, int constant, @Nullable String words) {}
+    /**
+     * @param rule  the game's name for the rule behind the price
+     * @param words the amount or the rule with its currency: "300 Copper", or "Copper: 40 + 10 × Lamp Posts"
+     */
+    private record Instant(String field, int constant, @Nullable String rule, @Nullable String words) {}
 
     private record Resource(BigDecimal amount) {}
 
@@ -52,25 +55,34 @@ final class CostReader {
         if (purpose != Purpose.UPGRADE) { // the file can have an Industry price for it, but a City never builds an evolved unit
             costs.addAll(Cost.from(firstEra, industry(path, purpose)));
         }
-        for (Instant cost : instant.getOrDefault(path, new Instant[0])) {
+        Instant[] atOnce = instant.getOrDefault(path, new Instant[0]);
+        var besides = new ArrayList<Cost>();
+        for (Instant cost : atOnce) {
             if (cost.words != null || cost.constant > 0) {
                 String price = cost.words != null ? withoutCurrency(cost.words) : String.valueOf(cost.constant);
-                costs.add(cost(purpose, price, catalogue.withKey(PAID_AT_ONCE.get(cost.field))));
+                besides.add(cost(purpose, price, catalogue.withKey(PAID_AT_ONCE.get(cost.field))));
             }
         }
         Resource[] paid = resources.getOrDefault(path, new Resource[0]);
         for (int index = 0; index < paid.length; index++) {
             String resource = resourceLinks.get(path).get("$[" + index + "].resource");
-            costs.add(Cost.of(purpose, paid[index].amount.intValueExact(), catalogue.at(resource).orElseThrow()));
+            besides.add(Cost.of(purpose, paid[index].amount.intValueExact(), catalogue.at(resource).orElseThrow()));
         }
+        boolean doubtful = purpose == Purpose.RECRUIT && Arrays.stream(atOnce).anyMatch(CostReader::isOfAnEvolution);
+        besides.forEach(cost -> costs.add(doubtful ? cost.butNotConfirmed() : cost));
         return costs;
+    }
+
+    /** A first form costs Industry. The file has one that also has the price of an evolution, probably because it was once an evolved unit. */
+    private static boolean isOfAnEvolution(Instant cost) {
+        return cost.rule != null && cost.rule.contains("_Upgrade_");
     }
 
     private List<Cost> industry(String path, Purpose purpose) {
         Ref industry = catalogue.withKey(INDUSTRY);
         if (byEra.containsKey(path)) {
             return byEra.get(path).prices.stream()
-                    .map(price -> new Cost(purpose, Optional.of(price.price), Optional.empty(), industry, Optional.of(price.fromEra))).toList();
+                    .map(price -> new Cost(purpose, Optional.of(price.price), Optional.empty(), industry, Optional.of(price.fromEra), false)).toList();
         }
         Production cost = production.get(path);
         if (cost == null || cost.value != null && cost.value <= 0) {
@@ -82,7 +94,7 @@ final class CostReader {
     private static Cost cost(Purpose purpose, String price, Ref currency) {
         return price.matches("\\d+")
                 ? Cost.of(purpose, Integer.parseInt(price), currency)
-                : new Cost(purpose, Optional.empty(), Optional.of(price), currency, Optional.empty());
+                : new Cost(purpose, Optional.empty(), Optional.of(price), currency, Optional.empty(), false);
     }
 
     private static String withoutCurrency(String words) {

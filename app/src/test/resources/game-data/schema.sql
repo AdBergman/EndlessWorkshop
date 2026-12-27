@@ -19,6 +19,7 @@ CREATE TABLE derived_links (
     field TEXT NOT NULL,
     place TEXT NOT NULL,
     to_path TEXT NOT NULL,
+    to_category TEXT GENERATED ALWAYS AS (substr(to_path, 1, instr(to_path, '/') - 1)),
     PRIMARY KEY (path, field, place));
 CREATE TABLE edges (
     id INTEGER NOT NULL PRIMARY KEY,

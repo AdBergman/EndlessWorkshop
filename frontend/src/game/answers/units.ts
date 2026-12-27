@@ -491,7 +491,8 @@ export const units: UnitsAnswer = {
             }
           ]
         }
-      ]
+      ],
+      "ofClass": true
     },
     {
       "ref": {
@@ -509,5 +510,6 @@ export const units: UnitsAnswer = {
         }
       ]
     }
-  ]
+  ],
+  "criticalDamagePercent": 140
 };

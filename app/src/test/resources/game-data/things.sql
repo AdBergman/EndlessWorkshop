@@ -18,6 +18,12 @@ INSERT INTO thing VALUES
     ('ExoticResourcesDefinition/Resource_Moth.json', 'other',        'Moths',          'They come by themselves.', NULL),
     ('TechnologyDefinition/Tech_Lens.json',         'technology',    'Ground Lens',    NULL, 'Bigger is brighter.'),
     ('TechnologyDefinition/Tech_Rope.json',         'technology',    'Rope',           NULL, NULL),
+    ('TechnologyDefinition/Tech_Mirror.json',       'technology',    'Twin Mirror',    NULL, 'Twice the light, half the lamp.'),
+    ('TechnologyDefinition/Tech_Wick.json',         'technology',    'Endless Wick',   NULL, NULL),
+    ('TechnologyDefinition/Tech_Owl.json',          'technology',    'Talking to Owls', NULL, NULL),
+    ('EquipmentDefinition/Equipment_Snuffer.json',  'equipment',     'Silver Snuffer', NULL, NULL),
+    ('ActionTypeUIMappers/Action_Dim.json',         'action',        'Dim the Lamps',  'The army waits in the dark.', NULL),
+    ('ConverterDefinitions/Converter_Wax.json',     'other',         'Wax Works',      'Turns <a=GameIndustry>Labour</a> into candles.', NULL),
     ('EraEffectDefinition/Era_Heron.json',          'eraEffect',     'The Herons Return', NULL, NULL),
     ('FactionTrait/Trait_Lantern_Units.json',       'trait',         'First Lights',   NULL, NULL),
     ('FactionTrait/Trait_Bribe.json',               'trait',         NULL,             'Has no name in the game.', NULL),
@@ -63,7 +69,7 @@ INSERT INTO texts (text_key, text) VALUES ('%QuestDark', 'Afraid of the Dark');
 
 -- What keeps a thing out of the lists, and what keeps it from having a page.
 INSERT INTO derived_fields (path, field, value) VALUES
-    ('HeroDefinition/Hero_Nobody.json', 'sources', '{"state": "notFound", "from": []}'),
+    ('HeroDefinition/Hero_Nobody.json', 'sources', '{"state": "notFound", "from": [], "hidden": []}'),
     ('FactionTrait/Trait_Lantern_Units.json', 'councilorSources', '{"state": "found"}'),
     ('QuestDefinition/Quest_Dark.json', 'questStartReasons', '{"reachable": "yes"}'),
     ('UnitAbility/Ability_Glow.json', 'skillUse', '{"usesPerBattle": 1, "attackOf": []}'),
@@ -118,15 +124,16 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"onlyIf": {"conditions": [{"descriptor": "Tag_Moth"}]}, "effects": [{"records": [{"key": "Effect_Hunter"}]}]},
         {"never": true, "effects": [{"records": [{"key": "Effect_Never"}]}]}]}'),
     ('TechnologyDefinition/Tech_Lens.json', 'gives', '[{"list": "Effects", "effects": [
-        {"textKey": "%LensText", "records": []},
-        {"sentence": "Unlocks [Hum]", "records": []},
-        {"records": [{"key": "Effect_Oil"}]},
-        {"shown": false, "sentence": "Nobody sees this", "records": []}]}]');
+        {"effect": "SimulationEventEffect_UnlockConstructible", "textKey": "%LensText", "records": [{"key": "Unit_Beacon"}]},
+        {"effect": "SimulationEventEffect_AddEmpireUnitAbility", "sentence": "Unlocks [Hum]", "records": []},
+        {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Oil"}]},
+        {"effect": "SimulationEventEffect_ApplyDescriptor", "shown": false, "sentence": "Nobody sees this", "records": []}]}]');
 INSERT INTO texts (text_key, text) VALUES ('%LensText', 'Lets a Spark become a Beacon');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitAbility/Ability_Hunter.json', 'battleEffects', '$.groups[0].onlyIf.conditions[0].descriptor', 'Descriptor/Tag_Moth.json'),
     ('UnitAbility/Ability_Hunter.json', 'battleEffects', '$.groups[0].effects[0].records[0].key', 'Descriptor/Effect_Hunter.json'),
     ('UnitAbility/Ability_Hunter.json', 'battleEffects', '$.groups[1].effects[0].records[0].key', 'Descriptor/Effect_Never.json'),
+    ('TechnologyDefinition/Tech_Lens.json', 'gives', '$[0].effects[0].records[0].key', 'UnitDefinition_Lantern/Unit_Beacon.json'),
     ('TechnologyDefinition/Tech_Lens.json', 'gives', '$[0].effects[2].records[0].key', 'Descriptor/Effect_Oil.json');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('ResourceDefinition/Resource_Oil.json', '/BoosterEffect/serializableElementName', 'Descriptor/Effect_Oil.json'),

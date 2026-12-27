@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ewshop.core.GameData;
+import ewshop.core.Unit;
 import ewshop.testing.TestGameFile;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -63,6 +64,47 @@ class GameFileTest {
         assertThat(game.things().find("Unit_Heron")).isEmpty();
     }
 
+    /** An empty list of factions means all of them. And its quest is one more way to Rope: it does not say who can research it. */
+    @Test
+    void aTechnologyForNobodyDoesNotBecomeOneForEverybody() {
+        change("UPDATE derived_fields SET value = ? WHERE key = 'Tech_Rope' AND field = 'factionGate'",
+                "{\"factions\": {\"Faction_Lantern\": false, \"Faction_Reed\": false}}");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Tech_Rope", "who can have it");
+        assertThat(game.technologies().technologies()).extracting(technology -> technology.ref().name()).doesNotContain("Rope").hasSize(4);
+    }
+
+    @Test
+    void aTechnologyWithAPriceThatNobodyKnowsIsShownWithoutOne() {
+        change("UPDATE derived_fields SET value = '{\"prices\": null}' WHERE key = 'Tech_Rope' AND field = 'technologyCost'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("does not know the price", "Tech_Rope");
+        assertThat(game.technologies().priceLists()).hasSize(2);
+        assertThat(game.technologies().technologies()).filteredOn(technology -> technology.ref().name().equals("Rope")).singleElement()
+                .matches(rope -> rope.priceList().isEmpty() && rope.lowestPrice().isEmpty());
+    }
+
+    @Test
+    void aTechnologyWithADamagedPriceListIsLeftOut() {
+        change("UPDATE derived_fields SET value = '{\"prices\": []}' WHERE key = 'Tech_Rope' AND field = 'technologyCost'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Tech_Rope", "technologyCost");
+        assertThat(game.technologies().priceLists()).hasSize(2);
+    }
+
+    @Test
+    void aGiftOfANewKindIsReported() {
+        change("UPDATE derived_fields SET value = replace(value, 'LootEquipment', 'LootMount') WHERE key = 'Tech_Mirror' AND field = 'gives'");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("LootMount", "Tech_Mirror");
+    }
+
     @Test
     void aBrokenAbilityDoesNotStopTheStart() {
         change("UPDATE derived_fields SET value = '{}' WHERE path = 'UnitAbility/Ability_Kindle.json' AND field = 'tooltipLines'");
@@ -71,6 +113,30 @@ class GameFileTest {
 
         assertThat(game.leftOut()).singleElement().asString().contains("Ability_Kindle", "tooltipLines");
         assertThat(unitsOf(game)).contains("Spark");
+    }
+
+    /** The file can say that for an evolution that is known from the start, although its first form comes from a victory path. */
+    @Test
+    void anEvolvedUnitIsThereFromTheStartOnlyIfItsFirstFormIs() {
+        change("UPDATE derived_fields SET value = json_set(value, '$.era', 0) WHERE key = 'Unit_Beacon' AND field = 'sources'");
+        assertThat(fromTheStart()).containsExactly("Beacon", "Spark");
+
+        change("UPDATE derived_fields SET value = json_set(value, '$.era', NULL) WHERE key = 'Unit_Spark' AND field = 'sources'");
+        assertThat(fromTheStart()).isEmpty();
+    }
+
+    private List<String> fromTheStart() {
+        return GameFile.read(file).units().units().stream().filter(Unit::fromTheStart).map(unit -> unit.ref().name()).toList();
+    }
+
+    @Test
+    void theDamageOfACriticalHitIsNotKnownIfTheGameStopsSayingIt() {
+        change("UPDATE texts SET text = 'Is brighter.' WHERE text_key = '%FlashTermDescription'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.units().criticalDamagePercent()).isNull();
+        assertThat(game.leftOut()).singleElement().asString().contains("critical hit");
     }
 
     @Test

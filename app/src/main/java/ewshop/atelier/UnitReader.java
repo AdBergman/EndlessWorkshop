@@ -1,8 +1,10 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Ability;
 import ewshop.core.Combat;
@@ -22,6 +24,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -33,7 +38,9 @@ final class UnitReader {
             WHERE proof = 'proven' AND to_path IS NOT NULL AND json_pointer LIKE '/OwnAbilityReferences/%'
             ORDER BY id
             """;
-    private static final Comparator<Ref> BY_NAME = Comparator.comparing(Ref::name).thenComparing(Ref::key);
+
+    private static final String CRITICAL_HIT = "BattleCriticalStrike";
+    private static final Pattern PERCENT = Pattern.compile("(\\d+)%");
 
     private record OwnAbility(String unit, String ability) {}
 
@@ -57,11 +64,11 @@ final class UnitReader {
     private final Map<String, String> parents = new HashMap<>();
     private final Evolution evolution = new Evolution(parents);
 
-    UnitReader(Export export, Catalogue catalogue, RichText texts, Factions factions) {
+    UnitReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
-        sources = new SourceReader(export, catalogue, texts);
+        this.sources = sources;
         costs = new CostReader(export, catalogue);
         bad = export.bad();
         stats = export.field("combatStats", Stat[].class);
@@ -76,16 +83,30 @@ final class UnitReader {
     Units read(Things things) {
         List<Unit> units = catalogue.all().stream().filter(entry -> entry.listed() && entry.ref().kind() == Kind.UNIT)
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "unit", () -> unit(entry)).stream())
-                .sorted(Comparator.comparing(Unit::ref, BY_NAME)).toList();
-        Stream<Thing> classes = used(units.stream().map(Unit::unitClass), things);
+                .sorted(Comparator.comparing(Unit::ref, Ref.BY_NAME)).toList();
+        Stream<Thing> classesOfUnits = used(units.stream().map(Unit::unitClass), things);
         Stream<Thing> abilities = used(units.stream().flatMap(unit -> unit.abilities().stream()), things);
+        Set<Ref> ofClasses = classes.keySet().stream().flatMap(this::abilitiesOfClass).collect(toSet());
         return new Units(units,
-                classes.map(one -> new UnitClass(one.ref(), one.effects())).toList(),
-                abilities.map(one -> new Ability(one.ref(), one.effects())).toList());
+                classesOfUnits.map(one -> new UnitClass(one.ref(), one.effects())).toList(),
+                abilities.map(one -> new Ability(one.ref(), one.effects(), ofClasses.contains(one.ref()))).toList(),
+                criticalDamage(things));
+    }
+
+    /** The game has this number only in words: "deal 150% of the attacking Unit's maximum Damage". */
+    private @Nullable Integer criticalDamage(Things things) {
+        String words = things.find(CRITICAL_HIT).flatMap(Thing::text).stream().flatMap(List::stream)
+                .flatMap(piece -> piece.text().stream()).collect(joining());
+        Matcher percent = PERCENT.matcher(words);
+        if (percent.find()) {
+            return Integer.valueOf(percent.group(1));
+        }
+        bad.report("The game no longer says how much damage a critical hit deals.");
+        return null;
     }
 
     private static Stream<Thing> used(Stream<Ref> refs, Things things) {
-        return refs.distinct().sorted(BY_NAME).flatMap(ref -> things.find(ref.key()).stream());
+        return refs.distinct().sorted(Ref.BY_NAME).flatMap(ref -> things.find(ref.key()).stream());
     }
 
     private Unit unit(Catalogue.Entry entry) {
@@ -101,7 +122,7 @@ final class UnitReader {
                 .combat(combat(path))
                 .range(ranges.get(path).tiles)
                 .upkeep(stat(path, "UnitUpkeep").map(BigDecimal::intValueExact).orElse(null))
-                .fromTheStart(available.fromTheStart())
+                .fromTheStart(evolution.forms(path).stream().allMatch(form -> sources.of(form).fromTheStart()))
                 .era(available.era())
                 .costs(costs.of(path, parent.isPresent() ? Purpose.UPGRADE : Purpose.RECRUIT, available.era().orElse(0)))
                 .abilities(abilities(path))
@@ -130,8 +151,12 @@ final class UnitReader {
     /** Its own first, then those of its class. The game does not list every ability, and neither do we. */
     private List<Ref> abilities(String path) {
         Stream<String> own = ownAbilities.getOrDefault(path, List.of()).stream();
-        Stream<String> ofClass = IntStream.range(0, classes.get(path).abilities.size())
-                .mapToObj(index -> classLinks.get(path).get("$.abilities[" + index + "].ability"));
-        return Stream.concat(own, ofClass).flatMap(ability -> catalogue.listedAt(ability).stream()).distinct().toList();
+        return Stream.concat(own.flatMap(ability -> catalogue.listedAt(ability).stream()), abilitiesOfClass(path)).distinct().toList();
+    }
+
+    private Stream<Ref> abilitiesOfClass(String path) {
+        return IntStream.range(0, classes.get(path).abilities.size())
+                .mapToObj(index -> classLinks.get(path).get("$.abilities[" + index + "].ability"))
+                .flatMap(ability -> catalogue.listedAt(ability).stream());
     }
 }

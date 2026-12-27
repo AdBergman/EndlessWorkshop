@@ -59,19 +59,19 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
 
 INSERT INTO derived_fields (path, field, value) VALUES
     ('UnitDefinition_Lantern/Unit_Spark.json', 'sources', '{"state": "found", "era": 0, "from": [
-        {"kind": "trait", "key": "Trait_Lantern_Units", "when": "startingArmy", "factions": ["Faction_Lantern"]}]}'),
+        {"kind": "trait", "key": "Trait_Lantern_Units", "when": "startingArmy", "factions": ["Faction_Lantern"]}], "hidden": []}'),
     ('UnitDefinition_Lantern/Unit_Beacon.json', 'sources', '{"state": "found", "era": 2, "from": [
         {"kind": "technology", "key": "Tech_Lens", "era": 2, "opens": "evolution", "factions": ["Faction_Lantern"]},
-        {"kind": "evolution", "key": "Unit_Spark", "era": 0, "factions": ["Faction_Lantern"]}]}'),
+        {"kind": "evolution", "key": "Unit_Spark", "era": 0, "factions": ["Faction_Lantern"]}], "hidden": []}'),
     ('UnitDefinition_Lantern/Unit_Lighthouse.json', 'sources', '{"state": "found", "era": null, "from": [
-        {"kind": "gauge", "key": "Gauge_Oil", "step": 2, "opens": "evolution", "factions": ["Faction_Lantern"]}]}'),
+        {"kind": "gauge", "key": "Gauge_Oil", "step": 2, "opens": "evolution", "factions": ["Faction_Lantern"]}], "hidden": []}'),
     ('UnitDefinition_Reed/Unit_Heron.json', 'sources', '{"state": "found", "era": 3, "from": [
-        {"kind": "eraEffect", "key": "Era_Heron", "era": 3, "opens": "build", "factions": ["Faction_Reed"]}]}'),
+        {"kind": "eraEffect", "key": "Era_Heron", "era": 3, "opens": "build", "factions": ["Faction_Reed"]}], "hidden": []}'),
     ('UnitDefinition_Common/Unit_Drifter.json', 'sources', '{"state": "found", "era": null, "from": [
         {"kind": "quest", "key": "Quest_Dark", "choice": "A", "drawn": {"steps": [2], "of": 3}, "factions": ["Faction_Reed"]},
         {"kind": "quest", "key": "Quest_Dark", "choice": "B", "drawn": {"steps": [2], "of": 3}, "factions": ["Faction_Reed"]},
         {"kind": "minorFaction", "key": "Minor_Marsh"},
-        {"kind": "trait", "key": "Trait_Bribe", "factions": ["Faction_Lantern", "Faction_Reed"]}]}');
+        {"kind": "trait", "key": "Trait_Bribe", "factions": ["Faction_Lantern", "Faction_Reed"]}], "hidden": []}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitDefinition_Lantern/Unit_Spark.json',      'sources', '$.from[0].key', 'FactionTrait/Trait_Lantern_Units.json'),
     ('UnitDefinition_Lantern/Unit_Beacon.json',     'sources', '$.from[0].key', 'TechnologyDefinition/Tech_Lens.json'),

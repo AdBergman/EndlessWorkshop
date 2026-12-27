@@ -74,6 +74,18 @@ export interface EffectLine {
   under?: true;
 }
 
+/** GET /api/game/info: what is true for the whole game. */
+export interface InfoAnswer {
+  /** The version of the game that the numbers on this site come from. */
+  gameVersion: string;
+  /** How much of the game data could not be read. For the release, not for a page. */
+  leftOut: number;
+  /** The factions a player can choose, by name. */
+  majorFactions: Ref[];
+  /** How many Eras a game has. */
+  eras: number;
+}
+
 /** GET /api/game/things/{key}/preview: a tooltip. */
 export interface Preview {
   ref: Ref;
@@ -94,6 +106,8 @@ export interface UnitsAnswer {
   classes: UnitClass[];
   /** Every ability of these units, once. A unit names them by Ref. */
   abilities: Ability[];
+  /** What a critical hit deals, in percent of a unit's highest damage: 150. */
+  criticalDamagePercent: number | null;
 }
 
 /** Its effects are those of every unit of the class. */
@@ -105,6 +119,8 @@ export interface UnitClass {
 export interface Ability {
   ref: Ref;
   effects: EffectLine[];
+  /** Comes with the class of a unit, and says what the class says already, sometimes in other words. */
+  ofClass?: true;
 }
 
 export interface Unit {
@@ -156,6 +172,8 @@ export interface Cost {
    * can first be had. Absent: the same in every Era.
    */
   fromEra?: number;
+  /** The game's data has it, but it looks like a leftover. Show it with that doubt, and never add it to a sum. */
+  notConfirmed?: true;
 }
 
 export interface Source {
@@ -178,8 +196,8 @@ export interface Source {
   from?: Ref;
   /** Its name when it has no page. Both absent: the game has no name for it. */
   name?: string;
-  /** build: may then be built in a city. evolution: may then be evolved. Absent: gives the unit itself. */
-  opens?: "build" | "evolution";
+  /** build: may then be built in a city. evolution: may then be evolved. research: may then be researched. Absent: gives the thing itself. */
+  opens?: "build" | "evolution" | "research";
   era?: number;
   /** Which step of the gauge or population. */
   step?: number;
@@ -187,4 +205,75 @@ export interface Source {
   sometimes: boolean;
   /** Only for these factions of the game. Empty: for all of them. Factions that players make are not counted. */
   onlyFor: Ref[];
+}
+
+/** GET /api/game/technologies: everything the technologies page shows. */
+export interface TechnologiesAnswer {
+  technologies: Technology[];
+  /**
+   * Science for the next technology: priceLists[technology.priceList][how many technologies the player has]. At normal speed,
+   * without discounts. The list belongs to the technology; do not take it from the Era.
+   */
+  priceLists: number[][];
+  /** Every Era but the first, which is there from the start. */
+  eras: EraStart[];
+}
+
+export interface EraStart {
+  era: number;
+  /** So many technologies must be researched before this Era begins. */
+  technologies: number;
+}
+
+export interface Technology {
+  /** Two technologies can have the same name, each for other factions. Only the key tells them apart. */
+  ref: Ref;
+  /** The Era in which it can be researched. Absent: it comes from a quest (see sources). */
+  era?: number;
+  /** The part of the research screen it stands in, as the game calls it: Defense, Discovery, Economy or Society. */
+  field: string;
+  /** Only for these factions of the game. Empty: for all of them. */
+  onlyFor: Ref[];
+  /** Which of the price lists, for the plan. Absent: it is never researched, a quest gives it finished. With an Era but without
+   *  a price list, its price is not known. */
+  priceList?: number;
+  /**
+   * The least Science a player pays for it: the price when its Era begins. Print "from 120 Science, rises with each
+   * technology"; the first prices of a list are never paid from Era 2 on. Absent: it has no Era, or its price is not known.
+   */
+  lowestPrice?: number;
+  unlocks: Unlock[];
+  gives: Gift[];
+  /** What it does. An unlock or a gift has a line here only where the game has a sentence for it. */
+  effects: EffectLine[];
+  /** All of them. */
+  requires: Ref[];
+  /** Whoever has one of these can no longer research this one, and the other way round. */
+  excludes: Ref[];
+  /** Ways to get it beside research. Empty: only by research. */
+  sources: Source[];
+  lore?: Text;
+}
+
+export interface Unlock {
+  /**
+   * action: an order for an army or a City. build: a City may build it. conversion: a City may turn its Industry into something
+   * else. evolution: a unit the player has may become this one; it is not built.
+   */
+  opens: "action" | "build" | "conversion" | "evolution";
+  /** Absent for a conversion: it has no page, but a name. */
+  thing?: Ref;
+  name?: string;
+  /** What an action or a conversion does. */
+  text?: Text;
+}
+
+/** Handed over at once. Exactly one of the three. */
+export interface Gift {
+  /** A piece of equipment, or a trait for the empire. */
+  thing?: Ref;
+  /** A choice of this many new Heroes. */
+  heroes?: { amount: number; fromLevel: number; toLevel: number };
+  /** An amount of Dust, or the game's rule for it: "40 + 10 × Era". */
+  dust?: string;
 }

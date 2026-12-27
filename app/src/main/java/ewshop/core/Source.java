@@ -42,7 +42,8 @@ public record Source(Way way, Optional<Ref> from, Optional<String> name, Optiona
 
     public enum Opens {
         BUILD,
-        EVOLUTION;
+        EVOLUTION,
+        RESEARCH;
 
         @Override
         public String toString() {
