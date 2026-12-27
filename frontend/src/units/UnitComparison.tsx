@@ -29,7 +29,12 @@ const values: ComparedValue<Unit>[] = [
   },
   { title: "Range", cell: (unit) => unit.range, amount: (unit) => unit.range },
   { title: "Critical", cell: (unit) => <CombatValue unit={unit} of={criticalChance} /> },
-  { title: "Upkeep in Dust", cell: (unit) => unit.upkeep ?? <NotKnown />, amount: (unit) => unit.upkeep },
+  {
+    title: "Upkeep in Dust",
+    cell: (unit) => unit.upkeep ?? <NotKnown />,
+    amount: (unit) => unit.upkeep,
+    lessIsBetter: true,
+  },
   { title: "Available", cell: (unit) => available(unit) ?? none },
   { title: "First price", cell: (unit) => firstPriceInWords(unit) || none },
   { title: "Evolves from", cell: (unit) => unit.evolvesFrom?.name ?? none },

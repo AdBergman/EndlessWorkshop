@@ -157,6 +157,12 @@ describe("the units page", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("calls more health better and more upkeep worse", async () => {
+    await openAt("/units?compare=Unit_Spark,Unit_Heron");
+    expect(screen.getByText("+13")).toHaveAttribute("title", "Better");
+    expect(screen.getByText("+2")).toHaveAttribute("title", "Worse");
+  });
+
   it("keeps up to four units for a comparison, whatever the filters show", async () => {
     await openAt("/units");
     for (const name of ["Beacon", "Drifter", "Heron", "Seed"]) {

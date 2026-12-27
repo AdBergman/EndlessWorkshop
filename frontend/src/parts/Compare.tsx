@@ -6,6 +6,8 @@ export interface ComparedValue<Thing> {
   cell: (thing: Thing) => ReactNode;
   /** For a value whose difference from the first thing says something. Null: not known. */
   amount?: (thing: Thing) => number | null | undefined;
+  /** For a value that a player wants low, such as a price. */
+  lessIsBetter?: true;
 }
 
 interface CompareProps<Thing> {
@@ -56,7 +58,11 @@ export function Compare<Thing>({ title, things, keyOf, nameOf, values, onBaselin
                 {things.map((thing) => (
                   <td key={keyOf(thing)}>
                     {value.cell(thing)}
-                    <Difference from={value.amount?.(baseline)} to={value.amount?.(thing)} />
+                    <Difference
+                      from={value.amount?.(baseline)}
+                      to={value.amount?.(thing)}
+                      lessIsBetter={value.lessIsBetter}
+                    />
                   </td>
                 ))}
               </tr>
@@ -68,12 +74,19 @@ export function Compare<Thing>({ title, things, keyOf, nameOf, values, onBaselin
   );
 }
 
-function Difference({ from, to }: { from: number | null | undefined; to: number | null | undefined }) {
+interface DifferenceProps {
+  from: number | null | undefined;
+  to: number | null | undefined;
+  lessIsBetter?: boolean;
+}
+
+function Difference({ from, to, lessIsBetter = false }: DifferenceProps) {
   // Against something that is not known there is no difference to show.
   if (from == null || to == null || from === to) return null;
   const difference = Number((to - from).toFixed(2));
+  const isBetter = difference > 0 !== lessIsBetter;
   return (
-    <span className={difference > 0 ? styles.more : styles.less}>
+    <span className={isBetter ? styles.better : styles.worse} title={isBetter ? "Better" : "Worse"}>
       {difference > 0 ? "+" : "−"}
       {Math.abs(difference)}
     </span>

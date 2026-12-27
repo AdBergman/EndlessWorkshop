@@ -15,8 +15,8 @@
   --gold: #edca89;
   --gold-fill: #e8c487;
   --moss: #c3da9c;
-  --more: #89daca;
-  --less: #f3ad91;
+  --better: #89daca;
+  --worse: #f3ad91;
   /* Turns a white or coloured icon of the game into gold. */
   --gold-filter: brightness(0) invert(87%) sepia(24%) saturate(713%) hue-rotate(339deg);
   --serif: Georgia, "Times New Roman", serif;

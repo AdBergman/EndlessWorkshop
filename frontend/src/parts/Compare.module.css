@@ -60,15 +60,15 @@
   text-align: left;
 }
 
-.more,
-.less {
+.better,
+.worse {
   margin-left: 6px;
-  color: var(--more);
+  color: var(--better);
   font-size: 13px;
 }
 
-.less {
-  color: var(--less);
+.worse {
+  color: var(--worse);
 }
 
 @media (max-width: 850px) {
