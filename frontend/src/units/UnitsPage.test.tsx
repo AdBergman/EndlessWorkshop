@@ -42,8 +42,9 @@ beforeEach(() => {
     this.open = true;
   };
   HTMLDialogElement.prototype.close = function () {
+    // A browser tells it a moment later.
+    if (this.open) queueMicrotask(() => this.dispatchEvent(new Event("close")));
     this.open = false;
-    this.dispatchEvent(new Event("close"));
   };
 });
 
@@ -117,6 +118,34 @@ describe("the units page", () => {
 
     await click(inspector().getByRole("button", { name: "Show the 10 units with Glow" }));
     expect(router.state.location.search).toContain("with=Ability_Glow");
+  });
+
+  it("gives the focus back to the name that opened the panel", async () => {
+    await openAt("/units");
+    await click(button("Heron"));
+    await click(inspector().getByRole("button", { name: "Close inspector" }));
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(button("Heron")).toHaveFocus();
+  });
+
+  it("closes the panel with Escape, but not while typing", async () => {
+    await openAt("/units?open=Unit_Heron");
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "x{Escape}"));
+    expect(screen.getByRole("complementary", { name: "Unit inspector" })).toBeInTheDocument();
+    await click(document.body);
+    await act(async () => userEvent.keyboard("{Escape}"));
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+  });
+
+  it("covers the page with the panel in a narrow window", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const router = await openAt("/units");
+    await click(button("Heron"));
+    const panel = within(screen.getByRole("dialog", { name: "Unit inspector" }));
+    await click(panel.getByRole("button", { name: "Close inspector" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe("");
+    expect(button("Heron")).toHaveFocus();
   });
 
   it("tells what the class does, once, and a price that is a rule", async () => {

@@ -1,4 +1,4 @@
-import { use, useState } from "react";
+import { use, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
@@ -59,6 +59,7 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
   const { params, addressWith, go, adjust, back, stepState } = useAddress();
   const narrow = useNarrow();
   const [panelWanted, setPanelWanted] = useState(true);
+  const inspectorButton = useRef<HTMLButtonElement>(null);
   const [pickedKeys, setPickedKeys] = useKept<string[]>("units.compared", []);
 
   const tab = tabs.find((one) => one.id === params.get("view")) ?? tabs[0];
@@ -120,7 +121,7 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
           }))}
         />
         <div className={styles.actions}>
-          <button aria-pressed={shown !== undefined} onClick={togglePanel}>
+          <button ref={inspectorButton} aria-pressed={shown !== undefined} onClick={togglePanel}>
             Inspector
           </button>
           <label className="muted">
@@ -172,6 +173,7 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
             label="Unit inspector"
             shownKey={shown?.ref.key ?? ""}
             covering={narrow}
+            openButton={inspectorButton}
             onBack={hasUnitBefore(stepState) ? back : undefined}
             onClose={closePanel}
           >

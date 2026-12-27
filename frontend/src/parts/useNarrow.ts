@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 const query = "(max-width: 1100px)";
 
-/** Whether the window is too narrow for a panel beside a table. The same width as in Inspector.module.css. */
+/** Whether the window is too narrow for a panel beside a table. The same width as in UnitsPage.module.css. */
 export function useNarrow(): boolean {
   return useSyncExternalStore(subscribe, () => window.matchMedia?.(query).matches ?? false);
 }

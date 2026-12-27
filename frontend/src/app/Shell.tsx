@@ -27,8 +27,14 @@ export function Header() {
   const location = useLocation();
   const current = sectionAt(location);
   const header = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const navigation = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => {
+    // The links of a closed menu are hidden, so whoever was on one goes on at its button.
+    if (navigation.current?.contains(document.activeElement)) menuButton.current?.focus();
+    setMenuOpen(false);
+  };
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -56,6 +62,7 @@ export function Header() {
         Endless Workshop
       </Link>
       <button
+        ref={menuButton}
         className={styles.menuButton}
         aria-expanded={menuOpen}
         aria-controls="main-navigation"
@@ -64,6 +71,7 @@ export function Header() {
         Menu
       </button>
       <nav
+        ref={navigation}
         id="main-navigation"
         aria-label="Main navigation"
         className={`${styles.sections} ${menuOpen ? styles.open : ""}`}

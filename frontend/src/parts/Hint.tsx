@@ -8,11 +8,16 @@ const width = 340;
 /** Shows more about its children while a mouse or the keyboard rests on them. The content is only drawn then. */
 export function Hint({ content, children }: { content: ReactNode; children: ReactNode }) {
   const [place, setPlace] = useState<CSSProperties>();
+  // Nothing outside an open dialog is seen above it.
+  const [layer, setLayer] = useState<Element>(document.body);
   const timer = useRef<number>(undefined);
 
   const show = (target: Element) => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setPlace(placeBeside(target.getBoundingClientRect())), delay);
+    timer.current = window.setTimeout(() => {
+      setLayer(target.closest("dialog") ?? document.body);
+      setPlace(placeBeside(target.getBoundingClientRect()));
+    }, delay);
   };
   const hide = () => {
     window.clearTimeout(timer.current);
@@ -41,7 +46,7 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
           <div role="tooltip" className={`page ${styles.hint}`} style={place}>
             {content}
           </div>,
-          document.body,
+          layer,
         )}
     </span>
   );

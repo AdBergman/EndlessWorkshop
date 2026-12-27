@@ -5,7 +5,12 @@ import { Shell } from "./Shell";
 
 function Address() {
   const { pathname, search } = useLocation();
-  return <output>{pathname + search}</output>;
+  return (
+    <>
+      <output>{pathname + search}</output>
+      <input aria-label="Name of a build" />
+    </>
+  );
 }
 
 const openAt = (address: string) =>
@@ -41,10 +46,28 @@ describe("the frame around every page", () => {
     await userEvent.click(within(mainNavigation()).getByRole("link", { name: "Mods" }));
     expect(menu).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByText("/mods")).toBeInTheDocument();
+    expect(menu).toHaveFocus();
+  });
+
+  it("goes back to the menu button when a reader leaves the menu with Escape", async () => {
+    openAt("/units");
+    const menu = screen.getByRole("button", { name: "Menu" });
+    await userEvent.click(menu);
+    await userEvent.tab();
+    expect(within(mainNavigation()).getByRole("link", { name: "Factions" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
   });
 
   it("opens the search with a slash, but not while typing", async () => {
     openAt("/units");
+    const name = screen.getByRole("textbox", { name: "Name of a build" });
+    await userEvent.type(name, "a/b");
+    expect(name).toHaveValue("a/b");
+    expect(screen.getByText("/units")).toBeInTheDocument();
+
+    await userEvent.click(document.body);
     await userEvent.keyboard("/");
     expect(screen.getByText("/codex")).toBeInTheDocument();
   });
