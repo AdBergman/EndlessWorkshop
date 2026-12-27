@@ -168,7 +168,7 @@ describe("the units page", () => {
   it("names the usual way to get a unit first", async () => {
     await openAt("/units?view=recruitment&q=drifter");
     // It also comes with a quest, but every player can win over the minor faction.
-    expect(screen.getByRole("row", { name: /Drifter/ })).toHaveTextContent("Minor faction +2");
+    expect(screen.getByRole("rowheader", { name: /Drifter/ }).parentElement).toHaveTextContent("Minor faction +2");
   });
 
   it("says what is not known, and never 0", async () => {

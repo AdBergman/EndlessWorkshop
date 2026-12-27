@@ -76,6 +76,11 @@ body {
   font-size: 14px;
 }
 
+:where(.page) ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 :where(.page) :is(button, select, [type="checkbox"]) {
   cursor: pointer;
 }

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { priceInWords } from "@/game/price";
 import type { Ref, Unit } from "@/game/types";
+import { Cell } from "@/parts/DataTable";
 import { evolutionPaths, pathFactions } from "./unitList";
 import styles from "./EvolutionPaths.module.css";
 
@@ -43,8 +44,12 @@ export function EvolutionPaths(props: EvolutionPathsProps) {
           <tbody>
             {paths.map((path) => (
               <tr key={path.at(-1)?.ref.key}>
-                {path.map((unit) => (
-                  <td key={unit.ref.key} className={unit.ref.key === openKey ? styles.open : undefined}>
+                {path.map((unit, tier) => (
+                  <Cell
+                    key={unit.ref.key}
+                    first={tier === 0}
+                    className={unit.ref.key === openKey ? styles.open : undefined}
+                  >
                     <div className={styles.stage}>
                       {unit === path.at(-1) && (
                         <input
@@ -60,7 +65,7 @@ export function EvolutionPaths(props: EvolutionPathsProps) {
                         <small>{priceInWords(unit.costs.filter((cost) => cost.purpose === "upgrade"))}</small>
                       </div>
                     </div>
-                  </td>
+                  </Cell>
                 ))}
                 {path.length < longest && <td colSpan={longest - path.length} />}
               </tr>

@@ -65,10 +65,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 ref={isOpen ? openRow : undefined}
                 className={isOpen ? styles.open : pickedKeys.includes(key) ? styles.picked : undefined}
               >
-                {columns.map((column) => (
-                  <td key={column.id} className={column.numeric ? styles.numeric : column.wraps && styles.wraps}>
+                {columns.map((column, index) => (
+                  <Cell
+                    key={column.id}
+                    first={index === 0}
+                    className={column.numeric ? styles.numeric : column.wraps && styles.wraps}
+                  >
                     {column.cell(row)}
-                  </td>
+                  </Cell>
                 ))}
               </tr>
             );
@@ -78,6 +82,17 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       {rows.length === 0 && <div className={styles.empty}>{empty}</div>}
     </div>
   );
+}
+
+interface CellProps {
+  /** The first cell names its row, for a reader who hears the table. */
+  first: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+export function Cell({ first, ...rest }: CellProps) {
+  return first ? <th scope="row" {...rest} /> : <td {...rest} />;
 }
 
 interface HeadingProps<Row> {

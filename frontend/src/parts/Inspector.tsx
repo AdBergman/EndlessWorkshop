@@ -35,7 +35,10 @@ export function Inspector(props: InspectorProps) {
 
   useLayoutEffect(() => {
     const [thisDialog, thisPanel, fallback] = [dialog.current, panel.current, openButton.current];
-    thisDialog?.showModal();
+    if (thisDialog) {
+      thisDialog.showModal();
+      closeButton.current?.focus({ preventScroll: true });
+    }
     // Whoever closes the panel goes on where they opened it.
     return () => {
       const focused = focusedElement();

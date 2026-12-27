@@ -54,7 +54,7 @@
   text-align: left;
 }
 
-.scroll th {
+.scroll thead th {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -63,15 +63,15 @@
   color: var(--muted);
 }
 
-.scroll tr:nth-child(even) td {
+.scroll tbody tr:nth-child(even) > * {
   background: #0e1721;
 }
 
-.scroll tr:hover td {
+.scroll tbody tr:hover > * {
   background: var(--surface-hover);
 }
 
-.scroll tr td.open {
+.scroll tbody tr .open {
   background: #324653;
   box-shadow: inset 3px 0 var(--gold);
 }

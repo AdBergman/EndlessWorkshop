@@ -21,6 +21,7 @@
   padding: 0 13px;
   border-bottom: 1px solid #23303e;
   background: #101a25;
+  font-weight: 400;
   text-align: left;
 }
 
@@ -38,20 +39,20 @@
   font-size: 12px;
 }
 
-.box tr:nth-child(even) td {
+.box tbody tr:nth-child(even) > * {
   background: #0e1721;
 }
 
-.box tr:hover td,
-.box tr.picked td {
+.box tbody tr:hover > *,
+.box tbody tr.picked > * {
   background: var(--surface-hover);
 }
 
-.box tr.open td {
+.box tbody tr.open > * {
   background: var(--surface-open);
 }
 
-.box th {
+.box thead th {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -61,18 +62,18 @@
   font-weight: 500;
 }
 
-.box th button {
+.box thead button {
   padding: 10px 0;
   border: 0;
   background: none;
   font-weight: 500;
 }
 
-.box th span {
+.box thead span {
   font-size: 11px;
 }
 
-.box th[aria-sort] button {
+.box thead [aria-sort] button {
   color: var(--gold);
 }
 
@@ -82,11 +83,11 @@
   z-index: 1;
 }
 
-.box th:first-child {
+.box thead th:first-child {
   z-index: 3;
 }
 
-.box tr.open td:first-child {
+.box tr.open > :first-child {
   box-shadow: inset 3px 0 var(--gold);
 }
 
@@ -122,7 +123,7 @@
   color: var(--gold);
 }
 
-.compact td {
+.compact tbody :is(th, td) {
   height: 34px;
 }
 
