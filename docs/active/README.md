@@ -381,6 +381,7 @@ category boundary. The rich `/quests` route owns Quest exploration.
 ## Visual / UX
 
 - [Codex Lab prototypes and roadmap](codex-lab-roadmap.md)
+- [Codex Lab page types and the faction entry](codex-lab-faction-entry.md)
   - Read for the rewrite, prototype reviews and the distinction from live UI work.
 
 - `docs/active/codex-premium-ui-design-baseline.md`
