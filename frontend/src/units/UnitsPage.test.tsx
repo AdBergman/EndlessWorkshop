@@ -192,8 +192,13 @@ describe("the units page", () => {
   it.each([
     ["/units?faction=bakers&unitKey=Loaf", "?open=Loaf"],
     ["/units?unit=ghost-of-a-loaf&minor=1", "?open=Ghost_of_a_Loaf"],
-    ["/units?faction=kin", ""],
+    ["/units?unit=sprout&faction=pruner", "?open=Sprout_2"],
+    ["/units?unit=sprout", "?q=sprout"],
+    ["/units?faction=baker", "?faction=Bakers"],
+    ["/units?faction=millers", ""],
   ])("still understands the old address %s", async (old, now) => {
+    const sprouts = [unit("Sprout", growers), { ...unit("Sprout", pruners), ref: ref("unit", "Sprout", "Sprout_2") }];
+    answers.mockImplementation(() => Response.json({ ...answer, units: [...answer.units, ...sprouts] }));
     const router = await openAt(old);
     expect(router.state.location.search).toBe(now);
   });

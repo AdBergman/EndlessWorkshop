@@ -101,13 +101,23 @@ export function fromOldAddress(params: URLSearchParams, units: Unit[]): AddressC
   const old = { unitKey: null, unit: null, origin: null, minor: null, faction: null };
   const key = params.get("unitKey");
   if (key) return { ...old, open: key };
+
+  const faction = params.get("origin") ?? params.get("faction") ?? "";
   const name = params.get("unit");
   if (name) {
-    const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const named = units.filter((unit) => plain(unit.ref.name) === plain(name));
+    // Several factions have a unit of the same name.
+    const named = units.filter((unit) => plain(unit.ref.name) === plain(name) && isCalled(unit.faction, faction));
     return named.length === 1 ? { ...old, open: named[0].ref.key } : { ...old, q: name };
   }
-  const faction = params.get("faction");
-  const known = !faction || faction === noFaction || units.some((unit) => unit.faction?.key === faction);
-  return known ? undefined : old;
+  const isNew = !faction || faction === noFaction || units.some((unit) => unit.faction?.key === faction);
+  return isNew ? undefined : { ...old, faction: units.find((unit) => isCalled(unit.faction, faction))?.faction?.key };
 }
+
+/** Old addresses say "kin" for Kin of Sheredyn. */
+function isCalled(faction: Ref | undefined, oldName: string): boolean {
+  if (!oldName) return true;
+  const name = plain(faction?.name ?? "");
+  return name !== "" && (name.includes(plain(oldName)) || plain(oldName).includes(name));
+}
+
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
