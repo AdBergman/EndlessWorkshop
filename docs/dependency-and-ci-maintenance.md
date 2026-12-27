@@ -178,6 +178,9 @@ started from any other branch or tag fail before anything is built. To see what
 is live, check the commit of the latest successful Build & Deploy EWShop run.
 To undo a release, revert the change on `main` and release again.
 
+After a successful deploy the workflow deletes old images on the server. It keeps
+the running one and the 5 newest unused ones.
+
 ## Runtime Version Policy
 
 - Frontend tooling stays on Node 24 LTS. `.nvmrc` defines the exact local and

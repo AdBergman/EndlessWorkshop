@@ -295,6 +295,14 @@ jobs:
               docker rm \$BACKUP_CONTAINER || true
               echo "SEO output is persisted at \$HOST_SEO_DIR and mounted to \$CONTAINER_SEO_DIR."
               echo "✅ Deployment complete!"
+
+              # Every deploy leaves the previous image behind untagged. Keep the 5 newest of
+              # those and delete the rest, so they cannot fill the disk. Images in use are
+              # never deleted, and a failed cleanup does not fail the deploy.
+              echo "Removing old images..."
+              docker images -a -q --no-trunc --filter dangling=true | tail -n +6 | xargs -r docker rmi \
+                || echo "⚠️ Old image cleanup failed. The deploy itself succeeded."
+              df -h /
             else
               echo "❌ Failed to start new container."
               docker logs \$CONTAINER_NAME || true
