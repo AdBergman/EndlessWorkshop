@@ -1,22 +1,25 @@
-# Node / React
+# Databases never go into the image: it is published on Docker Hub
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite3
+**/*.db
+
+# Local data and build output
+local-imports
+generated-seo
+**/target
+**/.idea
+**/.DS_Store
+**/*.log
 frontend/node_modules
 frontend/dist
-frontend/.env
+frontend/.env*
 frontend/.vite
-frontend/.idea
-frontend/.DS_Store
-frontend/*.log
 
-# Maven / Java
-backend/target
-backend/.mvn
-backend/.idea
-backend/*.log
-backend/.DS_Store
-
-# General
+# Not needed to build
 .git
 .gitignore
 Dockerfile
-README.md
-ARCHITECTURE.md
+docs
+prototypes
+*.md

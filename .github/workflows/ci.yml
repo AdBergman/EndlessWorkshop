@@ -22,11 +22,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # The game data is private and site.sqlite holds visitors' builds.
+      - name: Refuse database files
+        run: |
+          if git ls-files | grep -iE '\.(sqlite3?|db)(-|$)'; then
+            echo "::error::Database files must not be committed."
+            exit 1
+          fi
+
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '26'
+          java-version: '25'
           cache: maven
 
       - name: Run backend tests

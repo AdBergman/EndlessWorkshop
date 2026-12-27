@@ -16,7 +16,7 @@ license for broad refactors.
 
 Authoritative backend runtime:
 
-- JDK 26.
+- JDK 25.
 - Spring Boot is managed from the root Maven parent.
 - Keep `pom.xml`, GitHub Actions Java setup, Docker build/runtime images,
   README, and dependency/CI docs aligned when the runtime changes.

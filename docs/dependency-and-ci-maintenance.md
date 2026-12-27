@@ -187,10 +187,10 @@ the running one and the 5 newest unused ones.
   GitHub Actions version; use `nvm install` / `nvm use` from the repository root.
 - Keep the Docker frontend build image aligned with `.nvmrc` when accepting a
   Node update. A Docker-only bot update needs this companion change.
-- Backend Java is JDK 26.
+- Backend Java is JDK 25.
 - Keep the root Maven `<java.version>`, GitHub Actions Java setup, Docker
   build/runtime images, README, and backend architecture guidance aligned to
-  JDK 26.
+  JDK 25.
 - Treat changes to the backend JDK, Spring Boot major/minor line, Maven build
   plugins, Docker base images, or deploy smoke as runtime-affecting changes.
 - For runtime-affecting changes, run the strongest reasonable Maven gate and a

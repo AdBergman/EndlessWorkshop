@@ -26,7 +26,7 @@ The project originated from a series of Spring Boot experiments and prototypes, 
 ## Tech stack
 
 ### Backend
-- JDK 26
+- JDK 25 (long-term support)
 - Spring Boot
 - PostgreSQL
 - JPA / Hibernate
@@ -272,8 +272,8 @@ Application available at: http://localhost:8080
 
 The Docker build uses a multi-stage setup:
 - Node 24 for building the React frontend
-- Maven + Temurin JDK 26 for building the Spring Boot JAR
-- Temurin JDK 26 runtime for execution
+- Maven + Temurin JDK 25 for building the Spring Boot JAR
+- Temurin JRE 25 for execution
 - Frontend assets copied into Spring Boot /static
 
 ---

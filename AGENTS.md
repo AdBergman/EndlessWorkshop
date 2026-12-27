@@ -1,200 +1,62 @@
 # AGENTS.md
 
-## Project Posture
+Rules for every coding agent and client; `CLAUDE.md` only imports this file.
 
-Prefer small, bounded changes that follow existing architecture. Do not perform broad refactors unless explicitly requested.
+## The site is being rebuilt on `main`
 
-For active project documentation, start with `docs/active/README.md`. Do not
-read all active docs by default; use its task-type table to select relevant
-docs.
+Since 2026-12-27 the site moves, page by page, from Postgres and JSON imports to two SQLite files: Atelier's game data
+export (read-only) and `site.sqlite` (saved builds only).
 
-## Any Coding Agent
+- **Read [docs/backend/rebuild-architecture.md](docs/backend/rebuild-architecture.md) first** for backend work. New code
+  follows it. Old code keeps its own rules until the page that replaces it is done.
+- **The look and behaviour** come from the Codex Lab prototype: `docs/active/codex-lab-roadmap.md`,
+  `docs/active/codex-lab-faction-entry.md` and `prototypes/codex-lab`. It replaces the older UI documents. Its sample data
+  is not a source of facts.
+- **Order:** database, backend, serving the frontend, then improving the look.
+- **Never invent a game fact.** A missing value is shown as missing, never as 0. A wrong or missing value is fixed in
+  Atelier, not worked around here.
+- **Old code goes in the same commit as its last user.**
+- **Must keep working:** saved builds and their share links, public addresses, search engine pages.
 
-These instructions apply to every coding client (Codex, Claude Code or another);
-`AGENTS.md` is the shared file and `CLAUDE.md` only imports it. "Agent" below
-means whichever client does the work. The `codex/*` branch prefix is the shared
-task-branch prefix for all agents, kept for continuity.
+The plan and the work list are kept outside this repository, because the game data is private.
 
-The standing cross-repository rules are in Atelier's
-[owner working rules](https://github.com/AdBergman/Atelier/blob/main/docs/OWNER-WORKING-RULES.md) and
-[agent client setup](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/AGENT-CLIENT-SETUP.md);
-its [changing agents](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/CHANGING-AGENTS.md)
-page says how any new agent finds the state and the next work.
-The site rebuild on Atelier's game data export is planned in
-[ew-data](https://github.com/AdBergman/ew-data); it starts only at that plan's step 2.
-That rebuild replaces today's DB Exporter imports with Atelier's export; until it
-starts, the DB Exporter docs and `docs/current-action-priorities.md` still
-describe the live site, and their dates are older than this plan.
+## Never commit
 
-## Agent Branch Workflow
+- Database files (`*.sqlite`, `*.db`), the game data export or extracts of it, database backups, server details, secrets.
+  CI refuses database files. Tests use a small made-up game file, written as SQL.
+- `local-imports/`: the old exporter files for local development.
 
-Startup rule for agent implementation work: before the first implementation
-edit, establish the current branch, understand the working-tree state, refresh
-`main`, and work from a fresh `codex/*` task branch created from that refreshed
-`main`, unless the user explicitly says this is a continuation of the same
-coherent task/PR branch.
+## Working on `main`
 
-Default startup procedure:
+The owner asked for this on 2026-12-27; it replaces the earlier branch-and-PR rule.
 
-1. Determine whether the request continues the same coherent task/PR already on
-   the current branch.
-2. If yes, remain on that task branch after checking the working tree.
-3. Otherwise, checkout `main`, fetch/pull the latest `main` when network access
-   is available, create a fresh `codex/*` task branch from that refreshed
-   `main`, and begin implementation only after that branch is active.
+- Work in small commits straight on `main`, each of them green, and push them. No pull request is needed.
+- Pull first. Leave work that is not yours alone: no reset, no history rewrite, no force push.
+- Two agents at the same time use separate worktrees and do not touch the same files.
+- **Pushing never releases.** `main` cannot be released until the rebuild is finished. An urgent fix for the live site goes
+  to the branch `live`, and only the owner starts a release.
 
-If unrelated local work prevents safely moving the current checkout to
-refreshed `main`, preserve it and use a separate worktree or report the blocker;
-do not discard, reset, overwrite, rebase, merge, cherry-pick, or rewrite another
-branch or workstream unless explicitly instructed.
+## Checks before a push
 
-Agent implementation work uses a dedicated `codex/*` task branch rather than
-directly on `main`. Task size, perceived risk level, solo-maintainer status, and
-lack of detected concurrent agents are not reasons for an agent to work directly on
-`main`. An agent does not need to infer whether other agents are running before
-creating a task branch. Human-maintainer direct-`main` work may still be
-reasonable when explicitly chosen by the maintainer. Keep this lightweight: this
-is task-branch development for a hobby project, not GitFlow.
+- Backend: `./mvnw -B test`.
+- Frontend, from `frontend/`: `npm test -- --run`, `npx tsc --noEmit --project tsconfig.json`, `npm run build`.
+  `npm run lint` is advisory.
+- A changed answer of the backend: check the frontend types and the code that reads it.
 
-Standard lifecycle for agent implementation work:
+Report what was run and what failed. No coverage target: a few tests that would catch a real mistake.
 
-```text
-task branch -> PR into main -> maintainer merge/closeout -> delete task branch
-```
+## Old code, until it is replaced
 
-Use simple branch names:
+- Do not refactor it in passing. Share links, routes and deep links, start-up order and tooltip timing are fragile there.
+- `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/java-code-style.md` and
+  `docs/frontend/frontend-architecture-guidelines.md` still describe it.
+- Local start-up imports run only in development profiles and must fail in `prod` and `staging`.
 
-- `codex/frontend-<task>` for frontend-focused work.
-- `codex/backend-<task>` for backend-focused work.
-- `codex/dependencies-<task>` for dependency, CI, Docker, runtime, or maintenance work.
-- `codex/<task>` for genuinely cross-cutting work.
+## Other documents
 
-Within one interactive agent session, continue using the same task branch when
-follow-up requests are part of the same coherent development effort. Do not
-branch from the task branch for each follow-up. Treat a new agent session as a
-new task branch unless the user explicitly says it is continuing an existing
-branch/PR. Start a fresh branch from refreshed `main` when the user begins a
-separate task or the work no longer belongs in the same reviewable PR.
-
-Stay within the requested task scope, avoid unrelated cleanup, and preserve
-unrelated local changes. If significant overlap or a dependency on another
-branch is discovered, report it instead of silently absorbing unrelated work.
-
-Branch work should not be left as an unreviewable limbo branch. When an agent
-finishes implementation work on a task branch, the normal handoff is to commit
-the coherent work, push the branch, and open a PR into `main`. If the agent cannot
-push or open the PR, report that clearly. Do not merge directly unless the
-maintainer explicitly asks for it, and do not amend, squash, or rewrite history
-unless the requested workflow permits it. Leave final PR review, branch
-integration, and merge ordering to the maintainer unless explicitly delegated.
-
-For EWShop GitHub auth/PR instability, follow the canonical host-authenticated
-`git`/`gh` path in `docs/dependency-and-ci-maintenance.md` before reporting PR
-creation blocked.
-
-## PR-First Handoff Standard
-
-For completed work that has been committed and pushed, the GitHub branch / PR is
-the authoritative code handoff. The final response should be a concise human
-engineering summary, not a data dump or repository snapshot.
-
-For routine pushed work, the final handoff is exactly: PR, Status, What Changed,
-Working Tree. Status describes the engineering work itself, such as work
-complete and ready for review, blocked by a concrete issue, or implementation
-incomplete. Add extra information only for exceptional failures or blockers that
-require maintainer action; do not report routine draft state or pending checks.
-
-Do not create a full-repository handoff zip merely because work is complete and
-pushed. For local-only evidence and supplemental package guidance, follow
-`docs/documentation-guidelines.md`.
-
-## Sequential Continuation Workstreams
-
-When the user explicitly authorizes sequential or continuous work, the work
-queue is dynamic rather than frozen at task start. If completing one story
-creates a new successor story that is sufficiently specified, unblocked, within
-the authorized domain, and safe to implement, that successor joins the current
-workstream automatically.
-
-Creating a successor story is not a valid stopping point when that story can
-reasonably be implemented now. Likewise, a blocker in one story should not stop
-unrelated actionable work inside the same authorized workstream.
-
-Before ending a sequential workstream, scan newly created docs, backlog items,
-TODOs, and follow-up notes. Classify each as one of:
-
-- completed;
-- externally blocked;
-- explicitly deferred;
-- out of scope;
-- unsafe to continue.
-
-Do not leave an actionable successor as "next work" without a concrete reason.
-This rule does not authorize unrelated scope expansion; continue only within the
-domain the user actually authorized.
-
-After a task branch is merged or otherwise closed, the expected cleanup is to
-delete the task branch locally and remotely. Branch deletion is part of
-maintainer-owned integration unless explicitly delegated; do not delete branches
-from another workstream without instruction.
-
-Separate Git worktrees are useful when the maintainer wants to run multiple task
-branches concurrently or when an agent must preserve unrelated local work while
-starting from refreshed `main`. Agents do not need to infer concurrency before
-using a task branch for implementation.
-
-## Backend/Frontend Contract Discipline
-
-- Frontend changes using backend DTO fields should verify frontend types/API client/store usage against backend response DTOs.
-- Backend API DTO changes should verify corresponding frontend type/client/store/rendering usage.
-- Do not deep-audit importer, DB, or Flyway layers unless explicitly requested, the API contract is ambiguous, or a contract mismatch is suspected.
-- For DB Exporter handoff, response, or follow-up work, read `docs/active/db-exporter-ewshop-handoff-ledger.md` first, check whether the issue was previously requested/answered/rejected/superseded/implemented, and update the ledger when new requests, responses, findings, or follow-ups are created.
-- For documentation cleanup, read and follow `docs/documentation-guidelines.md`; keep active docs short and archive completed handoffs under `docs/archive/`.
-- For backend Java changes, read and follow `docs/backend/backend-architecture-and-testing-guidelines.md` and `docs/backend/java-code-style.md`; do not duplicate those rules here.
-- For backend deploy/runtime smoke checks, read and follow `docs/backend/backend-deploy-smoke-checklist.md`.
-- For dependency, CI, or workflow changes, read and follow `docs/dependency-and-ci-maintenance.md`; document any required manual maintainer action there.
-
-## Local Import Fixtures
-
-- `local-imports/` is gitignored local-only data and must never be committed.
-- `local-imports/` is development-only. Production data must be populated
-  through Admin Import Web UI/API imports, not local startup fixtures.
-- Put raw supported exports in `local-imports/exports/`; startup imports currently support `districts`, `improvements`, `units`, `factions`, `heroes`, `skills`, `tech`, and `quest_explorer`.
-- Put codex exports in `local-imports/codex/`; codex exports use the generic `exportKind` plus `entries[]` contract and do not require a fixed kind allow-list.
-- Startup imports run only for `dev`, `local`, `ai`, or `codex` profiles when `ewshop.local-import.enabled=true`.
-- If `prod` or `staging` is active, local startup import must fail fast rather than populate deployed data from `local-imports/`.
-- Unsupported raw exporter files, such as battle abilities, battle skills, and descriptor evaluations, may coexist locally and are skipped with a log message.
-- Any frontend feature depending on a rich API must have a production Admin
-  Import path before release. Before prod-ready, verify the rich APIs used by
-  the frontend are populated in the target environment.
-
-## High-Risk Systems
-
-Do not casually refactor:
-- share hydration
-- route/deep-link hydration
-- startup lifecycle ordering
-- tooltip timing
-- GameDataProvider/App orchestration timing
-
-These systems are intentionally stable and require bounded, explicit migrations.
-
-## Frontend Architecture Rules
-
-- Keep `GameDataProvider` orchestration-only.
-- Keep interactive/domain state store-native.
-- Preserve existing route behavior, query params, and deep-link semantics.
-- Prefer existing stores, selectors, helpers, and tests over new abstractions.
-- Follow the detailed React/TypeScript boundaries in `docs/frontend/frontend-architecture-guidelines.md` for page files, feature modules, view-model helpers, hooks, Zustand ownership, CSS, tests, and behavior-preserving extraction.
-- Keep frontend test specs reviewable: extract large fixtures/payload builders once a spec approaches ~1000 LOC, and split page/component integration specs by user-facing behavior area.
-
-## Verification
-
-For frontend changes, run from `frontend/`:
-- `npm test -- --run`
-- `npx tsc --noEmit --project tsconfig.json`
-- `npm run build`
-
-Frontend ESLint is currently an advisory baseline. Run `npm run lint` for frontend review work and evaluate warnings pragmatically before changing code.
-
-For backend/API contract changes, run the relevant Maven tests.
+- `docs/active/README.md`: the index of older documents, by task. Do not read them all.
+- `docs/dependency-and-ci-maintenance.md`: dependencies, CI and GitHub access.
+- `docs/documentation-guidelines.md`: how documents are kept.
+- The owner's rules across repositories are in Atelier's
+  [owner working rules](https://github.com/AdBergman/Atelier/blob/main/docs/OWNER-WORKING-RULES.md); the data side of the
+  rebuild is in [ew-data](https://github.com/AdBergman/ew-data).

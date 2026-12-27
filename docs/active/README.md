@@ -1,5 +1,8 @@
 # Active Documentation Index
 
+> **The site is being rebuilt since 2026-12-27.** Start with `AGENTS.md` and `docs/backend/rebuild-architecture.md`; the look comes from the
+> [Codex Lab roadmap](codex-lab-roadmap.md). The documents below describe the site that is being replaced.
+
 Current as of 2026-08-28.
 
 ## Purpose

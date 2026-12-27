@@ -1,8 +1,9 @@
 name: Build & Deploy EWShop
 
-# Releases are manual: merging to main does not deploy. Start one from
-# Actions > Build & Deploy EWShop > Run workflow, or:
-#   gh workflow run deploy.yml --ref main
+# main is being rebuilt on SQLite and cannot be released yet. Urgent fixes go to
+# the branch live, and are released from there:
+#   gh workflow run deploy.yml --ref live
+# Pushing never deploys.
 on:
   workflow_dispatch:
 
@@ -18,10 +19,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Require main
-        if: github.ref != 'refs/heads/main'
+      - name: Require live
+        if: github.ref != 'refs/heads/live'
         run: |
-          echo "::error::Releases run only from main, not $GITHUB_REF_NAME."
+          echo "::error::Releases run from live until the rebuild on main is finished, not from $GITHUB_REF_NAME."
           exit 1
 
       - name: Checkout code
@@ -31,7 +32,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '26'
+          java-version: '25'
           cache: maven
 
       - name: Run backend tests
