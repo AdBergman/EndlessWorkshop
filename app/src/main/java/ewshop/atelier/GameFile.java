@@ -2,10 +2,13 @@ package ewshop.atelier;
 
 import ewshop.core.GameData;
 import ewshop.core.GameVersion;
+import ewshop.core.Things;
+import ewshop.core.Units;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Map;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
@@ -29,11 +32,23 @@ public final class GameFile {
         }
     }
 
-    private static GameData read(JdbcClient export) {
-        return new GameData(new GameVersion(manifest(export, "game.version").split("\\+")[0], manifest(export, "contentHash")));
+    private static GameData read(JdbcClient database) {
+        var bad = new BadRecords();
+        var export = new Export(database, bad);
+        Map<String, Token> tokens = Token.read(export);
+        var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
+        var texts = new RichText(tokens, catalogue.byKey());
+        var factions = new Factions(export, catalogue);
+        Things things = new ThingReader(catalogue, texts, factions, new EffectReader(export, texts), bad).read();
+        Units units = new UnitReader(export, catalogue, texts, factions).read(things);
+        return new GameData(version(export), things, units, bad.all());
     }
 
-    private static String manifest(JdbcClient export, String name) {
+    private static GameVersion version(Export export) {
+        return new GameVersion(manifest(export, "game.version").split("\\+")[0], manifest(export, "contentHash"));
+    }
+
+    private static String manifest(Export export, String name) {
         return export.sql("SELECT value FROM manifest WHERE name = :name").param("name", name).query(String.class).single();
     }
 }

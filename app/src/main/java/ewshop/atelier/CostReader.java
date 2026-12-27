@@ -1,0 +1,91 @@
+package ewshop.atelier;
+
+import ewshop.core.Cost;
+import ewshop.core.Cost.Purpose;
+import ewshop.core.Ref;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
+
+/** Prices. The export has them in four fields: Industry, Industry by Era, what is paid at once, and resources. A cost of 0 or -1 means none. */
+final class CostReader {
+    private static final String INDUSTRY = "GameIndustry";
+    private static final Map<String, String> PAID_AT_ONCE = Map.of(
+            "MoneyInstantCostDefinition", "GameDust",
+            "InfluenceInstantCostDefinition", "GameInfluence");
+
+    private record EraPrices(List<EraPrice> prices) {}
+
+    private record EraPrice(int fromEra, int price) {}
+
+    /** @param words a number, or a rule such as "40 + 10 × Lamp Posts"; without them the value counts */
+    private record Production(@Nullable Integer value, @Nullable String words) {}
+
+    /** @param words the amount or the rule with its currency: "300 Copper", or "Copper: 40 + 10 × Lamp Posts" */
+    private record Instant(String field, int constant, @Nullable String words) {}
+
+    private record Resource(BigDecimal amount) {}
+
+    private final Catalogue catalogue;
+    private final Map<String, EraPrices> byEra;
+    private final Map<String, Production> production;
+    private final Map<String, Instant[]> instant;
+    private final Map<String, Resource[]> resources;
+    private final Map<String, Map<String, String>> resourceLinks;
+
+    CostReader(Export export, Catalogue catalogue) {
+        this.catalogue = catalogue;
+        byEra = export.field("unitEraCosts", EraPrices.class);
+        production = export.field("productionCost", Production.class);
+        instant = export.field("instantCosts", Instant[].class);
+        resources = export.field("resourceCosts", Resource[].class);
+        resourceLinks = export.links("resourceCosts");
+    }
+
+    /** @param firstEra the Era in which the thing can first be had, or 0 */
+    List<Cost> of(String path, Purpose purpose, int firstEra) {
+        var costs = new ArrayList<Cost>();
+        if (purpose != Purpose.UPGRADE) { // the file can have an Industry price for it, but a City never builds an evolved unit
+            costs.addAll(Cost.from(firstEra, industry(path, purpose)));
+        }
+        for (Instant cost : instant.getOrDefault(path, new Instant[0])) {
+            if (cost.words != null || cost.constant > 0) {
+                String price = cost.words != null ? withoutCurrency(cost.words) : String.valueOf(cost.constant);
+                costs.add(cost(purpose, price, catalogue.withKey(PAID_AT_ONCE.get(cost.field))));
+            }
+        }
+        Resource[] paid = resources.getOrDefault(path, new Resource[0]);
+        for (int index = 0; index < paid.length; index++) {
+            String resource = resourceLinks.get(path).get("$[" + index + "].resource");
+            costs.add(Cost.of(purpose, paid[index].amount.intValueExact(), catalogue.at(resource).orElseThrow()));
+        }
+        return costs;
+    }
+
+    private List<Cost> industry(String path, Purpose purpose) {
+        Ref industry = catalogue.withKey(INDUSTRY);
+        if (byEra.containsKey(path)) {
+            return byEra.get(path).prices.stream()
+                    .map(price -> new Cost(purpose, Optional.of(price.price), Optional.empty(), industry, Optional.of(price.fromEra))).toList();
+        }
+        Production cost = production.get(path);
+        if (cost == null || cost.value != null && cost.value <= 0) {
+            return List.of();
+        }
+        return List.of(cost(purpose, cost.words != null ? cost.words : cost.value.toString(), industry));
+    }
+
+    private static Cost cost(Purpose purpose, String price, Ref currency) {
+        return price.matches("\\d+")
+                ? Cost.of(purpose, Integer.parseInt(price), currency)
+                : new Cost(purpose, Optional.empty(), Optional.of(price), currency, Optional.empty());
+    }
+
+    private static String withoutCurrency(String words) {
+        return words.matches("\\d+ \\p{L}+") ? words.split(" ")[0] : words.replaceFirst("^\\p{L}+: ", "");
+    }
+}

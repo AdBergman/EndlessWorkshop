@@ -11,7 +11,16 @@ spring:
       - classpath:db/migration/common
       - classpath:db/migration/dev
 
+seo:
+  output-dir: target/test-data/generated
+
 ewshop:
   site-data-file: target/test-data/site-${random.uuid}.sqlite
   local-import:
     enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info # as in production

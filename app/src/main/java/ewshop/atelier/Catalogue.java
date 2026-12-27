@@ -1,0 +1,144 @@
+package ewshop.atelier;
+
+import static java.util.stream.Collectors.toMap;
+
+import ewshop.core.Kind;
+import ewshop.core.Ref;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Decides what has a page, and what is also listed and searched. The export holds 30,000 records; most of them are the inside of the
+ * game. Atelier marks them, and this is the one place that reads those marks.
+ */
+final class Catalogue {
+    /**
+     * A page: public, with a finished name, not from an archive and really used by the game. Listed: a player can also meet it or get it.
+     * A quest has its own title in questFlow; what has no questFlow is only a chapter of one.
+     */
+    private static final String NAMED = """
+            WITH named AS (
+                SELECT path, category, key, kind, title, description FROM names
+                WHERE visibility = 'public' AND kind NOT IN ('presentation', 'quest')
+                  AND category NOT LIKE '%Archives%' AND category NOT LIKE 'Deprecated%'
+                UNION ALL
+                SELECT quest.path, quest.category, quest.key, 'quest', coalesce(texts.text, names.title), names.description
+                FROM derived_fields quest
+                JOIN derived_fields seen ON seen.path = quest.path AND seen.field = 'visibility' AND seen.value ->> '$.visibility' = 'public'
+                LEFT JOIN texts ON texts.text_key = quest.value ->> '$.title' AND texts.ordinal = 0
+                LEFT JOIN names ON names.path = quest.path
+                WHERE quest.field = 'questFlow')
+            SELECT named.*, lore.text AS lore, NOT EXISTS (
+                SELECT 1 FROM derived_fields mark WHERE mark.path = named.path AND CASE mark.field
+                    WHEN 'visibility' THEN mark.value ->> '$.notListed'
+                    WHEN 'sources' THEN mark.value ->> '$.state' = 'notFound'
+                    WHEN 'councilorSources' THEN mark.value ->> '$.state' = 'notFound'
+                    WHEN 'questStartReasons' THEN mark.value ->> '$.reachable' = 'no'
+                    WHEN 'skillUse' THEN mark.value ->> '$.usesPerBattle' IS NULL AND json_array_length(mark.value, '$.attackOf') = 0
+                    END) AS listed
+            FROM named
+            JOIN derived_fields shown ON shown.path = named.path AND shown.field = 'displayText'
+            LEFT JOIN texts lore ON lore.text_key = shown.value ->> '$.lore' AND lore.ordinal = 0 AND lore.unfinished = 0
+            WHERE title IS NOT NULL AND NOT EXISTS (
+                SELECT 1 FROM derived_fields mark WHERE mark.path = named.path AND CASE mark.field
+                    WHEN 'visibility' THEN mark.value ->> '$.unfinished' LIKE '%"title"%'
+                    WHEN 'eraEffect' THEN NOT mark.value ->> '$.used'
+                    WHEN 'abilityParts' THEN NOT mark.value ->> '$.named'
+                    END)
+            """;
+
+    /** The game splits some abilities. A part has a name of its own, but a list shows the ability it belongs to. */
+    private static final String PARTS = """
+            SELECT part.path AS part, whole.value ->> '$.path' AS whole
+            FROM derived_fields part, json_each(part.value, '$.partOf') whole
+            WHERE part.field = 'abilityParts'
+            UNION
+            SELECT to_path, from_path FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND json_pointer LIKE '%BattleSkillReference%'
+            """;
+
+    /** The game's own explanations of its words, which texts link to. */
+    private static final String TERMS = """
+            SELECT title.from_path AS path, title.from_category AS category, title.from_key AS key, 'term' AS kind,
+                   name.text AS title, explanation.text AS description, NULL AS lore, 1 AS listed
+            FROM edges title
+            JOIN texts name ON name.text_key = title.to_key AND name.ordinal = 0 AND name.unfinished = 0
+            LEFT JOIN edges description ON description.from_path = title.from_path AND description.proof = 'proven'
+                AND description.json_pointer = '/references/RefIds/0/data/Description'
+            LEFT JOIN texts explanation ON explanation.text_key = description.to_key AND explanation.ordinal = 0 AND explanation.unfinished = 0
+            WHERE title.from_category IN ('StaticDataTooltipDefinition_Game', 'StaticDataTooltipDefinition_Battle')
+              AND title.json_pointer = '/references/RefIds/0/data/Title' AND title.proof = 'proven'
+            """;
+
+    /** Something with a page. Its texts are still the game's own, with their markup. */
+    record Entry(String path, Ref ref, boolean listed, @Nullable String description, @Nullable String lore) {}
+
+    private record Named(String path, String category, String key, String kind, String title, @Nullable String description,
+                         @Nullable String lore, boolean listed) {}
+
+    private record Part(String part, String whole) {}
+
+    private final Map<String, Entry> byPath = new LinkedHashMap<>();
+    private final Map<String, Ref> byKey;
+
+    Catalogue(Export export, RichText names) {
+        export.needs("visibility", "displayText", "recordKind", "questFlow", "eraEffect", "abilityParts", "sources", "councilorSources",
+                "questStartReasons", "skillUse");
+        for (String sql : List.of(NAMED, TERMS)) {
+            export.sql(sql).query(Named.class).stream().forEach(named -> kindOf(named).ifPresent(kind ->
+                    names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name)))));
+        }
+        export.sql(PARTS).query(Part.class).stream().filter(this::isPartOfAnAbility)
+                .forEach(part -> byPath.computeIfPresent(part.part, (_, entry) -> notListed(entry)));
+        byKey = byPath.values().stream().map(Entry::ref).collect(toMap(Ref::key, Function.identity(), (first, _) -> first));
+    }
+
+    private void add(Named named, Ref ref) {
+        byPath.put(named.path, new Entry(named.path, ref, named.listed, named.description, named.lore));
+    }
+
+    private static Entry notListed(Entry entry) {
+        return new Entry(entry.path, entry.ref, false, entry.description, entry.lore);
+    }
+
+    Collection<Entry> all() {
+        return byPath.values();
+    }
+
+    Optional<Ref> at(@Nullable String path) {
+        return Optional.ofNullable(byPath.get(path)).map(Entry::ref);
+    }
+
+    Optional<Ref> listedAt(String path) {
+        return Optional.ofNullable(byPath.get(path)).filter(Entry::listed).map(Entry::ref);
+    }
+
+    /** For what a reader cannot do without, such as the currency of a price. */
+    Ref withKey(String key) {
+        return Optional.ofNullable(byKey.get(key)).orElseThrow(() -> new IllegalStateException("There is no page for " + key));
+    }
+
+    Map<String, Ref> byKey() {
+        return byKey;
+    }
+
+    private boolean isPartOfAnAbility(Part part) {
+        return !part.whole.equals(part.part) && at(part.whole).filter(whole -> whole.kind() == Kind.ABILITY).isPresent();
+    }
+
+    /** Three kinds have no word of their own in the export. Whatever else it calls "other" is the inside of the game. */
+    private static Optional<Kind> kindOf(Named named) {
+        return switch (named.category) {
+            case "FactionDefinition" -> Optional.of(Kind.MAJOR_FACTION);
+            case "UnitClass_BaseClass", "UnitClass_BaseClass_Hero" -> Optional.of(Kind.UNIT_CLASS);
+            case "ExoticResourcesDefinition" -> Optional.of(Kind.RESOURCE);
+            default -> Arrays.stream(Kind.values()).filter(kind -> kind.toString().equals(named.kind)).findFirst();
+        };
+    }
+}

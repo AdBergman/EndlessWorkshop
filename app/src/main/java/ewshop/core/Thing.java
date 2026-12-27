@@ -1,0 +1,12 @@
+package ewshop.core;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * What a tooltip or a search needs of anything that has a page.
+ *
+ * @param listed a player can meet it or get it. The rest keeps its page, but is left out of lists and the search
+ * @param text   what the game says about it; the empty Optional means nothing
+ */
+public record Thing(Ref ref, boolean listed, Optional<Ref> faction, Optional<List<Piece>> text, List<EffectLine> effects) {}

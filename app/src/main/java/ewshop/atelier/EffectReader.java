@@ -1,0 +1,151 @@
+package ewshop.atelier;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
+
+import ewshop.core.EffectLine;
+import ewshop.core.Kind;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
+
+/** What a thing does, in the game's own lines. They stand on the thing, on its tooltip, or on the nameless effects it applies and gives. */
+final class EffectReader {
+    private static final String TOOLTIPS = """
+            SELECT path, value ->> '$.mapper' AS target FROM derived_fields
+            WHERE field = 'displayText' AND value ->> '$.mapper' IS NOT NULL
+            """;
+
+    /** Items keep their effects in the serialized part of the record; for other kinds that part holds what they open. */
+    private static final String APPLIED = """
+            SELECT path, target FROM (
+                SELECT id, from_path AS path, from_category AS category, to_path AS target,
+                       substr(json_pointer, 2, instr(substr(json_pointer, 2), '/') - 1) AS place
+                FROM edges WHERE proof = 'proven' AND to_path IS NOT NULL)
+            WHERE place IN ('BoosterEffect', 'CostModifier', 'CostModifierOnSettlement', 'CostModifierReferences',
+                            'CostModifiers', 'CouncilAppointmentCostModifiers', 'CouncilAppointmentDescriptors', 'Descriptor',
+                            'DescriptorReferences', 'Descriptors', 'EffectDescritorReferences', 'ExploitationDescriptorReferences',
+                            'OwnDescriptorReferences', 'OwnSynergyReferences', 'SettlementWideSynergyReferences', 'WorkerDescriptors')
+               OR place = 'serializationData' AND category IN (SELECT category FROM derived_fields
+                    WHERE field = 'recordKind' AND value ->> '$.kind' = 'equipment')
+            ORDER BY path, id
+            """;
+
+    /** What an ability does in battle. Its record also names what its conditions ask for, and effects that never happen in the game. */
+    private static final String IN_BATTLE = """
+            SELECT ability.path, link.to_path AS target
+            FROM derived_fields kind
+            JOIN derived_fields ability ON ability.path = kind.path AND ability.field = 'battleEffects'
+            JOIN json_each(ability.value, '$.groups') part
+            JOIN json_each(part.value, '$.effects') effect
+            JOIN derived_links link ON link.path = ability.path AND link.field = 'battleEffects'
+                AND link.place LIKE '$.groups[' || part.key || '].effects[' || effect.key || '].records[%'
+            WHERE kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'ability' AND part.value ->> '$.never' IS NULL
+            ORDER BY ability.path, part.key, effect.key, link.place
+            """;
+
+    /** What a thing gives once it is had. A step of a population or a gauge is left out: it needs its threshold beside it. */
+    private static final String GIVEN = """
+            SELECT gives.path, coalesce(texts.text, effect.value ->> '$.sentence') AS text, link.to_path AS target
+            FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
+            LEFT JOIN texts ON texts.text_key = effect.value ->> '$.textKey' AND texts.ordinal = 0 AND texts.unfinished = 0
+            LEFT JOIN derived_links link ON link.path = gives.path AND link.field = 'gives'
+                AND link.place LIKE '$[' || list.key || '].effects[' || effect.key || '].records[%'
+            WHERE gives.field = 'gives' AND list.value ->> '$.step' IS NULL AND effect.value ->> '$.shown' IS NOT 0
+            ORDER BY gives.path, list.key, effect.key, link.place
+            """;
+
+    /** The game sorts units by these, with numbers up to a million. It does not hide them; the site does. */
+    private static final Set<String> WHO_LEADS_AN_ARMY = Set.of("LandLeaderPriority", "NavalLeaderPriority", "LeaderPriority");
+
+    /** The game's tooltip of a population leaves out what it eats. Anywhere else such a line is an effect like any other. */
+    private static final Set<String> WHAT_A_POPULATION_EATS = Set.of("PopulationFoodConsumption", "PopulationMoneyConsumption");
+    private static final String UNDER_THE_LINE_BEFORE = "[DoubleArrow]";
+
+    /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
+    private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
+    private static final String WRITTEN_BY_ATELIER = "propertyEffect";
+
+    private record Link(String path, String target) {}
+
+    private record Given(String path, @Nullable String text, @Nullable String target) {}
+
+    private record Line(String kind, String key, String state, @Nullable String text, @Nullable String words, @Nullable String shownIn) {}
+
+    private final RichText texts;
+    private final Map<String, Line[]> lines;
+    private final Map<String, String> tooltips;
+    private final Map<String, List<String>> applied;
+    private final Map<String, List<Given>> given;
+
+    EffectReader(Export export, RichText texts) {
+        export.needs("gives", "battleEffects");
+        this.texts = texts;
+        lines = export.field("tooltipLines", Line[].class);
+        tooltips = export.sql(TOOLTIPS).query(Link.class).stream().collect(toMap(Link::path, Link::target));
+        applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Link.class).list().stream())
+                .collect(groupingBy(Link::path, mapping(Link::target, toList())));
+        given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
+    }
+
+    /** @return nothing for a hero: the lines there are the numbers that a sum starts from, not what the hero has or does */
+    List<EffectLine> of(String path, Kind kind) {
+        if (kind == Kind.HERO) {
+            return List.of();
+        }
+        Set<String> hidden = kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of();
+        return Stream.of(linesAt(tooltips.get(path), hidden), linesAt(path, hidden), linesOfItsEffects(path, hidden))
+                .filter(found -> !found.isEmpty()).findFirst().orElse(List.of());
+    }
+
+    private List<EffectLine> linesOfItsEffects(String path, Set<String> hidden) {
+        Stream<EffectLine> fromApplied = applied.getOrDefault(path, List.of()).stream().flatMap(effect -> linesAt(effect, hidden).stream());
+        Stream<EffectLine> fromGiven = given.getOrDefault(path, List.of()).stream()
+                .flatMap(gift -> (gift.text == null ? linesAt(gift.target, hidden) : split(gift.text)).stream());
+        return Stream.concat(fromApplied, fromGiven).distinct().toList();
+    }
+
+    private List<EffectLine> linesAt(@Nullable String path, Set<String> hidden) {
+        var shown = new ArrayList<EffectLine>();
+        for (Line line : lines.getOrDefault(path, new Line[0])) {
+            if (isShown(line) && !hidden.contains(line.key)) {
+                List<EffectLine> written = split(line.words != null ? line.words : line.text);
+                if (!line.kind.equals(WRITTEN_BY_ATELIER) || written.stream().noneMatch(EffectReader::hasNameFromInsideTheGame)) {
+                    shown.addAll(written);
+                }
+            }
+        }
+        return withoutLooseEnds(shown);
+    }
+
+    /** Where a line was left out, no heading may stay without its lines, and no line may stay under a heading that is gone. */
+    private static List<EffectLine> withoutLooseEnds(List<EffectLine> shown) {
+        List<EffectLine> lines = new ArrayList<>(EffectLine.withoutHeadingAtTheEnd(shown));
+        if (!lines.isEmpty() && lines.getFirst().under()) {
+            lines.addFirst(new EffectLine(lines.removeFirst().text(), false));
+        }
+        return lines;
+    }
+
+    /** A line of game setup can differ from what happens in play. The condition of a synergy stands in its effect as well. */
+    private static boolean isShown(Line line) {
+        boolean ready = line.words != null || line.state.equals("rendered") || line.state.equals("rule");
+        return ready && line.shownIn == null && !line.kind.equals("synergyCondition") && !WHO_LEADS_AN_ARMY.contains(line.key);
+    }
+
+    private static boolean hasNameFromInsideTheGame(EffectLine line) {
+        return line.text().stream().flatMap(piece -> piece.text().stream()).anyMatch(NAME_FROM_INSIDE_THE_GAME.asPredicate());
+    }
+
+    private List<EffectLine> split(@Nullable String text) {
+        return text == null ? List.of() : text.lines()
+                .flatMap(line -> texts.read(line).stream().map(pieces -> new EffectLine(pieces, line.startsWith(UNDER_THE_LINE_BEFORE))))
+                .toList();
+    }
+}

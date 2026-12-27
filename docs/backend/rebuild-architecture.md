@@ -35,7 +35,9 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 4. A game rule is written once, in the core, and tested without a database. Similar shapes may repeat.
 5. **"Not known" and "none" are two different things,** and neither is ever 0. See "The answers" below.
 6. A key is compared, never read: no meaning is taken from its letters.
-7. One bad record is left out, logged and counted. A missing file or table stops the start with a clear message.
+7. **New data never stops the site.** One bad record is left out, logged and counted. So is a whole field that has nothing to
+   read, as an error, because Atelier has probably renamed it. `/api/game/info` tells how much is left out, and a release
+   looks at it. Only a missing file or table stops the start.
 8. Records, constructor injection, methods under 30 lines. Names before comments; a comment says why. No JPA. Of Lombok only
    `@Builder`, on records with many parts, so that a reader names every part it fills.
 9. Do not catch what you cannot repair. One handler turns errors into `ProblemDetail`; an unexpected error is a 500
@@ -69,9 +71,12 @@ without a page of its own is a plain name.
 
 A check walks through everything that was read and reports a null where the record does not allow one.
 
-**Version.** Every answer under `/api/game` carries `X-Site-Version`, made from the export's content hash and the time of our
-build. The page adds it to its requests as `?v=`. An answer to the current version may be kept for a year; everything else
-is `no-store`. An answer of another version than the page is not drawn: the page offers to reload.
+**Version.** Every answer under `/api/game` carries `X-Site-Version`, made from the game version, the export's content hash and the time
+of our build. The page has it as `<html data-version>` and adds it to its requests as `?v=`. An answer to the current version may be
+kept for a year; everything else is `no-store`, errors included. An answer of another version than the page is not drawn: the
+page offers to reload. The page itself is `no-cache`: the browser asks every time and gets a 304 while nothing has changed. That
+question is answered from the content, never from the date of the file, or new game data would leave browsers with an old version.
+A proxy in front, such as Cloudflare, must keep the query string in its key.
 
 **Contract test.** For each answer, a backend test writes the answer for the invented game file to
 `frontend/src/game/answers/*.ts` as a typed constant. TypeScript then fails when the types and the answer differ, and the

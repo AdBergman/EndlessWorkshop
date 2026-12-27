@@ -13,6 +13,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class Jackson2UsageInventoryTest {
     private static final String JACKSON2_PACKAGE = "com.fasterxml" + ".jackson";
+    /** Jackson 3 kept the package of its annotations; Jackson 2 is everything else in there. */
+    private static final String JACKSON3_ANNOTATIONS = JACKSON2_PACKAGE + ".annotation.";
     private static final String JACKSON2_BRIDGE_ARTIFACT = "spring-boot-" + "jackson2";
 
     @Test
@@ -61,7 +63,7 @@ class Jackson2UsageInventoryTest {
             for (Path javaFile : javaFiles) {
                 List<String> lines = Files.readAllLines(javaFile);
                 for (int index = 0; index < lines.size(); index++) {
-                    if (lines.get(index).contains(JACKSON2_PACKAGE)) {
+                    if (lines.get(index).replace(JACKSON3_ANNOTATIONS, "").contains(JACKSON2_PACKAGE)) {
                         usages.add(new Usage(module, javaFile, index + 1, kind(javaFile), category(javaFile)));
                     }
                 }

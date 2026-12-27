@@ -12,7 +12,7 @@ class InfoControllerTest {
     @Autowired MockMvcTester site;
 
     @Test
-    void tellsTheGameVersionOfTheData() {
-        assertThat(site.get().uri("/api/game/info")).hasStatusOk().bodyJson().isStrictlyEqualTo("{\"gameVersion\": \"9.9.1\"}");
+    void tellsTheGameVersionAndHowMuchOfTheDataIsMissing() {
+        assertThat(site.get().uri("/api/game/info")).hasStatusOk().bodyJson().isStrictlyEqualTo("{\"gameVersion\": \"9.9.1\", \"leftOut\": 0}");
     }
 }

@@ -1,0 +1,55 @@
+package ewshop.platform;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import ewshop.core.EffectLine;
+import ewshop.core.Piece;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.accept.ContentNegotiationStrategy;
+import org.springframework.web.accept.HeaderContentNegotiationStrategy;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/**
+ * How an answer says "not known" and "none": a null is written, an empty Optional is left out. The old answers hold no Optional, so
+ * nothing changes for them.
+ */
+@Configuration
+class AnswerFormat implements WebMvcConfigurer {
+
+    /**
+     * The new addresses answer in JSON, whatever a visitor asks for: a library on our classpath can also write YAML, and a browser or a
+     * cache may keep an answer for a year. The old addresses still look at what is asked for.
+     */
+    @Override
+    public void configureContentNegotiation(ContentNegotiationConfigurer formats) {
+        var asked = new HeaderContentNegotiationStrategy();
+        formats.strategies(List.of(request -> isNew(request) ? ContentNegotiationStrategy.MEDIA_TYPE_ALL_LIST : asked.resolveMediaTypes(request)));
+    }
+
+    private static boolean isNew(NativeWebRequest request) {
+        String address = request.getNativeRequest(HttpServletRequest.class).getRequestURI();
+        return address.startsWith("/api/game/") || address.startsWith("/api/builds");
+    }
+
+    @Bean
+    JsonMapperBuilderCustomizer emptyOptionalsAreLeftOut() {
+        return json -> json
+                .withConfigOverride(Optional.class, optional -> optional.setInclude(JsonInclude.Value.construct(Include.NON_ABSENT, Include.ALWAYS)))
+                .addMixIn(Piece.class, OnlyWhenTrue.class)
+                .addMixIn(EffectLine.class, OnlyWhenTrue.class);
+    }
+
+    /** Texts are most of an answer, and few pieces are bold. */
+    private interface OnlyWhenTrue {
+        @JsonInclude(Include.NON_DEFAULT) boolean bold();
+        @JsonInclude(Include.NON_DEFAULT) boolean italic();
+        @JsonInclude(Include.NON_DEFAULT) boolean under();
+    }
+}

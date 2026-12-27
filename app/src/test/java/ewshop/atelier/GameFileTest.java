@@ -3,14 +3,22 @@ package ewshop.atelier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import ewshop.core.GameData;
 import ewshop.testing.TestGameFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 class GameFileTest {
+    private final Path file = TestGameFile.create();
     @TempDir Path folder;
 
     @Test
@@ -28,9 +36,80 @@ class GameFileTest {
         assertThatThrownBy(() -> GameFile.read(other)).hasMessageContaining("not a game data file");
     }
 
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(quoteCharacter = '`', value = {
+            "combatStats, `[{\"property\": \"HealthPoints\", \"value\": 9}]`",
+            "attackRange, `{\"hexes\": 6}`",
+            "unitEraCosts, `{\"prices\": [{\"fromEra\": 3, \"price\": 180.5}]}`"
+    })
+    void aRecordWithABadNumberIsLeftOutAndNeverGetsAnother(String field, String value) {
+        change("UPDATE derived_fields SET value = ? WHERE key = 'Unit_Heron' AND field = ?", value, field);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Unit_Heron", field.equals("combatStats") ? "DamageMin" : field);
+        assertThat(unitsOf(game)).containsExactly("Beacon", "Drifter", "Lighthouse", "Spark");
+    }
+
+    @Test
+    void aThingWithTwoOwnersIsLeftOut() {
+        change("INSERT INTO derived_fields (path, field, value) VALUES (?, 'factionGate', ?)",
+                "UnitDefinition_Reed/Unit_Heron.json", "{\"factions\": {\"Faction_Lantern\": true, \"Faction_Reed\": false}}");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Unit_Heron", "Faction_Lantern", "Faction_Reed");
+        assertThat(unitsOf(game)).doesNotContain("Heron");
+        assertThat(game.things().find("Unit_Heron")).isEmpty();
+    }
+
+    @Test
+    void aBrokenAbilityDoesNotStopTheStart() {
+        change("UPDATE derived_fields SET value = '{}' WHERE path = 'UnitAbility/Ability_Kindle.json' AND field = 'tooltipLines'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Ability_Kindle", "tooltipLines");
+        assertThat(unitsOf(game)).contains("Spark");
+    }
+
+    @Test
+    void anIconThatNobodyHasDecidedAboutIsReported() {
+        change("UPDATE tokens SET print = 'unknown' WHERE token = 'Flame'");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("[Flame]");
+    }
+
+    /** Every field of the invented file is there because a reader needs it. */
+    @ParameterizedTest
+    @MethodSource("fields")
+    void aRenamedFieldIsReportedAndDoesNotStopTheStart(String field) {
+        change("UPDATE derived_fields SET field = 'renamed' WHERE field = ?", field);
+        change("UPDATE derived_links SET field = 'renamed' WHERE field = ?", field);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("in the field " + field));
+    }
+
+    static List<String> fields() {
+        return database(TestGameFile.create()).sql("SELECT field FROM derived_fields UNION SELECT field FROM derived_links").query(String.class).list();
+    }
+
+    private void change(String sql, Object... values) {
+        database(file).sql(sql).params(values).update();
+    }
+
+    private static JdbcClient database(Path file) {
+        return JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + file));
+    }
+
+    private static List<String> unitsOf(GameData game) {
+        return game.units().units().stream().map(unit -> unit.ref().name()).toList();
+    }
+
     @Test
     void readingLeavesTheFileAsItWas() throws IOException {
-        Path file = TestGameFile.create();
         byte[] before = Files.readAllBytes(file);
 
         GameFile.read(file);

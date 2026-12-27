@@ -1,0 +1,52 @@
+package ewshop.core;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * One way to get a thing.
+ *
+ * @param from      what gives it, if that has a page
+ * @param name      its name, if it has no page. Without both, the game has no name for it
+ * @param opens     what the way opens; empty when it gives the thing itself
+ * @param era       the first Era of this way; empty from the start, and for what does not come with an Era
+ * @param step      which step of a gauge or a population
+ * @param sometimes only in some versions of the quest
+ * @param onlyFor   the factions of the game this way works for; an empty list means all of them. Factions that players make are not counted
+ */
+public record Source(Way way, Optional<Ref> from, Optional<String> name, Optional<Opens> opens, Optional<Integer> era,
+                     Optional<Integer> step, boolean sometimes, List<Ref> onlyFor) {
+
+    public enum Way {
+        ABILITY,
+        ERA_EFFECT,
+        EVENT,
+        EVOLUTION,
+        GAUGE,
+        IMPROVEMENT,
+        MINOR_FACTION,
+        POPULATION,
+        QUEST,
+        /** A faction begins the game with it. */
+        STARTING_ARMY,
+        TECHNOLOGY,
+        TRAIT,
+        VICTORY_PATH,
+        WORLD_HERO;
+
+        @Override
+        public String toString() {
+            return CamelCase.of(this);
+        }
+    }
+
+    public enum Opens {
+        BUILD,
+        EVOLUTION;
+
+        @Override
+        public String toString() {
+            return CamelCase.of(this);
+        }
+    }
+}

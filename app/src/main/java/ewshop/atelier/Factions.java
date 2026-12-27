@@ -1,0 +1,47 @@
+package ewshop.atelier;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toList;
+
+import ewshop.core.Ref;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** Which faction a thing belongs to: the one with its affinity, or the only one that can have it. */
+final class Factions {
+    private static final String OWNERS = """
+            SELECT own.path, faction.from_key AS faction
+            FROM derived_links own
+            JOIN edges faction ON faction.to_path = own.to_path AND faction.proof = 'proven'
+                AND faction.from_category IN ('FactionDefinition', 'MinorFactionDefinition')
+                AND faction.json_pointer LIKE '/FactionAffinityReference/%'
+            WHERE own.field = 'factionAffinity' AND own.place = '$.affinity'
+            UNION
+            SELECT gate.path, max(CASE WHEN faction.value THEN faction.key END)
+            FROM derived_fields gate, json_each(gate.value, '$.factions') faction
+            WHERE gate.field = 'factionGate'
+            GROUP BY gate.path HAVING sum(faction.value) = 1
+            """;
+
+    private record Owner(String path, String faction) {}
+
+    private final Map<String, List<String>> owners;
+    private final Catalogue catalogue;
+
+    Factions(Export export, Catalogue catalogue) {
+        export.needs("factionAffinity", "factionGate");
+        this.owners = export.sql(OWNERS).query(Owner.class).stream()
+                .collect(groupingBy(Owner::path, mapping(Owner::faction, toList())));
+        this.catalogue = catalogue;
+    }
+
+    Optional<Ref> ownerOf(String path) {
+        List<String> factions = owners.getOrDefault(path, List.of());
+        if (factions.size() > 1) {
+            throw new IllegalStateException("belongs to more than one faction: " + factions);
+        }
+        return factions.stream().map(catalogue::withKey).findFirst();
+    }
+}

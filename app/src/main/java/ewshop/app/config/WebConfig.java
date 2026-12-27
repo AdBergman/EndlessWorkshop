@@ -50,18 +50,10 @@ public class WebConfig {
 
             @Override
             public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
-                String encyclopediaOutputLocation = seoOutputLocator.getOutputRoot().resolve("encyclopedia").toUri().toString();
-                if (!encyclopediaOutputLocation.endsWith("/")) {
-                    encyclopediaOutputLocation = encyclopediaOutputLocation + "/";
-                }
-
                 String outputLocation = seoOutputLocator.getOutputRoot().toUri().toString();
                 if (!outputLocation.endsWith("/")) {
                     outputLocation = outputLocation + "/";
                 }
-
-                registry.addResourceHandler("/__generated-seo/encyclopedia/**")
-                        .addResourceLocations(encyclopediaOutputLocation);
 
                 registry.addResourceHandler("/sitemap.xml")
                         .addResourceLocations(outputLocation, "classpath:/static/");

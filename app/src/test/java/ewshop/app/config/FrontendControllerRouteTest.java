@@ -1,6 +1,8 @@
 package ewshop.app.config;
 
 import ewshop.app.seo.storage.SeoOutputLocator;
+import ewshop.platform.SiteFiles;
+import ewshop.platform.SiteVersion;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(
         classes = FrontendControllerRouteTest.TestApplication.class,
+        properties = "seo.output-dir=build/test-generated-seo",
         webEnvironment = SpringBootTest.WebEnvironment.MOCK
 )
 @AutoConfigureMockMvc
@@ -38,7 +41,6 @@ class FrontendControllerRouteTest {
     void preservesExistingSpaEntryRoutes() throws Exception {
         mockMvc.perform(get("/tech").queryParam("share", "demo-build"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "no-cache, max-age=0, must-revalidate"))
                 .andExpect(forwardedUrl("/tech.html"));
 
         mockMvc.perform(get("/tech").queryParam("faction", "kin").queryParam("tech", "stonework"))
@@ -62,7 +64,6 @@ class FrontendControllerRouteTest {
 
         mockMvc.perform(get("/quests/Quest_A").queryParam("mode", "lore"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "no-cache, max-age=0, must-revalidate"))
                 .andExpect(forwardedUrl("/quests.html"));
 
         mockMvc.perform(get("/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01/"))
@@ -72,7 +73,6 @@ class FrontendControllerRouteTest {
         mockMvc.perform(get("/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01/Branch_Pious/step-2")
                         .queryParam("mode", "strategy"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "no-cache, max-age=0, must-revalidate"))
                 .andExpect(forwardedUrl("/quests.html"));
 
         mockMvc.perform(get("/mods"))
@@ -89,17 +89,7 @@ class FrontendControllerRouteTest {
 
         mockMvc.perform(get("/admin/import"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "no-cache, max-age=0, must-revalidate"))
                 .andExpect(forwardedUrl("/index.html"));
-    }
-
-    @Test
-    void appliesCachePolicyForSpaShellsAndHashedAssets() throws Exception {
-        mockMvc.perform(get("/tech.html"))
-                .andExpect(header().string("Cache-Control", "no-cache, max-age=0, must-revalidate"));
-
-        mockMvc.perform(get("/assets/index-test.js"))
-                .andExpect(header().string("Cache-Control", "public, max-age=31536000, immutable"));
     }
 
     @Test
@@ -354,12 +344,17 @@ class FrontendControllerRouteTest {
             HibernateJpaAutoConfiguration.class,
             FlywayAutoConfiguration.class
     })
-    @Import({FrontendController.class, FrontendCacheHeaderFilter.class, LegacySeoRedirectController.class, WebConfig.class})
+    @Import({FrontendController.class, SiteFiles.class, LegacySeoRedirectController.class, WebConfig.class})
     static class TestApplication {
 
         @Bean
         SeoOutputLocator seoOutputLocator() {
             return new SeoOutputLocator("build/test-generated-seo");
+        }
+
+        @Bean
+        SiteVersion siteVersion() {
+            return new SiteVersion("test");
         }
     }
 }

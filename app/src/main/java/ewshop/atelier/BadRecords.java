@@ -1,0 +1,59 @@
+package ewshop.atelier;
+
+import ewshop.core.Completeness;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Bad data does not take the site down: what cannot be read is left out, logged and counted. */
+final class BadRecords {
+    private static final Logger LOG = LoggerFactory.getLogger(BadRecords.class);
+
+    private final List<String> leftOut = new ArrayList<>();
+    private final Set<String> paths = new HashSet<>();
+
+    /**
+     * @param part what is read of the record, for the log
+     * @return empty when reading fails, when the result has a null where its record does not allow one, or when another part was bad:
+     *         half a record would look like one that has nothing more to say
+     */
+    <T> Optional<T> leaveOutIfBad(String path, String part, Supplier<T> reading) {
+        if (paths.contains(path)) {
+            return Optional.empty();
+        }
+        try {
+            T value = reading.get();
+            List<String> missing = Completeness.missingIn(value);
+            if (missing.isEmpty()) {
+                return Optional.of(value);
+            }
+            leaveOut(path, part + " has no " + missing);
+        } catch (RuntimeException e) {
+            leaveOut(path, part + ": " + e);
+        }
+        return Optional.empty();
+    }
+
+    /** For what takes more than one record away. */
+    void report(String what) {
+        if (!leftOut.contains(what)) {
+            leftOut.add(what);
+            LOG.error(what);
+        }
+    }
+
+    private void leaveOut(String path, String why) {
+        paths.add(path);
+        leftOut.add(path + ", " + why);
+        LOG.warn("Left out {}, {}", path, why);
+    }
+
+    List<String> all() {
+        return List.copyOf(leftOut);
+    }
+}
