@@ -6,6 +6,8 @@ Owner direction, 27 December 2026. This is the design track for the Endless Lege
 
 Help an experienced player answer a campaign question, inspect the tradeoff and return to the same place. Keep Codex search, direct category discovery and readable details. Replace the unit carousel with a comparison table and the technology tree with searchable unlocks and prerequisites. Keep Quest Explorer's artwork, faction cues, fine gold linework and chapter typography while redesigning navigation. A quest needs a reading experience.
 
+After the first look at the seven sections the owner confirmed the direction and split the page types: a **faction is an encyclopedia entry**, fuller than today's Codex entry and with its data in place, and the other sections keep their spreadsheet-like tables. The layout and rules are in [page types and the faction entry](codex-lab-faction-entry.md).
+
 ## Private prototypes
 
 The owner-only Sites project is **Endless Workshop · Codex Lab**. The [runnable prototype and layout guide](../../prototypes/codex-lab/README.md) are in this repository. Sites hosts the private review copy. No production route depends on these links. Opening another version starts a fresh session.
@@ -43,6 +45,7 @@ These counts describe the fixture only. For verified data, walk proven IDs per f
 | 02 · Inspector | Can I follow an upgrade and find alternatives without leaving the roster? Run the review above. | Available for review |
 | 03 · Necrophage paths | Can I trace both Behemoth forms back to Larva and compare them without losing selections? | Available for review |
 | 04 · Navigation and sections | Can I open a district from search, follow its research and return? Check all seven sections at phone width. | Available for review |
+| 04b · Faction entry | Can I learn what makes one major and one minor faction different, in words and numbers, without leaving the entry? Build the two, then stop for the owner. See [the faction entry](codex-lab-faction-entry.md). | Owner decision 27 December. Next to build |
 | 05 · Analyst | Can I hide, reorder and pin columns, then reopen the same filtered view? Save locally, offer a reset and verify keyboard access. Compare density against 01 and 02 at identical widths. | Next design experiment |
 | 06 · Verified units | What can I build or upgrade at this era and speed? Verify against a pinned release and the game. Distinguish Industry, instant and resource costs, missing stats, same-name variants and multiple sources. | Requires verified export access |
 | 07 · Technologies | Which research unlocks this unit? Follow effects, prerequisites and reverse links with faction and era context, then return to the original selection. | After verified relationships |
