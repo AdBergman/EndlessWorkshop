@@ -1,4 +1,4 @@
-import { filterCodexEntries, getAutocompleteEntries } from "@/lib/codex/codexSearch";
+import { filterCodexEntries } from "@/lib/codex/codexSearch";
 import type { CodexEntry } from "@/types/dataTypes";
 
 const sampleEntries: CodexEntry[] = [
@@ -115,11 +115,5 @@ describe("filterCodexEntries", () => {
         );
 
         expect(result.map((entry) => entry.entryKey)).toEqual(["Ability_A", "Bloom_Soldier", "Tech_A"]);
-    });
-
-    it("returns a limited autocomplete list for non-empty queries", () => {
-        const result = getAutocompleteEntries(sampleEntries, { query: "blossom", limit: 1 });
-        expect(result).toHaveLength(1);
-        expect(result[0].entryKey).toBe("Ability_A");
     });
 });

@@ -7,7 +7,6 @@ import {
 import { parseCodexStructuredDescription } from "@/lib/codex/codexStructuredDescription";
 
 export const ALL_CODEX_KIND = "all";
-const AUTOCOMPLETE_LIMIT = 8;
 
 const collator = new Intl.Collator(undefined, {
     numeric: true,
@@ -128,7 +127,7 @@ export function entryMatchesQuery(entry: CodexEntry, query: string): boolean {
     ].some((value) => value.includes(normalizedQuery));
 }
 
-export function scoreCodexEntryMatch(entry: CodexEntry, query: string): number {
+function scoreCodexEntryMatch(entry: CodexEntry, query: string): number {
     const normalizedQuery = normalize(query);
     if (!normalizedQuery) return 0;
 
@@ -198,20 +197,6 @@ export function scoreCodexEntryMatch(entry: CodexEntry, query: string): number {
     return score;
 }
 
-export function compareCodexEntryMatches(left: CodexEntry, right: CodexEntry, query: string): number {
-    const scoreDelta = scoreCodexEntryMatch(right, query) - scoreCodexEntryMatch(left, query);
-    if (scoreDelta !== 0) {
-        return scoreDelta;
-    }
-
-    const nameComparison = collator.compare(left.displayName, right.displayName);
-    if (nameComparison !== 0) {
-        return nameComparison;
-    }
-
-    return collator.compare(left.entryKey, right.entryKey);
-}
-
 export function filterCodexEntries(
     entries: readonly CodexEntry[],
     opts: { query?: string; kind?: string | null } = {}
@@ -258,19 +243,4 @@ export function filterCodexEntries(
             return collator.compare(left.entry.entryKey, right.entry.entryKey);
         })
         .map(({ entry }) => entry);
-}
-
-export function getAutocompleteEntries(
-    entries: readonly CodexEntry[],
-    opts: { query?: string; kind?: string | null; limit?: number } = {}
-): CodexEntry[] {
-    const normalizedQuery = normalize(opts.query);
-    if (!normalizedQuery) {
-        return [];
-    }
-
-    return filterCodexEntries(entries, {
-        query: normalizedQuery,
-        kind: opts.kind,
-    }).slice(0, opts.limit ?? AUTOCOMPLETE_LIMIT);
 }

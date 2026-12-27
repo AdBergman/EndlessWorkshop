@@ -316,12 +316,6 @@
         justify-self: stretch;
     }
 
-    .codex-search__optionTop {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 4px;
-    }
-
     .codex-search {
         flex-basis: 100%;
     }

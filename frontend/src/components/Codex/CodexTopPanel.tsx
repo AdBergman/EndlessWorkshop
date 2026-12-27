@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import CodexSearch from "@/components/Codex/CodexSearch";
 import { CodexKindIcon } from "@/features/icons/CodexKindIcon";
-import type { CodexEntry } from "@/types/dataTypes";
 
 export type CodexCategoryShelfOption = {
     kind: string;
@@ -13,14 +12,12 @@ type Props = {
     categoryShelfOptions: readonly CodexCategoryShelfOption[];
     enableCategoryShelf: boolean;
     resultCount: number;
-    searchSuggestions: CodexEntry[];
     searchValue: string;
     totalSearchCount: number;
     useCompactHeader: boolean;
     onConfirmSearch: () => void;
     onSearchChange: (nextValue: string) => void;
     onSelectCategory: (kind: string) => void;
-    onSelectSearchSuggestion: (entry: CodexEntry) => void;
 };
 
 export default function CodexTopPanel({
@@ -28,14 +25,12 @@ export default function CodexTopPanel({
     categoryShelfOptions,
     enableCategoryShelf,
     resultCount,
-    searchSuggestions,
     searchValue,
     totalSearchCount,
     useCompactHeader,
     onConfirmSearch,
     onSearchChange,
     onSelectCategory,
-    onSelectSearchSuggestion,
 }: Props) {
     const shelfRef = useRef<HTMLDivElement>(null);
 
@@ -54,10 +49,7 @@ export default function CodexTopPanel({
             onChange={onSearchChange}
             resultCount={resultCount}
             totalCount={totalSearchCount}
-            suggestions={searchSuggestions}
-            onSelectSuggestion={onSelectSearchSuggestion}
             onConfirmQuery={onConfirmSearch}
-            enableAutocomplete={false}
         />
     );
 

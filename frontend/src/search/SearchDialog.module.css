@@ -1,0 +1,125 @@
+/* It keeps its place at the top, so that the box does not move when the list grows. */
+.dialog {
+  width: min(95%, 860px);
+  max-height: 84dvh;
+  margin: 8dvh auto auto;
+  padding: 24px;
+  border: 1px solid #506170;
+  border-radius: 8px;
+  background: #111e2a;
+  color: inherit;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background: #020811bf;
+}
+
+.close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+}
+
+.box {
+  width: 100%;
+  margin: 16px 0 10px;
+  /* Smaller, and an iPhone zooms in. */
+  font-size: 16px;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.list {
+  margin-top: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The list still answers fewer letters than are typed. On a fast line nobody sees this. */
+.list[aria-busy="true"] {
+  opacity: 0.55;
+  transition: opacity 0s 300ms;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 16px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+}
+
+.row:hover,
+.row[aria-selected="true"] {
+  background: var(--surface-hover);
+  color: inherit;
+}
+
+.row[aria-selected="true"] {
+  box-shadow: inset 3px 0 var(--gold);
+}
+
+.row[aria-disabled="true"] {
+  cursor: default;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
+.name strong {
+  color: var(--name);
+}
+
+.line {
+  grid-column: 1;
+  line-height: 1.4;
+}
+
+.kind {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  font-size: 13px;
+  text-align: right;
+}
+
+.kind small {
+  display: block;
+  font-size: 12px;
+}
+
+@media (max-width: 850px) {
+  .dialog {
+    max-height: 96dvh;
+    margin-top: 2dvh;
+    padding: 14px;
+  }
+
+  .close {
+    top: 12px;
+    right: 14px;
+  }
+
+  .row {
+    padding-inline: 4px;
+  }
+}
+
+/* A phone has no such keys. */
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
