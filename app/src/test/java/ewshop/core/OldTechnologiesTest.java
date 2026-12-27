@@ -12,7 +12,9 @@ class OldTechnologiesTest {
             technology("Tech_Rope", "Rope", "Lantern", "Marsh"),
             technology("Tech_Rope_Reed", "Rope", "Reed"),
             technology("Tech_Moths", "Moths' Blessing", "Marsh"),
-            technology("Tech_Markets", "Markets")));
+            technology("Tech_Markets", "Markets"),
+            technology("Tech_Tide", "Tide", "Faction_Mukag"),
+            technology("Tech_Tide_Kin", "Tide", "Faction_KinOfSheredyn")));
 
     @Test
     void aKeyOfTodayIsEnough() {
@@ -24,6 +26,13 @@ class OldTechnologiesTest {
         assertThat(find("Marsh", "Rope")).contains("Tech_Rope");
         assertThat(find("Reed", "Rope")).contains("Tech_Rope_Reed");
         assertThat(find("Unknown", "Rope")).isEmpty();
+    }
+
+    @Test
+    void aFactionCanHaveTheWordThatTheSiteUsedBefore() {
+        assertThat(find("TAHUK", "Tide")).contains("Tech_Tide");
+        assertThat(find("kin", "Tide")).contains("Tech_Tide_Kin");
+        assertThat(find("Faction_KinOfSheredyn", "Tide")).contains("Tech_Tide_Kin");
     }
 
     @Test

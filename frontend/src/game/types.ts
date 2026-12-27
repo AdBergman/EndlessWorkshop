@@ -234,11 +234,12 @@ export interface Technology {
   field: string;
   /** Only for these factions of the game. Empty: for all of them. */
   onlyFor: Ref[];
-  /** Which of the price lists, for the plan. Absent: it is never researched, a quest gives it finished. */
+  /** Which of the price lists, for the plan. Absent: it is never researched, a quest gives it finished. With an Era but without
+   *  a price list, its price is not known. */
   priceList?: number;
   /**
    * The least Science a player pays for it: the price when its Era begins. Print "from 120 Science, rises with each
-   * technology"; the first prices of a list are never paid from Era 2 on. Absent: it has no Era.
+   * technology"; the first prices of a list are never paid from Era 2 on. Absent: it has no Era, or its price is not known.
    */
   lowestPrice?: number;
   unlocks: Unlock[];

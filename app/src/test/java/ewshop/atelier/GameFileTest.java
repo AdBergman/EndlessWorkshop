@@ -77,13 +77,32 @@ class GameFileTest {
     }
 
     @Test
-    void aTechnologyWithoutAPriceDoesNotStopTheStart() {
+    void aTechnologyWithAPriceThatNobodyKnowsIsShownWithoutOne() {
+        change("UPDATE derived_fields SET value = '{\"prices\": null}' WHERE key = 'Tech_Rope' AND field = 'technologyCost'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("does not know the price", "Tech_Rope");
+        assertThat(game.technologies().priceLists()).hasSize(2);
+        assertThat(game.technologies().technologies()).filteredOn(technology -> technology.ref().name().equals("Rope")).singleElement()
+                .matches(rope -> rope.priceList().isEmpty() && rope.lowestPrice().isEmpty());
+    }
+
+    @Test
+    void aTechnologyWithADamagedPriceListIsLeftOut() {
         change("UPDATE derived_fields SET value = '{\"prices\": []}' WHERE key = 'Tech_Rope' AND field = 'technologyCost'");
 
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).singleElement().asString().contains("Tech_Rope", "technologyCost");
         assertThat(game.technologies().priceLists()).hasSize(2);
+    }
+
+    @Test
+    void aGiftOfANewKindIsReported() {
+        change("UPDATE derived_fields SET value = replace(value, 'LootEquipment', 'LootMount') WHERE key = 'Tech_Mirror' AND field = 'gives'");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("LootMount", "Tech_Mirror");
     }
 
     @Test

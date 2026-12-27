@@ -21,15 +21,27 @@ public record OldTechnologies(List<Technology> technologies) {
             "Necrophage_Technology_09_v2", "Keystones",
             "Necrophage_Technology_10_v2", "Markets");
 
+    /** What builds and links called a faction until June 2026, before they held its key. */
+    private static final Map<String, String> OLD_WORDS_FOR_FACTIONS = Map.of(
+            "aspects", "Faction_Aspect",
+            "kin", "Faction_KinOfSheredyn",
+            "lords", "Faction_LastLord",
+            "necrophages", "Faction_Necrophage",
+            "tahuk", "Faction_Mukag");
+
     private static final Pattern NO_LETTER_OR_DIGIT = Pattern.compile("[^\\p{L}\\d]+");
 
     /**
-     * @param faction the key of the faction that the build is for
+     * @param faction the faction that the build is for: its key, or the word that the site used before
      * @return empty when the game no longer has this technology
      */
     public Optional<Technology> find(String faction, String keyOrName) {
         Optional<Technology> withThisKey = technologies.stream().filter(technology -> technology.ref().key().equals(keyOrName)).findFirst();
-        return withThisKey.or(() -> findByName(faction, NAMES_OF_DROPPED_KEYS.getOrDefault(keyOrName, keyOrName)));
+        return withThisKey.or(() -> findByName(factionKey(faction), NAMES_OF_DROPPED_KEYS.getOrDefault(keyOrName, keyOrName)));
+    }
+
+    private static String factionKey(String saved) {
+        return OLD_WORDS_FOR_FACTIONS.getOrDefault(letters(saved), saved);
     }
 
     private Optional<Technology> findByName(String faction, String name) {

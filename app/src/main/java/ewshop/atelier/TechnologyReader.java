@@ -18,7 +18,6 @@ import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -32,6 +31,7 @@ final class TechnologyReader {
      */
     private static final String HANDED_OVER = """
             SELECT gives.path AS technology, effect.value ->> '$.effect' AS effect, coalesce(link.to_path, action.from_path) AS thing,
+                   link.to_category AS category,
                    words.title, words.description,
                    effect.value ->> '$.amount.value' AS amount, effect.value ->> '$.amount.words' AS rule,
                    effect.value ->> '$.level.value' AS from_level, effect.value ->> '$.maxLevel' AS to_level
@@ -75,15 +75,22 @@ final class TechnologyReader {
             ORDER BY era
             """;
 
-    private record HandedOver(String technology, String effect, @Nullable String thing, @Nullable String title, @Nullable String description,
+    /** Effects that a player reads as a sentence. They come with the lines of the technology. */
+    private static final Set<String> SENTENCES = Set.of("SimulationEventEffect_AddEmpireExoticDiplomaticAbility",
+            "SimulationEventEffect_AddEmpireUnitAbility", "SimulationEventEffect_AddOrRemoveInfluence", "SimulationEventEffect_ApplyCostModifier",
+            "SimulationEventEffect_ApplyDescriptor", "SimulationEventEffect_UnlockEmpireExoticAbilityFlags",
+            "SimulationEventEffect_UnlockProtectorateSlots", "SimulationEventEffect_UpgradeAllRoads");
+
+    private record HandedOver(String technology, String effect, @Nullable String thing, @Nullable String category,
+                              @Nullable String title, @Nullable String description,
                               @Nullable String amount, @Nullable String rule, @Nullable String fromLevel, @Nullable String toLevel) {}
 
     private record Other(String technology, String other, boolean excluded) {}
 
     private record Field(String technology, String name) {}
 
-    /** @param prices the first is the price of a player's first technology */
-    private record TechnologyCost(List<Integer> prices) {
+    /** @param prices the first is the price of a player's first technology; null when Atelier cannot work them out */
+    private record TechnologyCost(@Nullable List<Integer> prices) {
         TechnologyCost {
             if (prices != null && prices.isEmpty()) {
                 throw new IllegalArgumentException("has a list of prices without a price");
@@ -121,8 +128,8 @@ final class TechnologyReader {
     Technologies read(Things things) {
         List<Catalogue.Entry> listed = catalogue.all().stream()
                 .filter(entry -> entry.listed() && entry.ref().kind() == Kind.TECHNOLOGY).toList();
-        List<List<Integer>> priceLists = listed.stream().map(entry -> costs.get(entry.path())).filter(Objects::nonNull)
-                .map(TechnologyCost::prices).distinct().sorted(Comparator.comparing(List::getFirst)).toList();
+        List<List<Integer>> priceLists = listed.stream().flatMap(entry -> prices(entry.path()).stream()).distinct()
+                .sorted(Comparator.comparing(List::getFirst)).toList();
         List<Technology> technologies = listed.stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "technology", () -> technology(entry, things, priceLists)).stream())
                 .sorted(Comparator.comparing(Technology::ref, Ref.BY_NAME)).toList();
@@ -132,14 +139,18 @@ final class TechnologyReader {
     private Technology technology(Catalogue.Entry entry, Things things, List<List<Integer>> priceLists) {
         String path = entry.path();
         SourceReader.Availability available = sources.of(path);
+        Optional<List<Integer>> prices = prices(path);
+        if (prices.isEmpty()) {
+            bad.report("The game data file does not know the price of " + path);
+        }
         List<HandedOver> handed = handedOver.getOrDefault(path, List.of());
         return Technology.builder()
                 .ref(entry.ref())
                 .era(available.era())
                 .field(fields.get(path))
                 .onlyFor(onlyFor(path, available))
-                .priceList(isResearched(available) ? Optional.of(priceLists.indexOf(costs.get(path).prices)) : Optional.empty())
-                .lowestPrice(available.era().flatMap(era -> lowestPrice(era, costs.get(path).prices)))
+                .priceList(isResearched(available) ? prices.map(priceLists::indexOf) : Optional.empty())
+                .lowestPrice(available.era().flatMap(era -> prices.flatMap(list -> lowestPrice(era, list))))
                 .unlocks(handed.stream().flatMap(one -> unlock(one).stream()).toList())
                 .gives(handed.stream().flatMap(one -> gift(one).stream()).toList())
                 .effects(things.find(entry.ref().key()).orElseThrow().effects())
@@ -148,6 +159,10 @@ final class TechnologyReader {
                 .sources(available.ways())
                 .lore(texts.read(entry.lore()))
                 .build();
+    }
+
+    private Optional<List<Integer>> prices(String path) {
+        return Optional.ofNullable(costs.get(path)).map(TechnologyCost::prices);
     }
 
     /** A technology that comes from a quest is open to nobody by itself. Then it is for those who get the quest. */
@@ -180,19 +195,19 @@ final class TechnologyReader {
     private Optional<Unlock> unlock(HandedOver one) {
         return switch (one.effect) {
             case "SimulationEventEffect_UnlockAction" -> Optional.of(unlock(one, Opens.ACTION));
-            case "SimulationEventEffect_UnlockConstructible" -> Optional.of(unlock(one, opens(one.thing)));
+            case "SimulationEventEffect_UnlockConstructible" -> Optional.of(unlock(one, opens(one)));
             default -> Optional.empty();
         };
     }
 
-    private Opens opens(String thing) {
-        if (thing.startsWith("ConverterDefinitions/")) {
+    private Opens opens(HandedOver one) {
+        if ("ConverterDefinitions".equals(one.category)) {
             return Opens.CONVERSION;
         }
-        if (catalogue.at(thing).filter(ref -> ref.kind() == Kind.CONSTRUCTION_ACTION).isPresent()) {
+        if (catalogue.at(one.thing).filter(ref -> ref.kind() == Kind.CONSTRUCTION_ACTION).isPresent()) {
             return Opens.ACTION;
         }
-        return evolvedUnits.contains(thing) ? Opens.EVOLUTION : Opens.BUILD;
+        return evolvedUnits.contains(one.thing) ? Opens.EVOLUTION : Opens.BUILD;
     }
 
     private Unlock unlock(HandedOver one, Opens opens) {
@@ -205,7 +220,6 @@ final class TechnologyReader {
         return new Unlock(opens, thing, name, needsWords ? texts.read(one.description) : Optional.empty());
     }
 
-    /** All other effects are lines of text. */
     private Optional<Gift> gift(HandedOver one) {
         return switch (one.effect) {
             case "SimulationEventEffect_LootEquipment", "SimulationEventEffect_AddEmpirePermanentFactionTrait" ->
@@ -215,7 +229,12 @@ final class TechnologyReader {
                     whole(one.amount), whole(one.fromLevel), whole(one.toLevel == null ? one.fromLevel : one.toLevel))));
             case "SimulationEventEffect_AddOrRemoveMoney" ->
                     Optional.of(Gift.ofDust(one.rule == null ? String.valueOf(whole(one.amount)) : one.rule));
-            default -> Optional.empty();
+            default -> {
+                if (!SENTENCES.contains(one.effect) && !one.effect.startsWith("SimulationEventEffect_Unlock")) {
+                    bad.report("The site does not know what a technology gives with " + one.effect + ", so " + one.technology + " does not say it.");
+                }
+                yield Optional.empty();
+            }
         };
     }
 
