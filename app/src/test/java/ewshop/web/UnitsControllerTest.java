@@ -56,6 +56,16 @@ class UnitsControllerTest {
     }
 
     @Test
+    void anAbilityThatComesWithTheClassIsMarked() {
+        assertThat(JsonPath.<List<String>>read(json, "$.abilities[?(@.ofClass == true)].ref.name")).containsExactly("Glow");
+    }
+
+    @Test
+    void theDamageOfACriticalHitIsReadFromTheGamesOwnWords() {
+        assertThat(JsonPath.<Integer>read(json, "$.criticalDamagePercent")).isEqualTo(140);
+    }
+
+    @Test
     void theClassOfManyUnitsIsSentOnceWithWhatItDoes() {
         assertThat(JsonPath.<List<String>>read(json, "$.classes[*].ref.name")).containsExactly("Torchbearer");
         assertThat(JsonPath.<List<String>>read(json, "$.classes[0].effects[*].text[0].text"))

@@ -2,6 +2,8 @@ package ewshop.platform;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import ewshop.core.Ability;
+import ewshop.core.Cost;
 import ewshop.core.EffectLine;
 import ewshop.core.Piece;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,13 +45,17 @@ class AnswerFormat implements WebMvcConfigurer {
         return json -> json
                 .withConfigOverride(Optional.class, optional -> optional.setInclude(JsonInclude.Value.construct(Include.NON_ABSENT, Include.ALWAYS)))
                 .addMixIn(Piece.class, OnlyWhenTrue.class)
-                .addMixIn(EffectLine.class, OnlyWhenTrue.class);
+                .addMixIn(EffectLine.class, OnlyWhenTrue.class)
+                .addMixIn(Ability.class, OnlyWhenTrue.class)
+                .addMixIn(Cost.class, OnlyWhenTrue.class);
     }
 
-    /** Texts are most of an answer, and few pieces are bold. */
+    /** For what is seldom true. Texts are most of an answer, and few pieces are bold. */
     private interface OnlyWhenTrue {
         @JsonInclude(Include.NON_DEFAULT) boolean bold();
         @JsonInclude(Include.NON_DEFAULT) boolean italic();
         @JsonInclude(Include.NON_DEFAULT) boolean under();
+        @JsonInclude(Include.NON_DEFAULT) boolean ofClass();
+        @JsonInclude(Include.NON_DEFAULT) boolean notConfirmed();
     }
 }

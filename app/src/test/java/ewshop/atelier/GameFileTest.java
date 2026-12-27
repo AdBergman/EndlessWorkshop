@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ewshop.core.GameData;
+import ewshop.core.Unit;
 import ewshop.testing.TestGameFile;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -93,6 +94,30 @@ class GameFileTest {
 
         assertThat(game.leftOut()).singleElement().asString().contains("Ability_Kindle", "tooltipLines");
         assertThat(unitsOf(game)).contains("Spark");
+    }
+
+    /** The file can say that for an evolution that is known from the start, although its first form comes from a victory path. */
+    @Test
+    void anEvolvedUnitIsThereFromTheStartOnlyIfItsFirstFormIs() {
+        change("UPDATE derived_fields SET value = json_set(value, '$.era', 0) WHERE key = 'Unit_Beacon' AND field = 'sources'");
+        assertThat(fromTheStart()).containsExactly("Beacon", "Spark");
+
+        change("UPDATE derived_fields SET value = json_set(value, '$.era', NULL) WHERE key = 'Unit_Spark' AND field = 'sources'");
+        assertThat(fromTheStart()).isEmpty();
+    }
+
+    private List<String> fromTheStart() {
+        return GameFile.read(file).units().units().stream().filter(Unit::fromTheStart).map(unit -> unit.ref().name()).toList();
+    }
+
+    @Test
+    void theDamageOfACriticalHitIsNotKnownIfTheGameStopsSayingIt() {
+        change("UPDATE texts SET text = 'Is brighter.' WHERE text_key = '%FlashTermDescription'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.units().criticalDamagePercent()).isNull();
+        assertThat(game.leftOut()).singleElement().asString().contains("critical hit");
     }
 
     @Test

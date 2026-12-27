@@ -74,6 +74,18 @@ export interface EffectLine {
   under?: true;
 }
 
+/** GET /api/game/info: what is true for the whole game. */
+export interface InfoAnswer {
+  /** The version of the game that the numbers on this site come from. */
+  gameVersion: string;
+  /** How much of the game data could not be read. For the release, not for a page. */
+  leftOut: number;
+  /** The factions a player can choose, by name. */
+  majorFactions: Ref[];
+  /** How many Eras a game has. */
+  eras: number;
+}
+
 /** GET /api/game/things/{key}/preview: a tooltip. */
 export interface Preview {
   ref: Ref;
@@ -94,6 +106,8 @@ export interface UnitsAnswer {
   classes: UnitClass[];
   /** Every ability of these units, once. A unit names them by Ref. */
   abilities: Ability[];
+  /** What a critical hit deals, in percent of a unit's highest damage: 150. */
+  criticalDamagePercent: number | null;
 }
 
 /** Its effects are those of every unit of the class. */
@@ -105,6 +119,8 @@ export interface UnitClass {
 export interface Ability {
   ref: Ref;
   effects: EffectLine[];
+  /** Comes with the class of a unit, and says what the class says already, sometimes in other words. */
+  ofClass?: true;
 }
 
 export interface Unit {
@@ -156,6 +172,8 @@ export interface Cost {
    * can first be had. Absent: the same in every Era.
    */
   fromEra?: number;
+  /** The game's data has it, but it looks like a leftover. Show it with that doubt, and never add it to a sum. */
+  notConfirmed?: true;
 }
 
 export interface Source {
