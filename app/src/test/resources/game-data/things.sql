@@ -25,8 +25,13 @@ INSERT INTO thing VALUES
     ('ActionTypeUIMappers/Action_Dim.json',         'action',        'Dim the Lamps',  'The army waits in the dark.', NULL),
     ('ConverterDefinitions/Converter_Wax.json',     'other',         'Wax Works',      'Turns <a=GameIndustry>Labour</a> into candles.', NULL),
     ('EraEffectDefinition/Era_Heron.json',          'eraEffect',     'The Herons Return', NULL, NULL),
+    ('EraEffectDefinition/Era_Evenings.json',       'eraEffect',     'Longer Evenings', NULL, NULL),
+    ('EraEffectDefinition/Era_Loud.json',           'eraEffect',     'Loud Nights',    NULL, NULL),
+    ('EraEffectDefinition/Era_Homemade.json',       'eraEffect',     'Home-made',      NULL, NULL),
+    ('EraEffectDefinition/Era_Quiet.json',          'eraEffect',     'Quiet Hours',    NULL, NULL),
     ('FactionTrait/Trait_Lantern_Units.json',       'trait',         'First Lights',   NULL, NULL),
     ('FactionTrait/Trait_Bribe.json',               'trait',         NULL,             'Has no name in the game.', NULL),
+    ('FactionTrait/Trait_Rope.json',                'trait',         'Born with Rope', NULL, NULL),
     ('GaugeDefinition/Gauge_Oil.json',              'other',         'Oil Level',      NULL, NULL),
     ('DeedDefinition/Deed_First.json',              'deed',          'First Light',    'Be the first to light {0} Beacons.', NULL),
     ('HeroDefinition/Hero_Nobody.json',             'hero',          'Old Wickman',    NULL, NULL),
@@ -73,8 +78,6 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('FactionTrait/Trait_Lantern_Units.json', 'councilorSources', '{"state": "found"}'),
     ('QuestDefinition/Quest_Dark.json', 'questStartReasons', '{"reachable": "yes"}'),
     ('UnitAbility/Ability_Glow.json', 'skillUse', '{"usesPerBattle": 1, "attackOf": []}'),
-    ('EraEffectDefinition/Era_Heron.json', 'eraEffect', '{"used": true}'),
-    ('EraEffectDefinition/Era_Unused.json', 'eraEffect', '{"used": false}'),
     ('UnitAbility/Ability_Kindle_Part.json', 'abilityParts',
         '{"named": true, "partOf": [{"path": "UnitAbility/Ability_Kindle.json", "key": "Ability_Kindle"}]}');
 

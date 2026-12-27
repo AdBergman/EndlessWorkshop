@@ -47,6 +47,27 @@ class TechnologiesControllerTest {
         assertThat(technology("Tech_Mirror")).containsEntry("era", 3).containsEntry("priceList", 1).containsEntry("lowestPrice", 57);
     }
 
+    /** Everybody begins with Rope, so nobody ever pays 12. */
+    @Test
+    void theTechnologiesFromTheStartCountForTheFirstPrice() {
+        assertThat(technology("Tech_Rope")).containsEntry("era", 1).containsEntry("priceList", 0).containsEntry("lowestPrice", 13);
+    }
+
+    @Test
+    void anEraSaysWhatItBringsAndToWhom() {
+        assertThat(JsonPath.<Object>read(json, "$.eras[*].brings[*].thing.name").toString()).isEqualTo("[\"Longer Evenings\",\"Heron\",\"Loud Nights\"]");
+        assertThat(JsonPath.<List<Integer>>read(json, "$.eras[?(@.brings[0].thing.name == 'Longer Evenings')].era")).containsExactly(2);
+        assertThat(JsonPath.<List<Object>>read(json, "$.eras[0].brings[0].onlyFor")).isEmpty();
+        assertThat(JsonPath.<List<String>>read(json, "$.eras[1].brings[*].onlyFor[*].name")).containsExactly("Reed Folk", "Reed Folk");
+    }
+
+    @Test
+    void anEffectOfAnEraHasItsLinesAndAUnitHasThemOnItsOwnPage() {
+        assertThat(JsonPath.<List<String>>read(json, "$.eras[1].brings[*].thing.kind")).containsExactly("unit", "eraEffect");
+        assertThat(JsonPath.<List<Object>>read(json, "$.eras[1].brings[0].effects")).isEmpty();
+        assertThat(JsonPath.<List<String>>read(json, "$.eras[1].brings[1].effects[*].text[0].text")).containsExactly("-1 Supper eaten", "+2 Songs");
+    }
+
     @Test
     void aFieldHasTheNameThatPlayersSee() {
         assertThat(technology("Tech_Rope")).containsEntry("field", "Trade");
@@ -65,7 +86,7 @@ class TechnologiesControllerTest {
     @Test
     void aWayThatIsOnlyForFactionsPlayersMakeIsLeftOut() {
         assertThat(names("Tech_Rope", "$.onlyFor[*].name")).isEmpty();
-        assertThat(names("Tech_Rope", "$.sources[*].from.name")).containsExactly("Afraid of the Dark");
+        assertThat(names("Tech_Rope", "$.sources[*].from.name")).containsExactly("Afraid of the Dark", "Born with Rope");
         assertThat(names("Tech_Rope", "$.sources[*].onlyFor[*].name")).containsExactly("Reed Folk");
     }
 

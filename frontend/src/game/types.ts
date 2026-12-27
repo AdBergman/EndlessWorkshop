@@ -207,6 +207,37 @@ export interface Source {
   onlyFor: Ref[];
 }
 
+/**
+ * GET /api/builds/{uuid}: a saved build with what its words mean in today's game. Not under /api/game, and never kept by the
+ * browser.
+ */
+export interface BuildAnswer {
+  uuid: string;
+  /** Can be empty. */
+  name: string;
+  /** As it was saved: a key, or a word that the site used before. Read faction instead. */
+  selectedFaction: string;
+  /** As they were saved. Read technologies instead. */
+  techIds: string[];
+  /** UTC, without a zone: "2025-11-03T20:15:00". */
+  createdAt: string;
+  /** Absent: the game has no such faction. */
+  faction?: Ref;
+  /** In the order of the build. */
+  technologies: BuildStep[];
+}
+
+export interface BuildStep {
+  /** What was saved: a key, or in builds from before February 2026 a name. */
+  stored: string;
+  /** Absent: the game no longer has it. Or a name was saved that several technologies have today, none of them for this faction. */
+  technology?: Ref;
+  /** What it was called, when the game no longer has it and a key was saved. Without it, stored is all we know. */
+  oldName?: string;
+  /** The faction of the build can have it. False without a technology. */
+  forThisFaction: boolean;
+}
+
 /** GET /api/game/technologies: everything the technologies page shows. */
 export interface TechnologiesAnswer {
   technologies: Technology[];
@@ -221,8 +252,19 @@ export interface TechnologiesAnswer {
 
 export interface EraStart {
   era: number;
-  /** So many technologies must be researched before this Era begins. */
+  /** So many technologies a player must have before this Era begins. Those that the faction begins with count. */
   technologies: number;
+  /** What begins with it, by name. */
+  brings: EraEffect[];
+}
+
+export interface EraEffect {
+  /** A unit or a District that may be built from now on. Or, with the kind eraEffect, an effect of the Era: then print its effects. */
+  thing: Ref;
+  /** Only for these factions of the game. Empty: for all of them. */
+  onlyFor: Ref[];
+  /** What an effect of the Era does. Empty for a unit or a District: its own page says it. */
+  effects: EffectLine[];
 }
 
 export interface Technology {
@@ -239,7 +281,8 @@ export interface Technology {
   priceList?: number;
   /**
    * The least Science a player pays for it: the price when its Era begins. Print "from 120 Science, rises with each
-   * technology"; the first prices of a list are never paid from Era 2 on. Absent: it has no Era, or its price is not known.
+   * technology"; nobody pays the first prices of a list, because every faction begins with some technologies. Absent: it has no
+   * Era, or its price is not known.
    */
   lowestPrice?: number;
   unlocks: Unlock[];

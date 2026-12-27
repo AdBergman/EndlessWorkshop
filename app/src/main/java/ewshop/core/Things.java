@@ -14,6 +14,12 @@ public record Things(Map<String, Thing> byKey) {
         return new Things(things.stream().collect(toUnmodifiableMap(thing -> thing.ref().key(), Function.identity(), (first, _) -> first)));
     }
 
+    /** The factions a player can choose, by name. */
+    public List<Ref> majorFactions() {
+        return byKey.values().stream().filter(Thing::listed).map(Thing::ref).filter(ref -> ref.kind() == Kind.MAJOR_FACTION)
+                .sorted(Ref.BY_NAME).toList();
+    }
+
     public Optional<Thing> find(String key) {
         return Optional.ofNullable(byKey.get(key));
     }

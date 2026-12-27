@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -96,6 +97,53 @@ class GameFileTest {
 
         assertThat(game.leftOut()).singleElement().asString().contains("Tech_Rope", "technologyCost");
         assertThat(game.technologies().priceLists()).hasSize(2);
+    }
+
+    @Test
+    void withoutTheTechnologiesFromTheStartTheFirstPriceIsShownAndReported() {
+        change("UPDATE derived_fields SET value = json_remove(value, '$.from[2]') WHERE key = 'Tech_Rope' AND field = 'sources'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("which technologies a faction begins");
+        assertThat(game.technologies().technologies()).filteredOn(technology -> technology.ref().name().equals("Rope")).singleElement()
+                .matches(rope -> rope.lowestPrice().equals(Optional.of(12)));
+    }
+
+    @ParameterizedTest(name = "{1}")
+    @CsvSource(delimiter = '|', value = {
+            "$.factionTraits[0].operator | some | does not know: some",
+            "$.effects                   | Fog  | Era_Loud",
+            "$.era                       | 7    | Era 7"})
+    void anEffectOfAnEraThatTheSiteDoesNotUnderstandIsReportedAndNotGivenToEverybody(String place, String value, String reported) {
+        change("UPDATE derived_fields SET value = json_set(value, ?, ?) WHERE key = 'Era_Loud' AND field = 'eraEffect'", place, value);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains(reported);
+        assertThat(bringsOf(game)).containsExactly("Longer Evenings", "Heron");
+    }
+
+    @Test
+    void anEffectOfAnEraWithoutWordsIsReported() {
+        change("UPDATE derived_fields SET value = replace(value, 'UnlockConstructible', 'UnlockMount') WHERE key = 'Era_Heron'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Era_Heron", "no words for", "UnlockMount");
+        assertThat(bringsOf(game)).containsExactly("Longer Evenings", "Loud Nights");
+    }
+
+    @Test
+    void whenNobodyKnowsTheTraitsOfTheFactionsThatIsReported() {
+        change("UPDATE edges SET proof = 'candidate' WHERE from_path LIKE 'FactionDefinition/%' AND json_pointer LIKE '%Trait%'");
+        change("UPDATE edges SET proof = 'candidate' WHERE from_path LIKE 'FactionDefinition/%' AND json_pointer LIKE '%Affinity%'");
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("with which traits"));
+    }
+
+    private static List<String> bringsOf(GameData game) {
+        return game.technologies().eras().stream().flatMap(era -> era.brings().stream()).map(effect -> effect.thing().name()).toList();
     }
 
     @Test

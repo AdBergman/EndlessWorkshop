@@ -24,7 +24,7 @@ class ArchitectureTest {
             "atelier", Set.of("core"),
             "web", Set.of("core"),
             "encyclopedia", Set.of("core"),
-            "build", Set.of(),
+            "build", Set.of("core"),
             "platform", Set.of("core", "atelier"));
 
     @Test

@@ -68,13 +68,6 @@ final class TechnologyReader {
             ORDER BY link.id
             """;
 
-    private static final String ERAS = """
-            SELECT era.value ->> '$.index' AS era, threshold.value ->> '$.technologies' AS technologies
-            FROM derived_fields era JOIN derived_fields threshold ON threshold.path = era.path AND threshold.field = 'eraThreshold'
-            WHERE era.field = 'eraIndex' AND technologies IS NOT NULL
-            ORDER BY era
-            """;
-
     /** Effects that a player reads as a sentence. They come with the lines of the technology. */
     private static final Set<String> SENTENCES = Set.of("SimulationEventEffect_AddEmpireExoticDiplomaticAbility",
             "SimulationEventEffect_AddEmpireUnitAbility", "SimulationEventEffect_AddOrRemoveInfluence", "SimulationEventEffect_ApplyCostModifier",
@@ -109,25 +102,37 @@ final class TechnologyReader {
     private final Map<String, List<Other>> others;
     private final Set<String> evolvedUnits;
     private final List<EraStart> eras;
+    private final List<Catalogue.Entry> listed;
+    private final int fromTheStart;
 
-    TechnologyReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources) {
-        export.needs("quadrant", "gives", "eraIndex", "eraThreshold");
+    TechnologyReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, List<EraStart> eras) {
+        export.needs("quadrant", "gives");
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.sources = sources;
         bad = export.bad();
+        listed = catalogue.all().stream().filter(entry -> entry.listed() && entry.ref().kind() == Kind.TECHNOLOGY).toList();
+        fromTheStart = fromTheStart(); // first, so that a technology with another mistake still counts
         fields = export.sql(FIELDS).query(Field.class).stream().collect(toMap(Field::technology, Field::name));
         costs = export.field("technologyCost", TechnologyCost.class);
         handedOver = export.sql(HANDED_OVER).query(HandedOver.class).stream().collect(groupingBy(HandedOver::technology));
         others = export.sql(OTHER_TECHNOLOGIES).query(Other.class).stream().collect(groupingBy(Other::technology));
         evolvedUnits = export.links("evolvesFrom").keySet();
-        eras = export.sql(ERAS).query(EraStart.class).list();
+        this.eras = eras;
+    }
+
+    private int fromTheStart() {
+        List<List<Source>> ways = listed.stream()
+                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "sources", () -> sources.of(entry.path()).ways()).stream()).toList();
+        int count = Technologies.fromTheStart(ways, factions.major());
+        if (count == 0) {
+            bad.report("The game data file does not say with which technologies a faction begins, so the lowest prices of Era 1 are too low.");
+        }
+        return count;
     }
 
     Technologies read(Things things) {
-        List<Catalogue.Entry> listed = catalogue.all().stream()
-                .filter(entry -> entry.listed() && entry.ref().kind() == Kind.TECHNOLOGY).toList();
         List<List<Integer>> priceLists = listed.stream().flatMap(entry -> prices(entry.path()).stream()).distinct()
                 .sorted(Comparator.comparing(List::getFirst)).toList();
         List<Technology> technologies = listed.stream()
@@ -185,7 +190,7 @@ final class TechnologyReader {
     }
 
     private Optional<Integer> lowestPrice(int era, List<Integer> prices) {
-        Optional<Integer> lowest = Technologies.lowestPrice(era, prices, eras);
+        Optional<Integer> lowest = Technologies.lowestPrice(era, prices, fromTheStart, eras);
         if (lowest.isEmpty()) {
             bad.report("The game data file does not say when Era " + era + " begins, so its technologies are shown without a lowest price.");
         }

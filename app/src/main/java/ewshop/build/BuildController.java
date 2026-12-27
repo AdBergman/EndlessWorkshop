@@ -1,5 +1,7 @@
 package ewshop.build;
 
+import ewshop.core.GameData;
+import ewshop.core.OldTechnologies;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
@@ -20,9 +22,11 @@ class BuildController {
     private static final int MAX_BUILDS_PER_DAY = 1000;
 
     private final SavedBuilds builds;
+    private final OldTechnologies technologies;
 
-    BuildController(SavedBuilds builds) {
+    BuildController(SavedBuilds builds, GameData game) {
         this.builds = builds;
+        this.technologies = OldTechnologies.of(game);
     }
 
     @PostMapping
@@ -38,8 +42,8 @@ class BuildController {
     }
 
     @GetMapping("/{uuid}")
-    SavedBuild find(@PathVariable UUID uuid) {
-        return builds.find(uuid).orElseThrow(() ->
+    OpenedBuild find(@PathVariable UUID uuid) {
+        return builds.find(uuid).map(build -> OpenedBuild.of(build, technologies)).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no saved build with this link."));
     }
 }

@@ -1,9 +1,7 @@
 package ewshop.web;
 
 import ewshop.core.GameData;
-import ewshop.core.Kind;
 import ewshop.core.Ref;
-import ewshop.core.Thing;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,11 +24,6 @@ class InfoController {
 
     @GetMapping("/api/game/info")
     Info info() {
-        return new Info(game.version().game(), game.leftOut().size(), majorFactions(), game.technologies().eras().size() + 1);
-    }
-
-    private List<Ref> majorFactions() {
-        return game.things().byKey().values().stream().filter(Thing::listed).map(Thing::ref)
-                .filter(ref -> ref.kind() == Kind.MAJOR_FACTION).sorted(Ref.BY_NAME).toList();
+        return new Info(game.version().game(), game.leftOut().size(), game.things().majorFactions(), game.technologies().eras().size() + 1);
     }
 }
