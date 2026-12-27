@@ -1,8 +1,9 @@
 name: Build & Deploy EWShop
 
-# Releases are manual: merging to main does not deploy. Start one from
-# Actions > Build & Deploy EWShop > Run workflow, or:
-#   gh workflow run deploy.yml --ref main
+# This branch holds the released site while main is rebuilt on SQLite. It takes
+# urgent fixes only. Releases are manual: pushing here does not deploy. Start one
+# from Actions > Build & Deploy EWShop > Run workflow, or:
+#   gh workflow run deploy.yml --ref live
 on:
   workflow_dispatch:
 
@@ -18,10 +19,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Require main
-        if: github.ref != 'refs/heads/main'
+      - name: Require live
+        if: github.ref != 'refs/heads/live'
         run: |
-          echo "::error::Releases run only from main, not $GITHUB_REF_NAME."
+          echo "::error::Releases run only from live, not $GITHUB_REF_NAME."
           exit 1
 
       - name: Checkout code
