@@ -1,0 +1,39 @@
+package ewshop.atelier;
+
+import ewshop.core.GameData;
+import ewshop.core.GameVersion;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
+
+/** Atelier's export, a SQLite file. It is read completely at the start and then closed. */
+public final class GameFile {
+    /** {@code open_mode=1} opens read-only and fails on a missing file. {@code immutable=1} skips all locking. */
+    private static final String OPTIONS = "?immutable=1&open_mode=1&mmap_size=402653184";
+
+    private GameFile() {}
+
+    public static GameData read(Path file) {
+        if (!Files.isRegularFile(file)) {
+            throw new IllegalStateException("There is no game data file at " + file.toAbsolutePath()
+                    + ". Set ewshop.game-data-file; the README says where to get it.");
+        }
+        try (var connection = DriverManager.getConnection("jdbc:sqlite:file:" + file + OPTIONS)) {
+            return read(JdbcClient.create(new SingleConnectionDataSource(connection, true)));
+        } catch (SQLException | DataAccessException e) {
+            throw new IllegalStateException("This is not a game data file of Atelier, or it is damaged: " + file.toAbsolutePath(), e);
+        }
+    }
+
+    private static GameData read(JdbcClient export) {
+        return new GameData(new GameVersion(manifest(export, "game.version").split("\\+")[0], manifest(export, "contentHash")));
+    }
+
+    private static String manifest(JdbcClient export, String name) {
+        return export.sql("SELECT value FROM manifest WHERE name = :name").param("name", name).query(String.class).single();
+    }
+}

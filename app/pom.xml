@@ -118,6 +118,13 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- ./mvnw -pl app spring-boot:run finds local-data/ in the root of the repository -->
+                    <workingDirectory>${maven.multiModuleProjectDirectory}</workingDirectory>
+                    <profiles>
+                        <profile>dev</profile>
+                    </profiles>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
