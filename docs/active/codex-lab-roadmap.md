@@ -8,15 +8,16 @@ Help an experienced player answer a campaign question, inspect the tradeoff and 
 
 ## Private prototypes
 
-The owner-only Sites project is **Endless Workshop · Codex Lab**. Its source history is separate from this repository. No production route depends on these links. Opening another version starts a fresh session.
+The owner-only Sites project is **Endless Workshop · Codex Lab**. The [runnable prototype and layout guide](../../prototypes/codex-lab/README.md) are in this repository. Sites hosts the private review copy. No production route depends on these links. Opening another version starts a fresh session.
 
 | Prototype | What to evaluate |
 | --- | --- |
 | [01 · Original](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/classic.html) | The owner liked this direction. Combat, Recruitment and Abilities share one roster. Sort, search, filter by faction, class or tier, switch density and compare two to four units. Select a name to open details. The first selection is the baseline. Click a comparison heading to change it. |
 | [02 · Inspector](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/) | The active unit and comparison shortlist are independent. Follow same-faction evolution links, inspect shared requirements and abilities, and combine minimum health, defense and movement with maximum upkeep. Close the inspector to reclaim table width. Narrow screens open it on demand. |
 | [03 · Necrophage paths](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#necrophages) | Follow the whole lineage, inspect any stage and compare final forms without a carousel. |
+| [04 · Navigation and sections](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#factions) | Compare seven destinations on desktop and phone. Global search spans sample categories. Factions, Heroes, Technologies and Cities use tables with inspectors. Quests has a chapter reader and Codex has a directory. |
 
-**Data boundary.** Both use 189 entries from [legacy units.json](../../app/src/main/resources/data/units.json) at EWShop commit `227fb06`, excluding Chosen. Names and statistics are interaction fixtures. The game export is not connected. Evolution links match legacy names within a faction. Shared requirements match text. Neither is evidence of current game rules. Class icons come from EWShop. The landscape is original concept art.
+**Data boundary.** The unit views use 189 entries from [legacy units.json](../../app/src/main/resources/data/units.json) at EWShop commit `227fb06`, excluding Chosen. Names and statistics are interaction fixtures. The game export is not connected. Evolution links match legacy names within a faction. Shared requirements match text. Neither is evidence of current game rules. Class icons come from EWShop. The landscape is original concept art.
 
 ### Necrophages need a separate test
 
@@ -41,12 +42,13 @@ These counts describe the fixture only. For verified data, walk proven IDs per f
 | 01 · Codex table | Can I compare units across factions without losing selections when searching? Preserve this reference during experiments. | Available |
 | 02 · Inspector | Can I follow an upgrade and find alternatives without leaving the roster? Run the review above. | Available for review |
 | 03 · Necrophage paths | Can I trace both Behemoth forms back to Larva and compare them without losing selections? | Available for review |
-| 04 · Analyst | Can I hide, reorder and pin columns, then reopen the same filtered view? Save locally, offer a reset and verify keyboard access. Compare density against 01 and 02 at identical widths. | Next design experiment |
-| 05 · Verified units | What can I build or upgrade at this era and speed? Verify against a pinned release and the game. Distinguish Industry, instant and resource costs, missing stats, same-name variants and multiple sources. | Requires verified export access |
-| 06 · Technologies | Which research unlocks this unit? Follow effects, prerequisites and reverse links with faction and era context, then return to the original selection. | After verified relationships |
-| 07 · Quests | What must I do now and which outcomes can I reveal? Capture the existing art treatment first. Test four choices, failure, convergence and an unknown path using proven quest flow. | Separate visual review |
-| 08 · Reuse and delivery | Validate a second dense category, then extend to heroes, factions and improvements. Document approved components, spacing, colors and responsive states. Port one reviewed slice at a time into React. | After design review |
+| 04 · Navigation and sections | Can I open a district from search, follow its research and return? Check all seven sections at phone width. | Available for review |
+| 05 · Analyst | Can I hide, reorder and pin columns, then reopen the same filtered view? Save locally, offer a reset and verify keyboard access. Compare density against 01 and 02 at identical widths. | Next design experiment |
+| 06 · Verified units | What can I build or upgrade at this era and speed? Verify against a pinned release and the game. Distinguish Industry, instant and resource costs, missing stats, same-name variants and multiple sources. | Requires verified export access |
+| 07 · Technologies | Which research unlocks this unit? Follow effects, prerequisites and reverse links with faction and era context, then return to the original selection. | After verified relationships |
+| 08 · Quests | What must I do now and which outcomes can I reveal? Capture the existing art treatment first. Test four choices, failure, convergence and an unknown path using proven quest flow. | Separate visual review |
+| 09 · Reuse and delivery | Validate a second dense category, then extend to heroes, factions and improvements. Document approved components, spacing, colors and responsive states. Port one reviewed slice at a time into React. | After design review |
 
-For 05 onward, Atelier owns semantics. Consult [page-builder guidance](https://github.com/AdBergman/ew-data/blob/main/knowledge/10-tips-for-page-builders.md) and the matching schema. Use stable IDs, `sources`, `evolvesFrom`, `attackRange` and era prices. Missing is not zero. Keep the private SQLite export server-side. The 27 December handoff describes schema 1.54. Recheck the version before implementation.
+For 06 onward, Atelier owns semantics. Consult [page-builder guidance](https://github.com/AdBergman/ew-data/blob/main/knowledge/10-tips-for-page-builders.md) and the matching schema. Use stable IDs, `sources`, `evolvesFrom`, `attackRange` and era prices. Missing is not zero. Keep the private SQLite export server-side. The 27 December handoff describes schema 1.54. Recheck the version before implementation.
 
 Each review should record the question, fixture or release, matching viewport, observations and owner decision here. Preserve direct links and browser history in the production design. Prototype approval does not authorize the database switch, [PR #115](https://github.com/AdBergman/EndlessWorkshop/pull/115) or a production release.
