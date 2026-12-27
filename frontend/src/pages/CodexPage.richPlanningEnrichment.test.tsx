@@ -119,7 +119,7 @@ describe("CodexPage rich planning enrichment", () => {
         expect(await screen.findByRole("heading", { name: "Prerequisite Tech" })).toBeInTheDocument();
         expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=tech&entry=Tech_Prereq");
 
-        await user.click(screen.getByRole("button", { name: /tech/i }));
+        await user.click(screen.getByRole("button", { name: "Tech" }));
         const techOverview = await screen.findByLabelText("Tech overview");
         expect(techOverview).toHaveTextContent("Current Tech");
         expect(within(techOverview).queryByText("Requires")).not.toBeInTheDocument();
@@ -401,7 +401,7 @@ describe("CodexPage rich planning enrichment", () => {
         expect(await screen.findByRole("heading", { name: "Previous Unit" })).toBeInTheDocument();
         expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=units&entry=Unit_Previous");
 
-        await user.click(screen.getByRole("button", { name: /units/i }));
+        await user.click(screen.getByRole("button", { name: "Units" }));
         const unitsOverview = await screen.findByLabelText("Units overview");
         expect(unitsOverview).toHaveTextContent("Current Unit");
         expect(within(unitsOverview).queryByText("Previous")).not.toBeInTheDocument();

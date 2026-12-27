@@ -10,6 +10,7 @@ import {
     buildEntriesByKindKey,
 } from "@/lib/codex/codexRefs";
 import type { CodexEntry, District } from "@/types/dataTypes";
+import type { CodexRosterSort, CodexStatKey } from "@/lib/codex/codexStatSheet";
 import CodexSummaryList from "./CodexSummaryList";
 
 type Props = {
@@ -23,6 +24,8 @@ type Props = {
     searchQuery?: string;
     hasActiveFilters?: boolean;
     richDistrictByKey?: Readonly<Record<string, District | undefined>>;
+    rosterSort?: CodexRosterSort | null;
+    onToggleRosterSort?: (key: CodexStatKey) => void;
 };
 
 export default function CodexSummaryDetail({
@@ -36,6 +39,8 @@ export default function CodexSummaryDetail({
     searchQuery = "",
     hasActiveFilters = false,
     richDistrictByKey = {},
+    rosterSort = null,
+    onToggleRosterSort,
 }: Props) {
     const isShallowReferenceSummary = isShallowReferenceKind(summaryEntry.summaryKind);
     const summaryContext = contextOverride ?? (isShallowReferenceSummary ? "Reference list" : "Category overview");
@@ -84,6 +89,8 @@ export default function CodexSummaryDetail({
                 richDistrictByKey={richDistrictByKey}
                 searchQuery={searchQuery}
                 summaryEntry={summaryEntry}
+                rosterSort={rosterSort}
+                onToggleRosterSort={onToggleRosterSort}
             />
         </article>
     );

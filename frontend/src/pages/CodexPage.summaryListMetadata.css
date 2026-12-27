@@ -53,83 +53,11 @@
 
 .codex-summaryList__name {
     color: #f1eadc;
-    font-size: 1rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.14rem;
     font-weight: 600;
-    line-height: 1.4;
-    transition: color 0.18s ease;
-}
-
-.codex-summaryList__item--catalog .codex-summaryList__name {
-    font-size: 1.16rem;
-    font-weight: 700;
-    letter-spacing: 0.005em;
     line-height: 1.3;
-}
-
-.codex-summaryList__item--statusArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--diplomacyArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--districtArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--equipmentArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--heroArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--unitArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--improvementArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--populationArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--questArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--techArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.codex-summaryList__item--victoryConditionArchive .codex-summaryList__name {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.35;
+    transition: color 0.18s ease;
 }
 
 .codex-summaryList__context {

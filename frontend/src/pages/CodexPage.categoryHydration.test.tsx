@@ -373,7 +373,7 @@ describe("CodexPage category hydration", () => {
             .toBeInTheDocument();
     });
 
-    it("prefetches only the next two public categories after a category visit", async () => {
+    it("loads what the list refers to and prefetches only the next two public categories", async () => {
         vi.mocked(apiClient.getCodexSummary).mockResolvedValue([
             { exportKind: "abilities", count: 1 },
             { exportKind: "heroes", count: 1 },
@@ -391,13 +391,11 @@ describe("CodexPage category hydration", () => {
         renderCodex("/codex?category=populations");
 
         expect(await screen.findByRole("heading", { name: "All Populations" })).toBeInTheDocument();
-        await waitFor(() => expect(getCategory).toHaveBeenCalledTimes(3));
+        await waitFor(() => expect(getCategory).toHaveBeenCalledTimes(4));
         await waitFor(() => expect(useCodexStore.getState().prefetching).toBe(false));
-        expect(getCategory.mock.calls.map(([category]) => category)).toEqual([
-            "populations",
-            "statuses",
-            "tech",
-        ]);
+        const requested = getCategory.mock.calls.map(([category]) => category);
+        expect(requested[0]).toBe("populations");
+        expect([...requested].sort()).toEqual(["factions", "populations", "statuses", "tech"]);
     });
 
     it("keeps the landing summary-only and lazily loads the full Codex for global search", async () => {
@@ -424,6 +422,6 @@ describe("CodexPage category hydration", () => {
         renderCodex("/codex?category=populations&entry=Population_Minor_Ametrine");
 
         expect(await screen.findByRole("heading", { name: "Ametrine" })).toBeInTheDocument();
-        expect(getCategory).toHaveBeenCalledTimes(1);
+        expect(getCategory.mock.calls.filter(([category]) => category === "populations")).toHaveLength(1);
     });
 });

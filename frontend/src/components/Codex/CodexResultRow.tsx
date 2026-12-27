@@ -18,10 +18,12 @@ import { CodexEntryIcon } from "@/features/icons/CodexEntryIcon";
 type Props = {
     entry: CodexListItem;
     isSelected: boolean;
+    /** The category is worth naming only where rows from several categories are mixed. */
+    showKind?: boolean;
     onSelect: (entry: CodexListItem) => void;
 };
 
-export default function CodexResultRow({ entry, isSelected, onSelect }: Props) {
+export default function CodexResultRow({ entry, isSelected, showKind = true, onSelect }: Props) {
     const isSummary = isCodexSummaryEntry(entry);
     const isFactionEntry = !isSummary && entry.exportKind.trim().toLowerCase() === "factions";
     const factionAffinity = isFactionEntry ? getCodexFactionAffinityLabel(entry) : null;
@@ -36,6 +38,11 @@ export default function CodexResultRow({ entry, isSelected, onSelect }: Props) {
             ? `Affinity: ${factionAffinity}`
             : getCodexSecondaryContext(entry);
     const kindLabel = isSummary ? "Overview" : formatCodexKindLabel(entry.exportKind);
+    const isContextRedundant = !showKind && secondaryContext
+        .split("/")
+        .every((part) => kindLabel.toLowerCase().includes(part.trim().toLowerCase()));
+    const visibleContext = isContextRedundant ? "" : secondaryContext;
+    const visibleKind = isSummary || showKind ? kindLabel : "";
     const accessibilityLabel = [entryLabel, kindLabel, secondaryContext, previewLine].filter(Boolean).join(" ");
     const iconClassName = [
         "codex-kindIcon codex-kindIcon--result",
@@ -60,12 +67,14 @@ export default function CodexResultRow({ entry, isSelected, onSelect }: Props) {
                 />
                 <span className="codex-resultRow__title">{renderCodexLabel(entryLabel)}</span>
             </span>
-            <span className="codex-resultRow__meta">
-                <span className="codex-resultRow__kind">{kindLabel}</span>
-                {secondaryContext ? (
-                    <span className="codex-resultRow__context">{secondaryContext}</span>
-                ) : null}
-            </span>
+            {visibleKind || visibleContext ? (
+                <span className="codex-resultRow__meta">
+                    {visibleKind ? <span className="codex-resultRow__kind">{visibleKind}</span> : null}
+                    {visibleContext ? (
+                        <span className="codex-resultRow__context">{visibleContext}</span>
+                    ) : null}
+                </span>
+            ) : null}
 
             {previewLine ? <span className="codex-resultRow__preview">{previewLine}</span> : null}
         </button>

@@ -129,9 +129,17 @@ function campaignNarrativeLead(entry: QuestExplorerEntry, sections: LoreSection[
     };
 }
 
+/** A drop cap needs two lines of text beside it; before a short opening line it only leaves a gap. */
+const MIN_DROP_CAP_CHARACTERS = 110;
+
 function LoreChronicleIntro({ lead }: { lead: LoreNarrativeLead }) {
+    const hasDropCap = (lead.lines[0]?.text.length ?? 0) >= MIN_DROP_CAP_CHARACTERS;
+
     return (
-        <section className="questExplorer-loreIntro" aria-label="Chapter narrative lead">
+        <section
+            className={`questExplorer-loreIntro${hasDropCap ? " questExplorer-loreIntro--dropCap" : ""}`}
+            aria-label="Chapter narrative lead"
+        >
             {lead.lines.map((line, index) => (
                 <p
                     className={`questExplorer-loreIntroLine questExplorer-loreIntroLine--${line.role || "narrator"}${line.speakerLabel ? " questExplorer-loreIntroLine--hasSpeaker" : ""}`}

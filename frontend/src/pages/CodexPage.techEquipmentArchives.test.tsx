@@ -488,7 +488,7 @@ describe("CodexPage Tech Equipment Hero Unit archives", () => {
         expect(ariaRow).toHaveTextContent("Health");
         expect(ariaRow).toHaveTextContent("Damage");
         expect(ariaRow).toHaveTextContent("0 Defense");
-        expect(ariaRow).toHaveTextContent("Vision Range");
+        expect(ariaRow).toHaveTextContent("3 Vision");
         expect(within(ariaRow).getByLabelText("Hero stat preview").querySelectorAll(".codex-summaryList__heroStatLine"))
             .toHaveLength(6);
 
@@ -663,7 +663,7 @@ describe("CodexPage Tech Equipment Hero Unit archives", () => {
         expect(within(archerMetadata).getByLabelText("Unit tags")).toHaveTextContent("Ranged III");
         expect(archerRow).toHaveTextContent("Ranged");
         expect(archerRow).toHaveTextContent("Tier 1");
-        expect(archerRow).toHaveTextContent("Attack Range");
+        expect(archerRow).toHaveTextContent("3 Range");
         expect(archerRow).toHaveTextContent("Health");
         expect(within(archerRow).getByRole("button", { name: /open ranged iii in codex/i })).toBeInTheDocument();
         expect(archerRow).not.toHaveTextContent("Spawn type");

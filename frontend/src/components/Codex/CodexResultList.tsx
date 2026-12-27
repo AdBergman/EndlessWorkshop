@@ -7,11 +7,12 @@ type Props = {
     selectedEntryKey: string | null;
     loading: boolean;
     error: string | null;
+    showKind: boolean;
     onSelect: (entry: CodexListItem) => void;
 };
 
 const CodexResultList = React.forwardRef<HTMLDivElement, Props>(function CodexResultList(
-    { entries, selectedEntryKey, loading, error, onSelect },
+    { entries, selectedEntryKey, loading, error, showKind, onSelect },
     ref
 ) {
     let body: React.ReactNode;
@@ -28,6 +29,7 @@ const CodexResultList = React.forwardRef<HTMLDivElement, Props>(function CodexRe
                 key={entry.entryKey}
                 entry={entry}
                 isSelected={entry.entryKey === selectedEntryKey}
+                showKind={showKind}
                 onSelect={onSelect}
             />
         ));

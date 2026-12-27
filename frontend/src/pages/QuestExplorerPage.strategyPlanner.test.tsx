@@ -224,7 +224,7 @@ describe("QuestExplorerPage Strategy planner behavior", () => {
         const chapterPlan = within(chronicle).getByRole("region", { name: "Chapter plan" });
         const currentTask = within(chapterPlan).getByRole("region", { name: "Step 1 of 1: Find Pryzja" });
         expect(within(currentTask).getByText("Find Pryzja")).toBeInTheDocument();
-        expect(within(currentTask).getByText("Find Pryzja.")).toBeInTheDocument();
+        expect(within(currentTask).queryByText("Find Pryzja.")).not.toBeInTheDocument();
         expect(within(currentTask).queryByText("Continues in this chapter")).not.toBeInTheDocument();
         expect(within(currentTask).getByText("Resolve the current beat.")).toBeInTheDocument();
         expect(within(chronicle).queryByText("Resolve the next beat.")).not.toBeInTheDocument();
@@ -253,16 +253,16 @@ describe("QuestExplorerPage Strategy planner behavior", () => {
         const nextTask = within(chapterPlan).getByRole("region", { name: "Step 2 of 3: Eliminate the threat" });
         const futureTask = within(chapterPlan).getByRole("region", { name: "Step 3 of 3: Rebuild the city" });
         expect(within(setupTask).getByText("Find Pryzja")).toBeInTheDocument();
-        expect(within(setupTask).getByText("Find Pryzja.")).toBeInTheDocument();
+        expect(within(setupTask).queryByText("Find Pryzja.")).not.toBeInTheDocument();
         expect(within(setupTask).getByText("Resolve the current beat.")).toBeInTheDocument();
         expect(within(setupTask).queryByText("Available")).not.toBeInTheDocument();
         expect(within(nextTask).getByText("Eliminate the threat")).toBeInTheDocument();
-        expect(within(nextTask).getByText("Eliminate the threat.")).toBeInTheDocument();
+        expect(within(nextTask).queryByText("Eliminate the threat.")).not.toBeInTheDocument();
         expect(within(nextTask).getByText("Resolve the next beat.")).toBeInTheDocument();
         expect(within(nextTask).queryByText("Continues in this chapter")).not.toBeInTheDocument();
         expect(within(nextTask).queryByText("Selected")).not.toBeInTheDocument();
         expect(within(futureTask).getByText("Rebuild the city")).toBeInTheDocument();
-        expect(within(futureTask).getByText("Rebuild the city.")).toBeInTheDocument();
+        expect(within(futureTask).queryByText("Rebuild the city.")).not.toBeInTheDocument();
         expect(within(futureTask).getByText("Resolve the future beat.")).toBeInTheDocument();
         expect(within(futureTask).queryByText("Preview")).not.toBeInTheDocument();
         expect(within(chronicle).queryByRole("region", { name: "Choose a path" })).not.toBeInTheDocument();

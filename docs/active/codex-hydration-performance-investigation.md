@@ -153,6 +153,12 @@ references: Codex and Quest Explorer. It is not mounted in the global provider,
 so unrelated routes do not acquire the directory. Admin Codex import refresh
 forces both complete-entry and identity snapshots to refresh.
 
+Lists and entries also load the categories they print text from, after the
+requested category is ready (2026-12-27). These loads are not speculative: without
+them 11 of the 22 lists left out names, and a unit opened directly showed neither
+its evolutions nor what its abilities do. The lists need at most four extra
+categories, about 50 KB compressed for Tech and less for the others.
+
 The background warmer starts only after the requested category and summary are
 ready. It receives at most two candidates: the next available public categories
 after the active category in `PREFERRED_CODEX_KIND_ORDER`. It does not wrap to

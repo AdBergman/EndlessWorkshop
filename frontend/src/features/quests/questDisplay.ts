@@ -1,4 +1,8 @@
 import { getQuestCategoryKey } from "@/features/quests/questCategories";
+import {
+    questChapterAvailability,
+    type QuestChapterAvailability,
+} from "@/features/quests/questChapterEvidence";
 import type {
     LoreSection,
     QuestExplorerEntry,
@@ -6,6 +10,12 @@ import type {
     QuestProgressionQuestline,
     QuestProgressionStep,
 } from "@/types/questTypes";
+
+const AVAILABILITY_NOTES: Record<QuestChapterAvailability, string> = {
+    reachable: "",
+    after_failure: " (after a failure)",
+    not_reachable: " (no link leads here)",
+};
 
 export function stepPositionLabel(step: QuestProgressionStep): string {
     if (step.stepNumber != null) return `Step ${step.stepNumber}`;
@@ -27,7 +37,7 @@ export function questChapterDisplayLabel(
 ): string {
     const chapterNumber = chapter.chapterNumber ?? chapter.chapterOrder;
     if (chapterNumber === 0 && isKinChapterContext(context)) return "Tutorial";
-    return chapterPositionLabel(chapter);
+    return `${chapterPositionLabel(chapter)}${AVAILABILITY_NOTES[questChapterAvailability(chapter)]}`;
 }
 
 function isKinChapterContext({

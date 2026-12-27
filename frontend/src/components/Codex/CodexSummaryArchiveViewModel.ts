@@ -4,7 +4,6 @@ import {
     getCodexEntryPreview,
     getCodexEntryLabel,
 } from "@/lib/codex/codexPresentation";
-import { getCodexHeroStatGroups } from "@/lib/codex/codexHeroStats";
 import { getCodexFactValues } from "@/lib/codex/codexFactValues";
 import {
     buildTechUnlockSummary,
@@ -38,14 +37,12 @@ import {
     MAX_DIPLOMACY_SIGNAL_LINES,
     MAX_DISTRICT_EFFECT_PREVIEW_LINES,
     MAX_EQUIPMENT_EFFECT_PREVIEW_LINES,
-    MAX_HERO_STAT_PREVIEW_LINES,
     MAX_IMPROVEMENT_EFFECT_PREVIEW_LINES,
     MAX_POPULATION_THRESHOLD_PREVIEW_LINES,
     MAX_POPULATION_WORKER_PREVIEW_LINES,
     MAX_QUEST_PREVIEW_LINES,
     MAX_STATUS_EFFECT_PREVIEW_LINES,
     MAX_TECH_EFFECT_PREVIEW_LINES,
-    MAX_UNIT_STAT_PREVIEW_LINES,
     MAX_VICTORY_CONDITION_PREVIEW_LINES,
     QUEST_ARCHIVE_LINK_KINDS,
     QUEST_ARCHIVE_PREVIEW_SECTION_ORDER,
@@ -317,6 +314,9 @@ export function getVictoryConditionArchiveMetadata(entry: CodexEntry): VictoryCo
     getCodexFactValues(entry, "Current exported-game hold duration").forEach((value) =>
         addValue("hold", `Hold ${value}`)
     );
+    getCodexFactValues(entry, "Hold duration (Normal speed)").forEach((value) =>
+        addValue("hold", `Hold ${value}`)
+    );
     getCodexFactValues(entry, "Victory path").forEach((value) => addValue("path", value));
 
     return items;
@@ -342,18 +342,19 @@ export function getVictoryConditionArchivePreviewLines(entry: CodexEntry): Victo
     getCodexFactValues(entry, "Objective").forEach((value) =>
         addValue("objective", "Objective", value)
     );
+    const [target] = getCodexFactValues(entry, "Target");
+    getCodexFactValues(entry, "Goal").forEach((value) =>
+        addValue("goal", "Goal", target ? `${value}: ${target}` : value)
+    );
     addValue("requirement", "Requirement", getVictoryConditionRequiredFormula(entry));
+    getCodexFactValues(entry, "Target varies with").forEach((value) =>
+        addValue("varies", "Target varies with", value)
+    );
     getCodexFactValues(entry, "Threshold note").forEach((value) =>
         addValue("note", "Note", value)
     );
 
     return lines.slice(0, MAX_VICTORY_CONDITION_PREVIEW_LINES);
-}
-
-export function getHeroArchiveStatPreviewLines(entry: CodexEntry): string[] {
-    return getCodexHeroStatGroups(entry)
-        .flatMap((group) => group.lines)
-        .slice(0, MAX_HERO_STAT_PREVIEW_LINES);
 }
 
 export function getHeroClassMetadata(entry: CodexEntry): HeroArchiveMetadataItem[] {
@@ -411,18 +412,6 @@ export function getHeroGrantedAbilityLinks(entry: CodexEntry, relatedEntries: re
     }
 
     return abilityLinks;
-}
-
-export function getUnitArchiveStatPreviewLines(entry: CodexEntry): string[] {
-    if (entry.exportKind.trim().toLowerCase() !== "units") return [];
-
-    const parsed = parseCodexStructuredDescription(entry);
-    const statsSection = parsed.sections.find((section) =>
-        section.label.trim().toLowerCase() === "stats"
-    );
-    const statLines = statsSection ? getStructuredSectionPreviewLines(statsSection) : [];
-
-    return statLines.slice(0, MAX_UNIT_STAT_PREVIEW_LINES);
 }
 
 export function getUnitArchiveMetadata(entry: CodexEntry): UnitArchiveMetadataItem[] {

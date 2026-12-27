@@ -9,17 +9,24 @@ import type {
 } from "@/lib/codex/codexHeroRichEnrichment";
 import type { CodexHeroStatGroup } from "@/lib/codex/codexHeroStats";
 import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRenderer";
+import {
+    getCodexRosterStatColumns,
+    hasCodexStatValues,
+    type CodexStatSheet,
+} from "@/lib/codex/codexStatSheet";
 import type { CodexEntry } from "@/types/dataTypes";
 import type { ReactNode } from "react";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
+import CodexStatGrid from "./CodexStatGrid";
 
 type Props = {
     enrichment: CodexHeroRichEnrichment;
     statGroups: CodexHeroStatGroup[];
+    statSheet: CodexStatSheet;
     onSelect: (entry: CodexEntry) => void;
 };
 
-export default function CodexHeroProfileSection({ enrichment, statGroups, onSelect }: Props) {
+export default function CodexHeroProfileSection({ enrichment, statGroups, statSheet, onSelect }: Props) {
     if (
         !enrichment.origin &&
         !enrichment.classLabel &&
@@ -52,7 +59,7 @@ export default function CodexHeroProfileSection({ enrichment, statGroups, onSele
 
                 {statGroups.length > 0 ? (
                     <HeroProfileGroup label="Stats">
-                        <HeroStatGroups statGroups={statGroups} />
+                        <HeroStatGroups statGroups={statGroups} statSheet={statSheet} />
                     </HeroProfileGroup>
                 ) : null}
 
@@ -97,7 +104,13 @@ export default function CodexHeroProfileSection({ enrichment, statGroups, onSele
     );
 }
 
-function HeroStatGroups({ statGroups }: { statGroups: readonly CodexHeroStatGroup[] }) {
+function HeroStatGroups({
+    statGroups,
+    statSheet,
+}: {
+    statGroups: readonly CodexHeroStatGroup[];
+    statSheet: CodexStatSheet;
+}) {
     return (
         <div className="codex-heroProfile__statGroups">
             {statGroups.map((group) => (
@@ -107,13 +120,17 @@ function HeroStatGroups({ statGroups }: { statGroups: readonly CodexHeroStatGrou
                     key={group.key}
                 >
                     <div className="codex-heroProfile__statGroupLabel">{group.label}</div>
-                    <div className="codex-heroProfile__statGrid">
-                        {group.lines.map((line, index) => (
-                            <span className="codex-heroProfile__statLine" key={`${group.key}-${index}`}>
-                                {renderDescriptionLine(line)}
-                            </span>
-                        ))}
-                    </div>
+                    {group.key === "base" && hasCodexStatValues(statSheet) ? (
+                        <CodexStatGrid columns={getCodexRosterStatColumns("heroes")} sheet={statSheet} />
+                    ) : (
+                        <div className="codex-heroProfile__statGrid">
+                            {group.lines.map((line, index) => (
+                                <span className="codex-heroProfile__statLine" key={`${group.key}-${index}`}>
+                                    {renderDescriptionLine(line)}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                 </section>
             ))}
         </div>

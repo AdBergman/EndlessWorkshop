@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { branchedChapterPayload } from "@/features/quests/testUtils/questChapterEvidenceFixtures";
 import {
     branchPayload,
     mixedPayload,
@@ -216,5 +217,54 @@ describe("QuestExplorerPage filtering, projection, and rail navigation", () => {
         const rail = screen.getByRole("complementary");
         expect(within(rail).getByRole("button", { name: /Forgotten Power\s+Chapter 2\s+3 steps/ })).toHaveAttribute("aria-current", "page");
         expect(useQuestStore.getState().selectedEntryKey).toBe("FactionQuest_Mukag_Chapter02_Step04");
+    });
+
+    it("opens each variant of a chapter with its own text, from the link, the search and the list", async () => {
+        const user = userEvent.setup();
+        mockedApiClient.getQuestExplorer.mockResolvedValue(branchedChapterPayload);
+        renderPage("/quests/Quest_Distrust?mode=lore");
+
+        expect(await screen.findByRole("heading", { level: 2, name: "The Way of Distrust" })).toBeInTheDocument();
+        expect(screen.getAllByText("Nobody trusts the envoy.").length).toBeGreaterThan(0);
+        expect(screen.queryByText("The alliance holds.")).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: /Stirrings/ }));
+        expect(await screen.findByRole("heading", { level: 2, name: "Stirrings" })).toBeInTheDocument();
+        expect(screen.getAllByText("The real opening.").length).toBeGreaterThan(0);
+        expect(screen.queryByRole("button", { name: /Old Youth/ })).not.toBeInTheDocument();
+
+        await user.type(screen.getByLabelText("Search"), "way of distrust");
+        expect(await screen.findByRole("heading", { level: 2, name: "The Way of Distrust" })).toBeInTheDocument();
+        expect(screen.getByTestId("route-location")).toHaveTextContent("/quests/Quest_Distrust");
+    });
+
+    it("offers every faction that has a questline, and brings the text into view when it sits below the list", async () => {
+        const user = userEvent.setup();
+        mockedApiClient.getQuestExplorer.mockResolvedValue(mixedPayload);
+        renderPage("/quests");
+
+        const factions = await screen.findByRole("group", { name: "Questline faction" });
+        const lords = within(factions).getByRole("radio", { name: "Lords questline" });
+        expect(lords).not.toBeChecked();
+
+        await user.click(lords);
+        expect(lords).toBeChecked();
+        expect(useFactionSelectionStore.getState().selectedFaction.factionKey).toBe("Faction_LastLord");
+
+        const detail = document.querySelector<HTMLElement>(".questExplorer-detail")!;
+        const sidebar = screen.getByRole("complementary");
+        const scrollIntoView = vi.fn();
+        detail.scrollIntoView = scrollIntoView;
+        const rect = (top: number, bottom: number) => ({ top, bottom }) as DOMRect;
+        const firstQuest = document.querySelector<HTMLElement>(".questExplorer-listItem")!;
+
+        sidebar.getBoundingClientRect = () => rect(0, 900);
+        detail.getBoundingClientRect = () => rect(0, 900);
+        await user.click(firstQuest);
+        expect(scrollIntoView).not.toHaveBeenCalled();
+
+        detail.getBoundingClientRect = () => rect(900, 3000);
+        await user.click(firstQuest);
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
     });
 });

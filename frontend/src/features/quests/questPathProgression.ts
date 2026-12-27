@@ -15,6 +15,7 @@ import type {
     QuestProgressionLocation,
     RevealContext,
 } from "./questPathFlowTypes";
+import { questChapterAvailability } from "./questChapterEvidence";
 
 const NECROPHAGE_CH6_ENTRY_KEYS = new Set([
     "FactionQuest_Necrophage_Chapter06_Step01",
@@ -406,16 +407,28 @@ export function progressionLocationOutsideCurrentChapterForKeys(
 ): QuestProgressionLocation | null {
     if (!progression || keys.length === 0) return null;
 
+    // The export lists a failure target beside the ordinary next quest, so the reader stays on the
+    // current questline and leaves its ordinary route only when nothing else is linked.
+    const currentQuestline = matchingProgressionQuestline(currentProgression, progression);
+    const currentAvailability = questChapterAvailability(currentProgression.chapter);
+    let sameQuestlineLocation: QuestProgressionLocation | null = null;
+    let firstLocation: QuestProgressionLocation | null = null;
+
     for (const questline of progression.questlines) {
         for (const chapter of questline.chapters) {
             const stepIndex = stepIndexForKeys(chapter.steps, keys, entriesByKey);
             if (stepIndex == null) continue;
             const location = { questline, chapter, step: chapter.steps[stepIndex], stepIndex };
-            if (!isSameProgressionChapter(currentProgression, location)) return location;
+            if (isSameProgressionChapter(currentProgression, location)) continue;
+            if (questline === currentQuestline) {
+                if (questChapterAvailability(chapter) === currentAvailability) return location;
+                sameQuestlineLocation ??= location;
+            }
+            firstLocation ??= location;
         }
     }
 
-    return null;
+    return sameQuestlineLocation ?? firstLocation;
 }
 
 export function progressionContextKey(progression: QuestDetailProgression | null, fallback: string | null): string {
@@ -440,7 +453,7 @@ export function isSameProgressionChapter(
     return (
         (left.questline.questLineFamilyKey ?? left.questline.questLineKey) === (right.questline.questLineFamilyKey ?? right.questline.questLineKey)
         && (left.questline.factionFamilyKey ?? left.questline.factionKey) === (right.questline.factionFamilyKey ?? right.questline.factionKey)
-        && (left.chapter.chapterOrder ?? left.chapter.chapterNumber ?? left.chapter.title) === (right.chapter.chapterOrder ?? right.chapter.chapterNumber ?? right.chapter.title)
+        && progressionChapterMatches(left.chapter, right.chapter)
     );
 }
 
@@ -452,26 +465,34 @@ export function nextProgressionChapterLocation(
     const chapterIndex = questline.chapters.findIndex((chapter) => progressionChapterMatches(chapter, progression.chapter));
     if (chapterIndex < 0) return null;
 
-    const currentOrder = progression.chapter.chapterOrder ?? progression.chapter.chapterNumber;
-    for (let index = chapterIndex + 1; index < questline.chapters.length; index += 1) {
-        const chapter = questline.chapters[index];
-        const step = chapter.steps[0] ?? null;
-        if (!step) continue;
+    const currentOrder = chapterOrderOf(progression.chapter);
+    const laterChapters = questline.chapters.slice(chapterIndex + 1).filter((chapter) => (
+        chapter.steps.length > 0 && (currentOrder == null || chapterOrderOf(chapter) !== currentOrder)
+    ));
+    const nextOrder = laterChapters[0] ? chapterOrderOf(laterChapters[0]) : null;
+    if (currentOrder != null && nextOrder != null && nextOrder !== currentOrder + 1) return null;
 
-        const nextOrder = chapter.chapterOrder ?? chapter.chapterNumber;
-        if (currentOrder != null && nextOrder != null && nextOrder !== currentOrder + 1) {
-            return null;
-        }
+    const nextVariants = nextOrder == null
+        ? laterChapters.slice(0, 1)
+        : laterChapters.filter((chapter) => chapterOrderOf(chapter) === nextOrder);
+    const linkedKeys = new Set(progression.chapter.steps.flatMap((step) => (
+        step.variants.flatMap((variant) => variant.nextEntryKeys)
+    )));
+    const chapter = nextVariants.length > 1
+        ? onlyItem(nextVariants.filter((candidate) => (
+            candidate.steps.some((step) => stepIdentityKeys(step).some((key) => linkedKeys.has(key)))
+        )))
+        : nextVariants[0];
 
-        return {
-            questline,
-            chapter,
-            step,
-            stepIndex: 0,
-        };
-    }
+    return chapter ? { questline, chapter, step: chapter.steps[0], stepIndex: 0 } : null;
+}
 
-    return null;
+function chapterOrderOf(chapter: QuestProgressionChapter): number | null {
+    return chapter.chapterOrder ?? chapter.chapterNumber;
+}
+
+function onlyItem<T>(items: T[]): T | null {
+    return items.length === 1 ? items[0] : null;
 }
 
 export function matchingProgressionQuestline(
@@ -496,7 +517,10 @@ export function progressionChapterMatches(
     selected: QuestProgressionChapter
 ): boolean {
     const selectedStepKeys = new Set(selected.steps.map((step) => step.stepKey));
-    if (candidate.steps.some((step) => selectedStepKeys.has(step.stepKey))) return true;
+    if (selectedStepKeys.size > 0 && candidate.steps.length > 0) {
+        // Variants of one chapter share its number, and sometimes its title, but never a step.
+        return candidate.steps.some((step) => selectedStepKeys.has(step.stepKey));
+    }
 
     return (
         (candidate.chapterOrder ?? candidate.chapterNumber ?? candidate.title)

@@ -56,6 +56,36 @@ export function majorFactionInfoForQuest(entry: QuestExplorerEntry): FactionInfo
     return key ? factionInfoForKey(key) : null;
 }
 
+const HEADER_FACTION_ORDER = ["kinofsheredyn", "lastlord", "mukag", "aspect", "necrophage"];
+
+function factionFamilyToken(faction: FactionInfo): string {
+    return factionIdentityToken(faction.factionKey ?? faction.enumFaction ?? faction.uiLabel).replace(/\d+$/, "");
+}
+
+/** Every faction with a questline, also the ones the site header has no button for. */
+export function questFactionOptions(entries: readonly QuestExplorerEntry[]): FactionInfo[] {
+    const byFamily = new Map<string, FactionInfo>();
+    for (const entry of entries) {
+        const faction = majorFactionInfoForQuest(entry);
+        if (!faction) continue;
+        // "Faction_KinOfSheredyn02" is an alternate of the Kin: the plain key stands for both.
+        const familyKey = faction.factionKey?.replace(/\d+$/, "");
+        if (familyKey) byFamily.set(factionFamilyToken(faction), factionInfoForKey(familyKey));
+    }
+
+    const position = (faction: FactionInfo) => {
+        const index = HEADER_FACTION_ORDER.indexOf(factionFamilyToken(faction));
+        return index < 0 ? HEADER_FACTION_ORDER.length : index;
+    };
+    return [...byFamily.values()].sort((left, right) => (
+        position(left) - position(right) || left.uiLabel.localeCompare(right.uiLabel)
+    ));
+}
+
+export function isSameQuestFaction(left: FactionInfo, right: FactionInfo): boolean {
+    return factionFamilyToken(left) === factionFamilyToken(right);
+}
+
 export function questMatchesSelectedMajorFaction(
     entry: QuestExplorerEntry,
     selectedFaction: FactionInfo | null | undefined

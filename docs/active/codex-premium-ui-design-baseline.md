@@ -24,6 +24,7 @@ Accepted:
 - The landing page should not repeat a second large `Codex Overview` title.
 - Category cards should show icon, category name, count, and a short description.
 - All visible categories should remain directly discoverable from the landing page.
+- The category icon sits in the gold diamond that numbers the chapters in the Quest Archive.
 - Modifiers must remain hidden from visible category navigation.
 - The current landing is acceptable for now; the attempted tiny CSS-only polish
   after `EW-CODEX-UI-001` was not visually meaningful enough and should not be
@@ -47,7 +48,13 @@ Accepted for now:
 - The category shelf should stay compact and visually quiet.
 - The category shelf includes `All` as the first escape-hatch control back to
   the landing/full encyclopedia state.
-- The category shelf should wrap instead of overflowing horizontally.
+- The category shelf should wrap instead of overflowing horizontally. Phones are the exception (2026-12-27): there it
+  is one row to swipe, centred on the open category, because nine wrapped rows pushed every entry below the fold.
+- Up to 1024px wide, the filters fold away behind one button above the list. They used to sit below the last row.
+- Units and Heroes are lists of aligned stat columns that sort by a click on the column (2026-12-27). Base stats are
+  written as values, without the export's plus sign, which read as a bonus.
+- A row may carry an icon only when it says something about that row, such as a unit's class or a district's yield.
+- Long effect lines wrap. A rule that is cut off is not a rule.
 - Category and entry views should not repeat a large selected-category title in
   the top header; the left results and right overview/detail panels carry the
   category context.
@@ -57,6 +64,15 @@ Accepted for now:
 
 Rationale:
 A 4X player often knows the exact category they want. Direct access is faster than forcing a group-first navigation step. The grouped shelf experiment was more structured but felt worse, took more space, and reduced scan speed.
+
+### Entry navigation
+
+Accepted (2026-12-27):
+- An entry has a way back to its list, and previous and next in the order of that list, also with the arrow keys.
+- Opening an entry starts at its top. Going back returns to the row the reader left.
+- A Unit entry compares its stats and abilities with the units it evolves from and into.
+- What a list or entry shows must not depend on what was opened before. A list loads the categories it prints names from
+  (`lib/codex/codexCategoryDependencies.ts`), and an entry loads the categories it refers to.
 
 ### Entry/detail pages
 

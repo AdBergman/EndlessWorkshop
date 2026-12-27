@@ -1,0 +1,651 @@
+/* Entry navigation, stat cells, sortable unit and hero lists, unit comparison. */
+
+.codex-statIcon {
+    flex: 0 0 auto;
+    display: inline-block;
+    object-fit: contain;
+    opacity: 0.86;
+}
+
+/* ---------- entry navigation ---------- */
+
+.codex-entryNav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 34px;
+    margin-bottom: 12px;
+    color: var(--codex-ink-soft);
+    font-size: 14px;
+}
+
+.codex-entryNav__steps {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+}
+
+.codex-entryNav button {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 34px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.codex-entryNav__back {
+    margin-left: -10px;
+    color: var(--codex-gold-bright) !important;
+}
+
+.codex-entryNav button:hover:not(:disabled),
+.codex-entryNav button:focus-visible {
+    border-color: rgba(195, 152, 77, 0.24);
+    background: rgba(195, 152, 77, 0.06);
+    color: #f1eadc;
+    outline: none;
+}
+
+.codex-entryNav button:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.codex-entryNav__stepName {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.codex-entryNav__position {
+    flex: 0 0 auto;
+    color: var(--codex-ink-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- stat cells ---------- */
+
+.codex-statGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 1px;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--codex-line);
+    border-radius: 6px;
+}
+
+.codex-statGrid__cell {
+    display: grid;
+    align-content: space-between;
+    gap: 9px;
+    min-width: 0;
+    padding: 12px 14px 11px;
+    background: rgba(12, 14, 15, 0.78);
+    box-shadow: 0 0 0 1px var(--codex-line);
+}
+
+.codex-statGrid__cell dt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--codex-ink-soft);
+    font-size: 13px;
+    line-height: 1.25;
+}
+
+.codex-heroProfile__statGroups .codex-statGrid {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+}
+
+.codex-statGrid__cell dd {
+    margin: 0;
+    color: #f1eadc;
+    font-size: 1.6rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+/* ---------- unit and hero lists ---------- */
+
+.codex-workspace--unitArchive,
+.codex-workspace--heroArchive {
+    --codex-roster-stat: 66px;
+}
+
+.codex-workspace--unitArchive .codex-detailPane__body,
+.codex-workspace--heroArchive .codex-detailPane__body {
+    width: min(100%, 1120px);
+}
+
+.codex-rosterHeader,
+.codex-summaryList__item.codex-rosterRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(8, var(--codex-roster-stat, 66px));
+    align-items: center;
+    gap: 0;
+}
+
+.codex-rosterHeader--heroes,
+.codex-summaryList__item.codex-rosterRow--heroes {
+    grid-template-columns: minmax(0, 1fr) repeat(6, var(--codex-roster-stat, 66px));
+}
+
+.codex-rosterHeader {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    padding: 6px 10px 6px 15px;
+    border-bottom: 1px solid var(--codex-line-strong);
+    background: #0a0d0f;
+}
+
+.codex-rosterHeader__name {
+    padding-left: 40px;
+    color: var(--codex-ink-muted);
+    font-size: 13px;
+}
+
+.codex-rosterHeader__stat {
+    display: grid;
+    min-width: 0;
+    min-height: 44px;
+    place-content: center end;
+    justify-items: end;
+    gap: 4px;
+    padding: 0 8px 0 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--codex-ink-muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.1;
+}
+
+.codex-rosterHeader__stat:hover,
+.codex-rosterHeader__stat:focus-visible {
+    background: rgba(195, 152, 77, 0.08);
+    color: #f1eadc;
+    outline: none;
+}
+
+.codex-rosterHeader__stat.is-sorted {
+    box-shadow: inset 0 -2px 0 var(--codex-accent);
+    color: #f1eadc;
+}
+
+.codex-rosterHeader__stat.is-sorted.is-asc {
+    box-shadow: inset 0 2px 0 var(--codex-accent);
+}
+
+.codex-summaryList__item.codex-rosterRow {
+    position: relative;
+    padding: 11px 10px 11px 12px;
+}
+
+.codex-rosterRow .codex-summaryList__unitArchiveMain,
+.codex-rosterRow .codex-summaryList__heroArchiveMain {
+    display: contents;
+}
+
+.codex-rosterRow .codex-summaryList__titleLine {
+    grid-row: 1;
+    grid-column: 1;
+    padding-right: 12px;
+}
+
+.codex-rosterRow .codex-summaryList__titleIdentity {
+    align-items: center;
+    gap: 14px;
+}
+
+/* The whole row opens the entry; links inside it stay on top. */
+.codex-rosterRow .codex-summaryList__entryButton::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.codex-rosterRow .codex-inlineEntityLink {
+    position: relative;
+    z-index: 1;
+}
+
+.codex-kindIcon--row {
+    flex: 0 0 auto;
+    opacity: 0.82;
+}
+
+.codex-rosterRow .codex-summaryList__metadata {
+    display: flex;
+    grid-row: 2;
+    grid-column: 1;
+    width: auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    justify-self: start;
+    gap: 2px 10px;
+    padding: 3px 12px 0 38px;
+    color: var(--codex-ink-muted);
+    font-size: 13px;
+}
+
+.codex-rosterRow .codex-summaryList__unitMetaTop,
+.codex-rosterRow .codex-summaryList__heroMetaTop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px 8px;
+}
+
+.codex-rosterRow .codex-summaryList__unitMetadataLine,
+.codex-rosterRow .codex-summaryList__heroClassLine {
+    justify-self: start;
+    text-align: left;
+}
+
+.codex-rosterRow .codex-summaryList__metadataText--unitFaction::before,
+.codex-rosterRow .codex-summaryList__metadataText--heroFaction::before {
+    margin-right: 8px;
+    color: rgba(195, 152, 77, 0.7);
+    content: "·";
+}
+
+.codex-rosterStats {
+    display: grid;
+    grid-row: 1 / span 2;
+    grid-column: 2 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+}
+
+.codex-rosterStat {
+    min-width: 0;
+    padding-right: 8px;
+    text-align: right;
+}
+
+.codex-rosterStat__value {
+    color: #f1eadc;
+    font-size: 1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.codex-rosterStat.is-empty .codex-rosterStat__value {
+    color: rgba(241, 234, 220, 0.3);
+}
+
+.codex-rosterStat__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- unit comparison ---------- */
+
+.codex-structuredDossier > .codex-unitProfile {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.codex-structuredDossier > .codex-unitProfile .codex-sectionLabel {
+    margin-bottom: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+}
+
+.codex-structuredDossier {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.codex-unitCompare__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--codex-line);
+    border-radius: 6px;
+    background: rgba(12, 14, 15, 0.78);
+}
+
+.codex-unitCompare {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    color: var(--codex-ink-soft);
+    font-size: 14px;
+    text-align: left;
+}
+
+.codex-unitCompare th,
+.codex-unitCompare td {
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(190, 150, 73, 0.085);
+    font-weight: 400;
+    vertical-align: middle;
+}
+
+.codex-unitCompare tr:last-child > * {
+    border-bottom: 0;
+}
+
+.codex-unitCompare thead > tr > * {
+    padding-block: 12px;
+    border-bottom-color: var(--codex-line-strong);
+    vertical-align: bottom;
+}
+
+.codex-unitCompare thead td {
+    width: 132px;
+}
+
+.codex-unitCompare__unit {
+    min-width: 120px;
+}
+
+.codex-unitCompare tbody th {
+    color: var(--codex-ink-soft);
+    white-space: nowrap;
+}
+
+.codex-unitCompare tbody th .codex-statIcon {
+    margin-right: 9px;
+    vertical-align: -3px;
+}
+
+.codex-unitCompare .is-current {
+    background: rgba(195, 152, 77, 0.055);
+}
+
+.codex-unitCompare__role {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--codex-ink-muted);
+    font-size: 13px;
+}
+
+.codex-unitCompare__name,
+.codex-unitCompare__unit .codex-inlineEntityLink {
+    color: #f1eadc;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.codex-unitCompare__value {
+    color: #f1eadc;
+    font-size: 1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.codex-unitCompare__delta {
+    margin-left: 9px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.codex-unitCompare__delta.is-better {
+    color: #68decf;
+}
+
+.codex-unitCompare__delta.is-worse {
+    color: #f0936a;
+}
+
+.codex-unitCompare__abilities td,
+.codex-unitCompare__abilities th {
+    vertical-align: top;
+}
+
+.codex-unitCompare__ability {
+    display: block;
+    line-height: 1.55;
+}
+
+/* ---------- long lines wrap: a rule that is cut off is not a rule ---------- */
+
+.codex-kindIcon--row {
+    flex: 0 0 auto;
+}
+
+.codex-resultRow__context,
+.codex-summaryList__districtEffectLine,
+.codex-summaryList__diplomacySignal,
+.codex-summaryList__victoryConditionSignalValue,
+.codex-summaryList__districtPlanningLine,
+.codex-summaryList__improvementEffectLine,
+.codex-summaryList__effectPreviewLine,
+.codex-summaryList__questSignal,
+.codex-summaryList__statusEffectLine,
+.codex-summaryList__techEffectLine,
+.codex-summaryList__statusFallback,
+.codex-summaryList__populationEffectValue {
+    min-width: 0;
+    max-width: 100%;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+}
+
+.codex-resultsPane__toggle {
+    display: none;
+}
+
+@media (max-width: 1240px) {
+    .codex-workspace--unitArchive,
+    .codex-workspace--heroArchive {
+        --codex-roster-stat: 56px;
+    }
+}
+
+@media (max-width: 1024px) {
+    /* The filters stay above the list they change, folded away until asked for. */
+    .codex-resultsPane--catalog {
+        order: 0;
+        padding: 0;
+        border-top: 0;
+    }
+
+    .codex-summaryList__unitTagLine,
+    .codex-summaryList__heroTagLine {
+        justify-content: flex-start;
+    }
+
+    .codex-resultsPane__toggle {
+        display: inline-flex;
+        width: 100%;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--codex-line);
+        border-radius: 6px;
+        background: rgba(195, 152, 77, 0.05);
+        color: var(--codex-gold-bright);
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+    }
+
+    .codex-resultsPane--catalog:not(.is-filtersOpen) > .codex-resultsFilters {
+        display: none;
+    }
+
+    .codex-resultsPane--catalog .codex-resultsFilters__chips {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    .codex-resultsPane--catalog .codex-resultsFilters__chip {
+        min-height: 42px;
+    }
+
+    .codex-workspace:has(.codex-entryNav) .codex-resultsPane--catalog {
+        display: none;
+    }
+
+    .codex-rosterHeader {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 6px 0;
+        scrollbar-width: none;
+    }
+
+    .codex-rosterHeader::before {
+        align-self: center;
+        padding-inline: 8px 4px;
+        color: var(--codex-ink-muted);
+        content: "Sort";
+        font-size: 13px;
+    }
+
+    .codex-rosterHeader__name {
+        display: none;
+    }
+
+    .codex-rosterHeader__stat {
+        display: inline-flex;
+        flex: 0 0 auto;
+        min-height: 44px;
+        align-items: center;
+        gap: 6px;
+        padding: 0 9px;
+    }
+
+    .codex-summaryList__item.codex-rosterRow,
+    .codex-summaryList__item.codex-rosterRow--heroes {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px 4px 14px 8px;
+    }
+
+    .codex-rosterStats {
+        grid-row: 3;
+        grid-column: 1;
+        grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+        gap: 8px 6px;
+        padding: 10px 0 0 38px;
+    }
+
+    .codex-rosterStat {
+        display: grid;
+        gap: 1px;
+        padding: 0;
+        text-align: left;
+    }
+
+    .codex-rosterStat.is-empty {
+        display: none;
+    }
+
+    .codex-rosterStat__label {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+        color: var(--codex-ink-muted);
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 720px) {
+    /* One row to swipe: nine rows of categories pushed every entry below the fold. */
+    .codex-categoryShelf {
+        margin-inline: -0.9rem;
+    }
+
+    .codex-categoryShelf__chips--wrap {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-inline: 0.9rem;
+        scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 36px), transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 36px), transparent);
+    }
+
+    .codex-categoryShelf__chip {
+        flex: 0 0 auto;
+        min-height: 44px;
+        white-space: nowrap;
+    }
+
+    .codex-summaryDossier__hero {
+        align-items: flex-end;
+        flex-direction: row;
+    }
+
+    .codex-entryNav__stepName {
+        display: none;
+    }
+
+    .codex-entryNav button {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+    }
+
+    .codex-rosterStats {
+        padding-left: 0;
+    }
+
+    .codex-statGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* A unit with two evolutions fits a phone; more units scroll inside the frame. */
+    .codex-unitCompare {
+        min-width: calc(88px + var(--codex-compare-units, 3) * 76px);
+        font-size: 13px;
+    }
+
+    .codex-unitCompare thead td {
+        width: 88px;
+    }
+
+    .codex-unitCompare__unit {
+        min-width: 0;
+    }
+
+    .codex-unitCompare th,
+    .codex-unitCompare td {
+        padding: 8px 4px;
+        overflow-wrap: break-word;
+    }
+
+    .codex-unitCompare tbody th {
+        padding-left: 8px;
+        overflow-wrap: normal;
+    }
+
+    .codex-unitCompare__name,
+    .codex-unitCompare__unit .codex-inlineEntityLink {
+        font-size: 0.76rem;
+        text-align: left;
+    }
+
+    .codex-unitCompare__delta {
+        margin-left: 5px;
+        font-size: 12px;
+    }
+}

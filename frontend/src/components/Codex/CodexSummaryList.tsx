@@ -32,7 +32,14 @@ import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRend
 import { isDistrictArchiveEntry } from "@/lib/codex/codexDistrictArchiveFilters";
 import type { CodexEntry, District } from "@/types/dataTypes";
 import CodexAbilityEffectLine from "./CodexAbilityEffectLine";
+import {
+    getCodexRosterStatColumns,
+    type CodexRosterSort,
+    type CodexStatKey,
+} from "@/lib/codex/codexStatSheet";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
+import { CodexRosterHeader } from "./CodexRosterStats";
+import CodexRowIcon from "./CodexRowIcon";
 import { DiplomacyArchiveRow, EquipmentArchiveRow, QuestArchiveRow, TechArchiveRow } from "./CodexSummaryProgressionRows";
 import { HeroArchiveRow, UnitArchiveRow } from "./CodexSummaryRosterRows";
 import {
@@ -62,7 +69,6 @@ import {
     getDistrictArchivePlanningLines,
     getDistrictExtractedResourceLinks,
     getEquipmentArchiveEffectPreviewLines,
-    getHeroArchiveStatPreviewLines,
     getHeroClassMetadata,
     getHeroFactionIdentity,
     getHeroGrantedAbilityLinks,
@@ -76,7 +82,6 @@ import {
     getTechArchiveEffectPreviewLines,
     getTechArchiveUnlockLinks,
     getUnitArchiveMetadata,
-    getUnitArchiveStatPreviewLines,
     getUnitFactionIdentity,
     getVictoryConditionArchiveDescription,
     getVictoryConditionArchiveMetadata,
@@ -92,6 +97,8 @@ type Props = {
     onSelectEntry: (entry: CodexListItem) => void;
     searchQuery: string;
     hasActiveFilters: boolean;
+    rosterSort?: CodexRosterSort | null;
+    onToggleRosterSort?: (key: CodexStatKey) => void;
 };
 
 export default function CodexSummaryList({
@@ -103,9 +110,22 @@ export default function CodexSummaryList({
     onSelectEntry,
     searchQuery,
     hasActiveFilters,
+    rosterSort = null,
+    onToggleRosterSort,
 }: Props) {
+    const showRosterHeader = entries.length > 0 &&
+        Boolean(onToggleRosterSort) &&
+        getCodexRosterStatColumns(summaryEntry.summaryKind).length > 0;
+
     return (
             <div className="codex-summaryList" aria-label={`${summaryEntry.summaryLabel} overview`}>
+                {showRosterHeader && onToggleRosterSort ? (
+                    <CodexRosterHeader
+                        kind={summaryEntry.summaryKind}
+                        sort={rosterSort}
+                        onToggleSort={onToggleRosterSort}
+                    />
+                ) : null}
                 {entries.length > 0 ? (
                     entries.map((entry) => {
                         const isActionEntry = entry.exportKind.trim().toLowerCase() === "actions";
@@ -230,9 +250,6 @@ export default function CodexSummaryList({
                         const equipmentEffectPreviewLines = useEquipmentArchiveRowHierarchy
                             ? getEquipmentArchiveEffectPreviewLines(entry)
                             : [];
-                        const heroStatPreviewLines = useHeroArchiveRowHierarchy
-                            ? getHeroArchiveStatPreviewLines(entry)
-                            : [];
                         const heroGrantedAbilityLinks = useHeroArchiveRowHierarchy
                             ? getHeroGrantedAbilityLinks(entry, heroRelatedEntries)
                             : [];
@@ -248,9 +265,6 @@ export default function CodexSummaryList({
                             ? getUnitFactionIdentity(entry, unitRelatedEntries)
                             : null;
                         const unitArchiveMetadata = useUnitArchiveRowHierarchy ? getUnitArchiveMetadata(entry) : [];
-                        const unitStatPreviewLines = useUnitArchiveRowHierarchy
-                            ? getUnitArchiveStatPreviewLines(entry)
-                            : [];
                         const unitGrantedAbilityPreviews = useUnitArchiveRowHierarchy
                             ? parseCodexStructuredDescription(entry).sections
                                 .filter((section) => isGrantedAbilityPreviewSection(entry, section.label))
@@ -673,6 +687,7 @@ export default function CodexSummaryList({
                         if (useEquipmentArchiveRowHierarchy) {
                             return (
                                 <EquipmentArchiveRow
+                                    key={entry.entryKey}
                                     entry={entry}
                                     equipmentArchiveMetadata={equipmentArchiveMetadata}
                                     equipmentEffectPreviewLines={equipmentEffectPreviewLines}
@@ -686,11 +701,11 @@ export default function CodexSummaryList({
                         if (useHeroArchiveRowHierarchy) {
                             return (
                                 <HeroArchiveRow
+                                    key={entry.entryKey}
                                     entry={entry}
                                     heroClassMetadata={heroClassMetadata}
                                     heroFactionIdentity={heroFactionIdentity}
                                     heroGrantedAbilityOverflowCount={heroGrantedAbilityOverflowCount}
-                                    heroStatPreviewLines={heroStatPreviewLines}
                                     onSelectEntry={onSelectEntry}
                                     visibleHeroGrantedAbilityLinks={visibleHeroGrantedAbilityLinks}
                                 />
@@ -700,12 +715,12 @@ export default function CodexSummaryList({
                         if (useUnitArchiveRowHierarchy) {
                             return (
                                 <UnitArchiveRow
+                                    key={entry.entryKey}
                                     entry={entry}
                                     onSelectEntry={onSelectEntry}
                                     unitArchiveMetadata={unitArchiveMetadata}
                                     unitFactionIdentity={unitFactionIdentity}
                                     unitGrantedAbilityOverflowCount={unitGrantedAbilityOverflowCount}
-                                    unitStatPreviewLines={unitStatPreviewLines}
                                     visibleUnitGrantedAbilityPreviews={visibleUnitGrantedAbilityPreviews}
                                 />
                             );
@@ -721,6 +736,7 @@ export default function CodexSummaryList({
                                 >
                                     <span className="codex-summaryList__titleLine">
                                         <span className="codex-summaryList__titleIdentity">
+                                            <CodexRowIcon entry={entry} size={20} />
                                             <span className="codex-summaryList__name">
                                                 {renderCodexLabel(getCodexEntryLabel(entry))}
                                             </span>
@@ -784,6 +800,7 @@ export default function CodexSummaryList({
                                     >
                                         <span className="codex-summaryList__titleLine">
                                             <span className="codex-summaryList__titleIdentity">
+                                                <CodexRowIcon entry={entry} size={20} />
                                                 <span className="codex-summaryList__name">
                                                     {renderCodexLabel(districtArchiveDisplayName)}
                                                 </span>
@@ -878,6 +895,7 @@ export default function CodexSummaryList({
                         if (useDiplomacyArchiveRowHierarchy) {
                             return (
                                 <DiplomacyArchiveRow
+                                    key={entry.entryKey}
                                     diplomacyArchiveMetadata={diplomacyArchiveMetadata}
                                     diplomacyArchiveSignalLines={diplomacyArchiveSignalLines}
                                     entry={entry}
@@ -890,6 +908,7 @@ export default function CodexSummaryList({
                         if (useQuestArchiveRowHierarchy) {
                             return (
                                 <QuestArchiveRow
+                                    key={entry.entryKey}
                                     entry={entry}
                                     onSelectEntry={onSelectEntry}
                                     preview={preview}
@@ -903,6 +922,7 @@ export default function CodexSummaryList({
                         if (useTechArchiveRowHierarchy) {
                             return (
                                 <TechArchiveRow
+                                    key={entry.entryKey}
                                     entry={entry}
                                     onSelectEntry={onSelectEntry}
                                     techArchiveMetadata={techArchiveMetadata}

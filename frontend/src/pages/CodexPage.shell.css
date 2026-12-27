@@ -18,6 +18,13 @@
     width: 100%;
     padding: 0 1.5rem 1.5rem;
     overflow: hidden;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Browsers do not pass the page font on to these by themselves. */
+.codex-page button,
+.codex-page input {
+    font-family: inherit;
 }
 
 .codex-page::before {
@@ -135,9 +142,10 @@
 
 .codex-pageTitle {
     margin: 2px 0 0;
-    font-family: "Audiowide", sans-serif;
-    font-size: clamp(1.65rem, 2.05vw, 2.2rem);
-    letter-spacing: 0.06em;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 2.9vw, 3rem);
+    font-weight: 600;
+    line-height: 1.05;
     color: #f1eadc;
 }
 
@@ -290,8 +298,8 @@
 
 .codex-header:not(.codex-header--compact) .codex-controlBand {
     margin-top: 9px;
-    padding: 8px 0;
-    border-color: rgba(190, 150, 73, 0.075);
+    padding: 4px 0 10px;
+    border: 0;
     background: transparent;
     box-shadow: none;
 }
@@ -377,7 +385,7 @@
     min-width: 0;
     max-width: 100%;
     flex-wrap: wrap;
-    gap: 7px 8px;
+    gap: 3px 4px;
     align-items: center;
 }
 
@@ -389,9 +397,9 @@
     min-width: 0;
     max-width: 100%;
     flex: 0 1 auto;
-    min-height: 34px;
-    gap: 8px;
-    padding-inline: 13px;
+    min-height: 31px;
+    gap: 7px;
+    padding-inline: 11px;
     border-color: transparent;
     background: rgba(255, 255, 255, 0.006);
     color: rgba(241, 234, 220, 0.72);

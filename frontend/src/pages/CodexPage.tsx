@@ -1,6 +1,7 @@
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { apiClient, type DataFreshness } from "@/api/apiClient";
+import CodexEntryNav from "@/components/Codex/CodexEntryNav";
 import CodexEntryDetail from "@/components/Codex/CodexEntryDetail";
 import CodexLeftPane from "@/components/Codex/CodexLeftPane";
 import CodexOverview, { type CodexOverviewFreshness } from "@/components/Codex/CodexOverview";
@@ -121,6 +122,15 @@ import { getCanonicalCodexIdentityRoute } from "@/lib/codex/codexRoute";
 import { sortResourceReferenceEntries } from "@/lib/codex/codexShallowReferencePreview";
 import { useCodexStore } from "@/stores/codexStore";
 import { useDistrictStore } from "@/stores/districtStore";
+import {
+    getNextRosterSort,
+    sortCodexRosterEntries,
+    type CodexRosterSort,
+    type CodexStatKey,
+} from "@/lib/codex/codexStatSheet";
+import { getCodexListDependencies } from "@/lib/codex/codexCategoryDependencies";
+import { useCodexListPosition } from "@/lib/codex/useCodexListPosition";
+import { useLoadForEntry } from "@/lib/codex/useLoadForEntry";
 import type { CodexIdentityRecord } from "@/types/dataTypes";
 import "./CodexPage.css";
 
@@ -500,11 +510,11 @@ export default function CodexPage() {
         ));
     }, [isDistrictArchiveMode]);
 
-    useEffect(() => {
-        if (!isDistrictArchiveMode || districtStoreLoaded || districtStoreLoading) return;
-
-        void loadDistricts();
-    }, [districtStoreLoaded, districtStoreLoading, isDistrictArchiveMode, loadDistricts]);
+    useLoadForEntry(isDistrictArchiveMode ? activeKind : null, {
+        loaded: districtStoreLoaded,
+        loading: districtStoreLoading,
+        load: loadDistricts,
+    });
 
     const districtFilterGroups = useMemo(
         () => (
@@ -688,7 +698,7 @@ export default function CodexPage() {
         [isTraitArchiveMode, searchFilteredEntries]
     );
 
-    const filteredEntries = useMemo(
+    const archiveFilteredEntries = useMemo(
         () => {
             if (isActionArchiveMode) {
                 return filterActionEntriesByType(searchFilteredEntries, activeActionType);
@@ -816,6 +826,18 @@ export default function CodexPage() {
         ]
     );
 
+    const [rosterSort, setRosterSort] = useState<CodexRosterSort | null>(null);
+    useEffect(() => {
+        setRosterSort(null);
+    }, [activeKind]);
+    const toggleRosterSort = useCallback((key: CodexStatKey) => {
+        setRosterSort((current) => getNextRosterSort(current, key));
+    }, []);
+    const filteredEntries = useMemo(
+        () => rosterSort ? sortCodexRosterEntries(archiveFilteredEntries, rosterSort) : archiveFilteredEntries,
+        [archiveFilteredEntries, rosterSort]
+    );
+
     const autocompleteEntries = useMemo(
         () => (
             isDistrictArchiveMode
@@ -927,6 +949,26 @@ export default function CodexPage() {
         () => resolveRelatedCodexTargets(selectedEntry, codexReferenceIndexes, codexIdentityIndexes),
         [codexIdentityIndexes, codexReferenceIndexes, selectedEntry]
     );
+    // Lists and entries print text from other categories. They load those themselves instead of
+    // depending on what the reader happened to open earlier.
+    const missingRelatedKinds = useMemo(() => (
+        [...new Set([
+            ...getCodexListDependencies(activeKind),
+            ...resolvedRelatedTargets
+                .filter((target) => !target.entry)
+                .map((target) => normalizeCodexKind(target.identity.routeKind)),
+        ])]
+            .filter((kind) => kind && (categoryLoadStates[kind] ?? "idle") === "idle")
+            .sort()
+            .join(",")
+    ), [activeKind, categoryLoadStates, resolvedRelatedTargets]);
+
+    useEffect(() => {
+        if (!missingRelatedKinds || !activeCategoryResolved || fullLoaded) return;
+
+        missingRelatedKinds.split(",").forEach((kind) => void loadCategory(kind));
+    }, [activeCategoryResolved, fullLoaded, loadCategory, missingRelatedKinds]);
+
     const relatedEntriesLoading = useMemo(() => {
         if (!prefetching || !selectedEntry) return false;
 
@@ -1359,6 +1401,12 @@ export default function CodexPage() {
         returnFiltersToArchive(isTraitArchiveMode);
     }, [isTraitArchiveMode, returnFiltersToArchive]);
 
+    const showEntryNav = activeKind !== ALL_CODEX_KIND && activeCategorySupportsBrowse;
+    const returnToList = useCallback(() => {
+        updateSelectedEntry(null, { category: activeKind });
+    }, [activeKind, updateSelectedEntry]);
+    const detailPaneRef = useCodexListPosition(activeKind, selectedEntryParam);
+
     const retryRouteEntries = useCallback(() => {
         if (activeKind === ALL_CODEX_KIND) {
             void loadEntries({ force: true });
@@ -1518,6 +1566,7 @@ export default function CodexPage() {
                     />
 
                     <section
+                        ref={detailPaneRef}
                         className="codex-detailPane"
                         aria-label={isOverviewState ? "Codex overview" : "Selected codex entry"}
                     >
@@ -1562,18 +1611,31 @@ export default function CodexPage() {
                                     searchQuery={deferredQuery}
                                     hasActiveFilters={hasActiveFactFilters || hasActiveDistrictFilters}
                                     richDistrictByKey={richDistrictByKey}
+                                    rosterSort={rosterSort}
+                                    onToggleRosterSort={toggleRosterSort}
                                 />
                             ) : (
-                                <CodexEntryDetail
-                                    entry={selectedEntry}
-                                    allEntries={entries}
-                                    relatedEntries={resolvedRelatedEntries}
-                                    relatedTargets={resolvedRelatedTargets}
-                                    relatedEntriesLoading={relatedEntriesLoading}
-                                    titleRef={detailTitleRef}
-                                    onSelectRelated={(entry) => selectEntry(entry, "related")}
-                                    onSelectRelatedIdentity={(identity) => selectIdentity(identity, "related")}
-                                />
+                                <>
+                                    {showEntryNav && selectedEntry ? (
+                                        <CodexEntryNav
+                                            entries={filteredEntries}
+                                            selectedEntryKey={selectedEntry.entryKey}
+                                            listLabel={`All ${activeKindLabel}`}
+                                            onBackToList={returnToList}
+                                            onSelect={selectEntry}
+                                        />
+                                    ) : null}
+                                    <CodexEntryDetail
+                                        entry={selectedEntry}
+                                        allEntries={entries}
+                                        relatedEntries={resolvedRelatedEntries}
+                                        relatedTargets={resolvedRelatedTargets}
+                                        relatedEntriesLoading={relatedEntriesLoading}
+                                        titleRef={detailTitleRef}
+                                        onSelectRelated={(entry) => selectEntry(entry, "related")}
+                                        onSelectRelatedIdentity={(identity) => selectIdentity(identity, "related")}
+                                    />
+                                </>
                             )}
                         </div>
                     </section>

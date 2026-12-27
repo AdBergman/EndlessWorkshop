@@ -7,6 +7,7 @@ import type {
     QuestProgressionStep,
     QuestProgressionVariant,
 } from "@/types/questTypes";
+import { applyQuestChapterEvidence } from "./questChapterEvidence";
 
 export const normalizeQuestKey = (key: string | null | undefined) => (key ?? "").trim();
 
@@ -286,7 +287,12 @@ const sortEntries = (entries: QuestExplorerEntry[]) =>
     });
 
 export const normalizeQuestExplorer = (questExplorer: QuestExplorerResponse) => {
-    const entries = sortEntries((questExplorer.entries ?? []).map(normalizeEntry).filter((entry) => entry.entryKey));
+    const chapterRootEvidence = cleanRecord(questExplorer.chapterRootEvidence);
+    const { entries, progression } = applyQuestChapterEvidence({
+        entries: sortEntries((questExplorer.entries ?? []).map(normalizeEntry).filter((entry) => entry.entryKey)),
+        progression: normalizeProgression(questExplorer.progression),
+        evidence: chapterRootEvidence,
+    });
     const entriesByKey: Record<string, QuestExplorerEntry> = {};
     const aliasToEntryKey: Record<string, string> = {};
     const duplicateEntryKeys: string[] = [];
@@ -317,9 +323,9 @@ export const normalizeQuestExplorer = (questExplorer: QuestExplorerResponse) => 
             ...questExplorer,
             exportKind: "quest_explorer" as const,
             schemaVersion: "quest_explorer.v3" as const,
-            chapterRootEvidence: cleanRecord(questExplorer.chapterRootEvidence),
+            chapterRootEvidence,
             entries,
-            progression: normalizeProgression(questExplorer.progression),
+            progression,
         },
         entries,
         entriesByKey,

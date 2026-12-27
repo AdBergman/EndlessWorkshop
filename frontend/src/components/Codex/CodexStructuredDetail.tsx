@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { parseCodexStructuredDescription } from "@/lib/codex/codexStructuredDescription";
 import { getCodexFactValues } from "@/lib/codex/codexFactValues";
 import { renderCodexLabel } from "@/lib/codex/codexLabelRenderer";
@@ -27,10 +27,16 @@ import { buildStatusInteractionLinks } from "@/lib/codex/codexStatusInteractions
 import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRenderer";
 import type { CodexEntry } from "@/types/dataTypes";
 import type { CodexStructuredSectionItem } from "@/lib/codex/codexStructuredDescription";
+import {
+    buildCodexStatSheet,
+    getCodexRosterStatColumns,
+    hasCodexStatValues,
+} from "@/lib/codex/codexStatSheet";
 import CodexAbilityEffectLine from "./CodexAbilityEffectLine";
 import CodexGrantedAbilityPreview from "./CodexGrantedAbilityPreview";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import CodexPopulationThresholdTargetSummary from "./CodexPopulationThresholdTargetSummary";
+import CodexStatGrid from "./CodexStatGrid";
 import CodexTechUnlockSummary from "./CodexTechUnlockSummary";
 import CodexTreatyStatusSummary from "./CodexTreatyStatusSummary";
 
@@ -39,6 +45,8 @@ type Props = {
     allEntries?: readonly CodexEntry[];
     relatedEntries?: CodexEntry[];
     onSelectInlineEntry?: (entry: CodexEntry) => void;
+    /** Shown right after the stats, before the longer sections. */
+    afterStats?: ReactNode;
 };
 
 type ParsedCodexDescription = ReturnType<typeof parseCodexStructuredDescription>;
@@ -172,6 +180,8 @@ function sectionHeadingFor(kind: string): string {
             return "Status dossier";
         case "traits":
             return "Trait dossier";
+        case "units":
+            return "Unit profile";
         default:
             return "Description";
     }
@@ -206,6 +216,12 @@ function hasOnlyClassificationFacts(parsed: ReturnType<typeof parseCodexStructur
 
     const classificationLabels = new Set(["category", "kind"]);
     return parsed.facts.every((fact) => classificationLabels.has(fact.label.trim().toLowerCase()));
+}
+
+/** "Kind: Unit" under a page already labelled Units says nothing new. */
+function isRedundantKindFact(entry: CodexEntry, fact: { label: string; value: string }): boolean {
+    return fact.label.trim().toLowerCase() === "kind" &&
+        entry.exportKind.trim().toLowerCase() === `${fact.value.trim().toLowerCase()}s`;
 }
 
 function factValue(parsed: ParsedCodexDescription, label: string): string {
@@ -589,6 +605,7 @@ export default function CodexStructuredDetail({
     allEntries = [],
     relatedEntries = [],
     onSelectInlineEntry,
+    afterStats = null,
 }: Props) {
     const parsed = useMemo(
         () => parseCodexStructuredDescription(entry),
@@ -604,6 +621,13 @@ export default function CodexStructuredDetail({
     const isAbilityEntry = entry.exportKind.trim().toLowerCase() === "abilities";
     const isStatusEntry = entry.exportKind.trim().toLowerCase() === "statuses";
     const hasStatusProfile = isStatusEntry && statusProfileItems(entry).length > 0;
+    const statColumns = getCodexRosterStatColumns(entry.exportKind);
+    const statSheet = useMemo(() => buildCodexStatSheet(entry), [entry]);
+    const showStatGrid = statColumns.length > 0 && hasCodexStatValues(statSheet);
+    const facts = showStatGrid ? parsed.facts.filter((fact) => !isRedundantKindFact(entry, fact)) : parsed.facts;
+    const sections = showStatGrid
+        ? parsed.sections.filter((section) => !isSectionLabel(section.label, "Stats"))
+        : parsed.sections;
 
     if (isAbilityEntry && parsed.hasStructuredContent) {
         return (
@@ -663,9 +687,9 @@ export default function CodexStructuredDetail({
                 {sectionHeadingFor(entry.exportKind)}
             </div>
 
-            {parsed.facts.length > 0 ? (
+            {facts.length > 0 ? (
                 <dl className="codex-structuredFacts">
-                    {parsed.facts.map((fact) => (
+                    {facts.map((fact) => (
                         <div className="codex-structuredFact" key={`${fact.label}-${fact.value}`}>
                             <dt>{fact.label}</dt>
                             <dd>{renderDescriptionLine(formatCodexMajorFactionText(fact.value))}</dd>
@@ -674,7 +698,30 @@ export default function CodexStructuredDetail({
                 </dl>
             ) : null}
 
-            {parsed.sections.map((section) => (
+            {showStatGrid ? (
+                <section className="codex-structuredBlock">
+                    <h3 className="codex-structuredBlock__heading">Stats</h3>
+                    <CodexStatGrid columns={statColumns} sheet={statSheet} />
+                    {statSheet.extraLines.length > 0 ? (
+                        <div className="codex-structuredBlock__lines">
+                            {statSheet.extraLines.map((line, index) => (
+                                <RenderLine
+                                    key={`extra-stat-${index}`}
+                                    line={line}
+                                    className="codex-structuredBlock__line"
+                                    inlineLinkCandidates={inlineLinkCandidates}
+                                    onSelectInlineEntry={onSelectInlineEntry}
+                                    lineKey={`extra-stat-${index}`}
+                                />
+                            ))}
+                        </div>
+                    ) : null}
+                </section>
+            ) : null}
+
+            {afterStats}
+
+            {sections.map((section) => (
                 <section className="codex-structuredBlock" key={section.label}>
                     <h3 className="codex-structuredBlock__heading">{section.label}</h3>
                     {section.lines.length > 0 ? (

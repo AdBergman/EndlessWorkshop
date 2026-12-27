@@ -241,7 +241,7 @@ describe("StrategyDossier", () => {
 
         const currentTask = screen.getByRole("region", { name: "Current task" });
         expect(within(currentTask).getByText("Hold the ridge")).toBeInTheDocument();
-        expect(within(currentTask).getByText("Hold the ridge.")).toBeInTheDocument();
+        expect(within(currentTask).queryByText("Hold the ridge.")).not.toBeInTheDocument();
         expect(within(currentTask).getAllByText("Spend supplies.")).toHaveLength(1);
         expect(within(currentTask).getAllByText("Gain command.")).toHaveLength(1);
         expect(within(currentTask).queryByText("Continuation")).not.toBeInTheDocument();

@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { QuestExplorerEntry, QuestExplorerProgression } from "@/types/questTypes";
+import { applyQuestChapterEvidence } from "./questChapterEvidence";
 import {
     buildQuestRailGroups,
+    countQuestRailItems,
     getRailProgressionEntries,
     getVisibleRailEntries,
     isBranchRailEntry,
     resolveRailSelectionKey,
 } from "./questRail";
+import {
+    branchedChapterEntries,
+    branchedChapterEvidence,
+    foldedChapterProgression,
+} from "./testUtils/questChapterEvidenceFixtures";
 
 const objective = (objectiveKey: string, text = objectiveKey) => ({
     objectiveKey,
@@ -533,6 +540,26 @@ describe("quest rail projection", () => {
             base.entryKey,
             variant.entryKey,
         ]);
+    });
+
+    it("lists each reachable chapter variant once and leaves retired chapters out of the count", () => {
+        const { entries, progression } = applyQuestChapterEvidence({
+            entries: branchedChapterEntries,
+            progression: foldedChapterProgression(),
+            evidence: branchedChapterEvidence,
+        });
+
+        const groups = buildQuestRailGroups(entries, progression);
+
+        expect(groups.flatMap((group) => group.items.map((item) => [item.entry.entryKey, item.title, item.chapterLabel]))).toEqual([
+            ["Quest_Start", "Stirrings", "Chapter 1"],
+            ["Quest_Accord", "A Fruitful Alliance", "Chapter 2"],
+            ["Quest_Distrust", "The Way of Distrust", "Chapter 2"],
+            ["Quest_Defeat", "A Fruitful Alliance", "Chapter 2 (after a failure)"],
+            ["Quest_AccordEnd", "Harmony", "Chapter 3"],
+            ["Quest_DistrustEnd", "Alone", "Chapter 3"],
+        ]);
+        expect(countQuestRailItems(groups)).toBe(6);
     });
 
     it("maps a selected internal branch entry back through backend step variants", () => {

@@ -27,11 +27,12 @@ import {
 import {
     getQuestCategoryKey,
     getQuestCategoryLabel,
-    majorFactionInfoForQuest,
+    questFactionOptions,
     QUEST_CATEGORY_OPTIONS,
 } from "@/features/quests/questCategories";
 import {
     buildQuestRailGroups,
+    countQuestRailItems,
     resolveRailSelectionKey,
 } from "@/features/quests/questRail";
 import {
@@ -50,6 +51,7 @@ import {
     LORE_SCROLL_ENTRY_QUERY_PARAM,
     useQuestExplorerLoreScrollUrl,
 } from "@/features/quests/useQuestExplorerLoreScrollUrl";
+import { useQuestRouteSelection } from "@/features/quests/useQuestRouteSelection";
 import { useQuestExplorerPathState } from "@/features/quests/useQuestExplorerPathState";
 import {
     decodeQuestChoicePath,
@@ -64,7 +66,7 @@ import {
     useFactionSelectionStore,
 } from "@/stores/factionSelectionStore";
 import type { QuestExplorerEntry } from "@/types/questTypes";
-import { CategorySelector, QuestList } from "./QuestExplorerRail";
+import { CategorySelector, FactionSelector, QuestList } from "./QuestExplorerRail";
 import { EntryStrategyContent, LoreHeader, StrategyHeader, StrategyOverview } from "./QuestExplorerStrategyContent";
 import { choiceDebugDetailsForStep, stepTitle } from "./QuestExplorerStrategyDebug";
 import { StrategyProgression } from "./QuestExplorerStrategyProgression";
@@ -110,7 +112,7 @@ export default function QuestExplorerPage() {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const contentRef = useRef<HTMLElement | null>(null);
-    const requestedFactionSyncKeyRef = useRef<string | null>(null);
+    const detailRef = useRef<HTMLElement | null>(null);
 
     const loading = useQuestStore(selectQuestLoading);
     const loaded = useQuestStore(selectQuestLoaded);
@@ -154,8 +156,12 @@ export default function QuestExplorerPage() {
         [entries, progression, visibleEntryKeys]
     );
     const railEntryCount = useMemo(
-        () => railGroups.reduce((total, group) => total + group.items.length, 0),
+        () => countQuestRailItems(railGroups),
         [railGroups]
+    );
+    const questTotal = useMemo(
+        () => countQuestRailItems(buildQuestRailGroups(entries, progression)),
+        [entries, progression]
     );
     const selectedProgression = useMemo(
         () => findDetailProgression(progression, selectedEntry, requestedEntryKey),
@@ -329,56 +335,34 @@ export default function QuestExplorerPage() {
         if (!debugQuestProgression) setShowRawHiddenRows(false);
     }, [debugQuestProgression]);
 
+    const replaceQuestRoute = useCallback(
+        (entryKey: string) => navigate(questPath(entryKey, mode, debugQuestProgression), { replace: true }),
+        [debugQuestProgression, mode, navigate]
+    );
+    useQuestRouteSelection({
+        loaded,
+        requestedEntryKey,
+        requestedEntry: entriesByKey[resolveEntryKey(requestedEntryKey) ?? ""] ?? null,
+        selectedEntryKey,
+        visibleEntryKeys,
+        firstVisibleEntryKey: firstVisibleRailEntryKey,
+        filters,
+        selectedFaction,
+        setFilters,
+        setSelectedFaction,
+        setSelectedEntryKey,
+        replaceRoute: replaceQuestRoute,
+    });
+
     useEffect(() => {
-        if (!loaded) return;
+        if (contentRef.current) contentRef.current.scrollTop = 0;
+    }, [mode, selectedEntryKey]);
 
-        if (requestedEntryKey) {
-            const resolved = resolveEntryKey(requestedEntryKey);
-            if (resolved && visibleEntryKeys.has(resolved)) {
-                requestedFactionSyncKeyRef.current = requestedEntryKey;
-                if (resolved !== selectedEntryKey) {
-                    setSelectedEntryKey(resolved);
-                }
-                return;
-            }
-            if (resolved && !visibleEntryKeys.has(resolved)) {
-                const resolvedEntry = entriesByKey[resolved] ?? null;
-                const routeFaction = resolvedEntry ? majorFactionInfoForQuest(resolvedEntry) : null;
-                if (
-                    routeFaction
-                    && requestedFactionSyncKeyRef.current !== requestedEntryKey
-                    && (selectedFaction.factionKey ?? selectedFaction.enumFaction) !== (routeFaction.factionKey ?? routeFaction.enumFaction)
-                ) {
-                    requestedFactionSyncKeyRef.current = requestedEntryKey;
-                    setSelectedFaction(routeFaction);
-                    return;
-                }
-
-                const fallbackEntryKey = firstVisibleRailEntryKey;
-                if (fallbackEntryKey !== selectedEntryKey) {
-                    setSelectedEntryKey(fallbackEntryKey);
-                }
-                if (fallbackEntryKey) {
-                    navigate(questPath(fallbackEntryKey, mode, debugQuestProgression), { replace: true });
-                }
-                return;
-            }
-            if (!resolved && selectedEntryKey) {
-                setSelectedEntryKey(null);
-            }
-            return;
-        }
-
-        requestedFactionSyncKeyRef.current = null;
-        if (!selectedEntryKey || !visibleEntryKeys.has(selectedEntryKey)) {
-            setSelectedEntryKey(firstVisibleRailEntryKey);
-        }
-    }, [debugQuestProgression, entriesByKey, firstVisibleRailEntryKey, loaded, mode, navigate, requestedEntryKey, resolveEntryKey, selectedEntryKey, selectedFaction.enumFaction, selectedFaction.factionKey, setSelectedEntryKey, setSelectedFaction, visibleEntryKeys]);
-
+    const factionOptions = useMemo(() => questFactionOptions(entries), [entries]);
     const categoryOptions = useMemo(() => (
         QUEST_CATEGORY_OPTIONS.map((option) => ({
             ...option,
-            count: buildQuestRailGroups(
+            count: countQuestRailItems(buildQuestRailGroups(
                 entries,
                 progression,
                 new Set(filterQuestEntries(
@@ -386,7 +370,7 @@ export default function QuestExplorerPage() {
                     { searchText: filters.searchText, category: option.key },
                     selectedFaction
                 ).map((entry) => entry.entryKey))
-            ).reduce((total, group) => total + group.items.length, 0),
+            )),
         }))
     ), [entries, filters.searchText, progression, selectedFaction]);
 
@@ -409,6 +393,20 @@ export default function QuestExplorerPage() {
             nextParams.set("mode", nextMode);
         }
         setSearchParams(nextParams, { replace: true });
+    };
+
+    const openFromList = (entryKey: string) => {
+        applyCanonicalNavigation(entryKey);
+        const detail = detailRef.current;
+        const sidebar = detail?.previousElementSibling;
+        if (!detail || !sidebar) return;
+
+        // On small screens the page itself scrolls: the text starts below the list or, beside a
+        // list that stays in view, above the part being read.
+        const detailTop = detail.getBoundingClientRect().top;
+        if (detailTop < 0 || detailTop >= sidebar.getBoundingClientRect().bottom - 1) {
+            detail.scrollIntoView?.({ block: "start" });
+        }
     };
 
     const missingRequestedEntry = loaded && requestedEntryKey && !resolveEntryKey(requestedEntryKey);
@@ -441,7 +439,7 @@ export default function QuestExplorerPage() {
                             <h2>Quest Archive</h2>
                         </div>
                         <div className="questExplorer-sidebarCount">
-                            <strong>{railEntryCount} / {entries.length}</strong>
+                            <strong>{railEntryCount} / {questTotal}</strong>
                             <small>Quests</small>
                         </div>
                     </header>
@@ -461,16 +459,23 @@ export default function QuestExplorerPage() {
                             options={categoryOptions}
                             onChange={(category) => setFilters({ category })}
                         />
+                        {filters.category === "faction" && factionOptions.length > 1 ? (
+                            <FactionSelector
+                                value={selectedFaction}
+                                options={factionOptions}
+                                onChange={setSelectedFaction}
+                            />
+                        ) : null}
                     </div>
 
                     <QuestList
                         groups={railGroups}
                         selectedRailEntryKey={selectedRailEntryKey}
-                        onSelectEntry={applyCanonicalNavigation}
+                        onSelectEntry={openFromList}
                     />
                 </aside>
 
-                <section className="questExplorer-detail" aria-live="polite">
+                <section className="questExplorer-detail" aria-live="polite" ref={detailRef}>
                     {loading ? <div className="questExplorer-state">Loading quest explorer...</div> : null}
                     {error ? <div className="questExplorer-state questExplorer-state--error">{error}</div> : null}
                     {missingRequestedEntry ? (
