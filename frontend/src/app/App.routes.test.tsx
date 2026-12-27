@@ -45,14 +45,16 @@ vi.mock("@/components/GameSummary/GameSummaryPage", async () => {
     };
 });
 
-vi.mock("@/components/Units/UnitEvolutionExplorer", async () => {
+vi.mock("@/units/UnitsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
+    function MockUnitsRoute() {
+        const location = useLocation();
+        return <main data-testid="route-units">{`${location.pathname}${location.search}`}</main>;
+    }
+
     return {
-        UnitEvolutionExplorer: () => {
-            const location = useLocation();
-            return <main data-testid="route-units">{`${location.pathname}${location.search}`}</main>;
-        },
+        default: MockUnitsRoute,
     };
 });
 
@@ -118,7 +120,7 @@ function renderRoute(initialEntry: string) {
 
 describe("the addresses of the site", () => {
     it.each([
-        ["/", "route-tech", "/tech"],
+        ["/", "route-units", "/units"],
         ["/tech", "route-tech"],
         ["/units?faction=kin&unitKey=Unit_Kin_Root", "route-units"],
         ["/codex?entry=District_MarketSquare", "route-codex"],

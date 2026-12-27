@@ -11,8 +11,7 @@ import { useImprovementStore } from "@/stores/improvementStore";
 import { useQuestStore } from "@/stores/questStore";
 import { useTechPlannerStore } from "@/stores/techPlannerStore";
 import { useTechStore } from "@/stores/techStore";
-import { useUnitStore } from "@/stores/unitStore";
-import type { CodexEntry, Unit } from "@/types/dataTypes";
+import type { CodexEntry } from "@/types/dataTypes";
 
 vi.mock("@/api/apiClient", () => ({
     apiClient: {
@@ -43,27 +42,6 @@ const codexEntries: CodexEntry[] = [
     },
 ];
 
-const units: Unit[] = [
-    {
-        unitKey: "Unit_Kin_Root",
-        displayName: "Kin Root",
-        artId: null,
-        faction: "Kin",
-        isMajorFaction: true,
-        isHero: false,
-        isChosen: false,
-        spawnType: null,
-        previousUnitKey: null,
-        nextEvolutionUnitKeys: [],
-        evolutionTierIndex: 0,
-        unitClassKey: null,
-        unitClassDisplayName: null,
-        attackSkillKey: null,
-        abilityKeys: [],
-        descriptionLines: [],
-    },
-];
-
 describe("App route data hydration", () => {
     beforeEach(() => {
         useCodexStore.getState().reset();
@@ -72,7 +50,6 @@ describe("App route data hydration", () => {
         useQuestStore.getState().reset();
         useTechPlannerStore.getState().reset();
         useTechStore.getState().reset();
-        useUnitStore.getState().reset();
         useFactionSelectionStore.getState().reset();
 
         mockedApiClient.getDistricts.mockReset();
@@ -91,7 +68,7 @@ describe("App route data hydration", () => {
         mockedApiClient.getDistricts.mockResolvedValue([]);
         mockedApiClient.getImprovements.mockResolvedValue([]);
         mockedApiClient.getTechs.mockResolvedValue([]);
-        mockedApiClient.getUnits.mockResolvedValue(units);
+        mockedApiClient.getUnits.mockResolvedValue([]);
         mockedApiClient.getCodex.mockResolvedValue(codexEntries);
         mockedApiClient.getCodexIdentities.mockResolvedValue([]);
         mockedApiClient.getCodexCategory.mockResolvedValue(codexEntries);
@@ -145,17 +122,6 @@ describe("App route data hydration", () => {
         expect(screen.getByLabelText("Districts overview")).toHaveTextContent("Market Square");
         expect(mockedApiClient.getCodexCategory).toHaveBeenCalledWith("districts");
         expect(mockedApiClient.getCodex).not.toHaveBeenCalled();
-    });
-
-    it("loads units data on the first Units navigation", async () => {
-        const user = userEvent.setup();
-
-        renderFromInfoRoute();
-
-        await user.click(screen.getByRole("link", { name: "Units" }));
-
-        expect((await screen.findAllByText("Kin Root")).length).toBeGreaterThan(0);
-        expect(mockedApiClient.getUnits).toHaveBeenCalledTimes(1);
     });
 
     it("loads quest explorer data on the first Quests navigation", async () => {

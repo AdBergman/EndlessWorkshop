@@ -30,7 +30,7 @@ function OldFrame({ children }: { children: ReactNode }) {
       <link rel="stylesheet" href={fonts} />
       {waitsForSharedBuild ? null : (
         <>
-          {["/tech", "/units"].includes(pathname) && <FactionChoice />}
+          {pathname === "/tech" && <FactionChoice />}
           {children}
         </>
       )}

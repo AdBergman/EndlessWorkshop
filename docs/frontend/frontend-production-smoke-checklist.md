@@ -17,7 +17,7 @@ Use the configured API target for the environment being checked.
 
 - `/tech`
 - `/units`
-- `/units?minor=1`
+- `/units?view=paths`
 - `/codex`
 - `/quests`
 - `/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01?mode=strategy`

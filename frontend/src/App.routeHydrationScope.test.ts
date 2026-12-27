@@ -21,12 +21,6 @@ const publicRouteContracts = [
         frontendParams: ["share", "faction", "tech"],
     },
     {
-        route: "`/units`",
-        ownerFile: "components/Units/UnitEvolutionExplorer.tsx",
-        ownerPatterns: [/loadUnits/],
-        frontendParams: ["faction", "unitKey"],
-    },
-    {
         route: "`/codex`",
         ownerFile: "pages/CodexPage.tsx",
         ownerPatterns: [/loadEntries/],
@@ -48,7 +42,6 @@ describe("route data hydration scope", () => {
             /loadImprovements/,
             /loadUnits/,
         ]);
-        expectSourceToInclude(readSrc("components/Units/UnitEvolutionExplorer.tsx"), [/loadUnits/]);
         expectSourceToInclude(readSrc("pages/CodexPage.tsx"), [/loadEntries/]);
         expectSourceToInclude(readSrc("pages/QuestExplorerPage.tsx"), [/loadQuestExplorer/]);
     });

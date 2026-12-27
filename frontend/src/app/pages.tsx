@@ -1,11 +1,17 @@
 import type { ComponentType } from "react";
+import { load } from "@/game/load";
 
 type Page = { default: ComponentType };
 
-/** The code of every page, loaded when somebody goes there or points at its link. */
+/**
+ * The code of every page, loaded when somebody goes there or points at its link. A new page asks for its data at the
+ * same time, so that the one does not wait for the other.
+ */
 export const pages = {
-  units: () =>
-    old(import("@/components/Units/UnitEvolutionExplorer").then((code) => ({ default: code.UnitEvolutionExplorer }))),
+  units: () => {
+    void load("/units");
+    return import("@/units/UnitsPage");
+  },
   tech: () => old(import("@/components/Tech/TechContainer")),
   codex: () => old(import("@/pages/CodexPage")),
   quests: () => old(import("@/pages/QuestExplorerPage")),

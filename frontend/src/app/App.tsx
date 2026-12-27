@@ -35,7 +35,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route index element={<Navigate to="/tech" replace />} />
+        <Route index element={<Navigate to="/units" replace />} />
         <Route path="tech" element={page(<TechPage />, "tech")} />
         <Route path="units" element={page(<UnitsPage />, "units")} />
         <Route path="codex" element={page(<CodexPage />, "codex")} />

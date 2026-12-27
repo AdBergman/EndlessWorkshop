@@ -1,0 +1,117 @@
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.heading img {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+  filter: var(--gold-filter);
+}
+
+.heading h2 {
+  font-size: 26px;
+}
+
+.heading small {
+  display: block;
+  margin: 3px 0;
+  font-size: 13px;
+}
+
+.heading small a {
+  color: inherit;
+}
+
+.heading small a:hover {
+  color: var(--gold);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats dt {
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stats dd {
+  font-size: 18px;
+}
+
+/* Words need more room than numbers. */
+.stats div:nth-child(n + 7) dd {
+  font-size: 15px;
+}
+
+.stats dd :global(.muted) {
+  font-size: 14px;
+}
+
+.pick {
+  width: 100%;
+  margin-bottom: 9px;
+}
+
+.pick,
+.pick + button {
+  padding: 6px 9px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.buttons button {
+  padding: 6px 9px;
+  color: #f3e0bb;
+}
+
+.prices div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.prices dt {
+  color: var(--muted);
+}
+
+.list {
+  list-style: none;
+  font-size: 14px;
+}
+
+.list li {
+  padding: 4px 0;
+  line-height: 1.45;
+}
+
+.list strong {
+  color: #f3e0bb;
+  font-weight: 600;
+}
+
+.sharing {
+  padding: 0 0 0 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.lore {
+  color: #cdd8e1;
+  font: italic 15px/1.6 var(--serif);
+}
