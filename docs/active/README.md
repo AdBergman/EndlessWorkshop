@@ -53,6 +53,7 @@ index, then select the smallest relevant doc set for the task type.
 | Generated SEO backend change | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/backend-deploy-smoke-checklist.md`, `docs/backend/seo-architecture.md` | `docs/backend/seo-backend-review.md` when planning cleanup |
 | Backend documentation/architecture review | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/documentation-guidelines.md` | `docs/backend/backend-documentation-and-agent-rules-review-2026-08-17.md` |
 | Frontend implementation | `docs/frontend/frontend-architecture-guidelines.md` | Route/component-specific docs |
+| Rewrite and prototype review | [Codex Lab roadmap](codex-lab-roadmap.md) | Live Codex baseline for comparison |
 | Visual/Codex UI polish | `docs/active/codex-premium-ui-design-baseline.md` | Current priorities, relevant category docs |
 | Docs cleanup | `docs/documentation-guidelines.md` | This active README |
 
@@ -378,6 +379,9 @@ category boundary. The rich `/quests` route owns Quest exploration.
   - Status: historical context, not active backlog.
 
 ## Visual / UX
+
+- [Codex Lab prototypes and roadmap](codex-lab-roadmap.md)
+  - Read for the rewrite, prototype reviews and the distinction from live UI work.
 
 - `docs/active/codex-premium-ui-design-baseline.md`
   - Purpose: Codex visual/product direction.
