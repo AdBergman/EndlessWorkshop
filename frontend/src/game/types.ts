@@ -230,7 +230,7 @@ export interface BuildAnswer {
 export interface BuildStep {
   /** What was saved: a key, or in builds from before February 2026 a name. */
   stored: string;
-  /** Absent: the game no longer has it. */
+  /** Absent: the game no longer has it. Or a name was saved that several technologies have today, none of them for this faction. */
   technology?: Ref;
   /** What it was called, when the game no longer has it and a key was saved. Without it, stored is all we know. */
   oldName?: string;

@@ -9,6 +9,7 @@ routes, and hard `404`s from drifting into each other.
 | --- | --- | --- |
 | `/` | SPA shell | Forwards to `index.html`. |
 | `/tech` | SPA shell | Forwards to `tech.html`; query params such as `share`, `faction`, and `tech` stay frontend-owned. |
+| `/tech?faction={word}&tech={key or name}` | old link | Still read by the SPA. With the new page (`ewshop.old-technology-links: true`) the server answers `302` to `/tech?faction={key}&open={key}`, or to `/tech?faction={key}&q={name}` when the game has no such technology. A faction can be its key or an old word such as `kin`, a name can have `_` or `-` for a space. Links with `share`, and `/tech` without `tech`, are not redirected. |
 | `/units` | SPA shell | Forwards to `units.html`; `open={unitKey}` opens a unit, and `view`, `compare`, the filters and `sort` stay frontend-owned. The old `faction` with `unitKey`, and `unit={name}`, lead to that unit. |
 | `/summary` | SPA shell | Forwards to `summary.html`. |
 | `/codex` | SPA shell | Interactive codex route. `/codex?entry={entryKey}` is the codex deep-link contract. |
@@ -35,6 +36,7 @@ routes, and hard `404`s from drifting into each other.
 Current tests:
 
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
+- Old links to a technology: `OldTechnologyLinksTest`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
 - SPA route metadata scope: `routeSeo.test.ts`.

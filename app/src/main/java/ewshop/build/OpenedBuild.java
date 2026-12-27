@@ -17,7 +17,7 @@ record OpenedBuild(UUID uuid, String name, String selectedFaction, List<String> 
                    Optional<Ref> faction, List<Step> technologies) {
 
     /**
-     * @param technology     empty when the game no longer has it
+     * @param technology     empty when the game no longer has it, and when several have the saved name today, but none for this faction
      * @param oldName        what a technology was called that the game no longer has, if a key was saved and we know its name
      * @param forThisFaction the faction of the build can have it. False without a technology
      */

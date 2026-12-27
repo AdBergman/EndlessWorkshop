@@ -3,3 +3,6 @@ management:
   info:
     build:
       enabled: false # /actuator/info is public, and nobody needs to know when and as what this was built
+
+ewshop:
+  old-technology-links: false # true with the new page at /tech, which opens ?open={key}. The old page reads ?faction=&tech= itself
