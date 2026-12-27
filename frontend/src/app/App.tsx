@@ -3,7 +3,9 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
+import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
 import { pages } from "./pages";
+import { firstSection, openingOf } from "./sections";
 import { Shell } from "./Shell";
 import "./theme.css";
 
@@ -26,6 +28,7 @@ export default function App() {
 
 export function AppRoutes() {
   const { pathname, search } = useLocation();
+  const myGame = useKeptGame();
   useVisitorCount(pathname);
 
   // Links to a saved build work on every address. The technologies page opens them.
@@ -33,21 +36,28 @@ export function AppRoutes() {
     return <Navigate to={`/tech${search}`} replace />;
   }
   return (
-    <Routes>
-      <Route element={<Shell />}>
-        <Route index element={<Navigate to="/units" replace />} />
-        <Route path="tech" element={page(<TechPage />, "tech")} />
-        <Route path="units" element={page(<UnitsPage />, "units")} />
-        <Route path="codex" element={page(<CodexPage />, "codex")} />
-        <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
-        <Route path="summary" element={page(<SummaryPage />, "summary")} />
-        <Route path="mods" element={page(<ModsPage />, "mods")} />
-        <Route path="info" element={page(<InfoPage />, "info")} />
-        <Route path="admin/import" element={page(<AdminImportPage />)} />
-        <Route path="*" element={<NoSuchPage />} />
-      </Route>
-    </Routes>
+    <MyGameContext value={myGame}>
+      <Routes>
+        <Route element={<Shell />}>
+          <Route index element={<Start />} />
+          <Route path="tech" element={page(<TechPage />, "tech")} />
+          <Route path="units" element={page(<UnitsPage />, "units")} />
+          <Route path="codex" element={page(<CodexPage />, "codex")} />
+          <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
+          <Route path="summary" element={page(<SummaryPage />, "summary")} />
+          <Route path="mods" element={page(<ModsPage />, "mods")} />
+          <Route path="info" element={page(<InfoPage />, "info")} />
+          <Route path="admin/import" element={page(<AdminImportPage />)} />
+          <Route path="*" element={<NoSuchPage />} />
+        </Route>
+      </Routes>
+    </MyGameContext>
   );
+}
+
+function Start() {
+  const [game] = useMyGame();
+  return <Navigate to={openingOf(firstSection, game)} replace />;
 }
 
 function page(content: ReactNode, seoKey?: AppRouteSeoKey) {

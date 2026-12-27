@@ -1,3 +1,4 @@
+import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import { InspectorSection } from "@/parts/Inspector";
 import { priceAt, priceEra, recruitingByEra, wholePrice, type PathUnit } from "./paths";
@@ -67,14 +68,18 @@ export function PathAndPrice({ unit, era: wantedEra, after, onOpen, onShowTree }
 /** Recruiting gets dearer with the Eras; specializing does not. */
 function RecruitingByEra({ unit }: { unit: PathUnit }) {
   const prices = recruitingByEra(unit);
+  const [{ era: myEra = 0 }] = useMyGame();
   if (prices.length < 2) return null;
   return (
     <details className={styles.others}>
       <summary>Recruiting in other Eras</summary>
       <ul>
-        {prices.map(({ from, to, costs }) => (
+        {prices.map(({ from, to = Infinity, costs }) => (
           <li key={from}>
-            <span className="muted">{to === undefined ? `From Era ${from}` : to > from ? `Era ${from}–${to}` : `Era ${from}`}</span>
+            <span className="muted">
+              {to === Infinity ? `From Era ${from}` : to > from ? `Era ${from}–${to}` : `Era ${from}`}
+              {from <= myEra && myEra <= to && <strong> your Era</strong>}
+            </span>
             <span>
               <Costs costs={costs} />
             </span>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAddress } from "@/app/useAddress";
-import { lastEra, readEra } from "@/game/eras";
+import { erasToChoose, readEra } from "@/game/eras";
+import { asFilters, useMyGame } from "@/game/myGame";
 import type { Unit } from "@/game/types";
 import { Choice, SearchBox, Toolbar, TypedInput, type Option } from "@/parts/Toolbar";
 import { eraOf } from "./paths";
@@ -23,6 +24,8 @@ export function UnitFilters({ units, found }: UnitFiltersProps) {
   const value = (name: string) => params.get(name) ?? "";
   const active = more.filter(value).length;
   const [moreOpen, setMoreOpen] = useState(active > 0);
+  const [game] = useMyGame();
+  const mine = Object.entries(asFilters(game)).filter(([, wanted]) => wanted);
   const sharedKey = params.get("with");
   const shared = sharedKey && units.flatMap(relatedTo).find((ref) => ref.key === sharedKey);
 
@@ -62,6 +65,9 @@ export function UnitFilters({ units, found }: UnitFiltersProps) {
         <button className="quiet" onClick={() => adjust({ ...noFilters, sort: null })}>
           Reset
         </button>
+        {mine.some(([name, wanted]) => value(name) !== wanted) && (
+          <button onClick={() => adjust(Object.fromEntries(mine))}>My game</button>
+        )}
         <small className={styles.count} aria-live="polite">
           {found && countInWords(found, units.length, readEra(params.get("era")) !== undefined)}
         </small>
@@ -101,7 +107,7 @@ export function UnitFilters({ units, found }: UnitFiltersProps) {
   );
 }
 
-const eraOptions = Array.from({ length: lastEra }, (_, index) => ({ value: `${index + 1}`, name: `By Era ${index + 1}` }));
+const eraOptions = Array.from({ length: erasToChoose }, (_, index) => ({ value: `${index + 1}`, name: `By Era ${index + 1}` }));
 
 function countInWords(found: Unit[], all: number, byEra: boolean): string {
   const withoutEra = byEra ? found.filter((unit) => eraOf(unit) === undefined).length : 0;

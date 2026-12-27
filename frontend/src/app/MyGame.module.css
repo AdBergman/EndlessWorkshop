@@ -1,0 +1,109 @@
+.myGame {
+  position: relative;
+  min-width: 0;
+}
+
+.button {
+  display: flex;
+  align-items: baseline;
+  max-width: 100%;
+  padding: 8px 10px;
+  color: #c1ceda;
+  font-weight: 500;
+  white-space: pre;
+}
+
+.button[aria-expanded="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.button i {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Where there is no room the name is cut short, never the Era. */
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel {
+  position: absolute;
+  /* From the lower edge of the header. */
+  top: calc(50% + var(--header-height) / 2);
+  right: 0;
+  display: grid;
+  gap: 12px;
+  width: 420px;
+  /* The room for the factions while they are on the way. */
+  min-height: 345px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid #465563;
+  border-radius: 6px;
+  background: #0d1926;
+  box-shadow: 0 12px 24px #0009;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel p {
+  margin-bottom: 8px;
+}
+
+.factions,
+.eras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.eras {
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+}
+
+.panel .factions button {
+  padding: 10px;
+  text-align: left;
+}
+
+.panel button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #292822;
+  color: var(--gold);
+}
+
+.panel small {
+  line-height: 1.45;
+}
+
+.panel > :global(.quiet) {
+  justify-self: center;
+  padding: 6px 14px;
+}
+
+@media (max-width: 1050px) {
+  .panel {
+    right: auto;
+    left: 0;
+  }
+}
+
+/* On a phone as wide as the window, under the header. */
+@media (max-width: 600px) {
+  .myGame {
+    position: static;
+  }
+
+  .panel {
+    top: 100%;
+    width: 100%;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    padding: 16px 12px;
+  }
+}

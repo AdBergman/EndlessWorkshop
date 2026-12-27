@@ -134,7 +134,7 @@
   font-size: 13px;
 }
 
-@media (min-width: 1051px) and (max-width: 1280px) {
+@media (min-width: 1051px) and (max-width: 1400px) {
   .header {
     padding-inline: 2vw;
   }
@@ -216,6 +216,19 @@
   }
 
   .search span {
+    display: none;
+  }
+}
+
+/* My game needs the room more than the name of the site, which its emblem still says to a screen reader. */
+@media (max-width: 600px) {
+  .withGame .brand span {
+    display: none;
+  }
+}
+
+@media (max-width: 385px) {
+  .brand span {
     display: none;
   }
 }
