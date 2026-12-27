@@ -33,13 +33,49 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 2. A controller asks the core and answers with a record. A separate answer record exists only where its shape differs.
 3. SQL is a text block with named columns and parameters, in `atelier`, `build` and `platform` only. No query in a loop.
 4. A game rule is written once, in the core, and tested without a database. Similar shapes may repeat.
-5. **A value the file does not have is `null`, never 0.** A null means "not known". A list that is empty means "none".
+5. **"Not known" and "none" are two different things,** and neither is ever 0. See "The answers" below.
 6. A key is compared, never read: no meaning is taken from its letters.
 7. One bad record is left out, logged and counted. A missing file or table stops the start with a clear message.
-8. Records, constructor injection, methods under 30 lines. Names before comments; a comment says why. No Lombok, no JPA.
+8. Records, constructor injection, methods under 30 lines. Names before comments; a comment says why. No JPA. Of Lombok only
+   `@Builder`, on records with many parts, so that a reader names every part it fills.
 9. Do not catch what you cannot repair. One handler turns errors into `ProblemDetail`; an unexpected error is a 500
    without details.
 10. Replaced code is deleted in the same commit.
+
+## The answers
+
+**A page asks for what it shows.** Nothing is loaded for the whole site at the start.
+
+- **One complete list per tab** for units, heroes, technologies, cities and treaties, up to about 35 KB compressed. The
+  list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or a skill tree
+  that many rows share is sent once.
+- **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
+- **A tooltip** is one small request, `/api/game/things/{key}/preview`.
+- **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
+  answer never replaces a newer one.
+
+**A link is always `{kind, key, name}`,** a `Ref`. The browser makes the address from it and never reads a key. Something
+without a page of its own is a plain name.
+
+**Text arrives ready to print:** a list of pieces with text, icon, link and weight. No game markup reaches the browser.
+
+**One field, one meaning:**
+
+| In JSON | Means | In Java |
+| --- | --- | --- |
+| `"combat": null` | the game file does not say; the page prints "Not known" | `@Nullable Combat combat` |
+| the field is absent | there is none, or it does not apply; the page prints nothing or its own words | `Optional<Ref> evolvesFrom` |
+| `[]` | none | an empty list, never null |
+
+A check walks through everything that was read and reports a null where the record does not allow one.
+
+**Version.** Every answer under `/api/game` carries `X-Site-Version`, made from the export's content hash and the time of our
+build. The page adds it to its requests as `?v=`. An answer to the current version may be kept for a year; everything else
+is `no-store`. An answer of another version than the page is not drawn: the page offers to reload.
+
+**Contract test.** For each answer, a backend test writes the answer for the invented game file to
+`frontend/src/game/answers/*.ts` as a typed constant. TypeScript then fails when the types and the answer differ, and the
+frontend tests use the same files.
 
 ## Tests
 
