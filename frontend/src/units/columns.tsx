@@ -38,10 +38,14 @@ const upkeep: Column<Unit> = {
 };
 
 const recruitment: Column<Unit>[] = [
-  { id: "era", title: "Available", sortValue: (unit) => (unit.fromTheStart ? 0 : unit.era), cell: available },
+  {
+    id: "era",
+    title: "Available",
+    sortValue: (unit) => (unit.fromTheStart ? 0 : unit.era),
+    cell: (unit) => (unit.fromTheStart ? "Start" : available(unit)),
+  },
   // Prices in different currencies have no order.
-  { id: "cost", title: "First price", cell: firstPriceInWords },
-  upkeep,
+  { id: "cost", title: "First price", wraps: true, cell: firstPriceInWords },
   {
     id: "source",
     title: "How to get it",
@@ -55,15 +59,15 @@ const recruitment: Column<Unit>[] = [
       );
     },
   },
+  upkeep,
   { id: "from", title: "From", sortValue: (unit) => unit.evolvesFrom?.name, cell: (unit) => unit.evolvesFrom?.name },
 ];
 
+/** Short, for the table: the name of a technology, and of anything else what it is. The inspector says all. */
 function firstSourceInWords(unit: Unit): string {
   const source = sourcesOf(unit).at(0);
   if (!source) return "";
-  const name = source.from?.name ?? source.name;
-  if (source.way === "technology" && name) return name;
-  return name ? `${wayOf(source)}: ${name}` : wayOf(source);
+  return (source.way === "technology" && source.from?.name) || wayOf(source);
 }
 
 function combat(mostHealth: number): Column<Unit>[] {

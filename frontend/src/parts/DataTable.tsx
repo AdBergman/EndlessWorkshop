@@ -6,6 +6,8 @@ export interface Column<Row> {
   title: string;
   /** Numbers stand to the right. */
   numeric?: true;
+  /** Long words may take two lines where the table is short of room. */
+  wraps?: true;
   /** What to sort by; undefined and null are not known or do not apply. Without it the column cannot be sorted. */
   sortValue?: (row: Row) => string | number | null | undefined;
   cell: (row: Row) => ReactNode;
@@ -64,7 +66,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 className={isOpen ? styles.open : pickedKeys.includes(key) ? styles.picked : undefined}
               >
                 {columns.map((column) => (
-                  <td key={column.id} className={column.numeric && styles.numeric}>
+                  <td key={column.id} className={column.numeric ? styles.numeric : column.wraps && styles.wraps}>
                     {column.cell(row)}
                   </td>
                 ))}

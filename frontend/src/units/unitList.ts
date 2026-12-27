@@ -70,10 +70,11 @@ const wayWords: Record<Source["way"], string> = {
 
 export const wayOf = (source: Source) => wayWords[source.way];
 
-/** The ways to get a unit besides evolving it, which is told by what it evolves from. Technologies come first. */
+/** The ways to get a unit besides evolving it, which is told by what it evolves from. The usual ways come first. */
 export function sourcesOf(unit: Unit): Source[] {
+  const isUsual = ({ way }: Source) => way === "technology" || way === "minorFaction";
   const sources = unit.sources.filter((source) => source.way !== "evolution");
-  return sources.toSorted((a, b) => Number(b.way === "technology") - Number(a.way === "technology"));
+  return sources.toSorted((a, b) => Number(isUsual(b)) - Number(isUsual(a)));
 }
 
 /** Keys of the two factions whose units grow along long paths. The second is a variant of the first. */

@@ -28,6 +28,11 @@
   text-align: right;
 }
 
+.box .wraps {
+  min-width: 120px;
+  white-space: normal;
+}
+
 /* "Not known" is longer than any number and must not widen the columns. */
 .box .numeric :global(.muted) {
   font-size: 12px;
