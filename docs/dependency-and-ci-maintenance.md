@@ -69,8 +69,8 @@ mask the incompatibility with test stubs or skipped assertions.
 When integrating overlapping dependency PRs, resolve from current main and apply
 only the named, reviewed package changes. Preserve preceding security fixes and
 mature lock versions; do not copy an older PR's entire lockfile. Rerun tests,
-typecheck, build, lint, and audit on the actual combined result. Wait for each
-runtime batch's production deploy and smoke checks before merging the next.
+typecheck, build, lint, and audit on the actual combined result. Release each
+runtime batch and wait for its deploy smoke checks before merging the next.
 
 Framer Motion 13 is explicitly deferred: the current application has no identified
 feature, bug, or security requirement for this major migration. The original proposal is closed;
@@ -85,7 +85,7 @@ These settings are not fully represented by files in the repository:
 
 - Enable Dependabot alerts.
 - Enable Dependabot security updates.
-- Keep deploy secrets available only to trusted main/deploy workflows.
+- Keep deploy secrets available only to the manual deploy workflow on `main`.
 - Do not grant broad repository write permissions to workflows unless a workflow
   explicitly needs them.
 
@@ -160,8 +160,23 @@ Backend and frontend CI should pass before dependency changes are merged:
 - `frontend npm run build`
 - Docker build for runtime-affecting changes
 
-Deploy still runs from `main`. Dependency PRs should be merged deliberately and
-then allowed to pass the normal deploy gate.
+CI also runs on every push to `main`, so the merged result is tested.
+
+## Releasing To Production
+
+Merging to `main` does not deploy. A release is a separate, manual step by the
+maintainer; agents start one only when explicitly asked.
+
+1. Check that CI is green on the `main` commit to release.
+2. In GitHub, open Actions > Build & Deploy EWShop > Run workflow and keep the
+   branch on `main`, or run `gh workflow run deploy.yml --ref main`.
+3. Wait for the run to finish. It repeats the test gate, builds and pushes the
+   image, deploys it, and rolls back if the deploy smoke checks fail.
+
+A release ships everything on `main` at that moment, not one selected PR. Runs
+started from any other branch or tag fail before anything is built. To see what
+is live, check the commit of the latest successful Build & Deploy EWShop run.
+To undo a release, revert the change on `main` and release again.
 
 ## Runtime Version Policy
 
