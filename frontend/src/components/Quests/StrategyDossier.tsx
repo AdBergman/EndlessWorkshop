@@ -867,10 +867,15 @@ function StrategyTaskSummary({
     objectiveRoutes = [],
     debugDetail,
 }: StrategyTaskSummaryProps) {
+    const summaryLines = linesNotShownElsewhere(
+        objectiveRoutes.length > 1 ? routeSummaryLines(lines, objectiveRoutes) : lines,
+        [title ?? "", ...requirements]
+    );
+
     return (
         <article className="questExplorer-strategyTaskSummary">
             {title ? <strong>{title}</strong> : null}
-            {uniqueDisplayValues(objectiveRoutes.length > 1 ? routeSummaryLines(lines, objectiveRoutes) : lines).map((line, index) => (
+            {summaryLines.map((line, index) => (
                 <p key={`strategy-task-line:${index}`}>{line}</p>
             ))}
             <StrategyObjectiveRoutes routes={objectiveRoutes} />
@@ -916,8 +921,17 @@ function StrategyObjectiveRoutes({ routes = [] }: { routes?: StrategyDossierObje
 
 function outcomeLinesForOption(option: StrategyDossierBranchOption): string[] {
     const routes = option.objectiveRoutes ?? [];
-    if (routes.length <= 1) return uniqueDisplayValues(option.outcomeLines);
-    return routeSummaryLines(option.outcomeLines, routes);
+    return linesNotShownElsewhere(
+        routes.length <= 1 ? option.outcomeLines : routeSummaryLines(option.outcomeLines, routes),
+        [option.label, ...option.requirements]
+    );
+}
+
+/** The export repeats a task's heading and its requirement as description lines; say each thing once. */
+function linesNotShownElsewhere(lines: string[], shown: string[]): string[] {
+    const comparable = (value: string) => normalizeValue(value).replace(/[.!]+$/, "").toLowerCase();
+    const shownTexts = new Set(shown.map(comparable));
+    return uniqueDisplayValues(lines).filter((line) => !shownTexts.has(comparable(line)));
 }
 
 function routeSummaryLines(

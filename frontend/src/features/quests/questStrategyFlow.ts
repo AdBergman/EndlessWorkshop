@@ -378,6 +378,7 @@ function buildStrategyChapterPlan({
             const options = buildStrategyBranchOptions(renderedStep, choices, entriesByKey, objectivesByChoiceKey, {
                 unresolvedChoiceIds: unresolvedChoiceIdsForStage(choices, displayEntry, progression),
             });
+            // Options folded into a same-named one are covered by it and must not return as the step's task.
             const decisionOptions = decisionPointChoicesForStage(options, showRawHiddenRows);
             const decisionOptionIds = new Set(decisionOptions.map((option) => option.id));
             const decisionChoiceKeys = new Set(
@@ -1121,7 +1122,7 @@ function decisionPointChoicesForStage(
     showRawHiddenRows: boolean
 ): StrategyDossierBranchOption[] {
     return buildDecisionPointGroups(options, showRawHiddenRows)
-        .flatMap((group) => group.options);
+        .flatMap((group) => group.sourceOptions);
 }
 
 function buildDecisionPointsForStage({
@@ -1157,6 +1158,7 @@ type DecisionPointGroup = {
     kind: StrategyDecisionPointKind;
     label: string;
     options: StrategyDossierBranchOption[];
+    sourceOptions: StrategyDossierBranchOption[];
 };
 
 function buildDecisionPointGroups(
@@ -1173,8 +1175,10 @@ function buildDecisionPointGroups(
             kind,
             label: strategyComparisonGroupLabel(option.choice),
             options: [],
+            sourceOptions: [],
         };
         group.options.push(option);
+        group.sourceOptions.push(option);
         groups.set(id, group);
     });
 
@@ -1224,7 +1228,37 @@ function dedupeCompletionOptions(options: StrategyDossierBranchOption[]): Strate
             byLabel.set(key, option);
         }
     });
-    return [...byLabel.values()];
+    return [...byLabel.entries()].map(([label, option]) => (
+        withFoldedObjectives(option, options.filter((candidate) => normalizeValue(candidate.label) === label))
+    ));
+}
+
+function withFoldedObjectives(
+    option: StrategyDossierBranchOption,
+    sameNamedOptions: StrategyDossierBranchOption[]
+): StrategyDossierBranchOption {
+    const objectivesByText = new Map<string, StrategyDossierObjective>();
+    sameNamedOptions.flatMap((candidate) => candidate.objectives).forEach((objective) => {
+        const key = normalizeValue(objective.text);
+        if (!objectivesByText.has(key)) objectivesByText.set(key, objective);
+    });
+    const objectives = [...objectivesByText.values()];
+    if (objectives.length <= option.objectives.length) return option;
+
+    const objectiveRoutes = objectiveRoutesForObjectives(objectives);
+    const requirementDetails = routeLevelRequirementDetails(option, objectiveRoutes);
+    const rewardDetails = routeLevelRewardDetails(option, objectiveRoutes);
+
+    return {
+        ...option,
+        objectives,
+        objectiveRoutes,
+        requirements: requirementDisplayTexts(requirementDetails),
+        requirementDetails,
+        rewards: rewardDisplayTexts(rewardDetails),
+        rewardDetails,
+        outcomeLines: uniqueDisplayValues([...option.outcomeLines, ...objectives.map((objective) => objective.text)]),
+    };
 }
 
 function completionOptionScore(option: StrategyDossierBranchOption): number {

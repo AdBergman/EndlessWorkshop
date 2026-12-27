@@ -1,4 +1,5 @@
 import { getQuestCategoryKey, getQuestCategoryLabel } from "@/features/quests/questCategories";
+import { questChapterAvailability } from "@/features/quests/questChapterEvidence";
 import { questChapterDisplayLabel } from "@/features/quests/questDisplay";
 import type {
     QuestExplorerEntry,
@@ -97,6 +98,7 @@ function railProgressionItemKey(
         questline.questLineFamilyKey || questline.questLineKey || railItemScopeKey(entry),
         chapter.chapterOrder ?? chapter.chapterNumber ?? "chapter",
         normalizeRailKey(chapter.title || questTitle(entry)),
+        ...(questChapterAvailability(chapter) === "reachable" ? [] : [questChapterAvailability(chapter)]),
     ].join(":");
 }
 
@@ -310,6 +312,15 @@ function progressionChapterOrder(chapter: QuestProgressionChapter, byIdentity: M
     return Math.min(...entryOrders, chapter.chapterOrder ?? chapter.chapterNumber ?? Number.MAX_SAFE_INTEGER);
 }
 
+/** Variants of one chapter share its number, so their place in the questline orders them. */
+function chapterVariantOffset(questline: QuestProgressionQuestline, chapter: QuestProgressionChapter): number {
+    const chapterOrder = chapter.chapterOrder ?? chapter.chapterNumber;
+    const variants = questline.chapters.filter((candidate) => (
+        (candidate.chapterOrder ?? candidate.chapterNumber) === chapterOrder
+    ));
+    return variants.indexOf(chapter) / Math.max(variants.length, 1);
+}
+
 function addItemToGroup(groups: Map<string, QuestRailGroup>, groupKey: string, group: QuestRailGroup, item: QuestRailItem) {
     const currentItem = group.items.find((existing) => existing.key === item.key);
 
@@ -337,6 +348,7 @@ export function buildQuestRailGroups(
 
     for (const questline of progression?.questlines ?? []) {
         for (const chapter of questline.chapters) {
+            if (questChapterAvailability(chapter) === "not_reachable") continue;
             const selectionEntryKeys = chapterEntryKeys(chapter, byIdentity);
             if (!selectionEntryKeys.some((key) => {
                 const entry = byIdentity.get(key);
@@ -356,7 +368,7 @@ export function buildQuestRailGroups(
                 order: progressionChapterOrder(chapter, byIdentity),
                 items: [],
             };
-            const itemOrder = progressionChapterOrder(chapter, byIdentity);
+            const itemOrder = progressionChapterOrder(chapter, byIdentity) + chapterVariantOffset(questline, chapter);
 
             addItemToGroup(groups, groupKey, group, {
                 key: railProgressionItemKey(questline, chapter, representativeEntry),
@@ -404,6 +416,10 @@ export function buildQuestRailGroups(
             items: [...group.items].sort((left, right) => compareRailItems(group.key, left, right)),
         }))
         .sort((left, right) => left.order - right.order || left.title.localeCompare(right.title));
+}
+
+export function countQuestRailItems(groups: QuestRailGroup[]): number {
+    return groups.reduce((total, group) => total + group.items.length, 0);
 }
 
 export function resolveRailSelectionKey(

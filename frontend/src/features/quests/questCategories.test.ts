@@ -5,6 +5,7 @@ import {
     majorFactionInfoForQuest,
     getQuestCategoryKey,
     getQuestCategoryLabel,
+    questFactionOptions,
     questMatchesSelectedMajorFaction,
 } from "./questCategories";
 
@@ -96,5 +97,28 @@ describe("quest category mapping", () => {
             uiLabel: "Lords",
             minorName: null,
         })).toBe(true);
+    });
+});
+
+describe("questFactionOptions", () => {
+    const factionEntry = (factionKey: string | null, questType = "Faction Quest") => entry({
+        questType,
+        navigation: { ...entry().navigation, factionKey, questLineKey: null },
+    });
+
+    it("lists each faction with a questline once, in the site's order, and new factions after them", () => {
+        const options = questFactionOptions([
+            factionEntry("Faction_SandShaper"),
+            factionEntry("Faction_Necrophage02"),
+            factionEntry("Faction_Necrophage"),
+            factionEntry("Faction_KinOfSheredyn02"),
+            factionEntry("MinorFaction_Gorog", "Minor Faction Quest"),
+        ]);
+
+        expect(options.map((option) => option.factionKey)).toEqual([
+            "Faction_KinOfSheredyn",
+            "Faction_Necrophage",
+            "Faction_SandShaper",
+        ]);
     });
 });

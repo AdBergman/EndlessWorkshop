@@ -415,6 +415,53 @@ describe("buildStrategyFlowModel semantic view models", () => {
         ]);
     });
 
+    it("gives a folded path variant its own objectives instead of listing every variant's under one task", () => {
+        const variants = ["Pious", "Bold"].flatMap((label, index) => ["Gate", "Work"].map((part, partIndex) => ({
+            ...testBranch(`Branch_${label}_${part}`, label),
+            choiceKey: `Choice_${label}_${part}`,
+            sectionRole: "continuation",
+            parentBranchKey: "Branch_Gamble",
+            prerequisiteBranchKeys: ["Branch_Gamble"],
+            choiceGroupKey: "Quest_Gamble:choice-group:completion",
+            branchStepOrder: 2,
+            nextEntryKeys: ["Quest_Final"],
+            orderIndex: index * 2 + partIndex + 2,
+        })));
+        const entry = questEntry({
+            entryKey: "Quest_Gamble",
+            title: "A Gamble",
+            strategyView: {
+                objectives: variants.map((variant) => ({
+                    ...testObjective(`Objective_${variant.choiceKey}`, `${variant.choiceKey} objective`),
+                    choiceKey: variant.choiceKey,
+                })),
+            },
+            branches: [
+                { ...testBranch("Branch_Gamble", "A Gamble"), sectionRole: "artifact", branchStepOrder: 1 },
+                ...variants,
+            ],
+        });
+        const model = strategyModelForProgression([entry, questEntry({ entryKey: "Quest_Final", title: "Final" })], {
+            questlines: [progressionQuestline({
+                title: "A Gamble",
+                steps: [
+                    { stepNumber: 1, stepOrder: 1, title: "A Gamble", detailEntryKey: "Quest_Gamble" },
+                    { stepNumber: 2, stepOrder: 2, title: "A Gamble", detailEntryKey: "Quest_Gamble" },
+                ],
+            })],
+            debugSummary: null,
+        });
+
+        expect(model.chapterTasks.map((task) => task.title)).not.toContain("Pious");
+        expect(model.decisionPoints[0].options.map((option) => [
+            option.label,
+            option.objectives.map((objective) => objective.text),
+        ])).toEqual([
+            ["Pious", ["Choice_Pious_Gate objective", "Choice_Pious_Work objective"]],
+            ["Bold", ["Choice_Bold_Gate objective", "Choice_Bold_Work objective"]],
+        ]);
+    });
+
     it("wraps deterministic continuations as active Strategy stages without decision comparison semantics", () => {
         const model = strategyModelForEntry(questEntry({
             entryKey: "Quest_Strategy_Continuation",
