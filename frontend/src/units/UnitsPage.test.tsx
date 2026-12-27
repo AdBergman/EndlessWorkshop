@@ -30,7 +30,7 @@ const answer: UnitsAnswer = {
   ],
 };
 
-const answers = vi.fn<(path: string) => Response>();
+const answers = vi.fn<(path: string) => Response | Promise<Response>>();
 
 beforeEach(() => {
   forgetAll();
@@ -242,6 +242,23 @@ describe("the units page", () => {
   it("says so when the unit of a link is gone", async () => {
     await openAt("/units?open=Unit_Candle");
     expect(inspector().getByText("This unit is not in the current game data.")).toBeInTheDocument();
+  });
+
+  it("can be used while the units are on the way", async () => {
+    let arrive = (_: Response) => {};
+    answers.mockImplementation(() => new Promise((resolve) => (arrive = resolve)));
+    await openAt("/units");
+    expect(screen.getByText("Loading units")).toBeInTheDocument();
+    expect(screen.queryByText(/\d units/)).not.toBeInTheDocument();
+
+    const search = screen.getByLabelText("Search units and abilities");
+    await act(async () => userEvent.type(search, "kindle"));
+    await act(async () => arrive(Response.json(answer)));
+    expect(search).toBeInTheDocument();
+    expect(search).toHaveFocus();
+    expect(search).toHaveValue("kindle");
+    expect(shownUnits()).toEqual(["Compare Spark Lantern Guild"]);
+    expect(screen.getByText("1 / 10 units")).toBeInTheDocument();
   });
 
   it("tries again after a failure", async () => {

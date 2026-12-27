@@ -1,8 +1,8 @@
-import { use, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
-import { load } from "@/game/load";
+import { useAnswer } from "@/game/load";
 import type { Ref, Unit, UnitsAnswer } from "@/game/types";
 import art from "@/parts/art/units.webp";
 import smallArt from "@/parts/art/units-small.webp";
@@ -25,37 +25,26 @@ const mostCompared = 4;
 
 export default function UnitsPage() {
   const [compact, setCompact] = useKept("units.compact", false);
-  const density = { compact, setCompact };
   return (
     <main className={`page ${styles.page}`}>
       <Banner subject="Military" title="Unit archive" art={art} smallArt={smallArt} low={compact} />
-      <Answer of="units" waiting={<Units answer={{ units: [], classes: [], abilities: [] }} empty="Loading units" {...density} />}>
-        <LoadedUnits {...density} />
+      <Answer of="units">
+        <Units compact={compact} setCompact={setCompact} />
       </Answer>
     </main>
   );
 }
 
-interface Density {
+const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [] };
+
+interface UnitsProps {
   compact: boolean;
   setCompact: (compact: boolean) => void;
 }
 
-function LoadedUnits(density: Density) {
-  const answer = use(load<UnitsAnswer>("/units"));
-  const { params, addressWith } = useAddress();
-  const translated = fromOldAddress(params, answer.units);
-  if (translated) return <Navigate to={addressWith(translated)} replace />;
-  return <Units answer={answer} empty="No matches. Try fewer filters." {...density} />;
-}
-
-interface UnitsProps extends Density {
-  answer: UnitsAnswer;
-  /** Said in the table when it has no rows. */
-  empty: string;
-}
-
-function Units({ answer: { units, classes, abilities }, empty, compact, setCompact }: UnitsProps) {
+function Units({ compact, setCompact }: UnitsProps) {
+  const answer = useAnswer<UnitsAnswer>("/units");
+  const { units, classes, abilities } = answer ?? nothingYet;
   const { params, addressWith, go, adjust, back, stepState } = useAddress();
   const narrow = useNarrow();
   const [panelWanted, setPanelWanted] = useState(true);
@@ -84,14 +73,17 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
   const firstShown = tab.id === "paths" ? units.find(isFirstForm) : rows[0];
   // In a wide window the panel shows the first unit until one is opened.
   const shown = openKey ? units.find((unit) => unit.ref.key === openKey) : !narrow && panelWanted ? firstShown : undefined;
-  const isGone = openKey !== null && !shown && units.length > 0;
+  const isGone = openKey !== null && !shown && answer !== undefined;
+  // Its place is kept while the units are on the way, or the table would jump when they come.
+  const isComing = !answer && !narrow && panelWanted;
+  const panelOpen = shown !== undefined || isGone || isComing;
 
   const closePanel = () => {
     setPanelWanted(false);
     if (openKey) go({ open: null });
   };
   const togglePanel = () => {
-    if (shown) return closePanel();
+    if (panelOpen) return closePanel();
     setPanelWanted(true);
     if (narrow && firstShown) onOpen(firstShown);
   };
@@ -108,6 +100,9 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
     adjust({ sort: down ? `-${column}` : column });
   };
 
+  const translated = answer && fromOldAddress(params, units);
+  if (translated) return <Navigate to={addressWith(translated)} replace />;
+
   return (
     <div className={styles.content}>
       <div className={styles.head}>
@@ -121,7 +116,7 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
           }))}
         />
         <div className={styles.actions}>
-          <button ref={inspectorButton} aria-pressed={shown !== undefined} onClick={togglePanel}>
+          <button ref={inspectorButton} aria-pressed={panelOpen} onClick={togglePanel}>
             Inspector
           </button>
           <label className="muted">
@@ -136,13 +131,13 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
           </button>
         </div>
       </div>
-      {tab.id !== "paths" && <UnitFilters units={units} found={rows.length} />}
+      {tab.id !== "paths" && <UnitFilters units={units} found={answer && rows.length} />}
       <Chosen
         units={units.filter((unit) => picked.includes(unit.ref.key))}
         onRemove={(unit) => onPick(unit)?.()}
         onClear={() => setPickedKeys([])}
       />
-      <div className={`${styles.workspace} ${shown || isGone ? styles.withPanel : ""}`}>
+      <div className={`${styles.workspace} ${panelOpen ? styles.withPanel : ""}`}>
         {tab.id === "paths" ? (
           <EvolutionPaths
             units={units}
@@ -164,11 +159,11 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
             openKey={shown?.ref.key}
             pickedKeys={picked}
             compact={compact}
-            narrow={shown !== undefined && !narrow}
-            empty={empty}
+            narrow={panelOpen && !narrow}
+            empty={answer ? "No matches. Try fewer filters." : "Loading units"}
           />
         )}
-        {(shown || isGone) && (
+        {panelOpen && (
           <Inspector
             label="Unit inspector"
             shownKey={shown?.ref.key ?? ""}
@@ -177,7 +172,7 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
             onBack={hasUnitBefore(stepState) ? back : undefined}
             onClose={closePanel}
           >
-            {shown ? (
+            {shown && (
               <UnitInspector
                 unit={shown}
                 units={units}
@@ -194,9 +189,8 @@ function Units({ answer: { units, classes, abilities }, empty, compact, setCompa
                     : undefined
                 }
               />
-            ) : (
-              <p>This unit is not in the current game data.</p>
             )}
+            {isGone && <p>This unit is not in the current game data.</p>}
           </Inspector>
         )}
       </div>

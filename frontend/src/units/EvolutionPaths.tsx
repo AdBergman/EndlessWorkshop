@@ -26,13 +26,13 @@ export function EvolutionPaths(props: EvolutionPathsProps) {
             {other.name}
           </Link>
         ))}
-        <span className="kicker">{paths.length} paths</span>
+        {faction && <span className="kicker">{paths.length} paths</span>}
       </nav>
       <small>
         Each row traces one evolution. Select a stage to inspect it. Check the last column to compare final forms.
       </small>
       <div className={styles.scroll}>
-        <table aria-label={`Evolution paths of ${faction?.name ?? "no faction"}`}>
+        <table aria-label={`Evolution paths of ${faction?.name ?? "both factions"}`}>
           <thead>
             <tr>
               {Array.from({ length: longest }, (_, tier) => (

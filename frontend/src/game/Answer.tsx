@@ -5,15 +5,13 @@ import styles from "./Answer.module.css";
 interface AnswerProps {
   /** What is being loaded, in the words of the page: "units". */
   of: string;
-  /** Shown while loading. Without it: a quiet line that appears after a moment. */
-  waiting?: ReactNode;
   /** Shown instead of "Try again", where a reader has no use for it. The next one who needs the answer asks again. */
   failed?: ReactNode;
   children: ReactNode;
 }
 
 /** The place around everything that reads an answer: it shows waiting and failing, and the rest of the page goes on. */
-export function Answer({ of, waiting, failed, children }: AnswerProps) {
+export function Answer({ of, failed, children }: AnswerProps) {
   const [attempt, setAttempt] = useState(0);
   const tryAgain = () => {
     forgetFailed();
@@ -21,7 +19,7 @@ export function Answer({ of, waiting, failed, children }: AnswerProps) {
   };
   return (
     <Failure key={attempt} of={of} failed={failed} tryAgain={tryAgain}>
-      <Suspense fallback={waiting ?? <Loading of={of} />}>{children}</Suspense>
+      <Suspense fallback={<Loading of={of} />}>{children}</Suspense>
     </Failure>
   );
 }

@@ -6,8 +6,9 @@
   margin-bottom: 16px;
 }
 
+/* Not as wide as their longest name, or they would grow when the names come. */
 .toolbar select {
-  max-width: 180px;
+  width: 150px;
 }
 
 .search {
@@ -46,6 +47,5 @@
 @media (max-width: 650px) {
   .toolbar select {
     min-width: 27%;
-    max-width: none;
   }
 }

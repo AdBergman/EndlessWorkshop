@@ -36,8 +36,11 @@
   color: var(--gold);
 }
 
+/* As wide as "212 / 212 units", so that nothing moves when it comes. */
 .count {
+  min-width: 96px;
   margin-left: auto;
+  text-align: right;
 }
 
 .limits {
@@ -121,6 +124,7 @@
 
   .count {
     margin-left: 0;
+    text-align: left;
   }
 
   .bar {

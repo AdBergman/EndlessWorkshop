@@ -1,9 +1,12 @@
+import { useCallback, useSyncExternalStore } from "react";
+
 /**
  * Every answer under /api/game is asked for once and kept until the page is reloaded: game data does not change while
  * one version of the site runs. Read it with React's use(): `const { units } = use(load<UnitsAnswer>("/units"))`.
  */
 const answers = new Map<string, Promise<unknown>>();
-const failed = new Set<string>();
+/** How those that have come turned out. */
+const outcomes = new Map<string, { answer: unknown } | { failure: unknown }>();
 
 /** The question could not be answered. "Try again" may help. */
 export class LoadFailed extends Error {}
@@ -16,21 +19,44 @@ export function load<T>(path: string): Promise<T> {
   if (!answer) {
     answer = ask(path);
     // A failed answer stays, or React would ask again without end. forgetFailed() is the way out.
-    answer.catch(() => failed.add(path));
+    answer.then(
+      (answer) => outcomes.set(path, { answer }),
+      (failure) => outcomes.set(path, { failure }),
+    );
     answers.set(path, answer);
   }
   return answer as Promise<T>;
 }
 
+/**
+ * For a page that is already of use while its answer is on the way: undefined until then. The page stays as it is when
+ * the answer comes, with everything a reader has typed. A failure goes to the Answer around it, as with use().
+ */
+export function useAnswer<T>(path: string): T | undefined {
+  const tellWhenDone = useCallback(
+    (onDone: () => void) => {
+      load(path).then(onDone, onDone);
+      return () => undefined;
+    },
+    [path],
+  );
+  const outcome = useSyncExternalStore(tellWhenDone, () => outcomes.get(path));
+  if (outcome && "failure" in outcome) throw outcome.failure;
+  return outcome?.answer as T | undefined;
+}
+
 export function forgetFailed(): void {
-  failed.forEach((path) => answers.delete(path));
-  failed.clear();
+  outcomes.forEach((outcome, path) => {
+    if (!("failure" in outcome)) return;
+    answers.delete(path);
+    outcomes.delete(path);
+  });
 }
 
 /** For tests: the next page starts without answers. */
 export function forgetAll(): void {
   answers.clear();
-  failed.clear();
+  outcomes.clear();
 }
 
 async function ask(path: string): Promise<unknown> {

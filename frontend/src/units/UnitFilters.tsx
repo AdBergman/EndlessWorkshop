@@ -5,8 +5,14 @@ import { Choice, SearchBox, Toolbar, TypedInput, type Option } from "@/parts/Too
 import { limits, noFaction, noFilters, relatedTo } from "./unitList";
 import styles from "./UnitsPage.module.css";
 
+interface UnitFiltersProps {
+  units: Unit[];
+  /** Undefined while the units are on the way. */
+  found?: number;
+}
+
 /** Every filter stands in the address and nowhere else. */
-export function UnitFilters({ units, found }: { units: Unit[]; found: number }) {
+export function UnitFilters({ units, found }: UnitFiltersProps) {
   const { params, adjust } = useAddress();
   const value = (name: string) => params.get(name) ?? "";
   const active = limits.filter((limit) => value(limit.id)).length;
@@ -51,7 +57,7 @@ export function UnitFilters({ units, found }: { units: Unit[]; found: number }) 
           Reset
         </button>
         <small className={styles.count} aria-live="polite">
-          {found} / {units.length} units
+          {found !== undefined && `${found} / ${units.length} units`}
         </small>
       </Toolbar>
       {limitsOpen && (
