@@ -39,6 +39,10 @@ const KIND_DESCRIPTIONS: Record<string, string> = {
     tech: "Technologies, unlocks, and progression systems.",
     traits: "Faction, hero, and systemic modifiers.",
     units: "Military units, heroes, and evolution lines.",
+    deeds: "Be the first to do it, and what you win.",
+    naturalwonders: "Unique places on the map and what they give.",
+    victoryconditions: "What it takes to win, condition by condition.",
+    victorypaths: "The routes to victory and how they connect.",
 };
 
 function descriptionFor(kind: string): string {
@@ -93,19 +97,21 @@ export default function CodexOverview({
                             onClick={() => onSelectKind(option.kind)}
                             aria-label={`${option.label} ${option.count} ${descriptionFor(option.kind)}`}
                         >
-                            <span className="codex-overview__rowTop">
-                                <span className="codex-overview__kindWrap">
-                                    <CodexKindIcon
-                                        kind={option.kind}
-                                        label={option.label}
-                                        className="codex-kindIcon codex-kindIcon--overview"
-                                        size={22}
-                                    />
-                                    <span className="codex-overview__kind">{option.label}</span>
-                                </span>
-                                <span className="codex-overview__count">{option.count}</span>
+                            <span className="codex-overview__emblem" aria-hidden="true">
+                                <CodexKindIcon
+                                    kind={option.kind}
+                                    label={option.label}
+                                    className="codex-kindIcon codex-kindIcon--overview"
+                                    size={22}
+                                />
                             </span>
-                            <span className="codex-overview__description">{descriptionFor(option.kind)}</span>
+                            <span className="codex-overview__copy">
+                                <span className="codex-overview__rowTop">
+                                    <span className="codex-overview__kind">{option.label}</span>
+                                    <span className="codex-overview__count">{option.count}</span>
+                                </span>
+                                <span className="codex-overview__description">{descriptionFor(option.kind)}</span>
+                            </span>
                         </button>
                     ))}
                 </div>

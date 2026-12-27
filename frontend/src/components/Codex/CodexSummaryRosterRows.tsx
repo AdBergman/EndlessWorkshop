@@ -1,14 +1,14 @@
 import { IconImg } from "@/features/icons/IconImg";
 import { renderCodexLabel } from "@/lib/codex/codexLabelRenderer";
 import {
-    formatCodexMajorFactionText,
     getCodexEntryLabel,
     type CodexListItem,
 } from "@/lib/codex/codexPresentation";
 import type { CodexGrantedAbilityPreview as GrantedAbilityPreview } from "@/lib/codex/codexGrantedAbilityPreviews";
-import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRenderer";
 import type { CodexEntry } from "@/types/dataTypes";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
+import { CodexRosterStatCells } from "./CodexRosterStats";
+import CodexRowIcon from "./CodexRowIcon";
 import type {
     HeroArchiveMetadataItem,
     HeroFactionIdentity,
@@ -25,7 +25,6 @@ type HeroArchiveRowProps = RosterRowProps & {
     heroClassMetadata: HeroArchiveMetadataItem[];
     heroFactionIdentity: HeroFactionIdentity | null;
     heroGrantedAbilityOverflowCount: number;
-    heroStatPreviewLines: string[];
     visibleHeroGrantedAbilityLinks: CodexEntry[];
 };
 
@@ -34,14 +33,13 @@ export function HeroArchiveRow({
     heroClassMetadata,
     heroFactionIdentity,
     heroGrantedAbilityOverflowCount,
-    heroStatPreviewLines,
     onSelectEntry,
     visibleHeroGrantedAbilityLinks,
 }: HeroArchiveRowProps) {
     return (
         <div
             key={entry.entryKey}
-            className="codex-summaryList__item codex-summaryList__item--heroArchive"
+            className="codex-summaryList__item codex-summaryList__item--heroArchive codex-rosterRow codex-rosterRow--heroes"
         >
             <span className="codex-summaryList__heroArchiveMain">
                 <span className="codex-summaryList__titleLine codex-summaryList__titleLine--hero">
@@ -51,6 +49,7 @@ export function HeroArchiveRow({
                         onClick={() => onSelectEntry(entry)}
                     >
                         <span className="codex-summaryList__titleIdentity">
+                            <CodexRowIcon entry={entry} />
                             <span className="codex-summaryList__name">
                                 {renderCodexLabel(getCodexEntryLabel(entry))}
                             </span>
@@ -58,31 +57,12 @@ export function HeroArchiveRow({
                     </button>
                 </span>
 
-                <button
-                    type="button"
-                    className="codex-summaryList__entryButton codex-summaryList__entryButton--heroStats"
-                    onClick={() => onSelectEntry(entry)}
+                <span
+                    className="codex-summaryList__heroStats codex-rosterStats"
+                    aria-label="Hero stat preview"
                 >
-                    <span
-                        className="codex-summaryList__heroStats"
-                        aria-label="Hero stat preview"
-                    >
-                        {heroStatPreviewLines.length > 0 ? (
-                            heroStatPreviewLines.map((line, index) => (
-                                <span
-                                    className="codex-summaryList__heroStatLine"
-                                    key={`${entry.entryKey}-hero-stat-${index}`}
-                                >
-                                    {renderDescriptionLine(formatCodexMajorFactionText(line))}
-                                </span>
-                            ))
-                        ) : (
-                            <span className="codex-summaryList__statusFallback">
-                                No public hero stats exported yet.
-                            </span>
-                        )}
-                    </span>
-                </button>
+                    <CodexRosterStatCells entry={entry} cellClassName="codex-summaryList__heroStatLine" />
+                </span>
             </span>
 
             <span
@@ -164,7 +144,6 @@ type UnitArchiveRowProps = RosterRowProps & {
     unitArchiveMetadata: UnitArchiveMetadataItem[];
     unitFactionIdentity: UnitFactionIdentity | null;
     unitGrantedAbilityOverflowCount: number;
-    unitStatPreviewLines: string[];
     visibleUnitGrantedAbilityPreviews: GrantedAbilityPreview[];
 };
 
@@ -174,13 +153,12 @@ export function UnitArchiveRow({
     unitArchiveMetadata,
     unitFactionIdentity,
     unitGrantedAbilityOverflowCount,
-    unitStatPreviewLines,
     visibleUnitGrantedAbilityPreviews,
 }: UnitArchiveRowProps) {
     return (
         <div
             key={entry.entryKey}
-            className="codex-summaryList__item codex-summaryList__item--unitArchive"
+            className="codex-summaryList__item codex-summaryList__item--unitArchive codex-rosterRow codex-rosterRow--units"
         >
             <span className="codex-summaryList__unitArchiveMain">
                 <span className="codex-summaryList__titleLine codex-summaryList__titleLine--unit">
@@ -190,6 +168,7 @@ export function UnitArchiveRow({
                         onClick={() => onSelectEntry(entry)}
                     >
                         <span className="codex-summaryList__titleIdentity">
+                            <CodexRowIcon entry={entry} />
                             <span className="codex-summaryList__name">
                                 {renderCodexLabel(getCodexEntryLabel(entry))}
                             </span>
@@ -197,31 +176,12 @@ export function UnitArchiveRow({
                     </button>
                 </span>
 
-                <button
-                    type="button"
-                    className="codex-summaryList__entryButton codex-summaryList__entryButton--unitStats"
-                    onClick={() => onSelectEntry(entry)}
+                <span
+                    className="codex-summaryList__unitStats codex-rosterStats"
+                    aria-label="Unit stat preview"
                 >
-                    <span
-                        className="codex-summaryList__unitStats"
-                        aria-label="Unit stat preview"
-                    >
-                        {unitStatPreviewLines.length > 0 ? (
-                            unitStatPreviewLines.map((line, index) => (
-                                <span
-                                    className="codex-summaryList__unitStatLine"
-                                    key={`${entry.entryKey}-unit-stat-${index}`}
-                                >
-                                    {renderDescriptionLine(formatCodexMajorFactionText(line))}
-                                </span>
-                            ))
-                        ) : (
-                            <span className="codex-summaryList__statusFallback">
-                                No public unit stats exported yet.
-                            </span>
-                        )}
-                    </span>
-                </button>
+                    <CodexRosterStatCells entry={entry} cellClassName="codex-summaryList__unitStatLine" />
+                </span>
             </span>
 
             <span

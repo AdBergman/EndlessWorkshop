@@ -1,6 +1,6 @@
 .codex-workspace {
     display: grid;
-    grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
     gap: 32px;
     min-height: 0;
     padding-top: 18px;
@@ -16,8 +16,8 @@
 }
 
 .codex-workspace--abilityCatalog {
-    grid-template-columns: minmax(315px, 380px) minmax(0, 1fr);
-    gap: 36px;
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+    gap: 32px;
 }
 
 .codex-workspace--overview .codex-detailPane__body {
@@ -156,18 +156,18 @@
     display: grid;
     grid-template-columns: 1fr;
     min-width: 0;
-    gap: 3px;
+    gap: 1px;
 }
 
 .codex-resultsFilters__chip {
     position: relative;
     display: inline-flex;
     max-width: 100%;
-    min-height: 44px;
+    min-height: 34px;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 9px 10px 9px 30px;
+    padding: 5px 10px 5px 30px;
     border: 1px solid transparent;
     border-radius: 6px;
     background: transparent;
@@ -359,7 +359,7 @@
 }
 
 .codex-detailPane__body {
-    width: min(100%, 920px);
+    width: min(100%, 1040px);
     padding-bottom: 32px;
 }
 

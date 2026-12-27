@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import ActionArchiveRail from "@/components/Codex/ActionArchiveRail";
 import AbilityArchiveRail from "@/components/Codex/AbilityArchiveRail";
 import CodexResultList from "@/components/Codex/CodexResultList";
@@ -232,15 +232,16 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
     },
     resultListRef
 ) {
+    const [filtersOpen, setFiltersOpen] = useState(false);
+
     if (!isVisible) return null;
+
+    const isCatalog = isActionArchiveMode || isAbilityCatalogMode || isDiplomacyArchiveMode || isDistrictArchiveMode || isEquipmentArchiveMode || isHeroArchiveMode || isImprovementArchiveMode || isStatusArchiveMode || isTechArchiveMode || isTraitArchiveMode || isPopulationArchiveMode || isQuestArchiveMode || isUnitArchiveMode;
 
     return (
         <aside
-            className={`codex-resultsPane ${
-                isActionArchiveMode || isAbilityCatalogMode || isDiplomacyArchiveMode || isDistrictArchiveMode || isEquipmentArchiveMode || isHeroArchiveMode || isImprovementArchiveMode || isStatusArchiveMode || isTechArchiveMode || isTraitArchiveMode
-                    || isPopulationArchiveMode || isQuestArchiveMode || isUnitArchiveMode
-                    ? "codex-resultsPane--catalog"
-                    : ""
+            className={`codex-resultsPane ${isCatalog ? "codex-resultsPane--catalog" : ""} ${
+                filtersOpen ? "is-filtersOpen" : ""
             }`}
             aria-label={
                 isActionArchiveMode
@@ -272,7 +273,19 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                         : "Codex results"
             }
         >
-            {!isActionArchiveMode && !isAbilityCatalogMode && !isDiplomacyArchiveMode && !isDistrictArchiveMode && !isEquipmentArchiveMode && !isHeroArchiveMode && !isUnitArchiveMode && !isImprovementArchiveMode && !isPopulationArchiveMode && !isQuestArchiveMode && !isStatusArchiveMode && !isTechArchiveMode && !isTraitArchiveMode ? (
+            {isCatalog ? (
+                // Only shown on small screens, where the filters would push the list out of sight.
+                <button
+                    type="button"
+                    className="codex-resultsPane__toggle"
+                    aria-expanded={filtersOpen}
+                    onClick={() => setFiltersOpen((open) => !open)}
+                >
+                    {filtersOpen ? "Hide filters" : "Show filters"}
+                </button>
+            ) : null}
+
+            {!isCatalog ? (
                 <div className="codex-resultsPane__header">
                     <div>
                         <div className="codex-sectionLabel">Results</div>
@@ -409,13 +422,14 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                 />
             ) : null}
 
-            {!isActionArchiveMode && !isAbilityCatalogMode && !isDiplomacyArchiveMode && !isDistrictArchiveMode && !isEquipmentArchiveMode && !isHeroArchiveMode && !isUnitArchiveMode && !isImprovementArchiveMode && !isPopulationArchiveMode && !isQuestArchiveMode && !isStatusArchiveMode && !isTechArchiveMode && !isTraitArchiveMode ? (
+            {!isCatalog ? (
                 <CodexResultList
                     ref={resultListRef}
                     entries={displayEntries}
                     selectedEntryKey={selectedEntryKey}
                     loading={loading}
                     error={error}
+                    showKind={activeKind === ALL_CODEX_KIND}
                     onSelect={onSelectEntry}
                 />
             ) : null}

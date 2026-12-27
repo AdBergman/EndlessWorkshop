@@ -1,7 +1,7 @@
 .codex-overview__index {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 10px;
     margin-top: 12px;
 }
@@ -9,11 +9,12 @@
 .codex-overview__row {
     position: relative;
     display: grid;
-    gap: 6px;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 14px;
     width: 100%;
-    min-height: 96px;
-    align-content: start;
-    padding: 13px 14px 14px;
+    min-height: 98px;
+    align-items: center;
+    padding: 14px 18px 14px 14px;
     border: 1px solid rgba(190, 150, 73, 0.075);
     border-radius: 6px;
     background:
@@ -60,6 +61,52 @@
     gap: 14px;
 }
 
+/* The same diamond that numbers the chapters in the Quest Archive. */
+.codex-overview__emblem {
+    position: relative;
+    display: grid;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+}
+
+.codex-overview__emblem::before,
+.codex-overview__emblem::after {
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(195, 152, 77, 0.62);
+    content: "";
+    transform: rotate(45deg);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.codex-overview__emblem::after {
+    inset: 12px;
+    border-color: rgba(195, 152, 77, 0.2);
+}
+
+.codex-overview__emblem .codex-kindIcon {
+    position: relative;
+    z-index: 1;
+    opacity: 0.92;
+}
+
+.codex-overview__row:hover .codex-overview__emblem::before,
+.codex-overview__row:focus-visible .codex-overview__emblem::before {
+    border-color: var(--codex-accent);
+    background: rgba(255, 127, 50, 0.08);
+}
+
+.codex-overview__copy {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
+.codex-overview__row--loading {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .codex-overview__kindWrap {
     display: inline-flex;
     min-width: 0;
@@ -71,9 +118,10 @@
     min-width: 0;
     overflow: hidden;
     color: #f1eadc;
-    font-size: 1rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.22rem;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
     transition: color 0.18s ease;

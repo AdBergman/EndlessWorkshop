@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import CodexSearch from "@/components/Codex/CodexSearch";
 import { CodexKindIcon } from "@/features/icons/CodexKindIcon";
 import type { CodexEntry } from "@/types/dataTypes";
@@ -36,6 +37,17 @@ export default function CodexTopPanel({
     onSelectCategory,
     onSelectSearchSuggestion,
 }: Props) {
+    const shelfRef = useRef<HTMLDivElement>(null);
+
+    // On a phone the shelf is one row to swipe; keep the open category in sight.
+    useEffect(() => {
+        const shelf = shelfRef.current;
+        const activeChip = shelf?.querySelector<HTMLElement>("[aria-pressed='true']");
+        if (!shelf || !activeChip) return;
+
+        shelf.scrollLeft = activeChip.offsetLeft - (shelf.clientWidth - activeChip.offsetWidth) / 2;
+    }, [activeKind, categoryShelfOptions.length]);
+
     const search = (
         <CodexSearch
             value={searchValue}
@@ -70,6 +82,7 @@ export default function CodexTopPanel({
                     aria-label="Codex categories"
                 >
                     <div
+                        ref={shelfRef}
                         className="codex-categoryShelf__chips codex-categoryShelf__chips--wrap"
                         role="toolbar"
                         aria-label="Filter codex by category"
