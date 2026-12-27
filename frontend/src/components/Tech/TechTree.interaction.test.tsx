@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import TechTree from "@/components/Tech/TechTree";
-import TopContainer from "@/components/TopContainer/TopContainer";
+import FactionChoice from "@/components/Tech/FactionChoice";
 import { Faction, type FactionInfo, type Tech } from "@/types/dataTypes";
 import { useTechStore } from "@/stores/techStore";
 import { useTechPlannerStore } from "@/stores/techPlannerStore";
@@ -148,7 +148,7 @@ describe("TechTree selected tech interactions", () => {
 
         render(
             <MemoryRouter initialEntries={["/tech"]}>
-                <TopContainer />
+                <FactionChoice />
                 <StoreProbe />
             </MemoryRouter>
         );

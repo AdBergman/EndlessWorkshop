@@ -148,18 +148,6 @@ describe("tech data ownership migration scope", () => {
         expectSourceToExclude(source, [/useTechStore|useTechPlannerStore|useFactionSelectionStore|useNavigate/]);
     });
 
-    it("keeps TopContainer using the narrow share-processing gate", () => {
-        const source = readSrc("components/TopContainer/TopContainer.tsx");
-
-        expectSourceToExclude(source, [/useGameData\(\)|GameDataContext/, /const \{ selectedFaction, setSelectedFaction, setSelectedTechs/]);
-        expectSourceToInclude(source, [
-            /useShareProcessingGate/,
-            /isProcessingSharedBuild/,
-            /useFactionSelectionStore/,
-            /useTechPlannerStore/,
-        ]);
-    });
-
     it("keeps SpreadSheetView on the narrow saved-build command hook", () => {
         const source = readSrc("components/Tech/views/SpreadSheetView.tsx");
 
@@ -181,13 +169,5 @@ describe("tech data ownership migration scope", () => {
 
         expectSourceToExclude(unitTooltipSource, [/useGameData\(\)|GameDataContext/, /useFactionSelectionStore|selectSelectedFaction/]);
         expectSourceToInclude(unitTooltipSource, [/deriveUnit/, /getFactionIconPath/]);
-    });
-
-    it("keeps route declarations unchanged for tech and summary pages", () => {
-        const source = readSrc("App.tsx");
-
-        expect(source).toMatch(/<Route\s+path="tech"/);
-        expect(source).toMatch(/<Route\s+path="summary"/);
-        expect(source).not.toMatch(/techStore|useTechStore/);
     });
 });

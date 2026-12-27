@@ -1,0 +1,57 @@
+.inspector {
+  min-height: 320px;
+  max-height: 100%;
+  padding: 0 17px 17px;
+  overflow: auto;
+  border: 1px solid #465563;
+  border-top: 2px solid #d5b675;
+  border-radius: 6px;
+  background: linear-gradient(150deg, #1c303e, #101a25 39%);
+  scrollbar-color: #405567 #111b26;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -17px;
+  padding: 12px 14px;
+  background: linear-gradient(90deg, #1b2f3d, #17283500 160%), #17262f;
+}
+
+.top button {
+  padding: 3px;
+}
+
+.section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #32414e;
+  font-size: 14px;
+}
+
+.section h3 {
+  margin-bottom: 8px;
+}
+
+/* In a narrow window: over the page, in the lower right corner. */
+.cover {
+  inset: auto 0 0 auto;
+  width: min(410px, 100%);
+  max-width: none;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.cover .inspector {
+  max-height: 80dvh;
+}
+
+.cover::backdrop {
+  background: #0008;
+}

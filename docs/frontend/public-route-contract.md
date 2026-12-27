@@ -9,7 +9,7 @@ routes, and hard `404`s from drifting into each other.
 | --- | --- | --- |
 | `/` | SPA shell | Forwards to `index.html`. |
 | `/tech` | SPA shell | Forwards to `tech.html`; query params such as `share`, `faction`, and `tech` stay frontend-owned. |
-| `/units` | SPA shell | Forwards to `units.html`; query params such as `faction` and `unitKey` stay frontend-owned. |
+| `/units` | SPA shell | Forwards to `units.html`; `open={unitKey}` opens a unit, and `view`, `compare`, the filters and `sort` stay frontend-owned. The old `faction` with `unitKey`, and `unit={name}`, lead to that unit. |
 | `/summary` | SPA shell | Forwards to `summary.html`. |
 | `/codex` | SPA shell | Interactive codex route. `/codex?entry={entryKey}` is the codex deep-link contract. |
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |
@@ -35,7 +35,7 @@ routes, and hard `404`s from drifting into each other.
 Current tests:
 
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
-- Frontend lazy route tree: `App.lazyRoutes.test.tsx`.
+- Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
 - SPA route metadata scope: `routeSeo.test.ts`.
 

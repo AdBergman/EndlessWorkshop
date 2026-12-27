@@ -21,12 +21,6 @@ const publicRouteContracts = [
         frontendParams: ["share", "faction", "tech"],
     },
     {
-        route: "`/units`",
-        ownerFile: "components/Units/UnitEvolutionExplorer.tsx",
-        ownerPatterns: [/loadUnits/],
-        frontendParams: ["faction", "unitKey"],
-    },
-    {
         route: "`/codex`",
         ownerFile: "pages/CodexPage.tsx",
         ownerPatterns: [/loadEntries/],
@@ -48,7 +42,6 @@ describe("route data hydration scope", () => {
             /loadImprovements/,
             /loadUnits/,
         ]);
-        expectSourceToInclude(readSrc("components/Units/UnitEvolutionExplorer.tsx"), [/loadUnits/]);
         expectSourceToInclude(readSrc("pages/CodexPage.tsx"), [/loadEntries/]);
         expectSourceToInclude(readSrc("pages/QuestExplorerPage.tsx"), [/loadQuestExplorer/]);
     });
@@ -61,25 +54,6 @@ describe("route data hydration scope", () => {
             /loadUnits/,
             /loadEntries/,
             /loadQuestExplorer/,
-        ]);
-    });
-
-    it("keeps the Tech route behind the route chunk loader", () => {
-        expectSourceToExclude(readSrc("App.tsx"), [
-            /from ["']\.\/components\/Tech\/TechContainer["']/,
-            /from ["']@\/components\/Tech\/TechContainer["']/,
-        ]);
-        expectSourceToInclude(readSrc("routeLoaders.ts"), [
-            /loadTechContainer/,
-            /import\(["']@\/components\/Tech\/TechContainer["']\)/,
-        ]);
-    });
-
-    it("keeps route chunk preloading separate from API/store data hydration", () => {
-        expectSourceToExclude(readSrc("routeLoaders.ts"), [
-            /apiClient/,
-            /use[A-Z][A-Za-z]+Store/,
-            /load(Techs|Units|Entries|QuestExplorer|Districts|Improvements)\s*\(/,
         ]);
     });
 

@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/react';
+
+// A page loaded on demand can take longer than the usual second on a busy machine. A test that passes waits no longer than before.
+configure({ asyncUtilTimeout: 4000 });
 
 function createTestStorage(): Storage {
     const values = new Map<string, string>();

@@ -1,0 +1,25 @@
+.hint {
+  position: fixed;
+  z-index: 20;
+  width: max-content;
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 12px 14px;
+  border: 1px solid #506170;
+  border-top: 2px solid #b99559;
+  border-radius: 6px;
+  background: #111e2a;
+  box-shadow: 0 10px 28px #000a;
+  font-size: 14px;
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: normal;
+}
+
+.hint strong:first-child {
+  color: var(--name);
+  font: 17px var(--serif);
+}
+
+.hint p {
+  margin: 4px 0;
+}

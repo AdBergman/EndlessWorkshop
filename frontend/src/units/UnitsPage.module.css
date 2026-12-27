@@ -1,0 +1,142 @@
+/* As high as the window: the table and the panel scroll inside it, the filters stay in view. */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: max(calc(100dvh - var(--header-height)), 680px);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-inline: var(--pad);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 9px 0 16px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.actions [aria-pressed="true"],
+.content [aria-expanded="true"] {
+  border-color: #a68e60;
+  background: #292822;
+  color: var(--gold);
+}
+
+/* As wide as "212 / 212 units", so that nothing moves when it comes. */
+.count {
+  min-width: 96px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.limits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.limits input {
+  width: 76px;
+  padding: 7px;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 12px;
+}
+
+.chosen button {
+  padding: 5px 9px;
+}
+
+.workspace {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  min-height: 0;
+}
+
+.withPanel {
+  grid-template-columns: minmax(0, 1fr) clamp(315px, 26vw, 410px);
+}
+
+.content > small {
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.bar {
+  display: inline-block;
+  width: 54px;
+  height: 4px;
+  margin-right: 10px;
+  background: linear-gradient(90deg, #6ec6ba var(--filled), #2c424a var(--filled));
+  vertical-align: middle;
+}
+
+.withPanel .bar {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .withPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 850px) {
+  .page {
+    height: auto;
+  }
+
+  .head,
+  .actions {
+    gap: 6px;
+  }
+
+  .actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .count {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .bar {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .limits label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 46%;
+  }
+}

@@ -6,10 +6,10 @@ import { readSource } from "@/tests/sourceGuardTestUtils";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(currentDir, "../..");
 const frontendDir = resolve(srcDir, "..");
-const topContainerSource = readSource(srcDir, "components/TopContainer/TopContainer.tsx");
+const factionChoiceSource = readSource(srcDir, "components/Tech/FactionChoice.tsx");
 
-function topNavMajorFactionLabels(): string[] {
-    const factionBlock = topContainerSource.match(/const factions = \[[\s\S]*?];/)?.[0] ?? "";
+function majorFactionLabels(): string[] {
+    const factionBlock = factionChoiceSource.match(/const factions = \[[\s\S]*?];/)?.[0] ?? "";
     return Array.from(factionBlock.matchAll(/uiLabel:\s*"([^"]+)"/g))
         .map((match) => match[1])
         .filter((label) => label.trim().length > 0);
@@ -27,7 +27,7 @@ function techBackgroundPath(factionLabel: string, era: number): string {
 
 describe("tech background assets", () => {
     it("has era background screenshots for every hardcoded top-nav major faction", () => {
-        const factionLabels = topNavMajorFactionLabels();
+        const factionLabels = majorFactionLabels();
 
         expect(factionLabels).toEqual(["Kin", "Lords", "Tahuk", "Aspects", "Necrophages"]);
 

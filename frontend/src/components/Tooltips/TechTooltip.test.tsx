@@ -211,7 +211,7 @@ describe("TechTooltip district/improvement unlock resolution", () => {
         fireEvent.click(screen.getByText("Explorer"));
 
         expect(openSpy).toHaveBeenCalledWith(
-            "/units?faction=kinofsheredyn&unitKey=Unit_KinOfSheredyn_Archer",
+            "/units?open=Unit_KinOfSheredyn_Archer",
             "_blank"
         );
 

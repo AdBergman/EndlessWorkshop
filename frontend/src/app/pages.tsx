@@ -1,0 +1,34 @@
+import type { ComponentType } from "react";
+import { load } from "@/game/load";
+
+type Page = { default: ComponentType };
+
+/**
+ * The code of every page, loaded when somebody goes there or points at its link. A new page asks for its data at the
+ * same time, so that the one does not wait for the other.
+ */
+export const pages = {
+  units: () => {
+    void load("/units");
+    return import("@/units/UnitsPage");
+  },
+  tech: () => old(import("@/components/Tech/TechContainer")),
+  codex: () => old(import("@/pages/CodexPage")),
+  quests: () => old(import("@/pages/QuestExplorerPage")),
+  summary: () => old(import("@/components/GameSummary/GameSummaryPage")),
+  mods: () => old(import("@/pages/ModsPage")),
+  info: () => old(import("@/components/InfoPage/InfoPage")),
+  adminImport: () => old(import("@/components/AdminImport/AdminImportPage")),
+};
+
+/** Puts a page that is not rebuilt yet into the surroundings it still needs. */
+async function old(code: Promise<Page>): Promise<Page> {
+  const [{ default: Page }, { default: OldPage }] = await Promise.all([code, import("./OldPage")]);
+  return {
+    default: () => (
+      <OldPage>
+        <Page />
+      </OldPage>
+    ),
+  };
+}

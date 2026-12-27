@@ -18,7 +18,7 @@ import { selectDistrictsByKey, useDistrictStore } from "@/stores/districtStore";
 import { selectImprovementsByKey, useImprovementStore } from "@/stores/improvementStore";
 import { selectUnitsByKey, useUnitStore } from "@/stores/unitStore";
 import { selectSelectedFaction, useFactionSelectionStore } from "@/stores/factionSelectionStore";
-import { buildUnitDetailsPath } from "@/lib/units/unitRoutes";
+import { addressOf } from "@/app/addresses";
 import { getFallbackUnlockDescription, resolveConstructibleUnlock } from "@/utils/unlocks";
 import { TechUnlockIcon } from "@/features/icons/TechUnlockIcon";
 
@@ -102,7 +102,8 @@ const TechTooltip: React.FC<TechTooltipProps> = ({ hoveredTech, onMouseEnter, on
             }
 
             if (resolved.kind === "Unit") {
-                const unitPath = buildUnitDetailsPath(resolved.unit);
+                const { unitKey, displayName } = resolved.unit;
+                const unitPath = addressOf({ kind: "unit", key: unitKey, name: displayName });
 
                 return (
                     <div key={index} className="techUnlockLine">
