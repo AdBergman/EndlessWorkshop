@@ -33,7 +33,6 @@ final class UnitReader {
             WHERE proof = 'proven' AND to_path IS NOT NULL AND json_pointer LIKE '/OwnAbilityReferences/%'
             ORDER BY id
             """;
-    private static final Comparator<Ref> BY_NAME = Comparator.comparing(Ref::name).thenComparing(Ref::key);
 
     private record OwnAbility(String unit, String ability) {}
 
@@ -57,11 +56,11 @@ final class UnitReader {
     private final Map<String, String> parents = new HashMap<>();
     private final Evolution evolution = new Evolution(parents);
 
-    UnitReader(Export export, Catalogue catalogue, RichText texts, Factions factions) {
+    UnitReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
-        sources = new SourceReader(export, catalogue, texts);
+        this.sources = sources;
         costs = new CostReader(export, catalogue);
         bad = export.bad();
         stats = export.field("combatStats", Stat[].class);
@@ -76,7 +75,7 @@ final class UnitReader {
     Units read(Things things) {
         List<Unit> units = catalogue.all().stream().filter(entry -> entry.listed() && entry.ref().kind() == Kind.UNIT)
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "unit", () -> unit(entry)).stream())
-                .sorted(Comparator.comparing(Unit::ref, BY_NAME)).toList();
+                .sorted(Comparator.comparing(Unit::ref, Ref.BY_NAME)).toList();
         Stream<Thing> classes = used(units.stream().map(Unit::unitClass), things);
         Stream<Thing> abilities = used(units.stream().flatMap(unit -> unit.abilities().stream()), things);
         return new Units(units,
@@ -85,7 +84,7 @@ final class UnitReader {
     }
 
     private static Stream<Thing> used(Stream<Ref> refs, Things things) {
-        return refs.distinct().sorted(BY_NAME).flatMap(ref -> things.find(ref.key()).stream());
+        return refs.distinct().sorted(Ref.BY_NAME).flatMap(ref -> things.find(ref.key()).stream());
     }
 
     private Unit unit(Catalogue.Entry entry) {

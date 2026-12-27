@@ -50,11 +50,17 @@ final class EffectReader {
             ORDER BY ability.path, part.key, effect.key, link.place
             """;
 
-    /** What a thing gives once it is had. A step of a population or a gauge is left out: it needs its threshold beside it. */
+    /**
+     * What a thing gives once it is had. A step of a population or a gauge is left out: it needs its threshold beside it. For some gifts of
+     * a technology, such as a choice of Heroes, the game has one sentence for the whole kind. Its record is named after the effect.
+     */
     private static final String GIVEN = """
-            SELECT gives.path, coalesce(texts.text, effect.value ->> '$.sentence') AS text, link.to_path AS target
+            SELECT gives.path, coalesce(texts.text, effect.value ->> '$.sentence', kind_text.text) AS text, link.to_path AS target
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
             LEFT JOIN texts ON texts.text_key = effect.value ->> '$.textKey' AND texts.ordinal = 0 AND texts.unfinished = 0
+            LEFT JOIN edges kind ON gives.category LIKE 'TechnologyDefinition%' AND kind.from_category = 'TechnologyUnlockUIMappers'
+                AND kind.from_key = effect.value ->> '$.effect' AND kind.json_pointer = '/Description' AND kind.proof = 'proven'
+            LEFT JOIN texts kind_text ON kind_text.text_key = kind.to_key AND kind_text.ordinal = 0 AND kind_text.unfinished = 0
             LEFT JOIN derived_links link ON link.path = gives.path AND link.field = 'gives'
                 AND link.place LIKE '$[' || list.key || '].effects[' || effect.key || '].records[%'
             WHERE gives.field = 'gives' AND list.value ->> '$.step' IS NULL AND effect.value ->> '$.shown' IS NOT 0
