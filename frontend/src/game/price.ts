@@ -5,4 +5,4 @@ export const amountInWords = ({ amount, rule }: Cost) => amount?.toLocaleString(
 
 /** "400 Dust · 20 Titanium". A line may break between two prices, but not inside one. */
 export const priceInWords = (costs: Cost[]) =>
-  costs.map((cost) => `${amountInWords(cost)}\u00a0${cost.currency.name}`).join(" · ");
+  costs.map((cost) => `${amountInWords(cost)}\u00a0${cost.currency.name}`).join("\u00a0· ");
