@@ -62,7 +62,7 @@ export function UnitInspector(props: UnitInspectorProps) {
           <ul className={styles.list}>
             {sources.map((source, index) => (
               <li key={index}>
-                <SourceLine source={source} />
+                <SourceLine source={source} unit={unit} />
                 {source.from && sharing(source.from)}
               </li>
             ))}
@@ -170,13 +170,15 @@ function Prices({ title, costs }: { title: string; costs: Cost[] }) {
   );
 }
 
-function SourceLine({ source }: { source: Source }) {
+function SourceLine({ source, unit }: { source: Source; unit: Unit }) {
+  // That a unit of the Tahuks is for the Tahuks goes without saying.
+  const isForOthers = source.onlyFor.some((faction) => faction.key !== unit.faction?.key);
   const details = [
-    source.opens === "build" && "can then be built",
-    source.opens === "evolution" && "can then be evolved into",
     source.step && `step ${source.step}`,
     source.era && `Era ${source.era}`,
-    source.onlyFor.length > 0 && `only for ${source.onlyFor.map((faction) => faction.name).join(", ")}`,
+    source.opens === "build" && "lets you build it",
+    source.opens === "evolution" && "lets you evolve into it",
+    isForOthers && `only for ${source.onlyFor.map((faction) => faction.name).join(", ")}`,
     source.sometimes && "in some versions of the quest",
   ].filter(Boolean);
   const name = source.from ? <ThingLink thing={source.from} /> : source.name;

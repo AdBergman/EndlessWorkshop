@@ -62,6 +62,7 @@ export function EvolutionPaths(props: EvolutionPathsProps) {
                     </div>
                   </td>
                 ))}
+                {path.length < longest && <td colSpan={longest - path.length} />}
               </tr>
             ))}
           </tbody>

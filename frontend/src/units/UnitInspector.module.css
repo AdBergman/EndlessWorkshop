@@ -95,7 +95,7 @@
   font-size: 14px;
 }
 
-.list li {
+.list > li {
   padding: 4px 0;
   line-height: 1.45;
 }
