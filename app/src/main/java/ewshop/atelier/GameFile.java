@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import ewshop.core.GameData;
 import ewshop.core.GameVersion;
+import ewshop.core.Technologies;
 import ewshop.core.Things;
 import ewshop.core.Units;
 import java.nio.file.Files;
@@ -42,7 +43,8 @@ public final class GameFile {
         Things things = new ThingReader(catalogue, texts, factions, new EffectReader(export, texts), bad).read();
         var sources = new SourceReader(export, catalogue, texts, factions);
         Units units = new UnitReader(export, catalogue, texts, factions, sources).read(things);
-        return new GameData(version(export), things, units, bad.all());
+        Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources).read(things);
+        return new GameData(version(export), things, units, technologies, bad.all());
     }
 
     private static GameVersion version(Export export) {

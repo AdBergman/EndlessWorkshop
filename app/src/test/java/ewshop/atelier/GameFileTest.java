@@ -63,6 +63,28 @@ class GameFileTest {
         assertThat(game.things().find("Unit_Heron")).isEmpty();
     }
 
+    /** An empty list of factions means all of them. And its quest is one more way to Rope: it does not say who can research it. */
+    @Test
+    void aTechnologyForNobodyDoesNotBecomeOneForEverybody() {
+        change("UPDATE derived_fields SET value = ? WHERE key = 'Tech_Rope' AND field = 'factionGate'",
+                "{\"factions\": {\"Faction_Lantern\": false, \"Faction_Reed\": false}}");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Tech_Rope", "who can have it");
+        assertThat(game.technologies().technologies()).extracting(technology -> technology.ref().name()).doesNotContain("Rope").hasSize(4);
+    }
+
+    @Test
+    void aTechnologyWithoutAPriceDoesNotStopTheStart() {
+        change("UPDATE derived_fields SET value = '{\"prices\": []}' WHERE key = 'Tech_Rope' AND field = 'technologyCost'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Tech_Rope", "technologyCost");
+        assertThat(game.technologies().priceLists()).hasSize(2);
+    }
+
     @Test
     void aBrokenAbilityDoesNotStopTheStart() {
         change("UPDATE derived_fields SET value = '{}' WHERE path = 'UnitAbility/Ability_Kindle.json' AND field = 'tooltipLines'");
