@@ -26,7 +26,15 @@ final class SourceReader {
     private record Name(String path, String title) {}
 
     /** @param hidden ways that the game gives without saying so */
-    private record Sources(@Nullable Integer era, List<Route> from, List<Route> hidden) {}
+    private record Sources(@Nullable Integer era, List<Route> from, List<Route> hidden) {
+        String usedList() {
+            return from.isEmpty() ? "$.hidden" : "$.from";
+        }
+
+        List<Route> used() {
+            return from.isEmpty() ? hidden : from;
+        }
+    }
 
     private record Route(String kind, @Nullable Integer era, @Nullable String opens, @Nullable Integer step, @Nullable String when,
                          @Nullable Object drawn, @Nullable List<String> factions) {}
@@ -52,8 +60,32 @@ final class SourceReader {
 
     Availability of(String path) {
         Sources found = Optional.ofNullable(sources.get(path)).orElseThrow(() -> new IllegalStateException("does not say how to get it"));
-        List<Source> ways = found.from.isEmpty() ? ways(path, found.hidden, "$.hidden") : ways(path, found.from, "$.from");
-        return new Availability(isTheStart(found.era), era(found.era), ways);
+        return new Availability(isTheStart(found.era), era(found.era), ways(path, found.used(), found.usedList()));
+    }
+
+    /** Who can have it; an empty list means everybody. */
+    List<Ref> onlyFor(String path) {
+        List<String> open = factions.openTo(path);
+        List<String> those = open.isEmpty() ? takersOf(path) : open;
+        if (those.isEmpty()) {
+            throw new IllegalStateException("does not say who can have it");
+        }
+        return factions.onlyFor(those);
+    }
+
+    /** The faction it belongs to: its own, or the only one that is given it. */
+    Optional<Ref> ownerOf(String path) {
+        List<String> takers = takersOf(path);
+        return takers.size() == 1 ? factions.onlyFor(takers).stream().findFirst() : factions.ownerOf(path);
+    }
+
+    /** The factions that are given what is open to nobody by itself. A way that names no faction works for all of them. */
+    private List<String> takersOf(String path) {
+        if (!factions.isGiven(path) || !sources.containsKey(path)) {
+            return List.of();
+        }
+        return sources.get(path).used().stream()
+                .flatMap(route -> (route.factions == null ? factions.major() : route.factions).stream()).distinct().toList();
     }
 
     private List<Source> ways(String path, List<Route> routes, String list) {

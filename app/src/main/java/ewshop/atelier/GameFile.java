@@ -42,8 +42,8 @@ public final class GameFile {
         var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
         var texts = new RichText(tokens, catalogue.byKey());
         var factions = new Factions(export, catalogue);
-        Things things = new ThingReader(catalogue, texts, factions, new EffectReader(export, texts), bad).read();
         var sources = new SourceReader(export, catalogue, texts, factions);
+        Things things = new ThingReader(catalogue, texts, sources, new EffectReader(export, texts), bad).read();
         Units units = new UnitReader(export, catalogue, texts, factions, sources).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
         Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources, eras).read(things);

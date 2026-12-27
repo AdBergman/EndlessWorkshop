@@ -42,6 +42,11 @@ class ThingReaderTest {
     }
 
     @Test
+    void whatOnlyAQuestGivesBelongsToTheFactionThatGetsTheQuest() {
+        assertThat(thing("Tech_Wick").faction().orElseThrow().name()).isEqualTo("Reed Folk");
+    }
+
+    @Test
     void nothingIsLeftOutAndNothingIsForgotten() {
         assertThat(game.leftOut()).isEmpty();
         assertThat(Completeness.missingIn(game)).isEmpty();

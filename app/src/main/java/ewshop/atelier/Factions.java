@@ -9,6 +9,7 @@ import ewshop.core.Ref;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Which faction a thing belongs to: the one with its affinity, or the only one that can have it. And who can have it at all. */
 final class Factions {
@@ -38,11 +39,19 @@ final class Factions {
               AND (json_pointer LIKE '/TraitReferences/%' OR json_pointer LIKE '/FactionAffinityReference/%')
             """;
 
+    /** The gate says null for every faction when only a quest or something like it gives the thing. */
+    private static final String GIVEN = """
+            SELECT gate.path FROM derived_fields gate, json_each(gate.value, '$.factions') faction
+            WHERE gate.field = 'factionGate'
+            GROUP BY gate.path HAVING sum(faction.value) IS NULL
+            """;
+
     private record Owner(String path, String faction) {}
 
     private final Map<String, List<String>> owners;
     private final Map<String, List<String>> openTo;
     private final Map<String, List<String>> withTrait;
+    private final Set<String> given;
     private final Catalogue catalogue;
     private final List<String> major;
 
@@ -54,6 +63,7 @@ final class Factions {
         if (withTrait.isEmpty()) {
             export.bad().report("The game data file does not say with which traits a faction begins.");
         }
+        this.given = Set.copyOf(export.sql(GIVEN).query(String.class).list());
         this.catalogue = catalogue;
         this.major = catalogue.all().stream().map(Catalogue.Entry::ref).filter(ref -> ref.kind() == Kind.MAJOR_FACTION)
                 .map(Ref::key).sorted().toList();
@@ -81,9 +91,14 @@ final class Factions {
         return factions.stream().map(catalogue::withKey).findFirst();
     }
 
-    /** The keys of the major factions that can have it. None also stands for "not known": then its sources say who gets it. */
+    /** The keys of the major factions that can have it by themselves. */
     List<String> openTo(String path) {
         return openTo.getOrDefault(path, List.of());
+    }
+
+    /** It is open to nobody by itself. Its sources say who gets it. */
+    boolean isGiven(String path) {
+        return given.contains(path);
     }
 
     /** What is for all major factions is for everybody, and then the list is empty. */
