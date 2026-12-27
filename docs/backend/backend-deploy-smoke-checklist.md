@@ -15,7 +15,9 @@ This document reflects the behavior currently protected by
 
 ## Current Deploy Smoke
 
-The production deploy workflow starts the new container, waits for health, runs
+The production deploy workflow is started manually (see Releasing To Production
+in `docs/dependency-and-ci-maintenance.md`).
+It starts the new container, waits for health, runs
 smoke checks against `http://127.0.0.1:8080`, and rolls back if any required
 check fails.
 

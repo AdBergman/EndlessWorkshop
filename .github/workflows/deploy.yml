@@ -1,9 +1,10 @@
 name: Build & Deploy EWShop
 
+# Releases are manual: merging to main does not deploy. Start one from
+# Actions > Build & Deploy EWShop > Run workflow, or:
+#   gh workflow run deploy.yml --ref main
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,6 +18,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases run only from main, not $GITHUB_REF_NAME."
+          exit 1
+
       - name: Checkout code
         uses: actions/checkout@v7
 
