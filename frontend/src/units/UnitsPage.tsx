@@ -29,7 +29,7 @@ export default function UnitsPage() {
   return (
     <main className={`page ${styles.page}`}>
       <Banner subject="Military" title="Unit archive" art={art} smallArt={smallArt} low={compact} />
-      <Answer of="units" waiting={<Units answer={{ units: [], abilities: [] }} empty="Loading units" {...density} />}>
+      <Answer of="units" waiting={<Units answer={{ units: [], classes: [], abilities: [] }} empty="Loading units" {...density} />}>
         <LoadedUnits {...density} />
       </Answer>
     </main>
@@ -55,7 +55,7 @@ interface UnitsProps extends Density {
   empty: string;
 }
 
-function Units({ answer: { units, abilities }, empty, compact, setCompact }: UnitsProps) {
+function Units({ answer: { units, classes, abilities }, empty, compact, setCompact }: UnitsProps) {
   const { params, addressWith, go, adjust, back, stepState } = useAddress();
   const narrow = useNarrow();
   const [panelWanted, setPanelWanted] = useState(true);
@@ -179,6 +179,7 @@ function Units({ answer: { units, abilities }, empty, compact, setCompact }: Uni
               <UnitInspector
                 unit={shown}
                 units={units}
+                classes={classes}
                 abilities={abilitiesByKey}
                 outsideFilters={tab.id !== "paths" && !rows.includes(shown)}
                 picked={picked.includes(shown.ref.key)}

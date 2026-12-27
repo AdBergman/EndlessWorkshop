@@ -119,6 +119,23 @@ describe("the units page", () => {
     expect(router.state.location.search).toContain("with=Ability_Glow");
   });
 
+  it("tells what the class does, once, and a price that is a rule", async () => {
+    const [torchbearers] = backendAnswer.classes;
+    const lamps = grown("Lamp", growers);
+    const rule = { purpose: "recruit", rule: "40 + 10 × Lamp Posts", currency: ref("term", "Labour") } as const;
+    answers.mockImplementation(() =>
+      Response.json({
+        ...answer,
+        units: [{ ...lamps, costs: [rule], abilities: [ref("ability", "Shine")] }],
+        abilities: [{ ref: ref("ability", "Shine"), effects: torchbearers.effects }],
+      }),
+    );
+    await openAt("/units?open=Lamp");
+    expect(inspector().getByRole("heading", { name: "Torchbearer" })).toBeInTheDocument();
+    expect(inspector().getAllByText("Is seen from afar")).toHaveLength(1);
+    expect(inspector().getByText("(40 + 10 × Lamp Posts) Labour")).toBeInTheDocument();
+  });
+
   it("says what is not known, and never 0", async () => {
     await openAt("/units?open=Unit_Lighthouse");
     // Health, damage, defense, move and critical chance.

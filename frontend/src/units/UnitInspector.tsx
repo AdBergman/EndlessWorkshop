@@ -3,8 +3,9 @@ import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
 import { unitClassIcon } from "@/game/icons";
 import { NotKnown } from "@/game/NotKnown";
+import { amountInWords } from "@/game/price";
 import { ThingLink } from "@/game/ThingLink";
-import type { Ability, Cost, Ref, Source, Unit } from "@/game/types";
+import type { Ability, Cost, EffectLine, Ref, Source, Unit, UnitClass } from "@/game/types";
 import { InspectorSection } from "@/parts/Inspector";
 import { CombatValue } from "./CombatValue";
 import { relatedTo, sourcesOf, wayOf } from "./unitList";
@@ -14,6 +15,7 @@ import styles from "./UnitInspector.module.css";
 interface UnitInspectorProps {
   unit: Unit;
   units: Unit[];
+  classes: UnitClass[];
   abilities: Map<string, Ability>;
   /** Said when the unit is not in the table beside it. */
   outsideFilters: boolean;
@@ -28,10 +30,11 @@ interface UnitInspectorProps {
 }
 
 export function UnitInspector(props: UnitInspectorProps) {
-  const { unit, units, abilities, outsideFilters, picked, onPick, onOpen, onShowSharing, onShowPaths } = props;
+  const { unit, units, classes, abilities, outsideFilters, picked, onPick, onOpen, onShowSharing, onShowPaths } = props;
   const before = units.filter((other) => other.ref.key === unit.evolvesFrom?.key);
   const after = units.filter((other) => other.evolvesFrom?.key === unit.ref.key);
   const sources = sourcesOf(unit);
+  const classEffects = classes.find((one) => one.ref.key === unit.unitClass.key)?.effects ?? [];
   const sharing = (ref: Ref) => (
     <Sharing count={units.filter((other) => relatedTo(other).some((own) => own.key === ref.key)).length} thing={ref}
       onShow={() => onShowSharing(ref)} />
@@ -69,6 +72,12 @@ export function UnitInspector(props: UnitInspectorProps) {
           </ul>
         </InspectorSection>
       )}
+      {classEffects.length > 0 && (
+        <InspectorSection title={unit.unitClass.name}>
+          <small>Every unit of this class:</small>
+          <EffectLines effects={classEffects} />
+        </InspectorSection>
+      )}
       {unit.abilities.length > 0 && (
         <InspectorSection title="Abilities">
           <ul className={styles.list}>
@@ -76,7 +85,7 @@ export function UnitInspector(props: UnitInspectorProps) {
               <li key={ability.key}>
                 <strong>{ability.name}</strong>
                 {sharing(ability)}
-                <EffectLines effects={abilities.get(ability.key)?.effects ?? []} />
+                <AbilityLines effects={abilities.get(ability.key)?.effects ?? []} classEffects={classEffects} />
               </li>
             ))}
           </ul>
@@ -91,6 +100,15 @@ export function UnitInspector(props: UnitInspectorProps) {
       )}
     </>
   );
+}
+
+/** Some abilities are what the class does, line for line. Those lines are not said twice. */
+function AbilityLines({ effects, classEffects }: { effects: EffectLine[]; classEffects: EffectLine[] }) {
+  const ofTheClass = new Set(classEffects.map((line) => JSON.stringify(line)));
+  if (effects.length > 0 && effects.every((line) => ofTheClass.has(JSON.stringify(line)))) {
+    return <p className="muted">Comes with its class, see above.</p>;
+  }
+  return <EffectLines effects={effects} />;
 }
 
 function UnitHeading({ unit }: { unit: Unit }) {
@@ -161,7 +179,7 @@ function Prices({ title, costs }: { title: string; costs: Cost[] }) {
           <div key={index}>
             <dt>{cost.fromEra ? `From Era ${cost.fromEra}` : "In every Era"}</dt>
             <dd>
-              {cost.amount.toLocaleString("en")} <ThingLink thing={cost.currency} />
+              {amountInWords(cost)} <ThingLink thing={cost.currency} />
             </dd>
           </div>
         ))}

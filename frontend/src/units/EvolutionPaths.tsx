@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
+import { priceInWords } from "@/game/price";
 import type { Ref, Unit } from "@/game/types";
 import { evolutionPaths, pathFactions } from "./unitList";
-import { priceInWords } from "./values";
 import styles from "./EvolutionPaths.module.css";
 
 interface EvolutionPathsProps {
