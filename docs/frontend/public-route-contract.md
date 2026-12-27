@@ -35,7 +35,7 @@ routes, and hard `404`s from drifting into each other.
 Current tests:
 
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
-- Frontend lazy route tree: `App.lazyRoutes.test.tsx`.
+- Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
 - SPA route metadata scope: `routeSeo.test.ts`.
 

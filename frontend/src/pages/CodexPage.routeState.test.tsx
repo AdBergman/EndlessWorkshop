@@ -1,4 +1,4 @@
-import TopContainer from "@/components/TopContainer/TopContainer";
+import { Header } from "@/app/Shell";
 import { buildEntriesByKey,buildEntriesByKindKey } from "@/lib/codex/codexRefs";
 import {
 cleanupCodexPageStores,
@@ -97,7 +97,7 @@ describe("CodexPage route state", () => {
                         element={
                             <>
                                 <LocationProbe />
-                                <TopContainer />
+                                <Header />
                                 <CodexPage />
                             </>
                         }

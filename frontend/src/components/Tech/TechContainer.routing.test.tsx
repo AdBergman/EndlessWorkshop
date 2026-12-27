@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import TechContainer from "@/components/Tech/TechContainer";
-import TopContainer from "@/components/TopContainer/TopContainer";
+import FactionChoice from "@/components/Tech/FactionChoice";
 import GameDataProvider from "@/context/GameDataProvider";
 import { apiClient } from "@/api/apiClient";
 import { useCodexStore } from "@/stores/codexStore";
@@ -315,7 +315,7 @@ describe("TechContainer routing regressions", () => {
         render(
             <MemoryRouter initialEntries={["/tech"]}>
                 <GameDataProvider>
-                    <TopContainer />
+                    <FactionChoice />
                     <Probe />
                 </GameDataProvider>
             </MemoryRouter>

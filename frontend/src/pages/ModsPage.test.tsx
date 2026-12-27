@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import TopContainer from "@/components/TopContainer/TopContainer";
+import { Header } from "@/app/Shell";
 import ModsPage from "./ModsPage";
 
 vi.mock("@/data/modsCatalog", async () => {
@@ -117,7 +117,7 @@ describe("ModsPage", () => {
         render(
             <MemoryRouter initialEntries={["/tech"]}>
                 <LocationProbe />
-                <TopContainer />
+                <Header />
                 <Routes>
                     <Route path="/tech" element={<div>Tech Page</div>} />
                     <Route path="/mods" element={<ModsPage />} />

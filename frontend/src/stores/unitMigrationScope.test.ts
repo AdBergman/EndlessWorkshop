@@ -57,7 +57,7 @@ describe("unit migration scope", () => {
     });
 
     it("keeps the units page chrome on the orange app accent rather than the old teal theme", () => {
-        const appSource = readSrc("App.tsx");
+        const appSource = readSrc("app/App.tsx");
         const unitChromeSources = [
             "components/Units/UnitEvolutionExplorer.css",
             "components/Units/UnitCarousel.css",

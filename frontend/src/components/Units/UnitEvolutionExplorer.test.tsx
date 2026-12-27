@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { UnitEvolutionExplorer } from "@/components/Units/UnitEvolutionExplorer";
-import TopContainer from "@/components/TopContainer/TopContainer";
+import FactionChoice from "@/components/Tech/FactionChoice";
 import { apiClient } from "@/api/apiClient";
 import { useCodexStore } from "@/stores/codexStore";
 import { useDistrictStore } from "@/stores/districtStore";
@@ -216,12 +216,12 @@ describe("/units smoke behavior", () => {
         mockedApiClient.getUnits.mockResolvedValue([unit({unitKey: "Unit_Live", displayName: "Live Scout", faction})]);
         const { container } = render(
             <MemoryRouter initialEntries={[`/units?faction=${key}&unitKey=Unit_Live`]}>
-                <TopContainer /><UnitEvolutionExplorer /><LocationProbe />
+                <FactionChoice /><UnitEvolutionExplorer /><LocationProbe />
             </MemoryRouter>
         );
         await waitFor(() => expect(container.querySelector(".unitCarouselContainer")).toHaveTextContent("Live Scout"));
         expect(useFactionSelectionStore.getState().selectedFaction.factionKey).toBe(key);
-        expect(within(container.querySelector("header")!).getAllByRole("button")).toHaveLength(5);
+        expect(within(screen.getByRole("group", { name: "Faction" })).getAllByRole("button")).toHaveLength(5);
     });
 
     it.each(["Dungeon", "New People"])("shows imported minor faction %s units", async (faction) => {
@@ -498,7 +498,7 @@ describe("/units smoke behavior", () => {
 
         render(
             <MemoryRouter initialEntries={["/units?faction=kin&unitKey=Unit_Kin_Root"]}>
-                <TopContainer />
+                <FactionChoice />
                 <UnitEvolutionExplorer />
                 <LocationProbe />
             </MemoryRouter>

@@ -1,0 +1,82 @@
+import { lazy, useEffect, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import PageSeo from "@/components/Seo/PageSeo";
+import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
+import { Answer } from "@/game/Answer";
+import { pages } from "./pages";
+import { Shell } from "./Shell";
+import "./theme.css";
+
+const UnitsPage = lazy(pages.units);
+const TechPage = lazy(pages.tech);
+const CodexPage = lazy(pages.codex);
+const QuestsPage = lazy(pages.quests);
+const SummaryPage = lazy(pages.summary);
+const ModsPage = lazy(pages.mods);
+const InfoPage = lazy(pages.info);
+const AdminImportPage = lazy(pages.adminImport);
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  );
+}
+
+export function AppRoutes() {
+  const { pathname, search } = useLocation();
+  useVisitorCount(pathname);
+
+  // Links to a saved build work on every address. The technologies page opens them.
+  if (pathname !== "/tech" && new URLSearchParams(search).has("share")) {
+    return <Navigate to={`/tech${search}`} replace />;
+  }
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<Navigate to="/tech" replace />} />
+        <Route path="tech" element={page(<TechPage />, "tech")} />
+        <Route path="units" element={page(<UnitsPage />, "units")} />
+        <Route path="codex" element={page(<CodexPage />, "codex")} />
+        <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
+        <Route path="summary" element={page(<SummaryPage />, "summary")} />
+        <Route path="mods" element={page(<ModsPage />, "mods")} />
+        <Route path="info" element={page(<InfoPage />, "info")} />
+        <Route path="admin/import" element={page(<AdminImportPage />)} />
+        <Route path="*" element={<NoSuchPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
+function page(content: ReactNode, seoKey?: AppRouteSeoKey) {
+  return (
+    // The key gives every page its own place for waiting and failing.
+    <Answer key={seoKey ?? "admin"} of="page">
+      {seoKey && <PageSeo {...publicRouteSeo[seoKey]} />}
+      {content}
+    </Answer>
+  );
+}
+
+function NoSuchPage() {
+  return (
+    <main className="page" style={{ padding: "60px var(--pad)" }}>
+      <h1>There is no such page</h1>
+    </main>
+  );
+}
+
+declare global {
+  interface Window {
+    /** Cloudflare Web Analytics, loaded by the HTML. */
+    _cf?: { push?: (event: string[]) => void };
+  }
+}
+
+function useVisitorCount(pathname: string) {
+  useEffect(() => {
+    window._cf?.push?.(["trackPageView"]);
+  }, [pathname]);
+}

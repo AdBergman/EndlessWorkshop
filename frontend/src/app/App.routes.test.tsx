@@ -2,11 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AppRoutes } from "./App";
 
-vi.mock("./components/TopContainer/TopContainer", () => ({
-    default: () => <nav aria-label="top navigation">Top navigation</nav>,
-}));
-
-vi.mock("./components/Seo/PageSeo", () => ({
+vi.mock("@/components/Seo/PageSeo", () => ({
     default: () => null,
 }));
 
@@ -23,7 +19,7 @@ vi.mock("@/components/Tech/TechContainer", async () => {
     };
 });
 
-vi.mock("./components/InfoPage/InfoPage", async () => {
+vi.mock("@/components/InfoPage/InfoPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
     function MockInfoRoute() {
@@ -36,7 +32,7 @@ vi.mock("./components/InfoPage/InfoPage", async () => {
     };
 });
 
-vi.mock("./components/GameSummary/GameSummaryPage", async () => {
+vi.mock("@/components/GameSummary/GameSummaryPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
     function MockSummaryRoute() {
@@ -120,7 +116,7 @@ function renderRoute(initialEntry: string) {
     );
 }
 
-describe("App lazy route bundle isolation", () => {
+describe("the addresses of the site", () => {
     it.each([
         ["/", "route-tech", "/tech"],
         ["/tech", "route-tech"],
@@ -133,7 +129,9 @@ describe("App lazy route bundle isolation", () => {
         ["/mods", "route-mods"],
         ["/info", "route-info"],
         ["/admin/import?admin=1", "route-admin-import"],
-    ])("renders %s through the app route tree", async (initialEntry, testId, expectedEntry = initialEntry) => {
+        ["/?share=b1", "route-tech", "/tech?share=b1"],
+        ["/units?share=b1", "route-tech", "/tech?share=b1"],
+    ])("opens the right page for %s", async (initialEntry, testId, expectedEntry = initialEntry) => {
         renderRoute(initialEntry);
 
         expect(await screen.findByTestId(testId)).toHaveTextContent(expectedEntry);
