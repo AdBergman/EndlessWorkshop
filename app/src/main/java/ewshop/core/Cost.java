@@ -14,6 +14,8 @@ import java.util.Optional;
 public record Cost(Purpose purpose, Optional<Integer> amount, Optional<String> rule, Ref currency, Optional<Integer> fromEra, boolean notConfirmed) {
 
     public enum Purpose {
+        /** The price of a District, an improvement or an extractor. */
+        BUILD,
         /** The price of a first form. */
         RECRUIT,
         /** The price of evolving a unit into this one. */

@@ -28,6 +28,7 @@ CREATE TABLE edges (
     to_path TEXT,
     to_key TEXT,
     proof TEXT NOT NULL DEFAULT 'proven',
+    to_category TEXT GENERATED ALWAYS AS (substr(to_path, 1, instr(to_path, '/') - 1)),
     from_category TEXT GENERATED ALWAYS AS (substr(from_path, 1, instr(from_path, '/') - 1)),
     from_key TEXT GENERATED ALWAYS AS (replace(substr(from_path, instr(from_path, '/') + 1), '.json', '')));
 CREATE VIEW names AS

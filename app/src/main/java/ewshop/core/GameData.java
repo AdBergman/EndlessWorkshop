@@ -7,4 +7,4 @@ import java.util.List;
  *
  * @param leftOut the records and fields that could not be read, and why
  */
-public record GameData(GameVersion version, Things things, Units units, Technologies technologies, List<String> leftOut) {}
+public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities, List<String> leftOut) {}

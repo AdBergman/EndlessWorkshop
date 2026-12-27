@@ -24,7 +24,7 @@ class CostReaderTest {
 
     @Test
     void aPriceThatGrowsKeepsItsRule() {
-        assertThat(costs.of("DistrictDefinition/District_Post.json", Purpose.RECRUIT, 0))
+        assertThat(costs.of("DistrictDefinition/District_Post.json", Purpose.BUILD, 0))
                 .allSatisfy(price -> assertThat(price.amount()).isEmpty())
                 .extracting(price -> price.rule().orElseThrow() + " " + price.currency().name())
                 .containsExactly("40 + 10 × Lamp Posts Labour", "5 × Moths Copper");
@@ -32,8 +32,8 @@ class CostReaderTest {
 
     @Test
     void aPriceInWordsThatIsOnlyANumberIsAnAmount() {
-        assertThat(costs.of("ImprovementDefinition/Improvement_Soup.json", Purpose.RECRUIT, 0))
-                .containsExactly(Cost.of(Purpose.RECRUIT, 80, new Ref(Kind.TERM, "GameIndustry", "Labour")));
+        assertThat(costs.of("ImprovementDefinition/Improvement_Soup.json", Purpose.BUILD, 0))
+                .containsExactly(Cost.of(Purpose.BUILD, 80, new Ref(Kind.TERM, "GameIndustry", "Labour")));
     }
 
     @Test

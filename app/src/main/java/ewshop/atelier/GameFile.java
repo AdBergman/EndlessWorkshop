@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import ewshop.core.Cities;
 import ewshop.core.GameData;
 import ewshop.core.GameVersion;
 import ewshop.core.Technologies;
@@ -43,11 +44,15 @@ public final class GameFile {
         var texts = new RichText(tokens, catalogue.byKey());
         var factions = new Factions(export, catalogue);
         var sources = new SourceReader(export, catalogue, texts, factions);
-        Things things = new ThingReader(catalogue, texts, sources, new EffectReader(export, texts), bad).read();
+        var effects = new EffectReader(export, texts);
+        Things things = new ThingReader(catalogue, texts, sources, effects, bad).read();
         Units units = new UnitReader(export, catalogue, texts, factions, sources).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
         Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources, eras).read(things);
-        return new GameData(version(export), things, units, technologies, bad.all());
+        var buildings = new BuildingReader(export, catalogue, texts, factions, sources, new YieldReader(tokens));
+        var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings);
+        Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue)).read(things, units);
+        return new GameData(version(export), things, units, technologies, cities, bad.all());
     }
 
     private static GameVersion version(Export export) {

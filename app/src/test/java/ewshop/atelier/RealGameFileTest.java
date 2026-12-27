@@ -2,7 +2,9 @@ package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.core.Building;
 import ewshop.core.Completeness;
+import ewshop.core.District;
 import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Kind;
@@ -15,6 +17,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
@@ -87,6 +90,28 @@ class RealGameFileTest {
                 .filter(thing -> thing.listed() && thing.ref().kind() == Kind.TECHNOLOGY).toList());
         assertThat(technologies).noneMatch(technology ->
                 technology.unlocks().isEmpty() && technology.gives().isEmpty() && technology.effects().isEmpty());
+    }
+
+    @Test
+    void theCitiesAreComplete() {
+        List<District> districts = game.cities().districts();
+        List<Building> improvements = game.cities().improvements();
+        System.out.printf("cities: %d Districts, %d with a growing price, %d with a level 2, %d with a level 3; %d improvements, %d resources%n",
+                districts.size(), districts.stream().filter(one -> one.building().costs().stream().anyMatch(cost -> cost.rule().isPresent())).count(),
+                districts.stream().filter(one -> !one.levels().isEmpty()).count(), districts.stream().filter(one -> one.levels().size() > 1).count(),
+                improvements.size(), game.cities().resources().size());
+
+        assertThat(improvements).hasSameSizeAs(game.things().byKey().values().stream()
+                .filter(thing -> thing.listed() && thing.ref().kind() == Kind.IMPROVEMENT).toList());
+        assertThat(districts).isNotEmpty().allMatch(one -> one.levels().size() < 3);
+        assertThat(game.cities().resources()).isNotEmpty().noneMatch(resource -> resource.marketPrice() == null);
+        assertThat(districts.stream().flatMap(RealGameFileTest::onlyOnThePage).map(RealGameFileTest::words).filter(this::isRaw)).isEmpty();
+    }
+
+    /** What a District says that is not in its tooltip. */
+    private static Stream<List<Piece>> onlyOnThePage(District district) {
+        Stream<List<Piece>> placement = district.placement().stream().map(District.Rule::text).filter(Objects::nonNull);
+        return Stream.concat(placement, district.levels().stream().flatMap(level -> level.adds().stream()).map(EffectLine::text));
     }
 
     @Test

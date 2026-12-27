@@ -1,0 +1,633 @@
+import type { CitiesAnswer } from "../types";
+
+/** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
+export const cities: CitiesAnswer = {
+  "districts": [
+    {
+      "building": {
+        "ref": {
+          "kind": "district",
+          "key": "District_HeroDen",
+          "name": "Attic"
+        },
+        "eraByFaction": [ ],
+        "onlyFor": [ ],
+        "costs": [ ],
+        "yields": [ ],
+        "effects": [ ],
+        "givesUnits": [ ],
+        "sources": [ ]
+      },
+      "builtBy": "A Hero builds it out of boxes.",
+      "adjacency": [ ],
+      "priceChanges": [ ],
+      "placement": [ ],
+      "levels": [ ]
+    },
+    {
+      "building": {
+        "ref": {
+          "kind": "district",
+          "key": "District_Post",
+          "name": "Lamp Post"
+        },
+        "era": 1,
+        "eraByFaction": [
+          {
+            "faction": {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            },
+            "era": 2
+          },
+          {
+            "faction": {
+              "kind": "majorFaction",
+              "key": "Faction_Owl",
+              "name": "Owl Court"
+            },
+            "era": 1
+          }
+        ],
+        "onlyFor": [
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          },
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Owl",
+            "name": "Owl Court"
+          }
+        ],
+        "limit": "onePerTerritory",
+        "costs": [
+          {
+            "purpose": "build",
+            "rule": "40 + 10 × Lamp Posts",
+            "currency": {
+              "kind": "term",
+              "key": "GameIndustry",
+              "name": "Labour"
+            }
+          },
+          {
+            "purpose": "build",
+            "rule": "5 × Moths",
+            "currency": {
+              "kind": "term",
+              "key": "GameDust",
+              "name": "Copper"
+            }
+          }
+        ],
+        "yields": [
+          {
+            "of": "dust",
+            "amount": 4
+          },
+          {
+            "of": "food",
+            "amount": 1,
+            "when": "for each adjacent Bog"
+          }
+        ],
+        "effects": [
+          {
+            "text": [
+              {
+                "text": "+4 "
+              },
+              {
+                "text": " Copper",
+                "icon": "DustColored"
+              }
+            ]
+          },
+          {
+            "text": [
+              {
+                "text": "-10% Labour cost on Soup Kitchen"
+              }
+            ]
+          }
+        ],
+        "givesUnits": [ ],
+        "sources": [
+          {
+            "way": "technology",
+            "from": {
+              "kind": "technology",
+              "key": "Tech_Rope",
+              "name": "Rope"
+            },
+            "era": 1,
+            "sometimes": false,
+            "onlyFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Owl",
+                "name": "Owl Court"
+              }
+            ]
+          },
+          {
+            "way": "technology",
+            "from": {
+              "kind": "technology",
+              "key": "Tech_Lens",
+              "name": "Ground Lens"
+            },
+            "era": 2,
+            "sometimes": false,
+            "onlyFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Lantern",
+                "name": "Lantern Guild"
+              }
+            ]
+          }
+        ],
+        "lore": [
+          {
+            "text": "Moths meet here."
+          }
+        ]
+      },
+      "adjacency": [
+        {
+          "text": [
+            {
+              "text": "+1 "
+            },
+            {
+              "text": " Soup for each adjacent Bog",
+              "icon": "FoodColored"
+            }
+          ]
+        }
+      ],
+      "priceChanges": [ ],
+      "placement": [
+        {
+          "text": [
+            {
+              "text": "Beside a "
+            },
+            {
+              "text": "wick",
+              "link": {
+                "kind": "term",
+                "key": "BattleWick",
+                "name": "Wick"
+              }
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Not in a Bog."
+            }
+          ]
+        },
+        {
+          "text": null
+        }
+      ],
+      "levels": [
+        {
+          "number": 2,
+          "name": "Tall Lamp Post",
+          "needs": [
+            {
+              "amount": 3,
+              "onlyFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Lantern",
+                  "name": "Lantern Guild"
+                }
+              ]
+            },
+            {
+              "amount": 1,
+              "of": {
+                "kind": "district",
+                "key": "District_Torch",
+                "name": "Reed Torch"
+              },
+              "onlyFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Owl",
+                  "name": "Owl Court"
+                }
+              ]
+            }
+          ],
+          "adds": [
+            {
+              "text": [
+                {
+                  "text": "+4 "
+                },
+                {
+                  "text": " Copper",
+                  "icon": "DustColored"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "name": null,
+          "needs": [
+            {
+              "amount": 5,
+              "onlyFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Lantern",
+                  "name": "Lantern Guild"
+                }
+              ]
+            }
+          ],
+          "adds": [ ]
+        }
+      ]
+    },
+    {
+      "building": {
+        "ref": {
+          "kind": "district",
+          "key": "District_Torch",
+          "name": "Reed Torch"
+        },
+        "eraByFaction": [ ],
+        "onlyFor": [
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Reed",
+            "name": "Reed Folk"
+          }
+        ],
+        "standsFor": {
+          "kind": "district",
+          "key": "District_Post",
+          "name": "Lamp Post"
+        },
+        "costs": [
+          {
+            "purpose": "build",
+            "amount": 6,
+            "currency": {
+              "kind": "resource",
+              "key": "Resource_Moth",
+              "name": "Moths"
+            }
+          }
+        ],
+        "yields": [ ],
+        "effects": [ ],
+        "givesUnits": [ ],
+        "sources": [
+          {
+            "way": "quest",
+            "from": {
+              "kind": "quest",
+              "key": "Quest_Dark",
+              "name": "Afraid of the Dark"
+            },
+            "sometimes": false,
+            "onlyFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Reed",
+                "name": "Reed Folk"
+              }
+            ]
+          }
+        ]
+      },
+      "adjacency": [ ],
+      "priceChanges": [
+        {
+          "text": [
+            {
+              "text": "+3 Moths cost on "
+            },
+            {
+              "text": "Reed Torch",
+              "bold": true
+            }
+          ]
+        }
+      ],
+      "placement": [ ],
+      "levels": [ ]
+    }
+  ],
+  "improvements": [
+    {
+      "ref": {
+        "kind": "improvement",
+        "key": "Improvement_Perch",
+        "name": "Long Perch"
+      },
+      "eraByFaction": [ ],
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        },
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Owl",
+          "name": "Owl Court"
+        }
+      ],
+      "limit": "onePerEmpire",
+      "costs": [
+        {
+          "purpose": "build",
+          "amount": 65,
+          "currency": {
+            "kind": "term",
+            "key": "GameIndustry",
+            "name": "Labour"
+          }
+        }
+      ],
+      "yields": [ ],
+      "effects": [ ],
+      "givesUnits": [
+        {
+          "unit": {
+            "kind": "unit",
+            "key": "Unit_Drifter",
+            "name": "Drifter"
+          },
+          "amount": 2
+        }
+      ],
+      "sources": [
+        {
+          "way": "population",
+          "from": {
+            "kind": "population",
+            "key": "Population_Owls",
+            "name": "Night Owls"
+          },
+          "step": 2,
+          "sometimes": false,
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            },
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Owl",
+              "name": "Owl Court"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "improvement",
+        "key": "Improvement_Reed_Soup",
+        "name": "Soup Kitchen"
+      },
+      "era": 1,
+      "eraByFaction": [ ],
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Reed",
+          "name": "Reed Folk"
+        }
+      ],
+      "standsFor": {
+        "kind": "improvement",
+        "key": "Improvement_Soup",
+        "name": "Soup Kitchen"
+      },
+      "costs": [ ],
+      "yields": [
+        {
+          "of": "food",
+          "when": "in this City"
+        }
+      ],
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+15% "
+            },
+            {
+              "text": " Soup in this City",
+              "icon": "FoodColored"
+            }
+          ]
+        }
+      ],
+      "givesUnits": [ ],
+      "sources": [ ]
+    },
+    {
+      "ref": {
+        "kind": "improvement",
+        "key": "Improvement_Soup",
+        "name": "Soup Kitchen"
+      },
+      "era": 1,
+      "eraByFaction": [ ],
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        },
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Owl",
+          "name": "Owl Court"
+        }
+      ],
+      "limit": "onePerCity",
+      "costs": [
+        {
+          "purpose": "build",
+          "amount": 80,
+          "currency": {
+            "kind": "term",
+            "key": "GameIndustry",
+            "name": "Labour"
+          }
+        }
+      ],
+      "yields": [ ],
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "-1 Supper eaten"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "+2 Songs"
+            }
+          ]
+        }
+      ],
+      "givesUnits": [ ],
+      "sources": [
+        {
+          "way": "technology",
+          "from": {
+            "kind": "technology",
+            "key": "Tech_Rope",
+            "name": "Rope"
+          },
+          "era": 1,
+          "sometimes": false,
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            },
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Owl",
+              "name": "Owl Court"
+            }
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "text": "Open until the pot is empty."
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "ref": {
+        "kind": "resource",
+        "key": "Resource_Oil",
+        "name": "Lamp Oil"
+      },
+      "group": "strategic",
+      "text": [
+        {
+          "text": "Burns."
+        }
+      ],
+      "marketPrice": null,
+      "booster": [ ],
+      "usedBy": [
+        {
+          "kind": "extractor",
+          "key": "Extractor_Honey",
+          "name": "Honey Press"
+        },
+        {
+          "kind": "unit",
+          "key": "Unit_Beacon",
+          "name": "Beacon"
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "resource",
+        "key": "Resource_Honey",
+        "name": "Night Honey"
+      },
+      "group": "luxury",
+      "text": [
+        {
+          "text": "Tastes of nothing by day."
+        }
+      ],
+      "marketPrice": {
+        "first": 35,
+        "rule": "Its price starts at 35 Copper and rises by 2 for each one bought."
+      },
+      "booster": [
+        {
+          "text": [
+            {
+              "text": "-1 Supper eaten"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "+2 Songs"
+            }
+          ]
+        }
+      ],
+      "extractor": {
+        "ref": {
+          "kind": "extractor",
+          "key": "Extractor_Honey",
+          "name": "Honey Press"
+        },
+        "costs": [
+          {
+            "purpose": "build",
+            "amount": 25,
+            "currency": {
+              "kind": "term",
+              "key": "GameIndustry",
+              "name": "Labour"
+            }
+          },
+          {
+            "purpose": "build",
+            "amount": 2,
+            "currency": {
+              "kind": "resource",
+              "key": "Resource_Oil",
+              "name": "Lamp Oil"
+            }
+          }
+        ],
+        "effects": [
+          {
+            "text": [
+              {
+                "text": "+1 Night Honey per Level"
+              }
+            ]
+          }
+        ]
+      },
+      "usedBy": [ ]
+    }
+  ],
+  "resourceRules": {
+    "buying": "You buy at 2 times the price.",
+    "selling": "You sell at 0.25 times the price.",
+    "booster": "A booster costs 4 of its resource and lasts 6 Turns."
+  }
+};

@@ -1,0 +1,134 @@
+package ewshop.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.jayway.jsonpath.Configuration;
+import com.jayway.jsonpath.JsonPath;
+import com.jayway.jsonpath.Option;
+import ewshop.testing.AnswerFile;
+import ewshop.testing.SiteTest;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+@SiteTest
+class CitiesControllerTest {
+    @Autowired MockMvcTester site;
+    private String json;
+
+    @BeforeEach
+    void askForTheCities() throws IOException {
+        MvcTestResult answer = site.get().uri("/api/game/cities").exchange();
+        assertThat(answer).hasStatusOk();
+        json = answer.getResponse().getContentAsString();
+    }
+
+    @Test
+    void theFrontendHasThisAnswer() throws IOException {
+        AnswerFile.isUpToDate("cities", "CitiesAnswer", json);
+    }
+
+    @Test
+    void aHigherLevelBelongsToItsDistrict() {
+        assertThat(JsonPath.<List<String>>read(json, "$.districts[*].building.ref.name")).containsExactly("Attic", "Lamp Post", "Reed Torch");
+    }
+
+    @Test
+    void whoNeverReachesALevelIsNotNamedThere() {
+        assertThat(names("District_Post", "$.levels[*].number")).containsExactly(2, 3);
+        assertThat(names("District_Post", "$.levels[0].needs[*].amount")).containsExactly(3, 1);
+        assertThat(names("District_Post", "$.levels[0].needs[0].onlyFor[*].name")).containsExactly("Lantern Guild");
+        assertThat(names("District_Post", "$.levels[0].needs[1].onlyFor[*].name")).containsExactly("Owl Court");
+        assertThat(names("District_Post", "$.levels[0].needs[1].of.name")).containsExactly("Reed Torch");
+        assertThat(names("District_Post", "$.levels[1].needs[*].onlyFor[*].name")).containsExactly("Lantern Guild");
+    }
+
+    @Test
+    void aLevelRepeatsALineWhenItGivesTheSameOnceMore() {
+        assertThat(names("District_Post", "$.levels[0].adds[*].text[0].text")).containsExactly("+4 ");
+        assertThat(names("District_Post", "$.levels[1].name")).containsExactly((Object) null);
+    }
+
+    @Test
+    void aFactionsOwnStandsForTheCommonOneThatIsClosedToIt() {
+        assertThat(names("District_Torch", "$.building.standsFor.name")).containsExactly("Lamp Post");
+        assertThat(names("District_Torch", "$.building.onlyFor[*].name")).containsExactly("Reed Folk");
+        assertThat(names("District_Post", "$.building.onlyFor[*].name")).containsExactly("Lantern Guild", "Owl Court");
+        assertThat(improvement("Improvement_Reed_Soup", "$.standsFor.key")).containsExactly("Improvement_Soup");
+        assertThat(improvement("Improvement_Soup", "$.onlyFor[*].name")).containsExactly("Lantern Guild", "Owl Court");
+    }
+
+    @Test
+    void whatOnlyOthersFindIsClosedThoughTheGateIsOpen() {
+        assertThat(improvement("Improvement_Perch", "$.onlyFor[*].name")).containsExactly("Lantern Guild", "Owl Court");
+    }
+
+    @Test
+    void theEraCanDifferByFaction() {
+        assertThat(names("District_Post", "$.building.era")).containsExactly(1);
+        assertThat(names("District_Post", "$.building.eraByFaction[*].faction.name")).containsExactly("Lantern Guild", "Owl Court");
+        assertThat(names("District_Post", "$.building.eraByFaction[*].era")).containsExactly(2, 1);
+        assertThat(improvement("Improvement_Soup", "$.eraByFaction[*]")).isEmpty();
+    }
+
+    @Test
+    void aGrowingPriceIsTheRuleInTheGamesWords() {
+        assertThat(names("District_Post", "$.building.costs[*].rule")).containsExactly("40 + 10 × Lamp Posts", "5 × Moths");
+        assertThat(names("District_Post", "$.building.costs[*].amount")).isEmpty();
+        assertThat(names("District_Torch", "$.priceChanges[*].text[0].text")).hasSize(1);
+        assertThat(names("District_Torch", "$.building.effects[*]")).isEmpty();
+    }
+
+    @Test
+    void whatIsSaidTwiceIsShownOnce() {
+        assertThat(names("District_Post", "$.building.effects[*].text[0].text")).containsExactly("+4 ", "-10% Labour cost on Soup Kitchen");
+    }
+
+    @Test
+    void aYieldHasItsNumberAndWhatItDependsOn() {
+        assertThat(names("District_Post", "$.building.yields[*].of")).containsExactly("dust", "food");
+        assertThat(names("District_Post", "$.building.yields[*].amount")).containsExactly(4, 1);
+        assertThat(names("District_Post", "$.building.yields[*].when")).containsExactly("for each adjacent Bog");
+        assertThat(improvement("Improvement_Reed_Soup", "$.yields[*].amount")).isEmpty();
+    }
+
+    @Test
+    void anArmyThatComesWithABuildingIsCounted() {
+        assertThat(improvement("Improvement_Perch", "$.givesUnits[*].unit.name")).containsExactly("Drifter");
+        assertThat(improvement("Improvement_Perch", "$.givesUnits[*].amount")).containsExactly(2);
+    }
+
+    @Test
+    void aResourceSaysWhatIsPaidWithIt() {
+        assertThat(JsonPath.<List<String>>read(json, "$.resources[*].ref.name")).containsExactly("Lamp Oil", "Night Honey");
+        assertThat(resource("Resource_Oil", "$.usedBy[*].name")).contains("Honey Press");
+        assertThat(resource("Resource_Oil", "$.marketPrice")).containsExactly((Object) null);
+        assertThat(resource("Resource_Oil", "$.booster[*]")).isEmpty();
+        assertThat(resource("Resource_Honey", "$.booster[*]")).isNotEmpty();
+    }
+
+    private List<Object> names(String district, String path) {
+        return read("$.districts[?(@.building.ref.key == '" + district + "')]", path);
+    }
+
+    private List<Object> improvement(String key, String path) {
+        return read("$.improvements[?(@.ref.key == '" + key + "')]", path);
+    }
+
+    private List<Object> resource(String key, String path) {
+        return read("$.resources[?(@.ref.key == '" + key + "')]", path);
+    }
+
+    /** Always a list: empty when the answer does not have it. */
+    private List<Object> read(String which, String path) {
+        Map<String, Object> one = JsonPath.<List<Map<String, Object>>>read(json, which).getFirst();
+        var lists = Configuration.defaultConfiguration()
+                .addOptions(Option.ALWAYS_RETURN_LIST, Option.SUPPRESS_EXCEPTIONS);
+        return JsonPath.using(lists).parse(one).read(path);
+    }
+}

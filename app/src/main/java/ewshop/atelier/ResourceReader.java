@@ -1,0 +1,114 @@
+package ewshop.atelier;
+
+import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.toMap;
+
+import ewshop.core.Building;
+import ewshop.core.Cities.ResourceRules;
+import ewshop.core.Cost;
+import ewshop.core.Cost.Purpose;
+import ewshop.core.District;
+import ewshop.core.Ref;
+import ewshop.core.Resource;
+import ewshop.core.Resource.Extractor;
+import ewshop.core.Resource.Group;
+import ewshop.core.Resource.MarketPrice;
+import ewshop.core.Thing;
+import ewshop.core.Things;
+import ewshop.core.Units;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+/** Reads the resources that the market has, what digs them up and what is paid with them. */
+final class ResourceReader {
+    private static final String EXTRACTORS = """
+            SELECT deposit.to_path AS resource, place.from_path AS extractor
+            FROM edges place
+            JOIN edges deposit ON deposit.from_path = place.to_path AND deposit.proof = 'proven' AND deposit.to_path IS NOT NULL
+                AND deposit.json_pointer LIKE '/ResourceDefinitionReference/%'
+            WHERE place.from_category = 'ExtractorDefinition' AND place.proof = 'proven'
+              AND place.json_pointer LIKE '/PointOfInterestPrerequisite/%'
+            """;
+
+    private static final String RULES = """
+            SELECT price.value ->> '$.price' AS name, price.value ->> '$.words' AS words
+            FROM derived_fields rules, json_each(rules.value) price
+            WHERE rules.field = 'basePrices' AND words IS NOT NULL
+            """;
+
+    private record Deposit(String resource, String extractor) {}
+
+    private record RuleInWords(String name, String words) {}
+
+    /** @param slot the game shows them in this order */
+    private record Row(String kind, int slot, boolean allowBooster) {}
+
+    private record Price(int first, String words) {}
+
+    private record Priced(Ref ref, List<Cost> costs) {}
+
+    private final Catalogue catalogue;
+    private final BadRecords bad;
+    private final CostReader costs;
+    private final Map<String, Row> resources;
+    private final Map<String, Price> prices;
+    private final Map<String, Catalogue.Entry> extractors;
+    private final Map<String, String> rules;
+
+    ResourceReader(Export export, Catalogue catalogue) {
+        export.needs("basePrices");
+        this.catalogue = catalogue;
+        bad = export.bad();
+        costs = new CostReader(export, catalogue);
+        resources = export.field("resource", Row.class);
+        prices = export.field("marketPrice", Price.class);
+        Map<String, Catalogue.Entry> listed = catalogue.all().stream().filter(Catalogue.Entry::listed)
+                .collect(toMap(Catalogue.Entry::path, entry -> entry));
+        extractors = export.sql(EXTRACTORS).query(Deposit.class).stream().filter(deposit -> listed.containsKey(deposit.extractor))
+                .collect(toMap(Deposit::resource, deposit -> listed.get(deposit.extractor), (first, _) -> first));
+        rules = export.sql(RULES).query(RuleInWords.class).stream()
+                .collect(toMap(RuleInWords::name, RuleInWords::words, (first, _) -> first));
+    }
+
+    ResourceRules rules() {
+        return new ResourceRules(rules.get("marketBuying"), rules.get("marketSelling"), rules.get("resourceBooster"));
+    }
+
+    List<Resource> read(Things things, Units units, List<District> districts, List<Building> improvements) {
+        List<Priced> priced = Stream.of(
+                units.units().stream().map(unit -> new Priced(unit.ref(), unit.costs())),
+                Stream.concat(districts.stream().map(District::building), improvements.stream()).map(one -> new Priced(one.ref(), one.costs())),
+                extractors.values().stream().map(entry -> new Priced(entry.ref(), costs.of(entry.path(), Purpose.BUILD, 0))))
+                .flatMap(all -> all).sorted(comparing(Priced::ref, comparing(Ref::kind).thenComparing(Ref.BY_NAME))).toList();
+        return catalogue.all().stream()
+                .filter(entry -> entry.listed() && resources.containsKey(entry.path()) && group(entry.path()).isPresent())
+                .sorted(comparing(entry -> resources.get(entry.path()).slot))
+                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "resource", () -> resource(entry, things, priced)).stream()).toList();
+    }
+
+    private Resource resource(Catalogue.Entry entry, Things things, List<Priced> priced) {
+        String path = entry.path();
+        Thing thing = things.find(entry.ref().key()).orElseThrow();
+        return new Resource(entry.ref(), group(path).orElseThrow(), thing.text(),
+                Optional.ofNullable(prices.get(path)).map(price -> new MarketPrice(price.first, price.words)).orElse(null),
+                resources.get(path).allowBooster ? thing.effects() : List.of(),
+                Optional.ofNullable(extractors.get(path)).map(extractor -> extractor(extractor, things)),
+                priced.stream().filter(one -> isPaidWith(entry.ref(), one)).map(Priced::ref).toList());
+    }
+
+    private Extractor extractor(Catalogue.Entry entry, Things things) {
+        return new Extractor(entry.ref(), costs.of(entry.path(), Purpose.BUILD, 0), things.find(entry.ref().key()).orElseThrow().effects());
+    }
+
+    /** The other resources belong to one faction each, and no market has them. */
+    private Optional<Group> group(String path) {
+        return Arrays.stream(Group.values()).filter(group -> group.name().equalsIgnoreCase(resources.get(path).kind)).findFirst();
+    }
+
+    private static boolean isPaidWith(Ref resource, Priced thing) {
+        return thing.costs.stream().anyMatch(cost -> cost.currency().equals(resource));
+    }
+}

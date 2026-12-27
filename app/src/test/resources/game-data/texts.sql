@@ -2,6 +2,8 @@
 INSERT INTO tokens (token, print, word, forms) VALUES
     ('Flame', 'word', 'Flame', '["Flame", "Flames"]'),
     ('ColoredCoin', 'word', 'Copper', '["Copper", "Coppers"]'),
+    ('DustColored', 'word', 'Copper', '["Copper", "Coppers"]'),
+    ('FoodColored', 'word', 'Soup', '["Soup", "Soups"]'),
     ('DoubleArrow', 'nothing', NULL, '[]'),
     ('Hum', 'asWritten', NULL, '[]'),
     ('TBD', 'internal', NULL, '[]');
