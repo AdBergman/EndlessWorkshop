@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
+import { readEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
 import type { Ref, Unit, UnitsAnswer } from "@/game/types";
 import art from "@/parts/art/units.webp";
@@ -12,9 +13,10 @@ import { Inspector } from "@/parts/Inspector";
 import { sorted } from "@/parts/sorted";
 import { Tabs } from "@/parts/Tabs";
 import { useKept } from "@/parts/useKept";
-import { useNarrow } from "@/parts/useNarrow";
+import { useMedia } from "@/parts/useMedia";
 import { unitColumns, type RosterTab } from "./columns";
 import { EvolutionPaths } from "./EvolutionPaths";
+import { withPaths } from "./paths";
 import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
 import { UnitInspector } from "./UnitInspector";
@@ -44,9 +46,11 @@ interface UnitsProps {
 
 function Units({ compact, setCompact }: UnitsProps) {
   const answer = useAnswer<UnitsAnswer>("/units");
-  const { units, classes, abilities } = answer ?? nothingYet;
+  const { classes, abilities, criticalDamagePercent, ...known } = answer ?? nothingYet;
+  const units = useMemo(() => withPaths(known.units), [known.units]);
   const { params, addressWith, go, adjust, back, stepState } = useAddress();
-  const narrow = useNarrow();
+  // Too narrow for the panel beside the table. The same width as in UnitsPage.module.css.
+  const narrow = useMedia("(max-width: 1220px)");
   const [panelWanted, setPanelWanted] = useState(true);
   const inspectorButton = useRef<HTMLButtonElement>(null);
   const [pickedKeys, setPickedKeys] = useKept<string[]>("units.compared", []);
@@ -63,9 +67,11 @@ function Units({ compact, setCompact }: UnitsProps) {
     return picked.length < mostCompared ? () => setPickedKeys([...picked, key]) : undefined;
   };
   // The panel knows the way back to the unit it showed before.
-  const onOpen = (unit: Unit) => go({ open: unit.ref.key }, { hasUnitBefore: shown !== undefined });
+  const onOpen = (unit: Ref) => go({ open: unit.key }, { hasUnitBefore: shown !== undefined });
 
-  const columns = tab.id === "paths" ? [] : unitColumns(tab.id, { units, abilities: abilitiesByKey, picked, onPick, onOpen });
+  const oneFaction = units.some((unit) => unit.faction?.key === params.get("faction"));
+  const era = readEra(params.get("era"));
+  const columns = tab.id === "paths" ? [] : unitColumns(tab.id, { abilities: abilitiesByKey, era, picked, onPick, onOpen });
   const rows = sorted(matchingUnits(units, params), columns, sorting);
 
   const openKey = params.get("open");
@@ -85,7 +91,7 @@ function Units({ compact, setCompact }: UnitsProps) {
   const togglePanel = () => {
     if (panelOpen) return closePanel();
     setPanelWanted(true);
-    if (narrow && firstShown) onOpen(firstShown);
+    if (narrow && firstShown) onOpen(firstShown.ref);
   };
   const showSharing = (ref: Ref) =>
     go({
@@ -112,7 +118,6 @@ function Units({ compact, setCompact }: UnitsProps) {
             name: one.name,
             address: addressWith({ view: one.id === "combat" ? null : one.id }),
             current: one === tab,
-            special: one.id === "paths",
           }))}
         />
         <div className={styles.actions}>
@@ -131,7 +136,7 @@ function Units({ compact, setCompact }: UnitsProps) {
           </button>
         </div>
       </div>
-      {tab.id !== "paths" && <UnitFilters units={units} found={answer && rows.length} />}
+      {tab.id !== "paths" && <UnitFilters units={units} found={answer && rows} />}
       <Chosen
         units={units.filter((unit) => picked.includes(unit.ref.key))}
         onRemove={(unit) => onPick(unit)?.()}
@@ -151,7 +156,8 @@ function Units({ compact, setCompact }: UnitsProps) {
         ) : (
           <DataTable
             label="Unit archive"
-            columns={columns}
+            // It would say the same in every row.
+            columns={columns.filter((column) => !(oneFaction && column.id === "faction"))}
             rows={rows}
             rowKey={(unit) => unit.ref.key}
             sorting={sorting}
@@ -159,7 +165,6 @@ function Units({ compact, setCompact }: UnitsProps) {
             openKey={shown?.ref.key}
             pickedKeys={picked}
             compact={compact}
-            narrow={panelOpen && !narrow}
             empty={answer ? "No matches. Try fewer filters." : "Loading units"}
           />
         )}
@@ -178,12 +183,15 @@ function Units({ compact, setCompact }: UnitsProps) {
                 units={units}
                 classes={classes}
                 abilities={abilitiesByKey}
+                criticalDamagePercent={criticalDamagePercent}
+                era={era}
+                gettingFirst={tab.id === "recruitment" || tab.id === "paths"}
                 outsideFilters={tab.id !== "paths" && !rows.includes(shown)}
                 picked={picked.includes(shown.ref.key)}
                 onPick={onPick(shown)}
                 onOpen={onOpen}
                 onShowSharing={showSharing}
-                onShowPaths={
+                onShowTree={
                   tab.id !== "paths" && pathFactions(units).some((faction) => faction.key === shown.faction?.key)
                     ? () => go({ view: "paths", of: shown.faction?.key, open: shown.ref.key })
                     : undefined
@@ -195,7 +203,7 @@ function Units({ compact, setCompact }: UnitsProps) {
         )}
       </div>
       <small>Select up to four units to compare. Open a name for details.</small>
-      <UnitComparison units={units} />
+      <UnitComparison units={units} criticalDamagePercent={criticalDamagePercent} />
     </div>
   );
 }
@@ -204,7 +212,7 @@ const tabs: { id: RosterTab | "paths"; name: string }[] = [
   { id: "combat", name: "Combat" },
   { id: "recruitment", name: "Recruitment" },
   { id: "abilities", name: "Abilities" },
-  { id: "paths", name: "Necrophage paths" },
+  { id: "paths", name: "Specialization Tree" },
 ];
 
 /** `health` is upwards, `-health` is downwards. */

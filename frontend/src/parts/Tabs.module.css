@@ -19,15 +19,6 @@
   border-color: var(--gold);
 }
 
-.tabs .special,
-.tabs .special:hover {
-  color: var(--moss);
-}
-
-.tabs .special[aria-current] {
-  border-color: #b4d67e;
-}
-
 @media (max-width: 850px) {
   .tabs a {
     padding: 11px 9px;

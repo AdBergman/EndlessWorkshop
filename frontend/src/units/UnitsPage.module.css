@@ -36,14 +36,14 @@
   color: var(--gold);
 }
 
-/* As wide as "212 / 212 units", so that nothing moves when it comes. */
+/* As wide as "212 of 212 units", so that nothing moves when it comes. */
 .count {
-  min-width: 96px;
+  min-width: 112px;
   margin-left: auto;
   text-align: right;
 }
 
-.limits {
+.more {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -53,7 +53,11 @@
   font-size: 14px;
 }
 
-.limits input {
+.more select {
+  width: 150px;
+}
+
+.more input {
   width: 76px;
   padding: 7px;
 }
@@ -88,20 +92,7 @@
   font-size: 13px;
 }
 
-.bar {
-  display: inline-block;
-  width: 54px;
-  height: 4px;
-  margin-right: 10px;
-  background: linear-gradient(90deg, #6ec6ba var(--filled), #2c424a var(--filled));
-  vertical-align: middle;
-}
-
-.withPanel .bar {
-  display: none;
-}
-
-@media (max-width: 1100px) {
+@media (max-width: 1220px) {
   .withPanel {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -126,14 +117,10 @@
     margin-left: 0;
     text-align: left;
   }
-
-  .bar {
-    display: none;
-  }
 }
 
 @media (max-width: 650px) {
-  .limits label {
+  .more label {
     display: flex;
     align-items: center;
     justify-content: space-between;

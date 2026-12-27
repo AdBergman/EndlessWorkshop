@@ -102,10 +102,20 @@ function focusedElement(): HTMLElement | undefined {
   return focused instanceof HTMLElement && focused !== document.body ? focused : undefined;
 }
 
-export function InspectorSection({ title, children }: { title: string; children: ReactNode }) {
+interface InspectorSectionProps {
+  title: string;
+  /** Stands across from the title: what everything in the section holds for. */
+  note?: string;
+  children: ReactNode;
+}
+
+export function InspectorSection({ title, note, children }: InspectorSectionProps) {
   return (
     <section className={styles.section}>
-      <h3 className="kicker">{title}</h3>
+      <div className={styles.title}>
+        <h3 className="kicker">{title}</h3>
+        {note && <small>{note}</small>}
+      </div>
       {children}
     </section>
   );

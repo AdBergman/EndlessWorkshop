@@ -3,6 +3,7 @@ import { priceInWords } from "@/game/price";
 import type { Ref, Unit } from "@/game/types";
 import { Cell } from "@/parts/DataTable";
 import { evolutionPaths, pathFactions } from "./unitList";
+import { stepInWords } from "./words";
 import styles from "./EvolutionPaths.module.css";
 
 interface EvolutionPathsProps {
@@ -12,7 +13,7 @@ interface EvolutionPathsProps {
   openKey?: string;
   picked: string[];
   onPick: (unit: Unit) => (() => void) | undefined;
-  onOpen: (unit: Unit) => void;
+  onOpen: (unit: Ref) => void;
 }
 
 export function EvolutionPaths(props: EvolutionPathsProps) {
@@ -20,7 +21,7 @@ export function EvolutionPaths(props: EvolutionPathsProps) {
   const paths = evolutionPaths(units.filter((unit) => faction && unit.faction?.key === faction.key));
   const longest = Math.max(0, ...paths.map((path) => path.length));
   return (
-    <section className={styles.paths} aria-label="Evolution paths">
+    <section className={styles.paths} aria-label="Specialization Tree">
       <nav className={styles.factions} aria-label="Faction of the paths">
         {pathFactions(units).map((other) => (
           <Link key={other.key} to={factionAddress(other)} aria-current={other.key === faction?.key ? "true" : undefined}>
@@ -30,14 +31,14 @@ export function EvolutionPaths(props: EvolutionPathsProps) {
         {faction && <span className="kicker">{paths.length} paths</span>}
       </nav>
       <small>
-        Each row traces one evolution. Select a stage to inspect it. Check the last column to compare final forms.
+        Each row is one way from the base form to a last form. Open a name for details. Tick last forms to compare them.
       </small>
       <div className={styles.scroll}>
-        <table aria-label={`Evolution paths of ${faction?.name ?? "both factions"}`}>
+        <table aria-label={`Specialization Tree of ${faction?.name ?? "both factions"}`}>
           <thead>
             <tr>
               {Array.from({ length: longest }, (_, tier) => (
-                <th key={tier}>Tier {tier}</th>
+                <th key={tier}>{stepInWords(tier)}</th>
               ))}
             </tr>
           </thead>
@@ -61,7 +62,7 @@ export function EvolutionPaths(props: EvolutionPathsProps) {
                         />
                       )}
                       <div>
-                        <button onClick={() => onOpen(unit)}>{unit.ref.name}</button>
+                        <button onClick={() => onOpen(unit.ref)}>{unit.ref.name}</button>
                         <small>{priceInWords(unit.costs.filter((cost) => cost.purpose === "upgrade"))}</small>
                       </div>
                     </div>

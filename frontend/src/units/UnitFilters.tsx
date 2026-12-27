@@ -1,22 +1,28 @@
 import { useState } from "react";
 import { useAddress } from "@/app/useAddress";
+import { lastEra, readEra } from "@/game/eras";
 import type { Unit } from "@/game/types";
 import { Choice, SearchBox, Toolbar, TypedInput, type Option } from "@/parts/Toolbar";
-import { limits, noFaction, noFilters, relatedTo } from "./unitList";
+import { eraOf } from "./paths";
+import { allMajor, allMinor, limits, noFaction, noFilters, relatedTo } from "./unitList";
 import styles from "./UnitsPage.module.css";
+import { stepInWords } from "./words";
 
 interface UnitFiltersProps {
   units: Unit[];
-  /** Undefined while the units are on the way. */
-  found?: number;
+  /** What passes the filters. Undefined while the units are on the way. */
+  found?: Unit[];
 }
+
+/** The filters that are not needed every time, folded behind one button. */
+const more = ["tier", ...limits.map((limit) => limit.id)];
 
 /** Every filter stands in the address and nowhere else. */
 export function UnitFilters({ units, found }: UnitFiltersProps) {
   const { params, adjust } = useAddress();
   const value = (name: string) => params.get(name) ?? "";
-  const active = limits.filter((limit) => value(limit.id)).length;
-  const [limitsOpen, setLimitsOpen] = useState(active > 0);
+  const active = more.filter(value).length;
+  const [moreOpen, setMoreOpen] = useState(active > 0);
   const sharedKey = params.get("with");
   const shared = sharedKey && units.flatMap(relatedTo).find((ref) => ref.key === sharedKey);
 
@@ -37,31 +43,38 @@ export function UnitFilters({ units, found }: UnitFiltersProps) {
           onChange={(faction) => adjust({ faction })}
         />
         <Choice
+          label="Era"
+          all="All Eras"
+          options={eraOptions}
+          value={String(readEra(params.get("era")) ?? "")}
+          onChange={(era) => adjust({ era })}
+        />
+        <Choice
           label="Class"
           all="All classes"
           options={optionsOf(units.map((unit) => ({ value: unit.unitClass.key, name: unit.unitClass.name })))}
           value={value("class")}
           onChange={(unitClass) => adjust({ class: unitClass })}
         />
-        <Choice
-          label="Tier"
-          all="All tiers"
-          options={optionsOf(units.map((unit) => ({ value: String(unit.tier), name: `Tier ${unit.tier}` })))}
-          value={value("tier")}
-          onChange={(tier) => adjust({ tier })}
-        />
-        <button aria-expanded={limitsOpen} onClick={() => setLimitsOpen(!limitsOpen)}>
-          Stats {active > 0 ? `(${active})` : limitsOpen ? "−" : "+"}
+        <button aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
+          More {active > 0 ? `(${active})` : moreOpen ? "−" : "+"}
         </button>
         <button className="quiet" onClick={() => adjust({ ...noFilters, sort: null })}>
           Reset
         </button>
         <small className={styles.count} aria-live="polite">
-          {found !== undefined && `${found} / ${units.length} units`}
+          {found && countInWords(found, units.length, readEra(params.get("era")) !== undefined)}
         </small>
       </Toolbar>
-      {limitsOpen && (
-        <div className={styles.limits}>
+      {moreOpen && (
+        <div className={styles.more}>
+          <Choice
+            label="Step"
+            all="All steps"
+            options={optionsOf(units.map((unit) => ({ value: String(unit.tier), name: stepInWords(unit.tier) })))}
+            value={value("tier")}
+            onChange={(tier) => adjust({ tier })}
+          />
           {limits.map((limit) => (
             <label key={limit.id}>
               {limit.title}{" "}
@@ -74,9 +87,7 @@ export function UnitFilters({ units, found }: UnitFiltersProps) {
               />
             </label>
           ))}
-          <button onClick={() => adjust(Object.fromEntries(limits.map((limit) => [limit.id, null])))}>
-            Clear stats
-          </button>
+          <button onClick={() => adjust(Object.fromEntries(more.map((name) => [name, null])))}>Clear these</button>
         </div>
       )}
       {shared && (
@@ -88,6 +99,13 @@ export function UnitFilters({ units, found }: UnitFiltersProps) {
       )}
     </>
   );
+}
+
+const eraOptions = Array.from({ length: lastEra }, (_, index) => ({ value: `${index + 1}`, name: `By Era ${index + 1}` }));
+
+function countInWords(found: Unit[], all: number, byEra: boolean): string {
+  const withoutEra = byEra ? found.filter((unit) => eraOf(unit) === undefined).length : 0;
+  return `${found.length} of ${all} units${withoutEra > 0 ? `, ${withoutEra} with no fixed Era` : ""}`;
 }
 
 function optionsOf(all: Option[]): Option[] {
@@ -102,8 +120,12 @@ function factionOptions(units: Unit[]): Option[] {
   const [major, minor] = [groupOf("majorFaction"), groupOf("minorFaction")].map((group) =>
     factions.filter((faction) => faction.group === group),
   );
+  const kinds = [
+    { value: allMajor, name: "All major factions" },
+    { value: allMinor, name: "All minor factions" },
+  ];
   const none = units.some((unit) => !unit.faction) ? [{ value: noFaction, name: "No faction" }] : [];
-  return [...major, ...minor, ...none];
+  return [...kinds, ...major, ...minor, ...none];
 }
 
 const groupOf = (kind: string) => (kind === "majorFaction" ? "Major factions" : "Minor factions");

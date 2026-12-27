@@ -1,4 +1,7 @@
+/* A table that is short of room has less air between its columns. */
 .box {
+  --air: 13px;
+  container-type: inline-size;
   min-height: 320px;
   max-height: 100%;
   overflow: auto;
@@ -18,7 +21,7 @@
 .box th,
 .box td {
   height: 48px;
-  padding: 0 13px;
+  padding: 0 var(--air);
   border-bottom: 1px solid #23303e;
   background: #101a25;
   font-weight: 400;
@@ -29,13 +32,22 @@
   text-align: right;
 }
 
+/* One cell for several columns. */
+.box .shared {
+  text-align: center;
+}
+
+/* Or the words would run into the number before them. */
+.box .unknown {
+  padding-left: 14px;
+}
+
 .box .wraps {
-  min-width: 120px;
   white-space: normal;
 }
 
 /* "Not known" is longer than any number and must not widen the columns. */
-.box .numeric :global(.muted) {
+.box :is(.numeric, .shared) :global(.muted) {
   font-size: 12px;
 }
 
@@ -63,14 +75,26 @@
 }
 
 .box thead button {
+  position: relative;
   padding: 10px 0;
   border: 0;
   background: none;
   font-weight: 500;
 }
 
+/* Under the word, where it takes no room from the columns. */
 .box thead span {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
   font-size: 11px;
+  line-height: 1;
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+
+.box thead :is([aria-sort] span, button:is(:hover, :focus-visible) span) {
+  visibility: visible;
 }
 
 .box thead [aria-sort] button {
@@ -136,30 +160,25 @@
   text-align: center;
 }
 
-.narrow :is(th, td) {
-  padding-inline: 8px;
-}
-
-.narrow .name {
-  gap: 7px;
-}
-
-.narrow .name button {
-  max-width: 160px;
-  white-space: normal;
-}
-
-@media (min-width: 1101px) and (max-width: 1510px) {
-  .narrow :is(th, td) {
-    padding-inline: 4px;
+@container (max-width: 1200px) {
+  .box :is(th, td) {
+    --air: 8px;
   }
 
-  .narrow .name {
-    gap: 5px;
+  .name {
+    gap: 7px;
   }
 
-  .narrow .name button {
-    max-width: 128px;
+  /* Long names take two lines before the table is scrolled sideways. */
+  .name button {
+    min-width: 110px;
+    white-space: normal;
+  }
+}
+
+@container (max-width: 1000px) {
+  .box :is(th, td) {
+    --air: 4px;
   }
 }
 
