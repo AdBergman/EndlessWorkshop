@@ -132,7 +132,7 @@ export const technologies: TechnologiesAnswer = {
       "field": "Trade",
       "onlyFor": [ ],
       "priceList": 0,
-      "lowestPrice": 12,
+      "lowestPrice": 13,
       "unlocks": [
         {
           "opens": "build",
@@ -196,6 +196,16 @@ export const technologies: TechnologiesAnswer = {
               "name": "Reed Folk"
             }
           ]
+        },
+        {
+          "way": "trait",
+          "from": {
+            "kind": "trait",
+            "key": "Trait_Rope",
+            "name": "Born with Rope"
+          },
+          "sometimes": false,
+          "onlyFor": [ ]
         }
       ]
     },
@@ -331,11 +341,77 @@ export const technologies: TechnologiesAnswer = {
   "eras": [
     {
       "era": 2,
-      "technologies": 2
+      "technologies": 2,
+      "brings": [
+        {
+          "thing": {
+            "kind": "eraEffect",
+            "key": "Era_Evenings",
+            "name": "Longer Evenings"
+          },
+          "onlyFor": [ ],
+          "effects": [
+            {
+              "text": [
+                {
+                  "text": "+1 Lamp Cap"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "era": 3,
-      "technologies": 3
+      "technologies": 3,
+      "brings": [
+        {
+          "thing": {
+            "kind": "unit",
+            "key": "Unit_Heron",
+            "name": "Heron"
+          },
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Reed",
+              "name": "Reed Folk"
+            }
+          ],
+          "effects": [ ]
+        },
+        {
+          "thing": {
+            "kind": "eraEffect",
+            "key": "Era_Loud",
+            "name": "Loud Nights"
+          },
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Reed",
+              "name": "Reed Folk"
+            }
+          ],
+          "effects": [
+            {
+              "text": [
+                {
+                  "text": "-1 Supper eaten"
+                }
+              ]
+            },
+            {
+              "text": [
+                {
+                  "text": "+2 Songs"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 };

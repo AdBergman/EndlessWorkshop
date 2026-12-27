@@ -221,8 +221,19 @@ export interface TechnologiesAnswer {
 
 export interface EraStart {
   era: number;
-  /** So many technologies must be researched before this Era begins. */
+  /** So many technologies a player must have before this Era begins. Those that the faction begins with count. */
   technologies: number;
+  /** What begins with it, by name. */
+  brings: EraEffect[];
+}
+
+export interface EraEffect {
+  /** A unit or a District that may be built from now on. Or, with the kind eraEffect, an effect of the Era: then print its effects. */
+  thing: Ref;
+  /** Only for these factions of the game. Empty: for all of them. */
+  onlyFor: Ref[];
+  /** What an effect of the Era does. Empty for a unit or a District: its own page says it. */
+  effects: EffectLine[];
 }
 
 export interface Technology {
@@ -239,7 +250,8 @@ export interface Technology {
   priceList?: number;
   /**
    * The least Science a player pays for it: the price when its Era begins. Print "from 120 Science, rises with each
-   * technology"; the first prices of a list are never paid from Era 2 on. Absent: it has no Era, or its price is not known.
+   * technology"; nobody pays the first prices of a list, because every faction begins with some technologies. Absent: it has no
+   * Era, or its price is not known.
    */
   lowestPrice?: number;
   unlocks: Unlock[];
