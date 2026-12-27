@@ -15,12 +15,11 @@ These instructions apply to every coding client (Codex, Claude Code or another);
 means whichever client does the work. The `codex/*` branch prefix is the shared
 task-branch prefix for all agents, kept for continuity.
 
-The owner moves the three EWshop repositories (Atelier, ew-data and this one)
-to another coding agent on 2026-12-26 and may move back later. The standing
-cross-repository rules and the state at the switch are in Atelier's
-[owner working rules](https://github.com/AdBergman/Atelier/blob/main/docs/OWNER-WORKING-RULES.md),
-[agent client setup](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/AGENT-CLIENT-SETUP.md) and
-[agent switch handover](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/AGENT-SWITCH-HANDOVER-20261226.md).
+The standing cross-repository rules are in Atelier's
+[owner working rules](https://github.com/AdBergman/Atelier/blob/main/docs/OWNER-WORKING-RULES.md) and
+[agent client setup](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/AGENT-CLIENT-SETUP.md);
+its [changing agents](https://github.com/AdBergman/Atelier/blob/main/docs/engineering/CHANGING-AGENTS.md)
+page says how any new agent finds the state and the next work.
 The site rebuild on Atelier's game data export is planned in
 [ew-data](https://github.com/AdBergman/ew-data); it starts only at that plan's step 2.
 That rebuild replaces today's DB Exporter imports with Atelier's export; until it
