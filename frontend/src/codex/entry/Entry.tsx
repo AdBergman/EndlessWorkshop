@@ -6,7 +6,7 @@ import { yieldsToChoose } from "@/game/helpsWith";
 import { oneOf } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
 import { SaysNothing } from "../SaysNothing";
-import { sayingWho } from "../sayingWho";
+import { formulasIn, plainLines } from "../plainLines";
 import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
@@ -57,7 +57,7 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
 
 function WhatItSays({ thing }: { thing: ThingAnswer }) {
   const { text, never, active, whoHas, lore, notInTheStandardGame } = thing;
-  const effects = sayingWho(thing.effects ?? [], thing.status?.good === false);
+  const effects = plainLines(thing.effects ?? [], thing.status?.good === false);
   // A few have the same words twice, as a text and as lines.
   const isTwice = text && saysTheSame(text, effects);
   const isSilent = !text && effects.length === 0 && !never && !lore && !notInTheStandardGame;
@@ -71,6 +71,11 @@ function WhatItSays({ thing }: { thing: ThingAnswer }) {
         </p>
       )}
       {(effects.length > 0 || never) && <EffectLines effects={effects} never={never} />}
+      {formulasIn(thing.effects ?? []).map((formula) => (
+        <small key={formula} className={styles.formula}>
+          The game counts: {formula}
+        </small>
+      ))}
       {isSilent && <SaysNothing onlyADraft={thing.onlyADraft} />}
       {notInTheStandardGame && <p>The standard game leaves this way to win out: no player can win by it there.</p>}
       <HowItEnds thing={thing} />
