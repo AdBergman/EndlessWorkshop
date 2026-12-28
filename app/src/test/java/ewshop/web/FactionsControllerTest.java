@@ -223,6 +223,7 @@ class FactionsControllerTest {
         assertThat(this.<Double>all(REED, form + ".actions[*].councilEventChance")).containsExactly(0.25);
         assertThat(all(REED, "$.stances[0].forms[1].actions[*].councilEventChance")).isEmpty();
         assertThat(all(REED, "$.stances[1].forms[0].actions[*].clergy")).containsExactly("Frowned Upon", "Applauded");
+        assertThat(all(REED, "$.stances[*].forms[*].actions[?(@.forbidden == true)].clergy")).containsExactly("Frowned Upon");
     }
 
     /** The Ground Lens would lower it too, but the Reed Folk cannot have it. "2 more for each one after the first": without any it is 1. */
@@ -288,8 +289,9 @@ class FactionsControllerTest {
      */
     @Test
     void whatMostFactionsCanHaveAndThisOneCannotIsCounted() throws IOException {
-        assertThat(JsonPath.<Integer>read(json(REED), "$.cannotHave.count")).isEqualTo(2);
-        assertThat(all(REED, "$.cannotHave.buildings[*].name")).containsExactly("Lamp Post", "Long Perch");
+        assertThat(JsonPath.<Integer>read(json(REED), "$.cannotHave.count")).isEqualTo(1);
+        assertThat(all(REED, "$.cannotHave.buildings[*].name")).containsExactly("Lamp Post");
+        assertThat(all(REED, "$.cannotHave.openedByPeoples[*].name")).containsExactly("Long Perch");
         assertThat(all(REED, "$.cannotHave.technologies[*].name")).isEmpty();
         assertThat(JsonPath.<Integer>read(json(LANTERN), "$.cannotHave.count")).isZero();
     }

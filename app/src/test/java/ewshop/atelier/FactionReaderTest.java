@@ -147,7 +147,7 @@ class FactionReaderTest {
         GameData game = GameFile.read(file);
 
         assertThat(major(game, "Faction_Reed").cannotHave().technologies()).extracting(Ref::name).containsExactly("Rope");
-        assertThat(major(game, "Faction_Reed").cannotHave().count()).isEqualTo(3);
+        assertThat(major(game, "Faction_Reed").cannotHave().count()).isEqualTo(2);
         assertThat(major(game, "Faction_Owl").cannotHave().count()).isZero();
     }
 

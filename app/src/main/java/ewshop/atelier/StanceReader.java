@@ -3,6 +3,7 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 
 import ewshop.atelier.FactionActionReader.InState;
 import ewshop.atelier.StoryReader.Opening;
@@ -92,14 +93,17 @@ final class StanceReader {
     List<Stance> of(List<String> givers, Things things) {
         Map<String, List<InState>> byState = actions.inStates(givers).stream().collect(groupingBy(InState::state));
         Set<String> atTheStart = actions.givenBy(givers);
+        // Before the first stance no action can be done, so the opinion they have then is the one that forbids them.
+        Set<String> closed = byState.keySet().stream().filter(atTheStart::contains).flatMap(state -> byState.get(state).stream())
+                .map(InState::opinion).collect(toSet());
         List<Found> forms = byState.keySet().stream().filter(state -> !atTheStart.contains(state) && !stories.neverLeadsTo(state)).sorted()
-                .flatMap(state -> bad.leaveOutIfBad(state, "stance", () -> form(state, byState.get(state), things)).stream())
+                .flatMap(state -> bad.leaveOutIfBad(state, "stance", () -> form(state, byState.get(state), closed, things)).stream())
                 .sorted(Comparator.comparing(Found::first, Opening.IN_ORDER)).toList();
         return forms.stream().collect(groupingBy(Found::name, LinkedHashMap::new, toList())).entrySet().stream()
                 .map(stance -> new Stance(stance.getKey(), stance.getValue().stream().map(Found::form).toList())).toList();
     }
 
-    private Found form(String state, List<InState> ruled, Things things) {
+    private Found form(String state, List<InState> ruled, Set<String> closed, Things things) {
         List<Opening> openings = stories.openingsOf(state);
         if (openings.isEmpty()) {
             throw new IllegalStateException("is a stance that no quest leads to");
@@ -109,16 +113,16 @@ final class StanceReader {
         }
         return new Found(names.name(state), openings.getFirst(), new Form(openings.stream().map(Opening::toPage).distinct().toList(),
                 effects.linesOf(effects.applied(state, "Descriptors", "CostModifiers")),
-                ruled.stream().map(action -> view(action, things)).toList()));
+                ruled.stream().map(action -> view(action, closed, things)).toList()));
     }
 
-    private View view(InState action, Things things) {
+    private View view(InState action, Set<String> closed, Things things) {
         String opinion = Json.word(opinions, "EmpireActionState" + action.opinion());
         Map<String, String> places = links.get(action.state());
         Power[] all = powers.get(action.state());
         Optional<Integer> power = IntStream.range(0, all.length).boxed()
                 .filter(index -> action.action().equals(places.get("$[" + index + "].action"))).findFirst();
-        return new View(catalogue.page(action.action()), opinion, priceTimes(action),
+        return new View(catalogue.page(action.action()), opinion, closed.contains(action.opinion()), priceTimes(action),
                 power.map(index -> aftermaths(all[index], "$[" + index + "]", places, things)).orElse(List.of()),
                 power.map(index -> all[index].councilEventChance).filter(chance -> chance > 0));
     }

@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.partitioningBy;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
@@ -13,6 +14,7 @@ import ewshop.core.Heroes;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.Source.Way;
 import ewshop.core.Technologies;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
@@ -327,9 +329,15 @@ final class MajorFactionReader {
                                   List<BuildingRow> ownBuildings) {
         Set<String> own = Stream.concat(ownTechnologies.stream().map(TechnologyRow::ref), ownBuildings.stream().map(BuildingRow::ref)).map(Ref::name)
                 .collect(toSet());
+        Map<Boolean, List<Building>> byPeople = cities.buildings().stream().collect(partitioningBy(MajorFactionReader::isOpenedByPeople));
         return new CannotHave(
                 closedTo(faction, own, technologies.technologies(), Technology::ref, Technology::onlyFor),
-                closedTo(faction, own, cities.buildings(), Building::ref, Building::onlyFor));
+                closedTo(faction, own, byPeople.get(false), Building::ref, Building::onlyFor),
+                closedTo(faction, own, byPeople.get(true), Building::ref, Building::onlyFor));
+    }
+
+    private static boolean isOpenedByPeople(Building building) {
+        return !building.sources().isEmpty() && building.sources().stream().allMatch(source -> source.way() == Way.POPULATION);
     }
 
     private <T> List<Ref> closedTo(Ref faction, Set<String> own, List<T> things, Function<T, Ref> ref, Function<T, List<Ref>> onlyFor) {

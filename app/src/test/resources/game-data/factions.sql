@@ -229,12 +229,12 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "resources": [], "cooldown": {"value": 3}, "project": null, "factionStates": []}'),
     ('EmpireActionDefinition/Act_Hush.json', 'factionAction', '{"money": null, "influence": null, "resources": [], "cooldown": null,
         "project": {"resource": "Science", "amount": {"formula": "Rule_Hush", "words": "12 + 2 × Moths"}}, "factionStates": [
-            {"factionState": "State_Start", "state": "Tolerated"}, {"factionState": "State_Quiet", "state": "Encouraged"},
+            {"factionState": "State_Start", "state": "Forbidden"}, {"factionState": "State_Quiet", "state": "Encouraged"},
             {"factionState": "State_Quiet_2", "state": "Encouraged"}, {"factionState": "State_Loud", "state": "Forbidden"},
             {"factionState": "State_Quiet_3", "state": "Encouraged"}]}'),
     ('EmpireActionDefinition/Act_Wave.json', 'factionAction', '{"money": {"value": 20}, "influence": null, "resources": [], "cooldown": null,
         "project": null, "factionStates": [
-            {"factionState": "State_Start", "state": "Tolerated"}, {"factionState": "State_Quiet", "state": "Tolerated"},
+            {"factionState": "State_Start", "state": "Forbidden"}, {"factionState": "State_Quiet", "state": "Tolerated"},
             {"factionState": "State_Quiet_2", "state": "Tolerated"}, {"factionState": "State_Loud", "state": "Encouraged"}]}'),
     ('EmpireActionDefinition/Act_Medal.json', 'factionAction', '{"money": null, "influence": null, "resources": [], "cooldown": null,
         "project": null, "factionStates": []}'),

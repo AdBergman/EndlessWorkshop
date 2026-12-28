@@ -322,6 +322,7 @@ export const majorFaction: MajorFactionAnswer = {
                 "name": "Hush"
               },
               "clergy": "Applauded",
+              "forbidden": false,
               "priceTimes": 0.5,
               "then": [
                 {
@@ -357,6 +358,7 @@ export const majorFaction: MajorFactionAnswer = {
                 "name": "Wave"
               },
               "clergy": "Shrugged At",
+              "forbidden": false,
               "then": [ ]
             }
           ]
@@ -382,6 +384,7 @@ export const majorFaction: MajorFactionAnswer = {
                 "name": "Hush"
               },
               "clergy": "Applauded",
+              "forbidden": false,
               "then": [
                 {
                   "status": {
@@ -415,6 +418,7 @@ export const majorFaction: MajorFactionAnswer = {
                 "name": "Wave"
               },
               "clergy": "Shrugged At",
+              "forbidden": false,
               "then": [ ]
             }
           ]
@@ -445,6 +449,7 @@ export const majorFaction: MajorFactionAnswer = {
                 "name": "Hush"
               },
               "clergy": "Frowned Upon",
+              "forbidden": true,
               "then": [ ]
             },
             {
@@ -454,6 +459,7 @@ export const majorFaction: MajorFactionAnswer = {
                 "name": "Wave"
               },
               "clergy": "Applauded",
+              "forbidden": false,
               "then": [ ]
             }
           ]
@@ -696,14 +702,16 @@ export const majorFaction: MajorFactionAnswer = {
     }
   ],
   "cannotHave": {
-    "count": 2,
+    "count": 1,
     "technologies": [ ],
     "buildings": [
       {
         "kind": "district",
         "key": "District_Post",
         "name": "Lamp Post"
-      },
+      }
+    ],
+    "openedByPeoples": [
       {
         "kind": "improvement",
         "key": "Improvement_Perch",

@@ -28,11 +28,13 @@ public record Stance(String name, List<Form> forms) {
      * What the clergy thinks of an action.
      *
      * @param clergy             the game's word for it, such as Tolerated
+     * @param forbidden          the empire cannot do it in this stance
      * @param priceTimes         what this stance does to the price of the action: 0.5 is half of it. Empty when it leaves it alone
      * @param then               what follows for doing it
      * @param councilEventChance how often an event in the Council follows, as a fraction: 0.5 is 50%. Empty for never
      */
-    public record View(Ref action, String clergy, Optional<BigDecimal> priceTimes, List<Aftermath> then, Optional<Double> councilEventChance) {}
+    public record View(Ref action, String clergy, boolean forbidden, Optional<BigDecimal> priceTimes, List<Aftermath> then,
+                       Optional<Double> councilEventChance) {}
 
     /**
      * @param on    whom it reaches

@@ -83,9 +83,14 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
     /** @param text who can have it and when it opens */
     public record Seat(String name, String text) {}
 
-    public record CannotHave(int count, List<Ref> technologies, List<Ref> buildings) {
-        public CannotHave(List<Ref> technologies, List<Ref> buildings) {
-            this(technologies.size() + buildings.size(), technologies, buildings);
+    /**
+     * @param count           of the technologies and the buildings
+     * @param openedByPeoples buildings that only other peoples open. They stay closed because those do not live with this faction, so they are
+     *                        one reason and not in the count
+     */
+    public record CannotHave(int count, List<Ref> technologies, List<Ref> buildings, List<Ref> openedByPeoples) {
+        public CannotHave(List<Ref> technologies, List<Ref> buildings, List<Ref> openedByPeoples) {
+            this(technologies.size() + buildings.size(), technologies, buildings, openedByPeoples);
         }
     }
 

@@ -90,8 +90,11 @@ export interface MajorFactionAnswer {
   /** Those that no other faction has, by Era. */
   technologies: TechnologyRow[];
   buildings: BuildingRow[];
-  /** What more than half of the factions can have and it cannot. What it has an own version of, under the same name, is not here. */
-  cannotHave: { count: number; technologies: Ref[]; buildings: Ref[] };
+  /**
+   * What more than half of the factions can have and it cannot. What it has an own version of, under the same name, is not here.
+   * `openedByPeoples`: buildings that only other peoples open, and those do not live with it. They are not in the count.
+   */
+  cannotHave: { count: number; technologies: Ref[]; buildings: Ref[]; openedByPeoples: Ref[] };
   /** Those that no other faction has. The people it begins with come first. */
   populations: Population[];
   story: Story;
@@ -152,6 +155,8 @@ export interface ClergyView {
   action: Ref;
   /** The game's word for it: "Tolerated". */
   clergy: string;
+  /** The action cannot be done in this stance. */
+  forbidden: boolean;
   /** What this stance does to the price of the action: 0.5 is half of it. Absent: it leaves the price alone. */
   priceTimes?: number;
   /**
