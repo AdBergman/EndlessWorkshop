@@ -1,0 +1,58 @@
+/* As the old archive had them: large names, one under the other, and room between them. */
+.story {
+  margin: 4px 0 14px;
+}
+
+.story ol {
+  list-style: none;
+}
+
+.story li > a {
+  align-items: baseline;
+  gap: 12px;
+}
+
+.story b {
+  flex: none;
+  width: 1.1em;
+  color: var(--muted);
+  font-weight: 400;
+  text-align: right;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.story li > .chapter {
+  min-height: 42px;
+  padding-block: 9px;
+  color: var(--head);
+  font: 700 var(--name-size)/1.3 var(--serif);
+}
+
+/* The one that is open, or that one reads. */
+.story li > :is(.open, .chapter[aria-current]) {
+  color: var(--orange);
+}
+
+.story :is(.open, [aria-current]) b {
+  color: inherit;
+}
+
+/* Its steps stand under its name. */
+.story li ol {
+  margin: 0 0 8px 30px;
+}
+
+.story li ol a {
+  gap: 8px;
+}
+
+.road {
+  padding: 8px 10px 0 44px;
+  color: var(--muted);
+  font-size: var(--note-size);
+}
+
+.road + .chapter {
+  min-height: 34px;
+  padding-top: 3px;
+}

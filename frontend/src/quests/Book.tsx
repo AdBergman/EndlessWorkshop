@@ -9,7 +9,6 @@ import type { QuestAnswer, QuestStop, Talk } from "@/game/questTypes";
 import { textInWords } from "@/game/words";
 import { bookAddress, type QuestState } from "./addresses";
 import { linesOf, nextOf, readersOfQuest, usualReader, versionsOf, type Reading, type Version } from "./reading";
-import { ChapterMark } from "./ChapterMark";
 import { partId } from "./partInBook";
 import { QuestSeo } from "./QuestSeo";
 import { Objective } from "./Row";
@@ -108,7 +107,7 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
               <Pages lines={before.lines} />
               <OtherTalks version={version} of="before" as={as} ruledOut={opening.ruledOut} />
               <p className={styles.objective}>
-                <span className="kicker">Objective</span> <Objective task={version.tasks.at(0)} isAnswer={isAsked} />{" "}
+                <strong>What to do:</strong> <Objective task={version.tasks.at(0)} isAnswer={isAsked} />{" "}
                 {others && <small>{others}</small>}
               </p>
               <Pages lines={after.lines} />
@@ -144,17 +143,13 @@ function PartHead({ quest: { ref, place, text }, last }: { quest: QuestAnswer; l
     <>
       {last && (
         <div className={styles.head}>
-          <p className="kicker">{stopInWords({ quest: ref, place })}</p>
+          <p className="muted">{stopInWords({ quest: ref, place })}</p>
           <Link to={addressOf(ref) ?? ""} state={{ quest: ref, place } satisfies QuestState}>
-            Objectives <span aria-hidden="true">›</span>
+            Objectives
           </Link>
         </div>
       )}
-      {isNewName && (
-        <h2>
-          {place && <ChapterMark number={place.chapter} />} {ref.name}
-        </h2>
-      )}
+      {isNewName && <h2>{ref.name}</h2>}
       {isNewText && (
         <p className={styles.about}>
           <GameText text={text} />

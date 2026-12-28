@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { GameText } from "@/game/GameText";
 import type { TalkPage } from "@/game/questTypes";
-import { Choice, Toolbar, type Option } from "@/parts/Toolbar";
+import { Choice, type Option } from "@/parts/Toolbar";
 import { isSameSpeaker, type Line } from "./reading";
 import { caseOf, forWhomInWords, isNotAlways, speakerInWords } from "./words";
 import styles from "./Talk.module.css";
@@ -15,10 +15,10 @@ interface ReadAsProps {
 /** Whose pages one sees, where they differ. */
 export const ReadAs = ({ readers, as, onChange }: ReadAsProps) =>
   readers.length > 0 && (
-    <Toolbar>
-      <span aria-hidden="true">Read as:</span>
+    <p className={styles.readAs}>
+      <span aria-hidden="true">Read as</span>
       <Choice label="Read as" options={readers} value={as} onChange={onChange} />
-    </Toolbar>
+    </p>
   );
 
 interface ButtonsProps {
@@ -44,7 +44,7 @@ export function Buttons({ title, isAnswer, options, pressed, onPress }: ButtonsP
   }, [pressed]);
   return (
     <section ref={box} className={isAnswer ? styles.answers : styles.versions} aria-label={title}>
-      <p className={isAnswer ? "kicker" : undefined}>{title}</p>
+      <p>{title}</p>
       <div>
         {options.map((option, index) => (
           <button
@@ -103,7 +103,7 @@ function Page({ page, isAlone, last }: PageProps) {
   const isRare = isAlone && isNotAlways(page);
   const onlyIf = caseOf(page);
   const goesOn = !!last && isSameSpeaker(last, page);
-  const look = [styles.page, isNarrator && styles.narrator, role === "leader" && styles.leader, goesOn && styles.goesOn];
+  const look = [styles.page, isNarrator && styles.narrator, goesOn && styles.goesOn];
   return (
     <div className={look.filter(Boolean).join(" ")}>
       {(!goesOn || forWhom || isRare) && (

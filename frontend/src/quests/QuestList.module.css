@@ -1,0 +1,139 @@
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: 52px;
+  padding-inline: var(--pad);
+}
+
+/* The page beside the list has the padding of both already. */
+.rest {
+  --pad: 0px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+/* Whoever opened it sees that it is open. Orange is for the quest. */
+.toggle[aria-expanded="true"] {
+  border-color: var(--button-line-strong);
+  background: var(--well);
+  color: var(--ink);
+}
+
+/* As the filters of a table: it stays in view, and scrolls by itself. */
+.list {
+  position: sticky;
+  top: 0;
+  flex: 0 0 292px;
+  max-height: 100dvh;
+  padding: 16px 6px 32px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--rule) transparent;
+  scrollbar-width: thin;
+}
+
+.list label {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.list h2 {
+  padding: 18px 0 6px 10px;
+  font: 700 var(--name-size)/1.25 var(--serif);
+}
+
+.list ul {
+  list-style: none;
+}
+
+.list li > a {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  line-height: 1.25;
+}
+
+/* Not every faction has an emblem in the game. Their names stand under each other all the same. */
+.emblem {
+  display: flex;
+  flex: 0 0 29px;
+}
+
+.list small {
+  margin-left: auto;
+  padding-left: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.list li > a:hover {
+  background: var(--raised);
+}
+
+/* What is open is in it. */
+.list li > a[aria-current] {
+  color: var(--head);
+  font-weight: 600;
+}
+
+/* Here you are. */
+.list li > a[aria-current="page"] {
+  background: var(--here);
+  color: var(--orange);
+}
+
+.names {
+  margin: 0 0 10px 10px;
+  padding-left: 6px;
+  border-left: 1px solid var(--rule);
+}
+
+/* From the left edge of a small window. */
+.over {
+  position: fixed;
+  width: min(340px, 90vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 12px 12px 24px;
+  border: 0;
+  background: var(--raised);
+  color: inherit;
+}
+
+.over::backdrop {
+  background: rgb(0 0 0 / 0.62);
+}
+
+.over > button {
+  float: right;
+  min-height: 42px;
+}
+
+.over li > a {
+  min-height: 44px;
+}
+
+.over li > a:hover {
+  background: var(--well);
+}
+
+@media (max-width: 1240px) {
+  .board {
+    gap: 32px;
+  }
+
+  .list {
+    flex-basis: 260px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .toggle {
+    min-height: 41px;
+  }
+}

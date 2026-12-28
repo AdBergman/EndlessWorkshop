@@ -1,6 +1,8 @@
 .book {
-  max-width: 700px;
-  margin-top: 18px;
+  /* The room for who speaks. All that is read stands beside it. */
+  --names: 150px;
+
+  margin-top: 28px;
 }
 
 .part {
@@ -8,69 +10,47 @@
 }
 
 .part + .part {
-  margin-top: 34px;
+  margin-top: 48px;
 }
 
-/* A thin line, as over the parts of a card. */
 .head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 14px;
+  gap: 8px 24px;
+  padding-top: 18px;
   border-top: 1px solid var(--rule);
 }
 
-.head a {
-  flex: none;
-  color: var(--orange);
-  font-size: var(--note-size);
-}
-
-.head a:hover {
-  text-decoration: underline;
-}
-
 .part h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  font-size: var(--part-size);
+  margin-top: 4px;
 }
 
 .about {
-  margin: 8px 0 16px;
-  color: var(--ink);
-  font-size: var(--text-size);
+  max-width: calc(var(--names) + var(--column));
+  margin: 8px 0 18px;
+  padding-left: var(--names);
+  color: var(--muted);
 }
 
 .objective {
-  margin: 20px 0;
-  padding: 10px 0;
-  border-block: 1px solid var(--rule);
-  font-size: var(--text-size);
+  max-width: calc(var(--names) + var(--column));
+  margin-block: 28px;
+  padding-left: var(--names);
 }
 
-.objective:focus {
-  outline: 0;
-}
-
-.objective > :first-child {
-  margin-right: 8px;
-}
-
-.objective small {
-  color: var(--muted);
+.objective strong {
+  color: var(--head);
+  font-weight: 600;
 }
 
 .end {
   margin-top: 24px;
+  padding-left: var(--names);
   color: var(--muted);
 }
 
 @media (max-width: 850px) {
-  .part h2 {
-    font-size: var(--part-size);
+  .book {
+    --names: 0px;
   }
 }

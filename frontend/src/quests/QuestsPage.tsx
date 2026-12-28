@@ -1,83 +1,114 @@
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { changed, useAddress } from "@/app/useAddress";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
-import { useAnswer } from "@/game/load";
+import { useAnswer, useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
+import type { QuestsAnswer } from "@/game/questTypes";
+import { TakeAlong } from "@/parts/TakeAlong";
 import { TitleLine } from "@/parts/TitleLine";
 import { eventsAddress, storyAddress } from "./addresses";
 import { AllEvents } from "./AllEvents";
 import { AllQuests } from "./AllQuests";
 import { EventPage } from "./EventPage";
 import { Hits } from "./Hits";
-import { QuestFilters } from "./QuestFilters";
+import { count, titleOf } from "./groups";
+import { useIsBeside } from "./listState";
+import { ListButton, WithQuestList } from "./QuestList";
 import { QuestPage } from "./QuestPage";
+import { QuestSearch } from "./QuestSearch";
 import { StoryPage } from "./StoryPage";
 import { useQuestSearch } from "./useQuestSearch";
 import styles from "./QuestsPage.module.css";
 
-/** One quest or event, the story of a faction, all events, or the way in to all quests. */
+/** One quest or event, the story of a faction, all events, or all quests. */
 export default function QuestsPage() {
   const { key, "*": rest = "" } = useParams();
-  if (key === "events") {
-    const [event] = rest.split("/");
-    return event ? <EventPage eventKey={event} /> : <Navigate to={eventsAddress()} replace />;
-  }
-  return key ? <QuestPage questKey={key} /> : <AllOfThem />;
-}
-
-/** Both tabs, and the search over them. */
-function AllOfThem() {
-  const { params, addressWith } = useAddress();
-  const navigate = useNavigate();
-  const [{ faction: mine }] = useMyGame();
-  const faction = params.get("faction");
-  const isEvents = params.get("view") === "events";
-  const q = params.get("q");
-  const { isSearching, path, found } = useQuestSearch(q ?? "", faction ?? mine?.key);
-  const whose = faction ? { key: faction } : undefined;
-  const isNothing = found && found.quests.found + found.events.found === 0;
+  const [params] = useSearchParams();
+  const [event] = rest.split("/");
+  if (key === "events" && !event) return <Navigate to={eventsAddress()} replace />;
   return (
     <main className={`page ${styles.page}`}>
-      <TitleLine
-        title="Quests"
-        tabs={{
-          label: "Quests and events",
-          tabs: [
-            { name: "Quests", address: changed(whose ? storyAddress(whose) : "/quests", { q }), current: !isEvents, found: found?.quests.found },
-            { name: "Events", address: changed(eventsAddress(whose), { q }), current: isEvents, found: found?.events.found },
-          ],
-        }}
-      />
-      <QuestFilters isEvents={isEvents} isSearching={isSearching} />
-      <p className={isNothing ? undefined : "heard"}>
-        <span role="status">
-          {found && (isNothing ? "No quest or event has these words." : `Quests: ${found.quests.found}. Events: ${found.events.found}.`)}
-        </span>{" "}
-        {isNothing && <button onClick={() => navigate(addressWith({ q: null }, ""), { replace: true })}>Clear</button>}
-      </p>
-      {isSearching && <PageSeo {...publicRouteSeo.quests} />}
-      {found ? (
-        <Hits answer={found} isEvents={isEvents} />
-      ) : path ? (
-        <Answer key={path} of="search">
-          <Asked path={path} />
-        </Answer>
-      ) : isEvents ? (
-        <AllEvents />
-      ) : faction ? (
-        // Another story is another page, and begins at its top.
-        <StoryPage key={faction} factionKey={faction} />
+      {!key && params.get("view") === "events" ? (
+        <Events />
       ) : (
-        <AllQuests />
+        <WithQuestList>{!key ? <Quests /> : key === "events" ? <EventPage eventKey={event} /> : <QuestPage questKey={key} />}</WithQuestList>
       )}
     </main>
   );
+}
+
+/** What a search finds in both tabs, and the tabs. */
+function useBothTabs(isEvents: boolean) {
+  const { params } = useAddress();
+  const [{ faction: mine }] = useMyGame();
+  const faction = params.get("faction");
+  const q = params.get("q");
+  const { path, found } = useQuestSearch(q ?? "", faction ?? mine?.key);
+  const whose = faction ? { key: faction } : undefined;
+  const tabs = {
+    label: "Quests and events",
+    tabs: [
+      { name: "Quests", address: changed(whose ? storyAddress(whose) : "/quests", { q }), current: !isEvents, found: found?.quests.found },
+      { name: "Events", address: changed(eventsAddress(whose), { q }), current: isEvents, found: found?.events.found },
+    ],
+  };
+  const results = found ? (
+    <Hits answer={found} isEvents={isEvents} />
+  ) : (
+    path && (
+      <Answer key={path} of="search">
+        <Asked path={path} />
+      </Answer>
+    )
+  );
+  return { tabs, found, results };
 }
 
 /** Shows that the search is on its way, and tells the Answer around it when it has failed. */
 function Asked({ path }: { path: string }) {
   useAnswer(path);
   return <Loading of="search" />;
+}
+
+function Events() {
+  const { tabs, found, results } = useBothTabs(true);
+  return <AllEvents tabs={tabs} found={found?.events.found} results={results} />;
+}
+
+function Quests() {
+  const { params, addressWith } = useAddress();
+  const navigate = useNavigate();
+  const { tabs, found, results } = useBothTabs(false);
+  const isBeside = useIsBeside();
+  const faction = params.get("faction") ?? undefined;
+  const kind = params.get("kind") ?? undefined;
+  const isStory = faction && !kind && !results;
+  const quests = useExtra<QuestsAnswer>(isStory ? undefined : "/quests");
+  // Another story is another page, and begins at its top.
+  if (isStory) return <StoryPage key={faction} factionKey={faction} />;
+  const title = found ? `${count(found.quests.found, "quest")} with “${found.q}”` : titleOf(quests, kind, faction);
+  return (
+    <>
+      <TitleLine title={title} isCount tabs={tabs}>
+        <ListButton />
+        {!isBeside && (
+          <div className={styles.search}>
+            <QuestSearch />
+          </div>
+        )}
+        <div className={styles.whole}>
+          <TakeAlong name="quests" table="Quests" />
+        </div>
+      </TitleLine>
+      <PageSeo {...publicRouteSeo.quests} />
+      {results || <AllQuests kind={kind} factionKey={faction} />}
+      {found && (
+        <p className={styles.clear}>
+          <button onClick={() => navigate(addressWith({ q: null }, ""), { replace: true })}>Clear the search</button>
+        </p>
+      )}
+    </>
+  );
 }

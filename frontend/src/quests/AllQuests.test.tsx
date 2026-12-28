@@ -11,17 +11,17 @@ import { forgetAll } from "@/game/load";
 import type { Outcome, QuestRow, QuestTask } from "@/game/questTypes";
 
 /** What the server says about all quests. */
-const list = vi.fn<() => Response>();
+const answered = vi.fn<() => Response>();
 let others: QuestRow[];
 
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
   others = structuredClone(quests.others);
-  list.mockReset().mockImplementation(() => Response.json({ ...quests, others }));
+  answered.mockReset().mockImplementation(() => Response.json({ ...quests, others }));
   vi.stubGlobal("fetch", async (address: string) => {
     const path = address.replace("/api/game", "");
-    if (path === "/quests") return list();
+    if (path === "/quests") return answered();
     if (path === "/info") return Response.json(info);
     const story = quests.stories.find(({ faction }) => path === `/quests/stories/${faction.key}`);
     if (story) return Response.json({ ...questStory, faction: story.faction });
@@ -56,10 +56,14 @@ const press = (target: Element) => act(async () => userEvent.click(target));
 const wordsOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
 const page = () => within(screen.getByRole("main"));
 const addressOf = ({ state: { location } }: Awaited<ReturnType<typeof openAt>>) => location.pathname + location.search + location.hash;
-const fold = (name: string) => page().getByText(name).closest("details")!;
-/** What a quest says, one for each of its rows. */
-const rowsOf = (name: string) => within(page().getByRole("link", { name }).closest("li")!).getAllByRole("listitem", { hidden: true }).map(wordsOf);
-const questsIn = (name: string) => [...fold(name).querySelectorAll("a[href^='/quests/']")].map(({ textContent }) => textContent);
+const row = (name: string | RegExp) => page().getAllByRole("link", { name })[0].closest("tr")!;
+/** What a quest says, one for each of its tasks. */
+const tasksOf = (name: string) => within(row(name)).getAllByRole("listitem").map(wordsOf);
+const table = () => within(page().getByRole("table", { name: "Quests" }));
+const groups = () => table().getAllByRole("rowheader").filter(({ id }) => id.startsWith("heading-")).map(wordsOf);
+const names = () => table().getAllByRole("link").filter((link) => "opens" in link.dataset).map(wordsOf);
+/** All stories and the other kinds, at the left. */
+const list = () => within(page().getByRole("complementary", { name: "Quest list" }));
 
 const [village] = quests.others.filter(({ group }) => group === "village");
 const [curiosity] = quests.others.filter(({ group }) => group === "curiosity");
@@ -79,23 +83,37 @@ describe("the way in to the quests", () => {
   it("has the story of every faction, and the other quests by where they come from", async () => {
     const router = await openAt("/quests");
 
-    expect(page().getAllByRole("link", { name: /chapter/ }).map(wordsOf)).toEqual([
-      "Lantern Guild3 chapters · 1 choice",
-      "Owl Court1 chapter",
-      "Reed Folk3 chapters · 3 choices",
+    expect(list().getAllByRole("link").map(wordsOf)).toEqual([
+      "All quests 17",
+      "Lantern Guild",
+      "Owl Court",
+      "Reed Folk",
+      "World Quests 2",
+      "Pacification Quests 2",
+      "Events",
     ]);
-    expect(wordsOf(fold("World Quests").querySelector("summary"))).toBe("World Quests 2 · From Curiosities and Heroes of the world");
-    expect(wordsOf(fold("Pacification Quests").querySelector("summary"))).toBe("Pacification Quests 2 · From villages, for a Parley");
-    expect(questsIn("World Quests")).toEqual(["A Lost Slipper", "A Lost Slipper"]);
-    // The game of the tests has none.
-    expect(page().queryByText("Saiadha's Awakening Quest")).not.toBeInTheDocument();
+    // The game of the tests has no quest of Saiadha's Awakening.
+    expect(groups()).toEqual(["World Quests 2 From Curiosities and Heroes of the world", "Pacification Quests 2 From villages, for a Parley"]);
 
-    await press(page().getByRole("link", { name: /Owl Court/ }));
+    await press(list().getByRole("link", { name: "Owl Court" }));
     expect(addressOf(router)).toBe("/quests?faction=Faction_Owl");
-    expect(page().getByRole("heading", { level: 2, name: "The story of the Owl Court" })).toHaveFocus();
-    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), "All factions"));
-    expect(addressOf(router)).toBe("/quests");
-    expect(page().getByRole("heading", { level: 2, name: "Faction Quests" })).toHaveFocus();
+    expect(page().getByRole("heading", { level: 1, name: "The story of the Owl Court" })).toHaveFocus();
+    await press(list().getByRole("link", { name: "Pacification Quests 2" }));
+    expect(addressOf(router)).toBe("/quests?kind=pacification");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 Pacification Quests");
+    expect(names()).toEqual(["The Third Voice", "The Third Voice"]);
+  });
+
+  it("has the stories first where the list is closed", async () => {
+    await openAt("/quests");
+    await press(page().getByRole("button", { name: "Quest list" }));
+
+    expect(groups()[0]).toBe("Stories 3 One for each faction");
+    expect(["Lantern Guild", "Owl Court", "Reed Folk"].map((name) => wordsOf(row(name)))).toEqual([
+      "Lantern Guild3 chapters, 1 choice",
+      "Owl Court1 chapter",
+      "Reed Folk3 chapters, 3 choices",
+    ]);
   });
 
   it("says for every task what it brings besides the Pacification, and what ends the quests", async () => {
@@ -111,16 +129,16 @@ describe("the way in to the quests", () => {
     others = [{ ...village, answers }, { ...village, ref: { ...village.ref, key: "Quest_Marsh_3", name: "A Fourth Voice" }, endsWhen: village.endsWhen.slice(0, 1) }];
     await openAt("/quests");
 
-    expect(wordsOf(page().getByRole("link", { name: "The Third Voice" }).parentElement)).toBe("The Third VoiceMarsh Choir");
-    expect(rowsOf("The Third Voice")).toEqual([
+    expect(wordsOf(row("The Third Voice").querySelector("th"))).toBe("The Third VoiceMarsh Choir");
+    expect(tasksOf("The Third Voice")).toEqual([
       "Ring the bell Only the Pacification",
       "Carry the bell Fails if the bell falls.+40 Experience",
       "Sell the bell With this task no Pacification.+40 Experience",
     ]);
     expect(page().getByText("Of several tasks the game picks one when the quest begins.")).toBeInTheDocument();
-    expect(wordsOf(page().getByText("Fails when:").parentElement)).toBe("Fails when: Somebody sings a wrong note.");
+    expect(page().getByText("Fails when: Somebody sings a wrong note.")).toBeInTheDocument();
     // Only one of the two ends like that.
-    expect(page().queryByText("Cancelled when:")).not.toBeInTheDocument();
+    expect(page().queryByText(/^Cancelled when:/)).not.toBeInTheDocument();
   });
 
   it("tells the steps of an awakening apart, and says for whom it is", async () => {
@@ -149,54 +167,40 @@ describe("the way in to the quests", () => {
     ];
     await openAt("/quests");
 
-    const short = (name: string) => wordsOf(page().getByRole("link", { name }).closest("li"));
-    expect(short("A Lost Slipper")).toBe("A Lost SlipperLook under the bed or another task, the game decides");
-    expect(short("Two Doors")).toBe("Two DoorsLeft · Right");
-  });
-
-  it("finds the place again after a look at a quest", async () => {
-    const router = await openAt("/quests");
-    await act(async () => {
-      fold("Pacification Quests").open = true;
-      fold("Pacification Quests").dispatchEvent(new Event("toggle"));
-    });
-    await press(page().getAllByRole("link", { name: "The Third Voice" })[0]);
-    expect(addressOf(router)).toBe("/quests/Quest_Marsh_1");
-    await act(async () => router.navigate(-1));
-    expect(fold("Pacification Quests")).toHaveAttribute("open");
-    expect(fold("World Quests")).not.toHaveAttribute("open");
+    expect(wordsOf(row("A Lost Slipper"))).toBe("A Lost SlipperLook under the bed or another task, the game decides");
+    expect(wordsOf(row("Two Doors"))).toBe("Two DoorsLeft or Right");
   });
 
   it("can be asked for again", async () => {
-    list.mockImplementation(() => new Response(null, { status: 503 }));
+    answered.mockImplementation(() => new Response(null, { status: 503 }));
     await openAt("/quests");
     expect(page().getByRole("alert")).toHaveTextContent("The quests could not be loaded.");
 
-    list.mockImplementation(() => Response.json(quests));
+    answered.mockImplementation(() => Response.json(quests));
     await press(page().getByRole("button", { name: "Try again" }));
     await loaded();
-    expect(page().getByRole("link", { name: /Reed Folk/ })).toBeInTheDocument();
+    expect(names()).toContain("The Third Voice");
   });
 });
 
-describe("the other quests below a story", () => {
-  it("are those that the faction can get", async () => {
-    await openAt("/quests?faction=Faction_Lantern");
+describe("the other quests of a faction", () => {
+  it("are counted below its story, and lead to those that it can get", async () => {
+    const router = await openAt("/quests?faction=Faction_Lantern");
+    const others = within(page().getByRole("region", { name: "Other quests for the Lantern Guild" }));
+    expect(others.getAllByRole("link").map(wordsOf)).toEqual(["2 Pacification Quests", "Events"]);
 
-    expect(page().getByRole("heading", { level: 2, name: "Other quests for the Lantern Guild" })).toBeInTheDocument();
-    expect(wordsOf(page().getByText("World Quests").parentElement)).toBe("World Quests None for the Lantern Guild");
-    expect(questsIn("Pacification Quests")).toEqual(["The Third Voice", "The Third Voice"]);
+    await press(others.getByRole("link", { name: "2 Pacification Quests" }));
+    expect(addressOf(router)).toBe("/quests?kind=pacification&faction=Faction_Lantern");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 Pacification Quests for the Lantern Guild");
+    await press(page().getByRole("link", { name: "Show those of every faction" }));
+    expect(addressOf(router)).toBe("/quests?kind=pacification");
   });
 
-  it("are asked for after the story, and can be asked for again", async () => {
-    list.mockImplementation(() => new Response(null, { status: 503 }));
+  it("are led to without their numbers when those cannot be loaded", async () => {
+    answered.mockImplementation(() => new Response(null, { status: 503 }));
     await openAt("/quests?faction=Faction_Reed");
-    expect(page().getByRole("alert")).toHaveTextContent("The other quests could not be loaded.");
-    expect(page().getByRole("heading", { name: "3 Three Knocks" })).toBeInTheDocument();
-
-    list.mockImplementation(() => Response.json(quests));
-    await press(page().getByRole("button", { name: "Try again" }));
-    expect(questsIn("World Quests")).toHaveLength(2);
+    expect(page().getByRole("heading", { name: "Chapter 3 Three Knocks" })).toBeInTheDocument();
+    expect(within(page().getByRole("region", { name: /^Other quests/ })).getByRole("link", { name: "World Quests" })).toBeInTheDocument();
   });
 });
 
@@ -215,7 +219,7 @@ describe("the quests of who has said what they play", () => {
 
     await choose("Lantern Guild");
     expect(addressOf(router)).toBe("/quests?faction=Faction_Lantern");
-    expect(page().getByRole("heading", { level: 2, name: "The story of the Lantern Guild" })).toBeInTheDocument();
+    expect(page().getByRole("heading", { level: 1, name: "The story of the Lantern Guild" })).toBeInTheDocument();
   });
 
   it("does not change the quest that is open", async () => {

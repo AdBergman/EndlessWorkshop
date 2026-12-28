@@ -1,4 +1,4 @@
-import { use, type ReactNode } from "react";
+import { Fragment, use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { GameText } from "@/game/GameText";
@@ -11,7 +11,7 @@ import type { EffectLine, Kind, Ref, Text } from "@/game/types";
 import { allOf, turns } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
 import { CanGet } from "./canGet";
-import { amountInWords, conditionOf, numberOf, plain, valueInEra, withoutLinks } from "./words";
+import { amountInWords, numberOf, plain, valueInEra, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
 
 /** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
@@ -134,10 +134,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
   }
 }
 
-/**
- * The colour of a line. What is a loss as a whole has one colour already. In all else a line that takes something is a loss
- * among gains, and says so.
- */
+/** What is a loss as a whole says so once. In all else a line that takes something is a loss among gains, and says it itself. */
 function lineOf({ gain, mixed }: Outcome, line: EffectLine): EffectLine {
   if (line.change?.how !== "takes" || (gain === false && !mixed)) return { ...line, change: undefined };
   return { ...line, text: [...line.text, { text: " (a loss)" }] };
@@ -181,18 +178,20 @@ const isFor = ({ onlyIf }: Outcome, faction: Ref) =>
 
 interface OutcomeLineProps {
   outcome: Outcome;
+  /** What has to be known first: the answer that brings it, or its condition. */
+  before?: string;
   /** Whose story it is: its page has what a stance changes. */
   faction?: Ref;
   /** Only words, where a press anywhere opens the quest. */
   isPlain?: boolean;
 }
 
-/** One thing that an answer brings, in a line. A loss has its minus or its word, and not only a colour. */
-export function OutcomeLine({ outcome, faction, isPlain }: OutcomeLineProps) {
+/** One thing that an answer brings. A loss has its minus or its word. */
+export function OutcomeLine({ outcome, before, faction, isPlain }: OutcomeLineProps) {
   const [{ era }] = useMyGame();
   const nameOf = (thing: Ref) => (isPlain ? thing.name : <ThingLink thing={thing} />);
   const told = tell(outcome, era, nameOf, isPlain ? withoutLinks : (text) => text);
-  const { sort, things, gain, mixed, opens, moreLines, atStart, noUseFor = [] } = outcome;
+  const { sort, things, opens, moreLines, atStart, noUseFor = [] } = outcome;
   const canGet = use(CanGet);
   const withoutUse = noUseFor.filter((faction) => canGet(faction) && isFor(outcome, faction));
   const small = [
@@ -201,31 +200,23 @@ export function OutcomeLine({ outcome, faction, isPlain }: OutcomeLineProps) {
     atStart && "as soon as the quest begins",
     withoutUse.length > 0 && `does nothing for the ${allOf(withoutUse.map(({ name }) => name))}`,
     moreLines && things[0]?.kind !== "unit" && `and ${moreLines} more`,
-    sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>{"What\u00a0it\u00a0changes\u00a0›"}</Link>,
+    sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>what it changes</Link>,
   ].filter(Boolean);
   return (
-    <>
-      {/* Only a loss has a colour: green beside white looked better than what the file is only silent about. */}
-      <span className={gain === false && !mixed ? styles.loss : styles.what}>{told.what}</span>
-      {small.map((part, index) => (
-        <small key={index}>
-          {index > 0 && " · "}
-          {index === 0 && " "}
-          {part}
+    <div className={styles.outcome}>
+      {before && <small>{before}: </small>}
+      <span className={styles.what}>{told.what}</span>{" "}
+      {small.length > 0 && (
+        <small>
+          {small.map((part, index) => (
+            <Fragment key={index}>
+              {index > 0 && ", "}
+              {part}
+            </Fragment>
+          ))}
         </small>
-      ))}
-    </>
-  );
-}
-
-/** The same where nothing else says when it comes. */
-export function OutcomeWithCondition({ outcome, isPlain }: Pick<OutcomeLineProps, "outcome" | "isPlain">) {
-  const condition = conditionOf(outcome);
-  return (
-    <>
-      {condition && <small>{condition}: </small>}
-      <OutcomeLine outcome={outcome} isPlain={isPlain} />
-    </>
+      )}
+    </div>
   );
 }
 
@@ -237,7 +228,7 @@ const allNames = (things: Ref[], nameOf: (thing: Ref) => ReactNode) =>
     </span>
   ));
 
-/** All that an amount can be: "Era 1 to 6: 75 · 150 · 275". */
+/** All that an amount can be: "Era 1 to 6: 75 / 150 / 275". */
 export function AllValues({ amount }: { amount?: QuestAmount }) {
   const [{ era }] = useMyGame();
   const by = amount?.by;
@@ -249,7 +240,7 @@ export function AllValues({ amount }: { amount?: QuestAmount }) {
       {by.count === "era" ? `Era ${by.from} to ${last}: ` : `After ${by.from} to ${last} Tidefalls: `}
       {by.values.map((value, index) => (
         <span key={index}>
-          {index > 0 && " · "}
+          {index > 0 && " / "}
           {isNow(index) ? <strong>{plain(value)}</strong> : plain(value)}
         </span>
       ))}

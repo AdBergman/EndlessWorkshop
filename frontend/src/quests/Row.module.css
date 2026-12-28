@@ -1,10 +1,8 @@
 /* The rows ask their own width, not that of the window: on a road there is less room. Narrowest first. */
 .row {
   display: grid;
-  gap: 5px 16px;
-  padding: 10px 14px;
-  font-size: var(--text-size);
-  line-height: 1.4;
+  gap: 4px 20px;
+  padding-block: 10px;
 }
 
 .row + .row {
@@ -15,42 +13,14 @@
   min-width: 0;
 }
 
+/* The word on the button is what one looks for. */
 .word {
-  font: 400 var(--name-size)/1.25 var(--serif);
-}
-
-.word a {
   color: var(--head);
-}
-
-.objective,
-.objective a {
-  color: var(--ink);
+  font: 700 var(--text-size)/1.45 var(--serif);
 }
 
 .rewards {
   --sentence: -webkit-box;
-
-  font-size: var(--note-size);
-}
-
-.rewards p + p {
-  margin-top: 3px;
-}
-
-.rewards a {
-  position: relative;
-  z-index: 1;
-}
-
-.rewards small a {
-  border-bottom: 1px solid var(--rule);
-  color: inherit;
-}
-
-.rewards small a:hover {
-  border-color: var(--orange);
-  color: var(--orange);
 }
 
 .different {
@@ -59,18 +29,17 @@
 
 .task {
   color: var(--muted);
-  font-size: var(--note-size);
 }
 
 .different li + li {
-  margin-top: 4px;
-  padding-top: 4px;
-  border-top: 1px dashed var(--rule);
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
 }
 
-@container (min-width: 330px) {
+@container (min-width: 420px) {
   .withWord {
-    grid-template-columns: 108px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
   }
 
   .withWord .word {
@@ -82,9 +51,9 @@
   }
 }
 
-@container (min-width: 700px) {
+@container (min-width: 640px) {
   .row {
-    grid-template-columns: 120px minmax(0, 1.17fr) minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1.1fr) minmax(0, 1fr);
   }
 
   .withWord .word {
@@ -97,12 +66,5 @@
 
   .row:not(.withWord) .objective {
     grid-column: 1 / 3;
-  }
-}
-
-@media (max-width: 850px) {
-  .row {
-    align-content: center;
-    min-height: 44px;
   }
 }

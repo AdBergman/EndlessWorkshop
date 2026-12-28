@@ -1,0 +1,47 @@
+.follows {
+  /* The columns stand under those of the answers. */
+  --between: 56px;
+
+  margin-top: 40px;
+}
+
+.follows > h2 + div {
+  margin-top: 14px;
+}
+
+.follows > p {
+  margin-top: 4px;
+}
+
+/* The same columns as the answers above them. */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(var(--answers), minmax(0, 1fr));
+  gap: var(--between);
+  margin-top: 16px;
+}
+
+.ways ol {
+  margin: 6px 0 14px;
+  list-style: none;
+}
+
+.ways li + li {
+  margin-top: 4px;
+}
+
+.follows details {
+  margin-top: 24px;
+}
+
+.follows summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+@media (max-width: 850px) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
