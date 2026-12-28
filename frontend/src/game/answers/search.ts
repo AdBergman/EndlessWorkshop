@@ -154,6 +154,13 @@ export const search: SearchAnswer = {
         "key": "Faction_Lantern",
         "name": "Lantern Guild"
       },
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        }
+      ],
       "line": "Light ×2 for each Lamp"
     },
     {
@@ -191,6 +198,13 @@ export const search: SearchAnswer = {
         "key": "Faction_Lantern",
         "name": "Lantern Guild"
       },
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        }
+      ],
       "line": "Twice the light, half the lamp."
     },
     {

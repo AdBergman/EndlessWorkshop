@@ -3,6 +3,7 @@ package ewshop.core.search;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.Building;
+import ewshop.core.Cities;
 import ewshop.core.District;
 import ewshop.core.District.Level;
 import ewshop.core.EffectLine;
@@ -46,6 +47,7 @@ class SearchTest {
     private final List<Unit> units = new ArrayList<>();
     private final List<Technology> technologies = new ArrayList<>();
     private final List<District> districts = new ArrayList<>();
+    private final List<Building> improvements = new ArrayList<>();
     private final List<Quest> quests = new ArrayList<>();
     private final Map<Ref, Status> statuses = new HashMap<>();
     private final Map<Ref, List<Ref>> broughtBy = new HashMap<>();
@@ -190,7 +192,7 @@ class SearchTest {
     void aHigherLevelLeadsToItsDistrictAndStandsThereOnce() {
         add(Kind.DISTRICT, "Lantern Works");
         Ref works = things.getFirst().ref();
-        districts.add(new District(Building.builder().ref(works).build(), Optional.empty(), List.of(), List.of(), List.of(), List.of(
+        districts.add(new District(Building.builder().ref(works).onlyFor(List.of()).build(), Optional.empty(), List.of(), List.of(), List.of(), List.of(
                 new Level(2, "Grand Lantern Works", List.of(), List.of()), new Level(3, null, List.of(), List.of()))));
 
         assertThat(hits("grand lantern")).extracting(Search.Hit::ref)
@@ -281,7 +283,21 @@ class SearchTest {
     }
 
     private Technology.TechnologyBuilder technology(int thing) {
-        return Technology.builder().ref(things.get(thing).ref()).unlocks(List.of()).gives(List.of()).effects(List.of());
+        return Technology.builder().ref(things.get(thing).ref()).onlyFor(List.of()).unlocks(List.of()).gives(List.of()).effects(List.of());
+    }
+
+    /** Whoever plays a faction then sees the list of that faction, but only when the hit stands in it. */
+    @Test
+    void aHitSaysWhichFactionsCanHaveItUnlessAllCan() {
+        add(Kind.TECHNOLOGY, "Lamp Law");
+        add(Kind.TECHNOLOGY, "Lamp Lore");
+        add(Kind.IMPROVEMENT, "Lamp Shop");
+        technologies.add(technology(0).onlyFor(List.of(LANTERNS, REEDS)).build());
+        technologies.add(technology(1).build());
+        improvements.add(Building.builder().ref(things.get(2).ref()).onlyFor(List.of(REEDS)).build());
+
+        assertThat(hits("lamp")).extracting(Search.Hit::onlyFor)
+                .containsExactly(Optional.of(List.of(LANTERNS, REEDS)), Optional.empty(), Optional.of(List.of(REEDS)));
     }
 
     @Test
@@ -443,7 +459,8 @@ class SearchTest {
     }
 
     private Search search() {
-        return new Search(Things.of(things), units, technologies, districts, new Quests(quests, List.of(), List.of()),
+        var cities = new Cities(districts, List.of(), List.of(), List.of(), improvements, List.of(), null);
+        return new Search(Things.of(things), units, technologies, cities, new Quests(quests, List.of(), List.of()),
                 new Facts(statuses, List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Map.of(), Map.of(), Set.of(), sameAction,
                         Map.of(), Map.of(), List.of(), Set.of()),
                 status -> broughtBy.getOrDefault(status, List.of()));

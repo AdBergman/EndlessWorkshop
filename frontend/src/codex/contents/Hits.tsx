@@ -6,6 +6,7 @@ import { Answer, Loading } from "@/game/Answer";
 import { FactionDot } from "@/game/FactionDot";
 import { oneOf } from "@/game/kinds";
 import { useAnswer } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
 import type { SearchAnswer } from "@/game/types";
 import { useMarks } from "@/parts/useMarks";
 import { names, walkNames } from "@/parts/walkNames";
@@ -27,7 +28,8 @@ interface HitsProps {
 export function Hits({ asked, opensFirst, onAll }: HitsProps) {
   const { question, list } = asked;
   const { answer, path, hasFailed, isOld } = useHits(asked);
-  const found = answer && allFound(answer.q === "" ? { ...answer, hits: answer.hits.toSorted(byName) } : answer, !!list);
+  const [{ faction: mine }] = useMyGame();
+  const found = answer && allFound(answer.q === "" ? { ...answer, hits: answer.hits.toSorted(byName) } : answer, mine, !!list);
   const rows = useRef<HTMLUListElement>(null);
   const showAll = useShowAll(rows, found?.rows.length ?? 0, onAll);
   useStartOfList();

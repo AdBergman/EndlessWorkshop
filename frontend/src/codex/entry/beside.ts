@@ -5,6 +5,8 @@ import type { WhereFrom } from "@/app/whereFrom";
 import type { EffectsAnswer, WordsAnswer } from "@/game/codexTypes";
 import { oneOf } from "@/game/kinds";
 import { useExtraOrFailure } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
+import type { Named } from "@/game/named";
 import type { Ref, SearchAnswer } from "@/game/types";
 import { allFound } from "@/search/found";
 import { askedFor, searchPath } from "../contents/asked";
@@ -51,7 +53,8 @@ const searching = <Data>(path: string, rowsOf: (answer: Data) => FoundRows): Sea
  */
 export function useBeside(list: CodexList | undefined, from: WhereFrom | undefined): Beside | undefined {
   const address = from?.address;
-  const search = useMemo(() => searchAt(address), [address]);
+  const [{ faction: mine }] = useMyGame();
+  const search = useMemo(() => searchAt(address, mine), [address, mine]);
   const { answer, hasFailed } = useExtraOrFailure(search?.path);
   const result = useMemo(() => (answer === undefined ? undefined : search?.rowsOf(answer)), [answer, search]);
   const isSearch = search !== undefined && !hasFailed;
@@ -77,21 +80,21 @@ const rowOf = (thing: Ref, more?: Pick<RowBeside, "negative" | "kind">): RowBesi
   ...more,
 });
 
-function searchAt(address = ""): Search | undefined {
+function searchAt(address = "", mine?: Named): Search | undefined {
   const [path, query] = address.split("?");
   const params = new URLSearchParams(query);
   const view = path === "/codex" && params.get("view");
-  if (view === "contents") return hitsOf(params);
+  if (view === "contents") return hitsOf(params, mine);
   if (view === "effects") return effectsOf(params);
   return view === "words" ? wordsOf(params) : undefined;
 }
 
-function hitsOf(params: URLSearchParams): Search | undefined {
+function hitsOf(params: URLSearchParams, mine?: Named): Search | undefined {
   const asked = askedFor(params);
   const path = searchPath(asked);
   if (!asked.question || !path) return undefined;
   return searching<SearchAnswer>(path, (answer) => {
-    const { rows, all } = allFound(answer, !!asked.list);
+    const { rows, all } = allFound(answer, mine, !!asked.list);
     const beside = rows.map(({ key, name, address, thing, kind, faction }) => ({
       key,
       name,

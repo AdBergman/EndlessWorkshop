@@ -1,11 +1,14 @@
 import { placeOfEra } from "@/game/eras";
 import { asFilters, type MyGame } from "@/game/myGame";
+import { contentsAddress } from "./addresses";
 import { pages } from "./pages";
 import { changed, type AddressChanges } from "./useAddress";
 
 export interface Section {
   name: string;
   address: string;
+  /** Where the links to it lead, if not to its address alone. */
+  opensAt?: string;
   /** Loads the page's code, and its data if it is a new page. */
   prepare: () => Promise<unknown>;
   /** The drawing of the icon, on a field of 24 by 24. */
@@ -68,7 +71,9 @@ export const sections: Section[] = [
   {
     name: "Codex",
     address: "/codex",
-    prepare: pages.codex,
+    // Without a view it is the old Codex, until that goes.
+    opensAt: contentsAddress(),
+    prepare: pages.contents,
     icon: "M12 6C9 4 5 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15",
   },
   {
@@ -86,8 +91,8 @@ export const morePages = [
 ];
 
 /** Where a section opens for a reader who has said what they play. */
-export const openingOf = ({ address, startFilters, startPlace }: Section, game: MyGame) =>
-  (startFilters ? changed(address, startFilters(game)) : address) + (startPlace?.(game) ?? "");
+export const openingOf = ({ address, opensAt = address, startFilters, startPlace }: Section, game: MyGame) =>
+  (startFilters ? changed(opensAt, startFilters(game)) : opensAt) + (startPlace?.(game) ?? "");
 
 /** The section a reader is in. */
 export const sectionAt = ({ pathname }: { pathname: string }): Section | undefined =>

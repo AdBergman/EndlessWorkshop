@@ -1,4 +1,3 @@
-import { Header } from "@/app/Shell";
 import { buildEntriesByKey,buildEntriesByKindKey } from "@/lib/codex/codexRefs";
 import {
 cleanupCodexPageStores,
@@ -9,7 +8,7 @@ import { useCodexStore } from "@/stores/codexStore";
 import type { CodexEntry } from "@/types/dataTypes";
 import { cleanup,render,screen,waitFor,within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BrowserRouter,MemoryRouter,Route,Routes } from "react-router-dom";
+import { BrowserRouter,Link,MemoryRouter,Route,Routes } from "react-router-dom";
 import CodexPage from "./CodexPage";
 
 describe("CodexPage route state", () => {
@@ -97,7 +96,7 @@ describe("CodexPage route state", () => {
                         element={
                             <>
                                 <LocationProbe />
-                                <Header />
+                                <Link to="/codex" state={{ codexResetNonce: "again" }}>The plain address</Link>
                                 <CodexPage />
                             </>
                         }
@@ -121,7 +120,7 @@ describe("CodexPage route state", () => {
         expect(screen.getByRole("combobox", { name: /search the encyclopedia/i })).toHaveValue("arch");
         expect(screen.getByTestId("location-probe")).not.toHaveTextContent(/^\/codex$/);
 
-        await user.click(screen.getByRole("link", { name: "Codex" }));
+        await user.click(screen.getByRole("link", { name: "The plain address" }));
 
         await waitFor(() => {
             expect(screen.getByRole("heading", { name: "Encyclopedia Index" })).toBeInTheDocument();

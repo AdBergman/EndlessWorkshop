@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { search as backendAnswer } from "@/game/answers/search";
 import { forgetAll } from "@/game/load";
+import { MyGameContext, type MyGame } from "@/game/myGame";
 import type { QuestPlace } from "@/game/questTypes";
 import type { Hit, SearchAnswer } from "@/game/types";
 import { SearchDialog } from "./SearchDialog";
@@ -34,8 +35,13 @@ afterEach(() => vi.unstubAllGlobals());
 
 let router: ReturnType<typeof createMemoryRouter>;
 
-function openSearch() {
-  router = createMemoryRouter([{ path: "*", element: <SearchDialog onClose={onClose} /> }], { initialEntries: ["/start"] });
+function openSearch(game: MyGame = {}) {
+  const dialog = (
+    <MyGameContext value={[game, () => undefined]}>
+      <SearchDialog onClose={onClose} />
+    </MyGameContext>
+  );
+  router = createMemoryRouter([{ path: "*", element: dialog }], { initialEntries: ["/start"] });
   render(<RouterProvider router={router} />);
   return () => router.state.location.pathname + router.state.location.search;
 }
@@ -113,6 +119,16 @@ describe("the search over all sections", () => {
 
     await type("{Enter}");
     await waitFor(() => expect(address()).toBe("/codex?view=winning"));
+  });
+
+  it("opens a thing with the faction that the reader plays, also with Enter alone", async () => {
+    const address = openSearch({ faction: { key: "Faction_Reed", name: "Reed Folk" }, era: 2 });
+    await type("feet");
+    await isAsked("feet");
+    await answer("feet", { ref: { kind: "technology", key: "Tech_Feet", name: "Dry Feet" } });
+    expect(screen.getByRole("option")).toHaveAttribute("href", "/tech?open=Tech_Feet&faction=Faction_Reed");
+    await type("{Enter}");
+    await waitFor(() => expect(address()).toBe("/tech?open=Tech_Feet&faction=Faction_Reed"));
   });
 
   it("opens the row that the arrows chose", async () => {
