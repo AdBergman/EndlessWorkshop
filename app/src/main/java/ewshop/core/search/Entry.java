@@ -6,9 +6,11 @@ import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.EffectLine;
+import ewshop.core.Gift;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Unit;
 import ewshop.core.quest.Event.Choice;
@@ -29,7 +31,7 @@ import java.util.stream.Stream;
  * @param ref   where it leads. A higher level of a District leads to that District, under its own name
  * @param place of a quest, in the story of its faction
  * @param about its name, kind and faction, and the class of a unit, so that "lantern infantry" finds the infantry of the Lantern Guild
- * @param facts of a unit, whose lines only tell a tale about it
+ * @param facts of a unit or a technology, whose lines may only tell a tale about it
  */
 record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, Words about, Optional<Line> facts, List<Line> lines) {
     private static final Pattern END_OF_SENTENCE = Pattern.compile("(?<=[.!?])\\s+|\\n+");
@@ -74,15 +76,19 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         }
     }
 
-    static List<Entry> of(List<Thing> things, List<Unit> units, Quests quests) {
-        Map<String, Unit> unitsByKey = units.stream().collect(toMap(unit -> unit.ref().key(), Function.identity()));
+    static List<Entry> of(List<Thing> things, List<Unit> units, List<Technology> technologies, Quests quests) {
+        Map<String, String> classes = units.stream().collect(toMap(unit -> unit.ref().key(), unit -> unit.unitClass().name()));
+        Map<String, String> facts = Stream.concat(units.stream().map(unit -> Map.entry(unit.ref().key(), factsOf(unit))),
+                technologies.stream().map(technology -> Map.entry(technology.ref().key(), factsOf(technology))))
+                .filter(one -> !one.getValue().isEmpty()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
         Map<String, Place> places = quests.quests().stream().filter(quest -> quest.place().isPresent())
                 .collect(toMap(quest -> quest.ref().key(), quest -> quest.place().orElseThrow()));
         Map<String, String> buttons = buttons(quests);
         Map<String, Long> thingsWith = things.stream().flatMap(thing -> texts(thing).map(Entry::withoutNumbers).distinct())
                 .collect(groupingBy(Function.identity(), counting()));
         return things.stream().map(thing -> of(thing, Optional.ofNullable(places.get(thing.ref().key())),
-                Optional.ofNullable(unitsByKey.get(thing.ref().key())), Stream.concat(Stream.ofNullable(buttons.get(thing.ref().key())),
+                classes.getOrDefault(thing.ref().key(), ""), Optional.ofNullable(facts.get(thing.ref().key())),
+                Stream.concat(Stream.ofNullable(buttons.get(thing.ref().key())),
                         texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE)))).toList();
     }
 
@@ -99,21 +105,38 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         return words.distinct().collect(joining(" / "));
     }
 
-    private static Entry of(Thing thing, Optional<Place> place, Optional<Unit> unit, Stream<String> texts) {
+    private static Entry of(Thing thing, Optional<Place> place, String unitClass, Optional<String> facts, Stream<String> texts) {
         String name = thing.ref().name();
         Ref ref = thing.levelOf().map(district -> new Ref(district.kind(), district.key(), name)).orElse(thing.ref());
         String faction = thing.faction().or(() -> place.map(Place::faction)).map(Ref::name).orElse("");
-        String about = String.join(" ", name, ref.kind().name().replace('_', ' '), faction, unit.map(one -> one.unitClass().name()).orElse(""));
-        return new Entry(ref, thing.faction(), place, Words.of(name), Words.of(about), unit.map(Entry::facts).map(Line::of),
-                texts.map(Line::of).toList());
+        String about = String.join(" ", name, ref.kind().name().replace('_', ' '), faction, unitClass);
+        return new Entry(ref, thing.faction(), place, Words.of(name), Words.of(about), facts.map(Line::of), texts.map(Line::of).toList());
     }
 
     /** "Infantry · Era 4 · Shield Mastery I, Defensive Aura II". */
-    private static String facts(Unit unit) {
+    private static String factsOf(Unit unit) {
         List<String> ofItsClass = List.of(unit.unitClass().name().split(" "));
         String abilities = unit.abilities().stream().map(Ref::name).filter(ability -> !ofItsClass.contains(ability)).distinct().collect(joining(", "));
         String era = unit.fromTheStart() ? "From the start" : unit.era().map(number -> "Era " + number).orElse("");
-        return Stream.of(unit.unitClass().name(), era, abilities).filter(fact -> !fact.isEmpty()).collect(joining(" · "));
+        return inOneLine(Stream.of(unit.unitClass().name(), era, abilities));
+    }
+
+    /** "Unlocks Lighthouse, Harbour · Gives 3 Heroes to choose from · +2 Copper on Harbour". Empty when it only has a tale. */
+    private static String factsOf(Technology technology) {
+        String unlocks = technology.unlocks().stream().flatMap(unlock -> unlock.thing().map(Ref::name).or(unlock::name).stream()).distinct()
+                .collect(joining(", "));
+        String gives = technology.gives().stream().map(Entry::inWords).distinct().collect(joining(", "));
+        return inOneLine(Stream.concat(Stream.of(unlocks.isEmpty() ? "" : "Unlocks " + unlocks, gives.isEmpty() ? "" : "Gives " + gives),
+                effects(technology.effects()).stream().filter(effect -> !effect.endsWith(":"))));
+    }
+
+    private static String inWords(Gift gift) {
+        return gift.thing().map(Ref::name).or(() -> gift.heroes().map(heroes -> heroes.amount() + " Heroes to choose from"))
+                .orElseGet(() -> gift.dust().orElseThrow() + " Dust");
+    }
+
+    private static String inOneLine(Stream<String> facts) {
+        return facts.filter(fact -> !fact.isEmpty()).collect(joining(" · "));
     }
 
     private static String withoutNumbers(String text) {

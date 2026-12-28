@@ -39,7 +39,7 @@ class EncyclopediaTest {
     }
 
     static Encyclopedia of(GameData game, Codex codex, Addresses addresses, ListPages lists) {
-        var search = new Search(game.things(), game.units().units(), game.quests(), game.codex());
+        var search = Search.of(game, Codex.of(game));
         return new Encyclopedia(game, codex, addresses, lists, new MissingPages(game, addresses, search));
     }
 

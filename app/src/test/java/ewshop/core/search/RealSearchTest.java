@@ -8,6 +8,7 @@ import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
+import ewshop.core.codex.Codex;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -40,7 +41,7 @@ class RealSearchTest {
     @BeforeAll
     static void readTheGame() {
         game = GameFile.read(FILE);
-        search = new Search(game.things(), game.units().units(), game.quests(), game.codex());
+        search = Search.of(game, Codex.of(game));
     }
 
     @ParameterizedTest
@@ -82,7 +83,7 @@ class RealSearchTest {
 
     /**
      * The front of the Codex and the search lead to the same lists. The page of the Cities has no row for two resources of a single faction, and
-     * shows four improvements of single factions with the common one.
+     * shows four improvements of single factions with the common one. The search shows two things that look the same once.
      */
     @Test
     void theFrontSaysAsManyAsTheSearchHas() {
@@ -91,6 +92,9 @@ class RealSearchTest {
 
         assertThat(front.remove("resource")).isEqualTo(found.remove("resource") - 2);
         assertThat(front.remove("improvement")).isEqualTo(found.remove("improvement") - 4);
+        for (String withTwins : List.of("ability", "status")) {
+            assertThat(front.remove(withTwins)).isBetween(found.get(withTwins), found.remove(withTwins) + 4);
+        }
         assertThat(front).isEqualTo(found);
     }
 
