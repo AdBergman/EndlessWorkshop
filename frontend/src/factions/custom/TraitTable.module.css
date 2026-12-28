@@ -152,7 +152,8 @@
     content: " · ";
   }
 
+  /* The heading of a group can need two lines. */
   .table th[scope="row"] {
-    scroll-margin-top: calc(var(--header-height) + 48px);
+    scroll-margin-top: calc(var(--header-height) + 68px);
   }
 }
