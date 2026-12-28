@@ -1,0 +1,12 @@
+.lines {
+  line-height: 1.4;
+}
+
+/* Every row has some. In gold they would outshine the names. */
+.lines a {
+  color: inherit;
+}
+
+.lines a:hover {
+  color: var(--gold);
+}

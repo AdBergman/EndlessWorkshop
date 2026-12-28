@@ -122,16 +122,19 @@ export interface HeroClass {
   text?: Text;
 }
 
-/** What one point does stands in the text. */
+/** What one point does stands in the text, and where the game's text is wrong, the right amount in `really`. */
 export interface HeroAttribute {
   number: "might" | "determination" | "intuition" | "resilience";
   ref: Ref;
   text?: Text;
+  really?: EffectLine["really"];
 }
 
 export interface HeroTrait {
   ref: Ref;
   effects: EffectLine[];
+  /** The numbers of a hero with it have in them already what it adds. */
+  counted?: true;
 }
 
 export interface CouncilorEffect {

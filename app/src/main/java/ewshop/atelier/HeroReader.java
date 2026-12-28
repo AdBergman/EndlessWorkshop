@@ -4,6 +4,8 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
+import ewshop.core.EffectLine;
+import ewshop.core.EffectLine.Amount;
 import ewshop.core.Hero;
 import ewshop.core.Hero.Growth;
 import ewshop.core.Hero.Numbers;
@@ -26,6 +28,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -44,6 +48,8 @@ final class HeroReader {
             WHERE hero.field = 'heroStart' AND part IN ('Class', 'CouncilorEffect', 'Traits')
             ORDER BY link.id
             """;
+
+    private static final Pattern AMOUNT = Pattern.compile("\\d+(\\.\\d+)?");
 
     /** They have no page. */
     private static final String CLASSES = """
@@ -70,7 +76,14 @@ final class HeroReader {
 
     private record Start(List<Stat> attributes, List<Stat> stats, List<String> gear) {}
 
-    private record Stat(String property, BigDecimal value, BigDecimal withGear, BigDecimal perLevel) {}
+    /**
+     * @param perAttribute what one point of an attribute adds to it, by the attribute. Null when none does
+     * @param parts        what the value is made of
+     */
+    private record Stat(String property, BigDecimal value, BigDecimal withGear, BigDecimal perLevel, @Nullable Map<String, BigDecimal> perAttribute,
+                        List<StatPart> parts) {}
+
+    private record StatPart(String kind, String from) {}
 
     private record HirePrices(List<Row> table) {
         HirePrices {
@@ -119,6 +132,8 @@ final class HeroReader {
         parts = export.sql(PARTS).query(Part.class).stream().collect(groupingBy(Part::hero));
         bad.reportIfNone("trait of a hero", parts.values().stream().flatMap(List::stream).filter(part -> part.part.equals("Traits")));
         starts = export.field("heroStart", Start.class);
+        bad.reportIfNone("number of a hero that an attribute raises",
+                starts.values().stream().flatMap(start -> start.stats.stream()).filter(stat -> stat.perAttribute != null));
         gear = export.links("heroStart");
         trees = export.field("heroSkillTrees", Object[].class);
         treeLinks = export.links("heroSkillTrees");
@@ -130,12 +145,14 @@ final class HeroReader {
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "hero", () -> hero(entry)).stream())
                 .sorted(Comparator.comparing(Hero::ref, Ref.BY_NAME)).toList();
         List<Thing> traits = things.behind(heroes.stream().flatMap(hero -> hero.traits().stream()));
+        Set<String> counted = starts.values().stream().flatMap(start -> Stream.concat(start.stats.stream(), start.attributes.stream()))
+                .flatMap(stat -> stat.parts.stream()).filter(part -> part.kind.equals("trait")).map(StatPart::from).collect(toSet());
         Set<Ref> used = heroes.stream().flatMap(hero -> hero.trees().stream()).collect(toSet());
         List<HeroSkill> learned = skills.skills(used, things);
         return new Heroes(heroes,
                 classes.stream().map(one -> new HeroClass(one.title, texts.read(one.description))).toList(),
                 attributes(things),
-                traits.stream().map(one -> new Trait(one.ref(), one.effects())).toList(),
+                traits.stream().map(one -> new Trait(one.ref(), one.effects(), counted.contains(one.ref().key()))).toList(),
                 things.behind(heroes.stream().map(Hero::councilorEffect)).stream().flatMap(one -> councilorEffect(one).stream()).toList(),
                 abilities.explain(heroes.stream().flatMap(hero -> hero.abilities().stream()), things),
                 skills.trees(used, learned), learned,
@@ -210,16 +227,46 @@ final class HeroReader {
 
     /** The game explains each of them on the page of an ability that every hero has. */
     private List<Attribute> attributes(Things things) {
-        return Stream.of(attribute("might", "UnitAbility_Hero_StrengthTrad", things),
-                attribute("determination", "UnitAbility_Hero_DexterityTrad", things),
-                attribute("intuition", "UnitAbility_Hero_IntellectTrad", things),
-                attribute("resilience", "UnitAbility_Hero_ConstitutionTrad", things)).flatMap(Optional::stream).toList();
+        return Stream.of("Strength", "Dexterity", "Intellect", "Constitution").flatMap(property -> attribute(property, things).stream()).toList();
     }
 
-    private Optional<Attribute> attribute(String number, String key, Things things) {
+    private Optional<Attribute> attribute(String property, Things things) {
+        String key = "UnitAbility_Hero_" + property + "Trad";
         Optional<Thing> page = things.find(key);
         bad.reportIfNone("page " + key, page.stream());
-        return page.map(one -> new Attribute(number, one.ref(), one.text()));
+        return page.flatMap(one -> bad.leaveOutIfBad(key, "attribute",
+                () -> new Attribute(NUMBERS.get(property), one.ref(), one.text(), really(property, one))));
+    }
+
+    /** The text has one amount for Damage. The rules have one for the lowest and one for the highest. */
+    private Optional<Amount> really(String property, Thing page) {
+        Map<String, String> added = addedBy(property);
+        Set<String> said = page.text().map(EffectLine::words).stream()
+                .flatMap(words -> AMOUNT.matcher(words).results()).map(MatchResult::group).collect(toSet());
+        if (added.isEmpty() || said.equals(Set.copyOf(added.values()))) {
+            return Optional.empty();
+        }
+        String per = " per " + page.ref().name();
+        if (added.keySet().equals(Set.of("HealthPoints"))) {
+            return Optional.of(new Amount(Optional.of("Health"), added.get("HealthPoints") + per));
+        }
+        if (added.keySet().equals(Set.of("DamageMin", "DamageMax"))) {
+            return Optional.of(new Amount(Optional.of("Damage"),
+                    added.get("DamageMin") + " to the lowest and " + added.get("DamageMax") + " to the highest" + per));
+        }
+        throw new IllegalStateException("adds to " + added.keySet() + ", and the site has no words for that");
+    }
+
+    /** What one point adds to the numbers of every hero, by the number. */
+    private Map<String, String> addedBy(String property) {
+        return starts.values().stream().flatMap(start -> start.stats.stream())
+                .filter(stat -> stat.perAttribute != null && stat.perAttribute.containsKey(property))
+                .collect(toMap(Stat::property, stat -> stat.perAttribute.get(property).toPlainString(), (one, other) -> {
+                    if (!one.equals(other)) {
+                        throw new IllegalStateException("does not add the same to every hero");
+                    }
+                    return one;
+                }));
     }
 
     private Optional<CouncilorEffect> councilorEffect(Thing effect) {

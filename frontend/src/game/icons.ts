@@ -8,6 +8,7 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   Curiosity: { file: "quests/UI_QuestCategory_Curiosity" },
   Damage: { file: "heroes/UI_UnitItem_Damage", color: "#c872fc" },
   Defense: { file: "abilities/UI_UnitItem_Defense" },
+  Determination: { file: "unit-abilities/UI_HeroStatistic_DexterityAttribute" },
   DustColored: { file: "resources/UI_Common_Resource_Dust", color: "#f2cf63" },
   Experience: { file: "common/UI_Common_ExperiencePoints" },
   Focus: { file: "units/UI_UnitItem_Focus" },
@@ -17,12 +18,16 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   Health: { file: "units/UI_UnitItem_Health" },
   HealthRegen: { file: "status-effects/UI_UnitItem_HealthRegen" },
   IndustryColored: { file: "constructibles/UI_Common_Resource_Industry", color: "#f29a5c" },
+  Intuition: { file: "unit-abilities/UI_HeroStatistic_IntellectAttribute" },
+  Luxury: { file: "resources/UI_Common_LuxuryResource" },
+  Might: { file: "unit-abilities/UI_HeroStatistic_StrengthAttribute" },
   MoneyColored: { file: "resources/UI_Common_Resource_Dust", color: "#f2cf63" },
   MovementPoints: { file: "status-effects/UI_UnitItem_MovementPoints" },
   Population: { file: "resources/UI_Settlement_PopulationPicto" },
   PopulationCategory_03: { file: "populations/UI_PopulationCategory_3" },
   PublicOpinion: { file: "common/UI_Common_PublicOpinion" },
   PublicOrderColored: { file: "resources/UI_Common_Resource_PublicOrder", color: "#7fd3c4" },
+  Resilience: { file: "unit-abilities/UI_HeroStatistic_ConstitutionAttribute" },
   ScienceColored: { file: "resources/UI_Common_Resource_Science", color: "#6fc2f0" },
   Shield: { file: "other/UI_UnitItem_Shield" },
   Strategic01Colored: { file: "constructibles/UI_Resource_Strategic_Titanium" },
@@ -49,6 +54,14 @@ const unitClassIcons: Record<string, string> = {
   UnitClass_Swarm: "units/UI_UnitItem_UnitClass_Swarm",
 };
 
+/** By the name that the game gives a class of heroes. */
+const heroClassIcons: Record<string, string> = {
+  Archer: "heroes/UI_Hero_Class_Archer",
+  Caster: "heroes/UI_Hero_Class_Caster",
+  Defender: "heroes/UI_Hero_Class_Defender",
+  Warrior: "heroes/UI_Hero_Class_Warrior",
+};
+
 const address = (file: string) => `/svg/${file}.svg`;
 
 /** Undefined for an icon this site has no picture of: the word beside it is enough. */
@@ -59,5 +72,10 @@ export function textIcon(name: string) {
 
 export function unitClassIcon(classKey: string): string | undefined {
   const file = unitClassIcons[classKey];
+  return file && address(file);
+}
+
+export function heroClassIcon(className: string): string | undefined {
+  const file = heroClassIcons[className];
   return file && address(file);
 }

@@ -42,8 +42,6 @@ describe("a search", () => {
 
   it("finds all words in the names, also when different names have them", () => {
     expect(find("TRAP hills").found).toEqual(["Trapper Hills"]);
-    // Only where a word begins: "dust" is not in "Industry".
-    expect(find("rapper").found).toEqual([]);
     expect(find("hunter bow").foundIn).toEqual([]);
   });
 
@@ -51,6 +49,31 @@ describe("a search", () => {
     const vow = [creature("Lords' Vow", "Hills", ability("Oath", line("Raises the Matriarch’s favour")))];
     const count = (question: string) => search(question, vow, () => true, (one) => one).found.length;
     expect(["lords’ vow", "lords' vow", "matriarch's favour"].map(count)).toEqual([1, 1, 1]);
+  });
+
+  it("finds what a page prints, with a real minus and a colon", () => {
+    const smith = [creature("Smith", "Hills", ability("Forge", line("-5 Dust on Haven"), line("+2 Industry on Hills")))];
+    const count = (question: string) => search(question, smith, () => true, (one) => one).found.length;
+    expect(["dus", "-5 dust", "−5 dust", "Haven: −5", "haven"].map(count)).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  it("looks inside words only when no word begins like it, inside the filters or outside", () => {
+    const works = [creature("Mint", "Hills", ability("Tax", line("+2 Dust"))), creature("Forge", "Reeds", ability("Smoke", line("+2 Industry")))];
+    const found = (question: string, home: string) =>
+      search(question, works, (one) => one.home === home, (one) => one).found.map(({ name }) => name);
+    expect(found("dust", "Reeds")).toEqual(["Mint"]);
+    expect(found("ust", "Reeds")).toEqual(["Forge"]);
+    // Each part by itself.
+    expect(found("dust, moke", "Reeds")).toEqual(["Mint", "Forge"]);
+  });
+
+  it("finds four letters inside a word of its own name, but not of what it only leads to", () => {
+    const herd = [creature("Great Sandswarm", "Hills"), creature("Beetle", "Swarm Hills"), creature("Rider", "Reeds", ability("Sandswarm Call"))];
+    const found = (question: string) => search(question, herd, () => true, (one) => one).found.map(({ name }) => name);
+    expect(found("swarm")).toEqual(["Great Sandswarm", "Beetle"]);
+    expect(found("great swarm")).toEqual(["Great Sandswarm"]);
+    // Three letters are in the middle of too many names.
+    expect(found("swa")).toEqual(["Beetle"]);
   });
 
   it("finds all words in one sentence, a condition with the lines under it", () => {

@@ -183,6 +183,7 @@ export interface Source {
     /** A hero who has learned the skill can make or find it. */
     | "heroSkill"
     | "improvement"
+    /** A hero whom everybody can hire. Nothing else is on the market. */
     | "market"
     | "minorFaction"
     | "population"

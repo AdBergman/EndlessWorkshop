@@ -1,0 +1,35 @@
+.name {
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+  scroll-margin-block: 100px 40px;
+}
+
+tr[aria-current] .name {
+  color: var(--gold);
+}
+
+.used {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.active {
+  color: var(--moss);
+}
+
+.does {
+  padding-block: 7px;
+}
+
+@media (max-width: 850px) {
+  .learners {
+    text-align: right;
+  }
+
+  .does {
+    padding-block: 0;
+    color: var(--text);
+  }
+}

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { MyGameButton } from "@/game/MyGameButton";
 import type { Named } from "@/game/named";
+import { countPlace } from "@/parts/thenToCount";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CopyLink } from "./CopyLink";
@@ -68,7 +69,7 @@ export function PlanHead({ plans: { plans, open, choose }, factions, onFaction }
       )}
       <MyGameButton />
       {open && (
-        <span className={styles.total} title="List prices, at Normal speed, before discounts">
+        <span {...countPlace} className={styles.total} title="List prices, at Normal speed, before discounts">
           {totalInWords(open.total)}
         </span>
       )}

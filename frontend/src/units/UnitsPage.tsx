@@ -14,9 +14,10 @@ import { Chips } from "@/parts/Chips";
 import { DataTable } from "@/parts/DataTable";
 import { Inspector } from "@/parts/Inspector";
 import { PickedBar } from "@/parts/PickedBar";
-import { sorted } from "@/parts/sorted";
+import { sorted, sortingFrom } from "@/parts/sorted";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
+import { thenToCount } from "@/parts/thenToCount";
 import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
@@ -47,7 +48,7 @@ export default function UnitsPage() {
   );
 }
 
-const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [], criticalDamagePercent: null };
+const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [], criticalDamagePercent: null, veterancy: null };
 
 interface UnitsProps {
   compact: boolean;
@@ -56,7 +57,7 @@ interface UnitsProps {
 
 function Units({ compact, setCompact }: UnitsProps) {
   const answer = useAnswer<UnitsAnswer>("/units");
-  const { classes, abilities, criticalDamagePercent, ...known } = answer ?? nothingYet;
+  const { classes, abilities, criticalDamagePercent, veterancy, ...known } = answer ?? nothingYet;
   const units = useMemo(() => withPaths(known.units), [known.units]);
   const { params, addressWith, go, adjust } = useAddress();
   const onPhone = useMedia(phone);
@@ -194,6 +195,7 @@ function Units({ compact, setCompact }: UnitsProps) {
                 classes={classes}
                 abilities={abilitiesByKey}
                 criticalDamagePercent={criticalDamagePercent}
+                veterancy={veterancy}
                 era={era}
                 gettingFirst={tab.id === "recruitment" || tab.id === "paths"}
                 outsideFilters={!rows.includes(shown)}
@@ -234,12 +236,6 @@ const tabs: { id: RosterTab | "paths"; name: string; short: string }[] = [
   { id: "paths", name: "Specialization Tree", short: "Tree" },
 ];
 
-/** `health` is upwards, `-health` is downwards. */
-function sortingFrom(value: string | null) {
-  if (!value) return undefined;
-  return value.startsWith("-") ? { column: value.slice(1), down: true } : { column: value, down: false };
-}
-
 interface ChosenProps {
   units: Unit[];
   onRemove: (unit: Unit) => void;
@@ -258,7 +254,7 @@ function Chosen({ units, onRemove, onClear }: ChosenProps) {
         onRemove: () => onRemove(unit),
       }))}
     >
-      <button className="quiet" onClick={onClear}>
+      <button className="quiet" onClick={() => thenToCount(onClear)}>
         Clear all
       </button>
     </Chips>

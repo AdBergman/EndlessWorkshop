@@ -1,14 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Hint } from "./Hint";
+import { phone, useMedia } from "./useMedia";
 import styles from "./DataTable.module.css";
 
 export interface Column<Row> {
   id: string;
   title: string;
+  /** Stands in place of the title where the table is narrow. A screen reader still says the title. */
+  short?: string;
+  /** What has to be known to read the column. It shows on pointing at the title. */
+  hint?: string;
   /** Numbers stand to the right. */
   numeric?: true;
   /** Where the table is short of room its words may take several lines, down to this width in pixels. */
   wraps?: number;
-  /** It is left out where the table is narrower than this. It still sorts. */
+  /** It is left out where the table is narrower than this, but not on a phone where it has a place. It still sorts. */
   leavesBelow?: number;
   /**
    * Where it stands on a phone. There a row is no line of columns but a small block: the first column and those at the
@@ -48,7 +54,7 @@ interface DataTableProps<Row> {
   sorting?: Sorting;
   onSort?: (column: string) => void;
   /** The titles of the columns are only heard, because every value says itself what it is. */
-  hideTitles?: true;
+  hideTitles?: boolean;
   /** The row whose details are open. */
   openKey?: string;
   pickedKeys?: string[];
@@ -62,7 +68,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const openRow = useRef<HTMLTableRowElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
-  const columns = props.columns.filter(({ leavesBelow = 0 }) => width >= leavesBelow);
+  const onPhone = useMedia(phone);
+  const columns = props.columns.filter(({ leavesBelow = 0, place }) => width >= leavesBelow || (onPhone && place));
 
   // Somebody who follows a link to a row finds it in view, also when the rows come late. After that only the reader scrolls.
   const hasRows = rows.length > 0;
@@ -105,7 +112,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   return (
     <div ref={box} className={`${styles.box} ${compact ? styles.compact : ""}`}>
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
-        <thead role="rowgroup" className={hideTitles && styles.heard}>
+        <thead role="rowgroup" className={hideTitles ? styles.heard : undefined}>
           <tr role="row">
             {columns.map((column, index) => (
               <Heading key={column.id} first={index === 0} column={column} sorting={sorting} onSort={onSort} />
@@ -198,14 +205,28 @@ interface HeadingProps<Row> {
 
 function Heading<Row>({ first, column, sorting, onSort }: HeadingProps<Row>) {
   const place = { role: "columnheader", className: classOf(column, first), style: styleOf(column) };
-  if (!column.sortValue) return <th {...place}>{column.title}</th>;
+  const { title, short, hint } = column;
+  const words = short ? (
+    <>
+      <b className={styles.long}>{title}</b>
+      <b className={styles.short} aria-hidden="true">
+        {short}
+      </b>
+    </>
+  ) : (
+    title
+  );
+  if (!column.sortValue) return <th {...place}>{hint ? <Hint content={hint}>{words}</Hint> : words}</th>;
   // The arrow of the others shows where a click leads, while somebody points at them.
   const down = sorting?.column === column.id ? sorting.down : undefined;
+  const button = (
+    <button onClick={() => onSort?.(column.id)}>
+      {words} <span aria-hidden="true">{down ? "↓" : "↑"}</span>
+    </button>
+  );
   return (
     <th {...place} aria-sort={down === undefined ? undefined : down ? "descending" : "ascending"}>
-      <button onClick={() => onSort?.(column.id)}>
-        {column.title} <span aria-hidden="true">{down ? "↓" : "↑"}</span>
-      </button>
+      {hint ? <Hint content={hint}>{button}</Hint> : button}
     </th>
   );
 }

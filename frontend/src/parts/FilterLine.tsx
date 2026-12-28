@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Chips } from "./Chips";
+import { countPlace } from "./thenToCount";
 import { Toolbar } from "./Toolbar";
 import { phone, useMedia } from "./useMedia";
 import styles from "./FilterLine.module.css";
@@ -51,7 +52,7 @@ export function FilterLine(props: FilterLineProps) {
     </button>
   );
   const found = (
-    <small className={styles.count} aria-live="polite">
+    <small {...countPlace} className={styles.count} aria-live="polite">
       {count}
     </small>
   );
