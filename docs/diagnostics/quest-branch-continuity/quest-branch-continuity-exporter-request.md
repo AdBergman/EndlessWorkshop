@@ -4,7 +4,7 @@
 > Status: historical exporter request, partially fulfilled and superseded for
 > semantics by the 0.80 canonical investigation. Do not treat this file as live
 > exporter requirements without checking
-> `../../quest_explorer_canonical_semantics_v1.md` and
+> `quest_explorer_canonical_semantics_v1.md` (in the git history until 2026-12-28) and
 > `../../quest-explorer/README.md`.
 
 Audience: EL2.DBExporter

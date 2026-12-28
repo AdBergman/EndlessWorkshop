@@ -31,7 +31,6 @@ export const pages = {
   },
   codex: () => old(import("@/pages/CodexPage")),
   quests: () => import("@/quests/QuestsPage"),
-  oldQuests: () => old(import("@/pages/QuestExplorerPage")),
   summary: () => old(import("@/components/GameSummary/GameSummaryPage")),
   mods: () => old(import("@/pages/ModsPage")),
   info: () => old(import("@/components/InfoPage/InfoPage")),

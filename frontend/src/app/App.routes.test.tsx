@@ -123,7 +123,7 @@ vi.mock("@/pages/ModsPage", async () => {
     };
 });
 
-vi.mock("@/pages/QuestExplorerPage", async () => {
+vi.mock("@/quests/QuestsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
     function MockQuestRoute() {
@@ -181,7 +181,9 @@ describe("the addresses of the site", () => {
         ["/codex?category=diplomatictreaties", "route-factions", "/factions?view=treaties"],
         ["/codex?category=diplomatictreaties&entry=Treaty_Bell", "route-factions", "/factions?view=treaties&open=Treaty_Bell"],
         ["/codex?category=traits&entry=Trait_A", "route-codex"],
-        ["/quests?quest=Quest_A", "route-quests"],
+        ["/quests/Quest_A", "route-quests"],
+        ["/codex?category=quests", "route-quests", "/quests"],
+        ["/codex?category=quests&entry=Quest_A", "route-quests", "/quests/Quest_A"],
         ["/summary", "route-summary"],
         ["/mods", "route-mods"],
         ["/info", "route-info"],

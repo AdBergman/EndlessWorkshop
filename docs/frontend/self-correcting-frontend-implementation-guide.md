@@ -28,12 +28,6 @@ Minimum product specification:
 
 For Quest-like work, the product spec should include a matrix like:
 
-Quest Explorer note: for current Quest Explorer semantics, use
-`docs/quest_explorer_canonical_semantics_v1.md` as the authority. Inherited
-"choice gate", "selected path", and "chapter/path" language in older examples
-is shorthand only and must be checked against true-choice, continuation,
-setup-row, topology-fork, convergence, and unresolved-continuation semantics.
-
 | Mode | Primary job | State scope | Can show alternates? | Can reveal future? |
 | --- | --- | --- | --- | --- |
 | Lore | Read a sequential chronicle | chapter/progression context | only at explicit decision moments | only after selected semantic sequence metadata allows it |

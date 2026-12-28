@@ -13,24 +13,19 @@ import { formatUnitTierLabel } from "@/lib/codex/codexUnitArchiveFilters";
 import { parseCodexStructuredDescription } from "@/lib/codex/codexStructuredDescription";
 import {
     resolveCodexReference,
-    resolveRelatedEntries,
     type CodexReferenceIndexes,
 } from "@/lib/codex/codexRefs";
 import type { CodexEntry } from "@/types/dataTypes";
 import {
     MAX_POPULATION_THRESHOLD_PREVIEW_LINES,
     MAX_POPULATION_WORKER_PREVIEW_LINES,
-    MAX_QUEST_PREVIEW_LINES,
     MAX_STATUS_EFFECT_PREVIEW_LINES,
     MAX_TECH_EFFECT_PREVIEW_LINES,
     MAX_VICTORY_CONDITION_PREVIEW_LINES,
-    QUEST_ARCHIVE_LINK_KINDS,
-    QUEST_ARCHIVE_PREVIEW_SECTION_ORDER,
     STATUS_ARCHIVE_EXCLUDED_SECTIONS,
     STATUS_ARCHIVE_PRIMARY_SECTIONS,
     type PopulationArchivePreviewLine,
     type PopulationFactionIdentity,
-    type QuestArchiveLink,
     type UnitArchiveMetadataItem,
     type UnitFactionIdentity,
     type VictoryConditionArchiveMetadataItem,
@@ -83,84 +78,6 @@ export function getStructuredSectionPreviewLines(section: ReturnType<typeof pars
     }
 
     return previewLines;
-}
-
-export function normalizeQuestPreviewText(value: string): string {
-    return normalizeAbilityTaxonomyText(value)
-        .replace(/^objective:\s*/i, "")
-        .replace(/^requirements?:\s*/i, "")
-        .replace(/^rewards?:\s*/i, "")
-        .replace(/^effects?:\s*/i, "");
-}
-
-export function getQuestArchivePreviewLines(entry: CodexEntry, fallbackPreview: string): string[] {
-    if (entry.exportKind.trim().toLowerCase() !== "quests") return [];
-
-    const parsed = parseCodexStructuredDescription(entry);
-    const lines: string[] = [];
-    const seen = new Set<string>();
-    const normalizedFallback = normalizeQuestPreviewText(fallbackPreview);
-
-    const addLine = (label: string, line: string) => {
-        const value = line.trim();
-        if (!value) return;
-
-        const normalizedValue = normalizeQuestPreviewText(value);
-        if (!normalizedValue || normalizedValue === normalizedFallback || seen.has(normalizedValue)) return;
-
-        seen.add(normalizedValue);
-        lines.push(`${label}: ${value}`);
-    };
-
-    for (const wantedLabel of QUEST_ARCHIVE_PREVIEW_SECTION_ORDER) {
-        const section = parsed.sections.find((candidate) =>
-            candidate.label.trim().toLowerCase() === wantedLabel
-        );
-        if (!section) continue;
-
-        const displayLabel = section.label.trim();
-        getStructuredSectionPreviewLines(section).forEach((line) => addLine(displayLabel, line));
-        if (lines.length >= MAX_QUEST_PREVIEW_LINES) break;
-    }
-
-    return lines.slice(0, MAX_QUEST_PREVIEW_LINES);
-}
-
-export function isQuestArchiveLinkKind(entry: CodexEntry): boolean {
-    return QUEST_ARCHIVE_LINK_KINDS.has(entry.exportKind.trim().toLowerCase());
-}
-
-export function getQuestArchiveLinks(
-    entry: CodexEntry,
-    referenceIndexes: CodexReferenceIndexes
-): QuestArchiveLink[] {
-    if (entry.exportKind.trim().toLowerCase() !== "quests") return [];
-
-    const links: QuestArchiveLink[] = [];
-    const seenKeys = new Set<string>();
-
-    const addEntry = (target: CodexEntry | undefined, label?: string) => {
-        if (!target || !isQuestArchiveLinkKind(target) || seenKeys.has(target.entryKey)) return;
-
-        seenKeys.add(target.entryKey);
-        links.push({
-            entry: target,
-            label: label?.trim() || getCodexEntryLabel(target),
-        });
-    };
-
-    const parsed = parseCodexStructuredDescription(entry);
-    for (const section of parsed.sections) {
-        for (const item of section.items ?? []) {
-            addEntry(resolveCodexReference(item.referenceKey, referenceIndexes), item.label);
-        }
-    }
-
-    for (const relatedEntry of resolveRelatedEntries(entry, referenceIndexes)) {
-        addEntry(relatedEntry);
-    }
-
-    return links;
 }
 
 export function getStatusArchiveEffectPreviewLines(entry: CodexEntry): string[] {

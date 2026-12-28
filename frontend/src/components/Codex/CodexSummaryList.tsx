@@ -31,10 +31,9 @@ import {
 } from "@/lib/codex/codexStatSheet";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import { CodexRosterHeader } from "./CodexRosterStats";
-import { QuestArchiveRow, TechArchiveRow } from "./CodexSummaryProgressionRows";
+import { TechArchiveRow } from "./CodexSummaryProgressionRows";
 import { UnitArchiveRow } from "./CodexSummaryRosterRows";
 import {
-    MAX_QUEST_INLINE_LINKS,
     MAX_TECH_UNLOCK_LINKS,
     MAX_UNIT_GRANTED_ABILITY_LINKS,
     getAbilityCatalogEffectPreviewLines,
@@ -50,8 +49,6 @@ import {
     getActionArchivePreview,
     getPopulationArchiveFactionIdentity,
     getPopulationArchivePreviewLines,
-    getQuestArchiveLinks,
-    getQuestArchivePreviewLines,
     getStatusArchiveEffectPreviewLines,
     getTechArchiveEffectPreviewLines,
     getTechArchiveUnlockLinks,
@@ -109,7 +106,6 @@ export default function CodexSummaryList({
                         const useCatalogRowHierarchy = entry.exportKind.trim().toLowerCase() === "abilities";
                         const useStatusArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "statuses";
                         const usePopulationArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "populations";
-                        const useQuestArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "quests";
                         const useTechArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "tech";
                         const useUnitArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "units";
                         const useVictoryConditionArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "victoryconditions";
@@ -122,17 +118,6 @@ export default function CodexSummaryList({
                         const populationArchivePreviewLines = usePopulationArchiveRowHierarchy
                             ? getPopulationArchivePreviewLines(entry, referenceIndexes)
                             : [];
-                        const questArchivePreviewLines = useQuestArchiveRowHierarchy
-                            ? getQuestArchivePreviewLines(entry, preview)
-                            : [];
-                        const questArchiveLinks = useQuestArchiveRowHierarchy
-                            ? getQuestArchiveLinks(entry, referenceIndexes)
-                            : [];
-                        const visibleQuestArchiveLinks = questArchiveLinks.slice(0, MAX_QUEST_INLINE_LINKS);
-                        const questArchiveLinkOverflowCount = Math.max(
-                            0,
-                            questArchiveLinks.length - visibleQuestArchiveLinks.length
-                        );
                         const techRelatedEntries = useTechArchiveRowHierarchy
                             ? resolveRelatedEntries(entry, referenceIndexes)
                             : [];
@@ -547,20 +532,6 @@ export default function CodexSummaryList({
                                     unitFactionIdentity={unitFactionIdentity}
                                     unitGrantedAbilityOverflowCount={unitGrantedAbilityOverflowCount}
                                     visibleUnitGrantedAbilityPreviews={visibleUnitGrantedAbilityPreviews}
-                                />
-                            );
-                        }
-
-                        if (useQuestArchiveRowHierarchy) {
-                            return (
-                                <QuestArchiveRow
-                                    key={entry.entryKey}
-                                    entry={entry}
-                                    onSelectEntry={onSelectEntry}
-                                    preview={preview}
-                                    questArchiveLinkOverflowCount={questArchiveLinkOverflowCount}
-                                    questArchivePreviewLines={questArchivePreviewLines}
-                                    visibleQuestArchiveLinks={visibleQuestArchiveLinks}
                                 />
                             );
                         }

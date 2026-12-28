@@ -14,7 +14,7 @@ describe("codexCategoryConfig", () => {
         expect(getCodexCategoryMode(" Abilities ")).toBe("abilityArchive");
         expect(getCodexCategoryMode(" Actions ")).toBe("actionArchive");
         expect(getCodexCategoryMode(" Populations ")).toBe("populationArchive");
-        expect(getCodexCategoryMode(" Quests ")).toBe("questArchive");
+        expect(getCodexCategoryMode(" Traits ")).toBe("traitArchive");
         expect(getCodexCategoryMode(" Statuses ")).toBe("statusArchive");
         expect(getCodexCategoryMode(" Tech ")).toBe("techArchive");
         expect(getCodexCategoryMode(" Units ")).toBe("unitArchive");
@@ -49,7 +49,7 @@ describe("codexCategoryConfig", () => {
 
     it("keeps category-only browsing separate from exact identity routing", () => {
         expect(supportsHiddenCodexCategoryBrowse("extractors")).toBe(false);
-        expect(supportsHiddenCodexCategoryBrowse("quests")).toBe(true);
+        expect(supportsHiddenCodexCategoryBrowse("quests")).toBe(false);
         expect(supportsHiddenCodexCategoryBrowse("victorypaths")).toBe(true);
         expect(supportsHiddenCodexCategoryBrowse("victoryconditions")).toBe(true);
         expect(supportsHiddenCodexCategoryBrowse("modifiers")).toBe(false);

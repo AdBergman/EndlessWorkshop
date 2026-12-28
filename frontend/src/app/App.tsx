@@ -19,7 +19,6 @@ const TechnologiesPage = lazy(pages.tech);
 const CitiesPage = lazy(pages.cities);
 const CodexPage = lazy(pages.codex);
 const QuestsPage = lazy(pages.quests);
-const OldQuestsPage = lazy(pages.oldQuests);
 const SummaryPage = lazy(pages.summary);
 const ModsPage = lazy(pages.mods);
 const InfoPage = lazy(pages.info);
@@ -54,7 +53,7 @@ export function AppRoutes() {
           <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={<Codex />} />
-          <Route path="quests/:key?/*" element={<Quests />} />
+          <Route path="quests/:key?/*" element={page(<QuestsPage />, "quests", { writesItsHead: true })} />
           <Route path="summary" element={page(<SummaryPage />, "summary")} />
           <Route path="mods" element={page(<ModsPage />, "mods")} />
           <Route path="info" element={page(<InfoPage />, "info")} />
@@ -81,13 +80,15 @@ const listsOfToday = new Map([
   ["heroes", "/heroes"],
   ["improvements", "/cities"],
   ["minorfactions", "/factions?view=minor"],
+  ["quests", "/quests"],
   ["resources", "/cities?view=resources"],
 ]);
 
 /** Each of these has a page, not a row in a list. */
-const kindsOfFactions = new Map<string, Kind>([
+const kindsWithPages = new Map<string, Kind>([
   ["factions", "majorFaction"],
   ["minorfactions", "minorFaction"],
+  ["quests", "quest"],
 ]);
 
 /** Links of the site to what is no longer in the Codex. Those from outside are answered by the server, which knows more old keys. */
@@ -97,16 +98,9 @@ function Codex() {
   const list = listsOfToday.get(category);
   if (!list) return page(<CodexPage />, "codex");
   const entry = params.get("entry");
-  const kind = kindsOfFactions.get(category);
-  const faction = kind && entry ? addressOf({ kind, key: entry, name: entry }) : undefined;
-  return <Navigate to={faction ?? changed(list, { open: entry })} replace />;
-}
-
-/** The oldest addresses of a quest are still read by the old page. */
-function Quests() {
-  const params = new URLSearchParams(useLocation().search);
-  const isNew = !params.has("quest");
-  return isNew ? page(<QuestsPage />, "quests", { writesItsHead: true }) : page(<OldQuestsPage />, "quests", { key: "oldQuests" });
+  const kind = kindsWithPages.get(category);
+  const itsPage = kind && entry ? addressOf({ kind, key: entry, name: entry }) : undefined;
+  return <Navigate to={itsPage ?? changed(list, { open: entry })} replace />;
 }
 
 /**

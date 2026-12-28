@@ -15,13 +15,3 @@ export function getCanonicalCodexIdentityRoute(
 
     return { category, entry };
 }
-
-export function codexIdentityHref(
-    identity: Pick<CodexIdentityRecord, "entryKey" | "routeKind">
-): string {
-    const route = getCanonicalCodexIdentityRoute(identity);
-    if (!route) return "/codex";
-
-    const params = new URLSearchParams(route);
-    return `/codex?${params.toString()}`;
-}
