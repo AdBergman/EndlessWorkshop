@@ -114,9 +114,9 @@ describe("the technologies page", () => {
     expect(screen.getByText("zzz").closest("p")).toHaveTextContent("zzz: nothing found here");
   });
 
-  it("opens the first technology of the Era in the address, and any other one from the table", async () => {
+  it("has the panel closed until a name is pressed, and Back leads to the one before", async () => {
     const router = await openAt("/tech?faction=Faction_Lantern#era-2");
-    expect(inspector().getByRole("heading", { level: 2 })).toHaveTextContent("Ground Lens");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     await click(nameIn("Twin Mirror"));
     // The place stays, so Back does not move the table.
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern&open=Tech_Mirror#era-2");
