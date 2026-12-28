@@ -42,6 +42,11 @@ class RichTextTest {
             +20[Coin][Flame]on Lamps     | +20 Copper Coin Flame on Lamps
             +20% [Coin], [Flame]!        | +20% Copper Coin, Flame!
             the [Flame]Flames            | the Flames
+            on [Flame] Oil Lamps Districts   | on Oil Lamps Districts
+            on [Flame] <a=Lamp>Lamp</a> District | on Lamp District
+            pay [Coin] District Upkeep   | pay Copper Coin District Upkeep
+            on [Flame] Districts         | on Flame Districts
+            [Flame] in all Districts     | Flame in all Districts
             <a=Lamp>Lamp</a><a=Nothing>Oil</a> Cost | Lamp Oil Cost
             two <a=Lamp>Lamp</a>s, <b>un</b>lit  | two Lamps, unlit
             """)
