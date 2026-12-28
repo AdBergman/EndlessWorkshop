@@ -62,13 +62,35 @@ class SearchControllerTest {
                 .extractingPath("$.hits[0].faction.name").isEqualTo("Lantern Guild");
     }
 
+    /** Only quests of the Marsh Choir give it. */
+    @Test
+    void aTraitThatOnlyOneFactionGetsBelongsToIt() {
+        assertThat(search("fasting")).bodyJson().extractingPath("$.hits[0].faction.name").isEqualTo("Marsh Choir");
+    }
+
     /** What an empire thinks of another is a status for the file. */
     @Test
     void aReasonOfPublicOpinionIsNotAmongTheStatuses() {
         assertThat(site.get().uri("/api/game/search?kind=publicOpinion")).bodyJson().extractingPath("$.hits[*].ref.name").asArray()
-                .containsExactly("Rumour");
+                .containsExactly("Grudge", "Rumour");
         assertThat(site.get().uri("/api/game/search?kind=status")).bodyJson().extractingPath("$.hits[*].ref.name").asArray()
                 .contains("Dazzled").doesNotContain("Rumour");
+    }
+
+    /** Two statuses can have one name, and only this tells them apart. */
+    @Test
+    void aStatusSaysWhoCanHaveIt() {
+        assertThat(search("dazzled")).bodyJson().extractingPath("$.hits[0]").asMap().containsEntry("on", "unit").containsEntry("inBattle", true);
+        assertThat(search("wide awake")).bodyJson().extractingPath("$.hits[0]").asMap()
+                .containsEntry("on", "settlement").doesNotContainKey("inBattle");
+        assertThat(search("lamp oil")).bodyJson().extractingPath("$.hits[0]").asMap().doesNotContainKeys("on", "inBattle");
+    }
+
+    /** It is a rule for every unit, but it never does anything. */
+    @Test
+    void aRuleOfBattleThatNeverHappensIsNotListed() {
+        assertThat(site.get().uri("/api/game/search?kind=ability")).bodyJson().extractingPath("$.hits[*].ref.name").asArray()
+                .contains("Fog").doesNotContain("Mute");
     }
 
     @ParameterizedTest

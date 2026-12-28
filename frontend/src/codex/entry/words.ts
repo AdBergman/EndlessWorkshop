@@ -1,36 +1,15 @@
 import type { Brought, Cause, Reach, StatusEnd, StatusFacts, ThingAnswer } from "@/game/codexTypes";
 import { oneOf } from "@/game/kinds";
+import { onWhat } from "@/game/statusWords";
 import type { EffectLine, ListKind, Text } from "@/game/types";
-
-const and = new Intl.ListFormat("en-GB");
-const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
-
-const turnsInWords = (turns: number) => `${turns} ${turns === 1 ? "turn" : "turns"}`;
-
-const whereItStands: Record<Exclude<StatusFacts["on"], "publicOpinion" | "unit">, string> = {
-  army: "on an Army",
-  empire: "on an Empire",
-  haven: "on a Haven",
-  hero: "on a Hero",
-  observatory: "on an Observatory",
-  population: "on a Population",
-  settlement: "on a City or Camp",
-  territory: "on a Territory",
-};
-
-/** What a status stands on: "on a Unit, in battle". Of a reason of public opinion the kind says it. */
-export function onWhat({ on, inBattle }: StatusFacts): string | undefined {
-  if (on === "publicOpinion") return undefined;
-  if (on === "unit") return inBattle ? "on a Unit, in battle" : "on a Unit, on the map";
-  return whereItStands[on];
-}
+import { allOf, anyOf, turns as inTurns } from "@/game/words";
 
 /** The line above the name: "Negative status · on a Unit, in battle". */
 export function kindLine({ ref, status, active, ruleOfBattle, points, era, notInTheStandardGame }: ThingAnswer): string {
   return [
     status ? statusInWords(status) : active ? "Active Skill" : ruleOfBattle ? "Rule of battle" : kindInWords(ref.kind),
     status && onWhat(status),
-    status?.turns !== undefined && turnsInWords(status.turns),
+    status?.turns !== undefined && inTurns(status.turns),
     points !== undefined && `${points} points`.replace("-", "−"),
     era !== undefined && `Era ${era}`,
     notInTheStandardGame && "not in the standard game",
@@ -71,7 +50,7 @@ const reaches: Record<Reach, string> = {
 };
 
 /** "the target and adjacent enemies". */
-export const whomItReaches = (whom: Reach[]) => and.format(whom.map((one) => reaches[one]));
+export const whomItReaches = (whom: Reach[]) => allOf(whom.map((one) => reaches[one]));
 
 /** Below the ability that brings a status: "on the target, for the Battle Round". */
 export function howItComes({ reaches, lasts, notAlways }: Pick<Cause, "reaches" | "lasts" | "notAlways">, how: "on" | "from" = "on"): string {
@@ -84,28 +63,30 @@ export function howItComes({ reaches, lasts, notAlways }: Pick<Cause, "reaches" 
     .join(", ");
 }
 
-/** What has to be so for a quest, an event, a treaty or an action to bring it: "“Loot”, 3 turns". Empty: nothing. */
-export function onlyWhen({ answer, stance, when, turns, notAlways }: Cause, usualTurns: number | undefined): string {
+/**
+ * What has to be so for a quest, an event, a trait or an action to bring it: "“Loot”, 3 turns", and of a trait who has it. Empty: nothing.
+ * How long a status stays is only worth a word where the status itself says something else.
+ */
+export function onlyWhen({ answer, stance, when, turns, forGood, notAlways, who = [] }: Cause, status: StatusFacts | undefined): string {
   return [
     answer && `“${answer}”`,
     stance && `in the stance ${stance}`,
     when && `when ${when}`,
-    turns !== undefined && turns !== usualTurns && turnsInWords(turns),
+    ...who.map(({ name }) => name),
+    turns !== undefined && turns !== status?.turns && inTurns(turns),
+    forGood && status && !status.forGood && "until something takes it away",
     notAlways && "not always",
   ]
     .filter(Boolean)
     .join(", ");
 }
 
-/** Several answers of one event can bring the same. */
-export const anyOf = (notes: string[]) => or.format(notes);
-
 /** When a status ends, from what brings it and from its own rules. */
 export function howItEnds({ status, broughtBy = [] }: ThingAnswer): string[] {
   if (!status) return [];
   const { turns, forGood, ends = [], inBattle } = status;
   const usual = inBattle ? endOfBattle(broughtBy) : forGood ? "It stays until something takes it away." : undefined;
-  const isKnown = usual || ends.length > 0 || turns !== undefined || broughtBy.some((cause) => cause.turns !== undefined);
+  const isKnown = usual || ends.length > 0 || turns !== undefined || broughtBy.some((cause) => cause.forGood || cause.turns !== undefined);
   return [usual, ...ends.map((end) => endInWords(end, !!usual)), !isKnown && "How long it stays: Not known."].filter(
     (words) => typeof words === "string",
   );
@@ -119,13 +100,13 @@ function endOfBattle(causes: Cause[]): string | undefined {
   if (forRound.length === 0 && forBattle.length === 0) return undefined;
   if (forBattle.length === 0) return "It ends with the Battle Round.";
   if (forRound.length === 0) return "It stays until the Battle ends or something takes it away.";
-  if (forBattle.length <= Math.min(3, forRound.length)) return `It ends with the Battle Round (${or.format(forBattle)}: with the Battle).`;
-  if (forRound.length <= 3) return `It ends with the Battle (${or.format(forRound)}: with the Battle Round).`;
+  if (forBattle.length <= Math.min(3, forRound.length)) return `It ends with the Battle Round (${anyOf(forBattle)}: with the Battle).`;
+  if (forRound.length <= 3) return `It ends with the Battle (${anyOf(forRound)}: with the Battle Round).`;
   return "It ends with the Battle Round or with the Battle: that depends on what brings it.";
 }
 
 function endInWords({ when, onlyIf, on }: StatusEnd, isAlso: boolean): string {
-  const condition = onlyIf.length > 0 ? `, if ${and.format(onlyIf)}` : "";
+  const condition = onlyIf.length > 0 ? `, if ${allOf(onlyIf)}` : "";
   const also = isAlso ? " also" : "";
   return on === "itself" ? `It${also} ends ${when}${condition}.` : `It${also} ends for ${reaches[on]} ${when}${condition}.`;
 }

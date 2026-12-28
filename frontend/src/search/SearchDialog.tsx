@@ -5,6 +5,7 @@ import { FactionDot } from "@/game/FactionDot";
 import { oneOf } from "@/game/kinds";
 import { SiteUpdated } from "@/game/load";
 import type { QuestPlace } from "@/game/questTypes";
+import { onWhat } from "@/game/statusWords";
 import type { Hit, Ref, SearchAnswer } from "@/game/types";
 import { sitePagesFor } from "./sitePages";
 import { ask, fewestLetters, useSearch } from "./useSearch";
@@ -28,11 +29,11 @@ const allFound = ({ q, hits }: SearchAnswer): Found[] => [
   ...hits.map(found),
 ];
 
-const found = ({ ref, faction, place, line }: Hit): Found => ({
+const found = ({ ref, faction, place, line, on, inBattle }: Hit): Found => ({
   key: ref.key,
   name: ref.name,
   address: addressOf(ref),
-  kind: oneOf(ref.kind),
+  kind: on === "publicOpinion" ? oneOf(on) : on ? `${oneOf(ref.kind)} ${onWhat({ on, inBattle })}` : oneOf(ref.kind),
   faction: faction ?? place?.faction,
   place,
   line,

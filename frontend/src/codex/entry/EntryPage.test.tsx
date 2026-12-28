@@ -73,6 +73,7 @@ describe("an entry of the Codex", () => {
     expect(screen.getByText(/It ends with the Battle Round/)).toHaveTextContent(
       "It ends with the Battle Round. It also ends at the end of the round, if it is not dark. Shaded makes immune.",
     );
+    await waitFor(() => expect(document.title).toBe("Dazzled | EL2 Codex Encyclopedia | Endless Workshop"));
     expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashon the target and adjacent enemies, for the Battle RoundUnitsSpark");
     expect(under(/^What spreads it/)).toHaveTextContent("Only from a Unit that has it already.");
     expect(under(/^What takes it away/)).toHaveTextContent("Hand Mirrorfrom itself and adjacent friends");
@@ -108,6 +109,22 @@ describe("an entry of the Codex", () => {
     await userEvent.click(screen.getByRole("button", { name: "3 more" }));
     expect(who.parentElement).toHaveTextContent("Moth 7, Moth 8 and fewer");
     expect(screen.getByRole("button", { name: "fewer" })).toHaveFocus();
+  });
+
+  it("names who has a trait, and what brings a status for longer than it says itself", async () => {
+    const reed: Ref = { kind: "minorFaction", key: "Minor_Reed", name: "Reed Folk" };
+    has({
+      ref: thingStatus.ref,
+      status: { on: "settlement", good: true, turns: 10 },
+      broughtBy: [
+        { by: thingTrait.ref, who: [reed] },
+        { by: { kind: "quest", key: "Quest_Night", name: "Night Watch" }, forGood: true },
+      ],
+    });
+    await openAt(entryOf(thingStatus.ref));
+    await screen.findByRole("heading", { level: 1 });
+    expect(under(/^What brings it/)).toHaveTextContent(`${thingTrait.ref.name} (Reed Folk)`);
+    expect(under(/^What brings it/)).toHaveTextContent("Night Watch (until something takes it away)");
   });
 
   it("says which answer brings something", async () => {

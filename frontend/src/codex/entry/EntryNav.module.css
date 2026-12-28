@@ -25,9 +25,7 @@
 }
 
 @media (max-width: 1100px) {
-  /* The way back stands first in the line. */
   .back {
-    order: -1;
     overflow: hidden;
     padding: 10px 13px;
     border: 1px solid var(--field-line);

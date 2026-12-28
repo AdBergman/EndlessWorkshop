@@ -38,7 +38,7 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
       )}
       {takenAwayBy.length > 0 && (
         <Part title="What takes it away" count={takenAwayBy.length}>
-          <Causes causes={takenAwayBy} turns={status?.turns} how="from" />
+          <Causes causes={takenAwayBy} status={status} how="from" />
         </Part>
       )}
       <Together thing={thing} />
@@ -100,7 +100,7 @@ function WhatBringsIt({ thing }: { thing: ThingAnswer }) {
   if (broughtBy.length > 0) {
     return (
       <Part title={title} count={broughtBy.length}>
-        <Causes causes={broughtBy} turns={status?.turns} />
+        <Causes causes={broughtBy} status={status} />
       </Part>
     );
   }

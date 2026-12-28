@@ -4,6 +4,8 @@ import { addressOf, entryAddress, isInCodex } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName, type StepToThing } from "@/app/whereFrom";
+import PageSeo from "@/components/Seo/PageSeo";
+import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { LinkOnThisPage } from "@/game/LinkOnThisPage";
@@ -13,6 +15,7 @@ import { listOfKind, listWith, type CodexList } from "../lists";
 import { Entry } from "./Entry";
 import { EntryLink } from "./EntryLink";
 import { EntryNav } from "./EntryNav";
+import { EntrySeo } from "./EntrySeo";
 import { Head } from "./Head";
 import styles from "./EntryPage.module.css";
 
@@ -86,6 +89,7 @@ function LoadedEntry({ path, place, onList, children }: LoadedEntryProps) {
   if (opens) return <Navigate to={opens} replace />;
   return (
     <PlaceName value={thing.ref.name}>
+      <EntrySeo thing={thing} />
       <LinkOnThisPage value={linkInEntry}>
         <Entry thing={thing} />
       </LinkOnThisPage>
@@ -106,6 +110,7 @@ const linkInEntry = (thing: Ref, words: ReactNode) => (isInCodex(thing.kind) ? <
 function Unknown() {
   return (
     <div className={styles.unknown}>
+      <PageSeo {...publicRouteSeo.codex} robots="noindex, follow" />
       <h1>No such entry</h1>
       <p role="alert">This is not in the game any more, or has another name.</p>
       <p>

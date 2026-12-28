@@ -142,6 +142,19 @@ export interface Preview {
  */
 export type ListKind = Kind | "publicOpinion";
 
+/** Who can have a status. A settlement is a City or a Camp. */
+export type StatusOn =
+  | "army"
+  | "empire"
+  | "haven"
+  | "hero"
+  | "observatory"
+  | "population"
+  | "publicOpinion"
+  | "settlement"
+  | "territory"
+  | "unit";
+
 /**
  * GET /api/game/search?q=: the best hits first. Things that would look the same are one hit, and so is one action that the file has twice.
  * - `kind=trait` or `kind=status,ability` leaves only these. Without `q` it is the whole list of these kinds, by name.
@@ -165,6 +178,12 @@ export interface Hit {
   points?: number;
   /** Of a quest that belongs to a story. The steps of a chapter have the same name, and only this tells them apart. */
   place?: QuestPlace;
+  /**
+   * Of a status: who can have it. There are two called Immobile, one for an army on the map and one for a unit in a battle. A hit with
+   * "publicOpinion" stands in the list of that name.
+   */
+  on?: StatusOn;
+  inBattle?: true;
   /**
    * The words that match, or if the name matches, the first thing the game says about it. Of a quest or an event these are the words on
    * its buttons: "Hunt Down / Ensnare". Absent: it says nothing.

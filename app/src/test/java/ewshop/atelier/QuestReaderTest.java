@@ -307,12 +307,13 @@ class QuestReaderTest {
         });
     }
 
-    /** "Songs at most Echo" keeps one number of the game below another, and "at most 3" is a rule for the player. */
+    /** "Songs at most Echo" keeps one number of the game below another, and "at most 3" is a rule for the player. A whole sum is no sentence. */
     @Test
     void aRuleBetweenTwoNumbersOfTheGameIsNoLine() {
         TestGameFile.change(file, "UPDATE derived_fields SET value = ? WHERE field = 'tooltipLines' AND path LIKE '%Council_Candle%'", """
                 [{"kind": "propertyEffect", "key": "Songs", "state": "rule", "text": "Songs at most Echo"},
-                 {"kind": "propertyEffect", "key": "Naps", "state": "rule", "text": "Naps at most 3"}]""");
+                 {"kind": "propertyEffect", "key": "Naps", "state": "rule", "text": "Naps at most 3"},
+                 {"kind": "propertyEffect", "key": "Hums", "state": "rule", "words": "+(((-0.5) × (the larger of 0 and Naps)) × 100)% Hums"}]""");
 
         assertThat(outcomes(GameFile.read(file), "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS))
                 .singleElement().satisfies(outcome -> assertThat(outcome.does()).extracting(EffectLine::words).containsExactly("Naps at most 3"));

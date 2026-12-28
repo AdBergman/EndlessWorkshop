@@ -1,4 +1,4 @@
-import type { Cause } from "@/game/codexTypes";
+import type { Cause, StatusFacts } from "@/game/codexTypes";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import { NamesByKind } from "./NamesByKind";
@@ -7,8 +7,8 @@ import styles from "./rows.module.css";
 
 interface CausesProps {
   causes: Cause[];
-  /** How long the status itself says it stays. Only another time is worth a word. */
-  turns?: number;
+  /** Of a status: what it says itself. */
+  status?: StatusFacts;
   /** "from" for what takes a status away. */
   how?: "on" | "from";
 }
@@ -19,7 +19,7 @@ const isAbility = ({ by }: Cause) => by.kind === "ability";
 const rank = ({ who }: Cause) => (!who ? 2 : who.some(({ kind }) => kind === "unit") ? 0 : 1);
 
 /** What brings something. An ability has a row of its own, with everybody who has it; of the others the names are enough. */
-export function Causes({ causes, turns, how }: CausesProps) {
+export function Causes({ causes, status, how }: CausesProps) {
   const others = causes.filter((cause) => !isAbility(cause));
   return (
     <>
@@ -39,7 +39,7 @@ export function Causes({ causes, turns, how }: CausesProps) {
       </ul>
       {others.length > 0 && (
         <div className={styles.others}>
-          <NamesByKind things={others.map((cause) => ({ ref: cause.by, note: onlyWhen(cause, turns) }))} />
+          <NamesByKind things={others.map((cause) => ({ ref: cause.by, note: onlyWhen(cause, status) }))} />
           {others.some(({ answer }) => answer) && <p className={styles.quotes}>In quotes: the answer that brings it.</p>}
         </div>
       )}

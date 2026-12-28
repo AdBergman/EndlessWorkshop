@@ -111,6 +111,25 @@ class CodexControllerTest {
         assertThat(names("Status_Sulk", "$.broughtBy[?(@.answer)].by.kind")).isNotEmpty().allMatch(kind -> kind.matches("quest|narrativeEvent"));
     }
 
+    /** The Sulk stays for good after a quest, and the event at dusk wakes everybody for three turns only. */
+    @Test
+    void howLongAStatusStaysCanDependOnWhatBringsIt() {
+        assertThat(names("Status_Sulk", "$.broughtBy[?(@.forGood)].by.kind")).isNotEmpty().allMatch(kind -> kind.matches("quest|narrativeEvent"));
+        assertThat(names("Status_Wide_Awake", "$.broughtBy[?(@.turns == 3)].by.name")).containsExactly("Wide Hat");
+    }
+
+    @Test
+    void aFactionGivesWhatItsAffinityGives() {
+        assertThat(names("Grudge", "$.broughtBy[*].by.name")).containsExactly("Reed Folk");
+        assertThat(thing("Grudge")).bodyJson().extractingPath("$.status.on").isEqualTo("publicOpinion");
+    }
+
+    @Test
+    void anActionAndAPopulationSayWhatBringsThem() {
+        assertThat(names("Action_Dim", "$.broughtBy[*].by.kind")).containsExactly("technology");
+        assertThat(names("Population_Toads", "$.broughtBy[*].by.name")).contains("Medal");
+    }
+
     /** What it brings stands there with what that does, if no page of its own says it. */
     @Test
     void anAbilityLeadsToItsStatus() {

@@ -58,7 +58,7 @@
   min-width: 0;
 }
 
-.popup + .popup {
+* + .popup {
   flex: 1;
   max-width: 420px;
 }
@@ -102,7 +102,7 @@
 }
 
 /* It grows to the left, or it would hang out of a phone. */
-.popup + .popup section {
+* + .popup section {
   right: 0;
   left: auto;
 }

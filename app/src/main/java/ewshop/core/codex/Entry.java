@@ -58,11 +58,11 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
     }
 
     /**
-     * @param who has the ability that does it
+     * @param who has the ability or the trait that does it
      * @see Relation
      */
     public record Cause(Ref by, Optional<String> answer, Optional<String> stance, Optional<When> when, Optional<List<Reach>> reaches,
-                        Optional<Lasts> lasts, Optional<Integer> turns, boolean notAlways, Optional<List<Ref>> who) {}
+                        Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Ref>> who) {}
 
     /**
      * @param effects    what a status, an ability, a trait or an effect in the Council does. The rest has a page that says it

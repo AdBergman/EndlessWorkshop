@@ -1,12 +1,19 @@
 package ewshop.core;
 
+import static java.util.stream.Collectors.toSet;
+
 import ewshop.core.codex.Facts;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.WinningOver;
+import ewshop.core.quest.Quest;
+import ewshop.core.quest.Quest.Group;
 import ewshop.core.quest.Quests;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
 import lombok.With;
 
 /**
@@ -23,8 +30,16 @@ public record GameData(GameVersion version, @With Things things, Units units, Te
                        Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, List<Yield.Kind>> noUseFor,
                        List<OldBuilding> oldBuildings, List<String> oldHeroes, List<String> leftOut) {
 
-    /** With the faction of every thing that has one. Only everything together tells who owns a trait or a skill. */
-    public GameData withOwners() {
-        return withThings(things.ownedBy(Owners.of(this)));
+    /** Only everything together tells who owns a trait or a skill, and what no player can reach. */
+    public GameData withOwnersAndReach() {
+        return withThings(things.withoutInLists(outOfReach()).ownedBy(Owners.of(this)));
+    }
+
+    /** Skills that no hero can learn, and quests of the tutorial, which is a game of its own. */
+    private Set<Ref> outOfReach() {
+        Set<Ref> learned = heroes.skills().stream().map(HeroSkill::ref).collect(toSet());
+        return Stream.concat(
+                things.byKey().values().stream().map(Thing::ref).filter(ref -> ref.kind() == Kind.HERO_SKILL && !learned.contains(ref)),
+                quests.quests().stream().filter(quest -> quest.group().equals(Optional.of(Group.TUTORIAL))).map(Quest::ref)).collect(toSet());
     }
 }

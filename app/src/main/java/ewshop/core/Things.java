@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.toUnmodifiableMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -19,6 +20,11 @@ public record Things(Map<String, Thing> byKey) {
     Things ownedBy(Map<String, Ref> owners) {
         return of(byKey.values().stream().map(thing ->
                 thing.withFaction(thing.faction().or(() -> Optional.ofNullable(owners.get(thing.ref().key()))))).toList());
+    }
+
+    /** They keep their page, so that old links open, and are left out of lists and the search. */
+    Things withoutInLists(Set<Ref> outOfReach) {
+        return of(byKey.values().stream().map(thing -> outOfReach.contains(thing.ref()) ? thing.withListed(false) : thing).toList());
     }
 
     /** The factions a player can choose, by name. */

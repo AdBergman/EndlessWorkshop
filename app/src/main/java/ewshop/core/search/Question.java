@@ -23,7 +23,7 @@ record Question(String phrase, List<Word> words) {
     private static final int MOST_LETTERS_WITHIN_A_WORD = 3;
     /** They ask, and do not say for what. */
     private static final Set<String> SMALL_WORDS = Set.copyOf(Words.of(
-            "vs versus against how do does i get gives to what is are where the a an of for more can").each());
+            "vs versus against how do does i get gives to what is are where the a an of for more can who cant rid my build").each());
 
     /**
      * @param beginning with the space before it
@@ -71,7 +71,11 @@ record Question(String phrase, List<Word> words) {
             return List.of();
         }
         List<T> found = question.orWithoutSmallWords(look);
-        return found.isEmpty() ? question.forgivingSlips(knownWords).orWithoutSmallWords(look) : found;
+        return found.isEmpty() ? askForgivingSlips(typed, knownWords, look) : found;
+    }
+
+    static <T> List<T> askForgivingSlips(String typed, Collection<String> knownWords, Function<Question, List<T>> look) {
+        return of(typed).forgivingSlips(knownWords).orWithoutSmallWords(look);
     }
 
     private <T> List<T> orWithoutSmallWords(Function<Question, List<T>> look) {

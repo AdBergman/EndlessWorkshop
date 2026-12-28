@@ -27,6 +27,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -145,13 +146,13 @@ class SearchTest {
 
     @Test
     void theNumbersSayHowManyThereAreAlsoOfTheKindsThatWereNotAskedFor() {
-        IntStream.range(0, 25).forEach(number -> add(Kind.UNIT, "Moth " + (char) ('A' + number)));
+        IntStream.range(0, 25).forEach(number -> add(Kind.UNIT, "Moth " + (char) ('a' + number)));
         add(Kind.TERM, "Moth");
 
         Search.Found units = search().find("moth", Set.of("unit"), 20, 20);
 
         assertThat(units.all()).isEqualTo(25);
-        assertThat(units.hits()).extracting(hit -> hit.ref().name()).containsExactly("Moth U", "Moth V", "Moth W", "Moth X", "Moth Y");
+        assertThat(units.hits()).extracting(hit -> hit.ref().name()).containsExactly("Moth u", "Moth v", "Moth w", "Moth x", "Moth y");
         assertThat(units.kinds()).containsExactly(new Search.Count("unit", 25), new Search.Count("term", 1));
     }
 
@@ -205,10 +206,10 @@ class SearchTest {
         add(Kind.TRAIT, "Rich", "+5 Copper");
 
         assertThat(found("copper upkeep")).containsExactly(
-                "Frugal: -5 Copper Upkeep",
-                "Stingy: -4 Copper Upkeep on every lit Unit",
+                "Frugal: \u22125 Copper Upkeep",
+                "Stingy: \u22124 Copper Upkeep on every lit Unit",
                 "Trimmed: An upkeep in Copper is paid by every guild.");
-        assertThat(found("5 copper")).contains("Rich: +5 Copper", "Frugal: -5 Copper Upkeep");
+        assertThat(found("5 copper")).contains("Rich: +5 Copper", "Frugal: \u22125 Copper Upkeep");
     }
 
     @Test
@@ -292,6 +293,51 @@ class SearchTest {
         IntStream.range(0, 30).forEach(number -> add(Kind.UNIT, "Lamp " + number));
 
         assertThat(namesFor("lamp")).hasSize(20);
+    }
+
+    @Test
+    void theLevelsOfANameStandInTheirOrder() {
+        Stream.of("Slowed V", "Slowed IV", "Slowed II", "Slowed I", "Slowed III").forEach(name -> add(Kind.STATUS, name));
+
+        assertThat(namesFor("slowed")).containsExactly("Slowed I", "Slowed II", "Slowed III", "Slowed IV", "Slowed V");
+    }
+
+    /** "Slow Dance" has the letters too, but no name says "slowd" as it was typed. A word that a text has is no slip. */
+    @Test
+    void aSlipFindsANameBeforeWhatOnlyHasTheLetters() {
+        add(Kind.NARRATIVE_EVENT, "Slow Dance");
+        add(Kind.STATUS, "Slowed", "It cannot dance.", "Follow slowdown rules.");
+        add(Kind.TRAIT, "Lamp", "Stops the incoming rain.");
+        add(Kind.TRAIT, "Incomin");
+
+        assertThat(namesFor("slowd")).containsExactly("Slowed", "Slow Dance");
+        assertThat(namesFor("incoming")).containsExactly("Lamp");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"how do I get rid of my moths,Moths", "who can build a lamp post,Lamp Post", "who can't get my moths,Moths"})
+    void aQuestionFindsWhatItIsAbout(String question, String name) {
+        add(Kind.STATUS, "Moths");
+        add(Kind.STATUS, "Lamp Post");
+
+        assertThat(namesFor(question)).containsExactly(name);
+    }
+
+    @Test
+    void aMinusIsPrintedAsEverywhereElse() {
+        add(Kind.STATUS, "Damp", "-15 Songs in well-lit rooms");
+
+        assertThat(found("songs")).containsExactly("Damp: \u221215 Songs in well-lit rooms");
+    }
+
+    /** The first sentence of a word often only says that it exists. */
+    @Test
+    void aWordOfTheGameSaysMoreThanItsFirstSentence() {
+        add(Kind.TERM, "Moth", "A Moth is an animal.", "It eats one coat per turn.", "x".repeat(400));
+        add(Kind.STATUS, "Lamp", "It burns.", "It smells.");
+
+        assertThat(found("moth")).containsExactly("Moth: A Moth is an animal. It eats one coat per turn.");
+        assertThat(found("lamp")).containsExactly("Lamp: It burns.");
     }
 
     @Test

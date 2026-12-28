@@ -2,7 +2,8 @@ import { Fragment, useState } from "react";
 import { allOfKind } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind, Ref } from "@/game/types";
-import { aThingOf, anyOf } from "./words";
+import { anyOf } from "@/game/words";
+import { aThingOf } from "./words";
 import styles from "./NamesByKind.module.css";
 
 export interface NamedThing {

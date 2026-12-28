@@ -22,7 +22,7 @@ export function EntryNav({ here, list, from }: EntryNavProps) {
   const isSmall = useMedia(small);
   const back = <Back from={from} />;
   const names = list && <Names key={list.name} here={here} list={list} from={from} />;
-  if (isSmall) return <SideNav lists={list ? [{ id: "list", label: list.name, content: names }] : []}>{back}</SideNav>;
+  if (isSmall) return <SideNav before={back} lists={list ? [{ id: "list", label: list.name, content: names }] : []} />;
   const content = (
     <>
       <div className={styles.top}>

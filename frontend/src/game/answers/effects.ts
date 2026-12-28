@@ -271,7 +271,7 @@ export const effects: EffectsAnswer = {
         }
       ],
       "who": {
-        "heroSkill": 2,
+        "heroSkill": 1,
         "unit": 1
       }
     },
@@ -587,6 +587,9 @@ export const effects: EffectsAnswer = {
           "text": "Somebody has to."
         }
       ],
+      "who": {
+        "ability": 1
+      },
       "setByTheGame": true
     }
   ]
