@@ -1,5 +1,5 @@
-import type { ActionNumber, FactionAction, FactionTrait, MajorFactionLine } from "@/game/factionTypes";
-import type { EffectLine, Text } from "@/game/types";
+import type { ActionNumber, FactionAction, FactionTrait, MajorFactionLine, TechnologyRow } from "@/game/factionTypes";
+import type { EffectLine, Ref, Source, Text } from "@/game/types";
 
 /** From the easiest to the hardest. No answer says the order; a word that is not here comes last. */
 const difficulties = ["Beginner", "Advanced", "Expert"];
@@ -20,6 +20,45 @@ export const lineInWords = (line: EffectLine) => textInWords(line.text);
 
 /** "1,000" for a number, and a rule of the game as it is. */
 export const numberInWords = (amount: string | number) => (Number.isNaN(Number(amount)) ? `${amount}` : Number(amount).toLocaleString("en"));
+
+const and = new Intl.ListFormat("en-GB");
+export const allOf = (words: string[]) => and.format(words);
+
+/** What most of them are. Of two that are as many, the first. */
+export function usualOf(numbers: number[]): number | undefined {
+  const howMany = (number: number) => numbers.filter((other) => other === number).length;
+  return numbers.toSorted((a, b) => howMany(b) - howMany(a)).at(0);
+}
+
+/** The price of a technology rises with every one that is known. */
+export const fromScience = (price: number) => `from ${price.toLocaleString("en")} Science`;
+
+/** "Most others have another form of it, in Era 2". */
+export function othersInWords({ factions, era, same }: NonNullable<TechnologyRow["forOthers"]>, others: number): string {
+  const who = factions * 2 > others ? "Most others have" : factions === 1 ? "One other faction has" : `${factions} other factions have`;
+  return `${who} ${same ? "the same" : "another form of it"}${era ? `, in Era\u00a0${era}` : ""}`;
+}
+
+const isBroughtBy = ({ from, answer }: Source, quest: Ref) => answer !== undefined && from?.key === quest.key;
+
+/**
+ * "only one of the three": each answer of one quest gives another technology, and nothing else brings them.
+ *
+ * @param all those of the same list
+ */
+export function oneOfInWords({ sources: [source] }: TechnologyRow, all: TechnologyRow[]): string | undefined {
+  const quest = source?.answer && source.from;
+  if (!quest) return undefined;
+  const byAnswer = all.filter(({ era, sources }) => era === undefined && sources.length > 0 && sources.every((one) => isBroughtBy(one, quest)));
+  const answers = byAnswer.flatMap(({ sources }) => sources.map(({ answer }) => answer));
+  if (byAnswer.length < 2 || new Set(answers).size < answers.length) return undefined;
+  return `only one of the ${["two", "three", "four"][byAnswer.length - 2] ?? byAnswer.length}`;
+}
+
+/** The kinds of work that a gain is bound to, as the lines name them: "on Artisans". The game marks each with an icon of its own. */
+export const workInWords = (effects: EffectLine[]) => [
+  ...new Set(effects.flatMap(({ text }) => text.filter(({ icon }) => icon?.startsWith("PopulationCategory_")).map(({ text }) => `on\u00a0${text?.trim()}`))),
+];
 
 export const turns = (amount: string | number) => `${amount} ${Number(amount) === 1 ? "turn" : "turns"}`;
 

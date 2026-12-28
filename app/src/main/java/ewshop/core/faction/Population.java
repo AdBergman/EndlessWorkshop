@@ -5,6 +5,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,4 +22,9 @@ public record Population(Ref ref, Optional<List<Piece>> text, Optional<Ref> expl
 
     /** @param of Food, or Dust for a faction whose people do not eat */
     public record Food(int amount, Ref of) {}
+
+    /** What the empire may build with enough of them. */
+    public Stream<Ref> opens() {
+        return collection.stream().flatMap(step -> step.opens().stream());
+    }
 }

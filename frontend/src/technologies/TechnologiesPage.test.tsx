@@ -123,6 +123,11 @@ describe("the technologies page", () => {
     expect(screen.getByText("zzz").closest("p")).toHaveTextContent("zzz: nothing found here");
   });
 
+  it("says which answer in a quest gives a technology", async () => {
+    await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
+    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for Reed Folk");
+  });
+
   it("opens the first technology of the Era in the address, and any other one from the table", async () => {
     const router = await openAt("/tech?faction=Faction_Lantern#era-2");
     expect(inspector().getByRole("heading", { level: 2 })).toHaveTextContent("Ground Lens");

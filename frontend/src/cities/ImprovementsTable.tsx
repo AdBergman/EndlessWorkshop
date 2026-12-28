@@ -3,6 +3,7 @@ import type { Player } from "@/game/buildings/forPlayer";
 import { linesOf, neighbourLinesOf } from "@/game/buildings/linesOf";
 import type { Building, CitiesAnswer, District, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
+import { GrowingPrice } from "@/game/GrowingPrice";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
@@ -23,7 +24,6 @@ import {
 } from "./cityList";
 import { builderOf } from "./districtRules";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { GrowingPrice } from "./GrowingPrice";
 import { boosterOf, findResources } from "./resourceList";
 import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";

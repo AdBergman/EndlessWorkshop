@@ -31,7 +31,7 @@ class FactionReaderTest {
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Faction_Lantern", "has no text at " + place));
         assertThat(game.majorFactions()).extracting(faction -> faction.ref().name()).containsExactly("Owl Court", "Reed Folk");
-        assertThat(game.minorFactions()).hasSize(1);
+        assertThat(game.minorFactions()).hasSize(2);
     }
 
     @ParameterizedTest(name = "{3}")
@@ -185,7 +185,7 @@ class FactionReaderTest {
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Minor_Marsh"));
-        assertThat(game.minorFactions()).isEmpty();
+        assertThat(game.minorFactions()).extracting(faction -> faction.ref().name()).containsExactly("Bog Drummers");
         assertThat(game.majorFactions()).hasSize(3);
     }
 
@@ -233,6 +233,7 @@ class FactionReaderTest {
             "gives             | AddUnitsToStartingArmy         | unit that a faction begins with",
             "gives             | `\"step\"`                     | step of a population",
             "gives             | `\"threshold\"`                | at",
+            "gives             | `\"rule\"`                   | how many of a people a step needs",
             "factionAction     | `\"project\"`                  | faction action that is a project",
             "factionAction     | `\"factionStates\"`            | factionStates",
             "powerEffects      | `\"councilEventChance\"`       | councilEventChance",
@@ -267,7 +268,9 @@ class FactionReaderTest {
             "costModifier      | `\"value\"`                    | change of a price",
             "productionCost    | `\"words\"`                    | price for rebuilding a village",
             "ruleForm          | `\"inputs\"`                   | inputs",
-            "gives             | `\"ActionType\"`               | action that a trait forbids"})
+            "gives             | `\"ActionType\"`               | action that a trait forbids",
+            "gives             | `\"CannotBribe\"`              | faction with the trait CannotBribe",
+            "gives             | `\"CannotParley\"`             | faction with the trait CannotParley"})
     void aRenamedPartOfAFieldIsReported(String field, String part, String reported) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?", part, renamed(part), field);
 
@@ -380,6 +383,21 @@ class FactionReaderTest {
 
         assertThat(major(GameFile.read(file), "Faction_Lantern").populations().getFirst().eats())
                 .satisfies(eats -> assertThat(eats.amount() + " " + eats.of().name()).isEqualTo("5 Copper"));
+    }
+
+    /** The site knows what it means that a trait adds a number. At anything else the words of the game stay, and the log says so. */
+    @Test
+    void aTraitThatLowersAStepInAnotherWayIsNotGuessed() {
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, 'Operation\": 0', 'Operation\": 4') WHERE path = 'Descriptor/Effect_Bold.json'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(major(game, "Faction_Lantern").populations().getFirst().collection().getFirst().at()).isEqualTo("3 - shyness");
+        assertThat(minor(game).populations().getFirst().collection().getLast()).satisfies(step -> {
+            assertThat(step.at()).isEqualTo("6");
+            assertThat(step.exceptions()).singleElement().matches(other -> other.at().equals("6 - shyness"));
+        });
+        assertThat(game.leftOut()).hasSize(2).allSatisfy(what -> assertThat(what).contains("does not understand", "- shyness"));
     }
 
     /** "Not known", and not "nothing". */

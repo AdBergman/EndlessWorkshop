@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 
 import ewshop.core.Kind;
+import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.faction.FactionAction.Price;
 import ewshop.core.faction.MinorFaction.Way;
@@ -62,6 +63,20 @@ final class WinningOverReader {
             WHERE price.field = 'productionCost' AND price.path = :path
             """;
 
+    /** Two ways that a trait can shut, in the words of the file. */
+    private static final String CANNOT_BRIBE = "CannotBribe";
+    private static final String CANNOT_PARLEY = "CannotParley";
+    private static final String SHUT = """
+            SELECT name.value ->> '$.name' AS way, gives.path AS by
+            FROM derived_fields gives
+            JOIN json_each(gives.value) list
+            JOIN json_each(list.value, '$.effects') effect
+            JOIN json_each(effect.value, '$.names') name
+            WHERE gives.field = 'gives' AND effect.value ->> '$.effect' = 'SimulationEventEffect_UnlockEmpireExoticAbilityFlags'
+            """;
+
+    private static final String FREE_BRIBE = "SELECT text FROM texts WHERE text_key = '%InvoiceContextFlagFreeCostFromCoralPresenceDescription'";
+
     private static final String REWARDS = """
             SELECT DISTINCT to_path AS thing, path AS quest FROM derived_links WHERE field = 'questFlow' AND place LIKE '%.rewards[%'
             """;
@@ -72,6 +87,8 @@ final class WinningOverReader {
 
     private record ChangeRow(String action, @Nullable BigDecimal times, String by) {}
 
+    private record Shut(String way, String by) {}
+
     private record Reward(String thing, String quest) {}
 
     private record PriceRow(String words, @Nullable String formula) {}
@@ -81,6 +98,7 @@ final class WinningOverReader {
 
     private final Export export;
     private final Catalogue catalogue;
+    private final RichText texts;
     private final Factions factions;
     private final SourceReader sources;
     private final StoryReader stories;
@@ -90,9 +108,11 @@ final class WinningOverReader {
     private final Map<String, List<ChangeRow>> changes;
     private final Map<String, List<String>> rewards;
 
-    WinningOverReader(Export export, Catalogue catalogue, Factions factions, SourceReader sources, StoryReader stories, RiseReader rises) {
+    WinningOverReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, StoryReader stories,
+                      RiseReader rises) {
         this.export = export;
         this.catalogue = catalogue;
+        this.texts = texts;
         this.factions = factions;
         this.sources = sources;
         this.stories = stories;
@@ -114,7 +134,19 @@ final class WinningOverReader {
         bad.reportIfNone("way to get a Protectorate Slot", slots.stream().filter(slot -> slot.by().isPresent()));
         bad.reportIfNone("faction that begins without a Protectorate Slot",
                 slots.stream().filter(slot -> slot.by().isEmpty() && !slot.onlyFor().isEmpty()));
-        return new WinningOver(slots, bad.leaveOutIfBad(REBUILDING, "price for rebuilding a village", this::rebuilding).orElse(null));
+        List<Shut> shut = export.sql(SHUT).query(Shut.class).list();
+        Optional<List<Piece>> freeBribe = export.sql(FREE_BRIBE).query(String.class).optional().flatMap(texts::read);
+        bad.reportIfNone("word about a bribe that costs nothing", freeBribe.stream());
+        return new WinningOver(slots, bad.leaveOutIfBad(REBUILDING, "price for rebuilding a village", this::rebuilding).orElse(null),
+                without(CANNOT_BRIBE, shut), without(CANNOT_PARLEY, shut), freeBribe);
+    }
+
+    private List<Ref> without(String way, List<Shut> shut) {
+        List<String> traits = shut.stream().filter(one -> one.way.equals(way)).map(Shut::by).toList();
+        List<Ref> without = factions.major().stream().filter(faction -> factions.traitsOf(faction).stream().anyMatch(traits::contains))
+                .map(catalogue::withKey).sorted(Ref.BY_NAME).toList();
+        bad.reportIfNone("faction with the trait " + way, without.stream());
+        return without;
     }
 
     private Optional<Slots> slots(SlotRow row) {
