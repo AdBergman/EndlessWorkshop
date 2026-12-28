@@ -115,6 +115,21 @@ describe("What a plan gives", () => {
     expect(screen.getByRole("complementary", { name: "Technology inspector" })).toHaveTextContent("Rope");
   });
 
+  it("marks the row that was pressed, also when the first one has the same technology", async () => {
+    const two = technology("Two", {
+      unlocks: ["First", "Second"].map((name) => ({ opens: "build", thing: { kind: "improvement", key: name, name } })),
+    });
+    localStorage.setItem("plans", JSON.stringify([{ id: 1, name: "Mine", faction: lantern, technologies: [two.ref] }]));
+    answers["/api/game/technologies"] = { ...answer, technologies: [...answer.technologies, two] };
+    await openAt(`${plan}&list=improvements`);
+    const [first, second] = screen.getAllByRole("button", { name: "Two" });
+    await click(second);
+    expect(second.closest("tr")).toHaveAttribute("aria-current");
+    expect(first.closest("tr")).not.toHaveAttribute("aria-current");
+    await act(async () => userEvent.keyboard("{Escape}"));
+    expect(second).toHaveFocus();
+  });
+
   it("has the names of the units while their values are missing", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { "/api/game/units": later, ...others } = answers;
@@ -173,14 +188,15 @@ describe("Download CSV", () => {
     await openAt(`${plan}&list=improvements`);
     expect(await download()).toEqual({
       name: "endless-workshop-lantern-guild-improvements.csv",
-      lines: ['"Era","Name","Description Lines","Unique","Cost"', '1,"Soup Kitchen"," -1 Supper eaten; +2 Songs","one in each City","80 Labour"'],
+      lines: ['"Era","Name","Description Lines","Unique","Cost"', '1,"Soup Kitchen"," -1 Supper eaten; +2 Songs","City","80 Labour"'],
     });
     await click(tabs()[2]);
     expect((await download()).lines).toEqual(['"Era","Name","Description Lines"', expect.stringMatching(/^1,"Lamp Post"," \+4 Copper per Level; /)]);
     await click(tabs()[3]);
+    const { damageMin, damageMax } = units.units.find(({ ref }) => ref.name === "Beacon")!.combat!;
     expect((await download()).lines).toEqual([
-      '"Era","Name","Class","Tier","Health","Defense","Damage","Movement","Upkeep"',
-      expect.stringMatching(/^2,"Beacon","[^"]+",\d,\d+,\d+,"\d+–\d+",\d+,\d*$/),
+      '"Era","Name","Class","Tier","Health","Defense","Damage","Movement","Upkeep","Lowest Damage"',
+      expect.stringMatching(new RegExp(`^2,"Beacon","[^"]+","Tier I+",\\d+,\\d+,${damageMax},\\d+,\\d*,${damageMin}$`)),
     ]);
   });
 });

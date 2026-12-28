@@ -8,7 +8,8 @@ const limits: Record<NonNullable<Building["limit"]>, string> = {
   onePerWorld: "one in the whole world",
 };
 
-export const limitInWords = ({ limit }: Building) => limit && limits[limit];
+/** A City has room for only so many Districts, so none is without any limit. */
+export const limitInWords = ({ limit }: Building) => (limit ? limits[limit] : "no limit of its own");
 
 export const oneOf = new Intl.ListFormat("en-GB", { type: "disjunction" });
 

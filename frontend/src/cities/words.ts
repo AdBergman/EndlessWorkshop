@@ -23,8 +23,7 @@ export const eraInWords = (era?: number) => (era ? `Era ${era}` : "No fixed Era"
 /** "Era 2 · Era 1 for the Kin of Sheredyn · one in each City". */
 export function whenAndHowMany(dated: Dated, faction?: MajorFaction): string {
   const { building } = dated;
-  // A City has room for only so many Districts.
-  return [eraInWords(eraOf(dated, faction)), ...otherErasInWords(building, faction), limitInWords(building) ?? "no limit of its own"].join(" · ");
+  return [eraInWords(eraOf(dated, faction)), ...otherErasInWords(building, faction), limitInWords(building)].join(" · ");
 }
 
 const and = new Intl.ListFormat("en-GB");

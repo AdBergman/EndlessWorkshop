@@ -19,7 +19,7 @@ export function OpenedBuilding({ thing, cities, player }: OpenedBuildingProps) {
   return (
     <>
       <ThingLink thing={thing} />
-      <span className="muted"> · {[priceOf(building), limitInWords(building)].filter(Boolean).join(" · ")}</span>
+      <span className="muted"> · {priceOf(building)} · {limitInWords(building)}</span>
       <BuildingLines building={building} district={district} player={player} />
     </>
   );

@@ -1,21 +1,23 @@
 import { isOfUse, isOfUseToo, playerOf } from "@/game/buildings/forPlayer";
-import { limitInWords } from "@/game/buildings/words";
-import type { CitiesAnswer } from "@/game/cityTypes";
+import type { Building, CitiesAnswer } from "@/game/cityTypes";
 import { giftInWords } from "@/game/giftWords";
 import { yieldsIn } from "@/game/helpsWith";
 import { load } from "@/game/load";
 import { plainText } from "@/game/plainText";
 import type { WorkedOut } from "@/game/plan/plan";
+import { firstPriceInWords } from "@/game/price";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
-import type { UnitsAnswer } from "@/game/unitTypes";
-import { damage } from "@/game/unitWords";
+import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import type { CsvValue } from "@/parts/csv";
-import { findBuilding, priceOf } from "./openedBuildings";
+import { findBuilding } from "./openedBuildings";
 import { openedBy, type PlanList } from "./planLists";
 import { kindsOfUnlock } from "./words";
 
-/* The lists of a plan as files. Players have sheets that read them, so their headings and names stay as they are. */
+/*
+ * The lists of a plan as files. Players have sheets that read them, so their names, headings and kinds of value stay as they
+ * are, and what is new gets a column at the end.
+ */
 
 /** The rows of a list, the headings first. What the list needs is loaded already, or on the way. */
 export async function rowsOf(list: PlanList, plan: WorkedOut, faction: MajorFaction | undefined): Promise<CsvValue[][]> {
@@ -27,7 +29,10 @@ export async function rowsOf(list: PlanList, plan: WorkedOut, faction: MajorFact
     case "districts":
       return [["Era", "Name", "Description Lines"], ...(await buildingRows(list, plan, faction)).map((row) => row.slice(0, 3))];
     case "units":
-      return [["Era", "Name", "Class", "Tier", "Health", "Defense", "Damage", "Movement", "Upkeep"], ...(await unitRows(plan))];
+      return [
+        ["Era", "Name", "Class", "Tier", "Health", "Defense", "Damage", "Movement", "Upkeep", "Lowest Damage"],
+        ...(await unitRows(plan)),
+      ];
   }
 }
 
@@ -54,6 +59,15 @@ const unlocksOf = ({ unlocks }: Technology) =>
 
 const giftInOneLine = (gift: Technology["gives"][number]) => Object.values(giftInWords(gift)).join(" ");
 
+/** One word, as these files have always had it. */
+const oncePer: Record<NonNullable<Building["limit"]>, string> = {
+  onePerCity: "City",
+  onePerEmpire: "Empire",
+  onePerSettlement: "City or camp",
+  onePerTerritory: "Territory",
+  onePerWorld: "World",
+};
+
 async function buildingRows(list: "improvements" | "districts", plan: WorkedOut, faction?: MajorFaction): Promise<CsvValue[][]> {
   const cities = await load<CitiesAnswer>("/cities");
   const player = playerOf(faction, cities.districts);
@@ -68,8 +82,15 @@ async function buildingRows(list: "improvements" | "districts", plan: WorkedOut,
       ...building.givesUnits.map(({ unit, amount }) => `${amount} ${unit.name}, once`),
       ...(district?.adjacency.filter((line) => isOfUseToo(line, player)).map(plainText) ?? []),
     ];
-    return [technology.era, thing.name, inOneCell(lines), limitInWords(building), priceOf(building).replaceAll("\u00a0", " ")];
+    const price = inOneCell(building.costs.map(firstPriceInWords)).replaceAll("\u00a0", " ");
+    return [technology.era, thing.name, inOneCell(lines), building.limit && oncePer[building.limit], price];
   });
+}
+
+/** "Tier I" for a first form. The Necrophage begin with their Larvae, so those are "Tier 0". */
+function tierOf({ tier, faction }: Unit): string {
+  const beginsAtNought = faction?.key === "Faction_Necrophage";
+  return `Tier ${["0", "I", "II", "III", "IV", "V"][beginsAtNought ? tier : tier + 1]}`;
 }
 
 async function unitRows(plan: WorkedOut): Promise<CsvValue[][]> {
@@ -81,12 +102,13 @@ async function unitRows(plan: WorkedOut): Promise<CsvValue[][]> {
       technology.era,
       thing.name,
       unit?.unitClass.name,
-      unit && (unit.tier || "Base"),
+      unit && tierOf(unit),
       combat?.health,
       combat?.defense,
-      combat && damage(combat),
+      combat?.damageMax,
       combat?.movement,
       unit?.upkeep ?? undefined,
+      combat?.damageMin,
     ];
   });
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AbilityName } from "@/game/AbilityName";
 import { Answer } from "@/game/Answer";
 import { playerOf } from "@/game/buildings/forPlayer";
@@ -60,6 +60,14 @@ type TableProps<Row extends Opened> = Pick<OpenedTableProps, "list" | "openKey" 
 
 /** Every list begins with the name, the Era and the technology. */
 function Table<Row extends Opened>({ list, rows, columns, of, openKey, onOpen }: TableProps<Row>) {
+  // A technology can open several. The one that was pressed is marked, and gets the keyboard back from the inspector.
+  const [pressed, setPressed] = useState<string>();
+  const ofOpen = rows.filter(({ technology }) => technology.ref.key === openKey);
+  const marked = ofOpen.find(({ thing }) => thing.key === pressed) ?? ofOpen.at(0);
+  const press = ({ thing, technology }: Row) => {
+    setPressed(thing.key);
+    onOpen(technology.ref);
+  };
   const first: Column<Row>[] = [
     {
       id: "name",
@@ -78,12 +86,12 @@ function Table<Row extends Opened>({ list, rows, columns, of, openKey, onOpen }:
       title: "Technology",
       wraps: 120,
       place: "top",
-      cell: ({ technology, isStarting }) => (
+      cell: (row) => (
         <>
-          <button data-opens className={styles.technology} onClick={() => onOpen(technology.ref)}>
-            {technology.ref.name}
+          <button data-opens className={styles.technology} onClick={() => press(row)}>
+            {row.technology.ref.name}
           </button>
-          {isStarting && <small className={styles.of}>you start with it</small>}
+          {row.isStarting && <small className={styles.of}>you start with it</small>}
         </>
       ),
     },
@@ -94,7 +102,7 @@ function Table<Row extends Opened>({ list, rows, columns, of, openKey, onOpen }:
       columns={[...first, ...columns]}
       rows={rows}
       rowKey={({ thing }) => thing.key}
-      openKey={rows.find(({ technology }) => technology.ref.key === openKey)?.thing.key}
+      openKey={marked?.thing.key}
       empty={`Nothing in this plan opens ${list === "districts" ? "a District" : list === "units" ? "a unit" : "an improvement"}.`}
     />
   );
@@ -122,7 +130,7 @@ function Buildings({ list, plan, cities, factions, ...rest }: OpenedTableProps) 
         </div>
       )),
     },
-    { id: "limit", title: "How many", wraps: 90, place: "value", cell: whenKnown((building) => limitInWords(building) ?? "any number") },
+    { id: "limit", title: "How many", wraps: 90, place: "value", cell: whenKnown(limitInWords) },
     { id: "price", title: "Price", wraps: 110, place: "value", cell: whenKnown(({ costs }) => <GrowingPrice costs={costs} />) },
   ];
   return <Table list={list} rows={rows} columns={columns} {...rest} />;
