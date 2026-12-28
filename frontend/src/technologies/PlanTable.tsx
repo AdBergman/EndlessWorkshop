@@ -27,8 +27,9 @@ interface PlanTableProps {
   isChanging: boolean;
 }
 
-/** Moves the keyboard to the first of these that is there and can be used. */
-function focusOn(...ids: string[]) {
+/** Does something, and moves the keyboard to the first of these that is there then and can be used. */
+function act(action: () => void, ...ids: string[]) {
+  flushSync(action);
   const all = ids.map((id) => document.getElementById(id));
   all.find((element) => element && !(element as HTMLButtonElement).disabled)?.focus();
 }
@@ -41,10 +42,6 @@ export function PlanTable({ open, openKey, onOpen, isChanging }: PlanTableProps)
   const { steps, starting } = open;
   const canChange = !onPhone || isChanging;
 
-  const act = (action: () => void, ...focus: string[]) => {
-    flushSync(action);
-    focusOn(...focus);
-  };
   const idOf = (part: string, step: Step | undefined) => `${part}-${step?.planned.key}`;
   /** In front of the one at that index now, or after it when it comes from above. */
   const moveTo = (step: Step, index: number, ...focus: string[]) => {
@@ -212,13 +209,17 @@ function Starting({ technologies, onOpen }: { technologies: Named[]; onOpen: Pla
 /** They never stop anything, but most can be put right with one press. */
 function Warnings({ step, open }: { step: Step; open: OpenPlan }) {
   const { planned, warnings } = step;
+  // The button goes away with its warning.
+  const putRight = (action: () => void) => () => act(action, `name-${planned.key}`);
   return warnings.map((warning) => (
     <div key={warning.kind === "needs" ? warning.other.key : warning.kind} className={styles.warning}>
       {warningInWords(warning, step, open.faction.name)}
       {warning.kind === "needs" && (
-        <button onClick={() => open.put(warning.other, planned.key)}>{warning.isLater ? "Move it before" : "Add it before"}</button>
+        <button onClick={putRight(() => open.put(warning.other, planned.key))}>
+          {warning.isLater ? "Move it before" : "Add it before"}
+        </button>
       )}
-      {warning.kind === "exclusive" && <button onClick={() => open.remove(warning.other)}>Remove {warning.other.name}</button>}
+      {warning.kind === "exclusive" && <button onClick={putRight(() => open.remove(warning.other))}>Remove {warning.other.name}</button>}
     </div>
   ));
 }

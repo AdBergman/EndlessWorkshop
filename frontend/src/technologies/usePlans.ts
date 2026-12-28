@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import type { Named } from "@/game/named";
+import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import { useKept } from "@/parts/useKept";
 import { newPlan, planOf, readPlans, type Plan } from "./keptPlans";
 import { cheapestOrder, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd, type Step } from "./plan";
@@ -133,6 +133,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
         setDone(undefined);
       },
     },
+    /** It is said until the next action. */
     done: done && isOfFaction(done) && isStill(done, plans) ? done : undefined,
     undo: () => {
       if (!done) return;
