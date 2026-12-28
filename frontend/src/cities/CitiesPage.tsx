@@ -36,7 +36,7 @@ import { findResources } from "./resourceList";
 import { ResourcesTable } from "./ResourcesTable";
 import { gridOf } from "./whatStandsBeside";
 import { WithoutRow } from "./WithoutRow";
-import { allOf } from "./words";
+import { allOf, tradingInWords } from "./words";
 import own from "./CitiesPage.module.css";
 
 export default function CitiesPage() {
@@ -166,8 +166,7 @@ function Cities() {
       {answer && view === "districts" && <LevelRule answer={answer} player={player} onOpen={open} />}
       {answer && view === "resources" && (
         <p className={own.rule}>
-          {answer.resourceRules.buying} {answer.resourceRules.selling} The price falls as the stock grows and rises with each one
-          bought.
+          {tradingInWords(answer.resourceRules)} The price falls as the stock grows and rises with each one bought.
         </p>
       )}
       {answer && isGrid && (
@@ -233,6 +232,8 @@ function Cities() {
                 key={shownResource.ref.key}
                 resource={shownResource}
                 answer={answer}
+                // The list of the resources says it above.
+                trading={view === "resources" ? undefined : tradingInWords(answer.resourceRules)}
                 player={player}
                 outsideFilters={!foundResources.found.includes(shownResource)}
                 onOpen={open}

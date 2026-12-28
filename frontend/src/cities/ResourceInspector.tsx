@@ -17,11 +17,13 @@ interface ResourceInspectorProps {
   answer: CitiesAnswer;
   player: Player;
   /** Said when it does not pass them. */
+  /** How the price of the market becomes what a player pays and gets, unless it is said beside the inspector. */
+  trading?: string;
   outsideFilters: boolean;
   onOpen: (thing: Named) => void;
 }
 
-export function ResourceInspector({ resource, answer, player, outsideFilters, onOpen }: ResourceInspectorProps) {
+export function ResourceInspector({ resource, answer, player, trading, outsideFilters, onOpen }: ResourceInspectorProps) {
   const { ref, group, text, marketPrice, booster, extractor, givenBy, usedBy } = resource;
   const { improvements, districts, resourceRules } = answer;
   const buildings = [...improvements, ...districts.map(({ building }) => building)];
@@ -85,9 +87,8 @@ export function ResourceInspector({ resource, answer, player, outsideFilters, on
                 </tbody>
               </table>
             )}
-            {[marketPrice.rule, resourceRules.buying, resourceRules.selling].map(
-              (rule) => rule && <p key={rule} className={styles.rule}>{rule}</p>,
-            )}
+            <p className={styles.rule}>{marketPrice.rule}</p>
+            {trading && <p className={styles.rule}>{trading}</p>}
           </>
         ) : (
           <p className="muted">Price not known</p>

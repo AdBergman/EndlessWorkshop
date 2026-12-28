@@ -1,4 +1,4 @@
-import type { Building } from "@/game/cityTypes";
+import type { Building, CitiesAnswer } from "@/game/cityTypes";
 import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Cost, MajorFaction, Ref } from "@/game/types";
@@ -76,3 +76,9 @@ export function firstPriceInWords(cost: Cost): string {
 
 /** The market has only one price in the answer, and it is in Dust: "37.5 Dust". */
 export const priceInDust = (price: number) => `${price.toLocaleString("en")}\u00a0${nameOfYield("dust")}`;
+
+/** The same for every resource. Undefined when the file does not say it. */
+export const tradingInWords = ({ buying, selling }: CitiesAnswer["resourceRules"]): string | undefined =>
+  buying && selling
+    ? `You pay ${buying} times the Marketplace's price, and get ${selling === 0.5 ? "half of it" : `${selling} times as much`} when you sell.`
+    : undefined;

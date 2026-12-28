@@ -347,7 +347,22 @@ describe("the list of resources", () => {
       "Night Honey−1 Supper eaten · +2 SongsIts Extractor 25 Labour · 2 Lamp OilStarts at 50 Dust",
     ]);
     expect(count()).toBe("2 of 2 resources");
-    expect(screen.getByText(/^You buy at 2 times the price\. You sell at 0\.25 times the price\./)).toBeInTheDocument();
+  });
+
+  it("says once what a player pays and gets on the market", async () => {
+    const [oil, honey] = backendAnswer.resources;
+    answer = {
+      ...backendAnswer,
+      resources: [oil, { ...honey, booster: [gives(20, "dust").effect] }],
+      resourceRules: { ...backendAnswer.resourceRules, buying: 3, selling: 0.5 },
+    };
+    const router = await openAt("/cities?view=resources&open=Resource_Honey");
+    const rule = /You pay 3 times the Marketplace's price, and get half of it when you sell\./;
+    expect(screen.getByText(rule)).toBeInTheDocument();
+    // Beside another list nothing above says it.
+    await act(() => router.navigate("/cities?helps=dust&open=Resource_Honey"));
+    expect(screen.getByText(rule)).toBeInTheDocument();
+    expect(section("Marketplace")).toMatch(rule);
   });
 
   it("counts for a faction only its own units, and says when it cannot tell whose they are", async () => {

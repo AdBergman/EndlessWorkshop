@@ -15,8 +15,10 @@ export interface CitiesAnswer {
   resources: Resource[];
   /** What holds for every resource, in whole sentences. */
   resourceRules: {
-    buying: string | null;
-    selling: string | null;
+    /** A buyer pays the market's price so many times. */
+    buying: number | null;
+    /** A seller gets it so many times. */
+    selling: number | null;
     /** What a Resource Booster costs and how long it lasts. Only for a resource with something in booster. */
     booster: string | null;
   };

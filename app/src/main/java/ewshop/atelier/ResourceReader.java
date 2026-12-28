@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 
 /** Reads the resources that the market has, what digs them up and what is paid with them. */
 final class ResourceReader {
@@ -39,7 +40,7 @@ final class ResourceReader {
             """;
 
     private static final String RULES = """
-            SELECT price.value ->> '$.price' AS name, price.value ->> '$.words' AS words
+            SELECT price.value ->> '$.price' AS name, price.value ->> '$.words' AS words, price.value ->> '$.numbers.times' AS times
             FROM derived_fields rules, json_each(rules.value) price
             WHERE rules.field = 'basePrices' AND words IS NOT NULL
             """;
@@ -49,7 +50,8 @@ final class ResourceReader {
 
     private record Deposit(String resource, String extractor) {}
 
-    private record RuleInWords(String name, String words) {}
+    /** @param times what the market's price is taken by, only for buying and selling */
+    private record Rule(String name, String words, @Nullable BigDecimal times) {}
 
     /** @param slot the game shows them in this order */
     private record Row(String kind, int slot, boolean allowBooster) {}
@@ -72,7 +74,7 @@ final class ResourceReader {
     private final Map<String, Row> resources;
     private final Map<String, Price> prices;
     private final Map<String, Catalogue.Entry> extractors;
-    private final Map<String, String> rules;
+    private final Map<String, Rule> rules;
 
     ResourceReader(Export export, Catalogue catalogue, CostReader costs) {
         export.needs("basePrices");
@@ -85,12 +87,16 @@ final class ResourceReader {
                 .collect(toMap(Catalogue.Entry::path, entry -> entry));
         extractors = export.sql(EXTRACTORS).query(Deposit.class).stream().filter(deposit -> listed.containsKey(deposit.extractor))
                 .collect(toMap(Deposit::resource, deposit -> listed.get(deposit.extractor), (first, _) -> first));
-        rules = export.sql(RULES).query(RuleInWords.class).stream()
-                .collect(toMap(RuleInWords::name, RuleInWords::words, (first, _) -> first));
+        rules = export.sql(RULES).query(Rule.class).stream().collect(toMap(Rule::name, rule -> rule, (first, _) -> first));
     }
 
     ResourceRules rules() {
-        return new ResourceRules(rules.get("marketBuying"), rules.get("marketSelling"), rules.get("resourceBooster"));
+        return new ResourceRules(rule("marketBuying").map(Rule::times).orElse(null), rule("marketSelling").map(Rule::times).orElse(null),
+                rule("resourceBooster").map(Rule::words).orElse(null));
+    }
+
+    private Optional<Rule> rule(String name) {
+        return Optional.ofNullable(rules.get(name));
     }
 
     List<Resource> read(Things things, Units units, List<District> districts, List<Building> improvements) {

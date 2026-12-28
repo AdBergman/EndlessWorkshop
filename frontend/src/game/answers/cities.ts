@@ -1002,8 +1002,8 @@ export const cities: CitiesAnswer = {
     }
   ],
   "resourceRules": {
-    "buying": "You buy at 2 times the price.",
-    "selling": "You sell at 0.25 times the price.",
+    "buying": 2,
+    "selling": 0.25,
     "booster": "A booster costs 4 of its resource and lasts 6 Turns."
   }
 };
