@@ -68,7 +68,7 @@ class HeroesControllerTest {
     @Test
     void aLineOfATraitSaysWhatItGives() {
         assertThat(all("$.traits[?(@.ref.name == 'Warm Home')].effects[*].change.of[*]")).containsExactly("dust");
-        assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].effects[*].change")).isEmpty();
+        assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].effects[*].change.of[*]")).isEmpty();
     }
 
     /** Its tooltip only has the first of them. */

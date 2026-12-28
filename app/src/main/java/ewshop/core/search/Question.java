@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /** What a player typed, as one phrase and word by word. */
 record Question(String phrase, List<Word> words) {
@@ -18,11 +19,11 @@ record Question(String phrase, List<Word> words) {
     /** Nobody types more, and somebody could send a book. */
     private static final int MOST_LETTERS = 100;
     private static final int MOST_WORDS = 8;
-    /** "hp" is not in Ash Pit. */
+    /** So few letters never go on in the next word: "ale" is not A Lens. */
     private static final int MOST_LETTERS_WITHIN_A_WORD = 3;
     /** They ask, and do not say for what. */
     private static final Set<String> SMALL_WORDS = Set.copyOf(Words.of(
-            "vs versus against how do does i get gives to what is are where the a an of for more can").each());
+            "vs versus against how do does i get gives to what is are where the a an of for more can who cant rid my build").each());
 
     /**
      * @param beginning with the space before it
@@ -70,7 +71,11 @@ record Question(String phrase, List<Word> words) {
             return List.of();
         }
         List<T> found = question.orWithoutSmallWords(look);
-        return found.isEmpty() ? question.forgivingSlips(knownWords).orWithoutSmallWords(look) : found;
+        return found.isEmpty() ? askForgivingSlips(typed, knownWords, look) : found;
+    }
+
+    static <T> List<T> askForgivingSlips(String typed, Collection<String> knownWords, Function<Question, List<T>> look) {
+        return of(typed).forgivingSlips(knownWords).orWithoutSmallWords(look);
     }
 
     private <T> List<T> orWithoutSmallWords(Function<Question, List<T>> look) {
@@ -114,14 +119,12 @@ record Question(String phrase, List<Word> words) {
                 .or(() -> matchInLine(entry, Fit.WORDS_IN_A_LINE, words -> wanted.stream().allMatch(word -> word.isIn(words))));
     }
 
-    /** "Lampoil" is Lamp Oil, and "light house" is Lighthouse. */
+    /** "Lampoil" is Lamp Oil, and "light house" is Lighthouse. But "hero" is not in the Road: over a space it has to begin with a word. */
     private boolean isInside(Words name) {
-        String letters = withoutSpaces(phrase);
-        return (letters.length() > MOST_LETTERS_WITHIN_A_WORD ? withoutSpaces(name.text()) : name.text()).contains(letters);
-    }
-
-    private static String withoutSpaces(String words) {
-        return words.replace(" ", "");
+        String letters = phrase.replace(" ", "");
+        List<String> each = name.each();
+        return each.stream().anyMatch(word -> word.contains(letters)) || letters.length() > MOST_LETTERS_WITHIN_A_WORD
+                && IntStream.range(0, each.size()).anyMatch(first -> String.join("", each.subList(first, each.size())).startsWith(letters));
     }
 
     private Fit fitOf(Words name) {

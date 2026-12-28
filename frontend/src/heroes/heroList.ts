@@ -8,7 +8,7 @@ import { lineInWords, startsWith, waysInWords } from "./words";
 /** A hero with what the answer says about its parts elsewhere. */
 export interface KnownHero extends Hero {
   councilor?: CouncilorEffect;
-  /** What its traits say besides the attributes, which have columns of their own. What a Haven gives stands first. */
+  /** Its traits, with only the lines that say more than the attributes do. What a Haven gives stands first. */
   tellingTraits: HeroTrait[];
   /** The place of its kind of Councilor among all kinds. */
   councilorPlace: number;

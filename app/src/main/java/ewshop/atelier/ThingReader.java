@@ -3,6 +3,8 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.EffectLine;
+import ewshop.core.EffectLine.Change;
+import ewshop.core.EffectLine.How;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
@@ -32,7 +34,7 @@ final class ThingReader {
     private final BadRecords bad;
     private final Levels levels;
     private final Map<String, TargetText> targets;
-    private final Map<String, String> sentences;
+    private final Map<String, EffectLine> sentences;
     private final StatusNames statuses;
 
     ThingReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, EffectReader effects, Levels levels) {
@@ -43,7 +45,9 @@ final class ThingReader {
         this.levels = levels;
         bad = export.bad();
         targets = export.field("targetText", TargetText.class);
-        sentences = export.sql(SENTENCES).query(Sentence.class).stream().collect(toMap(Sentence::trait, Sentence::text, (first, _) -> first));
+        sentences = export.sql(SENTENCES).query(Sentence.class).stream().flatMap(one -> texts.read(one.text).stream()
+                .map(text -> Map.entry(one.trait, new EffectLine(text, false, Optional.empty(), false, lossIn(one.text)))))
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
         statuses = new StatusNames(export, catalogue);
         bad.reportIfNone("sentence about what a trait does to a Hero", sentences.values().stream());
     }
@@ -56,12 +60,13 @@ final class ThingReader {
     private Thing thing(Catalogue.Entry entry) {
         return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), textOf(entry), texts.read(entry.lore()),
                 Stream.concat(statuses.linkedIn(entry.path(), effects.of(entry.path(), entry.ref().kind())).stream(),
-                        sentenceOf(entry).stream()).toList(),
+                        Stream.ofNullable(sentences.get(entry.path()))).toList(),
                 effects.never(entry.path()));
     }
 
-    private Optional<EffectLine> sentenceOf(Catalogue.Entry trait) {
-        return texts.read(sentences.get(trait.path())).map(text -> new EffectLine(text, false, Optional.empty()));
+    /** What nobody can have any more is a loss, though it is no yield. */
+    private static Optional<Change> lossIn(String sentence) {
+        return sentence.contains(" cannot ") ? Optional.of(new Change(How.TAKES, List.of())) : Optional.empty();
     }
 
     /** What a deed or a victory asks for has a hole in the game's text. The export has filled it where the number is the same in every game. */

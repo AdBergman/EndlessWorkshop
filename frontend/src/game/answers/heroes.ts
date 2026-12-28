@@ -306,7 +306,11 @@ export const heroes: HeroesAnswer = {
             {
               "text": " and cannot have a Pillow."
             }
-          ]
+          ],
+          "change": {
+            "how": "takes",
+            "of": [ ]
+          }
         }
       ],
       "counted": true

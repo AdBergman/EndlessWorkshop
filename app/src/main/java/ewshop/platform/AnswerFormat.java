@@ -15,6 +15,7 @@ import ewshop.core.Item;
 import ewshop.core.Piece;
 import ewshop.core.Source;
 import ewshop.core.Yield;
+import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Status;
 import ewshop.core.quest.Amount;
@@ -27,6 +28,7 @@ import ewshop.core.quest.Quest;
 import ewshop.core.quest.QuestRow;
 import ewshop.core.quest.QuestStory.Step;
 import ewshop.core.quest.Task;
+import ewshop.core.search.Search;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
@@ -91,9 +93,11 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Outcome.OnlyIf.class, OnlyWhenTrue.class)
                 .addMixIn(Page.InTheSameGame.class, OnlyWhenTrue.class)
                 .addMixIn(Outcomes.class, WithoutUnsaid.class)
+                .addMixIn(Search.Hit.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Cause.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Brought.class, OnlyWhenTrue.class)
+                .addMixIn(EffectRow.class, OnlyWhenTrue.class)
                 .addMixIn(Status.class, OnlyWhenTrue.class);
     }
 
@@ -121,6 +125,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean canBeSkipped();
         @JsonInclude(Include.NON_DEFAULT) boolean atOnce();
         @JsonInclude(Include.NON_DEFAULT) boolean last();
+        @JsonInclude(Include.NON_DEFAULT) boolean negative();
         @JsonInclude(Include.NON_DEFAULT) boolean percent();
         @JsonInclude(Include.NON_DEFAULT) boolean lastHolds();
         @JsonInclude(Include.NON_DEFAULT) boolean oneOf();

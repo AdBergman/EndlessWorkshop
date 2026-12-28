@@ -32,7 +32,11 @@ import java.util.stream.Stream;
 /** Puts together what the Codex says about a thing: what the thing says itself, and what all others have to do with it. */
 final class EntryWriter {
     /** Of these a player asks where they come from, so the entry also says it when nothing gives them. */
-    private static final Set<Kind> COMES_FROM_SOMEWHERE = EnumSet.of(Kind.ABILITY, Kind.NOTABLE, Kind.STATUS, Kind.TRAIT);
+    private static final Set<Kind> COMES_FROM_SOMEWHERE = EnumSet.of(Kind.ABILITY, Kind.COST_MODIFIER, Kind.NOTABLE, Kind.STATUS,
+            Kind.TRAIT);
+
+    /** Where one of these brings something, a player asks who has that one. */
+    private static final Set<Kind> HELD = EnumSet.of(Kind.ABILITY, Kind.TRAIT);
 
     /** They have a page, and it says who has them, what gives them and what they give. */
     private static final Set<Kind> WITH_A_PAGE = EnumSet.of(Kind.DISTRICT, Kind.EQUIPMENT, Kind.EXTRACTOR, Kind.HERO, Kind.HERO_SKILL,
@@ -137,8 +141,9 @@ final class EntryWriter {
     }
 
     private Cause cause(Relation one) {
-        List<Ref> who = one.by().kind() == Kind.ABILITY ? by(about.getOrDefault(one.by(), List.of()), Way.HAS) : List.of();
-        return new Cause(one.by(), one.answer(), one.stance(), one.when(), some(one.reaches()), one.lasts(), one.turns(), one.notAlways(), some(who));
+        List<Ref> who = HELD.contains(one.by().kind()) ? by(about.getOrDefault(one.by(), List.of()), Way.HAS) : List.of();
+        return new Cause(one.by(), one.answer(), one.stance(), one.when(), some(one.reaches()), one.lasts(), one.turns(), one.forGood(),
+                one.notAlways(), some(who));
     }
 
     /** Without what asks for it: a trait that opens a District is what the District needs. */

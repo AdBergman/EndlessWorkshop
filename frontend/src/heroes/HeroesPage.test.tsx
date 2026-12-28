@@ -108,7 +108,7 @@ describe("the heroes", () => {
     // Bold is more than most heroes have, and what most have is only a number.
     const cells = within(button("Wick").closest("tr")!);
     expect([cells.getByText("6"), cells.getAllByText("4")[0], cells.getByText("2")].map((one) => one.tagName)).toEqual(["STRONG", "TD", "SPAN"]);
-    // What an attribute gets from a trait stands in its number.
+    // What an attribute gets from a trait stands in its number. What the trait takes does not.
     expect(rowOf("Ember").cells[2]).toBe("Haven: +2 Copper per Hero Level · This Hero is Drowsy and cannot have a Pillow.");
   });
 

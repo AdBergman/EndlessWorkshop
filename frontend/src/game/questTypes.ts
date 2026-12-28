@@ -301,11 +301,11 @@ export interface TalkPage {
   insteadOf: number[];
 }
 
-/** `leader` is the player's own, and `otherLeader` leads another empire. */
+/** `leader` is the one whom the player plays, and `advisor` speaks to the player for the own faction. */
 export type SpeakerRole =
   | "narrator"
   | "leader"
-  | "otherLeader"
+  | "advisor"
   | "minorFaction"
   | "hero"
   | "startingHero"

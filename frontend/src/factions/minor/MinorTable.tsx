@@ -58,7 +58,7 @@ export function MinorTable({ answer: { minor, tempers, major, winningOver, sameF
               <tr key={ref.key}>
                 <th scope="row">
                   <strong>
-                    <Link to={addressOf(ref) ?? ""}>{ref.name}</Link>
+                    <Link to={addressOf(ref)}>{ref.name}</Link>
                   </strong>
                 </th>
                 <td data-label="Protectorate">

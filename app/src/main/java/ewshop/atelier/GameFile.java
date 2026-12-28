@@ -97,7 +97,7 @@ public final class GameFile {
                 winningOver, new TreatyReader(export, catalogue, factions, effects).read(things), winning.with(quests), quests,
                 new CodexReader(export, catalogue, actives, traits).read(), new StatusWordsReader(export, catalogue, effects).read(),
                 new ApprovalReader(export, catalogue, texts, factions, yields).read(things, quests), factions.noUseFor(),
-                new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
+                new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all()).withOwnersAndReach();
     }
 
     private static GameVersion version(Export export) {

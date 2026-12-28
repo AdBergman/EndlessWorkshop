@@ -1,6 +1,7 @@
 package ewshop.core.codex;
 
 import ewshop.core.GameData;
+import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Treaty;
 import ewshop.core.codex.Relation.Way;
@@ -19,14 +20,14 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /** What quests, events, stances and treaties have to do with other things. Their own pages say it too, from their side. */
-final class Consequences {
+public final class Consequences {
     private static final Set<Sort> GIVES = EnumSet.of(Sort.HERO_TRAIT, Sort.NOTABLE_JOINS, Sort.POPULATION, Sort.STATUS, Sort.TRAIT,
             Sort.UNIT_ABILITY, Sort.UNLOCK);
     private static final Set<Sort> TAKES_AWAY = EnumSet.of(Sort.STATUS_ENDS, Sort.UNIT_ABILITY_ENDS);
 
     private Consequences() {}
 
-    static Stream<Relation> of(GameData game) {
+    public static Stream<Relation> of(GameData game) {
         return Stream.of(game.quests().quests().stream().filter(Quest::reachable).flatMap(Consequences::of),
                 game.quests().events().stream().flatMap(Consequences::of), game.majorFactions().stream().flatMap(Consequences::of),
                 game.treaties().all().stream().flatMap(Consequences::of)).flatMap(all -> all);
@@ -46,7 +47,7 @@ final class Consequences {
     }
 
     private static Relation maybe(Relation one) {
-        return Relation.start(one.of(), one.way(), one.by()).answer(one.answer()).turns(one.turns()).notAlways(true).build();
+        return one.toBuilder().notAlways(true).build();
     }
 
     private static Stream<Relation> of(Event event) {
@@ -56,7 +57,7 @@ final class Consequences {
     private static Stream<Relation> of(Outcomes outcomes, Ref by, Optional<String> answer, boolean notAlways) {
         return Stream.of(outcomes.shown(), outcomes.notShown(), outcomes.unsaid()).flatMap(List::stream)
                 .flatMap(one -> wayOf(one).stream().flatMap(way -> one.things().stream().map(thing -> Relation.start(thing, way, by).answer(answer)
-                        .turns(one.turns()).notAlways(notAlways || one.oneOf() || one.onlyIf().isPresent()).build())));
+                        .turns(one.turns()).forGood(one.forGood()).notAlways(notAlways || one.oneOf() || one.onlyIf().isPresent()).build())));
     }
 
     private static Optional<Way> wayOf(Outcome outcome) {
@@ -76,6 +77,13 @@ final class Consequences {
 
     private static Stream<Relation> of(Treaty treaty) {
         return Stream.of(treaty.conditions(), treaty.instead()).flatMap(List::stream).filter(condition -> !condition.mustNot())
-                .flatMap(condition -> condition.thing().stream()).map(thing -> Relation.of(thing, Way.NEEDS, treaty.ref()));
+                .flatMap(condition -> condition.thing().stream().flatMap(thing -> Stream.concat(
+                        Stream.of(Relation.of(thing, Way.NEEDS, treaty.ref())),
+                        giversOf(condition).map(giver -> Relation.of(thing, Way.GIVES, giver)))));
+    }
+
+    /** What a quest gives stands with the quest already, and there with its answer. */
+    private static Stream<Ref> giversOf(Treaty.Condition condition) {
+        return condition.givenBy().stream().map(Treaty.Giver::ref).filter(giver -> giver.kind() != Kind.QUEST);
     }
 }
