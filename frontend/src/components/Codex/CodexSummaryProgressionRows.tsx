@@ -9,7 +9,6 @@ import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRend
 import type { CodexEntry } from "@/types/dataTypes";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import type {
-    DiplomacyArchiveMetadataItem,
     QuestArchiveLink,
     TechArchiveMetadataItem,
 } from "./CodexSummaryDetailViewModel";
@@ -112,72 +111,6 @@ export function QuestArchiveRow({
                 </div>
             ) : null}
         </div>
-    );
-}
-
-type DiplomacyArchiveRowProps = ProgressionRowProps & {
-    diplomacyArchiveMetadata: DiplomacyArchiveMetadataItem[];
-    diplomacyArchiveSignalLines: string[];
-    preview: string;
-};
-
-export function DiplomacyArchiveRow({
-    diplomacyArchiveMetadata,
-    diplomacyArchiveSignalLines,
-    entry,
-    onSelectEntry,
-    preview,
-}: DiplomacyArchiveRowProps) {
-    return (
-        <button
-            key={entry.entryKey}
-            type="button"
-            className="codex-summaryList__item codex-summaryList__item--diplomacyArchive"
-            onClick={() => onSelectEntry(entry)}
-        >
-            <span className="codex-summaryList__titleLine">
-                <span className="codex-summaryList__titleIdentity">
-                    <span className="codex-summaryList__name">
-                        {renderCodexLabel(getCodexEntryLabel(entry))}
-                    </span>
-                </span>
-                {diplomacyArchiveMetadata.length > 0 ? (
-                    <span
-                        className="codex-summaryList__metadata codex-summaryList__metadata--diplomacy"
-                        aria-label="Treaty metadata"
-                    >
-                        {diplomacyArchiveMetadata.map((item) => (
-                            <span
-                                key={`${item.key}-${item.value}`}
-                                className="codex-summaryList__metadataText"
-                            >
-                                {item.value}
-                            </span>
-                        ))}
-                    </span>
-                ) : null}
-            </span>
-            <span className="codex-summaryList__description">
-                {preview
-                    ? renderDescriptionLine(formatCodexMajorFactionText(preview))
-                    : "No public description has been added for this entry yet."}
-            </span>
-            {diplomacyArchiveSignalLines.length > 0 ? (
-                <span
-                    className="codex-summaryList__diplomacySignals"
-                    aria-label="Treaty effect signals"
-                >
-                    {diplomacyArchiveSignalLines.map((line, index) => (
-                        <span
-                            className="codex-summaryList__diplomacySignal"
-                            key={`${entry.entryKey}-diplomacy-signal-${index}`}
-                        >
-                            {renderDescriptionLine(formatCodexMajorFactionText(line))}
-                        </span>
-                    ))}
-                </span>
-            ) : null}
-        </button>
     );
 }
 

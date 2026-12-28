@@ -186,7 +186,6 @@
 .codex-search__input:focus-visible,
 .codex-kindFilter__chip:focus-visible,
 .codex-resultRow:focus-visible,
-.codex-factionPackage__item:focus-visible,
 .codex-related__chip:focus-visible,
 .codex-summaryList__item:focus-visible {
     outline: none;
@@ -255,7 +254,6 @@
 }
 
 .codex-kindFilter__chip:hover,
-.codex-factionPackage__item:hover,
 .codex-related__chip:hover {
     border-color: rgba(199, 189, 171, 0.16);
     background: rgba(255, 255, 255, 0.022);

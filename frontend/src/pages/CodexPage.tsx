@@ -25,11 +25,6 @@ import {
     type ActionArchiveType,
 } from "@/lib/codex/codexActionArchiveFilters";
 import {
-    buildDiplomacyCategoryFilterOptions,
-    filterDiplomacyEntriesByCategory,
-    type DiplomacyArchiveCategory,
-} from "@/lib/codex/codexDiplomacyArchiveFilters";
-import {
     buildAbilityArchiveFilterOptions,
     entryMatchesAbilityArchiveFilters,
     getAbilityArchiveFactFilterConfig,
@@ -184,7 +179,6 @@ export default function CodexPage() {
     const [query, setQuery] = useState("");
     const [selectionIntent, setSelectionIntent] = useState<SelectionIntent>("passive");
     const [activeActionType, setActiveActionType] = useState<ActionArchiveType | null>(null);
-    const [activeDiplomacyCategory, setActiveDiplomacyCategory] = useState<DiplomacyArchiveCategory | null>(null);
     const [activeFactFilters, setActiveFactFilters] = useState<ActiveCodexFactFilters>({});
     const [activeUnitFilters, setActiveUnitFilters] = useState<ActiveUnitArchiveFilters>(
         EMPTY_UNIT_ARCHIVE_FILTERS
@@ -384,7 +378,6 @@ export default function CodexPage() {
     const categoryMode = getCodexCategoryMode(activeKind);
     const isActionArchiveMode = categoryMode === "actionArchive";
     const isAbilityCatalogMode = categoryMode === "abilityArchive";
-    const isDiplomacyArchiveMode = categoryMode === "diplomacyArchive";
     const isPopulationArchiveMode = categoryMode === "populationArchive";
     const isQuestArchiveMode = categoryMode === "questArchive";
     const isStatusArchiveMode = categoryMode === "statusArchive";
@@ -414,21 +407,6 @@ export default function CodexPage() {
                 : []
         ),
         [isActionArchiveMode, searchFilteredEntries]
-    );
-
-    useEffect(() => {
-        if (isDiplomacyArchiveMode) return;
-
-        setActiveDiplomacyCategory((current) => current ? null : current);
-    }, [isDiplomacyArchiveMode]);
-
-    const diplomacyCategoryOptions = useMemo(
-        () => (
-            isDiplomacyArchiveMode
-                ? buildDiplomacyCategoryFilterOptions(searchFilteredEntries)
-                : []
-        ),
-        [isDiplomacyArchiveMode, searchFilteredEntries]
     );
 
     const factFilterOptions = useMemo(
@@ -556,10 +534,6 @@ export default function CodexPage() {
                 return filterActionEntriesByType(searchFilteredEntries, activeActionType);
             }
 
-            if (isDiplomacyArchiveMode) {
-                return filterDiplomacyEntriesByCategory(searchFilteredEntries, activeDiplomacyCategory);
-            }
-
             if (isAbilityCatalogMode) {
                 if (Object.keys(activeFactFilters).length === 0) {
                     return searchFilteredEntries;
@@ -610,7 +584,6 @@ export default function CodexPage() {
         },
         [
             activeActionType,
-            activeDiplomacyCategory,
             activeFactFilters,
             activePopulationType,
             activeQuestCategory,
@@ -622,7 +595,6 @@ export default function CodexPage() {
             factFilterConfig,
             isActionArchiveMode,
             isAbilityCatalogMode,
-            isDiplomacyArchiveMode,
             isPopulationArchiveMode,
             isQuestArchiveMode,
             isStatusArchiveMode,
@@ -1040,16 +1012,6 @@ export default function CodexPage() {
         returnFiltersToArchive(isActionArchiveMode);
     }, [isActionArchiveMode, returnFiltersToArchive]);
 
-    const clearDiplomacyCategory = useCallback(() => {
-        setActiveDiplomacyCategory(null);
-        returnFiltersToArchive(isDiplomacyArchiveMode);
-    }, [isDiplomacyArchiveMode, returnFiltersToArchive]);
-
-    const toggleDiplomacyCategory = useCallback((category: DiplomacyArchiveCategory) => {
-        setActiveDiplomacyCategory((current) => current === category ? null : category);
-        returnFiltersToArchive(isDiplomacyArchiveMode);
-    }, [isDiplomacyArchiveMode, returnFiltersToArchive]);
-
     const clearFactFilters = useCallback(() => {
         setActiveFactFilters({});
         returnFiltersToArchive(isAbilityCatalogMode);
@@ -1186,8 +1148,6 @@ export default function CodexPage() {
                     } ${
                         isAbilityCatalogMode ? "codex-workspace--abilityCatalog" : ""
                     } ${
-                        isDiplomacyArchiveMode ? "codex-workspace--diplomacyArchive" : ""
-                    } ${
                         isUnitArchiveMode ? "codex-workspace--unitArchive" : ""
                     } ${
                         isPopulationArchiveMode ? "codex-workspace--populationArchive" : ""
@@ -1211,9 +1171,6 @@ export default function CodexPage() {
                         activeUnitFilters={activeUnitFilters}
                         activeKind={activeKind}
                         activeKindLabel={activeKindLabel}
-                        diplomacyCategoryFilter={activeDiplomacyCategory}
-                        diplomacyCategoryOptions={diplomacyCategoryOptions}
-                        diplomacyTotalCount={isDiplomacyArchiveMode ? searchFilteredEntries.length : filteredEntries.length}
                         displayEntries={displayEntries}
                         error={routeEntriesError}
                         filteredEntryCount={filteredEntries.length}
@@ -1223,7 +1180,6 @@ export default function CodexPage() {
                         populationTotalCount={isPopulationArchiveMode ? searchFilteredEntries.length : filteredEntries.length}
                         isActionArchiveMode={isActionArchiveMode}
                         isAbilityCatalogMode={isAbilityCatalogMode}
-                        isDiplomacyArchiveMode={isDiplomacyArchiveMode}
                         isPopulationArchiveMode={isPopulationArchiveMode}
                         isQuestArchiveMode={isQuestArchiveMode}
                         isStatusArchiveMode={isStatusArchiveMode}
@@ -1244,7 +1200,6 @@ export default function CodexPage() {
                         traitTypeOptions={traitTypeOptions}
                         unitFilterGroups={unitFilterGroups}
                         onClearActionType={clearActionType}
-                        onClearDiplomacyCategory={clearDiplomacyCategory}
                         onClearFactFilters={clearFactFilters}
                         onClearUnitFilters={clearUnitFilters}
                         onClearPopulationType={clearPopulationType}
@@ -1254,7 +1209,6 @@ export default function CodexPage() {
                         onClearTraitType={clearTraitType}
                         onSelectEntry={(entry) => selectEntry(entry)}
                         onToggleActionType={toggleActionType}
-                        onToggleDiplomacyCategory={toggleDiplomacyCategory}
                         onToggleUnitFilter={toggleUnitFilter}
                         onTogglePopulationType={togglePopulationType}
                         onToggleQuestCategory={toggleQuestCategory}

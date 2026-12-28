@@ -363,8 +363,6 @@ describe("CodexPage hidden and promoted data categories", () => {
             "Actions",
             "Councilor Effects",
             "Partner Effects",
-            "Factions",
-            "Diplomacy",
             "Statuses",
             "Victory Conditions",
             "Victory Paths",
