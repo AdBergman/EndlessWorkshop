@@ -261,8 +261,8 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Lantern.json';
 
 UPDATE derived_fields SET value = json_patch(value, '{"choices": [
-    {"buttons": [{"key": "%Sit"}], "steps": [{"next": "Story_Lantern_3"}]},
-    {"buttons": [{"key": "%Feed"}], "steps": [{}]}]}')
+    {"buttons": [{"key": "%Feed"}], "steps": [{}]},
+    {"buttons": [{"key": "%Sit"}], "steps": [{"next": "Story_Lantern_3"}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Lantern_2.json';
 
 -- Nobody can fail here, although the file says what would come then. The Reed Folk and all others get the same Copper, and one trait has no name.

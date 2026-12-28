@@ -1,5 +1,7 @@
 package ewshop.atelier;
 
+import static java.util.Comparator.comparingInt;
+
 import ewshop.atelier.QuestFlows.Quest;
 import ewshop.core.Ref;
 import ewshop.core.quest.Place;
@@ -90,7 +92,7 @@ final class QuestRoads {
                 Quest parting = quest;
                 Stream<Road> goOn = next.stream().map(other -> new Road(answersTo(parting, other), road(other, meeting, known, walked)));
                 Stream<Road> stop = ends.isEmpty() ? Stream.empty() : Stream.of(new Road(words(parting, ends.stream()), List.of()));
-                nodes.add(new Node(quest, false, Stream.concat(goOn, stop).toList()));
+                nodes.add(new Node(quest, false, inTheOrderOfTheAnswers(quest, Stream.concat(goOn, stop))));
             }
             quest = meeting;
         }
@@ -117,6 +119,11 @@ final class QuestRoads {
             return Stream.concat(Stream.of(first), surely(first, walked).stream()).toList();
         }).toList();
         return roads.getFirst().stream().filter(one -> roads.stream().allMatch(road -> road.contains(one))).toList();
+    }
+
+    private List<Road> inTheOrderOfTheAnswers(Quest quest, Stream<Road> roads) {
+        List<String> answers = words(quest, quest.answers());
+        return roads.sorted(comparingInt(road -> road.after.stream().mapToInt(answers::indexOf).min().orElse(answers.size()))).toList();
     }
 
     private List<String> answersTo(Quest quest, Quest next) {
