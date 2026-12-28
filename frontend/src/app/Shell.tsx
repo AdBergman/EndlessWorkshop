@@ -4,7 +4,7 @@ import { useMyGame } from "@/game/myGame";
 import { SearchDialog } from "@/search/SearchDialog";
 import { MyGame } from "./MyGame";
 import { morePages, openingOf, sectionAt, sections } from "./sections";
-import { usePopup } from "./usePopup";
+import { closePopup, usePopup } from "./usePopup";
 import styles from "./Shell.module.css";
 
 /** Header, navigation and footer around every page. */
@@ -86,26 +86,30 @@ export function Header() {
 const textFields = "input:not([type=checkbox], [type=radio]), select, textarea, [contenteditable]";
 
 function SearchButton() {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const open = () => {
+    closePopup();
+    setOpen(true);
+  };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
       if ((event.target as Element).closest?.(textFields)) return;
       if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      setOpen(true);
+      open();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
   return (
     <>
-      <button className={styles.search} aria-label="Search all sections" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button className={styles.search} aria-label="Search all sections" aria-haspopup="dialog" onClick={open}>
         <Icon path="M17 17l5 5M10 3a7 7 0 1 0 .01 0" />
         <span>Search</span>
         <kbd>/</kbd>
       </button>
-      {open && <SearchDialog onClose={() => setOpen(false)} />}
+      {isOpen && <SearchDialog onClose={() => setOpen(false)} />}
     </>
   );
 }

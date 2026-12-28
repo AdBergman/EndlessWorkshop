@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
+/** What is open at the moment. */
+let closeOpen: (() => void) | undefined;
+
+/** Only one thing is open at a time, so whatever opens calls this first. */
+export const closePopup = () => closeOpen?.();
+
 /** Something that opens under a button and stays until the button, Escape or a press outside it. */
 export function usePopup() {
   const button = useRef<HTMLButtonElement>(null);
@@ -18,18 +24,25 @@ export function usePopup() {
       if (!isInside) close();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // A dialog over it goes first.
+      if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
       // One press closes one thing: the inspector of the page listens too.
       event.stopPropagation();
       close();
     };
+    closeOpen = close;
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey, true);
     return () => {
+      closeOpen = undefined;
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey, true);
     };
   }, [isOpen]);
 
-  return { button, popup, isOpen, close, toggle: () => (isOpen ? close() : setOpen(true)) };
+  const toggle = () => {
+    closePopup();
+    setOpen(!isOpen);
+  };
+  return { button, popup, isOpen, close, toggle };
 }

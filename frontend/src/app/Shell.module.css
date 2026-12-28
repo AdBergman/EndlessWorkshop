@@ -4,7 +4,6 @@
   z-index: 5;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
   height: var(--header-height);
   padding-inline: 3vw;
@@ -12,9 +11,9 @@
   background: #0b131e;
 }
 
-/* Old pages have sticky parts of their own. */
-.header:has(+ :global(.app)) {
-  position: relative;
+/* Old pages lay some of their parts over everything up to 50. */
+.header:has(~ :global(.app)) {
+  z-index: 51;
 }
 
 .brand {
@@ -48,6 +47,7 @@
   align-items: center;
   gap: clamp(12px, 1.7vw, 34px);
   height: 100%;
+  margin-left: 3vw;
 }
 
 .sections a,
@@ -141,6 +141,7 @@
 
   .sections {
     gap: 15px;
+    margin-left: 2vw;
   }
 
   .sections .icon,
@@ -165,10 +166,6 @@
     color: var(--gold);
   }
 
-  .search {
-    margin-left: auto;
-  }
-
   .search kbd {
     display: none;
   }
@@ -178,6 +175,7 @@
     inset: 100% 0 auto;
     display: none;
     height: auto;
+    margin: 0;
     padding: 12px 4vw;
     background: #0d1926;
     box-shadow: 0 12px 24px #0009;

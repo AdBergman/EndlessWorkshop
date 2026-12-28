@@ -1,5 +1,7 @@
+/* Beside Search at every width. The sections stay where they are when it grows. */
 .myGame {
   position: relative;
+  margin-left: auto;
   min-width: 0;
 }
 
@@ -84,13 +86,6 @@
 .panel > :global(.quiet) {
   justify-self: center;
   padding: 6px 14px;
-}
-
-@media (max-width: 1050px) {
-  .panel {
-    right: auto;
-    left: 0;
-  }
 }
 
 /* On a phone as wide as the window, under the header. */
