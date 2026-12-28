@@ -24,6 +24,13 @@
   padding: 7px;
 }
 
+/* It can be long, "84 of 212 units, 29 with no fixed Era", and the table must not move when it is. */
+@media (min-width: 851px) and (max-width: 1220px) {
+  .count {
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 850px) {
   .more select {
     flex: 1 0 46%;

@@ -226,7 +226,7 @@
     flex-wrap: wrap;
     align-items: center;
     row-gap: 3px;
-    padding: 7px 8px;
+    padding: 7px min(8px, 5vw - 11px);
     border-bottom: 1px solid #23303e;
     background: var(--row);
   }
@@ -276,7 +276,11 @@
   }
 
   .box tbody .value {
-    font-size: clamp(13px, 3.6vw, 14px);
+    font-size: min(14px, 3.6vw);
+  }
+
+  .box .value :global(.muted) {
+    font-size: min(12px, 3.4vw);
   }
 
   .box .value:not(.wraps, .unknown) {
@@ -297,7 +301,8 @@
   .box thead button,
   .box thead th {
     padding-block: 4px;
-    font-size: clamp(11px, 3.1vw, 12px);
+    /* Below 360 pixels the words get smaller with the window. */
+    font-size: min(12px, 3.1vw);
   }
 
   .box thead th:has(button) {

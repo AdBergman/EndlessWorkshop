@@ -14,7 +14,7 @@
 .search {
   position: relative;
   flex: 1;
-  min-width: 215px;
+  min-width: 150px;
   max-width: 420px;
 }
 
@@ -29,6 +29,17 @@
   left: 11px;
   width: 18px;
   color: var(--muted);
+}
+
+/* All of it, and "My game" with it, on one line. */
+@media (min-width: 851px) and (max-width: 1000px) {
+  .toolbar select {
+    width: 125px;
+  }
+
+  .search {
+    min-width: 120px;
+  }
 }
 
 @media (max-width: 850px) {
