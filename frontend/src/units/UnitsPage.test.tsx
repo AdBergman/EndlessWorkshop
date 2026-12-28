@@ -353,6 +353,8 @@ describe("the units page", () => {
     ["/units?unit=sprout&origin=pruner", "?open=Sprout_2"],
     ["/units?unit=sprout", "?q=sprout"],
     ["/units?faction=reed", "?faction=Faction_Reed"],
+    ["/units?faction=alternatenecrophage", "?faction=Faction_AlternateNecrophage"],
+    ["/units?faction=faction_alternatenecrophage&tier=1", "?faction=Faction_AlternateNecrophage&tier=1"],
     ["/units?faction=Faction_Reed&tier=0", "?faction=Faction_Reed&tier=0"],
     ["/units?faction=millers", ""],
   ])("still understands the old address %s", async (old, now) => {

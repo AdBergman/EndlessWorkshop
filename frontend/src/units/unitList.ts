@@ -119,11 +119,12 @@ export function fromOldAddress(params: URLSearchParams, units: Unit[]): AddressC
   return isNew ? undefined : { ...old, faction: units.find((unit) => isCalled(unit.faction, faction))?.faction?.key };
 }
 
-/** Old addresses say "kin" for Kin of Sheredyn. */
+/** Old addresses say "kin" for Kin of Sheredyn, and some the word in the key, which can be a quite different one. */
 function isCalled(faction: Ref | undefined, oldName: string): boolean {
   if (!oldName) return true;
-  const name = plain(faction?.name ?? "");
-  return name !== "" && (name.includes(plain(oldName)) || plain(oldName).includes(name));
+  if (!faction) return false;
+  const [called, name, key] = [oldName, faction.name, faction.key].map(plain);
+  return name.includes(called) || called.includes(name) || [called, `faction${called}`, `minorfaction${called}`].includes(key);
 }
 
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
