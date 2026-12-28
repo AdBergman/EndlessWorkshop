@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { units as backendAnswer } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
-import type { Kind, Ref, Unit, UnitsAnswer } from "@/game/types";
+import type { Kind, Ref } from "@/game/types";
+import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import UnitsPage from "./UnitsPage";
 
 const ref = (kind: Kind, name: string, key = name): Ref => ({ kind, key, name });

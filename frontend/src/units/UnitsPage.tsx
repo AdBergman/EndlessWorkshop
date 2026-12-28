@@ -1,19 +1,24 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import { readEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
-import type { Ref, Unit, UnitsAnswer } from "@/game/types";
+import type { Ref } from "@/game/types";
+import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import art from "@/parts/art/units.webp";
 import smallArt from "@/parts/art/units-small.webp";
 import { Banner } from "@/parts/Banner";
+import { Chips } from "@/parts/Chips";
 import { DataTable } from "@/parts/DataTable";
 import { Inspector } from "@/parts/Inspector";
+import { PickedBar } from "@/parts/PickedBar";
 import { sorted } from "@/parts/sorted";
+import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
+import { usePanel } from "@/parts/usePanel";
 import { unitColumns, type RosterTab } from "./columns";
 import { EvolutionPaths } from "./EvolutionPaths";
 import { withPaths } from "./paths";
@@ -21,7 +26,6 @@ import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
 import { UnitInspector } from "./UnitInspector";
 import { fromOldAddress, matchingUnits, noFilters, pathFactions } from "./unitList";
-import styles from "./UnitsPage.module.css";
 
 const mostCompared = 4;
 
@@ -48,12 +52,8 @@ function Units({ compact, setCompact }: UnitsProps) {
   const answer = useAnswer<UnitsAnswer>("/units");
   const { classes, abilities, criticalDamagePercent, ...known } = answer ?? nothingYet;
   const units = useMemo(() => withPaths(known.units), [known.units]);
-  const { params, addressWith, go, adjust, back, stepState } = useAddress();
-  // Too narrow for the panel beside the table. The same width as in UnitsPage.module.css.
-  const narrow = useMedia("(max-width: 1220px)");
+  const { params, addressWith, go, adjust } = useAddress();
   const onPhone = useMedia(phone);
-  const [panelWanted, setPanelWanted] = useState(true);
-  const inspectorButton = useRef<HTMLButtonElement>(null);
   const [pickedKeys, setPickedKeys] = useKept<string[]>("units.compared", []);
 
   const tab = tabs.find((one) => one.id === params.get("view")) ?? tabs[0];
@@ -67,28 +67,18 @@ function Units({ compact, setCompact }: UnitsProps) {
     if (picked.includes(key)) return () => setPickedKeys(picked.filter((other) => other !== key));
     return picked.length < mostCompared ? () => setPickedKeys([...picked, key]) : undefined;
   };
-  // The panel knows the way back to the unit it showed before.
-  const onOpen = (unit: Ref) => go({ open: unit.key }, { hasUnitBefore: shown !== undefined });
+  const onOpen = (unit: Ref) => panel.open(unit.key);
 
   const oneFaction = units.some((unit) => unit.faction?.key === params.get("faction"));
   const era = readEra(params.get("era"));
   const columns = tab.id === "paths" ? [] : unitColumns(tab.id, { abilities: abilitiesByKey, era, picked, onPick, onOpen });
   const rows = sorted(matchingUnits(units, params), columns, sorting);
 
-  const openKey = params.get("open");
   const isFirstForm = (unit: Unit) => unit.faction?.key === pathFaction?.key && !unit.evolvesFrom;
   const firstShown = tab.id === "paths" ? units.find(isFirstForm) : rows[0];
-  // In a wide window the panel shows the first unit until one is opened.
-  const shown = openKey ? units.find((unit) => unit.ref.key === openKey) : !narrow && panelWanted ? firstShown : undefined;
-  const isGone = openKey !== null && !shown && answer !== undefined;
-  // Its place is kept while the units are on the way, or the table would jump when they come.
-  const isComing = !answer && !narrow && panelWanted;
-  const panelOpen = shown !== undefined || isGone || isComing;
+  const panel = usePanel(answer && units, firstShown);
+  const { shown } = panel;
 
-  const closePanel = () => {
-    setPanelWanted(false);
-    if (openKey) go({ open: null });
-  };
   const compare = () => go({ compare: picked.join(",") });
   const showSharing = (ref: Ref) =>
     go({
@@ -96,7 +86,7 @@ function Units({ compact, setCompact }: UnitsProps) {
       sort: null,
       with: ref.key,
       view: ref.kind === "ability" ? "abilities" : "recruitment",
-      ...(narrow && { open: null }),
+      ...(panel.covering && { open: null }),
     });
   const sort = (column: string) => {
     const down = sorting?.column === column && !sorting.down;
@@ -119,12 +109,8 @@ function Units({ compact, setCompact }: UnitsProps) {
         />
         {!onPhone && (
           <div className={styles.actions}>
-            {!narrow && (
-              <button
-                ref={inspectorButton}
-                aria-pressed={panelOpen}
-                onClick={() => (panelOpen ? closePanel() : setPanelWanted(true))}
-              >
+            {!panel.covering && (
+              <button ref={panel.openButton} aria-pressed={panel.isOpen} onClick={panel.toggle}>
                 Inspector
               </button>
             )}
@@ -145,7 +131,7 @@ function Units({ compact, setCompact }: UnitsProps) {
           onClear={() => setPickedKeys([])}
         />
       )}
-      <div className={`${styles.workspace} ${panelOpen ? styles.withPanel : ""}`}>
+      <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
         {tab.id === "paths" ? (
           <EvolutionPaths
             units={units}
@@ -171,14 +157,14 @@ function Units({ compact, setCompact }: UnitsProps) {
             empty={answer ? "No matches. Try fewer filters." : "Loading units"}
           />
         )}
-        {panelOpen && (
+        {panel.isOpen && (
           <Inspector
             label="Unit inspector"
             shownKey={shown?.ref.key ?? ""}
-            covering={narrow}
-            openButton={inspectorButton}
-            onBack={hasUnitBefore(stepState) ? back : undefined}
-            onClose={closePanel}
+            covering={panel.covering}
+            openButton={panel.openButton}
+            onBack={panel.onBack}
+            onClose={panel.onClose}
           >
             {shown && (
               <UnitInspector
@@ -201,20 +187,12 @@ function Units({ compact, setCompact }: UnitsProps) {
                 }
               />
             )}
-            {isGone && <p>This unit is not in the current game data.</p>}
+            {panel.isGone && <p>This unit is not in the current game data.</p>}
           </Inspector>
         )}
       </div>
       {!onPhone && <small>Select up to four units to compare. Open a name for details.</small>}
-      {onPhone && picked.length > 0 && (
-        <section className={styles.ticked} aria-label="Comparison">
-          <span aria-live="polite">{picked.length} ticked:</span>
-          <button className="main-action" disabled={picked.length < 2} onClick={compare}>
-            Compare
-          </button>
-          <button onClick={() => setPickedKeys([])}>Clear</button>
-        </section>
-      )}
+      {onPhone && <PickedBar count={picked.length} onCompare={compare} onClear={() => setPickedKeys([])} />}
       <UnitComparison units={units} criticalDamagePercent={criticalDamagePercent} />
     </div>
   );
@@ -233,8 +211,6 @@ function sortingFrom(value: string | null) {
   return value.startsWith("-") ? { column: value.slice(1), down: true } : { column: value, down: false };
 }
 
-const hasUnitBefore = (state: unknown) => (state as { hasUnitBefore?: boolean } | null)?.hasUnitBefore === true;
-
 interface ChosenProps {
   units: Unit[];
   onRemove: (unit: Unit) => void;
@@ -245,15 +221,17 @@ interface ChosenProps {
 function Chosen({ units, onRemove, onClear }: ChosenProps) {
   if (units.length === 0) return null;
   return (
-    <div className={styles.chosen}>
-      {units.map((unit) => (
-        <button key={unit.ref.key} aria-label={`Remove ${unit.ref.name} from comparison`} onClick={() => onRemove(unit)}>
-          {unit.ref.name} ×
-        </button>
-      ))}
+    <Chips
+      chips={units.map((unit) => ({
+        key: unit.ref.key,
+        name: unit.ref.name,
+        label: `Remove ${unit.ref.name} from comparison`,
+        onRemove: () => onRemove(unit),
+      }))}
+    >
       <button className="quiet" onClick={onClear}>
         Clear all
       </button>
-    </div>
+    </Chips>
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
+import { Costs } from "@/game/Costs";
 import { NotKnown } from "@/game/NotKnown";
-import { priceInWords } from "@/game/price";
-import type { Combat, Cost, Unit } from "@/game/types";
+import type { Combat, Unit } from "@/game/unitTypes";
 import { isRecruited, priceAt, priceEra, type PathUnit } from "./paths";
 import styles from "./values.module.css";
 
@@ -42,16 +42,4 @@ export function Price({ unit, era }: { unit: PathUnit; era?: number }) {
   const costs = priceAt(unit, priceEra(unit, era));
   if (costs.length === 0) return null;
   return <Costs costs={costs} purpose={isRecruited(unit) ? "to recruit" : "to specialize"} />;
-}
-
-/** Prices in words. One that is in the game's data but looks like a leftover stands under them, with that doubt. */
-export function Costs({ costs, purpose }: { costs: Cost[]; purpose?: string }) {
-  const doubtful = costs.filter((cost) => cost.notConfirmed);
-  return (
-    <>
-      {priceInWords(costs.filter((cost) => !cost.notConfirmed))}
-      {purpose && <span className="muted"> {purpose}</span>}
-      {doubtful.length > 0 && <small className={styles.doubtful}>also {priceInWords(doubtful)}, not confirmed</small>}
-    </>
-  );
 }

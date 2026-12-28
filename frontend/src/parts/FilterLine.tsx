@@ -1,0 +1,101 @@
+import { useState, type ReactNode } from "react";
+import { Chips } from "./Chips";
+import { Toolbar } from "./Toolbar";
+import { phone, useMedia } from "./useMedia";
+import styles from "./FilterLine.module.css";
+
+export interface FilterInWords {
+  name: string;
+  /** Nothing while the filter is off. */
+  words?: string;
+  /** No control says it, so its chip stands there on every screen. */
+  chipOnly?: true;
+}
+
+interface FilterLineProps {
+  search: ReactNode;
+  /** The filters that are needed every time. */
+  choices: ReactNode;
+  /** The others, folded behind one button. */
+  more: ReactNode;
+  /** How many of the others are on. */
+  moreOn: number;
+  onClearMore: () => void;
+  /** Every filter of the page. */
+  filters: FilterInWords[];
+  onRemove: (name: string) => void;
+  onReset: () => void;
+  /** What was found, in words. Undefined while it is on the way. */
+  count?: string;
+  /** Another button, before the count. */
+  children?: ReactNode;
+}
+
+/** The filters above a table: in one line, or on a phone folded behind one button, with a chip for each that is on. */
+export function FilterLine(props: FilterLineProps) {
+  const { search, choices, more, moreOn, onClearMore, filters, onRemove, onReset, count, children } = props;
+  const onPhone = useMedia(phone);
+  // A phone starts with all of them folded: its chips say what is on.
+  const [isOpen, setOpen] = useState(moreOn > 0 && !onPhone);
+
+  const chips = filters.flatMap(({ name, words, chipOnly }) =>
+    words && (onPhone || chipOnly)
+      ? { key: name, name: words, label: `Remove the filter ${words}`, onRemove: () => onRemove(name) }
+      : [],
+  );
+  const reset = (
+    <button className="quiet" onClick={onReset}>
+      Reset
+    </button>
+  );
+  const found = (
+    <small className={styles.count} aria-live="polite">
+      {count}
+    </small>
+  );
+
+  if (onPhone) {
+    return (
+      <>
+        <Toolbar>
+          {search}
+          <button aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+            Filters{chips.length > 0 && ` (${chips.length})`}
+          </button>
+        </Toolbar>
+        {isOpen && (
+          <div className={styles.more}>
+            {choices}
+            {more}
+            {reset}
+          </div>
+        )}
+        <Chips chips={chips}>
+          {children}
+          {found}
+        </Chips>
+      </>
+    );
+  }
+  return (
+    <>
+      <Toolbar>
+        {search}
+        {choices}
+        <button aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+          More {moreOn > 0 ? `(${moreOn})` : isOpen ? "−" : "+"}
+        </button>
+        {reset}
+        {children}
+        {found}
+      </Toolbar>
+      {isOpen && (
+        <div className={styles.more}>
+          {more}
+          <button onClick={onClearMore}>Clear these</button>
+        </div>
+      )}
+      {chips.length > 0 && <Chips chips={chips} />}
+    </>
+  );
+}

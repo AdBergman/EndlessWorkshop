@@ -1,0 +1,14 @@
+/* At the lower edge of the window, over the rows. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px calc(-1 * var(--pad)) 0;
+  padding: 10px var(--pad);
+  border-top: 1px solid #ae996448;
+  background: #0b131e;
+  font-size: 14px;
+}

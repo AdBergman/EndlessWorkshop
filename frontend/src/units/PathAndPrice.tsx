@@ -1,8 +1,9 @@
+import { Costs } from "@/game/Costs";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import { InspectorSection } from "@/parts/Inspector";
 import { priceAt, priceEra, recruitingByEra, wholePrice, type PathUnit } from "./paths";
-import { Costs, ShortEra } from "./values";
+import { ShortEra } from "./values";
 import styles from "./PathAndPrice.module.css";
 
 interface PathAndPriceProps {

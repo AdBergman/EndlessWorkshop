@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
+import { HowToGetIt } from "@/game/HowToGetIt";
 import { unitClassIcon } from "@/game/icons";
 import { ThingLink } from "@/game/ThingLink";
-import type { Ability, Ref, Source, Unit, UnitClass } from "@/game/types";
-import { InspectorSection } from "@/parts/Inspector";
+import type { Ref } from "@/game/types";
+import type { Ability, Unit, UnitClass } from "@/game/unitTypes";
+import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { PathAndPrice } from "./PathAndPrice";
 import type { PathUnit } from "./paths";
-import { relatedTo, sourcesOf, wayOf } from "./unitList";
+import { relatedTo } from "./unitList";
 import { CombatValue, Critical, Upkeep } from "./values";
 import { damage, eraInWords, stepInWords } from "./words";
 import styles from "./UnitInspector.module.css";
@@ -51,7 +53,7 @@ export function UnitInspector(props: UnitInspectorProps) {
   const getting = (
     <>
       <PathAndPrice unit={unit} era={era} after={after} onOpen={onOpen} onShowTree={onShowTree} />
-      <Sources unit={unit} sharing={sharing} />
+      <HowToGetIt thing={unit} sharing={sharing} />
     </>
   );
   return (
@@ -125,7 +127,7 @@ function Abilities({ abilities, sharing }: { abilities: Ability[]; sharing: (thi
   if (abilities.length === 0) return null;
   return (
     <InspectorSection title="Abilities">
-      <ul className={styles.list}>
+      <InspectorList>
         {abilities.map(({ ref, effects }) => (
           <li key={ref.key}>
             <strong>{ref.name}</strong>
@@ -133,7 +135,7 @@ function Abilities({ abilities, sharing }: { abilities: Ability[]; sharing: (thi
             <EffectLines effects={effects} />
           </li>
         ))}
-      </ul>
+      </InspectorList>
     </InspectorSection>
   );
 }
@@ -150,47 +152,6 @@ function ClassEffects({ unitClass, abilities }: { unitClass: UnitClass; abilitie
         </small>
       )}
     </InspectorSection>
-  );
-}
-
-function Sources({ unit, sharing }: { unit: Unit; sharing: (thing: Ref) => ReactNode }) {
-  const sources = sourcesOf(unit);
-  if (sources.length === 0) return null;
-  return (
-    <InspectorSection title="How to get it">
-      <ul className={styles.list}>
-        {sources.map((source, index) => (
-          <li key={index}>
-            <SourceLine source={source} unit={unit} />
-            {source.from && sharing(source.from)}
-          </li>
-        ))}
-      </ul>
-    </InspectorSection>
-  );
-}
-
-function SourceLine({ source, unit }: { source: Source; unit: Unit }) {
-  // That a unit of the Tahuks is for the Tahuks goes without saying.
-  const isForOthers = source.onlyFor.some((faction) => faction.key !== unit.faction?.key);
-  const details = [
-    source.step && `step ${source.step}`,
-    source.era && `Era ${source.era}`,
-    source.opens === "build" && "lets you recruit it",
-    source.opens === "evolution" && "lets you specialize into it",
-    isForOthers && `only for ${source.onlyFor.map((faction) => faction.name).join(", ")}`,
-    source.sometimes && "in some versions of the quest",
-  ].filter(Boolean);
-  const name = source.from ? <ThingLink thing={source.from} /> : source.name;
-  return (
-    <>
-      <span className="muted">
-        {wayOf(source)}
-        {name && ": "}
-      </span>
-      {name}
-      {details.length > 0 && <span className="muted"> · {details.join(" · ")}</span>}
-    </>
   );
 }
 

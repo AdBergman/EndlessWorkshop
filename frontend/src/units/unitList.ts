@@ -1,6 +1,8 @@
 import type { AddressChanges } from "@/app/useAddress";
 import { readEra } from "@/game/eras";
-import type { Ref, Source, Unit } from "@/game/types";
+import { isCalled, plain } from "@/game/oldNames";
+import type { Ref } from "@/game/types";
+import type { Unit } from "@/game/unitTypes";
 import { eraOf } from "./paths";
 
 /** The filters that ask for a number. A unit whose value is not known never passes one. */
@@ -56,32 +58,6 @@ function hasWords(unit: Unit, words: string[]): boolean {
   return words.every((word) => text.includes(word));
 }
 
-const wayWords: Record<Source["way"], string> = {
-  ability: "Ability",
-  eraEffect: "Era effect",
-  event: "Event",
-  evolution: "Evolution",
-  gauge: "Gauge",
-  improvement: "Improvement",
-  minorFaction: "Minor faction",
-  population: "Population",
-  quest: "Quest",
-  startingArmy: "Starting army",
-  technology: "Technology",
-  trait: "Trait",
-  victoryPath: "Victory path",
-  worldHero: "World hero",
-};
-
-export const wayOf = (source: Source) => wayWords[source.way];
-
-/** The ways to get a unit besides evolving it, which is told by what it evolves from. The usual ways come first. */
-export function sourcesOf(unit: Unit): Source[] {
-  const isUsual = ({ way }: Source) => way === "technology" || way === "minorFaction";
-  const sources = unit.sources.filter((source) => source.way !== "evolution");
-  return sources.toSorted((a, b) => Number(isUsual(b)) - Number(isUsual(a)));
-}
-
 /** Keys of the two factions whose units grow along long paths. The second is a variant of the first. */
 const necrophages = ["Faction_Necrophage", "Faction_AlternateNecrophage"];
 
@@ -118,13 +94,3 @@ export function fromOldAddress(params: URLSearchParams, units: Unit[]): AddressC
   const isNew = ["", noFaction, allMajor, allMinor].includes(faction) || units.some((unit) => unit.faction?.key === faction);
   return isNew ? undefined : { ...old, faction: units.find((unit) => isCalled(unit.faction, faction))?.faction?.key };
 }
-
-/** Old addresses say "kin" for Kin of Sheredyn, and some the word in the key, which can be a quite different one. */
-function isCalled(faction: Ref | undefined, oldName: string): boolean {
-  if (!oldName) return true;
-  if (!faction) return false;
-  const [called, name, key] = [oldName, faction.name, faction.key].map(plain);
-  return name.includes(called) || called.includes(name) || [called, `faction${called}`, `minorfaction${called}`].includes(key);
-}
-
-const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");

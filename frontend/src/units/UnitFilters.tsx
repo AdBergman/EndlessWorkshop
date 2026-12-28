@@ -1,13 +1,11 @@
-import { useState } from "react";
 import { useAddress } from "@/app/useAddress";
 import { erasToChoose, readEra } from "@/game/eras";
-import { asFilters, useMyGame } from "@/game/myGame";
-import type { Unit } from "@/game/types";
-import { Choice, SearchBox, Toolbar, TypedInput, type Option } from "@/parts/Toolbar";
-import { phone, useMedia } from "@/parts/useMedia";
+import { MyGameButton } from "@/game/MyGameButton";
+import type { Unit } from "@/game/unitTypes";
+import { FilterLine } from "@/parts/FilterLine";
+import { Choice, SearchBox, TypedInput, type Option } from "@/parts/Toolbar";
 import { eraOf } from "./paths";
 import { allMajor, allMinor, limits, noFaction, noFilters, relatedTo } from "./unitList";
-import styles from "./UnitsPage.module.css";
 import { stepInWords } from "./words";
 
 interface UnitFiltersProps {
@@ -22,13 +20,7 @@ const more = ["tier", ...limits.map((limit) => limit.id)];
 /** Every filter stands in the address and nowhere else. */
 export function UnitFilters({ units, found }: UnitFiltersProps) {
   const { params, adjust } = useAddress();
-  const [game] = useMyGame();
-  const onPhone = useMedia(phone);
   const value = (name: string) => params.get(name) ?? "";
-  const active = more.filter(value).length;
-  // A phone starts with all of them folded: its chips say what is on.
-  const [isOpen, setOpen] = useState(active > 0 && !onPhone);
-
   const options = {
     faction: factionOptions(units),
     era: eraOptions,
@@ -38,112 +30,56 @@ export function UnitFilters({ units, found }: UnitFiltersProps) {
   const choice = (name: keyof typeof options, label: string, all: string) => (
     <Choice label={label} all={all} options={options[name]} value={value(name)} onChange={(chosen) => adjust({ [name]: chosen })} />
   );
-
-  const search = (
-    <SearchBox
-      label="Search units and abilities"
-      placeholder="Search units, abilities, technologies…"
-      value={value("q")}
-      onChange={(q) => adjust({ q })}
-    />
-  );
-  const choices = (
-    <>
-      {choice("faction", "Faction", "All factions")}
-      {choice("era", "Era", "All Eras")}
-      {choice("class", "Class", "All classes")}
-    </>
-  );
-  const numbers = (
-    <>
-      {choice("tier", "Step", "All steps")}
-      {limits.map((limit) => (
-        <label key={limit.id}>
-          {limit.title}{" "}
-          <TypedInput
-            type="number"
-            min="0"
-            placeholder="Any"
-            value={value(limit.id)}
-            onChange={(amount) => adjust({ [limit.id]: amount })}
-          />
-        </label>
-      ))}
-    </>
-  );
-  const reset = (
-    <button className="quiet" onClick={() => adjust({ ...noFilters, sort: null })}>
-      Reset
-    </button>
-  );
-  const mine = Object.entries(asFilters(game)).filter(([, wanted]) => wanted);
-  const myGame = mine.some(([name, wanted]) => value(name) !== wanted) && (
-    <button onClick={() => adjust(Object.fromEntries(mine))}>My game</button>
-  );
-  const count = (
-    <small className={styles.count} aria-live="polite">
-      {found && countInWords(found, units.length, readEra(params.get("era")) !== undefined)}
-    </small>
-  );
-
-  // What two units share is no choice of its own, so its chip stands there on every screen.
-  const shared = { name: "with", words: units.flatMap(relatedTo).find((ref) => ref.key === value("with"))?.name };
   const chosen = (["faction", "era", "class", "tier"] as const).map((name) => ({
     name,
     words: options[name].find((option) => option.value === value(name))?.name,
   }));
   const numbered = limits.map(({ id, title }) => ({ name: id, words: value(id) && `${title} ${value(id)}` }));
-  const chips = (onPhone ? [...chosen, ...numbered, shared] : [shared]).filter((chip) => chip.words);
-  const removable = chips.map(({ name, words }) => (
-    <button key={name} aria-label={`Remove the filter ${words}`} onClick={() => adjust({ [name]: null })}>
-      {words} ×
-    </button>
-  ));
+  const shared = units.flatMap(relatedTo).find((ref) => ref.key === value("with"))?.name;
 
-  if (onPhone) {
-    return (
-      <>
-        <Toolbar>
-          {search}
-          <button aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
-            Filters{chips.length > 0 && ` (${chips.length})`}
-          </button>
-        </Toolbar>
-        {isOpen && (
-          <div className={styles.more}>
-            {choices}
-            {numbers}
-            {reset}
-          </div>
-        )}
-        <div className={styles.chosen}>
-          {removable}
-          {myGame}
-          {count}
-        </div>
-      </>
-    );
-  }
   return (
-    <>
-      <Toolbar>
-        {search}
-        {choices}
-        <button aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
-          More {active > 0 ? `(${active})` : isOpen ? "−" : "+"}
-        </button>
-        {reset}
-        {myGame}
-        {count}
-      </Toolbar>
-      {isOpen && (
-        <div className={styles.more}>
-          {numbers}
-          <button onClick={() => adjust(Object.fromEntries(more.map((name) => [name, null])))}>Clear these</button>
-        </div>
-      )}
-      {removable.length > 0 && <div className={styles.chosen}>{removable}</div>}
-    </>
+    <FilterLine
+      search={
+        <SearchBox
+          label="Search units and abilities"
+          placeholder="Search units, abilities, technologies…"
+          value={value("q")}
+          onChange={(q) => adjust({ q })}
+        />
+      }
+      choices={
+        <>
+          {choice("faction", "Faction", "All factions")}
+          {choice("era", "Era", "All Eras")}
+          {choice("class", "Class", "All classes")}
+        </>
+      }
+      more={
+        <>
+          {choice("tier", "Step", "All steps")}
+          {limits.map((limit) => (
+            <label key={limit.id}>
+              {limit.title}{" "}
+              <TypedInput
+                type="number"
+                min="0"
+                placeholder="Any"
+                value={value(limit.id)}
+                onChange={(amount) => adjust({ [limit.id]: amount })}
+              />
+            </label>
+          ))}
+        </>
+      }
+      moreOn={more.filter(value).length}
+      onClearMore={() => adjust(Object.fromEntries(more.map((name) => [name, null])))}
+      filters={[...chosen, ...numbered, { name: "with", words: shared, chipOnly: true }]}
+      onRemove={(name) => adjust({ [name]: null })}
+      onReset={() => adjust({ ...noFilters, sort: null })}
+      count={found && countInWords(found, units.length, readEra(params.get("era")) !== undefined)}
+    >
+      <MyGameButton />
+    </FilterLine>
   );
 }
 

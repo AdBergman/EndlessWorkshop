@@ -1,4 +1,4 @@
-import type { UnitsAnswer } from "../types";
+import type { UnitsAnswer } from "../unitTypes";
 
 /** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
 export const units: UnitsAnswer = {

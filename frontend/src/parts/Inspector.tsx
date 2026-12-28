@@ -107,6 +107,11 @@ function focusedElement(): HTMLElement | undefined {
   return focused instanceof HTMLElement && focused !== document.body ? focused : undefined;
 }
 
+/** The lines of a section. */
+export function InspectorList({ children }: { children: ReactNode }) {
+  return <ul className={styles.list}>{children}</ul>;
+}
+
 interface InspectorSectionProps {
   title: string;
   /** Stands across from the title: what everything in the section holds for. */

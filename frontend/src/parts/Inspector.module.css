@@ -40,6 +40,21 @@
   margin-bottom: 8px;
 }
 
+.list {
+  list-style: none;
+  font-size: 14px;
+}
+
+.list > li {
+  padding: 4px 0;
+  line-height: 1.45;
+}
+
+.list strong {
+  color: #f3e0bb;
+  font-weight: 600;
+}
+
 /* In a narrow window: over the page, in the lower right corner. */
 .cover {
   inset: auto 0 0 auto;

@@ -1,4 +1,5 @@
-import type { Cost, Unit } from "@/game/types";
+import type { Cost } from "@/game/types";
+import type { Unit } from "@/game/unitTypes";
 
 /** A unit with its earlier forms: its Era and its whole price depend on them. */
 export interface PathUnit extends Unit {

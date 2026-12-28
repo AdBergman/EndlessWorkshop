@@ -1,5 +1,5 @@
-import type { Combat, Unit } from "@/game/types";
-import { sourcesOf, wayOf } from "./unitList";
+import { sourcesOf, wayOf } from "@/game/sources";
+import type { Combat, Unit } from "@/game/unitTypes";
 
 /* Values of a unit in words, the same in the table, the inspector and the comparison. */
 

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { priceInWords } from "@/game/price";
-import type { Ref, Unit } from "@/game/types";
+import type { Ref } from "@/game/types";
+import type { Unit } from "@/game/unitTypes";
 import { Cell } from "@/parts/DataTable";
 import { evolutionPaths, pathFactions } from "./unitList";
 import { stepInWords } from "./words";

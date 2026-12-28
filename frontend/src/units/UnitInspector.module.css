@@ -62,21 +62,6 @@
   font-size: 13px;
 }
 
-.list {
-  list-style: none;
-  font-size: 14px;
-}
-
-.list > li {
-  padding: 4px 0;
-  line-height: 1.45;
-}
-
-.list strong {
-  color: #f3e0bb;
-  font-weight: 600;
-}
-
 .sharing {
   padding: 0 0 0 8px;
   font-size: 13px;

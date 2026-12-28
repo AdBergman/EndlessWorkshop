@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import { AbilityName } from "@/game/AbilityName";
 import { FactionDot } from "@/game/FactionDot";
 import { unitClassIcon } from "@/game/icons";
-import type { Ability, Combat, Ref, Unit } from "@/game/types";
+import { sourcesOf, wayOf } from "@/game/sources";
+import type { Ref } from "@/game/types";
+import type { Ability, Combat, Unit } from "@/game/unitTypes";
 import { NameCell, type Column } from "@/parts/DataTable";
-import { AbilityName } from "./AbilityName";
 import { eraOf, type PathUnit } from "./paths";
-import { sourcesOf, wayOf } from "./unitList";
 import { Critical, Price, ShortEra } from "./values";
 import { damage } from "./words";
 

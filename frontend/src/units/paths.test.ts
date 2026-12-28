@@ -1,6 +1,7 @@
 import { units as backendAnswer } from "@/game/answers/units";
 import { priceInWords } from "@/game/price";
-import type { Cost, Ref, Unit } from "@/game/types";
+import type { Cost, Ref } from "@/game/types";
+import type { Unit } from "@/game/unitTypes";
 import { priceAt, priceEra, recruitingByEra, wholePrice, withPaths } from "./paths";
 
 const ref = (name: string): Ref => ({ kind: "unit", key: name, name });
