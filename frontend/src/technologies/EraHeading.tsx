@@ -1,45 +1,57 @@
+import type { ReactNode } from "react";
 import { GameText } from "@/game/GameText";
-import { isFor } from "@/game/isFor";
-import type { Named } from "@/game/named";
 import { science } from "@/game/plan/words";
 import type { EraStart } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
-import { openingInWords } from "./words";
+import { GroupHeading } from "@/parts/GroupHeading";
+import { phone, useMedia } from "@/parts/useMedia";
 import styles from "./EraHeading.module.css";
 
 interface EraHeadingProps {
   era: number;
+  /** How many of its technologies are in the list. */
+  amount: number;
   /** Undefined for the first Era: it is there from the start. */
   start?: EraStart;
-  faction?: Named;
-  /** How many technologies the faction begins with. */
-  startingOnes?: number;
   /** What most of its technologies cost at least. */
   price?: number;
   /** For a reader who has said how many technologies they have. Undefined while the Era is not open for them. */
   nextPrice?: number;
-  isEmpty: boolean;
   /** How many of its technologies are in the plan. */
   planned?: number;
-  onAddAll?: () => void;
+  children?: ReactNode;
 }
 
-/** What all technologies of an Era share, said once. */
-export function EraHeading(props: EraHeadingProps) {
-  const { era, start, faction, startingOnes, price, nextPrice, isEmpty, planned = 0, onAddAll } = props;
+/** What all technologies of an Era share, said once. "How research works" says how to read it. */
+export function EraHeading({ era, amount, start, price, nextPrice, planned = 0, children }: EraHeadingProps) {
+  const onPhone = useMedia(phone);
   const facts = [
     ...(nextPrice !== undefined
       ? [`your next one: ${science(nextPrice)}`]
-      : [start && openingInWords(start, startingOnes), price !== undefined && `from ${science(price)}, rises with each`]),
+      : [start && `${onPhone ? "" : "opens "}after ${start.technologies} technologies`, price !== undefined && `from ${science(price)}`]),
     planned > 0 && `${planned} in the plan`,
-    isEmpty && "nothing here with these filters",
   ].filter(Boolean);
   return (
-    <div className={styles.heading}>
-      <strong>Era {era}</strong>
-      <span>{facts.join(" · ")}</span>
-      {start && faction && <Brings start={start} faction={faction} />}
-      {onAddAll && !isEmpty && (
+    <GroupHeading title={`Era ${era}`} amount={amount} note={facts.join(" · ")}>
+      {children}
+    </GroupHeading>
+  );
+}
+
+interface EraExtrasProps {
+  era: number;
+  /** What begins with the Era for the chosen faction, beside its technologies. */
+  brings: EraStart["brings"];
+  /** Undefined when there is nothing to add. */
+  onAddAll?: () => void;
+}
+
+/** What an Era has for a faction that is planned. */
+export function EraExtras({ era, brings, onAddAll }: EraExtrasProps) {
+  return (
+    <div className={styles.extras}>
+      {brings.length > 0 && <Brings era={era} brings={brings} />}
+      {onAddAll && (
         <button className="quiet" aria-label={`Add all of Era ${era}`} onClick={onAddAll}>
           Add all
         </button>
@@ -48,17 +60,14 @@ export function EraHeading(props: EraHeadingProps) {
   );
 }
 
-/** What begins with an Era for a faction, beside its technologies. */
-function Brings({ start, faction }: { start: EraStart; faction: Named }) {
-  const brings = start.brings.filter((one) => isFor(one, faction));
-  if (brings.length === 0) return null;
+function Brings({ era, brings }: Pick<EraExtrasProps, "era" | "brings">) {
   const parts = brings.flatMap(({ thing, effects }) =>
     // A unit or a District has a page of its own that says what it does.
     effects.length > 0 ? effects.map((line) => <GameText text={line.text} />) : [<ThingLink thing={thing} />],
   );
   return (
     <details className={styles.brings}>
-      <summary>Era {start.era} brings</summary>
+      <summary>Era {era} brings</summary>
       {parts.map((part, index) => (
         <span key={index}>
           {index > 0 && " · "}

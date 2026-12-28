@@ -87,7 +87,7 @@ export function DistrictsTable({ factions, filters, player, plan, found, openKey
       hideTitles={onPhone || undefined}
       columns={columns}
       rows={groups.flatMap((group) => group.entries)}
-      groups={groups.map(({ id, title, entries: rows }) => ({ id, heading: <GroupHeading title={title} />, rows }))}
+      groups={groups.map(({ id, title, entries: rows }) => ({ id, heading: <GroupHeading title={title} amount={rows.length} />, rows }))}
       rowKey={({ building }) => building.ref.key}
       openKey={openKey}
       empty={empty}

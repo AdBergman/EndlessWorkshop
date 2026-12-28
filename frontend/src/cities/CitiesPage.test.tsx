@@ -128,12 +128,12 @@ describe("the list of improvements", () => {
   it("has the Eras under each other, and one row for a building and the version of one faction", async () => {
     await openAt("/cities");
     expect(lines()).toEqual([
-      "Era 1",
+      "Era 1 1",
       "Soup Kitchen−1 Supper eaten · +2 Songs" +
         "Reed Folk: +15% Soup in this City · +2 Copper on Reed Torch · +1 Night Honey on Empire · −15% Copper cost on Lamp Posts Districts" +
         " instead of −1 Supper eaten · +2 Songs" +
         "80 LabourUnlocked by Rope",
-      "With a Population",
+      "With a Population 1",
       "Long PerchOne per Empire · Not for Reed Folk2 Drifters, once65 LabourUnlocked by Night Owls Population",
     ]);
     expect(count()).toBe("3 of 3 improvements");
@@ -151,7 +151,7 @@ describe("the list of improvements", () => {
   it("starts with the newest Era of those that are asked for", async () => {
     answer = more(shrine);
     await openAt(`/cities?faction=${lantern.key}&era=2`);
-    expect(lines().filter((line) => line?.startsWith("Era"))).toEqual(["Era 2", "Era 1"]);
+    expect(lines().filter((line) => line?.startsWith("Era"))).toEqual(["Era 2 1", "Era 1 1"]);
     expect(count()).toBe("3 of 4 improvements, 1 with no fixed Era");
   });
 
@@ -196,16 +196,16 @@ describe("Helps with", () => {
     await click(button("Dust"));
     expect(button("Dust")).toHaveAttribute("aria-pressed", "true");
     expect(lines().map((line) => line?.replace(/1,200.*|from 40.*|No price.*/, ""))).toEqual([
-      "Era 1",
+      "Era 1 1",
       expect.stringMatching(/^Soup KitchenOnly Reed Folk\+2 Copper on Reed Torch · −15% Copper cost on Lamp Posts Districts · \+15% Soup/),
-      "Era 2",
+      "Era 2 3",
       "Wax Vault+9 dust · +1 food",
       "Moth Shrine+5 dust · +2 industry",
       "Arcade+30 dust per War",
-      "Districts",
+      "Districts 2",
       expect.stringMatching(/^Lamp Post.*\+4 Copper per Level/),
       "AtticStays at level 1+2 Copper per Moth",
-      "Saves Dust",
+      "Saves Dust 1",
       "Moth TrapNothing",
     ]);
     await click(button("Dust"));
@@ -391,9 +391,9 @@ describe("the list of resources", () => {
     await openAt("/cities");
     await click(screen.getByRole("link", { name: "Resources" }));
     expect(lines()).toEqual([
-      "Strategicpays for units, improvements and Districts",
+      "Strategic 1 for units, improvements and Districts",
       "Lamp Oil1 unit · 1 ExtractorNot known",
-      "Luxury",
+      "Luxury 1",
       "Night Honey−1 Supper eaten · +2 SongsIts Extractor 25 Labour · 2 Lamp OilStarts at 50 Dust",
     ]);
     expect(count()).toBe("2 of 2 resources");

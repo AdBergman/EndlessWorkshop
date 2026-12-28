@@ -1,45 +1,12 @@
-.heading {
+.extras {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  padding-block: 12px;
-  line-height: 1.35;
-  white-space: normal;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.heading strong {
-  color: var(--gold);
-}
-
-@media (min-width: 851px) {
-  .heading {
-    padding-inline: 6px;
-  }
-}
-
-@media (max-width: 850px) {
-  .heading {
-    flex-wrap: nowrap;
-    padding-block: 1px;
-    font-size: 13px;
-  }
-
-  .heading:has(.brings) {
-    flex-wrap: wrap;
-  }
-
-  /* Beside the number of the Era, in as many lines as it needs. */
-  .heading > span {
-    flex: 1 1 60%;
-  }
-
-  .heading > button {
-    padding-block: 8px;
-  }
-}
-
-.heading > button {
+.extras > button {
   margin-left: auto;
   padding: 0 8px;
   color: var(--gold);
@@ -53,12 +20,22 @@
   color: var(--gold);
 }
 
-/* Its lines need the whole width. */
 .brings[open] {
-  flex-basis: 100%;
   color: var(--text);
 }
 
 .brings[open] summary {
   color: var(--muted);
+}
+
+/* High enough for a finger. */
+@media (max-width: 850px) {
+  .extras {
+    font-size: 13px;
+  }
+
+  .extras :is(summary, button) {
+    min-height: 36px;
+    padding-block: 9px;
+  }
 }

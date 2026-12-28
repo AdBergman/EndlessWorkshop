@@ -164,7 +164,7 @@ describe("the heroes", () => {
 
   it("keep the group of the chosen faction when a filter empties it", async () => {
     await openAt("/heroes?faction=Faction_Reed&council=Seat+Warmer");
-    expect(shown().slice(0, 2)).toEqual(["Reed Folk 0 · no Seat Warmer among them", "For every faction 1"]);
+    expect(shown().slice(0, 2)).toEqual(["Reed Folk 0 no Seat Warmer among them", "For every faction 1"]);
   });
 
   it("sort inside their groups", async () => {

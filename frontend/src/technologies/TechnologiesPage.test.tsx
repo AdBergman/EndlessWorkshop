@@ -46,14 +46,14 @@ describe("the technologies page", () => {
   it("has the Eras under each other, each with what its technologies share", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(lines()).toEqual([
-      "Era 1from 13 Science, rises with eachAdd all",
+      "Era 1 1 from 13 ScienceAdd all",
       expect.stringMatching(/^✓RopeTrade/),
-      expect.stringMatching(/^Era 2opens once you have 2 technologies, your starting ones included · from 44 Science, rises with each/),
+      expect.stringMatching(/^Era 2 1 opens after 2 technologies · from 44 Science/),
       expect.stringMatching(/^\+Ground Lens/),
-      expect.stringMatching(/^Era 3opens once you have 3 technologies/),
+      expect.stringMatching(/^Era 3 1 opens after 3 technologies/),
       expect.stringMatching(/^\+Twin Mirror/),
-      ...[4, 5, 6].map((era) => `Era ${era}nothing here with these filters`),
-      "From quests",
+      ...[4, 5, 6].map((era) => `Era ${era} 0`),
+      "From quests 1",
       expect.stringMatching(/^\+Talking to Owls/),
     ]);
     expect(screen.getByText("4 technologies")).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe("the technologies page", () => {
     expect(shown()).toEqual(["Rope", "Endless Wick"]);
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Field"), "Company"));
     expect(shown()).toEqual(["Endless Wick"]);
-    expect(lines()[0]).toBe("Era 1from 13 Science, rises with each · nothing here with these filters");
+    expect(lines()[0]).toBe("Era 1 0 from 13 Science");
     expect(router.state.location.search).toBe("?faction=Faction_Reed&field=Company");
     await click(button("Reset"));
     expect(shown()).toHaveLength(5);

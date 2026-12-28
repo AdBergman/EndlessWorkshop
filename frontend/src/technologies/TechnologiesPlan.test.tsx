@@ -392,11 +392,11 @@ describe("how many technologies I have", () => {
     const heading = (era: number) => screen.getByRole("rowheader", { name: new RegExp(`^Era ${era}`) });
     expect(heading(1)).toHaveTextContent("your next one: 17 Science");
     expect(heading(2)).toHaveTextContent("your next one: 44 Science");
-    expect(heading(3)).toHaveTextContent("opens once you have 3 technologies");
+    expect(heading(3)).toHaveTextContent("opens after 3 technologies");
     expect(screen.getByText(/1 more until Era 3$/, { selector: "span" })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("myGame")!)).toEqual({ technologies: 2 });
     await act(async () => userEvent.clear(amount()));
-    expect(heading(1)).toHaveTextContent("from 13 Science, rises with each");
+    expect(heading(1)).toHaveTextContent("from 13 Science");
   });
 
   it.each(["-3", "0", "1.5", "4000", '"11"', "{}"])("does not believe %s", async (number) => {

@@ -1,8 +1,3 @@
 .manyColumns {
   --column-air: 8px;
 }
-
-/* The headings are only the names of the Eras. */
-.workspace {
-  --group-height: 34px;
-}

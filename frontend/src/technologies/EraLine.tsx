@@ -45,6 +45,9 @@ export function EraLine({ isThere, eras, plan, filters }: EraLineProps) {
       <MyAmount eras={eras} />
       {isThere && (plan ? <Link to={addressWith({ view: "plan" })}>{planInWords(plan)}</Link> : <span>Choose a faction to plan</span>)}
       <Fold title="How research works">
+        <Part title="Eras">
+          <p>An Era opens once you have so many technologies, your starting ones included.</p>
+        </Part>
         <Part title="Prices">
           <p>List prices, at Normal speed, before discounts. They rise with each technology that you have.</p>
         </Part>
