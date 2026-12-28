@@ -95,9 +95,10 @@ class RealGameFileTest {
         List<String> names = things.stream().map(thing -> thing.ref().name()).toList();
         List<String> texts = things.stream().flatMap(thing -> Stream.concat(thing.text().stream(), thing.effects().stream().map(EffectLine::text)))
                 .map(RealGameFileTest::words).toList();
-        System.out.println("shown: " + names.size() + " names and " + texts.size() + " texts and lines");
+        List<String> amounts = things.stream().flatMap(thing -> thing.effects().stream()).flatMap(line -> line.really().stream()).toList();
+        System.out.println("shown: " + names.size() + " names and " + texts.size() + " texts and lines, " + amounts.size() + " of them with another amount in play");
 
-        assertThat(Stream.concat(names.stream(), texts.stream()).filter(text -> isRaw(text) || INNER_NAME.matcher(text).find())).isEmpty();
+        assertThat(Stream.of(names, texts, amounts).flatMap(List::stream).filter(text -> isRaw(text) || INNER_NAME.matcher(text).find())).isEmpty();
     }
 
     /** Wider than what the site shows today: every line of text in the file, and every line that Atelier made. */

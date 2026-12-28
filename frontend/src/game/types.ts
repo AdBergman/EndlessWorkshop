@@ -69,9 +69,15 @@ export interface Piece {
 
 /** One line of what a thing does. */
 export interface EffectLine {
+  /** What the game's tooltip says. */
   text: Text;
   /** Belongs under the line before it, such as "When it burns:". */
   under?: true;
+  /**
+   * Only where the tooltip is wrong: the whole amount by the game's rules, "8 per Determination + 4 per Might". Print it first, and the
+   * text small below it: "The game's tooltip says …". The text then holds all lines of the tooltip about this amount.
+   */
+  really?: string;
 }
 
 /** GET /api/game/info: what is true for the whole game. */

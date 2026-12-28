@@ -10,6 +10,7 @@ import ewshop.core.Kind;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -82,7 +83,22 @@ final class EffectReader {
 
     private record Given(String path, @Nullable String text, @Nullable String target) {}
 
-    private record Line(String kind, String key, String state, @Nullable String text, @Nullable String words, @Nullable String shownIn) {}
+    /**
+     * @param words  what Atelier writes instead of the text
+     * @param really not in the file: the right amount, where the text has a wrong one
+     */
+    record Line(String kind, String key, String state, @Nullable String text, @Nullable String words, @Nullable String shownIn,
+                @Nullable String really) {
+
+        Line saying(String text, String really) {
+            return new Line(kind, key, state, text, null, shownIn, really);
+        }
+
+        Line filledWith(String words) {
+            boolean under = text != null && text.startsWith(UNDER_THE_LINE_BEFORE);
+            return new Line(kind, key, state, text, under ? UNDER_THE_LINE_BEFORE + words : words, shownIn, null);
+        }
+    }
 
     private final RichText texts;
     private final Map<String, Line[]> lines;
@@ -95,9 +111,21 @@ final class EffectReader {
         this.texts = texts;
         lines = export.field("tooltipLines", Line[].class);
         tooltips = export.sql(TOOLTIPS).query(Link.class).stream().collect(toMap(Link::path, Link::target));
+        correctTheTooltips(export);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Link.class).list().stream())
                 .collect(groupingBy(Link::path, mapping(Link::target, toList())));
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
+    }
+
+    /** The amounts stand on the ability. A hero skill has the tooltip of the ability it gives. */
+    private void correctTheTooltips(Export export) {
+        Map<String, TooltipAmounts> amounts = export.field("tooltipAmounts", TooltipAmounts.class);
+        if (amounts.values().stream().allMatch(one -> one.holes() == null)) {
+            export.bad().report("The game data file fills no hole in a tooltip, so lines are missing. Has Atelier renamed them?");
+        }
+        amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
+                export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> found.correct(lines.get(tooltip)))
+                        .ifPresent(right -> lines.put(tooltip, right))));
     }
 
     /** @return nothing for a hero: the lines there are the numbers that a sum starts from, not what the hero has or does */
@@ -114,14 +142,16 @@ final class EffectReader {
         Stream<EffectLine> fromApplied = applied.getOrDefault(path, List.of()).stream().flatMap(effect -> linesAt(effect, hidden).stream());
         Stream<EffectLine> fromGiven = given.getOrDefault(path, List.of()).stream()
                 .flatMap(gift -> (gift.text == null ? linesAt(gift.target, hidden) : split(gift.text)).stream());
-        return Stream.concat(fromApplied, fromGiven).distinct().toList();
+        return EffectLine.withoutRepeats(Stream.concat(fromApplied, fromGiven).toList());
     }
 
     private List<EffectLine> linesAt(@Nullable String path, Set<String> hidden) {
         var shown = new ArrayList<EffectLine>();
         for (Line line : lines.getOrDefault(path, new Line[0])) {
             if (isShown(line) && !hidden.contains(line.key)) {
-                List<EffectLine> written = split(line.words != null ? line.words : line.text);
+                List<EffectLine> written = line.really != null
+                        ? effectLine(line.text, Optional.of(line.really)).stream().toList()
+                        : split(line.words != null ? line.words : line.text);
                 if (!line.kind.equals(WRITTEN_BY_ATELIER) || written.stream().noneMatch(EffectReader::hasNameFromInsideTheGame)) {
                     shown.addAll(written);
                 }
@@ -134,7 +164,7 @@ final class EffectReader {
     private static List<EffectLine> withoutLooseEnds(List<EffectLine> shown) {
         List<EffectLine> lines = new ArrayList<>(EffectLine.withoutHeadingAtTheEnd(shown));
         if (!lines.isEmpty() && lines.getFirst().under()) {
-            lines.addFirst(new EffectLine(lines.removeFirst().text(), false));
+            lines.addFirst(lines.removeFirst().notUnder());
         }
         return lines;
     }
@@ -151,7 +181,10 @@ final class EffectReader {
 
     private List<EffectLine> split(@Nullable String text) {
         return text == null ? List.of() : text.lines()
-                .flatMap(line -> texts.read(line).stream().map(pieces -> new EffectLine(pieces, line.startsWith(UNDER_THE_LINE_BEFORE))))
-                .toList();
+                .flatMap(line -> effectLine(line, Optional.empty()).stream()).toList();
+    }
+
+    private Optional<EffectLine> effectLine(String text, Optional<String> really) {
+        return texts.read(text).map(pieces -> new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really));
     }
 }
