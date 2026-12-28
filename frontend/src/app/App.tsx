@@ -20,7 +20,8 @@ const AdminImportPage = lazy(pages.adminImport);
 
 export default function App() {
   return (
-    <BrowserRouter>
+    // A step is drawn at once. In a transition a second quick change of a filter would build on the old address.
+    <BrowserRouter useTransitions={false}>
       <AppRoutes />
     </BrowserRouter>
   );
