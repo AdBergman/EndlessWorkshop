@@ -49,7 +49,8 @@ public final class GameFile {
         var factions = new Factions(export, catalogue);
         var sources = new SourceReader(export, catalogue, texts, factions);
         var effects = new EffectReader(export, texts);
-        Things things = new ThingReader(export, catalogue, texts, sources, effects).read();
+        var levels = new Levels(export);
+        Things things = new ThingReader(export, catalogue, texts, sources, effects, levels).read();
         var growth = new GrowthReader(export, catalogue);
         var costs = new CostReader(export, catalogue, growth);
         var actives = new ActiveReader(export);
@@ -69,7 +70,8 @@ public final class GameFile {
         var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs);
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
-                factionReader.winningOver(), new TreatyReader(export, catalogue).read(things), factions.noUseFor(), bad.all());
+                factionReader.winningOver(), new TreatyReader(export, catalogue).read(things), factions.noUseFor(),
+                new OldBuildingReader(export, texts, levels).read(), bad.all());
     }
 
     private static GameVersion version(Export export) {

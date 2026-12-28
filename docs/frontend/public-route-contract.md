@@ -11,9 +11,10 @@ routes, and hard `404`s from drifting into each other.
 | `/tech` | SPA shell | Forwards to `tech.html`; `open={technologyKey}` opens a technology, `#era-{1..6}` is an Era on the page, and `view=plan`, `faction`, `field` and `q` stay frontend-owned. A reader's plans are kept in the browser, not in the address. With `share`, `tech` or `view=old` the old page answers, until the new one can do the same. |
 | `/tech?faction={word}&tech={key or name}` | old link | Still read by the SPA. With the new page (`ewshop.old-technology-links: true`) the server answers `302` to `/tech?faction={key}&open={key}`, or to `/tech?faction={key}&q={name}` when the game has no such technology. A faction can be its key or an old word such as `kin`, a name can have `_` or `-` for a space. Links with `share`, and `/tech` without `tech`, are not redirected. |
 | `/units` | SPA shell | Forwards to `units.html`; `open={unitKey}` opens a unit, and `view`, `compare`, the filters and `sort` stay frontend-owned. The old `faction` with `unitKey`, and `unit={name}`, lead to that unit. |
-| `/cities` | SPA shell | Forwards to `cities.html`; `open={districtKey or improvementKey}` opens one of them, whichever list it is in, and `view=districts`, `faction`, `era`, `helps` and `q` stay frontend-owned. Resources and Extractors still open in `/codex`. |
+| `/cities` | SPA shell | Forwards to `cities.html`; `open={key}` of a District, an improvement, a resource or an Extractor opens it, whichever list it is in, and `view=districts`, `view=resources`, `faction`, `era`, `helps` and `q` stay frontend-owned. |
 | `/summary` | SPA shell | Forwards to `summary.html`. |
 | `/codex` | SPA shell | Interactive codex route. `/codex?entry={entryKey}` is the codex deep-link contract. |
+| `/codex?entry={key}` of a District, an improvement, a resource or an Extractor, with or without `category` | old link | The server answers `302` to `/cities?open={key}`; for a higher level the key is that of the first one. What has no page any more leads to `/cities?q={name}` when something else has its name, otherwise to `/cities?open={key}`, where the page says that it is gone. Links of the site itself, and the categories without an entry, are sent on by the SPA. |
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |
 | `/quests` | SPA shell | Interactive Quest Explorer route. |
 | `/quests/{entryKey}` | SPA shell | Canonical shareable quest deep-link route; query params such as `mode` remain frontend-owned. |
@@ -38,6 +39,7 @@ Current tests:
 
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
 - Old links to a technology: `OldTechnologyLinksTest`.
+- Old links to a District, an improvement or a resource: `OldCityLinksTest`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
 - SPA route metadata scope: `routeSeo.test.ts`.

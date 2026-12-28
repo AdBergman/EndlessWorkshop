@@ -10,8 +10,10 @@ import java.util.Map;
  * Everything the site knows about one version of the game. Read once at the start, never changed.
  *
  * @param noUseFor the yields that are worth nothing to a faction, by its key
+ * @param oldBuildings what an old address of the Codex can name
  * @param leftOut the records and fields that could not be read, and why
  */
 public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
                        Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
-                       List<Treaty> treaties, Map<String, List<Yield.Kind>> noUseFor, List<String> leftOut) {}
+                       List<Treaty> treaties, Map<String, List<Yield.Kind>> noUseFor, List<OldBuilding> oldBuildings,
+                       List<String> leftOut) {}

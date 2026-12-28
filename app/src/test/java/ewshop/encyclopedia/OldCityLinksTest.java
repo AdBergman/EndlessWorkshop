@@ -1,0 +1,60 @@
+package ewshop.encyclopedia;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ewshop.app.config.FrontendController;
+import ewshop.atelier.GameFile;
+import ewshop.testing.TestGameFile;
+import java.net.URI;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+/** Together with the controller that serves the Codex, for both have the address /codex. */
+class OldCityLinksTest {
+    private final MockMvcTester site = MockMvcTester.of(new OldCityLinks(GameFile.read(TestGameFile.create())), new FrontendController(null));
+
+    @ParameterizedTest
+    @CsvSource({
+            "/codex?category=districts&entry=District_Torch,       /cities?open=District_Torch",
+            "/codex?entry=District_Torch,                          /cities?open=District_Torch",
+            "/codex?category=districts&entry=District_HeroDen,     /cities?open=District_HeroDen",
+            "/codex/?category=improvements&entry=Improvement_Soup, /cities?open=Improvement_Soup",
+            "/codex?category=resources&entry=Resource_Honey,       /cities?open=Resource_Honey",
+            "/codex?category=extractors&entry=Extractor_Honey,     /cities?open=Extractor_Honey"})
+    void anOldLinkOpensItsBuilding(String old, String today) {
+        assertThat(site.get().uri(URI.create(old))).hasStatus(302).hasHeader("Location", today);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"District_Post_2", "District_Post_4"})
+    void aHigherLevelOpensTheFirst(String level) {
+        assertThat(site.get().uri(URI.create("/codex?category=districts&entry=" + level)))
+                .hasStatus(302).hasHeader("Location", "/cities?open=District_Post");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "District_OldPost,     /cities?view=districts&q=Lamp%20Post",
+            "District_OldTallPost, /cities?view=districts&q=Tall%20Lamp%20Post",
+            "Improvement_OldPerch, /cities?q=Long%20Perch"})
+    void whatTheGameDroppedIsSearchedForByAnExistingName(String dropped, String today) {
+        assertThat(site.get().uri(URI.create("/codex?entry=" + dropped))).hasStatus(302).hasHeader("Location", today);
+    }
+
+    @Test
+    void thePageItselfSaysThatAnotherOneIsGone() {
+        assertThat(site.get().uri(URI.create("/codex?entry=District_Hall")))
+                .hasStatus(302).hasHeader("Location", "/cities?view=districts&open=District_Hall");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/codex", "/codex/", "/codex?category=districts", "/codex?category=abilities&entry=Ability_Hunter", "/codex?entry=Ability_Hunter",
+            "/codex?entry=Nothing", "/codex?entry="})
+    void everyOtherAddressIsTheCodex(String address) {
+        assertThat(site.get().uri(URI.create(address))).hasStatusOk().hasForwardedUrl("/codex.html");
+    }
+}

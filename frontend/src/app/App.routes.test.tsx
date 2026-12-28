@@ -155,6 +155,11 @@ describe("the addresses of the site", () => {
         ["/units?faction=kin&unitKey=Unit_Kin_Root", "route-units"],
         ["/cities?open=District_Works", "route-cities"],
         ["/codex?entry=District_MarketSquare", "route-codex"],
+        // What the Codex had of a City is no longer there.
+        ["/codex?category=districts&entry=District_Works", "route-cities", "/cities?view=districts&open=District_Works"],
+        ["/codex?category=improvements", "route-cities", "/cities"],
+        ["/codex?category=extractors&entry=Extractor_Salt", "route-cities", "/cities?view=resources&open=Extractor_Salt"],
+        ["/codex?category=traits&entry=Trait_A", "route-codex"],
         ["/quests?quest=Quest_A", "route-quests"],
         ["/quests/Quest_A?mode=lore", "route-quests"],
         ["/quests/Quest_A/Branch_A/step-1?mode=strategy", "route-quests"],

@@ -7,6 +7,7 @@ import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
 import { pages } from "./pages";
 import { firstSection, openingOf } from "./sections";
 import { Shell } from "./Shell";
+import { changed } from "./useAddress";
 import "./theme.css";
 
 const UnitsPage = lazy(pages.units);
@@ -46,7 +47,7 @@ export function AppRoutes() {
           <Route path="tech" element={<Technologies />} />
           <Route path="units" element={page(<UnitsPage />, "units")} />
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
-          <Route path="codex" element={page(<CodexPage />, "codex")} />
+          <Route path="codex" element={<Codex />} />
           <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
           <Route path="summary" element={page(<SummaryPage />, "summary")} />
           <Route path="mods" element={page(<ModsPage />, "mods")} />
@@ -74,6 +75,22 @@ function Technologies() {
     params.get("view") === "old" ||
     (state as { source?: string } | null)?.source === "gamesummary";
   return isOld ? page(<OldTechPage />, "tech", "oldTech") : page(<TechnologiesPage />, "tech");
+}
+
+/** What the Codex had of a City, and the list that has it now. */
+const listsOfCities = new Map([
+  ["districts", "districts"],
+  ["extractors", "resources"],
+  ["improvements", null],
+  ["resources", "resources"],
+]);
+
+/** Links of the site to what is no longer in the Codex. Those from outside are answered by the server, which knows more old keys. */
+function Codex() {
+  const params = new URLSearchParams(useLocation().search);
+  const list = listsOfCities.get(params.get("category")?.toLowerCase() ?? "");
+  if (list === undefined) return page(<CodexPage />, "codex");
+  return <Navigate to={changed("/cities", { view: list, open: params.get("entry") })} replace />;
 }
 
 function page(content: ReactNode, seoKey?: AppRouteSeoKey, key: string | undefined = seoKey) {
