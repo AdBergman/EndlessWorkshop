@@ -25,6 +25,16 @@ export interface Line {
 }
 
 /**
+ * The same pages with the name of the advisor, where another of `all` says who advises the faction of the reader. The name of a leader can
+ * change in a game.
+ */
+export function withAdvisor(pages: TalkPage[], all: TalkPage[], as: string): TalkPage[] {
+  const isAdvisor = ({ by }: TalkPage) => by.role === "otherLeader";
+  const by = all.find((page) => isAdvisor(page) && page.by.name && page.onlyFor.some(({ key }) => key === as))?.by;
+  return by ? pages.map((page) => (isAdvisor(page) ? { ...page, by } : page)) : pages;
+}
+
+/**
  * The pages that the player of one faction sees. Where several stand instead of each other it is one of them, and what the
  * others ask for is ruled out from then on: so no page contradicts one before it.
  */

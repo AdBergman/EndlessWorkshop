@@ -8,6 +8,7 @@ import { quests } from "@/game/answers/quests";
 import { questStory } from "@/game/answers/questStory";
 import { forgetAll } from "@/game/load";
 import type { Outcome, QuestStoryAnswer } from "@/game/questTypes";
+import type { Ref } from "@/game/types";
 
 
 /** What the server says about the story of a faction. */
@@ -205,6 +206,36 @@ describe("the map of a story", () => {
     expect(within(endings!).getAllByRole("listitem").map(wordsOf)).toEqual(["Heron joins you · A Moth joins you", "or A Moth joins you", "or No reward"]);
     // It ends with its first step, which stands right below.
     expect(road("After Open the door").queryByText("At the end of this road:")).not.toBeInTheDocument();
+  });
+
+  it("counts at the end of a road what the game does not show, but not what the task takes back", async () => {
+    const bolt = reedFolk.steps[2].roads[1];
+    const [end] = bolt.steps;
+    const [answer] = end.answers;
+    const rod: Ref = { kind: "equipment", key: "Equipment_Rod", name: "Fishing Rod" };
+    const heron = reedFolk.steps[2].roads[0].steps[0].answers[0].tasks[0].gives!.shown[0];
+    const equipment = (thing: Ref, atStart?: true): Outcome => ({ ...heron, sort: "equipment", things: [thing], names: [], atStart });
+    const better = equipment({ ...rod, key: "Equipment_Rod_2", name: "Better Rod" });
+    const brings = (shown: Outcome[], notShown: Outcome[] = []) => ({ ...answer, gives: { shown, notShown } });
+    bolt.steps.push({
+      ...end,
+      quest: { ...end.quest, key: "Story_Reed_4" },
+      answers: [
+        { ...brings([better, equipment(rod, true)]), tasks: [{ ...answer.tasks[0], price: [{ what: "equipment", of: rod }] }] },
+        brings([heron]),
+        // The same as the one before it, whether the game shows it or not.
+        brings([], [heron]),
+        brings([], [equipment(rod)]),
+      ],
+    });
+    await openAt(map);
+
+    const endings = road("After Bolt the door").getByText("At the end of this road:").parentElement;
+    expect(within(endings!).getAllByRole("listitem").map(wordsOf)).toEqual([
+      expect.stringMatching(/^Better Rod(?!.*Fishing)/),
+      "or Heron joins you",
+      expect.stringMatching(/^or The game does not show this: Fishing Rod/),
+    ]);
   });
 
   it("has words instead of links in its rows on a phone, where a finger opens the quest", async () => {

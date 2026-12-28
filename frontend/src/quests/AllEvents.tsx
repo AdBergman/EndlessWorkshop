@@ -1,4 +1,4 @@
-import { use, type ReactNode } from "react";
+import { Fragment, use, type ReactNode } from "react";
 import { titleId, usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import PageSeo from "@/components/Seo/PageSeo";
@@ -108,14 +108,18 @@ export const EventItem = ({ event, faction, moment, isShort, id, children }: Eve
         {event.ref.name}
       </StepLink>
       {moment && <small>{momentInWords(event)}</small>}
-      <small>{forWhom({ onlyFor: event.onlyFor, notFor: [] }, faction)}</small>
+      <small>{forWhom(event, faction)}</small>
     </div>
     <div>
       {children}
-      {isShort ? <InShort answers={event.answers} /> : <Choices event={event} faction={faction} />}
+      {isShort ? <InShort event={event} faction={faction} /> : <Choices event={event} faction={faction} />}
     </div>
   </li>
 );
+
+/** Who does not get an answer, or that not everybody does. */
+const exceptionIn = (answer: EventChoice, faction?: Ref) =>
+  [forWhom(answer, faction), answer.onlyIf.length > 0 && "not always offered"].filter(Boolean).join(" · ");
 
 function Choices({ event, faction }: Pick<EventItemProps, "event" | "faction">) {
   const isPhone = useMedia(phone);
@@ -125,7 +129,7 @@ function Choices({ event, faction }: Pick<EventItemProps, "event" | "faction">) 
         <li key={index}>
           <p>
             <span className={styles.word}>{answer.word}</span>{" "}
-            <small>{[forWhom(answer, faction), answer.onlyIf.length > 0 && "not always offered"].filter(Boolean).join(" · ")}</small>
+            <small>{exceptionIn(answer, faction)}</small>
           </p>
           <CanGet value={faction ? isAmong([faction]) : (one) => canGet(event, one) && canGet(answer, one)}>
             {lossesFirst(answer.gives.shown).map((outcome, index) => (
@@ -142,12 +146,23 @@ function Choices({ event, faction }: Pick<EventItemProps, "event" | "faction">) 
 
 /** What nobody wants to find out by a press. A smaller yield for some turns is not among it, but what stops an army now is. */
 const warned: Outcome["sort"][] = ["amount", "councilorLost", "enemyArmy", "health", "notableLost", "population", "tileSterile", "unitDies"];
-const isWarned = ({ sort, gain, turns }: Outcome) => gain === false && (warned.includes(sort) || turns === 1);
+const isWarned = ({ sort, gain, mixed, turns }: Outcome) => mixed || (gain === false && (warned.includes(sort) || turns === 1));
 
 /** On a phone: the words on the buttons, and what one should know before a press. The event has the rest. */
-const InShort = ({ answers }: { answers: EventChoice[] }) => (
+const InShort = ({ event: { answers }, faction }: Pick<EventItemProps, "event" | "faction">) => (
   <>
-    <p className={styles.words}>{answers.map(({ word }) => word).join(" · ")}</p>
+    <p className={styles.words}>
+      {answers.map((answer, index) => {
+        const exception = exceptionIn(answer, faction);
+        return (
+          <Fragment key={index}>
+            {index > 0 && " · "}
+            {answer.word}
+            {exception && <small> ({exception})</small>}
+          </Fragment>
+        );
+      })}
+    </p>
     {answers.flatMap(({ word, gives }) =>
       gives.shown.filter(isWarned).map((outcome, index) => (
         <p key={`${word} ${index}`} className={styles.warning}>

@@ -80,19 +80,25 @@ function Step({ step, next, heads, meets }: StepProps) {
 }
 
 /** What no answer and no task changes, said once. */
-const Always = ({ gives: { shown, notShown } }: { gives: Outcomes }) => (
+const Always = ({ gives }: { gives: Outcomes }) => (
   <p>
-    Whatever you do: <InOneLine outcomes={shown} />
-    {notShown.length > 0 && (
-      <>
-        {shown.length > 0 && " · "}
-        The game does not show this: <InOneLine outcomes={notShown} />
-      </>
-    )}
+    Whatever you do: <InOneLine gives={gives} />
   </p>
 );
 
-const InOneLine = ({ outcomes }: { outcomes: Outcomes["shown"] }) =>
+const InOneLine = ({ gives: { shown, notShown } }: { gives: Outcomes }) => (
+  <>
+    <Part outcomes={shown} />
+    {notShown.length > 0 && (
+      <>
+        {shown.length > 0 && " · "}
+        The game does not show this: <Part outcomes={notShown} />
+      </>
+    )}
+  </>
+);
+
+const Part = ({ outcomes }: { outcomes: Outcomes["shown"] }) =>
   lossesFirst(outcomes).map((outcome, index) => (
     <span key={index}>
       {index > 0 && " · "}
@@ -131,10 +137,10 @@ function Road({ road, others, heads, meets }: RoadProps) {
         <div className={styles.own}>
           <p>At the end of this road:</p>
           <ul>
-            {endings.map((outcomes, index) => (
+            {endings.map((gives, index) => (
               <li key={index}>
                 {index > 0 && "or "}
-                {outcomes.length > 0 ? <InOneLine outcomes={outcomes} /> : "No reward"}
+                {isEmpty(gives) ? "No reward" : <InOneLine gives={gives} />}
               </li>
             ))}
           </ul>

@@ -17,7 +17,7 @@ import { CanGet } from "./canGet";
 import { canGet, comesInWords, forWhom } from "./events";
 import { Failed } from "./Failed";
 import { AnswersFirst, PageHead, Said } from "./PageHead";
-import { linesOf, readersOf, usualReader, type Reading } from "./reading";
+import { linesOf, readersOf, usualReader, withAdvisor, type Reading } from "./reading";
 import { Rewards } from "./Rewards";
 import { StepLink } from "./StepLink";
 import { Buttons, Pages, ReadAs } from "./Talk";
@@ -122,9 +122,16 @@ function EventNav({ event }: { event?: Ref }) {
 
 function Answers({ event }: { event: EventAnswer }) {
   const { answers, broughtBy, once } = event;
+  const [{ faction }] = useMyGame();
   const who = forWhom(event);
+  const isNever = !!faction && !canGet(event, faction);
   return (
     <>
+      {isNever && (
+        <p className={styles.facts}>
+          <strong>{who}.</strong>
+        </p>
+      )}
       <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
         {answers.map((answer, index) => (
           <CanGet key={index} value={(faction) => canGet(event, faction) && canGet(answer, faction)}>
@@ -137,8 +144,8 @@ function Answers({ event }: { event: EventAnswer }) {
         {broughtBy.length > 0 && (
           <p>Only the {allOf(broughtBy.map(({ name }) => name))} can bring it about. The others in the same game get it then, too.</p>
         )}
-        {once && <p>Once in a game for each empire.</p>}
-        {who && <p>{who}.</p>}
+        <p>{once ? "Once in a game for each empire." : "Can come again, once the other events of its kind have come."}</p>
+        {who && !isNever && <p>{who}.</p>}
       </div>
     </>
   );
@@ -175,10 +182,11 @@ function Dialogue({ event: { ref, opening, after, answers, onlyFor } }: { event:
   const change = (changes: Partial<Reading>) =>
     navigate(bookAddress(ref), { replace: true, state: { quest: ref, stays: true, reading: { ...reading, ...changes } } satisfies QuestState });
 
-  const readers = readersOf([opening, ...after].flat(), onlyFor.length > 0 ? onlyFor : null);
+  const pages = [opening, ...after].flat();
+  const readers = readersOf(pages, onlyFor.length > 0 ? onlyFor : null);
   const as = reading.as ?? usualReader(readers, mine?.key, onlyFor.length === 0);
   const picked = reading.picked[ref.key]?.answer;
-  const before = linesOf(opening, as, []);
+  const before = linesOf(withAdvisor(opening, pages, as), as, []);
   return (
     <div className={styles.dialogue}>
       <ReadAs readers={readers} as={as} onChange={(as) => change({ as })} />
@@ -190,7 +198,7 @@ function Dialogue({ event: { ref, opening, after, answers, onlyFor } }: { event:
         pressed={picked}
         onPress={(answer) => change({ picked: { [ref.key]: { answer, version: 0 } } })}
       />
-      {picked !== undefined && <Pages key={picked} lines={linesOf(after[picked] ?? [], as, before.ruledOut).lines} />}
+      {picked !== undefined && <Pages key={picked} lines={linesOf(withAdvisor(after[picked] ?? [], pages, as), as, before.ruledOut).lines} />}
     </div>
   );
 }

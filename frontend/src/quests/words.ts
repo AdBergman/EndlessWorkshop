@@ -116,7 +116,8 @@ const speakers: Partial<Record<TalkPage["by"]["role"], string>> = {
   leader: "Your leader",
   minorFaction: "The minor faction",
   notable: "Your Notable",
-  otherLeader: "Another leader",
+  // Whoever leads the other factions says nothing: the game means the one who stands beside the leader.
+  otherLeader: "Your advisor",
   startingHero: "Your Hero",
 };
 

@@ -14,6 +14,7 @@ import type { Outcome, TalkPage } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 
 const reed: Ref = { kind: "majorFaction", key: "Faction_Reed", name: "Reed Folk" };
+const owl: Ref = { kind: "majorFaction", key: "Faction_Owl", name: "Owl Court" };
 
 const [visit, stormRow] = events.events;
 const [hide, dance] = stormRow.answers;
@@ -82,6 +83,7 @@ describe("all events", () => {
       "Hide Not for the Lantern Guild and the Reed Folk · not always offeredCatches moths, too. Fishing Rod · Equipment",
       "Dance −1 Songs Sulking · a loss · 5 turns · the settlement of the eventAn enemy army appears: HeronCatches moths, too. Fishing Rod · Equipment",
     ]);
+    expect(wordsOf(rowOf("The Long Storm"))).toMatch(/^The Long StormNot for the Owl CourtHide/);
     expect(wordsOf(rowOf("A Visit"))).toMatch(/^A Visitwhen the Influence of a Doomwraith on a City or Camp of yours is fullOnly for the Reed Folk/);
   });
 
@@ -125,7 +127,19 @@ describe("all events", () => {
     await openAt("/quests?view=events");
 
     // That there are fewer Songs for some turns stands on the page of the event.
-    expect(wordsOf(rowOf("The Long Storm"))).toBe("The Long StormHide · DanceDance: An enemy army appears: Heron");
+    expect(wordsOf(rowOf("The Long Storm"))).toBe(
+      "The Long StormNot for the Owl CourtHide (Not for the Lantern Guild and the Reed Folk · not always offered) · DanceDance: An enemy army appears: Heron",
+    );
+  });
+
+  it("warn on a phone of something good that takes something, too", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const line = { text: [{ text: "This Hero cannot have a Pillow." }] };
+    const drowsy: Outcome = { ...outcome, sort: "heroTrait", names: ["Drowsy"], does: [line], gain: undefined, mixed: true };
+    rows = [{ ...fair, answers: [{ ...fair.answers[0], gives: { shown: [drowsy], notShown: [] } }] }];
+    await openAt("/quests?view=events");
+
+    expect(wordsOf(rowOf("The Fair"))).toContain("Go: This Hero cannot have a Pillow. Drowsy · a gain and a loss");
   });
 });
 
@@ -146,6 +160,21 @@ describe("an event", () => {
     expect(page().getByText("Once in a game for each empire.")).toBeInTheDocument();
     expect(page().getByText("Not for the Owl Court.")).toBeInTheDocument();
     expect(within(page().getByRole("navigation", { name: "Events" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");
+  });
+
+  it("says first of all that the faction one plays never gets it", async () => {
+    localStorage.setItem("myGame", JSON.stringify({ faction: owl }));
+    await openAt("/quests/events/Event_Storm");
+
+    const never = page().getByText("Not for the Owl Court.");
+    expect(never.compareDocumentPosition(page().getByRole("region", { name: "Hide" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("says that it can come again", async () => {
+    one = { ...storm, once: undefined };
+    await openAt("/quests/events/Event_Storm");
+
+    expect(page().getByText("Can come again, once the other events of its kind have come.")).toBeInTheDocument();
   });
 
   it("says whose words they are, and that not everybody hears them", async () => {
@@ -220,5 +249,20 @@ describe("the dialogue of an event", () => {
     await act(async () => userEvent.selectOptions(page().getByRole("combobox", { name: "Read as" }), "Another faction"));
     expect(said()).toContain("Drip.");
     expect(said()).not.toContain("Our reeds!");
+  });
+
+  it("names the advisor of the faction it is read as, if the answer has the name", async () => {
+    const by: TalkPage["by"] = { role: "otherLeader" };
+    one = {
+      ...storm,
+      notFor: [],
+      opening: [says("Listen.", { by }), says("Our reeds!", { by: { ...by, name: "Reed Mother" }, onlyFor: [reed] }), says("Hush.", { by })],
+    };
+    await openAt("/quests/events/Event_Storm?mode=lore");
+    const speakers = () => [...screen.getByRole("main").querySelectorAll("article strong")].map(wordsOf);
+    expect(speakers()).toEqual(["Reed Mother"]);
+
+    await act(async () => userEvent.selectOptions(page().getByRole("combobox", { name: "Read as" }), "Another faction"));
+    expect(speakers()).toEqual(["Your advisor"]);
   });
 });

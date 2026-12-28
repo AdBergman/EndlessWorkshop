@@ -1,7 +1,6 @@
-import type { Outcome, QuestPlace, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
+import type { Outcome, Outcomes, QuestAnswerOption, QuestPlace, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
-import { givesOf } from "./gives";
-import { inOneWord } from "./words";
+import { givesOf, sameFor } from "./gives";
 
 /** What stands over the first step of a chapter on the map. */
 export interface ChapterHead {
@@ -65,19 +64,23 @@ export const withRoads = (steps: QuestStep[]): QuestStep[] => steps.flatMap((ste
  * What a road brings at its end, once for each ending, for roads that never meet: who takes one ending does not get the others.
  * Nothing where all roads end alike, or where the end is the first step: that stands right below.
  */
-export function endingsOf(road: QuestRoad, others: QuestRoad[]): Outcome[][] {
-  const inWords = (outcomes: Outcome[]) => outcomes.map(inOneWord).sort().join();
-  const ofRoad = ({ steps }: QuestRoad) =>
-    endsOf(steps)
-      .flatMap(({ answers }) => answers.flatMap(givesOf))
-      // When it comes makes no difference here.
-      .map(({ shown }) => shown.map((outcome) => ({ ...outcome, atStart: undefined })));
-  const allOf = (road: QuestRoad) => new Map(ofRoad(road).map((outcomes) => [inWords(outcomes), outcomes]));
+export function endingsOf(road: QuestRoad, others: QuestRoad[]): Outcomes[] {
+  const allOf = ({ steps }: QuestRoad) => Object.groupBy(endsOf(steps).flatMap(({ answers }) => answers.flatMap(keptOf)), sameFor);
   if (endsOf(road.steps).every(({ quest }) => quest.key === road.steps[0].quest.key)) return [];
   const own = allOf(road);
-  const isAlike = (other: QuestRoad) => [...allOf(other).keys()].sort().join() === [...own.keys()].sort().join();
-  return others.every(isAlike) ? [] : [...own.values()];
+  const isAlike = (other: QuestRoad) => Object.keys(allOf(other)).sort().join() === Object.keys(own).sort().join();
+  return others.every(isAlike) ? [] : Object.values(own).flatMap((alike) => alike?.[0] ?? []);
 }
+
+/** What one still has when the quest is over, for each task if it depends on that. */
+const keptOf = (answer: QuestAnswerOption): Outcomes[] =>
+  givesOf(answer).map(({ shown, notShown, tasks = answer.tasks }) => {
+    const paid = tasks.flatMap(({ price }) => price.flatMap(({ of }) => of?.key ?? []));
+    const isKept = ({ atStart, things }: Outcome) => !atStart || !things.some(({ key }) => paid.includes(key));
+    // When it comes makes no difference here.
+    const kept = (outcomes: Outcome[]) => outcomes.filter(isKept).map((outcome) => ({ ...outcome, atStart: undefined }));
+    return { shown: kept(shown), notShown: kept(notShown) };
+  });
 
 /** The last steps of a road, one for each that it parts into. */
 function endsOf(steps: QuestStep[]): QuestStep[] {
