@@ -409,16 +409,16 @@ final class EffectReader {
      * change it.
      */
     List<EffectLine> appliedByTrait(String path) {
-        return appliedByTrait(path, line -> line.state.equals("rendered"));
-    }
-
-    /** The same for effects that the game has no words for, such as "City Cap at most 1". */
-    List<EffectLine> rulesOfTrait(String path) {
-        return appliedByTrait(path, line -> !line.state.equals("rendered"));
-    }
-
-    private List<EffectLine> appliedByTrait(String path, Predicate<Line> wanted) {
         Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
+        return appliedByTrait(path, line -> line.state.equals("rendered"), shown);
+    }
+
+    /** The same for effects that the game has no words for, such as "City Cap at most 1". So it never shows them. */
+    List<EffectLine> rulesOfTrait(String path) {
+        return appliedByTrait(path, line -> !line.state.equals("rendered"), Set.of());
+    }
+
+    private List<EffectLine> appliedByTrait(String path, Predicate<Line> wanted, Set<String> shown) {
         var said = new HashSet<List<Piece>>();
         return appliedByTraits.getOrDefault(path, behindTraits.getOrDefault(path, List.of())).stream()
                 .flatMap(effect -> linesAt(effect.target, (_, line) -> wanted.test(line)).stream()

@@ -42,7 +42,7 @@ async function openAt(address: string) {
       </StrictMode>,
     ),
   );
-  await screen.findByRole("searchbox");
+  await screen.findByRole("heading", { level: 1 });
   await act(async () => undefined);
   return router;
 }
@@ -64,6 +64,7 @@ describe("the traits for a custom faction", () => {
   it("stand in the groups of the game, with all that they do, close and cost", async () => {
     await openAt("/factions");
     await press(page().getByRole("link", { name: "Custom faction" }));
+    await page().findByRole("table");
     expect(headings()).toEqual([
       "Kitchen 3 no faction of the game begins with one",
       "School 2 you start with it; without the trait you research it",
