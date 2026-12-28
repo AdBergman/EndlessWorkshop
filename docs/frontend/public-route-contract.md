@@ -10,7 +10,8 @@ asks again, because the next version of the game can have another answer.
 | Route | Owner | Behavior |
 | --- | --- | --- |
 | `/` | SPA shell | Forwards to `index.html`. |
-| `/factions` | SPA shell | Forwards to `factions.html`: all factions that a player can choose. The minor factions and the treaties are other views of the same page. |
+| `/factions` | SPA shell | Forwards to `factions.html`: all factions that a player can choose. The minor factions, the treaties and a custom faction are other views of the same page. |
+| `/factions?view=custom` | SPA shell | Every trait for a custom faction, with its points. `open={key}` is the row of a trait, `q` the search, `sort=points` or `sort=-points` one list by the points. |
 | `/factions/{factionKey}` | SPA shell | Forwards to `factions.html`. One faction; `#traits`, `#actions` and the other sections are places on its page, and `level` and `stance` stay frontend-owned. The page says when there is no such faction; anything below it is a hard `404`. |
 | `/tech` | SPA shell | Forwards to `tech.html`; `open={technologyKey}` opens a technology, `#era-{1..6}` is an Era on the page, and `view=plan`, `list=improvements`, `districts` or `units` for what a plan opens, `faction`, `field`, `helps` (what a City is short of: `dust`, `food`, `industry`, `science`, `influence` or `approval`) and `q` stay frontend-owned. A reader's plans are kept in the browser, not in the address. |
 | `/tech?share={uuid}` | SPA shell | Opens a saved build, to read and to keep. On any other address `share` leads here. Links are never taken back: old and new builds both open. |
@@ -21,7 +22,7 @@ asks again, because the next version of the game can have another answer.
 | `/cities` | SPA shell | Forwards to `cities.html`; `open={key}` of a District, an improvement, a resource or an Extractor opens it, whichever list it is in, and `view=districts`, `view=neighbours` (with `district={key}` for the one that a phone shows), `view=resources`, `faction`, `era`, `helps` and `q` stay frontend-owned. `helps=approval` also opens "How Approval works", and the search leads there. |
 | `/summary` | SPA shell | Forwards to `summary.html`. |
 | `/codex` | SPA shell | Interactive codex route. `/codex?entry={entryKey}` is the codex deep-link contract. |
-| `/codex?view=contents` | SPA shell | The front of the new Codex, beside the old one. `q` is a search over everything, `kind` a kind of the game (as the answers write it, such as `trait`), both together the search in that kind. `kind` alone is its whole list; a kind with a page of its own leads there. `own=1` keeps the traits for a faction of one's own, `all=1` shows more than the first hundred hits. When the old Codex goes, all this moves to `/codex` without `view`. |
+| `/codex?view=contents` | SPA shell | The front of the new Codex, beside the old one. `q` is a search over everything, `kind` a kind of the game (as the answers write it, such as `trait`), both together the search in that kind. `kind` alone is its whole list; a kind with a page of its own leads there. `own=1`, once the traits for a faction of one's own, leads to `/factions?view=custom`. `all=1` shows more than the first hundred hits. When the old Codex goes, all this moves to `/codex` without `view`. |
 | `/codex?view=words` | SPA shell | The words that the game explains, from A to Z, each with its first sentence. `q` is a search in their names and sentences, `#letter-{A}` a place. `/codex?view=contents&kind=term` leads here. |
 | `/codex?view=effects` | SPA shell | All abilities and statuses in groups. `show=icons` shows them as icons. `q` is a search in names and lines, `kind=ability` or `status`, `does` (such as `heal`, of abilities), `who` (a kind of the game that has or brings it) and `negative=1` are filters. `/codex?view=contents&kind=ability` and `kind=status` lead here. |
 | `/codex?view=winning` | SPA shell | Every way to win, the Deeds, the difficulties and the speeds, on a page of its own. Each thing has a place: `#path-{key}`, `#condition-{key}`, `#deed-{key}`, `#difficulty-{key}`, `#speed-{key}`, and the parts `#paths`, `#other-ways`, `#deeds`, `#difficulty`, `#speed`. A condition that the standard game does not use goes on to `/codex?view=entry&entry={key}`. `territories` and `empires` are the map that a reader has given. |
@@ -63,7 +64,7 @@ asks again, because the next version of the game can have another answer.
 Title, description and text of the pages that a script draws:
 
 - Every html file has the title and description of its section from `routeSeo.ts`.
-- For a faction, a quest, an event and the views `minor`, `treaties`, `events`, `words`, `effects` and `winning`, the server writes the head of that page into the
+- For a faction, a quest, an event and the views `minor`, `treaties`, `custom`, `events`, `words`, `effects` and `winning`, the server writes the head of that page into the
   file, and beside `#root` a `#sent` with what the page is about, in words and links (`SitePages`, `SiteTexts`). A page takes `#sent` away
   when it has as much to say itself: `PageSeo`, or `PageIsThere` where the page waits for its answer. A new page of this kind needs one of them.
 - What is open in a table names the tab (`TabTitle`). The address for search engines stays that of the page.

@@ -9,7 +9,8 @@ INSERT INTO records (path, json) VALUES
         {"TargetProperty": "VisionRange", "ToTargetOperation": 0, "RpnOperationStack": [9], "ConstantStack": [], "PropertyLocalName": ["Moonlight"]}]}]}'),
     ('PopulationDefinition/Population_Wicks.json',  '{"BaseFoodCost": {"RawValue": 70000}}'),
     ('PopulationDefinition/Population_Owls.json',   '{"BaseFoodCost": {"RawValue": 80000}}'),
-    ('PopulationDefinition/Population_Embers.json', '{"BaseFoodCost": {"RawValue": 0}}');
+    ('PopulationDefinition/Population_Embers.json', '{"BaseFoodCost": {"RawValue": 0}}')
+    ON CONFLICT (path) DO UPDATE SET json = json_patch(json, excluded.json);
 
 -- The game has words about this one, and says itself that they are not finished.
 INSERT INTO texts (text_key, text, unfinished) VALUES

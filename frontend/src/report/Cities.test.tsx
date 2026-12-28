@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { inventedReport } from "./inventedReport";
-import { choose, openPage, rowsOf, server, startServer, theFile } from "./openReport";
+import { choose, onAPhone, openPage, rowsOf, server, startServer, theFile } from "./openReport";
 
 const [oddhaven, wrenmoor] = inventedReport.cityBreakdown.cities;
 
@@ -31,8 +31,8 @@ describe("the Cities at the end of a game", () => {
   it("have the numbers of the report, the most Industry first, and every title sorts both ways", async () => {
     await open([oddhaven, { ...wrenmoor, isCapital: false, isBesieged: true, isMutinous: true, productionNet: 1234.5, population: 9 }]);
     expect(rowsOf(await table())).toEqual([
-      ["WrenmoorBesieged · Mutinous", "Reed Folk 2", "9 of 12", "1,235", "Humming 50%", "5", "2", "100"],
-      ["OddhavenCapital", "Lantern Guild (you)", "7 of 12", "45", "Humming 50%", "5", "2", "100"],
+      ["WrenmoorBesieged · Mutinous", "Reed Folk 2", "9 of 12", "+1 in 2 turns", "1,235", "Humming 50%", "5", "2", "100"],
+      ["OddhavenCapital", "Lantern Guild (you)", "7 of 12", "+1 in 2 turns", "45", "Humming 50%", "5", "2", "100"],
     ]);
     const titles = within(await table()).getAllByRole("columnheader");
     for (const title of titles) {
@@ -54,9 +54,29 @@ describe("the Cities at the end of a game", () => {
     expect(screen.getByText("1 City")).toBeInTheDocument();
   });
 
+  it("say when each grows, the next one first, and last who never does", async () => {
+    const growing = (name: string, turnBeforeGrowth: unknown) => ({ ...oddhaven, name, isCapital: false, turnBeforeGrowth });
+    await open([growing("Never", 2147483.75), growing("Who knows", -1), growing("Slow", 11.2), growing("Soon", 1)]);
+    await userEvent.click(screen.getByRole("button", { name: "Growth" }));
+    expect(rowsOf(await table()).map(([name, , , growth]) => [name, growth])).toEqual([
+      ["Soon", "+1 in 1 turn"],
+      ["Slow", "+1 in 12 turns"],
+      ["Never", "Does not grow"],
+      ["Who knows", "Not known"],
+    ]);
+  });
+
+  it("are not sorted by what a phone does not show", async () => {
+    onAPhone();
+    await open();
+    const options = within(screen.getByLabelText("Sorted by")).getAllByRole("option").map(({ textContent }) => textContent);
+    expect(options).toEqual(["City", "Empire", "Population", "Industry", "Approval", "Districts", "Territories", "Fortification"].map((title) => `By ${title}`));
+    expect(within(await table()).queryByText(/in 2 turns/)).not.toBeInTheDocument();
+  });
+
   it("say what is not known, and never 0 for it", async () => {
     await open([{ empireIndex: 0, name: "Barehill" }]);
-    expect(rowsOf(await table())).toEqual([["Barehill", "Lantern Guild (you)", ...Array(6).fill("Not known")]]);
+    expect(rowsOf(await table())).toEqual([["Barehill", "Lantern Guild (you)", ...Array(7).fill("Not known")]]);
     const { panel, facts, sectionOf } = await panelOf("Barehill");
     expect(new Set(Object.values(facts))).toEqual(new Set(["Not known"]));
     expect(sectionOf("Grows")).toHaveTextContent(/^GrowsNot known/);

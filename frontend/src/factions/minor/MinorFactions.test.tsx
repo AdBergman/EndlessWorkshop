@@ -242,7 +242,7 @@ describe("the page of a minor faction", () => {
     expect(document.activeElement).toHaveTextContent("Each of its people");
     const others = within(screen.getByRole("navigation", { name: "Factions" }));
     expect(others.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "← All minor factions", "Major factions", "Treaties", "Marsh Choir", "Bog Drummers",
+      "← All minor factions", "Major factions", "Treaties", "Custom faction", "Marsh Choir", "Bog Drummers",
     ]);
     expect(others.getByRole("link", { name: "Bog Drummers" })).toHaveAttribute("aria-current", "page");
     const contents = within(screen.getByRole("navigation", { name: "On this page" }));

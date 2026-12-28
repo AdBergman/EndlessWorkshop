@@ -11,7 +11,7 @@ import { useMarks } from "@/parts/useMarks";
 import { names, walkNames } from "@/parts/walkNames";
 import { allFound, nameOfPlace, type Found } from "@/search/found";
 import { byName, type CodexList } from "../lists";
-import { answerTo, most, type Asked } from "./asked";
+import { most, type Asked } from "./asked";
 import { KindNav } from "./KindNav";
 import { useHits } from "./useHits";
 import styles from "./Hits.module.css";
@@ -21,15 +21,12 @@ interface HitsProps {
   /** Somebody has pressed Enter after these words. */
   opensFirst: boolean;
   onAll: () => void;
-  onForOwn: () => void;
 }
 
 /** What a search finds, the best first, or the whole list of a kind by name. */
-export function Hits({ asked, opensFirst, onAll, onForOwn }: HitsProps) {
-  const { question, list, isForOwn } = asked;
-  const isTraits = list?.kinds[0] === "trait";
-  const { answer: whole, path, hasFailed, isOld } = useHits(asked);
-  const answer = whole && answerTo(asked, whole);
+export function Hits({ asked, opensFirst, onAll }: HitsProps) {
+  const { question, list } = asked;
+  const { answer, path, hasFailed, isOld } = useHits(asked);
   const rows = useRef<HTMLUListElement>(null);
   const showAll = useShowAll(rows, answer?.hits.length ?? 0, onAll);
   useStartOfList();
@@ -38,15 +35,15 @@ export function Hits({ asked, opensFirst, onAll, onForOwn }: HitsProps) {
   }, [opensFirst, isOld]);
   return (
     <div className={styles.page}>
-      <KindNav question={question} list={list} answer={whole} />
+      <KindNav question={question} list={list} answer={answer} />
       <section aria-labelledby={titleId}>
         <h2 id={titleId} tabIndex={-1}>
           <Title question={answer?.q || question} list={list} count={answer?.all} />
         </h2>
-        {isTraits && (
-          <button aria-pressed={isForOwn} onClick={onForOwn}>
-            For a faction of your own
-          </button>
+        {list?.kinds[0] === "trait" && (
+          <p>
+            <Link to="/factions?view=custom">Traits for a custom faction</Link>
+          </p>
         )}
         <p role="status" className="heard">
           {answer && !isOld && `${answer.all} found`}
@@ -60,7 +57,7 @@ export function Hits({ asked, opensFirst, onAll, onForOwn }: HitsProps) {
         ) : (
           <div aria-busy={isOld} className={styles.found}>
             <Rows answer={answer} list={list} place={rows} />
-            {answer.all === 0 && <p>{nothingFound(answer.q, isForOwn || !!whole?.all || !!list)}</p>}
+            {answer.all === 0 && <p>{nothingFound(answer.q, !!list)}</p>}
             {answer.all > answer.hits.length && <Rest answer={answer} onAll={showAll} />}
           </div>
         )}

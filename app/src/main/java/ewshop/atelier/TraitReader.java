@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
@@ -30,23 +31,28 @@ final class TraitReader {
             """;
 
     /** A thing can also ask for a trait, or ask that the empire does not have it. */
-    private static final String OPENED = """
-            SELECT link.to_path AS trait, link.from_path AS thing
+    private static final String ASKED = """
+            SELECT DISTINCT link.to_path AS trait, link.from_path AS thing, asked.value ->> '$.Operator' = 1 AS closed
             FROM edges link JOIN records thing ON thing.path = link.from_path,
                  json_each(thing.json, '$.' || substr(link.json_pointer, 2, instr(link.json_pointer, 'Prerequisites/') + 11)) asked
             WHERE link.to_category LIKE 'FactionTrait%' AND link.proof = 'proven'
               AND (link.json_pointer LIKE '/FactionTraitPrerequisites/%' OR link.json_pointer LIKE '/InitiatorFactionTraitPrerequisites/%')
-              AND asked.value ->> '$.FactionTrait.serializableElementName' = link.to_key AND asked.value ->> '$.Operator' = 0
+              AND asked.value ->> '$.FactionTrait.serializableElementName' = link.to_key AND asked.value ->> '$.Operator' IN (0, 1)
             """;
+    private static final String FORBIDS_TO_BUILD = "SimulationEventEffect_ProhibitConstructibles";
 
     /** The game's own window of an empire. */
     private static final String SHOWN = "empire";
+    /** The one where a player puts a faction together. */
+    private static final String CHOSEN = "customFaction";
 
     private static final Set<Kind> GIFTS = Set.of(Kind.TECHNOLOGY, Kind.UNIT, Kind.HERO, Kind.DISTRICT, Kind.IMPROVEMENT, Kind.EQUIPMENT);
 
     private record NamedStatus(String trait, String status) {}
 
     record Opened(String trait, String thing) {}
+
+    private record Asked(String trait, String thing, boolean closed) {}
 
     private record Windows(List<String> windows) {}
 
@@ -55,15 +61,18 @@ final class TraitReader {
     private final Map<String, Windows> windows;
     private final List<NamedStatus> statuses;
     private final Map<String, List<String>> opened;
+    private final Map<String, List<String>> closed;
 
     TraitReader(Export export, Catalogue catalogue, EffectReader effects) {
         this.catalogue = catalogue;
         this.effects = effects;
         windows = export.field("traitWindows", Windows.class);
         statuses = export.sql(STATUSES).query(NamedStatus.class).list();
-        opened = export.sql(OPENED).query(Opened.class).stream()
-                .collect(groupingBy(Opened::trait, mapping(Opened::thing, toList())));
+        List<Asked> asked = export.sql(ASKED).query(Asked.class).list();
+        opened = asked.stream().filter(one -> !one.closed).collect(groupingBy(Asked::trait, mapping(Asked::thing, toList())));
+        closed = asked.stream().filter(Asked::closed).collect(groupingBy(Asked::trait, mapping(Asked::thing, toList())));
         export.bad().reportIfNone("thing that asks for a trait", opened.values().stream());
+        export.bad().reportIfNone("thing that a trait closes", closed.values().stream());
     }
 
     Stream<Opened> whatAsksForThem() {
@@ -80,8 +89,22 @@ final class TraitReader {
         return Stream.concat(gifts(path).stream(), asking).distinct().toList();
     }
 
+    /**
+     * All that nobody with this trait gets, by kind and name. Some things have two records of the same name, and the trait decides which of them
+     * an empire has: that closes nothing.
+     */
+    List<Ref> closes(String path) {
+        List<Ref> open = opens(path);
+        Stream<String> forbidden = effects.given(path).stream().filter(gift -> gift.effect().equals(FORBIDS_TO_BUILD))
+                .flatMap(gift -> Stream.ofNullable(gift.target()));
+        return Stream.concat(closed.getOrDefault(path, List.of()).stream(), forbidden).flatMap(thing -> catalogue.listedAt(thing).stream())
+                .filter(thing -> open.stream().noneMatch(other -> other.kind() == thing.kind() && other.name().equals(thing.name()))).distinct()
+                .sorted(comparing(Ref::kind).thenComparing(Ref.BY_NAME)).toList();
+    }
+
     private List<Ref> gifts(String path) {
-        return effects.given(path).stream().flatMap(gift -> catalogue.at(gift.target()).stream()).distinct().toList();
+        return effects.given(path).stream().filter(gift -> !gift.effect().equals(FORBIDS_TO_BUILD))
+                .flatMap(gift -> catalogue.at(gift.target()).stream()).distinct().toList();
     }
 
     Trait read(String path, Things things) {
@@ -93,13 +116,30 @@ final class TraitReader {
                 .map(status -> new Status(status, things.find(status.key()).orElseThrow().effects())).toList());
     }
 
-    /** The lines of a trait and the effects behind them say the same, so one of them is enough. Of a hidden trait the game says neither. */
+    /**
+     * The lines of a trait and the effects behind them mostly say the same, so one of them is enough. Only what no line says comes after them. Of a
+     * hidden trait the game says nothing.
+     */
     private List<EffectLine> whatItDoes(String path, Thing trait) {
         List<EffectLine> own = EffectLine.underTheirHeadings(trait.effects());
         List<EffectLine> applied = effects.appliedByTrait(path);
-        if (isShown(path)) {
-            return own.isEmpty() ? applied : own;
+        List<EffectLine> rules = effects.rulesOfTrait(path);
+        if (isShown(path) || windows.containsKey(path) && windows.get(path).windows.contains(CHOSEN)) {
+            return Stream.of(own.stream().map(line -> withItsPlace(line, applied)),
+                    applied.stream().filter(effect -> !LineComparison.isSaid(effect, false, own)),
+                    rules.stream().filter(rule -> !LineComparison.isSaid(rule, true, own))).flatMap(all -> all).toList();
         }
-        return Stream.concat(own.stream(), applied.stream()).map(EffectLine::hiddenByTheGame).toList();
+        return Stream.of(own, applied, rules).flatMap(List::stream).map(EffectLine::hiddenByTheGame).toList();
+    }
+
+    /**
+     * "+3 Might" of a trait is "+3 Might on Heroes" of its effect, and "+2 Influence per Districts" is "on Districts". Under a heading a line has
+     * said it already.
+     */
+    private static EffectLine withItsPlace(EffectLine line, List<EffectLine> applied) {
+        Optional<StatedAmount> said = line.under() || line.really().isPresent() ? Optional.empty() : StatedAmount.in(line.words());
+        return said.flatMap(own -> applied.stream()
+                        .filter(effect -> StatedAmount.in(effect.words()).filter(own::isTheSameAs).isPresent()).findFirst())
+                .map(effect -> line.saying(effect.text())).orElse(line);
     }
 }

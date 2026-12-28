@@ -211,6 +211,12 @@ export const viewSeo = {
         description:
             "Every treaty and declaration of Endless Legend 2: what it does, what it costs to propose and to revoke, and when you can use it.",
     },
+    customFaction: {
+        path: "/factions?view=custom",
+        title: titled("Custom faction, all traits and points"),
+        description:
+            "Every trait for a custom faction in Endless Legend 2: what it does and costs, what it cannot go with, and what an affinity brings.",
+    },
     events: {
         path: "/quests?view=events",
         title: titled("Events, every answer and reward"),

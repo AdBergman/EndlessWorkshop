@@ -20,10 +20,10 @@ export const foodInWords = ({ food, foodNeeded }: City) => ofMost(food, foodNeed
 export const approvalInWords = ({ approval, approvalName }: City) =>
   [approvalName, percentInWords(approval)].filter(Boolean).join(" ") || undefined;
 
-/** "+1 Necrophage in 1 turn". */
-export function growthInWords({ growsIn, growsBy }: City): string | undefined {
+/** "+1 Necrophage in 1 turn", and without who it is "+1 in 1 turn". */
+export function growthInWords({ growsIn, growsBy }: City, isShort = false): string | undefined {
   if (growsIn === null) return undefined;
-  return growsIn === "never" ? "Does not grow" : `+1 ${growsBy ?? "Population"} in ${turns(Math.ceil(growsIn))}`;
+  return growsIn === "never" ? "Does not grow" : `+1 ${isShort ? "" : `${growsBy ?? "Population"} `}in ${turns(Math.ceil(growsIn))}`;
 }
 
 /** "5,450 · level 4". */

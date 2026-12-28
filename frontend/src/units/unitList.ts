@@ -47,7 +47,7 @@ export function findUnits(
 
   return search(wanted("q"), passing, isInside, (unit) => {
     const who = [unit.ref, unit.faction].flatMap((ref) => ref?.name ?? []);
-    const others = [unit.unitClass, unit.evolvesFrom, ...relatedTo(unit)].flatMap((ref) => ref?.name ?? []);
+    const others = [unit.unitClass, ...relatedTo(unit)].flatMap((ref) => ref?.name ?? []);
     return {
       name: unit.ref.name,
       who,
@@ -70,9 +70,9 @@ function isOf(faction: Ref | undefined, wanted: string): boolean {
 export const abilitiesOf = (unit: Unit, known: Map<string, Ability>): Ability[] =>
   unit.abilities.map((ref) => known.get(ref.key) ?? { ref, effects: [] });
 
-/** Everything two units can share: their abilities and what gives them. */
+/** Everything two units can share: their abilities, what gives them and what they evolve from. */
 export function relatedTo(unit: Unit): Ref[] {
-  return [...unit.abilities, ...unit.sources.flatMap((source) => source.from ?? [])];
+  return [...unit.abilities, ...unit.sources.flatMap((source) => source.from ?? []), ...(unit.evolvesFrom ? [unit.evolvesFrom] : [])];
 }
 
 /**

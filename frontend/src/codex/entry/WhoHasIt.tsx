@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { CouncilPeople, RandomNotables, ThingAnswer } from "@/game/codexTypes";
 import { ThingLink } from "@/game/ThingLink";
 import { NamesByKind } from "./NamesByKind";
@@ -18,7 +19,8 @@ export function WhoHasIt({ thing }: { thing: ThingAnswer }) {
       {council && <WithoutAPage {...council} />}
       {points !== undefined && (
         <p className={others.length > 0 ? styles.more : undefined}>
-          {faction || others.length > 0 ? "Also a" : "A"} faction of your own can have it, for {`${points}`.replace("-", "−")} points.
+          {faction || others.length > 0 ? "Also a" : "A"} faction of your own can have it, for{" "}
+          <Link to={`/factions?view=custom&open=${encodeURIComponent(ref.key)}`}>{`${points}`.replace("-", "−")} points</Link>.
         </p>
       )}
       {ruleOfBattle && <p>It is a rule of battle: the game applies it to every Unit.</p>}

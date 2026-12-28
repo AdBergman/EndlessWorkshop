@@ -1,0 +1,159 @@
+/* The names of the columns stay in view, as in the list of the treaties. */
+.table thead th {
+  position: sticky;
+  z-index: 1;
+  top: var(--header-height);
+}
+
+.table thead th:first-child {
+  width: 15%;
+}
+
+.table thead th:nth-child(3),
+.table thead th:nth-child(4) {
+  width: 17%;
+}
+
+.table thead th:last-child {
+  width: 88px;
+}
+
+.table thead button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.table thead button:hover {
+  color: white;
+}
+
+.table thead span {
+  color: var(--gold);
+}
+
+.table thead th:not([aria-sort]) span {
+  opacity: 0.4;
+}
+
+.table .group th {
+  position: sticky;
+  z-index: 1;
+  top: calc(var(--header-height) + 38px);
+  background: var(--surface-head);
+  color: var(--muted);
+}
+
+/* A link to a row brings it below the two lines that stay. */
+.table th[scope="row"] {
+  scroll-margin-top: calc(var(--header-height) + 80px);
+}
+
+.table th > small {
+  display: block;
+  font-size: 13px;
+}
+
+.closes {
+  margin-top: 4px;
+  color: var(--worse);
+}
+
+.table .points {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table thead th:last-child {
+  text-align: right;
+}
+
+.unit {
+  display: none;
+}
+
+.open {
+  background: var(--surface-open);
+}
+
+@media (max-width: 850px) {
+  /* Only the button for the points: nothing else there can be pressed, and every cell says what it is. */
+  .table thead {
+    display: block;
+  }
+
+  .table thead th {
+    position: static;
+    padding: 0 var(--pad);
+  }
+
+  .table thead th:last-child {
+    width: auto;
+  }
+
+  .table thead th:not(:last-child) {
+    display: none;
+  }
+
+  .table thead button {
+    min-height: 40px;
+  }
+
+  .table .group {
+    position: sticky;
+    z-index: 1;
+    top: var(--header-height);
+    background: var(--surface-head);
+  }
+
+  .table .group th {
+    position: static;
+    background: none;
+  }
+
+  .table tbody tr:not(.group) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+
+  .table tbody tr > td {
+    grid-column: 1 / -1;
+    padding-left: 0;
+  }
+
+  /* Beside the name. */
+  .table tbody tr > .points {
+    grid-area: 1 / 2;
+    margin-top: 0;
+  }
+
+  .unit {
+    display: inline;
+  }
+
+  .table td[data-label]::before {
+    position: static;
+    content: attr(data-label) ": ";
+  }
+
+  /* The colour stays beside its name. */
+  .factions p {
+    display: inline-block;
+    margin: 0 4px;
+  }
+
+  .limits p {
+    display: inline;
+  }
+
+  .limits p + p::before {
+    content: " · ";
+  }
+
+  /* The heading of a group can need two lines. */
+  .table th[scope="row"] {
+    scroll-margin-top: calc(var(--header-height) + 68px);
+  }
+}

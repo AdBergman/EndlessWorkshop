@@ -24,14 +24,8 @@
   list-style: none;
 }
 
-.page h2 + button {
-  margin-top: 12px;
-}
-
-.page h2 + [aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #292822;
-  color: var(--gold);
+.page h2 + p:not(:global(.heard)) {
+  margin-top: 6px;
 }
 
 .rows a {

@@ -163,6 +163,15 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
                         treaty.text().map(words::text).orElse(Html.NOTHING), words.effects(treaty.effects(), List.of())))).toList())));
     }
 
+    /** The groups of the game, with the points of each trait. */
+    Html customFaction() {
+        return Html.all(head(Html.link(Section.FACTIONS.address, "Factions"), "Custom faction"), Html.all(game.customFaction().groups().stream()
+                .map(group -> Parts.part(group.faction().map(Ref::name).orElse(group.title()), group.traits().size(), Parts.rows(group.traits().stream()
+                        .map(choice -> Parts.row(link(choice.trait().ref()), choice.points() + " points", Html.all(
+                                choice.trait().text().map(words::text).orElse(Html.NOTHING), words.effects(choice.trait().effects(), List.of()))))
+                        .toList()))).toList()));
+    }
+
     Html events() {
         return Html.all(head(Html.link(Section.QUESTS.address, "Quests"), "Events"), Parts.part("From A to Z", game.quests().events().size(),
                 Parts.rows(game.quests().events().stream().map(event -> Parts.row(link(event.ref()), "", Html.text(

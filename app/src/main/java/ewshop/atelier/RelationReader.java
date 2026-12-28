@@ -10,6 +10,7 @@ import ewshop.core.Ref;
 import ewshop.core.codex.Relation;
 import ewshop.core.codex.Relation.Way;
 import ewshop.core.codex.Relation.When;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -43,8 +44,10 @@ final class RelationReader {
             """;
 
     private static final String LINKS = """
-            SELECT from_path AS by, to_path AS of FROM edges
-            WHERE proof = 'proven' AND to_path IS NOT NULL AND json_pointer LIKE :field || '/%'
+            SELECT * FROM (
+                SELECT id, from_path AS by, to_path AS of, substr(json_pointer, 1, instr(substr(json_pointer, 2), '/')) AS field
+                FROM edges WHERE proof = 'proven' AND to_path IS NOT NULL)
+            WHERE field IN (:fields)
             ORDER BY id
             """;
 
@@ -66,12 +69,12 @@ final class RelationReader {
             ORDER BY gives.path, list.key, effect.key, link.place
             """;
 
-    /** An action that has to be unlocked is named by the title that the player sees. */
+    /** An action that has to be unlocked is named by the title that the player sees. CROSS: the few gifts first, and then their actions. */
     private static final String ACTIONS = """
             SELECT DISTINCT gives.path AS by, action.from_path AS of
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect, json_each(effect.value, '$.names') name
-            JOIN edges action ON action.proof = 'proven' AND action.from_category = 'ActionTypeUIMappers' AND action.json_pointer = '/RawTitle'
-                AND action.to_key = name.value ->> '$.title'
+            CROSS JOIN edges action ON action.proof = 'proven' AND action.from_category = 'ActionTypeUIMappers'
+                AND action.json_pointer = '/RawTitle' AND action.to_key = name.value ->> '$.title'
             WHERE gives.field = 'gives' AND effect.value ->> '$.effect' = 'SimulationEventEffect_UnlockAction'
             ORDER BY gives.path, action.from_path
             """;
@@ -136,6 +139,8 @@ final class RelationReader {
 
     private record Link(String by, String of) {}
 
+    private record FieldLink(String by, String of, String field) {}
+
     /** @param effect the game's name for what happens with it */
     private record Gift(String by, String of, @Nullable String effect) {}
 
@@ -152,9 +157,12 @@ final class RelationReader {
     }
 
     List<Relation> read() {
-        Stream<Relation> has = HAS.stream().flatMap(field -> links(field, Way.HAS));
-        Stream<Relation> gives = GIVES.stream().flatMap(field -> links(field, Way.GIVES));
-        Stream<Relation> treaties = TREATIES.entrySet().stream().flatMap(field -> links(field.getKey(), Way.GIVES)
+        List<String> fields = Stream.of(HAS, GIVES, TREATIES.keySet()).flatMap(Collection::stream).toList();
+        Map<String, List<FieldLink>> links = export.sql(LINKS).param("fields", fields).query(FieldLink.class).stream()
+                .collect(groupingBy(FieldLink::field));
+        Stream<Relation> has = HAS.stream().flatMap(field -> of(field, links, Way.HAS));
+        Stream<Relation> gives = GIVES.stream().flatMap(field -> of(field, links, Way.GIVES));
+        Stream<Relation> treaties = TREATIES.entrySet().stream().flatMap(field -> of(field.getKey(), links, Way.GIVES)
                 .map(one -> one.toBuilder().when(Optional.of(field.getValue())).build()));
         Stream<Relation> asks = traits.whatAsksForThem().flatMap(one -> relation(one.trait(), Way.NEEDS, one.thing()));
         Map<String, List<String>> factions = export.sql(PARTS_OF_FACTIONS).query(Link.class).stream()
@@ -164,8 +172,8 @@ final class RelationReader {
                 .flatMap(all -> all).distinct().toList();
     }
 
-    private Stream<Relation> links(String field, Way way) {
-        List<Relation> found = export.sql(LINKS).param("field", field).query(Link.class).stream()
+    private Stream<Relation> of(String field, Map<String, List<FieldLink>> links, Way way) {
+        List<Relation> found = links.getOrDefault(field, List.of()).stream()
                 .flatMap(link -> relation(link.of, way, link.by)).toList();
         export.bad().reportIfNone("link in the field " + field, found.stream());
         return found.stream();

@@ -7,7 +7,7 @@ import { oneOf } from "@/game/kinds";
 import { useExtraOrFailure } from "@/game/load";
 import type { Ref, SearchAnswer } from "@/game/types";
 import { allFound } from "@/search/found";
-import { answerTo, askedFor, searchPath } from "../contents/asked";
+import { askedFor, searchPath } from "../contents/asked";
 import { filtersOf, found, inGroups } from "../effects/effectList";
 import { useRowsOf, type CodexList } from "../lists";
 import { findWords, withItsNoun } from "../words/wordList";
@@ -90,8 +90,7 @@ function hitsOf(params: URLSearchParams): Search | undefined {
   const asked = askedFor(params);
   const path = searchPath(asked);
   if (!asked.question || !path) return undefined;
-  return searching<SearchAnswer>(path, (whole) => {
-    const answer = answerTo(asked, whole);
+  return searching<SearchAnswer>(path, (answer) => {
     const rows = allFound(answer).map(({ key, name, address, thing, kind, faction }) => ({
       key,
       name,
