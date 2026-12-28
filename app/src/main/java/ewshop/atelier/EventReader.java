@@ -95,7 +95,7 @@ final class EventReader {
     private Choice choice(String path, int index, EventFlow.Choice answer, List<Condition> asked, Moment moment) {
         Set<String> known = asked.stream().map(Condition::plain).collect(toSet());
         List<Condition> conditions = Conditions.of(answer.onlyIf()).stream().filter(condition -> !known.contains(condition.plain())).toList();
-        List<Found> effects = Found.in(answer.effects(), "$.answers[" + index + "].effects", links.getOrDefault(path, Map.of()));
+        List<Found> effects = Found.in(path, answer.effects(), "$.answers[" + index + "].effects", links.getOrDefault(path, Map.of()));
         Outcomes gives = outcomes.read(effects, asked).map(outcome -> moment == Moment.DOOMWRAITH ? underItsInfluence(outcome) : outcome);
         return new Choice(texts.plain(answer.title()).orElseThrow(() -> new IllegalStateException("has an answer without a word")),
                 texts.plain(answer.description()), others(conditions), onlyFor(conditions), notFor(conditions), gives,

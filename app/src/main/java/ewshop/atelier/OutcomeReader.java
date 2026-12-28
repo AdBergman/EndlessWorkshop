@@ -109,11 +109,11 @@ final class OutcomeReader {
 
     private static final Set<Sort> GAINS = Set.of(Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK, Sort.COUNCIL_SEAT, Sort.PACIFICATION, Sort.ARMY,
             Sort.UNIT_JOINS, Sort.HERO_JOINS, Sort.HERO_LEVEL, Sort.NOTABLE_JOINS, Sort.VISION);
-    private static final Set<Sort> LOSSES = Set.of(Sort.UNIT_DIES, Sort.NOTABLE_LOST, Sort.COUNCILOR_LOST, Sort.TILE_STERILE);
+    private static final Set<Sort> LOSSES = Set.of(Sort.ENEMY_ARMY, Sort.UNIT_DIES, Sort.NOTABLE_LOST, Sort.COUNCILOR_LOST, Sort.TILE_STERILE);
     /** What the game explains in a sentence where it has no lines for it. */
     private static final Set<Sort> EXPLAINED = Set.of(Sort.TRAIT, Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK);
     /** One army is what a player expects, so only another number is said. */
-    private static final Set<Sort> ARMIES = Set.of(Sort.ARMY, Sort.OTHER_ARMY);
+    private static final Set<Sort> ARMIES = Set.of(Sort.ARMY, Sort.ENEMY_ARMY, Sort.OTHER_ARMY);
     /** Their amount says it. */
     private static final Set<Sort> COUNTED = Set.of(Sort.AMOUNT, Sort.POPULATION, Sort.EXPERIENCE, Sort.HEALTH);
     private static final Pattern MORE = Pattern.compile("\\+\\d|\\b(Gains|Adds)\\b");
@@ -136,16 +136,20 @@ final class OutcomeReader {
      *
      * @param atStart it comes when a task begins
      */
-    record Found(Effect effect, List<String> records, List<String> keys, @Nullable String amount, @Nullable String level, boolean atStart) {
+    record Found(String path, Effect effect, List<String> records, List<String> keys, @Nullable String amount, @Nullable String level,
+                 boolean atStart) {
 
-        /** @param place of the list in its value, such as {@code $.answers[0].effects} */
-        static List<Found> in(List<Effect> effects, String place, Map<String, String> links) {
+        /**
+         * @param path  of the quest or event
+         * @param place of the list in its value, such as {@code $.answers[0].effects}
+         */
+        static List<Found> in(String path, List<Effect> effects, String place, Map<String, String> links) {
             return IntStream.range(0, effects.size()).mapToObj(index -> {
                 Effect effect = effects.get(index);
                 String at = place + "[" + index + "]";
                 List<String> records = IntStream.range(0, effect.records().size())
                         .mapToObj(record -> links.get(at + ".records[" + record + "].key")).toList();
-                return new Found(effect, records, effect.records().stream().map(Effect.Named::key).toList(), links.get(at + ".amount.formula"),
+                return new Found(path, effect, records, effect.records().stream().map(Effect.Named::key).toList(), links.get(at + ".amount.formula"),
                         links.get(at + ".level.formula"), "start".equals(effect.when()));
             }).toList();
         }
@@ -159,6 +163,19 @@ final class OutcomeReader {
      * @param picks what the game looks for before
      */
     private record Together(Set<String> given, Set<String> ended, List<Condition> picks) {}
+
+    /**
+     * The quests and events that send an army against somebody, such as the army of the player that took the Curiosity. The export calls every
+     * army an enemy that is not the player's, also one that only appears in a village. A quest keeps its effects in a record of its own.
+     */
+    private static final String ATTACKERS = """
+            WITH sent AS MATERIALIZED (
+                SELECT DISTINCT record.path FROM records record, json_each(record.json, '$.serializationData.SerializationNodes') node
+                WHERE record.json LIKE '%NarrativeSpawner_SpawnArmy%' AND node.value ->> '$.Name' = 'AITarget' AND node.value ->> '$.Data' <> '')
+            SELECT path FROM sent
+            UNION
+            SELECT quest.from_path FROM edges quest JOIN sent ON quest.to_path = sent.path WHERE quest.proof = 'proven'
+            """;
 
     private record Behind(String path, String target) {}
 
@@ -191,6 +208,7 @@ final class OutcomeReader {
     private final Map<String, Rule> rules;
     /** The way to win for each trait that belongs to one. */
     private final Map<String, Ref> victoryPaths;
+    private final Set<String> attackers;
 
     OutcomeReader(Export export, Catalogue catalogue, NamesWithoutPage names, EffectReader effects, TraitReader traits, Factions factions,
                   Map<String, EventFlow> events, Things things) {
@@ -209,6 +227,8 @@ final class OutcomeReader {
         changes = export.field("costModifier", Change.class);
         rules = export.field("ruleForm", Rule.class);
         victoryPaths = victoryPaths(export);
+        attackers = Set.copyOf(export.sql(ATTACKERS).query(String.class).list());
+        bad.reportIfNone("army that an event sends against somebody", attackers.stream());
     }
 
     private Map<String, Ref> victoryPaths(Export export) {
@@ -270,7 +290,8 @@ final class OutcomeReader {
                     .flatMap(some -> Conditions.of(some).stream()).filter(condition -> !condition.isAMark()).map(Condition::plain).toList();
             var onlyIf = conditions.isEmpty() ? null : new Effect.OnlyIf(String.join(" and ", conditions),
                     conditions.size() == 1 ? whomHePlays(answer.onlyIf(), place, links) : List.of());
-            return Found.in(answer.effects().stream().map(effect -> effect.hiddenAnd(onlyIf)).toList(), place + ".effects", links).stream();
+            List<Effect> effects = answer.effects().stream().map(effect -> effect.hiddenAnd(onlyIf)).toList();
+            return Found.in(found.records.getFirst(), effects, place + ".effects", links).stream();
         });
     }
 
@@ -335,7 +356,8 @@ final class OutcomeReader {
 
     private Sort sortOf(Sort sort, Found found) {
         return switch (sort) {
-            case ARMY -> Json.word(OWNERS, String.valueOf(found.effect.armyOf())) ? Sort.ARMY : Sort.OTHER_ARMY;
+            case ARMY -> Json.word(OWNERS, String.valueOf(found.effect.armyOf())) ? Sort.ARMY
+                    : attackers.contains(found.path) ? Sort.ENEMY_ARMY : Sort.OTHER_ARMY;
             case EMPIRE_EFFECT -> behind.containsKey(found.records.getFirst()) ? Sort.COUNCIL_SEAT : Sort.EMPIRE_EFFECT;
             default -> sort;
         };
@@ -414,7 +436,7 @@ final class OutcomeReader {
             case EMPIRE_EFFECT -> effects.shownBy(path);
             case PRICE_CHANGE -> effects.linesOf(List.of(path));
             case NOTABLE_JOINS, NOTABLE_LOST -> thingAt(behind.get(path)).map(Thing::effects).orElse(List.of());
-            case AMOUNT, POPULATION, ARMY, OTHER_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
+            case AMOUNT, POPULATION, ARMY, ENEMY_ARMY, OTHER_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
             default -> thingAt(path).map(Thing::effects).orElse(List.of());
         };
     }

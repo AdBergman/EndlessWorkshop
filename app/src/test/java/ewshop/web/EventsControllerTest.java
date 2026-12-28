@@ -92,8 +92,8 @@ class EventsControllerTest {
     void anAnswerSaysWhetherItGivesSomethingThatStaysOrTakesSomething() throws IOException {
         assertThat(this.<String>all(STORM, "$.answers[?(@.lasting)].word")).containsExactly("Hide");
         assertThat(this.<String>all(STORM, "$.answers[?(@.costs)].word")).containsExactly("Dance");
-        assertThat(this.<String>all(STORM, "$.answers[1].gives.shown[*].sort")).containsExactly("status", "otherArmy");
-        assertThat(this.<Boolean>all(STORM, "$.answers[1].gives.shown[*].gain")).containsExactly(false);
+        assertThat(this.<String>all(STORM, "$.answers[1].gives.shown[*].sort")).containsExactly("status", "enemyArmy");
+        assertThat(this.<Boolean>all(STORM, "$.answers[1].gives.shown[*].gain")).containsExactly(false, false);
     }
 
     /** The file calls the City or Camp that a Doomwraith reaches the settlement of the event, and any other as well. */

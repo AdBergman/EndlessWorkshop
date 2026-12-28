@@ -118,7 +118,7 @@ export const event: EventAnswer = {
             "opens": [ ]
           },
           {
-            "sort": "otherArmy",
+            "sort": "enemyArmy",
             "things": [
               {
                 "kind": "unit",
@@ -127,6 +127,7 @@ export const event: EventAnswer = {
               }
             ],
             "names": [ ],
+            "gain": false,
             "does": [ ],
             "opens": [ ]
           }

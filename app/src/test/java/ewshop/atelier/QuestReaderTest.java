@@ -159,6 +159,22 @@ class QuestReaderTest {
     }
 
     @Test
+    void anArmyThatAQuestSendsAgainstThePlayerIsAnEnemy() {
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, '\"AITarget\", \"Data\": \"\"', '\"AITarget\", \"Data\": \"TheArmy\"') "
+                + "WHERE path LIKE 'ChoiceDefinition/%'");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open").getLast().gives().orElseThrow().shown())
+                .extracting(Outcome::sort).containsExactly(Outcome.Sort.ENEMY_ARMY);
+    }
+
+    @Test
+    void anArmyWithoutATargetInAnyEventIsReported() {
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, 'AITarget', 'Aim')");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("army that an event sends against somebody");
+    }
+
+    @Test
     void aHeroOfTheWorldWithoutHisQuestIsReported() {
         TestGameFile.change(file, "DELETE FROM edges WHERE json_pointer LIKE '/RecruitmentQuest/%'");
 

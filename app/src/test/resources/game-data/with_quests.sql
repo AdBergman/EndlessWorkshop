@@ -393,3 +393,12 @@ INSERT INTO derived_links (path, field, place, to_path)
     WHERE said.field IN ('questFlow', 'narrativeEvent', 'victoryPath') AND part.type = 'text'
     UNION ALL SELECT path, field, '$.choices[0].steps[0].completion[0].sentence.parameters[0].records[0]', 'ActionUIMappers/Words_Of_Hush.json'
         FROM derived_fields WHERE field = 'questFlow' AND key = 'Story_Reed_2_Loud';
+
+-- The Storm sends its Herons after the army that waits. Who comes in the Reed Folk's third chapter is sent to nobody.
+INSERT INTO records (path, json) VALUES
+    ('NarrativeEvent/Event_Storm.json', '{"serializationData": {"SerializationNodes": [
+        {"Name": "", "Data": "SimulationEventEffectNarrativeSpawner_SpawnArmy, Game"}, {"Name": "AITarget", "Data": "WaitingArmy"}]}}'),
+    ('ChoiceDefinition/Story_Reed_3_Open.json', '{"serializationData": {"SerializationNodes": [
+        {"Name": "", "Data": "SimulationEventEffectNarrativeSpawner_SpawnArmy, Game"}, {"Name": "AITarget", "Data": ""}]}}');
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('QuestDefinition/Story_Reed_3_Open.json', '/ChoiceDefinitions/0/serializableElementName', 'ChoiceDefinition/Story_Reed_3_Open.json');

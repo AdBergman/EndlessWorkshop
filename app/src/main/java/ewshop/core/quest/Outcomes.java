@@ -26,8 +26,8 @@ public record Outcomes(List<Outcome> shown, List<Outcome> notShown) {
         return shown.stream().filter(one -> one.gain().orElse(true)).anyMatch(one -> LASTING.contains(one.sort()) || one.forGood());
     }
 
-    /** Any loss. An army that the file calls an enemy counts: it can come for a fight. */
+    /** Any loss, also an army that comes for a fight. */
     public boolean takeSomething() {
-        return shown.stream().anyMatch(one -> !one.gain().orElse(one.sort() != Sort.OTHER_ARMY));
+        return shown.stream().anyMatch(one -> !one.gain().orElse(true));
     }
 }

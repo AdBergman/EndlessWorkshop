@@ -166,7 +166,9 @@ export interface Outcomes {
  * | `unlock` | something that can be built or done from now on |
  * | `councilSeat`, `stance`, `leader` | `names` |
  * | `pacification` | the minor faction that gives the quest |
- * | `army`, `otherArmy` | its units, as often as they are in it, and `more` that the game picks. The other one is not the player's: it appears, and the file does not say that it attacks |
+ * | `army` | its units, as often as they are in it, and `more` that the game picks |
+ * | `enemyArmy` | the same. The game sends it against the player, so it is a loss |
+ * | `otherArmy` | the same. It is not the player's: it appears, and the file does not say that it attacks. No `gain` |
  * | `unitJoins` | nothing: it is one unit of a minor faction, and the file does not say which |
  * | `unitAbility`, `unitAbilityEnds` | `where` is the class of units, if not all have it |
  * | `heroJoins` | the Hero |
@@ -239,6 +241,7 @@ export type OutcomeSort =
   | "leader"
   | "notableJoins"
   | "notableLost"
+  | "enemyArmy"
   | "otherArmy"
   | "pacification"
   | "population"

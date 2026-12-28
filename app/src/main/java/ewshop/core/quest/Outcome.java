@@ -20,7 +20,7 @@ import lombok.Builder;
  * @param where    whom or what it reaches, in words; empty for the whole empire. An army only appears there: the sort says whose it is
  * @param turns    until it ends
  * @param forGood  it never ends
- * @param gain     true for a gain, false for a loss; empty where the file does not tell, as for an army that is not the player's
+ * @param gain     true for a gain, false for a loss; empty where the file does not tell, as for an army that only appears
  * @param mixed    the lines of a status are good and bad: then {@code gain} is only about the status as a whole
  * @param does     the first lines of what the thing does
  * @param moreLines how many there are after those
@@ -79,7 +79,9 @@ public record Outcome(Sort sort, List<Ref> things, List<String> names, boolean o
         LEADER,
         PACIFICATION,
         ARMY,
-        /** An army appears that is not the player's. Whether it attacks him, the file does not say. */
+        /** The game sends it against the player. */
+        ENEMY_ARMY,
+        /** An army appears that is not the player's. Whether it attacks, the file does not say. */
         OTHER_ARMY,
         /** A unit of a minor faction joins an army. */
         UNIT_JOINS,

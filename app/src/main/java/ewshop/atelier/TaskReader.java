@@ -160,9 +160,10 @@ final class TaskReader {
                 .failsWhen(version.failureConditions().stream().filter(failure -> !Boolean.TRUE.equals(failure.never()))
                         .map(QuestFlow.Failure::plain).toList())
                 .gives(Optional.of(outcomes.read(Stream.of(
-                        OutcomeReader.Found.in(version.rewards(), place + ".rewards", quest.links()),
-                        OutcomeReader.Found.in(version.conditionalRewards(), place + ".conditionalRewards", quest.links()),
-                        OutcomeReader.Found.in(version.hiddenRewards(), place + ".hiddenRewards", quest.links())).flatMap(List::stream).toList(),
+                        OutcomeReader.Found.in(quest.path(), version.rewards(), place + ".rewards", quest.links()),
+                        OutcomeReader.Found.in(quest.path(), version.conditionalRewards(), place + ".conditionalRewards", quest.links()),
+                        OutcomeReader.Found.in(quest.path(), version.hiddenRewards(), place + ".hiddenRewards", quest.links()))
+                        .flatMap(List::stream).toList(),
                         Conditions.of(version.picks())).map(outcome -> withItsHero(outcome, quest))))
                 .build();
     }
