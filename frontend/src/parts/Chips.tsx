@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./Chips.module.css";
+import { focusSearch } from "./focusSearch";
 
 export interface Chip {
   key: string;
@@ -14,7 +15,14 @@ export function Chips({ chips, children }: { chips: Chip[]; children?: ReactNode
   return (
     <div className={styles.chips}>
       {chips.map(({ key, name, label, onRemove }) => (
-        <button key={key} aria-label={label} onClick={onRemove}>
+        <button
+          key={key}
+          aria-label={label}
+          onClick={() => {
+            onRemove();
+            focusSearch();
+          }}
+        >
           {name} ×
         </button>
       ))}

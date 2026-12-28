@@ -5,8 +5,10 @@ import type { HeroesAnswer } from "@/game/heroTypes";
 import type { Ref } from "@/game/types";
 import { DataTable } from "@/parts/DataTable";
 import page from "@/parts/TablePage.module.css";
+import { phone, useMedia } from "@/parts/useMedia";
 import { AboutSkills } from "./AboutSkills";
 import { bringIntoView } from "./bringIntoView";
+import { EveryClass } from "./EveryClass";
 import { LevelHeading } from "./LevelHeading";
 import { skillColumns } from "./skillColumns";
 import { SkillFilters } from "./SkillFilters";
@@ -24,10 +26,11 @@ interface SkillsProps {
 /** What to learn: the tree of one class of one faction, or a table of all that some heroes can learn. */
 export function Skills({ answer, isThere }: SkillsProps) {
   const { heroes, classes, trees, skills } = answer;
-  const { params, go, adjust } = useAddress();
+  const { params, go } = useAddress();
   const faction = factionOptions(heroes).find(({ value }) => value === params.get("faction"));
   const heroClass = classes.find(({ name }) => name === params.get("class"))?.name ?? "";
   const who = whoInWords(faction, heroClass);
+  const onPhone = useMedia(phone);
 
   const learners = heroesOf(heroes, faction?.value ?? "", heroClass);
   const all = withLearners(skills, trees);
@@ -49,6 +52,7 @@ export function Skills({ answer, isThere }: SkillsProps) {
     <div className={page.workspace}>
       <DataTable
         label="Skills"
+        hideTitles={onPhone}
         columns={skillColumns({ all, onJump: jumpTo })}
         rows={found}
         groups={levels.map((level) => ({
@@ -64,7 +68,7 @@ export function Skills({ answer, isThere }: SkillsProps) {
   );
   const nobody = (
     <>
-      No {heroClass} among the {whoInWords(faction, "")}. <button onClick={() => adjust({ class: null })}>Show every class</button>
+      No {heroClass} among the {whoInWords(faction, "")}. <EveryClass />
     </>
   );
   return (

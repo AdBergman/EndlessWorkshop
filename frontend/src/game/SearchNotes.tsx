@@ -1,3 +1,4 @@
+import { focusSearch } from "@/parts/focusSearch";
 import { AbilityName } from "./AbilityName";
 import type { FoundIn, SearchResult } from "./sentences";
 import type { Ref } from "./types";
@@ -34,7 +35,13 @@ export function SearchNotes({ result, inside, all, onShowMore, onNarrow }: Searc
       {more > 0 && (
         <p>
           {more} more outside these filters:{" "}
-          <button aria-label={`Show the ${more} outside these filters`} onClick={onShowMore}>
+          <button
+            aria-label={`Show the ${more} outside these filters`}
+            onClick={() => {
+              onShowMore();
+              focusSearch();
+            }}
+          >
             show
           </button>
         </p>

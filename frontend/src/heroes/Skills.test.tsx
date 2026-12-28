@@ -64,7 +64,7 @@ describe("the skills of one class of one faction", () => {
         "Wide Swing takes its place at level 4",
     );
     expect(wordsOf(card("Wide Swing"))).toBe(
-      "Wide SwingActive twice in a battle · as far as its own attackReaches everybodyWakes everybodyNeeds Lantern Swing",
+      "Wide SwingActive twice in a battle · as far as its own attack · hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
     );
   });
 
@@ -109,6 +109,7 @@ describe("the skills of one class of one faction", () => {
     expect(screen.getAllByRole("article").map((one) => one.id)).toEqual(["Skill_Swing"]);
     await click(button("Show the 1 outside these filters"));
     expect(addressOf(router)).toBe("/heroes?view=skills&q=p");
+    expect(screen.getByRole("searchbox")).toHaveFocus();
     expect(learners().map(([name]) => name)).toEqual(["Lantern Swing", "Spark"]);
   });
 });
@@ -139,7 +140,8 @@ describe("the skills of several classes", () => {
 
 describe("a link", () => {
   it.each([
-    ["to a skill", "/heroes?open=Skill_Wide_Swing", "/heroes?open=Skill_Wide_Swing&view=skills"],
+    ["to a skill", "/heroes?open=Skill_Spark", "/heroes?open=Skill_Spark&view=skills&faction=Faction_Lantern&class=Fisher"],
+    ["to a skill of several trees", "/heroes?open=Skill_Swing", "/heroes?open=Skill_Swing&view=skills"],
     ["to the tree of a class", "/heroes?open=Tree_Net", "/heroes?view=skills&class=Fisher"],
     ["to the tree of a faction", "/heroes?open=Tree_Lantern", "/heroes?view=skills&faction=Faction_Lantern"],
     ["to the tree of both", "/heroes?open=Tree_Both", "/heroes?view=skills&faction=Faction_Lantern&class=Fisher"],

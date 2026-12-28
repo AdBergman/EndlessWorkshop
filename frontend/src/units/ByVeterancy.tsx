@@ -35,7 +35,10 @@ export function ByVeterancy({ combat, levels }: { combat: Combat; levels: Vetera
               })}
             </tbody>
           </table>
-          <small>Experience: what a level needs after the one before. The game's data does not say how these numbers are rounded.</small>
+          <small>
+            Experience: what a level needs after the one before. The percents of the levels are added up here; the game's data does not say how
+            the game combines and rounds them.
+          </small>
         </>
       ) : (
         <NotKnown />

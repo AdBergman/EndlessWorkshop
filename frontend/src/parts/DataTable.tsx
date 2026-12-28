@@ -54,7 +54,7 @@ interface DataTableProps<Row> {
   sorting?: Sorting;
   onSort?: (column: string) => void;
   /** The titles of the columns are only heard, because every value says itself what it is. */
-  hideTitles?: true;
+  hideTitles?: boolean;
   /** The row whose details are open. */
   openKey?: string;
   pickedKeys?: string[];
@@ -112,7 +112,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   return (
     <div ref={box} className={`${styles.box} ${compact ? styles.compact : ""}`}>
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
-        <thead role="rowgroup" className={hideTitles && styles.heard}>
+        <thead role="rowgroup" className={hideTitles ? styles.heard : undefined}>
           <tr role="row">
             {columns.map((column, index) => (
               <Heading key={column.id} first={index === 0} column={column} sorting={sorting} onSort={onSort} />
