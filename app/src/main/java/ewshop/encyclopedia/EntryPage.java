@@ -44,10 +44,10 @@ class EntryPage {
     private final int units;
 
     /** @param units how many a player can get */
-    EntryPage(Addresses addresses, AllFacts facts, int units) {
+    EntryPage(Addresses addresses, AllFacts facts, GameWords words, int units) {
         this.addresses = addresses;
         this.facts = facts;
-        this.words = new GameWords(addresses);
+        this.words = words;
         this.names = new Names(addresses);
         this.units = units;
     }
@@ -55,7 +55,7 @@ class EntryPage {
     Html of(Entry entry) {
         Facts own = facts.of(entry);
         return Html.all(head(entry), whatItSays(entry, own), theWayIn(entry), Html.all(own.parts()), whoHasIt(entry), whatBringsIt(entry),
-                whatSpreadsIt(entry), whatItBrings(entry), whatNeedsIt(entry), whatTakesItAway(entry), togetherWithOthers(entry), namedIn(entry),
+                whatSpreadsIt(entry), whatItBrings(entry, own), whatNeedsIt(entry), whatTakesItAway(entry), togetherWithOthers(entry), namedIn(entry),
                 theSameName(entry),
                 entry.lore().or(() -> entry.text().filter(_ -> own.onlyATale())).map(tale -> Html.styled("p", "lore", words.text(tale))).orElse(Html.NOTHING));
     }
@@ -77,7 +77,7 @@ class EntryPage {
                 entry.active().map(active -> Html.styled("p", "muted", Html.text(EntryWords.use(active, userOf(entry))))).orElse(Html.NOTHING),
                 text.map(it -> Html.tag("p", words.text(it))).orElse(Html.NOTHING),
                 own.heading().map(when -> Html.tag("p", Html.text(when))).orElse(Html.NOTHING), words.effects(effects, never),
-                silent ? Html.styled("p", "muted", Html.text("The game says nothing about it.")) : Html.NOTHING,
+                silent ? words.nothingAbout(entry.ref()) : Html.NOTHING,
                 entry.notInTheStandardGame()
                         ? Html.tag("p", Html.text("The standard game leaves this way to win out: no player can win by it there.")) : Html.NOTHING,
                 entry.status().map(status -> howItEnds(status, entry.broughtBy().orElse(List.of()))).orElse(Html.NOTHING));
@@ -88,7 +88,7 @@ class EntryPage {
         return !lines.isEmpty() && EffectLine.words(text).equals(String.join(" ", lines.stream().map(EffectLine::words).toList()));
     }
 
-    private static String userOf(Entry entry) {
+    static String userOf(Entry entry) {
         return whoHas(entry).anyMatch(who -> who.kind() == Kind.UNIT) ? "Unit" : "Hero";
     }
 
@@ -205,8 +205,12 @@ class EntryPage {
                         : cause.origin().map(why -> Html.styled("p", "muted", Html.text(EntryWords.whyNobodyHasIt(why)))).orElse(Html.NOTHING));
     }
 
-    private Html whatItBrings(Entry entry) {
+    private Html whatItBrings(Entry entry, Facts facts) {
         Kind kind = entry.ref().kind();
+        if (kind == Kind.POPULATION && !facts.parts().stream().allMatch(Html::isEmpty)) {
+            // How many of them it takes stands beside each.
+            return Html.NOTHING;
+        }
         List<Brought> own = entry.brings().orElse(List.of()).stream().filter(not(Brought::onlySpread)).toList();
         List<Brought> spread = entry.brings().orElse(List.of()).stream().filter(Brought::onlySpread).toList();
         List<Html> explained = own.stream().filter(one -> EXPLAINED_HERE.contains(one.ref().kind())).map(one -> brought(one, kind)).toList();
@@ -223,7 +227,7 @@ class EntryPage {
     private Html brought(Brought one, Kind by) {
         String seat = by != Kind.NOTABLE ? "" : one.ref().kind() == Kind.COUNCILOR_EFFECT ? "As a councilor"
                 : one.ref().kind() == Kind.PARTNER_EFFECT ? "As a companion" : "";
-        Html does = words.whatItDoes(one.effects().orElse(List.of()), List.of());
+        Html does = words.whatItDoes(one.ref(), one.effects().orElse(List.of()), List.of());
         return row(Html.link(addresses.of(one.ref()), one.ref().name()), seat.isEmpty() ? EntryWords.howItComes(one) : seat, does);
     }
 
@@ -267,8 +271,7 @@ class EntryPage {
     }
 
     private Html whatIsDifferent(Same other) {
-        String words = other.saysNothingElse() ? "The game says the same about it." : "The game says nothing about it.";
-        return Html.all(Html.styled("p", "muted", Html.text(words)),
+        return Html.all(other.saysNothingElse() ? Html.styled("p", "muted", Html.text("The game says the same about it.")) : words.nothingAbout(other.ref()),
                 other.whoHas().map(who -> names("Who has it", who)).orElse(Html.NOTHING),
                 other.broughtBy().map(causes -> names(EntryWords.whatBringsIt(other.ref().kind()), causes)).orElse(Html.NOTHING),
                 other.origin().map(why -> Html.tag("p", Html.text(EntryWords.whyNobodyHasIt(why)))).orElse(Html.NOTHING));

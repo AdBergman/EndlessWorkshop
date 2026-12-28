@@ -33,6 +33,12 @@ export function PageIsThere() {
     return null;
 }
 
+/** The head that the server has sent goes when the page writes its own. */
+export function SentHeadGoes() {
+    useEffect(() => sent.forEach((tag) => tag.remove()), []);
+    return null;
+}
+
 function buildCanonicalUrl(path: string): string {
     if (!path || path === "/") {
         return SITE_URL;
@@ -55,10 +61,10 @@ export default function PageSeo({
     const canonicalUrl = buildCanonicalUrl(path);
     const jsonLdNodes = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     const opened = useOpenedTitle();
-    useEffect(() => sent.forEach((tag) => tag.remove()), []);
 
     return (
         <>
+            <SentHeadGoes />
             {isThere && <PageIsThere />}
             <Helmet prioritizeSeoTags>
                 <title>{opened ?? title}</title>

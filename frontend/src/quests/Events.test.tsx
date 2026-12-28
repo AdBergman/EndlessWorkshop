@@ -211,6 +211,9 @@ describe("an event", () => {
     const router = await openAt("/quests/events/Event_Nowhere");
 
     expect(page().getByRole("alert")).toHaveTextContent("No event has this address. All events");
+    expect(document.title).toBe("No such event | Endless Legend 2");
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
     await press(page().getByRole("link", { name: "All events" }));
     expect(addressOf(router)).toBe("/quests?view=events");
   });

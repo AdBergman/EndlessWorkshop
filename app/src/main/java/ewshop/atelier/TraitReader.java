@@ -1,12 +1,10 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 
 import ewshop.core.EffectLine;
-import ewshop.core.EffectLine.Amount;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
@@ -17,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Reads what a trait of an empire does: one that a faction begins with, or one that a quest gives. */
@@ -44,8 +41,6 @@ final class TraitReader {
 
     /** The game's own window of an empire. */
     private static final String SHOWN = "empire";
-    private static final Pattern NUMBERS = Pattern.compile("^[+-] ?|\\d+(\\.\\d+)?");
-    private static final Pattern SIGN = Pattern.compile("^[+-] ?");
 
     private static final Set<Kind> GIFTS = Set.of(Kind.TECHNOLOGY, Kind.UNIT, Kind.HERO, Kind.DISTRICT, Kind.IMPROVEMENT, Kind.EQUIPMENT);
 
@@ -103,25 +98,8 @@ final class TraitReader {
         List<EffectLine> own = EffectLine.underTheirHeadings(trait.effects());
         List<EffectLine> applied = effects.appliedByTrait(path);
         if (isShown(path)) {
-            return own.isEmpty() ? applied : own.stream().map(line -> putRight(line, own, applied)).toList();
+            return own.isEmpty() ? applied : own;
         }
         return Stream.concat(own.stream(), applied.stream()).map(EffectLine::hiddenByTheGame).toList();
-    }
-
-    /** Where every effect behind a line has another number than the line, the line is wrong. Then all effects that no line names belong to it. */
-    private static EffectLine putRight(EffectLine line, List<EffectLine> own, List<EffectLine> applied) {
-        List<EffectLine> sameWords = applied.stream().filter(effect -> isAbout(line, effect, NUMBERS)).toList();
-        if (line.really().isPresent() || sameWords.isEmpty() || sameWords.stream().anyMatch(effect -> isAbout(line, effect, SIGN))) {
-            return line;
-        }
-        String amount = applied.stream().filter(effect -> own.stream().noneMatch(said -> isAbout(said, effect, SIGN)))
-                .map(EffectLine::words).collect(joining(", "));
-        return line.really(new Amount(Optional.empty(), amount));
-    }
-
-    /** A line of a tooltip leaves out where the effect happens when the heading above has said it. */
-    private static boolean isAbout(EffectLine line, EffectLine effect, Pattern without) {
-        String words = without.matcher(line.words()).replaceAll("");
-        return !words.isBlank() && without.matcher(effect.words()).replaceAll("").startsWith(words);
     }
 }

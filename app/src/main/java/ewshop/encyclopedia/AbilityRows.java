@@ -24,7 +24,7 @@ record AbilityRows(Addresses addresses, GameWords words, Map<String, Ability> ab
     private Html row(Ability ability, String who) {
         String how = ability.active().map(active -> EntryWords.use(active, who)).orElse(ability.ofClass() ? "Comes with its class" : "");
         return Parts.row(Html.link(addresses.of(ability.ref()), ability.ref().name()), how,
-                words.whatItDoes(ability.effects(), ability.never().orElse(List.of())));
+                words.whatItDoes(ability.ref(), ability.effects(), ability.never().orElse(List.of())));
     }
 
     /** Without what every one of its class has. */

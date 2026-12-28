@@ -27,6 +27,9 @@ public final class QuestHeadings {
     private final Map<String, Long> byStep;
     /** By the key of a quest outside of every story, only if several have its title: which one it is of those that follow each other. */
     private final Map<String, Integer> steps;
+    /** How many quests ask for the same. "Clear the Fortress." does not tell which one it is. */
+    private final Map<String, Long> byDescription;
+    private final Map<String, Long> byPlaceAndDescription;
 
     public QuestHeadings(Quests all) {
         List<Quest> quests = all.quests().stream().filter(Quest::reachable).toList();
@@ -35,6 +38,8 @@ public final class QuestHeadings {
         steps = quests.stream().filter(quest -> quest.place().isEmpty()).collect(groupingBy(QuestHeadings::withItsFaction)).values().stream()
                 .filter(sameTitle -> sameTitle.size() > 1).flatMap(sameTitle -> inTheirOrder(sameTitle).entrySet().stream())
                 .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
+        byDescription = quests.stream().collect(groupingBy(QuestHeadings::descriptionOf, counting()));
+        byPlaceAndDescription = quests.stream().collect(groupingBy(this::withItsPlace, counting()));
     }
 
     /** Empty where they do not all follow each other, one by one. */
@@ -55,7 +60,18 @@ public final class QuestHeadings {
     }
 
     public Heading of(Quest quest) {
-        return Heading.of(titleOf(quest), descriptionOf(quest));
+        String title = titleOf(quest);
+        if (byDescription.getOrDefault(descriptionOf(quest), 0L) <= 1) {
+            return Heading.of(title, descriptionOf(quest));
+        }
+        boolean isEnough = byPlaceAndDescription.getOrDefault(withItsPlace(quest), 0L) <= 1;
+        return Heading.of(title, isEnough ? withItsPlace(quest) : title.replace(" · ", ", ") + ". " + descriptionOf(quest));
+    }
+
+    /** "Necrophage, chapter 6, step 1. Objective: Defeat the marked Army." */
+    private String withItsPlace(Quest quest) {
+        String title = titleOf(quest);
+        return title.substring(title.lastIndexOf(" · ") + " · ".length()) + ". " + descriptionOf(quest);
     }
 
     private String titleOf(Quest quest) {

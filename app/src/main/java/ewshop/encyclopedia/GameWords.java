@@ -5,14 +5,21 @@ import static java.util.stream.Collectors.joining;
 import ewshop.core.EffectLine;
 import ewshop.core.EffectLine.Amount;
 import ewshop.core.Piece;
+import ewshop.core.Ref;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Prints what the game says, with its links. Icons are left out: their words stand beside them. */
-record GameWords(Addresses addresses) {
+/**
+ * Prints what the game says, with its links. Icons are left out: their words stand beside them.
+ *
+ * @param drafts the game has a text about these, and marks it as not finished
+ */
+record GameWords(Addresses addresses, Set<Ref> drafts) {
+    private static final Pattern A_FORMULA = Pattern.compile("[+−×-]\\(");
     private static final Pattern ONLY_A_NAME = Pattern.compile("(?U)\\s*\\p{Lu}\\w+(?: \\p{Lu}\\w+)*\\s*");
 
     Html text(List<Piece> text) {
@@ -55,8 +62,12 @@ record GameWords(Addresses addresses) {
     }
 
     /** The same for one of several, where nothing would look like a mistake. */
-    Html whatItDoes(List<EffectLine> lines, List<EffectLine> never) {
-        return lines.isEmpty() && never.isEmpty() ? Html.styled("p", "muted", Html.text("The game says nothing about it.")) : effects(lines, never);
+    Html whatItDoes(Ref thing, List<EffectLine> lines, List<EffectLine> never) {
+        return lines.isEmpty() && never.isEmpty() ? nothingAbout(thing) : effects(lines, never);
+    }
+
+    Html nothingAbout(Ref thing) {
+        return Html.styled("p", "muted", Html.text(drafts.contains(thing) ? "Not known: the game's own text is a draft." : "The game says nothing about it."));
     }
 
     private Html line(EffectLine line) {
@@ -68,7 +79,7 @@ record GameWords(Addresses addresses) {
 
     private static String right(Amount amount) {
         String between = amount.leftOpen() ? ", " : ": ";
-        return amount.of().map(of -> of + between).orElse("") + amount.amount();
+        return amount.of().map(of -> of + between).orElse("") + EntryWords.withMinus(amount.amount());
     }
 
     /** The same as a line of plain words, for the results of a search. */
@@ -77,6 +88,40 @@ record GameWords(Addresses addresses) {
         String says = really.filter(amount -> !amount.leftOpen()).map(GameWords::right)
                 .orElseGet(() -> plain(line.text()) + really.map(amount -> " " + right(amount)).orElse(""));
         return says.strip();
+    }
+
+    /** "+(level of the District × Population slots for each level) Population slot": right, and nothing for the result of a search. */
+    static boolean isAFormula(EffectLine line) {
+        return A_FORMULA.matcher(plain(line)).find();
+    }
+
+    /** Each with a stop. What stands under a heading stays with it. */
+    static List<String> apart(List<EffectLine> lines) {
+        var apart = new ArrayList<String>();
+        for (EffectLine line : lines) {
+            String says = withAStop(plain(line));
+            if (line.under() && !apart.isEmpty()) {
+                apart.add(apart.removeLast() + " " + says);
+            } else {
+                apart.add(says);
+            }
+        }
+        return apart;
+    }
+
+    /** "When Targeting a Unit with Encircled: Applies Marked." for each line under the heading. */
+    static List<String> eachWithItsHeading(List<EffectLine> lines) {
+        var each = new ArrayList<String>();
+        String heading = "";
+        for (EffectLine line : lines) {
+            String says = withAStop(plain(line));
+            if (line.endsWithColon()) {
+                heading = says;
+            } else {
+                each.add(line.under() ? (heading + " " + says).strip() : says);
+            }
+        }
+        return each;
     }
 
     /** All of them in one text, each with a stop. */

@@ -40,4 +40,14 @@ class SitemapTest {
                 .contains("<url><loc>https://endlessworkshop.dev/encyclopedia/units/beacon</loc></url>").endsWith("</urlset>\n").doesNotContain("lastmod");
         assertThat(site.post().uri("/sitemap.xml")).hasStatus(404);
     }
+
+    @Test
+    void whoHasItAlreadyDoesNotGetItAgain() {
+        var site = MockMvcTester.create(MockMvcBuilders.routerFunctions(sitemap).build());
+        String etag = site.get().uri("/sitemap.xml").exchange().getResponse().getHeader("ETag");
+
+        assertThat(site.get().uri("/sitemap.xml").header("If-None-Match", etag)).hasStatus(304).hasHeader("ETag", etag).hasHeader("Cache-Control", "no-cache")
+                .body().isEmpty();
+        assertThat(site.get().uri("/sitemap.xml").header("If-None-Match", "W/\"old\"")).hasStatusOk().bodyText().contains("<urlset");
+    }
 }

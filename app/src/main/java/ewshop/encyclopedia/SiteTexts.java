@@ -45,7 +45,7 @@ import java.util.stream.Stream;
 record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, GameWords words) {
 
     SiteTexts(GameData game, Codex codex, Addresses addresses) {
-        this(game, codex, addresses, new Names(addresses), new GameWords(addresses));
+        this(game, codex, addresses, new Names(addresses), new GameWords(addresses, game.codex().drafts()));
     }
 
     private static Html head(Html kicker, String name) {
