@@ -60,6 +60,16 @@ class RealTooltipTest {
             "terrain Dense Forest", "terrain Dust Forest", "terrain Forest", "terrain Grove", "terrain Lattice Forest", "trait Alchemist",
             "trait Military Drills", "trait Military Expenditures", "trait Relic Seekers", "trait Sterile", "trait Trade War", "trait Warrior Honor"};
 
+    /**
+     * The text promises a status, and no effect adds it. Triumphant Roar has one in the file that the ability does not name. Not here is what
+     * nobody has, such as Confusing Strike. An amount in words, "reduced by half", and any other promise than a status is not compared.
+     */
+    private static final String[] WITHOUT_AN_EFFECT = {
+            "ability Power Thrust I: Applies Slowed I", "ability Power Thrust II: Applies Slowed I", "ability Power Thrust III: Applies Slowed I",
+            "ability Ruination Punch: Applies Slowed I to targeted Units",
+            "ability Triumphant Roar: When eliminating a Unit: Applies Berserker to adjacent friendly Units",
+            "heroSkill Triumphant Roar: When eliminating a Unit: Applies Berserker to adjacent friendly Units"};
+
     /** Every number in a tooltip that a person wrote, beside every line that Atelier made of the effects of the same record. */
     private static final String BOTH = """
             SELECT record.key AS key, own.value ->> '$.text' AS tooltip, coalesce(rule.value ->> '$.words', rule.value ->> '$.text') AS rule
@@ -115,6 +125,15 @@ class RealTooltipTest {
 
         assertThat(corrected).containsExactly(CORRECTED);
         assertThat(open).containsExactly(NOT_CORRECTED);
+    }
+
+    @Test
+    void theStatusesThatAreOnlyPromised() {
+        Set<String> promised = game.things().byKey().values().stream().filter(thing -> thing.never().stream().anyMatch(EffectLine::noSuchEffect))
+                .map(thing -> thing.ref().kind() + " " + thing.ref().name() + ": " + thing.never().stream().filter(EffectLine::noSuchEffect)
+                        .map(EffectLine::words).collect(Collectors.joining(" "))).collect(toCollection(TreeSet::new));
+
+        assertThat(promised).containsExactly(WITHOUT_AN_EFFECT);
     }
 
     private static Set<String> namesOf(Stream<Thing> things) {

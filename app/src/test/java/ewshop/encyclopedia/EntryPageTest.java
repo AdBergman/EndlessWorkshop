@@ -177,6 +177,17 @@ class EntryPageTest {
     }
 
     @Test
+    void whatOnlyTheTextPromisesStandsApartFromWhatTheRulesRuleOut() {
+        List<EffectLine> never = List.of(new EffectLine(text("Can pull again"), false, Optional.empty()),
+                new EffectLine(text("When pulling:"), false, Optional.empty()).ofNoEffect(),
+                new EffectLine(text("Applies Knotted"), true, Optional.empty()).ofNoEffect());
+
+        assertThat(pages.of(rope().never(Optional.of(never)).build()).code()).contains(
+                "By the game&#39;s rules this never happens:<ul><li>Can pull again</li></ul>",
+                "The game&#39;s text says “When pulling: Applies Knotted”; its data has no such effect.");
+    }
+
+    @Test
     void namesThatTheGameTellsApartOnlyByTheirIconsGetACommaBetweenThem() {
         Stream<Piece> yields = Stream.of("\u00a0Bread ", "\u00a0Warm Soup ", "\u00a0Songs per Lamp")
                 .map(words -> new Piece(Optional.of(words), Optional.of("Icon"), Optional.empty(), false, false));

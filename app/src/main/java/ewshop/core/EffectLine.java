@@ -17,10 +17,12 @@ import java.util.Optional;
  *                     everything that the tooltip says about this amount, also when it needs several lines for it. {@link Amount#leftOpen}
  *                     tells the two apart
  * @param notInTooltip the game applies this effect and hides it from the player
+ * @param noSuchEffect the tooltip says it, and the data of the thing has nothing that does it. Only among the lines that never happen
  * @param change       what it does to the yields of an empire. Empty when it is about something else, and {@link How#TAKES} of
  *                     nothing where it takes what is no yield, such as a Friend
  */
-public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip, Optional<Change> change) {
+public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip, boolean noSuchEffect,
+                         Optional<Change> change) {
 
     /**
      * @param of       what it is an amount of, such as Shield. Empty for a whole sentence, "Defense reduces the damage"
@@ -54,12 +56,12 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
 
     /** About no yield. */
     public EffectLine(List<Piece> text, boolean under, Optional<Amount> really) {
-        this(text, under, really, false, Optional.empty());
+        this(text, under, really, false, false, Optional.empty());
     }
 
     /** Without the heading that it stands under. */
     public EffectLine onItsOwn() {
-        return new EffectLine(text, false, really, notInTooltip, change);
+        return new EffectLine(text, false, really, notInTooltip, noSuchEffect, change);
     }
 
     /** For lines that were cut off: a heading says nothing without what stood under it. */
@@ -80,7 +82,8 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         boolean under = false;
         for (EffectLine line : withoutHeadingAtTheEnd(lines)) {
             boolean isHeading = line.endsWithColon();
-            nested.add(new EffectLine(line.text, line.under || under && !isHeading, line.really, line.notInTooltip, line.change));
+            nested.add(new EffectLine(line.text, line.under || under && !isHeading, line.really, line.notInTooltip, line.noSuchEffect,
+                    line.change));
             under = under || isHeading;
         }
         return nested;
@@ -104,25 +107,29 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
 
     private EffectLine plain() {
         var words = new Piece(Optional.of(words()), Optional.empty(), Optional.empty(), false, false);
-        return new EffectLine(List.of(words), under, really, notInTooltip, Optional.empty());
+        return new EffectLine(List.of(words), under, really, notInTooltip, noSuchEffect, Optional.empty());
     }
 
     /** The same words, in other pieces. */
     public EffectLine saying(List<Piece> pieces) {
-        return new EffectLine(pieces, under, really, notInTooltip, change);
+        return new EffectLine(pieces, under, really, notInTooltip, noSuchEffect, change);
     }
 
     public EffectLine notUnder() {
-        return new EffectLine(text, false, really, notInTooltip, change);
+        return new EffectLine(text, false, really, notInTooltip, noSuchEffect, change);
     }
 
     /** With the right amount in place of the one in the text. */
     public EffectLine really(Amount amount) {
-        return new EffectLine(text, under, Optional.of(amount), notInTooltip, change);
+        return new EffectLine(text, under, Optional.of(amount), notInTooltip, noSuchEffect, change);
     }
 
     public EffectLine hiddenByTheGame() {
-        return new EffectLine(text, under, really, true, change);
+        return new EffectLine(text, under, really, true, noSuchEffect, change);
+    }
+
+    public EffectLine ofNoEffect() {
+        return new EffectLine(text, under, really, notInTooltip, true, change);
     }
 
     /** Without icons, links and weight. */
