@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.joining;
 import ewshop.core.Combat;
 import ewshop.core.Cost.Purpose;
 import ewshop.core.Evolution;
+import ewshop.core.Fight;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
@@ -56,14 +57,14 @@ final class UnitReader {
         export.links("evolvesFrom").forEach((path, link) -> parents.put(path, link.get("$.unit")));
     }
 
-    Units read(Things things) {
+    Units read(Things things, Fight fight) {
         List<Unit> units = catalogue.listed(Kind.UNIT).stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "unit", () -> unit(entry)).stream())
                 .sorted(Comparator.comparing(Unit::ref, Ref.BY_NAME)).toList();
         return new Units(units,
                 things.behind(units.stream().map(Unit::unitClass)).stream().map(one -> new UnitClass(one.ref(), one.effects())).toList(),
                 abilities.explain(units.stream().flatMap(unit -> unit.abilities().stream()), things),
-                criticalDamage(things), veterancy.levels());
+                criticalDamage(things), veterancy.levels(), fight);
     }
 
     /** The game has this number only in words: "deal 150% of the attacking Unit's maximum Damage". */

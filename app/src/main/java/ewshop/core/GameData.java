@@ -20,6 +20,8 @@ import lombok.With;
  * Everything the site knows about one version of the game. Read once at the start, never changed.
  *
  * @param codex    what only the Codex says
+ * @param statusWords what a status does to a unit, in few words, by its key. A status that takes more to say is not there
+ * @param approval what Approval is good for, and why it falls
  * @param noUseFor the yields that are worth nothing to a faction, by its key
  * @param oldBuildings what an old address of the Codex can name
  * @param oldHeroes the keys of all heroes that the old Codex had, also of those that nobody meets
@@ -27,8 +29,9 @@ import lombok.With;
  */
 public record GameData(GameVersion version, @With Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
                        Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
-                       Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, List<Yield.Kind>> noUseFor,
-                       List<OldBuilding> oldBuildings, List<String> oldHeroes, List<String> leftOut) {
+                       Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, String> statusWords,
+                       Approval approval, Map<String, List<Yield.Kind>> noUseFor, List<OldBuilding> oldBuildings, List<String> oldHeroes,
+                       List<String> leftOut) {
 
     /** Only everything together tells who owns a trait or a skill, and what no player can reach. */
     public GameData withOwnersAndReach() {

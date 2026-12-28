@@ -2,6 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { statusWords } from "@/game/answers/statusWords";
 import { forgetAll } from "@/game/load";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
@@ -67,6 +68,14 @@ describe("the skills of one class of one faction", () => {
     expect(wordsOf(card("Wide Swing"))).toBe(
       "Wide SwingActive twice in a battle · as far as its own attack · hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
     );
+  });
+
+  it("say behind the name of a status what it does", async () => {
+    const effects = [{ text: [{ text: "Makes " }, { text: "Dazzled", link: { kind: "status", key: "Status_Dazzled", name: "Dazzled" } }] }];
+    const skills = invented.skills.map((skill) => (skill.ref.key === "Skill_Swing" ? { ...skill, effects } : skill));
+    vi.stubGlobal("fetch", async (path: string) => Response.json(path === "/api/game/statuses" ? statusWords : { ...invented, skills }));
+    await openAt(tree);
+    expect(card("Lantern Swing")).toHaveTextContent("Makes Dazzled (+30% Critical, −20% Flames)");
   });
 
   it("lead to each other, also to one that the search hides, and Back leads back", async () => {

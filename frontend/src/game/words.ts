@@ -6,6 +6,9 @@ export const textInWords = (text: Text) => text.map((piece) => piece.text ?? "")
 /** "1,000" for a number, and a rule of the game as it is. */
 export const numberInWords = (amount: string | number) => (Number.isNaN(Number(amount)) ? `${amount}` : Number(amount).toLocaleString("en"));
 
+/** "+10", "−5". */
+export const signed = (amount: number) => `${amount < 0 ? "−" : "+"}${Math.abs(amount)}`;
+
 const and = new Intl.ListFormat("en-GB");
 export const allOf = (words: string[]) => and.format(words);
 const or = new Intl.ListFormat("en-GB", { type: "disjunction" });

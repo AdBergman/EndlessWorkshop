@@ -304,3 +304,69 @@ export interface Active {
    */
   growsWith: ("might" | "determination" | "intuition" | "resilience")[] | null;
 }
+
+/**
+ * GET /api/game/statuses: by its key, what a status does to a unit, in so few words that they fit behind its name: "-50% Defense".
+ * A status that takes more to say is not there.
+ */
+export type StatusWords = Record<string, string>;
+
+/** Why Approval falls, and what it is good for. Null and an empty list are not known. */
+export interface Approval {
+  /** Every City has it before anything else counts. */
+  start: number | null;
+  /** The lowest one first. Each ends below `to`, and the last one goes up to it. */
+  steps: ApprovalStep[];
+  vocations: Vocation[];
+  cityCap: CityCap;
+  /** Improvements, peoples and Councilors that take some, with the game's own lines about that. */
+  losses: { by: Ref; lines: EffectLine[] }[];
+  /** Some answers in events take one of these amounts for a time. */
+  fromEvents: { turns: number; amounts: number[] }[];
+}
+
+export interface ApprovalStep {
+  name: string;
+  from: number;
+  to: number;
+  inCity: Share[];
+  /** From the average of all Cities. */
+  inEmpire: Share[];
+}
+
+/** In percent, below 0 for a loss. */
+export interface Share {
+  of: YieldKind;
+  percent: number;
+}
+
+/** What people work as, such as Citizens. */
+export interface Vocation {
+  name: string;
+  /** Only who finds no room in the others is here. */
+  whenFull: boolean;
+  /** What everybody there gives, below 0 what they take. */
+  each: { of: YieldKind; amount: number }[];
+}
+
+export interface CityCap {
+  start: number | null;
+  /** What the first City above it takes from every City, and then each further one. */
+  first: number | null;
+  further: number | null;
+  changes: CapChange[];
+}
+
+/** Without `adds` and without `most` there is no City Cap any more. */
+export interface CapChange {
+  /** Below 0 for less. */
+  adds?: number;
+  /** It stays there, whatever else adds to it. */
+  most?: number;
+  era?: number;
+  deed?: Ref;
+  /** It comes with a step of this gauge of the factions. */
+  gauge?: string;
+  /** Empty: everybody. */
+  factions: Ref[];
+}

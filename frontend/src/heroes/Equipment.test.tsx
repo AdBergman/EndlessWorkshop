@@ -2,6 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { statusWords } from "@/game/answers/statusWords";
 import type { EquipmentAnswer, Item } from "@/game/equipmentTypes";
 import type { Hero } from "@/game/heroTypes";
 import { forgetAll } from "@/game/load";
@@ -60,7 +61,23 @@ const section = (title: string) => wordsOf(inspector().getByRole("heading", { na
 const tab = "/heroes?view=equipment";
 const bows = ["Bows 2 for Fishers only", "All with Counts as a light: At night: Shines"];
 
+/** The words behind a status come in an answer of their own. */
+function withStatus(answer: EquipmentAnswer): EquipmentAnswer {
+  const line = { text: [{ text: "Makes " }, { text: "Dazzled", link: { kind: "status", key: "Status_Dazzled", name: "Dazzled" } as const }] };
+  return { ...answer, abilities: answer.abilities.map((one) => (one.ref.name === "Splash" ? { ...one, effects: [line] } : one)) };
+}
+
 describe("the equipment", () => {
+  it("says in the panel what a status does, and in the row only its name", async () => {
+    vi.stubGlobal("fetch", async (path: string) =>
+      Response.json({ "/api/game/equipment": withStatus(inventedItems), "/api/game/statuses": statusWords }[path] ?? invented),
+    );
+    await openAt(`${tab}&open=Bottled%20Flash`);
+    expect(section("What it does")).toContain("Makes Dazzled (+30% Critical, −20% Flames)");
+    expect(button("Bottled Flash").closest("tr")).toHaveTextContent("Makes Dazzled");
+    expect(button("Bottled Flash").closest("tr")).not.toHaveTextContent("Critical");
+  });
+
   it("stands by type, the best first, and last what the chosen faction cannot get by itself", async () => {
     await openAt(`${tab}&faction=Faction_Lantern`);
     expect(shown()).toEqual([

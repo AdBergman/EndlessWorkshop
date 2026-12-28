@@ -23,7 +23,7 @@
   margin: 4px 0 12px;
 }
 
-.dialog p {
+.explained {
   line-height: 1.55;
 }
 
@@ -37,6 +37,7 @@
   min-height: 0;
   margin-top: 16px;
   overflow: auto;
+  container-type: inline-size;
 }
 
 .scroll table {
@@ -98,6 +99,17 @@
   vertical-align: top;
 }
 
+.scroll .whole {
+  padding: 0;
+}
+
+.whole > div {
+  position: sticky;
+  left: 0;
+  width: 100cqi;
+  padding: 12px 13px 0;
+}
+
 .better,
 .worse {
   margin-left: 6px;
@@ -124,7 +136,7 @@
     font-size: 24px;
   }
 
-  .dialog p {
+  .explained {
     display: none;
   }
 

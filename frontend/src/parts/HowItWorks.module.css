@@ -76,11 +76,19 @@ button.how[aria-expanded] {
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
+  font-size: 14px;
   line-height: 1.45;
 }
 
 .parts[hidden] {
   display: none;
+}
+
+/* A table needs more room than sentences. */
+@media (min-width: 851px) {
+  .parts section:has(table) {
+    grid-column: span 2;
+  }
 }
 
 .parts h2 {
