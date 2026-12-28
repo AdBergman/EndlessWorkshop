@@ -67,9 +67,18 @@ describe("a game turn by turn", () => {
       fireEvent.pointerMove(chart(), { clientX: place });
       expect(slider()).toHaveValue(`${turn}`);
     }
-    // A finger only touches it.
+  });
+
+  it("leads a finger there when it taps or goes sideways, not when it scrolls the page", async () => {
+    await openTab();
+    const [, second, third, fourth] = partsOf(line(0))[0];
     fireEvent.click(chart(), { clientX: third });
     expect(slider()).toHaveValue("3");
+    fireEvent.pointerDown(chart(), { pointerType: "touch", clientX: second, clientY: 200 });
+    fireEvent.pointerMove(chart(), { pointerType: "touch", clientX: second + 4, clientY: 180 });
+    expect(slider()).toHaveValue("3");
+    fireEvent.pointerMove(chart(), { pointerType: "touch", clientX: fourth, clientY: 190 });
+    expect(slider()).toHaveValue("4");
   });
 
   it("tells two empires of one faction apart, and has the name of each at its line", async () => {

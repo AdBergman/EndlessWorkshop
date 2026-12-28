@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { apart, roundBetween, valuesAtTheSide } from "./chartScale";
 import styles from "./LineChart.module.css";
 
@@ -66,6 +66,13 @@ export function LineChart({ label, xName, lines, from, to, at, onAt, says, stron
     .filter(({ x }) => x !== to)
     .filter((one, index, all) => !all.slice(0, index).some((other) => Math.abs(other.y - one.y) < nameHeight && Math.abs(xOf(other.x) - xOf(one.x)) < 130));
 
+  const landed = useRef({ x: 0, y: 0 });
+  const move = (event: PointerEvent<SVGSVGElement>) => {
+    const [aside, along] = [event.clientX - landed.current.x, event.clientY - landed.current.y].map(Math.abs);
+    // This finger scrolls the page. The browser tells of its first steps, too.
+    if (event.pointerType === "touch" && aside <= along) return;
+    go(event);
+  };
   const go = (event: MouseEvent<SVGSVGElement>) => {
     const place = event.clientX - event.currentTarget.getBoundingClientRect().left;
     const x = Math.round(from + ((place - plot.left) / (plot.right - plot.left)) * (to - from));
@@ -74,7 +81,15 @@ export function LineChart({ label, xName, lines, from, to, at, onAt, says, stron
   const scale = `${from},${to},${plot.left},${plot.right},${plot.top},${plot.bottom},${lowest},${values.at(-1)}`;
   return (
     <div ref={box} className={styles.chart}>
-      <svg width={width} height={height} role="img" aria-label={label} onPointerMove={go} onClick={go}>
+      <svg
+        width={width}
+        height={height}
+        role="img"
+        aria-label={label}
+        onPointerDown={({ clientX, clientY }) => (landed.current = { x: clientX, y: clientY })}
+        onPointerMove={move}
+        onClick={go}
+      >
         {values.map((value, index) => (
           <g key={value} className={value === 0 ? styles.zero : styles.grid}>
             <line x1={plot.left} x2={plot.right} y1={yOf(value)} y2={yOf(value)} />
