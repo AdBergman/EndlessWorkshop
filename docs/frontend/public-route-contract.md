@@ -62,7 +62,7 @@ asks again, because the next version of the game can have another answer.
 Title, description and text of the pages that a script draws:
 
 - Every html file has the title and description of its section from `routeSeo.ts`.
-- For a faction, a quest, an event and the views `minor`, `treaties`, `events` and `winning`, the server writes the head of that page into the
+- For a faction, a quest, an event and the views `minor`, `treaties`, `events`, `words` and `winning`, the server writes the head of that page into the
   file, and beside `#root` a `#sent` with what the page is about, in words and links (`SitePages`, `SiteTexts`). A page takes `#sent` away
   when it has as much to say itself: `PageSeo`, or `PageIsThere` where the page waits for its answer. A new page of this kind needs one of them.
 - What is open in a table names the tab (`TabTitle`). The address for search engines stays that of the page.

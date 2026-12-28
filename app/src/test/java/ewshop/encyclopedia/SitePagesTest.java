@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
-/** What the server writes into the html files of factions, quests, events and four lists. */
+/** What the server writes into the html files of factions, quests, events and five lists. */
 @SiteTest
 class SitePagesTest {
     @Autowired MockMvcTester site;
@@ -71,7 +71,7 @@ class SitePagesTest {
 
     @ParameterizedTest
     @CsvSource({"/factions?view=minor,/factions.html,Minor factions", "/factions?view=treaties,/factions.html,Treaties", "/quests?view=events,/quests.html,Events",
-            "/codex?view=winning,/codex.html,Winning"})
+            "/codex?view=words,/codex.html,Words", "/codex?view=winning,/codex.html,Winning"})
     void aListHasItsNamesAndTheWordsOfTheBrowser(String address, String file, String name) throws IOException {
         PageHead head = at(address);
 

@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.joining;
 import ewshop.core.GameData;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.Thing;
 import ewshop.core.Winning.Condition;
 import ewshop.core.Winning.Path;
 import ewshop.core.faction.BuildingRow;
@@ -159,6 +160,13 @@ record SiteTexts(GameData game, Addresses addresses, Names names, GameWords word
         return Html.all(head(Html.link(Section.QUESTS.address, "Quests"), "Events"), Parts.part("From A to Z", game.quests().events().size(),
                 Parts.rows(game.quests().events().stream().map(event -> Parts.row(link(event.ref()), "", Html.text(
                         EntryWords.inOneSentence(event.answers().stream().map(Choice::word).toList(), "or")))).toList())));
+    }
+
+    Html wordsOfTheGame() {
+        List<Thing> all = new ListPages(game, addresses).thingsIn(Listing.WORDS);
+        return Html.all(head(Html.link(Section.CODEX.address, "Codex"), "Words"), Parts.part("From A to Z", all.size(), Parts.rows(all.stream()
+                .map(word -> Parts.row(link(word.ref()), "", word.text().map(GameWords::plain).map(SearchResult::firstSentence).map(Html::text)
+                        .orElse(Html.NOTHING))).toList())));
     }
 
     Html winning() {

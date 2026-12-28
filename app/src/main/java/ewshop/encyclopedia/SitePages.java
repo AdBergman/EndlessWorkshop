@@ -24,7 +24,7 @@ import org.springframework.web.servlet.function.ServerRequest;
 import org.springframework.web.servlet.function.ServerResponse;
 
 /**
- * Factions, quests, events and four lists, which a script draws. A search engine reads the html file before the script runs, and not every one
+ * Factions, quests, events and five lists, which a script draws. A search engine reads the html file before the script runs, and not every one
  * runs it. So each of them gets its title, description and address into the file, and beside the place of the script what it is about, in
  * words and links. The browser writes the same title, description and address later: {@code PageSeo.tsx}.
  */
@@ -38,6 +38,8 @@ class SitePages implements RouterFunction<ServerResponse> {
             "Every treaty and declaration of Endless Legend 2: what it does, what it costs to propose and to revoke, and when you can use it.");
     static final Heading EVENTS = Heading.of("Events, every answer and reward",
             "Every event of Endless Legend 2 by what lets it come, with all its answers and what each of them gives and takes.");
+    static final Heading WORDS = Heading.of("Words of the game, what each means",
+            "Every word that Endless Legend 2 explains, from A to Z, with the first sentence of what the game says about it.");
     static final Heading WINNING = Heading.of("Victory conditions, how to win",
             "Every way to win a game of Endless Legend 2, the deeds, and what difficulty and game speed change.");
 
@@ -89,6 +91,7 @@ class SitePages implements RouterFunction<ServerResponse> {
             case "/factions?view=minor" -> Optional.of(() -> new Page("factions", MINOR_FACTIONS, view, true, texts.minorFactions()));
             case "/factions?view=treaties" -> Optional.of(() -> new Page("factions", TREATIES, view, true, texts.treaties()));
             case "/quests?view=events" -> Optional.<Supplier<Page>>of(() -> new Page("quests", EVENTS, view, true, texts.events())).filter(_ -> !namesAnOldQuest);
+            case "/codex?view=words" -> Optional.of(() -> new Page("codex", WORDS, view, true, texts.wordsOfTheGame()));
             case "/codex?view=winning" -> Optional.of(() -> new Page("codex", WINNING, view, true, texts.winning()));
             default -> Optional.empty();
         };

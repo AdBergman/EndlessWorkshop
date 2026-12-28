@@ -217,6 +217,12 @@ export const viewSeo = {
         description:
             "Every event of Endless Legend 2 by what lets it come, with all its answers and what each of them gives and takes.",
     },
+    words: {
+        path: "/codex?view=words",
+        title: titled("Words of the game, what each means"),
+        description:
+            "Every word that Endless Legend 2 explains, from A to Z, with the first sentence of what the game says about it.",
+    },
     winning: {
         path: "/codex?view=winning",
         title: titled("Victory conditions, how to win"),
