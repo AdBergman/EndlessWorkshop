@@ -17,7 +17,8 @@ import org.jspecify.annotations.Nullable;
  */
 @Builder
 public record Item(Ref ref, Type type, Optional<String> heroClass, Rarity rarity, Map<String, Integer> bonus, Optional<Integer> range,
-                   List<Ref> abilities, Optional<Sale> sale, boolean onePerEmpire, List<Integer> loot, List<Source> sources, Optional<List<Piece>> text) {
+                   List<Ref> abilities, Optional<Sale> sale, boolean onePerEmpire, List<Integer> loot, List<Source> sources,
+                   Optional<List<Piece>> text) {
 
     public enum Type {
         ACCESSORY,

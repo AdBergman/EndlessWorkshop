@@ -17,7 +17,6 @@ import ewshop.core.Heroes.Trait;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Source;
-import ewshop.core.Source.Way;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import java.math.BigDecimal;
@@ -53,7 +52,10 @@ final class HeroReader {
             ORDER BY title
             """;
 
-    /** The kind of a Councilor has the name of a seat. The game's inner word for it is not always the one that players see: its Development is the Economic Councilor. */
+    /**
+     * The kind of a Councilor has the name of a seat. The game's inner word for it is not always the one that players see: its Development is
+     * the Economic Councilor.
+     */
     private static final String SEATS = """
             SELECT effect.key AS effect, seat.text AS seat FROM derived_fields effect
             JOIN texts seat ON seat.text_key = effect.value ->> '$.title' AND seat.ordinal = 0 AND seat.unfinished = 0
@@ -160,17 +162,9 @@ final class HeroReader {
                 .abilities(abilities.of(path))
                 .trees(catalogue.pages(treeLinks.get(path), "$[%d].tree", trees.get(path).length))
                 .sources(ways)
-                .drawnWithPopulation(isDrawnWithPopulation(faction, ways))
+                .drawnWithPopulation(Hero.isDrawnWithPopulation(faction, ways))
                 .lore(texts.read(entry.lore()))
                 .build();
-    }
-
-    /**
-     * A Hero Draft offers every hero of a minor faction to everybody. One of a major faction it offers to that faction, and to an empire in
-     * which Population of the faction lives. The game's code has this rule, and no record in the file.
-     */
-    private static boolean isDrawnWithPopulation(Optional<Ref> faction, List<Source> ways) {
-        return faction.filter(one -> one.kind() == Kind.MAJOR_FACTION).isPresent() && ways.stream().anyMatch(source -> source.way() == Way.DRAW);
     }
 
     private List<String> parts(String path, String wanted) {
