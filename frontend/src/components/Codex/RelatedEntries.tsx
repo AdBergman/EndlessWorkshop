@@ -16,7 +16,6 @@ import type { CodexRelatedTarget } from "@/lib/codex/codexRefs";
 type Props = {
     targets: CodexRelatedTarget[];
     onSelect: (identity: CodexIdentityRecord) => void;
-    priorityMode?: "default" | "faction";
     headingLabel?: string;
     loading?: boolean;
 };
@@ -27,16 +26,7 @@ type RelatedEntryGroup = {
     targets: CodexRelatedTarget[];
 };
 
-const FACTION_RELATED_KIND_ORDER = [
-    "traits",
-    "units",
-    "tech",
-    "districts",
-    "heroes",
-    "populations",
-];
-
-function groupRelatedEntries(targets: CodexRelatedTarget[], priorityMode: Props["priorityMode"]): RelatedEntryGroup[] {
+function groupRelatedEntries(targets: CodexRelatedTarget[]): RelatedEntryGroup[] {
     const groups = new Map<string, RelatedEntryGroup>();
 
     targets.forEach((target) => {
@@ -55,24 +45,12 @@ function groupRelatedEntries(targets: CodexRelatedTarget[], priorityMode: Props[
         });
     });
 
-    return Array.from(groups.values()).sort((left, right) => {
-        if (priorityMode === "faction") {
-            const leftPriority = FACTION_RELATED_KIND_ORDER.indexOf(left.kind);
-            const rightPriority = FACTION_RELATED_KIND_ORDER.indexOf(right.kind);
-            const leftRank = leftPriority === -1 ? Number.MAX_SAFE_INTEGER : leftPriority;
-            const rightRank = rightPriority === -1 ? Number.MAX_SAFE_INTEGER : rightPriority;
-
-            if (leftRank !== rightRank) return leftRank - rightRank;
-        }
-
-        return left.label.localeCompare(right.label);
-    });
+    return Array.from(groups.values()).sort((left, right) => left.label.localeCompare(right.label));
 }
 
 export default function RelatedEntries({
     targets,
     onSelect,
-    priorityMode = "default",
     headingLabel = "Related entries",
     loading = false,
 }: Props) {
@@ -82,7 +60,7 @@ export default function RelatedEntries({
         return null;
     }
 
-    const groups = groupRelatedEntries(targets, priorityMode);
+    const groups = groupRelatedEntries(targets);
 
     return (
         <section className="codex-related" aria-labelledby={headingId}>

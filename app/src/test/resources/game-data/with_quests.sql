@@ -101,10 +101,10 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
 UPDATE records SET json = json_set(json, '$.InitiatorFactionTraitPrerequisites', json('[{"Operator": 0, "FactionTrait": {"serializableElementName": "Trait_Reed_Flattery"}}]'))
     WHERE path = 'TreatyDefinition/Treaty_Lamp_Loan.json';
 UPDATE records SET json = json_set(json, '$.InitiatorFactionTraitPrerequisites', json('[{"Operator": 1, "FactionTrait": {"serializableElementName": "Trait_Reed_Flattery"}}]'))
-    WHERE path = 'TreatyDefinition/Treaty_Polite_Nod.json';
+    WHERE path = 'TreatyDefinition/Declaration_Compliment.json';
 INSERT INTO edges (from_path, json_pointer, to_path, to_key)
     SELECT path, '/InitiatorFactionTraitPrerequisites/0/FactionTrait/serializableElementName', 'FactionTrait/Trait_Reed_Flattery.json', 'Trait_Reed_Flattery'
-    FROM records WHERE path IN ('TreatyDefinition/Treaty_Lamp_Loan.json', 'TreatyDefinition/Treaty_Polite_Nod.json');
+    FROM records WHERE path IN ('TreatyDefinition/Treaty_Lamp_Loan.json', 'TreatyDefinition/Declaration_Compliment.json');
 UPDATE derived_fields SET value = json_set(value, '$.mapper', 'ActionUIMappers/Words_Of_Hush.json')
     WHERE field = 'displayText' AND path = 'EmpireActionDefinition/Act_Hush.json';
 

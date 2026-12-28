@@ -117,7 +117,7 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('EmpireActionDefinition/Act_Signal.json',      '/ObservatoryStatusToApply/serializableElementName', 'StatusDefinition/Status_Wide_Awake.json'),
     ('EmpireActionDefinition/Act_Medal.json',       '/ForcedToHomelessPopulationStatus/serializableElementName', 'StatusDefinition/Status_Sulk.json'),
     ('TreatyDefinition/Treaty_Lamp_Loan.json',      '/OtherAcceptedTreatyStatus/serializableElementName', 'StatusDefinition/Status_Rumour.json'),
-    ('TreatyDefinition/Treaty_Polite_Nod.json',     '/OtherCancelledTreatyStatus/serializableElementName', 'StatusDefinition/Status_Rumour.json'),
+    ('TreatyDefinition/Declaration_Compliment.json', '/OtherCancelledTreatyStatus/serializableElementName', 'StatusDefinition/Status_Rumour.json'),
     ('MonsoonThemeDefinitions/Monsoon_Long.json',   '/MinorEmpireArmyStatus/serializableElementName', 'StatusDefinition/Status_Night_Shift.json'),
     ('UnitAbility/Ability_Hat.json',                '/UnitAbilityEvents/0/serializableElementName', 'UnitAbilityEventDefinition/Event_Dusk.json'),
     ('UnitAbilityEventDefinition/Event_Dusk.json',  '/serializationData/SerializationNodes/1/Data', 'StatusDefinition/Status_Broth.json'),

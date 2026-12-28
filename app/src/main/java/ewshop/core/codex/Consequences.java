@@ -29,7 +29,7 @@ final class Consequences {
     static Stream<Relation> of(GameData game) {
         return Stream.of(game.quests().quests().stream().filter(Quest::reachable).flatMap(Consequences::of),
                 game.quests().events().stream().flatMap(Consequences::of), game.majorFactions().stream().flatMap(Consequences::of),
-                game.treaties().stream().flatMap(Consequences::of)).flatMap(all -> all);
+                game.treaties().all().stream().flatMap(Consequences::of)).flatMap(all -> all);
     }
 
     private static Stream<Relation> of(Quest quest) {

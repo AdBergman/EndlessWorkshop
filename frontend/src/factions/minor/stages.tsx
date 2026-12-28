@@ -6,7 +6,8 @@ import { Names } from "../Names";
 import type { Row } from "../Rows";
 import { BribeSkill } from "./BribeSkill";
 import { Giver, PriceChanges, Who } from "./Givers";
-import { isAmong, risingPrice, theFactions } from "./words";
+import { isAmong, theFactions } from "../words";
+import { risingPrice } from "./words";
 import styles from "./Givers.module.css";
 
 interface StagesProps {

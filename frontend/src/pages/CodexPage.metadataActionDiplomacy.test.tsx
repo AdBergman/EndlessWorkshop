@@ -3,11 +3,9 @@ import {
 cleanupCodexPageStores,
 resetCodexPageTestState
 } from "@/pages/testUtils/codexPageHarness";
-import { LocationProbe } from "@/pages/testUtils/codexPageTestUtils";
 import { useCodexStore } from "@/stores/codexStore";
 import type { CodexEntry } from "@/types/dataTypes";
 import { cleanup,render,screen,within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { MemoryRouter,Route,Routes } from "react-router-dom";
 import CodexPage from "./CodexPage";
 
@@ -22,10 +20,6 @@ describe("CodexPage action and diplomacy metadata rendering", () => {
         vi.unstubAllEnvs();
         cleanupCodexPageStores();
     });
-
-    function getCategoryToolbar() {
-        return screen.getByRole("toolbar", { name: /filter codex by category/i });
-    }
 
     it("shows category-specific empty messaging for sparse action entries", async () => {
         const entries: CodexEntry[] = [
@@ -59,8 +53,6 @@ describe("CodexPage action and diplomacy metadata rendering", () => {
         expect(screen.getByText("No public gameplay summary has been added for this action yet.")).toBeInTheDocument();
         expect(screen.queryByText("No public description has been added for this entry yet.")).not.toBeInTheDocument();
     });
-
-
 
     it("flags action entries that only expose classification metadata", async () => {
         const entries: CodexEntry[] = [
@@ -100,256 +92,6 @@ describe("CodexPage action and diplomacy metadata rendering", () => {
         expect(screen.getByText("Empire Action")).toBeInTheDocument();
         expect(screen.getByText("No public gameplay summary has been added for this action yet.")).toBeInTheDocument();
     });
-
-
-
-    it("browses and renders representative diplomatic treaty entries through generic metadata", async () => {
-        const user = userEvent.setup();
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "diplomatictreaties",
-                entryKey: "Treaty_VisionExchange",
-                displayName: "Vision Exchange",
-                category: "Beneficial Discovery",
-                kind: "Diplomatic Treaty",
-                descriptionLines: [
-                    "Signing this Treaty will show each Empire the Tiles over which the other has vision.",
-                ],
-                referenceKeys: [],
-                facts: [
-                    { label: "Category", value: "Beneficial Discovery" },
-                    { label: "Bilateral", value: "Yes" },
-                    { label: "Duration", value: "30 turns" },
-                    { label: "Kind", value: "Diplomatic Treaty" },
-                ],
-            },
-            {
-                exportKind: "diplomatictreaties",
-                entryKey: "Declaration_OpenBorders",
-                displayName: "Open Borders",
-                category: "Beneficial Defense",
-                kind: "Diplomatic Treaty",
-                descriptionLines: [
-                    "Signing this Treaty will open the borders between the two Empires.",
-                ],
-                referenceKeys: [],
-                facts: [
-                    { label: "Category", value: "Beneficial Defense" },
-                    { label: "Bilateral", value: "Yes" },
-                    { label: "Duration", value: "30 turns" },
-                    { label: "Kind", value: "Diplomatic Treaty" },
-                ],
-                sections: [
-                    {
-                        title: "Effects",
-                        lines: ["Units may enter allied territories without Public Opinion loss."],
-                    },
-                ],
-            },
-            {
-                exportKind: "diplomatictreaties",
-                entryKey: "Declaration_JustifiedWar",
-                displayName: "Justified War",
-                category: "War",
-                kind: "Diplomatic Treaty",
-                descriptionLines: [
-                    "Declare a Justified War on this Empire for free.",
-                ],
-                referenceKeys: [],
-                facts: [
-                    { label: "Category", value: "War" },
-                    { label: "Bilateral", value: "No" },
-                    { label: "Kind", value: "Diplomatic Treaty" },
-                ],
-                sections: [
-                    {
-                        title: "Effects",
-                        lines: ["Only available when Public Opinion reaches a very low threshold."],
-                    },
-                ],
-            },
-        ];
-
-        useCodexStore.setState({
-            entries,
-            entriesByKey: buildEntriesByKey(entries),
-            entriesByKind: { diplomatictreaties: entries },
-            entriesByKindKey: buildEntriesByKindKey(entries),
-            loading: false,
-            error: null,
-        });
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=diplomatictreaties&entry=Treaty_VisionExchange"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "Vision Exchange" })).toBeInTheDocument();
-        expect(within(getCategoryToolbar()).getByRole("button", { name: /diplomacy/i })).toBeInTheDocument();
-        expect(screen.getByRole("complementary", { name: /diplomacy archive filters/i })).toBeInTheDocument();
-        expect(screen.queryByRole("complementary", { name: /codex results/i })).not.toBeInTheDocument();
-        expect(screen.getByText("Diplomatic treaty dossier")).toBeInTheDocument();
-        expect(screen.getByText("Beneficial Discovery")).toBeInTheDocument();
-        expect(screen.getByText("30 turns")).toBeInTheDocument();
-
-        const diplomacyRail = screen.getByRole("complementary", { name: /diplomacy archive filters/i });
-        await user.click(within(diplomacyRail).getByRole("button", { name: "Defense 1" }));
-        await user.click(within(screen.getByLabelText("Diplomacy overview")).getByRole("button", { name: /open borders/i }));
-        expect(await screen.findByRole("heading", { name: "Open Borders" })).toBeInTheDocument();
-        expect(screen.getByRole("heading", { name: "Effects" })).toBeInTheDocument();
-        expect(screen.getAllByText("Units may enter allied territories without Public Opinion loss.").length)
-            .toBeGreaterThanOrEqual(1);
-
-        await user.click(within(diplomacyRail).getByRole("button", { name: "War 1" }));
-        await user.click(within(screen.getByLabelText("Diplomacy overview")).getByRole("button", { name: /justified war/i }));
-        expect(await screen.findByRole("heading", { name: "Justified War" })).toBeInTheDocument();
-        expect(screen.getAllByText("War").length).toBeGreaterThanOrEqual(1);
-        expect(screen.getByText("One-sided")).toBeInTheDocument();
-    });
-
-
-
-    it("renders exact Diplomatic Treaty applied Status refs as compact mechanics summaries", async () => {
-        const user = userEvent.setup();
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "diplomatictreaties",
-                entryKey: "Declaration_CloseBorders",
-                displayName: "Close Borders",
-                category: "Hostile Defense",
-                kind: "Diplomatic Treaty",
-                descriptionLines: [],
-                referenceKeys: ["Status_PublicOpinion_YouClosedBorders"],
-                facts: [
-                    { label: "Category", value: "Hostile Defense" },
-                    { label: "Participation", value: "One-sided" },
-                    { label: "Kind", value: "Diplomatic Treaty" },
-                ],
-                sections: [
-                    {
-                        title: "Applied statuses",
-                        items: [
-                            {
-                                label: "Closed Borders declared",
-                                referenceKey: "Status_PublicOpinion_YouClosedBorders",
-                                facts: [{ label: "Applies to", value: "Other empire" }],
-                                lines: [],
-                            },
-                        ],
-                    },
-                ],
-                publicContextKeys: ["Status_PublicOpinion_YouClosedBorders"],
-            },
-            {
-                exportKind: "diplomatictreaties",
-                entryKey: "Declaration_MissingStatus",
-                displayName: "Missing Status Treaty",
-                category: "Hostile Defense",
-                kind: "Diplomatic Treaty",
-                descriptionLines: [],
-                referenceKeys: ["Status_Missing"],
-                sections: [
-                    {
-                        title: "Applied statuses",
-                        items: [
-                            {
-                                label: "Mystery Status",
-                                referenceKey: "Status_Missing",
-                                facts: [{ label: "Applies to", value: "Other empire" }],
-                                lines: [],
-                            },
-                        ],
-                    },
-                ],
-                publicContextKeys: ["Status_Missing"],
-            },
-            {
-                exportKind: "statuses",
-                entryKey: "Status_PublicOpinion_YouClosedBorders",
-                displayName: "Closed Borders declared",
-                category: "Status",
-                kind: "Status",
-                descriptionLines: [],
-                referenceKeys: [],
-                facts: [
-                    { label: "Scope", value: "Diplomatic Ambassy" },
-                    { label: "Duration", value: "10 turns" },
-                    { label: "Kind", value: "Status" },
-                ],
-                sections: [
-                    {
-                        title: "Status mechanics",
-                        items: [
-                            {
-                                label: "Public Opinion",
-                                facts: [
-                                    { label: "Affected stat", value: "Public Opinion" },
-                                    { label: "Change", value: "-25" },
-                                ],
-                                lines: ["-25 [PublicOpinion] Public Opinion"],
-                            },
-                        ],
-                    },
-                ],
-            },
-        ];
-
-        useCodexStore.setState({
-            entries,
-            entriesByKey: buildEntriesByKey(entries),
-            entriesByKind: {
-                diplomatictreaties: entries.filter((entry) => entry.exportKind === "diplomatictreaties"),
-                statuses: entries.filter((entry) => entry.exportKind === "statuses"),
-            },
-            entriesByKindKey: buildEntriesByKindKey(entries),
-            loading: false,
-            error: null,
-        });
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=diplomatictreaties&entry=Declaration_CloseBorders"]}>
-                <Routes>
-                    <Route
-                        path="/codex"
-                        element={
-                            <>
-                                <LocationProbe />
-                                <CodexPage />
-                            </>
-                        }
-                    />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "Close Borders" })).toBeInTheDocument();
-
-        const statusSummary = screen.getByRole("button", {
-            name: "Closed Borders declared Diplomatic Ambassy / 10 turns -25 Public Opinion",
-        });
-        expect(statusSummary).toHaveClass("codex-statusTarget");
-        expect(statusSummary).not.toHaveTextContent("[PublicOpinion]");
-
-        const detailPane = screen.getByRole("region", { name: "Selected codex entry" });
-        expect(within(detailPane).getByText("Related entries")).toBeInTheDocument();
-        expect(within(detailPane).getByText("Statuses")).toBeInTheDocument();
-
-        await user.click(statusSummary);
-        expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=statuses&entry=Status_PublicOpinion_YouClosedBorders");
-
-        await user.click(within(getCategoryToolbar()).getByRole("button", { name: /^all/i }));
-        await user.type(screen.getByRole("combobox", { name: /search the encyclopedia/i }), "Missing Status Treaty");
-        const resultsPane = screen.getByRole("complementary", { name: /codex results/i });
-        await user.click(within(resultsPane).getByRole("button", { name: /missing status treaty/i }));
-        expect(await screen.findByRole("heading", { name: "Missing Status Treaty" })).toBeInTheDocument();
-        expect(screen.getByText("Mystery Status")).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: /Mystery Status.*Public Opinion/i })).not.toBeInTheDocument();
-    });
-
-
 
     it("browses and renders representative action entries with null descriptions", async () => {
         const entries: CodexEntry[] = [
@@ -566,8 +308,4 @@ describe("CodexPage action and diplomacy metadata rendering", () => {
         expect(screen.getByText("10 + 30 * SGELevel")).toBeInTheDocument();
         expect(screen.getByRole("heading", { name: "Population added" })).toBeInTheDocument();
     });
-
-
-
-
 });

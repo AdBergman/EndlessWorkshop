@@ -1,7 +1,6 @@
 const major = { name: "Major factions", address: "/factions" };
 const minor = { name: "Minor factions", address: "/factions?view=minor" };
-/** They still open in the old Codex. */
-const treaties = { name: "Treaties", address: "/codex?category=diplomatictreaties" };
+const treaties = { name: "Treaties", address: "/factions?view=treaties" };
 
 /** The lists of the page, in the order of their tabs. */
 export const views = { major, minor, treaties };

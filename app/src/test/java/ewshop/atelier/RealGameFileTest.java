@@ -227,17 +227,26 @@ class RealGameFileTest {
 
     @Test
     void theTreatiesAreComplete() {
-        List<Treaty> treaties = game.treaties();
-        System.out.printf("treaties: %d, with a condition %d, closed in a relation %d, that end another %d, with effects %d%n", treaties.size(),
-                treaties.stream().filter(one -> one.onlyIf().isPresent()).count(),
-                treaties.stream().filter(one -> one.notWhile().isPresent()).count(),
-                treaties.stream().filter(one -> one.ends().isPresent()).count(),
-                treaties.stream().filter(one -> one.effects() != null && !one.effects().isEmpty()).count());
+        List<Treaty> treaties = game.treaties().all();
+        System.out.printf("treaties: %d, with a condition %d, that end another %d, that bring a truce %d, with effects %d%n", treaties.size(),
+                treaties.stream().filter(one -> !one.conditions().isEmpty()).count(), treaties.stream().filter(one -> !one.ends().isEmpty()).count(),
+                treaties.stream().filter(one -> one.truce().isPresent()).count(),
+                treaties.stream().filter(one -> !one.effects().isEmpty()).count());
 
-        assertThat(treaties).filteredOn(one -> one.effects() == null).extracting(one -> one.ref().name()).containsExactly("Coral Siphon");
+        assertThat(treaties).filteredOn(one -> !one.notCertain().isEmpty()).extracting(one -> one.ref().name())
+                .containsExactly("Unjustified War");
+        assertThat(treaties).filteredOn(Treaty::turnsNotKnown).extracting(one -> one.ref().name()).containsExactly("Keep your Called");
+        assertThat(treaties).filteredOn(one -> one.tribute().isPresent()).hasSize(2);
+        assertThat(treaties).filteredOn(one -> !one.opinions().isEmpty()).hasSize(12);
+        assertThat(treaties.stream().flatMap(one -> one.effects().stream()).flatMap(line -> line.really().stream())).extracting(EffectLine.Amount::amount)
+                .containsExactly("+5 Dust for you and −5 Dust for the other empire per Coral that the non-Aspect empire exploits",
+                        "+2 Dust and +2 Influence for each of you per Coral that the non-Aspect empire exploits");
+        assertThat(game.treaties().discounts()).extracting(one -> one.from().name() + " " + one.percent()).containsExactly(
+                "Rhetorician 50", "Treaty cost reduction 50", "Cordial Puppeteers 100");
         assertThat(treaties).hasSameSizeAs(listed(Kind.TREATY)).noneMatch(one -> one.text().isEmpty());
-        assertThat(treaties.stream().flatMap(one -> Stream.of(Optional.of(one.price()), one.onlyIf(), one.notWhile(), one.ends()))
-                .flatMap(Optional::stream)).noneMatch(this::isRaw);
+        assertThat(treaties.stream().flatMap(one -> Stream.of(one.conditions(), one.instead()).flatMap(List::stream)).map(Treaty.Condition::text))
+                .noneMatch(this::isRaw);
+        assertThat(treaties.stream().flatMap(one -> one.toPropose().changes().stream()).map(Treaty.Change::text)).noneMatch(this::isRaw);
     }
 
     @Test

@@ -10,13 +10,6 @@ import {
     type CodexListItem,
     type CodexSummaryEntry,
 } from "@/lib/codex/codexPresentation";
-import {
-    buildCodexFactionArchivePreview,
-    getCodexFactionAffinityLabel,
-    getCodexFactionSummaryPreview,
-    getCodexFactionStrategicPreview,
-    getCodexFactionTraitSummary,
-} from "@/lib/codex/codexFactionPresentation";
 import { getCodexShallowReferencePreview } from "@/lib/codex/codexShallowReferencePreview";
 import {
     buildGrantedAbilityPreview,
@@ -38,7 +31,7 @@ import {
 } from "@/lib/codex/codexStatSheet";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import { CodexRosterHeader } from "./CodexRosterStats";
-import { DiplomacyArchiveRow, QuestArchiveRow, TechArchiveRow } from "./CodexSummaryProgressionRows";
+import { QuestArchiveRow, TechArchiveRow } from "./CodexSummaryProgressionRows";
 import { UnitArchiveRow } from "./CodexSummaryRosterRows";
 import {
     MAX_QUEST_INLINE_LINKS,
@@ -55,9 +48,6 @@ import {
 } from "./CodexSummaryDetailViewModel";
 import {
     getActionArchivePreview,
-    getDiplomacyArchiveMetadata,
-    getDiplomacyArchivePreview,
-    getDiplomacyArchiveSignalLines,
     getPopulationArchiveFactionIdentity,
     getPopulationArchivePreviewLines,
     getQuestArchiveLinks,
@@ -111,43 +101,13 @@ export default function CodexSummaryList({
                 {entries.length > 0 ? (
                     entries.map((entry) => {
                         const isActionEntry = entry.exportKind.trim().toLowerCase() === "actions";
-                        const normalizedExportKind = entry.exportKind.trim().toLowerCase();
-                        const isFactionEntry = normalizedExportKind === "factions";
-                        const isFactionLikeEntry = isFactionEntry || normalizedExportKind === "minorfactions";
-                        const factionArchivePreview = isFactionLikeEntry
-                            ? buildCodexFactionArchivePreview(entry, allEntries)
-                            : null;
-                        const factionArchiveClass = factionArchivePreview
-                            ? normalizedExportKind === "minorfactions"
-                                ? "codex-summaryList__item--factionArchive codex-summaryList__item--minorFactionArchive"
-                                : "codex-summaryList__item--factionArchive codex-summaryList__item--majorFactionArchive"
-                            : "";
-                        const factionAffinity = isFactionEntry ? getCodexFactionAffinityLabel(entry) : null;
-                        const factionTraits = isFactionEntry ? getCodexFactionTraitSummary(entry) : "";
-                        const factionStrategicPreview = isFactionEntry ? getCodexFactionStrategicPreview(entry) : "";
-                        const readablePreview = !isFactionEntry && !isActionEntry
-                            ? getCodexReadablePreviewLine(entry)
-                            : "";
-                        const basePreview = isFactionEntry
-                            ? factionStrategicPreview ||
-                                factionTraits ||
-                                getCodexFactionSummaryPreview(entry) ||
-                                getCodexEntryPreview(entry, 240)
-                            : readablePreview || getCodexEntryPreview(entry, 240);
                         const preview = isActionEntry
                             ? getActionArchivePreview(entry)
-                            : getDiplomacyArchivePreview(entry, basePreview);
-                        const secondaryContext = isActionEntry
-                            ? ""
-                            : (
-                                factionAffinity
-                                    ? `Affinity: ${factionAffinity}`
-                                    : getCodexSecondaryContext(entry)
-                            );
+                            : getCodexReadablePreviewLine(entry) || getCodexEntryPreview(entry, 240);
+                        const secondaryContext = isActionEntry ? "" : getCodexSecondaryContext(entry);
                         const showRichOverviewRow = supportsRichOverviewRow(entry);
                         const useCatalogRowHierarchy = entry.exportKind.trim().toLowerCase() === "abilities";
                         const useStatusArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "statuses";
-                        const useDiplomacyArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "diplomatictreaties";
                         const usePopulationArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "populations";
                         const useQuestArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "quests";
                         const useTechArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "tech";
@@ -161,10 +121,6 @@ export default function CodexSummaryList({
                             : null;
                         const populationArchivePreviewLines = usePopulationArchiveRowHierarchy
                             ? getPopulationArchivePreviewLines(entry, referenceIndexes)
-                            : [];
-                        const diplomacyArchiveMetadata = useDiplomacyArchiveRowHierarchy ? getDiplomacyArchiveMetadata(entry) : [];
-                        const diplomacyArchiveSignalLines = useDiplomacyArchiveRowHierarchy
-                            ? getDiplomacyArchiveSignalLines(entry, allEntries, preview)
                             : [];
                         const questArchivePreviewLines = useQuestArchiveRowHierarchy
                             ? getQuestArchivePreviewLines(entry, preview)
@@ -240,22 +196,13 @@ export default function CodexSummaryList({
                         )
                             ? null
                             : catalogPreview;
-                        const shallowPreview = factionArchivePreview
-                            ? {
-                                context: factionArchivePreview.context,
-                                effectLines: factionArchivePreview.lines,
-                                iconEntry: factionArchivePreview.iconEntry,
-                                links: [],
-                            }
-                            : getCodexShallowReferencePreview(entry, allEntries, preview);
+                        const shallowPreview = getCodexShallowReferencePreview(entry, allEntries, preview);
 
                         if (shallowPreview) {
                             return (
                                 <div
                                     key={entry.entryKey}
-                                    className={`codex-summaryList__item codex-summaryList__item--shallow ${
-                                        factionArchiveClass
-                                    }`}
+                                    className="codex-summaryList__item codex-summaryList__item--shallow"
                                 >
                                     <div className="codex-summaryList__shallowHeader">
                                         <button
@@ -316,30 +263,6 @@ export default function CodexSummaryList({
                                         <span className="codex-summaryList__description">
                                             No public description has been added for this entry yet.
                                         </span>
-                                    ) : null}
-
-                                    {factionArchivePreview?.links.length ? (
-                                        <div
-                                            className="codex-summaryList__factionLinks"
-                                            aria-label={`${getCodexEntryLabel(entry)} associated entries`}
-                                        >
-                                            {factionArchivePreview.links.map((link) => (
-                                                <span
-                                                    className="codex-summaryList__factionLink"
-                                                    key={`${entry.entryKey}-${link.prefix}-${link.entry.entryKey}`}
-                                                >
-                                                    <span className="codex-summaryList__factionLinkPrefix">
-                                                        {link.prefix}:
-                                                    </span>
-                                                    <CodexInlineEntityLink
-                                                        entry={link.entry}
-                                                        onSelect={(linkedEntry) => onSelectEntry(linkedEntry)}
-                                                    >
-                                                        {renderCodexLabel(link.label)}
-                                                    </CodexInlineEntityLink>
-                                                </span>
-                                            ))}
-                                        </div>
                                     ) : null}
                                 </div>
                             );
@@ -624,19 +547,6 @@ export default function CodexSummaryList({
                                     unitFactionIdentity={unitFactionIdentity}
                                     unitGrantedAbilityOverflowCount={unitGrantedAbilityOverflowCount}
                                     visibleUnitGrantedAbilityPreviews={visibleUnitGrantedAbilityPreviews}
-                                />
-                            );
-                        }
-
-                        if (useDiplomacyArchiveRowHierarchy) {
-                            return (
-                                <DiplomacyArchiveRow
-                                    key={entry.entryKey}
-                                    diplomacyArchiveMetadata={diplomacyArchiveMetadata}
-                                    diplomacyArchiveSignalLines={diplomacyArchiveSignalLines}
-                                    entry={entry}
-                                    onSelectEntry={onSelectEntry}
-                                    preview={preview}
                                 />
                             );
                         }

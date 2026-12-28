@@ -90,8 +90,8 @@ describe("the list of the minor factions", () => {
     expect(names()).toEqual(["Bog Drummers"]);
 
     await act(async () => userEvent.type(box, "x"));
-    const nothing = page().getByText(/^Nothing in this table/);
-    expect(nothing).toHaveTextContent("Nothing in this table says “grumpy napsx”.");
+    const nothing = page().getByText(/^Nothing found/);
+    expect(nothing).toHaveTextContent("Nothing found for “grumpy napsx”.");
     await press(within(nothing).getByRole("button", { name: "Reset" }));
     expect(names()).toHaveLength(2);
     expect(router.state.location.search).toBe("?view=minor");

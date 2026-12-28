@@ -13,7 +13,6 @@ describe("codexCategoryConfig", () => {
         expect(normalizeCodexKind(" Abilities ")).toBe("abilities");
         expect(getCodexCategoryMode(" Abilities ")).toBe("abilityArchive");
         expect(getCodexCategoryMode(" Actions ")).toBe("actionArchive");
-        expect(getCodexCategoryMode(" DiplomaticTreaties ")).toBe("diplomacyArchive");
         expect(getCodexCategoryMode(" Populations ")).toBe("populationArchive");
         expect(getCodexCategoryMode(" Quests ")).toBe("questArchive");
         expect(getCodexCategoryMode(" Statuses ")).toBe("statusArchive");
@@ -28,6 +27,9 @@ describe("codexCategoryConfig", () => {
         expect(isVisibleTopLevelCodexKind("victorypaths")).toBe(false);
         expect(isVisibleTopLevelCodexKind("victoryconditions")).toBe(false);
         expect(isVisibleTopLevelCodexKind("extractors")).toBe(false);
+        expect(isVisibleTopLevelCodexKind("factions")).toBe(false);
+        expect(isVisibleTopLevelCodexKind("minorfactions")).toBe(false);
+        expect(isVisibleTopLevelCodexKind("diplomatictreaties")).toBe(false);
         expect(isVisibleTopLevelCodexKind("modifiers")).toBe(false);
         expect(isVisibleTopLevelCodexKind("bonuses")).toBe(false);
         expect(isVisibleTopLevelCodexKind("quests")).toBe(false);
@@ -58,8 +60,6 @@ describe("codexCategoryConfig", () => {
         expect(getCodexCategoryMode("partnereffects")).toBe("referenceSheet");
         expect(getCodexCategoryMode("counciloreffects")).toBe("referenceSheet");
         expect(getCodexCategoryMode("naturalwonders")).toBe("referenceSheet");
-        expect(getCodexCategoryMode("factions")).toBe("referenceSheet");
-        expect(getCodexCategoryMode("minorfactions")).toBe("referenceSheet");
         expect(getCodexCategoryMode("traits")).toBe("traitArchive");
     });
 });

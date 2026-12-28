@@ -1,51 +1,32 @@
 import { use } from "react";
-import { useAddress } from "@/app/useAddress";
-import { Answer } from "@/game/Answer";
 import type { FactionsAnswer } from "@/game/factionTypes";
-import { FactionDot } from "@/game/FactionDot";
 import { load, useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import { SearchNotes } from "@/game/SearchNotes";
 import { countOf } from "@/parts/countOf";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
-import { countPlace, thenToCount } from "@/parts/thenToCount";
-import { SearchBox, Toolbar } from "@/parts/Toolbar";
 import { Rows } from "../Rows";
-import { usualOf, workInWords } from "../words";
+import { ForMyFaction, ListNote, NothingSays, SearchedList } from "../SearchedList";
+import { isAmong, usualOf, workInWords } from "../words";
 import { CountsItsOwn } from "./CountsItsOwn";
 import { findMinorFactions } from "./minorList";
 import { MinorTable } from "./MinorTable";
 import { stagesOf } from "./stages";
-import { isAmong, needsInWords, noSlotYet, otherMealsInWords, withWhom } from "./words";
-import styles from "./MinorIndex.module.css";
+import { needsInWords, noSlotYet, otherMealsInWords, withWhom } from "./words";
 
 /** The minor factions in one table, with what each of them gives. */
 export function MinorIndex() {
-  const { params, adjust } = useAddress();
-  const q = params.get("q") ?? "";
   const all = useExtra<FactionsAnswer>("/factions")?.minor;
-  const reset = () => adjust({ q: null });
   return (
-    <div className={styles.index}>
-      <Toolbar>
-        <SearchBox
-          label="Search minor factions and what they give"
-          example="Names and what they give: Dust"
-          value={q}
-          onChange={(typed) => adjust({ q: typed })}
-        />
-        <button className={`quiet ${styles.reset}`} onClick={reset}>
-          Reset
-        </button>
-        <small {...countPlace} className={styles.count} aria-live="polite">
-          {all && countOf(findMinorFactions(all, q).found.length, all.length, "minor factions")}
-        </small>
-      </Toolbar>
-      <Answer of="minor factions">
-        <MinorFactions question={q} onReset={reset} />
-      </Answer>
-    </div>
+    <SearchedList
+      of="minor factions"
+      label="Search minor factions and what they give"
+      example="Names and what they give: Dust"
+      count={(question) => all && countOf(findMinorFactions(all, question).found.length, all.length, "minor factions")}
+    >
+      {(question, onReset) => <MinorFactions question={question} onReset={onReset} />}
+    </SearchedList>
   );
 }
 
@@ -72,18 +53,16 @@ function MinorFactions({ question, onReset }: { question: string; onReset: () =>
         </HowItWorks>
       )}
       {mine && <WhatIsClosed faction={mine} answer={answer} />}
-      <p className={styles.note}>
+      <ListNote>
         {[need && `Each of their people ${need}${withWhom(myMeal)}.`, !mine && otherMealsInWords(winningOver.otherMeals), work]
           .filter(Boolean)
           .join(" ")}{" "}
         {winningOver.countsItsOwn && <CountsItsOwn words={winningOver.countsItsOwn} />}
-      </p>
+      </ListNote>
       {result.found.length > 0 ? (
         <MinorTable answer={answer} found={result.found} faction={mine} />
       ) : (
-        <p className={styles.nothing}>
-          Nothing in this table says “{question.trim()}”. <button onClick={() => thenToCount(onReset)}>Reset</button>
-        </p>
+        <NothingSays question={question} onReset={onReset} />
       )}
     </>
   );
@@ -99,10 +78,5 @@ function WhatIsClosed({ faction, answer: { major, winningOver, sameForAll } }: {
     noBribe && noParley ? "You can neither bribe nor parley." : noBribe ? "You cannot bribe." : noParley && "You cannot parley.",
     noSlotYet(winningOver.protectorateSlots, me),
   ].filter(Boolean);
-  if (closed.length === 0) return null;
-  return (
-    <p className={styles.closed}>
-      <FactionDot faction={me} /> <strong>{me.name}</strong>: {closed.join(" ")}
-    </p>
-  );
+  return closed.length > 0 && <ForMyFaction faction={me}>{closed.join(" ")}</ForMyFaction>;
 }

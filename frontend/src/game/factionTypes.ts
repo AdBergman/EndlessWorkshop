@@ -435,56 +435,107 @@ export interface CouncilEffect {
   effects: EffectLine[];
 }
 
-/** The answer of /api/game/treaties, by name. */
+/** The answer of /api/game/treaties. */
 export interface TreatiesAnswer {
+  /** By name. */
   treaties: Treaty[];
+  /** What makes them cheaper, those for all treaties first. */
+  discounts: TreatyDiscount[];
+  /** That an empire can have about another one. */
+  lowestOpinion: number;
+  highestOpinion: number;
 }
 
-/**
- * "You" is the empire that proposes it. The rules and the price are whole sentences, ready to print, and once more in parts: `toPropose` and
- * `toCancel` for `price`, `conditions` for `onlyIf`, `notIn` for `notWhile`.
- */
+/** "You" is the empire that proposes it. */
 export interface Treaty {
   ref: Ref;
   text?: Text;
   /** The other empire has to agree. Otherwise it is a declaration. */
   signedByBoth: boolean;
-  /** Turns until it ends by itself. Absent: it does not. */
+  /** Turns until it ends by itself. Absent: it does not, or `turnsNotKnown`. */
   turns?: number;
-  /** What it costs to propose and to cancel. */
-  price: string;
+  /** The game data says two things about how long it lasts: so many turns, and only a moment. */
+  turnsNotKnown: boolean;
+  /** It ends a war, and the truce after that has so many turns. */
+  truce?: number;
   toPropose: TreatyPrice;
-  /** Absent: nobody can cancel it. */
-  toCancel?: TreatyPrice;
+  /** Absent: nobody can revoke it. */
+  toRevoke?: TreatyPrice;
   /** What must hold first. */
-  onlyIf?: string;
   conditions: TreatyCondition[];
   /** Any one of them lets you do without the conditions. */
   instead: TreatyCondition[];
   /** What the conditions ask of the two empires can also be the other way round. */
   eitherWay: boolean;
   /** The relations between the two empires that forbid it. */
-  notWhile?: string;
-  notIn: string[];
-  /** The treaty that it takes the place of. */
-  ends?: string;
-  /** Null: the game data has them the wrong way round, so only the text says what it does. */
-  effects: EffectLine[] | null;
+  notIn: Relation[];
+  /** The treaties that it takes the place of. */
+  ends: Ref[];
+  /** Only those that can be right. */
+  effects: EffectLine[];
+  /** What it does to public opinion. */
+  opinions: OpinionChange[];
+  /** What the empire that surrenders pays with it. */
+  tribute?: Tribute;
+  /** What the game data leaves open or says twice in different ways, in whole sentences. */
+  notCertain: string[];
 }
 
+export interface OpinionChange {
+  /** "theirs": what the other empire thinks of you; "others": what every other empire does; "both": what the two think of each other. */
+  whose: "both" | "others" | "theirs";
+  /** It comes when somebody revokes the treaty, not when it begins. */
+  revoked: boolean;
+  /** 1, or how many of them there must have been of late for this change instead of a smaller one. */
+  from: number;
+  change: number;
+  turns: number;
+}
+
+/** `base`, and `perPoint` for each point between the two war scores, all of it times the Tidefalls so far plus `tidefallsPlus`. */
+export interface Tribute {
+  paidIn: Ref;
+  base: number;
+  perPoint: number;
+  tidefallsPlus: number;
+  most: number;
+}
+
+export interface TreatyDiscount {
+  /** What brings it: a councilor, a trait or a status. */
+  from: Ref;
+  /** 100: they are free. */
+  percent: number;
+  /** Absent: it does not end by itself. */
+  turns?: number;
+  /** The treaties that it is for. Empty: all of them. */
+  only: Ref[];
+}
+
+export type Relation = "Peace" | "Truce" | "War";
+
 /**
- * In Influence: `base`, and `perOpinion` for each point of your public opinion about the other empire, which goes from -100 to 100. `lowest` and
- * `highest` are the two ends of that. None of these is the last word where there are `changes`.
+ * `base`, and `perOpinion` for each point of your public opinion about the other empire. `lowest` and `highest` are the two ends of that. None of
+ * these is the last word where there are `changes`.
  */
 export interface TreatyPrice {
+  /** The currency. */
+  paidIn: Ref;
   base: number;
   perOpinion: number;
   lowest: number;
   highest: number;
   /** After all changes it is never higher. */
   most?: number;
-  /** What is not in the numbers yet, in whole phrases: "twice as much at night". */
-  changes: string[];
+  /** What is not in the numbers yet. */
+  changes: TreatyPriceChange[];
+}
+
+export interface TreatyPriceChange {
+  /** A whole phrase: "twice as much at night". */
+  text: string;
+  /** The factions that begin with the trait it asks for. */
+  factions: Ref[];
 }
 
 export interface TreatyCondition {
@@ -499,6 +550,10 @@ export interface TreatyCondition {
   factions: Ref[];
   /** What gives it to others, and to whom. */
   givenBy: { ref: Ref; era?: number; factions: Ref[] }[];
+  /** The public opinion that it speaks of is below this. */
+  belowOpinion?: number;
+  /** It asks for an amount that the game data does not say. */
+  amountNotKnown: boolean;
 }
 
 /** What it gives to the empire it joins. Its two traits do the same, and only one of them can be had today: they are one entry. */

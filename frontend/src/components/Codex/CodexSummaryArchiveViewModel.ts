@@ -9,8 +9,6 @@ import {
     buildTechUnlockSummary,
     type CodexTechUnlockSummary as TechUnlockSummary,
 } from "@/lib/codex/codexTechUnlockSummaries";
-import { buildTreatyStatusSummary } from "@/lib/codex/codexTreatyStatusSummaries";
-import { getDiplomacyCategoryDisplayLabel } from "@/lib/codex/codexDiplomacyArchiveFilters";
 import { formatUnitTierLabel } from "@/lib/codex/codexUnitArchiveFilters";
 import { parseCodexStructuredDescription } from "@/lib/codex/codexStructuredDescription";
 import {
@@ -20,7 +18,6 @@ import {
 } from "@/lib/codex/codexRefs";
 import type { CodexEntry } from "@/types/dataTypes";
 import {
-    MAX_DIPLOMACY_SIGNAL_LINES,
     MAX_POPULATION_THRESHOLD_PREVIEW_LINES,
     MAX_POPULATION_WORKER_PREVIEW_LINES,
     MAX_QUEST_PREVIEW_LINES,
@@ -31,7 +28,6 @@ import {
     QUEST_ARCHIVE_PREVIEW_SECTION_ORDER,
     STATUS_ARCHIVE_EXCLUDED_SECTIONS,
     STATUS_ARCHIVE_PRIMARY_SECTIONS,
-    type DiplomacyArchiveMetadataItem,
     type PopulationArchivePreviewLine,
     type PopulationFactionIdentity,
     type QuestArchiveLink,
@@ -466,134 +462,4 @@ export function getPopulationArchivePreviewLines(
         ...getPopulationWorkerPreviewLines(entry),
         ...getPopulationThresholdRewardPreviewLines(entry, referenceIndexes),
     ];
-}
-
-export function compactDiplomacyPreviewLine(value: string): string {
-    return formatCodexMajorFactionText(value.replace(/\s+/g, " ").trim());
-}
-
-export function truncateDiplomacyPreviewLine(value: string, maxLength = 240): string {
-    if (value.length <= maxLength) return value;
-    return `${value.slice(0, maxLength).trimEnd()}…`;
-}
-
-export function getDiplomacyDescriptionPreview(entry: CodexEntry): string {
-    const rawPreview = (entry.descriptionLines ?? [])
-        .map(compactDiplomacyPreviewLine)
-        .find((line) => line.length > 0);
-
-    return rawPreview ? truncateDiplomacyPreviewLine(rawPreview) : "";
-}
-
-export function getDiplomacyArchivePreview(entry: CodexEntry, fallbackPreview: string): string {
-    if (entry.exportKind.trim().toLowerCase() !== "diplomatictreaties") {
-        return fallbackPreview;
-    }
-
-    const descriptionPreview = getDiplomacyDescriptionPreview(entry);
-    if (descriptionPreview) return descriptionPreview;
-
-    const parsed = parseCodexStructuredDescription(entry);
-    const effectsSection = parsed.sections.find((section) =>
-        section.label.trim().toLowerCase() === "effects"
-    );
-    const effectPreview = effectsSection ? getStructuredSectionPreviewLines(effectsSection)[0] : "";
-    if (effectPreview) return effectPreview;
-
-    const appliedStatusesSection = parsed.sections.find((section) =>
-        section.label.trim().toLowerCase() === "applied statuses"
-    );
-    const appliedStatusLabel = appliedStatusesSection?.items?.find((item) =>
-        item.label.trim().length > 0
-    )?.label.trim();
-
-    return appliedStatusLabel || fallbackPreview;
-}
-
-export function isDiplomacyMechanicalSignal(line: string): boolean {
-    const trimmedLine = line.trim();
-
-    return /\[[^\]]+\]/.test(trimmedLine) || /^[+-]\s*\d/.test(trimmedLine);
-}
-
-export function getDiplomacyArchiveSignalLines(
-    entry: CodexEntry,
-    allEntries: readonly CodexEntry[],
-    preview: string
-): string[] {
-    if (entry.exportKind.trim().toLowerCase() !== "diplomatictreaties") return [];
-
-    const parsed = parseCodexStructuredDescription(entry);
-    const signalLines: string[] = [];
-    const seenSignals = new Set<string>();
-    const normalizedPreview = normalizeAbilityTaxonomyText(preview);
-
-    const addSignal = (line: string) => {
-        const compactLine = compactDiplomacyPreviewLine(line);
-        if (!compactLine || !isDiplomacyMechanicalSignal(compactLine)) return;
-
-        const normalizedLine = normalizeAbilityTaxonomyText(compactLine);
-        if (normalizedLine === normalizedPreview || seenSignals.has(normalizedLine)) return;
-
-        seenSignals.add(normalizedLine);
-        signalLines.push(compactLine);
-    };
-
-    const effectsSection = parsed.sections.find((section) =>
-        section.label.trim().toLowerCase() === "effects"
-    );
-    if (effectsSection) {
-        getStructuredSectionPreviewLines(effectsSection).forEach(addSignal);
-    }
-
-    const appliedStatusesSection = parsed.sections.find((section) =>
-        section.label.trim().toLowerCase() === "applied statuses"
-    );
-    for (const item of appliedStatusesSection?.items ?? []) {
-        const summary = buildTreatyStatusSummary(item, allEntries);
-        if (summary?.previewLine) {
-            addSignal(summary.previewLine);
-        }
-    }
-
-    return signalLines.slice(0, MAX_DIPLOMACY_SIGNAL_LINES);
-}
-
-export function formatDiplomacyBilateralValue(value: string): string {
-    const normalizedValue = value.trim().toLowerCase();
-
-    if (normalizedValue === "yes") return "Bilateral";
-    if (normalizedValue === "no") return "One-sided";
-
-    return value.trim();
-}
-
-export function getDiplomacyArchiveMetadata(entry: CodexEntry): DiplomacyArchiveMetadataItem[] {
-    if (entry.exportKind.trim().toLowerCase() !== "diplomatictreaties") return [];
-
-    const items: DiplomacyArchiveMetadataItem[] = [];
-    const seenValues = new Set<string>();
-
-    const addValue = (key: string, value: string) => {
-        const trimmedValue = value.trim();
-        if (!trimmedValue) return;
-
-        const normalizedValue = `${key}:${trimmedValue}`.toLowerCase();
-        if (seenValues.has(normalizedValue)) return;
-
-        seenValues.add(normalizedValue);
-        items.push({ key, value: trimmedValue });
-    };
-
-    getCodexFactValues(entry, "Category").forEach((value) =>
-        addValue("category", getDiplomacyCategoryDisplayLabel(value))
-    );
-    getCodexFactValues(entry, "Bilateral").forEach((value) =>
-        addValue("bilateral", formatDiplomacyBilateralValue(value))
-    );
-    getCodexFactValues(entry, "Duration").forEach((value) =>
-        addValue("duration", value)
-    );
-
-    return items;
 }

@@ -49,7 +49,7 @@ class CodexReaderTest {
             "UPDATE records SET asset_type = NULL                                            | rule of battle",
             "UPDATE derived_fields SET field = 'x' WHERE field = 'victoryCondition'          | victoryCondition",
             "UPDATE derived_links SET place = 'x' WHERE field = 'victoryPath'                | trait of a path to victory",
-            "DELETE FROM edges WHERE from_category = 'MonsoonThemeDefinitions'               | status that the game sets by itself",
+            "DELETE FROM edges WHERE from_category IN ('MonsoonThemeDefinitions', 'PublicOpinionEffectEventDefinition') | status that the game sets by itself",
             "DELETE FROM edges WHERE from_category = 'UnitAbilityEventDefinition'            | status that an ability brings when something happens"})
     void somethingThatIsGoneFromTheFileIsReported(String change, String reported) {
         TestGameFile.change(file, change);
