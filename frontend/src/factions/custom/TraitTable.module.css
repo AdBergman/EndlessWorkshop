@@ -6,11 +6,15 @@
 }
 
 .table thead th:first-child {
+  width: 62px;
+}
+
+.table thead th:nth-child(2) {
   width: 15%;
 }
 
-.table thead th:nth-child(3),
-.table thead th:nth-child(4) {
+.table thead th:nth-child(4),
+.table thead th:nth-child(5) {
   width: 17%;
 }
 
@@ -53,6 +57,27 @@
 .table th > small {
   display: block;
   font-size: 13px;
+}
+
+/* All of the cell can be hit. */
+.take label {
+  display: grid;
+  min-height: 24px;
+  place-items: center start;
+  cursor: pointer;
+}
+
+.take label:has([aria-disabled]) {
+  opacity: 0.4;
+}
+
+.take :is(label:has([aria-disabled]), [aria-disabled]) {
+  cursor: not-allowed;
+}
+
+.why {
+  color: var(--text);
+  font-weight: 550;
 }
 
 .closes {
@@ -114,7 +139,7 @@
 
   .table tbody tr:not(.group) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
     column-gap: 12px;
   }
 
@@ -123,9 +148,25 @@
     padding-left: 0;
   }
 
-  /* Beside the name. */
-  .table tbody tr > .points {
+  /* The box, the name and the points on one line. */
+  .table tbody tr > .take {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  .take label {
+    width: 40px;
+    height: 40px;
+  }
+
+  .table tbody tr > th[scope="row"] {
     grid-area: 1 / 2;
+    align-self: center;
+  }
+
+  .table tbody tr > .points {
+    grid-area: 1 / 3;
+    align-self: center;
     margin-top: 0;
   }
 

@@ -31,12 +31,12 @@ final class TraitReader {
               AND named.proof = 'proven' ORDER BY named.id
             """;
 
-    /** A thing can also ask for a trait, or ask that the empire does not have it. */
+    /** A thing can also ask for a trait or an affinity, or ask that the empire does not have it. */
     private static final String ASKED = """
             SELECT DISTINCT link.to_path AS trait, link.from_path AS thing, asked.value ->> '$.Operator' = 1 AS closed
             FROM edges link JOIN records thing ON thing.path = link.from_path,
                  json_each(thing.json, '$.' || substr(link.json_pointer, 2, instr(link.json_pointer, 'Prerequisites/') + 11)) asked
-            WHERE link.to_category LIKE 'FactionTrait%' AND link.proof = 'proven'
+            WHERE (link.to_category LIKE 'FactionTrait%' OR link.to_category LIKE 'FactionAffinity%') AND link.proof = 'proven'
               AND (link.json_pointer LIKE '/FactionTraitPrerequisites/%' OR link.json_pointer LIKE '/InitiatorFactionTraitPrerequisites/%')
               AND asked.value ->> '$.FactionTrait.serializableElementName' = link.to_key AND asked.value ->> '$.Operator' IN (0, 1)
             """;
@@ -83,6 +83,21 @@ final class TraitReader {
         return opened.entrySet().stream().flatMap(trait -> trait.getValue().stream().map(thing -> new Opened(trait.getKey(), thing)));
     }
 
+    /** The paths of all that a trait or an affinity gives, and of all that asks for it. */
+    Stream<String> pathsItOpens(String path) {
+        return Stream.concat(targets(path, false), opened.getOrDefault(path, List.of()).stream());
+    }
+
+    /** The paths of all that a trait or an affinity closes, also of what comes back in another version. */
+    Stream<String> pathsItCloses(String path) {
+        return Stream.concat(closed.getOrDefault(path, List.of()).stream(), targets(path, true));
+    }
+
+    private Stream<String> targets(String path, boolean forbidden) {
+        return effects.given(path).stream().filter(gift -> gift.effect().equals(FORBIDS_TO_BUILD) == forbidden)
+                .flatMap(gift -> Stream.ofNullable(gift.target()));
+    }
+
     boolean isShown(String trait) {
         return windows.containsKey(trait) && windows.get(trait).windows.contains(SHOWN);
     }
@@ -99,9 +114,7 @@ final class TraitReader {
      */
     List<Ref> closes(String path) {
         List<Ref> open = opens(path);
-        Stream<String> forbidden = effects.given(path).stream().filter(gift -> gift.effect().equals(FORBIDS_TO_BUILD))
-                .flatMap(gift -> Stream.ofNullable(gift.target()));
-        return Stream.concat(closed.getOrDefault(path, List.of()).stream(), forbidden).flatMap(thing -> catalogue.listedAt(thing).stream())
+        return pathsItCloses(path).flatMap(thing -> catalogue.listedAt(thing).stream())
                 .filter(thing -> open.stream().noneMatch(other -> other.kind() == thing.kind() && other.name().equals(thing.name()))).distinct()
                 .sorted(comparing(Ref::kind).thenComparing(Ref.BY_NAME)).toList();
     }

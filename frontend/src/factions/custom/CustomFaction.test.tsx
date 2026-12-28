@@ -52,7 +52,8 @@ const page = () => within(screen.getByRole("main"));
 const wordsOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
 const table = () => within(page().getByRole("table", { name: "Traits for a custom faction" }));
 const rowOf = (name: string) => table().getByRole("rowheader", { name: new RegExp(`^${name}`) }).closest("tr")!;
-const cellsOf = (name: string) => [...rowOf(name).children].map(wordsOf);
+/** Without the box. */
+const cellsOf = (name: string) => [...rowOf(name).children].slice(1).map(wordsOf);
 const names = () => table().getAllByRole("rowheader").flatMap((name) => wordsOf(name.querySelector("th > strong > a")) ?? []);
 const headings = () => table().getAllByRole("rowheader").filter((one) => one.getAttribute("scope") === "rowgroup").map(wordsOf);
 
@@ -195,9 +196,7 @@ describe("what else a player chooses", () => {
     ]);
     expect(cells("Owl Court")[1]).toContain("15 points. Brings Stare, so you cannot buy Borrowed Stare.");
     expect(page().getByRole("link", { name: "Stare" })).toBeInTheDocument();
-    expect(cells("Reed Folk")[1]).toBe(
-      "10 points. The Reed Folk cannot shout.+2 Songs at DuskThe game does not show this:+1 Damp if it rainsIts only Units: Bird Crew",
-    );
+    expect(cells("Reed Folk")[1]).toBe("10 points. Its only Units: Bird Crew");
     expect(cells("Reed Folk")[2]).toBe("Bird Crew, 10 pointsOnly with the affinity of the Reed Folk");
     expect(page().getByRole("link", { name: "Bird Crew" })).toHaveAttribute("href", "/units?faction=Faction_Reed");
   });
@@ -209,5 +208,169 @@ describe("what else a player chooses", () => {
     expect(populations.closest("p")).toHaveTextContent("You choose one of 2 Populations, and none costs a point. You also choose a Leader.");
     expect(page().getByText("Nobody tells a story about you.")).toBeInTheDocument();
     expect(page().getByText("Whether you can choose it is Not known.").closest("section")).toHaveTextContent("Late Prize, 10 points");
+  });
+});
+
+describe("a faction of one's own", () => {
+  const box = (name: string) => table().getByRole("checkbox", { name: `Take ${name}` });
+  const own = () => within(page().getByRole("region", { name: "Your own faction" }));
+  const choose = (label: string, option: string) => act(async () => userEvent.selectOptions(own().getByRole("combobox", { name: label }), option));
+  const sum = () => wordsOf(own().getByText(/ used, /).closest("p"));
+  const ticked = () => table().queryAllByRole("checkbox", { checked: true }).map((one) => one.getAttribute("aria-label"));
+
+  it("is added up, and stands in the address", async () => {
+    const router = await openAt(listed);
+    expect(own().queryByText(/ used, /)).not.toBeInTheDocument();
+    await choose("Affinity", "Lantern Guild, 20");
+    await press(box("A Chair at the Top"));
+    await press(box("Heavy Boots"));
+    expect(sum()).toBe("Affinity 20 · Units 10 · Battle Affinity 10 · Traits 15 — 55 of 60 used, 5 left, if the game counts them all");
+    expect(router.state.location.search).toBe("?view=custom&affinity=Faction_Lantern&take=Trait_Chair%2CTrait_Boots");
+    await press(box("Heavy Boots"));
+    expect(sum()).toContain("50 of 60 used, 10 left");
+  });
+
+  it("can cost too much: that locks nothing", async () => {
+    await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Anybody,Trait_Chair`);
+    expect(sum()).toContain("65 of 60 used, 5 points too many");
+    expect(box("Heavy Boots")).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("says what a trait gives back, and which affinity is missing", async () => {
+    await openAt(`${listed}&take=Trait_NoLamps,Trait_Chair`);
+    expect(sum()).toContain("Affinity not chosen · Units 10 · Battle Affinity 10 · Traits 5, of which −5 — 25 of 60 used, 35 left");
+  });
+
+  it("locks what cannot go with a trait that it has, and says why where the keyboard is", async () => {
+    await openAt(listed);
+    await press(box("No Lamps"));
+    expect(box("Rope at Once")).toHaveAttribute("aria-disabled", "true");
+    expect(box("Rope at Once")).toHaveAccessibleDescription("Not with No Lamps, which you have");
+    act(() => box("Rope at Once").focus());
+    await act(async () => userEvent.keyboard(" "));
+    expect(box("Rope at Once")).toHaveFocus();
+    expect(ticked()).toEqual(["Take No Lamps"]);
+    await press(box("No Lamps"));
+    await press(box("Rope at Once"));
+    expect(box("No Lamps")).toHaveAccessibleDescription("Not with Rope at Once, which you have");
+  });
+
+  it("locks what cannot go with its affinity, and what needs another", async () => {
+    await openAt(listed);
+    expect(box("Rushes")).toHaveAccessibleDescription("Only with the Reed Folk");
+    await choose("Affinity", "Owl Court, 15");
+    expect(box("Twin Mirrors")).toHaveAccessibleDescription("Not with the Owl Court, your affinity");
+    expect(box("Borrowed Stare")).toHaveAccessibleDescription("Already yours with the Owl Court, your affinity");
+    expect(cellsOf("Borrowed Stare")[3]).toBe("Already yours with the Owl Court, your affinity");
+    await choose("Affinity", "Reed Folk, 10");
+    expect(box("Rushes")).not.toHaveAttribute("aria-disabled");
+    expect(box("Twin Mirrors")).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("keeps a trait that another affinity cannot have, until the player takes it out", async () => {
+    await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Mirrors,Trait_Chair`);
+    await choose("Affinity", "Owl Court, 15");
+    expect(ticked()).toEqual(["Take Twin Mirrors", "Take A Chair at the Top"]);
+    const conflict = own().getByText(/^Twin Mirrors cannot go with the Owl Court/);
+    await press(within(conflict).getByRole("button", { name: "Take it out" }));
+    expect(ticked()).toEqual(["Take A Chair at the Top"]);
+    expect(page().getByText("8 traits")).toHaveFocus();
+  });
+
+  it("has to choose one of those that only its affinity has", async () => {
+    const reeds = answer.groups.find(({ faction }) => faction?.name === "Reed Folk")!;
+    const rushes = trait("Rushes");
+    const moss: TraitForSale = { ...rushes, trait: { ...rushes.trait, ref: { kind: "trait", key: "Trait_Moss", name: "Moss" } }, notWith: [rushes.trait.ref] };
+    rushes.notWith = [moss.trait.ref];
+    reeds.traits.push(moss);
+    await openAt(`${listed}&affinity=Faction_Reed`);
+    expect(own().getByText(/^Choose one:/)).toHaveTextContent("Choose one: Rushes, Moss");
+    await press(box("Moss"));
+    expect(own().queryByText(/^Choose one:/)).not.toBeInTheDocument();
+  });
+
+  it("can begin with the traits of a faction of the game, and Back brings the old ones back", async () => {
+    trait("Anything Goes").factions = [affinity(1)];
+    const router = await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Chair`);
+    await choose("Start with the traits of", "Owl Court");
+    // Another one of theirs comes with the affinity, so nobody can buy it.
+    expect(ticked()).toEqual(["Take Anything Goes"]);
+    expect(sum()).toContain("Affinity 15");
+    expect(own().getByRole("combobox", { name: "Start with the traits of" })).toHaveDisplayValue("Owl Court");
+    await press(box("Heavy Boots"));
+    expect(own().getByRole("combobox", { name: "Start with the traits of" })).toHaveDisplayValue("a faction");
+    await act(async () => router.navigate(-1));
+    expect(ticked()).toEqual(["Take A Chair at the Top"]);
+  });
+
+  it("can be all that the table shows, or what still fits", async () => {
+    await openAt(`${listed}&affinity=Faction_Owl&take=Trait_Anybody`);
+    await press(own().getByRole("checkbox", { name: "Only mine (1)" }));
+    expect(names()).toEqual(["Anything Goes"]);
+    expect(page().getByText("1 of 8 traits")).toBeInTheDocument();
+    await press(own().getByRole("checkbox", { name: "Only what I can still take" }));
+    expect(own().getByRole("checkbox", { name: "Only mine (1)" })).not.toBeChecked();
+    // 10 points are left.
+    expect(names()).toEqual(["Heavy Boots", "No Lamps", "Rope at Once", "A Chair at the Top"]);
+    await press(box("A Chair at the Top"));
+    expect(names()).toEqual(["No Lamps"]);
+    await press(page().getByRole("button", { name: "Reset" }));
+    expect(names()).toHaveLength(8);
+  });
+
+  it("says so when the filter leaves nothing", async () => {
+    await openAt(`${listed}&show=mine`);
+    expect(page().getByText(/^No trait of yours is here/)).toBeInTheDocument();
+    await press(page().getByRole("button", { name: "Show all" }));
+    expect(names()).toHaveLength(8);
+  });
+
+  it("can be cleared", async () => {
+    const router = await openAt(`${listed}&affinity=Faction_Owl&take=Trait_Anybody&show=mine`);
+    await press(own().getByRole("button", { name: "Clear" }));
+    expect(router.state.location.search).toBe("?view=custom");
+    expect(ticked()).toEqual([]);
+  });
+
+  it("says what a link has that the game has not", async () => {
+    await openAt(`${listed}&affinity=Faction_Gone&take=Trait_Boots,Trait_Gone`);
+    expect(own().getByText("The affinity of this link is not in the game any more.")).toBeInTheDocument();
+    expect(own().getByText("One trait of this link is not in the game any more.")).toBeInTheDocument();
+    expect(ticked()).toEqual(["Take Heavy Boots"]);
+  });
+
+  it("stays when a link leads to another row", async () => {
+    const router = await openAt(`${listed}&affinity=Faction_Owl&take=Trait_Boots`);
+    await press(within(rowOf("Rope at Once")).getByRole("link", { name: "No Lamps" }));
+    expect(rowOf("No Lamps")).toHaveAttribute("aria-current", "true");
+    expect(router.state.location.search).toContain("take=Trait_Boots");
+    expect(ticked()).toEqual(["Take Heavy Boots"]);
+  });
+
+  it("says all that its affinity does, opens and closes", async () => {
+    await openAt(`${listed}&affinity=Faction_Reed`);
+    const chosen = () => page().getByRole("region", { name: "Your affinity" });
+    const row = (name: string) => wordsOf(within(chosen()).getByText(name, { selector: "dt" }).nextElementSibling);
+    expect(chosen()).toHaveTextContent("Reed Folk 10 pointsThe Reed Folk cannot shout.+2 Songs at DuskThe game does not show this:+1 Damp if it rains");
+    expect(row("Closes")).toBe("Buildings 1: Lamp Post");
+    expect(row("Opens")).toBe("Nothing");
+    await choose("Affinity", "Lantern Guild, 20");
+    expect(row("Opens")).toBe("Faction actions 1: Signal FireTechnologies 1: Twin MirrorUnits 1: Lighthouse");
+    await choose("Affinity", "Owl Court, 15");
+    expect(row("Brings")).toBe("Stare, so you cannot buy Borrowed Stare.");
+  });
+
+  it("has its sum at the lower edge of a phone", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    await openAt(listed);
+    const bar = () => page().queryByRole("region", { name: "Points of your own faction" });
+    expect(bar()).not.toBeInTheDocument();
+    await press(box("Heavy Boots"));
+    expect(bar()).toHaveTextContent("25 of 60 used, 35 left");
+    await press(within(bar()!).getByRole("button", { name: "Mine 1" }));
+    expect(names()).toEqual(["Heavy Boots"]);
+    await press(within(bar()!).getByRole("button", { name: "Clear" }));
+    expect(bar()).not.toBeInTheDocument();
+    expect(names()).toHaveLength(8);
   });
 });

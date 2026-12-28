@@ -3,14 +3,19 @@ package ewshop.atelier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.EffectLine;
+import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.faction.BuildingRow;
 import ewshop.core.faction.CustomFaction;
 import ewshop.core.faction.CustomFaction.Choice;
 import ewshop.core.faction.CustomFaction.Why;
+import ewshop.core.faction.MajorFaction;
+import ewshop.core.faction.TechnologyRow;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -77,6 +82,7 @@ class RealCustomFactionTest {
 
     private static CustomFaction custom;
     private static List<Choice> traits;
+    private static List<MajorFaction> factions;
 
     static boolean theRealFileIsHere() {
         return Files.exists(FILE);
@@ -84,7 +90,9 @@ class RealCustomFactionTest {
 
     @BeforeAll
     static void readTheGame() {
-        custom = GameFile.read(FILE).customFaction();
+        var game = GameFile.read(FILE);
+        custom = game.customFaction();
+        factions = game.majorFactions();
         traits = custom.groups().stream().flatMap(group -> group.traits().stream()).toList();
     }
 
@@ -130,7 +138,7 @@ class RealCustomFactionTest {
         assertThat(lines("Cleansing Fire")).contains("+20 Influence per Era");
         assertThat(lines("Council Clergy Seat")).noneMatch(line -> line.contains("Quest")).anyMatch(line -> line.contains("once you have"));
         assertThat(lines("Emotional Intelligence")).anyMatch(line -> line.contains("Declarations"));
-        assertThat(lines("Insectoid Society")).filteredOn(line -> line.endsWith("at this rate: 1 ÷ 3")).hasSize(2);
+        assertThat(lines("Insectoid Society")).filteredOn(line -> line.endsWith("at this rate: 1\u00a0÷\u00a03")).hasSize(2);
         assertThat(lines("Riders of the Citadel")).noneMatch(line -> line.startsWith("+1"));
         // It stands for the trait that the Last Lords begin with, and only gives that one.
         assertThat(lines("Serfdom")).hasSize(4).anyMatch(line -> line.startsWith("+20 ") && line.contains("Rebellion"))
@@ -193,9 +201,52 @@ class RealCustomFactionTest {
                 .noneMatch(line -> line.startsWith("+(") || line.contains("consumption on"));
     }
 
+    /** Added up as the page does it. Three traits of the Tahuks cannot be bought, so they are far below the 100. */
+    @Test
+    void theFactionsOfTheGameCostAboutAsMuchAsAPlayerHas() {
+        assertThat(custom.affinities()).extracting(affinity -> affinity.faction().name() + " " + (affinity.points()
+                + custom.rosters().getFirst().points() + custom.battleAffinities().getFirst().points()
+                + traits.stream().filter(one -> one.factions().contains(affinity.faction()))
+                        .filter(one -> one.notWithAffinity().stream().noneMatch(other -> other.affinity().equals(affinity.faction())))
+                        .mapToInt(Choice::points).sum())).containsExactly("Aspects 115", "Kin of Sheredyn 100", "Last Lords 100", "Necrophage 105",
+                "Order of Zelevas 95", "Sandshapers 100", "Severed Claws 125", "Tahuks 70");
+    }
+
+    /** The page of the faction says the same from the other side. The rest comes with a trait that can be bought, the Units or a quest. */
+    @Test
+    void whatAnAffinityOpensAndClosesIsWhatItsFactionHasAndLacks() {
+        assertThat(custom.affinities()).allSatisfy(affinity -> {
+            MajorFaction faction = factions.stream().filter(one -> one.ref().equals(affinity.faction())).findFirst().orElseThrow();
+            Stream<Ref> own = Stream.concat(faction.technologies().stream().filter(one -> one.forOthers().isEmpty()).map(TechnologyRow::ref),
+                    faction.buildings().stream().filter(one -> one.forOthers().isEmpty()).map(BuildingRow::ref));
+            List<Ref> lacks = Stream.concat(faction.cannotHave().technologies().stream(), faction.cannotHave().buildings().stream()).toList();
+            List<Ref> itsTraits = faction.traits().stream().map(MajorFaction.Trait::ref).toList();
+            Stream<Ref> closedByThem = traits.stream().filter(one -> itsTraits.contains(one.trait().ref()))
+                    .flatMap(one -> one.closes().stream()).map(CustomFaction.Closed::thing);
+
+            assertThat(own.toList()).containsAll(constructible(affinity.opens()));
+            assertThat(lacks).containsAll(constructible(affinity.closes()));
+            assertThat(Stream.concat(affinity.closes().stream(), closedByThem).toList()).containsAll(lacks);
+        });
+        assertThat(affinity("Last Lords").opens()).extracting(Ref::name).contains("Lord's Estate", "Feudalism");
+        assertThat(affinity("Last Lords").closes()).hasSize(17);
+        assertThat(affinity("Aspects").opens()).extracting(Ref::name).contains("Embrace Symbiosis", "Share Coral Exploitation");
+        assertThat(affinity("Severed Claws").closes()).extracting(Ref::name).contains("Unjustified War", "Foreign Affairs");
+        assertThat(affinity("Tahuks").opens()).extracting(Ref::name).contains("Holy Oculum", "Geodissection");
+        assertThat(affinity("Tahuks").closes()).isEmpty();
+        assertThat(affinity("Order of Zelevas").closes()).isEmpty();
+    }
+
+    private static List<Ref> constructible(List<Ref> things) {
+        return things.stream().filter(one -> Set.of(Kind.TECHNOLOGY, Kind.DISTRICT, Kind.IMPROVEMENT).contains(one.kind())).toList();
+    }
+
+    private static CustomFaction.Affinity affinity(String faction) {
+        return custom.affinities().stream().filter(one -> one.faction().name().equals(faction)).findFirst().orElseThrow();
+    }
+
     private static List<String> linesOfAffinity(String faction) {
-        return custom.affinities().stream().filter(one -> one.faction().name().equals(faction)).flatMap(one -> one.effects().stream())
-                .map(line -> line.words().replaceAll("\\s+", " ").strip()).toList();
+        return affinity(faction).effects().stream().map(line -> line.words().replaceAll("\\s+", " ").strip()).toList();
     }
 
     private static Stream<Applied> applied() {
