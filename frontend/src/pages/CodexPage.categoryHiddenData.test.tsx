@@ -38,100 +38,6 @@ describe("CodexPage hidden and promoted data categories", () => {
             .map((button) => button.querySelector(".codex-overview__kind")?.textContent?.trim());
     }
 
-    it("keeps extractors as hidden top-level data instead of visible category cards", async () => {
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "districts",
-                entryKey: "District_BloomHarbor",
-                displayName: "Bloom Harbor",
-                descriptionLines: ["Supports blossom logistics."],
-                referenceKeys: [],
-            },
-            {
-                exportKind: "extractors",
-                entryKey: "Extractor_Luxury01",
-                displayName: "Klax Extractor",
-                category: "Extractors",
-                kind: "District",
-                descriptionLines: ["Extracts Klax from worked territory."],
-                referenceKeys: ["District_BloomHarbor"],
-            },
-        ];
-
-        useCodexStore.setState({
-            entries,
-            entriesByKey: buildEntriesByKey(entries),
-            entriesByKind: {
-                districts: entries.filter((entry) => entry.exportKind === "districts"),
-                extractors: entries.filter((entry) => entry.exportKind === "extractors"),
-            },
-            entriesByKindKey: buildEntriesByKindKey(entries),
-            loading: false,
-            error: null,
-        });
-
-        render(
-            <MemoryRouter initialEntries={["/codex"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        const kindIndex = await screen.findByLabelText("Codex category index");
-        expect(within(kindIndex).getByRole("button", { name: /districts 1/i })).toBeInTheDocument();
-        expect(within(kindIndex).queryByRole("button", { name: /extractors 1/i })).not.toBeInTheDocument();
-        expect(screen.queryByText("Resource extraction districts and upgrades.")).not.toBeInTheDocument();
-    });
-
-
-
-    it("keeps direct extractor routes available without showing Extractors in navigation", async () => {
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "resources",
-                entryKey: "Resource_Luxury01",
-                displayName: "Klax",
-                descriptionLines: ["Luxury resource."],
-                referenceKeys: ["Extractor_Luxury01_Tier2"],
-            },
-            {
-                exportKind: "extractors",
-                entryKey: "Extractor_Luxury01_Tier2",
-                displayName: "Advanced Klax Extractor",
-                category: "Extractors",
-                kind: "District",
-                descriptionLines: ["+2 [Luxury01] Klax per District Level"],
-                referenceKeys: ["Resource_Luxury01"],
-            },
-        ];
-
-        useCodexStore.setState({
-            entries,
-            entriesByKey: buildEntriesByKey(entries),
-            entriesByKind: {
-                resources: entries.filter((entry) => entry.exportKind === "resources"),
-                extractors: entries.filter((entry) => entry.exportKind === "extractors"),
-            },
-            entriesByKindKey: buildEntriesByKindKey(entries),
-            loading: false,
-            error: null,
-        });
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=extractors&entry=Extractor_Luxury01_Tier2"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "Advanced Klax Extractor" })).toBeInTheDocument();
-        expect(screen.getByRole("complementary", { name: /codex results/i })).toBeInTheDocument();
-        expect(within(getCategoryToolbar()).queryByRole("button", { name: /extractors/i })).not.toBeInTheDocument();
-        expect(within(getCategoryToolbar()).queryByRole("button", { name: /modifiers/i })).not.toBeInTheDocument();
-    });
-
 
 
     it("hides Quests from top-level navigation while keeping search and direct routes available", async () => {
@@ -310,45 +216,25 @@ describe("CodexPage hidden and promoted data categories", () => {
 
         await user.click(
             within(getLandingCategoryIndex()).getByRole("button", {
-                name: /districts 2/i,
+                name: /wonders 2/i,
             })
         );
 
         await waitFor(() => {
-            expect(screen.getByRole("heading", { name: "All Districts" })).toBeInTheDocument();
+            expect(screen.getByRole("heading", { name: "All Wonders" })).toBeInTheDocument();
         });
 
         expect(screen.getByLabelText("2 entries in view")).toBeInTheDocument();
-        expect(screen.getByRole("complementary", { name: /district archive filters/i })).toBeInTheDocument();
         expect(screen.queryByRole("complementary", { name: /codex results/i })).not.toBeInTheDocument();
-        const districtsSummary = screen.getByRole("heading", { name: "All Districts" })
+        const wondersSummary = screen.getByRole("heading", { name: "All Wonders" })
             .closest(".codex-summaryDossier") as HTMLElement;
-        expect(within(districtsSummary).getByText("Category overview")).toBeInTheDocument();
-        expect(within(districtsSummary).queryByText("Reference list")).not.toBeInTheDocument();
-        const summaryList = screen.getByLabelText("Districts overview");
-        expect(within(summaryList).getByRole("button", { name: /market square/i })).toBeInTheDocument();
-        expect(within(summaryList).getByRole("button", { name: /bloom harbor/i })).toBeInTheDocument();
-        expect(screen.queryByText("District_BloomHarbor")).not.toBeInTheDocument();
+        expect(within(wondersSummary).getByText("Reference list")).toBeInTheDocument();
+        expect(within(wondersSummary).queryByText("Category overview")).not.toBeInTheDocument();
+        const summaryList = screen.getByLabelText("Wonders overview");
+        expect(within(summaryList).getByRole("button", { name: /sunken arch/i })).toBeInTheDocument();
+        expect(within(summaryList).getByRole("button", { name: /singing dunes/i })).toBeInTheDocument();
+        expect(screen.queryByText("NaturalWonder_SingingDunes")).not.toBeInTheDocument();
         expect(screen.queryByText("[DustColored]")).not.toBeInTheDocument();
-    });
-
-
-
-    it("uses overview kind rows as entry points into the existing kind summary", async () => {
-        const user = userEvent.setup();
-
-        render(
-            <MemoryRouter initialEntries={["/codex"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        const kindIndex = await screen.findByLabelText("Codex category index");
-        await user.click(within(kindIndex).getByRole("button", { name: /districts 2/i }));
-
-        expect(await screen.findByRole("heading", { name: "All Districts" })).toBeInTheDocument();
     });
 
 
@@ -477,7 +363,6 @@ describe("CodexPage hidden and promoted data categories", () => {
             "Actions",
             "Councilor Effects",
             "Partner Effects",
-            "Resources",
             "Factions",
             "Diplomacy",
             "Heroes",
@@ -489,8 +374,7 @@ describe("CodexPage hidden and promoted data categories", () => {
         expect(within(screen.getByLabelText("Codex category index"))
             .getByRole("button", { name: /statuses 1 public conditions/i })).toBeInTheDocument();
         expect(overviewLabels).not.toContain("Modifiers");
-        expect(within(screen.getByLabelText("Codex category index"))
-            .getByRole("button", { name: /resources 1 strategic and luxury resources/i })).toBeInTheDocument();
+        expect(overviewLabels).not.toContain("Resources");
         expect(within(screen.getByLabelText("Codex category index"))
             .getByRole("button", { name: /councilor effects 1/i })).toBeInTheDocument();
         expect(within(screen.getByLabelText("Codex category index"))
@@ -590,8 +474,6 @@ describe("CodexPage hidden and promoted data categories", () => {
         expect(await screen.findByRole("heading", { name: "Atea" })).toBeInTheDocument();
         expect(within(getCategoryToolbar()).getByRole("button", { name: /councilors/i }))
             .toHaveAttribute("aria-pressed", "true");
-        expect(within(getCategoryToolbar()).getByRole("button", { name: /resources/i }))
-            .toBeInTheDocument();
         expect(within(getCategoryToolbar()).getByRole("button", { name: /councilor effects/i }))
             .toBeInTheDocument();
         expect(within(getCategoryToolbar()).getByRole("button", { name: /partner effects/i }))

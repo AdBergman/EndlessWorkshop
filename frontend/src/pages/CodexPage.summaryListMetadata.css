@@ -11,11 +11,9 @@
 .codex-summaryList__item--catalog .codex-summaryList__titleLine,
 .codex-summaryList__item--statusArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--diplomacyArchive .codex-summaryList__titleLine,
-.codex-summaryList__item--districtArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--equipmentArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--heroArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--unitArchive .codex-summaryList__titleLine,
-.codex-summaryList__item--improvementArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--populationArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--questArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--techArchive .codex-summaryList__titleLine,
@@ -99,12 +97,6 @@
     gap: 8px;
 }
 
-.codex-summaryList__item--districtArchive .codex-summaryList__metadata {
-    flex: 0 1 min(34%, 320px);
-    justify-content: flex-end;
-    gap: 8px;
-}
-
 .codex-summaryList__item--equipmentArchive .codex-summaryList__metadata {
     flex: 0 1 min(44%, 420px);
     justify-content: flex-end;
@@ -121,12 +113,6 @@
 .codex-summaryList__item--unitArchive .codex-summaryList__metadata {
     width: 100%;
     justify-self: end;
-    justify-content: flex-end;
-    gap: 8px;
-}
-
-.codex-summaryList__item--improvementArchive .codex-summaryList__metadata {
-    flex: 0 1 min(34%, 320px);
     justify-content: flex-end;
     gap: 8px;
 }
@@ -166,14 +152,6 @@
 }
 
 .codex-summaryList__metadata--diplomacy {
-    align-items: center;
-    gap: 7px;
-    color: rgba(241, 234, 220, 0.52);
-    font-size: 12px;
-    line-height: 1.45;
-}
-
-.codex-summaryList__metadata--district {
     align-items: center;
     gap: 7px;
     color: rgba(241, 234, 220, 0.52);
@@ -279,14 +257,6 @@
     justify-content: flex-end;
     gap: 4px 8px;
     text-align: right;
-}
-
-.codex-summaryList__metadata--improvement {
-    align-items: center;
-    gap: 7px;
-    color: rgba(241, 234, 220, 0.52);
-    font-size: 12px;
-    line-height: 1.45;
 }
 
 .codex-summaryList__metadata--population {
@@ -523,25 +493,6 @@
     gap: 4px;
 }
 
-.codex-summaryList__districtEffects {
-    display: grid;
-    max-width: 84ch;
-    gap: 4px;
-}
-
-.codex-summaryList__districtPlanning {
-    display: flex;
-    max-width: 84ch;
-    flex-wrap: wrap;
-    gap: 5px 10px;
-}
-
-.codex-summaryList__improvementEffects {
-    display: grid;
-    max-width: 84ch;
-    gap: 4px;
-}
-
 .codex-summaryList__populationEffects {
     display: grid;
     max-width: 86ch;
@@ -561,12 +512,9 @@
 }
 
 .codex-summaryList__statusEffectLine,
-.codex-summaryList__districtEffectLine,
-.codex-summaryList__districtPlanningLine,
 .codex-summaryList__equipmentEffectLine,
 .codex-summaryList__heroStatLine,
 .codex-summaryList__unitStatLine,
-.codex-summaryList__improvementEffectLine,
 .codex-summaryList__populationEffectLine,
 .codex-summaryList__questSignal,
 .codex-summaryList__techEffectLine,
@@ -579,12 +527,6 @@
     line-height: 1.5;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.codex-summaryList__districtPlanningLine {
-    color: rgba(229, 198, 123, 0.7);
-    font-size: 12px;
-    font-weight: 700;
 }
 
 .codex-summaryList__populationEffectLine {

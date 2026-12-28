@@ -1,10 +1,8 @@
 import { vi } from "vitest";
 import { apiClient } from "@/api/apiClient";
 import { useCodexStore } from "@/stores/codexStore";
-import { useDistrictStore } from "@/stores/districtStore";
 import { useFactionStore } from "@/stores/factionStore";
 import { useHeroStore } from "@/stores/heroStore";
-import { useImprovementStore } from "@/stores/improvementStore";
 import { useSkillStore } from "@/stores/skillStore";
 import { useTechStore } from "@/stores/techStore";
 import { useUnitStore } from "@/stores/unitStore";
@@ -17,10 +15,8 @@ import {
 import { seedDefaultCodexStore } from "@/pages/testUtils/codexPageTestUtils";
 import type {
     CodexEntry,
-    District,
     Hero,
     HeroSkill,
-    Improvement,
     RichFaction,
     Skills,
     SkillTier,
@@ -90,27 +86,6 @@ export const richUnit = (overrides: Partial<Unit>): Unit => ({
     attackSkillKey: null,
     abilityKeys: [],
     descriptionLines: [],
-    ...overrides,
-});
-
-export const richDistrict = (overrides: Partial<District>): District => ({
-    districtKey: "District_Current",
-    displayName: "Current District",
-    descriptionLines: [],
-    unlockTechnologyKeys: [],
-    levelUp: null,
-    placementPrerequisites: null,
-    ...overrides,
-});
-
-export const richImprovement = (overrides: Partial<Improvement>): Improvement => ({
-    improvementKey: "Improvement_Current",
-    displayName: "Current Improvement",
-    descriptionLines: [],
-    unique: "City",
-    cost: [],
-    unlockTechnologyKeys: [],
-    placementPrerequisites: null,
     ...overrides,
 });
 
@@ -227,36 +202,6 @@ export function seedRichUnits(units: Unit[]) {
         }, {}),
         unitKeys: units.map((unit) => unit.unitKey),
         duplicateUnitKeys: [],
-        loading: false,
-        loaded: true,
-        error: null,
-    });
-}
-
-export function seedRichDistricts(districts: District[]) {
-    useDistrictStore.setState({
-        districts,
-        districtsByKey: districts.reduce<Record<string, District>>((acc, district) => {
-            acc[district.districtKey] = district;
-            return acc;
-        }, {}),
-        districtKeys: districts.map((district) => district.districtKey),
-        duplicateDistrictKeys: [],
-        loading: false,
-        loaded: true,
-        error: null,
-    });
-}
-
-export function seedRichImprovements(improvements: Improvement[]) {
-    useImprovementStore.setState({
-        improvements,
-        improvementsByKey: improvements.reduce<Record<string, Improvement>>((acc, improvement) => {
-            acc[improvement.improvementKey] = improvement;
-            return acc;
-        }, {}),
-        improvementKeys: improvements.map((improvement) => improvement.improvementKey),
-        duplicateImprovementKeys: [],
         loading: false,
         loaded: true,
         error: null,
@@ -495,15 +440,11 @@ export function seedActionArchiveEntries() {
 }
 export function resetCodexPageStores() {
     useCodexStore.getState().reset();
-    useDistrictStore.getState().reset();
     useFactionStore.getState().reset();
     useHeroStore.getState().reset();
-    useImprovementStore.getState().reset();
     useSkillStore.getState().reset();
     useTechStore.getState().reset();
     useUnitStore.getState().reset();
-    seedRichDistricts([]);
-    seedRichImprovements([]);
     seedRichFactions([]);
     seedHeroes([]);
     seedSkills({});
@@ -534,10 +475,8 @@ export function resetCodexPageTestState() {
 
 export function cleanupCodexPageStores() {
     useCodexStore.getState().reset();
-    useDistrictStore.getState().reset();
     useFactionStore.getState().reset();
     useHeroStore.getState().reset();
-    useImprovementStore.getState().reset();
     useSkillStore.getState().reset();
     useTechStore.getState().reset();
     useUnitStore.getState().reset();

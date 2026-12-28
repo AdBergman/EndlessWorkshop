@@ -18,7 +18,6 @@ import {
     ALL_CODEX_KIND,
     entryMatchesQuery,
     filterCodexEntries,
-    sortCodexEntries,
 } from "@/lib/codex/codexSearch";
 import {
     buildActionTypeFilterOptions,
@@ -30,15 +29,6 @@ import {
     filterDiplomacyEntriesByCategory,
     type DiplomacyArchiveCategory,
 } from "@/lib/codex/codexDiplomacyArchiveFilters";
-import {
-    buildDistrictArchiveFilterGroups,
-    DEFAULT_DISTRICT_ARCHIVE_FILTERS,
-    filterDistrictEntriesByArchiveFilters,
-    hasActiveDistrictArchiveFilters,
-    isDistrictArchiveEntry,
-    type ActiveDistrictArchiveFilters,
-    type DistrictArchiveFilterKey,
-} from "@/lib/codex/codexDistrictArchiveFilters";
 import {
     buildAbilityArchiveFilterOptions,
     entryMatchesAbilityArchiveFilters,
@@ -63,11 +53,6 @@ import {
     type ActiveHeroArchiveFilters,
     type HeroArchiveFilterKey,
 } from "@/lib/codex/codexHeroArchiveFilters";
-import {
-    buildImprovementCategoryFilterOptions,
-    filterImprovementEntriesByCategory,
-    type ImprovementArchiveCategory,
-} from "@/lib/codex/codexImprovementArchiveFilters";
 import {
     buildQuestCategoryFilterGroups,
     filterQuestEntriesByCategory,
@@ -118,9 +103,7 @@ import {
     resolveRelatedEntries,
 } from "@/lib/codex/codexRefs";
 import { getCanonicalCodexIdentityRoute } from "@/lib/codex/codexRoute";
-import { sortResourceReferenceEntries } from "@/lib/codex/codexShallowReferencePreview";
 import { useCodexStore } from "@/stores/codexStore";
-import { useDistrictStore } from "@/stores/districtStore";
 import {
     getNextRosterSort,
     sortCodexRosterEntries,
@@ -129,7 +112,6 @@ import {
 } from "@/lib/codex/codexStatSheet";
 import { getCodexListDependencies } from "@/lib/codex/codexCategoryDependencies";
 import { useCodexListPosition } from "@/lib/codex/useCodexListPosition";
-import { useLoadForEntry } from "@/lib/codex/useLoadForEntry";
 import type { CodexIdentityRecord } from "@/types/dataTypes";
 import "./CodexPage.css";
 
@@ -213,19 +195,12 @@ export default function CodexPage() {
     const loadCategory = useCodexStore((state) => state.loadCategory);
     const prefetchCategories = useCodexStore((state) => state.prefetchCategories);
     const loadSummary = useCodexStore((state) => state.loadSummary);
-    const richDistrictByKey = useDistrictStore((state) => state.districtsByKey);
-    const districtStoreLoaded = useDistrictStore((state) => state.loaded);
-    const districtStoreLoading = useDistrictStore((state) => state.loading);
-    const loadDistricts = useDistrictStore((state) => state.loadDistricts);
 
     const [searchParams, setSearchParams] = useSearchParams();
     const [query, setQuery] = useState("");
     const [selectionIntent, setSelectionIntent] = useState<SelectionIntent>("passive");
     const [activeActionType, setActiveActionType] = useState<ActionArchiveType | null>(null);
     const [activeDiplomacyCategory, setActiveDiplomacyCategory] = useState<DiplomacyArchiveCategory | null>(null);
-    const [activeDistrictFilters, setActiveDistrictFilters] = useState<ActiveDistrictArchiveFilters>(
-        DEFAULT_DISTRICT_ARCHIVE_FILTERS
-    );
     const [activeFactFilters, setActiveFactFilters] = useState<ActiveCodexFactFilters>({});
     const [activeEquipmentFilters, setActiveEquipmentFilters] = useState<ActiveEquipmentArchiveFilters>(
         EMPTY_EQUIPMENT_ARCHIVE_FILTERS
@@ -236,7 +211,6 @@ export default function CodexPage() {
     const [activeUnitFilters, setActiveUnitFilters] = useState<ActiveUnitArchiveFilters>(
         EMPTY_UNIT_ARCHIVE_FILTERS
     );
-    const [activeImprovementCategory, setActiveImprovementCategory] = useState<ImprovementArchiveCategory | null>(null);
     const [activePopulationType, setActivePopulationType] = useState<PopulationArchiveFilterValue | null>(null);
     const [activeQuestCategory, setActiveQuestCategory] = useState<QuestArchiveFilterValue | null>(null);
     const [activeStatusScope, setActiveStatusScope] = useState<string | null>(null);
@@ -433,35 +407,17 @@ export default function CodexPage() {
     const isActionArchiveMode = categoryMode === "actionArchive";
     const isAbilityCatalogMode = categoryMode === "abilityArchive";
     const isDiplomacyArchiveMode = categoryMode === "diplomacyArchive";
-    const isDistrictArchiveMode = categoryMode === "districtArchive";
     const isEquipmentArchiveMode = categoryMode === "equipmentArchive";
     const isHeroArchiveMode = categoryMode === "heroArchive";
-    const isImprovementArchiveMode = categoryMode === "improvementArchive";
     const isPopulationArchiveMode = categoryMode === "populationArchive";
     const isQuestArchiveMode = categoryMode === "questArchive";
     const isStatusArchiveMode = categoryMode === "statusArchive";
     const isTechArchiveMode = categoryMode === "techArchive";
     const isTraitArchiveMode = categoryMode === "traitArchive";
     const isUnitArchiveMode = categoryMode === "unitArchive";
-    const districtArchiveEntries = useMemo(
-        () => sortCodexEntries(entries.filter(isDistrictArchiveEntry)),
-        [entries]
-    );
     const searchFilteredEntries = useMemo(
-        () => (
-            isDistrictArchiveMode
-                ? districtArchiveEntries.filter((entry) => entryMatchesQuery(entry, deferredQuery))
-                : filterCodexEntries(entries, { query: deferredQuery, kind: activeKind })
-        ),
-        [activeKind, deferredQuery, districtArchiveEntries, entries, isDistrictArchiveMode]
-    );
-    const activeKindEntries = useMemo(
-        () => (
-            isDistrictArchiveMode
-                ? districtArchiveEntries
-                : filterCodexEntries(entries, { kind: activeKind })
-        ),
-        [activeKind, districtArchiveEntries, entries, isDistrictArchiveMode]
+        () => filterCodexEntries(entries, { query: deferredQuery, kind: activeKind }),
+        [activeKind, deferredQuery, entries]
     );
 
     const factFilterConfig = useMemo(
@@ -497,36 +453,6 @@ export default function CodexPage() {
                 : []
         ),
         [isDiplomacyArchiveMode, searchFilteredEntries]
-    );
-
-    useEffect(() => {
-        if (isDistrictArchiveMode) return;
-
-        setActiveDistrictFilters((current) => (
-            hasActiveDistrictArchiveFilters(current)
-                ? DEFAULT_DISTRICT_ARCHIVE_FILTERS
-                : current
-        ));
-    }, [isDistrictArchiveMode]);
-
-    useLoadForEntry(isDistrictArchiveMode ? activeKind : null, {
-        loaded: districtStoreLoaded,
-        loading: districtStoreLoading,
-        load: loadDistricts,
-    });
-
-    const districtFilterGroups = useMemo(
-        () => (
-            isDistrictArchiveMode
-                ? buildDistrictArchiveFilterGroups(
-                    searchFilteredEntries,
-                    activeDistrictFilters,
-                    richDistrictByKey,
-                    activeKindEntries
-                )
-                : []
-        ),
-        [activeDistrictFilters, activeKindEntries, isDistrictArchiveMode, richDistrictByKey, searchFilteredEntries]
     );
 
     const factFilterOptions = useMemo(
@@ -594,21 +520,6 @@ export default function CodexPage() {
                 : []
         ),
         [activeUnitFilters, isUnitArchiveMode, searchFilteredEntries]
-    );
-
-    useEffect(() => {
-        if (isImprovementArchiveMode) return;
-
-        setActiveImprovementCategory((current) => current ? null : current);
-    }, [isImprovementArchiveMode]);
-
-    const improvementCategoryOptions = useMemo(
-        () => (
-            isImprovementArchiveMode
-                ? buildImprovementCategoryFilterOptions(searchFilteredEntries)
-                : []
-        ),
-        [isImprovementArchiveMode, searchFilteredEntries]
     );
 
     useEffect(() => {
@@ -707,16 +618,6 @@ export default function CodexPage() {
                 return filterDiplomacyEntriesByCategory(searchFilteredEntries, activeDiplomacyCategory);
             }
 
-            if (isDistrictArchiveMode) {
-                return filterDistrictEntriesByArchiveFilters(
-                    searchFilteredEntries,
-                    activeDistrictFilters,
-                    selectedEntryParam,
-                    richDistrictByKey,
-                    activeKindEntries
-                );
-            }
-
             if (isAbilityCatalogMode) {
                 if (Object.keys(activeFactFilters).length === 0) {
                     return searchFilteredEntries;
@@ -739,10 +640,6 @@ export default function CodexPage() {
                 return searchFilteredEntries.filter((entry) =>
                     entryMatchesTechArchiveFilters(entry, activeTechFilters)
                 );
-            }
-
-            if (isImprovementArchiveMode) {
-                return filterImprovementEntriesByCategory(searchFilteredEntries, activeImprovementCategory);
             }
 
             if (isPopulationArchiveMode) {
@@ -791,13 +688,10 @@ export default function CodexPage() {
         },
         [
             activeActionType,
-            activeKindEntries,
             activeDiplomacyCategory,
-            activeDistrictFilters,
             activeEquipmentFilters,
             activeFactFilters,
             activeHeroFilters,
-            activeImprovementCategory,
             activePopulationType,
             activeQuestCategory,
             codexReferenceIndexes,
@@ -805,22 +699,18 @@ export default function CodexPage() {
             activeTechFilters,
             activeTraitType,
             activeUnitFilters,
-            selectedEntryParam,
             factFilterConfig,
             isActionArchiveMode,
             isAbilityCatalogMode,
             isDiplomacyArchiveMode,
-            isDistrictArchiveMode,
             isEquipmentArchiveMode,
             isHeroArchiveMode,
-            isImprovementArchiveMode,
             isPopulationArchiveMode,
             isQuestArchiveMode,
             isStatusArchiveMode,
             isTechArchiveMode,
             isTraitArchiveMode,
             isUnitArchiveMode,
-            richDistrictByKey,
             searchFilteredEntries,
         ]
     );
@@ -847,8 +737,6 @@ export default function CodexPage() {
     );
     const hasDeferredQuery = deferredQuery.trim().length > 0;
     const hasActiveFactFilters = Object.keys(activeFactFilters).length > 0;
-    const hasActiveDistrictFilters = isDistrictArchiveMode &&
-        hasActiveDistrictArchiveFilters(activeDistrictFilters);
     const activeFactFilterItems = useMemo(
         () => getActiveAbilityArchiveFilterItems(activeFactFilters, factFilterConfig),
         [activeFactFilters, factFilterConfig]
@@ -916,14 +804,6 @@ export default function CodexPage() {
         !hasDeferredQuery &&
         !selectedEntryParam &&
         Boolean(selectedListItem && isCodexSummaryEntry(selectedListItem));
-    const summaryDetailEntries = useMemo(
-        () => (
-            isFullWidthReferenceOverviewState && activeKind === "resources"
-                ? sortResourceReferenceEntries(groupedFilteredEntries)
-                : groupedFilteredEntries
-        ),
-        [activeKind, groupedFilteredEntries, isFullWidthReferenceOverviewState]
-    );
     const useCompactHeader = activeKind !== ALL_CODEX_KIND || Boolean(selectedEntryParam);
     const showResultsPane = !isOverviewState && !isFullWidthReferenceOverviewState;
     const isPlainRouteReset =
@@ -1252,25 +1132,6 @@ export default function CodexPage() {
         returnFiltersToArchive(isDiplomacyArchiveMode);
     }, [isDiplomacyArchiveMode, returnFiltersToArchive]);
 
-    const clearDistrictFilters = useCallback(() => {
-        setActiveDistrictFilters(DEFAULT_DISTRICT_ARCHIVE_FILTERS);
-        returnFiltersToArchive(isDistrictArchiveMode);
-    }, [isDistrictArchiveMode, returnFiltersToArchive]);
-
-    const toggleDistrictFilter = useCallback((filterKey: DistrictArchiveFilterKey, value: string) => {
-        setActiveDistrictFilters((current) => {
-            if (filterKey === "family") {
-                return {
-                    ...current,
-                    family: current.family === value ? null : value as ActiveDistrictArchiveFilters["family"],
-                };
-            }
-
-            return current;
-        });
-        returnFiltersToArchive(isDistrictArchiveMode);
-    }, [isDistrictArchiveMode, returnFiltersToArchive]);
-
     const clearFactFilters = useCallback(() => {
         setActiveFactFilters({});
         returnFiltersToArchive(isAbilityCatalogMode);
@@ -1327,16 +1188,6 @@ export default function CodexPage() {
         }));
         returnFiltersToArchive(isUnitArchiveMode);
     }, [isUnitArchiveMode, returnFiltersToArchive]);
-
-    const clearImprovementCategory = useCallback(() => {
-        setActiveImprovementCategory(null);
-        returnFiltersToArchive(isImprovementArchiveMode);
-    }, [isImprovementArchiveMode, returnFiltersToArchive]);
-
-    const toggleImprovementCategory = useCallback((category: ImprovementArchiveCategory) => {
-        setActiveImprovementCategory((current) => current === category ? null : category);
-        returnFiltersToArchive(isImprovementArchiveMode);
-    }, [isImprovementArchiveMode, returnFiltersToArchive]);
 
     const clearPopulationType = useCallback(() => {
         setActivePopulationType(null);
@@ -1445,15 +1296,11 @@ export default function CodexPage() {
                     } ${
                         isDiplomacyArchiveMode ? "codex-workspace--diplomacyArchive" : ""
                     } ${
-                        isDistrictArchiveMode ? "codex-workspace--districtArchive" : ""
-                    } ${
                         isEquipmentArchiveMode ? "codex-workspace--equipmentArchive" : ""
                     } ${
                         isHeroArchiveMode ? "codex-workspace--heroArchive" : ""
                     } ${
                         isUnitArchiveMode ? "codex-workspace--unitArchive" : ""
-                    } ${
-                        isImprovementArchiveMode ? "codex-workspace--improvementArchive" : ""
                     } ${
                         isPopulationArchiveMode ? "codex-workspace--populationArchive" : ""
                     } ${
@@ -1481,27 +1328,20 @@ export default function CodexPage() {
                         diplomacyCategoryFilter={activeDiplomacyCategory}
                         diplomacyCategoryOptions={diplomacyCategoryOptions}
                         diplomacyTotalCount={isDiplomacyArchiveMode ? searchFilteredEntries.length : filteredEntries.length}
-                        activeDistrictFilters={activeDistrictFilters}
-                        districtFilterGroups={districtFilterGroups}
                         displayEntries={displayEntries}
                         equipmentFilterGroups={equipmentFilterGroups}
                         error={routeEntriesError}
                         filteredEntryCount={filteredEntries.length}
                         filterOptions={factFilterOptions}
                         heroFilterGroups={heroFilterGroups}
-                        improvementCategoryFilter={activeImprovementCategory}
-                        improvementCategoryOptions={improvementCategoryOptions}
-                        improvementTotalCount={isImprovementArchiveMode ? searchFilteredEntries.length : filteredEntries.length}
                         populationTypeFilter={activePopulationType}
                         populationTypeOptions={populationTypeOptions}
                         populationTotalCount={isPopulationArchiveMode ? searchFilteredEntries.length : filteredEntries.length}
                         isActionArchiveMode={isActionArchiveMode}
                         isAbilityCatalogMode={isAbilityCatalogMode}
                         isDiplomacyArchiveMode={isDiplomacyArchiveMode}
-                        isDistrictArchiveMode={isDistrictArchiveMode}
                         isEquipmentArchiveMode={isEquipmentArchiveMode}
                         isHeroArchiveMode={isHeroArchiveMode}
-                        isImprovementArchiveMode={isImprovementArchiveMode}
                         isPopulationArchiveMode={isPopulationArchiveMode}
                         isQuestArchiveMode={isQuestArchiveMode}
                         isStatusArchiveMode={isStatusArchiveMode}
@@ -1523,12 +1363,10 @@ export default function CodexPage() {
                         unitFilterGroups={unitFilterGroups}
                         onClearActionType={clearActionType}
                         onClearDiplomacyCategory={clearDiplomacyCategory}
-                        onClearDistrictFilters={clearDistrictFilters}
                         onClearFactFilters={clearFactFilters}
                         onClearEquipmentFilters={clearEquipmentFilters}
                         onClearHeroFilters={clearHeroFilters}
                         onClearUnitFilters={clearUnitFilters}
-                        onClearImprovementCategory={clearImprovementCategory}
                         onClearPopulationType={clearPopulationType}
                         onClearQuestCategory={clearQuestCategory}
                         onClearStatusScope={clearStatusScope}
@@ -1537,11 +1375,9 @@ export default function CodexPage() {
                         onSelectEntry={(entry) => selectEntry(entry)}
                         onToggleActionType={toggleActionType}
                         onToggleDiplomacyCategory={toggleDiplomacyCategory}
-                        onToggleDistrictFilter={toggleDistrictFilter}
                         onToggleEquipmentFilter={toggleEquipmentFilter}
                         onToggleHeroFilter={toggleHeroFilter}
                         onToggleUnitFilter={toggleUnitFilter}
-                        onToggleImprovementCategory={toggleImprovementCategory}
                         onTogglePopulationType={togglePopulationType}
                         onToggleQuestCategory={toggleQuestCategory}
                         onToggleStatusScope={toggleStatusScope}
@@ -1587,15 +1423,14 @@ export default function CodexPage() {
                             ) : selectedListItem && isCodexSummaryEntry(selectedListItem) ? (
                                 <CodexSummaryDetail
                                     summaryEntry={selectedListItem}
-                                    entries={summaryDetailEntries}
+                                    entries={groupedFilteredEntries}
                                     allEntries={entries}
                                     titleRef={detailTitleRef}
                                     onSelectEntry={(entry) => selectEntry(entry)}
                                     titleOverride={abilityArchiveSummary?.title}
                                     contextOverride={abilityArchiveSummary?.context}
                                     searchQuery={deferredQuery}
-                                    hasActiveFilters={hasActiveFactFilters || hasActiveDistrictFilters}
-                                    richDistrictByKey={richDistrictByKey}
+                                    hasActiveFilters={hasActiveFactFilters}
                                     rosterSort={rosterSort}
                                     onToggleRosterSort={toggleRosterSort}
                                 />

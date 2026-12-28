@@ -61,18 +61,6 @@ export type VictoryConditionArchivePreviewLine = {
     label: string;
     value: string;
 };
-export type DistrictArchiveMetadataItem = {
-    key: string;
-    value: string;
-};
-export type DistrictExtractedResourceLink = {
-    entry: CodexEntry;
-    label: string;
-};
-export type ImprovementArchiveMetadataItem = {
-    key: string;
-    value: string;
-};
 export type PopulationFactionIdentity = {
     label: string;
     iconPath: string | null;
@@ -102,8 +90,6 @@ export const MAX_STATUS_EFFECT_PREVIEW_LINES = 3;
 export const MAX_EQUIPMENT_EFFECT_PREVIEW_LINES = 5;
 export const MAX_HERO_GRANTED_ABILITY_LINKS = 3;
 export const MAX_UNIT_GRANTED_ABILITY_LINKS = 3;
-export const MAX_IMPROVEMENT_EFFECT_PREVIEW_LINES = 5;
-export const MAX_DISTRICT_EFFECT_PREVIEW_LINES = 5;
 export const MAX_POPULATION_WORKER_PREVIEW_LINES = 3;
 export const MAX_POPULATION_THRESHOLD_PREVIEW_LINES = 3;
 export const MAX_DIPLOMACY_SIGNAL_LINES = 2;

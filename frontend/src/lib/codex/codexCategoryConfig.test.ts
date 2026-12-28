@@ -14,16 +14,14 @@ describe("codexCategoryConfig", () => {
         expect(getCodexCategoryMode(" Abilities ")).toBe("abilityArchive");
         expect(getCodexCategoryMode(" Actions ")).toBe("actionArchive");
         expect(getCodexCategoryMode(" DiplomaticTreaties ")).toBe("diplomacyArchive");
-        expect(getCodexCategoryMode(" Districts ")).toBe("districtArchive");
         expect(getCodexCategoryMode(" Equipment ")).toBe("equipmentArchive");
         expect(getCodexCategoryMode(" Heroes ")).toBe("heroArchive");
-        expect(getCodexCategoryMode(" Improvements ")).toBe("improvementArchive");
         expect(getCodexCategoryMode(" Populations ")).toBe("populationArchive");
         expect(getCodexCategoryMode(" Quests ")).toBe("questArchive");
         expect(getCodexCategoryMode(" Statuses ")).toBe("statusArchive");
         expect(getCodexCategoryMode(" Tech ")).toBe("techArchive");
         expect(getCodexCategoryMode(" Units ")).toBe("unitArchive");
-        expect(supportsFullWidthReferenceOverview(" Resources ")).toBe(true);
+        expect(supportsFullWidthReferenceOverview(" NaturalWonders ")).toBe(true);
     });
 
     it("keeps only player-facing categories visible in top-level navigation", () => {
@@ -50,7 +48,7 @@ describe("codexCategoryConfig", () => {
     });
 
     it("keeps category-only browsing separate from exact identity routing", () => {
-        expect(supportsHiddenCodexCategoryBrowse("extractors")).toBe(true);
+        expect(supportsHiddenCodexCategoryBrowse("extractors")).toBe(false);
         expect(supportsHiddenCodexCategoryBrowse("quests")).toBe(true);
         expect(supportsHiddenCodexCategoryBrowse("victorypaths")).toBe(true);
         expect(supportsHiddenCodexCategoryBrowse("victoryconditions")).toBe(true);
@@ -61,7 +59,6 @@ describe("codexCategoryConfig", () => {
     it("classifies only deliberate full-width reference categories as reference sheets", () => {
         expect(getCodexCategoryMode("partnereffects")).toBe("referenceSheet");
         expect(getCodexCategoryMode("counciloreffects")).toBe("referenceSheet");
-        expect(getCodexCategoryMode("resources")).toBe("referenceSheet");
         expect(getCodexCategoryMode("naturalwonders")).toBe("referenceSheet");
         expect(getCodexCategoryMode("factions")).toBe("referenceSheet");
         expect(getCodexCategoryMode("minorfactions")).toBe("referenceSheet");

@@ -97,7 +97,7 @@ function getSearchDocument(entry: CodexEntry): CodexSearchDocument {
     return document;
 }
 
-export function sortCodexEntries(entries: readonly CodexEntry[]): CodexEntry[] {
+function sortCodexEntries(entries: readonly CodexEntry[]): CodexEntry[] {
     return [...entries].sort((left, right) => {
         const nameComparison = collator.compare(left.displayName, right.displayName);
         if (nameComparison !== 0) return nameComparison;

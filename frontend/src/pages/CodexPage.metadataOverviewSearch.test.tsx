@@ -36,7 +36,7 @@ describe("CodexPage metadata overview and search rendering", () => {
     }
 
     it("stays on /codex and shows the overview when no entry is selected", async () => {
-        const { container } = render(
+        render(
             <MemoryRouter initialEntries={["/codex"]}>
                 <Routes>
                     <Route
@@ -61,14 +61,12 @@ describe("CodexPage metadata overview and search rendering", () => {
         const categoryIndex = screen.getByLabelText("Codex category index");
         expect(categoryIndex).toBeInTheDocument();
         expect(within(categoryIndex).getByRole("button", {
-            name: /districts 2 city tiles, exploitations, and terrain infrastructure/i,
+            name: /wonders 2 unique places on the map and what they give/i,
         })).toBeInTheDocument();
         expect(getLandingCategoryLabels()).not.toContain("Modifiers");
-        expect(screen.getByText("City tiles, exploitations, and terrain infrastructure.")).toBeInTheDocument();
-        expect(container.querySelector('img.codex-kindIcon--overview[src="/svg/factions/UI_Common_District.svg"]'))
-            .toBeInTheDocument();
+        expect(screen.getByText("Unique places on the map and what they give.")).toBeInTheDocument();
         expect(screen.queryByRole("complementary", { name: /codex results/i })).not.toBeInTheDocument();
-        expect(screen.queryByRole("heading", { name: "Market Square" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: "Sunken Arch" })).not.toBeInTheDocument();
         expect(screen.queryByRole("toolbar", { name: /filter codex by category/i })).not.toBeInTheDocument();
     });
 
@@ -352,24 +350,6 @@ describe("CodexPage metadata overview and search rendering", () => {
         expect(within(partnerMeta).queryByText(/^Partner Effect$/i)).not.toBeInTheDocument();
         expect(within(partnerDetail).getByText("+5")).toBeInTheDocument();
         expect(within(partnerDetail).getByText("Determination")).toBeInTheDocument();
-    });
-
-
-
-    it("keeps District detail entries out of faction dossier rendering", async () => {
-        render(
-            <MemoryRouter initialEntries={["/codex?entry=District_MarketSquare"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        const detailPane = await screen.findByLabelText(/selected codex entry/i);
-        expect(within(detailPane).getByText("District Reference")).toBeInTheDocument();
-        expect(within(detailPane).getByText("Strategic effects")).toBeInTheDocument();
-        expect(within(detailPane).getByText("Centralized trade district.")).toBeInTheDocument();
-        expect(within(detailPane).queryByText("Faction dossier")).not.toBeInTheDocument();
     });
 
 
