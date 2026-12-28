@@ -7,11 +7,12 @@ import { useMyGame } from "@/game/myGame";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { Plan } from "@/game/plan/keptPlans";
-import { rulesOf, workOut } from "@/game/plan/plan";
+import { beforeTheirEra, rulesOf, workOut, type WorkedOut } from "@/game/plan/plan";
 import { goneInWords, totalInWords } from "@/game/plan/planWords";
 import type { Plans } from "@/game/plan/usePlans";
 import type { BuildAnswer, DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
+import { allOf } from "@/game/words";
 import { Toolbar } from "@/parts/Toolbar";
 import { usePanel } from "@/parts/usePanel";
 import { useLinks } from "./links";
@@ -53,7 +54,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
   const list = readList(params);
   const [{ faction: mine }] = useMyGame();
   const { remember } = useLinks();
-  const { title, keptName, faction, factionWord, technologies: planned, doubles, saved } = shared;
+  const { title, keptName, faction, factionWord, technologies: planned, doubles, isPlayed, saved } = shared;
   const { technologies } = answer;
   const technologyOf = ({ key }: Named) => technologies.find(({ ref }) => ref.key === key);
   const plan = faction && workOut(planned, rulesOf(answer, faction));
@@ -98,7 +99,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
           </button>
         )}
         {mine && mine.key !== faction?.key && planned.length > 0 && <button onClick={() => copyFor(mine)}>Copy for my faction</button>}
-        {plan && <span className={styles.total}>{totalInWords(plan.total)}</span>}
+        {plan && <span className={styles.total}>{totalInWords(isPlayed ? { ...plan.total, short: undefined } : plan.total)}</span>}
         {plan && <DownloadCsv plan={plan} factions={factions} />}
       </Toolbar>
       <p className={styles.about}>
@@ -110,6 +111,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
             prices.
           </small>
         )}
+        {plan && isPlayed && <Early plan={plan} />}
         {plan && <Discounts steps={plan.steps} />}
       </p>
       {plan && <PlanTabs plan={plan} list={list} />}
@@ -129,6 +131,16 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
       </WithInspector>
     </>
   );
+}
+
+/** "Matriarch's Glory came before Era 4." Why it did is not in the report. */
+function Early({ plan }: { plan: WorkedOut }) {
+  const byEra = Map.groupBy(beforeTheirEra(plan.steps, plan), ({ era }) => era);
+  return [...byEra].map(([era, some]) => (
+    <small key={era}>
+      {allOf(some.map(({ technology }) => technology.name))} came before Era {era}.
+    </small>
+  ));
 }
 
 const names = (some: Named[]) => some.map(({ name }) => name).join(", ");

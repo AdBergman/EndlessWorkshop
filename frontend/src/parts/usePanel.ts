@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { titleOfRow, type Titled } from "@/app/titles";
-import { useAddress } from "@/app/useAddress";
+import { useAddress, type OpenedAt } from "@/app/useAddress";
 import { enterInspector } from "./enterInspector";
 import { useMedia } from "./useMedia";
 
@@ -10,8 +10,20 @@ import { useMedia } from "./useMedia";
  * @param rows everything that can be opened. Undefined while it is on the way
  * @param first false: the panel stays closed until a row is opened
  */
-export function usePanel<Thing extends Titled>(rows: Thing[] | undefined, first: Thing | undefined | false) {
-  const { params, go, adjust, back, stepState } = useAddress();
+export function usePanel<Thing extends Titled>(rows: Thing[] | undefined, first: Thing | undefined | false): Panel<Thing> {
+  const address = useAddress();
+  const panel = usePanelAt(address, rows, first);
+  const { shown } = panel;
+  return { ...panel, title: rows && shown && address.params.has("open") ? titleOfRow(shown, rows) : undefined };
+}
+
+interface Row {
+  ref: { key: string; name: string };
+}
+
+/** The same for rows that no address leads to. The tab does not name what is open then. */
+export function usePanelAt<Thing extends Row>(openedAt: OpenedAt, rows: Thing[] | undefined, first: Thing | undefined | false) {
+  const { params, go, adjust, back, stepState } = openedAt;
   // Too narrow for the panel beside the table. The same width as in TablePage.module.css.
   const covering = useMedia("(max-width: 1220px)");
   const [isWanted, setWanted] = useState(first !== false);
@@ -30,8 +42,6 @@ export function usePanel<Thing extends Titled>(rows: Thing[] | undefined, first:
   };
   return {
     shown,
-    /** For the tab. Not for the first row, which nobody has opened. */
-    title: rows && shown && openKey ? titleOfRow(shown, rows) : undefined,
     /** What the address asks for, when it is not there. */
     gone,
     isOpen,
@@ -54,7 +64,10 @@ export function usePanel<Thing extends Titled>(rows: Thing[] | undefined, first:
   };
 }
 
-export type Panel<Thing extends Titled> = ReturnType<typeof usePanel<Thing>>;
+export interface Panel<Thing extends Row> extends ReturnType<typeof usePanelAt<Thing>> {
+  /** For the tab. Not for the first row, which nobody has opened. */
+  title?: string;
+}
 
 /** The state of a step from one panel to the next: the new one has a way back. For a link in a panel to what its page shows itself. */
 export const fromPanel = { hasOneBefore: true };

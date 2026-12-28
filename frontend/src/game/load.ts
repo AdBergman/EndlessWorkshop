@@ -56,7 +56,7 @@ export function useExtra<T>(path: string | undefined): T | undefined {
   const tellWhenDone = useCallback(
     (onDone: () => void) => {
       // A moment later, so that a list that cannot do without it still hears of the failure.
-      if (path) load(path).then(onDone, () => setTimeout(() => forget(path)));
+      if (path) load(path).then(onDone, () => setTimeout(() => forgetUnlessShown(path)));
       return () => undefined;
     },
     [path],
@@ -78,9 +78,12 @@ export function useExtraOrFailure<T>(path: string | undefined): { answer?: T; ha
       };
       ask();
       const stop = whenTriedAgain(ask);
+      if (path) shownBy.set(path, (shownBy.get(path) ?? 0) + 1);
       return () => {
         stop();
-        forgetFailed();
+        if (!path) return;
+        shownBy.set(path, shownBy.get(path)! - 1);
+        if (hasFailed(path)) forgetUnlessShown(path);
       };
     },
     [path],
@@ -90,11 +93,14 @@ export function useExtraOrFailure<T>(path: string | undefined): { answer?: T; ha
   return "answer" in outcome ? { answer: outcome.answer as T, hasFailed: false } : { hasFailed: true };
 }
 
+/** How many places on the page say of an answer whether it has failed. Forgotten under them, it would look as if it were still on its way. */
+const shownBy = new Map<string, number>();
+
 const whatToTryAgain = new Set<() => void>();
 
 /** One "Try again" is meant for everything on the page that has failed, wherever it stands. */
 export function tryAgain(): void {
-  forgetFailed();
+  failedPaths().forEach(forget);
   whatToTryAgain.forEach((ask) => ask());
 }
 
@@ -103,10 +109,17 @@ export function whenTriedAgain(ask: () => void): () => void {
   return () => void whatToTryAgain.delete(ask);
 }
 
+/** The next one who needs what has failed asks again. */
 export function forgetFailed(): void {
-  outcomes.forEach((outcome, path) => {
-    if ("failure" in outcome) forget(path);
-  });
+  failedPaths().forEach(forgetUnlessShown);
+}
+
+const hasFailed = (path: string) => "failure" in (outcomes.get(path) ?? {});
+
+const failedPaths = () => [...outcomes.keys()].filter(hasFailed);
+
+function forgetUnlessShown(path: string): void {
+  if (!shownBy.get(path)) forget(path);
 }
 
 function forget(path: string): void {
@@ -118,6 +131,7 @@ function forget(path: string): void {
 export function forgetAll(): void {
   answers.clear();
   outcomes.clear();
+  shownBy.clear();
 }
 
 async function ask(path: string): Promise<unknown> {

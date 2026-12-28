@@ -113,6 +113,17 @@ function whatIsMissing(technology: Technology, has: number, seen: Set<string>, p
   return [...needs, { kind: "early", era: start.era, opensAt: start.technologies, has }];
 }
 
+/**
+ * What came before its Era in an order that was played, where it is no mistake: the game can hand something over. Everything before it is
+ * counted, also what is gone today, so that nothing is said to be early only because we know too little.
+ */
+export const beforeTheirEra = (steps: Step[], { starting }: PlanRules): { era: number; technology: Named }[] =>
+  steps.flatMap(({ planned, warnings }, index) =>
+    warnings.flatMap((warning) =>
+      warning.kind === "early" && warning.opensAt > starting.length + index ? { era: warning.era, technology: planned } : [],
+    ),
+  );
+
 export interface Total {
   technologies: number;
   science: number;
