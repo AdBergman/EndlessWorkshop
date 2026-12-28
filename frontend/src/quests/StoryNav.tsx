@@ -6,7 +6,8 @@ import { textInWords } from "@/game/words";
 import { SideNav, small } from "@/parts/SideNav";
 import { useMedia } from "@/parts/useMedia";
 import { ChapterMark } from "./ChapterMark";
-import { chaptersOf, type Chapter } from "./chapters";
+import { chaptersOf, flatSteps, type Chapter } from "./chapters";
+import { useQuestInView } from "./partInBook";
 import { StepLink } from "./StepLink";
 import { StoryLink } from "./StoryLink";
 import { anyOf } from "./words";
@@ -16,12 +17,16 @@ interface StoryNavProps {
   faction: Ref;
   /** Undefined while it is on the way. */
   story?: QuestStoryAnswer;
+  /** The quest of the page. In a book it is the one that is being read. */
   here: QuestStop;
 }
 
 /** The story around a quest: its chapters, and the steps of the one that is open. */
-export function StoryNav({ faction, story, here }: StoryNavProps) {
+export function StoryNav({ faction, story, here: first }: StoryNavProps) {
   const isSmall = useMedia(small);
+  const steps = story ? flatSteps(story) : [];
+  const { key } = useQuestInView([first.quest, ...steps.map(({ quest }) => quest)]);
+  const here = steps.find(({ quest }) => quest.key === key) ?? first;
   const { place } = here;
   return (
     <SideNav

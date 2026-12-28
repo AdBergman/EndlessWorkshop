@@ -396,11 +396,14 @@ describe("a quest that cannot be shown as usual", () => {
 });
 
 describe("the old page", () => {
-  it.each(["/quests?mode=lore", "/quests?quest=Story_Reed_3", "/quests/Story_Reed_3?mode=lore", "/quests/Story_Reed_3/Branch_A/step-1?mode=strategy"])(
-    "still opens at %s",
-    async (address) => {
-      await openAt(address);
-      expect(screen.getByText("The old page")).toBeInTheDocument();
-    },
-  );
+  it("still opens at the oldest addresses", async () => {
+    await openAt("/quests?quest=Story_Reed_3");
+    expect(screen.getByText("The old page")).toBeInTheDocument();
+  });
+
+  it("is not needed for a copied address of a step", async () => {
+    await openAt("/quests/Story_Reed_1_Next/Branch_A/step-1?mode=strategy");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
+    expect(answer("Blow it out")).toBeInTheDocument();
+  });
 });

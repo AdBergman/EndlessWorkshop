@@ -87,10 +87,10 @@ function Codex() {
   return <Navigate to={changed(list, { open: params.get("entry") })} replace />;
 }
 
-/** The dialogue is still on the old page, and so is every address that says which part of a quest it opens. */
+/** The oldest addresses of a quest are still read by the old page. */
 function Quests() {
   const params = new URLSearchParams(useLocation().search);
-  const isNew = !params.has("mode") && !params.has("quest");
+  const isNew = !params.has("quest");
   return isNew ? page(<QuestsPage />, "quests", { writesItsHead: true }) : page(<OldQuestsPage />, "quests", { key: "oldQuests" });
 }
 

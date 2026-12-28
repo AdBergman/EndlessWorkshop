@@ -14,9 +14,13 @@ export function showPlace(id: string): boolean {
   return true;
 }
 
-/** Shows the place of the address, "#actions", as soon as it is on the page. Without one a new page begins at its top. */
+/**
+ * Shows the place of the address, "#actions", as soon as it is on the page. Without one a new page begins at its top, unless
+ * the link says `stays`: then the address only follows what the reader has done on the page.
+ */
 export function usePlaceOfAddress(isThere: boolean): void {
-  const { pathname, hash, key } = useLocation();
+  const { pathname, hash, key, state } = useLocation();
+  const stays = !!(state as { stays?: true } | null)?.stays;
   // The address that a window was opened with counts as a step back too, and is called "default".
   const isBack = useNavigationType() === "POP";
   const isFirst = key === "default";
@@ -31,13 +35,14 @@ export function usePlaceOfAddress(isThere: boolean): void {
     // A change of a filter alone moves nothing.
     if (shown.current === pathname + hash) return;
     shown.current = pathname + hash;
+    if (stays) return;
     // Going back, the browser finds the old place by itself, unless the page had to be loaded first.
     if (isBack && !waited.current && !isFirst) return;
     if (hash && showPlace(hash.slice(1))) return;
     if (isBack) return;
     document.documentElement.scrollTop = 0;
     document.getElementById(titleId)?.focus({ preventScroll: true });
-  }, [isThere, pathname, hash, isBack, isFirst]);
+  }, [isThere, pathname, hash, stays, isBack, isFirst]);
 }
 
 /** The part a reader has reached. */

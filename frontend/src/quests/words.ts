@@ -1,5 +1,5 @@
 import type { Outcome, QuestAmount, QuestPlace, QuestRow, QuestStop, QuestStoryAnswer, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
-import type { Piece, Text } from "@/game/types";
+import type { Piece, Ref, Text } from "@/game/types";
 import { allOf } from "@/game/words";
 
 const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
@@ -67,6 +67,13 @@ export function conditionOf({ onlyIf }: Outcome): string | undefined {
   if (onlyIf.had) return "If you already have it";
   if (onlyIf.factions.length > 0) return `${onlyIf.not ? "Not for" : "Only for"} the ${allOf(onlyIf.factions.map(({ name }) => name))}`;
   return onlyIf.text && `If ${onlyIf.text}`;
+}
+
+/** Whose page of a talk it is: "Only for the Tahuks". Undefined: everybody sees it. */
+export function forWhomInWords({ onlyFor, notFor }: TalkPage): string | undefined {
+  const names = (factions: Ref[]) => allOf(factions.map(({ name }) => name));
+  if (onlyFor.length > 0) return `Only for the ${names(onlyFor)}`;
+  return notFor.length > 0 ? `Not for the ${names(notFor)}` : undefined;
 }
 
 /** The same for two outcomes that bring the same. */

@@ -129,6 +129,8 @@ p.notKept {
 }
 
 .footer {
+  /* Or the browser holds on to it while a page fills, and a reload ends at the bottom. */
+  overflow-anchor: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

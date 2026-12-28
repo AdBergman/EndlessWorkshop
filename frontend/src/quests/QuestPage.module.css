@@ -82,6 +82,18 @@
   font: 400 14.5px system-ui, sans-serif;
 }
 
+.beginning {
+  margin-top: 14px;
+}
+
+.beginning a {
+  color: var(--gold);
+}
+
+.beginning a:hover {
+  text-decoration: underline;
+}
+
 .answers {
   display: grid;
   grid-template-columns: repeat(var(--answers), minmax(0, 1fr));

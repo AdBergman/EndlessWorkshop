@@ -34,6 +34,20 @@
   display: grid;
 }
 
+.chapters .read {
+  align-content: center;
+  margin-left: 14px;
+  padding: 0 14px;
+  border: 1px solid #a68e60;
+  border-radius: 4px;
+  color: var(--gold);
+  font-size: 14.5px;
+}
+
+.chapters .read:hover {
+  background: var(--surface-open);
+}
+
 .chapters a:hover {
   --mark: var(--surface-open);
 }
@@ -126,6 +140,11 @@
 
   .chapters a {
     padding: 5px clamp(2px, 1.2vw, 5px);
+  }
+
+  .chapters .read {
+    margin: 6px 0 6px auto;
+    padding: 0 12px;
   }
 
   .titles {

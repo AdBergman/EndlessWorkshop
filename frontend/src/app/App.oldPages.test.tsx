@@ -108,8 +108,8 @@ describe("App route data hydration", () => {
         expect(mockedApiClient.getCodex).not.toHaveBeenCalled();
     });
 
-    it("loads quest explorer data where the dialogue is still on the old page", async () => {
-        renderAt("/quests?mode=lore");
+    it("loads quest explorer data for the oldest addresses of a quest", async () => {
+        renderAt("/quests?quest=Quest_A");
 
         expect(await screen.findByRole("heading", { name: "Archive of the First Tide" })).toBeInTheDocument();
         expect(mockedApiClient.getQuestExplorer).toHaveBeenCalledTimes(1);

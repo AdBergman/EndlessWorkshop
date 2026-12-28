@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import type { QuestStop } from "@/game/questTypes";
+import { bookAddress, isBook, type QuestState } from "./addresses";
 
 interface StepLinkProps {
   stop: QuestStop;
@@ -11,10 +12,14 @@ interface StepLinkProps {
   children: ReactNode;
 }
 
-/** Leads to a quest, and tells its page the name and the place, so that they are there before the rest. */
+/**
+ * Leads to a quest, and tells its page the name and the place, so that they are there before the rest. Who reads the
+ * dialogue goes on reading.
+ */
 export function StepLink({ stop: { quest, place }, children, ...rest }: StepLinkProps) {
+  const [params] = useSearchParams();
   return (
-    <Link to={addressOf(quest) ?? ""} state={{ quest, place } satisfies QuestStop} {...rest}>
+    <Link to={isBook(params) ? bookAddress(quest) : (addressOf(quest) ?? "")} state={{ quest, place } satisfies QuestState} {...rest}>
       {children}
     </Link>
   );

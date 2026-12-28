@@ -9,10 +9,11 @@ import { useAnswer, useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
-import type { QuestsAnswer, QuestStoryAnswer } from "@/game/questTypes";
+import type { QuestsAnswer, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 import { Toolbar } from "@/parts/Toolbar";
-import { storyAddress, type StoryState } from "./addresses";
+import { phone, useMedia } from "@/parts/useMedia";
+import { bookAddress, storyAddress, type QuestState, type StoryState } from "./addresses";
 import { ChapterMark } from "./ChapterMark";
 import { flatSteps, headsOf, withRoads, type ChapterHead } from "./chapters";
 import { GroupFolds } from "./GroupFolds";
@@ -59,7 +60,7 @@ function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
   const heads = headsOf(story?.steps ?? []);
   return (
     <>
-      <Frame faction={story?.faction ?? faction} isDone={!!story} beside={story && <Chapters heads={[...heads.values()]} />}>
+      <Frame faction={story?.faction ?? faction} isDone={!!story} beside={story && <Chapters heads={[...heads.values()]} first={story.steps[0]} />}>
         {story ? (
           <>
             <PageSeo
@@ -120,8 +121,9 @@ function Frame({ faction, isDone, beside, children }: FrameProps) {
   );
 }
 
-/** The numbers of the chapters. They stay in view, and the one that is read is lit. */
-function Chapters({ heads }: { heads: ChapterHead[] }) {
+/** The numbers of the chapters, and the way into the book. They stay in view, and the one that is read is lit. */
+function Chapters({ heads, first: { quest, place } }: { heads: ChapterHead[]; first: QuestStep }) {
+  const isPhone = useMedia(phone);
   const inView = usePartInView(heads.map(({ id }) => id));
   const current = heads.find(({ id }) => id === inView)?.number;
   // On several roads a chapter is there more than once. The number leads to the first.
@@ -133,6 +135,9 @@ function Chapters({ heads }: { heads: ChapterHead[] }) {
           <span className={styles.unseen}>Chapter</span> <ChapterMark number={number} />
         </PlaceLink>
       ))}
+      <Link className={styles.read} to={bookAddress(quest)} state={{ quest, place } satisfies QuestState} aria-label="Read it from the beginning">
+        {isPhone ? "Read ›" : "Read it from the beginning"}
+      </Link>
     </nav>
   );
 }

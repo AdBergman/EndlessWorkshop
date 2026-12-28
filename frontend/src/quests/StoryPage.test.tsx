@@ -199,7 +199,7 @@ describe("the way around the map", () => {
   it("goes to a chapter by its number", async () => {
     const router = await openAt(map);
 
-    expect(chapters().getAllByRole("link").map(wordsOf)).toEqual(["Chapter 1", "Chapter 2", "Chapter 3"]);
+    expect(chapters().getAllByRole("link").map(wordsOf)).toEqual(["Chapter 1", "Chapter 2", "Chapter 3", "Read it from the beginning"]);
     await press(chapters().getByRole("link", { name: "Chapter 3" }));
 
     expect(router.state.location.hash).toBe("#chapter-3");

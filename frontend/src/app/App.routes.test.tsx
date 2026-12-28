@@ -176,8 +176,6 @@ describe("the addresses of the site", () => {
         ["/codex?category=equipment", "route-heroes", "/heroes?view=equipment"],
         ["/codex?category=traits&entry=Trait_A", "route-codex"],
         ["/quests?quest=Quest_A", "route-quests"],
-        ["/quests/Quest_A?mode=lore", "route-quests"],
-        ["/quests/Quest_A/Branch_A/step-1?mode=strategy", "route-quests"],
         ["/summary", "route-summary"],
         ["/mods", "route-mods"],
         ["/info", "route-info"],

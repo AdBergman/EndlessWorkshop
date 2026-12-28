@@ -1,19 +1,18 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { addressOf } from "@/app/addresses";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { titleId, usePlaceOfAddress } from "@/app/place";
-import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { GameText } from "@/game/GameText";
 import { useAnswer, useExtra } from "@/game/load";
 import type { QuestAnswer, QuestGroup, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
-import { textInWords } from "@/game/words";
 import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
+import { bookAddress, isBook, type QuestState } from "./addresses";
 import { AnswerCard } from "./AnswerCard";
+import { Book } from "./Book";
 import { flatSteps, headsOf, nextStanceChoice } from "./chapters";
 import { GroupNav } from "./GroupNav";
+import { QuestSeo } from "./QuestSeo";
 import { StepLink } from "./StepLink";
 import { Roads } from "./StoryMap";
 import { StoryNav } from "./StoryNav";
@@ -29,12 +28,15 @@ const kinds: Partial<Record<QuestGroup, string>> = {
   village: "Pacification Quest",
 };
 
-/** Everything about one quest. */
+/** Everything about one quest: its answers, or what is said in it and after it. */
 export function QuestPage({ questKey }: { questKey: string }) {
-  const path = `/quests/${encodeURIComponent(questKey)}`;
+  const [params] = useSearchParams();
   // What the link that was followed knows already. Links from elsewhere, and other steps of the browser, say nothing.
-  const known = useLocation().state as QuestStop | null;
-  const stop = known?.quest?.key === questKey ? known : undefined;
+  const state = useLocation().state as QuestState | null;
+  const known = state?.quest?.key === questKey ? state : undefined;
+  // The address of a book goes along with its reader, and the page stays that of its first quest.
+  const stop = isBook(params) && known?.reading ? known.reading.from : known;
+  const path = `/quests/${encodeURIComponent(stop?.quest.key ?? questKey)}`;
   return (
     <main className={`page ${styles.page}`}>
       <Answer
@@ -62,6 +64,8 @@ export function QuestPage({ questKey }: { questKey: string }) {
 
 function LoadedQuest({ path, stop }: { path: string; stop?: QuestStop }) {
   const quest = useAnswer<QuestAnswer>(path);
+  const [params] = useSearchParams();
+  const state = useLocation().state as QuestState | null;
   usePlaceOfAddress(!!quest);
   if (!quest) {
     return (
@@ -73,9 +77,10 @@ function LoadedQuest({ path, stop }: { path: string; stop?: QuestStop }) {
       </Frame>
     );
   }
+  const from = { quest: quest.ref, place: quest.place };
   return (
-    <Frame stop={{ quest: quest.ref, place: quest.place }} quest={quest}>
-      <Answers quest={quest} />
+    <Frame stop={from} quest={quest}>
+      {isBook(params) ? <Book from={from} reading={state?.reading ?? { from, picked: {} }} /> : <Answers quest={quest} />}
     </Frame>
   );
 }
@@ -90,19 +95,17 @@ interface FrameProps {
 /** The way around the quest, and its head. They are there before the answers, and stay when those cannot be loaded. */
 function Frame({ stop, quest, children }: FrameProps) {
   const isPhone = useMedia(phone);
+  const [params] = useSearchParams();
+  const { pathname, state } = useLocation();
+  const isDialogue = isBook(params);
   const place = stop?.place;
   const story = useStory(place);
+  const [first] = story?.steps ?? [];
   return (
     <>
       {stop && place ? <StoryNav faction={place.faction} story={story} here={stop} /> : <GroupNav quest={quest} />}
       <article>
-        {quest && (
-          <PageSeo
-            title={`${[quest.ref.name, place && `${place.faction.name}, ${placeInWords(place)}`].filter(Boolean).join(" · ")} | ${publicRouteSeo.quests.title}`}
-            description={quest.text ? textInWords(quest.text) : publicRouteSeo.quests.description}
-            path={addressOf(quest.ref) ?? ""}
-          />
-        )}
+        {quest && !isDialogue && <QuestSeo quest={quest} />}
         {quest && !quest.reachable && <p className={styles.gone}>No player can reach this quest any more.</p>}
         <header className={styles.head}>
           <div>
@@ -113,21 +116,34 @@ function Frame({ stop, quest, children }: FrameProps) {
           </div>
           {quest && (
             <nav aria-label="Parts of the quest" className={styles.parts}>
-              <Link to={{}} replace aria-current="page">
+              {/* In a book they are those of the quest that it has come to. */}
+              <Link to={pathname} state={withoutReading(state)} replace={!isDialogue} aria-current={isDialogue ? undefined : "page"}>
                 Objectives
               </Link>
-              <Link to="?mode=lore">Dialogue</Link>
+              <Link to={{ search: "?mode=lore" }} state={isDialogue ? state : withoutReading(state)} replace={isDialogue} aria-current={isDialogue ? "page" : undefined}>
+                Dialogue
+              </Link>
             </nav>
           )}
         </header>
         {/* On a phone the answers go first: they are what somebody with two buttons in front of him came for. */}
-        {!isPhone && quest && <Said quest={quest} />}
+        {!isPhone && quest && !isDialogue && <Said quest={quest} />}
+        {isDialogue && first && first.quest.key !== stop?.quest.key && (
+          <p className={styles.beginning}>
+            <Link to={bookAddress(first.quest)} state={{ quest: first.quest, place: first.place } satisfies QuestState}>
+              Read it from the beginning
+            </Link>
+          </p>
+        )}
         {children}
-        {isPhone && quest && <Said quest={quest} />}
+        {isPhone && quest && !isDialogue && <Said quest={quest} />}
       </article>
     </>
   );
 }
+
+/** What the next page is told: the quest of this address, without what was read. */
+const withoutReading = (state: QuestState | null) => state && { quest: state.quest, place: state.place };
 
 const useStory = (place: QuestPlace | undefined) =>
   useExtra<QuestStoryAnswer>(place && `/quests/stories/${encodeURIComponent(place.faction.key)}`);
