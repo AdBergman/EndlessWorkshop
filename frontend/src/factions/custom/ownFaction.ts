@@ -75,6 +75,10 @@ export function oneOfTheseIsMissing(answer: CustomFactionAnswer, { affinity, tra
 export const traitsLike = (answer: CustomFactionAnswer, affinity: Affinity): TraitForSale[] =>
   traitsOf(answer).filter((choice) => isAmong(choice.factions, affinity.faction) && !shutOutBy(choice, affinity));
 
+/** Whether a player has what the game's own faction has, no more and no less. */
+export const isLikeTheGames = (answer: CustomFactionAnswer, { affinity, traits }: OwnFaction): boolean =>
+  !!affinity && taking(traits) === taking(traitsLike(answer, affinity));
+
 const lowest = (parts: { points: number }[]) => Math.min(...parts.map(({ points }) => points));
 const sumOf = (traits: TraitForSale[]) => traits.reduce((sum, { points }) => sum + points, 0);
 

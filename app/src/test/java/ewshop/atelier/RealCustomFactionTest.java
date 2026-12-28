@@ -201,6 +201,28 @@ class RealCustomFactionTest {
                 .noneMatch(line -> line.startsWith("+(") || line.contains("consumption on"));
     }
 
+    /** Looked up by hand: the affinity has a flag and nothing that gives a Unit or a Population, and the two traits have it. */
+    @Test
+    void whatTheSeveredClawsGetFromVillagesComesFromTwoTraits() {
+        assertThat(giving("GetPopulationFromVillages")).containsExactly("FactionTrait_AlternateNecrophage_Trait03");
+        assertThat(giving("FactionTrait_AlternateNecrophage_Trait_EmpireEventEffect_02")).containsExactly("FactionTrait_AlternateNecrophage_Trait02");
+        assertThat(giving("QueenAndBurrows")).contains("FactionAffinity_AlternateNecrophage", "FactionAffinity_Necrophage");
+        assertThat(linesOfAffinity("Severed Claws")).anyMatch(line -> line.contains("free Unit") && line.contains("free Population"));
+        assertThat(linesOfAffinity("Necrophage")).noneMatch(line -> line.contains("free Unit"));
+        assertThat(lines("Fight or Die")).anyMatch(line -> line.contains("free Unit"));
+
+        assertThat(affinity("Severed Claws").remark().orElseThrow().stream().flatMap(piece -> piece.link().stream()))
+                .containsExactly(trait("Fight or Die").trait().ref(), trait("Sterile").trait().ref());
+        assertThat(custom.affinities()).filteredOn(one -> one.remark().isPresent()).hasSize(1);
+    }
+
+    /** The keys of the traits and affinities that have it. */
+    private static List<String> giving(String what) {
+        return JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + FILE)).sql("""
+                SELECT DISTINCT replace(substr(path, instr(path, '/') + 1), '.json', '') FROM derived_fields
+                WHERE field = 'gives' AND path LIKE 'Faction%' AND value LIKE '%"' || ? || '"%' ORDER BY 1""").param(what).query(String.class).list();
+    }
+
     /** Added up as the page does it. Three traits of the Tahuks cannot be bought, so they are far below the 100. */
     @Test
     void theFactionsOfTheGameCostAboutAsMuchAsAPlayerHas() {

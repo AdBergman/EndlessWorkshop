@@ -216,6 +216,8 @@ describe("a faction of one's own", () => {
   const own = () => within(page().getByRole("region", { name: "Your own faction" }));
   const choose = (label: string, option: string) => act(async () => userEvent.selectOptions(own().getByRole("combobox", { name: label }), option));
   const sum = () => wordsOf(own().getByText(/ used, /).closest("p"));
+  const bar = () => page().queryByRole("region", { name: "Points of your own faction" });
+  const inBar = (name: string) => within(bar()!).getByRole("button", { name });
   const ticked = () => table().queryAllByRole("checkbox", { checked: true }).map((one) => one.getAttribute("aria-label"));
 
   it("is added up, and stands in the address", async () => {
@@ -292,24 +294,36 @@ describe("a faction of one's own", () => {
   it("can begin with the traits of a faction of the game, and Back brings the old ones back", async () => {
     trait("Anything Goes").factions = [affinity(1)];
     const router = await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Chair`);
-    await choose("Start with the traits of", "Owl Court");
+    await choose("Start as", "Owl Court");
     // Another one of theirs comes with the affinity, so nobody can buy it.
     expect(ticked()).toEqual(["Take Anything Goes"]);
     expect(sum()).toContain("Affinity 15");
-    expect(own().getByRole("combobox", { name: "Start with the traits of" })).toHaveDisplayValue("Owl Court");
+    expect(own().getByRole("combobox", { name: "Start as" })).toHaveDisplayValue("Owl Court");
     await press(box("Heavy Boots"));
-    expect(own().getByRole("combobox", { name: "Start with the traits of" })).toHaveDisplayValue("a faction");
+    expect(own().getByRole("combobox", { name: "Start as" })).toHaveDisplayValue("a faction");
     await act(async () => router.navigate(-1));
     expect(ticked()).toEqual(["Take A Chair at the Top"]);
   });
 
+  it("says when the game's own faction comes to more than a player has", async () => {
+    trait("Anything Goes").factions = [affinity(1)];
+    trait("Heavy Boots").factions = [affinity(1)];
+    trait("A Chair at the Top").factions = [affinity(1)];
+    await openAt(listed);
+    await choose("Start as", "Owl Court");
+    const words = "The game's own Owl Court come to 65 by this count. Whether the game counts the same way is not known.";
+    expect(own().getByText(words)).toBeInTheDocument();
+    await press(box("No Lamps"));
+    expect(own().queryByText(words)).not.toBeInTheDocument();
+  });
+
   it("can be all that the table shows, or what still fits", async () => {
     await openAt(`${listed}&affinity=Faction_Owl&take=Trait_Anybody`);
-    await press(own().getByRole("checkbox", { name: "Only mine (1)" }));
+    await press(inBar("Mine 1"));
     expect(names()).toEqual(["Anything Goes"]);
     expect(page().getByText("1 of 8 traits")).toBeInTheDocument();
-    await press(own().getByRole("checkbox", { name: "Only what I can still take" }));
-    expect(own().getByRole("checkbox", { name: "Only mine (1)" })).not.toBeChecked();
+    await press(own().getByRole("checkbox", { name: "Only what fits, by our count" }));
+    expect(inBar("Mine 1")).toHaveAttribute("aria-pressed", "false");
     // 10 points are left.
     expect(names()).toEqual(["Heavy Boots", "No Lamps", "Rope at Once", "A Chair at the Top"]);
     await press(box("A Chair at the Top"));
@@ -327,7 +341,7 @@ describe("a faction of one's own", () => {
 
   it("can be cleared", async () => {
     const router = await openAt(`${listed}&affinity=Faction_Owl&take=Trait_Anybody&show=mine`);
-    await press(own().getByRole("button", { name: "Clear" }));
+    await press(inBar("Clear"));
     expect(router.state.location.search).toBe("?view=custom");
     expect(ticked()).toEqual([]);
   });
@@ -360,16 +374,24 @@ describe("a faction of one's own", () => {
     expect(row("Brings")).toBe("Stare, so you cannot buy Borrowed Stare.");
   });
 
-  it("has its sum at the lower edge of a phone", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  it("says what its affinity promises and only a trait does", async () => {
+    const boots = trait("Heavy Boots").trait.ref;
+    answer.affinities[2].remark = [{ text: "The free shoes come from " }, { text: boots.name, link: boots }, { text: "." }];
+    await openAt(`${listed}&affinity=Faction_Reed`);
+    const remark = page().getByText(/^The free shoes come from/);
+    expect(remark.closest("p")).toHaveTextContent("The free shoes come from Heavy Boots.");
+    await press(within(remark.closest("p")!).getByRole("link", { name: "Heavy Boots" }));
+    expect(rowOf("Heavy Boots")).toHaveAttribute("aria-current", "true");
+  });
+
+  it("has its sum at the lower edge as soon as something is chosen", async () => {
     await openAt(listed);
-    const bar = () => page().queryByRole("region", { name: "Points of your own faction" });
     expect(bar()).not.toBeInTheDocument();
     await press(box("Heavy Boots"));
-    expect(bar()).toHaveTextContent("25 of 60 used, 35 left");
-    await press(within(bar()!).getByRole("button", { name: "Mine 1" }));
+    expect(bar()).toHaveTextContent("25 of 60 by our count");
+    await press(inBar("Mine 1"));
     expect(names()).toEqual(["Heavy Boots"]);
-    await press(within(bar()!).getByRole("button", { name: "Clear" }));
+    await press(inBar("Clear"));
     expect(bar()).not.toBeInTheDocument();
     expect(names()).toHaveLength(8);
   });

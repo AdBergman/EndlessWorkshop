@@ -84,7 +84,7 @@ function Custom({ question, onReset }: { question: string; onReset: () => void }
           <NothingSays question={question} onReset={onReset} />
         ) : shown.length === 0 ? (
           <ListNote>
-            {params.get("show") === "mine" ? "No trait of yours is here." : "No trait is here that you can still take."}{" "}
+            {params.get("show") === "mine" ? "No trait of yours is here." : "Nothing here fits, by our count."}{" "}
             <button onClick={() => thenToCount(onReset)}>Show all</button>
           </ListNote>
         ) : (

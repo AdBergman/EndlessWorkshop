@@ -15,20 +15,17 @@
   gap: 8px 22px;
 }
 
-.line + .line,
-.own > p + .line {
-  margin-top: 8px;
-}
-
 .line select {
   margin-left: 4px;
 }
 
-.line label {
+.filter {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
   cursor: pointer;
 }
 
-.tooMany,
 .conflict {
   color: var(--worse);
 }
@@ -37,7 +34,7 @@
   margin-left: 6px;
 }
 
-/* On a phone, in the line with the sum. */
+/* In the bar with the sum. */
 .mine {
   margin-left: auto;
 }
@@ -49,10 +46,8 @@
 }
 
 @media (max-width: 850px) {
-  .line label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 40px;
+  .filter {
+    padding-block: 10px;
+    margin-top: 0;
   }
 }

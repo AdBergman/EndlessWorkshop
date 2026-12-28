@@ -101,6 +101,14 @@ final class CustomFactionReader {
     /** Beside technologies and buildings. */
     private static final Set<Kind> OPENED_TOO = Set.of(Kind.UNIT, Kind.TREATY, Kind.CONSTRUCTION_ACTION, Kind.FACTION_ACTION, Kind.ERA_EFFECT);
 
+    /**
+     * By faction, looked up by hand. The game's sentence belongs to a flag that the Necrophage have too, without a free Unit or Population.
+     * RealCustomFactionTest says so when the file changes.
+     */
+    private static final Map<String, String> REMARKS = Map.of("Faction_AlternateNecrophage", """
+            In the file the free Unit comes from <a=FactionTrait_AlternateNecrophage_Trait02>Fight or Die</a> and the free Population from \
+            <a=FactionTrait_AlternateNecrophage_Trait03>Sterile</a>. Take them if you want them.""");
+
     private static final Pattern SAYS_THAT_IT_CLOSES = Pattern.compile("Unable to build (.+)");
 
     private record AffinityRow(String path, String faction, int points, @Nullable String text) {}
@@ -169,7 +177,7 @@ final class CustomFactionReader {
                 Optional.ofNullable(row.text).flatMap(text -> text.lines().findFirst()).flatMap(texts::read), traits.whatAnAffinityDoes(row.path),
                 brings.stream().flatMap(trait -> catalogue.at(trait).stream()).toList(),
                 Stream.concat(gate.opens().stream(), byGauge.stream()).distinct().sorted(comparing(Ref::kind).thenComparing(Ref.BY_NAME)).toList(),
-                gate.closes());
+                gate.closes(), texts.read(REMARKS.get(row.faction)));
     }
 
     private List<Roster> rosters() {

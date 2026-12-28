@@ -9,7 +9,7 @@ interface PickedBarProps {
   children: ReactNode;
 }
 
-/** On a phone: stays at the lower edge while something is ticked. */
+/** Stays at the lower edge while something is ticked. */
 export function PickedBar({ label, words, children }: PickedBarProps) {
   return (
     <section className={styles.bar} aria-label={label}>

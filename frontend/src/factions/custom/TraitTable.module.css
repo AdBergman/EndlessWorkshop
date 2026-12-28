@@ -70,6 +70,11 @@
   font-size: 13px;
 }
 
+/* The keyboard never goes to a box behind the lines that stay above and below. */
+.take input {
+  scroll-margin-block: calc(var(--header-height) + 80px) 80px;
+}
+
 /* All of the cell can be hit. */
 .take label {
   display: grid;

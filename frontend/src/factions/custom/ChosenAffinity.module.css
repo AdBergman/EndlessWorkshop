@@ -20,6 +20,11 @@
   font-weight: 400;
 }
 
+.remark {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
 .chosen dl > div {
   grid-template-columns: 64px minmax(0, 1fr);
   gap: 12px;

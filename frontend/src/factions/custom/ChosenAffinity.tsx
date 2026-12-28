@@ -15,7 +15,7 @@ import styles from "./ChosenAffinity.module.css";
 
 /** All that the affinity does which a player has chosen. The table of all eight says only what each is about. */
 export function ChosenAffinity({ affinity, answer }: { affinity: Affinity; answer: CustomFactionAnswer }) {
-  const { faction, points, text, effects, brings, opens, closes } = affinity;
+  const { faction, points, text, effects, brings, opens, closes, remark } = affinity;
   return (
     <section className={styles.chosen} aria-label="Your affinity">
       <div>
@@ -28,6 +28,11 @@ export function ChosenAffinity({ affinity, answer }: { affinity: Affinity; answe
           </p>
         )}
         <AllEffects effects={effects} />
+        {remark && (
+          <p className={styles.remark}>
+            <GameText text={remark} />
+          </p>
+        )}
       </div>
       <dl className={rows.rows}>
         {brings.length > 0 && (

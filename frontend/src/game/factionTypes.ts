@@ -594,9 +594,9 @@ export interface CustomFactionAnswer {
   /**
    * By name; a player takes one. `text` is a summary, and the game does not have it for all. `effects` is all that it does, and `brings` are
    * traits that come with it for nothing. `opens` is what only this affinity has, or a few, and `closes` what nobody with it can have. What
-   * others have in another version under the same name is in neither.
+   * others have in another version under the same name is in neither. `remark` is what its sentences promise and only a trait does.
    */
-  affinities: { faction: Ref; points: number; text?: Text; effects: EffectLine[]; brings: Ref[]; opens: Ref[]; closes: Ref[] }[];
+  affinities: { faction: Ref; points: number; text?: Text; effects: EffectLine[]; brings: Ref[]; opens: Ref[]; closes: Ref[]; remark?: Text }[];
   /** The Units of a faction. `onlyFor` are the only affinities that can have them, `notFor` those that cannot; both empty: all can. */
   rosters: { ref: Ref; faction: Ref; points: number; onlyFor: Ref[]; notFor: Ref[] }[];
   /** Without a faction a quest gives it, and the game data does not say whether a player can choose it. Those are last. */
