@@ -136,7 +136,8 @@ class CopyBuildsTest {
                 "UPDATE {builds} SET faction = 'Kin' WHERE name = 'Plain'",
                 "UPDATE {builds} SET created_at = '2026-02-14T12:00:00.000001' WHERE name = 'Plain'",
                 "UPDATE {steps} SET {technology} = 'tech_2'" + here + " AND {technology} = 'Tech_2'",
-                "UPDATE {steps} SET {technology} = CASE {technology} WHEN 'Tech_1' THEN 'Tech_3' WHEN 'Tech_3' THEN 'Tech_1' ELSE {technology} END" + here,
+                "UPDATE {steps} SET {technology} = CASE {technology} WHEN 'Tech_1' THEN 'Tech_3' WHEN 'Tech_3' THEN 'Tech_1' "
+                        + "ELSE {technology} END" + here,
                 "DELETE FROM {steps}" + here + " AND {technology} = 'Tech_3'",
                 "DELETE FROM {steps}" + here).map(change -> Arguments.of(way, change)));
     }
@@ -279,6 +280,24 @@ class CopyBuildsTest {
         assertThat(copy(from, to)).isEqualTo(new Copied(0, said.formatted(0)));
         assertThat(copy(to, from)).isEqualTo(new Copied(0, line(3, 3, 0, 0)));
         assertThat(inOrder(to)).isEqualTo(InventedBuilds.withoutNameOrTechnology().stream().map(InventedBuilds::asItGoesOver).toList());
+    }
+
+    /** Postgres would like to fill the gaps with the steps of the next builds, and then they are out of order. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = POSTGRES_IS_HERE, matches = ".+")
+    void theStepsKeepTheirOrderInATableWithManyGaps() {
+        Place from = Place.file(folder.resolve("from.sqlite"));
+        Place to = Place.postgres();
+        to.save(InventedBuilds.builds(2000, 500));
+        to.run("DELETE FROM {steps} WHERE build_id % 5 <> 0 OR {technology} = 'Rope'");
+        to.run("VACUUM {steps}");
+        from.save(InventedBuilds.builds(0, 500));
+        List<String> before = to.everything();
+        to.forbidChanges();
+
+        assertThat(copy(from, to)).isEqualTo(new Copied(0, line(500, 500, 500, 500)));
+        assertThat(to.shown()).containsAllEntriesOf(from.shown());
+        assertThat(to.everything()).containsAll(before);
     }
 
     @Test

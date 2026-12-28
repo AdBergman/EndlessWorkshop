@@ -8,7 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
 import org.flywaydb.core.Flyway;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -40,8 +40,34 @@ final class Side implements AutoCloseable {
             ORDER BY build.id, step.ctid
             """;
 
-    /** Far more than are needed. See {@link #addToNeon}. */
-    private static final int MOST_TRIES = 100;
+    /**
+     * Each step must stand behind the one before it. Postgres puts a row into a gap further up when it fits there. Then it fills that gap until
+     * all steps stand, the step is written again, and what fills gaps is taken away at the end. Rows of other builds are never touched.
+     */
+    private static final String STEPS_INTO_NEON = """
+            DO $$
+            DECLARE
+                build      bigint DEFAULT current_setting('copy.build');
+                technology text;
+                place      tid;
+                last_place tid DEFAULT '(0,0)';
+                in_gaps    tid[] DEFAULT '{}';
+            BEGIN
+                FOR technology IN
+                    SELECT step.key FROM json_array_elements_text(CAST(current_setting('copy.technologies') AS json)) WITH ORDINALITY step (key, number)
+                    ORDER BY step.number
+                LOOP
+                    LOOP
+                        INSERT INTO shared_tech_build_techs (build_id, tech_id) VALUES (build, technology) RETURNING ctid INTO place;
+                        EXIT WHEN place > last_place;
+                        in_gaps := in_gaps || place;
+                    END LOOP;
+                    last_place := place;
+                END LOOP;
+                DELETE FROM shared_tech_build_techs WHERE ctid = ANY (in_gaps) AND build_id = build;
+            END $$
+            """;
+
     private static final int ROWS_AT_ONCE = 1000;
     private static final ObjectMapper JSON = JsonMapper.shared();
 
@@ -56,7 +82,7 @@ final class Side implements AutoCloseable {
     private final SingleConnectionDataSource source;
     private final JdbcClient database;
     private final String all;
-    private final Predicate<SavedBuild> adding;
+    private final Consumer<SavedBuild> adding;
 
     private Side(SingleConnectionDataSource source, boolean isNeon) {
         this.source = source;
@@ -64,16 +90,13 @@ final class Side implements AutoCloseable {
         template.setFetchSize(ROWS_AT_ONCE);
         database = JdbcClient.create(template);
         all = isNeon ? ALL_IN_NEON : ALL_IN_FILE;
-        var file = new SavedBuilds(database, JSON);
-        adding = isNeon ? this::addToNeon : build -> {
-            file.add(build);
-            return true;
-        };
+        adding = isNeon ? this::addToNeon : new SavedBuilds(database, JSON)::add;
     }
 
     /** A file that is not there is not made, and one that is there cannot be changed. */
     static Side toRead(String place, Map<String, String> settings) {
-        return place.equals(NEON) ? neon(settings) : new Side(new SingleConnectionDataSource("jdbc:sqlite:file:" + place + "?open_mode=1", true), false);
+        return place.equals(NEON) ? neon(settings)
+                : new Side(new SingleConnectionDataSource("jdbc:sqlite:file:" + place + "?open_mode=1", true), false);
     }
 
     static Side toFill(String place, Map<String, String> settings) {
@@ -103,32 +126,16 @@ final class Side implements AutoCloseable {
 
     /** @return false when the build cannot stand here. Nothing of it stays, the others go on, and the comparison misses it */
     boolean add(SavedBuild build) {
-        var transaction = new TransactionTemplate(new JdbcTransactionManager(source));
         try {
-            for (int attempt = 0; attempt < MOST_TRIES; attempt++) {
-                boolean isAdded = Boolean.TRUE.equals(transaction.execute(status -> {
-                    boolean isRight = adding.test(build);
-                    if (!isRight) {
-                        status.setRollbackOnly();
-                    }
-                    return isRight;
-                }));
-                if (isAdded) {
-                    return true;
-                }
-            }
+            new TransactionTemplate(new JdbcTransactionManager(source)).executeWithoutResult(_ -> adding.accept(build));
+            return true;
         } catch (DataAccessException | TransactionException _) {
             // The number at the end says it. The message could hold a link or a name.
+            return false;
         }
-        return false;
     }
 
-    /**
-     * Postgres fills gaps at the end of older pages with short rows, and then a step stands before the one that a visitor chose first.
-     *
-     * @return whether all steps stand in their order. Another try finds this gap filled
-     */
-    private boolean addToNeon(SavedBuild build) {
+    private void addToNeon(SavedBuild build) {
         long id = database.sql("""
                         INSERT INTO shared_tech_builds (uuid, name, faction, created_at)
                         VALUES (CAST(:uuid AS uuid), :name, :faction, CAST(:createdAt AS timestamp)) RETURNING id
@@ -138,17 +145,11 @@ final class Side implements AutoCloseable {
                 .param("faction", build.selectedFaction())
                 .param("createdAt", build.createdAt().toString())
                 .query(Long.class).single();
-        database.sql("""
-                        INSERT INTO shared_tech_build_techs (build_id, tech_id)
-                        SELECT :id, step.technology
-                        FROM json_array_elements_text(CAST(:technologies AS json)) WITH ORDINALITY step (technology, place) ORDER BY step.place
-                        """)
-                .param("id", id)
+        database.sql("SELECT set_config('copy.build', :id, true), set_config('copy.technologies', :technologies, true)")
+                .param("id", Long.toString(id))
                 .param("technologies", JSON.writeValueAsString(build.techIds()))
-                .update();
-        return database.sql("SELECT tech_id FROM shared_tech_build_techs WHERE build_id = :id ORDER BY ctid")
-                .param("id", id)
-                .query(String.class).list().equals(build.techIds());
+                .query().singleRow();
+        database.sql(STEPS_INTO_NEON).update();
     }
 
     @Override

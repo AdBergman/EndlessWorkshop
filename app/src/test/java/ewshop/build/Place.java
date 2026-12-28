@@ -27,7 +27,7 @@ abstract class Place {
     /** {builds}, {steps} and {technology} are the names here. */
     abstract String inWordsOfThisPlace(String sql);
 
-    /** Whoever changes or deletes something fails from now on. */
+    /** Whoever changes or deletes something that stands there now fails from now on. */
     abstract void forbidChanges();
 
     abstract void refuseBuildsAfter(int count);
@@ -195,10 +195,12 @@ abstract class Place {
 
         @Override
         void forbidChanges() {
-            for (String table : List.of("shared_tech_builds", "shared_tech_build_techs")) {
-                database.execute("CREATE TRIGGER no_change BEFORE UPDATE OR DELETE OR TRUNCATE ON " + table
-                        + " FOR EACH STATEMENT EXECUTE FUNCTION forbid()");
-            }
+            Long last = database.queryForObject("SELECT coalesce(max(id), 0) FROM shared_tech_builds", Long.class);
+            Map.of("shared_tech_builds", "id", "shared_tech_build_techs", "build_id").forEach((table, build) -> {
+                database.execute("CREATE TRIGGER no_change BEFORE UPDATE OR DELETE ON " + table
+                        + " FOR EACH ROW WHEN (OLD." + build + " <= " + last + ") EXECUTE FUNCTION forbid()");
+                database.execute("CREATE TRIGGER no_truncate BEFORE TRUNCATE ON " + table + " FOR EACH STATEMENT EXECUTE FUNCTION forbid()");
+            });
         }
 
         @Override
@@ -226,7 +228,8 @@ abstract class Place {
         List<String> everything() {
             var rows = new ArrayList<String>();
             for (String table : List.of("shared_tech_builds", "shared_tech_build_techs")) {
-                database.queryForList("SELECT CAST(ctid AS text) AS place, * FROM " + table + " ORDER BY ctid").forEach(row -> rows.add(row.toString()));
+                database.queryForList("SELECT CAST(ctid AS text) AS place, * FROM " + table + " ORDER BY ctid")
+                        .forEach(row -> rows.add(row.toString()));
             }
             return rows;
         }
@@ -249,7 +252,9 @@ abstract class Place {
             var steps = new LinkedHashMap<Object, List<String>>();
             database.queryForList("SELECT build_id, tech_id FROM shared_tech_build_techs").forEach(row ->
                     steps.computeIfAbsent(row.get("build_id"), _ -> new ArrayList<>()).add((String) row.get("tech_id")));
-            database.queryForList("SELECT id, uuid, name, faction, CAST(created_at AS text) AS saved FROM shared_tech_builds ORDER BY id").forEach(row -> {
+            database.queryForList("""
+                    SELECT id, uuid, name, faction, CAST(created_at AS text) AS saved FROM shared_tech_builds ORDER BY id
+                    """).forEach(row -> {
                 var link = (UUID) row.get("uuid");
                 builds.put(link, new SavedBuild(link, (String) row.get("name"), (String) row.get("faction"),
                         steps.getOrDefault(row.get("id"), List.of()), LocalDateTime.parse(((String) row.get("saved")).replace(' ', 'T'))));

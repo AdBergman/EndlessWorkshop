@@ -13,7 +13,8 @@ import java.util.stream.IntStream;
 /** Builds in every shape that years of visitors can have left behind. The same ones in each run. */
 final class InventedBuilds {
     private static final List<String> FACTIONS = List.of("KIN", "Tahuk", "Faction_Reed", "Millers", "Last Lords ");
-    private static final List<String> TECHNOLOGIES = List.of("Tech_A", "Endless Wick", "Reed_Technology_09_v2", "Rope", "Tech_That_Never_Was_In_Any_Game",
+    private static final List<String> TECHNOLOGIES = List.of("Tech_A", "Endless Wick", "Reed_Technology_09_v2", "Rope",
+            "Tech_That_Never_Was_In_Any_Game",
             "Technology_With_A_Name_That_Goes_On_Until_Nobody_Reads_It_Any_More_And_Then_A_Little_Further_Still");
 
     private InventedBuilds() {}
@@ -43,7 +44,8 @@ final class InventedBuilds {
         return switch (number % 100) {
             case 1 -> new SavedBuild(link(number), "", faction, List.of(), LocalDateTime.of(2026, 2, 14, 12, 0));
             case 2 -> new SavedBuild(link(number), "Größe, 漢字 und 🏹", faction, List.of("Tech_Ä", "漢", "🏹", "Tech_A"), time(number));
-            case 3 -> new SavedBuild(link(number), "'; DROP TABLE tech_build; --", faction, List.of("\"", "\\", "a\nb", "%s", ":id", "?", "", " "), time(number));
+            case 3 -> new SavedBuild(link(number), "'; DROP TABLE tech_build; --", faction,
+                    List.of("\"", "\\", "a\nb", "%s", ":id", "?", "", " "), time(number));
             case 4 -> new SavedBuild(link(number), " Deploy smoke ", faction, List.of("Tech_A", "Tech_A", "Tech_A"), time(number));
             case 5 -> new SavedBuild(link(number), "n".repeat(255), "f".repeat(255), List.of("t".repeat(255), "Rope"), time(number));
             case 6 -> new SavedBuild(link(number), "Everything", faction, longList(random), time(number));

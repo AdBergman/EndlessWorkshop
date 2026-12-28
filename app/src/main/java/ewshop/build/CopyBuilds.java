@@ -21,7 +21,8 @@ import org.springframework.core.NestedExceptionUtils;
  *   org.springframework.boot.loader.launch.PropertiesLauncher neon /data/site/site.sqlite</pre>
  */
 final class CopyBuilds {
-    private static final String USAGE = "Usage: CopyBuilds <from> <to>. Each is a file or \"neon\", which needs " + String.join(", ", Side.SETTINGS) + ".";
+    private static final String USAGE = "Usage: CopyBuilds <from> <to>. Each is a file or \"neon\", which needs "
+            + String.join(", ", Side.SETTINGS) + ".";
 
     /** The old site still runs during the first copy, and a visitor can save a build in the meantime. */
     private static final int MOST_ROUNDS = 5;
