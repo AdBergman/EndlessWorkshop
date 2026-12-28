@@ -21,9 +21,9 @@ export function FromNeighbour({ line, player, helps, onOpen }: FromNeighbourProp
   const { text, of, amount, each, beside } = line;
   if (!of || amount === undefined) return <GameText text={text} />;
   const names = neighboursInWords(line, player);
-  // Several can have one name, and a faction has one of them.
-  const named = beside.flatMap(({ districts }) => districts);
-  const district = named.find(player.canHave) ?? named[0];
+  // One word can stand for several, such as those that single factions have in its place.
+  const possible = beside.flatMap(({ districts }) => districts).filter(player.canHave);
+  const district = possible.find(({ name }) => name === names) ?? possible[0];
   const words = (
     <span className={amount < 0 ? styles.loss : of === helps ? styles.helps : undefined}>
       {each ? "Each" : /^[aeiou]/i.test(names) ? "Beside an" : "Beside a"}{" "}

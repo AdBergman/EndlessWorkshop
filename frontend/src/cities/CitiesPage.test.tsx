@@ -247,6 +247,20 @@ describe("the inspector of a District", () => {
     expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
   });
 
+  it("leads from a neighbour's name to the one that the chosen faction has", async () => {
+    const [attic, post, ...rest] = backendAnswer.districts;
+    const beside = [{ name: "Lamp Post", districts: [torch, post.building.ref] }];
+    const besidePosts = { ...attic, adjacency: [{ text: [{ text: "+1 Copper" }], of: "dust" as const, amount: 1, each: false, beside }] };
+    answer = { ...backendAnswer, districts: [besidePosts, post, ...rest] };
+    const router = await openAt("/cities?open=District_HeroDen");
+    await click(inspector().getByRole("button", { name: "Lamp Post" }));
+    expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
+
+    await act(() => router.navigate(`/cities?open=District_HeroDen&faction=${reed.key}`));
+    await click(inspector().getByRole("button", { name: "Lamp Post" }));
+    expect(inspector().getByRole("heading", { name: "Reed Torch" })).toBeInTheDocument();
+  });
+
   it("has the rules for its place, also the one without words", async () => {
     await openAt("/cities?open=District_Post");
     expect(section("Where it can stand")).toBe(
