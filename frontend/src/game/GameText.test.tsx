@@ -31,5 +31,5 @@ test("what only the text promises stands apart from what the rules rule out", ()
 test("a table has the same words behind what a thing does", () => {
   const { container } = render(<LinesInRow effects={[{ text: [{ text: "+2 Hold" }] }]} never={promised} />);
 
-  expect(container).toHaveTextContent("+2 Hold · The game's text says “When healing: Applies Dazzled”; its data has no such effect.");
+  expect(container).toHaveTextContent("+2 HoldThe game's text says “When healing: Applies Dazzled”; its data has no such effect.");
 });

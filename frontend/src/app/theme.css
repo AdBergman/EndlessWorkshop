@@ -26,16 +26,14 @@
   --influence: #b974fd;
   --approval: #f0529d;
   --fortification: #dc5361;
-  --worse: var(--fortification);
+  /* A loss has no colour of its own. It goes with its last user. */
+  --worse: currentColor;
   /* The small dark buttons, and what they open. */
   --button: rgb(255 255 255 / 0.045);
   --button-line: rgb(255 255 255 / 0.1);
   --button-line-strong: rgb(255 255 255 / 0.24);
   --here: rgb(255 127 50 / 0.12);
   --here-line: rgb(255 127 50 / 0.42);
-  /* Turns a white or coloured icon of the game into the colour of titles, and into orange. */
-  --head-filter: brightness(0) invert(95%) sepia(9%) saturate(500%) hue-rotate(345deg);
-  --orange-filter: brightness(0) invert(58%) sepia(83%) saturate(1700%) hue-rotate(340deg) brightness(102%);
   --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, sans-serif;
   /* The keys of the game. */

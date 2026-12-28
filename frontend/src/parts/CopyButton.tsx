@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { copyText } from "./copyText";
 
 interface CopyButtonProps {
   text: () => string;
   className?: string;
   /** What it copies: "Copy the key". */
-  children: string;
+  children: ReactNode;
 }
 
 /** Copies a text, and says so for a moment. */

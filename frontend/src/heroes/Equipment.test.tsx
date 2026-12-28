@@ -59,7 +59,7 @@ const details = () => within(screen.getByRole("region", { name: "Item details" }
 const section = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
 const tab = "/heroes?view=equipment";
-const bows = ["Bows 2 for Fishers only", "All with Counts as a light: At night: Shines"];
+const bows = ["Bows 2 for Fishers only", "All with Counts as a light: At night:Shines"];
 
 /** The words behind a status come in an answer of their own. */
 function withStatus(answer: EquipmentAnswer): EquipmentAnswer {
@@ -163,15 +163,15 @@ describe("the equipment", () => {
       "What it does": "Active Blinding Glare grows with Patience, Wit ",
       "Where it can come from": "Curiosity Crate · Fortress, danger 1 or 2 · After battles and 2 more",
     });
-    expect(rowOf("Bottled Flash")["What it does"]).toBe("Splash When thrown: Wets 3 Tiles");
+    expect(rowOf("Bottled Flash")["What it does"]).toBe("Splash When thrown:Wets 3 Tiles");
     expect(rowOf("Fishing Rod")).toMatchObject({ Range: "3", "Sells for": "Not known" });
   });
 
   it("says once what all of a type do, and again where that heading does not stand", async () => {
     await openAt(`${tab}&faction=Faction_Lantern`);
-    expect(rowOf("Eel Rod")["What it does"]).toBe("Steady Hand When waiting: Adds 1 Fish");
+    expect(rowOf("Eel Rod")["What it does"]).toBe("Steady Hand When waiting:Adds 1 Fish");
     expect(rowOf("Reed Rod")).toMatchObject({
-      "What it does": "Counts as a light At night: ShinesActive Splash grows with Strength ",
+      "What it does": "Counts as a light At night:ShinesActive Splash grows with Strength ",
       "Where it can come from": "Only from quests of Reed Folk",
     });
     await choose("Faction", "Reed Folk");
@@ -194,7 +194,7 @@ describe("the equipment", () => {
   it("is found by what it does, and the row shows the right amount without the wrong one", async () => {
     await openAt(tab);
     await type("shield");
-    expect(rowOf("Silver Snuffer")["What it does"]).toBe("Active Blinding Glare When looked at: Shield: 3 per Patience + 2 per Wit · Hats help");
+    expect(rowOf("Silver Snuffer")["What it does"]).toBe("Active Blinding Glare When looked at:Shield: 3 per Patience + 2 per WitHats help");
     await click(button(/^Blinding Glare/));
     expect(button("Remove the filter Blinding Glare")).toBeInTheDocument();
     expect(screen.getByText("1 of 6 items")).toBeInTheDocument();
