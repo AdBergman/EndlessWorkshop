@@ -1,20 +1,38 @@
 .page {
-  /* What was jumped to stands below the header and the line with the chapters. */
-  --place-top: 78px;
+  /* About 75 letters of Georgia. */
+  --column: 650px;
+  /* What was jumped to does not stand at the very edge. */
+  --place-top: 14px;
 
   padding-bottom: 60px;
 }
 
-.page > :not(:first-child) {
-  margin-inline: var(--pad);
+/* At the right end of the title line. */
+.whole {
+  margin-left: auto;
 }
 
-.page > div select {
-  width: auto;
+.search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 420px;
 }
 
-@media (max-width: 850px) {
+.search label {
+  display: block;
+}
+
+.clear {
+  padding: 24px 10px 0;
+}
+
+@media (max-width: 1000px) {
   .page {
-    --place-top: 64px;
+    /* Below the buttons that stay in view. */
+    --place-top: 66px;
+  }
+
+  .whole {
+    margin-left: 0;
   }
 }

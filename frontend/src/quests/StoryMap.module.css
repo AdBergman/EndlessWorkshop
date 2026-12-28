@@ -1,48 +1,61 @@
 .steps {
-  /* The room for the line, and the size of the chapters on it. */
-  --gutter: 49px;
-  --side: 25px;
-  --middle: 18px;
-  --indent: var(--gutter);
+  /* The room for the line, and where it runs in it. */
+  --gutter: 44px;
+  --middle: 13px;
+  --line: color-mix(in srgb, var(--tone, var(--rule)) 62%, var(--ground));
 
   position: relative;
   list-style: none;
 }
 
-/* The line that all steps of a road hang on. */
+/* The line that all steps of a road hang on, in the colour of the faction. */
 .steps::before {
   content: "";
   position: absolute;
-  top: 12px;
+  top: 10px;
   bottom: 0;
-  left: calc(var(--middle) - 0.5px);
-  width: 1px;
-  background: var(--orange);
+  left: calc(var(--middle) - 1px);
+  width: 2px;
+  background: var(--line);
 }
 
 .steps > li {
   position: relative;
 }
 
-.steps h3 {
-  --mark: var(--well);
-
+.steps > li > :is(h2, h3) {
   display: flex;
-  align-items: center;
-  gap: 13px;
-  padding-top: 24px;
-  color: var(--head);
-  font: 400 var(--name-size)/1.2 var(--serif);
+  align-items: baseline;
+  padding-top: 32px;
 }
 
-.steps h3:focus {
+.steps > li:first-child > :is(h2, h3) {
+  padding-top: 0;
+}
+
+.steps :is(h2, h3):focus {
   outline: 0;
+}
+
+/* The numbers cover the line. */
+.steps > li > :is(h2, h3) b {
+  position: relative;
+  flex: none;
+  width: calc(var(--middle) * 2);
+  margin-right: calc(var(--gutter) - var(--middle) * 2);
+  background: var(--ground);
+  text-align: center;
+  font-variant-numeric: lining-nums;
 }
 
 .step {
   display: grid;
   grid-template-columns: var(--gutter) minmax(0, 1fr);
-  margin-top: 8px;
+  margin-top: 6px;
+}
+
+.step + .step {
+  margin-top: 14px;
 }
 
 .step > * {
@@ -50,36 +63,31 @@
 }
 
 .step > .number {
-  z-index: 1;
+  position: relative;
   grid-column: 1;
   grid-row: 1;
   place-self: start;
   width: calc(var(--middle) * 2);
-  margin-top: 9px;
-  padding-block: 2px;
+  padding-block: 10px;
   background: var(--ground);
   color: var(--muted);
-  font-size: var(--note-size);
-  font-weight: 700;
   text-align: center;
 }
 
-.step:has(> p) > .number {
-  margin-top: 0;
+.step:has(> :is(p, .always)) > .number {
+  padding-block: 0;
 }
 
-.step > p {
-  margin-bottom: 5px;
+.step > :is(p, .always) {
+  margin-bottom: 8px;
+}
+
+:is(.step, .always, .endings, .endings li) > p {
   color: var(--muted);
-  font-size: var(--note-size);
 }
 
 .step > ul {
   container-type: inline-size;
-  overflow: clip;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--raised);
   list-style: none;
 }
 
@@ -87,92 +95,61 @@
 .roads {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 18px 14px;
+  gap: 28px var(--between, 40px);
   /* On the page of a quest no line runs beside them. */
-  margin: 14px 0 0 var(--indent, 0);
+  margin: 18px 0 0 var(--gutter, 0);
 }
 
 .roads .steps {
-  --gutter: 34px;
-  --side: 21px;
-  --middle: 15px;
+  --gutter: 36px;
+  --middle: 11px;
+
+  margin-top: 12px;
 }
 
-.roads .steps h3 {
-  gap: 7px;
-  padding-top: 18px;
-  font-size: var(--name-size);
+.roads .steps > li > h3 {
+  padding-top: 22px;
 }
 
-.after {
-  color: var(--muted);
-  font-size: var(--note-size);
+.roads .steps > li:first-child > h3 {
+  padding-top: 0;
 }
 
 .after strong {
   color: var(--head);
-  font: 400 var(--name-size) var(--serif);
+  font: 700 var(--text-size) var(--serif);
 }
 
-.own {
-  margin-top: 6px;
-  padding-left: 11px;
-  border-left: 2px solid var(--rule);
-  color: var(--muted);
-  font-size: var(--note-size);
-  line-height: 1.4;
+.endings {
+  margin-top: 4px;
 }
 
-.own ul {
+.endings ul {
   list-style: none;
-}
-
-:is(.step > p, .own) small a {
-  border-bottom: 1px solid var(--rule);
-  color: inherit;
-}
-
-:is(.step > p, .own) small a:hover {
-  border-color: var(--orange);
-  color: var(--orange);
 }
 
 /* Where roads meet, and where they end. */
 .sign {
-  position: relative;
-  margin-top: 13px;
-  padding-left: var(--gutter, 34px);
+  margin-top: 14px;
+  padding-left: var(--gutter, 0);
   color: var(--muted);
-  font-size: var(--note-size);
-}
-
-.sign::before {
-  content: "";
-  position: absolute;
-  top: 0.3em;
-  left: calc(var(--middle, 15px) - 4.5px);
-  width: 9px;
-  height: 9px;
-  rotate: 45deg;
-  background: var(--orange);
 }
 
 /* One road below the other, each with its own line. That line stands close to the one it leaves. */
 @media (max-width: 850px) {
+  .steps {
+    --gutter: 34px;
+  }
+
   .steps .roads {
-    margin-left: 16px;
+    margin-left: 26px;
+  }
+
+  .roads .steps {
+    --gutter: 30px;
   }
 
   .roads .roads {
-    margin-left: 14px;
-  }
-
-  .after,
-  .own {
-    margin-left: 34px;
-  }
-
-  .steps h3 {
-    font-size: var(--name-size);
+    margin-left: 22px;
   }
 }

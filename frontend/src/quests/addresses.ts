@@ -7,6 +7,10 @@ import type { Reading } from "./reading";
 /** The map of a story, at the row of a quest if one is given. */
 export const storyAddress = ({ key }: Pick<Named, "key">, quest?: Ref) => `/quests?faction=${encodeURIComponent(key)}${quest ? `#${quest.key}` : ""}`;
 
+/** The quests of one kind that belong to no story, all of them or those that a faction can get. */
+export const kindAddress = (kind: string, faction?: Pick<Named, "key">) =>
+  `/quests?kind=${kind}${faction ? `&faction=${encodeURIComponent(faction.key)}` : ""}`;
+
 /** Where the server has the story of a faction. */
 export const storyPath = (key: string) => `/quests/stories/${encodeURIComponent(key)}`;
 

@@ -3,43 +3,55 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { titleId } from "@/app/place";
 import { GameText } from "@/game/GameText";
 import type { TalkPage } from "@/game/questTypes";
+import tabs from "@/parts/Tabs.module.css";
 import { phone, useMedia } from "@/parts/useMedia";
 import { isBook, type QuestState } from "./addresses";
+import { ListButton } from "./QuestList";
 import { forWhomInWords, isNotAlways, speakerInWords } from "./words";
-import styles from "./QuestPage.module.css";
+import styles from "./PageHead.module.css";
 
 interface PageHeadProps {
-  kicker: string;
   name: string;
-  /** What the part with the answers is called. Absent as long as there is nothing to switch. */
-  answers?: "Objectives" | "Answers";
+  /** Where it stands: whose it is, its chapter. Without a value a fact is left out. */
+  facts: ReactNode[];
+  /** The buttons of the page, before the one for the list. */
+  children?: ReactNode;
 }
 
-/** The name of a quest or an event, and the switch between its answers and what is said. */
-export function PageHead({ kicker, name, answers }: PageHeadProps) {
+/** The title of a page for reading. */
+export const PageHead = ({ name, facts, children }: PageHeadProps) => (
+  <header className={styles.head}>
+    <h1 id={titleId} tabIndex={-1}>
+      {name}
+    </h1>
+    <p className={styles.facts}>{facts.map((fact, index) => fact && <span key={index}>{fact}</span>)}</p>
+    <div className={styles.buttons}>
+      {children}
+      <ListButton />
+    </div>
+  </header>
+);
+
+/** The switch between what an answer brings and what is said. `answers`: what the first part is called. */
+export function Parts({ answers }: { answers: "Objectives" | "Answers" }) {
   const [params] = useSearchParams();
   const { pathname, state } = useLocation();
   const isDialogue = isBook(params);
   return (
-    <header className={styles.head}>
-      <div>
-        <p className="kicker">{kicker}</p>
-        <h1 id={titleId} tabIndex={-1}>
-          {name}
-        </h1>
-      </div>
-      {answers && (
-        <nav aria-label="Parts of the page" className={styles.parts}>
-          {/* In a book they are those of the quest that it has come to. */}
-          <Link to={pathname} state={withoutReading(state)} replace={!isDialogue} aria-current={isDialogue ? undefined : "page"}>
-            {answers}
-          </Link>
-          <Link to={{ search: "?mode=lore" }} state={isDialogue ? state : withoutReading(state)} replace={isDialogue} aria-current={isDialogue ? "page" : undefined}>
-            Dialogue
-          </Link>
-        </nav>
-      )}
-    </header>
+    <nav aria-label="Parts of the page" className={tabs.tabs}>
+      {/* In a book they are those of the quest that it has come to. */}
+      <Link to={pathname} state={withoutReading(state)} replace={!isDialogue} aria-current={isDialogue ? undefined : "page"}>
+        {answers}
+      </Link>
+      <Link
+        to={{ search: "?mode=lore" }}
+        state={isDialogue ? state : withoutReading(state)}
+        replace={isDialogue}
+        aria-current={isDialogue ? "page" : undefined}
+      >
+        Dialogue
+      </Link>
+    </nav>
   );
 }
 
@@ -50,7 +62,8 @@ const withoutReading = (state: QuestState | null) => state && { quest: state.que
 export const Said = ({ question }: { question: TalkPage[] }) =>
   question.map((page, index) => (
     <blockquote key={index} className={styles.said}>
-      “<GameText text={page.text} />” <cite>{[speakerInWords(page), forWhomInWords(page), isNotAlways(page) && "not always said"].filter(Boolean).join(" · ")}</cite>
+      <cite>{speakerInWords(page) ?? "Narrator"}</cite> <GameText text={page.text} />{" "}
+      <small>{[forWhomInWords(page), isNotAlways(page) && "not always said"].filter(Boolean).join(", ")}</small>
     </blockquote>
   ));
 

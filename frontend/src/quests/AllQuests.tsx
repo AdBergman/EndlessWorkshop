@@ -1,50 +1,184 @@
 import { use } from "react";
-import { titleId, usePlaceOfAddress } from "@/app/place";
-import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import { usePlaceOfAddress } from "@/app/place";
+import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import { Emblem } from "@/game/Emblem";
 import { load } from "@/game/load";
-import type { QuestsAnswer } from "@/game/questTypes";
-import { GroupFolds } from "./GroupFolds";
+import type { Outcomes, QuestAnswerOption, QuestRow, QuestsAnswer } from "@/game/questTypes";
+import type { Ref } from "@/game/types";
+import type { RowGroup } from "@/parts/DataTable";
+import { GroupHeading } from "@/parts/GroupHeading";
+import { Explained, Part } from "@/parts/HowItWorks";
+import { thenToCount } from "@/parts/thenToCount";
+import { phone, useMedia } from "@/parts/useMedia";
+import { CanGet, isAmong } from "./canGet";
+import { count, factionWith, groups, groupWith, questsOf, stepInWords, type GroupOfQuests } from "./groups";
+import { useIsBeside } from "./listState";
+import { QuestTable, type NameRow } from "./QuestTable";
+import { Objective, Row } from "./Row";
+import { StepLink } from "./StepLink";
 import { StoryLink } from "./StoryLink";
-import styles from "./AllQuests.module.css";
+import { otherTasksInWords } from "./tasks";
+import { ownersInWords } from "./words";
+import styles from "./QuestTable.module.css";
 
-/** The way in: the stories of all factions, and the quests that belong to none. */
-export const AllQuests = () => (
-  <>
-    <Answer of="quests">
-      <Lists />
-    </Answer>
-    <PageSeo {...publicRouteSeo.quests} />
-  </>
+interface AllQuestsProps {
+  /** Only this one. */
+  kind?: string;
+  /** Only those that this faction can get. */
+  factionKey?: string;
+}
+
+/** The quests that belong to no story. Where the list with the stories is not beside them, those stand first. */
+export const AllQuests = (props: AllQuestsProps) => (
+  <Answer of="quests">
+    <Lists {...props} />
+  </Answer>
 );
 
-function Lists() {
-  const { stories, others } = use(load<QuestsAnswer>("/quests"));
+function Lists({ kind, factionKey }: AllQuestsProps) {
+  const quests = use(load<QuestsAnswer>("/quests"));
+  const isBeside = useIsBeside();
+  const { adjust } = useAddress();
+  const onPhone = useMedia(phone);
   usePlaceOfAddress(true);
+  const group = groupWith(kind);
+  const faction = factionWith(quests, factionKey);
+  const shown = (group ? [group] : groups)
+    .map((one) => ({ of: one, quests: questsOf(one, quests.others, faction) }))
+    .filter((one) => one.quests.length > 0);
   return (
-    <section aria-labelledby={titleId} className={styles.lists}>
-      <h2 id={titleId} tabIndex={-1}>
-        Faction Quests
-      </h2>
-      <ul className={styles.stories}>
-        {stories.map(({ faction, chapters, choices }) => (
-          <li key={faction.key}>
-            <StoryLink faction={faction}>
-              <Emblem faction={faction} />
-              <span>
-                <strong>{faction.name}</strong>
-                <small>{[count(chapters, "chapter"), choices > 0 && count(choices, "choice")].filter(Boolean).join(" · ")}</small>
-              </span>
-            </StoryLink>
-          </li>
-        ))}
-      </ul>
-      <h2>Quests for several factions</h2>
-      <GroupFolds quests={others} />
-    </section>
+    <>
+      {group && faction && (
+        <p className={styles.whose}>
+          <button className="link" onClick={() => thenToCount(() => adjust({ faction: null }))}>
+            Show those of every faction
+          </button>
+        </p>
+      )}
+      <QuestTable
+        one="Quest"
+        what="What to do and what you get"
+        groups={[...(isBeside || group ? [] : [storiesOf(quests)]), ...shown.map((one) => groupOf(one.of, one.quests, faction, onPhone))]}
+        empty={`None${faction ? ` for the ${faction.name}` : ""}.`}
+      />
+      {shown.length > 0 && (
+        <Explained id="quests" title="How these quests work">
+          {shown.map((one) => (
+            <HowTheyWork key={one.of.id} group={one.of} quests={one.quests} />
+          ))}
+        </Explained>
+      )}
+    </>
   );
 }
 
-const count = (number: number, word: string) => `${number} ${word}${number === 1 ? "" : "s"}`;
+const storiesOf = ({ stories }: QuestsAnswer): RowGroup<NameRow> => ({
+  id: "stories",
+  heading: <GroupHeading title="Stories" amount={stories.length} note="One for each faction" />,
+  rows: stories.map(({ faction, chapters, choices }) => ({
+    key: faction.key,
+    name: (
+      <StoryLink faction={faction} data-opens>
+        <Emblem faction={faction} />
+        {faction.name}
+      </StoryLink>
+    ),
+    what: [count(chapters, "chapter"), choices > 0 && count(choices, "choice")].filter(Boolean).join(", "),
+  })),
+});
+
+const isOfVillages = ({ of }: GroupOfQuests) => of.includes("village");
+
+function groupOf(group: GroupOfQuests, quests: QuestRow[], faction: Ref | undefined, onPhone: boolean): RowGroup<NameRow> {
+  const ofVillages = isOfVillages(group);
+  return {
+    id: group.id,
+    heading: <GroupHeading title={group.name} amount={quests.length} note={group.says} />,
+    rows: quests.map((quest) => ({
+      key: quest.ref.key,
+      name: (
+        <StepLink stop={{ quest: quest.ref }} id={quest.ref.key} data-opens>
+          {quest.ref.name}
+        </StepLink>
+      ),
+      // The others are for most, and the quest says for whom.
+      says: [stepInWords(quest, quests), quest.minorFaction?.name, !faction && quest.group === "awakening" && ownersInWords(quest)],
+      what: onPhone ? (
+        inShort(quest.answers)
+      ) : (
+        <CanGet value={isAmong(faction ? [faction] : quest.factions)}>
+          <Lines quest={quest} ofVillages={ofVillages} />
+        </CanGet>
+      ),
+    })),
+  };
+}
+
+/** What is the same for all quests of a kind. A failure stands before what only cancels them. */
+function HowTheyWork({ group, quests }: { group: GroupOfQuests; quests: QuestRow[] }) {
+  const isPicked = quests.some(({ answers }) => answers.some(({ tasks }) => tasks.length > 1));
+  const ends = quests[0].endsWhen
+    .filter(({ text }) => quests.every(({ endsWhen }) => endsWhen.some((end) => end.text === text)))
+    .toSorted((a, b) => Number(b.failed) - Number(a.failed));
+  return (
+    <Part title={group.name}>
+      <p>{group.says}.</p>
+      {isPicked && <p>Of several tasks the game picks one when the quest begins.</p>}
+      {isOfVillages(group) && <p>Every task also pacifies the minor faction that gives the quest, unless its row says something else.</p>}
+      {ends.map(({ failed, text }) => (
+        <p key={text}>
+          {failed ? "Fails when:" : "Cancelled when:"} {text}.
+        </p>
+      ))}
+    </Part>
+  );
+}
+
+/** On a phone: the words on the buttons, or the first task. The quest has the rest. */
+function inShort(answers: QuestAnswerOption[]) {
+  const words = answers.flatMap(({ word }) => word ?? []);
+  if (words.length > 0) return words.join(" or ");
+  const [{ tasks }] = answers;
+  const others = tasks.length > 0 && otherTasksInWords(tasks);
+  return (
+    <>
+      <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small>{others}</small>}
+    </>
+  );
+}
+
+const nothing: Outcomes = { shown: [], notShown: [] };
+
+/** One line for each task of each answer. */
+const Lines = ({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages: boolean }) => (
+  <ul className={styles.lines}>
+    {answers.flatMap(({ word, tasks, gives }, answer) =>
+      tasks.map((task, index) => {
+        const highest = otherTasksInWords([task]);
+        const { shown, notShown } = gives ?? task.gives ?? nothing;
+        const others = ofVillages ? shown.filter(({ sort }) => sort !== "pacification") : shown;
+        const pacifies = others.length < shown.length;
+        return (
+          <Row
+            key={`${answer} ${index}`}
+            word={word}
+            objective={
+              <>
+                <Objective task={task} isAnswer={word !== undefined} /> {highest && <small>{highest}</small>}
+                {task.failsWhen.map((sentence) => (
+                  <small key={sentence} className={styles.more}>
+                    {sentence}.
+                  </small>
+                ))}
+                {ofVillages && !pacifies && <small className={styles.more}>With this task no Pacification.</small>}
+              </>
+            }
+            gives={[{ shown: others, notShown }]}
+            nothing={pacifies ? "Only the Pacification" : "No reward"}
+          />
+        );
+      }),
+    )}
+  </ul>
+);

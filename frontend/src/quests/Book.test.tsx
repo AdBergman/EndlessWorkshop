@@ -133,7 +133,7 @@ describe("the book", () => {
     await press(button("Search"));
 
     expect(button("Search")).toHaveAttribute("aria-pressed", "true");
-    expectInOrder("Search", "Then look!", "Objective Find 2 Lamps", "Found it.", "Chapter 1, step 2", "It still burns.", "Carry it home", "The road was long.");
+    expectInOrder("Search", "Then look!", "What to do: Find 2 Lamps", "Found it.", "Chapter 1, step 2", "It still burns.", "Carry it home", "The road was long.");
     expectInOrder("The road was long.", "Chapter 2, step 1", "Three Knocks", "Somebody knocks.", "Listen.", "Open the door", "Nobody.", "The story ends here.");
     expect(words().match(/It is dark\./g)).toHaveLength(1);
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
@@ -195,7 +195,7 @@ describe("the book", () => {
 
   it("stays a book when another step is chosen beside it", async () => {
     const router = await openAt("/quests/Reed_1?mode=lore");
-    await press(within(screen.getByRole("navigation", { name: "The story of the Reed Folk" })).getByRole("link", { name: "2 Three Knocks" }));
+    await press(within(screen.getByRole("group", { name: "The story of the Reed Folk" })).getByRole("link", { name: "2 Three Knocks" }));
     expect(router.state.location.pathname + router.state.location.search).toBe("/quests/Reed_3?mode=lore");
     expectInOrder("Listen.", "Nobody.");
   });
@@ -291,11 +291,11 @@ describe("talk that depends on the task", () => {
       { answer: 0, tasks: [1], before: [says("The window!")], after: [] },
     ];
     await openAt("/quests/Reed_3?mode=lore");
-    expectInOrder("What is said depends on the task that the game picks:", "The handle!", "Objective Open the door");
+    expectInOrder("What is said depends on the task that the game picks:", "The handle!", "What to do: Open the door");
     expect(words()).not.toContain("The window!");
 
     await press(button("Look outside"));
-    expectInOrder("The window!", "Objective Look outside", "The story ends here.");
+    expectInOrder("The window!", "What to do: Look outside", "The story ends here.");
     expect(words()).not.toContain("The handle!");
     expect(document.activeElement).toHaveTextContent(/^Old Pike The window!$/);
   });
@@ -313,7 +313,7 @@ describe("talk that depends on the task", () => {
   it("goes on where a step comes again until it has another task", async () => {
     known[1].answers = [{ tasks: [task("Wait", "Reed_2"), task("Carry it home", "Reed_3")] }];
     await openAt("/quests/Reed_2?mode=lore");
-    expectInOrder("It still burns.", "Objective Wait", "Listen.");
+    expectInOrder("It still burns.", "What to do: Wait", "Listen.");
   });
 
   it("stops where the road comes back to a step that was read", async () => {

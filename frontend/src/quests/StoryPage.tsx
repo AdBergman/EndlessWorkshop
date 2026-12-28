@@ -1,30 +1,27 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { PlaceLink } from "@/app/PlaceLink";
-import { titleId, usePartInView, usePlaceOfAddress } from "@/app/place";
+import { usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, titled } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
-import { useAnswer } from "@/game/load";
+import { factionColor } from "@/game/factionColor";
+import { useAnswer, useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestsAnswer, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
-import { anyOf } from "@/game/words";
 import type { Ref } from "@/game/types";
-import { SideNav } from "@/parts/SideNav";
-import { phone, useMedia } from "@/parts/useMedia";
-import { bookAddress, storyAddress, storyPath, type QuestState, type StoryState } from "./addresses";
+import { anyOf } from "@/game/words";
+import { capitalized } from "@/parts/capitalized";
+import { bookAddress, eventsAddress, kindAddress, storyAddress, storyPath, type QuestState, type StoryState } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
-import { ChapterMark } from "./ChapterMark";
-import { flatSteps, headsOf, withRoads, type ChapterHead } from "./chapters";
+import { flatSteps, headsOf, withRoads } from "./chapters";
 import { Failed } from "./Failed";
-import { GroupFolds } from "./GroupFolds";
+import { groups, questsOf } from "./groups";
 import { KeptFold } from "./KeptFold";
+import { PageHead } from "./PageHead";
 import { StoryMap } from "./StoryMap";
-import { inSentence, placeInWords, roadInWords, startInWords } from "./words";
-import foldBox from "./foldBox.module.css";
-import nav from "./StoryNav.module.css";
+import { inSentence, placeInWords, startInWords } from "./words";
 import styles from "./StoryPage.module.css";
 
 /** The map of a story: every step on every road, with the answers, their tasks and their rewards. */
@@ -52,125 +49,57 @@ export function StoryPage({ factionKey }: { factionKey: string }) {
 function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
   const story = useAnswer<QuestStoryAnswer>(path);
   usePlaceOfAddress(!!story);
-  const heads = headsOf(story?.steps ?? []);
-  return (
-    <>
-      <Frame faction={story?.faction ?? faction} beside={story && <Chapters heads={[...heads.values()]} first={story.steps[0]} />}>
-        {story ? (
-          <>
-            <PageSeo
-              title={titled(`The story of the ${story.faction.name}`)}
-              description={publicRouteSeo.quests.description}
-              path={storyAddress(story.faction)}
-            />
-            <p className="muted">Faction Quest · {startInWords(story.starts)}</p>
-            <div className={styles.titles} aria-hidden="true">
-              <span className="kicker">Objective</span>
-              <span className="kicker">Rewards</span>
-            </div>
-            <CanGet value={isAmong([story.faction])}>
-              <StoryMap steps={story.steps} heads={heads} />
-            </CanGet>
-          </>
-        ) : (
-          <>
-            <p role="status" className="muted">
-              Loading story
-            </p>
-            <div className={styles.waiting} />
-          </>
-        )}
+  if (!story) {
+    return (
+      <Frame faction={faction}>
+        <p role="status" className="muted">
+          Loading story
+        </p>
       </Frame>
-      {story && <OtherQuests story={story} />}
-    </>
+    );
+  }
+  return (
+    <Frame faction={story.faction} story={story}>
+      <PageSeo
+        title={titled(`The story of the ${story.faction.name}`)}
+        description={publicRouteSeo.quests.description}
+        path={storyAddress(story.faction)}
+      />
+      <div className={styles.titles} aria-hidden="true">
+        <span className="kicker">What to do</span>
+        <span className="kicker">What you get</span>
+      </div>
+      <CanGet value={isAmong([story.faction])}>
+        <StoryMap steps={story.steps} heads={headsOf(story.steps)} />
+      </CanGet>
+      {story.afterFailure.length > 0 && <AfterFailure story={story} />}
+      <OtherQuests faction={story.faction} />
+    </Frame>
   );
 }
 
 interface FrameProps {
   /** Undefined while nobody has said whose story it is. */
   faction?: Named;
-  beside?: ReactNode;
+  story?: QuestStoryAnswer;
   children: ReactNode;
 }
 
 /** What is there before the story, and stays when that cannot be loaded. */
-const Frame = ({ faction, beside, children }: FrameProps) => (
-  <section aria-labelledby={titleId} className={styles.story}>
-    <div className={styles.head}>
-      <h2 id={titleId} tabIndex={-1}>
-        {faction ? `The story of the ${faction.name}` : "Story"}
-      </h2>
-      {beside}
-    </div>
+const Frame = ({ faction, story, children }: FrameProps) => (
+  <article className={styles.story} style={{ "--tone": factionColor(faction) } as CSSProperties}>
+    <PageHead name={faction ? `The story of the ${faction.name}` : "Story"} facts={[story && `${capitalized(startInWords(story.starts))}.`]}>
+      {story && <ReadIt first={story.steps[0]} />}
+    </PageHead>
     {children}
-  </section>
+  </article>
 );
 
-/** The chapters, and the way into the book. They stay in view, and the one that is read is lit. */
-function Chapters({ heads, first: { quest, place } }: { heads: ChapterHead[]; first: QuestStep }) {
-  const isPhone = useMedia(phone);
-  const inView = usePartInView(heads.map(({ id }) => id));
-  const current = heads.find(({ id }) => id === inView);
-  const read = (
-    <Link className={styles.read} to={bookAddress(quest)} state={{ quest, place } satisfies QuestState} aria-label="Read it from the beginning">
-      {isPhone ? "Read ›" : "Read it from the beginning"}
-    </Link>
-  );
-  // On a phone the roads stand one below the other, and the same chapter on another road is far away. So the list has all.
-  if (isPhone) {
-    return (
-      <SideNav
-        lists={[
-          {
-            id: "chapters",
-            label: current && [`Chapter ${current.number}`, roadInWords(current.place)].filter(Boolean).join(", "),
-            content: (
-              <nav aria-label="Chapters" className={nav.story}>
-                <ol>
-                  {heads.map(({ id, number, name, after }) => (
-                    <li key={id}>
-                      {after.length > 0 && <p className={nav.road}>after {anyOf(after)}</p>}
-                      <PlaceLink id={id} className={id === inView ? `${nav.chapter} ${nav.open}` : nav.chapter} aria-current={id === inView ? "location" : undefined}>
-                        <ChapterMark number={number} /> <span>{name}</span>
-                      </PlaceLink>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            ),
-          },
-        ]}
-      >
-        {read}
-      </SideNav>
-    );
-  }
-  // Side by side they are all in view at the first of them.
-  const firsts = heads.filter(({ number }, index) => heads.findIndex((head) => head.number === number) === index);
-  return (
-    <nav aria-label="Chapters" className={styles.chapters}>
-      {firsts.map(({ id, number }) => (
-        <PlaceLink key={id} id={id} aria-current={number === current?.number ? "location" : undefined}>
-          <span className="heard">Chapter</span> <ChapterMark number={number} />
-        </PlaceLink>
-      ))}
-      {read}
-    </nav>
-  );
-}
-
-/** What does not stand on the roads of the story. */
-const OtherQuests = ({ story }: { story: QuestStoryAnswer }) => (
-  <section aria-label={`Other quests for the ${story.faction.name}`} className={styles.others}>
-    <h2>Other quests for the {story.faction.name}</h2>
-    {story.afterFailure.length > 0 && <AfterFailure story={story} />}
-    <Answer of="other quests">
-      <OutsideStories faction={story.faction} />
-    </Answer>
-  </section>
+const ReadIt = ({ first: { quest, place } }: { first: QuestStep }) => (
+  <Link className={styles.read} to={bookAddress(quest)} state={{ quest, place } satisfies QuestState}>
+    Read it from the beginning
+  </Link>
 );
-
-const OutsideStories = ({ faction }: { faction: Ref }) => <GroupFolds quests={useAnswer<QuestsAnswer>("/quests")?.others} faction={faction} />;
 
 /** The roads that only those see who fail. They are apart, because nobody chooses them. */
 function AfterFailure({ story }: { story: QuestStoryAnswer }) {
@@ -179,27 +108,54 @@ function AfterFailure({ story }: { story: QuestStoryAnswer }) {
   return (
     <KeptFold
       id="after a failure"
-      className={`${foldBox.fold} ${styles.failure}`}
+      className={styles.failure}
       title={
         <>
-          <strong>After a failure</strong> <small>{count} · Only when a step of the story fails</small>
+          <strong>After a failure</strong> <small>{count === 1 ? "1 quest" : `${count} quests`}, only when a step of the story fails</small>
         </>
       }
     >
       {afterFailure.map(({ of: { quest, place }, steps }) => {
-          const failed = flatSteps(story).find((step) => step.quest.key === quest.key);
-          const reasons = failed?.answers.flatMap(({ tasks }) => tasks.flatMap(({ failsWhen }) => failsWhen)) ?? [];
-          const words = `after a failure of ${place ? inSentence(placeInWords(place)) : quest.name}`;
-          return (
-            <section key={quest.key} aria-label={words}>
-              <p>{words}</p>
-              <p className="muted">What makes it fail: {reasons.length > 0 ? reasons.join(" · ") : <NotKnown />}</p>
-              <CanGet value={isAmong([story.faction])}>
-                <StoryMap steps={steps} heads={headsOf(steps, `after-${quest.key}`)} />
-              </CanGet>
-            </section>
-          );
+        const failed = flatSteps(story).find((step) => step.quest.key === quest.key);
+        const reasons = failed?.answers.flatMap(({ tasks }) => tasks.flatMap(({ failsWhen }) => failsWhen)) ?? [];
+        const words = `After a failure of ${place ? inSentence(placeInWords(place)) : quest.name}`;
+        return (
+          <section key={quest.key} aria-label={words}>
+            <p>{words}</p>
+            <p className="muted">What makes it fail: {reasons.length > 0 ? anyOf(reasons) : <NotKnown />}</p>
+            <CanGet value={isAmong([story.faction])}>
+              <StoryMap steps={steps} heads={headsOf(steps, `after-${quest.key}`)} isRoad />
+            </CanGet>
+          </section>
+        );
       })}
     </KeptFold>
+  );
+}
+
+/** Where the lists of all others begin with those that this faction can get. */
+function OtherQuests({ faction }: { faction: Ref }) {
+  const others = useExtra<QuestsAnswer>("/quests")?.others;
+  return (
+    <section aria-labelledby="others" className={styles.others}>
+      <h2 id="others">Other quests for the {faction.name}</h2>
+      <ul>
+        {groups
+          .map((group) => ({ ...group, amount: others && questsOf(group, others, faction).length }))
+          .filter(({ amount }) => amount !== 0)
+          .map(({ id, name, says, amount }) => (
+            <li key={id}>
+              <Link to={kindAddress(id, faction)}>
+                {amount} {name}
+              </Link>
+              <span>{says}</span>
+            </li>
+          ))}
+        <li>
+          <Link to={eventsAddress(faction)}>Events</Link>
+          <span>Come by themselves, and ask for an answer</span>
+        </li>
+      </ul>
+    </section>
   );
 }
