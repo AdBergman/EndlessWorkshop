@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useAddress } from "@/app/useAddress";
 import type { WorkedOut } from "@/game/plan/plan";
 import type { MajorFaction } from "@/game/types";
-import { toCsv } from "@/parts/csv";
-import { fileNameOf, rowsOf } from "./planCsv";
 import { readList, type PlanList } from "./planLists";
 
 interface DownloadCsvProps {
@@ -19,8 +17,10 @@ export function DownloadCsv({ plan, factions, className }: DownloadCsvProps) {
   const download = async () => {
     setFailed(undefined);
     try {
-      const rows = await rowsOf(list, plan, factions.find(({ key }) => key === plan.faction.key));
-      saveAs(fileNameOf(list, plan.faction), toCsv(rows));
+      // Loaded at the press: most visitors never save a file.
+      const { fileOf } = await import("./planCsv");
+      const { name, text } = await fileOf(list, plan, factions.find(({ key }) => key === plan.faction.key));
+      saveAs(name, text);
     } catch (error) {
       console.error(error);
       setFailed(list);

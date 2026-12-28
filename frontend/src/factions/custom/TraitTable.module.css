@@ -72,7 +72,7 @@
 
 /* The keyboard never goes to a box behind the lines that stay above and below. */
 .take input {
-  scroll-margin-block: calc(var(--header-height) + 80px) 80px;
+  scroll-margin-block: calc(var(--header-height) + 80px) 120px;
 }
 
 /* All of the cell can be hit. */
