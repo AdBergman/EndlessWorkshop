@@ -9,27 +9,6 @@
   width: 34px;
 }
 
-.name {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.name button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--name);
-  font-size: 15px;
-  font-weight: 550;
-  text-align: left;
-}
-
-.name button:hover,
-tr[aria-current] .name button {
-  color: var(--gold);
-}
-
 .condition {
   display: block;
   margin-top: 2px;
@@ -67,11 +46,6 @@ tr[aria-current] .name button {
 }
 
 @media (max-width: 850px) {
-  .name button {
-    margin-block: -6px;
-    padding-block: 6px;
-  }
-
   /* A line of its own would say it. */
   .all {
     display: none;

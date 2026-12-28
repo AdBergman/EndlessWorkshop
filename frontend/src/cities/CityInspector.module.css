@@ -1,0 +1,43 @@
+.heading h2 {
+  font-size: 26px;
+}
+
+.heading small {
+  display: block;
+  margin: 3px 0 10px;
+  font-size: 13px;
+}
+
+.heading p {
+  margin-bottom: 10px;
+}
+
+.line {
+  line-height: 1.5;
+}
+
+.difference {
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.useless {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Another building of this page: it opens in this panel, with the same filters. */
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  text-align: left;
+}
+
+.link:hover {
+  color: white;
+}

@@ -140,6 +140,11 @@
     background: var(--row);
   }
 
+  /* A page whose headings say little makes them low. */
+  .box .group th {
+    height: var(--group-height, 48px);
+  }
+
   .box .numeric {
     text-align: right;
   }
@@ -271,12 +276,12 @@
   }
 
   .box .first {
-    flex: 1 1 56%;
+    flex: 1 1 50%;
     min-width: 0;
   }
 
   .box .top {
-    max-width: 44%;
+    max-width: 50%;
     overflow: hidden;
     color: var(--muted);
     font-size: 13px;

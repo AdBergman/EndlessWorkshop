@@ -5,6 +5,12 @@
   text-align: right;
 }
 
+/* With another filter in the line a long count takes two lines, so that the search keeps its room. */
+.always ~ .count {
+  max-width: 165px;
+  text-wrap: balance;
+}
+
 .more {
   display: flex;
   flex-wrap: wrap;
@@ -28,6 +34,11 @@
 @media (min-width: 851px) and (max-width: 1220px) {
   .count {
     flex-basis: 100%;
+  }
+
+  .always ~ .count {
+    flex-basis: auto;
+    max-width: none;
   }
 }
 

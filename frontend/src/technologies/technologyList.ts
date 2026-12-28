@@ -1,3 +1,4 @@
+import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref, Text } from "@/game/types";
@@ -12,20 +13,12 @@ export function inPageOrder(technologies: Technology[]): Technology[] {
   );
 }
 
-/** Something without factions of its own is for all of them. */
-const includes = (onlyFor: Ref[], faction: Pick<Named, "key">) =>
-  onlyFor.length === 0 || onlyFor.some((other) => other.key === faction.key);
-
-/** Without a faction everything is. */
-export const isFor = (technology: Technology, faction: Pick<Named, "key"> | undefined) =>
-  !faction || includes(technology.onlyFor, faction);
-
 /** Every faction begins with some technologies: one of its traits gives them. They cost nothing, and they count. */
 export const startingOf = (technologies: Technology[], faction: Pick<Named, "key">) =>
   technologies.filter(
     (technology) =>
       isFor(technology, faction) &&
-      technology.sources.some((source) => source.way === "trait" && includes(source.onlyFor, faction)),
+      technology.sources.some((source) => source.way === "trait" && isFor(source, faction)),
   );
 
 /** The factions that can research, by name. Each of them has technologies that not all others have. */
@@ -39,7 +32,7 @@ export function forWhom({ onlyFor }: Technology, factions: Ref[]): string {
   const names = (some: Ref[]) => some.map((faction) => faction.name).join(", ");
   if (onlyFor.length === 0) return "All";
   if (onlyFor.length <= factions.length / 2) return names(onlyFor);
-  return `All but ${names(factions.filter((faction) => !includes(onlyFor, faction)))}`;
+  return `All but ${names(factions.filter((faction) => !isFor({ onlyFor }, faction)))}`;
 }
 
 /** What most technologies of an Era cost at least. The others say their own price. */

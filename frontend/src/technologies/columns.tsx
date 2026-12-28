@@ -1,11 +1,13 @@
 import { FactionDot } from "@/game/FactionDot";
+import { isFor } from "@/game/isFor";
+import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { OpensAndGives } from "./OpensAndGives";
 import { PlanButton } from "./PlanButton";
-import { forWhom, isFor } from "./technologyList";
+import { forWhom } from "./technologyList";
 import type { OpenPlan } from "./usePlans";
 import { science } from "./words";
 import styles from "./columns.module.css";
@@ -47,7 +49,7 @@ export function technologyColumns({ factions, faction, plan, usualPrices, onOpen
         <div className={styles.first}>
           {plan && (isFor(technology, plan.faction) ? <PlanButton technology={technology} plan={plan} /> : <i className={styles.noButton} />)}
           <div>
-            <NameAndDot technology={technology} dot={faction !== undefined} onOpen={onOpen} />
+            <NameAndDot thing={technology} dot={faction !== undefined} onOpen={onOpen} />
             <Conditions technology={technology} usualPrice={usualPrices.get(technology.era ?? 0)} />
           </div>
         </div>
@@ -69,27 +71,6 @@ export function technologyColumns({ factions, faction, plan, usualPrices, onOpen
       ),
     },
   ];
-}
-
-interface NameAndDotProps {
-  technology: Technology;
-  /** Shows the colour of a faction that alone has it. */
-  dot: boolean;
-  onOpen: (technology: Named) => void;
-}
-
-export function NameAndDot({ technology, dot, onOpen }: NameAndDotProps) {
-  const only = dot && technology.onlyFor.length === 1 ? technology.onlyFor[0] : undefined;
-  return (
-    <span className={styles.name}>
-      <button id={`name-${technology.ref.key}`} data-opens onClick={() => onOpen(technology.ref)}>{technology.ref.name}</button>
-      {only && (
-        <span role="img" aria-label={`Only ${only.name}`} title={`Only ${only.name}`}>
-          <FactionDot faction={only} />
-        </span>
-      )}
-    </span>
-  );
 }
 
 /** What stands in the way of a technology, seen without opening it. */

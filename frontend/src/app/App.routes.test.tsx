@@ -71,6 +71,19 @@ vi.mock("@/units/UnitsPage", async () => {
     };
 });
 
+vi.mock("@/cities/CitiesPage", async () => {
+    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+
+    function MockCitiesRoute() {
+        const location = useLocation();
+        return <main data-testid="route-cities">{`${location.pathname}${location.search}`}</main>;
+    }
+
+    return {
+        default: MockCitiesRoute,
+    };
+});
+
 vi.mock("@/pages/CodexPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -140,6 +153,7 @@ describe("the addresses of the site", () => {
         ["/tech?faction=kin&tech=Rope", "route-tech"],
         ["/tech?view=old", "route-tech"],
         ["/units?faction=kin&unitKey=Unit_Kin_Root", "route-units"],
+        ["/cities?open=District_Works", "route-cities"],
         ["/codex?entry=District_MarketSquare", "route-codex"],
         ["/quests?quest=Quest_A", "route-quests"],
         ["/quests/Quest_A?mode=lore", "route-quests"],

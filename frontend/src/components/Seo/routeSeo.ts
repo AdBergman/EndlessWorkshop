@@ -8,6 +8,7 @@ export type PublicRouteSeoKey =
     | "home"
     | "tech"
     | "units"
+    | "cities"
     | "codex"
     | "quests"
     | "summary"
@@ -65,6 +66,20 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
             name: "EL2 Unit Evolution Explorer",
             description: "Interactive Endless Legend 2 unit evolution explorer and reference.",
             url: `${SITE_URL}/units`,
+        },
+    },
+    cities: {
+        path: "/cities",
+        title: "EL2 Districts and Improvements | Endless Workshop",
+        description:
+            "Look up every Endless Legend 2 District and city improvement: what it gives, what it costs, what its neighbours add, and what unlocks it.",
+        indexable: true,
+        jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: "EL2 Districts and Improvements",
+            description: "Endless Legend 2 Districts and city improvements, with prices, effects and what unlocks them.",
+            url: `${SITE_URL}/cities`,
         },
     },
     codex: {

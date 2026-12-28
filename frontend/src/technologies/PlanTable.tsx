@@ -3,11 +3,11 @@ import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { closePopup } from "@/app/usePopup";
 import { useAddress } from "@/app/useAddress";
+import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
 import { AddHere } from "./AddHere";
-import { NameAndDot } from "./columns";
 import columnStyles from "./columns.module.css";
 import { OpensAndGives } from "./OpensAndGives";
 import { eraAt, type Step } from "./plan";
@@ -85,7 +85,7 @@ export function PlanTable({ open, openKey, onOpen, isChanging }: PlanTableProps)
             <span className={styles.place}>{place ?? "–"}</span>
           )}
           <div>
-            {technology ? <NameAndDot technology={technology} dot onOpen={onOpen} /> : <span className="muted">{planned.name}</span>}
+            {technology ? <NameAndDot thing={technology} dot onOpen={onOpen} /> : <span className="muted">{planned.name}</span>}
             {onPhone && canChange && <small>{price === undefined ? priceUnknown(step) : `${amount(price)} Science`}</small>}
           </div>
         </div>

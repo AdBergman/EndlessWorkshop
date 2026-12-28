@@ -10,13 +10,14 @@ interface SearchNotesProps {
   /** All that is searched: "units". */
   all: string;
   onShowMore: () => void;
-  /** Shows only what has this class or ability. */
-  onNarrow: (ref: Ref) => void;
+  /** Shows only what has this class or ability. Without it the notes do not say where a search found something. */
+  onNarrow?: (ref: Ref) => void;
 }
 
 /** Under the filters: what a search found outside them, and where the game says it. */
 export function SearchNotes({ result, inside, all, onShowMore, onNarrow }: SearchNotesProps) {
-  const { onlyOutside, more, foundIn } = result;
+  const { onlyOutside, more } = result;
+  const foundIn = onNarrow ? result.foundIn : [];
   if (onlyOutside.length === 0 && more === 0 && foundIn.length === 0) return null;
   return (
     <div className={styles.notes}>
@@ -25,7 +26,7 @@ export function SearchNotes({ result, inside, all, onShowMore, onNarrow }: Searc
           <strong>{onlyOutside.join(", ")}</strong>: not {inside}, shown from all {all}
         </p>
       )}
-      {foundIn.length > 0 && (
+      {onNarrow && foundIn.length > 0 && (
         <p>
           Found in: <Places places={foundIn.slice(0, 6)} onNarrow={onNarrow} />
         </p>
