@@ -20,9 +20,10 @@ beforeEach(() => {
   forgetAll();
   localStorage.clear();
   vi.stubGlobal("fetch", async () => Response.json(answer));
-  // jsdom has no dialogs.
+  // jsdom has no dialogs. A browser moves the focus to the first thing in it.
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
+    this.querySelector<HTMLElement>("button, input")?.focus();
   };
   HTMLDialogElement.prototype.close = function () {
     this.removeAttribute("open");

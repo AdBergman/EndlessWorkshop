@@ -18,9 +18,12 @@ interface AddHereProps {
 /** A small search for the technology that shall stand before another one. Enter takes the first. */
 export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const box = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (dialog.current?.open) return;
+    dialog.current?.showModal();
+    box.current?.focus();
   }, []);
 
   const { faction, stepOf, isStarting } = open;
@@ -46,11 +49,11 @@ export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
         <label>
           Add before {before.name}
           <input
+            ref={box}
             type="search"
             placeholder="Names and what they open: Bridge"
             autoComplete="off"
             enterKeyHint="go"
-            autoFocus
             value={q}
             onChange={(event) => setQ(event.target.value)}
           />
