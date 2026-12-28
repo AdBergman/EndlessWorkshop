@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { showPlace, usePlaceOfAddress } from "@/app/place";
@@ -147,15 +146,15 @@ function Row({ choice, answer: { groups, affinities }, isOpen, isAlone }: RowPro
           </p>
         )}
       </td>
-      <Said label="Begins with it today">
+      <td data-label="Begins with it today" className={styles.factions}>
         {factions.map((faction) => (
           <p key={faction.key}>
             <FactionDot faction={faction} /> <ThingLink thing={faction} />
           </p>
         ))}
         {factions.length === 0 && (isAlone || !hasNoFaction(group.traits)) && <p className="muted">No faction</p>}
-      </Said>
-      <Said label="Not with">
+      </td>
+      <td data-label="Not with" className={styles.not}>
         {affinitiesInWords(choice, affinities.map(({ faction }) => faction)).map((words) => (
           <p key={words}>{words}</p>
         ))}
@@ -164,18 +163,13 @@ function Row({ choice, answer: { groups, affinities }, isOpen, isAlone }: RowPro
             <Names things={notWith} />
           </p>
         )}
-      </Said>
+      </td>
       <td className={styles.points}>
         {byPoints.cell(choice)}
         <span className={styles.unit}> points</span>
       </td>
     </tr>
   );
-}
-
-/** On a phone it says what it is, and is not there when there is nothing to say. */
-function Said({ label, children }: { label: string; children: ReactNode }) {
-  return <td data-label={label}>{children}</td>;
 }
 
 /** Brings the row of the address into view, once it is there. */

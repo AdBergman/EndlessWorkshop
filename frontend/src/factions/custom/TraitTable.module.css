@@ -138,11 +138,17 @@
     content: attr(data-label) ": ";
   }
 
-  .table td[data-label] p {
+  /* The colour stays beside its name. */
+  .factions p {
+    display: inline-block;
+    margin: 0 4px;
+  }
+
+  .not p {
     display: inline;
   }
 
-  .table td[data-label] p + p::before {
+  .not p + p::before {
     content: " · ";
   }
 
