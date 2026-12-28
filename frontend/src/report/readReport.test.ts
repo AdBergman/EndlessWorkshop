@@ -11,7 +11,7 @@ function read(file: unknown): Report {
   return reading.report;
 }
 
-const namesIn = ({ empires }: Report, you = 0, factions = info.majorFactions) => [...nameEmpires(empires, factions, you).values()].map(inWords);
+const namesIn = (report: Report, you = 0, factions = info.majorFactions) => [...nameEmpires(report, factions, you).values()].map(inWords);
 
 describe("reading the file of a game", () => {
   it("reads what a whole one says", () => {
@@ -25,8 +25,6 @@ describe("reading the file of a game", () => {
       wonBy: "VictoryPath",
       waysToWin: ["GrottoesEmptied", "TurnLimit"],
       topScore: 2,
-      hasTechnologies: true,
-      hasCities: true,
       missing: [],
     });
     expect(report.empires.map((empire) => atTheEnd(empire, "score"))).toEqual([1500, 100, 5000, 500]);
@@ -59,7 +57,7 @@ describe("reading the file of a game", () => {
   ])("keeps the other parts when one is missing or has a wrong shape: %s %j", (part, value, missing) => {
     const report = read({ ...inventedReport, [part]: value });
     expect(report.missing).toEqual([missing]);
-    expect([report.empires.length > 0, report.hasTechnologies, report.hasCities]).toEqual([
+    expect([report.empires.length > 0, report.researched.length > 0, report.cities.length > 0]).toEqual([
       part !== "allStats",
       part !== "techOrder",
       part !== "cityBreakdown",
@@ -73,7 +71,7 @@ describe("reading the file of a game", () => {
       techOrder: { entries: [...techOrder.entries, { ...techOrder.entries[0], turn: "3" }] },
       cityBreakdown: { cities: [...cityBreakdown.cities, "Oddhaven"] },
     });
-    expect(report.missing).toEqual(["2 of 6 empires", "the difficulty", "the size of the map", "the speed", "1 of 4 technologies", "1 of 3 Cities"]);
+    expect(report.missing).toEqual(["2 of 6 empires", "the difficulty", "the size of the map", "the speed", "1 of 7 technologies", "1 of 3 Cities"]);
     expect(report.empires).toHaveLength(4);
     // Or the old tabs would count a thousand million empires.
     expect(report.forOldTabs.allStats.empireCount).toBe(4);

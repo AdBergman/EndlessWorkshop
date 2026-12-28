@@ -1,4 +1,6 @@
-import type { AllStats, AllStatsEmpire, EndGameExport, TechOrderEntry } from "@/types/endGameReport";
+import type { AllStats, AllStatsEmpire, EndGameExport } from "@/types/endGameReport";
+import { cityIn, type City } from "./city";
+import { countIn, indexIn, numberIn, readAll, valuesOf, wordIn, type List, type Values } from "./values";
 
 /** What the file of a player says. Null: it does not say, which is never the same as 0. */
 export interface Report {
@@ -18,14 +20,24 @@ export interface Report {
   topScore: number | null;
   /** Empty: the file has no numbers of the empires. */
   empires: Empire[];
-  hasTechnologies: boolean;
-  hasCities: boolean;
+  /** In the order in which they were researched. */
+  researched: Researched[];
+  cities: City[];
   /** In words: "the Cities", "2 of 302 technologies". */
   missing: string[];
   /** The whole file, to read it again after a reload. */
   raw: unknown;
-  /** What the tabs that are not rebuilt yet read. It goes with the last of them. */
+  /** What the tab reads that is not rebuilt yet: only the numbers of the empires. It goes with that tab. */
   forOldTabs: EndGameExport;
+}
+
+/** What an empire has researched, and when. */
+export interface Researched {
+  empire: number;
+  turn: number;
+  key: string;
+  /** In the language of the player's game. */
+  name: string | null;
 }
 
 export interface Empire {
@@ -80,8 +92,8 @@ export function reportIn(raw: unknown): Report | undefined {
   const cities = valuesOf(root.cityBreakdown);
 
   const readEmpires = readAll(stats.empires, empireIn);
-  const readTechnologies = readAll(order.entries, technologyIn);
-  const readCities = readAll(cities.cities, (city) => (indexIn(city.empireIndex) === null ? undefined : city));
+  const readTechnologies = readAll(order.entries, researchedIn);
+  const readCities = readAll(cities.cities, cityIn);
   if ([readEmpires, readTechnologies, readCities].every(({ found }) => found.length === 0)) return undefined;
 
   const { empires, silent } = withoutSilent(readEmpires.found.map(({ empire }) => empire));
@@ -104,8 +116,8 @@ export function reportIn(raw: unknown): Report | undefined {
     waysToWin: waysIn(victory.victoryConditionsEnabled),
     topScore: indexIn(stats.topScoreEmpire),
     empires,
-    hasTechnologies: readTechnologies.found.length > 0,
-    hasCities: readCities.found.length > 0,
+    researched: readTechnologies.found.toSorted((one, other) => one.turn - other.turn),
+    cities: readCities.found,
     missing: [
       ...missingOf(readEmpires, "empires", "the numbers of the empires"),
       ...(hasNumbers
@@ -124,29 +136,11 @@ export function reportIn(raw: unknown): Report | undefined {
     forOldTabs: {
       meta: { version: version ?? "", generatedAtUtc: written ?? "", gameId: gameId ?? "" },
       allStats: { ...stats, empires: readEmpires.found.map(({ old }) => old), empireCount: countOfEmpires(empires) } as unknown as AllStats,
-      techOrder: {
-        empireCount: Math.max(countOfEmpires(empires), ...readTechnologies.found.map(({ empireIndex }) => empireIndex + 1)),
-        entryCount: readTechnologies.found.length,
-        entries: readTechnologies.found,
-      },
-      cityBreakdown: { cityCount: readCities.found.length, cities: readCities.found },
+      techOrder: { empireCount: 0, entryCount: 0, entries: [] },
+      cityBreakdown: { cityCount: 0, cities: [] },
     },
   };
 }
-
-type Values = Record<string, unknown>;
-
-const valuesOf = (value: unknown): Values =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Values) : {};
-
-const wordIn = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
-
-const numberIn = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
-
-const countIn = (value: unknown): number | null => (Number.isInteger(value) && Number(value) >= 0 ? Number(value) : null);
-
-/** The number of an empire. A game has at most a handful, and a spoiled number must not make a table of a million rows. */
-const indexIn = (value: unknown): number | null => (Number(countIn(value)) < 100 ? countIn(value) : null);
 
 /** The mod writes more digits after the second than every browser reads. */
 function dateIn(written: string): Date | null {
@@ -160,17 +154,6 @@ function waysIn(value: unknown): string[] | null {
     ?.split(";")
     .map((pair) => pair.split(":").map((word) => word.trim()));
   return pairs?.filter(([way, isOn]) => way && isOn?.toLowerCase() === "true").map(([way]) => way) ?? null;
-}
-
-interface List<T> {
-  found: T[];
-  /** With those that cannot be read. */
-  all: number;
-}
-
-function readAll<T>(list: unknown, read: (one: Values) => T | undefined): List<T> {
-  const all: unknown[] = Array.isArray(list) ? list : [];
-  return { found: all.map((one) => read(valuesOf(one))).filter((one) => one !== undefined), all: all.length };
 }
 
 function missingOf({ found, all }: List<unknown>, name: string, everything: string): string[] {
@@ -212,14 +195,14 @@ function withoutSilent(empires: Empire[]): { empires: Empire[]; silent: Measure[
   return { empires: empires.map((empire) => ({ ...empire, turns: empire.turns.map((turn) => ({ ...turn, ...nothing })) })), silent };
 }
 
-function technologyIn(values: Values): TechOrderEntry | undefined {
-  const empireIndex = indexIn(values.empireIndex);
+function researchedIn(values: Values): Researched | undefined {
+  const empire = indexIn(values.empireIndex);
   const turn = countIn(values.turn);
-  const technologyDefinitionName = wordIn(values.technologyDefinitionName);
-  if (empireIndex === null || turn === null || !technologyDefinitionName) return undefined;
+  const key = wordIn(values.technologyDefinitionName);
+  if (empire === null || turn === null || !key) return undefined;
   const name = wordIn(values.technologyDisplayName);
   // "%Technology_05Title" is the place of a name in the game, not a name.
-  return { empireIndex, turn, technologyDefinitionName, technologyDisplayName: name?.startsWith("%") ? undefined : (name ?? undefined) };
+  return { empire, turn, key, name: name?.startsWith("%") ? null : name };
 }
 
 const countOfEmpires = (empires: Empire[]) => Math.max(0, ...empires.map(({ index }) => index + 1));

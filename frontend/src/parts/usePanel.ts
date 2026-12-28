@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useAddress } from "@/app/useAddress";
+import { useAddress, type OpenedAt } from "@/app/useAddress";
 import { enterInspector } from "./enterInspector";
 import { useMedia } from "./useMedia";
 
@@ -8,13 +8,14 @@ interface Row {
 }
 
 /**
- * The panel with the details of one row. What is opened stands in the address. In a wide window the panel stands beside the
+ * The panel with the details of one row. What is opened stands in the address, or where it is told. In a wide window the panel stands beside the
  * table and shows the first row until one is opened; in a narrow one it covers the page.
  * @param rows everything that can be opened. Undefined while it is on the way
  * @param first false: the panel stays closed until a row is opened
  */
-export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Thing | undefined | false) {
-  const { params, go, adjust, back, stepState } = useAddress();
+export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Thing | undefined | false, openedAt?: OpenedAt) {
+  const address = useAddress();
+  const { params, go, adjust, back, stepState } = openedAt ?? address;
   // Too narrow for the panel beside the table. The same width as in TablePage.module.css.
   const covering = useMedia("(max-width: 1220px)");
   const [isWanted, setWanted] = useState(first !== false);

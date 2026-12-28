@@ -78,11 +78,15 @@ export const inventedReport = {
   },
   techOrder: {
     empireCount: 4,
-    entryCount: 3,
+    entryCount: 6,
+    // Two are in today's game, under other names there. One is known by the name that it had. Nobody knows the mill.
     entries: [
-      technology(0, 1, "Technology_Zyxrope", "Knotlore"),
-      technology(2, 1, "Technology_Zyxlamp", "Lamplore"),
       technology(0, 3, "Technology_Zyxmill", "%Technology_ZyxmillTitle"),
+      technology(0, 1, "Tech_Rope", "Knotlore"),
+      technology(0, 3, "Tech_Lens", "Glasslore"),
+      technology(2, 4, "Technology_Zyxlamp", "Lamplore"),
+      technology(2, 1, "Tech_Rope", "Knotlore"),
+      technology(3, 2, "Tech_Rope", "Knotlore"),
     ],
   },
   cityBreakdown: { cityCount: 2, cities: [city(0, "Oddhaven"), city(2, "Wrenmoor")] },

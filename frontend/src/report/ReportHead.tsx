@@ -33,7 +33,7 @@ export function ReportHead({ loaded, names, isNew, isChoosing, onChoose }: Repor
     mapSize && `${mapSize} map`,
     speed && `${speed} speed`,
     // Without the numbers of the empires there is nothing else to tell two reports apart.
-    names.size === 0 && (writtenAt ? `Game of ${writtenAt.toLocaleDateString("en-GB", { dateStyle: "long" })}` : fileName),
+    report.empires.length === 0 && (writtenAt ? `Game of ${writtenAt.toLocaleDateString("en-GB", { dateStyle: "long" })}` : fileName),
   ].filter(Boolean);
   return (
     <>
