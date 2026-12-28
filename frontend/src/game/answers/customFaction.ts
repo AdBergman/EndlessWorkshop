@@ -94,9 +94,14 @@ export const customFaction: CustomFactionAnswer = {
       "opens": [ ],
       "closes": [
         {
-          "kind": "district",
-          "key": "District_Post",
-          "name": "Lamp Post"
+          "thing": {
+            "kind": "district",
+            "key": "District_Post",
+            "name": "Lamp Post"
+          },
+          "effects": [ ],
+          "unless": [ ],
+          "instead": [ ]
         }
       ]
     }

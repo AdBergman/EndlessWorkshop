@@ -70,7 +70,7 @@ final class RelationReader {
             """;
 
     /** An action that has to be unlocked is named by the title that the player sees. CROSS: the few gifts first, and then their actions. */
-    private static final String ACTIONS = """
+    static final String ACTIONS = """
             SELECT DISTINCT gives.path AS by, action.from_path AS of
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect, json_each(effect.value, '$.names') name
             CROSS JOIN edges action ON action.proof = 'proven' AND action.from_category = 'ActionTypeUIMappers'

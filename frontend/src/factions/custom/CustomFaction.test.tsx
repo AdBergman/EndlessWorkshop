@@ -411,6 +411,24 @@ describe("a faction of one's own", () => {
     expect(row("Brings")).toBe("Stare, so you cannot buy Borrowed Stare.");
   });
 
+  it("says what a player goes without, where the name alone does not", async () => {
+    const barter = trait("Heavy Boots").trait.ref;
+    const thing = (kind: Ref["kind"], name: string): Ref => ({ kind, key: name, name });
+    const plain = { effects: [], unless: [], instead: [] };
+    answer.affinities[2].closes.push(
+      { ...plain, thing: thing("improvement", "Rope Loft"), unless: [barter] },
+      { ...plain, thing: thing("eraEffect", "Long Evenings"), era: 3, effects: [{ text: [{ text: "+1 Lamp" }] }, { text: [{ text: "+2 Songs" }] }] },
+      { ...plain, thing: thing("treaty", "Cold Porridge"), instead: [{ treaty: thing("treaty", "Loud Bell"), words: "Only if somebody listens." }] },
+    );
+    await openAt(`${listed}&affinity=Faction_Reed`);
+    const closes = within(page().getByRole("region", { name: "Your affinity" })).getByText("Closes", { selector: "dt" }).nextElementSibling!;
+    expect([...closes.children].map(wordsOf)).toEqual([
+      "Buildings 2: Lamp PostRope Loft, unless you take Heavy Boots",
+      "Era effects 1: Long Evenings, Era 3: +1 Lamp, +2 Songs",
+      "Treaties 1: Cold Porridge. That leaves Loud Bell. Only if somebody listens.",
+    ]);
+  });
+
   it("says what its affinity promises and only a trait does", async () => {
     const boots = trait("Heavy Boots").trait.ref;
     answer.affinities[2].remark = [{ text: "The free shoes come from " }, { text: boots.name, link: boots }, { text: "." }];
