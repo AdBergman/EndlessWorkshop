@@ -20,19 +20,12 @@
 }
 
 @media (max-width: 850px) {
-  .tabs a {
-    padding: 11px 9px;
-  }
-}
-
-@media (max-width: 600px) {
   .tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    gap: 18px;
     width: 100%;
   }
 
   .tabs a {
-    padding: 9px 5px;
+    padding: 11px 0;
   }
 }

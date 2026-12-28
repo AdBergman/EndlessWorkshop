@@ -7,7 +7,10 @@ interface InspectorProps {
   shownKey: string;
   /** Covers the page in a narrow window, and stands beside the table in a wide one. */
   covering: boolean;
-  /** The button that opens the panel. It gets the focus after closing when nothing else opened the panel. */
+  /**
+   * The button that opens the panel. It gets the focus after closing when nothing else opened the panel. Without the
+   * button, after following a link in a narrow window, the row in the table gets it.
+   */
   openButton: RefObject<HTMLButtonElement | null>;
   /** Undefined when there is nothing to go back to. */
   onBack?: () => void;
@@ -34,7 +37,8 @@ export function Inspector(props: InspectorProps) {
   }, [shownKey]);
 
   useLayoutEffect(() => {
-    const [thisDialog, thisPanel, fallback] = [dialog.current, panel.current, openButton.current];
+    const [thisDialog, thisPanel] = [dialog.current, panel.current];
+    const fallback = openButton.current ?? document.querySelector<HTMLElement>("tr[aria-current] button");
     if (thisDialog) {
       thisDialog.showModal();
       closeButton.current?.focus({ preventScroll: true });
@@ -86,7 +90,8 @@ export function Inspector(props: InspectorProps) {
       ref={dialog}
       aria-label={label}
       className={styles.cover}
-      onClose={onClose}
+      // Not when the panel itself is taken away or put back: only when the reader closed it.
+      onClose={() => dialog.current?.open === false && onClose()}
       // The panel fills the dialog, so a click on the dialog itself is a click beside it.
       onClick={(event) => event.target === dialog.current && onClose()}
     >

@@ -101,29 +101,50 @@
 @media (max-width: 850px) {
   .page {
     height: auto;
+    min-height: calc(100dvh - var(--header-height));
   }
 
-  .head,
-  .actions {
-    gap: 6px;
+  .head {
+    margin: 0 0 8px;
   }
 
-  .actions {
+  .more select {
+    flex: 1 0 46%;
+  }
+
+  .more label {
+    display: flex;
+    flex: 1 0 40%;
+    align-items: center;
     justify-content: space-between;
-    width: 100%;
+  }
+
+  .chosen {
+    padding-bottom: 8px;
+  }
+
+  .chosen button {
+    min-height: 36px;
   }
 
   .count {
-    margin-left: 0;
+    min-width: 0;
+    margin: 0;
     text-align: left;
   }
-}
 
-@media (max-width: 650px) {
-  .more label {
+  /* At the lower edge of the window, over the rows. */
+  .ticked {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: 46%;
+    gap: 10px;
+    margin: 8px calc(-1 * var(--pad)) 0;
+    padding: 10px var(--pad);
+    border-top: 1px solid #ae996448;
+    background: #0b131e;
+    font-size: 14px;
   }
 }

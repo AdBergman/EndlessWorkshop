@@ -58,3 +58,9 @@
 .cover::backdrop {
   background: #0008;
 }
+
+@media (max-width: 850px) {
+  .cover .inspector {
+    max-height: 92dvh;
+  }
+}

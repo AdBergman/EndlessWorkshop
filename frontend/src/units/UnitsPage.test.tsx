@@ -1,4 +1,5 @@
 import { act, render, screen, within } from "@testing-library/react";
+import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { units as backendAnswer } from "@/game/answers/units";
@@ -56,9 +57,20 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function openAt(address: string) {
   const router = createMemoryRouter([{ path: "/units", element: <UnitsPage /> }], { initialEntries: [address] });
-  await act(async () => render(<RouterProvider router={router} />));
+  // As the site itself: it builds everything twice while developing.
+  await act(async () =>
+    render(
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>,
+    ),
+  );
   return router;
 }
+
+/** Every window is narrow, and as small as a phone. */
+const onPhone = () =>
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
 
 const click = (target: Element) => act(async () => userEvent.click(target));
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
@@ -203,7 +215,7 @@ describe("the units page", () => {
   });
 
   it("covers the page with the panel in a narrow window", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    onPhone();
     const router = await openAt("/units");
     await click(button("Heron"));
     const panel = within(screen.getByRole("dialog", { name: "Unit inspector" }));
@@ -211,6 +223,41 @@ describe("the units page", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(router.state.location.search).toBe("");
     expect(button("Heron")).toHaveFocus();
+  });
+
+  it("keeps the panel of a link open in a narrow window, and leads back to its row", async () => {
+    onPhone();
+    const router = await openAt("/units?open=Unit_Heron");
+    const panel = within(screen.getByRole("dialog", { name: "Unit inspector" }));
+    expect(router.state.location.search).toBe("?open=Unit_Heron");
+    await click(panel.getByRole("button", { name: "Close inspector" }));
+    expect(router.state.location.search).toBe("");
+    expect(button("Heron")).toHaveFocus();
+  });
+
+  it("folds the filters on a phone, and takes one away with one press", async () => {
+    onPhone();
+    const router = await openAt("/units?faction=Faction_Lantern&era=5&health=10");
+    expect(screen.queryByLabelText("Faction")).not.toBeInTheDocument();
+    await click(button("Remove the filter By Era 5"));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&health=10");
+    await click(button("Remove the filter Health ≥ 10"));
+    await click(button("Filters (1)"));
+    expect(screen.getByLabelText("Faction")).toHaveDisplayValue("Lantern Guild");
+    expect(shownUnits()).toHaveLength(3);
+  });
+
+  it("offers the comparison on a phone as soon as something is ticked", async () => {
+    onPhone();
+    const router = await openAt("/units");
+    expect(screen.queryByRole("region", { name: "Comparison" })).not.toBeInTheDocument();
+    await click(screen.getByRole("checkbox", { name: /^Compare Heron/ }));
+    const bar = within(screen.getByRole("region", { name: "Comparison" }));
+    expect(bar.getByText("1 ticked:")).toBeInTheDocument();
+    expect(bar.getByRole("button", { name: "Compare" })).toBeDisabled();
+    await click(screen.getByRole("checkbox", { name: "Compare Beacon Lantern Guild" }));
+    await click(bar.getByRole("button", { name: "Compare" }));
+    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon");
   });
 
   it("tells what the class does, once, and a price that is a rule", async () => {

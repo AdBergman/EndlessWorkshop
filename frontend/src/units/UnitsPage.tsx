@@ -13,7 +13,7 @@ import { Inspector } from "@/parts/Inspector";
 import { sorted } from "@/parts/sorted";
 import { Tabs } from "@/parts/Tabs";
 import { useKept } from "@/parts/useKept";
-import { useMedia } from "@/parts/useMedia";
+import { phone, useMedia } from "@/parts/useMedia";
 import { unitColumns, type RosterTab } from "./columns";
 import { EvolutionPaths } from "./EvolutionPaths";
 import { withPaths } from "./paths";
@@ -51,6 +51,7 @@ function Units({ compact, setCompact }: UnitsProps) {
   const { params, addressWith, go, adjust, back, stepState } = useAddress();
   // Too narrow for the panel beside the table. The same width as in UnitsPage.module.css.
   const narrow = useMedia("(max-width: 1220px)");
+  const onPhone = useMedia(phone);
   const [panelWanted, setPanelWanted] = useState(true);
   const inspectorButton = useRef<HTMLButtonElement>(null);
   const [pickedKeys, setPickedKeys] = useKept<string[]>("units.compared", []);
@@ -88,11 +89,7 @@ function Units({ compact, setCompact }: UnitsProps) {
     setPanelWanted(false);
     if (openKey) go({ open: null });
   };
-  const togglePanel = () => {
-    if (panelOpen) return closePanel();
-    setPanelWanted(true);
-    if (narrow && firstShown) onOpen(firstShown.ref);
-  };
+  const compare = () => go({ compare: picked.join(",") });
   const showSharing = (ref: Ref) =>
     go({
       ...noFilters,
@@ -115,33 +112,39 @@ function Units({ compact, setCompact }: UnitsProps) {
         <Tabs
           label="Views of the units"
           tabs={tabs.map((one) => ({
-            name: one.name,
+            name: onPhone ? one.short : one.name,
             address: addressWith({ view: one.id === "combat" ? null : one.id }),
             current: one === tab,
           }))}
         />
-        <div className={styles.actions}>
-          <button ref={inspectorButton} aria-pressed={panelOpen} onClick={togglePanel}>
-            Inspector
-          </button>
-          <label className="muted">
-            <input type="checkbox" checked={compact} onChange={() => setCompact(!compact)} /> Compact
-          </label>
-          <button
-            className="main-action"
-            disabled={picked.length < 2}
-            onClick={() => go({ compare: picked.join(",") })}
-          >
-            Compare ({picked.length})
-          </button>
-        </div>
+        {!onPhone && (
+          <div className={styles.actions}>
+            {!narrow && (
+              <button
+                ref={inspectorButton}
+                aria-pressed={panelOpen}
+                onClick={() => (panelOpen ? closePanel() : setPanelWanted(true))}
+              >
+                Inspector
+              </button>
+            )}
+            <label className="muted">
+              <input type="checkbox" checked={compact} onChange={() => setCompact(!compact)} /> Compact
+            </label>
+            <button className="main-action" disabled={picked.length < 2} onClick={compare}>
+              Compare ({picked.length})
+            </button>
+          </div>
+        )}
       </div>
       {tab.id !== "paths" && <UnitFilters units={units} found={answer && rows} />}
-      <Chosen
-        units={units.filter((unit) => picked.includes(unit.ref.key))}
-        onRemove={(unit) => onPick(unit)?.()}
-        onClear={() => setPickedKeys([])}
-      />
+      {!onPhone && (
+        <Chosen
+          units={units.filter((unit) => picked.includes(unit.ref.key))}
+          onRemove={(unit) => onPick(unit)?.()}
+          onClear={() => setPickedKeys([])}
+        />
+      )}
       <div className={`${styles.workspace} ${panelOpen ? styles.withPanel : ""}`}>
         {tab.id === "paths" ? (
           <EvolutionPaths
@@ -202,17 +205,26 @@ function Units({ compact, setCompact }: UnitsProps) {
           </Inspector>
         )}
       </div>
-      <small>Select up to four units to compare. Open a name for details.</small>
+      {!onPhone && <small>Select up to four units to compare. Open a name for details.</small>}
+      {onPhone && picked.length > 0 && (
+        <section className={styles.ticked} aria-label="Comparison">
+          <span aria-live="polite">{picked.length} ticked:</span>
+          <button className="main-action" disabled={picked.length < 2} onClick={compare}>
+            Compare
+          </button>
+          <button onClick={() => setPickedKeys([])}>Clear</button>
+        </section>
+      )}
       <UnitComparison units={units} criticalDamagePercent={criticalDamagePercent} />
     </div>
   );
 }
 
-const tabs: { id: RosterTab | "paths"; name: string }[] = [
-  { id: "combat", name: "Combat" },
-  { id: "recruitment", name: "Recruitment" },
-  { id: "abilities", name: "Abilities" },
-  { id: "paths", name: "Specialization Tree" },
+const tabs: { id: RosterTab | "paths"; name: string; short: string }[] = [
+  { id: "combat", name: "Combat", short: "Combat" },
+  { id: "recruitment", name: "Recruitment", short: "Recruitment" },
+  { id: "abilities", name: "Abilities", short: "Abilities" },
+  { id: "paths", name: "Specialization Tree", short: "Tree" },
 ];
 
 /** `health` is upwards, `-health` is downwards. */

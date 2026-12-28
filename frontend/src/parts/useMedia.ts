@@ -1,6 +1,9 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-/** Whether the window is like that at the moment: `useMedia("(max-width: 850px)")`. */
+/** Windows in which a table is laid out as blocks. The same width stands in the CSS modules. */
+export const phone = "(max-width: 850px)";
+
+/** Whether the window is like that at the moment: `useMedia(phone)`. */
 export function useMedia(query: string): boolean {
   const subscribe = useCallback(
     (onChange: () => void) => {

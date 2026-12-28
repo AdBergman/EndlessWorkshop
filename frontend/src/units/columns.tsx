@@ -14,6 +14,7 @@ export type RosterTab = "combat" | "recruitment" | "abilities";
 const faction: Column<PathUnit> = {
   id: "faction",
   title: "Faction",
+  place: "top",
   wraps: 120,
   sortValue: (unit) => unit.faction?.name,
   cell: (unit) =>
@@ -41,7 +42,13 @@ const step: Column<PathUnit> = {
   cell: (unit) => unit.tier || "Base",
 };
 
-const era: Column<PathUnit> = { id: "era", title: "Era", sortValue: eraOf, cell: (unit) => <ShortEra unit={unit} /> };
+const era: Column<PathUnit> = {
+  id: "era",
+  title: "Era",
+  place: "value",
+  sortValue: eraOf,
+  cell: (unit) => <ShortEra unit={unit} />,
+};
 
 /** The game file says nothing about the fight of some units. */
 const unlessKnown = (words: string) => (unit: Unit) => (unit.combat ? undefined : words);
@@ -66,7 +73,10 @@ const damageColumn = fight("damage", "Damage", (combat) => combat.damageMin + co
 
 const move = fight("move", "Move", (combat) => combat.movement);
 
-const combat: Column<PathUnit>[] = [
+/** How wide each value has to be on a phone of 360 pixels. A wider one gives them more in the same proportion. */
+const shares: Record<string, number> = { era: 47, health: 40, damage: 61, defense: 49, critical: 45, range: 37, move: 29 };
+
+const combat = [
   era,
   ...[
     fight("health", "Health", (combat) => combat.health),
@@ -74,18 +84,32 @@ const combat: Column<PathUnit>[] = [
     fight("defense", "Defense", (combat) => combat.defense),
     fight("critical", "Critical", (combat) => combat.criticalChance, (combat) => <Critical combat={combat} />),
   ].map((column) => ({ ...column, unknown: unlessKnown("Fight values not known") })),
-  { id: "range", title: "Range", numeric: true, sortValue: (unit) => unit.range, cell: (unit) => unit.range },
+  {
+    id: "range",
+    title: "Range",
+    numeric: true,
+    sortValue: (unit) => unit.range,
+    cell: (unit) => unit.range,
+  } satisfies Column<PathUnit>,
   move,
-];
+].map((column): Column<PathUnit> => ({ ...column, place: "value", share: shares[column.id] }));
 
 const recruitment = (chosenEra: number | undefined): Column<PathUnit>[] => [
-  era,
+  { ...era, share: 1.4 },
   // Prices in different currencies have no order.
-  { id: "price", title: "Price", wraps: 170, cell: (unit) => <Price unit={unit} era={chosenEra} /> },
+  {
+    id: "price",
+    title: "Price",
+    wraps: 170,
+    place: "value",
+    share: 5,
+    cell: (unit) => <Price unit={unit} era={chosenEra} />,
+  },
   {
     id: "source",
     title: "How to get it",
     wraps: 110,
+    place: "text",
     sortValue: (unit) => firstSourceInWords(unit) || null,
     cell: (unit) => {
       const more = sourcesOf(unit).length - 1;
@@ -108,6 +132,7 @@ const recruitment = (chosenEra: number | undefined): Column<PathUnit>[] => [
     id: "upkeep",
     title: "Upkeep",
     numeric: true,
+    place: "value",
     sortValue: (unit) => unit.upkeep,
     cell: (unit) => unit.upkeep,
     unknown: (unit) => (unit.upkeep === null ? "Not known" : undefined),
@@ -122,11 +147,13 @@ function firstSourceInWords(unit: Unit): string {
 }
 
 const abilities = (known: Map<string, Ability>): Column<PathUnit>[] => [
-  era,
+  { ...era, share: 1.4 },
   {
     id: "abilities",
     title: "Abilities",
     wraps: 200,
+    place: "value",
+    share: 6,
     cell: (unit) =>
       unit.abilities
         .filter((ability) => !known.get(ability.key)?.ofClass)

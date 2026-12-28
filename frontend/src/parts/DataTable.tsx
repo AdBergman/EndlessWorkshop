@@ -10,6 +10,13 @@ export interface Column<Row> {
   wraps?: number;
   /** It is left out where the table is narrower than this. It still sorts. */
   leavesBelow?: number;
+  /**
+   * Where it stands on a phone. There a row is no line of columns but a small block: the first column and those at the
+   * "top", under them the "values" side by side, under them the "text". Without a place it is left out.
+   */
+  place?: "top" | "value" | "text";
+  /** How much of the line of values it takes, against the others. */
+  share?: number;
   /** What to sort by; undefined and null are not known or do not apply. Without it the column cannot be sorted. */
   sortValue?: (row: Row) => string | number | null | undefined;
   cell: (row: Row) => ReactNode;
@@ -50,23 +57,27 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     openRow.current?.scrollIntoView?.({ block: "nearest" });
   }, []);
 
+  const allShares = columns.reduce((sum, column) => sum + shareOf(column), 0);
+  // The roles are written out because a table that is laid out as blocks loses its own.
   return (
     <div ref={box} className={`${styles.box} ${compact ? styles.compact : ""}`}>
-      <table aria-label={label}>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <Heading key={column.id} column={column} sorting={sorting} onSort={onSort} />
+      <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
+        <thead role="rowgroup">
+          <tr role="row">
+            {columns.map((column, index) => (
+              <Heading key={column.id} first={index === 0} column={column} sorting={sorting} onSort={onSort} />
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map((row) => {
             const key = rowKey(row);
             const isOpen = key === openKey;
             return (
               <tr
                 key={key}
+                role="row"
+                aria-current={isOpen || undefined}
                 ref={isOpen ? openRow : undefined}
                 className={isOpen ? styles.open : pickedKeys.includes(key) ? styles.picked : undefined}
               >
@@ -75,8 +86,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     key={column.id}
                     first={index === 0}
                     colSpan={span}
-                    className={classOf(column, unknown !== undefined, span)}
-                    style={{ minWidth: column.wraps }}
+                    className={classOf(column, index === 0, unknown !== undefined, span)}
+                    style={styleOf(column)}
+                    data-title={column.title}
                   >
                     {unknown ? <span className="muted">{unknown}</span> : column.cell(row)}
                   </Cell>
@@ -118,10 +130,19 @@ function cellsOf<Row>(columns: Column<Row>[], row: Row) {
   return cells;
 }
 
-function classOf<Row>({ numeric, wraps }: Column<Row>, isUnknown: boolean, span: number): string {
-  const classes = [span > 1 ? styles.shared : numeric && styles.numeric, isUnknown && styles.unknown, wraps && styles.wraps];
+function classOf<Row>({ numeric, wraps, place }: Column<Row>, first: boolean, isUnknown = false, span = 1): string {
+  const classes = [
+    first ? styles.first : styles[place ?? "wide"],
+    span > 1 ? styles.shared : numeric && styles.numeric,
+    isUnknown && styles.unknown,
+    wraps && styles.wraps,
+  ];
   return classes.filter(Boolean).join(" ");
 }
+
+const shareOf = <Row,>({ place, share = 1 }: Column<Row>) => (place === "value" ? share : 0);
+
+const styleOf = <Row,>(column: Column<Row>) => ({ minWidth: column.wraps, "--share": shareOf(column) }) as CSSProperties;
 
 interface CellProps {
   /** The first cell names its row, for a reader who hears the table. */
@@ -129,26 +150,30 @@ interface CellProps {
   colSpan?: number;
   className?: string;
   style?: CSSProperties;
+  /** Its heading, for a phone where it does not stand under it. */
+  "data-title"?: string;
   children: ReactNode;
 }
 
-export function Cell({ first, ...rest }: CellProps) {
-  return first ? <th scope="row" {...rest} /> : <td {...rest} />;
+export function Cell({ first, colSpan, ...rest }: CellProps) {
+  if (first) return <th role="rowheader" scope="row" {...rest} />;
+  return <td role="cell" colSpan={colSpan} aria-colspan={colSpan === 1 ? undefined : colSpan} {...rest} />;
 }
 
 interface HeadingProps<Row> {
+  first: boolean;
   column: Column<Row>;
   sorting?: Sorting;
   onSort: (column: string) => void;
 }
 
-function Heading<Row>({ column, sorting, onSort }: HeadingProps<Row>) {
-  const className = column.numeric && styles.numeric;
-  if (!column.sortValue) return <th className={className}>{column.title}</th>;
+function Heading<Row>({ first, column, sorting, onSort }: HeadingProps<Row>) {
+  const place = { role: "columnheader", className: classOf(column, first), style: styleOf(column) };
+  if (!column.sortValue) return <th {...place}>{column.title}</th>;
   // The arrow of the others shows where a click leads, while somebody points at them.
   const down = sorting?.column === column.id ? sorting.down : undefined;
   return (
-    <th className={className} aria-sort={down === undefined ? undefined : down ? "descending" : "ascending"}>
+    <th {...place} aria-sort={down === undefined ? undefined : down ? "descending" : "ascending"}>
       <button onClick={() => onSort(column.id)}>
         {column.title} <span aria-hidden="true">{down ? "↓" : "↑"}</span>
       </button>
@@ -173,13 +198,16 @@ interface NameCellProps {
 export function NameCell({ name, of = "", icon, iconName = "", picked, onPick, onOpen }: NameCellProps) {
   return (
     <div className={styles.name}>
-      <input
-        type="checkbox"
-        aria-label={`Compare ${name} ${of}`.trim()}
-        checked={picked}
-        disabled={!onPick}
-        onChange={onPick}
-      />
+      {/* The label is what a finger can hit. */}
+      <label>
+        <input
+          type="checkbox"
+          aria-label={`Compare ${name} ${of}`.trim()}
+          checked={picked}
+          disabled={!onPick}
+          onChange={onPick}
+        />
+      </label>
       {icon && <img src={icon} alt={iconName} title={iconName} />}
       <button onClick={onOpen}>{name}</button>
     </div>
