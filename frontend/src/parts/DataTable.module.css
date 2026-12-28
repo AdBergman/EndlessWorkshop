@@ -193,7 +193,7 @@
   color: var(--head);
 }
 
-/* Rows of several lines: the values stand at the top of each. */
+/* Rows of several lines: the values stand at the top of each. A row can have another line over it. */
 .table:has(.text) tbody tr:not(.details, .group) > * {
   padding-block: 10px;
   line-height: 1.45;
@@ -201,7 +201,7 @@
 }
 
 .table:has(.text) tbody > tr:not(.details, .group) > * {
-  border-top: 1px solid var(--between);
+  border-top: 1px solid var(--line, var(--between));
 }
 
 /* Between groups. Beside an open row there is no line. */

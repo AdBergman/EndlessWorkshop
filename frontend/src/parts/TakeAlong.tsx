@@ -13,19 +13,23 @@ interface TakeAlongProps {
   table: string;
   /** With their titles. Without them the words are taken that stand in the table. */
   rows?: () => CsvValue[][];
+  /** Beside the parts of a page there is little room. */
+  isShort?: boolean;
 }
 
 /** For who makes mods or a spreadsheet: the keys, and the table as it stands now. */
-export function TakeAlong({ name, table, rows = () => rowsOf(table) }: TakeAlongProps) {
+export function TakeAlong({ name, table, rows = () => rowsOf(table), isShort }: TakeAlongProps) {
   const [shows, toggle] = useShowsKeys();
   return (
-    <div className={styles.take}>
+    <div className={isShort ? `${styles.take} ${styles.short}` : styles.take}>
       <Switch isOn={shows} onToggle={toggle}>
         Show keys
       </Switch>
-      <CopyButton text={() => withTabs(rows())}>Copy the table</CopyButton>
+      <CopyButton text={() => withTabs(rows())}>
+        Copy <span className={styles.more}>the table</span>
+      </CopyButton>
       <button className="link" onClick={() => saveAs(`${name}.csv`, toCsv(rows()))}>
-        Save as CSV
+        <span className={styles.more}>Save as</span> CSV
       </button>
     </div>
   );

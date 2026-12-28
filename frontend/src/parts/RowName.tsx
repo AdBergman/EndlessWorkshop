@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import { Icon } from "./Icon";
+import { Icon, type IconProps } from "./Icon";
 import { RowButton } from "./RowButton";
 import styles from "./RowName.module.css";
 
 interface RowNameProps {
   name: string;
-  /** Its picture in the game, in one colour. Undefined where the game has none. */
-  icon?: { src: string; color?: string };
-  /** Under the name: who else can have it. */
-  note?: ReactNode;
+  /** Its picture in the game. Undefined where the game has none. */
+  icon?: IconProps;
+  /** Under the name, such as who else can have it. Several stand under each other. */
+  note?: ReactNode | ReactNode[];
   onOpen: () => void;
 }
 
@@ -18,7 +18,7 @@ export const RowName = ({ name, icon, note, onOpen }: RowNameProps) => (
     {icon && <Icon {...icon} className={styles.icon} />}
     <div className={styles.name}>
       <RowButton onClick={onOpen}>{name}</RowButton>
-      {note && <small>{note}</small>}
+      {[note].flat().map((one, index) => one && <small key={index}>{one}</small>)}
     </div>
   </div>
 );

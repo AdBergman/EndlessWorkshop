@@ -2,15 +2,14 @@ import type { Building } from "@/game/cityTypes";
 import { useFactions, whoHas } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import type { Text } from "@/game/types";
-import styles from "./CityTable.module.css";
 
 /** What a faction has in the place of a building everybody else has: "Last Lords: +4 Dust instead of +4 Food". */
 export function Versions({ of, versions }: { of: Building; versions: Building[] }) {
   const factions = useFactions(versions);
   return versions.map((version) => (
-    <small key={version.ref.key} className={styles.version}>
+    <div key={version.ref.key} className="muted">
       {whoHas(version.onlyFor, factions)}: <Difference version={version} common={of} />
-    </small>
+    </div>
   ));
 }
 
@@ -34,7 +33,7 @@ const without = (lines: Text[], others: Text[]) => {
 const Lines = ({ lines }: { lines: Text[] }) =>
   lines.map((line, index) => (
     <span key={index}>
-      {index > 0 && " · "}
+      {index > 0 && ", "}
       <GameText text={line} />
     </span>
   ));

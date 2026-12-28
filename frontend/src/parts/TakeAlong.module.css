@@ -11,6 +11,17 @@
   }
 }
 
+/* What the short words leave out is still heard. */
+@media (max-width: 1600px) {
+  .short .more {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
 /* Whoever takes tables and keys along sits at a desk. Every opened row has its key here too. */
 @media (max-width: 640px) {
   .take {

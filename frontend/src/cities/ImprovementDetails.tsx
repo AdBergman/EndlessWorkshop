@@ -1,89 +1,83 @@
-import type { Player } from "@/game/buildings/forPlayer";
+import { use } from "react";
+import { isOfUse, type Player } from "@/game/buildings/forPlayer";
 import { Gives } from "@/game/buildings/Gives";
 import type { Building } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { whoHas } from "@/game/forWhom";
-import { Lore } from "@/game/Lore";
+import { GameText } from "@/game/GameText";
+import { yieldsIn } from "@/game/helpsWith";
+import { listed } from "@/game/listed";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
-import type { MajorFaction } from "@/game/types";
-import { OpenedList, OpenedSection } from "@/parts/Opened";
-import { BuildingHeading } from "./BuildingHeading";
-import { versionsOf } from "./cityList";
+import type { MajorFaction, YieldKind } from "@/game/types";
+import { Drawing, Facts, ForModders, NameAlone } from "@/parts/Opened";
+import { StandsAlone } from "@/parts/standsAlone";
+import { eraFactOf, forWhomOf, limitOf, needsOf } from "./buildingFacts";
 import { different } from "./districtRules";
-import { Difference } from "./Versions";
-import { WaysToUnlock } from "./WaysToUnlock";
-import styles from "./CityDetails.module.css";
+import { iconOf } from "./look";
+import { Versions } from "./Versions";
+import styles from "./details.module.css";
 
 interface ImprovementDetailsProps {
   improvement: Building;
   improvements: Building[];
   factions: MajorFaction[];
   player: Player;
+  helps?: YieldKind;
   plan?: OpenPlan;
-  /** Said when it is not in the table beside it. */
+  /** Its row is that of the common one, which says something else. */
+  isVersionOfRow: boolean;
   outsideFilters: boolean;
   onOpen: (building: Named) => void;
 }
 
+/** What an improvement is, under its row. What it gives stands in the row, so here is only what the row leaves out. */
 export function ImprovementDetails(props: ImprovementDetailsProps) {
-  const { improvement, improvements, factions, player, plan, outsideFilters, onOpen } = props;
-  const { ref, costs, effects, lore } = improvement;
+  const { improvement, improvements, factions, player, helps, plan, isVersionOfRow, outsideFilters, onOpen } = props;
+  const { ref, costs, effects, lore, onlyFor } = improvement;
+  const isAlone = use(StandsAlone);
   const common = improvements.find((other) => other.ref.key === improvement.standsFor?.key);
   const versions = improvements.filter((other) => other.standsFor?.key === ref.key);
   const goesWith = different(effects.flatMap((line) => line.districts)).filter(player.canHave);
+  const wasted = effects.filter((line) => !isOfUse(player, line.districts, yieldsIn(line)));
+  const link = (to: Named, words: string) => (
+    <button className="link" onClick={() => onOpen(to)}>
+      {words}
+    </button>
+  );
   return (
     <>
-      <BuildingHeading
-        entry={{ building: improvement, versions: versionsOf(improvement, improvements) }}
-        factions={factions}
-        faction={player.faction}
-      >
-        <p>{costs.length > 0 ? <Costs costs={costs} /> : "No price"}</p>
-      </BuildingHeading>
-      {outsideFilters && <small>Outside the current filters</small>}
-      <OpenedSection title="Gives">
-        <Gives building={improvement} player={player} />
-        {common && (
-          <p className={styles.difference}>
-            <OtherVersion building={common} words="In place of the common one" onOpen={onOpen} />:{" "}
-            <Difference version={improvement} common={common} />
+      <NameAlone name={ref.name} isOutside={outsideFilters} />
+      <Drawing {...iconOf(improvement, helps)} />
+      <div className={styles.does}>
+        {isVersionOfRow && <h3>{whoHas(onlyFor, factions)}</h3>}
+        {isAlone || isVersionOfRow ? (
+          <Gives building={improvement} player={player} />
+        ) : (
+          wasted.length > 0 && <Gives building={{ effects: wasted, givesUnits: [], onlyFor }} player={player} />
+        )}
+        {isAlone && <Versions of={improvement} versions={versions} />}
+        {lore && (
+          <p className={styles.lore}>
+            <GameText text={lore} />
           </p>
         )}
-        {versions.map((version) => (
-          <p key={version.ref.key} className={styles.difference}>
-            <OtherVersion building={version} words={whoHas(version.onlyFor, factions)} onOpen={onOpen} />:{" "}
-            <Difference version={version} common={improvement} />
-          </p>
-        ))}
-      </OpenedSection>
-      <WaysToUnlock building={improvement} faction={player.faction} plan={plan} />
-      {goesWith.length > 0 && (
-        <OpenedSection title="Goes with">
-          <OpenedList>
-            {goesWith.map((district) => (
-              <li key={district.key}>
-                <button className={styles.link} onClick={() => onOpen(district)}>
-                  {district.name}
-                </button>
-              </li>
-            ))}
-          </OpenedList>
-        </OpenedSection>
-      )}
-      <Lore text={lore} />
+      </div>
+      <div>
+        <Facts
+          facts={[
+            ["Price", costs.length > 0 ? <Costs costs={costs} /> : "None"],
+            needsOf({ building: improvement, faction: player.faction, plan }),
+            ...(isAlone ? [eraFactOf({ building: improvement }, player.faction)] : []),
+            forWhomOf(improvement, factions),
+            limitOf(improvement),
+            ["In place of", common && link(common.ref, "The common one")],
+            ["Another for", versions.length > 0 && listed(versions.map((version) => link(version.ref, whoHas(version.onlyFor, factions))))],
+            ["Goes with", goesWith.length > 0 && listed(goesWith.map((district) => link(district, district.name)))],
+          ]}
+        />
+        <ForModders thing={improvement} />
+      </div>
     </>
   );
 }
-
-interface OtherVersionProps {
-  building: Building;
-  words: string;
-  onOpen: (building: Named) => void;
-}
-
-const OtherVersion = ({ building, words, onOpen }: OtherVersionProps) => (
-  <button className={styles.link} onClick={() => onOpen(building.ref)}>
-    {words}
-  </button>
-);
