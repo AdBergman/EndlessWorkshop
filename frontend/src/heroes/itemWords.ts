@@ -24,6 +24,7 @@ export const severalOf = (type: ItemType) => typeWords[type].many;
 const rarityWords: Record<Item["rarity"], string> = { legendary: "Legendary", rare: "Rare", uncommon: "Uncommon", common: "Common" };
 /** The best first. */
 export const rarities = Object.keys(rarityWords) as Item["rarity"][];
+export const colorOf = (rarity: Item["rarity"]) => `var(--${rarity})`;
 export const rarityOf = ({ rarity }: Pick<Item, "rarity">) => rarityWords[rarity];
 
 type OtherNumber = Exclude<keyof HeroNumbers, HeroAttribute["number"]>;

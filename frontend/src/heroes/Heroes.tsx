@@ -1,26 +1,32 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { Emblem } from "@/game/Emblem";
-import { yieldsToChoose } from "@/game/helpsWith";
-import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import type { HeroesAnswer } from "@/game/heroTypes";
+import { NothingFound, type ListTab } from "@/game/NothingFound";
+import { ThingLink } from "@/game/ThingLink";
 import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { HowItWorks } from "@/parts/HowItWorks";
+import { Explained, Notes } from "@/parts/HowItWorks";
 import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
+import { TakeAlong } from "@/parts/TakeAlong";
+import { useLater } from "@/parts/useLater";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
-import { NothingFound, type ListTab } from "@/game/NothingFound";
+import { useShowsKeys } from "@/parts/useShowsKeys";
 import { heroColumns } from "./columns";
-import { HeroFilters } from "./HeroFilters";
-import { HeroDetails } from "./HeroDetails";
-import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
 import { EveryClass } from "./EveryClass";
+import styles from "./HeroDetails.module.css";
+import { HeroFilters } from "./HeroFilters";
+import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
 import { HowHeroesWork } from "./HowHeroesWork";
 import { NotListed } from "./NotListed";
 import { PanelLinks } from "./PanelLinks";
+import { heroRows } from "./taken";
+
+// What an open row says: most readers look at the list first.
+const loadDetails = () => import("./HeroDetails");
 
 interface HeroesProps {
   answer: HeroesAnswer;
@@ -36,70 +42,90 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const helps = helpsFrom(params);
   const opened = useOpened(isThere ? heroes : undefined);
   const { shown, gone } = opened;
+  const Details = useLater(loadDetails, isThere)?.HeroDetails;
   const onPhone = useMedia(phone);
+  const [hasKeys] = useShowsKeys();
 
   const sorting = sortingFrom(params.get("sort"));
-  const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => opened.open(key) });
-  const groups = groupsOf(sorted(inPageOrder(result.found, faction, helps), columns, sorting), faction);
+  // Who sorts all of them looks for the best of all, not of each faction.
+  const isOneList = sorting !== undefined && !faction;
+  const columns = heroColumns({
+    ...answer,
+    heroes,
+    faction,
+    isInItsGroup: (hero) => !isOneList && (faction ? hero.faction?.key === faction.key : hero.faction?.kind !== "minorFaction"),
+    foundIn: result.foundIn,
+    helps,
+    onByFaction: isOneList ? () => adjust({ sort: null }) : undefined,
+    hasKeys,
+    onOpen: ({ key }) => opened.open(key),
+  });
+  const inOrder = sorted(inPageOrder(result.found, faction, helps), columns, sorting);
+  const groups = groupsOf(inOrder, faction);
   const own = faction && groups[0];
+  const rows = isOneList ? inOrder : groups.flatMap((group) => group.heroes);
 
   return (
-    <>
-      <HeroFilters
-        answer={answer}
-        factions={factions}
-        result={isThere ? result : undefined}
-        own={own && { name: own.title, amount: own.heroes.length }}
-      />
-      <HowItWorks
-        sentence="At level 1, with their own gear"
-        title="How Heroes work"
-        beside={<HelpsWithButtons kinds={yieldsToChoose} chosen={helps} onChoose={(kind) => adjust({ helps: kind })} />}
-      >
-        {isThere && <HowHeroesWork {...answer} />}
-      </HowItWorks>
+    <HeroFilters
+      answer={answer}
+      heroes={heroes}
+      factions={factions}
+      faction={faction}
+      result={isThere ? result : undefined}
+      tabs={tabs}
+      own={own && { name: own.title, amount: own.heroes.length }}
+      whole={<TakeAlong name="heroes" table="Heroes" rows={() => heroRows(rows, answer.attributes, faction)} />}
+    >
       <DataTable
         label="Heroes"
         columns={columns}
-        rows={result.found}
-        groups={result.found.length > 0 ? rowGroups(groups, own, onPhone) : undefined}
+        rows={rows}
+        groups={rows.length > 0 && !isOneList ? rowGroups(groups, own, onPhone) : undefined}
         rowKey={(hero) => hero.ref.key}
+        hasKeys
         sorting={sorting}
         onSort={(sort) => adjust({ sort })}
         openKey={shown?.ref.key}
         opened={
-          <Opened kind="Hero" opened={opened}>
-            <PanelLinks>
-              {shown && <HeroDetails hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
-              {gone && <WithoutRow key={gone} thing={gone} more={NotListed} />}
-            </PanelLinks>
-          </Opened>
+          Details && (
+            <Opened kind="Hero" opened={opened} inPlaces={3} className={styles.details}>
+              <PanelLinks>
+                {shown && <Details hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
+                {gone && <WithoutRow key={gone} thing={gone} more={NotListed} />}
+              </PanelLinks>
+            </Opened>
+          )
         }
         empty={isThere ? <Nobody heroes={heroes} tabs={tabs} /> : "Loading heroes"}
       />
-    </>
+      {rows.length > 0 && (
+        <Notes>
+          <p>All numbers are those of level 1, with their own gear.</p>
+          <p>What a Councilor gives on Districts, Cities or Units, it gives for each one.</p>
+          {answer.rules.havenLevel !== null && <p>A Hero needs level {answer.rules.havenLevel} to build a Haven.</p>}
+          <p>A few more Heroes come only from quests. The game's data marks them as internal, so they are not listed.</p>
+        </Notes>
+      )}
+      {isThere && (
+        <Explained id="heroes" title="How Heroes work">
+          <HowHeroesWork {...answer} />
+        </Explained>
+      )}
+    </HeroFilters>
   );
 }
 
 /** Only the group of the chosen faction stays when the filters empty it: that is an answer too. */
-function rowGroups(groups: HeroGroup[], own: HeroGroup | undefined, onPhone: boolean): RowGroup<KnownHero>[] {
-  return [
-    ...groups
-      .filter((group) => group.heroes.length > 0 || group === own)
-      .map(({ note, ...group }) => ({
-        id: group.id,
-        rows: group.heroes,
-        heading: <Heading {...group} note={onPhone ? undefined : note} />,
-        // There the heading has room for one line only.
-        under: onPhone && note,
-      })),
-    {
-      id: "not-listed",
-      rows: [],
-      heading: "A few more heroes come only from quests. The game's data marks them as internal, so they are not listed.",
-    },
-  ];
-}
+const rowGroups = (groups: HeroGroup[], own: HeroGroup | undefined, onPhone: boolean): RowGroup<KnownHero>[] =>
+  groups
+    .filter((group) => group.heroes.length > 0 || group === own)
+    .map(({ note, ...group }) => ({
+      id: group.id,
+      rows: group.heroes,
+      heading: <Heading {...group} note={onPhone ? undefined : note} />,
+      // There the heading has room for one line only.
+      under: onPhone && note,
+    }));
 
 function Heading({ title, note, faction, heroes }: HeroGroup) {
   const missing = useMissing();
@@ -107,10 +133,13 @@ function Heading({ title, note, faction, heroes }: HeroGroup) {
   return (
     <GroupHeading
       title={
-        <>
-          {faction && <Emblem faction={faction} />}
-          {title}
-        </>
+        faction ? (
+          <>
+            <Emblem faction={faction} /> <ThingLink thing={faction} />
+          </>
+        ) : (
+          title
+        )
       }
       amount={heroes.length}
       note={nobody || note}

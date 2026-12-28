@@ -1,0 +1,36 @@
+.numbers {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 3px 14px;
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.numbers dt {
+  color: var(--muted);
+}
+
+.numbers dt i {
+  margin-right: 5px;
+}
+
+.numbers dd {
+  white-space: nowrap;
+}
+
+.numbers dd + dd {
+  align-self: center;
+  font-size: var(--note-size);
+  white-space: normal;
+}
+
+.note {
+  display: block;
+  margin-top: 8px;
+}

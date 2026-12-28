@@ -5,8 +5,6 @@ import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { useAnswer, useExtra } from "@/game/load";
 import type { ListTab } from "@/game/NothingFound";
-import styles from "@/parts/TablePage.module.css";
-import { TitleLine } from "@/parts/TitleLine";
 import { Equipment } from "./Equipment";
 import { heroesFor, majorFactions } from "./heroList";
 import { Heroes } from "./Heroes";
@@ -16,7 +14,7 @@ import { Skills } from "./Skills";
 
 export default function HeroesPage() {
   return (
-    <main className={`page ${styles.page}`}>
+    <main className="page">
       <Answer of="heroes" title="Heroes">
         <OpenTab />
       </Answer>
@@ -75,17 +73,14 @@ function OpenTab() {
   const shared = { answer: known, isThere: answer !== undefined, tabs };
   return (
     <>
-      <TitleLine title="Heroes" tabs={{ label: "Views of the heroes", tabs }} />
-      <div className={styles.content}>
-        {isSkills && <Skills {...shared} />}
-        {isEquipment && (
-          // Asked for only here, and the other two do without it when it fails.
-          <Answer of="equipment">
-            <Equipment {...shared} />
-          </Answer>
-        )}
-        {!isSkills && !isEquipment && <Heroes {...shared} />}
-      </div>
+      {isSkills && <Skills {...shared} />}
+      {isEquipment && (
+        // Asked for only here, and the other two do without it when it fails.
+        <Answer of="equipment">
+          <Equipment {...shared} />
+        </Answer>
+      )}
+      {!isSkills && !isEquipment && <Heroes {...shared} />}
     </>
   );
 }
