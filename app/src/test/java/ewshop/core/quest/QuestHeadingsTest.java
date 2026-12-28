@@ -1,0 +1,108 @@
+package ewshop.core.quest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ewshop.core.Heading;
+import ewshop.core.Kind;
+import ewshop.core.Piece;
+import ewshop.core.Ref;
+import ewshop.core.quest.Quest.Group;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+class QuestHeadingsTest {
+    private static final Ref REED = new Ref(Kind.MAJOR_FACTION, "Faction_Reed", "Reed Folk");
+    private static final Ref MARSH = new Ref(Kind.MINOR_FACTION, "Minor_Marsh", "Marsh Choir");
+
+    private static Quest.QuestBuilder quest(String key, String name) {
+        return Quest.builder().ref(ref(key, name)).reachable(true).group(Optional.empty()).place(Optional.empty()).minorFaction(Optional.empty())
+                .answers(List.of());
+    }
+
+    private static Ref ref(String key, String name) {
+        return new Ref(Kind.QUEST, key, name);
+    }
+
+    private static Quest step(String key, String name, int step, String... after) {
+        return quest(key, name).group(Optional.of(Group.STORY)).place(Optional.of(new Place(REED, 2, step, List.of(after), false))).build();
+    }
+
+    private static Quest awakening(String key, String next) {
+        return quest(key, "The Bell").group(Optional.of(Group.AWAKENING)).factions(List.of(REED))
+                .answers(List.of(new Answer(Optional.empty(), List.of(task("Ring the bell", next)), Optional.empty()))).build();
+    }
+
+    private static Task task(String objective, String next) {
+        return Task.builder().objective(objective == null ? null : List.of(new Piece(Optional.of(objective), Optional.empty(), Optional.empty(), false, false)))
+                .leadsTo(Optional.ofNullable(next).map(key -> new Stop(ref(key, "Next"), Optional.empty()))).build();
+    }
+
+    private static List<String> titles(Quest... quests) {
+        var headings = new QuestHeadings(new Quests(List.of(quests), List.of(), List.of()));
+        return Stream.of(quests).map(headings::of).map(Heading::title).map(title -> title.replace(" | Endless Legend 2", "")).toList();
+    }
+
+    private static String description(Answer... answers) {
+        Quest quest = quest("Q", "Rope").answers(List.of(answers)).build();
+        return new QuestHeadings(new Quests(List.of(quest), List.of(), List.of())).of(quest).description();
+    }
+
+    private static Answer answer(String word, String... objectives) {
+        return new Answer(Optional.ofNullable(word), Arrays.stream(objectives).map(objective -> task(objective, null)).toList(), Optional.empty());
+    }
+
+    @Test
+    void aStepOfAStorySaysWhoseItIs() {
+        assertThat(titles(step("A", "Rope", 1), step("B", "Knot", 2))).containsExactly("Rope · Reed Folk Quest", "Knot · Reed Folk Quest");
+    }
+
+    /** The steps of a chapter often share a name, and then sometimes their number, too. */
+    @Test
+    void stepsOfTheSameNameSayTheirChapterAndStepAndOnlyThenTheRoad() {
+        assertThat(titles(step("A", "Rope", 1), step("B", "Rope", 2, "Cut", "Pull"), step("C", "Rope", 2, "Hold")))
+                .containsExactly("Rope · Reed Folk, chapter 2, step 1", "Rope · Reed Folk, chapter 2, step 2, after Cut or Pull",
+                        "Rope · Reed Folk, chapter 2, step 2, after Hold");
+    }
+
+    /** An old copy can have the name of steps of today. */
+    @Test
+    void anOldCopyIsNamedLikeTheOthers() {
+        Quest old = quest("C", "Rope").reachable(false).factions(List.of(REED)).build();
+
+        assertThat(titles(step("A", "Rope", 1), step("B", "Rope", 2), old)).endsWith("Rope · Reed Folk Quest");
+    }
+
+    @Test
+    void outsideAStoryItIsWhatThePageCallsIt() {
+        assertThat(titles(quest("A", "Rope").group(Optional.of(Group.VILLAGE)).minorFaction(Optional.of(MARSH)).build(),
+                quest("B", "Knot").group(Optional.of(Group.CURIOSITY)).build(), quest("C", "Net").reachable(false).build()))
+                .containsExactly("Rope · Marsh Choir Pacification Quest", "Knot · World Quest", "Net · Quest");
+    }
+
+    @Test
+    void thoseThatFollowEachOtherAreCounted() {
+        assertThat(titles(awakening("B", "C"), awakening("A", "B"), awakening("C", null)))
+                .containsExactly("The Bell · Reed Folk Awakening Quest, step 2", "The Bell · Reed Folk Awakening Quest, step 1",
+                        "The Bell · Reed Folk Awakening Quest, step 3");
+        // Nobody knows which is which.
+        assertThat(titles(awakening("A", null), awakening("B", null))).containsOnly("The Bell · Reed Folk Awakening Quest");
+        assertThat(titles(awakening("A", "B"), awakening("B", "A"))).containsOnly("The Bell · Reed Folk Awakening Quest");
+    }
+
+    @Test
+    void theDescriptionSaysWhatCanBeAnsweredAndNothingOfTheStory() {
+        assertThat(description(answer("Search", "Dig"), answer("Build"))).isEqualTo("Answers: Search or Build. What each asks for, gives and leads to.");
+        assertThat(description(answer("Wait!"))).isEqualTo("Answer: Wait! What it asks for, gives and leads to.");
+        assertThat(description(answer(null, "Dig\nhere"))).isEqualTo("Objective: Dig here. What it gives and leads to.");
+        assertThat(description(answer(null, "Dig", "Fish", "Dig"))).isEqualTo("One of 2 objectives: Dig; Fish. What it gives and leads to.");
+        assertThat(description(answer(null, (String) null))).isEqualTo("Quest: what it asks for, gives and leads to.");
+    }
+
+    @Test
+    void aLongDescriptionIsCutAtAWord() {
+        assertThat(description(answer(null, "Dig ".repeat(60).strip()))).hasSizeLessThanOrEqualTo(Heading.MOST_LETTERS).endsWith("Dig…");
+    }
+}

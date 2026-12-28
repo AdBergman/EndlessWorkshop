@@ -1,6 +1,7 @@
 package ewshop.encyclopedia;
 
 import ewshop.core.GameData;
+import ewshop.core.Heading;
 import ewshop.core.Kind;
 import ewshop.core.OldAddress;
 import ewshop.core.OldAddress.Lost;
@@ -69,6 +70,6 @@ class MissingPages {
     private static PageHead page(String title, String heading, String text, Html... buttons) {
         Html content = Html.all(Html.tag("header", Html.tag("h1", Html.text(heading))), Html.styled("div", "says", Html.tag("p", Html.text(text))),
                 Html.styled("p", "way-in", buttons));
-        return new PageHead(SearchResult.title(title), Optional.empty(), Optional.empty(), false, content.code());
+        return new PageHead(Heading.titled(title), Optional.empty(), Optional.empty(), false, content.code());
     }
 }

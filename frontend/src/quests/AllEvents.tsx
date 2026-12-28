@@ -1,8 +1,8 @@
 import { Fragment, use, type ReactNode } from "react";
 import { titleId, usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
-import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import { viewSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import type { EventChoice, EventRow, EventsAnswer } from "@/game/eventTypes";
 import { load, useExtra } from "@/game/load";
@@ -10,7 +10,6 @@ import type { Outcome, QuestsAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 import { capitalized } from "@/parts/capitalized";
 import { phone, useMedia } from "@/parts/useMedia";
-import { eventsAddress } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
 import { canGet, chosenOf, filtersOf, forWhom, groupsOfEvents, momentInWords } from "./events";
 import { KeptFold } from "./KeptFold";
@@ -26,7 +25,7 @@ export const AllEvents = () => (
     <Answer of="events">
       <Lists />
     </Answer>
-    <PageSeo title={`Events | ${publicRouteSeo.quests.title}`} description={publicRouteSeo.quests.description} path={eventsAddress()} />
+    <PageSeo {...viewSeo.events} isThere={false} />
   </>
 );
 
@@ -40,6 +39,7 @@ function Lists() {
   const { possible, never } = chosenOf(events, filters);
   return (
     <section aria-labelledby={titleId} className={styles.lists}>
+      <PageIsThere />
       <h2 id={titleId} tabIndex={-1}>
         {/* The tab says it already. */}
         <span className="heard">Events</span>

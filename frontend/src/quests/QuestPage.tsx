@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { usePlaceOfAddress } from "@/app/place";
+import { PageIsThere } from "@/components/Seo/PageSeo";
 import { Answer } from "@/game/Answer";
 import { useFactions } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
@@ -92,7 +93,7 @@ function Frame({ stop, quest, children }: FrameProps) {
     <>
       {stop && place ? <StoryNav faction={place.faction} story={story} here={stop} /> : <GroupNav quest={quest} />}
       <article>
-        {quest && !isDialogue && <QuestSeo quest={quest} />}
+        {quest && (isDialogue ? <PageIsThere /> : <QuestSeo quest={quest} />)}
         {quest && !quest.reachable && <p className={styles.gone}>No player can reach this quest any more.</p>}
         <PageHead kicker={place ? placeLine(place, isPhone) : kindInWords(quest)} name={stop?.quest.name ?? "Quest"} answers={quest && "Objectives"} />
         {isDialogue && first && first.quest.key !== stop?.quest.key && (

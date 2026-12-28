@@ -57,8 +57,12 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
 
     @Override
     public Optional<HandlerFunction<ServerResponse>> route(ServerRequest request) {
-        return Optional.of(request.path()).filter(_ -> READING.contains(request.method())).flatMap(Encyclopedia::behindEncyclopedia)
+        return Optional.of(request.path()).filter(_ -> isReading(request)).flatMap(Encyclopedia::behindEncyclopedia)
                 .map(address -> asked -> answer(asked, address));
+    }
+
+    static boolean isReading(ServerRequest request) {
+        return READING.contains(request.method());
     }
 
     private static Optional<String> behindEncyclopedia(String path) {
@@ -90,8 +94,12 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
 
     /** What sends the html files writes the head into this one. */
     private static ServerResponse send(ServerRequest request, HttpStatus status, PageHead head) {
+        return send(request, status, head, "encyclopedia");
+    }
+
+    static ServerResponse send(ServerRequest request, HttpStatus status, PageHead head, String file) {
         request.servletRequest().setAttribute(PageHead.IN_REQUEST, head);
-        return ServerResponse.status(status).render("forward:/encyclopedia.html");
+        return ServerResponse.status(status).render("forward:/" + file + ".html");
     }
 
     private PageHead pageAt(String address) {

@@ -163,12 +163,12 @@ describe("the page of a faction", () => {
   it("has its own title, description and address for the search engines, and each of them once", async () => {
     await openAt("/factions/Faction_Reed");
     const head = (selector: string) => [...document.querySelectorAll(selector)];
-    expect(head("title").map((tag) => tag.textContent)).toEqual(["Reed Folk | EL2 Factions | Endless Workshop"]);
+    expect(head("title").map((tag) => tag.textContent)).toEqual(["Reed Folk · Faction, how it plays | Endless Legend 2"]);
     expect(head("meta[name='description']").map((tag) => tag.getAttribute("content"))).toEqual(["Turns light off."]);
     expect(head("link[rel='canonical']").map((tag) => tag.getAttribute("href"))).toEqual(["https://endlessworkshop.dev/factions/Faction_Reed"]);
 
     await press(others().getByRole("link", { name: "← All factions" }));
-    expect(head("title").map((tag) => tag.textContent)).toEqual(["EL2 Factions | Endless Workshop"]);
+    expect(head("title").map((tag) => tag.textContent)).toEqual(["Factions, how each one plays | Endless Legend 2"]);
     expect(head("link[rel='canonical']").map((tag) => tag.getAttribute("href"))).toEqual(["https://endlessworkshop.dev/factions"]);
   });
 

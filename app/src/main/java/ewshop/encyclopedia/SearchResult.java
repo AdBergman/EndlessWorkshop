@@ -1,6 +1,7 @@
 package ewshop.encyclopedia;
 
 import ewshop.core.GameData;
+import ewshop.core.Heading;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.codex.Entry;
@@ -13,10 +14,7 @@ import java.util.stream.Stream;
 
 /** The title and the description of a page about one thing, as a search shows them. The name stands first, for a phone cuts at the right. */
 record SearchResult(String title, String description) {
-    static final String GAME = "Endless Legend 2";
-
     private static final int MOST_LETTERS_OF_A_TITLE = 60;
-    private static final int MOST_LETTERS_OF_A_DESCRIPTION = 155;
     /** Several factions have one of the same name. */
     private static final Set<Kind> SHARE_NAMES = Set.of(Kind.FACTION_ACTION, Kind.IMPROVEMENT, Kind.TECHNOLOGY, Kind.TRAIT);
 
@@ -26,23 +24,19 @@ record SearchResult(String title, String description) {
 
     /** "Endless Legend 2, version 1.0.258". */
     static String version(GameData game) {
-        return GAME + ", version " + game.version().game();
-    }
-
-    static String title(String words) {
-        return words + " | " + GAME;
+        return Heading.GAME + ", version " + game.version().game();
     }
 
     private static String titleOf(Entry entry, Facts facts) {
         String name = entry.ref().name();
         Kind kind = entry.ref().kind();
         if (kind == Kind.TERM) {
-            return title(name + " explained");
+            return Heading.titled(name + " explained");
         }
         String whose = entry.faction().filter(_ -> kind == Kind.UNIT || kind == Kind.HERO || hasANamesake(entry)).map(owner -> owner.name() + " ").orElse("");
         String what = EntryPage.isASkillOfHeroes(entry) ? "Hero Skill" : facts.kind().orElse(KindNames.of(kind).one());
-        String title = title(name + " · " + whose + what);
-        return kind == Kind.STATUS && title.length() > MOST_LETTERS_OF_A_TITLE ? title(name) : title;
+        String title = Heading.titled(name + " · " + whose + what);
+        return kind == Kind.STATUS && title.length() > MOST_LETTERS_OF_A_TITLE ? Heading.titled(name) : title;
     }
 
     private static boolean hasANamesake(Entry entry) {
@@ -57,12 +51,12 @@ record SearchResult(String title, String description) {
         String kind = entry.status().map(status -> kindOf(status) + ": ").orElse("");
         String says = does.isEmpty() ? nothingButItsKind(entry) : kind + GameWords.withAStop(does);
         String withOthers = says + others(entry);
-        return withOthers.length() <= MOST_LETTERS_OF_A_DESCRIPTION ? withOthers : cut(says);
+        return withOthers.length() <= Heading.MOST_LETTERS ? withOthers : Heading.cut(says);
     }
 
     private static String nothingButItsKind(Entry entry) {
         String faction = entry.faction().map(owner -> " of the faction " + owner.name()).orElse("");
-        return entry.ref().name() + " in " + GAME + ": " + EntryWords.kindLine(entry).replace(" ·", ",") + faction + ".";
+        return entry.ref().name() + " in " + Heading.GAME + ": " + EntryWords.kindLine(entry).replace(" ·", ",") + faction + ".";
     }
 
     private static String kindOf(Status status) {
@@ -87,7 +81,7 @@ record SearchResult(String title, String description) {
     }
 
     SearchResult beginningWith(String words) {
-        return new SearchResult(title, cut(words + " " + description));
+        return new SearchResult(title, Heading.cut(words + " " + description));
     }
 
     static String firstSentence(String text) {
@@ -100,21 +94,12 @@ record SearchResult(String title, String description) {
 
     /** Whole sentences. Only the first is cut when it is too long. */
     private static String asManyAsFit(List<String> sentences) {
-        String words = cut(sentences.getFirst());
+        String words = Heading.cut(sentences.getFirst());
         for (String sentence : sentences.subList(1, sentences.size())) {
-            if (words.length() + 1 + sentence.length() <= MOST_LETTERS_OF_A_DESCRIPTION) {
+            if (words.length() + 1 + sentence.length() <= Heading.MOST_LETTERS) {
                 words += " " + sentence;
             }
         }
         return words;
-    }
-
-    /** At a word. */
-    static String cut(String words) {
-        if (words.length() <= MOST_LETTERS_OF_A_DESCRIPTION) {
-            return words;
-        }
-        String start = words.substring(0, MOST_LETTERS_OF_A_DESCRIPTION - 1);
-        return start.substring(0, start.lastIndexOf(' ')).replaceFirst("[\\s,;:.]+$", "") + "…";
     }
 }

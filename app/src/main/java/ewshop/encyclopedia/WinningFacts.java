@@ -18,12 +18,13 @@ record WinningFacts(Winning winning, Names names, GameWords words) {
                         .toList()).build();
     }
 
-    /** The map decides some numbers. The site works them out, and here "…" stands for them. */
-    private Html text(Condition goal) {
+    /** The map decides some numbers. The site works them out from its size, and here "…" stands for them. */
+    Html text(Condition goal) {
         if (goal.text() == null) {
             return Html.styled("p", "muted", Html.text("The game's data does not say what it asks for."));
         }
-        return Html.all(words.text(goal.text()), goal.byMap().map(byMap -> Html.all(Html.text(" … "), words.text(byMap.unit()))).orElse(Html.NOTHING));
+        return Html.all(words.text(goal.text()), goal.byMap().map(byMap -> Html.all(Html.text(" … "), words.text(byMap.unit()),
+                Html.styled("small", "note", Html.text("How many depends on the map.")))).orElse(Html.NOTHING));
     }
 
     Facts of(Condition goal) {
