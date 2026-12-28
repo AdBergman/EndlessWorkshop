@@ -8,7 +8,6 @@ const codexCategories: Partial<Record<Kind, string>> = {
   costModifier: "modifiers",
   councilorEffect: "counciloreffects",
   factionAction: "actions",
-  minorFaction: "minorfactions",
   naturalWonder: "naturalwonders",
   partnerEffect: "partnereffects",
   population: "populations",
@@ -25,7 +24,7 @@ export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=
 /** Where a thing opens. The only place that knows; undefined for a kind that has no page yet. */
 export function addressOf({ kind, key }: Ref): string | undefined {
   const safeKey = encodeURIComponent(key);
-  if (kind === "majorFaction") return `/factions/${safeKey}`;
+  if (kind === "majorFaction" || kind === "minorFaction") return `/factions/${safeKey}`;
   if (kind === "unit") return `/units?open=${safeKey}`;
   // The page finds out which of the three it is. It shows a skill in its tree, and one that stands in several in the list of all.
   if (kind === "hero" || kind === "heroSkill" || kind === "heroSkillTree") return `/heroes?open=${safeKey}`;

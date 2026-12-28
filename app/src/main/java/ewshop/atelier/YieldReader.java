@@ -29,25 +29,26 @@ final class YieldReader {
     private static final Pattern NUMBER = Pattern.compile("[+-](?:\\(.*\\)|[\\d.,]+%?)");
     private static final Pattern WHOLE_NUMBER = Pattern.compile("[+-]\\d+");
     private static final Pattern NAME_AND_REST = Pattern.compile(
-            "\\s*(?<name>.*?)\\s*(?<rest>\\b(?:for|if|in|on|per|when|to|production|cost|consumption|Upkeep)\\b.*)?");
-    private static final Pattern TO_PAY = Pattern.compile("\\b(?:cost|consumption|Upkeep|buyout)\\b");
+            "\\s*(?<name>.*?)\\s*(?<rest>\\b(?:for|if|in|on|per|when|to|production|reward|cost|consumption|Upkeep|Penalty)\\b.*)?");
+    /** What an empire pays, or loses like "-50% Approval Penalty from Overexpansion". */
+    private static final Pattern BETTER_WITH_LESS = Pattern.compile("\\b(?:cost|consumption|Upkeep|buyout|Penalty)\\b");
 
     /**
      * @param number as it is written, "+20%"
      * @param kinds  several can stand behind one number: "+20% [Food] [Dust] per Level"
-     * @param rest   when or where, "per Moth", or that it is a price, "cost on Barns"
+     * @param rest   when or where, "per Moth", what for, "reward from Raze", or that it is a price, "cost on Barns"
      */
     private record Reading(String number, List<Yield.Kind> kinds, Optional<String> rest) {
         boolean isLess() {
             return number.startsWith("-");
         }
 
-        boolean isPrice() {
-            return rest.filter(TO_PAY.asPredicate()).isPresent();
+        boolean isLoss() {
+            return rest.filter(BETTER_WITH_LESS.asPredicate()).isPresent();
         }
 
         How how() {
-            if (isPrice()) {
+            if (isLoss()) {
                 return isLess() ? How.SAVES : How.TAKES;
             }
             return isLess() ? How.TAKES : How.GIVES;
@@ -75,7 +76,7 @@ final class YieldReader {
 
     /** The same, and what the line takes away. */
     List<Yield> changesIn(EffectLine line, List<Ref> districts) {
-        return changesIn(line, districts, reading -> !reading.isPrice());
+        return changesIn(line, districts, reading -> !reading.isLoss());
     }
 
     private List<Yield> changesIn(EffectLine line, List<Ref> districts, Predicate<Reading> wanted) {
@@ -108,7 +109,7 @@ final class YieldReader {
         return Optional.of(new Reading(number, kinds, Optional.empty()));
     }
 
-    /** The name can be missing. With another word behind it, such as "Dust reward from Raze", the line is about something else. */
+    /** The name can be missing. With another word behind it, such as "Fortification damaged on Unit", the line is about something else. */
     private boolean isYield(String icon, String name) {
         return ICONS.containsKey(icon) && (name.isEmpty() || name.endsWith(tokens.get(icon).word()));
     }

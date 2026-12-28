@@ -1,3 +1,4 @@
+import { yieldsOf, type Player } from "@/game/buildings/forPlayer";
 import type { Building, District } from "@/game/cityTypes";
 import { erasToChoose, placeOfEra } from "@/game/eras";
 import { nameOfYield } from "@/game/helpsWith";
@@ -34,18 +35,6 @@ export const factionAndEraInWords = ({ faction, era }: Filters) => [
   { name: "era", words: era ? `By Era ${era}` : undefined },
 ];
 
-/** For whom the lines are read. Without a faction every line counts. */
-export interface Player {
-  faction?: MajorFaction;
-  canHave: (district: Ref) => boolean;
-}
-
-/** A faction gets nothing from a line that needs Districts it cannot have, or that gives only what it has no use for. */
-export function isOfUse({ faction, canHave }: Player, districts: Ref[], kinds: YieldKind[]): boolean {
-  const isWasted = kinds.length > 0 && kinds.every((kind) => faction?.noUseFor.includes(kind));
-  return !isWasted && (districts.length === 0 || districts.some(canHave));
-}
-
 /** The first Era for a faction. For all of them, the one in which most can have it. Undefined: it does not come with an Era. */
 export function eraOf({ building, district }: Dated, faction?: Named): number | undefined {
   const { era, eraByFaction, sources } = building;
@@ -76,9 +65,6 @@ export function sourcesFor({ sources, onlyFor }: Building, faction?: MajorFactio
 }
 
 const needsPopulation = ({ sources }: Building) => sources.some((source) => source.way === "population");
-
-const yieldsOf = (building: Building, kind: YieldKind, player: Player) =>
-  building.yields.filter(({ of, districts }) => of === kind && isOfUse(player, districts, [of]));
 
 const isHelping = (building: Building, kind: YieldKind, player: Player) =>
   building.saves.includes(kind) || yieldsOf(building, kind, player).length > 0;

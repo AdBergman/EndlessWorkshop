@@ -4,18 +4,22 @@ import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
-import type { Ref } from "@/game/types";
+import type { MajorFaction, Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
-import { OpensAndGives } from "./OpensAndGives";
 import { Conditions } from "./Conditions";
+import { Dotted } from "./Dotted";
+import { OpensAndGives } from "./OpensAndGives";
 import { PlanButton } from "./PlanButton";
 import { forWhom } from "./technologyList";
+import { isSaver, whatHelps, type Question } from "./whatHelps";
 import styles from "./columns.module.css";
 
 interface ColumnNeeds {
   factions: Ref[];
   /** Undefined: technologies of all factions. */
-  faction?: Named;
+  faction?: MajorFaction;
+  /** What the reader is short of. */
+  question?: Question;
   /** Undefined without a faction. */
   plan?: OpenPlan;
   /** What the Era of a technology costs at least, when it is not the same. */
@@ -23,7 +27,7 @@ interface ColumnNeeds {
   onOpen: (technology: Named) => void;
 }
 
-export function technologyColumns({ factions, faction, plan, usualPrices, onOpen }: ColumnNeeds): Column<Technology>[] {
+export function technologyColumns({ factions, faction, question, plan, usualPrices, onOpen }: ColumnNeeds): Column<Technology>[] {
   const forFaction: Column<Technology> = {
     id: "faction",
     title: "Faction",
@@ -50,7 +54,11 @@ export function technologyColumns({ factions, faction, plan, usualPrices, onOpen
           {plan && (isFor(technology, plan.faction) ? <PlanButton technology={technology} plan={plan} /> : <i className={styles.noButton} />)}
           <div>
             <NameAndDot thing={technology} dot={faction !== undefined} onOpen={onOpen} />
-            <Conditions technology={technology} usualPrice={usualPrices.get(technology.era ?? 0)} />
+            <Conditions
+              technology={technology}
+              usualPrice={usualPrices.get(technology.era ?? 0)}
+              saysEra={question && isSaver(whatHelps(technology, question))}
+            />
           </div>
         </div>
       ),
@@ -62,13 +70,21 @@ export function technologyColumns({ factions, faction, plan, usualPrices, onOpen
       title: "Opens and gives",
       wraps: 240,
       place: "text",
-      cell: (technology) => (
-        <div className={plan && styles.besideButton}>
-          <div className={styles.gives}>
-            <OpensAndGives technology={technology} />
+      cell: (technology) => {
+        const help = question ? whatHelps(technology, question) : [];
+        return (
+          <div className={plan && styles.besideButton}>
+            {help.length > 0 && (
+              <div className={styles.help}>
+                <Dotted parts={help.map(({ content }) => content)} />
+              </div>
+            )}
+            <div className={styles.gives}>
+              <OpensAndGives technology={technology} faction={faction} without={help.map(({ of }) => of)} />
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     },
   ];
 }

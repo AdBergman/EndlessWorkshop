@@ -5,17 +5,13 @@ import { AppRoutes } from "./App";
 import { apiClient } from "@/api/apiClient";
 import { payload as questPayload } from "@/features/quests/testUtils/questExplorerPageFixtures";
 import { useCodexStore } from "@/stores/codexStore";
-import { useDistrictStore } from "@/stores/districtStore";
 import { useFactionSelectionStore } from "@/stores/factionSelectionStore";
-import { useImprovementStore } from "@/stores/improvementStore";
 import { useQuestStore } from "@/stores/questStore";
 import { useTechStore } from "@/stores/techStore";
 import type { CodexEntry } from "@/types/dataTypes";
 
 vi.mock("@/api/apiClient", () => ({
     apiClient: {
-        getDistricts: vi.fn(),
-        getImprovements: vi.fn(),
         getTechs: vi.fn(),
         getUnits: vi.fn(),
         getCodex: vi.fn(),
@@ -42,14 +38,10 @@ const codexEntries: CodexEntry[] = [
 describe("App route data hydration", () => {
     beforeEach(() => {
         useCodexStore.getState().reset();
-        useDistrictStore.getState().reset();
-        useImprovementStore.getState().reset();
         useQuestStore.getState().reset();
         useTechStore.getState().reset();
         useFactionSelectionStore.getState().reset();
 
-        mockedApiClient.getDistricts.mockReset();
-        mockedApiClient.getImprovements.mockReset();
         mockedApiClient.getTechs.mockReset();
         mockedApiClient.getUnits.mockReset();
         mockedApiClient.getCodex.mockReset();
@@ -59,8 +51,6 @@ describe("App route data hydration", () => {
         mockedApiClient.getQuestExplorer.mockReset();
         mockedApiClient.getDataFreshness.mockReset();
 
-        mockedApiClient.getDistricts.mockResolvedValue([]);
-        mockedApiClient.getImprovements.mockResolvedValue([]);
         mockedApiClient.getTechs.mockResolvedValue([]);
         mockedApiClient.getUnits.mockResolvedValue([]);
         mockedApiClient.getCodex.mockResolvedValue(codexEntries);

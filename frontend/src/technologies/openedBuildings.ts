@@ -1,0 +1,13 @@
+import type { Building, CitiesAnswer } from "@/game/cityTypes";
+import { firstPriceInWords } from "@/game/price";
+
+/* The buildings that technologies open. A technology has only their names. */
+
+/** Nothing for a unit, and while the buildings are not there. */
+export function findBuilding(key: string | undefined, cities: CitiesAnswer | undefined) {
+  const district = cities?.districts.find(({ building }) => building.ref.key === key);
+  return { district, building: district?.building ?? cities?.improvements.find(({ ref }) => ref.key === key) };
+}
+
+/** What the first one costs: "from 60 Industry", "315 Industry · 10 Glassteel". */
+export const priceOf = ({ costs }: Building) => costs.map(firstPriceInWords).join("\u00a0· ") || "no price";

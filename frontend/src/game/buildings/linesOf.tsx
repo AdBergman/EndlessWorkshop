@@ -1,22 +1,27 @@
+import type { ReactNode } from "react";
 import type { Building, District } from "@/game/cityTypes";
 import { GameText } from "@/game/GameText";
 import { helpOf, yieldsIn } from "@/game/helpsWith";
 import type { EffectLine, YieldKind } from "@/game/types";
-import { isOfUse, type Player } from "./cityList";
-import { isOfUseToo } from "./districtRules";
+import { UnitsOnce } from "@/game/UnitsOnce";
+import { isOfUse, isOfUseToo, type Player } from "./forPlayer";
 import { FromNeighbour } from "./FromNeighbour";
-import type { RowLine } from "./RowLines";
-import styles from "./RowLines.module.css";
-import { UnitsOnce } from "./UnitsOnce";
+import { Helping } from "./Helping";
+
+export interface RowLine {
+  content: ReactNode;
+  /** The lower, the earlier it stands in its row. */
+  rank: number;
+}
 
 /** What helps stands first, then what has a number. */
-const ranks = { gives: 0, saves: 1, number: 2, words: 3 };
+export const ranks = { gives: 0, saves: 1, number: 2, words: 3 };
 
 export function rowLine(line: EffectLine, helps?: YieldKind): RowLine {
   const { text } = line;
   const content = <GameText text={text} />;
   const help = helpOf(line, helps);
-  if (help === "gives") return { content: <strong className={styles.helps}>{content}</strong>, rank: ranks.gives };
+  if (help === "gives") return { content: <Helping>{content}</Helping>, rank: ranks.gives };
   if (help === "saves") return { content, rank: ranks.saves };
   return { content, rank: text.some((piece) => /\d/.test(piece.text ?? "")) ? ranks.number : ranks.words };
 }

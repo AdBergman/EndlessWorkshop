@@ -1,0 +1,40 @@
+.temper {
+  max-width: 860px;
+  margin-top: 12px;
+  color: #eef3f6;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.temper strong {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.hostile,
+.temper strong.hostile {
+  color: #f0a48c;
+}
+
+.temper small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+}
+
+.stage + .stage,
+.stage + small {
+  display: block;
+  margin-top: 18px;
+}
+
+.stage h3 {
+  margin-bottom: 8px;
+  color: var(--gold);
+  font: 600 16px/1.3 system-ui, sans-serif;
+}
+
+.stage h3 span {
+  margin-left: 3px;
+  font: 400 14px system-ui, sans-serif;
+}

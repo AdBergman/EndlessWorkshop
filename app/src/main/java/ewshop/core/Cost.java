@@ -50,6 +50,11 @@ public record Cost(Purpose purpose, Optional<Integer> amount, Optional<String> r
         return new Cost(purpose, amount, rule, currency, fromEra, grows, true);
     }
 
+    /** The payment alone, to compare it with one that holds from another Era. */
+    public Cost withoutEra() {
+        return new Cost(purpose, amount, rule, currency, Optional.empty(), grows, notConfirmed);
+    }
+
     /**
      * Leaves out the prices of Eras that have passed when the thing first comes, so that the first price is the one to pay then.
      *

@@ -60,7 +60,13 @@ final class MinorFactionReader {
             WHERE faction.from_category = 'ElderCourtesanDefinition' AND faction.json_pointer LIKE '/Faction/%' AND faction.proof = 'proven'
             """;
 
+    /** The traits that bring an Elder. */
+    private static final String BRINGS = "SELECT path AS trait, to_path AS elder FROM derived_links WHERE field = 'gives'"
+            + " AND to_path IN (SELECT from_path FROM edges WHERE from_category = 'ElderCourtesanDefinition')";
+
     private record Tag(String faction, String tag) {}
+
+    private record Brings(String trait, String elder) {}
 
     private record ElderEffect(String faction, String elder, String effect, boolean asPartner) {}
 
@@ -81,6 +87,7 @@ final class MinorFactionReader {
     private final BadRecords bad;
     private final Map<String, List<String>> tempers;
     private final Map<String, List<ElderEffect>> elders;
+    private final List<Brings> brings;
     private final Map<String, Terms> terms;
     private final Map<String, Map<String, String>> termLinks;
 
@@ -98,6 +105,7 @@ final class MinorFactionReader {
         tempers = export.sql(TAGS).query(Tag.class).stream().filter(tag -> TEMPERS.stream().anyMatch(temper -> tag.tag.equals(TEMPER_TAG + temper)))
                 .collect(groupingBy(Tag::faction, mapping(tag -> TEMPER_WORD + tag.tag.substring(TEMPER_TAG.length()), toList())));
         elders = export.sql(ELDERS).query(ElderEffect.class).stream().collect(groupingBy(ElderEffect::faction));
+        brings = export.sql(BRINGS).query(Brings.class).list();
         terms = export.field("minorFactionTerms", Terms.class);
         termLinks = export.links("minorFactionTerms");
     }
@@ -112,6 +120,7 @@ final class MinorFactionReader {
         bad.reportIfNone("trait that keeps a minor faction out", read.stream().flatMap(one -> one.joining().closedBy().stream()));
         bad.reportIfNone("price of a minor faction in numbers",
                 read.stream().flatMap(one -> one.joining().prices().stream()).filter(price -> price.rises().isPresent()));
+        bad.reportIfNone("trait of a Protectorate that brings the Elder", read.stream().filter(one -> one.elder().comesWithIt()));
         bad.reportIfNone("quest of a minor faction", read.stream().flatMap(one -> one.quests().stream()));
         return read;
     }
@@ -178,7 +187,10 @@ final class MinorFactionReader {
         if (asPartner.get(false).size() != 1 || asPartner.get(true).size() != 1) {
             throw new IllegalStateException("has no Elder with one effect as a councilor and one as a partner, but " + found);
         }
-        return new Elder(catalogue.page(found.getFirst().elder), asPartner.get(false).getFirst(), asPartner.get(true).getFirst());
+        String elder = found.getFirst().elder;
+        boolean comesWithIt = IntStream.range(0, terms.get(path).traits.size()).mapToObj(index -> termLinks.get(path).get("$.traits[" + index + "]"))
+                .allMatch(trait -> brings.contains(new Brings(trait, elder)));
+        return new Elder(catalogue.page(elder), comesWithIt, asPartner.get(false).getFirst(), asPartner.get(true).getFirst());
     }
 
     private Joining joining(String path, Ref faction) {

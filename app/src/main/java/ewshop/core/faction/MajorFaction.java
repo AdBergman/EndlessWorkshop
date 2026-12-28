@@ -103,6 +103,7 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
      * @param isTheOriginal this faction is a version of that one, and not the other way round
      * @param onlyThere     traits that only the other one has
      * @param onlyHere      traits that only this one has
+     * @param units         what is different in the units; only beside the original, where the page compares them
      */
-    public record Version(Ref faction, boolean isTheOriginal, List<Ref> onlyThere, List<Ref> onlyHere) {}
+    public record Version(Ref faction, boolean isTheOriginal, List<Ref> onlyThere, List<Ref> onlyHere, Optional<UnitsCompared> units) {}
 }

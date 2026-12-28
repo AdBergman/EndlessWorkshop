@@ -2,6 +2,7 @@ import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
+import { useAddress } from "@/app/useAddress";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -14,18 +15,23 @@ import smallArt from "@/parts/art/factions-small.webp";
 import { Banner } from "@/parts/Banner";
 import { Tabs } from "@/parts/Tabs";
 import { BigDot } from "./BigDot";
-import { otherViews } from "./otherViews";
+import { MinorIndex } from "./minor/MinorIndex";
+import { views } from "./views";
 import { byDifficulty } from "./words";
 import styles from "./FactionIndex.module.css";
 
 interface FactionIndexProps {
   notice?: string;
+  /** Shows the minor factions, whatever the address says. */
+  isMinor?: boolean;
   /** What stands there instead of the factions. */
   children?: ReactNode;
 }
 
-/** All factions that a player can choose, on one screen. */
-export function FactionIndex({ notice, children }: FactionIndexProps) {
+/** The lists of all factions: those that a player can choose, on one screen, and those that players meet in villages. */
+export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
+  const { params } = useAddress();
+  const view = isMinor || params.get("view") === "minor" ? views.minor : views.major;
   usePlaceOfAddress(true);
   return (
     <main className="page">
@@ -34,14 +40,17 @@ export function FactionIndex({ notice, children }: FactionIndexProps) {
       <div className={styles.content}>
         <Tabs
           label="Views of the factions"
-          tabs={[{ name: "Major factions", address: "/factions", current: true }, ...otherViews.map((view) => ({ ...view, current: false }))]}
+          tabs={Object.values(views).map((one) => ({ ...one, current: one === view }))}
         />
         {notice && <p role="alert">{notice}</p>}
-        {children ?? (
-          <Answer of="factions">
-            <Factions />
-          </Answer>
-        )}
+        {children ??
+          (view === views.minor ? (
+            <MinorIndex />
+          ) : (
+            <Answer of="factions">
+              <Factions />
+            </Answer>
+          ))}
       </div>
     </main>
   );

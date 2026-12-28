@@ -37,7 +37,7 @@ class SameForAllTest {
     }
 
     private static MinorFaction faction(String name, Joining joining, String asPartner) {
-        var elder = new Elder(ref("Elder of " + name), new CouncilEffect(ref("Seat"), List.of()),
+        var elder = new Elder(ref("Elder of " + name), true, new CouncilEffect(ref("Seat"), List.of()),
                 new CouncilEffect(ref("Partner of " + name), List.of(line(asPartner))));
         return MinorFaction.builder().ref(ref(name)).joining(joining).elder(elder).build();
     }

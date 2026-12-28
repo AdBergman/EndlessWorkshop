@@ -1,0 +1,52 @@
+.table thead :is(td, th) {
+  background: var(--surface-head);
+}
+
+.table thead td {
+  width: 17%;
+}
+
+.table tbody th {
+  color: #f3e0bb;
+}
+
+.table small {
+  display: block;
+  font-size: 13px;
+}
+
+.traits {
+  list-style: none;
+}
+
+.traits > li + li,
+.table td p + p {
+  margin-top: 8px;
+}
+
+.after {
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .table {
+    --cell-names: 0;
+  }
+
+  .table tbody th {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* One below the other, each under the name of its faction. */
+  .table tbody > tr > td + td {
+    margin-top: 12px;
+  }
+
+  .table td::before {
+    position: static;
+    display: block;
+    color: var(--gold);
+  }
+}
