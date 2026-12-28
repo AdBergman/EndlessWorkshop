@@ -108,7 +108,7 @@ public final class QuestHeadings {
     private static String descriptionOf(Quest quest) {
         List<String> words = quest.answers().stream().flatMap(answer -> answer.word().stream()).toList();
         if (!words.isEmpty()) {
-            return answers(words);
+            return answers(words) + (words.size() == 1 ? " What it asks for, gives and leads to." : " What each asks for, gives and leads to.");
         }
         List<String> objectives = quest.answers().stream().flatMap(answer -> answer.tasks().stream()).map(Task::objective).filter(Objects::nonNull)
                 .map(EffectLine::words).map(QuestHeadings::inOneLine).distinct().toList();
@@ -119,14 +119,15 @@ public final class QuestHeadings {
         };
     }
 
+    /** An event asks for nothing. */
     public Heading of(Event event) {
-        return Heading.of(event.ref().name() + " · Event", answers(event.answers().stream().map(Event.Choice::word).toList()));
+        List<String> words = event.answers().stream().map(Event.Choice::word).toList();
+        return Heading.of(event.ref().name() + " · Event", answers(words) + (words.size() == 1 ? " What it brings." : " What each answer brings."));
     }
 
-    /** "Answers: Search or Build. What each asks for, gives and leads to." */
+    /** "Answers: Search or Build." */
     private static String answers(List<String> words) {
-        return words.size() == 1 ? "Answer: " + withAStop(words.getFirst()) + " What it asks for, gives and leads to."
-                : "Answers: " + withAStop(oneOf(words)) + " What each asks for, gives and leads to.";
+        return (words.size() == 1 ? "Answer: " : "Answers: ") + withAStop(oneOf(words));
     }
 
     private static String oneOf(List<String> words) {

@@ -29,6 +29,7 @@ import ewshop.core.Treaty;
 import ewshop.core.Unit;
 import ewshop.core.Yield;
 import ewshop.core.codex.Codex;
+import ewshop.core.codex.CouncilPeople;
 import ewshop.core.codex.Does;
 import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
@@ -296,6 +297,16 @@ class RealGameFileTest {
         assertThat(all.hirePrices()).isNotNull();
         assertThat(Stream.concat(all.councilorEffects().stream().map(CouncilorEffect::seat),
                 all.skills().stream().flatMap(skill -> skill.active().stream()).map(Active::use))).noneMatch(this::isRaw);
+    }
+
+    @Test
+    void everyRandomNotableOfTheCouncilIsThere() {
+        int pools = export.sql("SELECT count(*) FROM derived_fields found, json_each(found.value, '$.random') WHERE field = 'councilorSources'").query(Integer.class).single();
+        Collection<CouncilPeople> people = game.codex().council().values();
+        System.out.printf("random Notables: %d, heroes without a page: %d%n", pools, people.stream().mapToInt(one -> one.heroes().size()).sum());
+
+        assertThat(people.stream().flatMap(one -> one.random().stream())).hasSize(pools).hasSizeGreaterThan(50);
+        assertThat(people.stream().flatMap(one -> one.heroes().stream())).isNotEmpty().doesNotHaveDuplicates();
     }
 
     @Test

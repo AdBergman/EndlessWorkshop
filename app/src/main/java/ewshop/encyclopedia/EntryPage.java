@@ -16,6 +16,7 @@ import ewshop.core.codex.Entry.Brought;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Same;
 import ewshop.core.codex.Status;
+import ewshop.encyclopedia.EntryWords.Sentence;
 import ewshop.encyclopedia.Names.Named;
 import java.util.List;
 import java.util.Locale;
@@ -130,16 +131,24 @@ class EntryPage {
         boolean learned = isASkillOfHeroes(entry);
         List<Ref> others = whoHas(entry).filter(who -> !said.contains(who) && !(learned && who.kind() == Kind.HERO_SKILL)).toList();
         Optional<String> origin = entry.origin().filter(_ -> isAsked(entry) && entry.points().isEmpty()).map(why -> EntryWords.origin(why, "has"));
-        if (others.isEmpty() && entry.points().isEmpty() && !entry.ruleOfBattle() && origin.isEmpty()) {
+        List<Html> withoutAPage = entry.council().map(EntryWords::withoutAPage).orElse(List.of()).stream().map(this::sentence).toList();
+        if (others.isEmpty() && withoutAPage.isEmpty() && entry.points().isEmpty() && !entry.ruleOfBattle() && origin.isEmpty()) {
             return Html.NOTHING;
         }
         String alone = entry.faction().isEmpty() && others.isEmpty() ? "A" : "Also a";
-        return part("Who has it", others.size(),
+        int named = others.size() + entry.council().map(people -> people.heroes().size()).orElse(0);
+        return part("Who has it", named,
                 others.isEmpty() ? Html.NOTHING : names.byKind(Named.all(others), entry.ref().name(), Names.MOST),
+                Html.all(withoutAPage),
                 entry.points().map(points -> Html.tag("p", Html.text(alone + " faction of your own can have it, for "
                         + EntryWords.withMinus(String.valueOf(points)) + " points."))).orElse(Html.NOTHING),
                 entry.ruleOfBattle() ? Html.tag("p", Html.text("It is a rule of battle: the game applies it to every Unit.")) : Html.NOTHING,
                 origin.map(why -> Html.tag("p", Html.text(why))).orElse(Html.NOTHING));
+    }
+
+    private Html sentence(Sentence words) {
+        Html thing = words.thing().map(ref -> Html.link(addresses.of(ref), ref.name())).orElse(Html.NOTHING);
+        return Html.tag("p", Html.text(words.before()), thing, Html.text(words.after()));
     }
 
     /** Of these a player asks who has them, of all others what brings them. */
