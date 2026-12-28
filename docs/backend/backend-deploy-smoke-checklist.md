@@ -3,6 +3,11 @@
 What `release/server.sh` checks by itself, and what a person still looks at. Keep it aligned with that script. How a release is started is in
 [dependency-and-ci-maintenance.md](../dependency-and-ci-maintenance.md).
 
+## After a crash of the server, first
+
+Docker starts the site that visitors saw last with all checks passed. Then run the command that was at work once more: it first finishes the way
+back, and does nothing else as long as that does not work. **After a crash during `restore` the site stays away until you do that.**
+
 ## The commands
 
 Each is `release/on-server.sh <command>`, run on a computer whose `ssh ew-shop` reaches the server.
@@ -16,18 +21,45 @@ Each is `release/on-server.sh <command>`, run on a computer whose `ssh ew-shop` 
 
 - One command works at a time. A second one says so and does nothing.
 - A line that is cut ends nothing. The command goes on, and `ewshop-release/last.log` on the server has what it said.
-- When the server itself goes down in the middle, the site may stay away. The next command, whichever it is, first goes back to the site from before.
+- To end a command that hangs, on the server: `kill $(cat ewshop-release/pid)`. It goes back to the site from before.
+- `back` and `restore` need the image of the new site. When the script says that it does not know it: `IMAGE=<name> release/on-server.sh back`, with the
+  name from the last run of the workflow.
 
 ## Once, before the first release
 
-On the server: the file `ewshop-release/settings` in the home folder, as described at the top of `release/server.sh`; python3; enough free disk
-(5 GB). Then `release/send-game-file.sh <file>`: the old site does not notice.
+**Some days before, a look at the server that changes nothing.** The practice server cannot show these:
 
-On GitHub: the secrets listed in [dependency-and-ci-maintenance.md](../dependency-and-ci-maintenance.md).
+| Look | What it must say |
+| --- | --- |
+| `readlink -f "$(command -v docker)"` | No `/snap/`. A Docker from snap may not read what the script hands it; then try `echo A=1 \| docker run --rm --env-file /dev/stdin <image> env` |
+| `docker info` | No "WARNING: No swap limit support" |
+| `docker inspect ewshop-app` | The rule for restarts, the port and the names of the settings are those that `release/server.sh` expects |
+| `sudo -n true; command -v python3 setpriv flock timeout` | No question for a password, four paths |
+| `df -h /; free -m; swapon --show; date -u` | 5 GB free, 2 GB of swap, the right time |
+
+The folder for the data must be readable for user 10001, with every folder above it: `sudo -u '#10001' ls <folder>`.
+
+**Then:** the file `ewshop-release/settings` in the home folder, as described at the top of `release/server.sh`, and `release/send-game-file.sh <file>`.
+The old site does not notice.
+
+**On GitHub:** the environment `production` and the secrets listed in [dependency-and-ci-maintenance.md](../dependency-and-ci-maintenance.md).
+
+**On the day, right before the first `switch`: the branch `live` refuses to release.** A release from there would start the old site without the
+builds of the new one. The workflow looks for the sentence below in the file of `live` and does not start without it. This is the first step of the first job:
+
+```yaml
+      - name: Refuse
+        run: |
+          echo "::error::The new site is on the server. A release from live would lose its builds."
+          exit 1
+```
+
+After `back`, take that commit away again: then `live` is the site that visitors see.
 
 ## What the script checks
 
-Before anything changes, it stops when the game file is missing, the image cannot be fetched, or one saved build is different after the first copy.
+Before anything changes, it stops when the game file is missing, less than 2 GB are free, the image cannot be fetched, one saved build is different
+after the first copy, or nothing proves that the old site's last builds were copied after its end.
 
 After the start of the new site, one fault brings the site from before back:
 
@@ -62,6 +94,9 @@ open its link; five old addresses from a search engine; the sitemap at the publi
   always kept as `site/bad-<time>/`.
 - **The replaced file cannot be read:** `restore` says so and the site runs with the backup alone. Then, on a copy of that file, `sqlite3 .recover`
   makes a new file. Look at builds without all their steps first, then add the rest with `CopyBuilds`, whose class says how to start it.
+- **The old site needs Neon to start.** While Neon is away, `back` and the way back of the first `switch` cannot work. Docker tries again until Neon answers.
+- **"There are two old sites":** somebody released from `live` after the switch. Run `IMAGE=<name> release/on-server.sh back`, which copies the new builds
+  to Neon. Then give the older container another name, `docker rename ewshop-app-neon ewshop-app-neon-1`, and `switch` again.
 - **Never put a backup in place by hand.** Browsers remember the last 50 links of a visitor, and newer builds would be gone.
 
 ## Keep to this

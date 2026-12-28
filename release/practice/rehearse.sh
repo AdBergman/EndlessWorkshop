@@ -32,13 +32,17 @@ scene() {
 
 links() {
   { neon -c 'SELECT uuid FROM shared_tech_builds'
-    on_server python3 -c "import sqlite3; [print(x[0]) for x in sqlite3.connect('file:$DATA/site/site.sqlite?mode=ro', uri=True).execute('SELECT uuid FROM tech_build')]" 2> /dev/null || true
+    on_server python3 - "$DATA/site/site.sqlite" 2> /dev/null << 'END' || true
+import sqlite3, sys
+for link, in sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True).execute("SELECT uuid FROM tech_build"): print(link)
+END
   } | sort -u
 }
 
 after() {
   echo "Containers: $(on_server docker ps -a --format '{{.Names}} ({{.Status}})' | sed 's/ ago//;s/About //' | paste -sd ';' -)"
   echo "All builds: $(links | python3 shown.py "$address")"
+  echo "The first:  $(python3 shown.py "$address" < "$work/links")"
 }
 
 # ---------- Before everything ----------
@@ -46,6 +50,17 @@ after() {
 # The old site as the workflow of the branch live starts it, with 2,000 builds.
 old_site() {
   neon -c 'CREATE DATABASE unused'
+  run_old_site
+  python3 builds.py save "$address" 1000
+  # The new site takes 1,000 builds a day at most, and these must not count for today.
+  neon -c "UPDATE shared_tech_builds SET created_at = created_at - interval '1 day'"
+  python3 builds.py sql | neon > /dev/null
+  settings
+  links > "$work/links"
+  after
+}
+
+run_old_site() {
   on_server mkdir -p "$DATA/generated-seo"
   on_server docker run -d --name ewshop-app -p 8080:8080 --restart=unless-stopped -v "$DATA/generated-seo:/app/generated-seo" \
     -e SPRING_PROFILES_ACTIVE=prod -e SEO_OUTPUT_DIR=/app/generated-seo -e JAVA_OPTS="-Xms256m -Xmx512m -XX:MaxMetaspaceSize=192m" \
@@ -54,10 +69,6 @@ old_site() {
   local from=$SECONDS
   until curl -sf "$address/actuator/health" > /dev/null; do sleep 0.5; done
   echo "The old site answers after $((SECONDS - from)) s."
-  python3 builds.py save "$address" 1000
-  python3 builds.py sql | neon > /dev/null
-  settings
-  after
 }
 
 # Until EW-54 the new site needs an old database too. It gets an empty one of its own.
@@ -96,7 +107,7 @@ neon_gone_in_the_middle() {
   tell switch &
   until_said "The old site has stopped"
   docker stop -t 1 ewshop-practice-neon > /dev/null
-  sleep 20
+  sleep "${1:-20}"
   docker start ewshop-practice-neon > /dev/null
   wait $!
 }
@@ -108,11 +119,11 @@ broken() {
   IMAGE_TAG=$1 tell switch
 }
 does_not_start() { broken stops "exit 1"; }
-page_is_missing() { broken pages 'exec java $JAVA_OPTS -jar app.jar --spring.web.resources.static-locations=classpath:/none/'; }
+page_is_wrong() { broken pages 'exec java $JAVA_OPTS -jar app.jar --springdoc.api-docs.enabled=true'; }
 too_little_memory() { broken small 'exec java $JAVA_OPTS -Xmx48m -Xms48m -jar app.jar'; }
 
 server_is_full() {
-  on_server python3 -c "import time; x = b'x' * 700_000_000; time.sleep(600)" &
+  on_server python3 -c "import time; x = b'x' * ${1:-700}_000_000; time.sleep(600)" &
   sleep 5
   tell switch
   on_server pkill -f 'x = b' || true
@@ -128,20 +139,118 @@ damaged_file() {
 cut_at() {
   tell "${@:2}" > /dev/null 2>&1 &
   until_said "$1"
-  pkill -9 -f "$work/config practice" || true
-  echo "The line is cut after: $1"
+  if pkill -9 -f "ssh -F $work/config "; then echo "The line is cut after: $1"; else echo "THE LINE WAS NOT CUT."; fi
   sleep 1
   until_quiet
   last_log
 }
 
-# The power of the server is gone when the script says these words, and it comes back. crash_at <words> <command>
-crash_at() {
-  tell "${@:2}" > /dev/null 2>&1 &
+# The command is ended by a person when the script says these words. kill_at <words> <command>
+kill_at() {
+  tell "${@:2}" &
+  local work=$!
   until_said "$1"
-  sleep "${LATER:-0}"
+  on_server sh -c "kill \$(cat $home/ewshop-release/pid)"
+  wait "$work"
+}
+
+# Docker hangs in the middle, so the way back cannot work either. The next command comes while Docker still hangs, the one after that when it is well.
+docker_hangs() {
+  tell switch &
+  local work=$!
+  until_said "The old site has stopped"
+  on_server pkill -STOP dockerd
+  wait "$work"
+  echo "--- The next command, Docker still hangs"
+  tell switch
+  on_server pkill -CONT dockerd
+  echo "--- The next command, Docker is well again"
+  tell switch
+}
+
+# Somebody released from the branch live after the switch: its workflow puts the old site in the place of the new one and forgets the new one.
+released_from_live() {
+  on_server docker rm -f ewshop-app-backup > /dev/null
+  on_server docker rm -f ewshop-app > /dev/null
+  run_old_site
+  python3 builds.py save "$address" 5
+  tell switch
+  echo "--- back without the name of the image"
+  IMAGE='' ../on-server.sh back || echo "(ended with $?)"
+  echo "--- back with it"
+  tell back
+  on_server docker rename ewshop-app-neon ewshop-app-neon-1
+  tell switch
+}
+
+backup() { on_server sh -c "cd $DATA/site/backups && ls -d before-*/site.sqlite | sort | ${1:-tail} -n 1"; }
+
+# Builds are saved on the restored site, and then it has to go back all the same.
+restore_and_kill() {
+  tell restore "$(backup)" &
+  local work=$!
+  until_said "The site answers"
+  python3 builds.py save "$address" 5
+  on_server sh -c "kill \$(cat $home/ewshop-release/pid)"
+  wait "$work"
+}
+
+restore_and_crash() {
+  tell restore "$(backup)" > /dev/null 2>&1 &
+  until_said "The site answers"
+  python3 builds.py save "$address" 5
   docker kill ewshop-practice-server > /dev/null
-  echo "The server went down after: $1"
+  docker start ewshop-practice-server > /dev/null
+  until on_server docker info > /dev/null 2>&1; do sleep 1; done
+  sleep 5
+  echo "After the crash /tech answers $(curl -s -o /dev/null -w '%{http_code}' "$address/tech")."
+  tell restore "$(backup)"
+}
+
+# The disk is full when the way back begins.
+restore_and_full_disk() {
+  on_server sh -c "docker stop ewshop-app && cd $DATA && mv site aside && mkdir site && mount -t tmpfs -o size=\$((\$(du -sm aside | cut -f1) + 60))m none site \
+    && cp -a aside/. site/ && docker start ewshop-app" > /dev/null
+  until curl -sf "$address/actuator/health" > /dev/null; do sleep 0.5; done
+  tell restore "$(backup)" &
+  local work=$!
+  until_said "The site answers"
+  python3 builds.py save "$address" 5
+  on_server sh -c "head -c 1G /dev/zero > $DATA/site/filler" 2> /dev/null || true
+  on_server sh -c "kill \$(cat $home/ewshop-release/pid)"
+  wait "$work"
+  on_server rm "$DATA/site/filler"
+  echo "--- The next command, with room on the disk"
+  tell restore "$(backup)"
+}
+
+damage() { on_server python3 -c "
+import sys
+with open(sys.argv[1], 'r+b') as file:
+    file.seek(0, 2); size = file.tell()
+    for place in range(200_000, size, 400_000): file.seek(place); file.write(b'damaged' * 600)" "$1"; }
+
+# Some pages of site.sqlite are gone. The newest backup has nearly all builds.
+restore_for_a_damaged_file() {
+  on_server docker stop ewshop-app > /dev/null
+  damage "$DATA/site/site.sqlite"
+  on_server docker start ewshop-app > /dev/null
+  tell restore "$(backup)"
+}
+
+restore_a_damaged_backup() {
+  on_server sh -c "cd $DATA/site/backups && mkdir -p damaged && cp $(backup) damaged/site.sqlite"
+  damage "$DATA/site/backups/damaged/site.sqlite"
+  tell restore damaged/site.sqlite
+}
+
+# The power of the server is gone when the script says these words, and it comes back. crash_at <words> <seconds later> <command>
+crash_at() {
+  tell "${@:3}" > /dev/null 2>&1 &
+  until_said "$1"
+  sleep "$2"
+  docker kill ewshop-practice-server > /dev/null
+  echo "The server went down $2 s after: $1"
   docker start ewshop-practice-server > /dev/null
   local from=$SECONDS
   last_log | tail -n 1

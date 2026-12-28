@@ -147,6 +147,176 @@ settle() {
 }
 
 undo_switch() {
+  if exists "$before"; then
+    if is "$site" old; then
+      docker update --restart=no "$site" >&2
+      docker stop "$site" >&2
+      docker rename "$site" "$old"
+    elif exists "$site"; then
+      docker rm -f "$site" >&2
+    fi
+    start "$before"
+    docker rename "$before" "$site"
+  else
+    start "$site"
+  fi
+  docker update --restart=always "$site" >&2
+  wait_for_site
+  if is "$site" old && sudo test -s "$DATA/site/site.sqlite"; then
+    copy_to_old_site || say "Some builds of the last minutes may be only in site.sqlite. The next switch finds them there."
+  fi
+}
+
+# ---------- The builds of the visitors ----------
+
+# CopyBuilds adds what is missing, changes nothing and compares every build. It prints numbers only.
+copy() {
+  local image
+  image=${IMAGE:-$(image_of_new_site)} || stop "The image of the new site is not known. Run it again with IMAGE=<its name>."
+  docker rm -f "$copier" > /dev/null 2>&1 || true
+  limit=120 docker run --rm --name "$copier" --user "$user:$user" --memory=400m --memory-swap=800m -v "$DATA/site:/data/site" \
+    --env-file /dev/stdin --entrypoint java "$image" --enable-native-access=ALL-UNNAMED -Xmx256m \
+    -Dloader.main=ewshop.build.CopyBuilds -cp app.jar org.springframework.boot.loader.launch.PropertiesLauncher "$1" "$2"
+}
+
+# The connection goes from container to container. Nobody sees it.
+copy_from_old_site() { environment "$1" | grep '^DB_' | copy neon /data/site/site.sqlite; }
+copy_to_old_site() { environment "$site" | grep '^DB_' | copy /data/site/site.sqlite neon; }
+
+# When the old site runs again, it has another start and may have other builds.
+last_run() { docker container inspect -f '{{.Id}} {{.State.StartedAt}} running={{.State.Running}}' "$1"; }
+
+last_copy_from_old_site() {
+  local run
+  run=$(last_run "$1")
+  if [ "$run" = "$(cat copied 2> /dev/null)" ]; then return; fi
+  [[ "$run" = *running=false ]] || stop "The old site still runs, so this cannot be the last copy."
+  say "The old site has stopped. Copy of the last builds:"
+  copy_from_old_site "$1" || stop "The last builds could not all be copied."
+  echo "$run" > copied
+}
+
+image_of_new_site() {
+  local container
+  for container in "$site" "$before" "$last"; do
+    if is "$container" new; then
+      docker container inspect -f '{{.Image}}' "$container"
+      return
+    fi
+  done
+  return 1
+}
+
+# The files of a site.sqlite in one folder: the newest builds can stand in the one that ends with -wal.
+files_in() { sudo find "$1" -maxdepth 1 -type f \( -name site.sqlite -o -name 'site.sqlite-*' \) "${@:2}"; }
+
+make_folder() { sudo install -d -o "$user" -g "$user" -m 750 "$@"; }
+
+# ---------- Is the site as it should be? ----------
+
+status() { curl -s -o /dev/null -m 30 -w '%{http_code}' "http://127.0.0.1:$PORT$1" || true; }
+
+# How often Docker has started the site again by itself, or nothing when it does not run.
+life() { docker container inspect -f '{{if .State.Running}}{{.RestartCount}}{{end}}' "$site"; }
+
+wait_for_site() {
+  local from=$SECONDS first now
+  first=$(life)
+  until [ "$(status /actuator/health)" = 200 ]; do
+    now=$(life)
+    # On the way back there is nothing better than to wait for the next start.
+    if [ -z "${patient:-}" ] && [[ -z "$now" || "$now" != "$first" ]]; then
+      say "The site ends right after its start."
+      return 1
+    fi
+    if [ $((SECONDS - from)) -ge 180 ]; then
+      say "The site does not answer after 180 s."
+      return 1
+    fi
+    sleep 0.5
+  done
+  say "The site answers $((SECONDS - from)) s after its start. It was away for $((SECONDS - ${away_since:-$from})) s."
+}
+
+check_pages() {
+  local expected path got failed=0
+  while read -r expected path; do
+    got=$(status "$path")
+    if [ "$got" != "$expected" ]; then
+      say "$path answers $got instead of $expected."
+      failed=1
+    fi
+  done << 'END'
+200 /api/game/info
+200 /api/game/units
+200 /api/game/technologies
+200 /api/game/heroes
+200 /api/game/equipment
+200 /api/game/factions
+200 /api/game/cities
+200 /api/game/quests
+200 /api/game/events
+200 /api/game/codex
+200 /
+200 /factions
+200 /tech
+200 /units
+200 /heroes
+200 /cities
+200 /summary
+200 /codex
+200 /quests
+200 /mods
+200 /info
+200 /sitemap.xml
+200 /encyclopedia/units/archer
+301 /encyclopedia/factions/last-lords
+404 /encyclopedia/tech/not-a-real-page
+404 /codex/Ability_Blossom
+404 /v3/api-docs
+404 /swagger-ui.html
+END
+  # A browser that keeps a page asks for files that the next release no longer has.
+  if ! curl -s -m 30 -o /dev/null -D - "http://127.0.0.1:$PORT/tech" | grep -i '^cache-control:.*no-cache' > /dev/null; then
+    say "Browsers may keep /tech."
+    failed=1
+  fi
+  [ "$failed" = 0 ] && say "Every page and answer is as it should be."
+}
+
+save_a_build() {
+  local answer link
+  answer=$(curl -s -m 30 -H 'Content-Type: application/json' "http://127.0.0.1:$PORT/api/builds" \
+    -d '{"name":"Deploy smoke","selectedFaction":"Tahuk","techIds":["stoneworking"]}') || true
+  link=$(sed -n 's/.*"uuid":"\([0-9a-f-]*\)".*/\1/p' <<< "$answer")
+  if [ -z "$link" ] || [ "$(status "/api/builds/$link")" != 200 ]; then
+    say "A new build cannot be saved and opened."
+    return 1
+  fi
+  say "A new build can be saved and opened."
+}
+
+open_every_build() {
+  sudo timeout 300 setpriv --reuid="$user" --regid="$user" --clear-groups \
+    python3 -c "$OPEN_EVERY_BUILD" "$DATA/site/site.sqlite" "http://127.0.0.1:$PORT"
+}
+
+is_right() { wait_for_site && check_pages && save_a_build && open_every_build; }
+
+report() {
+  local info version left_out
+  info=$(curl -s -m 30 "http://127.0.0.1:$PORT/api/game/info") || true
+  version=$(sed -n 's/.*"gameVersion":"\([^"]*\)".*/\1/p' <<< "$info")
+  left_out=$(sed -n 's/.*"leftOut":\([0-9]*\).*/\1/p' <<< "$info")
+  say "Game version $version. Records and fields that could not be read: $left_out."
+  if [ "$left_out" != 0 ]; then echo "::warning::$left_out records or fields of the game data could not be read. The log of the site says which."; fi
+  say "Newest nightly backup: $(sudo ls "$DATA/site/backups" | grep '^site-' | sort | tail -n 1 || true)"
+  say "Free on the disk: $(df -h --output=avail "$DATA" | tail -n 1 | tr -d ' ')"
+}
+
+# ---------- The four commands ----------
+
+switch() {
   if [ -z "${IMAGE:-}" ]; then stop "IMAGE is not given. Nothing has changed."; fi
   sudo test -s "$DATA/game/current.sqlite" || stop "There is no game file. Nothing has changed."
   [ "$(df -m --output=avail "$DATA" | tail -n 1)" -ge 2000 ] || stop "Less than 2 GB are free on the disk. Nothing has changed."

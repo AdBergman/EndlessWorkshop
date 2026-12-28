@@ -92,6 +92,8 @@ These settings are not fully represented by files in the repository:
 - The release needs these secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `LIGHTSAIL_SSH_KEY`, `LIGHTSAIL_ADDRESS`, `LIGHTSAIL_USER`,
   `LIGHTSAIL_HOST_KEY` (one line of the server's public host key: type and key), `SERVICE_INSTANCE_ID`, `OTLP_METRICS_URL`, `OTLP_AUTH_HEADER`.
   The branch `live` also needs the `NEON_*` secrets and `ADMIN_TOKEN`.
+- The three with the address, the user and the key of the server belong to the GitHub environment `production`, which only `main` may use and which
+  the owner approves for each run. Without that setting GitHub makes an open environment of this name by itself, and nobody is asked.
 - Do not grant broad repository write permissions to workflows unless a workflow
   explicitly needs them.
 
