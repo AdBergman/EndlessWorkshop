@@ -66,13 +66,7 @@ function Step({ step, next, heads, meets }: StepProps) {
           ))}
         </ul>
       </div>
-      {roads.length > 0 && (
-        <div className={styles.roads}>
-          {roads.map((road) => (
-            <Road key={road.after.join()} road={road} others={roads.filter((other) => other !== road)} heads={heads} meets={!!next || meets} />
-          ))}
-        </div>
-      )}
+      {roads.length > 0 && <Roads roads={roads} heads={heads} meets={!!next || meets} />}
       {roads.length > 0 && next && (
         <p className={styles.sign}>
           {roads.length === 2 ? "Both" : `All ${roads.length}`} roads lead on to {inSentence(placeInWords(next.place))}.
@@ -103,6 +97,19 @@ const InOneLine = ({ outcomes }: { outcomes: Outcomes["shown"] }) =>
       <OutcomeWithCondition outcome={outcome} />
     </span>
   ));
+
+interface RoadsProps extends Omit<StoryMapProps, "steps"> {
+  roads: QuestRoad[];
+}
+
+/** Side by side, each up to where they meet or to its end. */
+export const Roads = ({ roads, heads, meets = false }: RoadsProps) => (
+  <div className={styles.roads}>
+    {roads.map((road) => (
+      <Road key={road.after.join()} road={road} others={roads.filter((other) => other !== road)} heads={heads} meets={meets} />
+    ))}
+  </div>
+);
 
 interface RoadProps extends Omit<StoryMapProps, "steps"> {
   road: QuestRoad;

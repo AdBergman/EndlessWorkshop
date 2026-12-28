@@ -204,7 +204,7 @@ describe("the way around the map", () => {
 
   it("shows another story, from its top", async () => {
     const router = await openAt(`${map}#chapter-3`);
-    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Story" }), "Owl Court"));
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), "Owl Court"));
 
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Owl");
     expect(page().getByRole("heading", { level: 2, name: "The story of the Owl Court" })).toHaveFocus();

@@ -9,14 +9,17 @@ import { GameText } from "@/game/GameText";
 import { useAnswer, useExtra } from "@/game/load";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestAnswer, QuestGroup, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
-import { allOf, textInWords } from "@/game/words";
+import { textInWords } from "@/game/words";
+import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { AnswerCard } from "./AnswerCard";
-import { nextStanceChoice } from "./chapters";
+import { flatSteps, headsOf, nextStanceChoice } from "./chapters";
 import { GroupNav } from "./GroupNav";
 import { StepLink } from "./StepLink";
+import { Roads } from "./StoryMap";
 import { StoryNav } from "./StoryNav";
-import { inSentence, placeInWords, roadInWords, sameOfAll, speakerInWords, stopInWords, waitInWords } from "./words";
+import { inSentence, ownersInWords, placeInWords, roadInWords, sameOfAll, speakerInWords, stopInWords, waitInWords } from "./words";
+import foldBox from "./foldBox.module.css";
 import styles from "./QuestPage.module.css";
 
 const kinds: Partial<Record<QuestGroup, string>> = {
@@ -154,13 +157,12 @@ function Said({ quest: { question, text } }: { quest: QuestAnswer }) {
 }
 
 function Answers({ quest }: { quest: QuestAnswer }) {
-  const { answers, place, factions, customFaction, comes, endsWhen, group } = quest;
+  const { answers, place, comes, endsWhen, group } = quest;
   const story = useStory(place);
   const outcomes = answers.flatMap(({ tasks, gives }) => (gives ? [gives] : tasks.flatMap(({ gives }) => gives ?? [])));
   const pacifies = outcomes.length > 0 && outcomes.every(({ shown }) => shown.some(({ sort }) => sort === "pacification"));
   const again = story && nextStanceChoice(story, quest);
   const isOne = answers.flatMap(({ tasks }) => tasks).length === 1;
-  const who = [...(factions ?? []).map(({ name }) => name), ...(customFaction ? ["a faction of your own"] : [])];
   return (
     <>
       <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
@@ -184,13 +186,34 @@ function Answers({ quest }: { quest: QuestAnswer }) {
         ))}
         {group && !place && (
           <p>
-            <strong>Who can get it:</strong> {who.length > 0 ? allOf(who) : <NotKnown />}
+            <strong>Who can get it:</strong> {ownersInWords(quest) ?? <NotKnown />}
           </p>
         )}
       </div>
+      {story && <RoadsFold quest={quest} story={story} />}
     </>
   );
 }
+
+/** What comes after each answer, with the rows of the map. Where the roads part for long it names much of what comes, so it opens on a press. */
+function RoadsFold({ quest: { ref, meets }, story }: { quest: QuestAnswer; story: QuestStoryAnswer }) {
+  const [isOpen, keep] = useKept("questRoads", isTrue);
+  const roads = flatSteps(story).find((step) => step.quest.key === ref.key)?.roads ?? [];
+  if (roads.length === 0) return null;
+  const heads = headsOf([...story.steps, ...story.afterFailure.flatMap(({ steps }) => steps)]);
+  return (
+    <details
+      className={`${foldBox.fold} ${styles.roads}`}
+      open={!!meets || isOpen}
+      onToggle={({ currentTarget: { open } }) => !meets && open !== isOpen && keep(() => open)}
+    >
+      <summary>{meets ? "What comes in between" : "Where each road goes"}</summary>
+      <Roads roads={roads} heads={heads} meets={!!meets} />
+    </details>
+  );
+}
+
+const isTrue = (kept: unknown) => kept === true;
 
 /** Whether it matters later which answer is given. */
 function Meets({ quest: { answers, meets, place } }: { quest: QuestAnswer }) {

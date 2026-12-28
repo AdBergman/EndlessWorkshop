@@ -1,42 +1,38 @@
 import { Link } from "react-router-dom";
 import { useExtra } from "@/game/load";
-import type { QuestAnswer, QuestGroup, QuestsAnswer } from "@/game/questTypes";
+import type { QuestAnswer, QuestsAnswer } from "@/game/questTypes";
 import { SideNav } from "@/parts/SideNav";
+import { groups, questsOf, stepInWords } from "./groups";
 import { StepLink } from "./StepLink";
 import styles from "./StoryNav.module.css";
 
-const lists: { name: string; groups: QuestGroup[] }[] = [
-  { name: "Awakening Quests", groups: ["awakening"] },
-  { name: "World Quests", groups: ["curiosity", "hero"] },
-  { name: "Pacification Quests", groups: ["village"] },
-];
-
 /** The other quests of its kind, beside one that belongs to no story. */
 export function GroupNav({ quest }: { quest?: QuestAnswer }) {
-  const list = lists.find(({ groups }) => quest?.group && groups.includes(quest.group));
-  const quests = useExtra<QuestsAnswer>(list && "/quests");
+  const group = groups.find(({ of }) => quest?.group && of.includes(quest.group));
+  const answer = useExtra<QuestsAnswer>(group && "/quests");
+  const quests = group && answer ? questsOf(group, answer.others) : [];
   return (
     <SideNav
       lists={[
         {
           id: "group",
-          label: list?.name ?? "All quests",
+          label: group?.name ?? "All quests",
           content: (
             <nav aria-label="Quests">
-              <Link to="/quests" className={styles.back}>
+              <Link to={`/quests${group && quest ? `#${quest.ref.key}` : ""}`} className={styles.back}>
                 ← All quests
               </Link>
-              {list && <p className={`kicker ${styles.group}`}>{list.name}</p>}
+              {group && <p className={`kicker ${styles.group}`}>{group.name}</p>}
               <ul>
-                {quests?.others
-                  .filter(({ group }) => list?.groups.includes(group))
-                  .map(({ ref }) => (
-                    <li key={ref.key}>
-                      <StepLink stop={{ quest: ref }} aria-current={ref.key === quest?.ref.key ? "page" : undefined}>
-                        {ref.name}
-                      </StepLink>
-                    </li>
-                  ))}
+                {quests.map((one) => (
+                  <li key={one.ref.key}>
+                    <StepLink stop={{ quest: one.ref }} aria-current={one.ref.key === quest?.ref.key ? "page" : undefined}>
+                      <span>
+                        {one.ref.name} <small>{stepInWords(one, quests)}</small>
+                      </span>
+                    </StepLink>
+                  </li>
+                ))}
               </ul>
             </nav>
           ),

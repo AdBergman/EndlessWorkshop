@@ -3,6 +3,7 @@
   --gutter: 49px;
   --side: 25px;
   --middle: 18px;
+  --indent: var(--gutter);
 
   position: relative;
   list-style: none;
@@ -87,7 +88,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
   gap: 18px 14px;
-  margin: 14px 0 0 var(--gutter);
+  /* On the page of a quest no line runs beside them. */
+  margin: 14px 0 0 var(--indent, 0);
 }
 
 .roads .steps {
@@ -139,7 +141,7 @@
 .sign {
   position: relative;
   margin-top: 13px;
-  padding-left: var(--gutter);
+  padding-left: var(--gutter, 34px);
   color: var(--muted);
   font-size: 14px;
 }
@@ -148,7 +150,7 @@
   content: "";
   position: absolute;
   top: 0.3em;
-  left: calc(var(--middle) - 4.5px);
+  left: calc(var(--middle, 15px) - 4.5px);
   width: 9px;
   height: 9px;
   rotate: 45deg;
@@ -157,7 +159,7 @@
 
 /* One road below the other, each with its own line. That line stands close to the one it leaves. */
 @media (max-width: 850px) {
-  .roads {
+  .steps .roads {
     margin-left: 16px;
   }
 

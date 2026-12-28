@@ -1,0 +1,28 @@
+.page {
+  /* What was jumped to stands below the header and the line with the chapters. */
+  --place-top: calc(var(--header-height) + 78px);
+
+  padding-bottom: 60px;
+}
+
+.page > :not(:first-child) {
+  margin-inline: var(--pad);
+}
+
+.page > :nth-child(2) {
+  margin-top: 16px;
+}
+
+.page > div select {
+  width: auto;
+}
+
+@media (max-width: 850px) {
+  .page {
+    --place-top: calc(var(--header-height) + 64px);
+  }
+
+  .page > :nth-child(2) {
+    margin-top: 12px;
+  }
+}

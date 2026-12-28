@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -127,6 +127,41 @@ describe("a quest with a choice", () => {
 
     await act(async () => router.navigate(-1));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
+  });
+});
+
+describe("the roads after a choice", () => {
+  const fold = (title: string) => page().getByText(title).closest("details")!;
+  const roads = (title: string) =>
+    within(fold(title)).getAllByRole("region", { hidden: true }).map((road) => road.getAttribute("aria-label"));
+
+  it("stand open up to where they meet again", async () => {
+    await openAt("/quests/Story_Reed_1_Next");
+
+    expect(fold("What comes in between")).toHaveAttribute("open");
+    expect(roads("What comes in between")).toEqual(["After Blow it out", "After Hit the drum"]);
+    expect(page().getByRole("link", { name: /^Chapter 2, step 1, after Hit the drum,/ })).toHaveAttribute("href", "/quests/Story_Reed_2_Loud");
+  });
+
+  it("are closed where they never meet, until somebody wants to see them", async () => {
+    const [, , { quest: ref, place }] = story.steps;
+    answers.mockImplementation(() => Response.json({ ...quest, ref, place, meets: undefined }));
+    await openAt("/quests/Story_Reed_3");
+    expect(fold("Where each road goes")).not.toHaveAttribute("open");
+    expect(roads("Where each road goes")).toEqual(["After Open the door", "After Bolt the door"]);
+
+    await act(async () => {
+      fold("Where each road goes").open = true;
+      fold("Where each road goes").dispatchEvent(new Event("toggle"));
+    });
+    cleanup();
+    await openAt("/quests/Story_Reed_3");
+    expect(fold("Where each road goes")).toHaveAttribute("open");
+  });
+
+  it("are not there where nothing parts", async () => {
+    await openAt("/quests/Story_Reed_2_Loud");
+    expect(page().queryByText(/What comes in between|Where each road goes/)).not.toBeInTheDocument();
   });
 });
 
@@ -352,7 +387,7 @@ describe("a quest that cannot be shown as usual", () => {
 });
 
 describe("the old page", () => {
-  it.each(["/quests", "/quests?quest=Story_Reed_3", "/quests/Story_Reed_3?mode=lore", "/quests/Story_Reed_3/Branch_A/step-1?mode=strategy"])(
+  it.each(["/quests?mode=lore", "/quests?quest=Story_Reed_3", "/quests/Story_Reed_3?mode=lore", "/quests/Story_Reed_3/Branch_A/step-1?mode=strategy"])(
     "still opens at %s",
     async (address) => {
       await openAt(address);

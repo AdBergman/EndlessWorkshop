@@ -1,5 +1,5 @@
 import { lazy, useEffect, type ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -87,14 +87,10 @@ function Codex() {
   return <Navigate to={changed(list, { open: params.get("entry") })} replace />;
 }
 
-/**
- * One quest and the story of a faction have a new page. The list of all, the dialogue and every other address that the old
- * page has made still open the old one.
- */
+/** The dialogue is still on the old page, and so is every address that says which part of a quest it opens. */
 function Quests() {
-  const { key } = useParams();
   const params = new URLSearchParams(useLocation().search);
-  const isNew = (key || params.has("faction")) && !params.has("mode") && !params.has("quest");
+  const isNew = !params.has("mode") && !params.has("quest");
   return isNew ? page(<QuestsPage />, "quests", { writesItsHead: true }) : page(<OldQuestsPage />, "quests", { key: "oldQuests" });
 }
 

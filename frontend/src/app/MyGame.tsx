@@ -5,7 +5,7 @@ import { FactionDot } from "@/game/FactionDot";
 import { useAnswer } from "@/game/load";
 import { useMyGame, type MyGame as Game } from "@/game/myGame";
 import type { InfoAnswer } from "@/game/types";
-import { sectionAt, sections } from "./sections";
+import { sections } from "./sections";
 import { useAddress, type AddressChanges } from "./useAddress";
 import { usePopup } from "./usePopup";
 import styles from "./MyGame.module.css";
@@ -117,7 +117,9 @@ function Choice({ title, className, children }: { title: string; className: stri
 
 /** A page that opens with My game changes with it. That is a new step, so Back undoes it. Undefined on the other pages. */
 function useFiltersOfPage() {
-  const section = sectionAt(useLocation());
+  const { pathname } = useLocation();
+  // Not the page of one thing below it: that is not about what one plays.
+  const section = sections.find(({ address }) => address === pathname);
   const { params, go } = useAddress();
   const { startFilters: filtersOf, startPlace: placeOf } = section ?? {};
   if (!filtersOf) return undefined;

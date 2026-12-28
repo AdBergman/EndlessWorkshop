@@ -103,6 +103,19 @@
   font-weight: 600;
 }
 
+.roads {
+  margin-top: 14px;
+}
+
+.roads summary {
+  color: var(--gold);
+}
+
+.roads > div {
+  margin-bottom: 16px;
+  padding-inline: 15px;
+}
+
 /* As high as an answer usually is, so that nothing below it jumps. */
 .waiting {
   height: 300px;

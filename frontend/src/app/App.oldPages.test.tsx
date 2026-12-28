@@ -84,9 +84,9 @@ describe("App route data hydration", () => {
         });
     });
 
-    function renderFromInfoRoute() {
+    function renderAt(address = "/info") {
         return render(
-            <MemoryRouter initialEntries={["/info"]}>
+            <MemoryRouter initialEntries={[address]}>
                 <AppRoutes />
             </MemoryRouter>
         );
@@ -95,7 +95,7 @@ describe("App route data hydration", () => {
     it("loads codex summary data on the first Codex navigation instead of rendering a permanent empty result", async () => {
         const user = userEvent.setup();
 
-        renderFromInfoRoute();
+        renderAt();
 
         await user.click(screen.getByRole("link", { name: "Codex" }));
 
@@ -118,12 +118,8 @@ describe("App route data hydration", () => {
         expect(mockedApiClient.getCodex).not.toHaveBeenCalled();
     });
 
-    it("loads quest explorer data on the first Quests navigation", async () => {
-        const user = userEvent.setup();
-
-        renderFromInfoRoute();
-
-        await user.click(screen.getByRole("link", { name: "Quests" }));
+    it("loads quest explorer data where the dialogue is still on the old page", async () => {
+        renderAt("/quests?mode=lore");
 
         expect(await screen.findByRole("heading", { name: "Archive of the First Tide" })).toBeInTheDocument();
         expect(mockedApiClient.getQuestExplorer).toHaveBeenCalledTimes(1);

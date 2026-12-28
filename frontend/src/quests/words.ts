@@ -1,4 +1,4 @@
-import type { Outcome, QuestAmount, QuestPlace, QuestStop, QuestStoryAnswer, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
+import type { Outcome, QuestAmount, QuestPlace, QuestRow, QuestStop, QuestStoryAnswer, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
 import type { Piece, Text } from "@/game/types";
 import { allOf } from "@/game/words";
 
@@ -74,6 +74,12 @@ export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, only
 
 /** Losses first: nobody should find them after the answer. */
 export const lossesFirst = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => Number(b.gain === false) - Number(a.gain === false));
+
+/** Who can get a quest: "Reed Folk and a faction of your own". Undefined: the file does not say it. */
+export function ownersInWords({ factions, customFaction }: Pick<QuestRow, "factions" | "customFaction">): string | undefined {
+  const all = [...(factions ?? []).map(({ name }) => name), ...(customFaction ? ["a faction of your own"] : [])];
+  return all.length > 0 ? allOf(all) : undefined;
+}
 
 const speakers: Partial<Record<TalkPage["by"]["role"], string>> = {
   councilor: "Your councilor",

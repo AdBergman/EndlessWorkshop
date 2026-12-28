@@ -22,12 +22,12 @@ routes, and hard `404`s from drifting into each other.
 | `/codex?entry={key}` of a District, an improvement, a resource or an Extractor, with or without `category` | old link | The server answers `302` to `/cities?open={key}`; for a higher level the key is that of the first one, and for what has no page any more that of the only one with its name. Without one it leads to `/cities?open={old key}`, where the page says that it leads to nothing and offers a search. The SPA sends links of the site itself, and the categories without an entry, to `/cities?open={old key}`; the page asks the server for today's key. |
 | `/codex?entry={key}` of a hero, a skill or a tree of skills, or an item, with or without `category` | old link | The server answers `302` to `/heroes?open={key}`, and for an item to `/heroes?open={key}&view=equipment`. A hero, a skill or an item that no list has opens with what is known of it and why it is not in the list; for a hero that is internal to the game the page says that the address leads to nothing and offers a search. The SPA sends links of the site itself, and the categories without an entry, to the same places. |
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |
-| `/quests` | SPA shell | The list of all quests, until it is rebuilt the old Quest Explorer. |
+| `/quests` | SPA shell | The stories of all factions, and the quests that belong to none in three groups. `#{questKey}` is a place on it. |
 | `/quests?faction={factionKey}` | SPA shell | The story of a faction as a map, and its canonical address. `#chapter-{number}` and `#{questKey}` are places on it. |
 | `/quests/{key}` | SPA shell | One quest: its answers with tasks and rewards, and where each leads. The canonical address of a quest. |
 | `/quests/{key}?mode={mode}` | SPA shell | The old Quest Explorer, which still has the dialogue (`lore`). |
 | `/quests/{key}/...` | SPA shell | Copied addresses of a branch or a step. Only the key counts. |
-| `/quests?quest={key}` | SPA shell | Backwards-compatible quest deep-link input, read by the old Quest Explorer. |
+| `/quests?quest={key}` | SPA shell | Backwards-compatible quest deep-link input, read by the old Quest Explorer, as is `/quests?mode={mode}`. |
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
 | `/admin/import` | SPA shell | Forwards to `index.html`; API access is protected separately. |

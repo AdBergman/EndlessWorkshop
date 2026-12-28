@@ -1,64 +1,65 @@
 import type { ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { PlaceLink } from "@/app/PlaceLink";
 import { titleId, usePartInView, usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { useAnswer, useExtra } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
+import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestsAnswer, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
-import { Banner } from "@/parts/Banner";
-import { Choice, Toolbar } from "@/parts/Toolbar";
-import art from "@/parts/art/quests.webp";
-import smallArt from "@/parts/art/quests-small.webp";
+import { Toolbar } from "@/parts/Toolbar";
 import { storyAddress, type StoryState } from "./addresses";
 import { ChapterMark } from "./ChapterMark";
 import { flatSteps, headsOf, type ChapterHead } from "./chapters";
+import { GroupFolds } from "./GroupFolds";
 import { KeptFold } from "./KeptFold";
+import { StoryChoice } from "./StoryChoice";
 import { StoryMap } from "./StoryMap";
 import { inSentence, placeInWords, startInWords } from "./words";
+import foldBox from "./foldBox.module.css";
 import styles from "./StoryPage.module.css";
 
 /** The map of a story: every step on every road, with the answers, their tasks and their rewards. */
 export function StoryPage({ factionKey }: { factionKey: string }) {
   const path = `/quests/stories/${encodeURIComponent(factionKey)}`;
-  const known = (useLocation().state as StoryState | null)?.faction;
-  const faction = known?.key === factionKey ? known : undefined;
+  const fromLink = (useLocation().state as StoryState | null)?.faction;
+  const [{ faction: mine }] = useMyGame();
+  // Whose story it is stands there before the rest, if anybody has said its name.
+  const faction = [fromLink, mine].find((one) => one?.key === factionKey);
   return (
-    <main className={`page ${styles.page}`}>
-      <Banner subject="Chronicles" title="Quests" art={art} smallArt={smallArt} />
-      <Answer
-        key={path}
-        of="story"
-        failed={(tryAgain, { status }) => (
-          <Frame faction={faction}>
-            {status === 404 ? (
-              <p role="alert">
-                No story has this address. <Link to="/quests">All quests</Link>
-              </p>
-            ) : (
-              <p role="alert">
-                The story could not be loaded. <button onClick={tryAgain}>Try again</button>
-              </p>
-            )}
-          </Frame>
-        )}
-      >
-        <LoadedStory path={path} faction={faction} />
-      </Answer>
-    </main>
+    <Answer
+      key={path}
+      of="story"
+      failed={(tryAgain, { status }) => (
+        <Frame faction={faction} isDone>
+          {status === 404 ? (
+            <p role="alert">
+              No story has this address. <Link to="/quests">All quests</Link>
+            </p>
+          ) : (
+            <p role="alert">
+              The story could not be loaded. <button onClick={tryAgain}>Try again</button>
+            </p>
+          )}
+        </Frame>
+      )}
+    >
+      <LoadedStory path={path} faction={faction} />
+    </Answer>
   );
 }
 
-function LoadedStory({ path, faction }: { path: string; faction?: Ref }) {
+function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
   const story = useAnswer<QuestStoryAnswer>(path);
   usePlaceOfAddress(!!story);
   const heads = headsOf(story?.steps ?? []);
   return (
     <>
-      <Frame faction={story?.faction ?? faction} beside={story && <Chapters heads={[...heads.values()]} />}>
+      <Frame faction={story?.faction ?? faction} isDone={!!story} beside={story && <Chapters heads={[...heads.values()]} />}>
         {story ? (
           <>
             <PageSeo
@@ -82,25 +83,28 @@ function LoadedStory({ path, faction }: { path: string; faction?: Ref }) {
           </>
         )}
       </Frame>
-      {story && <AfterFailure story={story} />}
+      {story && <OtherQuests story={story} />}
     </>
   );
 }
 
 interface FrameProps {
   /** Undefined while nobody has said whose story it is. */
-  faction?: Ref;
+  faction?: Named;
+  /** The story is there, or will not come. Only then the list of the others is asked for: it is much larger. */
+  isDone: boolean;
   beside?: ReactNode;
   children: ReactNode;
 }
 
 /** What is there before the story, and stays when that cannot be loaded. */
-function Frame({ faction, beside, children }: FrameProps) {
+function Frame({ faction, isDone, beside, children }: FrameProps) {
+  const others = useExtra<QuestsAnswer>(isDone ? "/quests" : undefined)?.stories.map((story) => story.faction);
   return (
     <>
       {faction && (
         <Toolbar>
-          <StoryChoice faction={faction} />
+          <StoryChoice factions={others ?? [faction]} chosen={faction} />
         </Toolbar>
       )}
       <section aria-labelledby={titleId} className={styles.story}>
@@ -113,23 +117,6 @@ function Frame({ faction, beside, children }: FrameProps) {
         {children}
       </section>
     </>
-  );
-}
-
-function StoryChoice({ faction }: { faction: Ref }) {
-  const navigate = useNavigate();
-  const others = useExtra<QuestsAnswer>("/quests")?.stories.map((story) => story.faction);
-  const factions = others ?? [faction];
-  return (
-    <Choice
-      label="Story"
-      options={factions.map(({ key, name }) => ({ value: key, name }))}
-      value={faction.key}
-      onChange={(key) => {
-        const chosen = factions.find((faction) => faction.key === key);
-        if (chosen) navigate(storyAddress(chosen), { state: { faction: chosen } satisfies StoryState });
-      }}
-    />
   );
 }
 
@@ -150,24 +137,34 @@ function Chapters({ heads }: { heads: ChapterHead[] }) {
   );
 }
 
+/** What does not stand on the roads of the story. */
+const OtherQuests = ({ story }: { story: QuestStoryAnswer }) => (
+  <section aria-label={`Other quests for the ${story.faction.name}`} className={styles.others}>
+    <h2>Other quests for the {story.faction.name}</h2>
+    {story.afterFailure.length > 0 && <AfterFailure story={story} />}
+    <Answer of="other quests">
+      <OutsideStories faction={story.faction} />
+    </Answer>
+  </section>
+);
+
+const OutsideStories = ({ faction }: { faction: Ref }) => <GroupFolds quests={useAnswer<QuestsAnswer>("/quests")?.others} faction={faction} />;
+
 /** The roads that only those see who fail. They are apart, because nobody chooses them. */
 function AfterFailure({ story }: { story: QuestStoryAnswer }) {
-  const { afterFailure, faction } = story;
-  if (afterFailure.length === 0) return null;
+  const { afterFailure } = story;
   const count = afterFailure.reduce((sum, road) => sum + road.steps.length, 0);
   return (
-    <section aria-label={`Other quests of the ${faction.name}`} className={styles.others}>
-      <h2>Other quests of the {faction.name}</h2>
-      <KeptFold
-        id="after a failure"
-        className={styles.fold}
-        title={
-          <>
-            <strong>After a failure</strong> <small>{count} · Only when a step of the story fails</small>
-          </>
-        }
-      >
-        {afterFailure.map(({ of: { quest, place }, steps }) => {
+    <KeptFold
+      id="after a failure"
+      className={`${foldBox.fold} ${styles.failure}`}
+      title={
+        <>
+          <strong>After a failure</strong> <small>{count} · Only when a step of the story fails</small>
+        </>
+      }
+    >
+      {afterFailure.map(({ of: { quest, place }, steps }) => {
           const failed = flatSteps(story).find((step) => step.quest.key === quest.key);
           const reasons = failed?.answers.flatMap(({ tasks }) => tasks.flatMap(({ failsWhen }) => failsWhen)) ?? [];
           const words = `after a failure of ${place ? inSentence(placeInWords(place)) : quest.name}`;
@@ -178,8 +175,7 @@ function AfterFailure({ story }: { story: QuestStoryAnswer }) {
               <StoryMap steps={steps} heads={headsOf(steps, `after-${quest.key}`)} />
             </section>
           );
-        })}
-      </KeptFold>
-    </section>
+      })}
+    </KeptFold>
   );
 }

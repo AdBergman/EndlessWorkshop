@@ -1,22 +1,3 @@
-.page {
-  /* What was jumped to stands below the header and the line with the chapters. */
-  --place-top: calc(var(--header-height) + 78px);
-
-  padding-bottom: 60px;
-}
-
-.page > :not(:first-child) {
-  margin-inline: var(--pad);
-}
-
-.page > :nth-child(2) {
-  margin-top: 16px;
-}
-
-.page > div select {
-  width: auto;
-}
-
 .head {
   position: sticky;
   z-index: 3;
@@ -97,35 +78,15 @@
   font-size: 24px;
 }
 
-.fold {
-  margin-top: 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.fold summary {
-  padding: 13px 15px;
-  background: var(--surface);
-  cursor: pointer;
-}
-
-.fold section {
+.failure section {
   padding: 14px 15px 18px;
 }
 
-.fold section + section {
+.failure section + section {
   border-top: 1px solid var(--line);
 }
 
 @media (max-width: 850px) {
-  .page {
-    --place-top: calc(var(--header-height) + 64px);
-  }
-
-  .page > :nth-child(2) {
-    margin-top: 12px;
-  }
-
   .story {
     display: flex;
     flex-direction: column;
@@ -171,7 +132,7 @@
     display: none;
   }
 
-  .fold section {
+  .failure section {
     padding-inline: 8px;
   }
 }
