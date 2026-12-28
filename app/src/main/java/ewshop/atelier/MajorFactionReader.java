@@ -109,7 +109,7 @@ final class MajorFactionReader {
         bad = export.bad();
         heads = export.sql(HEADS).query(Head.class).stream()
                 .collect(groupingBy(Head::faction, toMap(Head::place, Head::text, (first, _) -> first)));
-        leaders = export.sql(LEADERS).query(LeaderOf.class).stream().collect(toMap(LeaderOf::affinity, LeaderOf::leader));
+        leaders = export.sql(LEADERS).query(LeaderOf.class).stream().collect(toMap(LeaderOf::affinity, LeaderOf::leader, (first, _) -> first));
         versions = export.sql(VERSIONS).query(VersionOf.class).list();
         windows = export.field("traitWindows", Windows.class);
         characters = export.field("aiCharacter", Character.class).keySet();
@@ -180,10 +180,10 @@ final class MajorFactionReader {
                 .archetypeText(text(head, "/ArchetypeDescription"))
                 .leader(leaderOf(traits))
                 .howItPlays(cards(head))
-                .traits(shownOf(faction).map(trait -> trait(trait, things)).toList())
+                .traits(shownOf(faction).flatMap(path -> bad.leaveOutIfBad(path, "trait", () -> trait(path, things)).stream()).toList())
                 .startsWith(armyOf(traits))
-                .playedByTheComputer(traits.stream().filter(characters::contains).map(catalogue::page)
-                        .map(trait -> new Explained(trait, things.find(trait.key()).orElseThrow().text())).toList())
+                .playedByTheComputer(traits.stream().filter(characters::contains)
+                        .flatMap(path -> bad.leaveOutIfBad(path, "character for the computer", () -> explained(path, things)).stream()).toList())
                 .gauges(systems.gaugesOf(traits))
                 .stances(stances.of(givers, things))
                 .actions(actions.of(givers, things))
@@ -227,6 +227,11 @@ final class MajorFactionReader {
         return factions.traitsOf(faction.key()).stream().filter(trait -> windows.containsKey(trait) && windows.get(trait).windows.contains(SHOWN));
     }
 
+    private Explained explained(String path, Things things) {
+        Ref trait = catalogue.page(path);
+        return new Explained(trait, things.find(trait.key()).orElseThrow().text());
+    }
+
     private Trait trait(String path, Things things) {
         Ref trait = catalogue.page(path);
         List<Ref> gives = effects.given(path).stream().flatMap(gift -> catalogue.at(gift.target()).stream())
@@ -266,8 +271,8 @@ final class MajorFactionReader {
     }
 
     private Version version(Ref here, Ref there, boolean isTheOriginal) {
-        List<Ref> traitsHere = shownOf(here).map(catalogue::page).toList();
-        List<Ref> traitsThere = shownOf(there).map(catalogue::page).toList();
+        List<Ref> traitsHere = shownOf(here).flatMap(trait -> catalogue.at(trait).stream()).toList();
+        List<Ref> traitsThere = shownOf(there).flatMap(trait -> catalogue.at(trait).stream()).toList();
         return new Version(there, isTheOriginal, without(traitsHere, traitsThere), without(traitsThere, traitsHere));
     }
 

@@ -24,5 +24,6 @@ public record Stance(String name, List<Form> forms) {
      */
     public record View(Ref action, String clergy, List<Aftermath> then, Optional<Double> councilEventChance) {}
 
-    public record Aftermath(Ref status, int turns, List<EffectLine> effects) {}
+    /** @param turns empty for one that does not end */
+    public record Aftermath(Ref status, Optional<Integer> turns, List<EffectLine> effects) {}
 }

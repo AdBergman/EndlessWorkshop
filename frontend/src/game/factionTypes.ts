@@ -124,8 +124,11 @@ export interface ClergyView {
   action: Ref;
   /** The game's word for it: "Tolerated". */
   clergy: string;
-  /** What the cities of the empire get for doing it. A status without effects: the game does not say what it does. */
-  then: { status: Ref; turns: number; effects: EffectLine[] }[];
+  /**
+   * What the cities of the empire get for doing it. Without turns it does not end. Without effects the game does not say what the status
+   * does.
+   */
+  then: { status: Ref; turns?: number; effects: EffectLine[] }[];
   /** How often an event in the Council follows, as a fraction: 0.5 is 50%. Absent: never. */
   councilEventChance?: number;
 }
@@ -197,7 +200,7 @@ export interface Population {
 
 /** Names only: how it ends is not told. */
 export interface Story {
-  /** When the first choice is offered. At a speed that is not here the game never asks. */
+  /** The turn on which the first choice is offered; 0 is with the first city. At a speed that is not here the game never asks. */
   starts: { speed: string; turn: number }[];
   /** A chapter with several quests takes one of them, by the choices of the player. */
   chapters: { number: number; quests: Ref[] }[];

@@ -48,7 +48,7 @@ final class StoryReader {
                 .thenComparing(quest -> quest.chapter().chapter).thenComparing(quest -> quest.chapter().index);
 
         Place chapter() {
-            return Optional.ofNullable(flow.chapter).orElseThrow(() -> new IllegalStateException("has a chapter that nobody knows: " + path));
+            return Optional.ofNullable(flow.chapter).orElseThrow(() -> new IllegalStateException("does not say its chapter: " + path));
         }
     }
 
@@ -63,6 +63,7 @@ final class StoryReader {
     }
 
     private final NamesWithoutPage names;
+    private final BadRecords bad;
     /** Those that a player can reach. The file also has old copies, and pages of the journal that no quest leads to. */
     private final Map<String, Quest> quests = new TreeMap<>();
     private final Map<String, Starting> starting;
@@ -72,13 +73,13 @@ final class StoryReader {
 
     StoryReader(Export export, Catalogue catalogue, NamesWithoutPage names) {
         this.names = names;
+        bad = export.bad();
         starting = export.field("questStartReasons", Starting.class);
         export.field("questFlow", Flow.class).forEach((path, flow) -> catalogue.listedAt(path)
                 .ifPresent(ref -> quests.put(path, new Quest(path, ref, flow))));
         begins = export.field("questStarts", Begin.class);
         beginLinks = export.links("questStarts");
         byState = export.sql(STATES).query(StateRow.class).stream().collect(groupingBy(StateRow::state));
-        BadRecords bad = export.bad();
         bad.reportIfNone("quest that belongs to a tutorial or another scenario",
                 quests.values().stream().filter(quest -> quest.flow.story.scenario != null));
         bad.reportIfNone("quest that only comes after a failure", quests.keySet().stream().filter(this::comesOnlyAfterAFailure));
@@ -103,9 +104,13 @@ final class StoryReader {
     }
 
     private List<Chapter> chapters(String line) {
-        return quests.values().stream().filter(quest -> line.equals(quest.flow.story.line)).sorted(Quest.IN_ORDER)
+        return quests.values().stream().filter(quest -> line.equals(quest.flow.story.line)).filter(this::hasAChapter).sorted(Quest.IN_ORDER)
                 .collect(groupingBy(quest -> quest.chapter().number, TreeMap::new, toList())).entrySet().stream()
                 .map(chapter -> new Chapter(chapter.getKey(), onePerName(chapter.getValue()))).toList();
+    }
+
+    private boolean hasAChapter(Quest quest) {
+        return bad.leaveOutIfBad(quest.path, "quest of a story", quest::chapter).isPresent();
     }
 
     /** The steps of a story have a name together. */

@@ -35,7 +35,7 @@ class FactionReaderTest {
             "Act_Signal   | factionAction | `\"value\": 60`                 | has a price without an amount",
             "Act_Signal   | factionAction | `\"value\": 3`                  | has a price without an amount",
             "Act_Hush     | factionAction | `\"resource\": \"Science\"`     | resource",
-            "State_Quiet  | powerEffects  | `\"turns\": 4`                  | turns"})
+            "State_Quiet  | powerEffects  | `\"action\": \"Act_Hush\"`     | does something for every action"})
     void aPartThatCannotBeReadIsLeftOutAndNotTheWholeFaction(String key, String field, String old, String reported) {
         change(key, field, old, "\"other\": \"x\"");
 
@@ -43,6 +43,43 @@ class FactionReaderTest {
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains(key, reported));
         assertThat(game.majorFactions()).hasSize(3);
+    }
+
+    /** One record with two of something, or without a link, takes neither the start down nor the other factions. */
+    @ParameterizedTest(name = "{1}")
+    @CsvSource(delimiter = '|', value = {
+            "INSERT INTO edges (from_path, json_pointer, to_key) VALUES ('MinorFactionDefinition/Minor_Marsh.json', "
+                    + "'/MinorEmpireDescriptors/2/x', 'Tag_MinorFaction_Affinity_Hostile') | Minor_Marsh",
+            "DELETE FROM derived_links WHERE place = '$.from[1].closedBy[0]' | Population_Owls",
+            "DELETE FROM derived_links WHERE field = 'factionAction' AND path LIKE '%Act_Hush%' | Act_Hush",
+            "UPDATE derived_fields SET value = json_set(value, '$.chapter', NULL) "
+                    + "WHERE field = 'questFlow' AND key = 'Story_Reed_2_Loud' | Story_Reed_2_Loud",
+            "UPDATE derived_fields SET value = '[{}]' WHERE field = 'basePrices' AND key = 'Tag_Reed' | Tag_Reed",
+            "DELETE FROM texts WHERE text_key = '%CouncilSeatDefinition/Seat_Lamp.json title' | Seat_Lamp",
+            "DELETE FROM texts WHERE text_key = '%FactionTrait/Trait_Owl_Stare.json title' | Trait_Owl_Stare"})
+    void aDamagedRecordTakesOnlyItselfAway(String sql, String reported) {
+        TestGameFile.change(file, sql);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+        assertThat(game.majorFactions()).hasSize(3);
+    }
+
+    @Test
+    void aSecondLeaderDoesNotStopTheStart() {
+        TestGameFile.change(file, "INSERT INTO edges (from_path, json_pointer, to_path) SELECT from_path, '/LeaderDefinition/more', "
+                + "'LeaderDefinition/Leader_Owl.json' FROM edges WHERE json_pointer LIKE '/LeaderDefinition/%'");
+
+        assertThat(GameFile.read(file).majorFactions()).hasSize(3);
+    }
+
+    @Test
+    void aStatusThatDoesNotEndHasNoTurns() {
+        change("State_Quiet", "powerEffects", "\"turns\": 4", "\"turns\": null");
+
+        assertThat(major(GameFile.read(file), "Faction_Reed").stances().getFirst().forms().getFirst().actions().getFirst().then())
+                .singleElement().matches(sulking -> sulking.turns().isEmpty());
     }
 
     @Test
@@ -61,7 +98,7 @@ class FactionReaderTest {
 
         GameData game = GameFile.read(file);
 
-        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("State_Quiet", "has an opinion without a word: Adored"));
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("State_Quiet", "does not know the word", "Adored"));
         assertThat(major(game, "Faction_Reed").stances()).extracting(stance -> stance.name()).containsExactly("Loud");
     }
 
@@ -128,7 +165,7 @@ class FactionReaderTest {
             "/TraitReferences/%                      | trait that a faction shows",
             "/FactionCharacteristics/%               | has no cards",
             "%/0/serializableElementName             | effect of a stance",
-            "/MinorEmpireDescriptors/%               | neither peaceful nor hostile",
+            "/MinorEmpireDescriptors/%               | is not either peaceful or hostile",
             "/Faction/%                              | has no Elder",
             "/PartnerEffect/%                        | has no Elder"})
     void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {

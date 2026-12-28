@@ -114,7 +114,9 @@ final class FactionSystemReader {
 
     List<Seat> seatsOf(Ref faction) {
         return seats.entrySet().stream().filter(seat -> List.of(faction.key()).equals(seat.getValue().factions))
-                .map(seat -> new Seat(names.name(seat.getKey()), seat.getValue().words)).sorted(Comparator.comparing(Seat::name)).toList();
+                .flatMap(seat -> bad.leaveOutIfBad(seat.getKey(), "seat in the Council",
+                        () -> new Seat(names.name(seat.getKey()), seat.getValue().words)).stream())
+                .sorted(Comparator.comparing(Seat::name)).toList();
     }
 
     /** The words that the game explains with this faction and with no other. */

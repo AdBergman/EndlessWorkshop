@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 
 /** Reads the stances of an empire: states that the story puts it into, and that change what its actions do. */
 final class StanceReader {
@@ -29,9 +31,10 @@ final class StanceReader {
 
     private record Opinion(String record, String name) {}
 
-    private record Duration(int turns) {}
+    private record Duration(@Nullable Integer turns) {}
 
-    private record Power(List<Duration> statuses, double councilEventChance) {}
+    /** @param action null when it holds for all of them */
+    private record Power(@Nullable String action, List<Duration> statuses, double councilEventChance) {}
 
     private record Found(String name, Opening first, Form form) {}
 
@@ -53,7 +56,7 @@ final class StanceReader {
         this.actions = actions;
         this.stories = stories;
         bad = export.bad();
-        opinions = export.sql(OPINIONS).query(Opinion.class).stream().collect(toMap(Opinion::record, Opinion::name));
+        opinions = export.sql(OPINIONS).query(Opinion.class).stream().collect(toMap(Opinion::record, Opinion::name, (first, _) -> first));
         powers = export.field("powerEffects", Power[].class);
         links = export.links("powerEffects");
     }
@@ -77,14 +80,16 @@ final class StanceReader {
         if (openings.isEmpty()) {
             throw new IllegalStateException("is a stance that no quest leads to");
         }
+        if (Stream.of(powers.get(state)).anyMatch(power -> power.action == null)) {
+            throw new IllegalStateException("does something for every action, and the site does not say that");
+        }
         return new Found(names.name(state), openings.getFirst(), new Form(openings.stream().map(Opening::quest).distinct().toList(),
                 effects.linesOf(effects.applied(state, "Descriptors", "CostModifiers")),
                 ruled.stream().map(action -> view(action, things)).toList()));
     }
 
     private View view(InState action, Things things) {
-        String opinion = Optional.ofNullable(opinions.get("EmpireActionState" + action.opinion()))
-                .orElseThrow(() -> new IllegalStateException("has an opinion without a word: " + action.opinion()));
+        String opinion = Json.word(opinions, "EmpireActionState" + action.opinion());
         Map<String, String> places = links.get(action.state());
         Power[] all = powers.get(action.state());
         Optional<Integer> power = IntStream.range(0, all.length).boxed()
@@ -97,7 +102,7 @@ final class StanceReader {
     private List<Aftermath> aftermaths(Power power, String place, Map<String, String> places, Things things) {
         return IntStream.range(0, power.statuses.size()).mapToObj(index -> {
             var status = catalogue.page(places.get(place + ".statuses[" + index + "].status"));
-            return new Aftermath(status, power.statuses.get(index).turns, things.find(status.key()).orElseThrow().effects());
+            return new Aftermath(status, Optional.ofNullable(power.statuses.get(index).turns), things.find(status.key()).orElseThrow().effects());
         }).toList();
     }
 }

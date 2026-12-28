@@ -163,7 +163,7 @@ final class SourceReader {
     }
 
     /** The factions that one of its ways works for. */
-    List<String> reachedBy(String path) {
+    private List<String> reachedBy(String path) {
         return Stream.ofNullable(sources.get(path)).flatMap(found -> found.used().stream()).filter(Route::isForAFactionOfTheGame)
                 .flatMap(route -> worksFor(route).stream()).distinct().toList();
     }

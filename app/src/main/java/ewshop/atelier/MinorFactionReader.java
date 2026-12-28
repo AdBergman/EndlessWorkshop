@@ -1,8 +1,8 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toMap;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ewshop.atelier.SourceReader.Giver;
@@ -68,27 +68,24 @@ final class MinorFactionReader {
 
     private final Catalogue catalogue;
     private final RichText texts;
-    private final SourceReader sources;
     private final CostReader costs;
     private final PopulationReader populations;
     private final StoryReader stories;
     private final BadRecords bad;
-    private final Map<String, String> tempers;
+    private final Map<String, List<String>> tempers;
     private final Map<String, List<ElderEffect>> elders;
     private final Map<String, Terms> terms;
     private final Map<String, Map<String, String>> termLinks;
 
-    MinorFactionReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, CostReader costs, PopulationReader populations,
-                       StoryReader stories) {
+    MinorFactionReader(Export export, Catalogue catalogue, RichText texts, CostReader costs, PopulationReader populations, StoryReader stories) {
         this.catalogue = catalogue;
         this.texts = texts;
-        this.sources = sources;
         this.costs = costs;
         this.populations = populations;
         this.stories = stories;
         bad = export.bad();
         tempers = export.sql(TAGS).query(Tag.class).stream().filter(tag -> TEMPERS.containsKey(tag.tag))
-                .collect(toMap(Tag::faction, tag -> TEMPERS.get(tag.tag)));
+                .collect(groupingBy(Tag::faction, mapping(tag -> TEMPERS.get(tag.tag), toList())));
         elders = export.sql(ELDERS).query(ElderEffect.class).stream().collect(groupingBy(ElderEffect::faction));
         terms = export.field("minorFactionTerms", Terms.class);
         termLinks = export.links("minorFactionTerms");
@@ -109,10 +106,13 @@ final class MinorFactionReader {
         String path = entry.path();
         Ref faction = entry.ref();
         List<Population> people = populations.comingWith(faction, things);
-        String temper = Optional.ofNullable(tempers.get(path)).orElseThrow(() -> new IllegalStateException("is neither peaceful nor hostile"));
+        List<String> temper = tempers.getOrDefault(path, List.of());
+        if (temper.size() != 1) {
+            throw new IllegalStateException("is not either peaceful or hostile, but " + temper);
+        }
         return MinorFaction.builder()
                 .ref(faction)
-                .temper(catalogue.withKey(temper))
+                .temper(catalogue.withKey(temper.getFirst()))
                 .introduction(texts.read(entry.lore()).orElseThrow(() -> new IllegalStateException("has no introduction")))
                 .alliance(alliance(path, things))
                 .elder(elder(path, things))
@@ -148,8 +148,7 @@ final class MinorFactionReader {
     }
 
     private Joining joining(String path, Ref faction) {
-        List<Giver> ways = catalogue.listed(Kind.POPULATION).stream().flatMap(population -> sources.givers(population.path()).stream())
-                .filter(giver -> giver.isThing(faction)).toList();
+        List<Giver> ways = populations.waysFrom(faction);
         return new Joining(terms.get(path).prices.stream().map(this::price).toList(),
                 ways.stream().flatMap(way -> way.factions().stream()).distinct().map(catalogue::withKey).sorted(Ref.BY_NAME).toList(),
                 ways.stream().flatMap(way -> way.closedBy().stream()).distinct().toList());

@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -43,7 +44,8 @@ final class FactionActionReader {
     private final CostReader costs;
     private final BadRecords bad;
     private final Map<String, Definition> definitions;
-    private final Map<String, Map<String, String>> links;
+    /** By the path of the action. */
+    private final Map<String, List<InState>> states = new TreeMap<>();
 
     FactionActionReader(Export export, Catalogue catalogue, EffectReader effects, CostReader costs) {
         this.catalogue = catalogue;
@@ -51,7 +53,9 @@ final class FactionActionReader {
         this.costs = costs;
         bad = export.bad();
         definitions = export.field("factionAction", Definition.class);
-        links = export.links("factionAction");
+        Map<String, Map<String, String>> links = export.links("factionAction");
+        definitions.forEach((path, action) -> bad.leaveOutIfBad(path, "states of a faction action",
+                () -> inStates(path, action.factionStates, links.getOrDefault(path, Map.of()))).ifPresent(found -> states.put(path, found)));
         bad.reportIfNone("faction action that costs Dust", definitions.values().stream().filter(one -> one.money != null));
         bad.reportIfNone("faction action that costs Influence", definitions.values().stream().filter(one -> one.influence != null));
         bad.reportIfNone("faction action that is a project", definitions.values().stream().filter(one -> one.project != null));
@@ -66,15 +70,14 @@ final class FactionActionReader {
      */
     List<FactionAction> of(List<String> givers, Things things) {
         Set<String> given = givenBy(givers);
-        return definitions.keySet().stream().filter(action -> given.contains(action) || isRuledBy(given, action)).sorted()
+        return states.keySet().stream().filter(action -> given.contains(action) || isRuledBy(given, action))
                 .flatMap(action -> bad.leaveOutIfBad(action, "faction action", () -> action(action, things)).stream()).toList();
     }
 
     /** What the actions of a faction are in each of the states that rule them. */
     List<InState> inStates(List<String> givers) {
         Set<String> given = givenBy(givers);
-        return definitions.keySet().stream().filter(action -> isRuledBy(given, action)).sorted()
-                .flatMap(action -> inStates(action).stream()).toList();
+        return states.keySet().stream().filter(action -> isRuledBy(given, action)).flatMap(action -> states.get(action).stream()).toList();
     }
 
     private Set<String> givenBy(List<String> givers) {
@@ -83,14 +86,12 @@ final class FactionActionReader {
     }
 
     private boolean isRuledBy(Set<String> given, String action) {
-        return inStates(action).stream().anyMatch(state -> given.contains(state.state));
+        return states.get(action).stream().anyMatch(state -> given.contains(state.state));
     }
 
-    private List<InState> inStates(String action) {
-        List<StateRule> states = definitions.get(action).factionStates;
-        return IntStream.range(0, states.size())
-                .mapToObj(index -> new InState(action, links.get(action).get("$.factionStates[" + index + "].factionState"), states.get(index).state))
-                .toList();
+    private static List<InState> inStates(String action, List<StateRule> rules, Map<String, String> links) {
+        return IntStream.range(0, rules.size())
+                .mapToObj(index -> new InState(action, links.get("$.factionStates[" + index + "].factionState"), rules.get(index).state)).toList();
     }
 
     private FactionAction action(String path, Things things) {
