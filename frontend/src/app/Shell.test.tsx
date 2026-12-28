@@ -61,6 +61,27 @@ describe("the frame around every page", () => {
     expect(menu).toHaveFocus();
   });
 
+  it("has only one thing open at a time", async () => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    openAt("/mods");
+    const [menu, game] = ["Menu", "My game"].map((name) => screen.getByRole("button", { name }));
+    const open = () => [menu, game].map((button) => button.getAttribute("aria-expanded"));
+    // With the keyboard: a press beside something closes it anyway.
+    menu.focus();
+    await userEvent.keyboard("{Enter}");
+    game.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(open()).toEqual(["false", "true"]);
+    menu.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(open()).toEqual(["true", "false"]);
+    await userEvent.keyboard("/");
+    expect(open()).toEqual(["false", "false"]);
+    expect(screen.getByRole("dialog", { name: "Search all sections" })).toBeInTheDocument();
+  });
+
   it("opens the search with a slash, but not while typing", async () => {
     // jsdom has no dialogs yet.
     HTMLDialogElement.prototype.showModal = function () {

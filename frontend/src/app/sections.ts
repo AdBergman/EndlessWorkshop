@@ -1,4 +1,6 @@
+import { asFilters, type MyGame } from "@/game/myGame";
 import { pages } from "./pages";
+import { changed, type AddressChanges } from "./useAddress";
 
 export interface Section {
   name: string;
@@ -8,7 +10,20 @@ export interface Section {
   prepare: () => Promise<unknown>;
   /** The drawing of the icon, on a field of 24 by 24. */
   icon: string;
+  /** The filters its page opens with from the header, for a reader who has said what they play. */
+  startFilters?: (game: MyGame) => AddressChanges;
 }
+
+const units: Section = {
+  name: "Units",
+  address: "/units",
+  prepare: pages.units,
+  icon: "M3 3l4 1 13 14-2 2L4 7zM14 20l6-6M21 3l-4 1-4 5m-4 4-6 5 3 3 5-6M4 14l6 6",
+  startFilters: asFilters,
+};
+
+/** Where the site begins. */
+export const firstSection = units;
 
 export const sections: Section[] = [
   {
@@ -17,12 +32,7 @@ export const sections: Section[] = [
     prepare: pages.codex,
     icon: "M5 22V3m0 1c6-5 8 5 15 0v11c-6 4-10-5-15 0",
   },
-  {
-    name: "Units",
-    address: "/units",
-    prepare: pages.units,
-    icon: "M3 3l4 1 13 14-2 2L4 7zM14 20l6-6M21 3l-4 1-4 5m-4 4-6 5 3 3 5-6M4 14l6 6",
-  },
+  units,
   {
     name: "Heroes",
     address: "/codex?category=heroes",
@@ -61,6 +71,10 @@ export const morePages = [
   { name: "Mods", address: "/mods", prepare: pages.mods },
   { name: "Info", address: "/info", prepare: pages.info },
 ];
+
+/** Where a section opens for a reader who has said what they play. */
+export const openingOf = ({ address, startFilters }: Section, game: MyGame) =>
+  startFilters ? changed(address, startFilters(game)) : address;
 
 /** The section a reader is in. `/codex?category=heroes` is Heroes, any other category is the Codex. */
 export function sectionAt({ pathname, search }: { pathname: string; search: string }): Section | undefined {

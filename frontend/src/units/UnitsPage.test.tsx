@@ -1,9 +1,11 @@
 import { act, render, screen, within } from "@testing-library/react";
+import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { units as backendAnswer } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
-import type { Kind, Ref, Unit, UnitsAnswer } from "@/game/types";
+import type { Kind, Ref } from "@/game/types";
+import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import UnitsPage from "./UnitsPage";
 
 const ref = (kind: Kind, name: string, key = name): Ref => ({ kind, key, name });
@@ -13,9 +15,12 @@ const ref = (kind: Kind, name: string, key = name): Ref => ({ kind, key, name })
 const growers = ref("majorFaction", "Growers", "Faction_Necrophage");
 const pruners = ref("majorFaction", "Pruners", "Faction_AlternateNecrophage");
 
+/** The one ability of the invented answer that several units have belongs to their class. */
+const spores = ref("ability", "Spores");
+
 function grown(name: string, faction: Ref, from?: string): Unit {
   const [any] = backendAnswer.units;
-  return { ...any, ref: ref("unit", name), faction, tier: from ? 1 : 0, evolvesFrom: from ? ref("unit", from) : undefined };
+  return { ...any, ref: ref("unit", name), faction, abilities: [spores], tier: from ? 1 : 0, evolvesFrom: from ? ref("unit", from) : undefined };
 }
 
 const answer: UnitsAnswer = {
@@ -28,6 +33,7 @@ const answer: UnitsAnswer = {
     grown("Twig", pruners),
     grown("Branch", pruners, "Twig"),
   ],
+  abilities: [...backendAnswer.abilities, { ref: spores, effects: [{ text: [{ text: "Spreads" }] }] }],
 };
 
 const answers = vi.fn<(path: string) => Response | Promise<Response>>();
@@ -52,15 +58,35 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function openAt(address: string) {
   const router = createMemoryRouter([{ path: "/units", element: <UnitsPage /> }], { initialEntries: [address] });
-  await act(async () => render(<RouterProvider router={router} />));
+  // As the site itself: it builds everything twice while developing.
+  await act(async () =>
+    render(
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>,
+    ),
+  );
   return router;
 }
 
+/** Every window is narrow, and as small as a phone. */
+const onPhone = () =>
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+
 const click = (target: Element) => act(async () => userEvent.click(target));
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const table = () => within(screen.getByRole("table", { name: "Unit archive" }));
+const headings = () => table().getAllByRole("columnheader").map((heading) => heading.textContent?.replace(/ [↑↓]$/, ""));
+/** Prices are kept on one line by spaces that do not break. */
+const wordsOf = (element: Element) => element.textContent?.replaceAll("\u00a0", " ");
+/** The cells after the name, as a reader sees them. */
+const rowOf = (name: string) => {
+  const row = table().getAllByRole("row").find((one) => within(one).queryByRole("button", { name }));
+  return within(row!).getAllByRole("cell").map(wordsOf);
+};
 const inspector = () => within(screen.getByRole("complementary", { name: "Unit inspector" }));
 const shownUnits = () =>
-  within(screen.getByRole("table", { name: "Unit archive" }))
+  table()
     .getAllByRole("row")
     .slice(1)
     .map((row) => within(row).getByRole("checkbox").getAttribute("aria-label"));
@@ -82,7 +108,7 @@ describe("the units page", () => {
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&q=ground+lens");
 
     await click(button("Reset"));
-    await click(button(/^Stats/));
+    await click(button("More +"));
     await act(async () => userEvent.type(screen.getByLabelText(/Health/), "1"));
     // The health of the lighthouse is not known, so nobody can say that it is enough.
     expect(shownUnits()).toHaveLength(9);
@@ -90,6 +116,53 @@ describe("the units page", () => {
 
     await act(async () => userEvent.type(screen.getByLabelText(/Health/), "000"));
     expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+  });
+
+  it("shows what can be had by an Era, and says how many units have no fixed one", async () => {
+    const router = await openAt("/units");
+    await act(async () => userEvent.selectOptions(screen.getByLabelText("Era"), "By Era 1"));
+    expect(router.state.location.search).toBe("?era=1");
+    expect(shownUnits().map((name) => name?.split(" ")[1])).toEqual(["Drifter", "Lighthouse", "Spark"]);
+    expect(screen.getByText("3 of 10 units, 2 with no fixed Era")).toBeInTheDocument();
+
+    await act(async () => userEvent.selectOptions(screen.getByLabelText("Era"), "All Eras"));
+    expect(screen.getByText("10 of 10 units")).toBeInTheDocument();
+  });
+
+  it("shows the prices of the chosen Era, and of a path all steps together", async () => {
+    await openAt("/units?view=recruitment&era=3&open=Unit_Beacon");
+    expect(rowOf("Spark")).toContain("170 Labour to recruit");
+    expect(rowOf("Beacon")).toContain("350 Copper · 5 Lamp Oil to specialize");
+    const path = within(inspector().getByRole("table", { name: "Path and price" }));
+    expect(path.getAllByRole("row").map(wordsOf)).toEqual([
+      "SparkStart170 Labour",
+      "BeaconEra 2350 Copper · 5 Lamp Oil",
+    ]);
+    const whole = inspector().getByText("Whole path").parentElement!;
+    expect(wordsOf(whole)).toBe("Whole path 170 Labour · 350 Copper · 5 Lamp Oil");
+  });
+
+  it("puts what the reader came for first: the fight, or how to get the unit", async () => {
+    const sections = () => inspector().getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
+    await openAt("/units?open=Unit_Spark");
+    expect(sections()).toEqual(["Abilities", "Every Torchbearer unit", "Path and price", "How to get it", "Lore"]);
+    await click(screen.getByRole("link", { name: "Recruitment" }));
+    expect(sections()).toEqual(["Path and price", "How to get it", "Abilities", "Every Torchbearer unit", "Lore"]);
+  });
+
+  it("leaves out the faction when only one is chosen", async () => {
+    await openAt("/units?faction=major");
+    expect(headings()).toContain("Faction");
+    expect(shownUnits()).toHaveLength(9);
+    await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Reed Folk"));
+    expect(headings()).not.toContain("Faction");
+  });
+
+  it("does without what an older answer of the backend does not have", async () => {
+    const { criticalDamagePercent: _, ...older } = answer;
+    answers.mockImplementation(() => Response.json(older));
+    await openAt("/units?open=Unit_Spark");
+    expect(inspector().getByText("15%")).toBeInTheDocument();
   });
 
   it("sorts in both directions, with unknown values last", async () => {
@@ -102,22 +175,27 @@ describe("the units page", () => {
 
   it("opens a unit, follows its evolution, and comes back", async () => {
     const router = await openAt("/units");
-    await click(button("Spark"));
+    await click(table().getByRole("button", { name: "Spark" }));
     expect(router.state.location.search).toBe("?open=Unit_Spark");
     expect(inspector().getByRole("heading", { name: "Spark" })).toBeInTheDocument();
-    // The first price, and the later one of Era 3.
-    expect(inspector().getByText("100 Labour")).toBeInTheDocument();
+    // Its price is the one of Era 1. The later one is in the list of the other Eras.
+    expect(inspector().getByRole("row", { name: /^Spark Start 100\sLabour$/ })).toBeInTheDocument();
     expect(inspector().getByText("From Era 3")).toBeInTheDocument();
     expect(inspector().getByText("+1 Range on everybody")).toBeInTheDocument();
 
-    await click(inspector().getByRole("button", { name: "Beacon ↗" }));
+    await click(inspector().getByRole("button", { name: "Beacon" }));
     expect(inspector().getByRole("heading", { name: "Beacon" })).toBeInTheDocument();
-    expect(inspector().getByText(/lets you evolve into it/)).toBeInTheDocument();
+    expect(inspector().getByText(/lets you specialize into it/)).toBeInTheDocument();
     await click(inspector().getByRole("button", { name: "← Back" }));
     expect(inspector().getByRole("heading", { name: "Spark" })).toBeInTheDocument();
 
-    await click(inspector().getByRole("button", { name: "Show the 10 units with Glow" }));
-    expect(router.state.location.search).toContain("with=Ability_Glow");
+  });
+
+  it("shows every unit with the same ability", async () => {
+    const router = await openAt("/units?open=Moss");
+    await click(inspector().getByRole("button", { name: "Show the 5 units with Spores" }));
+    expect(router.state.location.search).toBe("?open=Moss&with=Spores&view=abilities");
+    expect(shownUnits()).toHaveLength(5);
   });
 
   it("gives the focus back to the name that opened the panel", async () => {
@@ -138,7 +216,7 @@ describe("the units page", () => {
   });
 
   it("covers the page with the panel in a narrow window", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    onPhone();
     const router = await openAt("/units");
     await click(button("Heron"));
     const panel = within(screen.getByRole("dialog", { name: "Unit inspector" }));
@@ -146,6 +224,59 @@ describe("the units page", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(router.state.location.search).toBe("");
     expect(button("Heron")).toHaveFocus();
+  });
+
+  it("keeps the panel of a link open in a narrow window, and leads back to its row", async () => {
+    onPhone();
+    const router = await openAt("/units?open=Unit_Heron");
+    const panel = within(screen.getByRole("dialog", { name: "Unit inspector" }));
+    expect(router.state.location.search).toBe("?open=Unit_Heron");
+    await click(panel.getByRole("button", { name: "Close inspector" }));
+    expect(router.state.location.search).toBe("");
+    expect(button("Heron")).toHaveFocus();
+  });
+
+  it("folds the filters on a phone, and takes one away with one press", async () => {
+    onPhone();
+    const router = await openAt("/units?faction=Faction_Lantern&era=5&health=10");
+    expect(screen.queryByLabelText("Faction")).not.toBeInTheDocument();
+    await click(button("Remove the filter By Era 5"));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&health=10");
+    await click(button("Remove the filter Health ≥ 10"));
+    await click(button("Filters (1)"));
+    expect(screen.getByLabelText("Faction")).toHaveDisplayValue("Lantern Guild");
+    expect(shownUnits()).toHaveLength(3);
+  });
+
+  it("offers the comparison on a phone as soon as something is ticked", async () => {
+    onPhone();
+    const router = await openAt("/units");
+    expect(screen.queryByRole("region", { name: "Comparison" })).not.toBeInTheDocument();
+    await click(screen.getByRole("checkbox", { name: /^Compare Heron/ }));
+    const bar = within(screen.getByRole("region", { name: "Comparison" }));
+    expect(bar.getByText("1 ticked:")).toBeInTheDocument();
+    expect(bar.getByRole("button", { name: "Compare" })).toBeDisabled();
+    await click(screen.getByRole("checkbox", { name: "Compare Beacon Lantern Guild" }));
+    await click(bar.getByRole("button", { name: "Compare" }));
+    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon");
+  });
+
+  it("says on a phone when no more can be ticked", async () => {
+    onPhone();
+    localStorage.setItem("units.compared", JSON.stringify(["Unit_Beacon", "Unit_Drifter", "Unit_Heron", 7, "Seed"]));
+    await openAt("/units");
+    const bar = within(screen.getByRole("region", { name: "Comparison" }));
+    expect(bar.getByText("4 ticked, the most")).toBeInTheDocument();
+    await click(screen.getByRole("checkbox", { name: /^Compare Heron/ }));
+    expect(bar.getByText("3 ticked:")).toBeInTheDocument();
+  });
+
+  it("does not break on what the browser has kept", async () => {
+    localStorage.setItem("units.compared", '{"a":1}');
+    localStorage.setItem("units.compact", '"no"');
+    await openAt("/units");
+    expect(button("Compare (0)")).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Compact" })).not.toBeChecked();
   });
 
   it("tells what the class does, once, and a price that is a rule", async () => {
@@ -156,28 +287,32 @@ describe("the units page", () => {
       Response.json({
         ...answer,
         units: [{ ...lamps, costs: [rule], abilities: [ref("ability", "Shine")] }],
-        abilities: [{ ref: ref("ability", "Shine"), effects: torchbearers.effects }],
+        abilities: [{ ref: ref("ability", "Shine"), effects: torchbearers.effects, ofClass: true }],
       }),
     );
     await openAt("/units?open=Lamp");
-    expect(inspector().getByRole("heading", { name: "Torchbearer" })).toBeInTheDocument();
+    expect(inspector().getByRole("heading", { name: "Every Torchbearer unit" })).toBeInTheDocument();
     expect(inspector().getAllByText("Is seen from afar")).toHaveLength(1);
+    expect(inspector().getByText('also listed as the ability "Shine"')).toBeInTheDocument();
+    expect(inspector().queryByRole("heading", { name: "Abilities" })).not.toBeInTheDocument();
     expect(inspector().getByText("(40 + 10 × Lamp Posts) Labour")).toBeInTheDocument();
   });
 
   it("names the usual way to get a unit first", async () => {
     await openAt("/units?view=recruitment&q=drifter");
     // It also comes with a quest, but every player can win over the minor faction.
-    expect(screen.getByRole("rowheader", { name: /Drifter/ }).parentElement).toHaveTextContent("Minor faction +2");
+    expect(rowOf("Drifter")).toContain("Minor faction +2");
   });
 
   it("says what is not known, and never 0", async () => {
     await openAt("/units?open=Unit_Lighthouse");
     // Health, damage, defense, move and critical chance.
     expect(inspector().getAllByText("Not known")).toHaveLength(5);
-    expect(inspector().getByText("9 Dust")).toBeInTheDocument();
-    // No Era is given for it, so the panel does not speak of one.
-    expect(inspector().queryByText("Available")).not.toBeInTheDocument();
+    expect(inspector().getByText("No fixed Era: Oil Level, step 2 · Upkeep 9 Dust each turn")).toBeInTheDocument();
+    // In the table once for the four values that stand together. That no Era is fixed is something else.
+    expect(rowOf("Lighthouse")).toEqual(["Lantern Guild", "Torchbearer", "2", "No Era", "Fight values not known", "6", "Not known"]);
+    // And something else again: the chance of the drifter is known, and it is 0.
+    expect(rowOf("Drifter").slice(3, 8)).toEqual(["No Era", "17", "1–23", "1", "None"]);
   });
 
   it("compares with the first unit, or with the one that is chosen", async () => {
@@ -210,10 +345,10 @@ describe("the units page", () => {
     expect(screen.getByRole("dialog", { name: "Compare units" })).toHaveTextContent("Seed");
   });
 
-  it("shows the evolution paths of both Necrophage factions", async () => {
+  it("shows the ways of both Necrophage factions", async () => {
     await openAt("/units?view=paths");
     const paths = (faction: string) =>
-      within(screen.getByRole("table", { name: `Evolution paths of ${faction}` }))
+      within(screen.getByRole("table", { name: `Specialization Tree of ${faction}` }))
         .getAllByRole("row")
         .slice(1)
         .map((row) => within(row).getAllByRole("button").map((stage) => stage.textContent));
@@ -225,13 +360,24 @@ describe("the units page", () => {
     expect(paths("Pruners")).toEqual([["Twig", "Branch"]]);
   });
 
+  it("opens More for a step that an address asks for", async () => {
+    await openAt("/units?tier=2");
+    expect(screen.getByLabelText("Step")).toHaveDisplayValue("Specialization 2");
+    expect(shownUnits()).toEqual(["Compare Lighthouse Lantern Guild"]);
+  });
+
   it.each([
     ["/units?faction=lantern&unitKey=Unit_Beacon", "?open=Unit_Beacon"],
     ["/units?unit=light-house&minor=1", "?open=Unit_Lighthouse"],
     ["/units?unit=sprout&origin=pruner", "?open=Sprout_2"],
     ["/units?unit=sprout", "?q=sprout"],
     ["/units?faction=reed", "?faction=Faction_Reed"],
+    ["/units?faction=alternatenecrophage", "?faction=Faction_AlternateNecrophage"],
+    ["/units?faction=faction_alternatenecrophage&tier=1", "?faction=Faction_AlternateNecrophage&tier=1"],
+    ["/units?faction=Faction_Reed&tier=0", "?faction=Faction_Reed&tier=0"],
     ["/units?faction=millers", ""],
+    ["/units?era=7&faction=reed", "?faction=Faction_Reed"],
+    ["/units?era=02", ""],
   ])("still understands the old address %s", async (old, now) => {
     const sprouts = [grown("Sprout", growers), { ...grown("Sprout", pruners), ref: ref("unit", "Sprout", "Sprout_2") }];
     answers.mockImplementation(() => Response.json({ ...answer, units: [...answer.units, ...sprouts] }));
@@ -258,7 +404,30 @@ describe("the units page", () => {
     expect(search).toHaveFocus();
     expect(search).toHaveValue("kindle");
     expect(shownUnits()).toEqual(["Compare Spark Lantern Guild"]);
-    expect(screen.getByText("1 / 10 units")).toBeInTheDocument();
+    expect(screen.getByText("1 of 10 units")).toBeInTheDocument();
+  });
+
+  it("brings the row of a link into view when the units come, and never again", async () => {
+    const scrolled: string[] = [];
+    // jsdom has no layout, so it cannot scroll.
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(within(this as HTMLElement).getByRole("checkbox").getAttribute("aria-label") ?? "");
+    };
+    onTestFinished(() => void Reflect.deleteProperty(Element.prototype, "scrollIntoView"));
+    let arrive = (_: Response) => {};
+    answers.mockImplementation(() => new Promise((resolve) => (arrive = resolve)));
+    await openAt("/units?open=Unit_Lighthouse");
+    expect(scrolled).toEqual([]);
+    await act(async () => arrive(Response.json(answer)));
+    expect(scrolled).toEqual(["Compare Lighthouse Lantern Guild"]);
+
+    // The rows go and come back, and another one is opened: the table stays where the reader has it.
+    const search = screen.getByLabelText("Search units and abilities");
+    await act(async () => userEvent.type(search, "zzz"));
+    expect(shownUnits()).toEqual([]);
+    await act(async () => userEvent.clear(search));
+    await click(button("Heron"));
+    expect(scrolled).toHaveLength(1);
   });
 
   it("tries again after a failure", async () => {

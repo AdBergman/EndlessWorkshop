@@ -33,8 +33,26 @@
   font-size: 14px;
 }
 
-.section h3 {
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   margin-bottom: 8px;
+}
+
+.list {
+  list-style: none;
+  font-size: 14px;
+}
+
+.list > li {
+  padding: 4px 0;
+  line-height: 1.45;
+}
+
+.list strong {
+  color: #f3e0bb;
+  font-weight: 600;
 }
 
 /* In a narrow window: over the page, in the lower right corner. */
@@ -54,4 +72,10 @@
 
 .cover::backdrop {
   background: #0008;
+}
+
+@media (max-width: 850px) {
+  .cover .inspector {
+    max-height: 92dvh;
+  }
 }

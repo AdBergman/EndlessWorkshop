@@ -1,0 +1,51 @@
+/* As wide as "212 of 212 units", so that nothing moves when it comes. */
+.count {
+  min-width: 112px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.more select {
+  width: 150px;
+}
+
+.more input {
+  width: 76px;
+  padding: 7px;
+}
+
+/* It can be long, "84 of 212 units, 29 with no fixed Era", and the table must not move when it is. */
+@media (min-width: 851px) and (max-width: 1220px) {
+  .count {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 850px) {
+  .more select {
+    flex: 1 0 46%;
+  }
+
+  .more label {
+    display: flex;
+    flex: 1 0 40%;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .count {
+    min-width: 0;
+    margin: 0;
+    text-align: left;
+  }
+}
