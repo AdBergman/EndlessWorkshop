@@ -56,18 +56,6 @@ export const questStory: QuestStoryAnswer = {
                   "turns": 1
                 }
               ],
-              "story": [
-                {
-                  "text": "Get enough "
-                },
-                {
-                  "text": "Wicks",
-                  "bold": true
-                },
-                {
-                  "text": " together."
-                }
-              ],
               "price": [ ],
               "onlyIf": [ ],
               "where": [ ],
@@ -424,11 +412,6 @@ export const questStory: QuestStoryAnswer = {
                         }
                       ],
                       "numbers": [ ],
-                      "story": [
-                        {
-                          "text": "Give … something for the noise."
-                        }
-                      ],
                       "action": {
                         "kind": "factionAction",
                         "key": "Act_Hush",

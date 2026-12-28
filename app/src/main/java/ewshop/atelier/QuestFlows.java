@@ -13,9 +13,12 @@ import java.util.TreeMap;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** The quests of the file, and how one leads to the next. */
 final class QuestFlows {
+    private static final Logger LOG = LoggerFactory.getLogger(QuestFlows.class);
     /** How the places of the links end, and what is lost without them. */
     private static final Map<String, String> PLACES = Map.of(
             ".next", "quest that leads to another one",
@@ -105,8 +108,10 @@ final class QuestFlows {
     QuestFlows(Export export, Catalogue catalogue) {
         starting = export.field("questStartReasons", Starting.class);
         Map<String, Map<String, String>> links = export.links("questFlow");
-        export.field("questFlow", QuestFlow.class).forEach((path, flow) -> catalogue.at(path).ifPresent(ref ->
+        Map<String, QuestFlow> flows = export.field("questFlow", QuestFlow.class);
+        flows.forEach((path, flow) -> catalogue.at(path).ifPresent(ref ->
                 all.put(path, new Quest(path, ref, catalogue.listedAt(path).isPresent(), flow, links.getOrDefault(path, Map.of())))));
+        LOG.info("{} quests have no name in the game data file, so they have no page", flows.size() - all.size());
         export.bad().reportIfNone("quest that only comes after a failure", reachable().filter(quest -> comesOnlyAfterAFailure(quest.path)));
         PLACES.forEach((place, what) -> export.bad().reportIfNone(what,
                 all().flatMap(quest -> quest.links.keySet().stream()).filter(link -> link.endsWith(place))));

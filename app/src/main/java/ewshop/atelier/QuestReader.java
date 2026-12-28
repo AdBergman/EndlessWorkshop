@@ -154,7 +154,8 @@ final class QuestReader {
     private static List<Step> steps(List<Node> nodes, Map<String, ewshop.core.quest.Quest> read) {
         return nodes.stream().filter(node -> read.containsKey(node.quest().path())).map(node -> {
             ewshop.core.quest.Quest quest = read.get(node.quest().path());
-            return new Step(quest.ref(), quest.place().orElseThrow(), node.canBeSkipped(), quest.comes(), quest.answers(),
+            return new Step(quest.ref(), quest.place().orElseThrow(), node.canBeSkipped(), quest.comes(),
+                    quest.answers().stream().map(Answer::inARow).toList(),
                     node.roads().stream().map(road -> new Road(road.after(), steps(road.nodes(), read))).toList());
         }).toList();
     }

@@ -1,6 +1,27 @@
 /** The answers for the quests. The rules at the top of types.ts hold here too. */
 import type { EffectLine, Ref, Text } from "./types";
 
+/** GET /api/game/quests: the way in. */
+export interface QuestsAnswer {
+  /** By the name of the faction. The numbers leave out the roads after a failure. */
+  stories: { faction: Ref; chapters: number; quests: number; choices: number }[];
+  /** What belongs to no story: from an awakening, a Curiosity, a Hero of the world or a village. By name. */
+  others: QuestRow[];
+}
+
+/** A quest as a row says it. Every part means the same as in `QuestAnswer`. Its tasks have no `story`: that is only in the quest itself. */
+export interface QuestRow {
+  ref: Ref;
+  group: QuestGroup;
+  place?: QuestPlace;
+  factions: Ref[] | null;
+  customFaction?: true;
+  minorFaction?: Ref;
+  comes?: QuestWait;
+  endsWhen: { failed: boolean; text: string }[];
+  answers: QuestAnswerOption[];
+}
+
 /**
  * GET /api/game/quests/{key}: everything of one quest, the talk included. Every quest with a name opens, also one that no player can reach.
  */
@@ -281,6 +302,7 @@ export interface QuestStep {
   /** The story can also pass it by, and no answer decides that. */
   canBeSkipped?: true;
   comes?: QuestWait;
+  /** The tasks have no `story`: that is only in the quest itself. */
   answers: QuestAnswerOption[];
   /** The roads that part here. The next step in the same list is where they meet again; without a next one they never do. */
   roads: QuestRoad[];

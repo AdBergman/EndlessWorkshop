@@ -18,6 +18,7 @@ import ewshop.core.quest.Amount;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Place;
 import ewshop.core.quest.Quest;
+import ewshop.core.quest.QuestRow;
 import ewshop.core.quest.QuestStory.Step;
 import ewshop.core.quest.Task;
 import jakarta.servlet.http.HttpServletRequest;
@@ -72,6 +73,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Item.class, OnlyWhenTrue.class)
                 .addMixIn(Source.class, OnlyWhenTrue.class)
                 .addMixIn(Quest.class, OnlyWhenTrue.class)
+                .addMixIn(QuestRow.class, OnlyWhenTrue.class)
                 .addMixIn(Place.class, OnlyWhenTrue.class)
                 .addMixIn(Step.class, OnlyWhenTrue.class)
                 .addMixIn(Task.class, OnlyWhenTrue.class)

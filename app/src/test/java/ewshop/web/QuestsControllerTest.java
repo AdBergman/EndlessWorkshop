@@ -37,6 +37,7 @@ class QuestsControllerTest {
 
     @Test
     void theFrontendHasTheseAnswers() throws IOException {
+        AnswerFile.isUpToDate("quests", "QuestsAnswer", "questTypes", json(""));
         AnswerFile.isUpToDate("quest", "QuestAnswer", "questTypes", json("/Story_Reed_1_Next"));
         AnswerFile.isUpToDate("questWithATask", "QuestAnswer", "questTypes", json("/Story_Reed_2_Loud"));
         AnswerFile.isUpToDate("questStory", "QuestStoryAnswer", "questTypes", json(REED));
@@ -46,6 +47,23 @@ class QuestsControllerTest {
     void whatHasNoStoryOrNoPageIsNotFound() {
         assertThat(site.get().uri("/api/game/quests/Unit_Heron")).hasStatus(HttpStatus.NOT_FOUND);
         assertThat(site.get().uri("/api/game/quests/stories/Minor_Marsh")).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void theListHasTheStoriesAndWhatBelongsToNone() throws IOException {
+        assertThat(this.<String>all("", "$.stories[*].faction.name")).containsExactly("Lantern Guild", "Owl Court", "Reed Folk");
+        assertThat(this.<Map<String, Object>>one("", "$.stories[2]")).containsEntry("chapters", 3).containsEntry("quests", 7)
+                .containsEntry("choices", 3);
+        assertThat(this.<String>all("", "$.others[*].ref.name")).containsExactly("A Lost Slipper", "A Lost Slipper", "The Third Voice", "The Third Voice");
+        assertThat(this.<String>all("", "$.others[*].group")).containsExactly("curiosity", "hero", "village", "village");
+        assertThat(this.<String>all("", "$.others[0].answers[0].gives.shown[*].things[*].name")).containsExactly("Sweet Talk");
+    }
+
+    /** It tells the story, and nobody needs it to choose. */
+    @Test
+    void onlyTheQuestItselfHasTheSentenceOfTheStory() throws IOException {
+        assertThat(json("/Story_Reed_1")).contains("\"story\":[");
+        assertThat(json("") + json(REED)).doesNotContain("\"story\":[");
     }
 
     /** Its export calls it internal. */

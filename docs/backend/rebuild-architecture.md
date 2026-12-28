@@ -58,6 +58,7 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   `/api/game/factions` is the small list to choose from, with the rules that hold for all minor factions;
   `/api/game/factions/{key}` is the document. A faction's units,
   technologies and buildings are short rows there, made from the same records as their own answers; at most 8 KB compressed.
+  `/api/game/quests` has the eight stories with their counts, and all quests that belong to none as rows.
   `/api/game/quests/{key}` is one quest with everything it says, brings and leads to, also one that no player can reach any more.
   `/api/game/quests/stories/{faction}` is the map of a story: its steps in order, the roads that part and meet again, and what
   each row prints, without the talk. What an answer brings is an `Outcome` in both. Whether that is a gain or a loss stands in
