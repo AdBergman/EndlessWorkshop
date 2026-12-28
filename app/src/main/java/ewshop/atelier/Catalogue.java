@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 final class Catalogue {
     /**
      * A page: public, with a finished name, not from an archive and really used by the game. Listed: a player can also meet it or get it.
-     * A rule of battle that never does anything is not listed.
+     * A rule of battle that never does anything is not listed. What a class gives is listed too, though the game prints it on no Unit.
      * A quest has its own title in questFlow; what has no questFlow is only a chapter of one. Every quest with a name has a page, so that old
      * links open. An event has one if it can come and opens a window; the game answers the others itself.
      */
@@ -38,7 +38,9 @@ final class Catalogue {
                 WHERE quest.field = 'questFlow')
             SELECT named.*, lore.text AS lore, NOT EXISTS (
                 SELECT 1 FROM derived_fields mark WHERE mark.path = named.path AND CASE mark.field
-                    WHEN 'visibility' THEN mark.value ->> '$.notListed'
+                    WHEN 'visibility' THEN mark.value ->> '$.notListed' AND named.path NOT IN (
+                        SELECT to_path FROM edges WHERE from_category = 'UnitClass_BaseClass' AND json_pointer LIKE '/OwnAbilityReferences/%'
+                            AND proof = 'proven' AND to_path IS NOT NULL)
                     WHEN 'sources' THEN mark.value ->> '$.state' = 'notFound'
                     WHEN 'councilorSources' THEN mark.value ->> '$.state' = 'notFound'
                     WHEN 'questStartReasons' THEN mark.value ->> '$.reachable' = 'no'

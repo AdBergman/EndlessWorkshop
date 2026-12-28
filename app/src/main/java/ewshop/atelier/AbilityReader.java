@@ -16,8 +16,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 
-/** The class of a unit or a hero, its abilities, and how far it reaches. The game does not list every ability, and neither do we. */
+/** The class of a unit or a hero, its abilities, and how far it reaches. The game does not print every ability on a Unit, and neither do we. */
 final class AbilityReader {
     private static final String OWN_ABILITIES = """
             SELECT from_path AS unit, to_path AS ability FROM edges
@@ -35,6 +36,8 @@ final class AbilityReader {
             GROUP BY ability.from_path HAVING min(effect.value ->> '$.TargetProperty' = 'AttackRange')
             """;
 
+    private static final String NOT_ON_A_UNIT = "SELECT path FROM derived_fields WHERE field = 'visibility' AND value ->> '$.notListed'";
+
     private record OwnAbility(String unit, String ability) {}
 
     private record ClassAbilities(List<Object> abilities) {}
@@ -47,6 +50,7 @@ final class AbilityReader {
     private final Map<String, List<String>> own;
     private final Map<String, AttackRange> ranges;
     private final Set<String> onlyARange;
+    private final Set<String> notOnAUnit;
     private final ActiveReader actives;
     private final Map<Ref, String> paths;
     private final BadRecords bad;
@@ -62,6 +66,7 @@ final class AbilityReader {
         bad.reportIfNone("ability of its own for a unit", own.values().stream());
         ranges = export.field("attackRange", AttackRange.class);
         onlyARange = Set.copyOf(export.sql(ONLY_A_RANGE).query(String.class).list());
+        notOnAUnit = Set.copyOf(export.sql(NOT_ON_A_UNIT).query(String.class).list());
         paths = catalogue.listed(Kind.ABILITY).stream().collect(toMap(Catalogue.Entry::ref, Catalogue.Entry::path, (first, _) -> first));
     }
 
@@ -82,13 +87,17 @@ final class AbilityReader {
     /** Its own first, then those of its class. */
     List<Ref> of(String path) {
         Stream<String> ofItsOwn = own.getOrDefault(path, List.of()).stream();
-        return Stream.concat(ofItsOwn.flatMap(ability -> catalogue.listedAt(ability).stream()), ofClass(path)).distinct().toList();
+        return Stream.concat(ofItsOwn.flatMap(this::shown), ofClass(path)).distinct().toList();
     }
 
     private Stream<Ref> ofClass(String path) {
         return IntStream.range(0, classes.get(path).abilities.size())
                 .mapToObj(index -> classLinks.getOrDefault(path, Map.of()).get("$.abilities[" + index + "].ability"))
-                .flatMap(ability -> catalogue.listedAt(ability).stream());
+                .flatMap(this::shown);
+    }
+
+    private Stream<Ref> shown(@Nullable String ability) {
+        return ability == null || notOnAUnit.contains(ability) ? Stream.empty() : catalogue.listedAt(ability).stream();
     }
 
     /** What these abilities do, each once. */
