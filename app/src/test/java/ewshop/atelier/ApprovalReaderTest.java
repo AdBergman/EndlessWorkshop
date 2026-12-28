@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.core.Approval;
 import ewshop.core.Approval.Amount;
 import ewshop.core.Approval.ForATime;
+import ewshop.core.Approval.Overthrow;
 import ewshop.core.Approval.Share;
 import ewshop.core.Approval.Step;
 import ewshop.core.Approval.Vocation;
@@ -34,10 +35,26 @@ class ApprovalReaderTest {
 
     @Test
     void everybodyGivesSomethingAndSomeTakeApproval() {
-        assertThat(approval().vocations()).containsExactly(
-                new Vocation("Bakers", false, List.of(new Amount(Yield.Kind.FOOD, 5), new Amount(Yield.Kind.APPROVAL, -4))),
-                new Vocation("Poets", false, List.of(new Amount(Yield.Kind.SCIENCE, 3))),
-                new Vocation("Sofa Guests", true, List.of(new Amount(Yield.Kind.APPROVAL, -7))));
+        List<Vocation> vocations = approval().vocations();
+
+        assertThat(vocations).extracting(Vocation::name).containsExactly("Bakers", "Poets", "Sofa Guests");
+        assertThat(vocations).extracting(Vocation::whenFull).containsExactly(false, false, true);
+        assertThat(vocations).extracting(Vocation::each).containsExactly(List.of(new Amount(Yield.Kind.FOOD, 5), new Amount(Yield.Kind.APPROVAL, -4)),
+                List.of(new Amount(Yield.Kind.SCIENCE, 3)), List.of(new Amount(Yield.Kind.APPROVAL, -7)));
+    }
+
+    @Test
+    void aFactionGetsNothingThatItHasNoUseForAndMoreByItsTraits() {
+        assertThat(approval().vocations()).flatExtracting(Vocation::exceptions).singleElement().satisfies(one -> {
+            assertThat(one.faction().name()).isEqualTo("Owl Court");
+            assertThat(one.each()).containsExactly(new Amount(Yield.Kind.APPROVAL, -4), new Amount(Yield.Kind.DUST, 2));
+        });
+    }
+
+    @Test
+    void anOverthrowTakesFromAllCitiesAndGivesSomethingAfterwards() {
+        assertThat(approval().overthrow())
+                .isEqualTo(new Overthrow(6, 3, List.of(new Share(Yield.Kind.FOOD, -30), new Share(Yield.Kind.SCIENCE, -30)), 45, 8));
     }
 
     @Test
@@ -47,11 +64,15 @@ class ApprovalReaderTest {
         assertThat(cap.start()).isEqualTo(2);
         assertThat(cap.first()).isEqualTo(12);
         assertThat(cap.further()).isEqualTo(25);
-        assertThat(cap.changes().stream().map(change -> change.era().map(era -> "Era " + era).or(change::gauge).or(() -> change.deed().map(Ref::name))
+        assertThat(cap.changes().stream().map(change -> change.era().map(era -> "Era " + era)
+                .or(() -> change.gauge().map(gauge -> gauge.name() + " at " + gauge.at() + " " + gauge.unit().orElseThrow()))
+                .or(() -> change.deed().map(deed -> deed.ref().name() + " in Tidefall " + deed.tidefall()))
                 .orElse("trait") + " of " + change.factions().stream().map(Ref::name).toList() + ": "
                 + change.adds().map(Object::toString).or(() -> change.most().map(most -> "at most " + most)).orElse("no cap")))
-                .containsExactlyInAnyOrder("Era 2 of []: 1", "Era 3 of []: 1", "First Light of []: 1", "Oil Level of [Lantern Guild]: no cap",
+                .containsExactlyInAnyOrder("Era 2 of []: 1", "Era 3 of []: 1", "First Light in Tidefall 1 of []: 1",
+                        "Oil Level at 4 Jars of [Lantern Guild]: no cap",
                         "trait of [Reed Folk]: at most 2", "trait of [Lantern Guild]: -1");
+        assertThat(cap.changes()).flatExtracting(change -> change.territories().stream().toList()).as("beside the City less").containsExactly(1);
     }
 
     @Test
@@ -62,21 +83,28 @@ class ApprovalReaderTest {
                 + "json('{\"kind\": \"propertyEffect\", \"key\": \"Joy\", \"state\": \"rendered\","
                 + " \"text\": \"-3 [PublicOrderColored] Approval per Guest\"}'),"
                 + "json('{\"kind\": \"propertyEffect\", \"key\": \"Joy\", \"state\": \"rendered\", \"text\": \"+1 [PublicOrderColored] Approval\"}'))"
-                + " WHERE field = 'tooltipLines' AND path IN ('PopulationDefinition/Population_Toads.json', 'StatusDefinition/Status_Sulk.json')");
+                + " WHERE field = 'tooltipLines' AND path IN ('PopulationDefinition/Population_Toads.json', 'StatusDefinition/Status_Sulk.json',"
+                + " 'Descriptor/Effect_Glare.json')");
         Approval approval = approval();
 
         assertThat(approval.losses()).singleElement().satisfies(loss -> {
             assertThat(loss.by().key()).isEqualTo("Population_Toads");
             assertThat(loss.lines()).extracting(line -> line.words().replaceAll(" +", " ")).containsExactly("-3 Approval per Guest");
         });
+        assertThat(approval.fromFactions()).singleElement().satisfies(one -> {
+            assertThat(one.faction().name()).isEqualTo("Owl Court");
+            assertThat(one.trait().name()).isEqualTo("Stare");
+            assertThat(one.lines()).extracting(line -> line.words().replaceAll(" +", " ")).containsExactly("+1 Approval");
+        });
         assertThat(approval.fromEvents()).as("what stays for good is not for a time").containsExactly(new ForATime(5, List.of(-3)));
     }
 
     /** Half of the steps would look like all of them. */
     @ParameterizedTest(name = "{0} becomes {1}")
-    @CsvSource({"FoodGain, NoiseGain, steps", "SciencePerPopulation, NoisePerPopulation, ",
+    @CsvSource({"InfluenceNet, NoiseNet, steps", "SciencePerPopulation, NoisePerPopulation, ",
             "'FoodGain\",\"ToTargetOperation\":4', 'FoodGain\",\"ToTargetOperation\":2', steps",
-            "'[10,9,2', '[10,9,3', tooMany", "BaseSettlementApproval, BaseNoise, start"})
+            "'[10,9,2', '[10,9,3', tooMany", "BaseSettlementApproval, BaseNoise, start",
+            "45000, 45500, overthrow"})
     void whatHasAnotherFormIsNotKnown(String old, String now, String lost) {
         TestGameFile.change(file, "UPDATE records SET json = replace(json, ?, ?)", old, now);
         GameData game = GameFile.read(file);
@@ -84,6 +112,7 @@ class ApprovalReaderTest {
         assertThat(game.approval().steps().isEmpty()).isEqualTo("steps".equals(lost));
         assertThat(game.approval().cityCap().first() == null && game.approval().cityCap().further() == null).isEqualTo("tooMany".equals(lost));
         assertThat(game.approval().start() == null).isEqualTo("start".equals(lost));
+        assertThat(game.approval().overthrow() == null).isEqualTo("overthrow".equals(lost));
         assertThat(game.leftOut()).hasSize(lost == null ? 0 : 1);
     }
 

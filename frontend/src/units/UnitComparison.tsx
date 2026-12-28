@@ -12,7 +12,7 @@ import { WithStatusWords } from "@/game/WithStatusWords";
 import { Compare, type ComparedValue, type SharedValue } from "@/parts/Compare";
 import { HowItWorks } from "@/parts/HowItWorks";
 import { InspectorList } from "@/parts/Inspector";
-import { fixedDefense, HowAFightWorks } from "./HowAFightWorks";
+import { HowAFightWorks } from "./HowAFightWorks";
 import { firstEraOf, wholePrice, type PathUnit } from "./paths";
 import { abilitiesOf } from "./unitList";
 import { AbilityNames, CombatValue, Critical, Price } from "./values";
@@ -26,6 +26,8 @@ interface UnitComparisonProps {
   /** See UnitsAnswer. */
   criticalDamagePercent: number | null;
   fight: Fight;
+  /** Leaves the comparison for the list of who is good against a class. */
+  onAgainst: (word: string) => void;
 }
 
 /** The comparison is open when the address names the units, so it can be shared and Back closes it. */
@@ -61,7 +63,10 @@ export function UnitComparison({ units, ...known }: UnitComparisonProps) {
         {
           title: "How a fight works",
           whole: (
-            <HowItWorks sentence={fixedDefense} title="How a fight works">
+            <HowItWorks
+              sentence="This does not say who wins: class, ground and striking back are not counted."
+              title="How a fight works"
+            >
               <HowAFightWorks {...known} units={units} />
             </HowItWorks>
           ),

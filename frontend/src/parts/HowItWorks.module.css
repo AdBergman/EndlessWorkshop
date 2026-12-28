@@ -91,9 +91,32 @@ button.how[aria-expanded] {
   }
 }
 
+.first,
+.proof {
+  grid-column: 1 / -1;
+}
+
+.first {
+  font-size: 15px;
+  font-weight: 550;
+}
+
 .parts h2 {
   font-family: inherit;
   margin-bottom: 5px;
+}
+
+.parts summary {
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.parts summary:hover {
+  color: white;
+}
+
+.parts summary h2 {
+  display: inline;
 }
 
 .parts :is(p, ul) + :is(p, ul) {
@@ -137,5 +160,10 @@ button.how[aria-expanded] {
 
   .parts {
     margin-block: 8px 0;
+  }
+
+  /* High enough for a finger. */
+  .parts summary {
+    padding-block: 9px;
   }
 }

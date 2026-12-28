@@ -1,11 +1,19 @@
-/* Under all the parts. */
-.proof {
-  grid-column: 1 / -1;
-  color: var(--muted);
-}
-
 /* Many lines are longer than the column: where one begins stands out. */
 .list li {
   padding-left: 12px;
   text-indent: -12px;
+}
+
+.link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  text-align: left;
+  text-indent: 0;
+}
+
+.link:hover {
+  color: white;
 }
