@@ -21,7 +21,7 @@ import {
   type Player,
 } from "./cityList";
 import { builderOf } from "./districtRules";
-import { GroupHeading } from "./GroupHeading";
+import { GroupHeading } from "@/parts/GroupHeading";
 import { GrowingPrice } from "./GrowingPrice";
 import { linesOf, neighbourLinesOf } from "./linesOfRow";
 import { boosterOf, findResources } from "./resourceList";
@@ -29,7 +29,6 @@ import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";
 import { UnlockedBy } from "./UnlockedBy";
 import { Versions } from "./Versions";
-import { boosterInWords } from "./words";
 import styles from "./CityTable.module.css";
 
 interface ImprovementsTableProps {
@@ -88,7 +87,7 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
       unlockedBy: <UnlockedBy building={building} faction={faction} plan={plan} builtBy={district && builderOf(district)} />,
     };
   };
-  /** What a booster costs is the same for all of them and stands in the heading. */
+  /** What a booster costs is the same for all of them and stands above the table. */
   const boosterRow = (resource: Resource): Row => ({
     key: resource.ref.key,
     name: <ResourceName resource={resource} onOpen={onOpen} />,
@@ -117,7 +116,7 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
     groupOf({ id: "districts", title: "Districts", entries: districtEntries.filter((entry) => !isSaver(entry, filters, player)) }),
     {
       id: "boosters",
-      heading: <GroupHeading title="Resource Boosters" note={answer && boosterInWords(answer.resourceRules)} />,
+      heading: <GroupHeading title="Resource Boosters" />,
       rows: boosters.map(boosterRow),
     },
     ...saversOf([...entries, ...districtEntries], filters, player).map(groupOf),

@@ -37,7 +37,14 @@ function find(question: string, home?: string) {
 
 describe("a search", () => {
   it("finds everything inside the filters while nothing is asked", () => {
-    expect(find(" , ", "Reeds")).toEqual({ found: ["Hunter Reeds", "Trapper Reeds"], foundIn: [], onlyOutside: [], more: 0 });
+    expect(find(" , ", "Reeds")).toEqual({ found: ["Hunter Reeds", "Trapper Reeds"], foundIn: [], onlyOutside: [], notFound: [], more: 0 });
+  });
+
+  it("names a part that finds nothing while others do", () => {
+    expect(find("zzz, rider").notFound).toEqual(["zzz"]);
+    // Outside the filters it is found.
+    expect(find("rider, hunter", "Reeds").notFound).toEqual([]);
+    expect(find("zzz, xxx").notFound).toEqual([]);
   });
 
   it("finds all words in the names, also when different names have them", () => {
@@ -108,8 +115,8 @@ describe("a search", () => {
   });
 
   it("says how many more are outside when some are inside", () => {
-    expect(find("against flying", "Hills")).toEqual({ found: ["Trapper Hills"], foundIn: ["Net 1"], onlyOutside: [], more: 2 });
+    expect(find("against flying", "Hills")).toEqual({ found: ["Trapper Hills"], foundIn: ["Net 1"], onlyOutside: [], notFound: [], more: 2 });
     // What is nowhere is not said to be outside.
-    expect(find("whale, rider", "Reeds")).toMatchObject({ found: ["Rider Hills"], onlyOutside: ["rider"] });
+    expect(find("whale, rider", "Reeds")).toMatchObject({ found: ["Rider Hills"], onlyOutside: ["rider"], notFound: ["whale"] });
   });
 });

@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
 import { changed } from "@/app/useAddress";
-import { GameText } from "@/game/GameText";
-import type { Hero, HeroesAnswer } from "@/game/heroTypes";
+import type { Hero, HeroClass, HeroesAnswer } from "@/game/heroTypes";
+import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { phone, useMedia } from "@/parts/useMedia";
 import styles from "./AboutSkills.module.css";
+import { HowSkillsWork } from "./HowSkillsWork";
 import { placeOfLevel } from "./skillList";
 
-interface AboutSkillsProps extends Pick<HeroesAnswer, "attributes" | "classes"> {
+interface AboutSkillsProps extends Pick<HeroesAnswer, "attributes"> {
+  heroClass?: HeroClass;
   /** Who learns the skills of the tree. */
   learners: Hero[];
   /** The hero from which a reader has come. */
@@ -20,10 +22,26 @@ function goTo(place: string) {
   level?.focus({ preventScroll: true });
 }
 
-/** Above a tree: whose it is, and what holds for all its skills. */
-export function AboutSkills({ learners, hero, levels, attributes, classes }: AboutSkillsProps) {
+/** Above a tree: the ways to its levels, whose it is, and what holds for all its skills. */
+export function AboutSkills({ heroClass, learners, hero, levels, attributes }: AboutSkillsProps) {
   const onPhone = useMedia(phone);
-  const text = classes.find(({ name }) => name === learners[0]?.heroClass)?.text;
+  const whose = (
+    <>
+      What{" "}
+      {learners.map((one, index) => (
+        <span key={one.ref.key}>
+          {index > 0 && (index === learners.length - 1 ? " and " : ", ")}
+          <HeroLink hero={one} />
+        </span>
+      ))}{" "}
+      can learn
+    </>
+  );
+  const ofHero = hero && (
+    <>
+      <HeroLink hero={hero} />, level 1: {attributes.map(({ number, ref }) => `${ref.name} ${hero.withGear[number]}`).join(" · ")}
+    </>
+  );
   return (
     <>
       {onPhone && (
@@ -35,30 +53,18 @@ export function AboutSkills({ learners, hero, levels, attributes, classes }: Abo
           ))}
         </nav>
       )}
-      <div className={styles.about}>
-        <p>
-          What{" "}
-          {learners.map((one, index) => (
-            <span key={one.ref.key}>
-              {index > 0 && (index === learners.length - 1 ? " and " : ", ")}
-              <Link to={changed("/heroes", { faction: one.faction?.key, open: one.ref.key })}>{one.ref.name}</Link>
-            </span>
-          ))}{" "}
-          can learn.
-        </p>
+      <HowItWorks sentence={ofHero ?? whose} title="How skills work">
         {hero && (
-          <p>
-            <strong>{hero.ref.name}</strong>, level 1:{" "}
-            {attributes.map(({ number, ref }) => `${ref.name} ${hero.withGear[number]}`).join(" · ")}
-          </p>
+          <Part title="Whose they are">
+            <p>{whose}.</p>
+          </Part>
         )}
-        <p>Each level gives one Hero Point: for one skill, or to raise an attribute.</p>
-        {text && (
-          <p>
-            The game says: <GameText text={text} />
-          </p>
-        )}
-      </div>
+        <HowSkillsWork heroClass={heroClass} />
+      </HowItWorks>
     </>
   );
 }
+
+const HeroLink = ({ hero: { ref, faction } }: { hero: Hero }) => (
+  <Link to={changed("/heroes", { faction: faction?.key, open: ref.key })}>{ref.name}</Link>
+);

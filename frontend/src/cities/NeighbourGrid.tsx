@@ -4,6 +4,7 @@ import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { Change } from "./Change";
+import { OnlyFor } from "./OnlyFor";
 import type { Grid, Side } from "./whatStandsBeside";
 import { fromLevelInWords } from "./words";
 import styles from "./NeighbourGrid.module.css";
@@ -14,10 +15,23 @@ interface TableProps {
 }
 
 /** Down the side what a player builds, across the top what stands beside it. */
-export function NeighbourGrid({ grid, openKey, onOpen, empty }: TableProps & { grid: Grid; openKey?: string }) {
+export function NeighbourGrid({ grid, faction, openKey, onOpen, empty }: TableProps & { grid: Grid; faction?: Named; openKey?: string }) {
   const { rows, columns, linesAt } = grid;
   const all: Column<District>[] = [
-    { id: "name", title: "What I build", cell: ({ building }) => <NameAndDot thing={building} dot onOpen={onOpen} /> },
+    {
+      id: "name",
+      title: "What I build",
+      cell: ({ building }) => (
+        <>
+          <NameAndDot thing={building} dot={faction !== undefined} onOpen={onOpen} />
+          {!faction && building.onlyFor.length === 1 && (
+            <small className={styles.only}>
+              <OnlyFor building={building} />
+            </small>
+          )}
+        </>
+      ),
+    },
     ...columns.map((beside) => ({
       id: beside.id,
       title: beside.name,

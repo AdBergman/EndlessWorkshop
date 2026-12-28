@@ -42,7 +42,7 @@ export const allOf = (names: string[]) => and.format(names);
 export const noneOf = (names: string[]) => `no ${oneOf.format(names)}`;
 export const ofFactions = (factions: Ref[]) => `for the ${and.format(factions.map((faction) => faction.name))}`;
 
-/** Of a chosen faction, or of all of them: who cannot have a building, nor a version of it. The dot of a single faction says it already. */
+/** Of a chosen faction, or of all of them: who cannot have a building, nor a version of it. Of what a single one has, the row says that. */
 export function notForInWords(building: Building, versions: Building[], factions: MajorFaction[], faction?: MajorFaction): string | undefined {
   const without = (faction ? [faction] : building.onlyFor.length > 1 ? factions : []).filter(
     (one) => ![building, ...versions].some((version) => isFor(version, one)),

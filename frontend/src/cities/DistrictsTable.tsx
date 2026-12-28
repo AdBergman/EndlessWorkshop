@@ -8,7 +8,7 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { BuildingName } from "./BuildingName";
 import { asDistrictEntry, inEras, inOrder, saversOf, type Entry, type Filters, type Player } from "./cityList";
 import { builderOf } from "./districtRules";
-import { GroupHeading } from "./GroupHeading";
+import { GroupHeading } from "@/parts/GroupHeading";
 import { GrowingPrice } from "./GrowingPrice";
 import { linesOf, neighbourLinesOf } from "./linesOfRow";
 import { RowLines, type RowLine } from "./RowLines";

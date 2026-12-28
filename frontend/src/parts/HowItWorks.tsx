@@ -1,0 +1,51 @@
+import { useId, useState, type ReactNode } from "react";
+import styles from "./HowItWorks.module.css";
+
+interface HowItWorksProps {
+  /** What everybody has to know. */
+  sentence?: ReactNode;
+  /** "How Heroes work". */
+  title: string;
+  /** The parts of the rest. */
+  children?: ReactNode;
+}
+
+interface FoldProps {
+  title: string;
+  children: ReactNode;
+}
+
+/** What is the same for a whole table: one sentence at most, and on the same line a fold with the rest. */
+export function HowItWorks({ sentence, title, children }: HowItWorksProps) {
+  return (
+    <div className={styles.line}>
+      {sentence && <p>{sentence}</p>}
+      {children && <Fold title={title}>{children}</Fold>}
+    </div>
+  );
+}
+
+/** For a line that wraps: the button stays where it is, and what it opens goes under the line. */
+export function Fold({ title, children }: FoldProps) {
+  const [isOpen, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <>
+      <button className={styles.how} aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(!isOpen)}>
+        {title}
+      </button>
+      <div id={id} className={styles.parts} hidden={!isOpen}>
+        {children}
+      </div>
+    </>
+  );
+}
+
+export function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="kicker">{title}</h2>
+      {children}
+    </section>
+  );
+}

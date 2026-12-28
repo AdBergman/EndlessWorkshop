@@ -16,11 +16,7 @@ export function NameAndDot({ thing, dot, onOpen }: NameAndDotProps) {
   return (
     <span className={styles.name}>
       <button id={`name-${thing.ref.key}`} data-opens onClick={() => onOpen(thing.ref)}>{thing.ref.name}</button>
-      {only && (
-        <span role="img" aria-label={`Only ${only.name}`} title={`Only ${only.name}`}>
-          <FactionDot faction={only} />
-        </span>
-      )}
+      {only && <FactionDot faction={only} says={`Only ${only.name}`} />}
     </span>
   );
 }

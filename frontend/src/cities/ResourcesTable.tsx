@@ -7,12 +7,12 @@ import type { UnitsAnswer } from "@/game/unitTypes";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
 import type { Player } from "./cityList";
-import { GroupHeading } from "./GroupHeading";
+import { GroupHeading } from "@/parts/GroupHeading";
 import { linesOf } from "./linesOfRow";
 import { boosterOf, paidInWords } from "./resourceList";
 import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";
-import { boosterInWords, priceInDust } from "./words";
+import { priceInDust } from "./words";
 import styles from "./CityTable.module.css";
 
 interface ResourcesTableProps {
@@ -71,7 +71,7 @@ export function ResourcesTable({ answer, found, player, openKey, onOpen, empty }
   ];
   const groups = [
     { id: "strategic", title: "Strategic", note: "pays for units, improvements and Districts" },
-    { id: "luxury", title: "Luxury", note: answer && boosterInWords(answer.resourceRules) },
+    { id: "luxury", title: "Luxury" },
   ]
     .map(({ id, ...heading }) => ({
       id,
