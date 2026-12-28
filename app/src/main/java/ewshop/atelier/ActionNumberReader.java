@@ -62,7 +62,8 @@ final class ActionNumberReader {
             Map.of("ActionLight03NeverEndingDayDuration", Unit.TURNS, "ActionLand01RiftCreationChance", Unit.PERCENT);
 
     /** "+(5 + 5 × Holy Oculum level) Eternal Sunshine Duration" */
-    private static final Pattern BY_LEVEL = Pattern.compile("\\+\\((?<base>[\\d.]+) (?<sign>[+-]) (?<step>[\\d.]+) × (?<per>[^()]+)\\) .+", Pattern.DOTALL);
+    private static final Pattern BY_LEVEL =
+            Pattern.compile("\\+\\((?<base>[\\d.]+) (?<sign>[+-]) (?<step>[\\d.]+) × (?<per>[^()]+)\\) .+", Pattern.DOTALL);
     private static final Pattern NUMBER = Pattern.compile("\\d+");
 
     private record OnAnEffect(String action, String property, @Nullable String rule, String name) {}

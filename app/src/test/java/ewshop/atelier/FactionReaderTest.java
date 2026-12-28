@@ -211,6 +211,14 @@ class FactionReaderTest {
         assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
     }
 
+    /** Without the ways between them, all quests of a chapter would look as if only one of them came. */
+    @Test
+    void whenNoQuestLeadsToAnotherOneThatIsReported() {
+        TestGameFile.change(file, "UPDATE derived_links SET place = '$.renamed' || rowid WHERE field = 'questFlow' AND place LIKE '%.next'");
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("follows another one in the same chapter"));
+    }
+
     /** A gauge is known by the kind of record it is. */
     @Test
     void gaugesUnderANewNameAreReported() {
