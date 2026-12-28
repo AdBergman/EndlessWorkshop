@@ -2,7 +2,8 @@ import { erasToChoose, placeOfEra } from "@/game/eras";
 
 /* The Eras stand under each other. In a wide window the table scrolls, on a phone the page does, under its header. */
 
-const headingOf = (place: string) => document.getElementById(place);
+/** The whole row: on a phone the heading in it is a little lower. */
+const headingOf = (place: string) => document.getElementById(place)?.closest("tr");
 
 /** What scrolls the headings, and where its upper edge is in the window. */
 function scrollerOf(heading: HTMLElement) {
@@ -24,8 +25,8 @@ export function showPlace(place: string): void {
 
 /** The Era that is at the top now, as a place of the address. Empty while the beginning of the list is in view. */
 export function placeOnTop(): string {
-  const headings = Array.from({ length: erasToChoose }, (_, index) => headingOf(placeOfEra(index + 1))).filter((one) => one !== null);
+  const headings = Array.from({ length: erasToChoose }, (_, index) => headingOf(placeOfEra(index + 1))).filter((one) => !!one);
   const { edge = 0, isAtStart = true } = headings.length > 0 ? scrollerOf(headings[0]) : {};
   const passed = isAtStart ? [] : headings.filter((heading) => heading.getBoundingClientRect().top <= edge + 1);
-  return passed.length > 0 ? `#${passed[passed.length - 1].id}` : "";
+  return passed.length > 0 ? `#${placeOfEra(passed.length)}` : "";
 }

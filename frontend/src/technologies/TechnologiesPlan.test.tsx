@@ -198,6 +198,7 @@ describe("the plan", () => {
     expect(rowOf("Twin Mirror")).toHaveTextContent("Era 3 opens at 3, here you have 0");
     expect(screen.getByText("1 technology · 57 Science + 3 technologies still missing before Era 3")).toBeInTheDocument();
     await click(button("Add it before"));
+    expect(within(rowOf("Twin Mirror")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();
     expect(keptNames()).toEqual(["Rope", "Twin Mirror"]);
     await click(button("Move Rope down"));
     await click(button("Move it before"));

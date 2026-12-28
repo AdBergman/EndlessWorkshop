@@ -4,10 +4,11 @@ import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { OpensAndGives } from "./OpensAndGives";
+import { Conditions } from "./Conditions";
+import { NameAndDot } from "./NameAndDot";
 import { PlanButton } from "./PlanButton";
 import { forWhom, isFor } from "./technologyList";
 import type { OpenPlan } from "./usePlans";
-import { science } from "./words";
 import styles from "./columns.module.css";
 
 interface ColumnNeeds {
@@ -69,41 +70,4 @@ export function technologyColumns({ factions, faction, plan, usualPrices, onOpen
       ),
     },
   ];
-}
-
-interface NameAndDotProps {
-  technology: Technology;
-  /** Shows the colour of a faction that alone has it. */
-  dot: boolean;
-  onOpen: (technology: Named) => void;
-}
-
-export function NameAndDot({ technology, dot, onOpen }: NameAndDotProps) {
-  const only = dot && technology.onlyFor.length === 1 ? technology.onlyFor[0] : undefined;
-  return (
-    <span className={styles.name}>
-      <button id={`name-${technology.ref.key}`} data-opens onClick={() => onOpen(technology.ref)}>{technology.ref.name}</button>
-      {only && (
-        <span role="img" aria-label={`Only ${only.name}`} title={`Only ${only.name}`}>
-          <FactionDot faction={only} />
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** What stands in the way of a technology, seen without opening it. */
-function Conditions({ technology, usualPrice }: { technology: Technology; usualPrice: number | undefined }) {
-  const { era, requires, excludes, lowestPrice } = technology;
-  const names = (some: Ref[]) => some.map((other) => other.name).join(", ");
-  return (
-    <>
-      {requires.length > 0 && <small className={styles.condition}>Prerequisite: {names(requires)}</small>}
-      {excludes.length > 0 && <small className={styles.condition}>Exclusive with {names(excludes)}</small>}
-      {era && lowestPrice === undefined && <small className={styles.condition}>Price not known</small>}
-      {lowestPrice !== undefined && lowestPrice !== usualPrice && (
-        <small className={styles.condition}>From {science(lowestPrice)}</small>
-      )}
-    </>
-  );
 }
