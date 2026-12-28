@@ -511,5 +511,21 @@ export const units: UnitsAnswer = {
       ]
     }
   ],
-  "criticalDamagePercent": 140
+  "criticalDamagePercent": 140,
+  "veterancy": [
+    {
+      "level": 1,
+      "experience": 40,
+      "healthPercent": 10,
+      "damagePercent": 20,
+      "defense": 3
+    },
+    {
+      "level": 2,
+      "experience": 90,
+      "healthPercent": 15,
+      "damagePercent": 20,
+      "defense": 4
+    }
+  ]
 };

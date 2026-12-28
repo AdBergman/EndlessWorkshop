@@ -120,6 +120,7 @@ export const heroes: HeroesAnswer = {
           ]
         }
       ],
+      "drawnWithPopulation": true,
       "lore": [
         {
           "text": "Never sleeps."
@@ -295,11 +296,50 @@ export const heroes: HeroesAnswer = {
         "name": "Oil for All"
       },
       "seat": "Keeper of the Oil",
+      "yields": [
+        {
+          "of": "dust",
+          "amount": 3,
+          "when": "on Reed Torch",
+          "districts": [
+            {
+              "kind": "district",
+              "key": "District_Torch",
+              "name": "Reed Torch"
+            }
+          ]
+        }
+      ],
+      "saves": [
+        "food"
+      ],
       "effects": [
         {
           "text": [
             {
               "text": "+5 Warm Nights"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "+3 "
+            },
+            {
+              "text": " Copper on Reed Torch",
+              "icon": "DustColored"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "-10% "
+            },
+            {
+              "text": " Soup consumption",
+              "icon": "FoodColored"
             }
           ]
         }
@@ -336,7 +376,10 @@ export const heroes: HeroesAnswer = {
             }
           ],
           "under": true,
-          "really": "3 per Patience + 2 per Wit"
+          "really": {
+            "of": "Shield",
+            "amount": "3 per Patience + 2 per Wit"
+          }
         },
         {
           "text": [
@@ -345,9 +388,20 @@ export const heroes: HeroesAnswer = {
             }
           ],
           "under": true,
-          "really": "Hats help"
+          "really": {
+            "amount": "Hats help"
+          }
         }
-      ]
+      ],
+      "active": {
+        "use": "Once in a battle",
+        "range": 2,
+        "tiles": 1,
+        "growsWith": [
+          "determination",
+          "intuition"
+        ]
+      }
     },
     {
       "ref": {
@@ -490,7 +544,10 @@ export const heroes: HeroesAnswer = {
       "level": 0,
       "active": {
         "use": "Once in a battle",
-        "range": 0
+        "range": 0,
+        "tiles": 7,
+        "around": true,
+        "growsWith": [ ]
       },
       "effects": [
         {
@@ -534,7 +591,9 @@ export const heroes: HeroesAnswer = {
       },
       "level": 4,
       "active": {
-        "use": "Twice in a battle"
+        "use": "Twice in a battle",
+        "tiles": 3,
+        "growsWith": [ ]
       },
       "effects": [
         {
@@ -573,5 +632,78 @@ export const heroes: HeroesAnswer = {
       44,
       48
     ]
-  ]
+  ],
+  "rules": {
+    "drafts": [
+      {
+        "by": {
+          "kind": "technology",
+          "key": "Tech_Mirror",
+          "name": "Twin Mirror"
+        },
+        "era": 3,
+        "heroes": {
+          "amount": 5,
+          "fromLevel": 2,
+          "toLevel": 4
+        }
+      },
+      {
+        "by": {
+          "kind": "deed",
+          "key": "Deed_First",
+          "name": "First Light"
+        },
+        "text": [
+          {
+            "text": "Be the first to light 12 Beacons."
+          }
+        ],
+        "heroes": {
+          "amount": 2,
+          "fromLevel": 8,
+          "toLevel": 8
+        }
+      }
+    ],
+    "mercenaries": {
+      "needs": {
+        "kind": "district",
+        "key": "District_Post",
+        "name": "Lamp Post"
+      },
+      "level": {
+        "first": 2,
+        "more": 3
+      },
+      "upkeep": {
+        "first": 10,
+        "more": 4
+      }
+    },
+    "seats": [
+      {
+        "name": "Seat of the Oil",
+        "monsoons": 2,
+        "onlyFor": [ ],
+        "words": "It opens once 2 Monsoons have started."
+      },
+      {
+        "name": "Seat of Dreams",
+        "onlyFor": [
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Owl",
+            "name": "Owl Court"
+          }
+        ],
+        "words": "Only the Owl Court can have this seat."
+      }
+    ],
+    "seatChange": {
+      "first": 15,
+      "more": 25
+    },
+    "havenLevel": 7
+  }
 };

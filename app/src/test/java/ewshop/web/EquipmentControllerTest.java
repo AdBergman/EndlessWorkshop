@@ -51,6 +51,13 @@ class EquipmentControllerTest {
     }
 
     @Test
+    void aWeaponIsForOneClassAndAPetForAll() {
+        assertThat(item("Snuffer")).containsEntry("heroClass", "Lamplighter");
+        assertThat(item("Rod")).containsEntry("heroClass", "Fisher");
+        assertThat(item("Firefly")).doesNotContainKey("heroClass");
+    }
+
+    @Test
     void whatCannotBeSoldIsNotTheSameAsAValueThatNobodyKnows() {
         assertThat(item("Snuffer").get("sale")).isEqualTo(Map.of("dust", 50));
         assertThat(JsonPath.<Map<String, Object>>read(item("Rod"), "$.sale")).containsEntry("dust", null);

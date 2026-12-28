@@ -3,11 +3,13 @@ package ewshop.platform;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import ewshop.core.Ability;
+import ewshop.core.Active;
 import ewshop.core.Building;
 import ewshop.core.Cost;
 import ewshop.core.District.Neighbours;
 import ewshop.core.District.Rule;
 import ewshop.core.EffectLine;
+import ewshop.core.Hero;
 import ewshop.core.Item;
 import ewshop.core.Piece;
 import ewshop.core.Source;
@@ -52,7 +54,9 @@ class AnswerFormat implements WebMvcConfigurer {
                 .withConfigOverride(Optional.class, optional -> optional.setInclude(JsonInclude.Value.construct(Include.NON_ABSENT, Include.ALWAYS)))
                 .addMixIn(Piece.class, OnlyWhenTrue.class)
                 .addMixIn(EffectLine.class, OnlyWhenTrue.class)
+                .addMixIn(Hero.class, OnlyWhenTrue.class)
                 .addMixIn(Ability.class, OnlyWhenTrue.class)
+                .addMixIn(Active.class, OnlyWhenTrue.class)
                 .addMixIn(Cost.class, OnlyWhenTrue.class)
                 .addMixIn(Building.Line.class, OnlyWhenTrue.class)
                 .addMixIn(Yield.class, OnlyWhenTrue.class)
@@ -68,6 +72,8 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean italic();
         @JsonInclude(Include.NON_DEFAULT) boolean under();
         @JsonInclude(Include.NON_DEFAULT) boolean ofClass();
+        @JsonInclude(Include.NON_DEFAULT) boolean around();
+        @JsonInclude(Include.NON_DEFAULT) boolean drawnWithPopulation();
         @JsonInclude(Include.NON_DEFAULT) boolean notConfirmed();
         @JsonInclude(Include.NON_DEFAULT) boolean perLevel();
         @JsonInclude(Include.NON_DEFAULT) boolean byGame();

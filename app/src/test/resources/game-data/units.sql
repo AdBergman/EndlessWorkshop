@@ -82,3 +82,17 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitDefinition_Common/Unit_Drifter.json',     'sources', '$.from[1].key', 'QuestDefinition/Quest_Dark.json'),
     ('UnitDefinition_Common/Unit_Drifter.json',     'sources', '$.from[2].key', 'MinorFactionDefinition/Minor_Marsh.json'),
     ('UnitDefinition_Common/Unit_Drifter.json',     'sources', '$.from[3].key', 'FactionTrait/Trait_Bribe.json');
+
+-- Two levels that every unit can gain. The second gives another share of Health than the first.
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('VeterancyLevel/Level_Awake.json', 'veterancyLevel', '{"level": 1, "xp": 40, "totalXp": 40, "descriptors": ["Effect_Awake"]}'),
+    ('VeterancyLevel/Level_Wide_Awake.json', 'veterancyLevel', '{"level": 2, "xp": 90, "totalXp": 130, "descriptors": ["Effect_Wide_Awake"]}');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('VeterancyLevel/Level_Awake.json', 'veterancyLevel', '$.descriptors[0]', 'LevelDescriptor/Effect_Awake.json'),
+    ('VeterancyLevel/Level_Wide_Awake.json', 'veterancyLevel', '$.descriptors[0]', 'LevelDescriptor/Effect_Wide_Awake.json');
+INSERT INTO records (path, json)
+    SELECT column1, json_object('Effects', json_array(json_object('Path', json('{"PropertyToFollow": [], "Validations": []}'), 'PropertyEffects', json_array(
+        json_object('TargetProperty', 'HealthPoints', 'ToTargetOperation', 4, 'RpnOperationStack', json('[]'), 'ConstantStack', json_array(json_object('RawValue', column2))),
+        json_object('TargetProperty', 'DamageBonusModifier', 'ToTargetOperation', 0, 'RpnOperationStack', json('[]'), 'ConstantStack', json_array(json_object('RawValue', column3))),
+        json_object('TargetProperty', 'DamageReductionFlat', 'ToTargetOperation', 0, 'RpnOperationStack', json('[]'), 'ConstantStack', json_array(json_object('RawValue', column4)))))))
+    FROM (VALUES ('LevelDescriptor/Effect_Awake.json', 100, 200, 3000), ('LevelDescriptor/Effect_Wide_Awake.json', 150, 200, 4000));

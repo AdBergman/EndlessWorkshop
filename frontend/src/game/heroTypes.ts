@@ -1,5 +1,6 @@
 /** The answer for the tabs Heroes and Skills. The rules at the top of types.ts hold here too. */
-import type { Ability, EffectLine, Ref, Source, Text } from "./types";
+import type { Yield } from "./cityTypes";
+import type { Ability, Active, EffectLine, Ref, Source, Text, YieldKind } from "./types";
 
 /** GET /api/game/heroes: everything these two tabs show. What heroes share stands once; a hero names it by Ref. */
 export interface HeroesAnswer {
@@ -20,6 +21,55 @@ export interface HeroesAnswer {
    * the game the prices go on rising after the last row and the last level; we do not know them.
    */
   hirePrices: number[][] | null;
+  rules: HeroRules;
+}
+
+/** Each is null when it is not known. */
+export interface HeroRules {
+  /** Everything that offers a choice of heroes. The player takes one of them. Technologies first, by Era. */
+  drafts: Draft[] | null;
+  /** Heroes on the market. A price without the upkeep says too little: print both. */
+  mercenaries: {
+    /** The District that opens the market. */
+    needs: Ref | null;
+    /** The level of new ones by the Tidefall that brings them. One that another empire dismissed can have a higher level. */
+    level: Rise | null;
+    /** Dust each turn that such a hero costs more than another, by the level of the hero. */
+    upkeep: Rise | null;
+  };
+  /** Of the Council. The effect of a Councilor belongs to a kind of Councilor and works in any seat. */
+  seats: Seat[] | null;
+  /** Dust for a change in the Council after the first turn of a Monsoon, by how often the player paid for one. In that turn it is free. */
+  seatChange: Rise | null;
+  /** The level that a hero needs to build a Haven. */
+  havenLevel: number | null;
+}
+
+/** It begins with first and rises by more each time: first + more × (n - 1). */
+export interface Rise {
+  first: number;
+  more: number;
+}
+
+export interface Draft {
+  /** The technology or the deed that starts it. */
+  by: Ref;
+  /** Of the technology. */
+  era?: number;
+  /** What to do for the deed: "Be the first to …". */
+  text?: Text;
+  /** amount: how many there are to choose from. */
+  heroes: { amount: number; fromLevel: number; toLevel: number };
+}
+
+export interface Seat {
+  name: string;
+  /** How many Monsoons must have started. Absent: it does not wait for one, see words. */
+  monsoons?: number;
+  /** Empty: every faction can have it. */
+  onlyFor: Ref[];
+  /** Who has it and what opens it, in a sentence. */
+  words: string;
 }
 
 export interface Hero {
@@ -48,6 +98,8 @@ export interface Hero {
   trees: Ref[];
   /** Every way to get the hero. */
   sources: Source[];
+  /** A Hero Draft offers it only to its own faction, and to an empire where Population of that faction lives. Absent: to all, or never (see sources). */
+  drawnWithPopulation?: true;
   lore?: Text;
 }
 
@@ -84,8 +136,12 @@ export interface HeroTrait {
 
 export interface CouncilorEffect {
   ref: Ref;
-  /** The seat in the Council that the hero must take for it, as players see it: "Defense Councilor". */
+  /** The kind of Councilor that it makes of a hero: "Defense Councilor". It has the name of a seat, but the effect works in any seat. */
   seat: string;
+  /** What it gives, as numbers, as for a building. The words are in effects. A line that takes something away is not here. */
+  yields: Yield[];
+  /** What has to be paid in these is less with it. A saving in points, such as "-5 Dust Upkeep", stands only in effects. */
+  saves: YieldKind[];
   effects: EffectLine[];
 }
 
@@ -107,12 +163,7 @@ export interface HeroSkill {
   /** The hero's level that opens it; the same in every tree. 0 is from the start. */
   level: number;
   /** Absent: it always works. */
-  active?: {
-    /** How often, in words: "Once in a battle". */
-    use: string;
-    /** In tiles. 0: where the hero stands. Absent: as far as the hero's own attack. */
-    range?: number;
-  };
+  active?: Active;
   effects: EffectLine[];
   /** The hero must have all of these first. */
   needs: Ref[];
