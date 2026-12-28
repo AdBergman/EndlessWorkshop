@@ -10,6 +10,7 @@ import ewshop.core.Kind;
 import ewshop.core.Piece;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -157,6 +158,7 @@ final class EffectReader {
     private final RichText texts;
     private final YieldReader yields;
     private final Map<String, Line[]> lines;
+    private final Map<String, Line[]> never = new HashMap<>();
     private final Map<String, String> tooltips;
     private final Map<String, List<Applied>> applied;
     private final Map<String, List<Applied>> appliedByTraits;
@@ -173,7 +175,7 @@ final class EffectReader {
         new TraitLineReader(export, texts).wholeAmounts().forEach(this::sayTheWholeAmounts);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
                 .collect(groupingBy(Applied::path));
-        leaveOutWhatNeverHappens(new NeverInBattle(export));
+        setApartWhatNeverHappens(new NeverInBattle(export));
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
         export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
@@ -191,10 +193,13 @@ final class EffectReader {
     }
 
     /** Its tooltip can also be about what the ability changes all the time. */
-    private void leaveOutWhatNeverHappens(NeverInBattle never) {
-        never.abilities().stream().filter(ability -> lines.containsKey(tooltips.get(ability))).forEach(ability ->
-                lines.computeIfPresent(tooltips.get(ability), (_, tooltip) ->
-                        never.isAllOf(ability) && !applied.containsKey(ability) ? new Line[0] : never.leaveOut(ability, tooltip)));
+    private void setApartWhatNeverHappens(NeverInBattle rules) {
+        rules.abilities().stream().filter(ability -> lines.containsKey(tooltips.get(ability))).forEach(ability -> {
+            Line[] all = lines.get(tooltips.get(ability));
+            Line[] real = rules.isAllOf(ability) && !applied.containsKey(ability) ? new Line[0] : rules.leaveOut(ability, all);
+            lines.put(tooltips.get(ability), real);
+            never.put(tooltips.get(ability), Stream.of(all).filter(line -> !List.of(real).contains(line)).toArray(Line[]::new));
+        });
     }
 
     /** "When winning a Battle:", and the game shows the line behind it with a hole. By the rules the amount is known. */
@@ -224,6 +229,11 @@ final class EffectReader {
                 .filter(found -> !found.isEmpty()).findFirst().orElse(List.of());
     }
 
+    /** The lines of a tooltip that never happen by the rules of the game. */
+    List<EffectLine> never(String path) {
+        return linesOf(never.getOrDefault(tooltips.get(path), new Line[0]), (_, _) -> true);
+    }
+
     /** The records behind the effects of a thing, by the places where it names them. A page can show what its neighbours add by itself. */
     List<String> applied(String path, String... places) {
         return applied.getOrDefault(path, List.of()).stream().filter(one -> List.of(places).contains(one.place)).map(Applied::target).toList();
@@ -238,9 +248,14 @@ final class EffectReader {
         Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
         var said = new HashSet<List<Piece>>();
         return appliedByTraits.getOrDefault(path, List.of()).stream()
-                .flatMap(effect -> linesAt(effect.target, (_, line) -> line.state.equals("rendered")).stream()
+                .flatMap(effect -> shownBy(effect.target).stream()
                         .map(line -> shown.contains(effect.target) ? line : line.hiddenByTheGame()))
                 .filter(line -> said.add(line.text()) && !(line.notInTooltip() && NOTHING.matcher(line.words()).lookingAt())).toList();
+    }
+
+    /** The lines of an effect that the game has words for. */
+    List<EffectLine> shownBy(String effect) {
+        return linesAt(effect, (_, line) -> line.state.equals("rendered"));
     }
 
     List<EffectLine> linesOf(Collection<String> effects) {
@@ -288,8 +303,11 @@ final class EffectReader {
 
     /** @param wanted takes the place of a line, too */
     private List<EffectLine> linesAt(@Nullable String path, BiPredicate<Integer, Line> wanted) {
+        return linesOf(lines.getOrDefault(path, new Line[0]), wanted);
+    }
+
+    private List<EffectLine> linesOf(Line[] all, BiPredicate<Integer, Line> wanted) {
         var shown = new ArrayList<EffectLine>();
-        Line[] all = lines.getOrDefault(path, new Line[0]);
         for (int place = 0; place < all.length; place++) {
             Line line = all[place];
             if (isShown(line) && wanted.test(place, line)) {

@@ -26,8 +26,8 @@ routes, and hard `404`s from drifting into each other.
 | `/quests?faction={factionKey}` | SPA shell | The story of a faction as a map, and its canonical address. `#chapter-{number}` and `#{questKey}` are places on it. |
 | `/quests/{key}` | SPA shell | One quest: its answers with tasks and rewards, and where each leads. The canonical address of a quest. |
 | `/quests/{key}?mode=lore` | SPA shell | What is said in the quest and in all that follow it. The address goes along with what the reader opens. Other modes are the quest itself. |
-| `/quests/{key}/...` | SPA shell | Copied addresses of a branch or a step. Only the key counts. |
-| `/quests?quest={key}` | SPA shell | Backwards-compatible quest deep-link input, read by the old Quest Explorer. |
+| `/quests/{key}/...` | redirect | Copied branch/step URLs of the old page. Temporary redirect to `/quests/{key}`; `mode=lore` stays. `/quests/events/{key}` is an event and stays. |
+| `/quests?quest={key}` | redirect | Temporary redirect to `/quests/{key}`; `mode=lore` stays. |
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
 | `/admin/import` | SPA shell | Forwards to `index.html`; API access is protected separately. |
@@ -48,6 +48,7 @@ Current tests:
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
 - Old links to a technology: `OldTechnologyLinksTest`.
 - Old links to what has left the Codex, `/codex?entry=`: `OldCodexLinksTest`.
+- Old links to a quest: `OldQuestLinksTest`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
 - SPA route metadata scope: `routeSeo.test.ts`.

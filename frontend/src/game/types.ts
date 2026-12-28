@@ -7,6 +7,8 @@
  *   T[]          empty: none.
  */
 
+import type { QuestPlace } from "./questTypes";
+
 /** Everything with a page of its own. */
 export type Kind =
   | "ability"
@@ -130,6 +132,11 @@ export interface Preview {
   text?: Text;
   /** At most six. */
   effects: EffectLine[];
+  /**
+   * Lines of its tooltip that never happen by the rules of the game. They are not among the effects. Print them apart: "By the game's rules this
+   * never happens". Absent: there are none.
+   */
+  never?: EffectLine[];
 }
 
 /** GET /api/game/search?q=: at most twenty things, the best first. */
@@ -143,7 +150,12 @@ export interface Hit {
   ref: Ref;
   /** Known for the same kinds as in a Preview. */
   faction?: Ref;
-  /** The words that match, or if the name matches, the first thing the game says about it. Absent: it says nothing. */
+  /** Of a quest that belongs to a story. The steps of a chapter have the same name, and only this tells them apart. */
+  place?: QuestPlace;
+  /**
+   * The words that match, or if the name matches, the first thing the game says about it. Of a quest or an event these are the words on
+   * its buttons: "Hunt Down / Ensnare". Absent: it says nothing.
+   */
   line?: string;
 }
 
@@ -229,6 +241,11 @@ export interface Source {
 export interface Ability {
   ref: Ref;
   effects: EffectLine[];
+  /**
+   * Lines of its tooltip that never happen by the rules of the game. They are not among the effects. Print them apart: "By the game's rules this
+   * never happens". Absent: there are none.
+   */
+  never?: EffectLine[];
   /** Comes with the class of a unit, and says what the class says already, sometimes in other words. */
   ofClass?: true;
   /** Absent: it always works. */

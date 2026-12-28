@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from "react";
 
 /** Names that open the panel, and names of things that have no more to show than what stands there. */
-const names = "[data-opens], [data-name]";
+export const names = "[data-opens], [data-name]";
 
 /** Down and Up go from name to name, across the groups of a table and the branches of a tree. For the element around them. */
 export function walkNames(event: KeyboardEvent<HTMLElement>) {

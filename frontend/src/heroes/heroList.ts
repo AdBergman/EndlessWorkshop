@@ -113,7 +113,7 @@ export function heroesFor(answer: HeroesAnswer, params: URLSearchParams) {
 }
 
 /** What several heroes can share. */
-export const partsOf = (hero: KnownHero): Ref[] => [hero.councilorEffect, ...hero.traits, ...hero.gear];
+export const partsOf = (hero: Hero): Ref[] => [hero.councilorEffect, ...hero.traits, ...hero.gear];
 
 export interface HeroGroup {
   id: string;

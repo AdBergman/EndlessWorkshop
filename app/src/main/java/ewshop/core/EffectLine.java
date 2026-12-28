@@ -124,7 +124,7 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
     }
 
     /** One with an amount of its own says something without the lines behind it. */
-    private boolean endsWithColon() {
+    public boolean endsWithColon() {
         return really.isEmpty() && text.getLast().text().orElse("").endsWith(":");
     }
 }

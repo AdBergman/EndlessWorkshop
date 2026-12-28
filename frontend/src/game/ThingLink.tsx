@@ -36,7 +36,7 @@ function PreviewContent({ thing }: { thing: Ref }) {
           <GameText text={preview.text} />
         </p>
       )}
-      <EffectLines effects={preview.effects} />
+      <EffectLines effects={preview.effects} never={preview.never} />
     </>
   );
 }

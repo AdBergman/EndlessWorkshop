@@ -1,4 +1,4 @@
-import { useEffect, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { openPopup } from "@/app/usePopup";
@@ -6,9 +6,9 @@ import { erasToChoose, placeOfEra } from "@/game/eras";
 import { useMyGame } from "@/game/myGame";
 import { nextEra } from "@/game/plan/plan";
 import type { OpenPlan } from "@/game/plan/usePlans";
+import { headingId, showGroup } from "@/parts/groupPlace";
 import { Fold, Part } from "@/parts/HowItWorks";
 import { thenToCount } from "@/parts/thenToCount";
-import { showPlace } from "./eraPlace";
 import { MyAmount } from "./MyAmount";
 import styles from "./EraLine.module.css";
 
@@ -17,25 +17,18 @@ interface EraLineProps extends Pick<ComponentProps<typeof MyAmount>, "eras"> {
   isThere: boolean;
   /** Undefined without a faction. */
   plan?: OpenPlan;
-  /** Changes with the list. */
-  filters: string;
 }
 
-/** The second line above the table: the way to each Era. It stands before the table, so that a row that a link opens has the last word. */
-export function EraLine({ isThere, eras, plan, filters }: EraLineProps) {
+/** The second line above the table: the way to each Era. */
+export function EraLine({ isThere, eras, plan }: EraLineProps) {
   const { params, addressWith, place: placeOfAddress } = useAddress();
   // Until the technologies come, the one in the address counts.
   const hasFaction = isThere ? plan !== undefined : params.has("faction");
 
-  // At the start, after Back, and when a filter has changed the list.
-  useEffect(() => {
-    if (isThere) showPlace(placeOfAddress.slice(1));
-  }, [isThere, filters, placeOfAddress]);
-
   const goTo = (place: string) => {
-    // Also when the address has this place already.
-    showPlace(place);
-    document.getElementById(place)?.focus({ preventScroll: true });
+    // The table goes to a new place by itself, after the browser has kept the old one for the way back.
+    if (`#${place}` === placeOfAddress) showGroup(place);
+    document.getElementById(headingId(place))?.focus({ preventScroll: true });
   };
   return (
     <div className={styles.line}>
