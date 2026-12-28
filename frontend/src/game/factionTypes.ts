@@ -305,7 +305,7 @@ export interface TreatiesAnswer {
 
 /**
  * "You" is the empire that proposes it. The rules and the price are whole sentences, ready to print, and once more in parts: `toPropose` and
- * `toCancel` for `price`, `notIn` for `notWhile`.
+ * `toCancel` for `price`, `conditions` for `onlyIf`, `notIn` for `notWhile`.
  */
 export interface Treaty {
   ref: Ref;
@@ -321,6 +321,11 @@ export interface Treaty {
   toCancel?: TreatyPrice;
   /** What must hold first. */
   onlyIf?: string;
+  conditions: TreatyCondition[];
+  /** Any one of them lets you do without the conditions. */
+  instead: TreatyCondition[];
+  /** What the conditions ask of the two empires can also be the other way round. */
+  eitherWay: boolean;
   /** The relations between the two empires that forbid it. */
   notWhile?: string;
   notIn: string[];
@@ -343,6 +348,20 @@ export interface TreatyPrice {
   most?: number;
   /** What is not in the numbers yet, in whole phrases: "twice as much at night". */
   changes: string[];
+}
+
+export interface TreatyCondition {
+  /** "you have researched Lamp Lighting" */
+  text: string;
+  side: "proposer" | "other" | "both";
+  /** What it asks for, where that has a page. */
+  thing?: Ref;
+  /** It is about not having it. */
+  mustNot: boolean;
+  /** The factions that begin with it. */
+  factions: Ref[];
+  /** What gives it to others, and to whom. */
+  givenBy: { ref: Ref; era?: number; factions: Ref[] }[];
 }
 
 /** What it gives to the empire it joins. Its two traits do the same, and only one of them can be had today: they are one entry. */

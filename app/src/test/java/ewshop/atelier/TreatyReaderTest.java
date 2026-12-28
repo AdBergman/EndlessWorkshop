@@ -28,6 +28,11 @@ class TreatyReaderTest {
             "treatyPrice, highest, Treaty_Polite_Nod",
             "treatyPrice, changes, Treaty_Polite_Nod",
             "treatyPrice, plain, Treaty_Lamp_Loan",
+            "treatyTerms, plain, Treaty_Lamp_Loan",
+            "treatyTerms, side, Treaty_Lamp_Loan",
+            "treatyTerms, absent, Treaty_Lamp_Loan",
+            "treatyTerms, orElse, Treaty_Polite_Nod",
+            "treatyTerms, eitherWay, Treaty_Polite_Nod",
             "treatyTerms, endsWords, Treaty_Cold_Porridge",
             "forbiddenRelations, relations, Treaty_Polite_Nod"})
     void aRenamedPartIsReported(String field, String part, String leftOut) {
@@ -40,12 +45,25 @@ class TreatyReaderTest {
         assertThat(game.treaties()).noneMatch(treaty -> treaty.ref().key().equals(leftOut));
     }
 
-    /** A treaty can lack it, so only a file in which none has one says that something is wrong. */
-    @Test
-    void aHighestPriceThatNoTreatyHasIsReported() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '\"most\"', '\"mostRenamed\"') WHERE field = 'treatyPrice'");
+    /** A treaty can lack these, so only a file in which none has them says that something is wrong. */
+    @ParameterizedTest(name = "{1} of {0}")
+    @CsvSource({
+            "treatyPrice, most, highest price of a treaty",
+            "treatyTerms, factions, a treaty",
+            "treatyTerms, givenBy, way to get what a treaty asks for",
+            "treatyTerms, era, Era in which one gets what a treaty asks for"})
+    void aPartThatNoTreatyHasIsReported(String field, String part, String reported) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?",
+                "\"" + part + "\"", "\"" + part + "Renamed\"", field);
 
-        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("highest price of a treaty"));
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    @Test
+    void aRenamedPlaceOfWhatATreatyAsksForIsReported() {
+        TestGameFile.change(file, "UPDATE derived_links SET place = replace(place, 'records', 'things') WHERE field = 'treatyTerms'");
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("thing that a treaty asks for"));
     }
 
     @ParameterizedTest

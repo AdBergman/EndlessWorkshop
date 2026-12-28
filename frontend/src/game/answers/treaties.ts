@@ -23,6 +23,9 @@ export const treaties: TreatiesAnswer = {
         "highest": 7,
         "changes": [ ]
       },
+      "conditions": [ ],
+      "instead": [ ],
+      "eitherWay": false,
       "notWhile": "Not while at war or in a truce.",
       "notIn": [
         "War",
@@ -74,6 +77,83 @@ export const treaties: TreatiesAnswer = {
         ]
       },
       "onlyIf": "Only if you have researched Lamp Lighting.",
+      "conditions": [
+        {
+          "text": "you have researched Lamp Lighting",
+          "side": "proposer",
+          "thing": {
+            "kind": "technology",
+            "key": "Tech_Lens",
+            "name": "Ground Lens"
+          },
+          "mustNot": false,
+          "factions": [ ],
+          "givenBy": [ ]
+        },
+        {
+          "text": "the other empire does not have the trait Stare",
+          "side": "other",
+          "thing": {
+            "kind": "trait",
+            "key": "Trait_Owl_Stare",
+            "name": "Stare"
+          },
+          "mustNot": true,
+          "factions": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Owl",
+              "name": "Owl Court"
+            }
+          ],
+          "givenBy": [ ]
+        }
+      ],
+      "instead": [
+        {
+          "text": "you have the trait Sweet Talk",
+          "side": "proposer",
+          "thing": {
+            "kind": "trait",
+            "key": "Trait_Reed_Flattery",
+            "name": "Sweet Talk"
+          },
+          "mustNot": false,
+          "factions": [ ],
+          "givenBy": [
+            {
+              "ref": {
+                "kind": "technology",
+                "key": "Tech_Mirror",
+                "name": "Twin Mirror"
+              },
+              "era": 3,
+              "factions": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Lantern",
+                  "name": "Lantern Guild"
+                }
+              ]
+            },
+            {
+              "ref": {
+                "kind": "quest",
+                "key": "Side_Reed_1",
+                "name": "A Lost Slipper"
+              },
+              "factions": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Reed",
+                  "name": "Reed Folk"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "eitherWay": true,
       "notWhile": "Not while at war.",
       "notIn": [
         "War"
@@ -115,6 +195,9 @@ export const treaties: TreatiesAnswer = {
         "highest": 0,
         "changes": [ ]
       },
+      "conditions": [ ],
+      "instead": [ ],
+      "eitherWay": false,
       "notIn": [ ],
       "effects": [ ]
     }
