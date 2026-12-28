@@ -79,6 +79,7 @@ final class WinningReader {
 
     private final Export export;
     private final Catalogue catalogue;
+    private final Factions factions;
     private final RichText texts;
     private final EffectReader effects;
     private final BadRecords bad;
@@ -87,9 +88,10 @@ final class WinningReader {
     private final Map<String, TargetText> targets;
     private final List<Ref> whatCounts;
 
-    WinningReader(Export export, Catalogue catalogue, RichText texts, EffectReader effects) {
+    WinningReader(Export export, Catalogue catalogue, Factions factions, RichText texts, EffectReader effects) {
         this.export = export;
         this.catalogue = catalogue;
+        this.factions = factions;
         this.texts = texts;
         this.effects = effects;
         bad = export.bad();
@@ -101,11 +103,12 @@ final class WinningReader {
 
     Winning read(Things things, Cities cities, HeroRules heroes, WinningOver winningOver) {
         var tidefalls = new TidefallReader(export, catalogue, texts);
-        var setup = new SetupReader(export, texts);
+        var speeds = new SpeedReader(export, catalogue, factions, texts);
         Optional<Ref> shared = Optional.ofNullable(catalogue.byKey().get(SHARED_VICTORY));
         bad.reportIfNone("treaty for a shared victory", shared.stream());
         return new Winning(tidefalls.reckoning(things), turnsToHold(), paths(things, cities, winningOver), otherWays(), shared, tidefalls.maps(),
-                tidefalls.deeds(things, heroes, winningOver), setup.difficulties(), setup.speeds());
+                tidefalls.deeds(things, heroes, winningOver), new DifficultyReader(export, texts).read(), speeds.speeds(),
+                speeds.fixedPrices());
     }
 
     /** One number for all of them, so that the page can say it once. */

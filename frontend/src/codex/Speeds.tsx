@@ -1,3 +1,4 @@
+import { theFactions } from "@/game/forWhom";
 import type { Speed, WinningAnswer } from "@/game/winningTypes";
 import { Heading } from "./Heading";
 import { SideBySide, type Row } from "./SideBySide";
@@ -6,7 +7,7 @@ import styles from "./WinningPage.module.css";
 
 const and = new Intl.ListFormat("en-GB");
 
-export function Speeds({ winning: { speeds, maps, turnsToHold } }: { winning: WinningAnswer }) {
+export function Speeds({ winning: { speeds, maps, turnsToHold, fixedPrices } }: { winning: WinningAnswer }) {
   const tidefalls = tidefallsOf(maps).map((turns): Row<Speed> => ({
     name: (
       <>
@@ -17,7 +18,7 @@ export function Speeds({ winning: { speeds, maps, turnsToHold } }: { winning: Wi
   }));
   const rows: Row<Speed>[] = [
     { name: "Last turn", cell: ({ lastTurn }) => lastTurn },
-    { name: "All prices", cell: ({ prices }) => (prices === 1 ? "As usual" : `× ${prices}`) },
+    { name: "Most prices", cell: ({ prices }) => (prices === 1 ? "As usual" : `× ${prices}`) },
     ...tidefalls,
     ...(turnsToHold ? [{ name: "Turns to hold what a path asks for", cell: ({ hold }: Speed) => turnsToHold * hold }] : []),
     { name: "Turns without a Capital until an empire is out", cell: ({ turnsWithoutCapital }) => turnsWithoutCapital },
@@ -29,7 +30,22 @@ export function Speeds({ winning: { speeds, maps, turnsToHold } }: { winning: Wi
       <Heading id="speed">Game speed</Heading>
       <SideBySide label="Game speeds" place="speed" columns={speeds} rows={rows} />
       <div className={styles.notes}>
-        <p>All prices: Industry, Dust, Influence, Science, Food, Corpses and resources. What you earn stays the same.</p>
+        <p>
+          Most prices in Industry, Dust, Influence, Science, Food, Corpses and resources change with the speed. What you earn stays the same.
+        </p>
+        {fixedPrices.length > 0 && (
+          <details>
+            <summary>These {fixedPrices.length} prices are the same at every speed</summary>
+            <ul>
+              {fixedPrices.map(({ words, factions }) => (
+                <li key={words}>
+                  {factions.length > 0 && <>Only {theFactions(factions)}: </>}
+                  {words}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {speeds.every(({ statuses }) => statuses === 1) && <p>Movement and the turns of a status are the same at every speed.</p>}
         <p>
           How the game rounds the turns is not known.

@@ -116,11 +116,15 @@ describe("Winning", () => {
     expect(row("Technologies")).toEqual(["No more than you", "No limit", "No limit"]);
     expect(row("Territories")).toEqual(["No more than you", "3 more than you", "No limit"]);
     expect(row("Armies it wants")).toEqual(["× 0.4", "As usual", "× 1.25"]);
-    expect(row("More Industry and Dust in Era 3")).toEqual(["None", "None", "+80%"]);
+    expect(row("Industry and Dust of its Cities in Era 1 / 3 / 6")).toEqual(["As usual", "As usual", "+20 / +80 / +640%"]);
+    expect(row("Influence of its Cities")).toEqual(["−30%", "As usual", "+40 / +160 / +1280%"]);
+    expect(row("Pays less Industry")).toEqual(["As usual", "As usual", "−20%"]);
+    expect(row("Pays less Influence for Foundations")).toEqual(["As usual", "As usual", "−30%"]);
+    expect(row("Upkeep of its Units")).toEqual(["As usual", "As usual", "−2%and after each Tidefall −1.5% more"]);
     expect(row("Its Units")).toEqual([
       "−15% Damage and Health",
       "As usual",
-      "+4% Damage, +5% Healthand after each Tidefall +2% Damage, +6.5% Health more",
+      "+4% Damage, +5% Health, +7% Experienceand after each Tidefall +2% Damage, +6.5% Health, +9% Experience more",
     ]);
     expect(row("Your Units")).toEqual(["+25% Damage and Health, +40% Experience", "As usual", "As usual"]);
   });
@@ -128,7 +132,9 @@ describe("Winning", () => {
   it("compares the speeds", async () => {
     await openAt(page);
     const row = (name: string) => cells("Game speeds", name);
-    expect(row("All prices")).toEqual(["As usual", "× 1.5"]);
+    expect(row("Most prices")).toEqual(["As usual", "× 1.5"]);
+    expect(screen.getByText("These 5 prices are the same at every speed")).toBeInTheDocument();
+    expect(screen.getByText(/^Only the Reed Folk:/)).toHaveTextContent("A Reed Torch costs 3 Copper to blow out");
     expect(row("First Tidefall on Puddles")).toEqual(["5 to 6", "10 to 12"]);
     expect(row("Turns to hold")).toEqual(["8", "10"]);
     expect(under("Game speed")).toHaveTextContent("Nor is when the Tidefalls come on a map of the type Any.");

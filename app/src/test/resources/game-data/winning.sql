@@ -90,13 +90,13 @@ INSERT INTO records (path, json) VALUES
     ('GameDifficultyDefinition/Difficulty_Owl.json', '{"AISettings": {"GroundForcesCountFactor": 1.25, "IgnoreVisionForAttackingArmiesByOpportunity": true}}'),
     ('GameSpeedDefinition/Speed_Blink.json', '{}'), ('GameSpeedDefinition/Speed_Nap.json', '{}'), ('GameSpeedDefinition/Speed_Night.json', '{}');
 
--- The bonus against somebody else than a player is not a bonus of every unit.
+-- The bonus against somebody else than a player is not a bonus of every unit. The Owl pays less for what it builds.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('GameDifficultyDefinition/Difficulty_Doze.json', 'difficulty', '{"level": 0, "peace": {"forced": true, "ends": null}, "war": {"firstTurn": null},
         "research": {"overHumans": 0}, "territories": {"overHumans": 0}, "bonuses": [
             {"for": "human players", "lines": ["+25% [Damage] Damage on Hero Unit", "+25% [Health] Health on Hero Unit", "+40% [Experience] Experience gain on Hero Unit",
                 "+25% [Damage] Damage on non-Hero Unit", "+25% [Health] Health on non-Hero Unit", "+40% [Experience] Experience gain on non-Hero Unit"]},
-            {"for": "computer players", "lines": ["-15% [Damage] Damage on Unit", "-15% [Health] Health on Unit",
+            {"for": "computer players", "lines": ["-15% [Damage] Damage on Unit", "-15% [Health] Health on Unit", "-30% [CultureColored] Fame on Cities",
                 "+35% [Damage] Damage on the Units of the empire''s armies, in battle against a minor faction"]}]}'),
     ('GameDifficultyDefinition/Difficulty_Wake.json', 'difficulty', '{"level": 1, "peace": {"forced": true, "ends": 20}, "war": {"firstTurn": 20},
         "research": {"overHumans": null}, "territories": {"overHumans": 3}, "bonuses": []}'),
@@ -105,9 +105,24 @@ INSERT INTO derived_fields (path, field, value) VALUES
             "+((0.1 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [IndustryColored] Labour in every City of the empire",
             "+((0.1 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [DustColored] Copper in every City of the empire",
             "+((0.3 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [FoodColored] Soup in every City of the empire",
+            "+((0.2 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [CultureColored] Fame in every City of the empire",
+            "+(((-0.02) + (-0.015) × Tidefalls so far) × 100)% [DustColored] Copper Upkeep on every Unit of the empire",
             "+((0.05 + 0.065 × Tidefalls so far) × 100)% Health on every Unit of the empire",
             "+(0.04 + 0.02 × Tidefalls so far) Damage factor on every Unit of the empire",
-            "+(0.07 + 0.09 × Tidefalls so far) [Experience] Experience gain on every Unit of the empire"]}]}');
+            "+(0.07 + 0.09 × Tidefalls so far) [Experience] Experience gain on every Unit of the empire"]},
+            {"for": "computer players", "lines": []}, {"for": "computer players", "lines": []}, {"for": "computer players", "lines": []},
+            {"for": "computer players", "lines": []}, {"for": "the Moths", "lines": []}]}');
+CREATE TEMP TABLE cheaper (number INTEGER, key TEXT, paid_with TEXT, factor REAL, what TEXT);
+INSERT INTO cheaper VALUES
+    (1, 'Cheap_Units',        'Production', 0.8, 'Amplitude.Mercury.Data.Simulation.UnitDefinition'),
+    (2, 'Cheap_Districts',    'Production', 0.8, 'Tag_District_Tier1'),
+    (3, 'Cheap_Improvements', 'Production', 0.8, 'Tag_DistrictImprovement_00'),
+    (4, 'Cheap_Foundations',  'Influence',  0.7, 'Tag_District_Tier0'),
+    (5, 'Cheap_Moths',        'Production', 0.1, 'Tag_Moth');
+INSERT INTO derived_fields (path, field, value) SELECT 'ConstructibleCostModifierDefinition/' || key || '.json', 'costModifier',
+    json_object('costType', paid_with, 'operation', 'multiply', 'value', factor, 'target', json_object('names', json_array(what))) FROM cheaper;
+INSERT INTO derived_links (path, field, place, to_path) SELECT 'GameDifficultyDefinition/Difficulty_Owl.json', 'difficulty', '$.bonuses[' || number || '].record',
+    'ConstructibleCostModifierDefinition/' || key || '.json' FROM cheaper;
 INSERT INTO derived_fields (path, field, value)
     SELECT 'GameSpeedDefinition/Speed_' || column1 || '.json', 'gameSpeed', json_object('choice', column2, 'lastTurn', column3, 'changes', json_array(
         json_object('field', 'ProductionCostMultiplier', 'factor', column4), json_object('field', 'MoneyInstantCostMultiplier', 'factor', column4),

@@ -22,6 +22,9 @@ const placesOnWinning: Partial<Record<Kind, string>> = {
   victoryPath: "path",
 };
 
+/** The game explains the two ways to win without a path. Winning says the same and more. */
+const termsOnWinning = ["GameVictorySupremacy", "GameVictoryScore"];
+
 /** All the units that a technology opens. */
 export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=${encodeURIComponent(technology.key)}`;
 
@@ -38,6 +41,7 @@ export function addressOf({ kind, key }: Ref): string | undefined {
   if (kind === "district" || kind === "extractor" || kind === "improvement" || kind === "resource") return `/cities?open=${safeKey}`;
   if (kind === "quest") return `/quests/${safeKey}`;
   if (kind === "narrativeEvent") return `/quests/events/${safeKey}`;
+  if (termsOnWinning.includes(key)) return "/codex?view=winning#other-ways";
   const place = placesOnWinning[kind];
   if (place) return `/codex?view=winning#${place}-${safeKey}`;
   const category = codexCategories[kind];

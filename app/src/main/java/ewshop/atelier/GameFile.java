@@ -78,7 +78,7 @@ public final class GameFile {
         var stories = new StoryReader(export, flows, names);
         var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs, traits, names, stories);
         WinningOver winningOver = factionReader.winningOver(heroes);
-        Winning winning = new WinningReader(export, catalogue, texts, effects).read(things, cities, rules, winningOver);
+        Winning winning = new WinningReader(export, catalogue, factions, texts, effects).read(things, cities, rules, winningOver);
         Map<String, EventFlow> events = export.field("narrativeEvent", EventFlow.class);
         bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
         var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);

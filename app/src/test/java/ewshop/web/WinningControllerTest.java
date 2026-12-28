@@ -90,7 +90,7 @@ class WinningControllerTest {
     void aDifficultySaysWhatTheComputerPlayersMayDo() {
         assertThat(this.<List<String>>read("$.difficulties[*].name")).containsExactly("Dozing", "Awake", "As an Owl");
         assertThat(this.<Map<String, Object>>read("$.difficulties[0]"))
-                .containsEntry("peace", Map.of()).doesNotContainKeys("warFromTurn", "more")
+                .containsEntry("peace", Map.of()).doesNotContainKeys("warFromTurn", "lessIndustry", "lessInfluence", "lessUpkeep")
                 .containsEntry("technologies", 0).containsEntry("armies", 0.4)
                 .containsEntry("yourUnits", Map.of("damage", 25, "health", 25, "experience", 40))
                 .containsEntry("theirUnits", Map.of("damage", -15, "health", -15));
@@ -100,8 +100,27 @@ class WinningControllerTest {
         assertThat(this.<Map<String, Object>>read("$.difficulties[2]")).doesNotContainKeys("peace", "technologies", "territories")
                 .containsEntry("warFromTurn", 0).containsEntry("seesAll", true);
         assertThat(this.<Map<String, Object>>read("$.difficulties[2].theirUnits"))
-                .isEqualTo(Map.of("damage", 4, "health", 5, "eachTidefall", Map.of("damage", 2, "health", 6.5)));
-        assertThat(this.<List<Integer>>read("$.difficulties[2].more.eras[*].percent")).as("Industry and Dust, and not Food").containsExactly(20, 80, 640);
+                .isEqualTo(Map.of("damage", 4, "health", 5, "experience", 7, "eachTidefall", Map.of("damage", 2, "health", 6.5, "experience", 9)));
+    }
+
+    @Test
+    void aDifficultySaysWhatTheCitiesOfTheComputerPlayersMakeAndPay() {
+        assertThat(this.<Map<String, Object>>read("$.difficulties[2]")).containsEntry("lessIndustry", 20).containsEntry("lessInfluence", 30)
+                .containsEntry("lessUpkeep", Map.of("percent", 2, "eachTidefall", 1.5));
+        assertThat(this.<List<Integer>>read("$.difficulties[2].cities.industryAndDust.eras[*].percent")).containsExactly(20, 80, 640);
+        assertThat(this.<List<Integer>>read("$.difficulties[2].cities.influence.eras[*].percent")).containsExactly(40, 160, 1280);
+        assertThat(this.<Map<String, Object>>read("$.difficulties[2].cities")).doesNotContainKeys("science", "approval");
+        assertThat(this.<List<Integer>>read("$.difficulties[0].cities.influence.eras[*].percent")).as("the same in every Era").containsExactly(-30, -30, -30);
+        assertThat(this.<Map<String, Object>>read("$.difficulties[0].cities.influence")).doesNotContainKey("upToTerritories");
+    }
+
+    /** The others name a speed, or are a share of a price that does. */
+    @Test
+    void somePricesAreTheSameAtEverySpeed() {
+        assertThat(this.<List<String>>read("$.fixedPrices[*].words")).containsExactly("To hold the pen for somebody costs 30 Influence.",
+                "Whoever gives up pays for the ropes.", "To heal costs 3 Dust.", "A change costs 15 Dust, and then more.",
+                "A Reed Torch costs 3 Copper to blow out, and 2 more for each one after the first, but never more than 9.");
+        assertThat(this.<List<String>>read("$.fixedPrices[*].factions[*].name")).containsExactly("Reed Folk");
     }
 
     @Test

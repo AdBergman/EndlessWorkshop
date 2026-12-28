@@ -62,6 +62,20 @@
   color: #cfdae4;
 }
 
+.notes summary {
+  padding: 4px 0;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.notes ul {
+  padding-left: 17px;
+}
+
+.notes li {
+  margin-top: 5px;
+}
+
 @media (max-width: 850px) {
   .content {
     padding-bottom: 30px;

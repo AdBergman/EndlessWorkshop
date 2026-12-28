@@ -15,9 +15,11 @@ import org.jspecify.annotations.Nullable;
  * @param turnsToHold   how long everything that a path asks for has to be held, at Normal speed. Null when the file has no single number
  * @param sharedVictory the treaty that lets partners win together
  * @param maps          the usual one first
+ * @param fixedPrices   some prices that are the same at every speed
  */
 public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHold, List<Path> paths, List<OtherWay> otherWays,
-                      Optional<Ref> sharedVictory, List<MapType> maps, List<Deed> deeds, List<Difficulty> difficulties, List<Speed> speeds) {
+                      Optional<Ref> sharedVictory, List<MapType> maps, List<Deed> deeds, List<Difficulty> difficulties, List<Speed> speeds,
+                      List<FixedPrice> fixedPrices) {
 
     /**
      * The event in which an empire chooses its path.
@@ -95,13 +97,16 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
      * @param territories  the same for Territories
      * @param armies       how many they want: 0.5 is half as many as usual
      * @param seesAll      they know of armies that they cannot see
-     * @param more         what their Cities make more
+     * @param cities       what each of their Cities makes more or less
+     * @param lessIndustry so many percent less for Units, Districts and most Improvements
+     * @param lessInfluence the same for Foundations
      * @param yourUnits    empty when they get nothing
      */
     @Builder
     public record Difficulty(String key, String name, Optional<List<Piece>> text, Optional<Peace> peace, Optional<Integer> warFromTurn,
                              Optional<Integer> technologies, Optional<Integer> territories, BigDecimal armies, boolean seesAll,
-                             Optional<More> more, Optional<UnitBonus> yourUnits, Optional<UnitBonus> theirUnits) {}
+                             InCities cities, Optional<Integer> lessIndustry, Optional<Integer> lessInfluence,
+                             Optional<UnitBonus> yourUnits, Optional<UnitBonus> theirUnits, Optional<Upkeep> lessUpkeep) {}
 
     /** @param untilTurn at Normal speed, and later in a slower game; empty when it never ends */
     public record Peace(Optional<Integer> untilTurn) {}
@@ -113,30 +118,41 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
      */
     public record UnitBonus(BigDecimal damage, BigDecimal health, Optional<BigDecimal> experience, Optional<Growth> eachTidefall) {}
 
-    public record Growth(BigDecimal damage, BigDecimal health) {}
+    public record Growth(BigDecimal damage, BigDecimal health, Optional<BigDecimal> experience) {}
+
+    /** So many percent less Dust for each unit, and so many more after each Tidefall. */
+    public record Upkeep(BigDecimal percent, BigDecimal eachTidefall) {}
+
+    /** Empty where it is as usual. Industry and Dust always have the same. */
+    public record InCities(Optional<More> industryAndDust, Optional<More> science, Optional<More> influence, Optional<More> food,
+                           Optional<More> approval) {}
 
     /**
-     * More Industry and Dust in every City of a computer player. It grows with the Eras, and an empire with many Territories gets less of it.
+     * In percent, and below 0 when it is less. Mostly it grows with the Eras, and an empire with many Territories gets less of it.
      *
-     * @param upToTerritories the percentages hold up to so many. With twice as many it is half
+     * @param upToTerritories the percentages hold up to so many. With twice as many it is half. Empty when their number changes nothing
      * @param eras            some of them, enough to see how it grows
      */
-    public record More(int upToTerritories, List<InEra> eras) {
+    public record More(Optional<Integer> upToTerritories, List<InEra> eras) {
         private static final List<Integer> ERAS = List.of(1, 3, 6);
 
         public record InEra(int era, int percent) {}
 
         /** @param perEra the share is so many times higher in each Era, in the first one too */
         public static More of(BigDecimal share, BigDecimal perEra, int upToTerritories) {
-            return new More(upToTerritories, ERAS.stream().map(era -> new InEra(era,
+            return new More(Optional.of(upToTerritories), ERAS.stream().map(era -> new InEra(era,
                     share.multiply(perEra.pow(era)).movePointRight(2).setScale(0, RoundingMode.HALF_UP).intValueExact())).toList());
+        }
+
+        public static More always(int percent) {
+            return new More(Optional.empty(), ERAS.stream().map(era -> new InEra(era, percent)).toList());
         }
     }
 
     /**
      * What another speed multiplies, and what it sets.
      *
-     * @param prices          all of them
+     * @param prices          most of them
      * @param tidefalls       the turn of each
      * @param hold            the turns for which a path's goals have to be held
      * @param statuses        the turns that a status lasts
@@ -146,4 +162,10 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
     @Builder
     public record Speed(String key, String name, int lastTurn, BigDecimal prices, BigDecimal tidefalls, BigDecimal hold, BigDecimal statuses,
                         int turnsWithoutCapital, int turnsWithoutDust) {}
+
+    /**
+     * @param words    a sentence that says how much it is
+     * @param factions only they pay it; empty for everybody
+     */
+    public record FixedPrice(String words, List<Ref> factions) {}
 }

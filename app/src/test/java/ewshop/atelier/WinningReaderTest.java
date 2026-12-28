@@ -52,19 +52,28 @@ class WinningReaderTest {
         assertThat(condition(GameFile.read(file).winning(), "Goal_Torches").monument().orElseThrow().price()).isNull();
     }
 
-    /** Industry and Dust share a row of the page, all prices share one, and Heroes share one with the other units. */
+    /** Industry and Dust share a row of the page, most prices share one, and Heroes share one with the other units. */
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
-            "`+((0.1 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [Dust` | `+((0.2 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [Dust`",
-            "`+25% [Damage] Damage on non-Hero` | `+30% [Damage] Damage on non-Hero`",
-            "`\"LuxuryCostMultiplier\",\"factor\":1.5` | `\"LuxuryCostMultiplier\",\"factor\":1.25`"})
-    void twoNumbersWhereThePageShowsOneAreLeftOut(String old, String changed) {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field IN ('difficulty', 'gameSpeed')", old, changed);
+            "`+((0.1 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [Dust` | `+((0.2 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [Dust` | more than one number",
+            "`+25% [Damage] Damage on non-Hero`         | `+30% [Damage] Damage on non-Hero`           | more than one number",
+            "`\"LuxuryCostMultiplier\",\"factor\":1.5`     | `\"LuxuryCostMultiplier\",\"factor\":1.25`      | more than one number",
+            "`\"value\":0.8,\"target\":{\"names\":[\"Tag_D` | `\"value\":0.9,\"target\":{\"names\":[\"Tag_D` | more than one number",
+            "Tag_District_Tier1                         | Tag_Moth                                     | in another way than the page says"})
+    void twoNumbersWhereThePageShowsOneAreLeftOut(String old, String changed, String reported) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field IN ('difficulty', 'gameSpeed', 'costModifier')", old, changed);
 
         GameData game = GameFile.read(file);
 
-        assertThat(game.leftOut()).anySatisfy(reported -> assertThat(reported).contains("more than one number"));
+        assertThat(game.leftOut()).anySatisfy(one -> assertThat(one).contains(reported));
         assertThat(game.winning().difficulties().size() + game.winning().speeds().size()).isEqualTo(4);
+    }
+
+    @Test
+    void aBonusThatThePageDoesNotShowIsReported() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Fame on Cities', 'Fame on Ships') WHERE field = 'difficulty'");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("does not show: -30% [CultureColored] Fame on Ships");
     }
 
     private static Condition condition(Winning winning, String key) {

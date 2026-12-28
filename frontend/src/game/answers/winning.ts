@@ -335,6 +335,24 @@ export const winning: WinningAnswer = {
       "territories": 0,
       "armies": 0.4,
       "seesAll": false,
+      "cities": {
+        "influence": {
+          "eras": [
+            {
+              "era": 1,
+              "percent": -30
+            },
+            {
+              "era": 3,
+              "percent": -30
+            },
+            {
+              "era": 6,
+              "percent": -30
+            }
+          ]
+        }
+      },
       "yourUnits": {
         "damage": 25,
         "health": 25,
@@ -354,7 +372,8 @@ export const winning: WinningAnswer = {
       "warFromTurn": 20,
       "territories": 3,
       "armies": 1,
-      "seesAll": false
+      "seesAll": false,
+      "cities": { }
     },
     {
       "key": "Difficulty_Owl",
@@ -367,30 +386,74 @@ export const winning: WinningAnswer = {
       "warFromTurn": 0,
       "armies": 1.25,
       "seesAll": true,
-      "more": {
-        "upToTerritories": 12,
-        "eras": [
-          {
-            "era": 1,
-            "percent": 20
-          },
-          {
-            "era": 3,
-            "percent": 80
-          },
-          {
-            "era": 6,
-            "percent": 640
-          }
-        ]
+      "cities": {
+        "industryAndDust": {
+          "upToTerritories": 12,
+          "eras": [
+            {
+              "era": 1,
+              "percent": 20
+            },
+            {
+              "era": 3,
+              "percent": 80
+            },
+            {
+              "era": 6,
+              "percent": 640
+            }
+          ]
+        },
+        "influence": {
+          "upToTerritories": 12,
+          "eras": [
+            {
+              "era": 1,
+              "percent": 40
+            },
+            {
+              "era": 3,
+              "percent": 160
+            },
+            {
+              "era": 6,
+              "percent": 1280
+            }
+          ]
+        },
+        "food": {
+          "upToTerritories": 12,
+          "eras": [
+            {
+              "era": 1,
+              "percent": 60
+            },
+            {
+              "era": 3,
+              "percent": 240
+            },
+            {
+              "era": 6,
+              "percent": 1920
+            }
+          ]
+        }
       },
+      "lessIndustry": 20,
+      "lessInfluence": 30,
       "theirUnits": {
         "damage": 4,
         "health": 5,
+        "experience": 7,
         "eachTidefall": {
           "damage": 2,
-          "health": 6.5
+          "health": 6.5,
+          "experience": 9
         }
+      },
+      "lessUpkeep": {
+        "percent": 2,
+        "eachTidefall": 1.5
       }
     }
   ],
@@ -416,6 +479,34 @@ export const winning: WinningAnswer = {
       "statuses": 1,
       "turnsWithoutCapital": 12,
       "turnsWithoutDust": 14
+    }
+  ],
+  "fixedPrices": [
+    {
+      "words": "To hold the pen for somebody costs 30 Influence.",
+      "factions": [ ]
+    },
+    {
+      "words": "Whoever gives up pays for the ropes.",
+      "factions": [ ]
+    },
+    {
+      "words": "To heal costs 3 Dust.",
+      "factions": [ ]
+    },
+    {
+      "words": "A change costs 15 Dust, and then more.",
+      "factions": [ ]
+    },
+    {
+      "words": "A Reed Torch costs 3 Copper to blow out, and 2 more for each one after the first, but never more than 9.",
+      "factions": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Reed",
+          "name": "Reed Folk"
+        }
+      ]
     }
   ]
 };

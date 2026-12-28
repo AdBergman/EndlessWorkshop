@@ -61,6 +61,24 @@ class RealWinningTest {
                 .noneMatch(monument -> monument.price() == null);
     }
 
+    /** From the third difficulty on they get more, and from the fourth on they pay less. */
+    @Test
+    void theComputerPlayersGetAllOfTheirBonuses() {
+        List<Difficulty> harder = winning.difficulties().subList(2, 7);
+
+        assertThat(harder).extracting(Difficulty::cities)
+                .allMatch(cities -> Stream.of(cities.industryAndDust(), cities.science(), cities.influence(), cities.food(), cities.approval())
+                        .allMatch(Optional::isPresent));
+        assertThat(harder).allMatch(one -> one.lessUpkeep().isPresent() && one.theirUnits().orElseThrow().experience().isPresent());
+        assertThat(winning.difficulties()).extracting(one -> one.lessIndustry().orElse(0)).containsExactly(0, 0, 0, 10, 15, 20, 25);
+        assertThat(winning.difficulties()).extracting(one -> one.lessInfluence().orElse(0)).containsExactly(0, 0, 0, 15, 20, 25, 30);
+    }
+
+    @Test
+    void somePricesAreTheSameAtEverySpeed() {
+        assertThat(winning.fixedPrices()).hasSize(14).filteredOn(price -> price.factions().isEmpty()).hasSize(6);
+    }
+
     @Test
     void noTextShowsTheInsideOfTheGame() {
         assertThat(Stream.concat(winning.difficulties().stream().map(Difficulty::text), winning.otherWays().stream().map(OtherWay::text)))

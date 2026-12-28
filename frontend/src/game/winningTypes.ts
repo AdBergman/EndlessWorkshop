@@ -23,6 +23,8 @@ export interface WinningAnswer {
   difficulties: Difficulty[];
   /** From the fastest to the slowest. */
   speeds: Speed[];
+  /** Some prices that are the same at every speed. What everybody pays comes first. */
+  fixedPrices: FixedPrice[];
 }
 
 export interface Reckoning {
@@ -107,11 +109,25 @@ export interface Difficulty {
   armies: number;
   /** They know of armies that they cannot see. */
   seesAll: boolean;
-  /** More Industry and Dust in each of their Cities, in percent. It holds up to so many Territories, and is half with twice as many. */
-  more?: { upToTerritories: number; eras: { era: number; percent: number }[] };
+  /** What each of their Cities makes more or less. Absent: as usual. */
+  cities: { industryAndDust?: More; science?: More; influence?: More; food?: More; approval?: More };
+  /** So many percent less for Units, Districts and most Improvements. */
+  lessIndustry?: number;
+  /** The same for Foundations. */
+  lessInfluence?: number;
   /** Absent: they get nothing. */
   yourUnits?: UnitBonus;
   theirUnits?: UnitBonus;
+  /** So many percent less Dust for each unit, and so many more after each Tidefall. */
+  lessUpkeep?: { percent: number; eachTidefall: number };
+}
+
+/** In percent, and below 0 when it is less. */
+export interface More {
+  /** The percentages hold up to so many Territories, and are half with twice as many. Absent: their number changes nothing. */
+  upToTerritories?: number;
+  /** Some of the Eras, enough to see how it grows. They are the same ones everywhere. */
+  eras: { era: number; percent: number }[];
 }
 
 /** In percent, and below 0 when they get weaker. */
@@ -120,7 +136,7 @@ export interface UnitBonus {
   health: number;
   experience?: number;
   /** So much more after each of them. */
-  eachTidefall?: { damage: number; health: number };
+  eachTidefall?: { damage: number; health: number; experience?: number };
 }
 
 /** The numbers with a decimal point are factors on what holds at Normal speed. */
@@ -128,7 +144,7 @@ export interface Speed {
   key: string;
   name: string;
   lastTurn: number;
-  /** All prices. */
+  /** Most prices. */
   prices: number;
   /** The turn of each Tidefall. */
   tidefalls: number;
@@ -140,4 +156,11 @@ export interface Speed {
   turnsWithoutCapital: number;
   /** The same for one that has no Dust and still loses some. */
   turnsWithoutDust: number;
+}
+
+export interface FixedPrice {
+  /** A sentence that says how much it is. */
+  words: string;
+  /** Only they pay it. Empty: everybody does. */
+  factions: Ref[];
 }
