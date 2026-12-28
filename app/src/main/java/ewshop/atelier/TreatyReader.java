@@ -148,7 +148,8 @@ final class TreatyReader {
         bad.reportIfNone("faction that pays another price for a treaty",
                 read.stream().flatMap(treaty -> treaty.toPropose().changes().stream()).filter(change -> !change.factions().isEmpty()));
         bad.reportIfNone("public opinion that an empire can have", opinions.values().stream());
-        return new Treaties(read, discounts.stream().flatMap(one -> discount(one, read).stream()).toList(), opinions.values().stream().mapToInt(Opinion::lowest).min().orElse(0),
+        return new Treaties(read, discounts.stream().flatMap(one -> discount(one, read).stream()).toList(),
+                opinions.values().stream().mapToInt(Opinion::lowest).min().orElse(0),
                 opinions.values().stream().mapToInt(Opinion::highest).max().orElse(0));
     }
 
