@@ -46,18 +46,22 @@
   font-size: 30px;
 }
 
+/* On a phone the table is more useful than the picture. */
 @media (max-width: 850px) {
   .banner {
-    height: 115px;
+    height: 52px;
   }
 
-  .low {
-    height: 82px;
-  }
-}
-
-@media (max-width: 650px) {
   .banner img {
     object-position: 66% center;
+  }
+
+  .banner p {
+    display: none;
+  }
+
+  .banner h1 {
+    margin: 0;
+    font-size: 24px;
   }
 }

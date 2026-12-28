@@ -1,0 +1,97 @@
+.path {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.path :is(th, td) {
+  padding: 3px 0 3px 12px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.path th {
+  padding-left: 0;
+}
+
+.path td:last-child {
+  text-align: right;
+}
+
+.path button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  text-align: left;
+}
+
+.path button:hover {
+  color: white;
+}
+
+.path td:first-of-type {
+  white-space: nowrap;
+}
+
+/* The sum of all steps. */
+.whole {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 5px;
+  padding-top: 7px;
+  border-top: 1px solid #32414e;
+  color: var(--name);
+  font-variant-numeric: tabular-nums;
+}
+
+.whole span:first-child {
+  white-space: nowrap;
+}
+
+.whole span:last-child {
+  text-align: right;
+}
+
+.others {
+  margin-top: 6px;
+}
+
+.others summary {
+  padding: 4px 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.others summary:hover {
+  color: var(--gold);
+}
+
+.others li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0 3px 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.after button {
+  padding: 6px 9px;
+  color: #f3e0bb;
+}
+
+.after button:global(.quiet) {
+  margin-left: auto;
+  color: var(--muted);
+}

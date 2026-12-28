@@ -14,7 +14,7 @@
 .search {
   position: relative;
   flex: 1;
-  min-width: 215px;
+  min-width: 150px;
   max-width: 420px;
 }
 
@@ -31,21 +31,24 @@
   color: var(--muted);
 }
 
-@media (max-width: 850px) {
-  .toolbar > .search {
-    flex: 1 0 100%;
-    max-width: none;
+/* All of it, and "My game" with it, on one line. */
+@media (min-width: 851px) and (max-width: 1000px) {
+  .toolbar select {
+    width: 125px;
   }
 
-  .toolbar select {
-    flex: 1;
+  .search {
     min-width: 120px;
-    padding-inline: 3px;
   }
 }
 
-@media (max-width: 650px) {
-  .toolbar select {
-    min-width: 27%;
+@media (max-width: 850px) {
+  .toolbar {
+    margin-bottom: 8px;
+  }
+
+  .search {
+    min-width: 0;
+    max-width: none;
   }
 }

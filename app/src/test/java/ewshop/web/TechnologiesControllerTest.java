@@ -28,7 +28,7 @@ class TechnologiesControllerTest {
 
     @Test
     void theFrontendHasThisAnswer() throws IOException {
-        AnswerFile.isUpToDate("technologies", "TechnologiesAnswer", json);
+        AnswerFile.isUpToDate("technologies", "TechnologiesAnswer", "technologyTypes", json);
     }
 
     @Test
