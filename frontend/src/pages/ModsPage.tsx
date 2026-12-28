@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { featuredPack, includedMods, installGuide, standaloneMods } from "@/data/modsCatalog";
 import type { ModScreenshot } from "@/data/modsCatalog";
 import { InstallRequirements } from "@/components/Mods";
@@ -21,7 +22,7 @@ interface RowPreview {
 interface CatalogRowItem {
     id: string;
     title: string;
-    description: string;
+    description: ReactNode;
     detail?: string;
     actionLabel?: string;
     releaseUrl?: string;
@@ -237,9 +238,17 @@ export default function ModsPage() {
                 id: mod.name,
                 title: mod.name,
                 description:
-                    mod.name === "Quest Recovery"
-                        ? "Single-player recovery tool for stuck major faction quest steps."
-                        : "Exports victory-screen reports for upload to the Game Summary page.",
+                    mod.name === "Quest Recovery" ? (
+                        "Single-player recovery tool for stuck major faction quest steps."
+                    ) : (
+                        <>
+                            Writes a report at the victory screen, to be opened on the page{" "}
+                            <Link to="/summary" onClick={(event) => event.stopPropagation()}>
+                                Game report
+                            </Link>
+                            .
+                        </>
+                    ),
                 detail: mod.detail,
                 releaseUrl: mod.releaseUrl,
                 actionLabel: `Download ${mod.name}`,
@@ -247,7 +256,7 @@ export default function ModsPage() {
                     mod.name,
                     mod.name === "Quest Recovery" ? "Quest" : "Report",
                     mod.name === "Quest Recovery" ? "steel" : "teal",
-                    mod.name === "Quest Recovery" ? "Recovery utility" : "Summary export tool",
+                    mod.name === "Quest Recovery" ? "Recovery utility" : "Report of your game",
                     mod.screenshots
                 ),
             })),

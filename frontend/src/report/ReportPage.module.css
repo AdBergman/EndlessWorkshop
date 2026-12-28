@@ -1,0 +1,241 @@
+.main {
+  min-height: calc(100dvh - var(--header-height));
+  background: var(--ground);
+}
+
+.content,
+.without {
+  padding: 0 var(--pad) 30px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.blocks h2,
+.without h2 {
+  margin: 24px 0 10px;
+  font-size: 22px;
+}
+
+.without {
+  max-width: 900px;
+}
+
+.without > p {
+  margin-top: 16px;
+}
+
+.without .lead {
+  color: var(--title);
+  font: 400 19px/1.4 var(--serif);
+}
+
+.without ol {
+  padding-left: 20px;
+}
+
+.without li {
+  margin-top: 6px;
+}
+
+.main code {
+  font: 13px ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.main summary {
+  padding: 4px 0;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 18px;
+}
+
+.drop {
+  color: var(--muted);
+}
+
+.problem {
+  margin-top: 12px;
+  color: var(--worse);
+}
+
+.problem code {
+  color: var(--muted);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  padding: 10px 0 4px;
+}
+
+/* A line of words that the keyboard comes to once: no ring around it. */
+.game:focus {
+  outline: 0;
+}
+
+.game strong {
+  color: var(--title);
+  font-weight: 600;
+}
+
+.another {
+  margin-left: auto;
+}
+
+.another[aria-expanded="true"] {
+  border-color: #a68e60;
+  background: #292822;
+  color: var(--gold);
+}
+
+.head dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 12px;
+}
+
+.head dt {
+  color: var(--muted);
+}
+
+.head dd {
+  overflow-wrap: anywhere;
+}
+
+.played {
+  margin-top: 8px;
+}
+
+.version {
+  padding: 4px 0;
+  color: var(--worse);
+}
+
+.choosing {
+  margin: 4px 0 12px;
+  padding: 2px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.choosing .buttons {
+  margin-top: 12px;
+}
+
+.note,
+.missing {
+  margin-top: 14px;
+}
+
+/* Above a tab that is not rebuilt yet. */
+.content:has(.note) {
+  padding-bottom: 0;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.table {
+  margin-top: 14px;
+}
+
+/* No panel stands beside it, so it is as high as its rows. */
+.table > div {
+  min-height: 0;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 13px;
+}
+
+.empire {
+  color: var(--name);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.empire > span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.number small {
+  display: block;
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0 36px;
+}
+
+.blocks p + p {
+  margin-top: 8px;
+}
+
+.over {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--gold);
+  background: #0a1119d9;
+  font-size: 22px;
+  /* Or it would take the file from the page and flicker. */
+  pointer-events: none;
+}
+
+@media (max-width: 1000px) {
+  .blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 850px) {
+  .table :is(th, td):last-child {
+    padding-right: 0;
+  }
+
+  .content,
+  .without {
+    font-size: 14px;
+  }
+
+  .blocks h2,
+  .without h2 {
+    margin-top: 18px;
+    font-size: 20px;
+  }
+
+  .without > p {
+    margin-top: 12px;
+  }
+
+  .without .lead {
+    font-size: 17px;
+  }
+
+  /* Nobody drops a file on a phone. */
+  .drop {
+    display: none;
+  }
+
+  .game {
+    flex-basis: 100%;
+  }
+}
