@@ -106,7 +106,8 @@ class RealGameFileTest {
         assertThat(improvements).hasSameSizeAs(game.things().byKey().values().stream()
                 .filter(thing -> thing.listed() && thing.ref().kind() == Kind.IMPROVEMENT).toList());
         assertThat(districts).isNotEmpty().allMatch(one -> one.levels().size() < 3);
-        assertThat(game.cities().resources()).isNotEmpty().noneMatch(resource -> resource.marketPrice() == null);
+        assertThat(game.cities().resources()).isNotEmpty().noneMatch(resource -> resource.marketPrice() == null)
+                .noneMatch(resource -> resource.marketPrice().atStock().isEmpty()).anyMatch(resource -> !resource.givenBy().isEmpty());
         assertThat(districts.stream().flatMap(one -> one.adjacency().stream())).isNotEmpty()
                 .allMatch(one -> one.of().isPresent() && one.amount().isPresent());
         assertThat(districts.stream().flatMap(one -> one.building().yields().stream())).anyMatch(Yield::perLevel).anyMatch(one -> !one.districts().isEmpty());

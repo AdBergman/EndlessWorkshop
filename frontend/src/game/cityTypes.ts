@@ -138,11 +138,22 @@ export interface Resource {
   ref: Ref;
   group: "luxury" | "strategic";
   text?: Text;
-  /** first: in Dust, while the market has none of it. rule: how it goes on from there. */
-  marketPrice: { first: number; rule: string } | null;
+  marketPrice: MarketPrice | null;
   /** What it gives when it is spent on a Resource Booster. Empty: it cannot be. */
   booster: EffectLine[];
   extractor?: { ref: Ref; costs: Cost[]; effects: EffectLine[] };
+  /** The improvements and Districts that give it to the empire each turn. How much stands in their effects. */
+  givenBy: Ref[];
   /** What is paid with it: extractors, improvements, Districts and units. */
   usedBy: Ref[];
+}
+
+/** The market's price in Dust. A buyer pays more and a seller gets less: see resourceRules. */
+export interface MarketPrice {
+  /** While the market has none of it. */
+  first: number;
+  /** How it goes on from there, in words. */
+  rule: string;
+  /** What it falls to with 0, 20 and 60 in stock, while nobody buys. It can be a half, such as 37.5. Empty: the site cannot tell. */
+  atStock: { stock: number; price: number }[];
 }

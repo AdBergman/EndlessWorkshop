@@ -119,7 +119,7 @@ class CitiesControllerTest {
 
     @Test
     void whatIsSaidTwiceIsShownOnce() {
-        assertThat(names("District_Post", "$.building.effects[*].text[0].text")).containsExactly("+4 ", "-10% Labour cost on Soup Kitchen");
+        assertThat(names("District_Post", "$.building.effects[*].text[0].text")).containsExactly("+4 ", "+10 Night Honey stock capacity on Empire", "-10% Labour cost on Soup Kitchen");
     }
 
     @Test
@@ -148,7 +148,7 @@ class CitiesControllerTest {
     void aLineSaysWhichDistrictsItNames() {
         assertThat(improvement("Improvement_Reed_Soup", "$.effects[0].districts[*]")).isEmpty();
         assertThat(improvement("Improvement_Reed_Soup", "$.effects[1].districts[*].name")).containsExactly("Reed Torch");
-        assertThat(improvement("Improvement_Reed_Soup", "$.effects[2].districts[*].name")).containsExactly("Lamp Post", "Reed Torch");
+        assertThat(improvement("Improvement_Reed_Soup", "$.effects[3].districts[*].name")).containsExactly("Lamp Post", "Reed Torch");
         assertThat(improvement("Improvement_Reed_Soup", "$.yields[?(@.of == 'dust')].districts[*].name")).containsExactly("Reed Torch");
         assertThat(improvement("Improvement_Reed_Soup", "$.saves[*]")).containsExactly("dust");
     }
@@ -172,6 +172,14 @@ class CitiesControllerTest {
         assertThat(resource("Resource_Oil", "$.marketPrice")).containsExactly((Object) null);
         assertThat(resource("Resource_Oil", "$.booster[*]")).isEmpty();
         assertThat(resource("Resource_Honey", "$.booster[*]")).isNotEmpty();
+    }
+
+    @Test
+    void aResourceSaysWhatItCostsLaterAndWhatGivesIt() {
+        assertThat(resource("Resource_Honey", "$.marketPrice.atStock[*].stock")).containsExactly(0, 20, 60);
+        assertThat(resource("Resource_Honey", "$.marketPrice.atStock[*].price")).containsExactly(50, 30, 22);
+        assertThat(resource("Resource_Honey", "$.givenBy[*].name")).containsExactly("Soup Kitchen");
+        assertThat(resource("Resource_Oil", "$.givenBy[*]")).isEmpty();
     }
 
     private List<Object> names(String district, String path) {

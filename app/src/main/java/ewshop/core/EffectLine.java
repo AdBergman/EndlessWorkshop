@@ -22,6 +22,10 @@ public record EffectLine(List<Piece> text, boolean under) {
 
     /** Without icons, links and weight. */
     public String words() {
+        return words(text);
+    }
+
+    public static String words(List<Piece> text) {
         return text.stream().flatMap(piece -> piece.text().stream()).collect(joining()).replaceAll("\\s+", " ").strip();
     }
 

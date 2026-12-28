@@ -8,18 +8,23 @@ import ewshop.core.Cities.ResourceRules;
 import ewshop.core.Cost;
 import ewshop.core.Cost.Purpose;
 import ewshop.core.District;
+import ewshop.core.EffectLine;
 import ewshop.core.Ref;
 import ewshop.core.Resource;
+import ewshop.core.Resource.AtStock;
 import ewshop.core.Resource.Extractor;
 import ewshop.core.Resource.Group;
 import ewshop.core.Resource.MarketPrice;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Units;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Reads the resources that the market has, what digs them up and what is paid with them. */
@@ -39,6 +44,9 @@ final class ResourceReader {
             WHERE rules.field = 'basePrices' AND words IS NOT NULL
             """;
 
+    /** So many of it on the market: none, some and many. */
+    private static final List<Integer> STOCKS = List.of(0, 20, 60);
+
     private record Deposit(String resource, String extractor) {}
 
     private record RuleInWords(String name, String words) {}
@@ -46,7 +54,15 @@ final class ResourceReader {
     /** @param slot the game shows them in this order */
     private record Row(String kind, int slot, boolean allowBooster) {}
 
-    private record Price(int first, String words) {}
+    /** @param least it never falls below this */
+    private record Price(int first, int least, int base, String words) {
+        /** The game's own formula, from the export's manual, while nobody has bought any. */
+        BigDecimal at(int stock) {
+            BigDecimal price = BigDecimal.valueOf((base - 5) * 40L).divide(BigDecimal.valueOf(stock + 20L), 2, RoundingMode.HALF_UP).add(BigDecimal.TEN);
+            BigDecimal shortest = price.max(BigDecimal.valueOf(least)).stripTrailingZeros();
+            return shortest.scale() < 0 ? shortest.setScale(0) : shortest; // 50, and not 5E+1
+        }
+    }
 
     private record Priced(Ref ref, List<Cost> costs) {}
 
@@ -78,25 +94,39 @@ final class ResourceReader {
     }
 
     List<Resource> read(Things things, Units units, List<District> districts, List<Building> improvements) {
+        List<Building> buildings = Stream.concat(districts.stream().map(District::building), improvements.stream()).toList();
         List<Priced> priced = Stream.of(
                 units.units().stream().map(unit -> new Priced(unit.ref(), unit.costs())),
-                Stream.concat(districts.stream().map(District::building), improvements.stream()).map(one -> new Priced(one.ref(), one.costs())),
+                buildings.stream().map(one -> new Priced(one.ref(), one.costs())),
                 extractors.values().stream().map(entry -> new Priced(entry.ref(), costs.of(entry.path(), Purpose.BUILD, 0))))
                 .flatMap(all -> all).sorted(comparing(Priced::ref, comparing(Ref::kind).thenComparing(Ref.BY_NAME))).toList();
         return catalogue.all().stream()
                 .filter(entry -> entry.listed() && resources.containsKey(entry.path()) && group(entry.path()).isPresent())
                 .sorted(comparing(entry -> resources.get(entry.path()).slot))
-                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "resource", () -> resource(entry, things, priced)).stream()).toList();
+                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "resource", () -> resource(entry, things, priced, buildings)).stream()).toList();
     }
 
-    private Resource resource(Catalogue.Entry entry, Things things, List<Priced> priced) {
+    private Resource resource(Catalogue.Entry entry, Things things, List<Priced> priced, List<Building> buildings) {
         String path = entry.path();
         Thing thing = things.find(entry.ref().key()).orElseThrow();
         return new Resource(entry.ref(), group(path).orElseThrow(), thing.text(),
-                Optional.ofNullable(prices.get(path)).map(price -> new MarketPrice(price.first, price.words)).orElse(null),
+                Optional.ofNullable(prices.get(path)).map(ResourceReader::marketPrice).orElse(null),
                 resources.get(path).allowBooster ? thing.effects() : List.of(),
                 Optional.ofNullable(extractors.get(path)).map(extractor -> extractor(extractor, things)),
+                buildings.stream().filter(building -> gives(building, entry.ref())).map(Building::ref).sorted(Ref.BY_NAME).toList(),
                 priced.stream().filter(one -> isPaidWith(entry.ref(), one)).map(Priced::ref).toList());
+    }
+
+    /** If the formula ever changes, it no longer gives the first price that the file has. */
+    private static MarketPrice marketPrice(Price price) {
+        boolean isTheFormula = price.at(0).compareTo(BigDecimal.valueOf(price.first)) == 0;
+        return new MarketPrice(price.first, price.words,
+                isTheFormula ? STOCKS.stream().map(stock -> new AtStock(stock, price.at(stock))).toList() : List.of());
+    }
+
+    private static boolean gives(Building building, Ref resource) {
+        Pattern line = Pattern.compile("\\+\\d+ " + Pattern.quote(resource.name()) + " on Empire");
+        return building.effects().stream().anyMatch(effect -> line.matcher(EffectLine.words(effect.text())).matches());
     }
 
     private Extractor extractor(Catalogue.Entry entry, Things things) {

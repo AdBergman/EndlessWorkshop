@@ -167,6 +167,14 @@ export const cities: CitiesAnswer = {
           {
             "text": [
               {
+                "text": "+10 Night Honey stock capacity on Empire"
+              }
+            ],
+            "districts": [ ]
+          },
+          {
+            "text": [
+              {
                 "text": "-10% Labour cost on Soup Kitchen"
               }
             ],
@@ -745,6 +753,14 @@ export const cities: CitiesAnswer = {
         {
           "text": [
             {
+              "text": "+1 Night Honey on Empire"
+            }
+          ],
+          "districts": [ ]
+        },
+        {
+          "text": [
+            {
               "text": "-15% "
             },
             {
@@ -872,6 +888,7 @@ export const cities: CitiesAnswer = {
       ],
       "marketPrice": null,
       "booster": [ ],
+      "givenBy": [ ],
       "usedBy": [
         {
           "kind": "extractor",
@@ -898,8 +915,22 @@ export const cities: CitiesAnswer = {
         }
       ],
       "marketPrice": {
-        "first": 35,
-        "rule": "Its price starts at 35 Copper and rises by 2 for each one bought."
+        "first": 50,
+        "rule": "Its price starts at 50 Copper and rises by 2 for each one bought.",
+        "atStock": [
+          {
+            "stock": 0,
+            "price": 50
+          },
+          {
+            "stock": 20,
+            "price": 30
+          },
+          {
+            "stock": 60,
+            "price": 22
+          }
+        ]
       },
       "booster": [
         {
@@ -953,6 +984,13 @@ export const cities: CitiesAnswer = {
           }
         ]
       },
+      "givenBy": [
+        {
+          "kind": "improvement",
+          "key": "Improvement_Reed_Soup",
+          "name": "Soup Kitchen"
+        }
+      ],
       "usedBy": [ ]
     }
   ],

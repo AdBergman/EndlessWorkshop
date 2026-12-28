@@ -103,6 +103,7 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
 INSERT INTO derived_fields (path, field, value) VALUES
     ('Descriptor/Effect_Post.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+4 [DustColored] Copper per <a=GameDistrictLevel>Level</a>"},
+        {"kind": "propertyEffect", "key": "HoneyMaxStock", "state": "rendered", "text": "+10 Night Honey stock capacity on Empire"},
         {"kind": "propertyEffect", "key": "MoneyNet", "state": "rendered", "text": "-10% Labour cost on Soup Kitchen"}]'),
     ('Descriptor/Effect_Post_2.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+4 [DustColored] Copper"}]'),
@@ -199,6 +200,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ImprovementDefinition/Improvement_Reed_Soup.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "+15% [FoodColored] Soup in this City"},
         {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+2 [DustColored] Copper on Reed Torch"},
+        {"kind": "propertyEffect", "key": "HoneyNet", "state": "rendered", "text": "+1 Night Honey on Empire"},
         {"kind": "costModifier", "key": "%9", "state": "rendered", "text": "-15% [DustColored] Copper cost on [Flame] Lamp Posts Districts"}]');
 
 -- The resources. Lamp Oil has a booster in the file that no player can use, and no price. No market has Moths.
@@ -206,7 +208,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ResourceDefinition/Resource_Oil.json',         'resource', '{"kind": "Strategic", "slot": 0, "allowBooster": false}'),
     ('ResourceDefinition/Resource_Honey.json',       'resource', '{"kind": "Luxury", "slot": 10, "allowBooster": true}'),
     ('ExoticResourcesDefinition/Resource_Moth.json', 'resource', '{"kind": "Exotic", "slot": 26, "allowBooster": false}'),
-    ('ResourceDefinition/Resource_Honey.json', 'marketPrice', '{"first": 35, "words": "Its price starts at 35 Copper and rises by 2 for each one bought."}'),
+    ('ResourceDefinition/Resource_Honey.json', 'marketPrice', '{"first": 50, "least": 22, "base": 25, "words": "Its price starts at 50 Copper and rises by 2 for each one bought."}'),
     ('Descriptor/Tag_Empire.json', 'basePrices', '[
         {"price": "ferry", "words": "A ferry costs 3 Copper."},
         {"price": "marketBuying", "words": "You buy at 2 times the price."},
