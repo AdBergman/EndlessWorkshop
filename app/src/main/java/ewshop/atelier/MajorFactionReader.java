@@ -213,7 +213,7 @@ final class MajorFactionReader {
                 .highestLevel(actions.highestLevel(faction, givers))
                 .howProjectsArePaid(actions.howProjectsArePaid(givers))
                 .prices(systems.pricesOf(faction, traits))
-                .terms(systems.termsOf(faction, things.majorFactions()))
+                .terms(systems.termsOf(faction))
                 .ownSeats(Stream.ofNullable(heroes.rules().seats()).flatMap(List::stream).filter(seat -> seat.onlyFor().equals(List.of(faction)))
                         .map(seat -> new Seat(seat.name(), seat.words())).toList())
                 .units(UnitRow.of(faction, units.units()))

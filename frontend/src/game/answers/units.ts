@@ -82,22 +82,6 @@ export const units: UnitsAnswer = {
               "name": "Lantern Guild"
             }
           ]
-        },
-        {
-          "way": "evolution",
-          "from": {
-            "kind": "unit",
-            "key": "Unit_Spark",
-            "name": "Spark"
-          },
-          "sometimes": false,
-          "onlyFor": [
-            {
-              "kind": "majorFaction",
-              "key": "Faction_Lantern",
-              "name": "Lantern Guild"
-            }
-          ]
         }
       ],
       "lore": [

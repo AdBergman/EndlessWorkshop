@@ -10,7 +10,7 @@ class UnitsController {
     private final Units units;
 
     UnitsController(GameData game) {
-        this.units = game.units();
+        this.units = game.units().withoutSayingTwiceWhatEvolves();
     }
 
     /** Everything the units page shows: the table, one opened unit, comparisons and evolution paths. */
