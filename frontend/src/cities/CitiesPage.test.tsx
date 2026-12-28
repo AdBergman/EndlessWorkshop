@@ -167,6 +167,28 @@ describe("the list of improvements", () => {
   });
 });
 
+describe("a search", () => {
+  it("says in the tabs how much each list has, and leads to the one that has it", async () => {
+    const router = await openAt("/cities");
+    await act(async () => userEvent.type(screen.getByRole("searchbox"), "tall lamp"));
+    const tabs = within(screen.getByRole("navigation", { name: "What a City can build" }));
+    expect(tabs.getAllByRole("link").map(wordsOf)).toEqual(["Improvements (0)", "Districts (1)", "Neighbours", "Resources (0)"]);
+    expect(screen.getByText('No improvement matches "tall lamp".')).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: "1 District does." }));
+    expect(router.state.location.search).toBe("?q=tall+lamp&view=districts");
+    expect(button("Lamp Post")).toBeInTheDocument();
+  });
+
+  it("leaves the filters that hide everything, and names what finds nothing", async () => {
+    const router = await openAt("/cities?view=resources&helps=science&q=honey");
+    expect(screen.getByText('No resource matches "honey" with these filters.')).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(router.state.location.search).toBe("?view=resources&q=honey");
+    await act(async () => userEvent.type(screen.getByRole("searchbox"), ", zzz"));
+    expect(screen.getByText("zzz").closest("p")).toHaveTextContent("zzz: nothing found here");
+  });
+});
+
 describe("Helps with", () => {
   it("shows what gives a yield: always and most first, then what depends on something, then what only saves", async () => {
     answer = more(shrine, vault, arcade, improvement("Moth Trap", [], { saves: ["dust"] }));

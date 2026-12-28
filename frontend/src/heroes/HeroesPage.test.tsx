@@ -143,6 +143,25 @@ describe("the heroes", () => {
     expect(shown().slice(0, 4)).toEqual(["Reed Folk 2", "Bulrush", "Rush", "For every faction 1"]);
   });
 
+  it("say when only the skills have what is searched, and how many", async () => {
+    const router = await openAt("/heroes?faction=Faction_Lantern");
+    expect(screen.getByRole("link", { name: "Skills" })).toBeInTheDocument();
+    await type(box(), "wakes");
+    expect(screen.getByRole("link", { name: "Heroes (0)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Skills (1)" })).toBeInTheDocument();
+    expect(screen.getByText('No hero matches "wakes".')).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: "1 skill does." }));
+    expect(router.state.location.search).toBe("?view=skills&faction=Faction_Lantern&q=wakes");
+    expect(screen.getByRole("rowheader", { name: "Wide Swing" })).toBeInTheDocument();
+  });
+
+  it("keep the faction and the words when the filters go", async () => {
+    const router = await openAt("/heroes?faction=Faction_Lantern&way=quest&q=amber");
+    await click(button("Without filters"));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&q=amber");
+    expect(shown()).toContain("Amber");
+  });
+
   it("keep the group of the chosen faction when a filter empties it", async () => {
     await openAt("/heroes?faction=Faction_Reed&council=Seat+Warmer");
     expect(shown().slice(0, 2)).toEqual(["Reed Folk 0 · no Seat Warmer among them", "For every faction 1"]);

@@ -4,6 +4,7 @@ import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import { readEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
+import { NothingFound } from "@/game/NothingFound";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
@@ -75,7 +76,10 @@ function Units() {
 
   const era = readEra(params.get("era"));
   const columns = tab.id === "paths" ? [] : unitColumns(tab.id, { abilities: abilitiesByKey, era, picked, onPick, onOpen });
-  const result = findUnits(units, params, { classes, abilities: abilitiesByKey });
+  const find = (wanted: URLSearchParams) => findUnits(units, wanted, { classes, abilities: abilitiesByKey });
+  const result = find(params);
+  const q = params.get("q") ?? "";
+  const isHidden = result.found.length === 0 && find(new URLSearchParams({ q })).found.length > 0;
   const isFound = (unit: PathUnit) => result.found.includes(unit);
   const trees = tab.id === "paths" ? treesOf(units).filter((tree) => formsOf(tree).some(isFound)) : [];
   const rows = tab.id === "paths" ? trees.flatMap(formsOf).filter(isFound) : sorted(result.found, columns, sorting);
@@ -171,7 +175,17 @@ function Units() {
             openKey={shown?.ref.key}
             pickedKeys={picked}
             compact={compact}
-            empty={answer ? "No matches. Try fewer filters." : "Loading units"}
+            empty={
+              answer ? (
+                <NothingFound
+                  one="unit"
+                  question={q}
+                  onWithoutFilters={isHidden ? () => adjust({ ...noFilters, q }) : undefined}
+                />
+              ) : (
+                "Loading units"
+              )
+            }
           />
         )}
         {panel.isOpen && (

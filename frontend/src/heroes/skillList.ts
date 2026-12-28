@@ -1,5 +1,5 @@
 import { changed, type AddressChanges } from "@/app/useAddress";
-import type { Hero, HeroSkill, SkillTree } from "@/game/heroTypes";
+import type { Hero, HeroesAnswer, HeroSkill, SkillTree } from "@/game/heroTypes";
 import { search, type SearchResult } from "@/game/sentences";
 import { factionsOf } from "./heroList";
 import { plural } from "./words";
@@ -76,6 +76,16 @@ export function findSkills(skills: LearnedSkill[], own: HeroSkill[], question: s
       does: [{ ref, effects }],
     }),
   );
+}
+
+/** The list of an address. */
+export function skillsFor({ heroes, classes, trees, skills }: HeroesAnswer, params: URLSearchParams) {
+  const faction = factionOptions(heroes).find(({ value }) => value === params.get("faction"));
+  const heroClass = classes.find(({ name }) => name === params.get("class"))?.name ?? "";
+  const learners = heroesOf(heroes, faction?.value ?? "", heroClass);
+  const all = withLearners(skills, trees);
+  const result = findSkills(all, skillsOf(learners, { trees, skills }), params.get("q") ?? "");
+  return { faction, heroClass, learners, all, result };
 }
 
 /**

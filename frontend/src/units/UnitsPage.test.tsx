@@ -128,7 +128,21 @@ describe("the units page", () => {
     expect(shownUnits()).not.toContain("Compare Lighthouse Lantern Guild");
 
     await act(async () => userEvent.type(screen.getByLabelText(/Health/), "000"));
-    expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+    expect(screen.getByText("No unit with these filters.")).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(shownUnits()).toHaveLength(10);
+  });
+
+  it("keeps the words of a search that only the filters hide, and offers no way out where there is none", async () => {
+    const router = await openAt("/units?q=heron&tier=2");
+    expect(screen.getByText('No unit matches "heron" with these filters.')).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(router.state.location.search).toBe("?q=heron");
+    expect(shownUnits()).toEqual(["Compare Heron Reed Folk"]);
+
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "zzz"));
+    expect(screen.getByText('No unit matches "heronzzz".')).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Without filters" })).not.toBeInTheDocument();
   });
 
   it("finds a unit by what it does, shows the sentence, and narrows to what says it", async () => {
@@ -578,7 +592,7 @@ describe("the units page", () => {
     await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "kindle"));
     expect(screen.getByText("Muted: outside the filters")).toBeInTheDocument();
     await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "zzz"));
-    expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+    expect(screen.getByText('No unit matches "kindlezzz".')).toBeInTheDocument();
   });
 
   it("ticks and opens a form in the tree", async () => {

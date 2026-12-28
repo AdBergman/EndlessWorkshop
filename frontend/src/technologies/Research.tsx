@@ -3,6 +3,7 @@ import { useAddress, type AddressChanges } from "@/app/useAddress";
 import { erasToChoose, placeOfEra } from "@/game/eras";
 import { isFor } from "@/game/isFor";
 import { MyGameButton } from "@/game/MyGameButton";
+import { NothingFound } from "@/game/NothingFound";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import { eraAt, priceAt, startingOf } from "@/game/plan/plan";
@@ -18,7 +19,7 @@ import { technologyColumns } from "./columns";
 import { EraHeading } from "./EraHeading";
 import { EraLine } from "./EraLine";
 import { placeOnTop } from "./eraPlace";
-import { usualPrice, type Filters } from "./technologyList";
+import { findTechnologies, usualPrice, type Filters } from "./technologyList";
 
 const allEras = Array.from({ length: erasToChoose }, (_, index) => index + 1);
 
@@ -45,6 +46,7 @@ export function Research(props: ResearchProps) {
   // What is left of the list moves, so the reader stays at the Era that is at the top now.
   const filter = (changes: AddressChanges) => adjust(changes, placeOnTop());
   const rows = result.found;
+  const isHidden = rows.length === 0 && findTechnologies(technologies, { q, field: "" }).found.length > 0;
 
   const ofFaction = technologies.filter((technology) => isFor(technology, faction));
   const usualPrices = new Map(allEras.map((era) => [era, usualPrice(ofFaction, era)]));
@@ -132,10 +134,20 @@ export function Research(props: ResearchProps) {
           hideTitles
           columns={technologyColumns({ factions, faction, plan, usualPrices, onOpen })}
           rows={rows}
-          groups={isThere ? groups : undefined}
+          groups={rows.length > 0 ? groups : undefined}
           rowKey={(technology) => technology.ref.key}
           openKey={openKey}
-          empty={isThere ? "No matches. Try fewer filters." : "Loading technologies"}
+          empty={
+            isThere ? (
+              <NothingFound
+                one="technology"
+                question={q}
+                onWithoutFilters={isHidden ? () => filter({ faction: null, field: null }) : undefined}
+              />
+            ) : (
+              "Loading technologies"
+            )
+          }
         />,
       )}
     </>

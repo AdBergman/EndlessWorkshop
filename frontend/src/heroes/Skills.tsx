@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useAddress } from "@/app/useAddress";
 import type { HeroesAnswer } from "@/game/heroTypes";
+import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ref } from "@/game/types";
 import { DataTable } from "@/parts/DataTable";
 import page from "@/parts/TablePage.module.css";
@@ -12,7 +13,7 @@ import { EveryClass } from "./EveryClass";
 import { LevelHeading } from "./LevelHeading";
 import { skillColumns } from "./skillColumns";
 import { SkillFilters } from "./SkillFilters";
-import { factionOptions, findSkills, heroesOf, levelsOf, noFaction, placeOfLevel, skillsOf, withLearners } from "./skillList";
+import { levelsOf, noFaction, placeOfLevel, skillsFor } from "./skillList";
 import styles from "./Skills.module.css";
 import { SkillTree } from "./SkillTree";
 import { plural } from "./words";
@@ -21,25 +22,23 @@ interface SkillsProps {
   answer: HeroesAnswer;
   /** False while the answer is on the way. */
   isThere: boolean;
+  tabs: ListTab[];
 }
 
 /** What to learn: the tree of one class of one faction, or a table of all that some heroes can learn. */
-export function Skills({ answer, isThere }: SkillsProps) {
-  const { heroes, classes, trees, skills } = answer;
+export function Skills({ answer, isThere, tabs }: SkillsProps) {
+  const { heroes, classes, skills } = answer;
   const { params, go } = useAddress();
-  const faction = factionOptions(heroes).find(({ value }) => value === params.get("faction"));
-  const heroClass = classes.find(({ name }) => name === params.get("class"))?.name ?? "";
+  const { faction, heroClass, learners, all, result } = skillsFor(answer, params);
   const who = whoInWords(faction, heroClass);
   const onPhone = useMedia(phone);
 
-  const learners = heroesOf(heroes, faction?.value ?? "", heroClass);
-  const all = withLearners(skills, trees);
-  const result = findSkills(all, skillsOf(learners, { trees, skills }), params.get("q") ?? "");
   const { found, onlyOutside } = result;
   const levels = levelsOf(found);
   // The tree has no room for what others learn. The table says who does.
   const isTree = faction && heroClass && found.length > 0 && onlyOutside.length === 0;
 
+  const question = params.get("q") ?? "";
   const openKey = params.get("open") ?? undefined;
   /** To another skill, also to one that the search hides. */
   const jumpTo = ({ key }: Ref) => {
@@ -95,7 +94,7 @@ export function Skills({ answer, isThere }: SkillsProps) {
               its tree.
             </p>
           )}
-          {table(!isThere ? "Loading skills" : learners.length === 0 ? nobody : "No matches. Try fewer filters.")}
+          {table(!isThere ? "Loading skills" : question ? <NothingFound one="skill" question={question} tabs={tabs} /> : nobody)}
         </>
       )}
     </>
