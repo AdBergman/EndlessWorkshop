@@ -62,6 +62,12 @@ class SearchControllerTest {
                 .extractingPath("$.hits[0].faction.name").isEqualTo("Lantern Guild");
     }
 
+    /** Winning does not have it, and its entry says that it is not in the standard game. */
+    @Test
+    void aWayToWinOutsideTheStandardGameIsFound() {
+        assertThat(search("longest nap")).bodyJson().extractingPath("$.hits[*].ref.key").asArray().containsExactly("Win_Nap");
+    }
+
     /** Only quests of the Marsh Choir give it. */
     @Test
     void aTraitThatOnlyOneFactionGetsBelongsToIt() {
