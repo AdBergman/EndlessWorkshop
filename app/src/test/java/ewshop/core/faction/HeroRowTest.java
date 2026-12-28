@@ -42,7 +42,7 @@ class HeroRowTest {
     }
 
     private static Source comesTo(Ref... factions) {
-        return new Source(Way.QUEST, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), false, false,
-                List.of(factions));
+        return new Source(Way.QUEST, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), false, false, List.of(factions));
     }
 }

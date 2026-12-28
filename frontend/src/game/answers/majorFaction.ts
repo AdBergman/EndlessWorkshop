@@ -705,6 +705,7 @@ export const majorFaction: MajorFactionAnswer = {
             "key": "Quest_Dark",
             "name": "Afraid of the Dark"
           },
+          "answer": "Light a candle",
           "sometimes": false,
           "onlyFor": [
             {

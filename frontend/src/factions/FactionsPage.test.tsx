@@ -429,7 +429,7 @@ describe("what only one faction has", () => {
   it("has technologies by Era, with their price, what they open, and what others know by the same name", async () => {
     const rope = reedFolk.traits.find(({ gives }) => gives.length > 0)!.gives[0];
     reedFolk.technologies = [
-      technology("Echo", undefined, { sources: [quest("The Well"), quest("The Well"), quest("The Cave", { opens: "research" })] }),
+      technology("Echo", undefined, { sources: [quest("The Well"), quest("The Well"), quest("The Cave", { answer: "Shout", opens: "research" })] }),
       technology("Weaving", 2, { opens: [ref("unit", "Heron"), ref("improvement", "Loom"), ref("unit", "Newt")], sources: [quest("The Net", { sometimes: true })] }),
       technology("Dyeing", 2, { lowestPrice: 250, gives: [{ dust: "40" }], forOthers: { factions: 2, era: 1, same: true } }),
       technology("Felting", 2, { effects: [line({ text: "+3 Slippers" })], forOthers: { factions: 1, same: false } }),
@@ -442,7 +442,7 @@ describe("what only one faction has", () => {
       ["Era 2from 200 Science", "WeavingAlso: Quest The Net, in some versions of it", "", "Loom (1,500 Sweat)+2 Naps · +1 YawnHeron, Newt"],
       ["Dyeingfrom 250 ScienceMost others have the same, in Era 1", "Gives 40 Dust", ""],
       ["FeltingOne other faction has another form of it", "+3 Slippers", ""],
-      ["No fixed Era", "EchoQuest The Well, Quest The Cave, then it can be researched", "Not known", ""],
+      ["No fixed Era", "EchoQuest The Well, Quest The Cave, if you answer Shout, then it can be researched", "Not known", ""],
     ]);
     expect(page().getByRole("link", { name: /^Read them in Technologies/ })).toHaveAttribute("href", "/tech?faction=Faction_Reed");
     // Only a phone folds it.

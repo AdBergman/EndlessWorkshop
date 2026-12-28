@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
-import { sourcesOf, wayOf } from "./sources";
+import { answerInWords, sourcesOf, wayOf } from "./sources";
 import { ThingLink } from "./ThingLink";
 import type { Ref, Source } from "./types";
 
@@ -36,6 +36,7 @@ function SourceLine({ source, faction }: { source: Source; faction?: Ref }) {
   // That a unit of the Tahuks is for the Tahuks goes without saying.
   const isForOthers = source.onlyFor.some((other) => other.key !== faction?.key);
   const details = [
+    answerInWords(source),
     source.step && `step ${source.step}`,
     source.era && `Era ${source.era}`,
     source.opens === "build" && "lets you recruit it",

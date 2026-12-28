@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { FactionTrait } from "@/game/factionTypes";
-import { wayOf } from "@/game/sources";
+import { answerInWords, wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { Source } from "@/game/types";
 import { PlaceLink } from "./PlaceLink";
@@ -11,14 +11,15 @@ interface WaysProps {
   traits?: FactionTrait[];
 }
 
-/** "Quest New Dawn". Two quests of the same name are one way for a reader. */
+/** "Quest New Dawn, if you answer Pious". Two quests of the same name are one way for a reader. */
 export function Ways({ sources, traits = [] }: WaysProps) {
-  const nameOf = ({ way, from, name = from?.name }: Source) => `${way} ${name}`;
+  const nameOf = ({ way, from, name = from?.name, answer }: Source) => `${way} ${name} ${answer}`;
   const once = sources.filter((source, index) => sources.findIndex((other) => nameOf(other) === nameOf(source)) === index);
   return once.map((source, index) => (
     <Fragment key={index}>
       {index > 0 && ", "}
       {wayOf(source)} <Name source={source} traits={traits} />
+      {source.answer && `, ${answerInWords(source)}`}
       {source.era && `, Era\u00a0${source.era}`}
       {source.sometimes && ", in some versions of it"}
       {source.opens === "research" && ", then it can be researched"}

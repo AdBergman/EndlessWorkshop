@@ -77,11 +77,12 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('QuestDefinition/Quest_Dark.json', 'recordKind', '{"kind": "quest"}'),
     ('QuestDefinition/Quest_Dark.json', 'visibility', '{"visibility": "public"}'),
     ('QuestDefinition/Quest_Dark.json', 'displayText', '{"title": null, "description": null}'),
-    ('QuestDefinition/Quest_Dark.json', 'questFlow', '{"title": "%QuestDark", "story": {"line": null}}'),
+    ('QuestDefinition/Quest_Dark.json', 'questFlow', '{"title": "%QuestDark", "story": {"line": null}, "choices": [
+        {"choice": "A", "buttons": [{"key": "%QuestDarkCandle"}]}, {"choice": "B", "buttons": [{"key": "%QuestDarkBed"}]}]}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'recordKind', '{"kind": "quest"}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'visibility', '{"visibility": "public"}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'displayText', '{"title": "%QuestDark"}');
-INSERT INTO texts (text_key, text) VALUES ('%QuestDark', 'Afraid of the Dark');
+INSERT INTO texts (text_key, text) VALUES ('%QuestDark', 'Afraid of the Dark'), ('%QuestDarkCandle', 'Light a candle'), ('%QuestDarkBed', 'Go to bed');
 
 -- What keeps a thing out of the lists, and what keeps it from having a page.
 INSERT INTO derived_fields (path, field, value) VALUES
