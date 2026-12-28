@@ -49,7 +49,8 @@ public class FactionHead {
         if (!title.find() || !description.find() || !address.find()) {
             return html;
         }
-        String summary = faction.summary().stream().flatMap(piece -> piece.text().stream()).collect(joining()).replaceAll("\\s+", " ").strip();
+        // The game puts a space that never breaks beside an icon, and an icon is not in this text.
+        String summary = faction.summary().stream().flatMap(piece -> piece.text().stream()).collect(joining()).replaceAll("(?U)\\s+", " ").strip();
         return ABOUT_THE_LIST.matcher(html).replaceAll("")
                 .replace(title.group(1), HtmlUtils.htmlEscape(faction.ref().name()) + " | " + title.group(1))
                 .replace(description.group(1), HtmlUtils.htmlEscape(summary))
