@@ -3,6 +3,7 @@ package ewshop.core;
 import ewshop.core.Winning.Deed;
 import java.util.List;
 import java.util.Optional;
+import lombok.With;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,9 +18,13 @@ import org.jspecify.annotations.Nullable;
  * @param fromFactions what raises it because of a trait
  * @param noneByWater  the factions for which a tile beside a River or a Lake gives none, nor any other yield
  */
-public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation> vocations, CityCap cityCap, List<Loss> losses,
+public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation> vocations, CityCap cityCap, @With List<Loss> losses,
                        List<ForATime> fromEvents, @Nullable Overthrow overthrow, List<OfFaction> fromFactions,
                        List<Ref> noneByWater) {
+
+    Approval inPlainWords() {
+        return withLosses(losses.stream().map(loss -> new Loss(loss.by, Formulas.asSentences(loss.lines))).toList());
+    }
 
     /**
      * @param from     the lowest Approval that belongs to it
