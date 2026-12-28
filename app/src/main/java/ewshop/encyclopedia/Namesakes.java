@@ -7,6 +7,7 @@ import ewshop.core.Ref;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Same;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Status;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +24,7 @@ record Namesakes(Function<String, Optional<Entry>> codex, Addresses addresses, A
 
     /** @return that the other says and does nothing that the thing of the entry does not say and do as well */
     static boolean addsNothing(Same other, Entry entry) {
-        List<Ref> who = entry.whoHas().orElse(List.of());
+        List<Ref> who = Owner.refs(entry.whoHas().orElse(List.of()));
         List<Ref> causes = entry.broughtBy().stream().flatMap(List::stream).map(Cause::by).toList();
         return other.saysNothingElse() && Listing.of(other.ref().kind()).equals(Listing.of(entry.ref().kind()))
                 && other.faction().equals(entry.faction()) && isOnTheSame(other, entry)

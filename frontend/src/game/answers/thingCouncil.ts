@@ -50,11 +50,17 @@ export const thingCouncil: ThingAnswer = {
       }
     }
   ],
+  "councilor": "Keeper of the Oil",
   "whoHas": [
     {
       "kind": "hero",
       "key": "Hero_Ember",
-      "name": "Ember"
+      "name": "Ember",
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Lantern",
+        "name": "Lantern Guild"
+      }
     },
     {
       "kind": "hero",
@@ -64,12 +70,22 @@ export const thingCouncil: ThingAnswer = {
     {
       "kind": "notable",
       "key": "Notable_Elder_Marsh",
-      "name": "Mother Midge"
+      "name": "Mother Midge",
+      "faction": {
+        "kind": "minorFaction",
+        "key": "Minor_Marsh",
+        "name": "Marsh Choir"
+      }
     },
     {
       "kind": "notable",
       "key": "Notable_Elder_Bog",
-      "name": "Uncle Thump"
+      "name": "Uncle Thump",
+      "faction": {
+        "kind": "minorFaction",
+        "key": "Minor_Bog",
+        "name": "Bog Drummers"
+      }
     }
   ],
   "council": {

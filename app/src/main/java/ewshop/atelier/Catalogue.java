@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 final class Catalogue {
     /**
      * A page: public, with a finished name, not from an archive and really used by the game. Listed: a player can also meet it or get it.
-     * A rule of battle that never does anything is not listed.
+     * A rule of battle that never does anything is not listed. What a class gives is listed too, though the game prints it on no Unit.
      * A quest has its own title in questFlow; what has no questFlow is only a chapter of one. Every quest with a name has a page, so that old
      * links open. An event has one if it can come and opens a window; the game answers the others itself.
      */
@@ -38,7 +38,9 @@ final class Catalogue {
                 WHERE quest.field = 'questFlow')
             SELECT named.*, lore.text AS lore, NOT EXISTS (
                 SELECT 1 FROM derived_fields mark WHERE mark.path = named.path AND CASE mark.field
-                    WHEN 'visibility' THEN mark.value ->> '$.notListed'
+                    WHEN 'visibility' THEN mark.value ->> '$.notListed' AND named.path NOT IN (
+                        SELECT to_path FROM edges WHERE from_category = 'UnitClass_BaseClass' AND json_pointer LIKE '/OwnAbilityReferences/%'
+                            AND proof = 'proven' AND to_path IS NOT NULL)
                     WHEN 'sources' THEN mark.value ->> '$.state' = 'notFound'
                     WHEN 'councilorSources' THEN mark.value ->> '$.state' = 'notFound'
                     WHEN 'questStartReasons' THEN mark.value ->> '$.reachable' = 'no'
@@ -83,6 +85,16 @@ final class Catalogue {
               AND title.json_pointer = '/references/RefIds/0/data/Title' AND title.proof = 'proven'
             """;
 
+    /** The game explains this word only in the window of a City: once to its owner, and once to everybody else. */
+    private static final String FORTIFICATION = """
+            SELECT 'texts/' || title.text_key AS path, 'texts' AS category, 'CityWindow_Fortification' AS key, 'term' AS kind, title.text AS title, (
+                SELECT group_concat(text, char(10)) FROM (
+                    SELECT text FROM texts WHERE ordinal = 0 AND unfinished = 0
+                        AND text_key IN ('%CityWindow_Fortification_TooltipDescription', '%CityWindow_Fortification_TooltipOpponentDescription')
+                    ORDER BY text_key)) AS description, NULL AS lore, 1 AS listed
+            FROM texts title WHERE title.text_key = '%CityWindow_Fortification_TooltipTitle' AND title.ordinal = 0 AND title.unfinished = 0
+            """;
+
     /** The export calls it "other", because no City builds it. It has three records of it, and this is the one that an army builds. */
     private static final String HAVEN = "District_HeroDen";
 
@@ -100,7 +112,7 @@ final class Catalogue {
     Catalogue(Export export, RichText names) {
         export.needs("visibility", "displayText", "recordKind", "questFlow", "narrativeEvent", "eraEffect", "abilityParts", "sources",
                 "battleEffects", "councilorSources", "questStartReasons", "skillUse");
-        for (String sql : List.of(NAMED, TERMS)) {
+        for (String sql : List.of(NAMED, TERMS, FORTIFICATION)) {
             export.sql(sql).query(Named.class).stream().forEach(named -> kindOf(named).ifPresent(kind ->
                     names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name)))));
         }

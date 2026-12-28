@@ -4,17 +4,18 @@ import type { FactionsAnswer } from "@/game/factionTypes";
 import { load, useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
+import { otherMealsInWords, workInWords } from "@/game/populationWords";
 import { SearchNotes } from "@/game/SearchNotes";
 import { countOf } from "@/parts/countOf";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { Rows } from "../Rows";
 import { ForMyFaction, ListNote, NothingSays, SearchedList } from "../SearchedList";
-import { isAmong, usualOf, workInWords } from "../words";
+import { isAmong, usualOf } from "../words";
 import { CountsItsOwn } from "./CountsItsOwn";
 import { findMinorFactions } from "./minorList";
 import { MinorTable } from "./MinorTable";
 import { stagesOf } from "./stages";
-import { needsInWords, noSlotYet, otherMealsInWords, withWhom } from "./words";
+import { needsInWords, noSlotYet, withWhom } from "./words";
 
 /** The minor factions in one table, with what each of them gives. */
 export function MinorIndex() {

@@ -5,8 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.app.config.FrontendController;
 import ewshop.atelier.GameFile;
 import ewshop.core.GameData;
+import ewshop.core.OldAddress;
 import ewshop.testing.TestGameFile;
 import java.net.URI;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -19,7 +23,11 @@ class OldCodexLinksTest {
 
     private static OldCodexLinks codexLinks() {
         GameData game = GameFile.read(TestGameFile.create());
-        return new OldCodexLinks(game, new Addresses(game));
+        var old = new HashMap<>(AddressesTest.oldAddresses());
+        old.put("actions/copper-rush", new OldAddress("ActionTypeCopperRush"));
+        old.put("actions/oil-tax", new OldAddress("ActionTypeOilTax", Optional.of("GameDust"), Optional.empty()));
+        old.put("actions/evensong", new OldAddress("ActionTypeEvensong"));
+        return new OldCodexLinks(game, new Addresses(game, old), Map.of("Unit_Old_Heron", "Heron", "CostModifier_Old", "Oil -50%"));
     }
 
     @ParameterizedTest
@@ -102,11 +110,30 @@ class OldCodexLinksTest {
                 .hasStatus(302).hasHeader("Location", "/cities?open=District_Hall&view=districts");
     }
 
+    /** By the key of the common District, by what a hand has found, and by the name in our list. */
+    @ParameterizedTest
+    @CsvSource({
+            "Owl_District_Post_2,     /cities?open=District_Post",
+            "ActionTypeOilTax,        /codex?view=entry&entry=GameDust",
+            "Unit_Old_Heron,          /units?open=Unit_Heron"})
+    void whatHasAnotherKeyTodayOpensUnderThatOne(String old, String today) {
+        assertThat(site.get().uri(URI.create("/codex?entry=" + old))).hasStatus(302).hasHeader("Location", today);
+    }
+
+    /** Two traits are an Evensong, so that is no answer. */
+    @ParameterizedTest
+    @CsvSource({
+            "ActionTypeCopperRush,             copper%20rush", "ActionTypeEvensong, evensong", "CostModifier_Old, Oil%20-50%25",
+            "EmpireActionTypeLantern_Glow01,   Lantern%20Glow01", "Faction_Gone, Faction%20Gone", "Nothing, Nothing"})
+    void theNameOfWhatIsGoneStandsInTheBoxOfTheSearch(String old, String name) {
+        assertThat(site.get().uri(URI.create("/codex?category=actions&entry=" + old)))
+                .hasStatus(302).hasHeader("Location", "/codex?view=contents&q=" + name);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "/codex", "/codex/", "/codex?category=districts", "/codex?category=abilities&entry=Ability_Hunter", "/codex?entry=Ability_Hunter",
-            "/codex?entry=Nothing", "/codex?entry=",
-            "/codex?category=factions&entry=Faction_Gone", "/codex?category=factions"})
+            "/codex?entry=", "/codex?category=factions"})
     void everyOtherAddressIsTheCodex(String address) {
         assertThat(site.get().uri(URI.create(address))).hasStatusOk().hasForwardedUrl("/codex.html");
     }

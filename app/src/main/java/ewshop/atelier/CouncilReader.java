@@ -16,11 +16,20 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
-/** Reads who else has an effect in the Council than those with a page: their relations say it already. */
+/** Reads what kind of Councilor an effect makes, and who else has it than those with a page: their relations say it already. */
 final class CouncilReader {
     private static final String FIELD = "councilorSources";
     private static final String ERAS = """
             SELECT path, value ->> '$.index' AS number FROM derived_fields WHERE field = 'eraIndex' AND number IS NOT NULL
+            """;
+    /**
+     * The kind of a Councilor has the name of a seat. The game's inner word for it is not always the one that players see: its Development is
+     * the Economic Councilor.
+     */
+    private static final String SEATS = """
+            SELECT effect.key AS effect, seat.text AS seat FROM derived_fields effect
+            JOIN texts seat ON seat.text_key = effect.value ->> '$.title' AND seat.ordinal = 0 AND seat.unfinished = 0
+            WHERE effect.field = 'councilSeat'
             """;
     /** The only way in which the game compares the Era so far. */
     private static final String FROM_THIS_ERA_ON = "This Era or later";
@@ -43,6 +52,8 @@ final class CouncilReader {
 
     private record Era(String path, int number) {}
 
+    private record Seat(String effect, String seat) {}
+
     private final Export export;
     private final Catalogue catalogue;
     private final Factions factions;
@@ -55,6 +66,12 @@ final class CouncilReader {
         this.factions = factions;
         this.sources = sources;
         this.names = names;
+    }
+
+    /** "Economic Councilor", by the key of the effect. */
+    static Map<String, String> kindsOfCouncilor(Export export) {
+        export.needs("councilSeat");
+        return export.sql(SEATS).query(Seat.class).stream().collect(toMap(Seat::effect, Seat::seat));
     }
 
     /** By the effect. One that only people with a page have is not here. */

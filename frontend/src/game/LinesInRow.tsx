@@ -1,5 +1,6 @@
-import { neverHappens, RightLine } from "./GameText";
+import { InVain, neverHappens, RightLine } from "./GameText";
 import { helpOf } from "./helpsWith";
+import { promisedInVain, ruledOut } from "./never";
 import type { EffectLine, YieldKind } from "./types";
 import styles from "./LinesInRow.module.css";
 
@@ -22,6 +23,8 @@ function lookOf(line: EffectLine, helps: YieldKind | undefined): string | undefi
 
 /** What a thing does, line after line in the cell of a table. The right amount stands there without the wrong one. */
 export function LinesInRow({ effects, never, helps, asWritten = (line) => line }: LinesInRowProps) {
+  const impossible = ruledOut(never);
+  const inVain = promisedInVain(never);
   return (
     <span className={styles.lines}>
       {effects.map((line, index) => (
@@ -33,10 +36,16 @@ export function LinesInRow({ effects, never, helps, asWritten = (line) => line }
           </span>
         </span>
       ))}
-      {never && (
+      {impossible.length > 0 && (
         <span className="muted">
           {effects.length > 0 && " · "}
-          {neverHappens}: <LinesInRow effects={never} />
+          {neverHappens}: <LinesInRow effects={impossible} />
+        </span>
+      )}
+      {inVain.length > 0 && (
+        <span className="muted">
+          {effects.length + impossible.length > 0 && " · "}
+          <InVain lines={inVain} />
         </span>
       )}
     </span>

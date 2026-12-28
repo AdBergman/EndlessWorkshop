@@ -4,21 +4,30 @@ import static java.util.stream.Collectors.groupingBy;
 
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.codex.Owner;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Names as links. Things that are called the same stand there once with their number, and the link leads to the first. */
 record Names(Addresses addresses) {
     static final int MOST = 6;
+    private static final Set<Kind> OF_A_FACTION = Set.of(Kind.HERO_SKILL, Kind.TRAIT);
 
     /** @param note what has to be so; can be empty */
     record Named(Ref ref, String note) {
         static List<Named> all(List<Ref> refs) {
             return refs.stream().map(ref -> new Named(ref, "")).toList();
+        }
+
+        /** "A Hero's skill" and "A Trait" do not say whose. Of the rest, the page says it. */
+        static List<Named> having(List<Owner> owners) {
+            return owners.stream().map(owner -> new Named(owner.ref(), owner.faction().filter(_ -> OF_A_FACTION.contains(owner.kind())).map(Ref::name).orElse("")))
+                    .toList();
         }
     }
 

@@ -1,7 +1,8 @@
 import type { FactionAction, OtherMeal, Population, Step, WinningOver } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
-import { allOf, numberInWords } from "@/game/words";
-import { isAmong, mealOf } from "../words";
+import { mealOf } from "@/game/populationWords";
+import { numberInWords } from "@/game/words";
+import { isAmong } from "../words";
 
 /** How many of a people this step asks for. Some factions need fewer. */
 export const neededFor = ({ at, exceptions }: Step, faction?: { key: string }) =>
@@ -21,16 +22,6 @@ export function needsInWords(people: Population, other?: OtherMeal): string | un
 
 /** Says that this is not so for everybody: " with the Severed Claws (Sterile)". */
 export const withWhom = (other?: OtherMeal) => (other ? ` with the ${other.faction.name}${other.by ? ` (${other.by.name})` : ""}` : "");
-
-/** For a reader who has not said which faction he plays. */
-export function otherMealsInWords(meals: OtherMeal[]): string | undefined {
-  if (meals.length === 0) return undefined;
-  const words = meals.map(({ faction, paidIn, into }) => {
-    const what = into ? `turns into ${into.name}` : paidIn ? `costs as much ${paidIn.name} instead` : "eats nothing";
-    return `with the ${faction.name} each ${what}`;
-  });
-  return `Not every faction feeds them: ${allOf(words)}.`;
-}
 
 /** What a faction has to wait for: "You have no Protectorate Slot before Era 3, unless you win the Deed Bringer of Peace." */
 export function noSlotYet(slots: WinningOver["protectorateSlots"], faction: Ref): string | undefined {

@@ -102,6 +102,8 @@ export interface EffectLine {
   };
   /** The game applies this effect and hides it from the player. So far only in the answer for a faction. */
   notInTooltip?: true;
+  /** Only in the lists called "never": the tooltip says it, and the data of the thing has nothing that does it. */
+  noSuchEffect?: true;
   /** What it does to the yields of an empire. Absent: it is about something else. */
   change?: Change;
 }
