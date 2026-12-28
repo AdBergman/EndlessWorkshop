@@ -26,9 +26,6 @@ export const allOf = (words: string[]) => and.format(words);
 const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
 export const anyOf = (words: string[]) => or.format(words);
 
-/** "the Necrophage and the Severed Claws". */
-export const theFactions = (factions: Ref[], joined = allOf) => joined(factions.map(({ name }) => `the ${name}`));
-
 export const isAmong = (factions: { key: string }[], { key }: { key: string }) => factions.some((one) => one.key === key);
 
 /** What most of them are. Of two that are as many, the first. */

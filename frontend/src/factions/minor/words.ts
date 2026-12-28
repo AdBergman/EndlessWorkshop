@@ -1,6 +1,6 @@
 import type { FactionAction, OtherMeal, Population, Step, WinningOver } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
-import { allOf, isAmong, mealOf, numberInWords, theFactions } from "../words";
+import { allOf, isAmong, mealOf, numberInWords } from "../words";
 
 /** How many of a people this step asks for. Some factions need fewer. */
 export const neededFor = ({ at, exceptions }: Step, faction?: { key: string }) =>
@@ -41,14 +41,6 @@ export function noSlotYet(slots: WinningOver["protectorateSlots"], faction: Ref)
   const first = Math.min(...others.map(({ era = 0 }) => era));
   const unless = deeds.length > 0 ? `, unless you win the Deed ${deeds.map(({ name }) => name).join(" or ")}` : "";
   return `You have no Protectorate Slot${others.length > 0 ? ` before Era\u00a0${first}` : ""}${unless}.`;
-}
-
-/** "not for the Aspects", "only for the Last Lords", or nothing where all of them have it. An empty list means all of them. */
-export function whoHasIt(onlyFor: Ref[], all: Ref[]): string | undefined {
-  const have = all.filter((one) => onlyFor.length === 0 || isAmong(onlyFor, one));
-  const others = all.filter((one) => !isAmong(have, one));
-  if (others.length === 0) return undefined;
-  return others.length < have.length ? `not for ${theFactions(others)}` : `only for ${theFactions(have)}`;
 }
 
 /**

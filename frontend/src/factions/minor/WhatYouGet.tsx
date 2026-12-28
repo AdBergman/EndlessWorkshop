@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { FactionsAnswer, HeroRow, MinorFactionAnswer, UnitRow } from "@/game/factionTypes";
-import { forWhom } from "@/game/forWhom";
+import { forWhom, theFactions } from "@/game/forWhom";
 import { EffectLines, RightLine } from "@/game/GameText";
 import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
@@ -10,7 +10,7 @@ import { Opened } from "../Buildings";
 import { Rows, type Row } from "../Rows";
 import { AllEffects } from "../Traits";
 import { Ways } from "../Ways";
-import { bonusesStay, lineInWords, numberInWords, theFactions, workInWords } from "../words";
+import { bonusesStay, lineInWords, numberInWords, workInWords } from "../words";
 import { CountsItsOwn } from "./CountsItsOwn";
 import { Needs } from "./Needs";
 import { otherMealsInWords } from "./words";
