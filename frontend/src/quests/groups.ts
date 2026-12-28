@@ -15,7 +15,7 @@ export const groups: GroupOfQuests[] = [
   { name: "Pacification Quests", says: "From villages, for a Parley", of: ["village"] },
 ];
 
-/** The quests of a group. With a faction those that it can get, and those where the file does not say who can. */
+/** The quests of a group. With a faction only those that it can get. */
 export const questsOf = ({ of }: GroupOfQuests, quests: QuestRow[], faction?: Ref) =>
   quests.filter(
     ({ group, factions }) => of.includes(group) && (!faction || !factions || factions.some(({ key }) => key === faction.key)),

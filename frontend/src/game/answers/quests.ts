@@ -10,8 +10,8 @@ export const quests: QuestsAnswer = {
         "name": "Lantern Guild"
       },
       "chapters": 2,
-      "quests": 2,
-      "choices": 0
+      "quests": 3,
+      "choices": 1
     },
     {
       "faction": {
@@ -138,7 +138,22 @@ export const quests: QuestsAnswer = {
             }
           ],
           "gives": {
-            "shown": [ ],
+            "shown": [
+              {
+                "sort": "heroJoins",
+                "things": [
+                  {
+                    "kind": "hero",
+                    "key": "Hero_Pike",
+                    "name": "Old Pike"
+                  }
+                ],
+                "names": [ ],
+                "gain": true,
+                "does": [ ],
+                "opens": [ ]
+              }
+            ],
             "notShown": [
               {
                 "sort": "status",
@@ -384,7 +399,195 @@ export const quests: QuestsAnswer = {
             }
           ],
           "gives": {
-            "shown": [ ],
+            "shown": [
+              {
+                "sort": "technology",
+                "things": [
+                  {
+                    "kind": "technology",
+                    "key": "Tech_Mirror",
+                    "name": "Twin Mirror"
+                  }
+                ],
+                "names": [ ],
+                "noUseFor": [
+                  {
+                    "kind": "majorFaction",
+                    "key": "Faction_Reed",
+                    "name": "Reed Folk"
+                  },
+                  {
+                    "kind": "majorFaction",
+                    "key": "Faction_Owl",
+                    "name": "Owl Court"
+                  }
+                ],
+                "gain": true,
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "Strangers offer to carry the lamp"
+                      }
+                    ]
+                  }
+                ],
+                "opens": [ ]
+              },
+              {
+                "sort": "status",
+                "things": [
+                  {
+                    "kind": "status",
+                    "key": "Status_Broth",
+                    "name": "Broth"
+                  }
+                ],
+                "names": [ ],
+                "noUseFor": [
+                  {
+                    "kind": "majorFaction",
+                    "key": "Faction_Owl",
+                    "name": "Owl Court"
+                  }
+                ],
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "-2 "
+                      },
+                      {
+                        "text": " Soup",
+                        "icon": "FoodColored"
+                      }
+                    ],
+                    "change": {
+                      "how": "takes",
+                      "of": [
+                        "food"
+                      ]
+                    }
+                  }
+                ],
+                "opens": [ ]
+              },
+              {
+                "sort": "trait",
+                "things": [
+                  {
+                    "kind": "trait",
+                    "key": "Trait_Broth",
+                    "name": "Broth for All"
+                  }
+                ],
+                "names": [ ],
+                "forGood": true,
+                "gain": true,
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "When it rains:"
+                      }
+                    ],
+                    "notInTooltip": true
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "+2 "
+                      },
+                      {
+                        "text": " Soup",
+                        "icon": "FoodColored"
+                      }
+                    ],
+                    "under": true,
+                    "notInTooltip": true,
+                    "change": {
+                      "how": "gives",
+                      "of": [
+                        "food"
+                      ]
+                    }
+                  }
+                ],
+                "opens": [ ]
+              },
+              {
+                "sort": "trait",
+                "things": [
+                  {
+                    "kind": "trait",
+                    "key": "Trait_Fast",
+                    "name": "Fasting"
+                  }
+                ],
+                "names": [ ],
+                "forGood": true,
+                "gain": false,
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "-1 "
+                      },
+                      {
+                        "text": " Soup",
+                        "icon": "FoodColored"
+                      }
+                    ],
+                    "notInTooltip": true,
+                    "change": {
+                      "how": "takes",
+                      "of": [
+                        "food"
+                      ]
+                    }
+                  }
+                ],
+                "opens": [ ]
+              },
+              {
+                "sort": "amount",
+                "things": [
+                  {
+                    "kind": "term",
+                    "key": "GameDust",
+                    "name": "Copper"
+                  }
+                ],
+                "names": [ ],
+                "amount": {
+                  "value": 20
+                },
+                "gain": true,
+                "does": [ ],
+                "opens": [ ]
+              },
+              {
+                "sort": "amount",
+                "things": [
+                  {
+                    "kind": "term",
+                    "key": "GameInfluence",
+                    "name": "Say"
+                  }
+                ],
+                "names": [ ],
+                "amount": {
+                  "value": 4
+                },
+                "gain": true,
+                "does": [ ],
+                "opens": [ ],
+                "onlyIf": {
+                  "factions": [ ],
+                  "had": true
+                }
+              }
+            ],
             "notShown": [ ]
           }
         }

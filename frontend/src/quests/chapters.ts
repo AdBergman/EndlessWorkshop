@@ -55,7 +55,8 @@ export function headsOf(steps: QuestStep[], place = "chapter"): Map<string, Chap
   );
 }
 
-const withRoads = (steps: QuestStep[]): QuestStep[] => steps.flatMap((step) => [step, ...step.roads.flatMap((road) => withRoads(road.steps))]);
+/** These steps and all on the roads that part from them. */
+export const withRoads = (steps: QuestStep[]): QuestStep[] => steps.flatMap((step) => [step, ...step.roads.flatMap((road) => withRoads(road.steps))]);
 
 /**
  * What only this road brings at its end, for roads that never meet. Nothing if its end is its first step: that stands

@@ -66,7 +66,7 @@ export function conditionOf({ onlyIf }: Outcome): string | undefined {
   if (!onlyIf || onlyIf.had === false) return undefined;
   if (onlyIf.had) return "If you already have it";
   if (onlyIf.factions.length > 0) return `${onlyIf.not ? "Not for" : "Only for"} the ${allOf(onlyIf.factions.map(({ name }) => name))}`;
-  return `If ${onlyIf.text}`;
+  return onlyIf.text && `If ${onlyIf.text}`;
 }
 
 /** The same for two outcomes that bring the same. */
@@ -75,11 +75,9 @@ export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, only
 /** Losses first: nobody should find them after the answer. */
 export const lossesFirst = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => Number(b.gain === false) - Number(a.gain === false));
 
-/** Who can get a quest: "Reed Folk and a faction of your own". Undefined: the file does not say it. */
-export function ownersInWords({ factions, customFaction }: Pick<QuestRow, "factions" | "customFaction">): string | undefined {
-  const all = [...(factions ?? []).map(({ name }) => name), ...(customFaction ? ["a faction of your own"] : [])];
-  return all.length > 0 ? allOf(all) : undefined;
-}
+/** Who can get a quest: "Reed Folk and a faction of your own". */
+export const ownersInWords = ({ factions, customFaction }: Pick<QuestRow, "factions" | "customFaction">) =>
+  factions ? allOf([...factions.map(({ name }) => name), ...(customFaction ? ["a faction of your own"] : [])]) : "every faction";
 
 const speakers: Partial<Record<TalkPage["by"]["role"], string>> = {
   councilor: "Your councilor",

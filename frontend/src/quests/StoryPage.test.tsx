@@ -91,7 +91,7 @@ describe("the map of a story", () => {
     await openAt(map);
 
     expect(row(/Stand at the door$/)).toContain("or another task, the game decidesDepends on the task:Heron joins you");
-    expect(row(/Stand at the door$/)).toContain("An enemy army appears: 2 × Heron, 2 Units that the game picks");
+    expect(row(/Stand at the door$/)).toContain("An army appears: 2 × Heron, 2 Units that the game picks");
     expect(row(/Use action "Hush" and pay$/)).toContain("pay −1 Songs Sulking · a loss · 3 turns · Old Pike");
     expect(row(/Use action "Hush" and pay$/)).toContain("The game does not show this:−1 Songs Sulking · a loss · for good");
   });
@@ -152,6 +152,18 @@ describe("the map of a story", () => {
     expect(row("Chapter 1, step 2, Blow it out")).toContain("With this answer the story ends here.");
     expect(row("Chapter 1, step 2, Hit the drum")).toContain("or another task, the game decides (with one of them the story ends here)");
     expect(row(/Stand at the door$/)).not.toContain("ends here");
+  });
+
+  it("ends a road without steps where the roads never meet", async () => {
+    const [, bolt] = reedFolk.steps[2].roads;
+    bolt.steps = [];
+    const [, answer] = reedFolk.steps[2].answers;
+    answer.tasks = [{ ...answer.tasks[0], last: true, leadsTo: undefined }];
+    await openAt(map);
+
+    expect(road("After Bolt the door").getByText("The story ends here.")).toBeInTheDocument();
+    expect(page().queryByText("With this answer the story ends here.")).not.toBeInTheDocument();
+    expect(page().queryByText("Leads straight on.")).not.toBeInTheDocument();
   });
 
   it("tells no sentence of the story", async () => {
@@ -224,6 +236,13 @@ describe("the way around the map", () => {
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
     await act(async () => router.navigate(-1));
     expect(fold()).toHaveAttribute("open");
+  });
+
+  it("counts all quests after a failure, also those on a road", async () => {
+    const { steps } = reedFolk.afterFailure[0];
+    steps[0].roads = [{ after: ["Knock"], steps: [{ ...steps[0], quest: { ...steps[0].quest, key: "Side_Reed_Late" }, roads: [] }] }];
+    await openAt(map);
+    expect(wordsOf(fold().querySelector("summary"))).toBe("After a failure 2 · Only when a step of the story fails");
   });
 
   it("says where a road after a failure leads back into the story", async () => {

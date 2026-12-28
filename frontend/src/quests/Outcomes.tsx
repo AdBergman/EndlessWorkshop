@@ -99,6 +99,11 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     }
     case "enemyArmy":
       return { what: <>An enemy army appears: {unitsOf(outcome, nameOf)}</>, small: [level && levelInWords(level, era), where && `at ${where}`] };
+    case "otherArmy":
+      return {
+        what: <>An army appears: {unitsOf(outcome, nameOf)}</>,
+        small: [level && levelInWords(level, era), where && `at ${where}`, "whose side it takes: Not known"],
+      };
     case "unitJoins":
       return { what: "1 Unit joins", small: [where] };
     case "unitAbility":

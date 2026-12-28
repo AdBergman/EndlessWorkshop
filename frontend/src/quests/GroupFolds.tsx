@@ -102,9 +102,10 @@ function inShort(answers: QuestAnswerOption[]) {
   const words = answers.flatMap(({ word }) => word ?? []);
   if (words.length > 0) return words.join(" · ");
   const [{ tasks }] = answers;
+  const others = tasks.length > 0 && otherTasksInWords(tasks);
   return (
     <>
-      <Objective task={tasks.at(0)} isAnswer={false} /> {tasks.length > 0 && <small>{otherTasksInWords(tasks)}</small>}
+      <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small>{others}</small>}
     </>
   );
 }
@@ -116,6 +117,7 @@ const Lines = ({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages
   <ul className={styles.lines}>
     {answers.flatMap(({ word, tasks, gives }, answer) =>
       tasks.map((task, index) => {
+        const highest = otherTasksInWords([task]);
         const { shown, notShown } = gives ?? task.gives ?? nothing;
         const others = ofVillages ? shown.filter(({ sort }) => sort !== "pacification") : shown;
         const pacifies = others.length < shown.length;
@@ -125,7 +127,7 @@ const Lines = ({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages
             word={word}
             objective={
               <>
-                <Objective task={task} isAnswer={word !== undefined} /> <small>{otherTasksInWords([task])}</small>
+                <Objective task={task} isAnswer={word !== undefined} /> {highest && <small>{highest}</small>}
                 {task.failsWhen.map((sentence) => (
                   <small key={sentence} className={styles.more}>
                     {sentence}.

@@ -24,15 +24,18 @@ export function GroupNav({ quest }: { quest?: QuestAnswer }) {
               </Link>
               {group && <p className={`kicker ${styles.group}`}>{group.name}</p>}
               <ul>
-                {quests.map((one) => (
-                  <li key={one.ref.key}>
-                    <StepLink stop={{ quest: one.ref }} aria-current={one.ref.key === quest?.ref.key ? "page" : undefined}>
-                      <span>
-                        {one.ref.name} <small>{stepInWords(one, quests)}</small>
-                      </span>
-                    </StepLink>
-                  </li>
-                ))}
+                {quests.map((one) => {
+                  const step = stepInWords(one, quests);
+                  return (
+                    <li key={one.ref.key}>
+                      <StepLink stop={{ quest: one.ref }} aria-current={one.ref.key === quest?.ref.key ? "page" : undefined}>
+                        <span>
+                          {one.ref.name} {step && <small>{step}</small>}
+                        </span>
+                      </StepLink>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
           ),

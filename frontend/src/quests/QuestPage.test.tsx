@@ -204,7 +204,7 @@ describe("a task", () => {
 
     expect(words).toContain("The game picks one of these 2 when the quest begins:Stand at the door");
     expect(words).toContain("If the map has no place for it:Wait");
-    expect(words).toContain("An enemy army appears: 2 × Heron, 2 Units that the game picks");
+    expect(words).toContain("An army appears: 2 × Heron, 2 Units that the game picks whose side it takes: Not known");
     expect(page().getAllByText("The story ends here.")).toHaveLength(1);
   });
 
@@ -274,6 +274,15 @@ describe("the rewards", () => {
     expect(shown).toContain("If you already have it: +300 Copper");
     expect(notShown).toMatch(/^−1 Songs Sulking · a loss · for good/);
     expect(notShown).toContain("You lend a lamp. You hope. Sweet Talk · Trait, for good · opens Lamp Loan · as soon as the quest begins");
+  });
+
+  it("calls an army an enemy only where the file does", async () => {
+    const [, , { gives }] = fromStory("Story_Reed_3_Open")!.answers[0].tasks;
+    const [army] = gives!.shown;
+    await openWith({ gives: { shown: [{ ...army, sort: "enemyArmy", gain: false }], notShown: [] } });
+
+    expect(page().getByText(/^An enemy army appears/)).toHaveTextContent("An enemy army appears: 2 × Heron, 2 Units that the game picks");
+    expect(page().queryByText(/whose side it takes/)).not.toBeInTheDocument();
   });
 
   it("has no colour for a single line, because only the whole is a gain or a loss", async () => {

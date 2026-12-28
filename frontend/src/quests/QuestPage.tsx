@@ -7,7 +7,6 @@ import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { GameText } from "@/game/GameText";
 import { useAnswer, useExtra } from "@/game/load";
-import { NotKnown } from "@/game/NotKnown";
 import type { QuestAnswer, QuestGroup, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
 import { textInWords } from "@/game/words";
 import { useKept } from "@/parts/useKept";
@@ -186,7 +185,7 @@ function Answers({ quest }: { quest: QuestAnswer }) {
         ))}
         {group && !place && (
           <p>
-            <strong>Who can get it:</strong> {ownersInWords(quest) ?? <NotKnown />}
+            <strong>Who can get it:</strong> {ownersInWords(quest)}
           </p>
         )}
       </div>

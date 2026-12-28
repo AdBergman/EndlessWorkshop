@@ -61,7 +61,8 @@ function Step({ step, next, heads, meets }: StepProps) {
               gives={besides[index]}
               nothing={nothing}
               id={index === 0 ? quest.key : undefined}
-              goesOn={goesOn}
+              // The end of a road is said there.
+              goesOn={goesOn && !roads.some(({ after, steps }) => steps.length === 0 && after.some((word) => word === answer.word))}
             />
           ))}
         </ul>
@@ -137,7 +138,7 @@ function Road({ road, others, heads, meets }: RoadProps) {
           </ul>
         </div>
       )}
-      {road.steps.length > 0 ? <StoryMap steps={road.steps} heads={heads} meets={meets} /> : <p className={styles.sign}>Leads straight on.</p>}
+      {road.steps.length > 0 ? <StoryMap steps={road.steps} heads={heads} meets={meets} /> : <p className={styles.sign}>{meets ? "Leads straight on." : "The story ends here."}</p>}
     </section>
   );
 }

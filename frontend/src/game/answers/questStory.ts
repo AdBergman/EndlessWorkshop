@@ -887,7 +887,13 @@ export const questStory: QuestStoryAnswer = {
                         "text": " Copper on Reed Torch",
                         "icon": "DustColored"
                       }
-                    ]
+                    ],
+                    "change": {
+                      "how": "gives",
+                      "of": [
+                        "dust"
+                      ]
+                    }
                   },
                   {
                     "text": [
@@ -898,7 +904,13 @@ export const questStory: QuestStoryAnswer = {
                         "text": " Soup consumption",
                         "icon": "FoodColored"
                       }
-                    ]
+                    ],
+                    "change": {
+                      "how": "saves",
+                      "of": [
+                        "food"
+                      ]
+                    }
                   }
                 ],
                 "opens": [ ]
@@ -1029,7 +1041,7 @@ export const questStory: QuestStoryAnswer = {
                       "gives": {
                         "shown": [
                           {
-                            "sort": "enemyArmy",
+                            "sort": "otherArmy",
                             "things": [
                               {
                                 "kind": "unit",
@@ -1044,7 +1056,6 @@ export const questStory: QuestStoryAnswer = {
                             ],
                             "names": [ ],
                             "more": 2,
-                            "gain": false,
                             "does": [ ],
                             "opens": [ ]
                           }

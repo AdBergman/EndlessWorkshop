@@ -14,7 +14,7 @@ import type { Ref } from "@/game/types";
 import { Toolbar } from "@/parts/Toolbar";
 import { storyAddress, type StoryState } from "./addresses";
 import { ChapterMark } from "./ChapterMark";
-import { flatSteps, headsOf, type ChapterHead } from "./chapters";
+import { flatSteps, headsOf, withRoads, type ChapterHead } from "./chapters";
 import { GroupFolds } from "./GroupFolds";
 import { KeptFold } from "./KeptFold";
 import { StoryChoice } from "./StoryChoice";
@@ -153,7 +153,7 @@ const OutsideStories = ({ faction }: { faction: Ref }) => <GroupFolds quests={us
 /** The roads that only those see who fail. They are apart, because nobody chooses them. */
 function AfterFailure({ story }: { story: QuestStoryAnswer }) {
   const { afterFailure } = story;
-  const count = afterFailure.reduce((sum, road) => sum + road.steps.length, 0);
+  const count = afterFailure.flatMap(({ steps }) => withRoads(steps)).length;
   return (
     <KeptFold
       id="after a failure"
