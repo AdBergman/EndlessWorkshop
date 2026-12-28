@@ -61,12 +61,12 @@ describe("the skills of one class of one faction", () => {
   it("say when and how far they are used, and what they do", async () => {
     await openAt(tree);
     expect(wordsOf(card("Lantern Swing"))).toBe(
-      "Lantern SwingActive once in a battle · around the Hero, up to 1 tile away" +
+      "Lantern SwingActive once in a battle; around the Hero, up to 1 tile away" +
         "When swinging:Gives Flames to everybody near: 2 per Patience + 1 per WitWorks once per Night" +
         "Wide Swing takes its place at level 4",
     );
     expect(wordsOf(card("Wide Swing"))).toBe(
-      "Wide SwingActive twice in a battle · as far as its own attack · hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
+      "Wide SwingActive twice in a battle; as far as its own attack; hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
     );
   });
 

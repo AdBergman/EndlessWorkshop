@@ -1,3 +1,4 @@
+import { use } from "react";
 import { Link } from "react-router-dom";
 import { activeInWords } from "@/game/activeWords";
 import type { ThingAnswer } from "@/game/codexTypes";
@@ -13,6 +14,7 @@ import { howItEnds } from "./ends";
 import { NamesByKind } from "./NamesByKind";
 import { WhatEnoughOfThemBring, WhatTheyNeed } from "./OfAPopulation";
 import { Part } from "./Part";
+import { RowAbove, useIsNamed } from "./rowAbove";
 import { SameName } from "./SameName";
 import { Together } from "./Together";
 import { WhoHasIt } from "./WhoHasIt";
@@ -20,12 +22,21 @@ import { originInWords, saysTheSame, whatBringsIt } from "./words";
 import styles from "./Entry.module.css";
 
 /** Everything about one thing, always in this order. A part without anything in it is not there. */
-export function Entry({ thing }: { thing: ThingAnswer }) {
-  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], lore, status, people } = thing;
+export const Entry = ({ thing }: { thing: ThingAnswer }) => (
+  <>
+    <Head thing={thing} />
+    <WhatItSays thing={thing} />
+    <WhatItDoes thing={thing} />
+    <WhatBelongsToIt thing={thing} />
+    <Lore thing={thing} />
+  </>
+);
+
+/** Who has it, what brings it and what it brings, and what takes it away. */
+export function WhatItDoes({ thing }: { thing: ThingAnswer }) {
+  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], status, people } = thing;
   return (
     <>
-      <Head thing={thing} />
-      <WhatItSays thing={thing} />
       {people && <WhatEnoughOfThemBring people={people} />}
       <WhoHasIt thing={thing} />
       <WhatBringsIt thing={thing} />
@@ -46,40 +57,53 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
           <Causes causes={takenAwayBy} status={status} how="from" />
         </Part>
       )}
-      <Together thing={thing} />
-      <NamedIn thing={thing} />
-      <SameName thing={thing} />
-      {lore && (
-        <p className={styles.lore}>
-          <GameText text={lore} />
-        </p>
-      )}
     </>
   );
 }
 
-function WhatItSays({ thing }: { thing: ThingAnswer }) {
+/** What else has to do with it. */
+export const WhatBelongsToIt = ({ thing }: { thing: ThingAnswer }) => (
+  <>
+    <Together thing={thing} />
+    <NamedIn thing={thing} />
+    <SameName thing={thing} />
+  </>
+);
+
+/** The tale of it. */
+export const Lore = ({ thing: { lore } }: { thing: ThingAnswer }) =>
+  lore && (
+    <p className={styles.lore}>
+      <GameText text={lore} />
+    </p>
+  );
+
+/** In a row only what that does not say: how it is used, what it counts with, and when it ends. */
+export function WhatItSays({ thing }: { thing: ThingAnswer }) {
   const { text, effects = [], never, active, whoHas, lore, notInTheStandardGame } = thing;
   const formulas = new Set(effects.flatMap(({ formula }) => formula ?? []));
   // A few have the same words twice, as a text and as lines.
   const isTwice = text && saysTheSame(text, effects);
   const isSilent = !text && effects.length === 0 && !never && !lore && !notInTheStandardGame;
+  const row = use(RowAbove);
+  const lines = row?.saysLines ? [] : effects;
+  const inVain = row?.saysNever ? undefined : never;
   const user = whoHas?.some(({ kind }) => kind === "unit") ? "Unit" : "Hero";
   return (
-    <div className={styles.says}>
+    <div className={row ? styles.saysMore : styles.says}>
       {active && <p className={styles.use}>{sentence(activeInWords(active, user))}</p>}
-      {text && !isTwice && (
+      {!row?.saysLines && text && !isTwice && (
         <p>
           <GameText text={text} />
         </p>
       )}
-      {(effects.length > 0 || never) && <EffectLines effects={effects} never={never} />}
+      {(lines.length > 0 || inVain) && <EffectLines effects={lines} never={inVain} />}
       {[...formulas].map((formula) => (
         <small key={formula} className={styles.formula}>
           The game counts: {formula}
         </small>
       ))}
-      {isSilent && <SaysNothing onlyADraft={thing.onlyADraft} />}
+      {!row?.saysLines && isSilent && <SaysNothing onlyADraft={thing.onlyADraft} />}
       {notInTheStandardGame && <p>The standard game leaves this way to win out: no player can win by it there.</p>}
       {thing.people && <WhatTheyNeed people={thing.people} />}
       <HowItEnds thing={thing} />
@@ -109,7 +133,10 @@ function HowItEnds({ thing }: { thing: ThingAnswer }) {
 function WhatBringsIt({ thing }: { thing: ThingAnswer }) {
   const { ref, broughtBy = [], status, origin } = thing;
   const title = whatBringsIt(ref.kind);
+  const isNamed = useIsNamed();
   if (broughtBy.length > 0) {
+    // The row has the names, and nothing more is known about how.
+    if (broughtBy.every((cause) => Object.keys(cause).length === 1) && isNamed(broughtBy.map(({ by }) => by))) return null;
     return (
       <Part title={title} count={broughtBy.length}>
         <Causes causes={broughtBy} status={status} />
@@ -134,7 +161,7 @@ function NamedIn({ thing: { ref, namedIn = [] } }: { thing: ThingAnswer }) {
       <NamesByKind things={namedIn.map((ref) => ({ ref }))} most={8} />
       {helps && (
         <p className={styles.more}>
-          <Link to={`/cities?helps=${helps}`}>What helps with {ref.name}, in Cities ›</Link>
+          <Link to={`/cities?helps=${helps}`}>What helps with {ref.name}, in Cities</Link>
         </p>
       )}
     </Part>

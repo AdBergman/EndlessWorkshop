@@ -52,6 +52,7 @@ public final class QuestSearch {
                 case WHOLE_NAME, START_OF_NAME, WORDS_IN_NAME, INSIDE_NAME -> Spot.of(Part.NAME);
                 case KIND_OR_FACTION -> Spot.of(Part.FACTION);
                 case SIDE_BY_SIDE_IN_A_LINE, WORDS_IN_A_LINE -> spots.get(entry.lines().indexOf(match.line().orElseThrow()));
+                case KEY -> throw new IllegalStateException("A question looks in names and words, never in keys");
             }));
         }
     }

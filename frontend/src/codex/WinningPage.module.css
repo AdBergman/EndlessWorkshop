@@ -1,10 +1,8 @@
 .content {
-  /* What was jumped to stands below the header. */
+  /* What was jumped to does not stick to the edge of the window. */
   --place-top: 14px;
 
-  padding: 0 var(--pad) 60px;
-  font-size: var(--note-size);
-  line-height: 1.45;
+  padding-bottom: 60px;
 }
 
 .content :is([id^="path-"], [id^="condition-"], [id^="deed-"], [id^="difficulty-"], [id^="speed-"], h2) {
@@ -20,51 +18,56 @@
   color: var(--orange);
 }
 
-/* Links in the texts of the game. */
-.content section a {
-  border-bottom: 1px solid var(--rule);
-  color: inherit;
-}
-
-.content section a:hover {
-  border-color: var(--orange);
-  color: var(--orange);
-}
-
 .content small {
   display: block;
-  font-size: var(--note-size);
 }
 
-.jumps {
+.beside {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.jumps ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
-  padding-top: 12px;
-  font-size: var(--text-size);
+  gap: 0 18px;
+  list-style: none;
+}
+
+.jumps small {
+  display: inline;
+}
+
+.jumps a {
+  display: block;
+  padding: 8px 0;
+  text-decoration: underline 1px color-mix(in srgb, var(--orange) 65%, transparent);
 }
 
 .heading {
-  margin: 28px 0 12px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--rule);
-  font-size: var(--part-size);
+  margin: 44px 0 12px;
+}
+
+.content > section:first-of-type > .heading {
+  margin-top: 6px;
 }
 
 .heading span {
   margin-left: 3px;
-  font: 400 var(--note-size) system-ui, sans-serif;
+  font: 400 var(--text-size) var(--sans);
 }
 
 .notes {
-  max-width: 900px;
-  margin-top: 10px;
-  color: var(--ink);
+  max-width: 680px;
+  margin-top: 14px;
+}
+
+.notes > * + * {
+  margin-top: 6px;
 }
 
 .notes summary {
-  padding: 4px 0;
-  color: var(--orange);
   cursor: pointer;
 }
 
@@ -86,17 +89,7 @@
     scroll-margin-top: 48px;
   }
 
-  .jumps {
-    gap: 0 14px;
-    font-size: var(--note-size);
-  }
-
-  .jumps a {
-    padding: 6px 0;
-  }
-
   .heading {
-    margin-top: 24px;
-    font-size: var(--part-size);
+    margin-top: 34px;
   }
 }

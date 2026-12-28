@@ -33,7 +33,12 @@ interface FilteredProps {
   /** With how much is left: "24 of 212 units". */
   title: string;
   tabs?: { label: string; tabs: Tab[] };
-  filters: Filter[];
+  /** The other lists of a section, where they are the way about: at the left under the filters, and open at first. */
+  nav?: { name: string; content: ReactNode };
+  /** What has to be seen without opening anything, beside the title. */
+  inLine?: ReactNode;
+  /** Without any of these there is no button for them. */
+  filters?: Filter[];
   /** The box for a search in this list, before the choices. */
   search?: ReactNode;
   /** What asks for something else than a choice, after them. */
@@ -42,21 +47,26 @@ interface FilteredProps {
   others?: { name: string; words?: string | false }[];
   /** For a page where a filter changes more than itself. */
   onChange?: (changes: AddressChanges) => void;
-  onReset: () => void;
+  onReset?: () => void;
   /** What belongs to the whole list, at the right end of the line. */
   whole?: ReactNode;
   children: ReactNode;
 }
 
 /** A list with its title line and its filters. These stand at the left, over the page in a small window, and are closed at first. */
-export function Filtered({ title, tabs, filters, search, more, others = [], onChange, onReset, whole, children }: FilteredProps) {
+export function Filtered(props: FilteredProps) {
+  const { title, tabs, nav, inLine, filters = [], search, more, others = [], onChange, onReset, whole, children } = props;
   const { params, adjust } = useAddress();
   const change = onChange ?? adjust;
   const isSmall = useMedia("(max-width: 1000px)");
   // Whoever works with them open finds them open. Over the page they would hide it.
   const [isKeptOpen, keepOpen] = useKept("filtersOpen", isTrue);
-  const [isOver, setOver] = useState(false);
-  const isOpen = isSmall ? isOver : isKeptOpen;
+  const [isNavClosed, closeNav] = useKept("navClosed", isTrue);
+  /** What lies over the page. */
+  const [over, setOver] = useState<"filters" | "nav">();
+  const hasFilters = filters.length > 0 || !!search || !!more;
+  const isOpen = hasFilters && (isSmall ? over === "filters" : isKeptOpen);
+  const isNavOpen = !!nav && (isSmall ? over === "nav" : !isNavClosed);
 
   const chosen = filters.map(({ name, options, isInTitle }) => {
     const option = options.find(({ value }) => value === params.get(name));
@@ -70,16 +80,23 @@ export function Filtered({ title, tabs, filters, search, more, others = [], onCh
         <Choices key={filter.name} {...filter} chosen={params.get(filter.name)} onChoose={(value) => change({ [filter.name]: value })} />
       ))}
       {more}
-      {on.length > 0 && (
+      {on.length > 0 && onReset && (
         <button className="link" onClick={() => thenToCount(onReset)}>
           Take all filters off
         </button>
       )}
     </>
   );
+  const isBeside = (isOpen || isNavOpen) && !isSmall;
+  const filterPlace = isOpen && !isSmall && (
+    <aside id="filters" aria-label="Filters" className={styles.filters}>
+      {all}
+    </aside>
+  );
   return (
     <>
       <TitleLine title={title} isCount tabs={tabs}>
+        {inLine}
         {on.length > 0 && (
           <ul aria-label="Filters that are on" className={styles.on}>
             {on.map(({ name, words }) => (
@@ -91,20 +108,31 @@ export function Filtered({ title, tabs, filters, search, more, others = [], onCh
             ))}
           </ul>
         )}
-        <button aria-expanded={isOpen} aria-controls="filters" onClick={() => (isSmall ? setOver(true) : keepOpen(() => !isOpen))}>
-          Filters {on.length > 0 && <b className={styles.amount}>{on.length}</b>}
-        </button>
+        {nav && (
+          <button aria-expanded={isNavOpen} aria-controls="nav" onClick={() => (isSmall ? setOver("nav") : closeNav(() => isNavOpen))}>
+            {nav.name}
+          </button>
+        )}
+        {hasFilters && (
+          <button aria-expanded={isOpen} aria-controls="filters" onClick={() => (isSmall ? setOver("filters") : keepOpen(() => !isOpen))}>
+            Filters {on.length > 0 && <b className={styles.amount}>{on.length}</b>}
+          </button>
+        )}
         {whole && <div className={styles.whole}>{whole}</div>}
       </TitleLine>
       <div className={styles.board}>
-        {isOpen && !isSmall && (
-          <aside id="filters" aria-label="Filters" className={styles.filters}>
-            {all}
-          </aside>
+        {/* Both go by together. */}
+        {nav && isBeside ? (
+          <div className={styles.side}>
+            {filterPlace}
+            {isNavOpen && <div id="nav">{nav.content}</div>}
+          </div>
+        ) : (
+          filterPlace
         )}
-        {isOver && isSmall && (
-          <OverThePage title={title} onClose={() => setOver(false)}>
-            {all}
+        {isSmall && over && (
+          <OverThePage key={over} id={over} name={over === "nav" ? nav!.name : "Filters"} title={title} onClose={() => setOver(undefined)}>
+            {over === "nav" ? nav!.content : all}
           </OverThePage>
         )}
         <div className={styles.list}>{children}</div>
@@ -144,22 +172,38 @@ function Choices({ title, note, options, count, chosen, onChoose }: ChoicesProps
   );
 }
 
-function OverThePage({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+interface OverThePageProps {
+  id: "filters" | "nav";
+  name: string;
+  /** Of the list under it. */
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+function OverThePage({ id, name, title, onClose, children }: OverThePageProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
   const close = () => dialog.current?.close();
   return (
-    <dialog ref={dialog} id="filters" aria-label="Filters" className={`${styles.filters} ${styles.over}`} closedby="any" onClose={onClose}>
+    <dialog ref={dialog} id={id} aria-label={name} className={`${styles.filters} ${styles.over}`} closedby="any" onClose={onClose}>
       <div className={styles.head}>
-        <h2>Filters</h2>
+        <h2>{name}</h2>
         <button onClick={close}>Close</button>
       </div>
-      {children}
-      <button className={styles.show} onClick={close}>
-        Show {title}
-      </button>
+      {id === "nav" ? (
+        // Whoever follows a link in it has found the way.
+        <div onClick={({ target }) => (target as Element).closest("a") && close()}>{children}</div>
+      ) : (
+        <>
+          {children}
+          <button className={styles.show} onClick={close}>
+            Show {title}
+          </button>
+        </>
+      )}
     </dialog>
   );
 }

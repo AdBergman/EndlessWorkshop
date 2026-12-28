@@ -1,89 +1,169 @@
 import { useDeferredValue, useMemo, useRef } from "react";
-import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
-import { Answer, Loading } from "@/game/Answer";
-import type { EffectsAnswer } from "@/game/codexTypes";
-import { useAnswer } from "@/game/load";
+import type { EffectRow, EffectsAnswer } from "@/game/codexTypes";
+import { allOfKind, oneOf } from "@/game/kinds";
+import { useExtraOrFailure } from "@/game/load";
 import { NothingFound } from "@/game/NothingFound";
-import { TitleLine } from "@/parts/TitleLine";
+import { SearchNotes } from "@/game/SearchNotes";
+import { WithoutRow } from "@/game/WithoutRow";
+import { DataTable } from "@/parts/DataTable";
+import type { Filter } from "@/parts/Filtered";
+import { Opened } from "@/parts/Opened";
+import { Switch } from "@/parts/Switch";
+import { TakeAlong } from "@/parts/TakeAlong";
+import { SearchBox } from "@/parts/Toolbar";
 import { useMarks } from "@/parts/useMarks";
-import { intoNames, walkNames } from "@/parts/walkNames";
-import { codexTabs } from "../codexTabs";
+import { useOpened } from "@/parts/useOpened";
+import { CodexFrame } from "../CodexFrame";
+import { EntryInRow } from "../entry/EntryInRow";
 import { groupNames } from "../lists";
-import { EffectFilterLine } from "./EffectFilterLine";
-import { filtersOf, found, inGroups } from "./effectList";
+import { Waiting } from "../Waiting";
+import { effectColumns } from "./effectColumns";
+import { doing, filtersOf, found, inGroups, noEffectFilters, owners, passes } from "./effectList";
 import { Icons } from "./Icons";
-import { Rows } from "./Rows";
 import { useOpenGroups } from "./useOpenGroups";
 import styles from "./EffectsPage.module.css";
 
+const path = "/effects";
+const nothingYet: EffectRow[] = [];
+
 /** All abilities and statuses in one list, because a player who sees an icon cannot know which of the two it is. */
 export default function EffectsPage() {
+  const { params, adjust, go } = useAddress();
+  const answer = useExtraOrFailure<EffectsAnswer>(path).answer;
+  const rows = answer?.effects ?? nothingYet;
+  // Letters come first, and then the many rows.
+  const query = useDeferredValue(params.toString());
+  const filters = useMemo(() => filtersOf(new URLSearchParams(query)), [query]);
+  const result = useMemo(() => found(rows, filters), [rows, filters]);
+  const groups = useMemo(() => inGroups(result.found), [result]);
+  const { isOpen, toggle } = useOpenGroups(filters, groups[0]?.group);
+  const opened = useOpened(answer && rows);
+  const { shown, gone } = opened;
+  const place = useRef<HTMLDivElement>(null);
+  useMarks(place, filters.question);
+
+  const { question, kind } = filters;
+  const title = kind ? allOfKind(kind) : "Abilities and statuses";
+  const all = kind ? rows.filter((row) => row.ref.kind === kind).length : rows.length;
+  const placeName = question ? `“${question}”` : title;
+  const areIcons = params.get("show") === "icons";
+  const isAnyFilterOn = !!filters.does || !!filters.who || filters.isNegative || !!kind;
+  const empty = answer ? (
+    <NothingFound
+      one={kind ? oneOf(kind).toLowerCase() : "ability or status"}
+      question={question}
+      onWithoutFilters={isAnyFilterOn && (result.more > 0 || !question) ? () => adjust(noEffectFilters) : undefined}
+    />
+  ) : (
+    <Waiting path={path} of="abilities and statuses" />
+  );
+  const headings = groups.map(({ group, rows }) => ({
+    group,
+    rows,
+    heading: (
+      <button className={styles.fold} aria-expanded={isOpen(group)} onClick={() => toggle(group)}>
+        {groupNames[group]} <small>{rows.length}</small>
+      </button>
+    ),
+  }));
+  const isInTable = !!shown && result.found.includes(shown) && isOpen(shown.group);
   return (
     <main className="page">
       <PageSeo {...viewSeo.effects} isThere={false} />
-      <TitleLine title="Abilities and statuses" tabs={codexTabs("Abilities and statuses")} />
-      <Answer of="abilities and statuses">
-        <Effects />
-      </Answer>
+      {answer && <PageIsThere />}
+      <PlaceName value={placeName}>
+        <CodexFrame
+          title={title}
+          nav={{ here: kind && title }}
+          box={
+            <SearchBox
+              label="Search abilities and statuses"
+              example="Names and what they do: against Flying"
+              value={params.get("q") ?? ""}
+              onChange={(q) => adjust({ q })}
+            />
+          }
+          count={answer && (result.found.length < all ? `${result.found.length} of ${all}` : `${all}`)}
+          filters={effectFilters(rows, params)}
+          onReset={() => adjust(noEffectFilters)}
+          whole={
+            <>
+              <Switch isOn={areIcons} onToggle={() => adjust({ show: areIcons ? null : "icons", open: null })}>
+                Only icons
+              </Switch>
+              {!areIcons && <TakeAlong name="abilities-and-statuses" table={title} />}
+            </>
+          }
+        >
+          {answer && (
+            <SearchNotes
+              result={result}
+              inside="with these filters"
+              all="abilities and statuses"
+              onShowMore={() => go({ ...noEffectFilters, q: params.get("q") })}
+            />
+          )}
+          <div ref={place} className={styles.list}>
+            {areIcons && groups.length > 0 ? (
+              headings.map(({ group, heading, rows }) => (
+                <section key={group}>
+                  <h2>{heading}</h2>
+                  {isOpen(group) && <Icons rows={rows} />}
+                </section>
+              ))
+            ) : (
+              <DataTable
+                label={title}
+                columns={effectColumns((row) => opened.open(row.ref.key))}
+                rows={result.found}
+                groups={headings.map(({ group, heading, rows }) => ({ id: group, heading, rows: isOpen(group) ? rows : nothingYet }))}
+                rowKey={({ ref }) => ref.key}
+                hasKeys
+                openKey={shown?.ref.key}
+                opened={
+                  <Opened kind={shown ? oneOf(shown.ref.kind) : "Entry"} opened={opened} inPlaces={2}>
+                    {shown && (
+                      <EntryInRow
+                        key={shown.ref.key}
+                        thing={shown.ref}
+                        list={placeName}
+                        above={isInTable ? { names: [], saysLines: true, saysNever: true } : undefined}
+                      />
+                    )}
+                    {gone && <WithoutRow key={gone} thing={gone} />}
+                  </Opened>
+                }
+                empty={empty}
+              />
+            )}
+          </div>
+        </CodexFrame>
+      </PlaceName>
     </main>
   );
 }
 
-function Effects() {
-  const { params, adjust } = useAddress();
-  const rows = useAnswer<EffectsAnswer>("/effects")?.effects;
-  usePlaceOfAddress(!!rows);
-  // Letters come first, and then the many rows.
-  const query = useDeferredValue(params.toString());
-  const filters = useMemo(() => filtersOf(new URLSearchParams(query)), [query]);
-  const result = useMemo(() => rows && found(rows, filters), [rows, filters]);
-  const groups = useMemo(() => inGroups(result?.found ?? []), [result]);
-  const { isOpen, toggle } = useOpenGroups(filters, groups[0]?.group);
-  const place = useRef<HTMLDivElement>(null);
-  useMarks(place, filters.question);
-  if (!rows || !result) return <Loading of="abilities and statuses" />;
-
-  const areIcons = params.get("show") === "icons";
-  const Group = areIcons ? Icons : Rows;
-  const withoutFilters = { kind: null, does: null, who: null, negative: null };
-  return (
-    <div className={styles.content} onKeyDown={intoNames}>
-      <PageIsThere />
-      <EffectFilterLine result={result} all={rows.length} />
-      <div ref={place} onKeyDown={walkNames}>
-        {!areIcons && groups.length > 0 && (
-          <div className={styles.titles}>
-            <span>Name</span>
-            <span>What it does</span>
-            <span>Who has or brings it</span>
-          </div>
-        )}
-        {groups.map(({ group, rows }) => (
-          <section key={group} className={styles.group}>
-            <h2>
-              <button aria-expanded={isOpen(group)} onClick={() => toggle(group)}>
-                {groupNames[group]} <small>{rows.length}</small>
-              </button>
-            </h2>
-            {isOpen(group) && (
-              <PlaceName value={filters.question ? `“${filters.question}”` : "Abilities and statuses"}>
-                <Group rows={rows} />
-              </PlaceName>
-            )}
-          </section>
-        ))}
-        {groups.length === 0 && (
-          <NothingFound
-            one="ability or status"
-            question={filters.question}
-            onWithoutFilters={result.more > 0 || !filters.question ? () => adjust(withoutFilters) : undefined}
-          />
-        )}
-      </div>
-    </div>
-  );
+function effectFilters(rows: EffectRow[], params: URLSearchParams): Filter[] {
+  const { kind } = filtersOf(params);
+  const filter = (name: keyof typeof passes, title: string, options: Filter["options"], more?: Partial<Filter>): Filter => {
+    let others: EffectRow[] | undefined;
+    const count = (value: string) => {
+      const without = new URLSearchParams(params);
+      without.delete(name);
+      others ??= found(rows, filtersOf(without)).found;
+      return others.filter((row) => passes[name](row, value)).length;
+    };
+    return { name, title, options, count, ...more };
+  };
+  return [
+    filter("kind", "Kind", (["ability", "status"] as const).map((value) => ({ value, name: allOfKind(value) })), { isInTitle: true }),
+    // The file has these words only for abilities, and calls only statuses bad.
+    ...(kind === "status" ? [] : [filter("does", "What an ability does", Object.entries(doing).map(([value, name]) => ({ value, name })))]),
+    filter("who", "Who has or brings it", owners.map((value) => ({ value, name: allOfKind(value) }))),
+    ...(kind === "ability" ? [] : [filter("negative", "Good or bad", [{ value: "1", name: "Only negative" }])]),
+  ];
 }

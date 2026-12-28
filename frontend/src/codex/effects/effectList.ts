@@ -58,12 +58,22 @@ export function linesOf({ effects, text }: EffectRow): EffectLine[] {
   return effects ?? (text ? [{ text }] : []);
 }
 
+/** What passes a filter, under its name in the address. */
+export const passes = {
+  kind: ({ ref }: EffectRow, kind: string) => ref.kind === kind,
+  does: (row: EffectRow, does: string) => !!row.does?.includes(does as Does),
+  who: (row: EffectRow, who: string) => !!row.who?.[who as Kind],
+  negative: (row: EffectRow, _: string) => !!row.negative,
+};
+
+export const noEffectFilters: Record<keyof typeof passes, null> = { kind: null, does: null, who: null, negative: null };
+
 export function found(rows: EffectRow[], { question, kind, does, who, isNegative }: EffectFilters): SearchResult<EffectRow> {
   const isInside = (row: EffectRow) =>
-    (!kind || row.ref.kind === kind) &&
-    (!does || !!row.does?.includes(does)) &&
-    (!who || !!row.who?.[who]) &&
-    (!isNegative || !!row.negative);
+    (!kind || passes.kind(row, kind)) &&
+    (!does || passes.does(row, does)) &&
+    (!who || passes.who(row, who)) &&
+    (!isNegative || passes.negative(row, "1"));
   return search(question, rows, isInside, (row) => ({
     name: row.ref.name,
     names: [row.ref.name],
@@ -89,10 +99,13 @@ export function howLong({ turns, lasts, endsEarlier }: EffectRow): string | unde
 }
 
 /** "16 Units", "4 Abilities", the most first. Its entry says why nobody is known. */
-export function whoInWords({ who = {}, group, setByTheGame }: EffectRow): { count?: number; words: string }[] {
+export function whoInWords({ who = {}, group, setByTheGame }: EffectRow): string[] {
   const counts = Object.entries(who).sort(([, a], [, b]) => b - a);
-  const known = counts.map(([kind, count]) => ({ count, words: count === 1 ? oneOf(kind as Kind) : allOfKind(kind as Kind) }));
-  if (setByTheGame) return [...known, { words: "The game itself" }];
+  const known = counts.map(([kind, count]) => `${count} ${count === 1 ? oneOf(kind as Kind) : allOfKind(kind as Kind)}`);
+  if (setByTheGame) return [...known, "The game itself"];
   if (known.length > 0) return known;
-  return [{ words: group === "ruleOfBattle" ? "Every Unit" : "Not known" }];
+  return [group === "ruleOfBattle" ? "Every Unit" : "Not known"];
 }
+
+/** Whether it is bad, and how long it stays. */
+export const underName = (row: EffectRow) => [row.negative && "Negative", howLong(row)].filter(Boolean).join(", ");

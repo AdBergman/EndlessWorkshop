@@ -109,6 +109,7 @@ class AnswerFormat implements WebMvcConfigurer {
 
     private interface OnlyWhenTrue {
         @JsonInclude(Include.NON_DEFAULT) boolean bold();
+        @JsonInclude(Include.NON_DEFAULT) boolean byKey();
         @JsonInclude(Include.NON_DEFAULT) boolean italic();
         @JsonInclude(Include.NON_DEFAULT) boolean under();
         @JsonInclude(Include.NON_DEFAULT) boolean notInTooltip();

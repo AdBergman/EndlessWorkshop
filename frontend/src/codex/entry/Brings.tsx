@@ -6,6 +6,7 @@ import type { Kind, Ref } from "@/game/types";
 import { SaysNothing } from "../SaysNothing";
 import { NamesByKind, NamesInLine } from "./NamesByKind";
 import { Part } from "./Part";
+import { useIsNamed } from "./rowAbove";
 import { howItComes, whatItBrings, whomItReaches } from "./words";
 import styles from "./rows.module.css";
 
@@ -17,7 +18,9 @@ const seats: Partial<Record<Kind, string>> = { councilorEffect: "As a councilor"
 
 /** What comes with a thing. */
 export function Brings({ thing: { ref, brings = [] } }: { thing: ThingAnswer }) {
-  const own = brings.filter(({ onlySpread }) => !onlySpread);
+  const isNamed = useIsNamed();
+  const all = brings.filter(({ onlySpread }) => !onlySpread);
+  const own = all.every((one) => Object.keys(one).length === 1) && isNamed(all.map(({ ref }) => ref)) ? [] : all;
   const spread = brings.filter(({ onlySpread }) => onlySpread);
   const rows = own.filter(({ ref }) => withLines.includes(ref.kind));
   const names = own.filter(({ ref }) => !withLines.includes(ref.kind));

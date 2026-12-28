@@ -1,13 +1,13 @@
 import type { Active } from "./types";
 
-/** "once in a battle · up to 3 tiles away · hits 7 tiles". `who` uses it. */
+/** "once in a battle; up to 3 tiles away; hits 7 tiles". `who` uses it. */
 export function activeInWords({ use, range, around, tiles }: Active, who: "Hero" | "Unit" = "Hero"): string {
   const isAroundIt = range === 0 && around;
   return [
     `${use.charAt(0).toLowerCase()}${use.slice(1)}`,
     isAroundIt ? `around the ${who}, up to 1 tile away` : rangeInWords(range, who),
     ...(isAroundIt || tiles === 1 ? [] : [tiles === null ? "how many tiles it hits is not known" : `hits ${tiles} tiles`]),
-  ].join(" · ");
+  ].join("; ");
 }
 
 function rangeInWords(range: number | undefined, who: string): string {

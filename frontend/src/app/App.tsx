@@ -1,11 +1,11 @@
-import { lazy, useEffect, type ReactNode } from "react";
+import { lazy, useEffect, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
 import type { Kind } from "@/game/types";
-import { addressOf, contentsAddress } from "./addresses";
+import { addressOf, contentsAddress, entryAddress } from "./addresses";
 import { pages } from "./pages";
 import { firstSection, openingOf } from "./sections";
 import { Arrival, Shell } from "./Shell";
@@ -18,7 +18,7 @@ const UnitsPage = lazy(pages.units);
 const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
 const CitiesPage = lazy(pages.cities);
-const CodexPage = lazy(pages.codex);
+const OldCodexPage = lazy(pages.oldCodex);
 const WinningPage = lazy(pages.winning);
 const WordsPage = lazy(pages.words);
 const EffectsPage = lazy(pages.effects);
@@ -83,8 +83,13 @@ function GameReport() {
   return isOld ? page(<OldSummaryPage />, "summary", { part: "old" }) : page(<ReportPage />, "summary");
 }
 
-/** What the Codex had, and the list that has it now. */
+/** What the old Codex had, and the list that has it now. */
 const listsOfToday = new Map([
+  ["abilities", "/codex?view=effects&kind=ability"],
+  ["actions", contentsAddress({ kind: "action" })],
+  ["counciloreffects", contentsAddress({ kind: "councilorEffect" })],
+  ["councilors", contentsAddress({ kind: "notable" })],
+  ["deeds", "/codex?view=winning#deeds"],
   ["diplomatictreaties", "/factions?view=treaties"],
   ["districts", "/cities?view=districts"],
   ["equipment", "/heroes?view=equipment"],
@@ -93,8 +98,17 @@ const listsOfToday = new Map([
   ["heroes", "/heroes"],
   ["improvements", "/cities"],
   ["minorfactions", "/factions?view=minor"],
+  ["naturalwonders", contentsAddress({ kind: "pointOfInterest" })],
+  ["partnereffects", contentsAddress({ kind: "partnerEffect" })],
+  ["populations", contentsAddress({ kind: "population" })],
   ["quests", "/quests"],
   ["resources", "/cities?view=resources"],
+  ["statuses", "/codex?view=effects&kind=status"],
+  ["tech", "/tech"],
+  ["traits", contentsAddress({ kind: "trait" })],
+  ["units", "/units"],
+  ["victoryconditions", "/codex?view=winning"],
+  ["victorypaths", "/codex?view=winning"],
 ]);
 
 /** Each of these has a page, not a row in a list. */
@@ -104,25 +118,31 @@ const kindsWithPages = new Map<string, Kind>([
   ["quests", "quest"],
 ]);
 
-/**
- * Five parts of the new Codex are there already, beside the old page, which keeps all its addresses. Links of the site to what is no
- * longer in it lead to where it is today; those from outside are answered by the server, which knows more old keys.
- */
+/** Where an address of the old Codex leads. The server answers those from outside, because it knows more old keys. */
+function ofToday(category: string, entry: string | null): string {
+  const list = listsOfToday.get(category) ?? contentsAddress();
+  if (!entry) return list;
+  const kind = kindsWithPages.get(category);
+  if (kind) return addressOf({ kind, key: entry, name: entry });
+  return list.startsWith("/codex") ? entryAddress({ key: entry }) : changed(list, { open: entry });
+}
+
+/** The parts of the Codex. Until the owner has seen both, the old page is still there at "/codex?old=1", and no link leads to it. */
 function Codex() {
   const params = new URLSearchParams(useLocation().search);
-  const view = params.get("view");
-  if (view === "contents") return page(<ContentsPage />, "codex", { part: "contents", writesItsHead: true });
+  const [view, entry, category = ""] = [params.get("view"), params.get("entry"), params.get("category")?.toLowerCase()];
+  // The links in the old page do not say that they are of the old page.
+  const [wasOld, setOld] = useState(false);
+  const isOld = params.get("old") === "1" || (wasOld && !view && !!(category || entry));
+  if (isOld !== wasOld) setOld(isOld);
+
+  if (isOld) return page(<OldCodexPage />, "codex");
   if (view === "words") return page(<WordsPage />, "codex", { part: "words", writesItsHead: true });
   if (view === "effects") return page(<EffectsPage />, "codex", { part: "effects", writesItsHead: true });
   if (view === "winning") return page(<WinningPage />, "codex", { part: "winning", writesItsHead: true });
-  if (view === "entry" && params.get("entry")) return page(<EntryPage />, "codex", { part: "entry", writesItsHead: true });
-  const category = params.get("category")?.toLowerCase() ?? "";
-  const list = listsOfToday.get(category);
-  if (!list) return page(<CodexPage />, "codex");
-  const entry = params.get("entry");
-  const kind = kindsWithPages.get(category);
-  const itsPage = kind && entry ? addressOf({ kind, key: entry, name: entry }) : undefined;
-  return <Navigate to={itsPage ?? changed(list, { open: entry })} replace />;
+  if (view === "entry" && entry) return page(<EntryPage />, "codex", { part: "entry", writesItsHead: true });
+  if (category || entry) return <Navigate to={ofToday(category, entry)} replace />;
+  return page(<ContentsPage />, "codex", { part: "contents", writesItsHead: true });
 }
 
 /**

@@ -3,6 +3,7 @@ import type { CouncilPeople, RandomNotables, ThingAnswer } from "@/game/codexTyp
 import { ThingLink } from "@/game/ThingLink";
 import { NamesByKind } from "./NamesByKind";
 import { Part } from "./Part";
+import { useIsNamed } from "./rowAbove";
 import { originInWords } from "./words";
 import styles from "./Entry.module.css";
 
@@ -10,7 +11,9 @@ export function WhoHasIt({ thing }: { thing: ThingAnswer }) {
   const { ref, faction, whoHas = [], broughtBy = [], points, origin, ruleOfBattle, council } = thing;
   // The head names its faction, and what gives it stands in the next part.
   const said = [faction?.key, ...broughtBy.map(({ by }) => by.key)];
-  const others = whoHas.filter(({ key }) => !said.includes(key));
+  const isNamed = useIsNamed();
+  const left = whoHas.filter(({ key }) => !said.includes(key));
+  const others = isNamed(left) ? [] : left;
   const isUnknown = origin && (ref.kind === "ability" || ref.kind === "trait");
   if (others.length === 0 && points === undefined && !ruleOfBattle && !isUnknown && !council) return null;
   return (

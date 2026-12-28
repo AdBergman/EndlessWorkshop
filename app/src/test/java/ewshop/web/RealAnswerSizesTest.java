@@ -40,7 +40,8 @@ class RealAnswerSizesTest {
                 .filter(address -> address.startsWith("/api/game/") && !address.contains("{")).sorted().toList();
 
         assertThat(lists).contains("/api/game/units", "/api/game/effects");
-        weigh(lists.stream(), MOST_KB_FOR_A_LIST);
+        // Of the kinds with a table in the Codex this is the longest.
+        weigh(Stream.concat(lists.stream(), Stream.of("/api/game/codex/rows?kind=trait")), MOST_KB_FOR_A_LIST);
     }
 
     @Test

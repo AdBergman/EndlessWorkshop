@@ -5,12 +5,14 @@ import type { StepToThing } from "@/app/whereFrom";
 import { Emblem } from "@/game/Emblem";
 import { SiteUpdated } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
+import { Icon } from "@/parts/Icon";
+import { Key } from "@/parts/Key";
 import { useMarks } from "@/parts/useMarks";
 import { allFound, nameOfPlace, type Found } from "./found";
 import { ask, fewestLetters, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
 
-/** The search over all sections. The keyboard stays in the box; the arrows choose a row of the list under it. */
+/** The search over all sections. The keyboard stays in the box; the first row is chosen from the start, and the arrows choose another. */
 export function SearchDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const [{ faction: mine }] = useMyGame();
@@ -26,7 +28,8 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const { answer, error, tryAgain } = useSearch(question);
   const isFirstOnItsWay = question.length >= fewestLetters && !answer;
   const { rows, all } = answer ? allFound(answer, mine) : { rows: [], all: 0 };
-  const chosen = rows.findIndex(({ key }) => key === chosenKey);
+  const byArrows = rows.findIndex(({ key }) => key === chosenKey);
+  const chosen = byArrows >= 0 ? byArrows : 0;
   useMarks(list, answer?.q ?? "");
   const rowId = (row: number) => `${listId}-${row}`;
 
@@ -64,12 +67,12 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const onKey = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
       if (error) tryAgain();
-      if (answer && chosen >= 0) open(rows[chosen], answer.q);
+      if (answer && byArrows >= 0) open(rows[byArrows], answer.q);
       else if (question.length >= fewestLetters) void openBest();
     } else if (event.key === "ArrowDown" && rows.length > 0) {
       choose(chosen + 1);
     } else if (event.key === "ArrowUp" && rows.length > 0) {
-      choose(chosen < 0 ? -1 : chosen - 1);
+      choose(chosen - 1);
     } else {
       return;
     }
@@ -81,7 +84,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
       <button className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}>
         ✕
       </button>
-      <h2>Search all sections</h2>
+      <h2 className="heard">Search all sections</h2>
       <input
         ref={box}
         className={styles.box}
@@ -90,7 +93,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
         aria-autocomplete="list"
         aria-expanded={rows.length > 0}
         aria-controls={rows.length > 0 ? listId : undefined}
-        aria-activedescendant={chosen >= 0 ? rowId(chosen) : undefined}
+        aria-activedescendant={rows.length > 0 ? rowId(chosen) : undefined}
         placeholder="A name, or what it does: dust upkeep"
         autoComplete="off"
         spellCheck={false}
@@ -116,7 +119,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
       {answer && all > rows.length && (
         <p className={styles.all}>
           <Link to={contentsAddress({ q: answer.q })} onClick={closeUnlessBeside}>
-            All {all} for “{answer.q}” in the Codex ›
+            All {all} for “{answer.q}” in the Codex
           </Link>
         </p>
       )}
@@ -138,9 +141,10 @@ interface RowProps {
 }
 
 function Row({ id, found, q, chosen, onOpen }: RowProps) {
-  const { name, address, kind, faction, place, line } = found;
+  const { key, name, address, kind, icon, faction, place, line, from, byKey } = found;
   return (
     <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={address} state={stepTo(found, q)} tabIndex={-1} onClick={onOpen}>
+      {icon && <Icon src={icon} />}
       <span className={styles.name}>
         <strong>{name}</strong>
         {faction && (
@@ -151,7 +155,13 @@ function Row({ id, found, q, chosen, onOpen }: RowProps) {
         )}
         {place && <small>{nameOfPlace(place)}</small>}
       </span>
+      {byKey && (
+        <code className={styles.line}>
+          <Key of={key} />
+        </code>
+      )}
       {line && <small className={styles.line}>{line}</small>}
+      {from && <small className={styles.line}>{from}</small>}
       <span className={styles.kind}>{kind}</span>
     </Link>
   );
@@ -168,7 +178,7 @@ function Searching() {
 }
 
 function Keys() {
-  return <span className={styles.keys}>↑ ↓ choose · Enter opens · Esc closes</span>;
+  return <span className={styles.keys}>The arrows choose, Enter opens, Esc closes.</span>;
 }
 
 function Failed({ error }: { error: unknown }) {

@@ -110,6 +110,16 @@ class OldCodexLinksTest {
                 .hasStatus(302).hasHeader("Location", "/cities?open=District_Hall&view=districts");
     }
 
+    /** What had only the old Codex has an entry in the new one, and a unit and a technology have their own pages. */
+    @ParameterizedTest
+    @CsvSource({
+            "/codex?category=abilities&entry=Ability_Hunter, /codex?view=entry&entry=Ability_Hunter",
+            "/codex?entry=Ability_Hunter,                    /codex?view=entry&entry=Ability_Hunter",
+            "/codex?category=units&entry=Unit_Heron,         /units?open=Unit_Heron"})
+    void anOldLinkToAnyOtherThingOpensItsPage(String old, String today) {
+        assertThat(site.get().uri(URI.create(old))).hasStatus(302).hasHeader("Location", today);
+    }
+
     /** By the key of the common District, by what a hand has found, and by the name in our list. */
     @ParameterizedTest
     @CsvSource({
@@ -127,13 +137,13 @@ class OldCodexLinksTest {
             "EmpireActionTypeLantern_Glow01,   Lantern%20Glow01", "Faction_Gone, Faction%20Gone", "Nothing, Nothing"})
     void theNameOfWhatIsGoneStandsInTheBoxOfTheSearch(String old, String name) {
         assertThat(site.get().uri(URI.create("/codex?category=actions&entry=" + old)))
-                .hasStatus(302).hasHeader("Location", "/codex?view=contents&q=" + name);
+                .hasStatus(302).hasHeader("Location", "/codex?q=" + name);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "/codex", "/codex/", "/codex?category=districts", "/codex?category=abilities&entry=Ability_Hunter", "/codex?entry=Ability_Hunter",
-            "/codex?entry=", "/codex?category=factions"})
+            "/codex", "/codex/", "/codex?category=districts", "/codex?entry=", "/codex?category=factions", "/codex?q=heron",
+            "/codex?view=entry&entry=Ability_Hunter", "/codex?old=1&entry=Ability_Hunter"})
     void everyOtherAddressIsTheCodex(String address) {
         assertThat(site.get().uri(URI.create(address))).hasStatusOk().hasForwardedUrl("/codex.html");
     }

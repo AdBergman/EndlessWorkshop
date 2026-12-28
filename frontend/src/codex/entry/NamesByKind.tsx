@@ -80,7 +80,7 @@ function byName(things: NamedThing[]): OneName[] {
 
 const and = new Intl.ListFormat("en-GB");
 
-/** " · Severed Claws and Last Lords". Its name says nothing new, so whose it is stands there. */
+/** " of Severed Claws and Last Lords". Its name says nothing new, so whose it is stands there. */
 function Whose({ factions }: OneName) {
   const own = [...factions.values()].filter((faction) => faction !== undefined);
   if (own.length === 0) return null;
@@ -88,7 +88,7 @@ function Whose({ factions }: OneName) {
   let next = 0;
   return (
     <>
-      {" · "}
+      {" of "}
       {and.formatToParts(words).map(({ type, value }, index) => {
         const faction = type === "element" ? own[next++] : undefined;
         return <Fragment key={index}>{faction ? <ThingLink thing={faction} /> : value}</Fragment>;
@@ -109,7 +109,7 @@ function InOneLine({ names, most }: { names: OneName[]; most: number }) {
     const name = shown[next++];
     if (name) return <OneThing key={index} {...name} />;
     return (
-      <button key="more" className={styles.more} aria-expanded={isAll} onClick={() => setAll(!isAll)}>
+      <button key="more" className="link" aria-expanded={isAll} onClick={() => setAll(!isAll)}>
         {isAll ? "fewer" : `${names.length - most} more`}
       </button>
     );

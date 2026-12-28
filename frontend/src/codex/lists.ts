@@ -1,8 +1,9 @@
 import { useMemo } from "react";
-import type { EffectGroup, EffectsAnswer, ThingAnswer, WordsAnswer } from "@/game/codexTypes";
+import type { EffectGroup, EffectsAnswer, KindAnswer, ThingAnswer, WordsAnswer } from "@/game/codexTypes";
 import { allOfKind } from "@/game/kinds";
 import { useExtra } from "@/game/load";
 import type { ListKind, Ref, SearchAnswer } from "@/game/types";
+import { listElsewhere, rowOf } from "./contents/contents";
 
 /** A list of the Codex, as it stands beside an entry. */
 export interface CodexList {
@@ -14,13 +15,9 @@ export interface CodexList {
   group?: EffectGroup;
 }
 
-/** One name of a list. Only of an ability or a status it is known whether it is bad. */
 export interface RowOfList {
   ref: Ref;
-  negative?: true;
 }
-
-const listOf = (name: string, ...kinds: ListKind[]): CodexList => ({ name, path: `/search?kind=${kinds.join(",")}&most=500`, kinds });
 
 /** What a player calls the groups of abilities and statuses. */
 export const groupNames: Record<EffectGroup, string> = {
@@ -33,19 +30,6 @@ export const groupNames: Record<EffectGroup, string> = {
   otherStatus: "Other statuses",
 };
 
-const actions = listOf("Actions", "action", "factionAction", "constructionAction");
-const places = listOf("Anomalies, terrains, wonders", "pointOfInterest", "terrain", "naturalWonder");
-/** Kinds that share a list. Every other one has its own. */
-const shared: Partial<Record<ListKind, CodexList>> = {
-  action: actions,
-  constructionAction: actions,
-  factionAction: actions,
-  naturalWonder: places,
-  pointOfInterest: places,
-  term: { name: "Words", path: "/words", kinds: ["term"] },
-  terrain: places,
-};
-
 /** The list that a thing stands in. The ways to win stand on a page of their own, so the few with an entry have none. */
 export function listWith(thing: ThingAnswer): CodexList | undefined {
   const { kind } = thing.ref;
@@ -55,7 +39,17 @@ export function listWith(thing: ThingAnswer): CodexList | undefined {
   return listOfKind(kind);
 }
 
-export const listOfKind = (kind: ListKind): CodexList => shared[kind] ?? listOf(allOfKind(kind), kind);
+/** Several kinds can share a list. One that the contents do not name has its own. */
+export function listOfKind(kind: ListKind): CodexList {
+  const { name, kinds = [kind] } = rowOf(kind) ?? { name: allOfKind(kind) };
+  return { name, path: pathOf(kinds), kinds };
+}
+
+function pathOf(kinds: ListKind[]): string {
+  if (kinds[0] === "term") return "/words";
+  // What has its table in the Codex. Of the others only the names are needed, beside an entry.
+  return listElsewhere(kinds[0]) ? `/search?kind=${kinds.join(",")}&most=500` : `/codex/rows?kind=${kinds.join(",")}`;
+}
 
 /** As the list of all abilities and statuses is divided: EffectRow.java. */
 function groupOf({ status, active, ruleOfBattle }: ThingAnswer): EffectGroup {
@@ -67,13 +61,18 @@ function groupOf({ status, active, ruleOfBattle }: ThingAnswer): EffectGroup {
 
 /** Undefined while it is on the way, and when it cannot be had: an entry does without it. */
 export function useRowsOf(list: CodexList | undefined): RowOfList[] | undefined {
-  const answer = useExtra<EffectsAnswer | WordsAnswer | SearchAnswer>(list?.path);
+  const answer = useExtra<EffectsAnswer | KindAnswer | SearchAnswer | WordsAnswer>(list?.path);
   const group = list?.group;
   return useMemo(() => {
     if (!answer) return undefined;
-    const rows: RowOfList[] = "words" in answer ? answer.words : "effects" in answer ? answer.effects.filter((row) => row.group === group) : answer.hits;
-    return rows.toSorted(byName);
+    return rowsOf(answer, group).toSorted(byName);
   }, [answer, group]);
+}
+
+function rowsOf(answer: EffectsAnswer | KindAnswer | SearchAnswer | WordsAnswer, group?: EffectGroup): RowOfList[] {
+  if ("words" in answer) return answer.words;
+  if ("effects" in answer) return answer.effects.filter((row) => row.group === group);
+  return "rows" in answer ? answer.rows : answer.hits;
 }
 
 const names = new Intl.Collator("en");

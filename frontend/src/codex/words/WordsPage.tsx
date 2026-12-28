@@ -1,134 +1,151 @@
 import { useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
-import { contentsAddress, entryAddress } from "@/app/addresses";
-import { usePlaceOfAddress } from "@/app/place";
-import { PlaceLink } from "@/app/PlaceLink";
+import { contentsAddress } from "@/app/addresses";
 import { useAddress } from "@/app/useAddress";
-import { PlaceName, useWhereFrom, type StepToThing } from "@/app/whereFrom";
+import { PlaceName } from "@/app/whereFrom";
 import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
-import { Answer, Loading } from "@/game/Answer";
 import type { WordsAnswer } from "@/game/codexTypes";
 import { GameText } from "@/game/GameText";
-import { useAnswer } from "@/game/load";
-import type { Ref } from "@/game/types";
-import { TitleLine } from "@/parts/TitleLine";
-import { countOf } from "@/parts/countOf";
-import { countPlace } from "@/parts/thenToCount";
+import { useExtraOrFailure } from "@/game/load";
+import { Names } from "@/game/Names";
+import { WithoutRow } from "@/game/WithoutRow";
+import { textInWords } from "@/game/words";
+import { DataTable, type Column } from "@/parts/DataTable";
+import { headingId, showGroup } from "@/parts/groupPlace";
+import { Opened } from "@/parts/Opened";
+import { RowButton } from "@/parts/RowButton";
+import { TakeAlong } from "@/parts/TakeAlong";
 import { SearchBox } from "@/parts/Toolbar";
 import { useMarks } from "@/parts/useMarks";
-import { intoNames, walkNames } from "@/parts/walkNames";
-import { codexTabs } from "../codexTabs";
+import { useOpened } from "@/parts/useOpened";
+import { useShowsKeys } from "@/parts/useShowsKeys";
+import { CodexFrame } from "../CodexFrame";
+import { EntryInRow } from "../entry/EntryInRow";
+import { Waiting } from "../Waiting";
 import { allRows, byLetter, findWords, withItsNoun, type WordRow } from "./wordList";
 import styles from "./WordsPage.module.css";
 
-/** The dictionary of the game: every word that it explains, with the first sentence of what it says. */
+const path = "/words";
+const nothingYet: WordsAnswer["words"] = [];
+const placeOf = (letter: string) => `letter-${letter}`;
+
+/** The dictionary of the game: every word that it explains, with the first sentence of what it says, and under its row the rest. */
 export default function WordsPage() {
+  const { params, adjust } = useAddress();
+  const answer = useExtraOrFailure<WordsAnswer>(path).answer;
+  const words = answer?.words ?? nothingYet;
+  const [showsKeys] = useShowsKeys();
+  const typed = params.get("q") ?? "";
+  const question = typed.trim();
+  // A part of a name leads to the word. It is none of its own, so it has no key.
+  const letters = useMemo(() => byLetter(allRows(words).filter((row) => !showsKeys || !row.see)), [words, showsKeys]);
+  const asked = useMemo(() => withItsNoun(question, words), [question, words]);
+  const found = useMemo(() => (asked ? findWords(asked, words) : undefined), [asked, words]);
+  const opened = useOpened(answer && words);
+  const { shown, gone } = opened;
+  const place = useRef<HTMLDivElement>(null);
+  useMarks(place, asked);
+
+  const rows = found ?? letters.flatMap((letter) => letter.rows);
+  const row = rows.find(({ ref }) => ref && ref.key === shown?.ref.key);
+  // Mostly the row has the first sentence, and the rest is worth reading only together with it.
+  const saysAll = !shown?.text || (!!row?.says && textInWords(row.says) === textInWords(shown.text));
+  const placeName = question ? `“${question}”` : "Words";
+  const lookFurther = question && (
+    <p className={styles.further}>
+      <Link to={contentsAddress({ q: question })}>Look for “{question}” in the whole Codex</Link>
+    </p>
+  );
   return (
     <main className="page">
       <PageSeo {...viewSeo.words} isThere={false} />
-      <TitleLine title="Words" tabs={codexTabs("Words")} />
-      <Answer of="words">
-        <PlaceName value="Words">
-          <Dictionary />
-        </PlaceName>
-      </Answer>
+      {answer && <PageIsThere />}
+      <PlaceName value={placeName}>
+        <CodexFrame
+          title="Words"
+          nav={{ here: "Words", children: !found && <Letters all={letters.map(({ letter }) => letter)} /> }}
+          box={<SearchBox label="Words, and what they mean" value={typed} onChange={(q) => adjust({ q }, "")} />}
+          count={answer && (found ? `${found.length} of ${words.length}` : `${words.length}`)}
+          whole={<TakeAlong name="words" table="Words" rows={() => taken(words)} />}
+        >
+          <div ref={place} className={styles.words}>
+            <DataTable
+              label="Words"
+              columns={columns((key) => opened.open(key))}
+              rows={rows}
+              groups={found ? undefined : letters.map(({ letter, rows }) => ({ id: placeOf(letter), heading: <h2>{letter}</h2>, rows }))}
+              rowKey={(row) => row.ref?.key ?? `part ${row.name}`}
+              hasKeys
+              openKey={shown?.ref.key}
+              opened={
+                <Opened kind="Word" opened={opened} inPlaces={2}>
+                  {shown && <EntryInRow key={shown.ref.key} thing={shown.ref} list={placeName} above={row && { names: [], saysLines: saysAll }} />}
+                  {gone && <WithoutRow key={gone} thing={gone} />}
+                </Opened>
+              }
+              empty={
+                answer ? (
+                  <>
+                    <p>No word matches “{question}”.</p>
+                    {lookFurther}
+                  </>
+                ) : (
+                  <Waiting path={path} of="words" />
+                )
+              }
+            />
+            {found && found.length > 0 && lookFurther}
+          </div>
+        </CodexFrame>
+      </PlaceName>
     </main>
   );
 }
 
-function Dictionary() {
-  const { params, adjust } = useAddress();
-  const words = useAnswer<WordsAnswer>("/words")?.words;
-  usePlaceOfAddress(!!words);
-  const place = useRef<HTMLDivElement>(null);
-  const typed = params.get("q") ?? "";
-  const question = typed.trim();
-  const letters = useMemo(() => byLetter(allRows(words ?? [])), [words]);
-  const asked = useMemo(() => withItsNoun(question, words ?? []), [question, words]);
-  const found = useMemo(() => (asked ? findWords(asked, words ?? []) : undefined), [asked, words]);
-  useMarks(place, asked);
-  if (!words) return <Loading of="words" />;
-  return (
-    <div className={styles.content} onKeyDown={intoNames}>
-      <PageIsThere />
-      <div className={styles.tools}>
-        <SearchBox label="Words, and what they mean" value={typed} onChange={(q) => adjust({ q }, "")} />
-        {!found && (
-          <nav aria-label="Letters" className={styles.letters}>
-            {letters.map(({ letter }) => (
-              <PlaceLink key={letter} id={placeOf(letter)}>
-                {letter}
-              </PlaceLink>
-            ))}
-          </nav>
-        )}
-        <p {...countPlace} role="status" className="muted">
-          {countOf(found?.length ?? words.length, words.length, "words")}
-        </p>
-      </div>
-      <div ref={place} onKeyDown={walkNames}>
-        {found ? (
-          <PlaceName value={`“${question}”`}>
-            <Rows rows={found} />
-          </PlaceName>
-        ) : (
-          letters.map(({ letter, rows }) => (
-            <section key={letter} aria-labelledby={placeOf(letter)} className={styles.letter}>
-              <h2 id={placeOf(letter)} tabIndex={-1}>
-                {letter}
-              </h2>
-              <Rows rows={rows} />
-            </section>
-          ))
-        )}
-      </div>
-      {found && (
-        <p className={styles.further}>
-          {found.length === 0 && `No word matches “${question}”. `}
-          <Link to={contentsAddress({ q: question })}>Look for “{question}” in the whole Codex ›</Link>
-        </p>
-      )}
-    </div>
-  );
-}
-
-const placeOf = (letter: string) => `letter-${letter}`;
-
-const Rows = ({ rows }: { rows: WordRow[] }) => (
-  <ul className={styles.rows}>
-    {rows.map((row) =>
-      row.see ? (
-        <li key={`part ${row.name}`} className={styles.part}>
-          <span>{row.name}</span>
-          <span>
-            see{" "}
-            {row.see.map((word, index) => (
-              <span key={word.key}>
-                {index > 0 && ", "}
-                <ToEntry word={word} />
-              </span>
-            ))}
+const columns = (onOpen: (key: string) => void): Column<WordRow>[] => [
+  {
+    id: "name",
+    title: "Word",
+    wraps: 190,
+    cell: ({ name, ref }) => (ref ? <RowButton onClick={() => onOpen(ref.key)}>{name}</RowButton> : <span className="muted">{name}</span>),
+  },
+  {
+    id: "says",
+    title: "What it means",
+    place: "text",
+    wraps: 300,
+    cell: ({ says, see }) => (
+      <div className={styles.says}>
+        {see && (
+          <span className="muted">
+            see <Names things={see} />
           </span>
-        </li>
-      ) : (
-        <li key={row.ref.key}>
-          <strong className={styles.name}>
-            <ToEntry word={row.ref} isName />
-          </strong>
-          {row.says && <GameText text={row.says} />}
-        </li>
-      ),
-    )}
-  </ul>
-);
+        )}
+        {says && <GameText text={says} />}
+      </div>
+    ),
+  },
+];
 
-/** Without a preview: what it means stands beside it. */
-function ToEntry({ word, isName }: { word: Ref; isName?: true }) {
-  const from = useWhereFrom();
+/** Every word with the whole text about it, and not only the sentence that stands in the table. */
+const taken = (words: WordsAnswer["words"]) => [["Key", "Word", "What it means"], ...words.map(({ ref, text }) => [ref.key, ref.name, text && textInWords(text)])];
+
+/** The way down a long list. */
+function Letters({ all }: { all: string[] }) {
+  const { addressWith, place } = useAddress();
+  const goTo = (letter: string) => {
+    // The table goes to a new place of the address by itself.
+    if (place === `#${placeOf(letter)}`) showGroup(placeOf(letter));
+    document.getElementById(headingId(placeOf(letter)))?.focus({ preventScroll: true });
+  };
   return (
-    <Link to={entryAddress(word)} state={{ thing: word, from } satisfies StepToThing} data-name={isName}>
-      {word.name}
-    </Link>
+    <nav aria-label="Letters" className={styles.letters}>
+      {all.map((letter) => (
+        <Link key={letter} to={addressWith({ open: null }, `#${placeOf(letter)}`)} onClick={() => goTo(letter)}>
+          {letter}
+        </Link>
+      ))}
+    </nav>
   );
 }
