@@ -33,11 +33,6 @@ import {
     type ActiveCodexFactFilters,
 } from "@/lib/codex/codexAbilityArchiveFilters";
 import {
-    buildQuestCategoryFilterGroups,
-    filterQuestEntriesByCategory,
-    type QuestArchiveFilterValue,
-} from "@/lib/codex/codexQuestArchiveFilters";
-import {
     buildPopulationTypeFilterOptions,
     filterPopulationEntriesByType,
     type PopulationArchiveFilterValue,
@@ -184,7 +179,6 @@ export default function CodexPage() {
         EMPTY_UNIT_ARCHIVE_FILTERS
     );
     const [activePopulationType, setActivePopulationType] = useState<PopulationArchiveFilterValue | null>(null);
-    const [activeQuestCategory, setActiveQuestCategory] = useState<QuestArchiveFilterValue | null>(null);
     const [activeStatusScope, setActiveStatusScope] = useState<string | null>(null);
     const [activeTechFilters, setActiveTechFilters] = useState<ActiveTechArchiveFilters>(
         EMPTY_TECH_ARCHIVE_FILTERS
@@ -379,7 +373,6 @@ export default function CodexPage() {
     const isActionArchiveMode = categoryMode === "actionArchive";
     const isAbilityCatalogMode = categoryMode === "abilityArchive";
     const isPopulationArchiveMode = categoryMode === "populationArchive";
-    const isQuestArchiveMode = categoryMode === "questArchive";
     const isStatusArchiveMode = categoryMode === "statusArchive";
     const isTechArchiveMode = categoryMode === "techArchive";
     const isTraitArchiveMode = categoryMode === "traitArchive";
@@ -457,12 +450,6 @@ export default function CodexPage() {
         [isPopulationArchiveMode, searchFilteredEntries]
     );
 
-    useEffect(() => {
-        if (isQuestArchiveMode) return;
-
-        setActiveQuestCategory((current) => current ? null : current);
-    }, [isQuestArchiveMode]);
-
     const codexReferenceIndexes = useMemo(
         () => ({ entriesByKey, entriesByKindKey }),
         [entriesByKey, entriesByKindKey]
@@ -470,15 +457,6 @@ export default function CodexPage() {
     const codexIdentityIndexes = useMemo(
         () => ({ identitiesByKey, identitiesByKindKey }),
         [identitiesByKey, identitiesByKindKey]
-    );
-
-    const questCategoryGroups = useMemo(
-        () => (
-            isQuestArchiveMode
-                ? buildQuestCategoryFilterGroups(searchFilteredEntries, codexReferenceIndexes)
-                : []
-        ),
-        [codexReferenceIndexes, isQuestArchiveMode, searchFilteredEntries]
     );
 
     useEffect(() => {
@@ -562,10 +540,6 @@ export default function CodexPage() {
                 return filterPopulationEntriesByType(searchFilteredEntries, activePopulationType);
             }
 
-            if (isQuestArchiveMode) {
-                return filterQuestEntriesByCategory(searchFilteredEntries, activeQuestCategory, codexReferenceIndexes);
-            }
-
             if (isTraitArchiveMode) {
                 return filterTraitEntriesByType(searchFilteredEntries, activeTraitType);
             }
@@ -586,8 +560,6 @@ export default function CodexPage() {
             activeActionType,
             activeFactFilters,
             activePopulationType,
-            activeQuestCategory,
-            codexReferenceIndexes,
             activeStatusScope,
             activeTechFilters,
             activeTraitType,
@@ -596,7 +568,6 @@ export default function CodexPage() {
             isActionArchiveMode,
             isAbilityCatalogMode,
             isPopulationArchiveMode,
-            isQuestArchiveMode,
             isStatusArchiveMode,
             isTechArchiveMode,
             isTraitArchiveMode,
@@ -1053,16 +1024,6 @@ export default function CodexPage() {
         returnFiltersToArchive(isPopulationArchiveMode);
     }, [isPopulationArchiveMode, returnFiltersToArchive]);
 
-    const clearQuestCategory = useCallback(() => {
-        setActiveQuestCategory(null);
-        returnFiltersToArchive(isQuestArchiveMode);
-    }, [isQuestArchiveMode, returnFiltersToArchive]);
-
-    const toggleQuestCategory = useCallback((category: QuestArchiveFilterValue) => {
-        setActiveQuestCategory((current) => current === category ? null : category);
-        returnFiltersToArchive(isQuestArchiveMode);
-    }, [isQuestArchiveMode, returnFiltersToArchive]);
-
     const clearStatusScope = useCallback(() => {
         setActiveStatusScope(null);
         returnFiltersToArchive(isStatusArchiveMode);
@@ -1152,8 +1113,6 @@ export default function CodexPage() {
                     } ${
                         isPopulationArchiveMode ? "codex-workspace--populationArchive" : ""
                     } ${
-                        isQuestArchiveMode ? "codex-workspace--questArchive" : ""
-                    } ${
                         isStatusArchiveMode ? "codex-workspace--statusArchive" : ""
                     } ${
                         isTechArchiveMode ? "codex-workspace--techArchive" : ""
@@ -1181,16 +1140,12 @@ export default function CodexPage() {
                         isActionArchiveMode={isActionArchiveMode}
                         isAbilityCatalogMode={isAbilityCatalogMode}
                         isPopulationArchiveMode={isPopulationArchiveMode}
-                        isQuestArchiveMode={isQuestArchiveMode}
                         isStatusArchiveMode={isStatusArchiveMode}
                         isTechArchiveMode={isTechArchiveMode}
                         isTraitArchiveMode={isTraitArchiveMode}
                         isUnitArchiveMode={isUnitArchiveMode}
                         isVisible={showResultsPane}
                         loading={routeEntriesLoading}
-                        questCategoryFilter={activeQuestCategory}
-                        questCategoryGroups={questCategoryGroups}
-                        questTotalCount={isQuestArchiveMode ? searchFilteredEntries.length : filteredEntries.length}
                         selectedEntryKey={selectedListItem?.entryKey ?? null}
                         statusScopeFilter={activeStatusScope}
                         statusScopeOptions={statusScopeOptions}
@@ -1203,7 +1158,6 @@ export default function CodexPage() {
                         onClearFactFilters={clearFactFilters}
                         onClearUnitFilters={clearUnitFilters}
                         onClearPopulationType={clearPopulationType}
-                        onClearQuestCategory={clearQuestCategory}
                         onClearStatusScope={clearStatusScope}
                         onClearTechFilters={clearTechFilters}
                         onClearTraitType={clearTraitType}
@@ -1211,7 +1165,6 @@ export default function CodexPage() {
                         onToggleActionType={toggleActionType}
                         onToggleUnitFilter={toggleUnitFilter}
                         onTogglePopulationType={togglePopulationType}
-                        onToggleQuestCategory={toggleQuestCategory}
                         onToggleStatusScope={toggleStatusScope}
                         onToggleTechFilter={toggleTechFilter}
                         onToggleTraitType={toggleTraitType}

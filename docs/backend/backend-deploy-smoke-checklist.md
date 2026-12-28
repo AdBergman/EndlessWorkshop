@@ -32,8 +32,8 @@ Required checks:
 | Core read API | `GET /api/improvements` returns HTTP 200. |
 | Saved builds | `POST /api/builds` returns HTTP 200 and a `uuid`; `GET /api/builds/{uuid}` returns HTTP 200. |
 | SPA shell | `GET /tech`, `/units`, `/codex`, `/quests`, `/summary`, and `/info` return HTTP 200. |
-| Quest deep links | Direct and nested copied Quest URLs return the SPA shell with HTTP 200. |
-| Shell cache policy | `GET /tech` and nested Quest shell routes include `Cache-Control` containing `no-cache`. |
+| Quest deep links | `GET /quests/{key}` returns the SPA shell with HTTP 200, and an old address with more behind the key answers `302` to it. |
+| Shell cache policy | `GET /tech` and `/quests/{key}` include `Cache-Control` containing `no-cache`. |
 | Stale public paths | `GET /codex/Ability_Blossom` returns HTTP 404. |
 | Generated SEO miss | `GET /encyclopedia/tech/not-a-real-smoke-page` returns HTTP 404. |
 | Stale saved-build path | `POST /api/saved-tech-builds` returns HTTP 404. |

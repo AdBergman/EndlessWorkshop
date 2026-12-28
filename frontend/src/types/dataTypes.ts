@@ -114,12 +114,3 @@ export enum Faction {
     NECROPHAGES = "NECROPHAGES",
     TAHUK = "TAHUK"
 }
-
-export interface FactionInfo {
-    isMajor: boolean;
-    /** Legacy selection value; arbitrary imported factions are supported. */
-    enumFaction: string | null;
-    factionKey?: string;
-    uiLabel: string;
-    minorName: string | null;
-}

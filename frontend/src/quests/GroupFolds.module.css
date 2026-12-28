@@ -1,0 +1,101 @@
+/* The name of a quest, and beside it a row for each of its tasks. */
+.table {
+  --name-width: 215px;
+  --side: 15px;
+
+  padding: 10px var(--side) 0;
+}
+
+.note {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.quests,
+.lines {
+  list-style: none;
+}
+
+.quests > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--name-width) minmax(0, 1fr);
+  margin-inline: calc(var(--side) * -1);
+  padding-inline: var(--side);
+  border-top: 1px solid var(--line);
+}
+
+.quests > li:hover {
+  background: var(--surface-hover);
+}
+
+.name {
+  padding: 10px 12px 10px 0;
+  line-height: 1.3;
+}
+
+.name a {
+  color: var(--name);
+  scroll-margin-top: calc(var(--header-height) + 20px);
+}
+
+.name small,
+.more {
+  display: block;
+}
+
+.lines {
+  container-type: inline-size;
+}
+
+/* All of a quest leads to it. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.link:focus-visible {
+  outline: 0;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+/* Over the two columns of Row. */
+.titles {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1.17fr) minmax(0, 1fr);
+  gap: 16px;
+  margin: 10px 0 6px var(--name-width);
+  padding-inline: 14px;
+}
+
+.titles :first-child {
+  grid-column: 1 / 3;
+}
+
+@media (max-width: 850px) {
+  .table {
+    --side: 11px;
+  }
+
+  .quests > li {
+    display: block;
+    min-height: 44px;
+    padding-block: 9px;
+  }
+
+  .name {
+    padding: 0;
+  }
+
+  .short {
+    margin-top: 2px;
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+}

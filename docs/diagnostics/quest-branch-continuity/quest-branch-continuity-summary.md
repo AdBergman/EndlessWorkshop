@@ -4,7 +4,7 @@
 > Status: historical diagnostic evidence. This report helped identify topology
 > and ownership gaps, but its counts and labels are not canonical after the 0.80
 > semantic investigation. Use
-> `../../quest_explorer_canonical_semantics_v1.md` for current Quest Explorer
+> `quest_explorer_canonical_semantics_v1.md` (in the git history until 2026-12-28) for current Quest Explorer
 > semantics.
 
 Packaged: 2026-05-23

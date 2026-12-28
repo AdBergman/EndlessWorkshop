@@ -28,8 +28,8 @@ public record Outcomes(List<Outcome> shown, List<Outcome> notShown, List<Outcome
         return shown.stream().filter(one -> one.gain().orElse(true)).anyMatch(one -> LASTING.contains(one.sort()) || one.forGood());
     }
 
-    /** Any loss, also an army that comes for a fight. */
+    /** Any loss, also an army that comes for a fight, and one that comes together with something good. */
     public boolean takeSomething() {
-        return shown.stream().anyMatch(one -> !one.gain().orElse(true));
+        return shown.stream().anyMatch(one -> one.mixed() || !one.gain().orElse(true));
     }
 }

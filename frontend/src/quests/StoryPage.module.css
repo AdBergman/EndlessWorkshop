@@ -1,0 +1,139 @@
+.head {
+  position: sticky;
+  z-index: 3;
+  top: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  /* As high as the marks, which come with the story. */
+  min-height: 53px;
+  padding-block: 8px;
+  background: var(--ground);
+}
+
+.head h2:focus {
+  outline: 0;
+}
+
+.story :is(h2, h3) {
+  scroll-margin-top: var(--place-top);
+}
+
+/* The name of the chapter is still seen over its first row. */
+.story a {
+  scroll-margin-top: calc(var(--place-top) + 56px);
+}
+
+.chapters {
+  display: flex;
+  gap: 6px;
+}
+
+.chapters a {
+  display: grid;
+}
+
+.read {
+  align-content: center;
+  margin-left: 14px;
+  padding: 0 14px;
+  border: 1px solid #a68e60;
+  border-radius: 4px;
+  color: var(--gold);
+  font-size: 14.5px;
+}
+
+.read:hover {
+  background: var(--surface-open);
+}
+
+.chapters a:hover {
+  --mark: var(--surface-open);
+}
+
+.chapters a[aria-current] {
+  --mark: #4b3d22;
+}
+
+/* The titles of the two columns of the rows. They stand over the columns of AnswerRow. */
+.titles {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1.17fr) minmax(0, 1fr);
+  gap: 16px;
+  margin: 14px 0 -8px 49px;
+  padding-inline: 15px;
+}
+
+.titles :first-child {
+  grid-column: 2;
+}
+
+.waiting {
+  height: 420px;
+  margin-top: 16px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.others {
+  margin-top: 40px;
+}
+
+.others h2 {
+  font-size: 24px;
+}
+
+.failure section {
+  padding: 14px 15px 18px;
+}
+
+.failure section + section {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 850px) {
+  .story {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .story > * {
+    order: 2;
+  }
+
+  /* The title goes, and only the line with the chapters stays in view. */
+  .head {
+    display: contents;
+  }
+
+  .head h2 {
+    order: 0;
+    font-size: 23px;
+  }
+
+  .story > p {
+    order: 0;
+    margin-top: 3px;
+    font-size: 14px;
+  }
+
+  .head > :last-child {
+    order: 1;
+    margin-top: 6px;
+  }
+
+  .read {
+    flex: none;
+    margin-left: auto;
+    padding: 0 12px;
+  }
+
+  .titles {
+    display: none;
+  }
+
+  .failure section {
+    padding-inline: 8px;
+  }
+}

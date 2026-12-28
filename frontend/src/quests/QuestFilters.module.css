@@ -1,0 +1,14 @@
+.filters {
+  display: flex;
+  gap: 9px;
+}
+
+.filters [aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #292822;
+  color: var(--gold);
+}
+
+.count {
+  margin-left: auto;
+}

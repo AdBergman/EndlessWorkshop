@@ -4,7 +4,6 @@ import ewshop.domain.command.QuestExplorerEntryImportSnapshot;
 import ewshop.domain.command.QuestExplorerImportMetadata;
 import ewshop.domain.model.results.ImportResult;
 import ewshop.domain.service.QuestExplorerImportService;
-import ewshop.domain.service.QuestExplorerReadService;
 import ewshop.facade.dto.importing.ImportCountDto;
 import ewshop.facade.dto.importing.ImportCountsDto;
 import ewshop.facade.dto.importing.ImportDetailsDto;
@@ -26,14 +25,9 @@ public class QuestExplorerImportAdminFacadeImpl implements QuestExplorerImportAd
     private static final int MAX_ERRORS = 50;
 
     private final QuestExplorerImportService questExplorerImportService;
-    private final QuestExplorerReadService questExplorerReadService;
 
-    public QuestExplorerImportAdminFacadeImpl(
-            QuestExplorerImportService questExplorerImportService,
-            QuestExplorerReadService questExplorerReadService
-    ) {
+    public QuestExplorerImportAdminFacadeImpl(QuestExplorerImportService questExplorerImportService) {
         this.questExplorerImportService = questExplorerImportService;
-        this.questExplorerReadService = questExplorerReadService;
     }
 
     @Override
@@ -90,8 +84,6 @@ public class QuestExplorerImportAdminFacadeImpl implements QuestExplorerImportAd
                 errors,
                 buildDetails(snapshots, received)
         );
-
-        questExplorerReadService.getQuestExplorer();
 
         return ImportSummaryDto.of(QuestExplorerImportMapper.EXPORT_KIND, counts, diagnostics, durationMs);
     }

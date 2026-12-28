@@ -47,7 +47,6 @@ index, then select the smallest relevant doc set for the task type.
 | Codex rich enrichment | `docs/active/codex-rich-enrichment-decision-template.md` | Architecture decision, boundary doc, relevant category docs |
 | DB exporter handoff/follow-up | `docs/active/db-exporter-ewshop-handoff-ledger.md` | `docs/active/db-exporter-request-workflow.md`, active handoff/backlog doc linked by the ledger |
 | DB exporter metadata issue | `docs/active/db-exporter-ewshop-handoff-ledger.md` | `docs/active/db-exporter-request-workflow.md`, `docs/active/db-exporter-ability-metadata-handoff.md`, related category evolution doc |
-| Quest Explorer work | `docs/quest-explorer/README.md` | `docs/quest_explorer_canonical_semantics_v1.md` |
 | Backend implementation | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/java-code-style.md` | `AGENTS.md`; broad cleanup planning may also read `docs/backend/backend-documentation-and-agent-rules-review-2026-08-17.md` |
 | Backend API contract change | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/java-code-style.md` | Relevant `api` controller tests and affected frontend type/client/store/rendering tests |
 | Backend import change | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/java-code-style.md` | `docs/active/import-history-and-data-freshness-design.md`; DB Exporter work also starts with `docs/active/db-exporter-ewshop-handoff-ledger.md` |
@@ -206,7 +205,6 @@ Category evolution docs are durable memory for individual Codex categories.
 Read them before touching that category.
 
 - `docs/active/codex-actions-evolution.md`
-- `docs/active/codex-quests-evolution.md`
 - `docs/active/codex-status-evolution.md`
 - `docs/active/codex-technologies-evolution.md`
 - `docs/active/codex-traits-evolution.md`
@@ -287,22 +285,6 @@ Closed DB Exporter response records from the earlier `DB-CODEX-DEF-*` cycle
 are archived under
 `docs/archive/codex/completed-2026-06-23-db-exporter-response-records/` and
 indexed by `docs/active/db-exporter-ewshop-handoff-ledger.md`.
-
-## Quest Explorer
-
-- `docs/quest-explorer/README.md`
-  - Purpose: current Quest Explorer documentation entry point.
-  - Read when: starting any `/quests` work.
-  - Status: active entry point.
-
-- `docs/quest_explorer_canonical_semantics_v1.md`
-  - Purpose: semantic authority for Quest Explorer terminology and topology.
-  - Read when: touching Quest Explorer data semantics, lore/strategy adapters,
-    progression, branches, or route-owned Quest concepts.
-  - Status: active semantic authority.
-
-Quest Codex docs under `docs/active/codex-quests-*.md` describe the Codex
-category boundary. The rich `/quests` route owns Quest exploration.
 
 ## Frontend Architecture
 

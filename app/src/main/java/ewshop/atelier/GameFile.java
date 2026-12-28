@@ -83,7 +83,7 @@ public final class GameFile {
                 .read(things, cities, rules, winningOver, factionReader.changesOf(Way.BRIBE));
         Map<String, EventFlow> events = export.field("narrativeEvent", EventFlow.class);
         bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
-        var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
+        var outcomes = new OutcomeReader(export, catalogue, texts, names, effects, traits, factions, events, things);
         var tasks = new TaskReader(export, catalogue, texts, spoken, outcomes);
         var talks = new TalkReader(catalogue, spoken);
         Quests quests = new QuestReader(export, catalogue, factions, flows, stories, talks, tasks, events).read(things.majorFactions(), things,

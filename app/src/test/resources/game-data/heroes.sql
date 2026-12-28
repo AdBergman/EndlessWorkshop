@@ -132,6 +132,13 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('CouncilorEffectDefinitions/Council_Oil.json', 'councilSeat', '{"seat": "Development", "title": "%SeatDevelopment"}'),
     ('RpnDefinition/Hire.json', 'hirePrice', '{"table": [{"hiredBefore": 0, "byLevel": [10, 14, 18]}, {"hiredBefore": 1, "byLevel": [40, 44, 48]}]}');
 INSERT INTO texts (text_key, text) VALUES ('%SeatDevelopment', 'Keeper of the Oil');
+
+-- What a trait does besides its lines stands only with its effect.
+INSERT INTO texts (text_key, text) VALUES ('%Drowsy for good', 'This <a=GameHero>Hero</a> is <b>Drowsy</b> and cannot have a Pillow.');
+INSERT INTO derived_fields (path, field, value)
+    VALUES ('HeroTrait_Descriptor/Effect_HeroTrait_Drowsy.json', 'displayText', '{"description": "%Drowsy for good"}');
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('HeroTrait_Definition/HeroTrait_Drowsy.json', '/Descriptor/serializableElementName', 'HeroTrait_Descriptor/Effect_HeroTrait_Drowsy.json');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('HeroDefinition_Lantern/Hero_Ember.json', 'sources', '$.from[2].key', 'FactionTrait/Trait_Lantern_Units.json'),
     ('HeroDefinition_Lantern/Hero_Ember.json', 'sources', '$.from[3].key', 'QuestDefinition/Quest_Dark.json'),
