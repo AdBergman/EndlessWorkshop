@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
-import { placeOfEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
@@ -36,7 +35,7 @@ const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras:
 
 function Technologies() {
   const answer = useAnswer<TechnologiesAnswer>("/technologies");
-  const { params, place, addressWith, adjust } = useAddress();
+  const { params, addressWith, adjust } = useAddress();
   const [game] = useMyGame();
   const known = answer ?? nothingYet;
   const technologies = inPageOrder(known.technologies);
@@ -56,9 +55,7 @@ function Technologies() {
   const rows = result.found;
   const plans = usePlans(known, faction);
   const plan = plans.open;
-  const firstOfPlan = plan?.steps.find((step) => step.technology)?.technology;
-  const ofPlace = rows.find((technology) => technology.era && `#${placeOfEra(technology.era)}` === place);
-  const panel = usePanel(answer && technologies, isPlan ? firstOfPlan : (ofPlace ?? rows[0]));
+  const panel = usePanel(answer && technologies, false);
   const { shown } = panel;
   const open = (technology: Named) => panel.open(technology.key);
   const viewAt = (view: string | null) =>

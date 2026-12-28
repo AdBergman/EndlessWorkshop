@@ -11,6 +11,8 @@
 
 @media (max-width: 850px) {
   .classes {
+    /* They come with the answer. */
+    min-height: 40px;
     margin-bottom: 8px;
   }
 

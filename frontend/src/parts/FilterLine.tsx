@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useAddress } from "@/app/useAddress";
 import { Chips } from "./Chips";
 import { countPlace } from "./thenToCount";
 import { Toolbar } from "./Toolbar";
@@ -38,6 +39,7 @@ interface FilterLineProps {
 export function FilterLine(props: FilterLineProps) {
   const { search, choices, always, more, moreOn = 0, onClearMore, filters, onRemove, onReset, count, children } = props;
   const onPhone = useMedia(phone);
+  const { params } = useAddress();
   // A phone starts with all of them folded: its chips say what is on.
   const [isOpen, setOpen] = useState(moreOn > 0 && !onPhone);
 
@@ -51,6 +53,9 @@ export function FilterLine(props: FilterLineProps) {
       Reset
     </button>
   );
+  // The answer has the names for the chips, so they come late.
+  const isChipComing = count === undefined && filters.some(({ name, chipOnly }) => (onPhone || chipOnly) && params.get(name));
+  const comingChip = isChipComing && <i className={styles.coming} />;
   const found = (
     <small {...countPlace} className={styles.count} aria-live="polite">
       {count}
@@ -75,6 +80,7 @@ export function FilterLine(props: FilterLineProps) {
         )}
         {always}
         <Chips chips={chips}>
+          {comingChip}
           {children}
           {found}
         </Chips>
@@ -102,7 +108,7 @@ export function FilterLine(props: FilterLineProps) {
           <button onClick={onClearMore}>Clear these</button>
         </div>
       )}
-      {chips.length > 0 && <Chips chips={chips} />}
+      {(chips.length > 0 || isChipComing) && <Chips chips={chips}>{comingChip}</Chips>}
     </>
   );
 }

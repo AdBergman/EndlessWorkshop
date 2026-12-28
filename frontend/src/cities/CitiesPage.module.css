@@ -2,7 +2,10 @@
   --column-air: 8px;
 }
 
-/* The headings are only the names of the Eras. */
-.workspace {
-  --group-height: 34px;
+/* On a phone the sentence about the Marketplace takes three lines. */
+@media (max-width: 850px) {
+  .coming {
+    display: block;
+    height: 3.9em;
+  }
 }

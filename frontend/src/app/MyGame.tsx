@@ -20,7 +20,7 @@ export function MyGame() {
       <button
         ref={button}
         className={styles.button}
-        aria-label={words ? `My game: ${words}` : undefined}
+        aria-label={words ? `My faction: ${words}` : undefined}
         aria-expanded={isOpen}
         aria-controls="my-game"
         onClick={toggle}
@@ -31,9 +31,9 @@ export function MyGame() {
             <span className={styles.name}>{faction.name}</span>
           </>
         )}
-        <span>{!words ? "My game" : era && `${faction ? " · " : ""}Era ${era}`}</span>
+        <span>{!words ? "My faction" : era && `${faction ? " · " : ""}Era ${era}`}</span>
       </button>
-      <section ref={popup} id="my-game" aria-label="My game" hidden={!isOpen} className={styles.panel}>
+      <section ref={popup} id="my-game" aria-label="My faction" hidden={!isOpen} className={styles.panel}>
         {isOpen && (
           <Answer of="factions">
             <Choices />

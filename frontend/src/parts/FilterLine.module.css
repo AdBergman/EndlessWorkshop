@@ -1,8 +1,14 @@
-/* As wide as "212 of 212 units", so that nothing moves when it comes. */
+/* As wide as "212 of 212 units", and as high, so that nothing moves when it comes. */
 .count {
   min-width: 112px;
+  min-height: 18px;
   margin-left: auto;
   text-align: right;
+}
+
+/* As high as a chip. */
+.coming {
+  height: 29.5px;
 }
 
 /* With another filter in the line a long count takes two lines, so that the search keeps its room. */
@@ -58,5 +64,9 @@
     min-width: 0;
     margin: 0;
     text-align: left;
+  }
+
+  .coming {
+    height: 36px;
   }
 }

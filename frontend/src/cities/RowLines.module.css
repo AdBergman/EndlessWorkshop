@@ -8,22 +8,12 @@
   font-weight: 600;
 }
 
-/* Every row has some. In gold they would outshine the names. */
-.lines :is(a, button) {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-underline-offset: 3px;
-}
-
 .lines button {
   padding: 0;
   border: 0;
   background: none;
-}
-
-.lines :is(a, button):hover {
-  color: var(--gold);
+  text-decoration: underline 1px var(--muted);
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 850px) {

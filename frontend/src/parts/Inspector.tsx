@@ -4,7 +4,8 @@ import styles from "./Inspector.module.css";
 import { isTyping } from "./isTyping";
 
 interface InspectorProps {
-  label: string;
+  /** What it shows: "Unit". */
+  kind: string;
   /** Changes with the thing shown: the panel then starts at its top again. Empty while nothing is loaded. */
   shownKey: string;
   /** Covers the page in a narrow window, and stands beside the table in a wide one. */
@@ -22,7 +23,7 @@ interface InspectorProps {
 
 /** The panel with the details of one row. */
 export function Inspector(props: InspectorProps) {
-  const { label, shownKey, covering, openButton, onBack, onClose, children } = props;
+  const { kind, shownKey, covering, openButton, onBack, onClose, children } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement>(null);
@@ -79,19 +80,22 @@ export function Inspector(props: InspectorProps) {
   const content = (
     <>
       <div className={styles.top}>
-        <button className="quiet" disabled={!onBack} onClick={onBack}>
-          ← Back
-        </button>
-        <span className={`kicker ${styles.kind}`}>Inspector</span>
+        {onBack && (
+          <button className={`quiet ${styles.back}`} onClick={onBack}>
+            ← Back
+          </button>
+        )}
+        <span className={`kicker ${styles.kind}`}>{kind}</span>
         <small className={styles.enter}>Enter again: go in</small>
         <small className={styles.escape}>Esc: back to the table</small>
-        <button className="quiet" aria-label="Close inspector" onClick={onClose}>
+        <button className={`quiet ${styles.close}`} aria-label="Close inspector" onClick={onClose}>
           ✕
         </button>
       </div>
       {children}
     </>
   );
+  const label = `${kind} inspector`;
   const panelProps = {
     ref: panel,
     "data-inspector": true,

@@ -18,6 +18,7 @@ import type { InfoAnswer, Ref } from "@/game/types";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
 import { Banner } from "@/parts/Banner";
+import { countOf } from "@/parts/countOf";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
@@ -64,8 +65,11 @@ const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], e
 const views = ["districts", "neighbours", "resources"] as const;
 
 function Cities() {
-  const answer = useAnswer<CitiesAnswer>("/cities");
-  const factions = useAnswer<InfoAnswer>("/info")?.majorFactions ?? [];
+  const cities = useAnswer<CitiesAnswer>("/cities");
+  const info = useAnswer<InfoAnswer>("/info");
+  // Without the faction of the address the list would be another one for a moment.
+  const answer = info && cities;
+  const factions = info?.majorFactions ?? [];
   const { params, addressWith, adjust } = useAddress();
   const { improvements = [], districts = [], resources = [] } = answer ?? {};
   const view = views.find((one) => one === params.get("view"));
@@ -165,7 +169,7 @@ function Cities() {
         <NeighbourFilters
           factions={factions}
           filters={filters}
-          count={answer && (isOneByOne ? "" : `${grid.rows.length} of ${districts.length} Districts`)}
+          count={answer && (isOneByOne ? "" : countOf(grid.rows.length, districts.length, "Districts"))}
         >
           {isOneByOne && (
             <Choice
@@ -191,16 +195,17 @@ function Cities() {
               })}
         />
       )}
-      {answer && view === "districts" && <LevelRule answer={answer} player={player} onOpen={open} />}
-      {answer && view === "resources" && (
-        <HowItWorks sentence={tradingInWords(answer.resourceRules)} title="How resources work">
+      {view === "districts" &&
+        (answer ? <LevelRule answer={answer} player={player} onOpen={open} /> : <HowItWorks title="How Districts work" />)}
+      {view === "resources" && (
+        <HowItWorks sentence={answer ? tradingInWords(answer.resourceRules) : <span className={own.coming} />} title="How resources work">
           <Part title="Marketplace">
             <p>The price falls as the stock grows and rises with each one bought.</p>
           </Part>
           {aboutBoosters}
         </HowItWorks>
       )}
-      {answer && isGrid && (
+      {isGrid && (
         <HowItWorks
           sentence={
             <>
@@ -220,12 +225,12 @@ function Cities() {
           )}
         </HowItWorks>
       )}
-      {answer && !view && filters.helps && (
+      {!view && filters.helps && (
         <HowItWorks sentence="Once in every City, unless it says One per Empire" title="How Boosters work">
           {foundResources.found.length > 0 && aboutBoosters}
         </HowItWorks>
       )}
-      <div className={`${styles.workspace} ${own.workspace} ${isGrid ? own.manyColumns : ""} ${panel.isOpen ? styles.withPanel : ""}`}>
+      <div className={`${styles.workspace} ${isGrid ? own.manyColumns : ""} ${panel.isOpen ? styles.withPanel : ""}`}>
         {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
         {isGrid && !isOneByOne && (
           <NeighbourGrid {...shared} grid={grid} faction={faction} empty={answer ? "No neighbour changes what these Districts give." : "Loading cities"} />
@@ -248,7 +253,7 @@ function Cities() {
         )}
         {panel.isOpen && (
           <Inspector
-            label="City inspector"
+            kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"}
             shownKey={shown?.ref.key ?? ""}
             covering={panel.covering}
             openButton={panel.openButton}

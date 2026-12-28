@@ -4,6 +4,7 @@ import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import type { Unit } from "@/game/unitTypes";
+import { countOf } from "@/parts/countOf";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox, TypedInput, type Option } from "@/parts/Toolbar";
 import { eraOf } from "./paths";
@@ -46,7 +47,7 @@ export function UnitFilters({ units, result }: UnitFiltersProps) {
         search={
           <SearchBox
             label="Search units and abilities"
-            placeholder="Names and what they do: against flying"
+            example="Names and what they do: against flying"
             value={value("q")}
             onChange={(q) => adjust({ q })}
           />
@@ -108,7 +109,7 @@ const eraOptions = Array.from({ length: erasToChoose }, (_, index) => ({ value: 
 
 function countInWords(found: Unit[], all: number, byEra: boolean): string {
   const withoutEra = byEra ? found.filter((unit) => eraOf(unit) === undefined).length : 0;
-  return `${found.length} of ${all} units${withoutEra > 0 ? `, ${withoutEra} with no fixed Era` : ""}`;
+  return `${countOf(found.length, all, "units")}${withoutEra > 0 ? `, ${withoutEra} with no fixed Era` : ""}`;
 }
 
 function optionsOf(all: Option[]): Option[] {
