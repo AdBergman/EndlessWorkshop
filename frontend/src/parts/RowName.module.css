@@ -1,0 +1,26 @@
+.its {
+  display: grid;
+  grid-template-columns: 34px minmax(min-content, 1fr);
+  gap: 12px;
+  white-space: normal;
+}
+
+.its .icon {
+  width: 34px;
+  height: 34px;
+}
+
+/* One without an icon stands under the names, too. */
+.name {
+  grid-column: 2;
+}
+
+.name small {
+  display: block;
+}
+
+@container list (max-width: 640px) {
+  .its {
+    gap: 10px;
+  }
+}

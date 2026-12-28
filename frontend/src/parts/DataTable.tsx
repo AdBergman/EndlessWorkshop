@@ -2,7 +2,8 @@ import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type M
 import { headingId } from "./groupPlace";
 import { CopyButton } from "./CopyButton";
 import { Hint } from "./Hint";
-import { RowButton, RowIsOpen } from "./RowButton";
+import { Key } from "./Key";
+import { RowIsOpen } from "./RowButton";
 import { nextSort } from "./sorted";
 import { useHeldRow } from "./useHeldRow";
 import { useListPlace } from "./useListPlace";
@@ -33,6 +34,7 @@ export interface Column<Row> {
   /**
    * Where it stands on a phone. There a row is no line of columns but a small block: the first column and those at the
    * "top", under them the "values" side by side, under them the "text", whose title is only heard. Without a place it is left out.
+   * A "text" also makes the rows of a wide table several lines high: its values stand at the top, with a line between the rows.
    * Where no column has a place, the table stays one, and leavesBelow says what a phone has.
    */
   place?: "top" | "value" | "text";
@@ -207,7 +209,7 @@ const keyColumn = <Row,>(rowKey: (row: Row) => string): Column<Row> => ({
   leavesBelow: 641,
   cell: (row) => (
     <CopyButton className={styles.key} text={() => rowKey(row)}>
-      {rowKey(row)}
+      <Key of={rowKey(row)} />
     </CopyButton>
   ),
 });
@@ -325,38 +327,5 @@ function Heading<Row>({ first, column, isOnlyHeard, isShort, sorting, onSort }: 
       {hint ? <Hint content={hint}>{button}</Hint> : button}
       {beside}
     </th>
-  );
-}
-
-interface NameCellProps {
-  name: string;
-  /** Who it belongs to, for the label of the box: several things can have one name. */
-  of?: string;
-  icon?: string;
-  /** What the icon means. */
-  iconName?: string;
-  picked: boolean;
-  /** Undefined when no more can be picked. */
-  onPick?: () => void;
-  onOpen: () => void;
-}
-
-/** The first cell of a row: a box for comparing, the icon, and the name that opens the details. */
-export function NameCell({ name, of = "", icon, iconName = "", picked, onPick, onOpen }: NameCellProps) {
-  return (
-    <div className={styles.name}>
-      {/* The label is what a finger can hit. */}
-      <label>
-        <input
-          type="checkbox"
-          aria-label={`Compare ${name} ${of}`.trim()}
-          checked={picked}
-          disabled={!onPick}
-          onChange={onPick}
-        />
-      </label>
-      {icon && <img src={icon} alt={iconName} title={iconName} />}
-      <RowButton onClick={onOpen}>{name}</RowButton>
-    </div>
   );
 }

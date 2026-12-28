@@ -5,16 +5,3 @@
   gap: 8px;
   padding: 4px 10px 8px;
 }
-
-.notes {
-  padding: 12px 10px 0;
-  color: var(--muted);
-  font-size: var(--note-size);
-  line-height: 1.4;
-}
-
-.fight {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 24px 10px 48px;
-}

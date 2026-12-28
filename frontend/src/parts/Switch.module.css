@@ -1,0 +1,22 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.switch::before {
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 8px 50%, var(--ink) 5px, transparent 5.6px) var(--rule);
+}
+
+.switch[aria-checked="true"]::before {
+  background: radial-gradient(circle at 20px 50%, var(--ground) 5px, transparent 5.6px) var(--orange-soft);
+}

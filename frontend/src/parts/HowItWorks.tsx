@@ -1,4 +1,5 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useAddress } from "@/app/useAddress";
 import styles from "./HowItWorks.module.css";
 
 interface HowItWorksProps {
@@ -49,6 +50,40 @@ export function Fold({ title, startsOpen = false, children }: FoldProps) {
     </>
   );
 }
+
+interface ExplainedProps {
+  /** Its name in the address: `?explain=fight` leads to it, from an opened row or from the search. */
+  id: string;
+  /** "How a fight works". */
+  title: string;
+  /** Parts. */
+  children: ReactNode;
+}
+
+/** Under a table, where it takes no room from the rows: what is the same for all of them. Open and in view for whoever is sent there. */
+export function Explained({ id, ...rest }: ExplainedProps) {
+  const isAskedFor = useAddress().params.get("explain") === id;
+  return <UnderTable key={`${isAskedFor}`} isAskedFor={isAskedFor} {...rest} />;
+}
+
+function UnderTable({ isAskedFor, title, children }: Omit<ExplainedProps, "id"> & { isAskedFor: boolean }) {
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isAskedFor) return;
+    place.current?.querySelector("button")?.focus({ preventScroll: true });
+    place.current?.scrollIntoView?.();
+  }, [isAskedFor]);
+  return (
+    <div ref={place} className={styles.explained}>
+      <Fold title={title} startsOpen={isAskedFor}>
+        {children}
+      </Fold>
+    </div>
+  );
+}
+
+/** Right under a table: what its signs and numbers mean, a paragraph each. */
+export const Notes = ({ children }: { children: ReactNode }) => <div className={styles.notes}>{children}</div>;
 
 interface PartProps {
   title: string;

@@ -46,7 +46,7 @@
   right: 0;
   width: 290px;
   /* The room for the factions while they are on the way. */
-  min-height: 370px;
+  min-height: 450px;
   padding: 6px;
   border: 1px solid var(--button-line-strong);
   border-radius: 6px;
@@ -84,6 +84,12 @@
 .factions span {
   width: 33px;
   font-size: var(--name-size);
+}
+
+.factions hr {
+  margin: 5px 4px;
+  border: 0;
+  border-top: 1px solid var(--button-line);
 }
 
 .foot {

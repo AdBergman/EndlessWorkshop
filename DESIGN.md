@@ -91,6 +91,8 @@ Text that is spoken in a quest stands upright, not in italics.
   from one step to the next is muted.
 - **Opened row:** picture or large icon at the left, what it does in the middle, price, source and uses at the right. It says nothing
   again that stands in the row above it, the name least of all.
+- **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,
+  and so does the search.
 - **Compare:** two large pictures with the numbers between them, the better one in orange.
 
 ## Never

@@ -1,7 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
 import { CopyButton } from "./CopyButton";
+import { Icon } from "./Icon";
+import { Key } from "./Key";
 import styles from "./Opened.module.css";
 import type { Opened as OpenedThing } from "./useOpened";
 
@@ -9,8 +11,11 @@ interface OpenedProps {
   /** What it shows: "Unit". */
   kind: string;
   opened: OpenedThing<{ ref: { key: string; name: string } }>;
-  /** The children are three: how it looks, what it does, and the facts. Without it any number of parts flows in columns. */
-  inPlaces?: true;
+  /**
+   * 3: the children are how it looks, what it does, and the facts. 2: the same without a picture. Without it any number of parts flows in
+   * columns, and at their end stands the key. In places it belongs under the facts: ForModders.
+   */
+  inPlaces?: 2 | 3;
   /** It is nothing of the game, such as a City of a match, so its key says nothing. */
   hidesKey?: true;
   className?: string;
@@ -26,7 +31,7 @@ export function Opened({ kind, opened, inPlaces, hidesKey, className = "", style
     <section
       aria-label={`${kind} details`}
       data-details
-      className={`${styles.opened} ${inPlaces && shown ? styles.places : styles.flowing} ${className}`}
+      className={`${styles.opened} ${inPlaces && shown ? `${styles.places} ${inPlaces === 2 ? styles.two : ""}` : styles.flowing} ${className}`}
       style={style}
     >
       {title && <TabTitle title={title} />}
@@ -39,11 +44,20 @@ export function Opened({ kind, opened, inPlaces, hidesKey, className = "", style
   );
 }
 
+/** The icon of a thing without a picture, large: how it looks. */
+export const Drawing = (icon: ComponentProps<typeof Icon>) => (
+  <div className={styles.drawing}>
+    <Icon {...icon} />
+  </div>
+);
+
 /** The game's own key, and everything the data has of a thing, as it is. */
 export function ForModders({ thing }: { thing: { ref: { key: string } } }) {
   return (
     <div className={styles.forModders}>
-      <code>{thing.ref.key}</code>
+      <code>
+        <Key of={thing.ref.key} />
+      </code>
       <p>
         <CopyButton text={() => thing.ref.key}>Copy the key</CopyButton>{" "}
         <CopyButton text={() => JSON.stringify(thing, null, 2)}>Copy its data</CopyButton>

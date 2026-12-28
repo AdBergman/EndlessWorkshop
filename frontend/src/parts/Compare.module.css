@@ -103,15 +103,13 @@
   padding: 12px 13px 0;
 }
 
-.better,
-.worse {
+.difference {
   margin-left: 6px;
-  color: var(--orange);
   font-size: var(--note-size);
 }
 
-.worse {
-  color: var(--worse);
+.better {
+  color: var(--orange);
 }
 
 /* On a phone as wide as the window. What is compared stays in view while the others are scrolled. */

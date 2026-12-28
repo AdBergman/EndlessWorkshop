@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
@@ -12,7 +12,7 @@ import type { UnitsAnswer } from "@/game/unitTypes";
 import { WithoutRow } from "@/game/WithoutRow";
 import { allOf } from "@/game/words";
 import { DataTable } from "@/parts/DataTable";
-import { Fold } from "@/parts/HowItWorks";
+import { Explained, Notes } from "@/parts/HowItWorks";
 import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import { TakeAlong } from "@/parts/TakeAlong";
@@ -21,7 +21,7 @@ import { useKept } from "@/parts/useKept";
 import { useOpened } from "@/parts/useOpened";
 import { rowClass, unitColumns, unknown } from "./columns";
 import { HowAFightWorks } from "./HowAFightWorks";
-import { LevelChoice } from "./NumberChoice";
+import { LevelChoice } from "./LevelChoice";
 import { areWholeLines, eraOf, firstEraOf, inLines, stepInLine, strokesUnder, withPaths, type PathUnit } from "./paths";
 import { Strokes } from "./Strokes";
 import { takenRows } from "./taken";
@@ -104,7 +104,7 @@ function Units() {
     <Opened
       kind="Unit"
       opened={opened}
-      inPlaces
+      inPlaces={3}
       className={`${look.details} ${lines ? "" : look.flat}`}
       style={{ "--steps": shown && lines ? stepInLine(shown) : 0, "--tone": factionColor(shown?.faction) } as CSSProperties}
     >
@@ -161,18 +161,18 @@ function Units() {
           }
         />
         {rows.length > 0 && (
-          <div className={styles.notes}>
+          <Notes>
             {lines && <p>A grey number is the same as one step before.</p>}
             {rows.some(({ combat, upkeep }) => !combat || upkeep === null) && <p>{unknown} is not known: the game's files do not say it.</p>}
             {level > 0 && <p>{gainedInWords(level, gained)}</p>}
             {veterancy && level > 0 && <p>{experienceInWords(veterancy.slice(0, level))}</p>}
             {withoutEra > 0 && <p>{withoutEra} of these have no fixed Era.</p>}
-          </div>
+          </Notes>
         )}
         {answer && (
-          <Fight key={params.get("explain")} isAskedFor={params.get("explain") === "fight"}>
+          <Explained id="fight" title="How a fight works">
             <HowAFightWorks fight={answer.fight} criticalDamagePercent={criticalDamagePercent} units={units} onAgainst={showWhoIsGoodAgainst} />
-          </Fight>
+          </Explained>
         )}
       </UnitFilters>
       {answer && (
@@ -198,23 +198,6 @@ function experienceInWords(levels: NonNullable<UnitsAnswer["veterancy"]>): strin
   if (levels.some(({ experience }) => experience === null)) return undefined;
   const steps = levels.map(({ level, experience }, index) => `${experience!.toLocaleString("en")} ${index > 0 ? "more" : "Experience"} for level ${level}`);
   return `It takes ${allOf(steps)}.`;
-}
-
-/** Under the table, and open and in view for whoever is sent there. */
-function Fight({ isAskedFor, children }: { isAskedFor: boolean; children: ReactNode }) {
-  const place = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!isAskedFor) return;
-    place.current?.querySelector("button")?.focus({ preventScroll: true });
-    place.current?.scrollIntoView?.();
-  }, [isAskedFor]);
-  return (
-    <div ref={place} className={styles.fight}>
-      <Fold title="How a fight works" startsOpen={isAskedFor}>
-        {children}
-      </Fold>
-    </div>
-  );
 }
 
 interface ToCompareProps {
