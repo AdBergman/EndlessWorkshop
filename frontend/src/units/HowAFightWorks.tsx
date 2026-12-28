@@ -18,7 +18,7 @@ export const fixedDefense = "Defense takes a fixed amount off a hit";
 
 /** What is the same for all units, said once. What the game's data does not say is said where a player would ask for it, and else left out. */
 export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst }: HowAFightWorksProps) {
-  const { strikingBack, charge, slippingAway, higherDamage, guardShield, retreatHealth, commandPostHealth, mostRounds, outlooks } = fight;
+  const { strikingBack, charge, slippingAway, higherDamage, guardShield, retreatHealth, commandPostHealth, minorFactionHealth, mostRounds, outlooks } = fight;
   const bonus = commonBonus(fight);
   return (
     <>
@@ -38,15 +38,16 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
       </Part>
       <Part title="Striking back">
         <p>
-          A Unit attacked from the next tile strikes back
+          Unless an ability says otherwise, a Unit attacked from the next tile strikes back
           {strikingBack
             ? ` ${strikingBack.times === 1 ? "once" : `${strikingBack.times} times`} in a Battle Round, with ${strikingBack.percent}% of its Damage`
-            : ". How often, and with how much of its Damage: Not known"}
-          . Unless an ability says otherwise, nobody strikes back at a shot from afar
+            : ""}
+          , and nobody strikes back at a shot from afar
           {charge && `, or at ${allOf(namesOf(charge.by))} after ${charge.tiles} tiles of movement`}.
+          {!strikingBack && " How often, and with how much of its Damage: Not known."}
         </p>
         <p>
-          Leave the tile beside a close-combat enemy, and it hits you for free
+          Step out of the tiles around a close-combat enemy, and it hits you for free
           {slippingAway.length > 0 && `, but not ${allOf(namesOf(slippingAway))}`}.
         </p>
       </Part>
@@ -88,6 +89,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
         <p>
           All enemies are dead, or your Unit ends a Battle Round on their Command Post
           {commandPostHealth !== null && `: then the Units of the loser also lose ${commandPostHealth}% of their highest Health`}.
+          {minorFactionHealth !== null && ` With a minor faction in the fight the data says ${minorFactionHealth}%; whose Units: Not known.`}
         </p>
         <p>
           {mostRounds && `At most ${mostRounds} Battle Rounds, says the game's text; its data has other numbers. `}Who wins after the last one: Not
@@ -141,7 +143,7 @@ function Ground(fight: Fight) {
     <ul className={styles.list}>
       {change("Higher than its target", fight.higherDamage, "% Damage")}
       {change("On a District, a Deposit or a Village", fight.securedDefense, " Defense")}
-      {change("In a forest", fight.forestDefense, ` Defense${fight.securedDefense === null ? "" : `, not on top of that ${signed(fight.securedDefense)}`}`)}
+      {change("In a forest", fight.forestDefense, ` Defense${fight.securedDefense === null ? "" : `, not on top of the ${signed(fight.securedDefense)} of a District or Deposit`}`)}
       {change("In a river, not on a bridge", fight.riverDefense, " Defense")}
       {change(`${surrounded?.from} enemies beside it`, surrounded?.defense, "% Defense, and the same again for each further one")}
       {change("Ranged, with an enemy beside it", fight.besideEnemy?.damage, "% Damage")}

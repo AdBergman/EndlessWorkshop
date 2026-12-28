@@ -26,7 +26,7 @@ class FightReaderTest {
             Map.entry("river", Fight::riverDefense), Map.entry("surrounded", Fight::surrounded), Map.entry("besideEnemy", Fight::besideEnemy),
             Map.entry("defending", Fight::defendingDefense), Map.entry("wounded", Fight::wounded), Map.entry("shield", Fight::guardShield),
             Map.entry("retreat", Fight::retreatHealth), Map.entry("rounds", Fight::mostRounds), Map.entry("commandPost", Fight::commandPostHealth),
-            Map.entry("charge", Fight::charge));
+            Map.entry("charge", Fight::charge), Map.entry("minorFaction", Fight::minorFactionHealth));
 
     private final Path file = TestGameFile.create();
 
@@ -54,6 +54,7 @@ class FightReaderTest {
         assertThat(fight.guardShield()).isEqualTo(50);
         assertThat(fight.retreatHealth()).isEqualTo(30);
         assertThat(fight.commandPostHealth()).isEqualTo(35);
+        assertThat(fight.minorFactionHealth()).isEqualTo(90);
         assertThat(fight.mostRounds()).isEqualTo("seven");
         assertThat(fight.outlooks()).containsExactly("Cosy Evening", "Long Night");
     }
@@ -102,7 +103,8 @@ class FightReaderTest {
             "besideEnemy  | %BreakRangedDamage.json     | `\"PropertyToFollow\":[]`    | `\"PropertyToFollow\":[\"Army\"]`",
             "defending    | %DefensePosture_1.json      | `{\"RawValue\":6000}`        | ``",
             "wounded      | %Status_Unit_Damaged.json   | `[10,10,9,1,10,2,0]`         | `[]`",
-            "retreat      | %UnitPrototype_Unit.json    | BattleRetreatDamage          | BattleRetreatCost"})
+            "retreat      | %UnitPrototype_Unit.json    | BattleRetreatDamage          | BattleRetreatCost",
+            "minorFaction | %Tag_Empire_Minor.json      | BattleAttritionDamage        | BattleAttritionCost"})
     void aRuleThatTheSiteDoesNotUnderstandGivesNoNumber(String rule, String record, String old, String changed) {
         TestGameFile.change(file, "UPDATE records SET json = replace(json(json), ?, ?) WHERE path LIKE ?", old, changed, record);
 
