@@ -19,11 +19,6 @@ export interface ModPackEntry extends ModEntry {
     highlights: string[];
 }
 
-export interface InstallRequirement {
-    label: string;
-    value: string;
-}
-
 export interface InstallGuide {
     requirementLabel: string;
     requirementValue: string;
@@ -161,9 +156,3 @@ export const installGuide: InstallGuide = {
         "GitHub release pages have the full release notes for each download.",
     ],
 };
-
-export const packStats: InstallRequirement[] = [
-    { label: "Release", value: featuredPack.version },
-    { label: "Includes", value: "3 focused mods" },
-    { label: "Target", value: "Base-game friendly" },
-];

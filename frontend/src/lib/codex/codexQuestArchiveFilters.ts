@@ -44,11 +44,6 @@ function normalizeQuestArchiveCategory(value: string): QuestArchiveCategory | nu
     return QUEST_CATEGORY_ORDER.find((candidate) => candidate.toLowerCase() === trimmedValue.toLowerCase()) ?? null;
 }
 
-export function formatQuestArchiveCategoryLabel(value: string): string {
-    const category = normalizeQuestArchiveCategory(value);
-    return category ? QUEST_CATEGORY_DISPLAY_LABELS[category] : value.trim();
-}
-
 function questCategoryFilterValue(category: QuestArchiveCategory): QuestArchiveFilterValue {
     return `category:${category}`;
 }

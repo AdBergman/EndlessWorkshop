@@ -527,12 +527,6 @@ function getGenericExtractorEffectPreviewLines(entries: readonly CodexEntry[]): 
     return lines;
 }
 
-export function formatDistrictTierValue(value: string): string {
-    const trimmedValue = value.trim();
-    if (!trimmedValue) return "";
-    return trimmedValue === "0" ? "Tier 0" : `Tier ${trimmedValue}`;
-}
-
 export function getDistrictArchiveMetadata(
     entry: CodexEntry,
     richDistrictByKey: Readonly<Record<string, District | undefined>> = {},

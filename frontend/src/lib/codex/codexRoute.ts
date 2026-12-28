@@ -1,5 +1,5 @@
 import { normalizeCodexKind } from "@/lib/codex/codexCategoryConfig";
-import type { CodexEntry, CodexIdentityRecord } from "@/types/dataTypes";
+import type { CodexIdentityRecord } from "@/types/dataTypes";
 
 export type CanonicalCodexIdentityRoute = {
     category: string;
@@ -24,13 +24,4 @@ export function codexIdentityHref(
 
     const params = new URLSearchParams(route);
     return `/codex?${params.toString()}`;
-}
-
-export function codexEntryHref(
-    entry: Pick<CodexEntry, "entryKey" | "exportKind">
-): string {
-    return codexIdentityHref({
-        entryKey: entry.entryKey,
-        routeKind: entry.exportKind,
-    });
 }

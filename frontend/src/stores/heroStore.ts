@@ -162,8 +162,3 @@ export const useHeroStore = create<HeroStore>((set, get) => ({
         return get().heroesByKey[normalizedKey];
     },
 }));
-
-export const selectHeroes = (state: HeroStore) => state.heroes;
-export const selectHeroesByKey = (state: HeroStore) => state.heroesByKey;
-export const selectHeroByKey = (key: string) => (state: HeroStore) =>
-    state.heroesByKey[normalizeHeroKey(key)];

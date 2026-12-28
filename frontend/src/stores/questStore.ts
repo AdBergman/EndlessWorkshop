@@ -201,15 +201,11 @@ const searchableText = (entry: QuestExplorerEntry): string => [
 ].filter(Boolean).join(" ").toLowerCase();
 
 export const selectQuestExplorer = (state: QuestStore) => state.questExplorer;
-export const selectQuests = (state: QuestStore) => state.entries;
-export const selectQuestsByKey = (state: QuestStore) => state.entriesByKey;
-export const selectQuestKeys = (state: QuestStore) => state.orderedEntryKeys;
 export const selectQuestLoading = (state: QuestStore) => state.loading;
 export const selectQuestLoaded = (state: QuestStore) => state.loaded;
 export const selectQuestError = (state: QuestStore) => state.error;
 export const selectSelectedQuest = (state: QuestStore) =>
     state.selectedEntryKey ? state.entriesByKey[state.selectedEntryKey] : null;
-export const selectQuestByKey = (key: string) => (state: QuestStore) => state.getQuestByKey(key);
 
 export const filterQuestEntries = (
     entries: QuestExplorerEntry[],

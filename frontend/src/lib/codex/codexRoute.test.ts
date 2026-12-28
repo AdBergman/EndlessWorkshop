@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-    codexEntryHref,
     codexIdentityHref,
     getCanonicalCodexIdentityRoute,
 } from "@/lib/codex/codexRoute";
@@ -27,9 +26,9 @@ describe("Codex canonical identity routing", () => {
         })).toBe(
             "/codex?category=quests&entry=FactionQuest_LastLord_Chapter01_Step01"
         );
-        expect(codexEntryHref({
+        expect(codexIdentityHref({
             entryKey: "Extractor_Luxury01_Tier2",
-            exportKind: "extractors",
+            routeKind: "extractors",
         })).toBe(
             "/codex?category=extractors&entry=Extractor_Luxury01_Tier2"
         );

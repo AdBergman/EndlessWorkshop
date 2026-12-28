@@ -40,11 +40,6 @@ function normalizePopulationArchiveType(value: string): PopulationArchiveType | 
     return POPULATION_TYPE_ORDER.find((candidate) => candidate.toLowerCase() === trimmedValue.toLowerCase()) ?? null;
 }
 
-export function getPopulationTypeDisplayLabel(value: string): string {
-    const type = normalizePopulationArchiveType(value);
-    return type ? POPULATION_TYPE_DISPLAY_LABELS[type] : value.trim();
-}
-
 export function buildPopulationTypeFilterOptions(entries: readonly CodexEntry[]): PopulationTypeFilterOption[] {
     const counts = entries.reduce<Map<PopulationArchiveType, number>>((acc, entry) => {
         const seenTypes = new Set<PopulationArchiveType>();

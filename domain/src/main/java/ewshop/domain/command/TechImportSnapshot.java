@@ -105,8 +105,6 @@ public record TechImportSnapshot(
         private List<String> descriptionLines = List.of();
         private List<TechUnlockTuple> unlocks = List.of();
 
-        private Set<String> availableMajorFactions = Set.of();
-
         public Builder techKey(String techKey) { this.techKey = techKey; return this; }
         public Builder displayName(String displayName) { this.displayName = displayName; return this; }
         public Builder lore(String lore) { this.lore = lore; return this; }
@@ -124,8 +122,6 @@ public record TechImportSnapshot(
         public Builder descriptionLines(List<String> descriptionLines) { this.descriptionLines = descriptionLines; return this; }
         public Builder unlocks(List<TechUnlockTuple> unlocks) { this.unlocks = unlocks; return this; }
 
-        public Builder availableFactions(Set<String> availableMajorFactions) { this.availableMajorFactions = availableMajorFactions; return this; }
-
         public TechImportSnapshot build() {
             return new TechImportSnapshot(
                     techKey,
@@ -141,7 +137,7 @@ public record TechImportSnapshot(
                     traitPrereqs,
                     descriptionLines,
                     unlocks,
-                    availableMajorFactions
+                    Set.of()
             );
         }
     }

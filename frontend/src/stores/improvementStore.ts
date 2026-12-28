@@ -213,11 +213,4 @@ export const useImprovementStore = create<ImprovementStore>((set, get) => ({
     },
 }));
 
-export const selectImprovements = (state: ImprovementStore) => state.improvements;
 export const selectImprovementsByKey = (state: ImprovementStore) => state.improvementsByKey;
-export const selectImprovementLoading = (state: ImprovementStore) => state.loading;
-export const selectImprovementLoaded = (state: ImprovementStore) => state.loaded;
-export const selectImprovementError = (state: ImprovementStore) => state.error;
-
-export const selectImprovementByKey = (key: string) => (state: ImprovementStore) =>
-    state.improvementsByKey[normalizeImprovementKey(key)];

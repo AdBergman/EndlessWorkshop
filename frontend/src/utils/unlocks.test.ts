@@ -1,11 +1,7 @@
 import {
     getTechUnlockConstructibleCandidateRefs,
     getUnlockedConstructiblesByKey,
-    getUnlockedDistrictsByKey,
-    getUnlockedImprovementsByKey,
     resolveConstructibleUnlock,
-    resolveDistrictUnlock,
-    resolveImprovementUnlock,
 } from "@/utils/unlocks";
 import type { District, Improvement, Tech, Unit } from "@/types/dataTypes";
 
@@ -52,13 +48,15 @@ describe("district and improvement unlock joins", () => {
             ]),
         ];
 
-        expect(getUnlockedDistrictsByKey(selectedTechs, districtsByKey)).toEqual([
+        const unlocked = getUnlockedConstructiblesByKey(selectedTechs, { districtsByKey, improvementsByKey, unitsByKey: {} });
+
+        expect(unlocked.districts).toEqual([
             {
                 ...districtsByKey.District_City_Center,
                 era: 2,
             },
         ]);
-        expect(getUnlockedImprovementsByKey(selectedTechs, improvementsByKey)).toEqual([
+        expect(unlocked.improvements).toEqual([
             {
                 ...improvementsByKey.Improvement_Public_Library,
                 era: 2,
@@ -89,7 +87,9 @@ describe("district and improvement unlock joins", () => {
             tech("Tech_Era_1", 1, ["Improvement_Bazaar"]),
         ];
 
-        expect(getUnlockedImprovementsByKey(selectedTechs, improvementsByKey).map((item) => ({
+        const { improvements } = getUnlockedConstructiblesByKey(selectedTechs, { districtsByKey: {}, improvementsByKey, unitsByKey: {} });
+
+        expect(improvements.map((item) => ({
             key: item.improvementKey,
             era: item.era,
         }))).toEqual([
@@ -242,21 +242,6 @@ describe("constructible unlock resolution", () => {
             "Shared Improvement",
         ]);
         expect(unlocked.units.map((unit) => unit.displayName)).toEqual(["Scout"]);
-    });
-
-    it("resolves explicit district and improvement APIs independently", () => {
-        expect(
-            resolveDistrictUnlock(
-                { unlockType: "Constructible", unlockKey: "Shared_Key", unlockCategory: "District" },
-                districtsByKey
-            )?.displayName
-        ).toBe("Shared District");
-        expect(
-            resolveImprovementUnlock(
-                { unlockType: "Constructible", unlockKey: "Shared_Key", unlockCategory: "Improvement" },
-                improvementsByKey
-            )?.displayName
-        ).toBe("Shared Improvement");
     });
 
     it("resolves unit unlocks from normalized unit ownership", () => {

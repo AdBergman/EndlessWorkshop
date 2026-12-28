@@ -20,7 +20,5 @@ class FactionNamePolicyTest {
                 .isEqualTo("Necrophages");
         assertThat(FactionNamePolicy.canonicalMajorDisplayNameOrSelf("Faction Necrophage"))
                 .isEqualTo("Necrophages");
-        assertThat(FactionNamePolicy.parseImportedMajorFaction("Faction_Necrophage"))
-                .isEqualTo(MajorFaction.NECROPHAGES);
     }
 }

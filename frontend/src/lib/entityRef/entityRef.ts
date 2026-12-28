@@ -143,38 +143,3 @@ export function parseCodexEntityRef(ref: EntityRef): CodexIdentity | null {
     if (ref.kind !== "codex") return null;
     return parseCodexEntityKey(ref.key);
 }
-
-export function techEntityRef(tech: Pick<{ techKey: string }, "techKey">): EntityRef<"tech"> | null {
-    return normalizeEntityRef({ kind: "tech", key: tech.techKey }) as EntityRef<"tech"> | null;
-}
-
-export function unitEntityRef(unit: Pick<{ unitKey: string }, "unitKey">): EntityRef<"unit"> | null {
-    return normalizeEntityRef({ kind: "unit", key: unit.unitKey }) as EntityRef<"unit"> | null;
-}
-
-export function districtEntityRef(
-    district: Pick<{ districtKey: string }, "districtKey">
-): EntityRef<"district"> | null {
-    return normalizeEntityRef({ kind: "district", key: district.districtKey }) as EntityRef<"district"> | null;
-}
-
-export function improvementEntityRef(
-    improvement: Pick<{ improvementKey: string }, "improvementKey">
-): EntityRef<"improvement"> | null {
-    return normalizeEntityRef({
-        kind: "improvement",
-        key: improvement.improvementKey,
-    }) as EntityRef<"improvement"> | null;
-}
-
-export function abilityEntityRef(abilityKey: string): EntityRef<"ability"> | null {
-    return normalizeEntityRef({ kind: "ability", key: abilityKey }) as EntityRef<"ability"> | null;
-}
-
-export function heroEntityRef(heroKey: string): EntityRef<"hero"> | null {
-    return normalizeEntityRef({ kind: "hero", key: heroKey }) as EntityRef<"hero"> | null;
-}
-
-export function populationEntityRef(populationKey: string): EntityRef<"population"> | null {
-    return normalizeEntityRef({ kind: "population", key: populationKey }) as EntityRef<"population"> | null;
-}
