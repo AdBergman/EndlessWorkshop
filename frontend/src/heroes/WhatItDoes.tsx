@@ -38,7 +38,7 @@ export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }:
           // What the search has found stands in the row, and says itself what its amounts grow with.
           const lines = isShort ? (foundIn.find((one) => one.ref.key === ref.key)?.lines ?? []) : effects;
           return (
-            <p key={ref.key}>
+            <div key={ref.key}>
               {isShort && <span className={styles.active}>Active </span>}
               {isShort ? (
                 <AbilityName ability={ref} effects={effects} never={never}>
@@ -49,7 +49,7 @@ export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }:
               )}
               {isShort && lines.length === 0 && <GrowsWith active={active} attributes={attributes} />}{" "}
               <LinesInRow effects={lines} never={isShort ? undefined : never} />
-            </p>
+            </div>
           );
         })}
     </div>

@@ -118,7 +118,7 @@ function Difference({ from, to, lessIsBetter = false }: DifferenceProps) {
   const difference = Number((to - from).toFixed(2));
   const isBetter = difference > 0 !== lessIsBetter;
   return (
-    <span className={isBetter ? styles.better : styles.worse} title={isBetter ? "Better" : "Worse"}>
+    <span className={`${styles.difference} ${isBetter ? styles.better : ""}`} title={isBetter ? "Better" : "Worse"}>
       {difference > 0 ? "+" : "−"}
       {Math.abs(difference)}
     </span>

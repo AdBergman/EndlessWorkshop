@@ -7,9 +7,14 @@
 /* The look of a thing, what it does, and the facts about it. */
 .places {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) minmax(300px, 400px);
+  /* A page can give its pictures another width. */
+  grid-template-columns: var(--look, 300px) minmax(0, 1fr) minmax(300px, 400px);
   gap: 24px 40px;
   padding: 14px 24px 32px 10px;
+}
+
+.two {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
 }
 
 /* As many columns as there is room for. */
@@ -83,6 +88,7 @@
 .forModders code {
   color: var(--muted);
   font: 400 var(--note-size)/1.4 var(--mono);
+  overflow-wrap: break-word;
 }
 
 .forModders p {
@@ -94,14 +100,22 @@
 
 @container list (max-width: 1080px) {
   .places {
-    grid-template-columns: 240px minmax(0, 1fr) minmax(260px, 340px);
+    grid-template-columns: var(--look, 240px) minmax(0, 1fr) minmax(260px, 340px);
     gap: 24px 28px;
+  }
+
+  .two {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
   }
 }
 
 @container list (max-width: 860px) {
   .places {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: var(--look, 220px) minmax(0, 1fr);
+  }
+
+  .two {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .places > :last-child {
@@ -132,4 +146,15 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+}
+
+.drawing {
+  display: grid;
+  justify-items: center;
+}
+
+.drawing i {
+  width: min(160px, 100%);
+  height: auto;
+  aspect-ratio: 1;
 }

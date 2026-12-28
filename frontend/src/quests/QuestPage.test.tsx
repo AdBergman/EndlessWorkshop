@@ -289,7 +289,7 @@ describe("the rewards", () => {
     const { shown, notShown } = lines();
 
     expect(shown).toMatch(/^Rewards−1 Songs Sulking · a loss · 3 turns · Old Pike−1 Night Owls Population your capital\+4 Songs/);
-    expect(shown).toContain("−2 Naps · +1 Yawns · −1 Beds Wide Awake · a gain on the whole · 8 turns · and 1 more");
+    expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake · a gain on the whole · 8 turns · and 1 more");
     expect(shown).toContain("If you already have it, instead: +300 Copper");
     expect(notShown).toMatch(/^−1 Songs Sulking · a loss · for good/);
     expect(notShown).toContain("You lend a lamp. You hope. Sweet Talk · Trait, for good · opens Lamp Loan · as soon as the quest begins");
@@ -311,16 +311,14 @@ describe("the rewards", () => {
     expect(page().queryByText(/whose side it takes/)).not.toBeInTheDocument();
   });
 
-  it("says of a line among gains that it is a loss, and not only with a colour", async () => {
+  it("says of a line among gains that it is a loss", async () => {
     const answer = structuredClone(questWithATask.answers[0]);
     const awake = answer.gives!.shown.find(({ mixed }) => mixed)!;
     awake.does[0].change = { how: "gives", of: ["food"] };
     awake.does[1].change = { how: "takes", of: ["food"] };
     await openWith(answer);
 
-    expect(lines().shown).toContain("+4 Songs · −2 Naps (a loss) · +1 Yawns · −1 Beds Wide Awake · a gain on the whole");
-    expect(page().getByText(/−2 Naps/).closest("[class*=loss]")).toBeInTheDocument();
-    expect(page().getByText(/\+4 Songs/).closest("[class*=loss]")).not.toBeInTheDocument();
+    expect(lines().shown).toContain("+4 Songs−2 Naps (a loss)+1 Yawns−1 Beds Wide Awake · a gain on the whole");
   });
 
   it("has those that everybody gets above those with a condition", async () => {

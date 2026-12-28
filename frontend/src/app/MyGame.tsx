@@ -2,9 +2,12 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Answer } from "@/game/Answer";
 import { Emblem } from "@/game/Emblem";
+import { factionColor } from "@/game/factionColor";
 import { useAnswer } from "@/game/load";
 import { useMyGame, type MyGame as Game } from "@/game/myGame";
+import type { Named } from "@/game/named";
 import type { InfoAnswer } from "@/game/types";
+import { Icon } from "@/parts/Icon";
 import { sections } from "./sections";
 import { useAddress, type AddressChanges } from "./useAddress";
 import { usePopup } from "./usePopup";
@@ -49,7 +52,7 @@ function Choices() {
   const info = useAnswer<InfoAnswer>("/info");
   const [game, keep] = useMyGame();
   const { faction, era } = game;
-  const changePage = useFiltersOfPage();
+  const page = useOpenPage();
 
   // A faction that is gone from the game counts as not chosen, and one that has a new name gets it.
   useEffect(() => {
@@ -63,7 +66,12 @@ function Choices() {
   /** Only the half that was pressed: the other may have changed in another tab. */
   const choose = (change: Game) => {
     keep((before) => ({ ...before, ...change }));
-    changePage?.(game, { ...game, ...change });
+    page?.change(game, { ...game, ...change });
+  };
+  /** Also when it was chosen before, and the page has another one by now. */
+  const play = (chosen: Named | undefined) => {
+    keep((before) => ({ ...before, faction: chosen }));
+    page?.change({ ...game, faction: page.faction }, { ...game, faction: chosen });
   };
   return (
     <>
@@ -71,7 +79,7 @@ function Choices() {
         {info?.majorFactions.map(({ key, name }) => {
           const isMine = key === faction?.key;
           return (
-            <button key={key} aria-pressed={isMine} onClick={() => choose({ faction: isMine ? undefined : { key, name } })}>
+            <button key={key} aria-pressed={isMine} onClick={() => play({ key, name })}>
               <span>
                 <Emblem faction={{ key }} />
               </span>
@@ -79,6 +87,19 @@ function Choices() {
             </button>
           );
         })}
+        <hr />
+        {page?.showMinor && (
+          <button aria-pressed={page.isMinor} onClick={page.showMinor}>
+            <span>
+              <Icon src="/svg/common/UI_Common_MinorVillage.svg" color={factionColor(undefined)} />
+            </span>
+            Minor factions
+          </button>
+        )}
+        <button aria-pressed={!faction && !page?.faction} onClick={() => play(undefined)}>
+          <span />
+          All
+        </button>
       </div>
       <div className={styles.foot}>
         <span aria-hidden="true">Era</span>
@@ -102,24 +123,31 @@ function Choices() {
   );
 }
 
-/** A page that opens with My game changes with it. That is a new step, so Back undoes it. Undefined on the other pages. */
-function useFiltersOfPage() {
+/** The page that is open, if it opens with My game. A choice changes it with a new step, so Back undoes it. */
+function useOpenPage() {
   const { pathname } = useLocation();
   // Not the page of one thing below it: that is not about what one plays.
   const section = sections.find(({ address }) => address === pathname);
   const { params, go } = useAddress();
-  const { startFilters: filtersOf, startPlace: placeOf } = section ?? {};
+  const { startFilters: filtersOf, startPlace: placeOf, ofMinorFactions: minor } = section ?? {};
   if (!filtersOf) return undefined;
-  return (before: Game, after: Game) => {
-    const [old, chosen] = [filtersOf(before), filtersOf(after)];
-    const changes: AddressChanges = {};
-    for (const name of Object.keys(chosen)) {
-      if (chosen[name] === old[name] || chosen[name] === params.get(name)) continue;
-      // What is no longer chosen leaves the page only where it still stands.
-      if (chosen[name] || old[name] === params.get(name)) changes[name] = chosen[name];
-    }
-    const place = placeOf?.(after);
-    const isMoved = place !== placeOf?.(before);
-    if (isMoved || Object.keys(changes).length > 0) go(changes, undefined, isMoved ? place : undefined);
+  const key = params.get("faction");
+  return {
+    /** Whatever it shows of factions now. */
+    faction: key ? { key, name: key } : undefined,
+    showMinor: minor && (() => go(minor)),
+    isMinor: minor && key === minor.faction,
+    change: (before: Game, after: Game) => {
+      const [old, chosen] = [filtersOf(before), filtersOf(after)];
+      const changes: AddressChanges = {};
+      for (const name of Object.keys(chosen)) {
+        if (chosen[name] === old[name] || chosen[name] === params.get(name)) continue;
+        // What is no longer chosen leaves the page only where it still stands.
+        if (chosen[name] || old[name] === params.get(name)) changes[name] = chosen[name];
+      }
+      const place = placeOf?.(after);
+      const isMoved = place !== placeOf?.(before);
+      if (isMoved || Object.keys(changes).length > 0) go(changes, undefined, isMoved ? place : undefined);
+    },
   };
 }

@@ -83,6 +83,10 @@ tr > .abilities {
     min-width: 200px;
   }
 
+  [data-keys] tbody .name {
+    min-width: 180px;
+  }
+
   tr > .abilities {
     width: auto;
     padding-left: 16px;
@@ -90,7 +94,8 @@ tr > .abilities {
 }
 
 @container list (max-width: 860px) {
-  tbody .name {
+  tbody .name,
+  [data-keys] tbody .name {
     min-width: 0;
   }
 }

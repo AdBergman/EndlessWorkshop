@@ -133,17 +133,40 @@ describe("My game", () => {
     expect(headerButton()).toHaveTextContent("Lantern Guild");
   });
 
-  it("releases a choice with a second press, and clears the filters that are still its own", async () => {
+  it("clears only the filters that are still its own", async () => {
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/units?faction=Faction_Reed&era=2&class=Class_Torch");
     await press(headerButton());
-    await press(panel().getByRole("button", { name: "Lantern Guild", pressed: true }));
-    expect(kept()).toEqual({ era: 2 });
-    expect(router.state.location.search).toBe("?faction=Faction_Reed&era=2&class=Class_Torch");
     await press(panel().getByRole("button", { name: "Clear" }));
     expect(kept()).toEqual({});
     expect(panel().getByRole("button", { name: "Clear" })).toHaveFocus();
     expect(router.state.location.search).toBe("?faction=Faction_Reed&class=Class_Torch");
+  });
+
+  it("shows the page of any faction with one press, of all, and of the minor ones, which nobody plays", async () => {
+    keepGame({ faction: lantern });
+    const router = await openAt("/units?class=Class_Torch");
+    const choose = async (name: string) => {
+      await press(panel().getByRole("button", { name }));
+      return router.state.location.search;
+    };
+    await press(headerButton());
+    expect(await choose("Minor factions")).toBe("?class=Class_Torch&faction=minor");
+    expect(panel().getByRole("button", { name: "Minor factions" })).toHaveAttribute("aria-pressed", "true");
+    expect(kept()).toEqual({ faction: lantern });
+    // Chosen before, and the page follows all the same.
+    expect(await choose("Lantern Guild")).toBe("?class=Class_Torch&faction=Faction_Lantern");
+    expect(await choose("All")).toBe("?class=Class_Torch");
+    expect(kept()).toEqual({});
+    expect(panel().getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("offers the minor factions only where a page has something of theirs", async () => {
+    answers.mockImplementation((path) => Response.json(path === "/api/game/info" ? info : technologies));
+    await openAt("/tech");
+    await press(headerButton());
+    expect(panel().getByRole("button", { name: "All" })).toBeInTheDocument();
+    expect(panel().queryByRole("button", { name: "Minor factions" })).not.toBeInTheDocument();
   });
 
   it("stays when a page is reset", async () => {

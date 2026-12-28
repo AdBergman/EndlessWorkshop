@@ -15,6 +15,8 @@ export interface Section {
   icon?: string;
   /** The filters its page opens with from the header, for a reader who has said what they play. */
   startFilters?: (game: MyGame) => AddressChanges;
+  /** What its page shows of the minor factions together. Only for a page that has something of theirs beside that of the others. */
+  ofMinorFactions?: AddressChanges;
   /** The place on its page that is then at the top, such as "#era-2". */
   startPlace?: (game: MyGame) => string;
 }
@@ -25,6 +27,7 @@ const units: Section = {
   prepare: pages.units,
   icon: "M3 3l4 1 13 14-2 2L4 7zM14 20l6-6M21 3l-4 1-4 5m-4 4-6 5 3 3 5-6M4 14l6 6",
   startFilters: asFilters,
+  ofMinorFactions: { faction: "minor" },
 };
 
 /** Where the site begins. */
