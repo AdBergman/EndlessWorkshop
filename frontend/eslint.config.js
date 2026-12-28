@@ -47,7 +47,6 @@ export default tseslint.config(
       'eslint.config.js',
       'vite.config.ts',
       'vitest.config.ts',
-      'scripts/**/*.ts',
       'src/**/*.test.{ts,tsx}',
       'src/test/**/*.ts',
     ],

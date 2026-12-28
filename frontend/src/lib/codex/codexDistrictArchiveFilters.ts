@@ -21,12 +21,6 @@ export type DistrictArchiveCategory =
     | "ArtificialWonder"
     | "Anomaly";
 
-export type DistrictCategoryFilterOption = {
-    value: DistrictArchiveCategory;
-    label: string;
-    count: number;
-};
-
 export type DistrictArchiveFilterOption = {
     value: string;
     label: string;
@@ -63,14 +57,6 @@ export type DistrictArchiveFamily = {
     factionLabel: string | null;
     isResourceExtractorFamily: boolean;
 };
-
-export type DistrictArchivePlacement =
-    | "normalExpansion"
-    | "freePlacement"
-    | "river"
-    | "resourceDeposit"
-    | "pointOfInterest"
-    | "terrainRestricted";
 
 export const DISTRICT_CATEGORY_FACT_LABEL = "Category";
 export const DISTRICT_TIER_FACT_LABEL = "Tier";
@@ -150,30 +136,6 @@ function normalizeDistrictArchiveCategory(value: string): DistrictArchiveCategor
 export function getDistrictCategoryDisplayLabel(value: string): string {
     const category = normalizeDistrictArchiveCategory(value);
     return category ? DISTRICT_CATEGORY_DISPLAY_LABELS[category] : value.trim();
-}
-
-export function buildDistrictCategoryFilterOptions(
-    entries: readonly CodexEntry[]
-): DistrictCategoryFilterOption[] {
-    const counts = entries.reduce<Map<DistrictArchiveCategory, number>>((acc, entry) => {
-        const seenCategories = new Set<DistrictArchiveCategory>();
-
-        for (const value of getCodexFactValues(entry, DISTRICT_CATEGORY_FACT_LABEL)) {
-            const category = normalizeDistrictArchiveCategory(value);
-            if (!category || seenCategories.has(category)) continue;
-
-            seenCategories.add(category);
-            acc.set(category, (acc.get(category) ?? 0) + 1);
-        }
-
-        return acc;
-    }, new Map<DistrictArchiveCategory, number>());
-
-    return DISTRICT_CATEGORY_ORDER.map((value) => ({
-        value,
-        label: DISTRICT_CATEGORY_DISPLAY_LABELS[value],
-        count: counts.get(value) ?? 0,
-    }));
 }
 
 export function hasActiveDistrictArchiveFilters(filters: ActiveDistrictArchiveFilters): boolean {
@@ -268,61 +230,6 @@ export function getDistrictEntryFactionLabels(
 ): string[] {
     const factionKey = getDistrictFactionKey(entry, richDistrictByKey);
     return factionKey ? [formatDistrictFactionLabel(factionKey)] : ["Universal"];
-}
-
-export function formatDistrictTierFilterLabel(value: string): string {
-    const trimmedValue = value.trim().replace(/^tier\s*/i, "");
-    return /^\d+$/.test(trimmedValue) ? `Tier ${trimmedValue}` : value.trim();
-}
-
-export function getDistrictEntryPlacementFilters(
-    entry: CodexEntry,
-    richDistrictByKey: Readonly<Record<string, District | undefined>>
-): DistrictArchivePlacement[] {
-    const district = richDistrictByKey[entry.entryKey.trim()];
-    const placement = district?.placementPrerequisites;
-    if (!placement) return [];
-
-    const values = new Set<DistrictArchivePlacement>();
-    const neighbourOperator = normalizePlacementKey(placement.neighbourTiles?.operator);
-    const territoryConstraint = normalizePlacementKey(placement.neighbourTiles?.territoryConstraint);
-    if (neighbourOperator === "anytile" && territoryConstraint === "sameregion") {
-        values.add("normalExpansion");
-    } else if (neighbourOperator === "notile") {
-        values.add("freePlacement");
-    }
-
-    const terrain = placement.terrain;
-    if (
-        terrain &&
-        (
-            normalizePlacementKey(terrain.constraint) === "forbidden" ||
-            terrain.canBuildOnWasteland === false ||
-            terrain.canBuildOnMud === false
-        )
-    ) {
-        values.add("terrainRestricted");
-    }
-
-    const riverConstraint = normalizePlacementKey(placement.river?.constraint);
-    if (riverConstraint && riverConstraint !== "noriver") {
-        values.add("river");
-    }
-
-    const pointOfInterestConstraint = normalizePlacementKey(placement.pointOfInterest?.constraint);
-    if (
-        pointOfInterestConstraint === "noresourcedeposit" ||
-        (placement.pointOfInterest?.pointOfInterestKeys ?? []).some((key) =>
-            normalizePlacementKey(key).includes("resourcedeposit")
-        )
-    ) {
-        values.add("resourceDeposit");
-    }
-    if (pointOfInterestConstraint && pointOfInterestConstraint !== "nopoi") {
-        values.add("pointOfInterest");
-    }
-
-    return Array.from(values);
 }
 
 function buildDistrictArchiveFamily(
@@ -579,8 +486,4 @@ function normalizeFamilyName(value: string): string {
 
 function hasProgressionPrefix(value: string): boolean {
     return /^(Advanced|Grand|Great|Sacred|Divine)\s+/i.test(value.trim());
-}
-
-function normalizePlacementKey(value: string | null | undefined): string {
-    return (value ?? "").trim().toLowerCase();
 }

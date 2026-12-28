@@ -2,7 +2,6 @@ package ewshop.domain.service;
 
 import ewshop.domain.command.UnitImportSnapshot;
 import ewshop.domain.model.results.ImportResult;
-import ewshop.domain.model.results.UnitImportPreview;
 import ewshop.domain.repository.UnitRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -22,39 +21,17 @@ public class UnitImportService {
     @Transactional
     @CacheEvict(value = "units", allEntries = true)
     public ImportResult importUnits(List<UnitImportSnapshot> snapshots) {
-        UnitImportPreview preview = previewUnits(snapshots);
-
-        if (preview.importableSnapshots().isEmpty()) {
-            if (snapshots != null && !snapshots.isEmpty()) {
-                throw new IllegalStateException("Unit import produced 0 public units; refusing to write/delete.");
-            }
+        if (snapshots == null || snapshots.isEmpty()) {
             return new ImportResult();
         }
 
-        return unitRepository.importUnitSnapshot(preview.importableSnapshots());
-    }
-
-    public UnitImportPreview previewUnits(List<UnitImportSnapshot> snapshots) {
-        if (snapshots == null || snapshots.isEmpty()) {
-            return new UnitImportPreview(List.of(), 0, 0);
-        }
-
-        List<UnitImportSnapshot> nonNullSnapshots = snapshots.stream()
-                .filter(snapshot -> snapshot != null)
-                .toList();
-
-        int rowsWithoutFaction = (int) nonNullSnapshots.stream()
-                .filter(UnitImportPolicy::isMissingAllowedFaction)
-                .count();
-
-        int prototypeClassRows = (int) nonNullSnapshots.stream()
-                .filter(UnitImportPolicy::isPrototypeUnitClass)
-                .count();
-
-        List<UnitImportSnapshot> allowed = nonNullSnapshots.stream()
+        List<UnitImportSnapshot> importable = snapshots.stream()
                 .filter(UnitImportPolicy::isImportable)
                 .toList();
+        if (importable.isEmpty()) {
+            throw new IllegalStateException("Unit import produced 0 public units; refusing to write/delete.");
+        }
 
-        return new UnitImportPreview(allowed, rowsWithoutFaction, prototypeClassRows);
+        return unitRepository.importUnitSnapshot(importable);
     }
 }

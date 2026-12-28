@@ -63,18 +63,6 @@ public final class FactionNamePolicy {
 
     private FactionNamePolicy() {}
 
-    public static MajorFaction parseImportedMajorFaction(String raw) {
-        String value = trimToNull(raw);
-        if (value == null) return null;
-        if (BLOCKED_MAJOR_FACTIONS.contains(value)) return null;
-
-        MajorFaction faction = knownMajorFaction(value);
-        if (faction == null) {
-            throw new IllegalArgumentException("Unknown imported major faction: " + raw);
-        }
-        return faction;
-    }
-
     public static String canonicalMajorDisplayName(String raw) {
         return canonicalMajorDisplayNameOrSelf(raw);
     }

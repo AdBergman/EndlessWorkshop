@@ -17,7 +17,6 @@ Current semantic authority lives in:
 
 1. `../../quest_explorer_canonical_semantics_v1.md`
 2. `../../quest-explorer/README.md`
-3. `../quest-explorer-diagnostic-taxonomy.md`
 
 Do not treat the counts, labels, or exporter request in this folder as current
 Quest Explorer requirements without checking the canonical documents.

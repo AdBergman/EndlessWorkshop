@@ -2,7 +2,6 @@ package ewshop.api.controller;
 
 import ewshop.facade.dto.importing.ImportCountsDto;
 import ewshop.facade.dto.importing.ImportDiagnosticsDto;
-import ewshop.facade.dto.importing.ImportPreviewSummaryDto;
 import ewshop.facade.dto.importing.ImportSummaryDto;
 import ewshop.facade.dto.importing.codex.CodexImportBatchDto;
 import ewshop.facade.dto.importing.districts.DistrictImportBatchDto;
@@ -121,19 +120,6 @@ final class ImportAdminControllerFixtures {
                 new ImportCountsDto(1, 1, 0, 0, 0, 0),
                 new ImportDiagnosticsDto(List.of(), List.of(), null),
                 1L
-        );
-    }
-
-    static ImportPreviewSummaryDto okSmokeSummary(String kind) {
-        return new ImportPreviewSummaryDto(
-                kind,
-                1,
-                1,
-                1,
-                0,
-                0,
-                List.of(),
-                List.of()
         );
     }
 
@@ -259,7 +245,6 @@ final class ImportAdminControllerFixtures {
 
     static final class RecordingTechImportAdminFacade implements TechImportAdminFacade {
         TechImportBatchDto lastImportDto;
-        TechImportBatchDto lastSmokeDto;
         RuntimeException rejection;
 
         @Override
@@ -270,17 +255,10 @@ final class ImportAdminControllerFixtures {
             lastImportDto = file;
             return okSummary("tech");
         }
-
-        @Override
-        public ImportPreviewSummaryDto smokeTestTechs(TechImportBatchDto file) {
-            lastSmokeDto = file;
-            return okSmokeSummary("tech");
-        }
     }
 
     static final class RecordingUnitImportAdminFacade implements UnitImportAdminFacade {
         UnitImportBatchDto lastImportDto;
-        UnitImportBatchDto lastSmokeDto;
         boolean rejectImport;
         RuntimeException rejection;
 
@@ -294,12 +272,6 @@ final class ImportAdminControllerFixtures {
             }
             lastImportDto = dto;
             return okSummary("units");
-        }
-
-        @Override
-        public ImportPreviewSummaryDto smokeTestUnits(UnitImportBatchDto dto) {
-            lastSmokeDto = dto;
-            return okSmokeSummary("units");
         }
     }
 

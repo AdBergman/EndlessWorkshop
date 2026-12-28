@@ -12,15 +12,6 @@ export function empireColor(idx: number): string {
     return EMPIRE_COLORS[idx % EMPIRE_COLORS.length];
 }
 
-export function safeNumber(v: unknown): number | null {
-    const n = typeof v === "number" ? v : Number(v);
-    return Number.isFinite(n) ? n : null;
-}
-
-export function labelize(s: unknown, fallback: string): string {
-    return typeof s === "string" && s.trim() ? s.trim() : fallback;
-}
-
 const VICTORY_LABELS: Record<string, string> = {
     dungeonsCleared: "Dungeons cleared",
     territoriesControlled: "Territories controlled",

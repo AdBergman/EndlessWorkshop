@@ -1,8 +1,6 @@
 import type { DescriptionTokenDiagnostic } from "../descriptionLine/descriptionDiagnostics.ts";
 import type { CodexReferenceDiagnostic } from "./codexReferenceDiagnostics.ts";
 
-export type CodexDiagnosticSeverity = "warning" | "low" | "info";
-
 export type CodexDiagnosticClassification =
     | {
           severity: "warning";

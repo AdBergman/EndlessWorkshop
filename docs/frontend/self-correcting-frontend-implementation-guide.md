@@ -198,7 +198,6 @@ Runtime validation:
 - npm test -- --run
 - npx tsc --noEmit --project tsconfig.json
 - npm run build
-- npm run diagnostics:[feature]
 - browser smoke desktop/mobile with console capture
 
 Self-correction loop:

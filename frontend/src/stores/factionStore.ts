@@ -162,11 +162,8 @@ export const useFactionStore = create<FactionStore>((set, get) => ({
     },
 }));
 
-export const selectFactions = (state: FactionStore) => state.factions;
-export const selectFactionsByKey = (state: FactionStore) => state.factionsByKey;
 export const selectFactionLoading = (state: FactionStore) => state.loading;
 export const selectFactionLoaded = (state: FactionStore) => state.loaded;
-export const selectFactionError = (state: FactionStore) => state.error;
 
 export const selectFactionByKey = (key: string) => (state: FactionStore) =>
     state.factionsByKey[normalizeFactionKey(key)];

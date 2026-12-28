@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-    createLoreChronologySnapshot,
-    diffLoreChronologySnapshots,
-    formatLoreChronologyDiff,
-    formatLoreChronologySnapshot,
-} from "@/features/quests/questLoreChronologyDiagnostic";
-import {
     buildChronicleBranchMoment,
     buildLoreFlowModel,
 } from "@/features/quests/questLoreFlow";
@@ -375,6 +369,26 @@ function loreTexts(model: ReturnType<typeof buildLoreFlowModel>): string[] {
     ));
 }
 
+/** Everything of a page in the order in which it is read. A choice is marked with "> ". */
+function readingOrder(model: ReturnType<typeof buildLoreFlowModel>): string[] {
+    type Stage = (typeof model)["segments"][number]["loreSteps"][number];
+    const texts = (sections: Stage["loreSections"]) => (
+        (sections ?? []).map((section) => section.lines.map((line) => line.text).join(" "))
+    );
+    const choices = (items: Stage["revealedContinuationStages"]) => items.map((item) => `> ${item.choice.label}`);
+
+    return model.segments.flatMap((segment) => segment.loreSteps.flatMap((stage) => [
+        ...texts(stage.loreSections),
+        ...choices(stage.branchMoment?.structuralContextStages ?? []),
+        ...choices(stage.branchMoment?.decisionChoices ?? []),
+        ...choices(stage.branchMoment?.continuationChoices ?? []),
+        ...choices(stage.branchMoment?.branchingContinuationChoices ?? []),
+        ...texts(stage.selectedChoiceLoreSections),
+        ...choices(stage.revealedContinuationStages),
+        ...texts(stage.revealedLoreSections),
+    ]));
+}
+
 function buildLoreModelFor(
     entry: QuestExplorerEntry,
     progression: QuestExplorerProgression,
@@ -421,7 +435,7 @@ function firstChronicleStage(
 }
 
 describe("buildLoreFlowModel", () => {
-    it("diagnoses branch chronology as a stable read-choose-append transcript", () => {
+    it("keeps what was read and adds the consequence after the choice", () => {
         const entry = branchChronologyEntry();
         const progression = branchChronologyProgression(entry);
         const beforeModel = buildLoreModelFor(entry, progression);
@@ -431,67 +445,39 @@ describe("buildLoreFlowModel", () => {
             ?.choice;
         if (!stage || !ashChoice) throw new Error("Expected ash branch choice in chronology fixture.");
 
-        const before = createLoreChronologySnapshot(beforeModel, "before branch selection");
         const afterModel = buildLoreModelFor(entry, progression, [
             selectionForChoice(stage.step.stepKey, ashChoice),
         ]);
-        const after = createLoreChronologySnapshot(afterModel, "after branch selection");
-        const diff = diffLoreChronologySnapshots(before, after);
 
-        if (diff.preChoiceMutations.length > 0 || diff.removedBlocks.length > 0 || diff.duplicateStableKeysAfter.length > 0) {
-            throw new Error([
-                formatLoreChronologySnapshot(before),
-                formatLoreChronologySnapshot(after),
-                formatLoreChronologyDiff(diff),
-            ].join("\n\n"));
-        }
-
-        const sharedOpening = after.blocks.find((block) => block.text === "Shared opening remains before the choice.");
-        const ashChoiceNode = after.blocks.find((block) => block.group === "choice_node" && block.text === "Take the ash road");
-        const ashConsequence = after.blocks.find((block) => block.text === "Ash branch consequence appends after the choice.");
-
-        expect(before.blocks.map((block) => block.text)).toEqual([
+        expect(readingOrder(beforeModel)).toEqual([
             "Shared opening remains before the choice.",
-            "Take the ash road",
-            "Take the coral road",
+            "> Take the ash road",
+            "> Take the coral road",
         ]);
-        expect(after.blocks.filter((block) => block.text === "Shared opening remains before the choice.")).toHaveLength(1);
-        expect(after.blocks.some((block) => block.text === "Coral branch consequence remains hidden.")).toBe(false);
-        expect(sharedOpening?.chronologyIndex).toBeLessThan(ashChoiceNode?.chronologyIndex ?? Number.MAX_SAFE_INTEGER);
-        expect(ashChoiceNode?.chronologyIndex).toBeLessThan(ashConsequence?.chronologyIndex ?? Number.MAX_SAFE_INTEGER);
-        expect(ashConsequence).toEqual(expect.objectContaining({
-            group: "post_choice",
-            source: "stage.selectedChoiceLoreSections",
-            choiceKey: "Choice_Ash",
-        }));
-        expect(formatLoreChronologySnapshot(after)).toContain("[post_choice] stage.selectedChoiceLoreSections");
+        expect(readingOrder(afterModel)).toEqual([
+            "Shared opening remains before the choice.",
+            "> Take the ash road",
+            "> Take the coral road",
+            "Ash branch consequence appends after the choice.",
+        ]);
     });
 
     it("keeps deterministic continuation collapse in forward chronology order", () => {
         const entry = keyedContinuationEntry();
         const progression = keyedContinuationProgression();
         const model = buildLoreModelFor(entry, progression);
-        const snapshot = createLoreChronologySnapshot(model, "deterministic continuation");
+        const continuation = model.segments
+            .flatMap((segment) => segment.loreSteps)
+            .flatMap((stage) => stage.branchMoment?.continuationChoices ?? [])
+            .find((item) => item.choice.label === "Eliminate the threat");
 
-        const sharedSetup = snapshot.blocks.find((block) => block.text === "The shared setup belongs before the first choice.");
-        const currentBeat = snapshot.blocks.find((block) => block.text === "The current beat belongs before the first choice.");
-        const currentResolution = snapshot.blocks.find((block) => block.text === "The current resolution belongs before the first choice.");
-        const continuation = snapshot.blocks.find((block) => (
-            block.source === "branchMoment.continuation"
-            && block.text === "Eliminate the threat"
-        ));
-
-        expect(snapshot.blocks.filter((block) => block.text === "The shared setup belongs before the first choice.")).toHaveLength(1);
-        expect(snapshot.blocks.some((block) => block.text === "The next beat waits for the selected continuation.")).toBe(false);
-        expect(snapshot.blocks.some((block) => block.text === "The future beat must not leak.")).toBe(false);
-        expect(sharedSetup?.chronologyIndex).toBeLessThan(currentBeat?.chronologyIndex ?? Number.MAX_SAFE_INTEGER);
-        expect(currentBeat?.chronologyIndex).toBeLessThan(currentResolution?.chronologyIndex ?? Number.MAX_SAFE_INTEGER);
-        expect(currentResolution?.chronologyIndex).toBeLessThan(continuation?.chronologyIndex ?? Number.MAX_SAFE_INTEGER);
-        if (!continuation) throw new Error(formatLoreChronologySnapshot(snapshot));
-        expect(continuation).toEqual(expect.objectContaining({
-            group: "choice_node",
-            ownershipSource: expect.stringContaining("semantic=deterministic_continuation"),
-        }));
+        expect(readingOrder(model)).toEqual([
+            "The shared setup belongs before the first choice.",
+            "The current beat belongs before the first choice.",
+            "The current resolution belongs before the first choice.",
+            "> Eliminate the threat",
+        ]);
+        expect(continuation?.choice.semanticStageKind).toBe("deterministic_continuation");
     });
 
     it("anchors staged continuation branches after the selected choice instead of rewriting the choice node", () => {
@@ -508,7 +494,6 @@ describe("buildLoreFlowModel", () => {
         const afterModel = buildLoreModelFor(entry, progression, [
             selectionForChoice(continuationStage.step.stepKey, siteChoice),
         ]);
-        const after = createLoreChronologySnapshot(afterModel, "after site continuation");
         const selectedStage = afterModel.segments[0]?.loreSteps
             .find((stage) => stage.renderedStep.selectedChoice?.choiceKey === "Choice_Site");
         const nextChoiceStage = afterModel.segments[0]?.loreSteps
@@ -529,14 +514,15 @@ describe("buildLoreFlowModel", () => {
             "Save Girl",
         ]);
 
-        const selectedChoiceBlock = after.blocks.find((block) => block.text === "Interact with Site of the Ancients using a hero");
-        const selectedLoreBlock = after.blocks.find((block) => block.text === "The old site opens after the chosen continuation.");
-        const futureChoiceBlock = after.blocks.find((block) => block.text === "Enhance Hero");
-
-        expect(selectedChoiceBlock?.chronologyIndex).toBeLessThan(selectedLoreBlock?.chronologyIndex ?? Number.MAX_SAFE_INTEGER);
-        expect(selectedLoreBlock?.chronologyIndex).toBeLessThan(futureChoiceBlock?.chronologyIndex ?? Number.MAX_SAFE_INTEGER);
-        expect(after.blocks.filter((block) => block.text === "The swarm learns the bitter truth.")).toHaveLength(1);
-        expect(after.blocks.some((block) => block.text === "The saved girl path resolves.")).toBe(false);
+        expect(readingOrder(afterModel)).toEqual([
+            "The swarm learns the bitter truth.",
+            "The first battle is over.",
+            "> Interact with Site of the Ancients using a hero",
+            "The old site opens after the chosen continuation.",
+            "The relic is recovered before the next choice.",
+            "> Enhance Hero",
+            "> Save Girl",
+        ]);
     });
 
     it("keeps Enhance Hero terminal while Save Girl reveals the second Necrophage choice beat", () => {
@@ -566,31 +552,38 @@ describe("buildLoreFlowModel", () => {
         const saveChoice = branchChoices.find((choiceItem) => choiceItem.choice.label === "Save Girl")?.choice;
         if (!firstChoiceStage || !enhanceChoice || !saveChoice) throw new Error("Expected Enhance and Save choices.");
 
-        const afterEnhance = createLoreChronologySnapshot(buildLoreModelFor(entry, progression, [
+        const afterEnhance = buildLoreModelFor(entry, progression, [
             selectionForChoice(siteStage.step.stepKey, siteChoice),
             selectionForChoice(firstChoiceStage.step.stepKey, enhanceChoice),
-        ]), "after enhance");
-        expect(afterEnhance.blocks.some((block) => block.text === "The enhanced warrior path resolves.")).toBe(true);
-        expect(afterEnhance.blocks.some((block) => block.group === "choice_node" && block.text === "Rehabilitate Kazra")).toBe(false);
-        expect(afterEnhance.blocks.some((block) => block.group === "choice_node" && block.text === "Release Kazra")).toBe(false);
-        expect(afterEnhance.blocks.some((block) => block.group === "choice_node" && block.text === "Execute Kazra")).toBe(false);
+        ]);
+        expect(readingOrder(afterEnhance)).toEqual([
+            "The swarm learns the bitter truth.",
+            "The first battle is over.",
+            "> Interact with Site of the Ancients using a hero",
+            "The old site opens after the chosen continuation.",
+            "The relic is recovered before the next choice.",
+            "> Enhance Hero",
+            "> Save Girl",
+            "The enhanced warrior path resolves.",
+        ]);
 
-        const afterSave = createLoreChronologySnapshot(buildLoreModelFor(entry, progression, [
+        const afterSave = buildLoreModelFor(entry, progression, [
             selectionForChoice(siteStage.step.stepKey, siteChoice),
             selectionForChoice(firstChoiceStage.step.stepKey, saveChoice),
-        ]), "after save");
-        const saveText = afterSave.blocks.find((block) => block.text === "The saved girl path resolves.");
-        const releaseChoice = afterSave.blocks.find((block) => block.group === "choice_node" && block.text === "Release Kazra");
-
-        expect(saveText?.chronologyIndex).toBeLessThan(releaseChoice?.chronologyIndex ?? Number.MAX_SAFE_INTEGER);
-        expect(afterSave.blocks.filter((block) => block.group === "choice_node" && [
-            "Rehabilitate Kazra",
-            "Release Kazra",
-            "Execute Kazra",
-        ].includes(block.text)).map((block) => block.text)).toEqual([
-            "Rehabilitate Kazra",
-            "Release Kazra",
-            "Execute Kazra",
+        ]);
+        expect(readingOrder(afterSave)).toEqual([
+            "The swarm learns the bitter truth.",
+            "The first battle is over.",
+            "> Interact with Site of the Ancients using a hero",
+            "The old site opens after the chosen continuation.",
+            "The relic is recovered before the next choice.",
+            "> Enhance Hero",
+            "> Save Girl",
+            "The saved girl path resolves.",
+            "The girl survives, and Kazra's fate must now be decided. Rehabilitate Kazra Release Kazra Execute Kazra",
+            "> Rehabilitate Kazra",
+            "> Release Kazra",
+            "> Execute Kazra",
         ]);
     });
 

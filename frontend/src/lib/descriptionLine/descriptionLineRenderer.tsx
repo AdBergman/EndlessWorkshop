@@ -21,14 +21,6 @@ const TOKEN_WORD_COLOR_OVERRIDES: Record<string, string> = {
     PublicOrderColored: STABILITY_WORD_COLOR,
 };
 
-export type KnownTokenMetadata = {
-    token: string;
-    iconPath: string;
-    wordColor?: string;
-    hasIcon: true;
-    hasWordColor: boolean;
-};
-
 export type TokenMatch = {
     token: string;
     raw: string;
@@ -178,37 +170,6 @@ export function getTokenStyle(
         iconPath: icon.path,
         wordColor: getTokenWordColor(token, icon.color),
     };
-}
-
-export function getKnownTokenMetadata(): KnownTokenMetadata[] {
-    const tokenCandidates = [
-        ...Object.keys(TOKEN_WORD_COLOR_OVERRIDES),
-        "Health",
-        "HealthPoints",
-        "Damage",
-        "Defense",
-        "MovementPoints",
-        "VisionRange",
-        "Focus",
-        "Shield",
-        "Population",
-        "Cadavers",
-        "Curiosity",
-        "HealthRegen",
-        "Experience",
-    ];
-
-    return Array.from(new Set(tokenCandidates))
-        .map((token) => [token, getTokenStyle(token)] as const)
-        .filter((entry): entry is readonly [string, TokenStyle] => !!entry[1])
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([token, style]) => ({
-            token,
-            iconPath: style.iconPath,
-            wordColor: style.wordColor,
-            hasIcon: true,
-            hasWordColor: !!style.wordColor,
-        }));
 }
 
 export function stripDescriptionTokens(line: string): string {
