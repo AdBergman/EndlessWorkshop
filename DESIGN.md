@@ -54,10 +54,11 @@ the rows.
 2. **A press on a row opens its details directly under that row.** No detail panel at the side. One row is open at a time, its
    address can be shared, and the row that was pressed does not move.
 3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom. Between the
-   bar and the table stands one line: the title with its count and what belongs to the whole table. The first row begins
-   within 170 px of the top at 1440 x 900.
+   bar and the table stands one line: the title with its count and what belongs to the whole table. The first row (or the heading
+   of the first group) begins within 170 px of the top at 1440 x 900.
 4. **The left side is for filters**, and it is closed at first. Closed it takes no room. What is on also stands in the title, with an
-   x to take it off, so nobody wonders where the rows went. On pages made for reading, such as quests and factions, chapters may stand there.
+   x to take it off, so nobody wonders where the rows went. On pages made for reading and in the Codex the chapters or
+   kinds stand there instead, open at first; they can be closed too.
 5. **The factions are a dropdown in the bar**, in the same style as its buttons.
 6. **What changes every row belongs to the table**, such as veterancy, and never to a single unit.
 7. **"Good against" is a filter and a line in the opened row**, never a row of icons at the top.
@@ -87,6 +88,8 @@ Text that is spoken in a quest stands upright, not in italics.
   search at the right. Below 1100 px the menu is one button.
 - **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
   the right for keys, copy and CSV.
+- **Heading of a group** (an Era, a faction): its name in Georgia 18, count and price muted beside it, never orange.
+- **Explanations** ("How research works") stand closed at the foot of the page, not above the table.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same
   from one step to the next is muted.
 - **Opened row:** picture or large icon at the left, what it does in the middle, price, source and uses at the right. It says nothing
