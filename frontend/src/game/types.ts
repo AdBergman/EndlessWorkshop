@@ -56,6 +56,9 @@ export interface Ref {
   name: string;
 }
 
+/** Where the server says that a thing opens. Null for a kind that opens in the Codex. */
+export type Openings = { thing: Ref; address: string | null }[];
+
 /** What a City can give. */
 export type YieldKind = "approval" | "dust" | "food" | "fortification" | "industry" | "influence" | "science";
 

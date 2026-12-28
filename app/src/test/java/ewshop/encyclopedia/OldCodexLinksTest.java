@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.app.config.FrontendController;
 import ewshop.atelier.GameFile;
+import ewshop.core.GameData;
 import ewshop.testing.TestGameFile;
 import java.net.URI;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,12 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Together with the controller that serves the Codex, for both have the address /codex. */
 class OldCodexLinksTest {
-    private final MockMvcTester site = MockMvcTester.of(new OldCodexLinks(GameFile.read(TestGameFile.create())), new FrontendController(null));
+    private final MockMvcTester site = MockMvcTester.of(codexLinks(), new FrontendController(null));
+
+    private static OldCodexLinks codexLinks() {
+        GameData game = GameFile.read(TestGameFile.create());
+        return new OldCodexLinks(game, new Addresses(game));
+    }
 
     @ParameterizedTest
     @CsvSource({
@@ -56,7 +62,7 @@ class OldCodexLinksTest {
             "/codex?category=heroes&entry=Hero_Ember,             /heroes?open=Hero_Ember",
             "/codex?entry=Hero_Ember,                             /heroes?open=Hero_Ember",
             "/codex?entry=Skill_Swing,                            /heroes?open=Skill_Swing",
-            "/codex/?category=equipment&entry=Equipment_Snuffer,  /heroes?open=Equipment_Snuffer&view=equipment"})
+            "/codex/?category=equipment&entry=Equipment_Snuffer,  /heroes?view=equipment&open=Equipment_Snuffer"})
     void anOldLinkOpensItsHeroOrItem(String old, String today) {
         assertThat(site.get().uri(URI.create(old))).hasStatus(302).hasHeader("Location", today);
     }
