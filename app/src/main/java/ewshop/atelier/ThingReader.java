@@ -10,14 +10,14 @@ import java.util.Optional;
 final class ThingReader {
     private final Catalogue catalogue;
     private final RichText texts;
-    private final Factions factions;
+    private final SourceReader sources;
     private final EffectReader effects;
     private final BadRecords bad;
 
-    ThingReader(Catalogue catalogue, RichText texts, Factions factions, EffectReader effects, BadRecords bad) {
+    ThingReader(Catalogue catalogue, RichText texts, SourceReader sources, EffectReader effects, BadRecords bad) {
         this.catalogue = catalogue;
         this.texts = texts;
-        this.factions = factions;
+        this.sources = sources;
         this.effects = effects;
         this.bad = bad;
     }
@@ -29,6 +29,6 @@ final class ThingReader {
 
     private Thing thing(Catalogue.Entry entry) {
         Optional<List<Piece>> text = texts.read(entry.description()).or(() -> texts.read(entry.lore()));
-        return new Thing(entry.ref(), entry.listed(), factions.ownerOf(entry.path()), text, effects.of(entry.path(), entry.ref().kind()));
+        return new Thing(entry.ref(), entry.listed(), sources.ownerOf(entry.path()), text, effects.of(entry.path(), entry.ref().kind()));
     }
 }

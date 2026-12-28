@@ -153,7 +153,7 @@ final class TechnologyReader {
                 .ref(entry.ref())
                 .era(available.era())
                 .field(fields.get(path))
-                .onlyFor(onlyFor(path, available))
+                .onlyFor(sources.onlyFor(path))
                 .priceList(isResearched(available) ? prices.map(priceLists::indexOf) : Optional.empty())
                 .lowestPrice(available.era().flatMap(era -> prices.flatMap(list -> lowestPrice(era, list))))
                 .unlocks(handed.stream().flatMap(one -> unlock(one).stream()).toList())
@@ -168,20 +168,6 @@ final class TechnologyReader {
 
     private Optional<List<Integer>> prices(String path) {
         return Optional.ofNullable(costs.get(path)).map(TechnologyCost::prices);
-    }
-
-    /** A technology that comes from a quest is open to nobody by itself. Then it is for those who get the quest. */
-    private List<Ref> onlyFor(String path, SourceReader.Availability available) {
-        List<String> open = factions.openTo(path);
-        if (!open.isEmpty()) {
-            return factions.onlyFor(open);
-        }
-        List<Source> ways = available.ways();
-        if (available.era().isPresent() || ways.isEmpty()) {
-            throw new IllegalStateException("does not say who can have it");
-        }
-        boolean everybody = ways.stream().anyMatch(way -> way.onlyFor().isEmpty());
-        return everybody ? List.of() : ways.stream().flatMap(way -> way.onlyFor().stream()).distinct().toList();
     }
 
     /** The rest is given by a quest, finished. Its record still has a price, but nobody ever pays it. */

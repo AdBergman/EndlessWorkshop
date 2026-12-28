@@ -1,0 +1,78 @@
+package ewshop.atelier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ewshop.core.EffectLine;
+import ewshop.core.Kind;
+import ewshop.core.Ref;
+import ewshop.core.Yield;
+import ewshop.testing.TestGameFile;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+
+class YieldReaderTest {
+    private final Map<String, Token> tokens = Token.read(new Export(
+            JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + TestGameFile.create())), new BadRecords()));
+    private final YieldReader reader = new YieldReader(tokens, Map.of("GameDistrictLevel", new Ref(Kind.TERM, "GameDistrictLevel", "Level")));
+
+    @Test
+    void readsTheNumberAndTheCondition() {
+        assertThat(yields("+3 [DustColored] Copper")).containsExactly(new Yield(Yield.Kind.DUST, Optional.of(3), Optional.empty(), false, List.of()));
+        assertThat(yields("+3 [DustColored] Copper  per  Moth")).containsExactly(new Yield(Yield.Kind.DUST, Optional.of(3), Optional.of("per Moth"), false, List.of()));
+    }
+
+    @Test
+    void oneNumberCanStandForSeveralYields() {
+        assertThat(yields("+20 [FoodColored] [DustColored] per Moth")).extracting(Yield::of).containsExactly(Yield.Kind.FOOD, Yield.Kind.DUST);
+    }
+
+    @Test
+    void aShareIsAYieldWithoutANumber() {
+        assertThat(yields("+20% [FoodColored] Soup")).containsExactly(new Yield(Yield.Kind.FOOD, Optional.empty(), Optional.empty(), false, List.of()));
+    }
+
+    @Test
+    void whatIsTakenAwayIsNoYieldButAChange() {
+        assertThat(yields("-1 [DustColored] Copper per Moth")).isEmpty();
+        assertThat(reader.changesIn(line("-1 [DustColored] Copper per Moth"), List.of())).extracting(Yield::amount).containsExactly(Optional.of(-1));
+    }
+
+    @Test
+    void aLineAboutSomethingElseIsNoYield() {
+        assertThat(yields("+20 [FoodColored] Soup cost")).isEmpty();
+        assertThat(yields("+3 Moths")).isEmpty();
+        assertThat(yields("Copper roads are built")).isEmpty();
+    }
+
+    @Test
+    void whatComesForEachLevelOfTheDistrictSaysSo() {
+        assertThat(yields("+4 [DustColored] Copper per Level")).extracting(Yield::perLevel).containsExactly(true);
+        assertThat(yields("+4 [DustColored] Copper per Level on Lamp Posts")).extracting(Yield::perLevel).containsExactly(false);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-25% [DustColored] Copper cost on Lamp Posts", "-25% [DustColored] Copper consumption", "-50% [DustColored] Copper Upkeep on Unit"})
+    void aShareLessToPayIsASaving(String line) {
+        assertThat(reader.savedBy(line(line))).contains(Yield.Kind.DUST);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-1 [DustColored] Copper per Moth", "-25% [DustColored] Copper on Lamp Posts", "+25% [DustColored] Copper cost", "-25% Moths cost", "-25%"})
+    void anyOtherLineSavesNothing(String line) {
+        assertThat(reader.savedBy(line(line))).isEmpty();
+    }
+
+    private List<Yield> yields(String text) {
+        return reader.in(line(text), List.of());
+    }
+
+    private EffectLine line(String text) {
+        return new EffectLine(new RichText(tokens, Map.of()).read(text).orElseThrow(), false);
+    }
+}

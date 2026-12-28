@@ -1,10 +1,13 @@
 package ewshop.core;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything the site knows about one version of the game. Read once at the start, never changed.
  *
+ * @param noUseFor the yields that are worth nothing to a faction, by its key
  * @param leftOut the records and fields that could not be read, and why
  */
-public record GameData(GameVersion version, Things things, Units units, Technologies technologies, List<String> leftOut) {}
+public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities,
+                       Map<String, List<Yield.Kind>> noUseFor, List<String> leftOut) {}

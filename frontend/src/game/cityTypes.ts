@@ -1,0 +1,159 @@
+import type { Cost, EffectLine, Ref, Source, Text, YieldKind } from "./types";
+
+/** GET /api/game/cities: everything the page of Districts, improvements and resources shows. */
+export interface CitiesAnswer {
+  /** By name. The higher levels are inside, and are no Districts of their own. */
+  districts: District[];
+  /** The Districts that do not count as a "District" when a price grows, by name. */
+  notInPrices: { name: string; district?: Ref }[];
+  /** The Districts that count as more than one neighbour when another District levels up, by name. */
+  levelWeights: LevelWeight[];
+  improvements: Building[];
+  /** The resources that the market has, in the order of the game. */
+  resources: Resource[];
+  /** What holds for every resource, in whole sentences. */
+  resourceRules: {
+    buying: string | null;
+    selling: string | null;
+    /** What a Resource Booster costs and how long it lasts. Only for a resource with something in booster. */
+    booster: string | null;
+  };
+}
+
+/** An improvement, or what a District has in common with one. */
+export interface Building {
+  /** A common improvement and the version of one faction can have the same name. Only the key tells them apart. */
+  ref: Ref;
+  /** The first Era in which anybody can have it. Absent: it does not come with an Era (see sources). */
+  era?: number;
+  /** The first Era of each faction. Empty: the same for all. */
+  eraByFaction: { faction: Ref; era: number }[];
+  /** Only these factions of the game can have it. Empty: all of them. For a faction that is not named here it is closed. */
+  onlyFor: Ref[];
+  /** The one that this faction cannot have, because it has this one in its place. */
+  standsFor?: Ref;
+  /** Absent: as many as the player likes. A settlement is a City or a camp. */
+  limit?: "onePerCity" | "onePerEmpire" | "onePerSettlement" | "onePerTerritory" | "onePerWorld";
+  /** A growing price is a rule, as one sentence of the game. */
+  costs: Cost[];
+  /** What it gives, as numbers, to filter and sort by; for a District with what its neighbours add. The words are in effects. */
+  yields: Yield[];
+  /** What has to be paid in these is less with it, such as Food for "-25% Food consumption". */
+  saves: YieldKind[];
+  effects: BuildingLine[];
+  /** Units that come with it, once. */
+  givesUnits: { unit: Ref; amount: number }[];
+  /** Each way lets a City build it. Empty: nothing has to be researched, found or won. */
+  sources: Source[];
+  lore?: Text;
+}
+
+export interface BuildingLine extends EffectLine {
+  /**
+   * The Districts that the line names. A faction that can have none of them (see onlyFor of each) gets nothing from the line.
+   * Empty: it names none with a page.
+   */
+  districts: Ref[];
+}
+
+/** One line of effects or adjacency. A line that takes something away is not here. */
+export interface Yield {
+  of: YieldKind;
+  /** Absent: the line gives a share, such as +15%, or a formula. */
+  amount?: number;
+  /** What it depends on, in the words of the line: "for each adjacent River". Absent: the building always gives it. */
+  when?: string;
+  /** Written only when true: it gives the amount for each level that it has itself. */
+  perLevel?: true;
+  /** The same as in the line of effects; for a neighbour, the Districts that it can be. */
+  districts: Ref[];
+}
+
+/** At its first level. */
+export interface District {
+  building: Building;
+  /** Who builds it, in a sentence. Only for one that no City builds. */
+  builtBy?: string;
+  /** What its neighbours add. */
+  adjacency: Adjacency[];
+  /** What each one that stands in the City does to the price of the next one there. */
+  priceChanges: EffectLine[];
+  /** Where it can stand; all of these hold. text null: there is a rule, but no words for it. */
+  placement: {
+    text: Text | null;
+    /** Written only when true: the words are the game's own. The others are Atelier's. */
+    byGame?: true;
+  }[];
+  levels: DistrictLevel[];
+}
+
+/** What one kind of neighbour adds. */
+export interface Adjacency {
+  text: Text;
+  of?: YieldKind;
+  /** Below 0 for a loss. */
+  amount?: number;
+  /** Every neighbour of this kind counts. false: one is enough, and a second one adds nothing. */
+  each: boolean;
+  /** What the neighbour is; any of these. */
+  beside: {
+    /** For several Districts the name of the most common one: "Works" for the Works and the Sand Fabrik. */
+    name: string;
+    /** Empty: it is no District, such as a River, or a District of any kind. A faction that can have none of them gets nothing. */
+    districts: Ref[];
+  }[];
+}
+
+export interface DistrictLevel {
+  /** 2 or 3. */
+  number: number;
+  name: string | null;
+  /** What must stand beside it, for each group of factions. A faction that none of them is for never gets this level. */
+  needs: {
+    amount: number;
+    /** The District that counts. Absent: any. */
+    of?: Ref;
+    /** Empty: for all factions. */
+    onlyFor: Ref[];
+    /** Written only when true: the game data does not say that these factions can have this level. Say "not certain" beside it. */
+    notConfirmed?: true;
+  }[];
+  /** On top of the levels below it. The same line once more means: the same again. */
+  adds: EffectLine[];
+}
+
+export interface LevelWeight {
+  name: string;
+  /** Absent: it has no page, such as the City Hall. */
+  district?: Ref;
+  /** It counts as so many. */
+  weight: number;
+  /** Empty: for all factions. */
+  onlyFor: Ref[];
+  /** The game's own sentence for it. */
+  text: Text;
+}
+
+export interface Resource {
+  ref: Ref;
+  group: "luxury" | "strategic";
+  text?: Text;
+  marketPrice: MarketPrice | null;
+  /** What it gives when it is spent on a Resource Booster. Empty: it cannot be. */
+  booster: EffectLine[];
+  extractor?: { ref: Ref; costs: Cost[]; effects: EffectLine[] };
+  /** The improvements and Districts that give it to the empire each turn. How much stands in their effects. */
+  givenBy: Ref[];
+  /** What is paid with it: extractors, improvements, Districts and units. */
+  usedBy: Ref[];
+}
+
+/** The market's price in Dust. A buyer pays more and a seller gets less: see resourceRules. */
+export interface MarketPrice {
+  /** While the market has none of it. */
+  first: number;
+  /** How it goes on from there, in words. */
+  rule: string;
+  /** What it falls to with 0, 20 and 60 in stock, while nobody buys. It can be a half, such as 37.5. Empty: the site cannot tell. */
+  atStock: { stock: number; price: number }[];
+}

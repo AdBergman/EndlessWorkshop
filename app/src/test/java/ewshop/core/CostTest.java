@@ -28,6 +28,6 @@ class CostTest {
     }
 
     private static Cost price(int fromEra) {
-        return new Cost(Cost.Purpose.RECRUIT, Optional.of(100 * fromEra), Optional.empty(), LABOUR, Optional.of(fromEra), false);
+        return new Cost(Cost.Purpose.RECRUIT, Optional.of(100 * fromEra), Optional.empty(), LABOUR, Optional.of(fromEra), Optional.empty(), false);
     }
 }

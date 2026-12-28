@@ -16,9 +16,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('TechnologyDefinition/Tech_Mirror.json', 'technologyCost', '{"formula": "Cost_Era2", "prices": [31, 36, 44, 57]}'),
     ('TechnologyDefinition/Tech_Wick.json',   'technologyCost', '{"formula": "Cost_Era3", "prices": [70, 77, 91, 118]}'),
     ('TechnologyDefinition/Tech_Owl.json',    'technologyCost', '{"formula": "Cost_Era3", "prices": [70, 77, 91, 118]}'),
-    ('TechnologyDefinition/Tech_Mirror.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false}}'),
-    ('TechnologyDefinition/Tech_Wick.json',   'factionGate', '{"factions": {"Faction_Lantern": null, "Faction_Reed": null}}'),
-    ('TechnologyDefinition/Tech_Owl.json',    'factionGate', '{"factions": {"Faction_Lantern": null, "Faction_Reed": null}}');
+    ('TechnologyDefinition/Tech_Mirror.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false, "Faction_Owl": false}}'),
+    ('TechnologyDefinition/Tech_Wick.json',   'factionGate', '{"factions": {"Faction_Lantern": null, "Faction_Reed": null, "Faction_Owl": null}}'),
+    ('TechnologyDefinition/Tech_Owl.json',    'factionGate', '{"factions": {"Faction_Lantern": null, "Faction_Reed": null, "Faction_Owl": null}}');
 
 -- The first way to Rope is only for factions that players make. It must not turn into a way for everybody.
 INSERT INTO derived_fields (path, field, value) VALUES
@@ -26,7 +26,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('TechnologyDefinition/Tech_Rope.json',   'sources', '{"state": "notLocked", "era": 1, "hidden": [], "from": [
         {"kind": "trait", "key": "Trait_Lantern_Units", "customFaction": true, "factions": []},
         {"kind": "quest", "key": "Quest_Dark", "drawn": {"steps": [1], "of": 2}, "factions": ["Faction_Reed"]},
-        {"kind": "trait", "key": "Trait_Rope", "factions": ["Faction_Lantern", "Faction_Reed"]}]}'),
+        {"kind": "trait", "key": "Trait_Rope", "factions": ["Faction_Lantern", "Faction_Reed", "Faction_Owl"]}]}'),
     ('TechnologyDefinition/Tech_Mirror.json', 'sources', '{"state": "notLocked", "era": 3, "from": [], "hidden": []}'),
     ('TechnologyDefinition/Tech_Wick.json',   'sources', '{"state": "found", "era": null, "hidden": [], "from": [
         {"kind": "quest", "key": "Quest_Dark", "factions": ["Faction_Reed"]}]}'),
@@ -111,7 +111,8 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('FactionDefinition/Faction_Lantern.json', '/TraitReferences/0/serializableElementName', 'FactionTrait/Trait_Lantern_Units.json'),
     ('FactionDefinition/Faction_Lantern.json', '/TraitReferences/1/serializableElementName', 'FactionTrait/Trait_Rope.json'),
-    ('FactionDefinition/Faction_Reed.json',    '/TraitReferences/0/serializableElementName', 'FactionTrait/Trait_Rope.json');
+    ('FactionDefinition/Faction_Reed.json',    '/TraitReferences/0/serializableElementName', 'FactionTrait/Trait_Rope.json'),
+    ('FactionDefinition/Faction_Owl.json',     '/TraitReferences/0/serializableElementName', 'FactionTrait/Trait_Rope.json');
 
 -- What the game calls the four fields. One of them has another name in the export.
 INSERT INTO edges (from_path, json_pointer, to_key) VALUES

@@ -3,6 +3,7 @@ CREATE TEMP TABLE thing (path TEXT, kind TEXT, title TEXT, description TEXT, lor
 INSERT INTO thing VALUES
     ('FactionDefinition/Faction_Lantern.json',      'other',         'Lantern Guild',  'They keep the lights on.', NULL),
     ('FactionDefinition/Faction_Reed.json',         'other',         'Reed Folk',      'They keep them off.', NULL),
+    ('FactionDefinition/Faction_Owl.json',          'other',         'Owl Court',      'They were awake anyway.', NULL),
     ('MinorFactionDefinition/Minor_Marsh.json',     'minorFaction',  'Marsh Choir',    'They sing.', NULL),
     ('UnitClass_BaseClass/Class_Torch.json',        'other',         'Torchbearer',    NULL, NULL),
     ('UnitDefinition_Lantern/Unit_Spark.json',      'unit',          'Spark',          NULL, 'Small, and proud of it.'),
@@ -40,8 +41,15 @@ INSERT INTO thing VALUES
     ('StatusDefinition/Status_Draft.json',          'status',        '[TBD] Status',   NULL, NULL),
     ('UIMapper/Ability_Glow.json',                  'presentation',  'Glow',           NULL, NULL),
     ('PopulationDefinition/Population_Owls.json',   'population',    'Night Owls',     NULL, NULL),
-    ('ImprovementDefinition/Improvement_Soup.json', 'improvement',   'Soup Kitchen',   NULL, NULL),
-    ('DistrictDefinition/District_Post.json',       'district',      'Lamp Post',      NULL, NULL),
+    ('ImprovementDefinition/Improvement_Soup.json', 'improvement',   'Soup Kitchen',   NULL, 'Open until the pot is empty.'),
+    ('ImprovementDefinition/Improvement_Perch.json', 'improvement',  'Long Perch',     NULL, NULL),
+    ('DistrictDefinition/District_Post.json',       'district',      'Lamp Post',      NULL, 'Moths meet here.'),
+    ('DistrictDefinition/District_Post_2.json',     'district',      'Tall Lamp Post', NULL, NULL),
+    ('DistrictDefinition/District_Post_4.json',     'district',      'Lamp Post to the Moon', NULL, NULL),
+    ('DistrictDefinition/District_Torch.json',      'district',      'Reed Torch',     NULL, NULL),
+    ('DistrictDefinition/District_HeroDen.json',    'other',         'Attic',          NULL, NULL),
+    ('ResourceDefinition/Resource_Honey.json',      'resource',      'Night Honey',    'Tastes of nothing by day.', NULL),
+    ('ExtractorDefinition/Extractor_Honey.json',    'extractor',     'Honey Press',    NULL, NULL),
     ('UnitAbility/Ability_Hunter.json',             'ability',       'Moth Hunter',    NULL, NULL),
     ('TerrainType/Terrain_Bog.json',                'terrain',       'Bog',            NULL, NULL),
     ('UnitDefinition_Common/Unit_Secret.json',      'unit',          'Secret',         NULL, NULL);
@@ -81,14 +89,20 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('UnitAbility/Ability_Kindle_Part.json', 'abilityParts',
         '{"named": true, "partOf": [{"path": "UnitAbility/Ability_Kindle.json", "key": "Ability_Kindle"}]}');
 
--- Whose it is: by affinity, or because one faction alone can have it. Rope is for both.
+-- Whose it is: by affinity, or because one faction alone can have it. Rope is for all three.
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('FactionDefinition/Faction_Lantern.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Lantern.json'),
     ('FactionDefinition/Faction_Reed.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Reed.json'),
+    ('FactionDefinition/Faction_Owl.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Owl.json'),
     ('MinorFactionDefinition/Minor_Marsh.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Marsh.json');
+-- The Owl Court never eats, so the game hides everything about Soup from them. Of Copper it only hides what comes in.
 INSERT INTO derived_fields (path, field, value) VALUES
-    ('TechnologyDefinition/Tech_Lens.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false}}'),
-    ('TechnologyDefinition/Tech_Rope.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": true}}');
+    ('FactionAffinity/Affinity_Owl.json', 'gives', '[{"list": "Effects", "effects": [
+        {"effect": "SimulationEventEffect_HideProperties", "names": [{"field": "HiddenPropertiesName", "name": "FoodProduced"},
+            {"field": "HiddenPropertiesName", "name": "FoodGain"}, {"field": "HiddenPropertiesName", "name": "MoneyGain"}]}]}]');
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('TechnologyDefinition/Tech_Lens.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false, "Faction_Owl": false}}'),
+    ('TechnologyDefinition/Tech_Rope.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": true, "Faction_Owl": true}}');
 
 -- What things do. Glow has its lines on its tooltip, Kindle on itself, Ground Lens in what it gives and Lamp Oil on a nameless effect.
 -- The Moth Hunter's condition names a Moth, but its Wings are not what the ability gives. The Bog has more lines than a tooltip.

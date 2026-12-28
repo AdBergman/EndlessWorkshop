@@ -76,6 +76,9 @@ final class Catalogue {
               AND title.json_pointer = '/references/RefIds/0/data/Title' AND title.proof = 'proven'
             """;
 
+    /** The export calls it "other", because no City builds it. It has three records of it, and this is the one that an army builds. */
+    private static final String HAVEN = "District_HeroDen";
+
     /** Something with a page. Its texts are still the game's own, with their markup. */
     record Entry(String path, Ref ref, boolean listed, @Nullable String description, @Nullable String lore) {}
 
@@ -134,6 +137,9 @@ final class Catalogue {
 
     /** Three kinds have no word of their own in the export. Whatever else it calls "other" is the inside of the game. */
     private static Optional<Kind> kindOf(Named named) {
+        if (named.key.equals(HAVEN)) {
+            return Optional.of(Kind.DISTRICT);
+        }
         return switch (named.category) {
             case "FactionDefinition" -> Optional.of(Kind.MAJOR_FACTION);
             case "UnitClass_BaseClass", "UnitClass_BaseClass_Hero" -> Optional.of(Kind.UNIT_CLASS);

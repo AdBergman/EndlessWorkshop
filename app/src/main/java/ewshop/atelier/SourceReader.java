@@ -1,7 +1,9 @@
 package ewshop.atelier;
 
+import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.toMap;
 
+import ewshop.core.Building.FactionEra;
 import ewshop.core.Ref;
 import ewshop.core.Source;
 import ewshop.core.Source.Opens;
@@ -10,6 +12,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -26,7 +29,15 @@ final class SourceReader {
     private record Name(String path, String title) {}
 
     /** @param hidden ways that the game gives without saying so */
-    private record Sources(@Nullable Integer era, List<Route> from, List<Route> hidden) {}
+    private record Sources(@Nullable Integer era, @Nullable Map<String, Integer> eras, List<Route> from, List<Route> hidden) {
+        String usedList() {
+            return from.isEmpty() ? "$.hidden" : "$.from";
+        }
+
+        List<Route> used() {
+            return from.isEmpty() ? hidden : from;
+        }
+    }
 
     private record Route(String kind, @Nullable Integer era, @Nullable String opens, @Nullable Integer step, @Nullable String when,
                          @Nullable Object drawn, @Nullable List<String> factions) {}
@@ -52,8 +63,54 @@ final class SourceReader {
 
     Availability of(String path) {
         Sources found = Optional.ofNullable(sources.get(path)).orElseThrow(() -> new IllegalStateException("does not say how to get it"));
-        List<Source> ways = found.from.isEmpty() ? ways(path, found.hidden, "$.hidden") : ways(path, found.from, "$.from");
-        return new Availability(isTheStart(found.era), era(found.era), ways);
+        return new Availability(isTheStart(found.era), era(found.era), ways(path, found.used(), found.usedList()));
+    }
+
+    /** The first Era for each faction, if it is not the same for all. */
+    List<FactionEra> erasByFaction(String path) {
+        Map<String, Integer> eras = Optional.ofNullable(sources.get(path)).map(Sources::eras).orElse(Map.of());
+        if (Set.copyOf(eras.values()).size() < 2) {
+            return List.of();
+        }
+        return eras.entrySet().stream().map(era -> new FactionEra(catalogue.withKey(era.getKey()), era.getValue()))
+                .sorted(comparing(FactionEra::faction, Ref.BY_NAME)).toList();
+    }
+
+    /** Who can have it; an empty list means everybody. */
+    List<Ref> onlyFor(String path) {
+        return factions.onlyFor(factionsOf(path));
+    }
+
+    /**
+     * Who can build it; an empty list means everybody. A City builds only what one of its ways opens. So a faction that none of them works
+     * for is out, though the gate does not say so: the Necrophage never get what a Population of others brings.
+     */
+    List<Ref> buildersOf(String path) {
+        boolean isLocked = sources.containsKey(path) && !sources.get(path).used().isEmpty();
+        List<String> reached = reachedBy(path);
+        return factions.onlyFor(factionsOf(path).stream().filter(faction -> !isLocked || reached.contains(faction)).toList());
+    }
+
+    /** The faction it belongs to: its own, or the only one that is given it. */
+    Optional<Ref> ownerOf(String path) {
+        List<String> takers = takersOf(path);
+        return takers.size() == 1 ? factions.onlyFor(takers).stream().findFirst() : factions.ownerOf(path);
+    }
+
+    private List<String> factionsOf(String path) {
+        List<String> open = factions.openTo(path);
+        return open.isEmpty() ? takersOf(path) : open;
+    }
+
+    /** The factions that are given what is open to nobody by itself. */
+    private List<String> takersOf(String path) {
+        return factions.isGiven(path) ? reachedBy(path) : List.of();
+    }
+
+    /** The factions that one of its ways works for. A way that names no faction works for all of them. */
+    private List<String> reachedBy(String path) {
+        return Stream.ofNullable(sources.get(path)).flatMap(found -> found.used().stream())
+                .flatMap(route -> (route.factions == null ? factions.major() : route.factions).stream()).distinct().toList();
     }
 
     private List<Source> ways(String path, List<Route> routes, String list) {
