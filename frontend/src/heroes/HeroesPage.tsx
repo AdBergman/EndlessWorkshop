@@ -42,9 +42,9 @@ function OpenTab() {
   const answer = useAnswer<HeroesAnswer>("/heroes");
   const { params, addressWith } = useAddress();
   const known = answer ?? nothingYet;
-  const { heroes, skills, trees } = known;
+  const { heroes } = known;
 
-  const moved = fromLink(params, heroes, skills, trees);
+  const moved = answer && fromLink(params, answer);
   if (moved) return <Navigate to={addressWith(moved)} replace />;
 
   const view = params.get("view");

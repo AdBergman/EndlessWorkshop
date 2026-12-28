@@ -3,6 +3,7 @@ CREATE TEMP TABLE hero_thing (path TEXT, kind TEXT, title TEXT, description TEXT
 INSERT INTO hero_thing VALUES
     ('HeroDefinition_Lantern/Hero_Ember.json',            'hero',            'Ember',           NULL, 'Never sleeps.', NULL),
     ('HeroDefinition_World/Hero_Pike.json',               'hero',            'Old Pike',        NULL, NULL, NULL),
+    ('HeroDefinition_World/Hero_Sunken.json',             'hero',            'Sunken King',     NULL, NULL, NULL),
     ('HeroClassDefinition/HeroClass_Lamp.json',           'other',           'Lamplighter',     'Stands in front, so that others see.', NULL, NULL),
     ('HeroClassDefinition/HeroClass_Net.json',            'other',           'Fisher',          NULL, NULL, NULL),
     ('UnitClass_BaseClass_Hero/Class_Torch_Hero.json',    'other',           'Torchbearer',     NULL, NULL, NULL),
@@ -37,7 +38,7 @@ INSERT INTO texts (text_key, text) SELECT '%' || path || ' description', descrip
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' lore', lore FROM hero_thing WHERE lore IS NOT NULL;
 INSERT INTO derived_fields (path, field, value)
     SELECT path, 'recordKind', json_object('kind', kind) FROM hero_thing
-    UNION ALL SELECT path, 'visibility', iif(title = 'Rats', '{"visibility": "internal"}', '{"visibility": "public"}') FROM hero_thing
+    UNION ALL SELECT path, 'visibility', iif(title IN ('Rats', 'Sunken King'), '{"visibility": "internal"}', '{"visibility": "public"}') FROM hero_thing
     UNION ALL SELECT path, 'displayText', json_object('title', '%' || path || ' title', 'description', '%' || path || ' description',
         'lore', '%' || path || ' lore', 'mapper', mapper) FROM hero_thing;
 

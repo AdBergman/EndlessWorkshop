@@ -1,7 +1,6 @@
 import { buildEntriesByKey,buildEntriesByKindKey } from "@/lib/codex/codexRefs";
 import {
 cleanupCodexPageStores,
-getSummaryRowForButton,
 resetCodexPageTestState
 } from "@/pages/testUtils/codexPageHarness";
 import { LocationProbe } from "@/pages/testUtils/codexPageTestUtils";
@@ -12,7 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter,Route,Routes } from "react-router-dom";
 import CodexPage from "./CodexPage";
 
-describe("CodexPage equipment and population metadata rendering", () => {
+describe("CodexPage population metadata rendering", () => {
     beforeEach(() => {
         resetCodexPageTestState();
     });
@@ -24,98 +23,7 @@ describe("CodexPage equipment and population metadata rendering", () => {
         cleanupCodexPageStores();
     });
 
-    it("uses Equipment archive rows instead of generic structured kind summaries", async () => {
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "equipment",
-                entryKey: "Equipment_Weapon_02_Definition",
-                displayName: "Dawnblade",
-                descriptionLines: [],
-                referenceKeys: [],
-                facts: [
-                    { label: "Type", value: "One-Handed Weapon" },
-                    { label: "Slot", value: "Weapon" },
-                    { label: "Rarity", value: "Rare" },
-                    { label: "Tier", value: "2" },
-                    { label: "Value", value: "120.00" },
-                ],
-                sections: [{ title: "Effects", lines: ["+2 [Might] Might"] }],
-            },
-        ];
 
-        useCodexStore.setState({
-            entries,
-            entriesByKey: buildEntriesByKey(entries),
-            entriesByKind: { equipment: entries },
-            entriesByKindKey: buildEntriesByKindKey(entries),
-            loading: false,
-            error: null,
-        });
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=equipment"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        const summaryList = await screen.findByLabelText("Equipment overview");
-        const dawnbladeRow = getSummaryRowForButton(within(summaryList).getByRole("button", { name: /dawnblade/i }));
-        expect(dawnbladeRow).toHaveTextContent("One-Handed Weapon");
-        expect(dawnbladeRow).toHaveTextContent("Rare");
-        expect(dawnbladeRow).toHaveTextContent("Tier 2");
-        expect(dawnbladeRow).toHaveTextContent("Value 120");
-        expect(dawnbladeRow).toHaveTextContent("Might");
-    });
-
-
-
-    it("renders equipment codex entries as structured dossiers from current description lines", async () => {
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "equipment",
-                entryKey: "Equipment_Weapon_02_Definition",
-                displayName: "Dawnblade",
-                descriptionLines: [
-                    "Type: Weapon",
-                    "Slot: Main hand",
-                    "Rarity: Rare",
-                    "Tier: 2",
-                    "Access pool: Hero",
-                    "Value: 120",
-                    "Forged for close combat.",
-                ],
-                referenceKeys: [],
-            },
-        ];
-
-        useCodexStore.setState({
-            entries,
-            entriesByKey: buildEntriesByKey(entries),
-            entriesByKind: { equipment: entries },
-            entriesByKindKey: buildEntriesByKindKey(entries),
-            loading: false,
-            error: null,
-        });
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=equipment&entry=Equipment_Weapon_02_Definition"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "Dawnblade" })).toBeInTheDocument();
-        expect(screen.getByText("Equipment dossier")).toBeInTheDocument();
-        expect(screen.getAllByText("Type").length).toBeGreaterThan(0);
-        expect(screen.getByText("Weapon")).toBeInTheDocument();
-        expect(screen.getAllByText("Rarity").length).toBeGreaterThan(0);
-        expect(screen.getByText("Rare")).toBeInTheDocument();
-        expect(screen.getByRole("heading", { name: "Notes" })).toBeInTheDocument();
-        expect(screen.getByText("Forged for close combat.")).toBeInTheDocument();
-    });
 
 
 
@@ -533,7 +441,6 @@ describe("CodexPage equipment and population metadata rendering", () => {
         expect(await screen.findByRole("heading", { name: "Horatio Clone" })).toBeInTheDocument();
         expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=units&entry=Unit_HoratioBeta");
     });
-
 
 
 

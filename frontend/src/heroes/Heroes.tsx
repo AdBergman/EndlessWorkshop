@@ -4,6 +4,7 @@ import { FactionDot } from "@/game/FactionDot";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import type { HeroesAnswer } from "@/game/heroTypes";
+import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { Inspector } from "@/parts/Inspector";
 import { sorted, sortingFrom } from "@/parts/sorted";
@@ -16,6 +17,7 @@ import { findHeroes, groupsOf, helpsFrom, inPageOrder, knownHeroes, majorFaction
 import { EveryClass } from "./EveryClass";
 import styles from "./Heroes.module.css";
 import { HowHeroesWork } from "./HowHeroesWork";
+import { NotListed } from "./NotListed";
 
 interface HeroesProps {
   answer: HeroesAnswer;
@@ -33,6 +35,7 @@ export function Heroes({ answer, isThere }: HeroesProps) {
   const result = findHeroes(heroes, params, faction);
   const panel = usePanel(isThere ? heroes : undefined, false);
   const { shown } = panel;
+  const openKey = params.get("open");
 
   const sorting = sortingFrom(params.get("sort"));
   const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => panel.open(key) });
@@ -77,7 +80,7 @@ export function Heroes({ answer, isThere }: HeroesProps) {
             onClose={panel.onClose}
           >
             {shown && <HeroInspector hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
-            {panel.isGone && <p>This hero is not in the current game data.</p>}
+            {panel.isGone && openKey && <WithoutRow key={openKey} thing={openKey} more={NotListed} />}
           </Inspector>
         )}
       </div>

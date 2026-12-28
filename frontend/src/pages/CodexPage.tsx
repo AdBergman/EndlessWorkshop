@@ -38,22 +38,6 @@ import {
     type ActiveCodexFactFilters,
 } from "@/lib/codex/codexAbilityArchiveFilters";
 import {
-    buildEquipmentArchiveFilterGroups,
-    EMPTY_EQUIPMENT_ARCHIVE_FILTERS,
-    entryMatchesEquipmentArchiveFilters,
-    hasActiveEquipmentArchiveFilters,
-    type ActiveEquipmentArchiveFilters,
-    type EquipmentArchiveFilterKey,
-} from "@/lib/codex/codexEquipmentArchiveFilters";
-import {
-    buildHeroArchiveFilterGroups,
-    EMPTY_HERO_ARCHIVE_FILTERS,
-    entryMatchesHeroArchiveFilters,
-    hasActiveHeroArchiveFilters,
-    type ActiveHeroArchiveFilters,
-    type HeroArchiveFilterKey,
-} from "@/lib/codex/codexHeroArchiveFilters";
-import {
     buildQuestCategoryFilterGroups,
     filterQuestEntriesByCategory,
     type QuestArchiveFilterValue,
@@ -202,12 +186,6 @@ export default function CodexPage() {
     const [activeActionType, setActiveActionType] = useState<ActionArchiveType | null>(null);
     const [activeDiplomacyCategory, setActiveDiplomacyCategory] = useState<DiplomacyArchiveCategory | null>(null);
     const [activeFactFilters, setActiveFactFilters] = useState<ActiveCodexFactFilters>({});
-    const [activeEquipmentFilters, setActiveEquipmentFilters] = useState<ActiveEquipmentArchiveFilters>(
-        EMPTY_EQUIPMENT_ARCHIVE_FILTERS
-    );
-    const [activeHeroFilters, setActiveHeroFilters] = useState<ActiveHeroArchiveFilters>(
-        EMPTY_HERO_ARCHIVE_FILTERS
-    );
     const [activeUnitFilters, setActiveUnitFilters] = useState<ActiveUnitArchiveFilters>(
         EMPTY_UNIT_ARCHIVE_FILTERS
     );
@@ -407,8 +385,6 @@ export default function CodexPage() {
     const isActionArchiveMode = categoryMode === "actionArchive";
     const isAbilityCatalogMode = categoryMode === "abilityArchive";
     const isDiplomacyArchiveMode = categoryMode === "diplomacyArchive";
-    const isEquipmentArchiveMode = categoryMode === "equipmentArchive";
-    const isHeroArchiveMode = categoryMode === "heroArchive";
     const isPopulationArchiveMode = categoryMode === "populationArchive";
     const isQuestArchiveMode = categoryMode === "questArchive";
     const isStatusArchiveMode = categoryMode === "statusArchive";
@@ -470,40 +446,6 @@ export default function CodexPage() {
             return Object.keys(next).length === Object.keys(current).length ? current : next;
         });
     }, [factFilterConfig]);
-
-    useEffect(() => {
-        if (isEquipmentArchiveMode) return;
-
-        setActiveEquipmentFilters((current) => (
-            hasActiveEquipmentArchiveFilters(current) ? EMPTY_EQUIPMENT_ARCHIVE_FILTERS : current
-        ));
-    }, [isEquipmentArchiveMode]);
-
-    const equipmentFilterGroups = useMemo(
-        () => (
-            isEquipmentArchiveMode
-                ? buildEquipmentArchiveFilterGroups(searchFilteredEntries, activeEquipmentFilters)
-                : []
-        ),
-        [activeEquipmentFilters, isEquipmentArchiveMode, searchFilteredEntries]
-    );
-
-    useEffect(() => {
-        if (isHeroArchiveMode) return;
-
-        setActiveHeroFilters((current) => (
-            hasActiveHeroArchiveFilters(current) ? EMPTY_HERO_ARCHIVE_FILTERS : current
-        ));
-    }, [isHeroArchiveMode]);
-
-    const heroFilterGroups = useMemo(
-        () => (
-            isHeroArchiveMode
-                ? buildHeroArchiveFilterGroups(searchFilteredEntries, activeHeroFilters)
-                : []
-        ),
-        [activeHeroFilters, isHeroArchiveMode, searchFilteredEntries]
-    );
 
     useEffect(() => {
         if (isUnitArchiveMode) return;
@@ -654,26 +596,6 @@ export default function CodexPage() {
                 return filterTraitEntriesByType(searchFilteredEntries, activeTraitType);
             }
 
-            if (isEquipmentArchiveMode) {
-                if (!hasActiveEquipmentArchiveFilters(activeEquipmentFilters)) {
-                    return searchFilteredEntries;
-                }
-
-                return searchFilteredEntries.filter((entry) =>
-                    entryMatchesEquipmentArchiveFilters(entry, activeEquipmentFilters)
-                );
-            }
-
-            if (isHeroArchiveMode) {
-                if (!hasActiveHeroArchiveFilters(activeHeroFilters)) {
-                    return searchFilteredEntries;
-                }
-
-                return searchFilteredEntries.filter((entry) =>
-                    entryMatchesHeroArchiveFilters(entry, activeHeroFilters)
-                );
-            }
-
             if (isUnitArchiveMode) {
                 if (!hasActiveUnitArchiveFilters(activeUnitFilters)) {
                     return searchFilteredEntries;
@@ -689,9 +611,7 @@ export default function CodexPage() {
         [
             activeActionType,
             activeDiplomacyCategory,
-            activeEquipmentFilters,
             activeFactFilters,
-            activeHeroFilters,
             activePopulationType,
             activeQuestCategory,
             codexReferenceIndexes,
@@ -703,8 +623,6 @@ export default function CodexPage() {
             isActionArchiveMode,
             isAbilityCatalogMode,
             isDiplomacyArchiveMode,
-            isEquipmentArchiveMode,
-            isHeroArchiveMode,
             isPopulationArchiveMode,
             isQuestArchiveMode,
             isStatusArchiveMode,
@@ -1150,32 +1068,6 @@ export default function CodexPage() {
         returnFiltersToArchive(isAbilityCatalogMode);
     }, [isAbilityCatalogMode, returnFiltersToArchive]);
 
-    const clearEquipmentFilters = useCallback(() => {
-        setActiveEquipmentFilters(EMPTY_EQUIPMENT_ARCHIVE_FILTERS);
-        returnFiltersToArchive(isEquipmentArchiveMode);
-    }, [isEquipmentArchiveMode, returnFiltersToArchive]);
-
-    const toggleEquipmentFilter = useCallback((filterKey: EquipmentArchiveFilterKey, value: string) => {
-        setActiveEquipmentFilters((current) => ({
-            ...current,
-            [filterKey]: current[filterKey] === value ? null : value,
-        }));
-        returnFiltersToArchive(isEquipmentArchiveMode);
-    }, [isEquipmentArchiveMode, returnFiltersToArchive]);
-
-    const clearHeroFilters = useCallback(() => {
-        setActiveHeroFilters(EMPTY_HERO_ARCHIVE_FILTERS);
-        returnFiltersToArchive(isHeroArchiveMode);
-    }, [isHeroArchiveMode, returnFiltersToArchive]);
-
-    const toggleHeroFilter = useCallback((filterKey: HeroArchiveFilterKey, value: string) => {
-        setActiveHeroFilters((current) => ({
-            ...current,
-            [filterKey]: current[filterKey] === value ? null : value,
-        }));
-        returnFiltersToArchive(isHeroArchiveMode);
-    }, [isHeroArchiveMode, returnFiltersToArchive]);
-
     const clearUnitFilters = useCallback(() => {
         setActiveUnitFilters(EMPTY_UNIT_ARCHIVE_FILTERS);
         returnFiltersToArchive(isUnitArchiveMode);
@@ -1296,10 +1188,6 @@ export default function CodexPage() {
                     } ${
                         isDiplomacyArchiveMode ? "codex-workspace--diplomacyArchive" : ""
                     } ${
-                        isEquipmentArchiveMode ? "codex-workspace--equipmentArchive" : ""
-                    } ${
-                        isHeroArchiveMode ? "codex-workspace--heroArchive" : ""
-                    } ${
                         isUnitArchiveMode ? "codex-workspace--unitArchive" : ""
                     } ${
                         isPopulationArchiveMode ? "codex-workspace--populationArchive" : ""
@@ -1319,8 +1207,6 @@ export default function CodexPage() {
                         actionTypeFilter={activeActionType}
                         actionTypeOptions={actionTypeOptions}
                         activeFactFilters={activeFactFilters}
-                        activeEquipmentFilters={activeEquipmentFilters}
-                        activeHeroFilters={activeHeroFilters}
                         activeTechFilters={activeTechFilters}
                         activeUnitFilters={activeUnitFilters}
                         activeKind={activeKind}
@@ -1329,19 +1215,15 @@ export default function CodexPage() {
                         diplomacyCategoryOptions={diplomacyCategoryOptions}
                         diplomacyTotalCount={isDiplomacyArchiveMode ? searchFilteredEntries.length : filteredEntries.length}
                         displayEntries={displayEntries}
-                        equipmentFilterGroups={equipmentFilterGroups}
                         error={routeEntriesError}
                         filteredEntryCount={filteredEntries.length}
                         filterOptions={factFilterOptions}
-                        heroFilterGroups={heroFilterGroups}
                         populationTypeFilter={activePopulationType}
                         populationTypeOptions={populationTypeOptions}
                         populationTotalCount={isPopulationArchiveMode ? searchFilteredEntries.length : filteredEntries.length}
                         isActionArchiveMode={isActionArchiveMode}
                         isAbilityCatalogMode={isAbilityCatalogMode}
                         isDiplomacyArchiveMode={isDiplomacyArchiveMode}
-                        isEquipmentArchiveMode={isEquipmentArchiveMode}
-                        isHeroArchiveMode={isHeroArchiveMode}
                         isPopulationArchiveMode={isPopulationArchiveMode}
                         isQuestArchiveMode={isQuestArchiveMode}
                         isStatusArchiveMode={isStatusArchiveMode}
@@ -1364,8 +1246,6 @@ export default function CodexPage() {
                         onClearActionType={clearActionType}
                         onClearDiplomacyCategory={clearDiplomacyCategory}
                         onClearFactFilters={clearFactFilters}
-                        onClearEquipmentFilters={clearEquipmentFilters}
-                        onClearHeroFilters={clearHeroFilters}
                         onClearUnitFilters={clearUnitFilters}
                         onClearPopulationType={clearPopulationType}
                         onClearQuestCategory={clearQuestCategory}
@@ -1375,8 +1255,6 @@ export default function CodexPage() {
                         onSelectEntry={(entry) => selectEntry(entry)}
                         onToggleActionType={toggleActionType}
                         onToggleDiplomacyCategory={toggleDiplomacyCategory}
-                        onToggleEquipmentFilter={toggleEquipmentFilter}
-                        onToggleHeroFilter={toggleHeroFilter}
                         onToggleUnitFilter={toggleUnitFilter}
                         onTogglePopulationType={togglePopulationType}
                         onToggleQuestCategory={toggleQuestCategory}

@@ -13,6 +13,7 @@ import { planOf, readPlans } from "@/game/plan/keptPlans";
 import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer, Ref } from "@/game/types";
+import { WithoutRow } from "@/game/WithoutRow";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
 import { Banner } from "@/parts/Banner";
@@ -40,7 +41,6 @@ import { ResourceInspector } from "./ResourceInspector";
 import { findResources } from "./resourceList";
 import { ResourcesTable } from "./ResourcesTable";
 import { gridOf } from "./whatStandsBeside";
-import { WithoutRow } from "./WithoutRow";
 import { allOf, tradingInWords } from "./words";
 import own from "./CitiesPage.module.css";
 

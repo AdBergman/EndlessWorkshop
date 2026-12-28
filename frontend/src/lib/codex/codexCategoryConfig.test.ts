@@ -14,8 +14,6 @@ describe("codexCategoryConfig", () => {
         expect(getCodexCategoryMode(" Abilities ")).toBe("abilityArchive");
         expect(getCodexCategoryMode(" Actions ")).toBe("actionArchive");
         expect(getCodexCategoryMode(" DiplomaticTreaties ")).toBe("diplomacyArchive");
-        expect(getCodexCategoryMode(" Equipment ")).toBe("equipmentArchive");
-        expect(getCodexCategoryMode(" Heroes ")).toBe("heroArchive");
         expect(getCodexCategoryMode(" Populations ")).toBe("populationArchive");
         expect(getCodexCategoryMode(" Quests ")).toBe("questArchive");
         expect(getCodexCategoryMode(" Statuses ")).toBe("statusArchive");

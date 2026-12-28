@@ -141,6 +141,11 @@ final class HeroReader {
         hirePrices = export.field("hirePrice", HirePrices.class);
     }
 
+    /** The heroes of the old Codex: also those that the game's files mark as internal. */
+    static List<String> allKeys(Export export) {
+        return export.sql("SELECT key FROM names WHERE kind = 'hero' AND title IS NOT NULL").query(String.class).list();
+    }
+
     Heroes read(Things things, HeroRules rules) {
         List<Hero> heroes = catalogue.listed(Kind.HERO).stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "hero", () -> hero(entry)).stream())

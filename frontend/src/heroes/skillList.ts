@@ -1,5 +1,5 @@
 import { changed, type AddressChanges } from "@/app/useAddress";
-import type { Hero, HeroSkill, SkillTree } from "@/game/heroTypes";
+import type { Hero, HeroesAnswer, HeroSkill, SkillTree } from "@/game/heroTypes";
 import { search, type SearchResult } from "@/game/sentences";
 import { factionsOf } from "./heroList";
 import { plural } from "./words";
@@ -80,9 +80,9 @@ export function findSkills(skills: LearnedSkill[], own: HeroSkill[], question: s
 
 /**
  * An address that names only a skill, or only the tree of a faction or a class. A skill opens in its tree, and one that stands in several in
- * the list of all. Undefined when the address says all already.
+ * the list of all. The skills have no panel, so what no list has opens beside the heroes. Undefined when the address says all already.
  */
-export function fromLink(params: URLSearchParams, heroes: Hero[], skills: HeroSkill[], trees: SkillTree[]): AddressChanges | undefined {
+export function fromLink(params: URLSearchParams, { heroes, skills, trees }: HeroesAnswer): AddressChanges | undefined {
   const open = params.get("open");
   if (!open) return undefined;
   if (heroes.some(({ ref }) => ref.key === open)) return params.has("view") ? { view: null } : undefined;
@@ -91,7 +91,8 @@ export function fromLink(params: URLSearchParams, heroes: Hero[], skills: HeroSk
     return params.get("view") === "skills" ? undefined : { view: "skills", ...(tree && others.length === 0 && whoseTree(tree)) };
   }
   const tree = trees.find(({ ref }) => ref.key === open);
-  return tree && { view: "skills", open: null, ...whoseTree(tree) };
+  if (tree) return { view: "skills", open: null, ...whoseTree(tree) };
+  return params.get("view") === "skills" ? { view: null } : undefined;
 }
 
 const whoseTree = ({ type, faction, heroClass }: SkillTree): AddressChanges => ({

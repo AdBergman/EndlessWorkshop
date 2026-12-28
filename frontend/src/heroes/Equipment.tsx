@@ -5,6 +5,7 @@ import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { useAnswer } from "@/game/load";
 import type { Ability } from "@/game/types";
+import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable } from "@/parts/DataTable";
 import { Inspector } from "@/parts/Inspector";
 import { sorted, sortingFrom } from "@/parts/sorted";
@@ -20,6 +21,7 @@ import { ItemInspector } from "./ItemInspector";
 import { findItems, groupsOfItems, itemsInPageOrder, knownItems, sharedBy, usualStart, type ItemGroup, type KnownItem } from "./itemList";
 import { itemTypes } from "./itemWords";
 import { LinesInRow } from "./LinesInRow";
+import { NotListed } from "./NotListed";
 import { plural } from "./words";
 
 const nothingYet: EquipmentAnswer = { items: [], abilities: [], loot: [], rules: { wearing: [], selling: [] } };
@@ -37,6 +39,7 @@ export function Equipment({ answer: { heroes, classes, attributes }, isThere }: 
   const result = findItems(items, params, { faction, attributes, loot });
   const panel = usePanel(isReady ? items : undefined, false);
   const { shown } = panel;
+  const openKey = params.get("open");
 
   const shared = new Map(itemTypes.map((type) => [type, sharedBy(items, type)]));
   const sorting = sortingFrom(params.get("sort"));
@@ -118,7 +121,7 @@ export function Equipment({ answer: { heroes, classes, attributes }, isThere }: 
                 outsideFilters={!result.found.includes(shown)}
               />
             )}
-            {panel.isGone && <p>This item is not in the current game data.</p>}
+            {panel.isGone && openKey && <WithoutRow key={openKey} thing={openKey} more={NotListed} />}
           </Inspector>
         )}
       </div>

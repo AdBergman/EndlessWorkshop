@@ -3,13 +3,23 @@ import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { forgetAll } from "@/game/load";
+import type { Preview } from "@/game/types";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
+import { inventedItems } from "./inventedItems";
 
+/** What the server says of a thing by its key, or how it fails. It knows no other keys. */
+let previews: Record<string, Preview | number>;
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
-  vi.stubGlobal("fetch", async () => Response.json(invented));
+  previews = {};
+  vi.stubGlobal("fetch", async (path: string) => {
+    const key = /^\/api\/game\/things\/(.+)\/preview$/.exec(path)?.[1];
+    if (!key) return Response.json(path === "/api/game/equipment" ? inventedItems : invented);
+    const preview = previews[key] ?? 404;
+    return typeof preview === "number" ? new Response("", { status: preview }) : Response.json(preview);
+  });
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -284,8 +294,47 @@ describe("the inspector of a hero", () => {
     expect(section("Every Torchbearer unit")).toBe("When it burns:Adds 3 Flames+2 Copper per Turn");
   });
 
-  it("says when a hero of an old link is gone", async () => {
+});
+
+describe("an old address", () => {
+  it("offers a search when it leads to nothing", async () => {
+    const router = await openAt("/heroes?open=Hero_Gone");
+    expect(inspector().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
+    await type(inspector().getByRole("searchbox", { name: "Name" }), "wick{Enter}");
+    expect(router.state.location.search).toBe("?q=wick");
+    expect(shown()).toContain("Wick");
+  });
+
+  it("does not call a hero gone when the answer did not come", async () => {
+    previews.Hero_Gone = 503;
     await openAt("/heroes?open=Hero_Gone");
-    expect(screen.getByText("This hero is not in the current game data.")).toBeInTheDocument();
+    expect(inspector().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
+  });
+
+  it("says why a hero of the game is in no list", async () => {
+    const ref = { kind: "hero", key: "Hero_Elder", name: "Elder Lamp" } as const;
+    previews.Hero_Elder = { ref, page: ref, faction: { kind: "minorFaction", key: "Mosslings", name: "Mosslings" }, text: [{ text: "Older than oil." }], effects: [] };
+    await openAt("/heroes?open=Hero_Elder");
+    expect(inspector().getByRole("heading", { level: 2, name: "Elder Lamp" })).toBeInTheDocument();
+    expect(inspector().getByRole("link", { name: "Mosslings" })).toBeInTheDocument();
+    expect(inspector().getByText("Older than oil.")).toBeInTheDocument();
+    expect(inspector().getByText("The game's data does not say how to get this Hero, so the list does not have it.")).toBeInTheDocument();
+  });
+
+  it.each(["/heroes?open=Skill_Lost", "/heroes?view=skills&open=Skill_Lost"])("says that no listed hero learns a skill: %s", async (address) => {
+    const ref = { kind: "heroSkill", key: "Skill_Lost", name: "Lost Art" } as const;
+    previews.Skill_Lost = { ref, page: ref, effects: [] };
+    const router = await openAt(address);
+    expect(router.state.location.search).toBe("?open=Skill_Lost");
+    expect(inspector().getByRole("heading", { level: 2, name: "Lost Art" })).toBeInTheDocument();
+    expect(inspector().getByText("No Hero in the list can learn it.")).toBeInTheDocument();
+  });
+
+  it.each(["/heroes?open=Equipment_Snuffer", "/heroes?view=skills&open=Equipment_Snuffer"])("opens an item in its list: %s", async (address) => {
+    const ref = { kind: "equipment", key: "Equipment_Snuffer", name: "Snuffer" } as const;
+    previews.Equipment_Snuffer = { ref, page: ref, effects: [] };
+    const router = await openAt(address);
+    expect(new URLSearchParams(router.state.location.search).get("view")).toBe("equipment");
+    expect(within(screen.getByRole("complementary", { name: "Item inspector" })).getByRole("heading", { level: 2 })).toHaveTextContent("Snuffer");
   });
 });
