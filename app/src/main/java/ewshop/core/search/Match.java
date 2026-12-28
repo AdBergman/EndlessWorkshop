@@ -12,7 +12,9 @@ record Match(Entry entry, Fit fit, Optional<Line> line) {
         WHOLE_NAME, START_OF_NAME, WORDS_IN_NAME, INSIDE_NAME,
         /** "Lantern unit" or "Lantern infantry": at least one word is only there. */
         KIND_OR_FACTION,
-        SIDE_BY_SIDE_IN_A_LINE, WORDS_IN_A_LINE;
+        SIDE_BY_SIDE_IN_A_LINE, WORDS_IN_A_LINE,
+        /** Only its key has it: {@link Keys}. */
+        KEY;
 
         /** The words begin like those that were typed, and they are about the thing itself. */
         boolean isGood() {

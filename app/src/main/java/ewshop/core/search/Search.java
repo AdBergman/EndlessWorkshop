@@ -50,9 +50,10 @@ public final class Search {
      * @param on     who can have the status. Two can have the same name, one for an army and one for a unit in a battle
      * @param line   the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing
      * @param from   what brings the status, by kind, the most first; empty when the file does not say
+     * @param byKey  neither its name nor its words have what was typed, only its key has it
      */
     public record Hit(Ref ref, Optional<Ref> faction, Optional<List<Ref>> onlyFor, Optional<Integer> points, Optional<Place> place,
-                      Optional<Status.On> on, boolean inBattle, Optional<String> line, Optional<List<From>> from) {}
+                      Optional<Status.On> on, boolean inBattle, Optional<String> line, Optional<List<From>> from, boolean byKey) {}
 
     /** @param name only where it is a single one */
     public record From(Kind kind, int count, Optional<String> name) {}
@@ -67,11 +68,12 @@ public final class Search {
     /** @param kind the word for the list: the kind, or {@link #PUBLIC_OPINION} */
     public record Count(String kind, int count) {}
 
-    /** What a reader sees of a hit. */
+    /** What a reader sees of a hit. The key only where he has typed one. */
     private record Look(String name, Kind kind, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<Status.On> on,
-                        boolean inBattle, Optional<String> line) {
+                        boolean inBattle, Optional<String> line, Optional<String> key) {
         static Look of(Hit hit) {
-            return new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.points, hit.place, hit.on, hit.inBattle, hit.line);
+            return new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.points, hit.place, hit.on, hit.inBattle, hit.line,
+                    Optional.of(hit.ref.key()).filter(_ -> hit.byKey));
         }
     }
 
@@ -80,6 +82,7 @@ public final class Search {
     private final List<Entry> entries;
     private final Set<Entry> levels;
     private final Set<String> knownWords;
+    private final Keys keys;
     private final Map<String, List<Ref>> onlyFor;
     private final Map<Ref, Integer> points;
     private final Map<Ref, Ref> sameAction;
@@ -111,6 +114,7 @@ public final class Search {
                 .thenComparing(entry -> entry.ref().key())).toList();
         knownWords = entries.stream().flatMap(entry -> Stream.concat(Stream.of(entry.about()), entry.lines().stream().map(Entry.Line::words)))
                 .flatMap(words -> words.each().stream()).collect(toUnmodifiableSet());
+        keys = new Keys(entries.stream().filter(entry -> !levels.contains(entry)));
     }
 
     private static List<From> byKind(List<Ref> things) {
@@ -140,18 +144,28 @@ public final class Search {
         return new Found(wanted.size(), counts, wanted.stream().skip(from).limit(most).toList());
     }
 
+    /** Whoever types "TeamPlayer" or "Unit_Heron" means a key, and still a name comes before it. For everybody else a key is the last thing to try. */
+    private List<Match> search(String typed) {
+        List<Match> named = searchInWords(typed);
+        return named.isEmpty() || Keys.isLikeOne(typed) ? together(named, keys.with(typed)) : named;
+    }
+
     /**
      * "slowd" is inside of "Slow Destruction", and yet somebody means Slowed. So where no name has what was typed, and it is no word of the game,
      * the names that it may be with a slip come first.
      */
-    private List<Match> search(String typed) {
+    private List<Match> searchInWords(String typed) {
         List<Match> found = Question.ask(typed, knownWords, this::matches);
         if (found.isEmpty() || found.getFirst().fit().isGood() || knownWords.containsAll(Words.of(typed).each())) {
             return found;
         }
         List<Match> nearly = Question.askForgivingSlips(typed, knownWords, this::matches).stream().filter(match -> match.fit().isGood()).toList();
-        Set<Entry> there = nearly.stream().map(Match::entry).collect(toSet());
-        return Stream.concat(nearly.stream(), found.stream().filter(match -> !there.contains(match.entry()))).toList();
+        return together(nearly, found);
+    }
+
+    private static List<Match> together(List<Match> first, List<Match> others) {
+        Set<Entry> there = first.stream().map(Match::entry).collect(toSet());
+        return Stream.concat(first.stream(), others.stream().filter(match -> !there.contains(match.entry()))).toList();
     }
 
     private String listOf(Ref thing) {
@@ -178,7 +192,7 @@ public final class Search {
         var keys = new HashSet<String>();
         var actions = new HashSet<Action>();
         return matches.stream().map(this::hit).filter(hit -> looks.add(Look.of(hit))).filter(hit -> keys.add(hit.ref.key()))
-                .filter(hit -> !sameAction.containsKey(hit.ref) || actions.add(new Action(hit.ref.name(), sameAction.get(hit.ref)))).toList();
+                .filter(hit -> hit.byKey || !sameAction.containsKey(hit.ref) || actions.add(new Action(hit.ref.name(), sameAction.get(hit.ref)))).toList();
     }
 
     private Hit hit(Match match) {
@@ -187,6 +201,6 @@ public final class Search {
         return new Hit(entry.ref(), entry.faction(), Optional.ofNullable(onlyFor.get(entry.ref().key())),
                 Optional.ofNullable(points.get(entry.ref())), entry.place(), status.map(Status::on), status.filter(Status::inBattle).isPresent(),
                 match.line().map(Entry.Line::text),
-                Optional.ofNullable(causes.get(entry.ref())).filter(from -> !from.isEmpty()));
+                Optional.ofNullable(causes.get(entry.ref())).filter(from -> !from.isEmpty()), match.fit() == Fit.KEY);
     }
 }

@@ -452,6 +452,25 @@ class SearchTest {
         assertThat(hits("reed quest")).hasSize(2);
     }
 
+    /** Who makes mods knows the keys. A name still comes first, and a word of a player only looks in them when nothing else has it. */
+    @Test
+    void aKeyOrAPartOfItIsFoundAfterTheNames() {
+        things.add(withKey("Unit_ReedFolk_Heron", "Old Moth"));
+        things.add(withKey("Unit_ReedFolk_Heron_Tall", "Old Moth"));
+        things.add(withKey("Unit_Lantern", "ReedFolk Friend"));
+
+        assertThat(hits("ReedFolk")).extracting(hit -> hit.ref().key() + " " + hit.byKey())
+                .containsExactly("Unit_Lantern false", "Unit_ReedFolk_Heron true", "Unit_ReedFolk_Heron_Tall true");
+        assertThat(hits("reedfolk")).extracting(hit -> hit.ref().key()).containsExactly("Unit_Lantern");
+        assertThat(hits("Unit_ReedFolk_Heron")).first().extracting(hit -> hit.ref().key()).isEqualTo("Unit_ReedFolk_Heron");
+        assertThat(hits("folk heron tall")).extracting(hit -> hit.ref().key()).containsExactly("Unit_ReedFolk_Heron_Tall");
+        assertThat(hits("it")).isEmpty();
+    }
+
+    private static Thing withKey(String key, String name) {
+        return new Thing(new Ref(Kind.UNIT, key, name), true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), List.of(), List.of());
+    }
+
     /** @param thing its place in the list of things */
     private void quest(int thing, int step, String... buttons) {
         quests.add(Quest.builder().ref(things.get(thing).ref()).place(Optional.of(new Place(REEDS, 1, step, List.of(), false)))
