@@ -36,6 +36,9 @@ abstract class Place {
 
     abstract void allowEverything();
 
+    /** What the copy says about a build that was refused here. */
+    abstract String kindOfRefusal();
+
     /** Every row of both tables, with where it stands. */
     abstract List<String> everything();
 
@@ -113,6 +116,11 @@ abstract class Place {
         @Override
         void allowEverything() {
             database.execute("DROP TRIGGER refuse");
+        }
+
+        @Override
+        String kindOfRefusal() {
+            return "SQLITE_CONSTRAINT_TRIGGER";
         }
 
         @Override
@@ -215,13 +223,18 @@ abstract class Place {
 
         private void refuse(String table, String when) {
             database.execute("CREATE OR REPLACE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF " + when
-                    + " THEN RAISE EXCEPTION 'refused'; END IF; RETURN NEW; END $$");
+                    + " THEN RAISE EXCEPTION 'refused' USING ERRCODE = '23514'; END IF; RETURN NEW; END $$");
             database.execute("CREATE TRIGGER refuse BEFORE INSERT ON " + table + " FOR EACH ROW EXECUTE FUNCTION refuse()");
         }
 
         @Override
         void allowEverything() {
             database.execute("DROP FUNCTION refuse CASCADE");
+        }
+
+        @Override
+        String kindOfRefusal() {
+            return "PSQLException 23514";
         }
 
         @Override

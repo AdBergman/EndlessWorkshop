@@ -9,11 +9,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -101,10 +101,10 @@ class CopyBuildsTest {
         from.save(List.of(PLAIN));
         to.refuseBuildsAfter(700);
 
-        assertThat(copy(from, to)).isEqualTo(new Copied(1, line(2001, 700, 700, 0)));
+        assertThat(copy(from, to)).isEqualTo(new Copied(1, line(2001, 700, 700, 0) + refused(1301, to)));
         to.allowEverything();
         to.refuseStep("Tech_2");
-        assertThat(copy(from, to)).isEqualTo(new Copied(1, line(2001, 2000, 1300, 0)));
+        assertThat(copy(from, to)).isEqualTo(new Copied(1, line(2001, 2000, 1300, 0) + refused(1, to)));
         assertThat(to.shown()).doesNotContainKey(PLAIN.uuid());
         to.allowEverything();
         assertThat(copy(from, to)).isEqualTo(new Copied(0, line(2001, 2001, 1, 0)));
@@ -165,21 +165,86 @@ class CopyBuildsTest {
         assertThat(from.everything()).isEqualTo(before);
     }
 
-    /** The old site still runs during the first copy. The lock holds the copy after it has read, and a second is enough for a visitor. */
+    /** The old site still runs during the first copy. Such a build is no fault, and it comes with the next copy, after the old site has stopped. */
     @Test
-    void aBuildThatIsSavedDuringTheCopyComesOverToo() throws Exception {
+    void aBuildThatIsSavedDuringTheCopyComesWithTheNextOne() throws Exception {
         Place from = Place.file(folder.resolve("from.sqlite"));
         Place to = Place.file(folder.resolve("to.sqlite"));
         from.save(InventedBuilds.builds(0, 10));
+        // The lock holds the copy after it has read, and a second is enough for a visitor.
         to.run("BEGIN IMMEDIATE");
-        var done = new ArrayList<Copied>();
-        Thread copying = Thread.ofPlatform().start(() -> done.add(copy(from, to)));
+        var copying = CompletableFuture.supplyAsync(() -> copy(from, to));
         Thread.sleep(1000);
         from.save(List.of(PLAIN));
         to.run("COMMIT");
-        copying.join();
 
-        assertThat(done).containsExactly(new Copied(0, line(11, 11, 11, 0)));
+        assertThat(copying.join()).isEqualTo(new Copied(0, line(10, 10, 10, 0)));
+        assertThat(copy(from, to)).isEqualTo(new Copied(0, line(11, 11, 1, 0)));
+    }
+
+    /** Each further build would wait five seconds for the lock too. */
+    @Test
+    void aLockedPlaceEndsTheCopyAtOnce() {
+        Place from = Place.file(folder.resolve("from.sqlite"));
+        Place to = Place.file(folder.resolve("to.sqlite"));
+        from.save(InventedBuilds.builds(0, 3));
+        to.run("BEGIN IMMEDIATE");
+
+        assertThat(copy(from, to)).isEqualTo(new Copied(1, "Failed: SQLITE_BUSY\n"));
+    }
+
+    @Test
+    void aPlaceThatCannotBeWrittenEndsTheCopyAtOnce() {
+        Place from = Place.file(folder.resolve("from.sqlite"));
+        Place to = Place.file(folder.resolve("to.sqlite"));
+        from.save(BUILDS);
+        assertThat(Path.of(to.name()).toFile().setReadOnly()).isTrue();
+
+        assertThat(copy(from, to)).isEqualTo(new Copied(1, "Failed: SQLITE_READONLY\n"));
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = POSTGRES_IS_HERE, matches = ".+")
+    void aPostgresThatCannotBeWrittenEndsTheCopyAtOnce() {
+        Place from = Place.file(folder.resolve("from.sqlite"));
+        Place to = Place.postgres();
+        from.save(BUILDS);
+        to.run("ALTER DATABASE postgres SET default_transaction_read_only = on");
+        try {
+            assertThat(copy(from, to)).isEqualTo(new Copied(1, "Failed: PSQLException 25006\n"));
+        } finally {
+            to.run("ALTER DATABASE postgres RESET default_transaction_read_only");
+        }
+    }
+
+    /** The log may not have the links, but whoever looks after the site needs them. */
+    @ParameterizedTest
+    @MethodSource("ways")
+    void theLinksOfRefusedBuildsAreInAFileBesideTheSite(Way way) {
+        Place from = way.from(folder);
+        Place to = way.to(folder);
+        Path list = folder.resolve(way == Way.FROM_FILE_TO_POSTGRES ? "from.sqlite.refused" : "to.sqlite.refused");
+        from.save(InventedBuilds.builds(10, 10));
+        from.save(List.of(PLAIN));
+        to.refuseStep("Tech_2");
+
+        assertThat(copy(from, to)).isEqualTo(new Copied(1, line(11, 10, 10, 0) + refused(1, to)));
+        assertThat(list).hasContent(PLAIN.uuid() + " " + to.kindOfRefusal() + "\n");
+        to.allowEverything();
+        assertThat(copy(from, to)).isEqualTo(new Copied(0, line(11, 11, 1, 0)));
+        assertThat(list).isEmptyFile();
+    }
+
+    /** The new site takes no such build any more, but a file can have one. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = POSTGRES_IS_HERE, matches = ".+")
+    void aBuildThatPostgresCannotStoreDoesNotHoldUpTheOthers() {
+        Place from = Place.file(folder.resolve("from.sqlite"));
+        from.save(List.of(new SavedBuild(UUID.randomUUID(), "a\0b", "KIN", List.of(), PLAIN.createdAt()),
+                new SavedBuild(UUID.randomUUID(), "Too long", "KIN", List.of("t".repeat(256)), PLAIN.createdAt()), PLAIN));
+
+        assertThat(copy(from, Place.postgres())).isEqualTo(new Copied(1,
+                line(3, 1, 1, 0) + "1 refused: PSQLException 22001\n1 refused: PSQLException 22021\n"));
     }
 
     /** The code of the site opens them: the file is one that it takes. */
@@ -235,6 +300,17 @@ class CopyBuildsTest {
         assertThat(folder).isEmptyDirectory();
     }
 
+    /** Compared with itself, every file is equal. */
+    @Test
+    void oneFileUnderTwoNamesIsAWrongCall() throws IOException {
+        Place file = Place.file(folder.resolve("site.sqlite"));
+        file.save(InventedBuilds.builds(0, 10));
+        Files.createSymbolicLink(folder.resolve("link.sqlite"), Path.of(file.name()));
+
+        assertThat(run(file.name(), folder + "/./site.sqlite", Map.of()).code()).isEqualTo(2);
+        assertThat(run(folder.resolve("link.sqlite").toString(), file.name(), Map.of()).code()).isEqualTo(2);
+    }
+
     /** Nobody listens at that port of this computer. */
     @Test
     void anErrorSaysNothingAboutTheConnection() {
@@ -250,7 +326,7 @@ class CopyBuildsTest {
         Copied answer = run(damaged.toString(), folder.resolve("to.sqlite").toString(), Map.of());
 
         assertThat(answer.code()).isEqualTo(1);
-        assertThat(answer.said()).isEqualTo("Failed: SQLiteException 26\n");
+        assertThat(answer.said()).isEqualTo("Failed: SQLITE_NOTADB\n");
     }
 
     /** The command itself, as a release starts it: all that it prints is this line, and it needs little memory. */
@@ -312,6 +388,10 @@ class CopyBuildsTest {
     private static String line(int builds, int equal, int added, int onlyThere) {
         return "%d builds, %d equal, %d added, %d only on the other side, 0 without a name, 0 steps without a technology\n"
                 .formatted(builds, equal, added, onlyThere);
+    }
+
+    private static String refused(int count, Place by) {
+        return "%d refused: %s\n".formatted(count, by.kindOfRefusal());
     }
 
     private static List<SavedBuild> inOrder(Place place) {

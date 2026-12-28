@@ -10,12 +10,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.flywaydb.core.Flyway;
-import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.jdbc.support.JdbcTransactionManager;
-import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -71,14 +69,6 @@ final class Side implements AutoCloseable {
     private static final int ROWS_AT_ONCE = 1000;
     private static final ObjectMapper JSON = JsonMapper.shared();
 
-    /**
-     * Everything that one side has.
-     *
-     * @param withoutName       their name is empty here, as the site's own table wants it
-     * @param withoutTechnology steps that are left out, as the old site does
-     */
-    record Builds(Map<UUID, SavedBuild> byLink, int withoutName, int withoutTechnology) {}
-
     private final SingleConnectionDataSource source;
     private final JdbcClient database;
     private final String all;
@@ -117,22 +107,16 @@ final class Side implements AutoCloseable {
     }
 
     Builds read() {
-        var found = new Reading();
+        var builds = new Builds();
         var transaction = new TransactionTemplate(new JdbcTransactionManager(source));
         transaction.setReadOnly(true);
-        transaction.executeWithoutResult(_ -> database.sql(all).query(found::row));
-        return new Builds(found.builds, found.withoutName, found.withoutTechnology);
+        transaction.executeWithoutResult(_ -> database.sql(all).query(builds::row));
+        return builds;
     }
 
-    /** @return false when the build cannot stand here. Nothing of it stays, the others go on, and the comparison misses it */
-    boolean add(SavedBuild build) {
-        try {
-            new TransactionTemplate(new JdbcTransactionManager(source)).executeWithoutResult(_ -> adding.accept(build));
-            return true;
-        } catch (DataAccessException | TransactionException _) {
-            // The number at the end says it. The message could hold a link or a name.
-            return false;
-        }
+    /** Whole or not at all. */
+    void add(SavedBuild build) {
+        new TransactionTemplate(new JdbcTransactionManager(source)).executeWithoutResult(_ -> adding.accept(build));
     }
 
     private void addToNeon(SavedBuild build) {
@@ -157,21 +141,24 @@ final class Side implements AutoCloseable {
         source.close();
     }
 
-    /** Puts the rows together: one for each step, and one for a build without any. */
-    private static final class Reading {
-        private final Map<UUID, SavedBuild> builds = new LinkedHashMap<>();
-        private int withoutName;
-        private int withoutTechnology;
+    /** Everything that one side has. */
+    static final class Builds {
+        final Map<UUID, SavedBuild> byLink = new LinkedHashMap<>();
+        /** Their name is empty here, as the site's own table wants it. */
+        int withoutName;
+        /** Steps that are left out, as the old site does. */
+        int withoutTechnology;
 
-        void row(ResultSet row) throws SQLException {
+        /** One for each step, and one for a build without any. */
+        private void row(ResultSet row) throws SQLException {
             var link = UUID.fromString(row.getString("uuid"));
-            SavedBuild build = builds.get(link);
+            SavedBuild build = byLink.get(link);
             if (build == null) {
                 String name = row.getString("name");
                 withoutName += name == null ? 1 : 0;
                 build = new SavedBuild(link, name == null ? "" : name, row.getString("faction"), new ArrayList<>(),
                         LocalDateTime.parse(row.getString("created_at")));
-                builds.put(link, build);
+                byLink.put(link, build);
             }
             String technology = row.getString("technology");
             if (technology != null) {

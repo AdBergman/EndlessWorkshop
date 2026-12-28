@@ -15,11 +15,15 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
+@ExtendWith(OutputCaptureExtension.class)
 class NightlyBackupTest {
     private static final LocalDate FIRST = LocalDate.of(2026, 12, 15);
 
@@ -49,9 +53,53 @@ class NightlyBackupTest {
             backup.make(FIRST.plusDays(night));
         }
 
-        assertThat(backups()).hasSize(30).startsWith("site-2026-12-17.sqlite").endsWith("site-2027-01-15.sqlite");
-        assertThat(namesIn("site-2026-12-17.sqlite")).hasSize(3).endsWith("build 2");
-        assertThat(namesIn("site-2027-01-15.sqlite")).hasSize(32).endsWith("build 31");
+        assertThat(backups()).hasSize(30).startsWith("site-2026-12-17-3-builds.sqlite").endsWith("site-2027-01-15-32-builds.sqlite");
+        assertThat(namesIn("site-2026-12-17-3-builds.sqlite")).hasSize(3).endsWith("build 2");
+        assertThat(namesIn("site-2027-01-15-32-builds.sqlite")).hasSize(32).endsWith("build 31");
+    }
+
+    /** 35 empty nights later the only good copy is still there, and the empty ones do not pile up. */
+    @Test
+    void theCopyFromBeforeALossStays() throws IOException {
+        backup.make(FIRST);
+        saveMany(500);
+        backup.make(FIRST.plusDays(1));
+        site.sql("DELETE FROM tech_build").update();
+        for (int night = 2; night < 37; night++) {
+            backup.make(FIRST.plusDays(night));
+        }
+
+        assertThat(backups()).hasSize(31).startsWith("site-2026-12-16-500-builds.sqlite", "site-2026-12-22-0-builds.sqlite");
+        assertThat(namesIn("site-2026-12-16-500-builds.sqlite")).hasSize(500);
+
+        saveMany(500);
+        backup.make(FIRST.plusDays(37));
+        assertThat(backups()).hasSize(30).startsWith("site-2026-12-23-0-builds.sqlite");
+    }
+
+    @Test
+    void aSecondCopyOnOneDayDoesNotReplaceOneWithMoreBuilds() throws IOException {
+        saveMany(500);
+        backup.make(FIRST);
+        site.sql("DELETE FROM tech_build WHERE id > 1").update();
+        backup.make(FIRST);
+
+        assertThat(backups()).containsExactly("site-2026-12-15-1-builds.sqlite", "site-2026-12-15-500-builds.sqlite");
+    }
+
+    @Test
+    void eachNightIsOneLineInTheLogAndAWarningWhenThereWereMoreBuilds(CapturedOutput log) throws IOException {
+        saveMany(500);
+        backup.make(FIRST);
+        site.sql("DELETE FROM tech_build WHERE id > 499").update();
+        backup.make(FIRST.plusDays(1));
+        backup.make(FIRST.plusDays(2));
+
+        List<String> lines = log.getOut().lines().filter(line -> line.contains("Backup: ")).toList();
+        assertThat(lines).hasSize(3);
+        assertThat(lines.get(0)).contains("INFO").endsWith("Backup: site-2026-12-15-500-builds.sqlite");
+        assertThat(lines.subList(1, 3)).allSatisfy(line ->
+                assertThat(line).contains("WARN", "-499-builds").endsWith("site-2026-12-15-500-builds.sqlite"));
     }
 
     @Test
@@ -59,11 +107,12 @@ class NightlyBackupTest {
         Files.createDirectories(folder.resolve("backups/before-0a1b2c3"));
         Files.writeString(folder.resolve("backups/before-0a1b2c3/site.sqlite"), "kept");
         Files.writeString(folder.resolve("backups/another.sqlite"), "kept");
+        Files.writeString(folder.resolve("backups/site-2026-12-01.sqlite"), "kept");
         for (int night = 0; night < 32; night++) {
             backup.make(FIRST.plusDays(night));
         }
 
-        assertThat(backups()).hasSize(32).contains("another.sqlite", "before-0a1b2c3");
+        assertThat(backups()).hasSize(33).contains("another.sqlite", "before-0a1b2c3", "site-2026-12-01.sqlite");
         assertThat(folder.resolve("backups/before-0a1b2c3/site.sqlite")).hasContent("kept");
     }
 
@@ -107,7 +156,7 @@ class NightlyBackupTest {
 
         backup.make(FIRST);
 
-        assertThat(backups()).containsExactly("site-2026-12-15.sqlite");
+        assertThat(backups()).containsExactly("site-2026-12-15-0-builds.sqlite");
     }
 
     /** The connection that made it does not notice this row, and the copy has it too. */
