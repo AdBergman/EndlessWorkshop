@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { usePlaceOfAddress } from "@/app/place";
+import { NotHere } from "@/components/Seo/NotHere";
 import { PageIsThere } from "@/components/Seo/PageSeo";
 import { Answer } from "@/game/Answer";
 import { useFactions } from "@/game/forWhom";
@@ -41,6 +42,7 @@ export function QuestPage({ questKey }: { questKey: string }) {
         of="quest"
         failed={(tryAgain, { status }) => (
           <Frame stop={stop}>
+            {status === 404 && <NotHere thing="quest" />}
             <Failed of="quest" status={status} tryAgain={tryAgain} />
           </Frame>
         )}

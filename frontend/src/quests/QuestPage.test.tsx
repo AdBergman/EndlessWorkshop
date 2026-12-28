@@ -458,5 +458,8 @@ describe("a quest that cannot be shown as usual", () => {
     await openAt("/quests/Quest_Nobody");
 
     expect(page().getByRole("alert")).toHaveTextContent("No quest has this address. All quests");
+    expect(document.title).toBe("No such quest | Endless Legend 2");
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
   });
 });
