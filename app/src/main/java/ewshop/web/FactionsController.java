@@ -3,11 +3,15 @@ package ewshop.web;
 import ewshop.core.GameData;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.faction.BuildingRow;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MajorFaction.Version;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.MinorFaction.Alliance;
+import ewshop.core.faction.MinorFaction.Temper;
 import ewshop.core.faction.Population;
+import ewshop.core.faction.SameForAll;
+import ewshop.core.faction.UnitRow;
 import ewshop.core.faction.WinningOver;
 import java.util.HashMap;
 import java.util.List;
@@ -26,12 +30,15 @@ class FactionsController {
 
     FactionsController(GameData game) {
         index = new FactionsAnswer(game.majorFactions().stream().map(MajorLine::of).toList(),
-                game.minorFactions().stream().map(MinorLine::of).toList(), game.winningOver());
+                game.minorFactions().stream().map(MinorLine::of).toList(),
+                game.minorFactions().stream().map(MinorFaction::temper).distinct().toList(), game.winningOver(),
+                SameForAll.of(game.minorFactions()));
         game.majorFactions().forEach(faction -> byKey.put(faction.ref().key(), faction));
         game.minorFactions().forEach(faction -> byKey.put(faction.ref().key(), faction));
     }
 
-    record FactionsAnswer(List<MajorLine> major, List<MinorLine> minor, WinningOver winningOver) {}
+    /** @param tempers how the minor factions meet strangers, in the order of those */
+    record FactionsAnswer(List<MajorLine> major, List<MinorLine> minor, List<Temper> tempers, WinningOver winningOver, SameForAll sameForAll) {}
 
     /**
      * @param variantOf the faction that it is a version of
@@ -46,10 +53,16 @@ class FactionsController {
         }
     }
 
-    record MinorLine(Ref ref, List<Piece> summary, Ref temper, List<Alliance> alliance, List<Ref> populations, int units, int heroes) {
+    /**
+     * What the table of all of them says.
+     *
+     * @param unitClasses its units are forms of the same one, so in most cases there is one class
+     */
+    record MinorLine(Ref ref, List<Piece> summary, Ref temper, List<Alliance> alliance, List<Population> populations,
+                     List<BuildingRow> buildings, List<Ref> unitClasses) {
         static MinorLine of(MinorFaction faction) {
-            return new MinorLine(faction.ref(), faction.introduction(), faction.temper(), faction.alliance(),
-                    faction.populations().stream().map(Population::ref).toList(), faction.units().size(), faction.heroes().size());
+            return new MinorLine(faction.ref(), faction.introduction(), faction.temper().ref(), faction.alliance(), faction.populations(),
+                    faction.buildings(), faction.units().stream().map(UnitRow::unitClass).distinct().toList());
         }
     }
 

@@ -1,15 +1,19 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 
 import ewshop.atelier.EffectReader.Given;
 import ewshop.core.EffectLine;
 import ewshop.core.Ref;
 import ewshop.core.faction.Step;
+import ewshop.core.faction.Step.AtFor;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -36,41 +40,62 @@ final class StepReader {
 
     private record Change(String trait, String property, @Nullable Integer amount) {}
 
+    private record Threshold(String at, List<AtFor> exceptions) {}
+
     private final Catalogue catalogue;
+    private final Factions factions;
     private final EffectReader effects;
     private final BadRecords bad;
     private final List<Change> changes;
 
-    StepReader(Export export, Catalogue catalogue, EffectReader effects) {
+    StepReader(Export export, Catalogue catalogue, Factions factions, EffectReader effects) {
         this.catalogue = catalogue;
+        this.factions = factions;
         this.effects = effects;
         bad = export.bad();
         changes = export.sql(TRAITS).query(Change.class).list();
         bad.reportIfNone("trait that changes a number of the empire", changes.stream());
     }
 
+    /** Of a gauge. No trait changes its numbers. */
     List<Step> of(String path) {
-        return of(path, null);
+        return of(path, step -> new Threshold(step.threshold(), List.of()));
     }
 
-    /** @param traits the paths of those of a faction, for what this faction has to reach. Null: it is not for one faction */
-    List<Step> of(String path, @Nullable List<String> traits) {
+    /** Of the people of one faction, with what this faction has to reach. */
+    List<Step> of(String path, Ref faction) {
+        return of(path, step -> new Threshold(lowered(step, factions.traitsOf(faction.key())), List.of()));
+    }
+
+    /** Of people that can live with many factions. */
+    List<Step> forAll(String path) {
+        return of(path, this::forAll);
+    }
+
+    private List<Step> of(String path, Function<Given, Threshold> threshold) {
         List<Given> gifts = effects.given(path);
         if (gifts.stream().anyMatch(gift -> gift.step() == null)) {
             throw new IllegalStateException("has a step without a number");
         }
-        return gifts.stream().collect(groupingBy(Given::step, TreeMap::new, toList())).values().stream().map(step -> step(step, traits)).toList();
+        return gifts.stream().collect(groupingBy(Given::step, TreeMap::new, toList())).values().stream()
+                .map(step -> step(step, threshold.apply(step.getFirst()))).toList();
     }
 
-    private Step step(List<Given> gifts, @Nullable List<String> traits) {
-        Given first = gifts.getFirst();
+    private Step step(List<Given> gifts, Threshold threshold) {
         List<Ref> opens = gifts.stream().filter(this::isAThing).map(gift -> catalogue.page(gift.target())).distinct().toList();
         List<EffectLine> lines = gifts.stream().filter(gift -> !isAThing(gift)).flatMap(gift -> effects.linesOf(gift).stream()).toList();
-        String at = traits == null ? first.threshold() : lowered(first, traits);
-        return new Step(first.step(), at, opens, EffectLine.withoutRepeats(lines));
+        return new Step(gifts.getFirst().step(), threshold.at, threshold.exceptions, opens, EffectLine.withoutRepeats(lines));
     }
 
-    /** What this faction has to reach. Where the site does not understand the rule, the words of the game stay. */
+    private Threshold forAll(Given step) {
+        String usual = lowered(step, List.of());
+        Map<String, List<Ref>> byNumber = factions.major().stream()
+                .collect(groupingBy(faction -> lowered(step, factions.traitsOf(faction)), TreeMap::new, mapping(catalogue::withKey, toList())));
+        byNumber.remove(usual);
+        return new Threshold(usual, byNumber.entrySet().stream().map(other -> new AtFor(other.getKey(), other.getValue())).toList());
+    }
+
+    /** What a faction with these traits has to reach. Where the site does not understand the rule, the words of the game stay. */
     private String lowered(Given step, List<String> traits) {
         if (step.threshold() == null || NUMBER.matcher(step.threshold()).matches()) {
             return step.threshold();

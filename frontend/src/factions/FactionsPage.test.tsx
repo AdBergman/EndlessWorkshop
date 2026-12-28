@@ -351,8 +351,8 @@ describe("what only one faction has", () => {
         eats: { amount: 4, of: ref("term", "Soup") },
         effects: [line({ text: "+1 Song on " }, onSinging), line({ text: "+2 Soup" })],
         collection: [
-          { number: 1, at: "3", opens: [ref("improvement", "Choir Loft")], effects: [] },
-          { number: 2, at: "1000", opens: [], effects: [line({ text: "+9 Naps on " }, { icon: "PopulationCategory_08", text: " Dancers" })] },
+          { number: 1, at: "3", exceptions: [], opens: [ref("improvement", "Choir Loft")], effects: [] },
+          { number: 2, at: "1000", exceptions: [], opens: [], effects: [line({ text: "+9 Naps on " }, { icon: "PopulationCategory_08", text: " Dancers" })] },
         ],
         madeBy: [ref("factionAction", "Hum"), ref("district", "Reed Bed")],
       },
@@ -393,7 +393,7 @@ describe("what only one faction has", () => {
       unit("Frog", { era: 1, evolvesFrom: ref("unit", "Newt") }),
     ];
     reedFolk.startsWith = [ref("unit", "Newt"), ref("unit", "Heron")];
-    const step = (opens: Ref[]) => ({ number: 1, at: "1200", opens, effects: [] });
+    const step = (opens: Ref[]) => ({ number: 1, at: "1200", exceptions: [], opens, effects: [] });
     reedFolk.gauges = [
       { name: "Quiet", unit: "Pillows", steps: [step([])] },
       { name: "Murmur", unit: "Words", steps: [step([ref("unit", "Great Eft")])] },
@@ -453,7 +453,7 @@ describe("what only one faction has", () => {
     const [trait] = reedFolk.traits;
     const opens = [ref("improvement", "Choir Loft")];
     reedFolk.technologies = [];
-    reedFolk.populations = [{ ref: ref("population", "Reeds"), eats: null, effects: [], collection: [{ number: 1, at: "3", opens, effects: [] }], madeBy: [] }];
+    reedFolk.populations = [{ ref: ref("population", "Reeds"), eats: null, effects: [], collection: [{ number: 1, at: "3", exceptions: [], opens, effects: [] }], madeBy: [] }];
     reedFolk.buildings = [
       // It stands with the people that open it.
       building("Choir Loft"),
@@ -522,8 +522,8 @@ describe("the systems of a faction", () => {
         unit: "Pillows",
         lost: [{ text: "Somebody laughed." }],
         steps: [
-          { number: 1, at: "2", opens: [bow.ref], effects: [{ text: [{ text: "+1 Yawn" }] }] },
-          { number: 2, at: "1000", opens: [chant.ref, { kind: "unit", key: "Owl", name: "Owl" }], effects: [] },
+          { number: 1, at: "2", exceptions: [], opens: [bow.ref], effects: [{ text: [{ text: "+1 Yawn" }] }] },
+          { number: 2, at: "1000", exceptions: [], opens: [chant.ref, { kind: "unit", key: "Owl", name: "Owl" }], effects: [] },
         ],
       },
     ];
@@ -542,7 +542,7 @@ describe("the systems of a faction", () => {
   });
 
   it("says what a gauge counts in the words of the glossary where its numbers have no unit", async () => {
-    const steps = [{ number: 1, at: "2", opens: [], effects: [] }];
+    const steps = [{ number: 1, at: "2", exceptions: [], opens: [], effects: [] }];
     reedFolk.gauges = [{ name: "Murmur", unit: null, steps }];
     await openAt("/factions/Faction_Reed");
     expect(wordsOf(document.getElementById("gauge")?.closest("section"))).toBe("Murmur 1The Reed Folk talk like this near a wick.2");

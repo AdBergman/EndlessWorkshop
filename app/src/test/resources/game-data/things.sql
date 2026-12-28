@@ -5,6 +5,7 @@ INSERT INTO thing VALUES
     ('FactionDefinition/Faction_Reed.json',         'other',         'Reed Folk',      'They keep them off.', NULL),
     ('FactionDefinition/Faction_Owl.json',          'other',         'Owl Court',      'They were awake anyway.', NULL),
     ('MinorFactionDefinition/Minor_Marsh.json',     'minorFaction',  'Marsh Choir',    'They sing.', 'Nobody has heard them twice.'),
+    ('MinorFactionDefinition/Minor_Bog.json',       'minorFaction',  'Bog Drummers',   'They drum.', 'Everybody has heard them.'),
     ('UnitClass_BaseClass/Class_Torch.json',        'other',         'Torchbearer',    NULL, NULL),
     ('UnitDefinition_Lantern/Unit_Spark.json',      'unit',          'Spark',          NULL, 'Small, and proud of it.'),
     ('UnitDefinition_Lantern/Unit_Beacon.json',     'unit',          'Beacon',         NULL, 'Costs more <a=GameDust>copper</a> than it looks.'),

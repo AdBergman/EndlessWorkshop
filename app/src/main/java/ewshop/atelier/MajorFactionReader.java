@@ -212,7 +212,7 @@ final class MajorFactionReader {
         List<TechnologyRow> ownTechnologies = TechnologyRow.of(faction, technologies.technologies());
         List<Building> own = cities.buildings().stream().filter(building -> building.onlyFor().equals(List.of(faction))).toList();
         List<BuildingRow> ownBuildings = BuildingRow.of(own, things);
-        List<Population> people = populations.onlyOf(faction, traits, things);
+        List<Population> people = populations.onlyOf(faction, things);
         Map<String, String> head = heads.getOrDefault(entry.path(), Map.of());
         return MajorFaction.builder()
                 .ref(faction)

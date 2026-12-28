@@ -12,20 +12,26 @@ import lombok.Builder;
 /**
  * A faction that players meet in villages and can win over.
  *
- * @param temper   the game's word for how it meets strangers: Peaceful or Hostile, and what the game says about it
+ * @param temper   how it meets strangers
  * @param alliance what it gives to the empire it joins. Its two traits do the same, and only one of them can be had today: one entry
- * @param elder    its Elder, with what he or she does as a councilor and as a partner
  * @param buildings what its people open
  */
 @Builder
-public record MinorFaction(Ref ref, Ref temper, List<Piece> temperText, List<Piece> introduction, List<Alliance> alliance, Elder elder,
-                           Joining joining, List<UnitRow> units, List<HeroRow> heroes, List<BuildingRow> buildings,
-                           List<Population> populations, List<Ref> quests) {
+public record MinorFaction(Ref ref, Temper temper, List<Piece> introduction, List<Alliance> alliance, Elder elder, Joining joining,
+                           List<UnitRow> units, List<HeroRow> heroes, List<BuildingRow> buildings, List<Population> populations,
+                           List<Ref> quests) {
+
+    /**
+     * @param ref  the game's word for it: Peaceful or Hostile
+     * @param says what the game says about that, one line after the other
+     */
+    public record Temper(Ref ref, List<List<Piece>> says) {}
 
     /** @param traits more than one only where the same effect has several names */
     public record Alliance(List<Ref> traits, List<EffectLine> effects) {}
 
-    public record Elder(Ref ref, List<CouncilEffect> councilEffects) {}
+    /** What its Elder does in the Council: in a seat, and as a partner. */
+    public record Elder(Ref ref, CouncilEffect asCouncilor, CouncilEffect asPartner) {}
 
     public record CouncilEffect(Ref ref, List<EffectLine> effects) {}
 

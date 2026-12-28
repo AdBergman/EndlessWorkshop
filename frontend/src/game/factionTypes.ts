@@ -2,11 +2,15 @@
 import type { Gift } from "./technologyTypes";
 import type { Cost, EffectLine, Ref, Source, Text } from "./types";
 
-/** GET /api/game/factions: enough to choose one. Both lists by name. */
+/** GET /api/game/factions: enough to choose one. Both lists by name, of the minor factions the peaceful ones first. */
 export interface FactionsAnswer {
   major: MajorFactionLine[];
   minor: MinorFactionLine[];
+  /** How the minor factions meet strangers, in the order of the list. */
+  tempers: Temper[];
   winningOver: WinningOver;
+  /** What every minor faction says alike. Absent: one of them says something else. */
+  sameForAll: { joining?: Joining; asPartner?: EffectLine[] };
 }
 
 /** What holds for every minor faction, and so stands once. In all lists of factions here, an empty one means all of them. */
@@ -16,8 +20,20 @@ export interface WinningOver {
    * of the game: from the start, by Era, and the Deed.
    */
   protectorateSlots: { amount: number; by?: Ref; era?: number; onlyFor: Ref[] }[];
-  /** What a City pays to rebuild a destroyed village, which wins it over too. Null: not known. */
+  /** What a City pays to rebuild a destroyed village, which pacifies it too. Null: not known. */
   rebuilding: { amount: string; currency: Ref; rises?: Rise } | null;
+  /** The factions with a trait that shuts this way to them. Here an empty list means none. */
+  cannotBribe: Ref[];
+  /** The same for the quest that pacifies the villages. */
+  cannotParley: Ref[];
+  /** What the game says where a bribe costs nothing. */
+  freeBribe?: Text;
+}
+
+/** The game's word for it, Peaceful or Hostile, and what the game says about that, line by line. */
+export interface Temper {
+  ref: Ref;
+  says: Text[];
 }
 
 export interface MajorFactionLine {
@@ -39,9 +55,11 @@ export interface MinorFactionLine {
   /** Peaceful or Hostile, as a word of the glossary. */
   temper: Ref;
   alliance: Alliance[];
-  populations: Ref[];
-  units: number;
-  heroes: number;
+  populations: Population[];
+  /** What its people open with one of their steps. */
+  buildings: BuildingRow[];
+  /** Its units are forms of the same one, so in most cases there is one class. */
+  unitClasses: Ref[];
 }
 
 /**
@@ -137,6 +155,8 @@ export interface Step {
   number: number;
   /** What has to be reached: a number, on the page of a faction the one for this faction; or the game's rule for it: "5 - reduction". */
   at: string;
+  /** The factions that have to reach something else. Empty on the page of a faction. */
+  exceptions: { at: string; factions: Ref[] }[];
   /** What may be built or done from here on. */
   opens: Ref[];
   effects: EffectLine[];
@@ -321,14 +341,11 @@ export interface FactionVersion {
 /** GET /api/game/factions/{key} for a faction that players meet in villages. */
 export interface MinorFactionAnswer {
   ref: Ref;
-  /** Peaceful or Hostile, as a word of the glossary. */
-  temper: Ref;
-  /** What the game says about that word. */
-  temperText: Text;
+  temper: Temper;
   introduction: Text;
   alliance: Alliance[];
-  /** Its Elder, and what he or she does as a councilor and as a partner. */
-  elder: { ref: Ref; councilEffects: { ref: Ref; effects: EffectLine[] }[] };
+  /** What its Elder does in the Council: in a seat, and as a partner. */
+  elder: { ref: Ref; asCouncilor: CouncilEffect; asPartner: CouncilEffect };
   joining: Joining;
   units: UnitRow[];
   heroes: HeroRow[];
@@ -336,6 +353,11 @@ export interface MinorFactionAnswer {
   buildings: BuildingRow[];
   populations: Population[];
   quests: Ref[];
+}
+
+export interface CouncilEffect {
+  ref: Ref;
+  effects: EffectLine[];
 }
 
 /** The answer of /api/game/treaties, by name. */

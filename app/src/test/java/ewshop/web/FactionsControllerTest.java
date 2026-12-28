@@ -39,10 +39,44 @@ class FactionsControllerTest {
         assertThat(all("", "$.major[*].variantOf.name")).containsExactly("Reed Folk");
         assertThat(this.<Integer>all("", "$.major[*].units")).containsExactly(3, 0, 1);
         assertThat(this.<Integer>all("", "$.major[*].heroes")).containsExactly(1, 0, 0);
-        assertThat(all("", "$.minor[*].ref.name")).containsExactly("Marsh Choir");
-        assertThat(all("", "$.minor[*].temper.name")).containsExactly("Gentle");
-        assertThat(all("", "$.minor[*].summary[*].text")).containsExactly("Nobody has heard them twice.");
-        assertThat(all("", "$.minor[*].populations[*].name")).containsExactly("Night Owls");
+        assertThat(all("", "$.minor[*].ref.name")).containsExactly("Marsh Choir", "Bog Drummers");
+        assertThat(all("", "$.minor[*].temper.name")).containsExactly("Gentle", "Grumpy");
+        assertThat(all("", "$.minor[*].summary[*].text")).containsExactly("Nobody has heard them twice.", "Everybody has heard them.");
+        assertThat(all("", "$.minor[*].populations[*].ref.name")).containsExactly("Night Owls", "Toads");
+        assertThat(all("", "$.minor[*].buildings[*].ref.name")).containsExactly("Long Perch");
+    }
+
+    /** The first of several lines only says what kind of word it is. */
+    @Test
+    void whatTheGameSaysAboutATemperStandsOnce() throws IOException {
+        assertThat(all("", "$.tempers[*].ref.name")).containsExactly("Gentle", "Grumpy");
+        assertThat(all("", "$.tempers[0].says[*][*].text")).containsExactly("Opens the door.", "Brings a cup.");
+        assertThat(all("", "$.tempers[1].says[*][*].text")).containsExactly("Does not.");
+        assertThat(all(MARSH, "$.temper.says[*][*].text")).containsExactly("Opens the door.", "Brings a cup.");
+    }
+
+    /** Humming and Tapping do the same. */
+    @Test
+    void whatEveryMinorFactionSaysAlikeStandsOnce() throws IOException {
+        assertThat(all("", "$.sameForAll.joining.prices[*].way")).containsExactly("assimilation", "bribe");
+        assertThat(all("", "$.sameForAll.asPartner[*].text[*].text")).containsExactly("+3 Songs");
+    }
+
+    /** The Night Owls need six, but a trait of the Lantern Guild makes everybody less shy. */
+    @Test
+    void aStepSaysWhichFactionsNeedAnotherNumber() throws IOException {
+        assertThat(all(MARSH, "$.populations[0].collection[*].at")).containsExactly("2", "6");
+        assertThat(all(MARSH, "$.populations[0].collection[0].exceptions[*]")).isEmpty();
+        assertThat(all(MARSH, "$.populations[0].collection[1].exceptions[*].at")).containsExactly("5");
+        assertThat(all(MARSH, "$.populations[0].collection[1].exceptions[*].factions[*].name")).containsExactly("Lantern Guild");
+        assertThat(all(LANTERN, "$.populations[*].collection[*].exceptions[*]")).isEmpty();
+    }
+
+    @Test
+    void whoCannotBribeOrParleyStandsThere() throws IOException {
+        assertThat(all("", "$.winningOver.cannotBribe[*].name")).containsExactly("Owl Court");
+        assertThat(all("", "$.winningOver.cannotParley[*].name")).containsExactly("Owl Court");
+        assertThat(all("", "$.winningOver.freeBribe[*].text")).containsExactly("Oil has run into this Village, so a word is enough.");
     }
 
     @ParameterizedTest
@@ -410,8 +444,12 @@ class FactionsControllerTest {
         assertThat(all(MARSH, "$.alliance[*].traits[*].key")).containsExactly("Trait_Choir_1");
         assertThat(all(MARSH, "$.alliance[*].effects[*].text[0].text")).containsExactly("+4 Songs");
         assertThat(JsonPath.<String>read(json(MARSH), "$.elder.ref.name")).isEqualTo("Mother Midge");
-        assertThat(all(MARSH, "$.elder.councilEffects[*].ref.name")).containsExactly("Oil for All", "Humming");
-        assertThat(all(MARSH, "$.elder.councilEffects[*].effects[*].text[0].text")).containsExactly("+5 Warm Nights", "+3 ", "-10% ", "+3 Songs");
+        assertThat(JsonPath.<String>read(json(MARSH), "$.elder.asCouncilor.ref.name")).isEqualTo("Oil for All");
+        assertThat(all(MARSH, "$.elder.asCouncilor.effects[*].text[0].text")).containsExactly("+5 Warm Nights", "+3 ", "-10% ");
+        assertThat(JsonPath.<String>read(json(MARSH), "$.elder.asPartner.ref.name")).isEqualTo("Humming");
+        assertThat(all(MARSH, "$.elder.asPartner.effects[*].text[0].text")).containsExactly("+3 Songs");
+        assertThat(all("/Minor_Bog", "$.alliance[*].traits[*].name")).containsExactly("Long Beat", "Short Beat");
+        assertThat(JsonPath.<String>read(json("/Minor_Bog"), "$.elder.asPartner.ref.name")).isEqualTo("Tapping");
     }
 
     /**
@@ -456,11 +494,6 @@ class FactionsControllerTest {
         assertThat(all("", slots + "[3].onlyFor[*].name")).isEmpty();
         assertThat(JsonPath.<Map<String, Object>>read(json(""), "$.winningOver.rebuilding")).containsEntry("amount", "50 per Moon");
         assertThat(this.<Integer>all("", "$.winningOver.rebuilding.rises.by[*].amount")).containsExactly(50);
-    }
-
-    @Test
-    void whatTheGameSaysAboutATemperStandsBesideIt() throws IOException {
-        assertThat(all(MARSH, "$.temperText[*].text")).containsExactly("Opens the door.");
     }
 
     @Test

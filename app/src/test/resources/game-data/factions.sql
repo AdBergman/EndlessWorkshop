@@ -1,8 +1,9 @@
--- The three factions of the players and the Marsh Choir, each with something of its own:
+-- The three factions of the players and two that live in villages, each with something of its own:
 --   Lantern Guild  a gauge that opens an action, two kinds of people and a seat in the Council
 --   Reed Folk      stances that their story puts them into; they cannot have what most can; the computer plays them moody
 --   Owl Court      a version of the Reed Folk
 --   Marsh Choir    gentle; its two traits for an ally do the same; its people stay away from the Reed Folk
+--   Bog Drummers   grumpy; the same trait has two names; they have no unit, no Hero and no quest, and nobody knows what they eat
 CREATE TEMP TABLE faction_thing (path TEXT, kind TEXT, title TEXT, description TEXT);
 INSERT INTO faction_thing VALUES
     ('LeaderDefinition/Leader_Lantern.json',             'other',         'Keeper Oda',       NULL),
@@ -21,10 +22,15 @@ INSERT INTO faction_thing VALUES
     ('FactionTrait/Trait_Anybody.json',                  'trait',         'Anything Goes',    'Only for factions that players make.'),
     ('ProtectorateTrait/Trait_Choir_1.json',             'trait',         'Evensong',         NULL),
     ('ProtectorateTrait/Trait_Choir_2.json',             'trait',         'Evensong',         NULL),
+    ('ProtectorateTrait/Trait_Drum_1.json',              'trait',         'Long Beat',        NULL),
+    ('ProtectorateTrait/Trait_Drum_2.json',              'trait',         'Short Beat',       NULL),
     ('ElderCourtesanDefinition/Elder_Marsh.json',        'notable',       'Mother Midge',     NULL),
+    ('ElderCourtesanDefinition/Elder_Bog.json',          'notable',       'Uncle Thump',      NULL),
     ('PartnerEffectDefinition/Partner_Hum.json',         'partnerEffect', 'Humming',          NULL),
+    ('PartnerEffectDefinition/Partner_Tap.json',         'partnerEffect', 'Tapping',          NULL),
     ('PopulationDefinition/Population_Wicks.json',       'population',    'Wicks',            NULL),
     ('PopulationDefinition/Population_Embers.json',      'population',    'Embers',           NULL),
+    ('PopulationDefinition/Population_Toads.json',       'population',    'Toads',            NULL),
     ('EmpireActionDefinition/Act_Signal.json',           'factionAction', 'Signal Fire',      'Calls somebody in.'),
     ('EmpireActionDefinition/Act_Hush.json',             'factionAction', 'Hush',             'Everybody is quiet.'),
     ('EmpireActionDefinition/Act_Wave.json',             'factionAction', 'Wave',             'Somebody waves back.'),
@@ -236,7 +242,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('PopulationDefinition/Population_Owls.json', 'gives', '[
         {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "2", "words": "2"}, "effects": [
             {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]}]},
-        {"list": "PopulationCollection", "step": 2, "threshold": {"rule": "6", "words": "6"}, "effects": [
+        {"list": "PopulationCollection", "step": 2, "threshold": {"rule": "6 - Shy", "words": "6 - shyness"}, "effects": [
             {"effect": "SimulationEventEffect_UnlockConstructible", "records": [{"key": "Improvement_Perch"}]}]}]');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[0].effects[0].records[0].key', 'UnitDefinition_Lantern/Unit_Lighthouse.json'),
@@ -464,7 +470,9 @@ INSERT INTO word VALUES
     ('StaticDataTooltipDefinition_Game/GameInfluence.json',            'Say',         NULL),
     ('StaticDataTooltipDefinition_Game/GameScience.json',              'Ideas',       NULL),
     ('StaticDataTooltipDefinition_Game/GameFood.json',                 'Soup',        NULL),
-    ('StaticDataTooltipDefinition_Game/GameMinorFactionPeaceful.json', 'Gentle',    'Opens the door.'),
+    ('StaticDataTooltipDefinition_Game/GameMinorFactionPeaceful.json', 'Gentle',    'A word for choirs.
+Opens the door.
+Brings a cup.'),
     ('StaticDataTooltipDefinition_Game/GameMinorFactionHostile.json',  'Grumpy',     'Does not.'),
     ('StaticDataTooltipDefinition_Game/GameWhisper.json',              'Murmur',     'The Reed Folk talk like this near a <a=BattleWick>wick</a>.'),
     ('StaticDataTooltipDefinition_Game/GameVerdict.json',              'Verdict',     'Two Owl Courts never reach the same one.'),
