@@ -1,0 +1,23 @@
+.part {
+  margin-top: 34px;
+}
+
+.part h2 {
+  margin-bottom: 10px;
+  font-size: 22px;
+}
+
+.part h2 small {
+  font: 400 15px system-ui, sans-serif;
+}
+
+.note {
+  margin: -4px 0 10px;
+  color: var(--muted);
+}
+
+@media (max-width: 850px) {
+  .part {
+    margin-top: 28px;
+  }
+}

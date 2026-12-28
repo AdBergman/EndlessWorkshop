@@ -3,6 +3,7 @@ package ewshop.core.codex;
 import static java.util.Comparator.comparing;
 import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toSet;
@@ -100,8 +101,8 @@ final class EntryWriter {
         List<Relation> fromIt = hasAPage ? List.of() : from.getOrDefault(ref, List.of());
         Optional<Status> status = Optional.ofNullable(facts.statuses().get(ref));
         return Entry.builder().ref(ref).faction(thing.faction())
-                .text(thing.text().filter(text -> !thing.lore().equals(Optional.of(text))))
-                .effects(some(thing.effects()))
+                .text(textOf(thing))
+                .effects(some(withLinksToStatuses(thing)))
                 .never(thing.neverHappens())
                 .lore(thing.lore())
                 .status(status)
@@ -120,6 +121,16 @@ final class EntryWriter {
                 .takesTheEffectOf(some(inOrder(withoutEffect.getOrDefault(ref, List.of()).stream())))
                 .namedIn(some(List.copyOf(namedIn.getOrDefault(ref, Set.of()))))
                 .sameName(some(sameName(thing))).build();
+    }
+
+    private static Optional<List<Piece>> textOf(Thing thing) {
+        return thing.text().filter(text -> !thing.lore().equals(Optional.of(text)));
+    }
+
+    private List<EffectLine> withLinksToStatuses(Thing thing) {
+        var statuses = new StatusNames(from.getOrDefault(thing.ref(), List.of()).stream().map(Relation::of).filter(ref -> ref.kind() == Kind.STATUS)
+                .toList());
+        return thing.effects().stream().map(statuses::linkedIn).toList();
     }
 
     /** Empty where the entry says what gives it, or why nothing has to. */
@@ -141,9 +152,11 @@ final class EntryWriter {
     }
 
     private Cause cause(Relation one) {
-        List<Ref> who = HELD.contains(one.by().kind()) ? by(about.getOrDefault(one.by(), List.of()), Way.HAS) : List.of();
+        boolean isHeld = HELD.contains(one.by().kind());
+        List<Relation> toIt = isHeld ? about.getOrDefault(one.by(), List.of()) : List.of();
         return new Cause(one.by(), one.answer(), one.stance(), one.when(), some(one.reaches()), one.lasts(), one.turns(), one.forGood(),
-                one.notAlways(), some(who));
+                one.notAlways(), some(by(toIt, Way.HAS)), isHeld ? origin(one.by(), Optional.empty(), toIt) : Optional.empty(),
+                facts.rulesOfBattle().contains(one.by()));
     }
 
     /** Without what asks for it: a trait that opens a District is what the District needs. */
@@ -160,12 +173,43 @@ final class EntryWriter {
     }
 
     private List<Same> sameName(Thing thing) {
+        Set<String> saidHere = linesOf(thing).stream().map(EntryWriter::printed).collect(toSet());
         return byName.getOrDefault(thing.ref().name(), List.of()).stream().filter(other -> !other.ref().equals(thing.ref()))
-                .map(other -> new Same(other.ref(), other.faction(), firstWords(other))).toList();
+                .map(other -> same(other, saidHere)).toList();
     }
 
-    private static Optional<List<Piece>> firstWords(Thing thing) {
-        return thing.effects().stream().map(EffectLine::text).findFirst().or(thing::text);
+    private Same same(Thing other, Set<String> saidHere) {
+        Ref ref = other.ref();
+        List<EffectLine> lines = linesOf(other);
+        List<EffectLine> says = firstNew(lines, saidHere);
+        Optional<Status> status = Optional.ofNullable(facts.statuses().get(ref));
+        List<Relation> toIt = !says.isEmpty() || WITH_A_PAGE.contains(ref.kind()) ? List.of() : about.getOrDefault(ref, List.of());
+        return Same.builder().ref(ref).faction(other.faction())
+                .on(status.map(Status::on)).inBattle(status.filter(Status::inBattle).isPresent())
+                .says(some(says)).saysNothingElse(says.isEmpty() && !lines.isEmpty())
+                .whoHas(some(by(toIt, Way.HAS))).broughtBy(some(by(toIt, Way.GIVES)))
+                .origin(says.isEmpty() ? origin(ref, status, toIt) : Optional.empty()).build();
+    }
+
+    private static List<EffectLine> linesOf(Thing thing) {
+        return Stream.concat(thing.effects().stream(), textOf(thing).stream().map(text -> new EffectLine(text, false, Optional.empty()))).toList();
+    }
+
+    /** Two skills often begin with the same condition, "When using this Active Skill:", and only then differ. */
+    private static List<EffectLine> firstNew(List<EffectLine> lines, Set<String> saidHere) {
+        int first = 0;
+        while (first < lines.size() && saidHere.contains(printed(lines.get(first)))) {
+            first++;
+        }
+        List<EffectLine> rest = lines.subList(first, lines.size());
+        boolean isHeading = rest.size() > 1 && rest.getFirst().endsWithColon();
+        return isHeading ? rest.subList(0, 2) : rest.stream().limit(1).map(EffectLine::onItsOwn).toList();
+    }
+
+    /** The same words with another amount in them, or with another one behind them, are not the same line. */
+    private static String printed(EffectLine line) {
+        return line.text().stream().map(piece -> piece.icon().orElse("") + piece.text().orElse("")).collect(joining())
+                + line.really().map(EffectLine.Amount::amount).orElse("");
     }
 
     private static List<Ref> inOrder(Stream<Ref> refs) {

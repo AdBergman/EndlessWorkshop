@@ -1,0 +1,42 @@
+/* The way back stays in reach while the list goes by under it. */
+.top {
+  position: sticky;
+  z-index: 1;
+  /* Over the space that SideNav leaves above. */
+  top: -22px;
+  margin-top: -22px;
+  padding-top: 22px;
+  background: var(--ground);
+}
+
+.top p {
+  margin-top: 14px;
+  padding: 13px 0 8px 8px;
+  border-top: 1px solid var(--line);
+}
+
+.back {
+  color: var(--gold);
+}
+
+.list li a {
+  gap: 10px;
+  scroll-margin-top: 100px;
+}
+
+@media (max-width: 1100px) {
+  .back {
+    overflow: hidden;
+    padding: 10px 13px;
+    border: 1px solid var(--field-line);
+    border-radius: 5px;
+    background: var(--surface);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .list li a {
+    scroll-margin-top: 0;
+  }
+}

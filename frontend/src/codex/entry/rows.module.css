@@ -1,0 +1,38 @@
+/* A name at the left, and what belongs to it at the right. */
+.rows {
+  list-style: none;
+}
+
+.rows > li {
+  --kind-width: 92px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 264px) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.rows small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.others {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.quotes {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+@media (max-width: 850px) {
+  .rows > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

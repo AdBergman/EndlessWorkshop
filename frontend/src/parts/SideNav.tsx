@@ -15,16 +15,19 @@ interface SideList {
 
 interface SideNavProps {
   lists: SideList[];
+  /** What stands first in the line of a small window, such as the way back. */
+  before?: ReactNode;
   /** What else stands in the line of a small window, at its end. */
   children?: ReactNode;
 }
 
 /** Where else a reader can go: beside the page, and in a small window as a line of buttons above it. */
-export function SideNav({ lists, children }: SideNavProps) {
+export function SideNav({ lists, before, children }: SideNavProps) {
   const isSmall = useMedia(small);
   if (!isSmall) return <aside className={styles.side}>{lists.map(({ id, content }) => <div key={id}>{content}</div>)}</aside>;
   return (
     <div className={styles.line}>
+      {before}
       {lists.map((list) => (
         <Popup key={list.id} {...list} />
       ))}

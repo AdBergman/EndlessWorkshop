@@ -4,7 +4,8 @@ import { addressOf } from "@/app/addresses";
 import { FactionDot } from "@/game/FactionDot";
 import { SiteUpdated } from "@/game/load";
 import type { QuestPlace } from "@/game/questTypes";
-import type { Hit, Kind, Ref, SearchAnswer, StatusOn } from "@/game/types";
+import { kindOf } from "@/game/statusWords";
+import type { Hit, Ref, SearchAnswer } from "@/game/types";
 import { sitePagesFor } from "./sitePages";
 import { ask, fewestLetters, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
@@ -187,28 +188,4 @@ function Failed({ error }: { error: unknown }) {
 function nameOfPlace({ chapter, step, after, afterFailure }: QuestPlace): string {
   const road = after.length > 0 ? ` after ${after.join(" or ")}` : "";
   return `Chapter ${chapter}, step ${step}${road}${afterFailure ? ", only after a failure" : ""}`;
-}
-
-const statusOn: Record<StatusOn, string> = {
-  army: "Status of an army",
-  empire: "Status of an empire",
-  haven: "Status of a Haven",
-  hero: "Status of a Hero",
-  observatory: "Status of an Observatory",
-  population: "Status of a Population",
-  publicOpinion: "Public Opinion",
-  settlement: "Status of a City or Camp",
-  territory: "Status of a Territory",
-  unit: "Status of a Unit",
-};
-
-/** Two statuses can have the same name, and only this tells them apart. */
-function kindOf({ ref, on, inBattle }: Hit): string {
-  return inBattle ? "Status in battle" : on ? statusOn[on] : nameOf(ref.kind);
-}
-
-/** "majorFaction" is a Major faction. */
-function nameOf(kind: Kind): string {
-  const words = kind.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
-  return words[0].toUpperCase() + words.slice(1);
 }

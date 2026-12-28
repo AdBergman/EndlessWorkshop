@@ -1,5 +1,6 @@
 package ewshop.platform;
 
+import ewshop.core.PageHead;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -57,7 +58,8 @@ public class SiteFiles implements WebMvcConfigurer {
     private Resource withVersion(HttpServletRequest request, Resource page, ResourceTransformerChain chain) throws IOException {
         String html = chain.transform(request, page).getContentAsString(StandardCharsets.UTF_8);
         String marked = html.replaceFirst("<html", "<html data-version=\"" + version.value() + "\"");
-        return new TransformedResource(page, factions.write(request, marked).getBytes(StandardCharsets.UTF_8));
+        String written = request.getAttribute(PageHead.IN_REQUEST) instanceof PageHead head ? HeadWriter.write(head, marked) : factions.write(request, marked);
+        return new TransformedResource(page, written.getBytes(StandardCharsets.UTF_8));
     }
 
     private static String weakTag(Resource page) {

@@ -1,6 +1,7 @@
 import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
+import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
 import { Hint } from "@/parts/Hint";
 import { Answer } from "./Answer";
 import { EffectLines, GameText } from "./GameText";
@@ -10,7 +11,12 @@ import type { Preview, Ref } from "./types";
 
 /** The name of a thing, with a preview, as a link to where it opens. */
 export function ThingLink({ thing, children = thing.name }: { thing: Ref; children?: ReactNode }) {
-  const usual = <Link to={addressOf(thing)}>{children}</Link>;
+  const from = useWhereFrom();
+  const usual = (
+    <Link to={addressOf(thing)} state={{ thing, from } satisfies StepToThing}>
+      {children}
+    </Link>
+  );
   return <Hint content={<ThingPreview thing={thing} />}>{use(LinkOnThisPage)(thing, children) ?? usual}</Hint>;
 }
 

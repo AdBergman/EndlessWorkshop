@@ -28,6 +28,9 @@ const termsOnWinning = ["GameVictorySupremacy", "GameVictoryScore"];
 /** All the units that a technology opens. */
 export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=${encodeURIComponent(technology.key)}`;
 
+/** The new entry of a thing. It stands beside the old Codex, whose own addresses are "/codex?entry=" and "/codex?category=". */
+export const entryAddress = ({ key }: Pick<Ref, "key">) => `/codex?view=entry&entry=${encodeURIComponent(key)}`;
+
 /** Where a thing opens. The only place that knows. What has no page of its own has an entry in the Codex. */
 export function addressOf({ kind, key }: Ref): string {
   const safeKey = encodeURIComponent(key);
@@ -45,5 +48,8 @@ export function addressOf({ kind, key }: Ref): string {
   const place = placesOnWinning[kind];
   if (place) return `/codex?view=winning#${place}-${safeKey}`;
   const category = codexCategories[kind];
-  return category ? `/codex?category=${category}&entry=${safeKey}` : `/codex?entry=${safeKey}`;
+  return category ? `/codex?category=${category}&entry=${safeKey}` : entryAddress({ key });
 }
+
+/** Whether the Codex is the place for such a thing. The others open on a page of their own. */
+export const isInCodex = (kind: Kind) => kind in codexCategories || addressOf({ kind, key: "", name: "" }) === entryAddress({ key: "" });

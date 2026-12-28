@@ -30,8 +30,11 @@ class OldCodexLinks {
         heroes = Set.copyOf(game.oldHeroes());
     }
 
-    /** Not a permanent redirect: a browser would remember it, but the next version of the game can have another answer. */
-    @GetMapping(path = {"/codex", "/codex/"}, params = "entry")
+    /**
+     * Not a permanent redirect: a browser would remember it, but the next version of the game can have another answer. An address with a view is of
+     * the new Codex, where an Elder has an entry of his own.
+     */
+    @GetMapping(path = {"/codex", "/codex/"}, params = {"entry", "!view"})
     String open(@RequestParam String entry) {
         return addresses.ofElder(entry).or(() -> itsPage(entry)).or(() -> gone(entry))
                 .map(address -> "redirect:" + address).orElse("forward:/codex.html");
