@@ -266,7 +266,7 @@ class SearchTest {
         List<Ref> abilities = Stream.of("Infantry", "Long Beak II", "Patience").map(name -> new Ref(Kind.ABILITY, "Ability_" + name, name)).toList();
         units.add(Unit.builder().ref(things.getFirst().ref()).unitClass(infantry).era(Optional.of(3)).abilities(abilities).build());
 
-        assertThat(found("heron")).containsExactly("Heron: Heavy Infantry · Era 3 · Long Beak II, Patience");
+        assertThat(found("heron")).containsExactly("Heron: Heavy Infantry; Era 3; Long Beak II, Patience");
         assertThat(found("shallow")).containsExactly("Heron: It waits in the shallow water.");
     }
 
@@ -279,7 +279,7 @@ class SearchTest {
         technologies.add(technology(0).unlocks(List.of(bridge)).gives(List.of(Gift.ofDust("40"))).effects(List.of(line("+2 Copper", false))).build());
         technologies.add(technology(1).build());
 
-        assertThat(found("dry")).containsExactly("Dry Feet: Unlocks Plank Bridge · Gives 40 Dust · +2 Copper", "Dry Hands: Nobody knows why.");
+        assertThat(found("dry")).containsExactly("Dry Feet: Unlocks Plank Bridge; Gives 40 Dust; +2 Copper", "Dry Hands: Nobody knows why.");
     }
 
     private Technology.TechnologyBuilder technology(int thing) {
@@ -450,6 +450,27 @@ class SearchTest {
                 .containsExactly("1 Catch it / Let it fly", "2 The same chapter.");
         assertThat(found("let it")).containsExactly("Moth: Catch it / Let it fly");
         assertThat(hits("reed quest")).hasSize(2);
+    }
+
+    /** Who makes mods knows the keys. A name still comes first, and a word of a player only looks in them when nothing else has it. */
+    @Test
+    void aKeyOrAPartOfItIsFoundAfterTheNames() {
+        things.add(withKey("Unit_ReedFolk_Heron", "Old Moth"));
+        things.add(withKey("Unit_ReedFolk_Heron_Tall", "Old Moth"));
+        things.add(withKey("Unit_Lantern", "ReedFolk Friend"));
+        things.add(withKey("Moth_7", "Lantern Moth"));
+
+        assertThat(hits("ReedFolk")).extracting(hit -> hit.ref().key() + " " + hit.byKey())
+                .containsExactly("Unit_Lantern false", "Unit_ReedFolk_Heron true", "Unit_ReedFolk_Heron_Tall true");
+        assertThat(hits("reedfolk")).extracting(hit -> hit.ref().key()).containsExactly("Unit_Lantern");
+        assertThat(hits("Unit_ReedFolk_Heron")).first().extracting(hit -> hit.ref().key()).isEqualTo("Unit_ReedFolk_Heron");
+        assertThat(hits("Unit_Lantern")).extracting(hit -> hit.ref().key()).startsWith("Unit_Lantern", "Moth_7");
+        assertThat(hits("folk heron tall")).extracting(hit -> hit.ref().key()).containsExactly("Unit_ReedFolk_Heron_Tall");
+        assertThat(hits("it")).isEmpty();
+    }
+
+    private static Thing withKey(String key, String name) {
+        return new Thing(new Ref(Kind.UNIT, key, name), true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), List.of(), List.of());
     }
 
     /** @param thing its place in the list of things */

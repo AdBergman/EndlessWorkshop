@@ -346,6 +346,11 @@
   padding: 0;
 }
 
+/* As wide as the row, whatever is in it. */
+.blocks tr.details > td {
+  display: block;
+}
+
 /* What a link or the keyboard brings into view is not under the head, and not under a bar at the lower edge. */
 .blocks tbody :is(tr, th, input, button) {
   scroll-margin-block: calc(var(--head-height) + var(--group) + 20px) 75px;

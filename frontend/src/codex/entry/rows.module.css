@@ -7,10 +7,13 @@
   --kind-width: 92px;
 
   display: grid;
-  grid-template-columns: minmax(0, 264px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
   gap: 4px 16px;
   padding: 10px 0;
-  border-top: 1px solid var(--rule);
+}
+
+.rows > li + li {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
 }
 
 .rows small {
@@ -20,9 +23,9 @@
   line-height: 1.35;
 }
 
-.others {
+.rows:not(:empty) + .others {
   padding-top: 10px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
 }
 
 .quotes {
@@ -31,7 +34,7 @@
   font-size: var(--note-size);
 }
 
-@media (max-width: 850px) {
+@container entry (max-width: 560px) {
   .rows > li {
     grid-template-columns: minmax(0, 1fr);
   }

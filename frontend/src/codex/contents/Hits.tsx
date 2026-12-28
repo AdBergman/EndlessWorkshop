@@ -1,168 +1,107 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { Link, useLocation, useNavigationType } from "react-router-dom";
-import { titleId } from "@/app/place";
 import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
-import { Answer, Loading } from "@/game/Answer";
+import { buildingIcon } from "@/game/buildingIcons";
 import { Emblem } from "@/game/Emblem";
-import { oneOf } from "@/game/kinds";
-import { useAnswer } from "@/game/load";
-import { useMyGame } from "@/game/myGame";
 import type { SearchAnswer } from "@/game/types";
+import { DataTable, type Column } from "@/parts/DataTable";
+import { Key } from "@/parts/Key";
+import { RowName } from "@/parts/RowName";
 import { useMarks } from "@/parts/useMarks";
-import { names, walkNames } from "@/parts/walkNames";
-import { allFound, nameOfPlace, type Found } from "@/search/found";
-import { byName, type CodexList } from "../lists";
-import { most, type Asked } from "./asked";
-import { KindNav } from "./KindNav";
-import { useHits } from "./useHits";
+import { names } from "@/parts/walkNames";
+import { nameOfPlace, type Found } from "@/search/found";
+import { thingIcon } from "../thingIcon";
+import { Waiting } from "../Waiting";
+import { most } from "./asked";
+import type { SearchHits } from "./useHits";
+import { useOpensFirst } from "./useOpensFirst";
 import styles from "./Hits.module.css";
 
 interface HitsProps {
-  asked: Asked;
+  hits: SearchHits;
+  question: string;
+  /** Only these were searched: "Units". */
+  list?: string;
   /** Somebody has pressed Enter after these words. */
   opensFirst: boolean;
   onAll: () => void;
 }
 
-/** What a search finds, the best first, or the whole list of a kind by name. */
-export function Hits({ asked, opensFirst, onAll }: HitsProps) {
-  const { question, list } = asked;
-  const { answer, path, hasFailed, isOld } = useHits(asked);
-  const [{ faction: mine }] = useMyGame();
-  const found = answer && allFound(answer.q === "" ? { ...answer, hits: answer.hits.toSorted(byName) } : answer, mine, !!list);
-  const rows = useRef<HTMLUListElement>(null);
-  const showAll = useShowAll(rows, found?.rows.length ?? 0, onAll);
-  useStartOfList();
-  useEffect(() => {
-    if (opensFirst && !isOld) rows.current?.querySelector<HTMLElement>(names)?.click();
-  }, [opensFirst, isOld]);
+/** What a search finds, the best first. Every row leads to where the thing stands on the site. */
+export function Hits({ hits: { answer, found, path, hasFailed, isOld }, question, list, opensFirst, onAll }: HitsProps) {
+  const table = useRef<HTMLDivElement>(null);
+  const from = useWhereFrom();
+  const showAll = useShowAll(table, found?.rows.length ?? 0, onAll);
+  useOpensFirst(table, opensFirst && !isOld);
+  useMarks(table, answer?.q ?? "");
+
+  if (hasFailed || !answer || !found) return path && <Waiting path={path} of="search" />;
+  const columns: Column<Found>[] = [
+    {
+      id: "name",
+      title: "Name",
+      cell: ({ key, name, address, thing, icon, byKey }) => (
+        <RowName
+          name={name}
+          icon={icon ? { src: thingIcon(key) ?? buildingIcon({ key }) ?? icon } : undefined}
+          note={byKey && <Key of={key} />}
+          link={{ to: address, state: thing && ({ thing, from } satisfies StepToThing) }}
+        />
+      ),
+      wraps: 200,
+    },
+    { id: "kind", title: "What it is", place: "text", wraps: 180, cell: (row) => <WhatItIs found={row} /> },
+    {
+      id: "line",
+      title: "What it says",
+      place: "text",
+      wraps: 260,
+      cell: ({ line, from }) => (
+        <>
+          {line && <p>{line}</p>}
+          {from && <p className="muted">{from}</p>}
+        </>
+      ),
+    },
+  ];
   return (
-    <div className={styles.page}>
-      <KindNav question={question} list={list} answer={answer} />
-      <section aria-labelledby={titleId}>
-        <h2 id={titleId} tabIndex={-1}>
-          <Title question={answer?.q || question} list={list} count={found?.all} />
-        </h2>
-        {list?.kinds[0] === "trait" && (
-          <p>
-            <Link to="/factions?view=custom">Traits for a custom faction</Link>
-          </p>
-        )}
-        <p role="status" className="heard">
-          {found && !isOld && `${found.all} found`}
-        </p>
-        {hasFailed || !answer || !found ? (
-          path && (
-            <Answer key={path} of="search">
-              <OnItsWay path={path} />
-            </Answer>
-          )
-        ) : (
-          <div aria-busy={isOld} className={styles.found}>
-            <Rows q={answer.q} rows={found.rows} list={list} place={rows} />
-            {found.all === 0 && <p>{nothingFound(answer.q, !!list)}</p>}
-            {answer.all > answer.hits.length && <Rest answer={answer} pages={found.all - answer.all} onAll={showAll} />}
-          </div>
-        )}
-      </section>
+    <div ref={table} aria-busy={isOld} className={styles.hits}>
+      <DataTable label="Found" columns={columns} rows={found.rows} rowKey={({ key }) => key} hasKeys empty={nothingFound(question, list)} />
+      {answer.all > answer.hits.length && <Rest answer={answer} pages={found.all - answer.all} onAll={showAll} />}
     </div>
   );
 }
 
-const nothingFound = (q: string, isInPart: boolean) =>
-  isInPart ? `Nothing here is called “${q}”, and nothing says it.` : `Nothing in the game is called “${q}”, and nothing says it. Try a shorter word.`;
+const nothingFound = (q: string, list?: string) =>
+  list
+    ? `Nothing in ${list} is called “${q}”, and nothing says it.`
+    : `Nothing in the game is called “${q}”, and nothing says it. Try a shorter word.`;
 
-function Title({ question, list, count }: { question: string; list?: CodexList; count?: number }) {
-  if (!question)
-    return (
-      <>
-        {list?.name} <small>{count}</small>
-      </>
-    );
-  return (
-    <>
-      {count !== undefined && `${count} for `}“{question}”{list && <small> in {list.name}</small>}
-    </>
-  );
-}
-
-/** Whoever follows a link to a list begins at its top. Whoever types stays in the box, and going back the browser finds the old place. */
-function useStartOfList() {
-  const { key } = useLocation();
-  const isNew = useNavigationType() === "PUSH";
-  useEffect(() => {
-    if (!isNew) return;
-    document.documentElement.scrollTop = 0;
-    document.getElementById(titleId)?.focus({ preventScroll: true });
-  }, [key, isNew]);
-}
+const WhatItIs = ({ found: { kind, faction, place, points } }: { found: Found }) => (
+  <>
+    <div>{kind}</div>
+    {faction && (
+      <div>
+        <Emblem faction={faction} />
+        {faction.name}
+      </div>
+    )}
+    {place && <div className="muted">{nameOfPlace(place)}</div>}
+    {points !== undefined && <div className="muted">{`${points}`.replace("-", "−")} points in a faction of your own</div>}
+  </>
+);
 
 /** With all of them there the button is gone, and whoever pressed it goes on at the first row that came. */
-function useShowAll(rows: RefObject<HTMLUListElement | null>, count: number, onAll: () => void) {
+function useShowAll(table: RefObject<HTMLElement | null>, count: number, onAll: () => void) {
   const shown = useRef<number>(undefined);
   useEffect(() => {
     if (shown.current === undefined || count <= shown.current) return;
-    rows.current?.querySelectorAll<HTMLElement>(names)[shown.current]?.focus({ preventScroll: true });
+    table.current?.querySelectorAll<HTMLElement>(names)[shown.current]?.focus({ preventScroll: true });
     shown.current = undefined;
-  }, [rows, count]);
+  }, [table, count]);
   return () => {
     shown.current = count;
     onAll();
   };
-}
-
-/** Shows that the search is on its way, and tells the Answer around it when it has failed. */
-function OnItsWay({ path }: { path: string }) {
-  useAnswer(path);
-  return <Loading of="search" />;
-}
-
-interface RowsProps {
-  q: string;
-  rows: Found[];
-  list?: CodexList;
-  place: RefObject<HTMLUListElement | null>;
-}
-
-function Rows({ q, rows, list, place }: RowsProps) {
-  useMarks(place, q);
-  // Under "Traits" no row says that it is a trait.
-  const said = list?.kinds.length === 1 ? oneOf(list.kinds[0]) : undefined;
-  return (
-    <ul ref={place} className={styles.rows} onKeyDown={walkNames}>
-      {rows.map((row) => (
-        <Row key={row.key} row={row} kind={row.kind === said ? undefined : row.kind} />
-      ))}
-    </ul>
-  );
-}
-
-function Row({ row: { name, address, thing, faction, place, points, line }, kind }: { row: Found; kind?: string }) {
-  const from = useWhereFrom();
-  return (
-    <li>
-      <Link to={address} state={thing && ({ thing, from } satisfies StepToThing)} data-name>
-        <strong>{name}</strong>
-        <span className={styles.kind}>
-          {kind}
-          {faction && (
-            <small>
-              <Emblem faction={faction} />
-              {faction.name}
-            </small>
-          )}
-          {place && <small>{nameOfPlace(place)}</small>}
-          {points !== undefined && (
-            <>
-              <small>For a faction of your own</small>
-              <small>{`${points}`.replace("-", "−")} points</small>
-            </>
-          )}
-        </span>
-        {line && <span className={styles.line}>{line}</span>}
-      </Link>
-    </li>
-  );
 }
 
 interface RestProps {

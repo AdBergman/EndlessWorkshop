@@ -2,12 +2,14 @@ import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { contentsAddress } from "@/app/addresses";
 import type { StepToThing, WhereFrom } from "@/app/whereFrom";
+import type { Ref } from "@/game/types";
 import { SideNav, small } from "@/parts/SideNav";
+import { Icon } from "@/parts/Icon";
 import { useMedia } from "@/parts/useMedia";
 import { walkNames } from "@/parts/walkNames";
 import type { CodexList } from "../lists";
+import { thingIcon } from "../thingIcon";
 import { useBeside, type Beside } from "./beside";
-import { EffectIcon } from "./EffectIcon";
 import styles from "./EntryNav.module.css";
 
 interface EntryNavProps {
@@ -29,7 +31,7 @@ export function EntryNav({ here, list, from }: EntryNavProps) {
     <>
       <div className={styles.top}>
         {back}
-        {beside && <p className="kicker">{beside.title}</p>}
+        {beside && <h2>{beside.title}</h2>}
       </div>
       {names}
     </>
@@ -38,7 +40,7 @@ export function EntryNav({ here, list, from }: EntryNavProps) {
 }
 
 /** One step back in the browser brings the old page with its filters and its place. */
-function Back({ from = { name: "The Codex", address: contentsAddress(), steps: 0 } }: Pick<EntryNavProps, "from">) {
+function Back({ from = { name: "the Codex", address: contentsAddress(), steps: 0 } }: Pick<EntryNavProps, "from">) {
   const navigate = useNavigate();
   const goBack = (event: MouseEvent) => {
     if (!from.steps || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -47,7 +49,7 @@ function Back({ from = { name: "The Codex", address: contentsAddress(), steps: 0
   };
   return (
     <Link to={from.address} className={styles.back} onClick={goBack}>
-      ← {from.name}
+      Back to {from.name}
     </Link>
   );
 }
@@ -68,7 +70,7 @@ function Names({ title, rows, here, from, staysInList }: NamesProps) {
   return (
     <nav aria-label={title} className={styles.list} onKeyDown={walkNames}>
       <ul>
-        {rows?.map(({ key, name, address, thing, negative, kind }, index) => {
+        {rows?.map(({ key, name, address, thing, kind }, index) => {
           const isHere = key === here;
           return (
             <li key={key}>
@@ -81,7 +83,7 @@ function Names({ title, rows, here, from, staysInList }: NamesProps) {
                 tabIndex={isHere || (!isThere && index === 0) ? 0 : -1}
                 data-name
               >
-                {thing && <EffectIcon thing={thing} isNegative={negative} />}
+                {thing && <ItsIcon thing={thing} />}
                 <span>
                   {name}
                   {kind && <small>{kind}</small>}
@@ -93,6 +95,11 @@ function Names({ title, rows, here, from, staysInList }: NamesProps) {
       </ul>
     </nav>
   );
+}
+
+function ItsIcon({ thing }: { thing: Ref }) {
+  const icon = thingIcon(thing.key);
+  return icon && <Icon src={icon} />;
 }
 
 /** Only inside the list: the page itself stays where it is. */

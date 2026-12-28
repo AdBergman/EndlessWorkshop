@@ -58,7 +58,7 @@ export const search: SearchAnswer = {
         "key": "Faction_Lantern",
         "name": "Lantern Guild"
       },
-      "line": "Torchbearer · Glow"
+      "line": "Torchbearer; Glow"
     },
     {
       "ref": {

@@ -13,10 +13,8 @@ import { words } from "@/game/answers/words";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { forgetAll } from "@/game/load";
 import type { Ref } from "@/game/types";
-import { effectIcon } from "../effectIcon";
-import icons from "../effectIcons.json";
-
-vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> }));
+import { thingIcon } from "../thingIcon";
+import icons from "../thingIcons.json";
 
 const flash: ThingAnswer = {
   ref: { kind: "ability", key: "Ability_Flash", name: "Sudden Flash" },
@@ -63,11 +61,6 @@ async function openAt(...addresses: string[]) {
 const under = (name: RegExp) => screen.getByRole("heading", { name }).parentElement!;
 
 describe("an entry of the Codex", () => {
-  it("stands beside the old Codex, which keeps its addresses", async () => {
-    await openAt(`/codex?entry=${thingStatus.ref.key}`);
-    expect(screen.getByText("The old Codex")).toBeInTheDocument();
-  });
-
   it("says whose skill it is where the skill has the name of its ability", async () => {
     const skill = (key: string, faction?: string) => ({
       kind: "heroSkill" as const,
@@ -78,7 +71,7 @@ describe("an entry of the Codex", () => {
     has({ ...flash, whoHas: [skill("Skill_1", "Lanterns"), skill("Skill_2", "Moths")] });
     await openAt(entryOf(flash.ref));
     expect(await screen.findByText("A Hero's skill")).toBeInTheDocument();
-    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) · Lanterns and Moths");
+    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) of Lanterns and Moths");
   });
 
   it("does not say that a skill is only of one faction where a class has it too", async () => {
@@ -87,7 +80,7 @@ describe("an entry of the Codex", () => {
     has({ ...flash, whoHas: [{ ...skill, key: "Skill_1" }, { ...skill, key: "Skill_2", faction: lanterns }] });
     await openAt(entryOf(flash.ref));
     expect(await screen.findByText("A Hero's skill")).toBeInTheDocument();
-    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) · Lanterns and others");
+    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) of Lanterns and others");
   });
 
   it("says of a population what it needs, and what enough of it brings", async () => {
@@ -104,7 +97,7 @@ describe("an entry of the Codex", () => {
   it("says of a status what it does, how it ends, and what brings it to whom", async () => {
     await openAt(entryOf(thingStatus.ref));
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Dazzled");
-    expect(screen.getByText("Negative status · on a Unit, in battle")).toBeInTheDocument();
+    expect(screen.getByText("Negative status on a Unit, in battle")).toBeInTheDocument();
     expect(screen.getByText(/It ends with the Battle Round/)).toHaveTextContent(
       "It ends with the Battle Round. Shaded makes immune.",
     );
@@ -165,7 +158,7 @@ describe("an entry of the Codex", () => {
   it("says why nothing stands there that brings it", async () => {
     has({ ref: thingStatus.ref, status: { on: "empire", good: true, turns: 3 }, origin: "nothing" });
     await openAt(entryOf(thingStatus.ref));
-    expect(await screen.findByText("Status · on an Empire · 3 turns")).toBeInTheDocument();
+    expect(await screen.findByText("Status on an Empire, for 3 turns")).toBeInTheDocument();
     expect(screen.getByText("The game says nothing about it.")).toBeInTheDocument();
     expect(under(/^What brings it/)).toHaveTextContent("Nothing in the game's files gives it.");
   });
@@ -208,7 +201,7 @@ describe("an entry of the Codex", () => {
     has(thingCouncil);
     await openAt(entryOf(thingCouncil.ref));
 
-    expect(screen.getByText(`Kind of Councilor: ${thingCouncil.councilor}`)).toBeInTheDocument();
+    expect(screen.getByText(thingCouncil.councilor!)).toBeInTheDocument();
     const who = under(/^Who has it 5$/);
     expect(who).toHaveTextContent("A random Notable of the Owl Court can have it from Era 1 on, but only in an empire with their affinity.");
     expect(who).toHaveTextContent("A random Notable can have it from Era 3 on.");
@@ -248,7 +241,7 @@ describe("an entry of the Codex", () => {
     here.focus();
     await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     await waitFor(() => expect(address()).toBe(entryOf({ key: "Status_Shaded" })));
-    await userEvent.click(screen.getByRole("link", { name: "← Sudden Flash" }));
+    await userEvent.click(screen.getByRole("link", { name: "Back to Sudden Flash" }));
     await waitFor(() => expect(address()).toBe(entryOf(flash.ref)));
   });
 
@@ -277,6 +270,6 @@ describe("an entry of the Codex", () => {
 it("every icon of an ability or a status has its file", () => {
   const files = Object.keys(import.meta.glob("/public/svg/**/*.svg"));
   expect(files.length).toBeGreaterThan(0);
-  const missing = Object.keys(icons).filter((key) => !files.includes(`/public${effectIcon(key)}`));
+  const missing = Object.keys(icons).filter((key) => !files.includes(`/public${thingIcon(key)}`));
   expect(missing).toEqual([]);
 });

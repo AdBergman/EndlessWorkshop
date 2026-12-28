@@ -92,7 +92,7 @@ class SitePagesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/factions", "/factions?view=else", "/quests", "/codex", "/codex?entry=Unit_Heron", "/units", "/quests/events", "/quests/events/",
+    @ValueSource(strings = {"/factions", "/factions?view=else", "/quests", "/codex", "/codex?q=heron", "/units", "/quests/events", "/quests/events/",
             "/quests/events/Event_Storm/more"})
     void everyOtherAddressKeepsThePageAsItIs(String address) {
         assertThat(at(address)).isNull();

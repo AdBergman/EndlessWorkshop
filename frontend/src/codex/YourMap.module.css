@@ -3,16 +3,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 22px;
-  margin-top: 16px;
-  padding: 10px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--raised);
+  margin-top: 26px;
 }
 
 .map strong {
-  color: var(--orange);
-  font-weight: 600;
+  color: var(--head);
+  font: 700 var(--name-size)/1.25 var(--serif);
 }
 
 .map small {
@@ -66,10 +62,6 @@
 }
 
 @media (max-width: 850px) {
-  .map {
-    padding: 10px 12px;
-  }
-
   .map strong {
     width: 100%;
   }

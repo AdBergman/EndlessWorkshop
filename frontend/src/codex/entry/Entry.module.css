@@ -1,13 +1,17 @@
 /* What the game says is the first thing to read, so it is larger than what follows. */
 .says {
-  max-width: 780px;
-  margin-top: 22px;
-  padding-left: 14px;
-  color: var(--ink);
+  max-width: 680px;
+  margin-top: 26px;
+  color: var(--head);
   font-size: var(--name-size);
 }
 
-.says > * + * {
+.saysMore {
+  max-width: 680px;
+}
+
+.says > * + *,
+.saysMore > * + * {
   margin-top: 12px;
 }
 
@@ -27,7 +31,7 @@
 
 .together > div {
   display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: 0 16px;
   line-height: 1.6;
 }
@@ -41,18 +45,13 @@
 }
 
 .lore {
-  max-width: 700px;
-  margin-top: 34px;
+  max-width: 680px;
+  margin-top: 28px;
   color: var(--muted);
   font: italic var(--name-size)/1.5 var(--serif);
 }
 
-@media (max-width: 850px) {
-  .says {
-    padding-left: 0;
-    font-size: var(--name-size);
-  }
-
+@container entry (max-width: 560px) {
   .together > div {
     grid-template-columns: minmax(0, 1fr);
   }
