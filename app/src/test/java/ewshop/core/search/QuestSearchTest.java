@@ -62,6 +62,15 @@ class QuestSearchTest {
         assertThat(namesOfEvents("feed sulking", "Faction_Lantern")).isEmpty();
     }
 
+    /** The file names no faction for the second quest of the village, and the first one is only for the Lantern Guild. */
+    @Test
+    void aQuestForWhoeverPlaysIsForEveryFaction() {
+        assertThat(SEARCH.find("third voice", "Faction_Reed").quests().hits()).extracting(hit -> hit.row().ref().key())
+                .containsExactly("Quest_Marsh_2", "Quest_Marsh_1");
+        assertThat(SEARCH.find("third voice", "Faction_Lantern").quests().hits()).extracting(hit -> hit.row().ref().key())
+                .containsExactly("Quest_Marsh_1", "Quest_Marsh_2");
+    }
+
     @Test
     void onlyTheBestTwentyAreThereAndTheTrueNumber() {
         List<Quest> lamps = IntStream.range(0, 30).mapToObj(number -> Quest.builder().ref(new Ref(Kind.QUEST, "Lamp_" + number, "Lamp " + number))

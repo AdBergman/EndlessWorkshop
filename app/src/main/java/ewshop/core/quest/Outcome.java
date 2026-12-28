@@ -16,11 +16,11 @@ import lombok.Builder;
  * @param oneOf    only one of the things, by chance
  * @param level    of a Hero who joins, or of those who come with an army
  * @param more     units of the army that the game picks itself
- * @param noUseFor the factions to which it is worth nothing, such as Food for who never eats; empty for nearly everything
+ * @param noUseFor the factions for which it changes nothing, good or bad: Food for who never eats, a Technology that is closed to them
  * @param where    whom or what it reaches, in words; empty for the whole empire. An army only appears there: the sort says whose it is
  * @param turns    until it ends
  * @param forGood  it never ends
- * @param gain     true for a gain, false for a loss; empty where the file does not tell
+ * @param gain     true for a gain, false for a loss; empty where the file does not tell, as for an army that is not the player's
  * @param mixed    the lines of a status are good and bad: then {@code gain} is only about the status as a whole
  * @param does     the first lines of what the thing does
  * @param moreLines how many there are after those
@@ -37,12 +37,27 @@ public record Outcome(Sort sort, List<Ref> things, List<String> names, boolean o
                       List<EffectLine> does, int moreLines, Optional<List<Piece>> text, List<Ref> opens, Optional<Ref> counts,
                       Optional<OnlyIf> onlyIf, boolean atStart) {
 
+    /** The other one comes exactly when this one does not, and brings the same. */
+    public boolean isTheSameOtherwise(Outcome other) {
+        return onlyIf.isPresent() && other.onlyIf.isPresent() && onlyIf.get().isTheOppositeOf(other.onlyIf.get()) && always().equals(other.always());
+    }
+
+    public Outcome always() {
+        return toBuilder().onlyIf(Optional.empty()).build();
+    }
+
     /**
+     * @param text     empty where it asks for something without a name: then only {@code had} says something
      * @param factions the same condition as factions: only they, or, with {@code not}, all others. Empty when it is about something else, or
      *                 about more than that
      * @param had      it asks for something that this very answer gives: true when the empire must have it already, false when it must not
      */
-    public record OnlyIf(String text, boolean not, List<Ref> factions, Optional<Boolean> had) {}
+    public record OnlyIf(Optional<String> text, boolean not, List<Ref> factions, Optional<Boolean> had) {
+
+        private boolean isTheOppositeOf(OnlyIf other) {
+            return !factions.isEmpty() && factions.equals(other.factions) && not != other.not;
+        }
+    }
 
     /** The page has the words for these. */
     public enum Sort {
@@ -64,8 +79,9 @@ public record Outcome(Sort sort, List<Ref> things, List<String> names, boolean o
         LEADER,
         PACIFICATION,
         ARMY,
-        /** It comes for a fight against the player. */
-        ENEMY_ARMY,
+        /** An army appears that is not the player's. Whether it attacks him, the file does not say. */
+        OTHER_ARMY,
+        /** A unit of a minor faction joins an army. */
         UNIT_JOINS,
         UNIT_DIES,
         UNIT_ABILITY,

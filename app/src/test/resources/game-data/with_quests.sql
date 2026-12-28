@@ -1,12 +1,13 @@
 -- Read after all other files: a quest can name everything. A quest or an event says only what it has, and the end of this file fills in the rest.
---   Lantern Guild  an event brings the second chapter, and it waits for the first Tidefall
+--   Lantern Guild  an event brings the second chapter, and it waits for the first Tidefall. One of two answers ends the story there
 --   Reed Folk      three chapters. The second goes one of two ways that meet; one of them has a road for those who fail. The third parts for good
 --   Owl Court      sometimes a step is left out, and nobody is asked
---   Marsh Choir    its village asks for something, and an event that nobody sees answers
+--   Marsh Choir    its village asks for something, and an event that nobody sees answers. For a second one it gives everything that it has
 CREATE TEMP TABLE tale (key TEXT, title TEXT, line TEXT, faction TEXT, minor TEXT, scenario TEXT, number INT, place INT, reachable TEXT, again INT, pool TEXT);
 INSERT INTO tale VALUES
     ('Story_Lantern',      'A Long Evening',      'Line_Lantern', 'Faction_Lantern', NULL, NULL, 1, 0, 'yes', 0, NULL),
     ('Story_Lantern_2',    'A Longer One',        'Line_Lantern', 'Faction_Lantern', NULL, NULL, 2, 0, 'yes', 0, NULL),
+    ('Story_Lantern_3',    'Morning at Last',     'Line_Lantern', 'Faction_Lantern', NULL, NULL, 2, 1, 'yes', 0, NULL),
     ('Story_Owl',          'Court Is in Session', 'Line_Owl',     'Faction_Owl',     NULL, NULL, 1, 0, 'yes', 0, NULL),
     ('Story_Owl_Break',    'Court Takes a Break', 'Line_Owl',     'Faction_Owl',     NULL, NULL, 1, 1, 'yes', 0, NULL),
     ('Story_Owl_Verdict',  'Court Has Decided',   'Line_Owl',     'Faction_Owl',     NULL, NULL, 1, 2, 'yes', 0, NULL),
@@ -35,11 +36,16 @@ INSERT INTO derived_fields (path, field, value)
     UNION ALL SELECT 'QuestDefinition/' || key || '.json', 'questStartReasons',
         json_object('reachable', reachable, 'onlyAfterFailure', json(iif(again, 'true', 'false')), 'pool', pool) FROM tale;
 
--- What only a quest gives: a Hero that no list has, an army with nobody to lead it, and something good that hurts.
+-- What only a quest gives: a Hero that no list has, an army with nobody to lead it, something good that hurts, a status without a name, and traits
+-- that are only about Soup.
 CREATE TEMP TABLE quest_thing (path TEXT, kind TEXT, title TEXT, visibility TEXT);
 INSERT INTO quest_thing VALUES
     ('HeroDefinition_Quest/Hero_Slipper.json',    'hero',        'The Slipperer', 'internal'),
     ('StatusDefinition/Status_Wide_Awake.json',   'status',      'Wide Awake',    'public'),
+    ('StatusDefinition/Status_Broth.json',        'status',      'Broth',         'public'),
+    ('StatusDefinition/Status_Nameless.json',     'other',       NULL,            'public'),
+    ('FactionTrait/Trait_Broth.json',             'trait',       'Broth for All', 'public'),
+    ('FactionTrait/Trait_Fast.json',              'trait',       'Fasting',       'public'),
     ('CourtesanDefinition/Notable_Candle.json',   'notable',     'Aunt Candle',   'public'),
     ('VictoryPath/Path_Lamps.json',               'victoryPath', 'The Lit Way',   'public'),
     ('NarrativeEvent/Event_Storm.json',           'narrativeEvent', 'The Long Storm', 'public'),
@@ -58,6 +64,15 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "Naps", "state": "rendered", "text": "-2 Naps"},
         {"kind": "propertyEffect", "key": "Yawns", "state": "rendered", "text": "+1 Yawns"},
         {"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+1 Moss"}]'),
+    ('StatusDefinition/Status_Broth.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "-2 [FoodColored] Soup"}]'),
+    ('StatusDefinition/Status_Nameless.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+4 Songs"}]'),
+    ('FactionTrait/Trait_Broth.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "%Broth", "state": "rendered", "text": "When it rains:"},
+        {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "+2 [FoodColored] Soup"}]'),
+    ('FactionTrait/Trait_Fast.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "-1 [FoodColored] Soup"}]'),
     ('StatusDefinition/Status_Wide_Awake.json', 'statusPolarity', '{"polarity": "Bonus"}'),
     ('StatusDefinition/Status_Sulk.json',       'statusPolarity', '{"polarity": "Malus"}'),
     ('StatusDefinition/Status_Wide_Awake.json', 'statusDuration', '{"turns": 8, "mode": "turns"}'),
@@ -71,7 +86,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('RpnDefinition/Rule_Oil.json', 'ruleForm', '{"inputs": [], "steps": {"count": "RecessCount", "from": 0, "values": [-5, -10], "lastHolds": false}}');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('CouncilSeatDefinition/Seat_Oil.json',       '/Prerequisite/serializableElementName', 'EmpireBonusDescriptor/Mark_Lamp.json'),
-    ('CourtesanDefinition/Notable_Candle.json',   '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json');
+    ('CourtesanDefinition/Notable_Candle.json',   '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
+    ('HeroDefinition_World/Hero_Pike.json', '/RecruitmentQuest/serializableElementName', 'QuestDefinition/Side_Reed_2.json');
 -- A Lamp Loan is only for those who have the Sweet Talk, and a Polite Nod only for those who do not.
 UPDATE records SET json = json_set(json, '$.InitiatorFactionTraitPrerequisites', json('[{"Operator": 0, "FactionTrait": {"serializableElementName": "Trait_Reed_Flattery"}}]'))
     WHERE path = 'TreatyDefinition/Treaty_Lamp_Loan.json';
@@ -94,7 +110,7 @@ INSERT INTO texts (text_key, text) VALUES
     ('%Dance', 'Dance'), ('%Hidden', 'It is <b>dark</b> down here.'), ('%Feed', 'Feed them'), ('%Feed says', 'They will not leave before.');
 UPDATE texts SET unfinished = 1 WHERE text_key = '%Dusk Draft';
 
--- A number that rises, a talk before and after, and pages of which only one is seen.
+-- A number that rises, a talk before and after, and pages of which only one is seen. Whether somebody was here, the game never looks.
 UPDATE derived_fields SET value = json_patch(value, '{
     "choices": [{"buttons": [], "steps": [
         {"objective": "%Reed_1 task", "objectiveState": "text", "startDialog": "Begin", "endDialog": "End", "weight": 100, "next": "Story_Reed_1_Next",
@@ -110,8 +126,10 @@ UPDATE derived_fields SET value = json_patch(value, '{
         {"objective": "%Reed_1 task", "weight": 100, "next": "Story_Reed_3",
             "onlyIf": {"plain": "Only if this is a lesson", "conditions": [{"type": "scenario", "plain": "this is a lesson"}]}}]}],
     "windows": {"Begin": [
-            {"key": "%Dusk", "side": "narrator", "kind": "text"},
-            {"key": "%Hello", "side": "left", "kind": "text", "speaker": {"name": "%Neighbour"}, "onlyIf": {"plain": "Only if it rains", "conditions": []}},
+            {"key": "%Dusk", "side": "narrator", "kind": "text", "onlyIf": {"plain": "Only if nobody was here", "conditions": [
+                {"type": "mark", "plain": "nobody was here", "notChecked": true}]}},
+            {"key": "%Hello", "side": "left", "kind": "text", "speaker": {"name": "%Neighbour"}, "onlyIf": {"plain": "Only if it rains", "conditions": [
+                {"type": "mark", "plain": "nobody was here", "notChecked": true}, {"type": "weather", "plain": "it rains"}]}},
             {"key": "%Dusk Draft", "side": "narrator", "kind": "text"}],
         "End": [
             {"key": "%Dusk Draft", "side": "narrator", "kind": "text", "otherForms": [2, 3]},
@@ -174,14 +192,16 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": []
         {"effect": "SimulationEventEffect_GiveVision", "shown": false, "on": {"plain": "the army the quest makes"}}]}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Reed_2_Loud.json';
 
--- A Hero is awake only as long as he looks for the slipper.
-UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": [], "steps": [{"hiddenRewards": [
+-- A Hero is awake only as long as he looks for the slipper. Who comes along, only the Hero himself says.
+UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": [], "steps": [{
+    "rewards": [{"effect": "SimulationEventEffect_TransferWorldHeroToMajorEmpire", "on": {"plain": "the Hero the quest picks"}}],
+    "hiddenRewards": [
         {"effect": "SimulationEventEffect_ApplyStatus", "shown": false, "permanent": true, "when": "start", "records": [
             {"field": "StatusDefinition", "key": "Status_Wide_Awake"}]},
         {"effect": "SimulationEventEffect_RemoveStatus", "shown": false, "records": [{"field": "StatusDefinition", "key": "Status_Wide_Awake"}]}]}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Side_Reed_2.json';
 
--- Two answers that never meet again.
+-- Two answers that never meet again. The last page is only for one faction.
 UPDATE derived_fields SET value = json_patch(value, '{"opening": "Ask", "choices": [
     {"buttons": [{"key": "%Door"}], "steps": [{"next": "Story_Reed_3_Open", "rewards": [
         {"effect": "SimulationEventEffect_UnlockHero", "records": [{"field": "HeroDefinition", "key": "Hero_Slipper"}], "level": {"formula": "Rule_Copper", "words": "100 per Moon"}},
@@ -191,7 +211,8 @@ UPDATE derived_fields SET value = json_patch(value, '{"opening": "Ask", "choices
         {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"field": "Descriptor", "key": "Bonus_Moon"}]},
         {"effect": "SimulationEventEffect_ApplyCostModifier", "records": [{"field": "CostModifierReference", "key": "Modifier_Hush"}]},
         {"effect": "SimulationEventEffect_GiveCourtesan", "records": [{"field": "Courtesan", "key": "Notable_Candle"}]}]}]}],
-    "windows": {"Ask": [{"key": "%Knock", "side": "left", "kind": "choice", "speaker": {"name": "%Neighbour"}}]}}')
+    "windows": {"Ask": [{"key": "%Knock", "side": "left", "kind": "choice", "speaker": {"name": "%Neighbour"}},
+        {"key": "%Hello", "side": "left", "kind": "choice", "speaker": {"name": "%Neighbour"}, "onlyFor": [{"faction": "Faction_Owl", "absent": false}]}]}}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Reed_3.json';
 
 -- Both likely tasks need a place, so the last one comes when the map has none. Each brings something else.
@@ -239,6 +260,31 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{
         {"effect": "SimulationEventEffect_AddEmpirePermanentFactionTrait", "records": [{"field": "FactionTrait", "key": "Trait_Lantern_Shoes"}]}]}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Lantern.json';
 
+UPDATE derived_fields SET value = json_patch(value, '{"choices": [
+    {"buttons": [{"key": "%Sit"}], "steps": [{"next": "Story_Lantern_3"}]},
+    {"buttons": [{"key": "%Feed"}], "steps": [{}]}]}')
+    WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Lantern_2.json';
+
+-- Nobody can fail here, although the file says what would come then. The Reed Folk and all others get the same Copper, and one trait has no name.
+UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"steps": [{"fail": "Side_Reed_Again",
+    "failureConditions": [{"plain": "The marsh sings back", "never": true}],
+    "rewards": [
+        {"effect": "SimulationEventEffect_UnlockTechnology", "records": [{"field": "Technology", "key": "Tech_Mirror"}]},
+        {"effect": "SimulationEventEffect_ApplyStatus", "records": [{"field": "StatusDefinition", "key": "Status_Broth"}]},
+        {"effect": "SimulationEventEffect_AddEmpirePermanentFactionTrait", "records": [{"field": "FactionTrait", "key": "Trait_Broth"}]},
+        {"effect": "SimulationEventEffect_AddEmpirePermanentFactionTrait", "records": [{"field": "FactionTrait", "key": "Trait_Fast"}]}],
+    "conditionalRewards": [
+        {"effect": "SimulationEventEffect_AddOrRemoveMoney", "amount": {"value": 20},
+            "onlyIf": {"plain": "Only if your empire has the trait Reeds", "traits": [{"trait": "Trait_Reeds", "has": true, "factions": ["Faction_Reed"]}]}},
+        {"effect": "SimulationEventEffect_AddOrRemoveInfluence", "amount": {"value": 4},
+            "onlyIf": {"plain": "Only if your empire has a trait the game does not name", "traits": [{"trait": "Trait_Broth", "has": true, "factions": []}]}},
+        {"effect": "SimulationEventEffect_AddOrRemoveMoney", "amount": {"value": 20}, "onlyIf": {
+            "plain": "Only if your empire does not have the trait Reeds", "traits": [{"trait": "Trait_Reeds", "has": false, "factions": ["Faction_Reed"]}]}}],
+    "hiddenRewards": [
+        {"effect": "SimulationEventEffect_ApplyStatus", "shown": false, "when": "start", "records": [{"field": "StatusDefinition", "key": "Status_Nameless"}]},
+        {"effect": "SimulationEventEffect_RemoveStatus", "shown": false, "records": [{"field": "StatusDefinition", "key": "Status_Nameless"}]}]}]}]}')
+    WHERE field = 'questFlow' AND path = 'QuestDefinition/Quest_Marsh_2.json';
+
 -- The Marsh Choir: what the third voice sets off, nobody sees. The Reed Folk get something else out of it than all others.
 UPDATE derived_fields SET value = json_patch(value, '{
     "story": {"customFaction": true, "factions": ["Faction_Lantern"], "endings": [
@@ -264,6 +310,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
             {"title": "%Hide", "description": "%Hide says", "dialog": "Under", "onlyIf": {"plain": "Only if both are so", "conditions": [
                     {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "factions": ["Faction_Owl"]},
                     {"type": "faction", "plain": "you do not play the Lantern Guild", "absent": true, "records": ["Faction_Lantern"]},
+                    {"type": "technology", "plain": "you have not learned to hide yet", "absent": true, "closedTo": ["Faction_Reed"]},
+                    {"type": "technology", "plain": "you have no chair", "absent": true, "notChecked": true},
                     {"type": "count", "plain": "you have a table"}]},
                 "effects": [{"effect": "SimulationEventEffect_LootEquipment", "records": [{"field": "EquipmentReference", "key": "Equipment_Rod"}]}]},
             {"title": "%Never", "onlyIf": {"plain": "Never", "never": true, "conditions": []}},

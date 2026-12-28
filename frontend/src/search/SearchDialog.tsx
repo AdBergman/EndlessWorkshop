@@ -175,8 +175,9 @@ function Failed({ error }: { error: unknown }) {
 }
 
 /** Two roads of a story can have the same step. */
-function nameOfPlace({ chapter, step, after }: QuestPlace): string {
-  return `Chapter ${chapter}, step ${step}${after.length > 0 ? ` after ${after.join(" or ")}` : ""}`;
+function nameOfPlace({ chapter, step, after, afterFailure }: QuestPlace): string {
+  const road = after.length > 0 ? ` after ${after.join(" or ")}` : "";
+  return `Chapter ${chapter}, step ${step}${road}${afterFailure ? ", only after a failure" : ""}`;
 }
 
 /** "majorFaction" is a Major faction. */

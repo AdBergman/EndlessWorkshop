@@ -14,7 +14,8 @@ import org.jspecify.annotations.Nullable;
  * @param reachable     a player can get it. The file also has old copies and unfinished ones
  * @param text          what the game says about its chapter, or about the quest itself
  * @param place         in the story of a faction; empty for one that belongs to none, or that no player can reach
- * @param factions      that can get it; null when the file does not say it, and empty when only a faction of the player's own can
+ * @param factions      that can get it; null when it comes to whoever plays, or when no player can reach it and the file does not say
+ *                      whose it was. Empty when only a faction of the player's own can
  * @param customFaction a faction that the player puts together can get it, too
  * @param minorFaction  that gives it, where only one does
  * @param comes         what it waits for, when the end of the quest before does not bring it at once

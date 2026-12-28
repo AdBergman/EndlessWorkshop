@@ -9,6 +9,7 @@ import ewshop.core.quest.Page.Speaker;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -46,23 +47,35 @@ final class TalkReader {
         return all.stream().filter(page -> !Conditions.isNever(page.onlyIf()) && texts.read(page.key()).isPresent()).toList();
     }
 
-    /** What is said when the buttons appear. */
+    /** What is said when the buttons appear: what everybody hears, or else what nearly everybody does. */
     List<Page> question(Map<String, Optional<List<TalkPage>>> talks, @Nullable String name) {
         List<Page> pages = read(talks, name);
-        List<TalkPage> seen = seen(pages(talks, name));
-        int last = IntStream.range(0, seen.size()).filter(index -> seen.get(index).kind().equals(WITH_THE_BUTTONS)).max().orElse(seen.size() - 1);
-        if (last < 0) {
+        if (pages.isEmpty()) {
             return List.of();
         }
+        List<TalkPage> seen = seen(pages(talks, name));
+        List<Integer> withButtons = IntStream.range(0, pages.size())
+                .filter(index -> seen.get(index).kind().equals(WITH_THE_BUTTONS)).boxed().toList();
+        int last = lastOf(withButtons, index -> isForEverybody(pages.get(index)))
+                .or(() -> lastOf(withButtons, index -> pages.get(index).onlyFor().isEmpty())).or(() -> lastOf(withButtons, _ -> true))
+                .orElse(pages.size() - 1);
         boolean isShort = EffectLine.words(pages.get(last).text()).split(" ").length < WORDS_OF_A_QUESTION;
         return pages.subList(isShort ? Math.max(0, last - 1) : last, last + 1).stream().map(Page::byItself).toList();
+    }
+
+    private static Optional<Integer> lastOf(List<Integer> pages, Predicate<Integer> which) {
+        return pages.reversed().stream().filter(which).findFirst();
+    }
+
+    private static boolean isForEverybody(Page page) {
+        return page.onlyFor().isEmpty() && page.notFor().isEmpty() && page.onlyIf().isEmpty();
     }
 
     private Page page(TalkPage page, List<TalkPage> all, List<TalkPage> seen) {
         List<Integer> insteadOf = Stream.ofNullable(page.otherForms()).flatMap(List::stream)
                 .map(number -> seen.indexOf(all.get(number - 1))).filter(index -> index >= 0).toList();
         return new Page(speaker(page), texts.read(page.key()).orElseThrow(), factions(page, false), factions(page, true),
-                Optional.ofNullable(page.onlyIf()).map(condition -> Conditions.words(condition.plain())), insteadOf);
+                Conditions.words(page.onlyIf()), insteadOf);
     }
 
     private Speaker speaker(TalkPage page) {

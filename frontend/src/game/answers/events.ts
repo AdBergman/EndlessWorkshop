@@ -101,6 +101,7 @@ export const events: EventsAnswer = {
         {
           "word": "Hide",
           "onlyIf": [
+            "you have not learned to hide yet",
             "you have a table"
           ],
           "onlyFor": [ ],
@@ -109,6 +110,11 @@ export const events: EventsAnswer = {
               "kind": "majorFaction",
               "key": "Faction_Lantern",
               "name": "Lantern Guild"
+            },
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Reed",
+              "name": "Reed Folk"
             }
           ],
           "gives": {
@@ -169,7 +175,7 @@ export const events: EventsAnswer = {
                 "opens": [ ]
               },
               {
-                "sort": "enemyArmy",
+                "sort": "otherArmy",
                 "things": [
                   {
                     "kind": "unit",
@@ -178,7 +184,6 @@ export const events: EventsAnswer = {
                   }
                 ],
                 "names": [ ],
-                "gain": false,
                 "does": [ ],
                 "opens": [ ]
               }

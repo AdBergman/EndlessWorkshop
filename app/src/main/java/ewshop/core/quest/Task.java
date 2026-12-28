@@ -19,10 +19,10 @@ import org.jspecify.annotations.Nullable;
  * @param price     what has to be brought or paid
  * @param onlyIf    the game picks this task only if one of these holds; empty when it can always come
  * @param where     what the place has to be like that the game picks for it
- * @param instead   when it is the way out: of what
+ * @param instead   when it is the way out: of what. Empty also for a way out where a note of the game to itself decides
  * @param last      nothing comes after it. In a story: this is an end
  * @param leadsTo   empty also when the file leads to something without a page
- * @param ifItFails what comes then; empty when the file names nothing
+ * @param ifItFails what comes then; empty when the file names nothing, or when the task cannot fail
  * @param failsWhen what makes it fail, where the file says it
  * @param gives     empty when all tasks of the answer give the same
  */
@@ -53,9 +53,9 @@ public record Task(@Nullable List<Piece> objective, boolean atOnce, List<Rung> n
     }
 
     public enum Instead {
-        /** The game found no place for any other. */
+        /** The game found no place on the map for the others. */
         NO_PLACE,
-        /** What the others wait for does not hold. */
+        /** What the others ask for does not hold. Their conditions say it. */
         OTHERWISE;
 
         /** The word for it in answers. */

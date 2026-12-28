@@ -34,7 +34,9 @@ export interface QuestAnswer {
   text?: Text;
   /** In the story of a faction. */
   place?: QuestPlace;
-  /** Who can get it. Null: the file does not say it. Empty, with `customFaction`: only a faction of the player's own. */
+  /**
+   * Who can get it. Null: it comes to whoever plays, as long as it is `reachable`. Empty, with `customFaction`: only a faction of the player's own.
+   */
   factions: Ref[] | null;
   /** A faction that the player puts together can get it, too. */
   customFaction?: true;
@@ -110,7 +112,10 @@ export interface QuestTask {
   onlyIf: string[];
   /** What the place has to be like that the game picks for it; one of these. */
   where: string[];
-  /** It is the way out: `noPlace`: the map has no place for any other; `otherwise`: what the others wait for does not hold. */
+  /**
+   * It is the way out: `noPlace`: the game found no place on the map for the others; `otherwise`: what the others ask for in `onlyIf` or `where`
+   * does not hold. Absent also for a way out where a note of the game to itself decides.
+   */
   instead?: "noPlace" | "otherwise";
   /** Nothing comes after it. In a story: with this task it ends here. */
   last?: true;
@@ -161,9 +166,11 @@ export interface Outcomes {
  * | `unlock` | something that can be built or done from now on |
  * | `councilSeat`, `stance`, `leader` | `names` |
  * | `pacification` | the minor faction that gives the quest |
- * | `army`, `enemyArmy` | its units, as often as they are in it, and `more` that the game picks |
+ * | `army`, `otherArmy` | its units, as often as they are in it, and `more` that the game picks. The other one is not the player's: it appears, and the file does not say that it attacks |
+ * | `unitJoins` | nothing: it is one unit of a minor faction, and the file does not say which |
  * | `unitAbility`, `unitAbilityEnds` | `where` is the class of units, if not all have it |
- * | `heroJoins`, `notableLost` | without things and names, `where` says who |
+ * | `heroJoins` | the Hero |
+ * | `notableLost` | without things and names, `where` says who |
  * | `health` | a share of the whole |
  */
 export interface Outcome {
@@ -178,7 +185,7 @@ export interface Outcome {
   level?: QuestAmount;
   /** Units of the army that the game picks itself. */
   more?: number;
-  /** The factions to which it is worth nothing: Food for the Last Lords. */
+  /** The factions for which it changes nothing, good or bad: Food for the Last Lords, or a Technology that is closed to them. */
   noUseFor?: Ref[];
   /**
    * Whom or what it reaches, in words. Absent: the whole empire. An army only appears there: `army` is the player's own also when this is
@@ -207,9 +214,9 @@ export interface Outcome {
   atStart?: true;
 }
 
-/** The text stands after "if". */
 export interface OutcomeCondition {
-  text: string;
+  /** Stands after "if". Absent: what it asks for has no name in the game, and only `had` says something. */
+  text?: string;
   /** The same condition as factions: only they or, with `not`, all others. Empty: it is about something else or about more, so print the text. */
   factions: Ref[];
   not?: true;
@@ -223,7 +230,6 @@ export type OutcomeSort =
   | "councilSeat"
   | "councilorLost"
   | "empireEffect"
-  | "enemyArmy"
   | "equipment"
   | "experience"
   | "health"
@@ -233,6 +239,7 @@ export type OutcomeSort =
   | "leader"
   | "notableJoins"
   | "notableLost"
+  | "otherArmy"
   | "pacification"
   | "population"
   | "priceChange"
@@ -313,7 +320,7 @@ export interface QuestStep {
   roads: QuestRoad[];
 }
 
-/** `after`: the answers that lead onto it. No steps: it leads at once to where the roads meet. */
+/** `after`: the answers that lead onto it. No steps: it leads at once to where the roads meet or, where they never do, the story ends there. */
 export interface QuestRoad {
   after: string[];
   steps: QuestStep[];

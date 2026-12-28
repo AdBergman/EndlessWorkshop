@@ -66,12 +66,15 @@ class EventsControllerTest {
         assertThat(this.<String>all(STORM, "$.comes.onlyIf[*]")).containsExactly("you have a councilor with an Oil effect");
     }
 
-    /** What the event asks for already is not said again, and the answer that nobody gets is not there. */
+    /**
+     * What the event asks for already is not said again, and neither is what the game never looks at. The answer that nobody gets is not there. The
+     * Reed Folk can never learn to hide.
+     */
     @Test
     void anAnswerSaysWhenItIsOffered() throws IOException {
         assertThat(this.<String>all(STORM, "$.answers[*].word")).containsExactly("Hide", "Dance");
-        assertThat(this.<String>all(STORM, "$.answers[0].onlyIf[*]")).containsExactly("you have a table");
-        assertThat(this.<String>all(STORM, "$.answers[0].notFor[*].name")).containsExactly("Lantern Guild");
+        assertThat(this.<String>all(STORM, "$.answers[0].onlyIf[*]")).containsExactly("you have not learned to hide yet", "you have a table");
+        assertThat(this.<String>all(STORM, "$.answers[0].notFor[*].name")).containsExactly("Lantern Guild", "Reed Folk");
         assertThat(this.<String>all(STORM, "$.answers[1]['onlyIf', 'notFor'][*]")).isEmpty();
     }
 
@@ -89,7 +92,8 @@ class EventsControllerTest {
     void anAnswerSaysWhetherItGivesSomethingThatStaysOrTakesSomething() throws IOException {
         assertThat(this.<String>all(STORM, "$.answers[?(@.lasting)].word")).containsExactly("Hide");
         assertThat(this.<String>all(STORM, "$.answers[?(@.costs)].word")).containsExactly("Dance");
-        assertThat(this.<String>all(STORM, "$.answers[1].gives.shown[*].sort")).containsExactly("status", "enemyArmy");
+        assertThat(this.<String>all(STORM, "$.answers[1].gives.shown[*].sort")).containsExactly("status", "otherArmy");
+        assertThat(this.<Boolean>all(STORM, "$.answers[1].gives.shown[*].gain")).containsExactly(false);
     }
 
     /** The file calls the City or Camp that a Doomwraith reaches the settlement of the event, and any other as well. */

@@ -1,11 +1,13 @@
 package ewshop.atelier;
 
+import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.atelier.Conditions.Condition;
 import ewshop.core.EffectLine;
+import ewshop.core.EffectLine.How;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
@@ -107,16 +109,18 @@ final class OutcomeReader {
 
     private static final Set<Sort> GAINS = Set.of(Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK, Sort.COUNCIL_SEAT, Sort.PACIFICATION, Sort.ARMY,
             Sort.UNIT_JOINS, Sort.HERO_JOINS, Sort.HERO_LEVEL, Sort.NOTABLE_JOINS, Sort.VISION);
-    private static final Set<Sort> LOSSES = Set.of(Sort.ENEMY_ARMY, Sort.UNIT_DIES, Sort.NOTABLE_LOST, Sort.COUNCILOR_LOST, Sort.TILE_STERILE);
+    private static final Set<Sort> LOSSES = Set.of(Sort.UNIT_DIES, Sort.NOTABLE_LOST, Sort.COUNCILOR_LOST, Sort.TILE_STERILE);
     /** What the game explains in a sentence where it has no lines for it. */
     private static final Set<Sort> EXPLAINED = Set.of(Sort.TRAIT, Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK);
     /** One army is what a player expects, so only another number is said. */
-    private static final Set<Sort> ARMIES = Set.of(Sort.ARMY, Sort.ENEMY_ARMY);
+    private static final Set<Sort> ARMIES = Set.of(Sort.ARMY, Sort.OTHER_ARMY);
     /** Their amount says it. */
     private static final Set<Sort> COUNTED = Set.of(Sort.AMOUNT, Sort.POPULATION, Sort.EXPERIENCE, Sort.HEALTH);
     private static final Pattern MORE = Pattern.compile("\\+\\d|\\b(Gains|Adds)\\b");
     private static final Pattern LESS = Pattern.compile("-\\d|\\b(Loses|Minimizes)\\b");
     private static final int LINES = 3;
+    /** Their lines say everything that they do. */
+    private static final Set<Sort> ONLY_LINES = Set.of(Sort.STATUS, Sort.STATUS_ENDS, Sort.EMPIRE_EFFECT);
 
     /** The seat that a mark on the empire opens, and what a Notable does in the Council. */
     private static final String BEHIND = """
@@ -230,9 +234,22 @@ final class OutcomeReader {
         var notShown = new ArrayList<Outcome>();
         for (Found one : all) {
             boolean told = one.effect.shown() || Boolean.TRUE.equals(one.effect.notice());
-            outcome(one, together).filter(outcome -> told || decidesSomething(outcome)).ifPresent((told ? shown : notShown)::add);
+            outcome(one, together).filter(outcome -> told || decidesSomething(outcome) && !isStaging(one, outcome, together))
+                    .ifPresent((told ? shown : notShown)::add);
         }
-        return new Outcomes(shown, notShown);
+        return new Outcomes(withoutTheOtherCase(shown), withoutTheOtherCase(notShown));
+    }
+
+    /** The file says it once for a faction and once for all others. Where both get the same, everybody does. */
+    private static List<Outcome> withoutTheOtherCase(List<Outcome> all) {
+        return all.stream().filter(outcome -> all.subList(0, all.indexOf(outcome)).stream().noneMatch(outcome::isTheSameOtherwise))
+                .map(outcome -> all.stream().anyMatch(outcome::isTheSameOtherwise) ? outcome.always() : outcome).toList();
+    }
+
+    /** A status without a name that ends with the task belongs to how the game stages it. */
+    private static boolean isStaging(Found found, Outcome outcome, Together together) {
+        return (outcome.sort() == Sort.STATUS || outcome.sort() == Sort.STATUS_ENDS) && outcome.things().isEmpty() && outcome.names().isEmpty()
+                && together.ended.containsAll(found.keys);
     }
 
     private Stream<String> openedByTechnology(@Nullable String path) {
@@ -300,11 +317,11 @@ final class OutcomeReader {
                 .amount(amount.filter(many -> !ARMIES.contains(sort) || !many.value().equals(Optional.of(BigDecimal.ONE))))
                 .level(Optional.ofNullable(effect.level()).map(level -> amount(level, found.level)))
                 .more(Optional.ofNullable(effect.openUnits()).orElse(0))
-                .noUseFor(Optional.ofNullable(YIELDS.get(word)).map(this::factionsThatDoNotUse).filter(some -> !some.isEmpty()))
+                .noUseFor(Optional.of(noUseFor(sort, found, does)).filter(some -> !some.isEmpty()))
                 .where(Optional.ofNullable(effect.on()).map(target -> reached(target, together.picks)).or(() -> unitsOf(found)))
                 .turns(turns(sort, found))
                 .forGood(isForGood(sort, found) && !together.ended.containsAll(found.keys))
-                .gain(gain(sort, found, amount))
+                .gain(gain(sort, found, amount, does))
                 .mixed((sort == Sort.STATUS || sort == Sort.STATUS_ENDS) && does.stream().anyMatch(says(MORE)) && does.stream().anyMatch(says(LESS)))
                 .does(firstOf(does))
                 .moreLines(does.size() - firstOf(does).size())
@@ -318,7 +335,7 @@ final class OutcomeReader {
 
     private Sort sortOf(Sort sort, Found found) {
         return switch (sort) {
-            case ARMY -> Json.word(OWNERS, String.valueOf(found.effect.armyOf())) ? Sort.ARMY : Sort.ENEMY_ARMY;
+            case ARMY -> Json.word(OWNERS, String.valueOf(found.effect.armyOf())) ? Sort.ARMY : Sort.OTHER_ARMY;
             case EMPIRE_EFFECT -> behind.containsKey(found.records.getFirst()) ? Sort.COUNCIL_SEAT : Sort.EMPIRE_EFFECT;
             default -> sort;
         };
@@ -338,8 +355,28 @@ final class OutcomeReader {
                 .filter(plain -> plain.startsWith(is)).map(plain -> plain.substring(is.length())).findFirst().orElse(target.plain());
     }
 
-    private List<Ref> factionsThatDoNotUse(Yield.Kind yield) {
-        return factions.major().stream().filter(faction -> factions.noUseFor(faction).contains(yield)).map(catalogue::withKey).toList();
+    private List<Ref> noUseFor(Sort sort, Found found, List<EffectLine> does) {
+        List<String> keys = switch (sort) {
+            case AMOUNT -> Optional.ofNullable(YIELDS.get(wordOf(found))).map(yield -> whoDoesNotUse(Set.of(yield))).orElse(List.of());
+            case TECHNOLOGY -> found.records.stream().flatMap(path -> factions.closedTo(path).stream()).toList();
+            default -> ONLY_LINES.contains(sort) ? whoDoesNotUse(yieldsOf(does)) : List.of();
+        };
+        return keys.stream().map(catalogue::withKey).toList();
+    }
+
+    /** What all lines are about. Empty as soon as one is about something else. */
+    private static Set<Yield.Kind> yieldsOf(List<EffectLine> lines) {
+        List<Optional<EffectLine.Change>> all = changes(lines).toList();
+        return all.stream().allMatch(Optional::isPresent) ? all.stream().flatMap(change -> change.get().of().stream()).collect(toSet()) : Set.of();
+    }
+
+    private static Stream<Optional<EffectLine.Change>> changes(List<EffectLine> lines) {
+        return lines.stream().filter(not(EffectLine::endsWithColon)).map(EffectLine::change);
+    }
+
+    private List<String> whoDoesNotUse(Set<Yield.Kind> yields) {
+        return yields.isEmpty() ? List.of()
+                : factions.major().stream().filter(faction -> factions.noUseFor(faction).containsAll(yields)).toList();
     }
 
     private Optional<String> unitsOf(Found found) {
@@ -377,7 +414,7 @@ final class OutcomeReader {
             case EMPIRE_EFFECT -> effects.shownBy(path);
             case PRICE_CHANGE -> effects.linesOf(List.of(path));
             case NOTABLE_JOINS, NOTABLE_LOST -> thingAt(behind.get(path)).map(Thing::effects).orElse(List.of());
-            case AMOUNT, POPULATION, ARMY, ENEMY_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
+            case AMOUNT, POPULATION, ARMY, OTHER_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
             default -> thingAt(path).map(Thing::effects).orElse(List.of());
         };
     }
@@ -451,7 +488,7 @@ final class OutcomeReader {
         return found.effect.turns() == null && (Boolean.TRUE.equals(found.effect.permanent()) || own != null && own.mode.equals("permanent"));
     }
 
-    private Optional<Boolean> gain(Sort sort, Found found, Optional<Amount> amount) {
+    private Optional<Boolean> gain(Sort sort, Found found, Optional<Amount> amount, List<EffectLine> does) {
         if (GAINS.contains(sort)) {
             return Optional.of(true);
         }
@@ -465,8 +502,15 @@ final class OutcomeReader {
             case PRICE_CHANGE -> amount.map(Amount::takesAway);
             case STATUS -> isGood(found.records.getFirst());
             case STATUS_ENDS -> isGood(found.records.getFirst()).map(good -> !good);
+            case TRAIT, EMPIRE_EFFECT -> isGood(does);
             default -> Optional.empty();
         };
+    }
+
+    /** Only where all lines say the same. */
+    private static Optional<Boolean> isGood(List<EffectLine> lines) {
+        Set<Optional<Boolean>> found = changes(lines).map(change -> change.map(one -> one.how() != How.TAKES)).collect(toSet());
+        return found.size() == 1 ? found.iterator().next() : Optional.empty();
     }
 
     private Optional<Boolean> isGood(String status) {

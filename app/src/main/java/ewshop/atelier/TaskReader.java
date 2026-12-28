@@ -4,6 +4,7 @@ import static java.util.Comparator.comparing;
 import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 
 import ewshop.atelier.Conditions.Condition;
 import ewshop.atelier.QuestFlow.Completion;
@@ -11,6 +12,8 @@ import ewshop.atelier.QuestFlow.Parameter;
 import ewshop.atelier.QuestFlow.Version;
 import ewshop.atelier.QuestFlows.Quest;
 import ewshop.core.Ref;
+import ewshop.core.quest.Outcome;
+import ewshop.core.quest.Outcome.Sort;
 import ewshop.core.quest.Outcomes;
 import ewshop.core.quest.Stop;
 import ewshop.core.quest.Task;
@@ -51,11 +54,20 @@ final class TaskReader {
     /** The conditions for a place that can be about the player instead: whom he plays, and how he stands with others. */
     private static final Set<String> ABOUT_THE_PLAYER = Set.of("relation", "empireAffinity", "empireFaction", "inTheGame", "partnership", "treaty",
             "playedByAi");
-    private static final Set<String> ABOUT_A_PLACE = Set.of("tile", "territory", "reachable", "distance", "fortress", "biome", "emerged");
+    /** What the game asks of a place that it looks for on the map. */
+    private static final Set<String> ABOUT_A_PLACE = Set.of("tile", "territory", "reachable", "fortress", "biome");
+    /** These can be about a place, too, and also about an army. */
+    private static final Set<String> BESIDE_A_PLACE = Set.of("distance", "same");
+    private static final String WORLD_HEROES = """
+            SELECT to_path AS quest, from_path AS hero FROM edges
+            WHERE json_pointer LIKE '/RecruitmentQuest/%' AND proof = 'proven' AND to_path IS NOT NULL
+            """;
     /** The game gives such a small weight to a task that is only there when no other is possible. */
     private static final int WAY_OUT = 100;
 
     private record Action(String words, String action) {}
+
+    private record WorldHero(String quest, String hero) {}
 
     /**
      * A task with the versions that it stands for.
@@ -82,10 +94,6 @@ final class TaskReader {
             return all.stream().allMatch(version -> !aboutThePlayer(version).isEmpty());
         }
 
-        boolean needsAPlace() {
-            return all.stream().allMatch(version -> Conditions.of(version.picks()).stream().anyMatch(one -> ABOUT_A_PLACE.contains(one.type())));
-        }
-
         Joined with(Joined other) {
             return new Joined(task, Stream.of(versions, other.versions).flatMap(List::stream).toList(),
                     Stream.of(all, other.all).flatMap(List::stream).toList());
@@ -101,6 +109,8 @@ final class TaskReader {
     private final SpokenTexts spoken;
     private final OutcomeReader outcomes;
     private final Map<String, String> actions;
+    /** The Hero of the world that a quest brings, by the path of the quest. */
+    private final Map<String, String> worldHeroes;
 
     TaskReader(Export export, Catalogue catalogue, RichText texts, SpokenTexts spoken, OutcomeReader outcomes) {
         this.catalogue = catalogue;
@@ -109,6 +119,8 @@ final class TaskReader {
         this.outcomes = outcomes;
         actions = export.sql(ACTIONS_BY_THEIR_WORDS).query(Action.class).stream()
                 .collect(toMap(Action::words, Action::action, (first, _) -> first));
+        worldHeroes = export.sql(WORLD_HEROES).query(WorldHero.class).stream().collect(toMap(WorldHero::quest, WorldHero::hero, (first, _) -> first));
+        export.bad().reportIfNone("Hero of the world that a quest brings", worldHeroes.keySet().stream());
     }
 
     /**
@@ -151,8 +163,15 @@ final class TaskReader {
                         OutcomeReader.Found.in(version.rewards(), place + ".rewards", quest.links()),
                         OutcomeReader.Found.in(version.conditionalRewards(), place + ".conditionalRewards", quest.links()),
                         OutcomeReader.Found.in(version.hiddenRewards(), place + ".hiddenRewards", quest.links())).flatMap(List::stream).toList(),
-                        Conditions.of(version.picks()))))
+                        Conditions.of(version.picks())).map(outcome -> withItsHero(outcome, quest))))
                 .build();
+    }
+
+    /** The effect only says "the Hero the quest picks", and the Hero says which quest it is. */
+    private Outcome withItsHero(Outcome outcome, Quest quest) {
+        Optional<Ref> hero = outcome.sort() == Sort.HERO_JOINS && outcome.things().isEmpty()
+                ? catalogue.at(worldHeroes.get(quest.path())) : Optional.empty();
+        return hero.map(who -> outcome.toBuilder().things(List.of(who)).where(Optional.empty()).build()).orElse(outcome);
     }
 
     private static boolean holdsAlways(Completion completion) {
@@ -240,22 +259,35 @@ final class TaskReader {
     }
 
     private static Task whenItComes(Joined task, List<Joined> all) {
-        List<Joined> likely = all.stream().filter(one -> one.weight() * WAY_OUT > all.getFirst().weight()).toList();
-        boolean isWayOut = !likely.isEmpty() && !likely.contains(task) && !task.hasCondition();
+        List<Version> likely = all.stream().flatMap(one -> one.all().stream())
+                .filter(version -> version.weight() * WAY_OUT > all.getFirst().weight()).toList();
+        boolean isWayOut = !likely.isEmpty() && task.all().stream().noneMatch(likely::contains) && !task.hasCondition();
         return task.task().toBuilder()
                 .onlyIf(task.task().numbers().isEmpty() ? oneOf(task, TaskReader::aboutThePlayer) : List.of())
                 .where(oneOf(task, TaskReader::aboutThePlace))
-                .instead(isWayOut ? insteadOf(likely) : Optional.empty())
+                .instead(isWayOut ? insteadOf(task, likely) : Optional.empty())
                 .build();
     }
 
-    private static Optional<Instead> insteadOf(List<Joined> likely) {
-        boolean allHaveConditions = likely.stream().allMatch(Joined::hasCondition);
-        boolean allNeedAPlace = likely.stream().allMatch(Joined::needsAPlace);
-        if (allHaveConditions && likely.stream().noneMatch(Joined::needsAPlace)) {
-            return Optional.of(Instead.OTHERWISE);
+    /** The way out comes only where all others are impossible, so what one of them needs besides says enough. */
+    private static Optional<Instead> insteadOf(Joined wayOut, List<Version> likely) {
+        Set<String> alsoForTheWayOut = wayOut.all().stream().flatMap(TaskReader::all).map(Condition::plain).collect(toSet());
+        List<List<Condition>> needed = likely.stream()
+                .map(version -> all(version).filter(condition -> !alsoForTheWayOut.contains(condition.plain())).toList()).toList();
+        if (needed.stream().anyMatch(TaskReader::isOnlyAPlace)) {
+            return Optional.of(Instead.NO_PLACE);
         }
-        return allNeedAPlace && likely.stream().noneMatch(Joined::hasCondition) ? Optional.of(Instead.NO_PLACE) : Optional.empty();
+        boolean canBeSeen = needed.stream().allMatch(conditions -> !conditions.isEmpty() && conditions.stream().noneMatch(Condition::isAMark));
+        return canBeSeen ? Optional.of(Instead.OTHERWISE) : Optional.empty();
+    }
+
+    private static Stream<Condition> all(Version version) {
+        return Stream.of(Conditions.of(version.onlyIf()), Conditions.of(version.picks())).flatMap(List::stream);
+    }
+
+    private static boolean isOnlyAPlace(List<Condition> conditions) {
+        return conditions.stream().anyMatch(condition -> ABOUT_A_PLACE.contains(condition.type()))
+                && conditions.stream().allMatch(condition -> ABOUT_A_PLACE.contains(condition.type()) || BESIDE_A_PLACE.contains(condition.type()));
     }
 
     /** Any one of these is enough. A version without a condition can always come, and then the others say nothing. */

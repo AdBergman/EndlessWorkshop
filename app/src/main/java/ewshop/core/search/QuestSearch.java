@@ -72,8 +72,8 @@ public final class QuestSearch {
     }
 
     private static Subject subject(Quest quest) {
-        Set<String> factions = quest.factions() == null ? Set.of() : keys(quest.factions());
-        return Subject.of(quest.ref(), quest.place().map(place -> place.faction()).or(quest::minorFaction), Passage.of(quest), factions::contains);
+        Predicate<String> isFor = quest.factions() == null ? _ -> true : keys(quest.factions())::contains;
+        return Subject.of(quest.ref(), quest.place().map(place -> place.faction()).or(quest::minorFaction), Passage.of(quest), isFor);
     }
 
     private static Subject subject(Event event) {

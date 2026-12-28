@@ -75,8 +75,8 @@ final class EventReader {
         return Event.builder()
                 .ref(ref)
                 .moment(moment)
-                .onlyFor(factions(asked, false))
-                .notFor(factions(asked, true))
+                .onlyFor(onlyFor(asked))
+                .notFor(notFor(asked))
                 .broughtBy(Stream.ofNullable(flow.trigger().raisedBy()).flatMap(by -> by.factions().stream()).map(catalogue::withKey).toList())
                 .comes(waitOf(flow.pause(), others(asked)))
                 .once(flow.again().equals(ONCE))
@@ -98,7 +98,7 @@ final class EventReader {
         List<Found> effects = Found.in(answer.effects(), "$.answers[" + index + "].effects", links.getOrDefault(path, Map.of()));
         Outcomes gives = outcomes.read(effects, asked).map(outcome -> moment == Moment.DOOMWRAITH ? underItsInfluence(outcome) : outcome);
         return new Choice(texts.plain(answer.title()).orElseThrow(() -> new IllegalStateException("has an answer without a word")),
-                texts.plain(answer.description()), others(conditions), factions(conditions, false), factions(conditions, true), gives,
+                texts.plain(answer.description()), others(conditions), onlyFor(conditions), notFor(conditions), gives,
                 gives.giveSomethingThatStays(), gives.takeSomething());
     }
 
@@ -106,9 +106,14 @@ final class EventReader {
         return outcome.toBuilder().where(outcome.where().map(where -> where.replace(SETTLEMENT, UNDER_ITS_INFLUENCE))).build();
     }
 
-    private List<Ref> factions(List<Condition> conditions, boolean absent) {
-        return conditions.stream().filter(condition -> condition.absent() == absent).flatMap(condition -> condition.whomHePlays().stream())
+    private List<Ref> onlyFor(List<Condition> conditions) {
+        return conditions.stream().filter(condition -> !condition.absent()).flatMap(condition -> condition.whomHePlays().stream())
                 .distinct().map(catalogue::withKey).toList();
+    }
+
+    private List<Ref> notFor(List<Condition> conditions) {
+        return Stream.concat(conditions.stream().filter(Condition::absent).flatMap(condition -> condition.whomHePlays().stream()),
+                conditions.stream().flatMap(condition -> condition.forWhomItNeverHolds().stream())).distinct().map(catalogue::withKey).toList();
     }
 
     private static List<String> others(List<Condition> conditions) {

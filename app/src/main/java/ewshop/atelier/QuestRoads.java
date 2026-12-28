@@ -25,7 +25,10 @@ final class QuestRoads {
         }
     }
 
-    /** @param after the words of the answers that lead onto it */
+    /**
+     * @param after the words of the answers that lead onto it
+     * @param nodes empty where it leads at once to where the roads meet, or to the end of the story
+     */
     record Road(List<String> after, List<Node> nodes) {}
 
     record AfterFailing(Quest quest, List<Node> nodes) {}
@@ -72,7 +75,8 @@ final class QuestRoads {
         while (quest != null && !quest.equals(end) && !known.contains(quest)) {
             walked.add(quest);
             List<Quest> next = next(quest, walked);
-            if (next.size() < 2) {
+            List<Integer> ends = quests.answersThatEnd(quest);
+            if (next.size() < 2 && (next.isEmpty() || ends.isEmpty())) {
                 nodes.add(new Node(quest, false, List.of()));
                 quest = next.isEmpty() ? null : next.getFirst();
                 continue;
@@ -84,8 +88,9 @@ final class QuestRoads {
                         .map(node -> new Node(node.quest, true, node.roads)).forEach(nodes::add);
             } else {
                 Quest parting = quest;
-                nodes.add(new Node(quest, false, next.stream()
-                        .map(other -> new Road(answersTo(parting, other), road(other, meeting, known, walked))).toList()));
+                Stream<Road> goOn = next.stream().map(other -> new Road(answersTo(parting, other), road(other, meeting, known, walked)));
+                Stream<Road> stop = ends.isEmpty() ? Stream.empty() : Stream.of(new Road(words(parting, ends.stream()), List.of()));
+                nodes.add(new Node(quest, false, Stream.concat(goOn, stop).toList()));
             }
             quest = meeting;
         }
@@ -115,8 +120,11 @@ final class QuestRoads {
     }
 
     private List<String> answersTo(Quest quest, Quest next) {
-        return quest.answers().filter(answer -> quests.after(quest, answer).anyMatch(next::equals))
-                .flatMap(answer -> quests.words(quest.path(), answer).stream()).toList();
+        return words(quest, quest.answers().filter(answer -> quests.after(quest, answer).anyMatch(next::equals)));
+    }
+
+    private List<String> words(Quest quest, Stream<Integer> answers) {
+        return answers.flatMap(answer -> quests.words(quest.path(), answer).stream()).toList();
     }
 
     /**

@@ -65,7 +65,8 @@ final class QuestFlows {
         }
 
         @Nullable String fail(int answer, int version) {
-            return links.get("$.choices[%d].steps[%d].fail".formatted(answer, version));
+            return flow.choices().get(answer).steps().get(version).canFail()
+                    ? links.get("$.choices[%d].steps[%d].fail".formatted(answer, version)) : null;
         }
 
         /** The flow is large, and there is only one with this path. */
@@ -166,6 +167,11 @@ final class QuestFlows {
     /** Where this answer leads, with every version that can come. */
     Stream<Quest> after(Quest quest, int answer) {
         return quest.versions(answer).stream().flatMap(version -> find(quest.next(answer, version)).stream()).distinct();
+    }
+
+    /** The answers after which the story is over, whatever the task was. */
+    List<Integer> answersThatEnd(Quest quest) {
+        return quest.answers().filter(answer -> after(quest, answer).findAny().isEmpty()).toList();
     }
 
     Set<Quest> after(Quest quest) {

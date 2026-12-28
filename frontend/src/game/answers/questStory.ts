@@ -1041,7 +1041,7 @@ export const questStory: QuestStoryAnswer = {
                       "gives": {
                         "shown": [
                           {
-                            "sort": "enemyArmy",
+                            "sort": "otherArmy",
                             "things": [
                               {
                                 "kind": "unit",
@@ -1056,7 +1056,6 @@ export const questStory: QuestStoryAnswer = {
                             ],
                             "names": [ ],
                             "more": 2,
-                            "gain": false,
                             "does": [ ],
                             "opens": [ ]
                           }

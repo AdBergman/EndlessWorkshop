@@ -54,7 +54,8 @@ class QuestsControllerTest {
         assertThat(this.<String>all("", "$.stories[*].faction.name")).containsExactly("Lantern Guild", "Owl Court", "Reed Folk");
         assertThat(this.<Map<String, Object>>one("", "$.stories[2]")).containsEntry("chapters", 3).containsEntry("quests", 7)
                 .containsEntry("choices", 3);
-        assertThat(this.<String>all("", "$.others[*].ref.name")).containsExactly("A Lost Slipper", "A Lost Slipper", "The Third Voice", "The Third Voice");
+        assertThat(this.<String>all("", "$.others[*].ref.name"))
+                .containsExactly("A Lost Slipper", "A Lost Slipper", "The Third Voice", "The Third Voice");
         assertThat(this.<String>all("", "$.others[*].group")).containsExactly("curiosity", "hero", "village", "village");
         assertThat(this.<String>all("", "$.others[0].answers[0].gives.shown[*].things[*].name")).containsExactly("Sweet Talk");
     }
@@ -114,12 +115,30 @@ class QuestsControllerTest {
         assertThat(json("/Story_Reed_3")).doesNotContain("\"meets\"");
     }
 
+    /** Whoever sits in the dark sees the morning. After the other answer nothing comes. */
+    @Test
+    void aRoadCanBeTheEndOfTheStory() throws IOException {
+        String lantern = "/stories/Faction_Lantern";
+        assertThat(this.<String>all(lantern, "$.steps[*].quest.name")).containsExactly("A Long Evening", "A Longer One");
+        assertThat(this.<String>all(lantern, "$.steps[1].roads[*].after[*]")).containsExactly("Sit in the dark", "Feed them");
+        assertThat(this.<String>all(lantern, "$.steps[1].roads[0].steps[*].quest.name")).containsExactly("Morning at Last");
+        assertThat(this.<Object>all(lantern, "$.steps[1].roads[1].steps[*]")).isEmpty();
+        assertThat(this.<String>all("/Story_Lantern_3", "$.place.after[*]")).containsExactly("Sit in the dark");
+        assertThat(json("/Story_Lantern_2")).doesNotContain("\"meets\"");
+    }
+
     @Test
     void whoFailsGetsARoadOfHisOwn() throws IOException {
         assertThat(this.<String>all(REED, "$.afterFailure[*].of.quest.name")).containsExactly("Bang the Drum");
         assertThat(this.<String>all(REED, "$.afterFailure[*].steps[*].quest.name")).containsExactly("Barefoot");
         assertThat(this.<String>one("/Story_Reed_2_Loud", "$.answers[0].tasks[0].ifItFails.quest.name")).isEqualTo("Barefoot");
         assertThat(this.<String>all("/Story_Reed_2_Loud", "$.answers[0].tasks[0].failsWhen[*]")).containsExactly("You turn the light on");
+    }
+
+    @Test
+    void whereNobodyCanFailNothingComesAfterAFailure() throws IOException {
+        assertThat(json("/Quest_Marsh_2")).doesNotContain("\"ifItFails\"");
+        assertThat(this.<String>all("/Quest_Marsh_2", "$.answers[0].tasks[0].failsWhen[*]")).isEmpty();
     }
 
     /** Nobody is asked whether the court takes a break. */
@@ -139,12 +158,13 @@ class QuestsControllerTest {
         assertThat(json("/Story_Lantern")).doesNotContain("\"last\"", "\"comes\"");
     }
 
-    /** "Well?" alone would say nothing. A second button is for a case that never comes. */
+    /** "Well?" alone would say nothing. A second button is for a case that never comes. The last page of the knocks is only for the Owl Court. */
     @Test
     void aQuestionStandsWithWhatIsSaidBeforeItWhenItIsShort() throws IOException {
         assertThat(this.<String>all("/Story_Reed_1_Next", "$.question[*].text[*].text"))
                 .containsExactly("We have come about the light. It has been on all night, and people talk.", "Well?");
-        assertThat(this.<Object>all("/Story_Reed_3", "$.question[*]")).hasSize(1);
+        assertThat(this.<String>all("/Story_Reed_3", "$.question[*].text[*].text"))
+                .containsExactly("We have come about the light. It has been on all night, and people talk.");
         assertThat(this.<Object>all("/Story_Reed_1", "$.question[*]")).isEmpty();
         assertThat(this.<String>all("/Story_Reed_1_Next", "$.answers[*].word")).containsExactly("Blow it out", "Hit the drum");
     }
@@ -189,8 +209,8 @@ class QuestsControllerTest {
     @Test
     void whatDependsOnTheTaskStandsWithTheTask() throws IOException {
         assertThat(this.<String>all("/Story_Reed_3_Open", "$.answers[0].tasks[*].gives.shown[*].sort"))
-                .containsExactly("army", "amount", "enemyArmy");
-        assertThat(this.<Boolean>all("/Story_Reed_3_Open", "$.answers[0].tasks[*].gives.shown[*].gain")).containsExactly(true, false, false);
+                .containsExactly("army", "amount", "otherArmy");
+        assertThat(this.<Boolean>all("/Story_Reed_3_Open", "$.answers[0].tasks[*].gives.shown[*].gain")).containsExactly(true, false);
         assertThat(this.<Integer>one("/Story_Reed_3_Open", "$.answers[0].tasks[2].gives.shown[0].more")).isEqualTo(2);
         assertThat(this.<Object>all("/Story_Reed_3_Open", "$.answers[*].gives")).isEmpty();
         assertThat(this.<Object>all("/Story_Reed_2_Loud", "$.answers[*].tasks[*].gives")).isEmpty();
@@ -206,6 +226,48 @@ class QuestsControllerTest {
         assertThat(this.<Integer>all("/Story_Reed_2_Loud", GIVES + ".shown[?(@.sort == 'status')].turns")).containsExactly(3, 8);
         assertThat(this.<Object>all("/Story_Reed_2_Loud", GIVES + ".shown[1].does[*]")).hasSize(3);
         assertThat(this.<Integer>one("/Story_Reed_2_Loud", GIVES + ".shown[1].moreLines")).isEqualTo(1);
+    }
+
+    /** "When it rains:" only says when. The Sweet Talk has no lines. */
+    @Test
+    void aTraitIsAGainWhereAllItsLinesAre() throws IOException {
+        assertThat(this.<String>all("/Quest_Marsh_2", GIVES + ".shown[?(@.sort == 'trait')].things[0].name"))
+                .containsExactly("Broth for All", "Fasting");
+        assertThat(this.<Boolean>all("/Quest_Marsh_2", GIVES + ".shown[?(@.sort == 'trait')].gain")).containsExactly(true, false);
+        assertThat(this.<Boolean>all("/Side_Reed_1", GIVES + ".shown[?(@.sort == 'trait')].gain")).isEmpty();
+    }
+
+    /** The Owl Court never eats, and Twin Mirror is only open to the Lantern Guild. */
+    @Test
+    void whatChangesNothingForAFactionSaysSo() throws IOException {
+        assertThat(this.<String>all("/Quest_Marsh_2", GIVES + ".shown[?(@.sort == 'technology')].noUseFor[*].name"))
+                .containsExactlyInAnyOrder("Owl Court", "Reed Folk");
+        assertThat(this.<String>all("/Quest_Marsh_2", GIVES + ".shown[?(@.sort == 'status')].noUseFor[*].name")).containsExactly("Owl Court");
+        assertThat(this.<Object>all("/Story_Reed_2_Loud", GIVES + ".shown[*].noUseFor[*]")).isEmpty();
+    }
+
+    @Test
+    void whatTheReedFolkAndAllOthersGetEverybodyGets() throws IOException {
+        assertThat(this.<Integer>all("/Quest_Marsh_2", GIVES + ".shown[?(@.sort == 'amount')].amount.value")).containsExactly(20, 4);
+        assertThat(this.<Object>all("/Quest_Marsh_2", GIVES + ".shown[?(@.amount.value == 20)].onlyIf")).isEmpty();
+    }
+
+    /** "If you have a trait the game does not name" would help nobody. */
+    @Test
+    void aConditionAboutSomethingWithoutANameHasNoWords() throws IOException {
+        assertThat(this.<Map<String, Object>>all("/Quest_Marsh_2", GIVES + ".shown[*].onlyIf")).singleElement().asString()
+                .contains("had=true").doesNotContain("text");
+    }
+
+    @Test
+    void aStatusWithoutANameThatEndsWithTheTaskIsLeftOut() throws IOException {
+        assertThat(this.<Object>all("/Quest_Marsh_2", GIVES + ".notShown[*]")).isEmpty();
+    }
+
+    @Test
+    void aHeroOfTheWorldStandsWithHisName() throws IOException {
+        assertThat(this.<String>all("/Side_Reed_2", GIVES + ".shown[0].things[*].name")).containsExactly("Old Pike");
+        assertThat(this.<Object>all("/Side_Reed_2", GIVES + ".shown[*].where")).isEmpty();
     }
 
     /** The people who leave are hidden, and the game says it all the same. What reaches nobody and what only moves an army stand nowhere. */
@@ -269,7 +331,7 @@ class QuestsControllerTest {
         assertThat(this.<String>one("/Quest_Marsh_1", GIVES + ".notShown[2].onlyIf.factions[0].name")).isEqualTo("Reed Folk");
     }
 
-    /** An unfinished page is left out, and the numbers of the others still fit. */
+    /** An unfinished page is left out, and the numbers of the others still fit. Whether somebody was here, the game never looks. */
     @Test
     void aTalkSaysWhoSpeaksAndWhichPagesStandForEachOther() throws IOException {
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].text[*].text"))

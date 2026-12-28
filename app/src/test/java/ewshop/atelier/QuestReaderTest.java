@@ -59,7 +59,7 @@ class QuestReaderTest {
     @ValueSource(strings = {"opening", "chapter", "choice", "customFaction", "endings", "factions", "objective", "startDialog", "endDialog", "onlyIf",
             "picks", "sentence", "price", "plain", "field", "amount", "atRunTime", "never", "level", "on", "turns", "permanent", "armyOf", "oneOf",
             "openUnits", "when", "notice", "value", "share", "formula", "words", "nothing", "speaker", "name", "dependsOn", "onlyFor",
-            "otherForms", "wait", "fromStart", "raisedBy", "description", "dialog"})
+            "otherForms", "wait", "fromStart", "raisedBy", "description", "dialog", "closedTo", "notChecked"})
     void aPartThatNoQuestHasAnyMoreIsReported(String part) {
         rename(part);
 
@@ -143,12 +143,26 @@ class QuestReaderTest {
                 .filter(one -> one.things().getFirst().name().equals("Sulking"))).isNotEmpty().allMatch(one -> one.gain().isEmpty());
     }
 
-    /** One of the others waits for a place and the other one for something else as well. */
     @Test
-    void theWayOutSaysNothingWhereTheOthersWaitForDifferentThings() {
-        change("Story_Reed_3_Open", "\"type\":\"mark\"", "\"type\":\"relation\"");
+    void theWayOutSaysNothingWhereOnlyTheGameKnowsWhatDecides() {
+        change("Story_Reed_3_Shut", "the Marsh Choir is awake", "the Marsh Choir was marked earlier with a mark the game does not name");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut")).noneMatch(task -> task.instead().isPresent());
+    }
+
+    /** Here the first one asks for something else than a place, and the second one has a mark besides. */
+    @Test
+    void theWayOutComesForWantOfAPlaceOnlyWhereOneOfTheOthersNeedsNothingElse() {
+        change("Story_Reed_3_Open", "\"type\":\"tile\",\"plain\":\"the tile has a door\"", "\"type\":\"trait\",\"plain\":\"the tile has a door\"");
 
         assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).noneMatch(task -> task.instead().isPresent());
+    }
+
+    @Test
+    void aHeroOfTheWorldWithoutHisQuestIsReported() {
+        TestGameFile.change(file, "DELETE FROM edges WHERE json_pointer LIKE '/RecruitmentQuest/%'");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("Hero of the world");
     }
 
     /** One of them is for nobody who has less, so the numbers are two tasks. */

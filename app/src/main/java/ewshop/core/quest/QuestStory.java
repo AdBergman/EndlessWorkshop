@@ -25,7 +25,7 @@ public record QuestStory(Ref faction, List<Start> starts, int chapters, int ques
 
     /**
      * @param after the answers that lead onto it
-     * @param steps empty when it leads at once to where the roads meet
+     * @param steps empty when it leads at once to where the roads meet, or to the end of the story
      */
     public record Road(List<String> after, List<Step> steps) {}
 

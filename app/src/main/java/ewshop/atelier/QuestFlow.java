@@ -48,6 +48,11 @@ record QuestFlow(Tale story, @Nullable String opening, @Nullable Chapter chapter
         boolean canCome() {
             return !hidden && !Conditions.isNever(onlyIf) && !Conditions.isNever(picks);
         }
+
+        /** Where the file names nothing that makes it fail, it still can: when what it asks for is gone. */
+        boolean canFail() {
+            return failureConditions.isEmpty() || failureConditions.stream().anyMatch(failure -> !Boolean.TRUE.equals(failure.never()));
+        }
     }
 
     record Completion(String type, @Nullable Sentence sentence, @Nullable List<Price> price) {}
