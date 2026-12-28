@@ -154,6 +154,18 @@ describe("the page of a faction", () => {
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Reed Folk");
   });
 
+  it("has its own title, description and address for the search engines, and each of them once", async () => {
+    await openAt("/factions/Faction_Reed");
+    const head = (selector: string) => [...document.querySelectorAll(selector)];
+    expect(head("title").map((tag) => tag.textContent)).toEqual(["Reed Folk | EL2 Factions | Endless Workshop"]);
+    expect(head("meta[name='description']").map((tag) => tag.getAttribute("content"))).toEqual(["Turns light off."]);
+    expect(head("link[rel='canonical']").map((tag) => tag.getAttribute("href"))).toEqual(["https://endlessworkshop.dev/factions/Faction_Reed"]);
+
+    await press(others().getByRole("link", { name: "← All factions" }));
+    expect(head("title").map((tag) => tag.textContent)).toEqual(["EL2 Factions | Endless Workshop"]);
+    expect(head("link[rel='canonical']").map((tag) => tag.getAttribute("href"))).toEqual(["https://endlessworkshop.dev/factions"]);
+  });
+
   it("lists its parts, and goes to one with the keyboard", async () => {
     const router = await openAt("/factions/Faction_Reed");
     const places = contents().getAllByRole("link");
