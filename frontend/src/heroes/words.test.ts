@@ -1,7 +1,8 @@
+import { activeInWords } from "@/game/activeWords";
 import type { Hero, HeroSkill, SkillTree } from "@/game/heroTypes";
 import type { Active } from "@/game/types";
 import { withLearners } from "./skillList";
-import { activeInWords, waysInWords } from "./words";
+import { waysInWords } from "./words";
 
 describe("a hero", () => {
   it("of a quest says which answer brings it", () => {

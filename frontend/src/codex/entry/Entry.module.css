@@ -1,0 +1,72 @@
+/* What the game says is the first thing to read, so it is larger than what follows. */
+.says {
+  max-width: 780px;
+  margin-top: 22px;
+  padding-left: 14px;
+  color: #eef3f6;
+  font-size: 18px;
+}
+
+.says > * + * {
+  margin-top: 12px;
+}
+
+.says .use {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.says .ends {
+  color: #cbd6df;
+  font-size: 15px;
+}
+
+.more {
+  margin-top: 12px;
+}
+
+.together > div {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 0 16px;
+  line-height: 1.6;
+}
+
+.together > div + div {
+  margin-top: 6px;
+}
+
+.together dt {
+  color: var(--muted);
+}
+
+.sameName {
+  list-style: none;
+}
+
+.sameName li {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 2px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lore {
+  max-width: 700px;
+  margin-top: 34px;
+  color: var(--muted);
+  font: italic 17px/1.5 var(--serif);
+}
+
+@media (max-width: 850px) {
+  .says {
+    padding-left: 0;
+    font-size: 17px;
+  }
+
+  .together > div,
+  .sameName li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

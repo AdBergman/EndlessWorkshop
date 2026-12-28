@@ -1,0 +1,43 @@
+.head {
+  --icon-size: 58px;
+
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #6b5a37;
+  color: var(--name);
+}
+
+.head > div {
+  min-width: 0;
+}
+
+.head h1 {
+  margin-top: 3px;
+  overflow-wrap: break-word;
+}
+
+.head h1:focus {
+  outline: 0;
+}
+
+.faction {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin-top: 5px;
+}
+
+@media (max-width: 850px) {
+  .head {
+    --icon-size: 42px;
+
+    gap: 14px;
+    padding-bottom: 14px;
+  }
+
+  .head h1 {
+    font-size: 30px;
+  }
+}

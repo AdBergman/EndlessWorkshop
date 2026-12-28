@@ -2,7 +2,7 @@ import { theFactions } from "@/game/forWhom";
 import type { Hero } from "@/game/heroTypes";
 import { sentencesOf } from "@/game/sentences";
 import { answerInWords, wayOf } from "@/game/sources";
-import type { Active, EffectLine, Ref, Source } from "@/game/types";
+import type { EffectLine, Ref, Source } from "@/game/types";
 
 /* What the rows, the inspector and the skill tree say in the same words. */
 
@@ -60,19 +60,3 @@ function questsInWords({ sources, faction: own }: Hero, faction: Ref | undefined
 
 /** "From level 4". 0 is from the start. */
 export const levelInWords = (level: number) => (level === 0 ? "From the start" : `From level ${level}`);
-
-/** "once in a battle · up to 3 tiles away · hits 7 tiles". */
-export function activeInWords({ use, range, around, tiles }: Active): string {
-  const isAroundTheHero = range === 0 && around;
-  return [
-    `${use.charAt(0).toLowerCase()}${use.slice(1)}`,
-    isAroundTheHero ? "around the Hero, up to 1 tile away" : rangeInWords(range),
-    ...(isAroundTheHero || tiles === 1 ? [] : [tiles === null ? "how many tiles it hits is not known" : `hits ${tiles} tiles`]),
-  ].join(" · ");
-}
-
-function rangeInWords(range: number | undefined): string {
-  if (range === undefined) return "as far as its own attack";
-  if (range === 0) return "where the Hero stands";
-  return range === 1 ? "1 tile away" : `up to ${range} tiles away`;
-}

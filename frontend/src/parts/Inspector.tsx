@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { PlaceName } from "@/app/whereFrom";
 import { enterInspector } from "./enterInspector";
 import styles from "./Inspector.module.css";
 import { isTyping } from "./isTyping";
@@ -7,7 +8,7 @@ import type { Panel } from "./usePanel";
 interface InspectorProps {
   /** What it shows: "Unit". */
   kind: string;
-  panel: Panel<{ ref: { key: string } }>;
+  panel: Panel<{ ref: { key: string; name: string } }>;
   children: ReactNode;
 }
 
@@ -16,7 +17,7 @@ export function Inspector({ kind, panel, children }: InspectorProps) {
   return (
     panel.isOpen && (
       <OpenInspector kind={kind} {...panel}>
-        {children}
+        <PlaceName value={panel.shown?.ref.name}>{children}</PlaceName>
       </OpenInspector>
     )
   );

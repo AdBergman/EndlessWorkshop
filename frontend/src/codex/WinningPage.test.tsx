@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { AppRoutes } from "@/app/App";
 import { winning as backendAnswer } from "@/game/answers/winning";
+import type { ThingAnswer } from "@/game/codexTypes";
 import { forgetAll } from "@/game/load";
 import type { WinningAnswer } from "@/game/winningTypes";
 
@@ -165,9 +166,11 @@ describe("Winning", () => {
   });
 
   it("goes on to the entry of a goal that the standard game does not have", async () => {
+    const riches: ThingAnswer = { ref: { kind: "victoryCondition", key: "Goal_Riches", name: "Riches" }, notInTheStandardGame: true };
+    answer.mockImplementationOnce(() => Response.json(winning)).mockImplementation(() => Response.json(riches));
     const address = await openAt(`${page}#condition-Goal_Riches`);
-    expect(await screen.findByText("The old Codex")).toBeInTheDocument();
-    expect(address()).toBe("/codex?entry=Goal_Riches");
+    expect(await screen.findByText(/The standard game leaves this way to win out/)).toBeInTheDocument();
+    expect(address()).toBe("/codex?view=entry&entry=Goal_Riches");
   });
 
   it("can be tried again when it could not be loaded, and then shows the place that was asked for", async () => {

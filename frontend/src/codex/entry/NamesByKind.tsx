@@ -1,0 +1,98 @@
+import { Fragment, useState } from "react";
+import { allOfKind } from "@/game/kinds";
+import { ThingLink } from "@/game/ThingLink";
+import type { Kind, Ref } from "@/game/types";
+import { aThingOf, anyOf } from "./words";
+import styles from "./NamesByKind.module.css";
+
+export interface NamedThing {
+  ref: Ref;
+  /** What has to be so. */
+  note?: string;
+}
+
+interface NamesByKindProps {
+  things: NamedThing[];
+  /** So many of a kind stand there, and the rest comes with a press. */
+  most?: number;
+  /** The name of what they have or bring. One that is called the same is said by its kind. */
+  of?: string;
+}
+
+/** Things that are called the same, such as a unit of two factions. They stand once, and the link leads to the first. */
+interface OneName {
+  ref: Ref;
+  keys: Set<string>;
+  notes: Set<string>;
+}
+
+/** Names as links, one line for each kind. */
+export function NamesByKind({ things, most = 6, of }: NamesByKindProps) {
+  return (
+    <dl className={styles.kinds}>
+      {byKind(things).map(([kind, names]) => {
+        const isSame = names.length === 1 && names[0].ref.name === of;
+        return (
+          <div key={kind}>
+            <dt className={isSame ? "heard" : undefined}>{allOfKind(kind)}</dt>
+            <dd className={isSame ? styles.same : undefined}>
+              {isSame ? <OneThing {...names[0]}>{aThingOf(kind)}</OneThing> : <InOneLine names={names} most={most} />}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+/** Names as links with "and" before the last. */
+export const NamesInLine = ({ things, most = 6 }: Omit<NamesByKindProps, "of">) => <InOneLine names={byName(things)} most={most} />;
+
+function byKind(things: NamedThing[]): [Kind, OneName[]][] {
+  const names = byName(things);
+  const kinds = new Set(names.map(({ ref }) => ref.kind));
+  return [...kinds].map((kind) => [kind, names.filter(({ ref }) => ref.kind === kind)]);
+}
+
+function byName(things: NamedThing[]): OneName[] {
+  const names = new Map<string, OneName>();
+  for (const { ref, note } of things) {
+    const id = `${ref.kind} ${ref.name}`;
+    const one = names.get(id) ?? { ref, keys: new Set(), notes: new Set() };
+    one.keys.add(ref.key);
+    if (note) one.notes.add(note);
+    names.set(id, one);
+  }
+  return [...names.values()];
+}
+
+const and = new Intl.ListFormat("en-GB");
+
+function InOneLine({ names, most }: { names: OneName[]; most: number }) {
+  const [isAll, setAll] = useState(false);
+  // A button for a single name would take more room than the name.
+  const isLong = names.length > most + 1;
+  const shown = isLong && !isAll ? names.slice(0, most) : names;
+  const words = [...shown.map(({ ref }) => ref.name), ...(isLong ? ["more"] : [])];
+  let next = 0;
+  return and.formatToParts(words).map(({ type, value }, index) => {
+    if (type === "literal") return <Fragment key={index}>{value}</Fragment>;
+    const name = shown[next++];
+    if (name) return <OneThing key={index} {...name} />;
+    return (
+      <button key="more" className={styles.more} aria-expanded={isAll} onClick={() => setAll(!isAll)}>
+        {isAll ? "fewer" : `${names.length - most} more`}
+      </button>
+    );
+  });
+}
+
+function OneThing({ ref: thing, keys, notes, children }: OneName & { children?: string }) {
+  const words = [keys.size > 1 && `${keys.size}`, notes.size > 0 && anyOf([...notes])].filter(Boolean).join(", ");
+  return (
+    <>
+      <ThingLink thing={thing}>{children}</ThingLink>
+      {words && <span className="muted"> ({words})</span>}
+    </>
+  );
+}

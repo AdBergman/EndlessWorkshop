@@ -2,9 +2,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { Link, useNavigate } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { FactionDot } from "@/game/FactionDot";
+import { oneOf } from "@/game/kinds";
 import { SiteUpdated } from "@/game/load";
 import type { QuestPlace } from "@/game/questTypes";
-import type { Hit, Kind, Ref, SearchAnswer } from "@/game/types";
+import type { Hit, Ref, SearchAnswer } from "@/game/types";
 import { sitePagesFor } from "./sitePages";
 import { ask, fewestLetters, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
@@ -31,7 +32,7 @@ const found = ({ ref, faction, place, line }: Hit): Found => ({
   key: ref.key,
   name: ref.name,
   address: addressOf(ref),
-  kind: nameOf(ref.kind),
+  kind: oneOf(ref.kind),
   faction: faction ?? place?.faction,
   place,
   line,
@@ -187,10 +188,4 @@ function Failed({ error }: { error: unknown }) {
 function nameOfPlace({ chapter, step, after, afterFailure }: QuestPlace): string {
   const road = after.length > 0 ? ` after ${after.join(" or ")}` : "";
   return `Chapter ${chapter}, step ${step}${road}${afterFailure ? ", only after a failure" : ""}`;
-}
-
-/** "majorFaction" is a Major faction. */
-function nameOf(kind: Kind): string {
-  const words = kind.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
-  return words[0].toUpperCase() + words.slice(1);
 }

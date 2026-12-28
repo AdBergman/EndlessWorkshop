@@ -30,6 +30,7 @@ export const pages = {
     return import("@/heroes/HeroesPage");
   },
   codex: () => old(import("@/pages/CodexPage")),
+  entry: () => import("@/codex/entry/EntryPage"),
   winning: () => {
     void load("/winning");
     return import("@/codex/WinningPage");

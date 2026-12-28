@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
+import { PlaceName } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
@@ -49,7 +50,9 @@ export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
           </Entry>
         )}
       >
-        <LoadedEntry {...props} />
+        <PlaceName value={ref.name}>
+          <LoadedEntry {...props} />
+        </PlaceName>
       </Answer>
     </main>
   );
