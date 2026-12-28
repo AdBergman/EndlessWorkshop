@@ -1,4 +1,5 @@
 /** The answer for the tab Equipment. The rules at the top of types.ts hold here too. */
+import type { HeroNumbers } from "./heroTypes";
 import type { Ability, Ref, Source, Text } from "./types";
 
 /** GET /api/game/equipment: everything this tab shows. */
@@ -15,8 +16,8 @@ export interface Item {
   ref: Ref;
   type: "accessory" | "armor" | "bow" | "consumable" | "exotic" | "oneHanded" | "pet" | "twoHanded";
   rarity: "common" | "uncommon" | "rare" | "legendary";
-  /** What it adds to the numbers of the hero, by their names in HeroNumbers. Empty: nothing. */
-  bonus: Partial<Record<ItemBonus, number>>;
+  /** What it adds to the numbers of the hero. Empty: nothing. */
+  bonus: Partial<HeroNumbers>;
   /** Of a weapon, in tiles. */
   range?: number;
   abilities: Ref[];
@@ -33,8 +34,6 @@ export interface Item {
   sources: Source[];
   text?: Text;
 }
-
-export type ItemBonus = "defense" | "movement" | "might" | "determination" | "intuition" | "resilience";
 
 export interface LootPlace {
   /** questCuriosity: only a quest or a story event puts this Curiosity on the map. */

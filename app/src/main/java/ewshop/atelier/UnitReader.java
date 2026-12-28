@@ -30,8 +30,6 @@ final class UnitReader {
 
     private record Stat(String property, BigDecimal value) {}
 
-    private record AttackRange(int tiles) {}
-
     private final Catalogue catalogue;
     private final RichText texts;
     private final Factions factions;
@@ -40,7 +38,6 @@ final class UnitReader {
     private final CostReader costs;
     private final BadRecords bad;
     private final Map<String, Stat[]> stats;
-    private final Map<String, AttackRange> ranges;
     private final Map<String, String> parents = new HashMap<>();
     private final Evolution evolution = new Evolution(parents);
 
@@ -54,7 +51,6 @@ final class UnitReader {
         this.abilities = abilities;
         bad = export.bad();
         stats = export.field("combatStats", Stat[].class);
-        ranges = export.field("attackRange", AttackRange.class);
         export.links("evolvesFrom").forEach((path, link) -> parents.put(path, link.get("$.unit")));
     }
 
@@ -91,7 +87,7 @@ final class UnitReader {
                 .tier(evolution.tier(path))
                 .evolvesFrom(parent)
                 .combat(combat(path))
-                .range(ranges.get(path).tiles)
+                .range(abilities.range(path).orElseThrow())
                 .upkeep(stat(path, "UnitUpkeep").map(BigDecimal::intValueExact).orElse(null))
                 .fromTheStart(evolution.forms(path).stream().allMatch(form -> sources.of(form).fromTheStart()))
                 .era(available.era())

@@ -1,4 +1,3 @@
-import type { Ref } from "./types";
 import styles from "./FactionDot.module.css";
 
 /** Colours of this site, not of the game, so that a faction is found at a glance in a table. */
@@ -15,6 +14,6 @@ const colors: Record<string, string> = {
 
 const otherColor = "#e4ae70";
 
-export function FactionDot({ faction }: { faction: Ref | undefined }) {
+export function FactionDot({ faction }: { faction: { key: string } | undefined }) {
   return <i className={styles.dot} style={{ background: colors[faction?.key ?? ""] ?? otherColor }} />;
 }

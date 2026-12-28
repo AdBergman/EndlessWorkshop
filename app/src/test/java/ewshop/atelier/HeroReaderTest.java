@@ -16,7 +16,7 @@ class HeroReaderTest {
 
     @ParameterizedTest(name = "{2}")
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
-            "heroStart   | `\"HealthPoints\"`       | `\"Vigour\"`                | has no HealthPoints",
+            "heroStart   | `\"HealthPoints\"`       | `\"Vigour\"`                | has no health",
             "heroStart   | `\"value\":120`          | `\"value\":120.5`           | Rounding necessary",
             "heroStart   | `18,\"perLevel\":1`      | `18,\"perLevel\":2`         | grows in another way",
             "sources     | market                   | auction                     | does not know the word auction",
@@ -47,7 +47,19 @@ class HeroReaderTest {
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Skill_Swing", "more than one level"));
-        assertThat(game.heroes().skills()).extracting(skill -> skill.ref().name()).containsExactly("Calm", "Wide Swing");
+        assertThat(game.heroes().skills()).extracting(skill -> skill.ref().name()).containsExactly("Idle Hum", "Wide Swing");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"'\"range\": 0', '\"range\": null'", "'\"useUnitRange\": false', '\"useUnitRange\": null'"})
+    void aSkillThatDoesNotSayHowFarItReachesIsLeftOut(String old, String changed) {
+        change("Active_Swing", "battleSkillRange", old, changed);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Skill_Swing"))
+                .allSatisfy(what -> assertThat(what).containsAnyOf("Active_Swing", "Skill_Swing"));
+        assertThat(game.heroes().skills()).extracting(skill -> skill.ref().name()).containsExactly("Idle Hum", "Wide Swing");
     }
 
     @Test
@@ -81,6 +93,7 @@ class HeroReaderTest {
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', value = {
             "/Traits/%               | trait of a hero",
+            "/OwnAbilityReferences/% | ability of its own",
             "%BattleSkillReference%  | hero skill that is used in a battle"})
     void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {
         TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ?", pointer);

@@ -9,6 +9,8 @@ import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class EffectReaderTest {
     private final Path file = TestGameFile.create();
@@ -33,6 +35,26 @@ class EffectReaderTest {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '3 per Patience + 2 per Wit', '2 per Wit') WHERE field = 'tooltipAmounts'");
 
         assertThat(linesOf("Ability_Glare")).contains("> Takes 3 extra Copper per Patience", "> Takes 1 extra Copper per Wit (really 2 per Wit)");
+    }
+
+    /** In the first the words promise the hero something that only the others get. In the second nobody knows the amount. */
+    @ParameterizedTest(name = "{1}")
+    @CsvSource(delimiter = '|', value = {
+            "\"words\": \"Gives Flames to       | \"words\": \"Gives Flames to this Unit and",
+            "\"words\": \"Gives Flames to everybody near: 2 per Patience + 1 per Wit\" | \"words\": null"})
+    void aHoleWithWordsThatAreWrongOrMissingLeavesOnlyItsLineOut(String old, String changed) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = 'tooltipAmounts'", old, changed);
+
+        assertThat(linesOf("Ability_Swing")).containsExactly(
+                "When swinging:", "> Gains 2 extra Flames per Patience", "> Gains 1 extra Flames per Wit", "> Works once per Night");
+    }
+
+    @Test
+    void theUnitItselfIsNamedWhereItGetsSomethingToo() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(replace(value, 'Flames to', 'Flames to this Unit and'), "
+                + "'\"to\": \"', '\"to\": \"the unit itself and ') WHERE field = 'tooltipAmounts'");
+
+        assertThat(linesOf("Ability_Swing")).contains("> Gives Flames to this Unit and everybody near: 2 per Patience + 1 per Wit");
     }
 
     @Test

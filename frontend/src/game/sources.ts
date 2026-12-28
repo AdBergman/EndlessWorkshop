@@ -1,0 +1,47 @@
+import type { Source } from "./types";
+
+const wayWords: Record<Source["way"], string> = {
+  ability: "Ability",
+  draw: "Hero draw",
+  eraEffect: "Era effect",
+  event: "Event",
+  evolution: "Evolution",
+  gauge: "Gauge",
+  heroGear: "Hero's equipment",
+  heroSkill: "Hero skill",
+  improvement: "Improvement",
+  market: "Market",
+  minorFaction: "Minor faction",
+  population: "Population",
+  profile: "Profile",
+  quest: "Quest",
+  startingArmy: "Starting army",
+  technology: "Technology",
+  trait: "Trait",
+  victoryPath: "Victory path",
+  worldHero: "World hero",
+};
+
+export const wayOf = (source: Source) => wayWords[source.way];
+
+/** The ways to get a thing, the surest first. Without evolving a unit: what it evolves from tells that. */
+export function sourcesOf(thing: { sources: Source[]; fromTheStart?: boolean }): Source[] {
+  const rank = (source: Source) => {
+    // Some of the first army can be built only from a later Era on. Then what brings them in that Era says more.
+    if (source.way === "startingArmy") return thing.fromTheStart === false ? 3 : 0;
+    if (source.sometimes || needsLuck.includes(source.way)) return 4;
+    return isUsual.includes(source.way) ? 1 : 2;
+  };
+  return thing.sources.filter((source) => source.way !== "evolution").toSorted((a, b) => rank(a) - rank(b));
+}
+
+const isUsual: Source["way"][] = ["technology", "minorFaction"];
+const needsLuck: Source["way"][] = ["quest", "event", "worldHero"];
+
+/** In a few words: the name of a technology or a gauge, and of anything else what it is. The inspector says all. */
+export function sourceInWords(source: Source): string {
+  const hasTellingName = source.way === "technology" || source.way === "gauge";
+  const name = hasTellingName ? (source.from?.name ?? source.name) : undefined;
+  if (!name) return wayOf(source);
+  return source.step ? `${name}, step ${source.step}` : name;
+}

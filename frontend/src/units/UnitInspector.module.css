@@ -33,7 +33,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin: 16px 0 14px;
+  margin: 14px 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -47,62 +47,19 @@
   font-size: 18px;
 }
 
-/* Words need more room than numbers. */
-.stats div:nth-child(n + 7) dd {
-  font-size: 15px;
-}
-
 .stats dd :global(.muted) {
   font-size: 14px;
 }
 
 .pick {
   width: 100%;
-  margin-bottom: 9px;
-}
-
-.pick,
-.pick + button {
   padding: 6px 9px;
 }
 
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.buttons button {
-  padding: 6px 9px;
-  color: #f3e0bb;
-}
-
-.prices div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 3px 0;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-
-.prices dt {
-  color: var(--muted);
-}
-
-.list {
-  list-style: none;
-  font-size: 14px;
-}
-
-.list > li {
-  padding: 4px 0;
-  line-height: 1.45;
-}
-
-.list strong {
-  color: #f3e0bb;
-  font-weight: 600;
+.also {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
 }
 
 .sharing {

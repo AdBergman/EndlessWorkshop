@@ -47,7 +47,19 @@ export const equipment: EquipmentAnswer = {
         0,
         1
       ],
-      "sources": [ ],
+      "sources": [
+        {
+          "way": "quest",
+          "from": {
+            "kind": "quest",
+            "key": "Quest_Dark",
+            "name": "Afraid of the Dark"
+          },
+          "sometimes": false,
+          "oneOfSeveral": true,
+          "onlyFor": [ ]
+        }
+      ],
       "text": [
         {
           "text": "Catches moths, too."
@@ -100,6 +112,7 @@ export const equipment: EquipmentAnswer = {
             "name": "Lantern Swing"
           },
           "sometimes": false,
+          "oneOfSeveral": true,
           "onlyFor": [ ]
         }
       ]

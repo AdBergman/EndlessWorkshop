@@ -6,7 +6,7 @@ INSERT INTO hero_thing VALUES
     ('HeroClassDefinition/HeroClass_Lamp.json',           'other',           'Lamplighter',     'Stands in front, so that others see.', NULL, NULL),
     ('HeroClassDefinition/HeroClass_Net.json',            'other',           'Fisher',          NULL, NULL, NULL),
     ('UnitClass_BaseClass_Hero/Class_Torch_Hero.json',    'other',           'Torchbearer',     NULL, NULL, NULL),
-    ('HeroTrait_Definition/HeroTrait_Stubborn.json',      'trait',           'Stubborn',        NULL, NULL, NULL),
+    ('HeroTrait_Definition/HeroTrait_Drowsy.json',      'trait',           'Drowsy',        NULL, NULL, NULL),
     ('CouncilorEffectDefinitions/Council_Oil.json',       'councilorEffect', 'Oil for All',     NULL, NULL, NULL),
     ('UnitAbility_Base/UnitAbility_Hero_StrengthTrad.json',     'ability',   'Strength', 'Adds 2 lamps.', NULL, NULL),
     ('UnitAbility_Base/UnitAbility_Hero_DexterityTrad.json',    'ability',   'Patience',        'Improves everything a little.', NULL, NULL),
@@ -17,7 +17,7 @@ INSERT INTO hero_thing VALUES
     ('HeroSkillTree_Base_Definition/Tree_Nobody.json',    'heroSkillTree',   'Tree of Nobody',  NULL, NULL, NULL),
     ('Heroskill_Definition/Skill_Swing.json',             'heroSkill',       'Lantern Swing',   NULL, NULL, 'UIMapper/Ability_Swing.json'),
     ('Heroskill_Definition/Skill_Wide_Swing.json',        'heroSkill',       'Wide Swing',      NULL, NULL, NULL),
-    ('Heroskill_Definition/Skill_Calm.json',              'heroSkill',       'Calm',            NULL, NULL, NULL),
+    ('Heroskill_Definition/Skill_Hum.json',              'heroSkill',       'Idle Hum',            NULL, NULL, NULL),
     ('Heroskill_Definition/Skill_Lost.json',              'heroSkill',       'Lost Art',        NULL, NULL, NULL),
     ('UnitAbility/Ability_Swing.json',                    'ability',         'Lantern Swing',   NULL, NULL, 'UIMapper/Ability_Swing.json'),
     ('UnitAbility/Ability_Wide_Swing.json',               'ability',         'Wide Swing',      NULL, NULL, NULL),
@@ -27,6 +27,7 @@ INSERT INTO hero_thing VALUES
     ('CollectibleDefinition/Crate_On_Sand.json',          'other',           'Crate',           NULL, NULL, NULL),
     ('CollectibleDefinition/Crate_On_Grass.json',         'other',           'Crate',           NULL, NULL, NULL),
     ('CollectibleDefinition/Chest_Of_A_Quest.json',       'other',           'Buried Chest',    NULL, NULL, NULL),
+    ('CollectibleDefinition/Thimble.json',                'other',           'Tin Thimble',     NULL, NULL, NULL),
     ('DungeonTypeDefinition/Cellar.json',                 'other',           'Old Cellar',      NULL, NULL, NULL),
     ('LesserFactionDefinition/Rats.json',                 'other',           'Rats',            NULL, NULL, NULL);
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' title', title FROM hero_thing;
@@ -48,7 +49,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "mapperLine", "key": "%14", "state": "rendered", "text": "[DoubleArrow] Gains 1 extra [Flame] Flames per Wit"},
         {"kind": "mapperLine", "key": "%15", "state": "rendered", "text": "[DoubleArrow] Works once per Night"}]'),
     ('UnitAbility/Ability_Swing.json', 'tooltipAmounts', '{"compared": 0, "differs": [], "holes": [
-        {"line": 1, "words": "Gives Flames to everybody near: 2 per Patience + 1 per Wit", "value": "2 per Patience + 1 per Wit"}]}'),
+        {"line": 1, "words": "Gives Flames to everybody near: 2 per Patience + 1 per Wit", "value": "2 per Patience + 1 per Wit",
+         "to": "everybody near"}]}'),
     ('UIMapper/Ability_Glare.json', 'tooltipLines', '[
         {"kind": "mapperLine", "key": "%16", "state": "rendered", "text": "When looked at:"},
         {"kind": "mapperLine", "key": "%17", "state": "rendered", "text": "[DoubleArrow] Takes 3 extra [ColoredCoin] Copper per Patience"},
@@ -67,7 +69,7 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('HeroDefinition_World/Hero_Pike.json',    'heroSkillTrees', '$[0].tree', 'HeroSkillTree_Base_Definition/Tree_Net.json');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('HeroDefinition_Lantern/Hero_Ember.json', '/Class/serializableElementName', 'HeroClassDefinition/HeroClass_Lamp.json'),
-    ('HeroDefinition_Lantern/Hero_Ember.json', '/Traits/0/serializableElementName', 'HeroTrait_Definition/HeroTrait_Stubborn.json'),
+    ('HeroDefinition_Lantern/Hero_Ember.json', '/Traits/0/serializableElementName', 'HeroTrait_Definition/HeroTrait_Drowsy.json'),
     ('HeroDefinition_Lantern/Hero_Ember.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
     ('HeroDefinition_Lantern/Hero_Ember.json', '/OwnAbilityReferences/0/serializableElementName', 'UnitAbility/Ability_Glare.json'),
     ('HeroDefinition_World/Hero_Pike.json', '/Class/serializableElementName', 'HeroClassDefinition/HeroClass_Net.json'),
@@ -99,10 +101,11 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('HeroDefinition_World/Hero_Pike.json', 'heroSkillTrees', '[{"tree": "Tree_Net", "type": "class"}]'),
     ('HeroDefinition_Lantern/Hero_Ember.json', 'sources', '{"state": "found", "era": null, "from": [
         {"kind": "draw", "key": null}, {"kind": "market", "key": null},
-        {"kind": "trait", "key": "Trait_Lantern_Units", "when": "startingArmy", "factions": ["Faction_Lantern"]}], "hidden": []}'),
+        {"kind": "trait", "key": "Trait_Lantern_Units", "when": "startingArmy", "factions": ["Faction_Lantern"]},
+        {"kind": "quest", "key": "Quest_Dark", "when": "recruitment", "scenario": "Scenario_First_Night"}], "hidden": []}'),
     ('HeroDefinition_World/Hero_Pike.json', 'sources', '{"state": "found", "era": null, "from": [
         {"kind": "quest", "key": "Quest_Dark", "when": "recruitment"}], "hidden": []}'),
-    ('HeroTrait_Definition/HeroTrait_Stubborn.json', 'tooltipLines', '[
+    ('HeroTrait_Definition/HeroTrait_Drowsy.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Warmth", "state": "rendered", "text": "+1 Warmth"}]'),
     ('CouncilorEffectDefinitions/Council_Oil.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Oil", "state": "rendered", "text": "+5 Warm Nights"}]'),
@@ -111,9 +114,10 @@ INSERT INTO derived_fields (path, field, value) VALUES
 INSERT INTO texts (text_key, text) VALUES ('%SeatDevelopment', 'Keeper of the Oil');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('HeroDefinition_Lantern/Hero_Ember.json', 'sources', '$.from[2].key', 'FactionTrait/Trait_Lantern_Units.json'),
+    ('HeroDefinition_Lantern/Hero_Ember.json', 'sources', '$.from[3].key', 'QuestDefinition/Quest_Dark.json'),
     ('HeroDefinition_World/Hero_Pike.json', 'sources', '$.from[0].key', 'QuestDefinition/Quest_Dark.json');
 
--- Lantern Swing stands in two trees and gives way to Wide Swing, which needs it and reaches as far as the hero's own attack. Calm always
+-- Lantern Swing stands in two trees and gives way to Wide Swing, which needs it and reaches as far as the hero's own attack. Idle Hum always
 -- works. The Lost Art stands only in a tree that no hero has.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('Heroskill_Definition/Skill_Swing.json', 'heroSkill', '{"places": [{"tree": "Tree_Nobody", "type": "synergy", "tierNumber": 1, "level": 4},
@@ -121,7 +125,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "requires": [], "replacedBy": ["Skill_Wide_Swing"]}'),
     ('Heroskill_Definition/Skill_Wide_Swing.json', 'heroSkill', '{"places": [{"tree": "Tree_Net", "type": "class", "tierNumber": 2, "level": 4}],
         "requires": ["Skill_Swing"], "replacedBy": []}'),
-    ('Heroskill_Definition/Skill_Calm.json', 'heroSkill', '{"places": [{"tree": "Tree_Net", "type": "class", "tierNumber": 1, "level": 0}],
+    ('Heroskill_Definition/Skill_Hum.json', 'heroSkill', '{"places": [{"tree": "Tree_Net", "type": "class", "tierNumber": 1, "level": 0}],
         "requires": [], "replacedBy": []}'),
     ('Heroskill_Definition/Skill_Lost.json', 'heroSkill', '{"places": [{"tree": "Tree_Nobody", "type": "synergy", "tierNumber": 1, "level": 0}],
         "requires": [], "replacedBy": []}'),
@@ -142,12 +146,12 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('Heroskill_Definition/Skill_Wide_Swing.json', 'heroSkill', '$.places[0].tree', 'HeroSkillTree_Base_Definition/Tree_Net.json'),
     ('Heroskill_Definition/Skill_Wide_Swing.json', 'heroSkill', '$.places[0].class', 'HeroClassDefinition/HeroClass_Net.json'),
     ('Heroskill_Definition/Skill_Wide_Swing.json', 'heroSkill', '$.requires[0]', 'Heroskill_Definition/Skill_Swing.json'),
-    ('Heroskill_Definition/Skill_Calm.json',       'heroSkill', '$.places[0].tree', 'HeroSkillTree_Base_Definition/Tree_Net.json'),
-    ('Heroskill_Definition/Skill_Calm.json',       'heroSkill', '$.places[0].class', 'HeroClassDefinition/HeroClass_Net.json'),
+    ('Heroskill_Definition/Skill_Hum.json',       'heroSkill', '$.places[0].tree', 'HeroSkillTree_Base_Definition/Tree_Net.json'),
+    ('Heroskill_Definition/Skill_Hum.json',       'heroSkill', '$.places[0].class', 'HeroClassDefinition/HeroClass_Net.json'),
     ('Heroskill_Definition/Skill_Lost.json',       'heroSkill', '$.places[0].tree', 'HeroSkillTree_Base_Definition/Tree_Nobody.json'),
     ('Heroskill_Definition/Skill_Swing.json',      'gives', '$[0].effects[0].records[0].key', 'UnitAbility/Ability_Swing.json'),
     ('Heroskill_Definition/Skill_Wide_Swing.json', 'gives', '$[0].effects[0].records[0].key', 'UnitAbility/Ability_Wide_Swing.json'),
-    ('Heroskill_Definition/Skill_Calm.json',       'gives', '$[0].effects[0].records[0].key', 'UnitAbility/Ability_Kindle.json'),
+    ('Heroskill_Definition/Skill_Hum.json',       'gives', '$[0].effects[0].records[0].key', 'UnitAbility/Ability_Kindle.json'),
     ('Heroskill_Definition/Skill_Lost.json',       'gives', '$[0].effects[0].records[0].key', 'UnitAbility/Ability_Kindle.json');
 INSERT INTO derived_fields (path, field, value)
     SELECT path, 'gives', '[{"list": "Effects", "effects": [{"effect": "ApplyUnitAbilityOnHero", "records": [{"key": "one"}]}]}]'

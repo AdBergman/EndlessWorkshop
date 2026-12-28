@@ -34,11 +34,6 @@ final class EquipmentReader {
             "HeroEquipmentRarity_Common", Rarity.COMMON, "HeroEquipmentRarity_Uncommon", Rarity.UNCOMMON,
             "HeroEquipmentRarity_Rare", Rarity.RARE, "HeroEquipmentRarity_Legendary", Rarity.LEGENDARY);
 
-    /** The names of the numbers of a hero, as the game calls them inside. */
-    private static final Map<String, String> NUMBERS = Map.of(
-            "DamageReductionFlat", "defense", "LandSpeed", "movement", "Strength", "might", "Dexterity", "determination",
-            "Intellect", "intuition", "Constitution", "resilience");
-
     /**
      * The export has the bonus of an item only as lines of text. So the lines say what the game shows, and the game's own record how much.
      * The game counts in thousandths there. Without a number here, the bonus is not a plain addition.
@@ -70,8 +65,6 @@ final class EquipmentReader {
 
     private record EquipmentClass(String type, String rarity) {}
 
-    private record AttackRange(int tiles) {}
-
     private record MarketValue(int value, boolean salable) {}
 
     private record Uniqueness(String value) {}
@@ -83,7 +76,6 @@ final class EquipmentReader {
     private final LootReader loot;
     private final BadRecords bad;
     private final Map<String, EquipmentClass> classes;
-    private final Map<String, AttackRange> ranges;
     private final Map<String, MarketValue> values;
     private final Map<String, Uniqueness> uniqueness;
     private final Map<String, List<Bonus>> bonuses;
@@ -97,7 +89,6 @@ final class EquipmentReader {
         loot = new LootReader(export, catalogue, texts);
         bad = export.bad();
         classes = export.field("equipmentClass", EquipmentClass.class);
-        ranges = export.field("attackRange", AttackRange.class);
         values = export.field("marketValue", MarketValue.class);
         uniqueness = export.field("uniqueness", Uniqueness.class);
         bonuses = export.sql(BONUSES).query(Bonus.class).stream().collect(groupingBy(Bonus::item));
@@ -107,7 +98,8 @@ final class EquipmentReader {
 
     Equipment read(Things things) {
         List<Catalogue.Entry> listed = catalogue.listed(Kind.EQUIPMENT);
-        SortedMap<String, LootPlace> places = loot.places(listed.stream().flatMap(entry -> sources.loot(entry.path()).stream()));
+        SortedMap<String, LootPlace> places = loot.places(listed.stream()
+                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "loot", () -> sources.loot(entry.path())).stream()).flatMap(List::stream));
         List<String> tables = List.copyOf(places.keySet());
         List<Item> items = listed.stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "item", () -> item(entry, tables)).stream())
@@ -122,10 +114,10 @@ final class EquipmentReader {
         EquipmentClass group = classes.get(path);
         return Item.builder()
                 .ref(entry.ref())
-                .type(known(TYPES, group.type))
-                .rarity(known(RARITIES, group.rarity))
+                .type(Json.word(TYPES, group.type))
+                .rarity(Json.word(RARITIES, group.rarity))
                 .bonus(bonus(path))
-                .range(Optional.ofNullable(ranges.get(path)).map(AttackRange::tiles))
+                .range(abilities.range(path))
                 .abilities(links.getOrDefault(path, List.of()).stream().flatMap(target -> catalogue.at(target).stream())
                         .filter(ref -> ref.kind() == Kind.ABILITY).toList())
                 .sale(sale(values.get(path)))
@@ -140,7 +132,7 @@ final class EquipmentReader {
         var bonus = new TreeMap<String, Integer>();
         for (Bonus one : bonuses.getOrDefault(path, List.of())) {
             BigDecimal thousandths = Objects.requireNonNull(one.thousandths, "The site cannot say how much " + one.property + " it adds");
-            if (bonus.put(known(NUMBERS, one.property), thousandths.movePointLeft(3).intValueExact()) != null) {
+            if (bonus.put(Json.word(HeroReader.NUMBERS, one.property), thousandths.movePointLeft(3).intValueExact()) != null) {
                 throw new IllegalStateException("adds " + one.property + " twice");
             }
         }
@@ -153,13 +145,6 @@ final class EquipmentReader {
     }
 
     private static boolean isOnePerEmpire(@Nullable Uniqueness uniqueness) {
-        if (uniqueness != null && !uniqueness.value.equals("onePerEmpire")) {
-            throw new IllegalArgumentException("The site does not know the word " + uniqueness.value);
-        }
-        return uniqueness != null;
-    }
-
-    private static <T> T known(Map<String, T> ours, String word) {
-        return Optional.ofNullable(ours.get(word)).orElseThrow(() -> new IllegalArgumentException("The site does not know the word " + word));
+        return uniqueness != null && Json.word(Map.of("onePerEmpire", true), uniqueness.value);
     }
 }

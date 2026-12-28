@@ -131,7 +131,8 @@ final class EffectReader {
     /** The amounts stand on the ability. A hero skill has the tooltip of the ability it gives. */
     private void correctTheTooltips(Export export) {
         Map<String, TooltipAmounts> amounts = export.field("tooltipAmounts", TooltipAmounts.class);
-        export.bad().reportIfNone("words for a hole in a tooltip", amounts.values().stream().filter(one -> one.holes() != null));
+        export.bad().reportIfNone("words for a hole in a tooltip, with whom they reach", amounts.values().stream()
+                .flatMap(one -> Stream.ofNullable(one.holes()).flatMap(List::stream)).filter(hole -> hole.canBeSaid() && hole.to() != null));
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
                 export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> found.correct(lines.get(tooltip)))
                         .ifPresent(right -> lines.put(tooltip, right))));

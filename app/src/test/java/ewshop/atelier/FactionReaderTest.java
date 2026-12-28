@@ -109,7 +109,7 @@ class FactionReaderTest {
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
             "`\"for\": \"bribe\"`        | `\"for\": \"flatter\"`  | does not know the word flatter",
             "`\"amount\": 3`             | `\"amount\": null`      | has a price without an amount",
-            "`\"resource\": \"Dust\"`    | `\"resource\": \"Oil\"` | does not know: Oil"})
+            "`\"resource\": \"Dust\"`    | `\"resource\": \"Oil\"` | does not know the word Oil"})
     void aMinorFactionWithAPriceThatTheSiteCannotSayIsLeftOut(String old, String changed, String reported) {
         change("Minor_Marsh", "minorFactionTerms", old, changed);
 

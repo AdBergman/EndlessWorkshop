@@ -80,6 +80,13 @@ class EquipmentControllerTest {
     }
 
     @Test
+    void aWayThatGivesOneOfSeveralThingsSaysSo() {
+        assertThat(names("Snuffer", "$.sources[?(@.oneOfSeveral == true)].way")).containsExactly("heroSkill");
+        assertThat(names("Rod", "$.sources[?(@.oneOfSeveral == true)].way")).containsExactly("quest");
+        assertThat(names("Snuffer", "$.sources[?(@.way == 'heroGear')].oneOfSeveral")).isEmpty();
+    }
+
+    @Test
     void aPlaceWithLootStandsOnceAndTheItemsNumberIt() {
         assertThat(all("$.loot[*].where")).containsExactly("questCuriosity", "curiosity", "fortress", "battle");
         assertThat(item("Rod").get("loot")).isEqualTo(List.of(0, 1));
@@ -87,6 +94,7 @@ class EquipmentControllerTest {
         assertThat(item("Firefly").get("loot")).isEqualTo(List.of());
     }
 
+    /** The Tin Thimble names the table of the Chest, but holds nothing. */
     @Test
     void aPlaceWithLootSaysWhatAPlayerLooksFor() {
         assertThat(all("$.loot[0].names")).containsExactly("Buried Chest");

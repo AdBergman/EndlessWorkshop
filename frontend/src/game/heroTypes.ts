@@ -3,6 +3,7 @@ import type { Ability, EffectLine, Ref, Source, Text } from "./types";
 
 /** GET /api/game/heroes: everything these two tabs show. What heroes share stands once; a hero names it by Ref. */
 export interface HeroesAnswer {
+  /** Some that only a quest gives are marked as internal in the game file, and are not here. Do not call this list complete. */
   heroes: Hero[];
   /** By name. A hero and a skill tree say the name. */
   classes: HeroClass[];

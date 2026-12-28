@@ -51,7 +51,7 @@ class HeroesControllerTest {
 
     @Test
     void whatHeroesShareStandsOnceWithWhatItDoes() {
-        assertThat(names("heroes", "Hero_Ember", "$.traits[*].name")).containsExactly("Stubborn");
+        assertThat(names("heroes", "Hero_Ember", "$.traits[*].name")).containsExactly("Drowsy");
         assertThat(all("$.traits[*].effects[*].text[0].text")).containsExactly("+1 Warmth");
         assertThat(names("heroes", "Hero_Ember", "$.abilities[*].name")).containsExactly("Blinding Glare", "Glow");
         assertThat(all("$.abilities[*].ref.name")).containsExactly("Blinding Glare", "Glow");
@@ -72,6 +72,7 @@ class HeroesControllerTest {
         assertThat(all("$.attributes[2].text[*].text")).containsExactly("Gives 5% more stories.");
     }
 
+    /** The quest that gives Ember is only there in a scenario. */
     @Test
     void aHeroCanComeFromTheDrawOrTheMarket() {
         assertThat(names("heroes", "Hero_Ember", "$.sources[*].way")).containsExactly("draw", "market", "startingArmy");
@@ -81,7 +82,7 @@ class HeroesControllerTest {
 
     @Test
     void aSkillThatNoHeroCanLearnIsLeftOut() {
-        assertThat(all("$.skills[*].ref.name")).containsExactly("Calm", "Lantern Swing", "Wide Swing");
+        assertThat(all("$.skills[*].ref.name")).containsExactly("Idle Hum", "Lantern Swing", "Wide Swing");
         assertThat(all("$.trees[*].ref.name")).containsExactly("Tree of Lanterns", "Tree of Nets");
     }
 
@@ -89,14 +90,14 @@ class HeroesControllerTest {
     void aSkillToUseSaysHowOftenAndHowFar() {
         assertThat(one("skills", "Skill_Swing", "$.active")).isEqualTo(Map.of("use", "Once in a battle", "range", 0));
         assertThat(one("skills", "Skill_Wide_Swing", "$.active")).isEqualTo(Map.of("use", "Twice in a battle"));
-        assertThat(skill("Skill_Calm")).doesNotContainKey("active");
+        assertThat(skill("Skill_Hum")).doesNotContainKey("active");
     }
 
     @Test
     void aSkillHasTheLinesOfTheAbilityItGives() {
         assertThat(names("skills", "Skill_Swing", "$.effects[*].text[0].text")).containsExactly(
                 "When swinging:", "Gives Flames to everybody near: 2 per Patience + 1 per Wit", "Works once per Night");
-        assertThat(names("skills", "Skill_Calm", "$.effects[*].text[0].text")).containsExactly("+1 Range on everybody");
+        assertThat(names("skills", "Skill_Hum", "$.effects[*].text[0].text")).containsExactly("+1 Range on everybody");
     }
 
     @Test
@@ -111,7 +112,7 @@ class HeroesControllerTest {
         assertThat(one("trees", "Tree_Net", "$.heroClass")).isEqualTo("Fisher");
         assertThat(all("$.trees[*].type")).containsExactly("faction", "class");
         assertThat(JsonPath.<List<Integer>>read(skillTree("Tree_Net"), "$.levels[*].level")).containsExactly(0, 4);
-        assertThat(names("trees", "Tree_Net", "$.levels[0].skills[*].name")).containsExactly("Calm", "Lantern Swing");
+        assertThat(names("trees", "Tree_Net", "$.levels[0].skills[*].name")).containsExactly("Idle Hum", "Lantern Swing");
         assertThat(names("trees", "Tree_Net", "$.levels[1].skills[*].name")).containsExactly("Wide Swing");
     }
 

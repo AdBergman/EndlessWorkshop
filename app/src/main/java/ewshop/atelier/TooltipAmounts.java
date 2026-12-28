@@ -20,10 +20,16 @@ record TooltipAmounts(@Nullable List<Hole> holes, List<Difference> differs) {
 
     /**
      * @param line  its place in the tooltip, from 0
-     * @param words the line with the whole amount in it
+     * @param words the line with the whole amount in it; null when Atelier does not know the amount
      * @param value the amount alone
+     * @param to    who gets it by the rules; null when that is not clear
      */
-    record Hole(int line, String words, String value) {}
+    record Hole(int line, @Nullable String words, @Nullable String value, @Nullable String to) {
+        /** Not when the words promise something to the unit itself, and by the rules only others get it. */
+        boolean canBeSaid() {
+            return words != null && value != null && (to == null || to.startsWith("the unit ") || !words.contains("this Unit"));
+        }
+    }
 
     /** @param effects the whole amount, also where only the line of one part is wrong */
     record Difference(int line, List<String> effects) {}
@@ -32,7 +38,7 @@ record TooltipAmounts(@Nullable List<Hole> holes, List<Difference> differs) {
         Line[] right = tooltip.clone();
         differs.forEach(difference -> putRight(difference, tooltip, right));
         if (holes != null) {
-            holes.forEach(hole -> fill(hole, tooltip, right));
+            holes.stream().filter(Hole::canBeSaid).forEach(hole -> fill(hole, tooltip, right));
         }
         return Arrays.stream(right).filter(Objects::nonNull).toArray(Line[]::new);
     }

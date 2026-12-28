@@ -1,4 +1,4 @@
-import type { BuildAnswer } from "../types";
+import type { BuildAnswer } from "../technologyTypes";
 
 /** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
 export const build: BuildAnswer = {

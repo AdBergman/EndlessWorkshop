@@ -10,11 +10,12 @@ import ewshop.core.Ref;
 import ewshop.core.Things;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-/** The class of a unit or a hero, and its abilities. The game does not list every ability, and neither do we. */
+/** The class of a unit or a hero, its abilities, and how far it reaches. The game does not list every ability, and neither do we. */
 final class AbilityReader {
     private static final String OWN_ABILITIES = """
             SELECT from_path AS unit, to_path AS ability FROM edges
@@ -26,10 +27,13 @@ final class AbilityReader {
 
     private record ClassAbilities(List<Object> abilities) {}
 
+    private record AttackRange(int tiles) {}
+
     private final Catalogue catalogue;
     private final Map<String, ClassAbilities> classes;
     private final Map<String, Map<String, String>> classLinks;
     private final Map<String, List<String>> own;
+    private final Map<String, AttackRange> ranges;
 
     AbilityReader(Export export, Catalogue catalogue) {
         this.catalogue = catalogue;
@@ -37,10 +41,17 @@ final class AbilityReader {
         classLinks = export.links("classAbilities");
         own = export.sql(OWN_ABILITIES).query(OwnAbility.class).stream()
                 .collect(groupingBy(OwnAbility::unit, mapping(OwnAbility::ability, toList())));
+        export.bad().reportIfNone("ability of its own for a unit", own.values().stream());
+        ranges = export.field("attackRange", AttackRange.class);
     }
 
     Ref classOf(String path) {
         return catalogue.page(classLinks.get(path).get("$.class"));
+    }
+
+    /** In tiles. An item has one too, if it is a weapon to shoot with. */
+    Optional<Integer> range(String path) {
+        return Optional.ofNullable(ranges.get(path)).map(AttackRange::tiles);
     }
 
     /** Its own first, then those of its class. */
@@ -51,7 +62,7 @@ final class AbilityReader {
 
     private Stream<Ref> ofClass(String path) {
         return IntStream.range(0, classes.get(path).abilities.size())
-                .mapToObj(index -> classLinks.get(path).get("$.abilities[" + index + "].ability"))
+                .mapToObj(index -> classLinks.getOrDefault(path, Map.of()).get("$.abilities[" + index + "].ability"))
                 .flatMap(ability -> catalogue.listedAt(ability).stream());
     }
 

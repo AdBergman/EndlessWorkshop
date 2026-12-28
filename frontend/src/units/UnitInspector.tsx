@@ -1,96 +1,73 @@
 import type { ReactNode } from "react";
 import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
+import { HowToGetIt } from "@/game/HowToGetIt";
 import { unitClassIcon } from "@/game/icons";
-import { NotKnown } from "@/game/NotKnown";
-import { amountInWords } from "@/game/price";
 import { ThingLink } from "@/game/ThingLink";
-import type { Ability, Cost, EffectLine, Ref, Source, Unit, UnitClass } from "@/game/types";
-import { InspectorSection } from "@/parts/Inspector";
-import { CombatValue } from "./CombatValue";
-import { relatedTo, sourcesOf, wayOf } from "./unitList";
-import { available, criticalChance, damage, firstPriceInWords } from "./values";
+import type { Ability, Ref } from "@/game/types";
+import type { Unit, UnitClass } from "@/game/unitTypes";
+import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { PathAndPrice } from "./PathAndPrice";
+import type { PathUnit } from "./paths";
+import { relatedTo } from "./unitList";
+import { CombatValue, Critical, Upkeep } from "./values";
+import { damage, eraInWords, stepInWords } from "./words";
 import styles from "./UnitInspector.module.css";
 
 interface UnitInspectorProps {
-  unit: Unit;
-  units: Unit[];
+  unit: PathUnit;
+  units: PathUnit[];
   classes: UnitClass[];
   abilities: Map<string, Ability>;
+  /** See UnitsAnswer. */
+  criticalDamagePercent: number | null;
+  /** The Era of the filters. */
+  era?: number;
+  /** How to get it stands before what it does in a fight, or the other way round. */
+  gettingFirst: boolean;
   /** Said when the unit is not in the table beside it. */
   outsideFilters: boolean;
   picked: boolean;
   /** Undefined when the comparison is full. */
   onPick?: () => void;
-  onOpen: (unit: Unit) => void;
+  onOpen: (unit: Ref) => void;
   /** Shows every unit that shares an ability or a way to get it. */
   onShowSharing: (ref: Ref) => void;
-  /** Only for a unit that has a place in the evolution paths. */
-  onShowPaths?: () => void;
+  /** Only for a unit that has a place in the tree. */
+  onShowTree?: () => void;
 }
 
 export function UnitInspector(props: UnitInspectorProps) {
-  const { unit, units, classes, abilities, outsideFilters, picked, onPick, onOpen, onShowSharing, onShowPaths } = props;
-  const before = units.filter((other) => other.ref.key === unit.evolvesFrom?.key);
-  const after = units.filter((other) => other.evolvesFrom?.key === unit.ref.key);
-  const sources = sourcesOf(unit);
-  const classEffects = classes.find((one) => one.ref.key === unit.unitClass.key)?.effects ?? [];
-  const sharing = (ref: Ref) => (
-    <Sharing count={units.filter((other) => relatedTo(other).some((own) => own.key === ref.key)).length} thing={ref}
-      onShow={() => onShowSharing(ref)} />
+  const { unit, units, classes, era, gettingFirst, outsideFilters, picked, onPick, onOpen, onShowSharing, onShowTree } = props;
+  const sharing = (thing: Ref) => (
+    <Sharing
+      count={units.filter((other) => relatedTo(other).some((own) => own.key === thing.key)).length}
+      thing={thing}
+      onShow={() => onShowSharing(thing)}
+    />
+  );
+  const after = units.filter((other) => other.evolvesFrom?.key === unit.ref.key).map((other) => other.ref);
+  const abilities = unit.abilities.map((ref) => ({ ref, effects: [], ...props.abilities.get(ref.key) }));
+  const unitClass = classes.find((one) => one.ref.key === unit.unitClass.key);
+
+  const getting = (
+    <>
+      <PathAndPrice unit={unit} era={era} after={after} onOpen={onOpen} onShowTree={onShowTree} />
+      <HowToGetIt thing={unit} sharing={sharing} />
+    </>
   );
   return (
     <>
       <UnitHeading unit={unit} />
       {outsideFilters && <small>Outside the current filters</small>}
-      <Stats unit={unit} />
+      <Stats unit={unit} criticalDamagePercent={props.criticalDamagePercent} />
       <button className={styles.pick} disabled={!onPick} onClick={onPick}>
-        {picked ? "Remove from comparison" : onPick ? "+ Add to comparison" : "The comparison is full"}
+        {picked ? "Remove from comparison" : onPick ? "+ Compare" : "The comparison is full"}
       </button>
-      {onShowPaths && <button onClick={onShowPaths}>See all evolution paths ↗</button>}
-      {before.length > 0 && (
-        <InspectorSection title="Evolves from">
-          <UnitButtons units={before} onOpen={onOpen} />
-        </InspectorSection>
-      )}
-      {after.length > 0 && (
-        <InspectorSection title="Evolves into">
-          <UnitButtons units={after} onOpen={onOpen} />
-        </InspectorSection>
-      )}
-      <Prices title="Price to build" costs={unit.costs.filter((cost) => cost.purpose === "recruit")} />
-      <Prices title="Price to evolve into it" costs={unit.costs.filter((cost) => cost.purpose === "upgrade")} />
-      {sources.length > 0 && (
-        <InspectorSection title="How to get it">
-          <ul className={styles.list}>
-            {sources.map((source, index) => (
-              <li key={index}>
-                <SourceLine source={source} unit={unit} />
-                {source.from && sharing(source.from)}
-              </li>
-            ))}
-          </ul>
-        </InspectorSection>
-      )}
-      {classEffects.length > 0 && (
-        <InspectorSection title={unit.unitClass.name}>
-          <small>Every unit of this class:</small>
-          <EffectLines effects={classEffects} />
-        </InspectorSection>
-      )}
-      {unit.abilities.length > 0 && (
-        <InspectorSection title="Abilities">
-          <ul className={styles.list}>
-            {unit.abilities.map((ability) => (
-              <li key={ability.key}>
-                <strong>{ability.name}</strong>
-                {sharing(ability)}
-                <AbilityLines effects={abilities.get(ability.key)?.effects ?? []} classEffects={classEffects} />
-              </li>
-            ))}
-          </ul>
-        </InspectorSection>
-      )}
+      {gettingFirst && getting}
+      <Abilities abilities={abilities.filter((ability) => !ability.ofClass)} sharing={sharing} />
+      {unitClass && <ClassEffects unitClass={unitClass} abilities={abilities.filter((ability) => ability.ofClass)} />}
+      {!gettingFirst && getting}
       {unit.lore && (
         <InspectorSection title="Lore">
           <p className={styles.lore}>
@@ -102,16 +79,7 @@ export function UnitInspector(props: UnitInspectorProps) {
   );
 }
 
-/** Some abilities are what the class does, line for line. Those lines are not said twice. */
-function AbilityLines({ effects, classEffects }: { effects: EffectLine[]; classEffects: EffectLine[] }) {
-  const ofTheClass = new Set(classEffects.map((line) => JSON.stringify(line)));
-  if (effects.length > 0 && effects.every((line) => ofTheClass.has(JSON.stringify(line)))) {
-    return <p className="muted">Comes with its class, see above.</p>;
-  }
-  return <EffectLines effects={effects} />;
-}
-
-function UnitHeading({ unit }: { unit: Unit }) {
+function UnitHeading({ unit }: { unit: PathUnit }) {
   return (
     <div className={styles.heading}>
       <img src={unitClassIcon(unit.unitClass.key)} alt="" />
@@ -124,91 +92,66 @@ function UnitHeading({ unit }: { unit: Unit }) {
               <ThingLink thing={unit.faction} /> ·{" "}
             </>
           )}
-          Tier {unit.tier} · {unit.unitClass.name}
+          {unit.unitClass.name} · {stepInWords(unit.tier)}
+        </small>
+        <small>
+          {eraInWords(unit)} · Upkeep <Upkeep unit={unit} />
         </small>
       </div>
     </div>
   );
 }
 
-function Stats({ unit }: { unit: Unit }) {
+function Stats({ unit, criticalDamagePercent }: { unit: Unit; criticalDamagePercent: number | null }) {
   const stats: [string, ReactNode][] = [
     ["Health", <CombatValue unit={unit} of={(combat) => combat.health} />],
     ["Damage", <CombatValue unit={unit} of={damage} />],
     ["Defense", <CombatValue unit={unit} of={(combat) => combat.defense} />],
-    ["Move", <CombatValue unit={unit} of={(combat) => combat.movement} />],
+    ["Critical", <CombatValue unit={unit} of={(combat) => <Critical combat={combat} percent={criticalDamagePercent} />} />],
     ["Range", unit.range],
-    ["Critical", <CombatValue unit={unit} of={criticalChance} />],
-    ["Upkeep", unit.upkeep === null ? <NotKnown /> : `${unit.upkeep} Dust`],
-    ["Available", available(unit)],
-    ["First price", firstPriceInWords(unit)],
+    ["Move", <CombatValue unit={unit} of={(combat) => combat.movement} />],
   ];
   return (
     <dl className={styles.stats}>
-      {stats.map(([name, value]) =>
-        // What does not apply is left out.
-        value === undefined || value === "" ? null : (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ),
-      )}
+      {stats.map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
     </dl>
   );
 }
 
-function UnitButtons({ units, onOpen }: { units: Unit[]; onOpen: (unit: Unit) => void }) {
+function Abilities({ abilities, sharing }: { abilities: Ability[]; sharing: (thing: Ref) => ReactNode }) {
+  if (abilities.length === 0) return null;
   return (
-    <div className={styles.buttons}>
-      {units.map((unit) => (
-        <button key={unit.ref.key} onClick={() => onOpen(unit)}>
-          {unit.ref.name} ↗
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Prices({ title, costs }: { title: string; costs: Cost[] }) {
-  if (costs.length === 0) return null;
-  return (
-    <InspectorSection title={title}>
-      <dl className={styles.prices}>
-        {costs.map((cost, index) => (
-          <div key={index}>
-            <dt>{cost.fromEra ? `From Era ${cost.fromEra}` : "In every Era"}</dt>
-            <dd>
-              {amountInWords(cost)} <ThingLink thing={cost.currency} />
-            </dd>
-          </div>
+    <InspectorSection title="Abilities">
+      <InspectorList>
+        {abilities.map(({ ref, effects }) => (
+          <li key={ref.key}>
+            <strong>{ref.name}</strong>
+            {sharing(ref)}
+            <EffectLines effects={effects} />
+          </li>
         ))}
-      </dl>
+      </InspectorList>
     </InspectorSection>
   );
 }
 
-function SourceLine({ source, unit }: { source: Source; unit: Unit }) {
-  // That a unit of the Tahuks is for the Tahuks goes without saying.
-  const isForOthers = source.onlyFor.some((faction) => faction.key !== unit.faction?.key);
-  const details = [
-    source.step && `step ${source.step}`,
-    source.era && `Era ${source.era}`,
-    source.opens === "build" && "lets you build it",
-    source.opens === "evolution" && "lets you evolve into it",
-    isForOthers && `only for ${source.onlyFor.map((faction) => faction.name).join(", ")}`,
-    source.sometimes && "in some versions of the quest",
-  ].filter(Boolean);
-  const name = source.from ? <ThingLink thing={source.from} /> : source.name;
+/** What the class does, said once: some abilities only repeat it, in the same words or in others. */
+function ClassEffects({ unitClass, abilities }: { unitClass: UnitClass; abilities: Ability[] }) {
+  const names = [...new Set(abilities.map((ability) => `"${ability.ref.name}"`))];
   return (
-    <>
-      <span className="muted">
-        {wayOf(source)}
-        {name && ": "}
-      </span>
-      {name}
-      {details.length > 0 && <span className="muted"> · {details.join(" · ")}</span>}
-    </>
+    <InspectorSection title={`Every ${unitClass.ref.name} unit`}>
+      <EffectLines effects={unitClass.effects} />
+      {names.length > 0 && (
+        <small className={styles.also}>
+          also listed as the {names.length === 1 ? "ability" : "abilities"} {names.join(" and ")}
+        </small>
+      )}
+    </InspectorSection>
   );
 }
 

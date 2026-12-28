@@ -58,8 +58,7 @@ final class CostReader {
 
     /** @param word the export's word for what is paid, such as Influence */
     Ref currency(String word) {
-        return Optional.ofNullable(CURRENCIES.get(word)).map(catalogue::withKey)
-                .orElseThrow(() -> new IllegalStateException("is paid with something that the site does not know: " + word));
+        return catalogue.withKey(Json.word(CURRENCIES, word));
     }
 
     /** @param firstEra the Era in which the thing can first be had, or 0 */

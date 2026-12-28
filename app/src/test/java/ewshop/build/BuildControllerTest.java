@@ -63,7 +63,7 @@ class BuildControllerTest {
         assertThat(JsonPath.<List<String>>read(json, "$.technologies[*].technology.key")).containsExactly("Tech_Lens", "Tech_Rope", "Tech_Wick");
         assertThat(JsonPath.<List<Boolean>>read(json, "$.technologies[*].forThisFaction")).containsExactly(true, true, false, false, false);
         assertThat(JsonPath.<List<String>>read(json, "$.technologies[3:].oldName")).containsExactly("Keystones");
-        AnswerFile.isUpToDate("build", "BuildAnswer", json);
+        AnswerFile.isUpToDate("build", "BuildAnswer", "technologyTypes", json);
     }
 
     @Test

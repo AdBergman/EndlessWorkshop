@@ -1,0 +1,190 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { info } from "@/game/answers/info";
+import { units } from "@/game/answers/units";
+import { forgetAll } from "@/game/load";
+import { AppRoutes } from "./App";
+
+const answers = vi.fn<(path: string) => Response>();
+
+beforeEach(() => {
+  forgetAll();
+  localStorage.clear();
+  answers.mockReset().mockImplementation((path) => Response.json(path === "/api/game/info" ? info : units));
+  vi.stubGlobal("fetch", async (path: string) => answers(path));
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+async function openAt(address: string) {
+  const router = createMemoryRouter([{ path: "*", element: <AppRoutes /> }], { initialEntries: [address] });
+  await act(async () => render(<RouterProvider router={router} />));
+  await screen.findByRole("heading", { level: 1 });
+  return router;
+}
+
+const keepGame = (game: unknown) => localStorage.setItem("myGame", JSON.stringify(game));
+const kept = () => JSON.parse(localStorage.getItem("myGame") ?? "null");
+const lantern = { key: "Faction_Lantern", name: "Lantern Guild" };
+
+const press = (target: Element) => act(async () => userEvent.click(target));
+const header = () => within(screen.getByRole("banner"));
+const headerButton = () => header().getByRole("button", { name: /^My game/ });
+const panel = () => within(screen.getByRole("region", { name: "My game" }));
+const unitsLink = () => header().getByRole("link", { name: "Units" });
+
+describe("My game", () => {
+  it("asks for nothing until it is opened, and changes the page at once, step by step", async () => {
+    const router = await openAt("/units");
+    expect(headerButton()).toHaveTextContent("My game");
+    expect(answers).not.toHaveBeenCalledWith("/api/game/info");
+
+    await press(headerButton());
+    await press(panel().getByRole("button", { name: "Lantern Guild" }));
+    await press(panel().getByRole("button", { name: "Era 1" }));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=1");
+    expect(headerButton()).toHaveAccessibleName("My game: Lantern Guild · Era 1");
+    expect(headerButton()).toHaveTextContent("Lantern Guild · Era 1");
+    expect(kept()).toEqual({ faction: lantern, era: 1 });
+    expect(screen.getByText("2 of 5 units, 1 with no fixed Era")).toBeInTheDocument();
+
+    // Back undoes the filter of the page. What the reader plays stays.
+    await act(async () => router.navigate(-1));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern");
+    expect(kept()).toEqual({ faction: lantern, era: 1 });
+  });
+
+  it("writes its filters into the link to Units and into the first page of the site", async () => {
+    keepGame({ faction: lantern, era: 2 });
+    const router = await openAt("/");
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=2");
+    expect(unitsLink()).toHaveAttribute("href", "/units?faction=Faction_Lantern&era=2");
+  });
+
+  it("never changes an address that somebody opened", async () => {
+    keepGame({ faction: lantern, era: 2 });
+    const router = await openAt("/units");
+    expect(router.state.location.search).toBe("");
+    expect(screen.getByText("5 of 5 units")).toBeInTheDocument();
+  });
+
+  it("translates an old address as for everybody else, and offers the way back to My game", async () => {
+    keepGame({ faction: lantern, era: 2 });
+    const router = await openAt("/units?faction=reed");
+    expect(router.state.location.search).toBe("?faction=Faction_Reed");
+    const main = within(screen.getByRole("main"));
+    await press(main.getByRole("button", { name: "My game" }));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=2");
+    expect(main.queryByRole("button", { name: "My game" })).not.toBeInTheDocument();
+  });
+
+  it("does not follow what a reader looks at", async () => {
+    keepGame({ faction: lantern });
+    await openAt("/units?faction=Faction_Lantern");
+    await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Reed Folk"));
+    expect(kept()).toEqual({ faction: lantern });
+    expect(headerButton()).toHaveTextContent("Lantern Guild");
+  });
+
+  it("releases a choice with a second press, and clears the filters that are still its own", async () => {
+    keepGame({ faction: lantern, era: 2 });
+    const router = await openAt("/units?faction=Faction_Reed&era=2&class=Class_Torch");
+    await press(headerButton());
+    await press(panel().getByRole("button", { name: "Lantern Guild", pressed: true }));
+    expect(kept()).toEqual({ era: 2 });
+    expect(router.state.location.search).toBe("?faction=Faction_Reed&era=2&class=Class_Torch");
+    await press(panel().getByRole("button", { name: "Clear" }));
+    expect(kept()).toEqual({});
+    expect(panel().getByRole("button", { name: "Clear" })).toHaveFocus();
+    expect(router.state.location.search).toBe("?faction=Faction_Reed&class=Class_Torch");
+  });
+
+  it("stays when a page is reset", async () => {
+    keepGame({ faction: lantern, era: 2 });
+    const router = await openAt("/units?faction=Faction_Lantern&era=2");
+    await press(screen.getByRole("button", { name: "Reset" }));
+    expect(router.state.location.search).toBe("");
+    expect(kept()).toEqual({ faction: lantern, era: 2 });
+  });
+
+  it("is set and left with the keyboard alone", async () => {
+    await openAt("/units");
+    headerButton().focus();
+    await act(async () => userEvent.keyboard("{Enter}"));
+    await act(async () => userEvent.tab());
+    expect(panel().getByRole("button", { name: "Lantern Guild" })).toHaveFocus();
+    await act(async () => userEvent.keyboard(" "));
+    expect(panel().getByRole("button", { name: "Lantern Guild" })).toHaveAttribute("aria-pressed", "true");
+    // One Escape closes the panel, and not the inspector as well.
+    await act(async () => userEvent.keyboard("{Escape}"));
+    expect(screen.queryByRole("region", { name: "My game" })).not.toBeInTheDocument();
+    expect(headerButton()).toHaveFocus();
+    expect(screen.getByRole("complementary", { name: "Unit inspector" })).toBeInTheDocument();
+  });
+
+  it("closes with a press outside", async () => {
+    await openAt("/units");
+    await press(headerButton());
+    await press(screen.getByRole("heading", { level: 1 }));
+    expect(headerButton()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("forgets a faction that is gone from the game, and takes over a new name", async () => {
+    keepGame({ faction: { key: "Faction_Gone", name: "Gone" }, era: 2 });
+    await openAt("/units");
+    await press(headerButton());
+    expect(kept()).toEqual({ era: 2 });
+    expect(headerButton()).toHaveTextContent(/^Era 2$/);
+  });
+
+  it("follows what another tab chooses, without moving the page", async () => {
+    keepGame({ era: 1 });
+    const router = await openAt("/units?era=1");
+    keepGame({ faction: lantern, era: 2 });
+    act(() => void window.dispatchEvent(new StorageEvent("storage", { key: "myGame" })));
+    expect(headerButton()).toHaveTextContent("Lantern Guild · Era 2");
+    expect(unitsLink()).toHaveAttribute("href", "/units?faction=Faction_Lantern&era=2");
+    expect(router.state.location.search).toBe("?era=1");
+  });
+
+  it("keeps the half that another tab chose while this one slept", async () => {
+    await openAt("/units");
+    await press(headerButton());
+    // No event: a browser does not send it to a page that it has put to sleep.
+    keepGame({ faction: lantern });
+    await press(panel().getByRole("button", { name: "Era 2" }));
+    expect(kept()).toEqual({ faction: lantern, era: 2 });
+    expect(headerButton()).toHaveTextContent("Lantern Guild · Era 2");
+  });
+
+  it("says that the page follows only where it does", async () => {
+    await openAt("/units");
+    await press(headerButton());
+    const words = "Links from others stay as they are. Kept in this browser only.";
+    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units opens with these, and this page follows. ${words}`);
+    await press(header().getByRole("link", { name: "Mods" }));
+    await press(headerButton());
+    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units opens with these. ${words}`);
+  });
+
+  it.each([
+    ["null"],
+    ["[]"],
+    ["7"],
+    ['{"faction":"Kin","era":"soon"}'],
+    ['{"faction":{"key":"Faction_Lantern","name":{"en":"Lantern Guild"}},"era":99}'],
+    ['{"faction":{"key":7,"name":"Lantern Guild"},"era":[2]}'],
+    ["{"],
+  ])("starts afresh from %s", async (text) => {
+    localStorage.setItem("myGame", text);
+    await openAt("/units");
+    expect(headerButton()).toHaveTextContent(/^My game$/);
+  });
+
+  it("marks my Era in the prices of the other Eras", async () => {
+    keepGame({ era: 2 });
+    await openAt("/units?open=Unit_Spark");
+    expect(screen.getByText("your Era").parentElement).toHaveTextContent("Era 1–2 your Era");
+  });
+});

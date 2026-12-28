@@ -3,13 +3,13 @@ package ewshop.atelier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.GameData;
-import ewshop.core.Item;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** What happens with items and loot that cannot be read. */
 class EquipmentReaderTest {
@@ -19,6 +19,7 @@ class EquipmentReaderTest {
     @CsvSource({
             "equipmentClass, EquipmentType_Pet, EquipmentType_Chitin, know the word EquipmentType_Chitin",
             "equipmentClass, Rarity_Common, Rarity_Mythical, know the word HeroEquipmentRarity_Mythical",
+            "marketValue, salable, sellable, marketValue",
             "uniqueness, onePerEmpire, onePerWorld, know the word onePerWorld",
             "sources, profile, present, know the word present"})
     void anItemWithAWordThatWeDoNotKnowIsLeftOut(String field, String old, String changed, String reported) {
@@ -37,6 +38,19 @@ class EquipmentReaderTest {
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).singleElement().asString().contains("Equipment_Rod", "sources");
+        assertThat(itemsOf(game)).containsExactly("Firefly", "Silver Snuffer");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "UPDATE derived_fields SET value = replace(value, 'foundIn', 'lies') WHERE key = 'Equipment_Rod' AND field = 'sources'",
+            "DELETE FROM derived_links WHERE path LIKE '%Equipment_Rod.json' AND place = '$.from[1].key'"})
+    void anItemThatDoesNotSayWhereItsLootLiesIsLeftOut(String change) {
+        TestGameFile.change(file, change);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Equipment_Rod", "loot");
         assertThat(itemsOf(game)).containsExactly("Firefly", "Silver Snuffer");
     }
 
@@ -69,13 +83,10 @@ class EquipmentReaderTest {
     }
 
     @Test
-    void anItemWithoutAValueCanPerhapsBeSold() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = '{\"worth\": 50}' WHERE key = 'Equipment_Snuffer' AND field = 'marketValue'");
+    void whenNoFortressHasANameAnyMoreThatIsReported() {
+        TestGameFile.change(file, "UPDATE derived_links SET place = '$.sort' WHERE field = 'fortress'");
 
-        GameData game = GameFile.read(file);
-
-        assertThat(game.leftOut()).singleElement().asString().contains("Equipment_Snuffer", "marketValue");
-        assertThat(game.equipment().items().getLast().sale()).contains(new Item.Sale(null));
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("name of a Fortress");
     }
 
     /** These are links in the records themselves, not fields that Atelier wrote. */

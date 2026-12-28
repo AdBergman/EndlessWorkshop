@@ -152,4 +152,14 @@ body {
   :where(.page) h1 {
     font-size: 36px;
   }
+
+  /* An iPhone zooms into any smaller field, and the page then hangs over at the side. */
+  :where(.page) :is(input, select) {
+    font-size: 16px;
+  }
+
+  /* The keyboard brings nothing under the header. */
+  :where(.page) :where(a, button, input, select) {
+    scroll-margin-top: calc(var(--header-height) + 8px);
+  }
 }

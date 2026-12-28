@@ -1,5 +1,6 @@
 /** The answers for the factions. The rules at the top of types.ts hold here too. */
-import type { EffectLine, Gift, Ref, Text } from "./types";
+import type { Gift } from "./technologyTypes";
+import type { EffectLine, Ref, Text } from "./types";
 
 /** GET /api/game/factions: enough to choose one. Both lists by name. */
 export interface FactionsAnswer {
