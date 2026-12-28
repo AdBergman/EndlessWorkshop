@@ -6,7 +6,7 @@ import { UnitsOnce } from "./UnitsOnce";
 import styles from "./CityInspector.module.css";
 
 interface GivesProps {
-  building: Building;
+  building: Pick<Building, "effects" | "givesUnits">;
   player: Player;
   /** The words for a building without lines. */
   nothing?: string;

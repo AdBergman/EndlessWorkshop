@@ -1,10 +1,10 @@
-/** The keyboard goes to the name in the panel, and a reader goes on from there. */
+/** The keyboard goes to the name in the panel, or to the box that asks for one, and a reader goes on from there. */
 export function enterInspector() {
   const panel = document.querySelector("[data-inspector]");
-  const name = panel?.querySelector("h2");
-  if (!panel || !name) return;
+  const start = panel?.querySelector<HTMLElement>("h2, input");
+  if (!panel || !start) return;
   panel.scrollTop = 0;
-  // Only a script brings the keyboard there, not the Tab key.
-  name.tabIndex = -1;
-  name.focus();
+  // Only a script brings the keyboard to a name, not the Tab key.
+  if (start instanceof HTMLHeadingElement) start.tabIndex = -1;
+  start.focus();
 }

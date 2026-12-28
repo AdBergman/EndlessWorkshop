@@ -1,9 +1,10 @@
 import { GameText } from "@/game/GameText";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
+import { science } from "@/game/plan/words";
 import type { EraStart } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
-import { openingInWords, science } from "./words";
+import { openingInWords } from "./words";
 import styles from "./EraHeading.module.css";
 
 interface EraHeadingProps {

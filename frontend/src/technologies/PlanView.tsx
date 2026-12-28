@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
 import type { Named } from "@/game/named";
+import type { Step } from "@/game/plan/plan";
+import type { Plans } from "@/game/plan/usePlans";
 import { phone, useMedia } from "@/parts/useMedia";
-import type { Step } from "./plan";
 import { PlanHead } from "./PlanHead";
 import { PlanTable } from "./PlanTable";
 import styles from "./PlanView.module.css";
-import type { Plans } from "./usePlans";
 
 interface PlanViewProps {
   plans: Plans;

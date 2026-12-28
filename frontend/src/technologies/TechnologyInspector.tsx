@@ -4,6 +4,9 @@ import { HowToGetIt } from "@/game/HowToGetIt";
 import { isFor } from "@/game/isFor";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
+import { whereInPlan } from "@/game/plan/planWords";
+import type { OpenPlan } from "@/game/plan/usePlans";
+import { science } from "@/game/plan/words";
 import type { Technology } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
@@ -11,8 +14,7 @@ import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { GiftName, OpensAndGives } from "./OpensAndGives";
 import { forWhom } from "./technologyList";
 import { UnitGains } from "./UnitGains";
-import type { OpenPlan } from "./usePlans";
-import { kindsOfUnlock, mostUnits, questInWords, science, specializing } from "./words";
+import { kindsOfUnlock, mostUnits, questInWords, specializing } from "./words";
 import styles from "./TechnologyInspector.module.css";
 
 interface TechnologyInspectorProps {
@@ -36,13 +38,6 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
   );
   const isLong = unlocks.length > mostUnits;
   const gives = <Gives technology={technology} />;
-  const whereInPlan = (other: Ref) => {
-    if (!plan) return undefined;
-    if (plan.isStarting(other)) return "you start with it";
-    const step = plan.stepOf(other);
-    if (!step) return "not in your plan";
-    return step.place ? `place ${step.place} in your plan` : "in your plan, but not counted";
-  };
   const others = (title: string, some: Ref[], { inFull, saysWhere }: { inFull?: true; saysWhere?: true } = {}) =>
     some.length > 0 && (
       <InspectorSection title={title}>
@@ -52,7 +47,7 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
               key={other.key}
               name={other}
               technology={technologies.find((one) => one.ref.key === other.key)}
-              where={saysWhere && whereInPlan(other)}
+              where={saysWhere && plan && (whereInPlan(plan, other) ?? "not in your plan")}
               inFull={inFull}
               onOpen={onOpen}
             />

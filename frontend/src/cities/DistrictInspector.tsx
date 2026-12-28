@@ -1,21 +1,25 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { CitiesAnswer, District } from "@/game/cityTypes";
+import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
-import { amountAsText, nameOfYield } from "@/game/helpsWith";
+import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
+import { Change } from "./Change";
 import { asDistrictEntry, type Player } from "./cityList";
-import { builderOf, givesTo, hasUsualPlace, isOfUseToo, levelsOf, neighboursOf, perLevel, secondInWords } from "./districtRules";
+import { builderOf, givesTo, hasUsualPlace, improvementsFor, isOfUseToo, levelsOf, levelsForOthers, neighboursOf, perLevel, secondInWords } from "./districtRules";
 import { DistrictPrice } from "./DistrictPrice";
 import { FromNeighbour } from "./FromNeighbour";
 import { Gives } from "./Gives";
 import { LevelLine } from "./LevelLine";
+import { LevelsForOthers } from "./LevelsForOthers";
 import { WaysToUnlock } from "./WaysToUnlock";
-import { oneOf } from "./words";
+import { eraInWords, fromLevelInWords, oneOf } from "./words";
 import styles from "./CityInspector.module.css";
 
 interface DistrictInspectorProps {
@@ -23,17 +27,21 @@ interface DistrictInspectorProps {
   answer: CitiesAnswer;
   factions: MajorFaction[];
   player: Player;
+  plan?: OpenPlan;
   /** Said when it is not in the table beside it. */
   outsideFilters: boolean;
   onOpen: (building: Named) => void;
 }
 
-export function DistrictInspector({ district, answer, factions, player, outsideFilters, onOpen }: DistrictInspectorProps) {
+export function DistrictInspector(props: DistrictInspectorProps) {
+  const { district, answer, factions, player, plan, outsideFilters, onOpen } = props;
   const { building, adjacency, placement } = district;
-  const { districts, notInPrices } = answer;
+  const { districts, improvements, notInPrices } = answer;
   const { faction } = player;
   const { ref, standsFor, lore } = building;
-  const given = givesTo(building, districts);
+  const given = givesTo(district, districts, faction);
+  const levelled = levelsForOthers(district, districts, faction);
+  const helping = improvementsFor(district, improvements, player);
   const special = placement.filter((rule) => rule.byGame);
   const others = placement.filter((rule) => !rule.byGame);
   const versions = districts.filter((other) => other.building.standsFor?.key === ref.key);
@@ -80,27 +88,48 @@ export function DistrictInspector({ district, answer, factions, player, outsideF
         </InspectorSection>
       )}
 
-      {given.length > 0 && (
+      {(given.length > 0 || levelled.length > 0) && (
         <InspectorSection title="Gives to its neighbours">
           <InspectorList>
-            {given.map(({ to, line }, index) => {
+            {given.map(({ to, line, fromLevel }, index) => {
               const canHave = isFor(to.building, faction);
               const isUseful = canHave && isOfUseToo(line, player);
               return (
                 <li key={index} className={isUseful ? undefined : "muted"}>
                   {link(to.building.ref)}{" "}
                   <span className={isUseful && (line.amount ?? 0) < 0 ? styles.loss : undefined}>
-                    {line.of && line.amount !== undefined ? (
-                      <GameText text={amountAsText(line.of, line.amount)} />
-                    ) : (
-                      <GameText text={line.text} />
-                    )}
+                    <Change line={line} />
                   </span>
-                  <span className="muted"> · {line.each ? `each ${ref.name}` : secondInWords(line, ref.name)}</span>
+                  <span className="muted">
+                    {" · "}
+                    {line.each ? `each ${ref.name}` : secondInWords(line, ref.name)}
+                    {fromLevelInWords(fromLevel)}
+                  </span>
                   {canHave ? !isUseful && noUse : ` · not for the ${faction?.name}`}
                 </li>
               );
             })}
+          </InspectorList>
+          <LevelsForOthers steps={levelled} />
+        </InspectorSection>
+      )}
+
+      {helping.length > 0 && (
+        <InspectorSection title="Improvements for it">
+          <InspectorList>
+            {helping.map(({ improvement, lines, era }) => (
+              <li key={improvement.ref.key}>
+                {link(improvement.ref)}{" "}
+                {!faction && improvement.onlyFor.length === 1 && <FactionDot faction={improvement.onlyFor[0]} />}
+                {lines.map(({ text }, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && " · "}
+                    <GameText text={text} />
+                  </Fragment>
+                ))}
+                <span className="muted"> · {eraInWords(era)}</span>
+              </li>
+            ))}
           </InspectorList>
         </InspectorSection>
       )}
@@ -128,7 +157,7 @@ export function DistrictInspector({ district, answer, factions, player, outsideF
         </InspectorSection>
       )}
 
-      <WaysToUnlock building={building} faction={faction} builtBy={builderOf(district)} />
+      <WaysToUnlock building={building} faction={faction} plan={plan} builtBy={builderOf(district)} />
       <Lore text={lore} />
     </>
   );

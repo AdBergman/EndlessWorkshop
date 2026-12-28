@@ -7,8 +7,6 @@ import ewshop.core.Resource.MarketPrice;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 class ResourceReaderTest {
     private final Path file = TestGameFile.create();
@@ -27,10 +25,20 @@ class ResourceReaderTest {
         assertThat(price.atStock()).isEmpty();
     }
 
+    /** Not only a building, but no Lamp Post: "+10 Night Honey stock capacity" is only room for it. */
+    @Test
+    void everythingWithALineThatGivesItIsNamed() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '+3 Speed', '+3 Night Honey on Attic') WHERE field = 'tooltipLines'");
+
+        assertThat(honey().givenBy()).extracting(giver -> giver.ref().name()).containsExactly("Moth Hunter", "Soup Kitchen");
+    }
+
     private MarketPrice priceOfHoneyAfter(String price) {
-        JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + file))
-                .sql("UPDATE derived_fields SET value = ? WHERE key = 'Resource_Honey' AND field = 'marketPrice'").param(price).update();
-        return GameFile.read(file).cities().resources().stream().filter(one -> one.ref().key().equals("Resource_Honey"))
-                .map(Resource::marketPrice).findFirst().orElseThrow();
+        TestGameFile.change(file, "UPDATE derived_fields SET value = ? WHERE key = 'Resource_Honey' AND field = 'marketPrice'", price);
+        return honey().marketPrice();
+    }
+
+    private Resource honey() {
+        return GameFile.read(file).cities().resources().stream().filter(one -> one.ref().key().equals("Resource_Honey")).findFirst().orElseThrow();
     }
 }

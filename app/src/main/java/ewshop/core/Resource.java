@@ -9,11 +9,11 @@ import org.jspecify.annotations.Nullable;
  * A resource that the market has.
  *
  * @param booster what it gives when it is spent on a Resource Booster; nothing for one that cannot be
- * @param givenBy the improvements and Districts that give it to the empire each turn. What digs it up is the extractor
+ * @param givenBy what else gives it than its extractor, by name
  * @param usedBy  what is paid with it
  */
 public record Resource(Ref ref, Group group, Optional<List<Piece>> text, @Nullable MarketPrice marketPrice, List<EffectLine> booster,
-                       Optional<Extractor> extractor, List<Ref> givenBy, List<Ref> usedBy) {
+                       Optional<Extractor> extractor, List<Giver> givenBy, List<Ref> usedBy) {
 
     public enum Group {
         LUXURY,
@@ -33,6 +33,9 @@ public record Resource(Ref ref, Group group, Optional<List<Piece>> text, @Nullab
     public record MarketPrice(int first, String rule, List<AtStock> atStock) {}
 
     public record AtStock(int stock, BigDecimal price) {}
+
+    /** @param effects the lines about this resource */
+    public record Giver(Ref ref, Optional<Ref> faction, List<EffectLine> effects) {}
 
     public record Extractor(Ref ref, List<Cost> costs, List<EffectLine> effects) {}
 }

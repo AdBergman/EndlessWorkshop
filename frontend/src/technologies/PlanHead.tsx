@@ -2,14 +2,14 @@ import { useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { MyGameButton } from "@/game/MyGameButton";
 import type { Named } from "@/game/named";
+import { mostPlans, type Plan } from "@/game/plan/keptPlans";
+import { totalInWords } from "@/game/plan/planWords";
+import { noRoom, type OpenPlan, type Plans } from "@/game/plan/usePlans";
 import { countPlace } from "@/parts/thenToCount";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CopyLink } from "./CopyLink";
-import { mostPlans, type Plan } from "./keptPlans";
 import styles from "./PlanHead.module.css";
-import { totalInWords } from "./planWords";
-import { noRoom, type OpenPlan, type Plans } from "./usePlans";
 
 /** Where the keyboard goes on when another plan is open. */
 export const planChoice = "plan-choice";

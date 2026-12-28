@@ -14,14 +14,6 @@ export function inPageOrder(technologies: Technology[]): Technology[] {
   );
 }
 
-/** Every faction begins with some technologies: one of its traits gives them. They cost nothing, and they count. */
-export const startingOf = (technologies: Technology[], faction: Pick<Named, "key">) =>
-  technologies.filter(
-    (technology) =>
-      isFor(technology, faction) &&
-      technology.sources.some((source) => source.way === "trait" && isFor(source, faction)),
-  );
-
 /** The factions that can research, by name. Each of them has technologies that not all others have. */
 export function factionsOf(technologies: Technology[]): Ref[] {
   const byKey = new Map(technologies.flatMap(({ onlyFor }) => onlyFor).map((faction) => [faction.key, faction]));

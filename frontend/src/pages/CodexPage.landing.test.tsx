@@ -107,7 +107,7 @@ describe("CodexPage landing hydration", () => {
         expect(screen.queryByLabelText("Codex category index loading")).not.toBeInTheDocument();
         const categoryIndex = getLandingCategoryIndex();
         expect(within(categoryIndex).getByRole("button", {
-            name: /districts 2 city tiles, exploitations, and terrain infrastructure/i,
+            name: /wonders 2 unique places on the map and what they give/i,
         })).toBeInTheDocument();
     });
 
@@ -171,8 +171,8 @@ describe("CodexPage landing hydration", () => {
 
 
     it.each([
-        ["/codex?category=districts"],
-        ["/codex?category=districts&entry=District_MarketSquare"],
+        ["/codex?category=naturalwonders"],
+        ["/codex?category=naturalwonders&entry=NaturalWonder_SunkenArch"],
     ])("does not show the game data version block outside the landing page at %s", async (route) => {
         vi.mocked(apiClient.getDataFreshness).mockResolvedValueOnce({
             available: true,
@@ -183,7 +183,7 @@ describe("CodexPage landing hydration", () => {
             exportedAtUtc: "2026-06-22T05:57:36Z",
             sourceLabel: "local-imports",
             importedFileCount: 22,
-            importedKinds: ["districts"],
+            importedKinds: ["naturalwonders"],
             note: null,
         });
 
@@ -263,13 +263,10 @@ describe("CodexPage landing hydration", () => {
             "Councilors",
             "Councilor Effects",
             "Partner Effects",
-            "Districts",
-            "Resources",
             "Equipment",
             "Factions",
             "Diplomacy",
             "Heroes",
-            "Improvements",
             "Minor Factions",
             "Populations",
             "Statuses",
@@ -282,6 +279,10 @@ describe("CodexPage landing hydration", () => {
         ]);
         expect(categoryLabels).not.toContain("Modifiers");
         expect(categoryLabels).not.toContain("Extractors");
+        // They have a page of their own.
+        expect(categoryLabels).not.toContain("Districts");
+        expect(categoryLabels).not.toContain("Improvements");
+        expect(categoryLabels).not.toContain("Resources");
         expect(categoryLabels).not.toContain("Quests");
     });
 

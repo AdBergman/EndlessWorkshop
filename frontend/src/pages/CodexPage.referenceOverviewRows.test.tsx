@@ -29,70 +29,9 @@ describe("CodexPage reference overview rows", () => {
         return screen.getByRole("toolbar", { name: /filter codex by category/i });
     }
 
-    it("renders shallow reference category lists with exact resource, effect, and trait context", async () => {
+    it("renders shallow reference category lists with exact effect and trait context", async () => {
         const user = userEvent.setup();
         const entries: CodexEntry[] = [
-            {
-                exportKind: "resources",
-                entryKey: "Resource_Luxury01",
-                displayName: "Klax",
-                category: null,
-                kind: "Resource",
-                descriptionLines: [],
-                referenceKeys: ["Extractor_Luxury01", "Extractor_Luxury01_Tier2"],
-                facts: [{ label: "Type", value: "Luxury resource" }],
-                sections: [
-                    { title: "Effects", lines: ["+15 [PublicOrderColored] Approval on City"] },
-                    {
-                        title: "Extractors",
-                        items: [
-                            { label: "[Luxury01] Klax Extractor", referenceKey: "Extractor_Luxury01" },
-                            { label: "Advanced [Luxury01] Klax Extractor", referenceKey: "Extractor_Luxury01_Tier2" },
-                        ],
-                    },
-                ],
-                publicContextKeys: ["Resource_Luxury01", "Extractor_Luxury01", "Extractor_Luxury01_Tier2"],
-            },
-            {
-                exportKind: "resources",
-                entryKey: "Resource_Strategic01",
-                displayName: "Titanium",
-                category: null,
-                kind: "Resource",
-                descriptionLines: [],
-                referenceKeys: ["Extractor_Strategic01"],
-                facts: [{ label: "Type", value: "Strategic resource" }],
-                sections: [
-                    {
-                        title: "Extractors",
-                        items: [
-                            { label: "[Strategic01Colored] Titanium Extractor", referenceKey: "Extractor_Strategic01" },
-                        ],
-                    },
-                ],
-                publicContextKeys: ["Resource_Strategic01", "Extractor_Strategic01"],
-            },
-            {
-                exportKind: "extractors",
-                entryKey: "Extractor_Luxury01",
-                displayName: "[Luxury01] Klax Extractor",
-                descriptionLines: ["+1 [Luxury01] Klax per District Level"],
-                referenceKeys: ["Resource_Luxury01"],
-            },
-            {
-                exportKind: "extractors",
-                entryKey: "Extractor_Luxury01_Tier2",
-                displayName: "Advanced [Luxury01] Klax Extractor",
-                descriptionLines: ["+2 [Luxury01] Klax per District Level"],
-                referenceKeys: ["Resource_Luxury01"],
-            },
-            {
-                exportKind: "extractors",
-                entryKey: "Extractor_Strategic01",
-                displayName: "[Strategic01Colored] Titanium Extractor",
-                descriptionLines: ["+1 [Strategic01Colored] Titanium per District Level"],
-                referenceKeys: ["Resource_Strategic01"],
-            },
             {
                 exportKind: "councilors",
                 entryKey: "Notable_Elder_MinorFaction_Hydracorn",
@@ -220,37 +159,14 @@ describe("CodexPage reference overview rows", () => {
         });
 
         render(
-            <MemoryRouter initialEntries={["/codex?category=resources"]}>
+            <MemoryRouter initialEntries={["/codex?category=counciloreffects"]}>
                 <Routes>
                     <Route path="/codex" element={<CodexPage />} />
                 </Routes>
             </MemoryRouter>
         );
 
-        expect(await screen.findByRole("heading", { name: "All Resources" })).toBeInTheDocument();
-        const resourcesSummary = screen.getByRole("heading", { name: "All Resources" })
-            .closest(".codex-summaryDossier") as HTMLElement;
-        expect(within(resourcesSummary).getByText("Reference list")).toBeInTheDocument();
-        expect(within(resourcesSummary).queryByText("Scan exported effect lines and exact linked entries in a compact reference list."))
-            .not.toBeInTheDocument();
-        expect(within(resourcesSummary).queryByText("Category overview")).not.toBeInTheDocument();
-        const resourceOverview = screen.getByLabelText("Resources overview");
-        expect(within(resourceOverview).getByText("Luxury")).toBeInTheDocument();
-        expect(within(resourceOverview).queryByText("Luxury / Resource")).not.toBeInTheDocument();
-        const klaxEffects = within(resourceOverview).getByLabelText("Klax effects");
-        expect(klaxEffects).toHaveTextContent("+15 Approval on City");
-        expect(within(klaxEffects).getByAltText("PublicOrderColored")).toBeInTheDocument();
-        expect(within(resourceOverview).getByRole("button", { name: /Extractor: Klax Extractor/i }))
-            .toBeInTheDocument();
-        expect(within(resourceOverview).queryByRole("button", { name: /Extractor: Advanced Klax Extractor/i }))
-            .not.toBeInTheDocument();
-        expect(within(resourceOverview).getByText("Strategic")).toBeInTheDocument();
-        expect(within(resourceOverview).queryByText("Strategic / Resource")).not.toBeInTheDocument();
-        expect(within(resourceOverview).getByRole("button", { name: /Extractor: Titanium Extractor/i }))
-            .toBeInTheDocument();
-
-        await user.click(within(getCategoryToolbar())
-            .getByRole("button", { name: /councilor effects/i }));
+        await screen.findByRole("heading", { name: "All Councilor Effects" });
         const councilorEffectSummary = screen.getByRole("heading", { name: "All Councilor Effects" })
             .closest(".codex-summaryDossier") as HTMLElement;
         expect(within(councilorEffectSummary).getByText("Reference list")).toBeInTheDocument();

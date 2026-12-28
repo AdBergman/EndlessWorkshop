@@ -29,8 +29,7 @@ import {
 } from "@/lib/codex/codexStructuredDescription";
 import { resolveRelatedEntries, type CodexReferenceIndexes } from "@/lib/codex/codexRefs";
 import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRenderer";
-import { isDistrictArchiveEntry } from "@/lib/codex/codexDistrictArchiveFilters";
-import type { CodexEntry, District } from "@/types/dataTypes";
+import type { CodexEntry } from "@/types/dataTypes";
 import CodexAbilityEffectLine from "./CodexAbilityEffectLine";
 import {
     getCodexRosterStatColumns,
@@ -39,7 +38,6 @@ import {
 } from "@/lib/codex/codexStatSheet";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import { CodexRosterHeader } from "./CodexRosterStats";
-import CodexRowIcon from "./CodexRowIcon";
 import { DiplomacyArchiveRow, EquipmentArchiveRow, QuestArchiveRow, TechArchiveRow } from "./CodexSummaryProgressionRows";
 import { HeroArchiveRow, UnitArchiveRow } from "./CodexSummaryRosterRows";
 import {
@@ -63,17 +61,10 @@ import {
     getDiplomacyArchiveMetadata,
     getDiplomacyArchivePreview,
     getDiplomacyArchiveSignalLines,
-    getDistrictArchiveEffectPreviewLines,
-    getDistrictArchiveDisplayName,
-    getDistrictArchiveMetadata,
-    getDistrictArchivePlanningLines,
-    getDistrictExtractedResourceLinks,
     getEquipmentArchiveEffectPreviewLines,
     getHeroClassMetadata,
     getHeroFactionIdentity,
     getHeroGrantedAbilityLinks,
-    getImprovementArchiveEffectPreviewLines,
-    getImprovementArchiveMetadata,
     getPopulationArchiveFactionIdentity,
     getPopulationArchivePreviewLines,
     getQuestArchiveLinks,
@@ -93,7 +84,6 @@ type Props = {
     entries: CodexListItem[];
     allEntries: CodexEntry[];
     referenceIndexes: CodexReferenceIndexes;
-    richDistrictByKey?: Readonly<Record<string, District | undefined>>;
     onSelectEntry: (entry: CodexListItem) => void;
     searchQuery: string;
     hasActiveFilters: boolean;
@@ -106,7 +96,6 @@ export default function CodexSummaryList({
     entries,
     allEntries,
     referenceIndexes,
-    richDistrictByKey = {},
     onSelectEntry,
     searchQuery,
     hasActiveFilters,
@@ -166,8 +155,6 @@ export default function CodexSummaryList({
                         const useCatalogRowHierarchy = entry.exportKind.trim().toLowerCase() === "abilities";
                         const useStatusArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "statuses";
                         const useEquipmentArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "equipment";
-                        const useImprovementArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "improvements";
-                        const useDistrictArchiveRowHierarchy = isDistrictArchiveEntry(entry);
                         const useDiplomacyArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "diplomatictreaties";
                         const useHeroArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "heroes";
                         const usePopulationArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "populations";
@@ -186,10 +173,6 @@ export default function CodexSummaryList({
                             ? getHeroFactionIdentity(entry, heroRelatedEntries)
                             : null;
                         const heroClassMetadata = useHeroArchiveRowHierarchy ? getHeroClassMetadata(entry) : [];
-                        const improvementArchiveMetadata = useImprovementArchiveRowHierarchy ? getImprovementArchiveMetadata(entry) : [];
-                        const districtArchiveMetadata = useDistrictArchiveRowHierarchy
-                            ? getDistrictArchiveMetadata(entry, richDistrictByKey, allEntries)
-                            : [];
                         const populationFactionIdentity = usePopulationArchiveRowHierarchy
                             ? getPopulationArchiveFactionIdentity(entry, referenceIndexes)
                             : null;
@@ -278,18 +261,6 @@ export default function CodexSummaryList({
                             0,
                             unitGrantedAbilityPreviews.length - visibleUnitGrantedAbilityPreviews.length
                         );
-                        const improvementEffectPreviewLines = useImprovementArchiveRowHierarchy
-                            ? getImprovementArchiveEffectPreviewLines(entry)
-                            : [];
-                        const districtEffectPreviewLines = useDistrictArchiveRowHierarchy
-                            ? getDistrictArchiveEffectPreviewLines(entry, allEntries, richDistrictByKey)
-                            : [];
-                        const districtExtractedResourceLinks = useDistrictArchiveRowHierarchy
-                            ? getDistrictExtractedResourceLinks(entry, referenceIndexes)
-                            : [];
-                        const districtArchivePlanningLines = useDistrictArchiveRowHierarchy
-                            ? getDistrictArchivePlanningLines(entry, richDistrictByKey, allEntries)
-                            : [];
                         const equipmentGrantedAbilityPreviews = useEquipmentArchiveRowHierarchy
                             ? parseCodexStructuredDescription(entry).sections
                                 .filter((section) => isGrantedAbilityPreviewSection(entry, section.label))
@@ -723,172 +694,6 @@ export default function CodexSummaryList({
                                     unitGrantedAbilityOverflowCount={unitGrantedAbilityOverflowCount}
                                     visibleUnitGrantedAbilityPreviews={visibleUnitGrantedAbilityPreviews}
                                 />
-                            );
-                        }
-
-                        if (useImprovementArchiveRowHierarchy) {
-                            return (
-                                <button
-                                    key={entry.entryKey}
-                                    type="button"
-                                    className="codex-summaryList__item codex-summaryList__item--improvementArchive"
-                                    onClick={() => onSelectEntry(entry)}
-                                >
-                                    <span className="codex-summaryList__titleLine">
-                                        <span className="codex-summaryList__titleIdentity">
-                                            <CodexRowIcon entry={entry} size={20} />
-                                            <span className="codex-summaryList__name">
-                                                {renderCodexLabel(getCodexEntryLabel(entry))}
-                                            </span>
-                                        </span>
-                                        {improvementArchiveMetadata.length > 0 ? (
-                                            <span
-                                                className="codex-summaryList__metadata codex-summaryList__metadata--improvement"
-                                                aria-label="Improvement metadata"
-                                            >
-                                                {improvementArchiveMetadata.map((item) => (
-                                                    <span
-                                                        key={`${item.key}-${item.value}`}
-                                                        className="codex-summaryList__metadataText"
-                                                    >
-                                                        {item.value}
-                                                    </span>
-                                                ))}
-                                            </span>
-                                        ) : null}
-                                    </span>
-
-                                    <span
-                                        className="codex-summaryList__improvementEffects"
-                                        aria-label="Improvement effect preview"
-                                    >
-                                        {improvementEffectPreviewLines.length > 0 ? (
-                                            improvementEffectPreviewLines.map((line, index) => (
-                                                <span
-                                                    className="codex-summaryList__improvementEffectLine"
-                                                    key={`${entry.entryKey}-improvement-preview-${index}`}
-                                                >
-                                                    {renderDescriptionLine(formatCodexMajorFactionText(line))}
-                                                </span>
-                                            ))
-                                        ) : (
-                                            <span className="codex-summaryList__statusFallback">
-                                                No public improvement effects exported yet.
-                                            </span>
-                                        )}
-                                    </span>
-                                </button>
-                            );
-                        }
-
-                        if (useDistrictArchiveRowHierarchy) {
-                            const districtArchiveDisplayName = getDistrictArchiveDisplayName(
-                                entry,
-                                allEntries,
-                                richDistrictByKey
-                            );
-
-                            return (
-                                <div
-                                    key={entry.entryKey}
-                                    className="codex-summaryList__item codex-summaryList__item--districtArchive"
-                                >
-                                    <button
-                                        type="button"
-                                        className="codex-summaryList__entryButton codex-summaryList__entryButton--district"
-                                        onClick={() => onSelectEntry(entry)}
-                                    >
-                                        <span className="codex-summaryList__titleLine">
-                                            <span className="codex-summaryList__titleIdentity">
-                                                <CodexRowIcon entry={entry} size={20} />
-                                                <span className="codex-summaryList__name">
-                                                    {renderCodexLabel(districtArchiveDisplayName)}
-                                                </span>
-                                            </span>
-                                            {districtArchiveMetadata.length > 0 ? (
-                                                <span
-                                                    className="codex-summaryList__metadata codex-summaryList__metadata--district"
-                                                    aria-label="District metadata"
-                                                >
-                                                    {districtArchiveMetadata.map((item) => (
-                                                        <span
-                                                            key={`${item.key}-${item.value}`}
-                                                            className="codex-summaryList__metadataText"
-                                                        >
-                                                            {item.value}
-                                                        </span>
-                                                    ))}
-                                                </span>
-                                            ) : null}
-                                        </span>
-
-                                        <span
-                                            className="codex-summaryList__districtEffects"
-                                            aria-label="District effect preview"
-                                        >
-                                            {districtEffectPreviewLines.length > 0 ? (
-                                                districtEffectPreviewLines.map((line, index) => (
-                                                    <span
-                                                        className="codex-summaryList__districtEffectLine"
-                                                        key={`${entry.entryKey}-district-preview-${index}`}
-                                                    >
-                                                        {renderDescriptionLine(formatCodexMajorFactionText(line))}
-                                                    </span>
-                                                ))
-                                            ) : null}
-                                        </span>
-
-                                        {districtArchivePlanningLines.length > 0 ? (
-                                            <span
-                                                className="codex-summaryList__districtPlanning"
-                                                aria-label="District planning preview"
-                                            >
-                                                {districtArchivePlanningLines.map((line) => (
-                                                    <span
-                                                        className="codex-summaryList__districtPlanningLine"
-                                                        key={`${entry.entryKey}-planning-${line}`}
-                                                    >
-                                                        {line}
-                                                    </span>
-                                                ))}
-                                            </span>
-                                        ) : null}
-                                    </button>
-
-                                    {districtExtractedResourceLinks.length > 0 ? (
-                                        <div
-                                            className="codex-summaryList__grantedAbilityLinks"
-                                            aria-label="Extracted resource"
-                                        >
-                                            <span className="codex-summaryList__grantedAbilityLinksLabel">
-                                                Extracts:
-                                            </span>
-                                            <span className="codex-summaryList__grantedAbilityLinkList">
-                                                {districtExtractedResourceLinks.map((link, index) => (
-                                                    <span
-                                                        className="codex-summaryList__grantedAbilityLinkItem"
-                                                        key={`${entry.entryKey}-${link.entry.entryKey}`}
-                                                    >
-                                                        {index > 0 ? (
-                                                            <span
-                                                                className="codex-summaryList__grantedAbilitySeparator"
-                                                                aria-hidden="true"
-                                                            >
-                                                                ·
-                                                            </span>
-                                                        ) : null}
-                                                        <CodexInlineEntityLink
-                                                            entry={link.entry}
-                                                            onSelect={(resourceEntry) => onSelectEntry(resourceEntry)}
-                                                        >
-                                                            {renderCodexLabel(link.label)}
-                                                        </CodexInlineEntityLink>
-                                                    </span>
-                                                ))}
-                                            </span>
-                                        </div>
-                                    ) : null}
-                                </div>
                             );
                         }
 

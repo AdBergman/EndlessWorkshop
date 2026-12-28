@@ -21,7 +21,11 @@ export function rowLine(text: Text, helps?: YieldKind): RowLine {
 }
 
 /** What a building gives to whom the page is for: its lines, and the units that come with it. */
-export function linesOf({ effects, givesUnits }: Building, player: Player, helps?: YieldKind): RowLine[] {
+export function linesOf(
+  { effects, givesUnits }: Pick<Building, "effects" | "givesUnits">,
+  player: Player,
+  helps?: YieldKind,
+): RowLine[] {
   return [
     ...effects
       .filter((line) => isOfUse(player, line.districts, yieldsIn(line.text)))

@@ -9,7 +9,7 @@ import {
     buildEntriesByKey,
     buildEntriesByKindKey,
 } from "@/lib/codex/codexRefs";
-import type { CodexEntry, District } from "@/types/dataTypes";
+import type { CodexEntry } from "@/types/dataTypes";
 import type { CodexRosterSort, CodexStatKey } from "@/lib/codex/codexStatSheet";
 import CodexSummaryList from "./CodexSummaryList";
 
@@ -23,7 +23,6 @@ type Props = {
     contextOverride?: string;
     searchQuery?: string;
     hasActiveFilters?: boolean;
-    richDistrictByKey?: Readonly<Record<string, District | undefined>>;
     rosterSort?: CodexRosterSort | null;
     onToggleRosterSort?: (key: CodexStatKey) => void;
 };
@@ -38,7 +37,6 @@ export default function CodexSummaryDetail({
     contextOverride,
     searchQuery = "",
     hasActiveFilters = false,
-    richDistrictByKey = {},
     rosterSort = null,
     onToggleRosterSort,
 }: Props) {
@@ -86,7 +84,6 @@ export default function CodexSummaryDetail({
                 hasActiveFilters={hasActiveFilters}
                 onSelectEntry={onSelectEntry}
                 referenceIndexes={referenceIndexes}
-                richDistrictByKey={richDistrictByKey}
                 searchQuery={searchQuery}
                 summaryEntry={summaryEntry}
                 rosterSort={rosterSort}

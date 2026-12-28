@@ -31,10 +31,10 @@ const mockedApiClient = vi.mocked(apiClient);
 
 const codexEntries: CodexEntry[] = [
     {
-        exportKind: "districts",
-        entryKey: "District_MarketSquare",
-        displayName: "Market Square",
-        descriptionLines: ["Centralized trade district."],
+        exportKind: "naturalwonders",
+        entryKey: "NaturalWonder_SunkenArch",
+        displayName: "Sunken Arch",
+        descriptionLines: ["A gate that the sea took."],
         referenceKeys: [],
     },
 ];
@@ -67,7 +67,7 @@ describe("App route data hydration", () => {
         mockedApiClient.getCodexIdentities.mockResolvedValue([]);
         mockedApiClient.getCodexCategory.mockResolvedValue(codexEntries);
         mockedApiClient.getCodexSummary.mockResolvedValue([
-            { exportKind: "districts", count: 1 },
+            { exportKind: "naturalwonders", count: 1 },
         ]);
         mockedApiClient.getQuestExplorer.mockResolvedValue(questPayload);
         mockedApiClient.getDataFreshness.mockResolvedValue({
@@ -100,21 +100,21 @@ describe("App route data hydration", () => {
         await user.click(screen.getByRole("link", { name: "Codex" }));
 
         expect(await screen.findByRole("heading", { name: "Encyclopedia" })).toBeInTheDocument();
-        expect((await screen.findAllByRole("button", { name: /districts 1/i })).length).toBeGreaterThan(0);
+        expect((await screen.findAllByRole("button", { name: /wonders 1/i })).length).toBeGreaterThan(0);
         expect(mockedApiClient.getCodexSummary).toHaveBeenCalledTimes(1);
         expect(mockedApiClient.getCodex).not.toHaveBeenCalled();
     });
 
     it("hydrates direct Codex category routes before validating category availability", async () => {
         render(
-            <MemoryRouter initialEntries={["/codex?category=districts"]}>
+            <MemoryRouter initialEntries={["/codex?category=naturalwonders"]}>
                 <AppRoutes />
             </MemoryRouter>
         );
 
-        expect(await screen.findByRole("heading", { name: "All Districts" })).toBeInTheDocument();
-        expect(screen.getByLabelText("Districts overview")).toHaveTextContent("Market Square");
-        expect(mockedApiClient.getCodexCategory).toHaveBeenCalledWith("districts");
+        expect(await screen.findByRole("heading", { name: "All Wonders" })).toBeInTheDocument();
+        expect(screen.getByLabelText("Wonders overview")).toHaveTextContent("Sunken Arch");
+        expect(mockedApiClient.getCodexCategory).toHaveBeenCalledWith("naturalwonders");
         expect(mockedApiClient.getCodex).not.toHaveBeenCalled();
     });
 

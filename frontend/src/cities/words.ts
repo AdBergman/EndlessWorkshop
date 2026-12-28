@@ -1,4 +1,5 @@
-import type { Building } from "@/game/cityTypes";
+import type { Building, CitiesAnswer } from "@/game/cityTypes";
+import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Cost, MajorFaction, Ref } from "@/game/types";
 import { eraOf, erasOf, type Dated } from "./cityList";
@@ -24,12 +25,13 @@ const limits: Record<Limit, string> = {
 
 export const shortLimitOf = ({ limit }: Building) => limit && shortLimits[limit];
 
+export const eraInWords = (era?: number) => (era ? `Era ${era}` : "No fixed Era");
+
 /** "Era 2 · Era 1 for the Kin of Sheredyn · one in each City". */
 export function whenAndHowMany(dated: Dated, faction?: MajorFaction): string {
-  const era = eraOf(dated, faction);
   const { limit } = dated.building;
   // A City has room for only so many Districts.
-  return [era ? `Era ${era}` : "No fixed Era", ...otherErasInWords(dated.building, faction), limit ? limits[limit] : "no limit of its own"].join(" · ");
+  return [eraInWords(eraOf(dated, faction)), ...otherErasInWords(dated.building, faction), limit ? limits[limit] : "no limit of its own"].join(" · ");
 }
 
 const and = new Intl.ListFormat("en-GB");
@@ -60,6 +62,9 @@ export const noWayInWords = (building: Building, faction: MajorFaction | undefin
 export const needInWords = ({ amount, of }: { amount: number; of?: Ref }) =>
   `${amount} ${of?.name ?? (amount === 1 ? "District" : "Districts")}`;
 
+/** For what a District gives only at a higher level. */
+export const fromLevelInWords = (level?: number) => (level ? ` from level ${level}` : "");
+
 /** What the first one costs. A price of its own is just that; one worked out from what stands in the City is the lowest. */
 export const firstPrice = ({ amount, grows }: Cost) => ({
   price: amount ?? grows?.from,
@@ -71,3 +76,16 @@ export function firstPriceInWords(cost: Cost): string {
   const { price, from } = firstPrice(cost);
   return price === undefined ? `${cost.currency.name}, by a rule` : `${from}${price.toLocaleString("en")}\u00a0${cost.currency.name}`;
 }
+
+/** The market has only one price in the answer, and it is in Dust: "37.5 Dust". */
+export const priceInDust = (price: number) => `${price.toLocaleString("en")}\u00a0${nameOfYield("dust")}`;
+
+/** The same for every resource. Undefined when the file does not say it. */
+export const tradingInWords = ({ buying, selling }: CitiesAnswer["resourceRules"]): string | undefined =>
+  buying && selling
+    ? `You pay ${buying} times the Marketplace's price, and get ${selling === 0.5 ? "half of it" : `${selling} times as much`} when you sell.`
+    : undefined;
+
+/** What a Resource Booster costs. Undefined when the file does not say it. */
+export const boosterInWords = ({ booster, boosterFollowsSpeed }: CitiesAnswer["resourceRules"]): string | undefined =>
+  booster ? `${booster}${boosterFollowsSpeed ? " Its price changes with the game speed." : ""}` : undefined;

@@ -8,13 +8,11 @@ import { normalizeCodexKind } from "@/lib/codex/codexCategoryConfig";
 const LIST_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
     counciloreffects: ["councilors"],
     diplomatictreaties: ["statuses"],
-    districts: ["extractors"],
     equipment: ["abilities"],
     heroes: ["abilities", "factions", "minorfactions"],
     minorfactions: ["populations", "traits", "units"],
     partnereffects: ["councilors"],
     populations: ["factions"],
-    resources: ["extractors"],
     tech: ["districts", "equipment", "improvements", "units"],
     traits: ["minorfactions"],
     units: ["abilities", "factions", "minorfactions"],

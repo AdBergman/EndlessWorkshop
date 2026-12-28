@@ -216,12 +216,6 @@
     border-left-width: 3px;
 }
 
-.codex-summaryList__item--districtArchive {
-    gap: 10px;
-    padding: 18px 10px 18px 18px;
-    border-left-width: 3px;
-}
-
 .codex-summaryList__item--equipmentArchive {
     gap: 12px;
     padding: 18px 10px 18px 18px;
@@ -256,12 +250,6 @@
     display: grid;
     min-width: 0;
     gap: 10px;
-}
-
-.codex-summaryList__item--improvementArchive {
-    gap: 10px;
-    padding: 18px 10px 18px 18px;
-    border-left-width: 3px;
 }
 
 .codex-summaryList__item--questArchive {
@@ -386,13 +374,6 @@
 }
 
 .codex-summaryList__entryButton--equipment {
-    display: grid;
-    width: 100%;
-    max-width: none;
-    gap: 10px;
-}
-
-.codex-summaryList__entryButton--district {
     display: grid;
     width: 100%;
     max-width: none;

@@ -2,10 +2,10 @@ import { useEffect, type ComponentProps } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { erasToChoose, placeOfEra } from "@/game/eras";
+import { nextEra } from "@/game/plan/plan";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import { showPlace } from "./eraPlace";
 import { MyAmount } from "./MyAmount";
-import { nextEra } from "./plan";
-import type { OpenPlan } from "./usePlans";
 import styles from "./EraLine.module.css";
 
 interface EraLineProps extends Pick<ComponentProps<typeof MyAmount>, "eras"> {

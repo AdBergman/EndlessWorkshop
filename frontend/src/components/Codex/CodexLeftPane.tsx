@@ -3,10 +3,8 @@ import ActionArchiveRail from "@/components/Codex/ActionArchiveRail";
 import AbilityArchiveRail from "@/components/Codex/AbilityArchiveRail";
 import CodexResultList from "@/components/Codex/CodexResultList";
 import DiplomacyArchiveRail from "@/components/Codex/DiplomacyArchiveRail";
-import DistrictArchiveRail from "@/components/Codex/DistrictArchiveRail";
 import EquipmentArchiveRail from "@/components/Codex/EquipmentArchiveRail";
 import HeroArchiveRail from "@/components/Codex/HeroArchiveRail";
-import ImprovementArchiveRail from "@/components/Codex/ImprovementArchiveRail";
 import PopulationArchiveRail from "@/components/Codex/PopulationArchiveRail";
 import QuestArchiveRail from "@/components/Codex/QuestArchiveRail";
 import StatusArchiveRail from "@/components/Codex/StatusArchiveRail";
@@ -27,10 +25,6 @@ import type {
     HeroArchiveFilterGroup,
     HeroArchiveFilterKey,
 } from "@/lib/codex/codexHeroArchiveFilters";
-import type {
-    ImprovementArchiveCategory,
-    ImprovementCategoryFilterOption,
-} from "@/lib/codex/codexImprovementArchiveFilters";
 import type { StatusScopeFilterOption } from "@/lib/codex/codexStatusArchiveFilters";
 import type {
     ActiveTechArchiveFilters,
@@ -53,11 +47,6 @@ import type {
     DiplomacyCategoryFilterOption,
 } from "@/lib/codex/codexDiplomacyArchiveFilters";
 import type {
-    ActiveDistrictArchiveFilters,
-    DistrictArchiveFilterGroup,
-    DistrictArchiveFilterKey,
-} from "@/lib/codex/codexDistrictArchiveFilters";
-import type {
     QuestArchiveFilterValue,
     QuestCategoryFilterGroup,
 } from "@/lib/codex/codexQuestArchiveFilters";
@@ -74,8 +63,6 @@ type Props = {
     diplomacyCategoryFilter: DiplomacyArchiveCategory | null;
     diplomacyCategoryOptions: readonly DiplomacyCategoryFilterOption[];
     diplomacyTotalCount: number;
-    activeDistrictFilters: ActiveDistrictArchiveFilters;
-    districtFilterGroups: readonly DistrictArchiveFilterGroup[];
     displayEntries: CodexListItem[];
     equipmentFilterGroups: readonly EquipmentArchiveFilterGroup[];
     activeEquipmentFilters: ActiveEquipmentArchiveFilters;
@@ -85,18 +72,13 @@ type Props = {
     error: string | null;
     filteredEntryCount: number;
     filterOptions: readonly CodexFactFilterOption[];
-    improvementCategoryFilter: ImprovementArchiveCategory | null;
-    improvementCategoryOptions: readonly ImprovementCategoryFilterOption[];
-    improvementTotalCount: number;
     populationTypeFilter: PopulationArchiveFilterValue | null;
     populationTypeOptions: readonly PopulationTypeFilterOption[];
     populationTotalCount: number;
     isAbilityCatalogMode: boolean;
     isActionArchiveMode: boolean;
-    isDistrictArchiveMode: boolean;
     isEquipmentArchiveMode: boolean;
     isHeroArchiveMode: boolean;
-    isImprovementArchiveMode: boolean;
     isPopulationArchiveMode: boolean;
     isQuestArchiveMode: boolean;
     isDiplomacyArchiveMode: boolean;
@@ -121,11 +103,9 @@ type Props = {
     onClearActionType: () => void;
     onClearFactFilters: () => void;
     onClearDiplomacyCategory: () => void;
-    onClearDistrictFilters: () => void;
     onClearEquipmentFilters: () => void;
     onClearHeroFilters: () => void;
     onClearUnitFilters: () => void;
-    onClearImprovementCategory: () => void;
     onClearPopulationType: () => void;
     onClearQuestCategory: () => void;
     onClearStatusScope: () => void;
@@ -134,11 +114,9 @@ type Props = {
     onSelectEntry: (entry: CodexListItem) => void;
     onToggleActionType: (type: ActionArchiveType) => void;
     onToggleDiplomacyCategory: (category: DiplomacyArchiveCategory) => void;
-    onToggleDistrictFilter: (filterKey: DistrictArchiveFilterKey, value: string) => void;
     onToggleEquipmentFilter: (filterKey: EquipmentArchiveFilterKey, value: string) => void;
     onToggleHeroFilter: (filterKey: HeroArchiveFilterKey, value: string) => void;
     onToggleUnitFilter: (filterKey: UnitArchiveFilterKey, value: string) => void;
-    onToggleImprovementCategory: (category: ImprovementArchiveCategory) => void;
     onTogglePopulationType: (type: PopulationArchiveFilterValue) => void;
     onToggleQuestCategory: (category: QuestArchiveFilterValue) => void;
     onToggleStatusScope: (scope: string) => void;
@@ -162,27 +140,20 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         diplomacyCategoryFilter,
         diplomacyCategoryOptions,
         diplomacyTotalCount,
-        activeDistrictFilters,
-        districtFilterGroups,
         displayEntries,
         equipmentFilterGroups,
         error,
         filteredEntryCount,
         filterOptions,
         heroFilterGroups,
-        improvementCategoryFilter,
-        improvementCategoryOptions,
-        improvementTotalCount,
         populationTypeFilter,
         populationTypeOptions,
         populationTotalCount,
         isAbilityCatalogMode,
         isActionArchiveMode,
         isDiplomacyArchiveMode,
-        isDistrictArchiveMode,
         isEquipmentArchiveMode,
         isHeroArchiveMode,
-        isImprovementArchiveMode,
         isPopulationArchiveMode,
         isQuestArchiveMode,
         isStatusArchiveMode,
@@ -204,12 +175,10 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         unitFilterGroups,
         onClearActionType,
         onClearDiplomacyCategory,
-        onClearDistrictFilters,
         onClearFactFilters,
         onClearEquipmentFilters,
         onClearHeroFilters,
         onClearUnitFilters,
-        onClearImprovementCategory,
         onClearPopulationType,
         onClearQuestCategory,
         onClearStatusScope,
@@ -218,11 +187,9 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         onSelectEntry,
         onToggleActionType,
         onToggleDiplomacyCategory,
-        onToggleDistrictFilter,
         onToggleEquipmentFilter,
         onToggleHeroFilter,
         onToggleUnitFilter,
-        onToggleImprovementCategory,
         onTogglePopulationType,
         onToggleQuestCategory,
         onToggleStatusScope,
@@ -236,7 +203,7 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
 
     if (!isVisible) return null;
 
-    const isCatalog = isActionArchiveMode || isAbilityCatalogMode || isDiplomacyArchiveMode || isDistrictArchiveMode || isEquipmentArchiveMode || isHeroArchiveMode || isImprovementArchiveMode || isStatusArchiveMode || isTechArchiveMode || isTraitArchiveMode || isPopulationArchiveMode || isQuestArchiveMode || isUnitArchiveMode;
+    const isCatalog = isActionArchiveMode || isAbilityCatalogMode || isDiplomacyArchiveMode || isEquipmentArchiveMode || isHeroArchiveMode || isStatusArchiveMode || isTechArchiveMode || isTraitArchiveMode || isPopulationArchiveMode || isQuestArchiveMode || isUnitArchiveMode;
 
     return (
         <aside
@@ -250,16 +217,12 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                     ? "Ability catalog filters"
                     : isDiplomacyArchiveMode
                     ? "Diplomacy archive filters"
-                    : isDistrictArchiveMode
-                    ? "District archive filters"
                     : isEquipmentArchiveMode
                         ? "Equipment archive filters"
                     : isHeroArchiveMode
                         ? "Hero archive filters"
                     : isUnitArchiveMode
                         ? "Unit archive filters"
-                    : isImprovementArchiveMode
-                        ? "Improvement archive filters"
                     : isPopulationArchiveMode
                         ? "Population archive filters"
                     : isQuestArchiveMode
@@ -319,15 +282,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                 />
             ) : null}
 
-            {isDistrictArchiveMode ? (
-                <DistrictArchiveRail
-                    activeFilters={activeDistrictFilters}
-                    groups={districtFilterGroups}
-                    onClearFilters={onClearDistrictFilters}
-                    onToggleFilter={onToggleDistrictFilter}
-                />
-            ) : null}
-
             {isAbilityCatalogMode ? (
                 <AbilityArchiveRail
                     activeFilters={activeFactFilters}
@@ -371,16 +325,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                     groups={unitFilterGroups}
                     onClearFilters={onClearUnitFilters}
                     onToggleFilter={onToggleUnitFilter}
-                />
-            ) : null}
-
-            {isImprovementArchiveMode ? (
-                <ImprovementArchiveRail
-                    activeCategory={improvementCategoryFilter}
-                    options={improvementCategoryOptions}
-                    totalCount={improvementTotalCount}
-                    onClearCategory={onClearImprovementCategory}
-                    onToggleCategory={onToggleImprovementCategory}
                 />
             ) : null}
 

@@ -2,10 +2,12 @@ import type { Building } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
-import { InspectorSection } from "@/parts/Inspector";
+import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
 import { versionsOf, type Player } from "./cityList";
+import { different } from "./districtRules";
 import { Gives } from "./Gives";
 import { Difference } from "./Versions";
 import { WaysToUnlock } from "./WaysToUnlock";
@@ -16,16 +18,18 @@ interface ImprovementInspectorProps {
   improvements: Building[];
   factions: MajorFaction[];
   player: Player;
+  plan?: OpenPlan;
   /** Said when it is not in the table beside it. */
   outsideFilters: boolean;
   onOpen: (building: Named) => void;
 }
 
 export function ImprovementInspector(props: ImprovementInspectorProps) {
-  const { improvement, improvements, factions, player, outsideFilters, onOpen } = props;
-  const { ref, costs, lore } = improvement;
+  const { improvement, improvements, factions, player, plan, outsideFilters, onOpen } = props;
+  const { ref, costs, effects, lore } = improvement;
   const common = improvements.find((other) => other.ref.key === improvement.standsFor?.key);
   const versions = improvements.filter((other) => other.standsFor?.key === ref.key);
+  const goesWith = different(effects.flatMap((line) => line.districts)).filter(player.canHave);
   return (
     <>
       <BuildingHeading
@@ -51,7 +55,20 @@ export function ImprovementInspector(props: ImprovementInspectorProps) {
           </p>
         ))}
       </InspectorSection>
-      <WaysToUnlock building={improvement} faction={player.faction} />
+      <WaysToUnlock building={improvement} faction={player.faction} plan={plan} />
+      {goesWith.length > 0 && (
+        <InspectorSection title="Goes with">
+          <InspectorList>
+            {goesWith.map((district) => (
+              <li key={district.key}>
+                <button className={styles.link} onClick={() => onOpen(district)}>
+                  {district.name}
+                </button>
+              </li>
+            ))}
+          </InspectorList>
+        </InspectorSection>
+      )}
       <Lore text={lore} />
     </>
   );
