@@ -8,11 +8,13 @@ import ewshop.core.OldAddress;
 import ewshop.core.OldThings;
 import ewshop.core.Ref;
 import ewshop.core.faction.MinorFaction;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -22,10 +24,14 @@ import org.springframework.web.util.UriComponentsBuilder;
 class Addresses {
     static final String ENCYCLOPEDIA = "/encyclopedia";
 
+    /** The old site had a District once for each faction that builds it. */
+    private static final Pattern FACTION_OF_A_DISTRICT = Pattern.compile("^[A-Za-z]+_(?=District_)");
+
     private static final String WHAT_A_FACTION_GIVES = "/factions/{key}#gets";
 
     private final OldThings things;
     private final Map<String, OldAddress> old;
+    private final Map<String, String> addressesOfOldKeys = new HashMap<>();
     /** What stands behind {@code /encyclopedia/}, by the key of the thing. */
     private final Map<String, String> kept = new HashMap<>();
     /** The key of his minor faction, by the two that an Elder has: one as a councilor and one as a hero. */
@@ -42,6 +48,7 @@ class Addresses {
         game.minorFactions().forEach(faction -> addItsElder(faction, game.oldHeroes()));
 
         List<String> addresses = old.keySet().stream().sorted(naturalOrder()).toList();
+        addresses.forEach(address -> addressesOfOldKeys.putIfAbsent(old.get(address).key(), address));
         addresses.forEach(address -> things.itself(old.get(address).key()).ifPresent(thing -> kept.putIfAbsent(thing.key(), address)));
         // What has the name and no old address of its own needs no new one either.
         addresses.forEach(address -> thingAt(address).filter(thing -> Listing.of(thing.kind()).equals(Listing.of(listIn(address))))
@@ -58,6 +65,22 @@ class Addresses {
     /** The thing of today for what an old link has: its key, or for a faction also a name. */
     Optional<Ref> find(String keyOrFaction) {
         return things.find(keyOrFaction).or(() -> things.faction(keyOrFaction));
+    }
+
+    /** Where the old encyclopedia had a key: what stands behind {@code /encyclopedia/}. */
+    Optional<String> ofOldKey(String key) {
+        return Optional.ofNullable(addressesOfOldKeys.get(key));
+    }
+
+    /**
+     * The only thing of today with this name, of whatever kind. A District of one faction can be one of the common ones today.
+     *
+     * @param name   as the old site had it
+     * @param oldKey that nothing has any more
+     */
+    Optional<Ref> named(String name, String oldKey) {
+        return things.named(OldThings.inAddress(name), EnumSet.allOf(Kind.class), oldKey)
+                .or(() -> things.find(FACTION_OF_A_DISTRICT.matcher(oldKey).replaceFirst("")));
     }
 
     /** Where it opens on the site itself. Empty when that is the Codex. */

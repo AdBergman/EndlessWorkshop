@@ -2,11 +2,11 @@ package ewshop.core.search;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ewshop.core.EffectLine;
-import ewshop.core.Gift;
 import ewshop.core.Building;
 import ewshop.core.District;
 import ewshop.core.District.Level;
+import ewshop.core.EffectLine;
+import ewshop.core.Gift;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
