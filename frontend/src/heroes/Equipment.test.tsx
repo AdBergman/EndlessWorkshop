@@ -12,6 +12,9 @@ import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
 import { knownItems, usualStart } from "./itemList";
 
+// The page loads them once its list stands.
+beforeAll(() => Promise.all([import("./HeroDetails"), import("./ItemDetails")]));
+
 /** Undefined: the server does not answer. */
 let equipment: EquipmentAnswer | undefined;
 beforeEach(() => {

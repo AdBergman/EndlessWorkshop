@@ -11,7 +11,7 @@ import columnStyles from "./columns.module.css";
 import { placeIcon } from "./heroIcons";
 import { isOnlyForOthers, onlyFrom, type KnownItem } from "./itemList";
 import { whereInWords } from "./itemPlaces";
-import { bonusesOf, rarityColors, rarityOf, typeOf, type Bonus } from "./itemWords";
+import { bonusesOf, colorOf, rarityOf, typeOf, type Bonus } from "./itemWords";
 import { WhatItDoes } from "./WhatItDoes";
 import styles from "./WhatItDoes.module.css";
 
@@ -62,7 +62,7 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       cell: (item) => (
         <RowName
           name={item.ref.name}
-          icon={{ src: placeIcon(item.type), color: rarityColors[item.rarity] }}
+          icon={{ src: placeIcon(item.type), color: colorOf(item.rarity) }}
           note={saidOf(item) ? rarityOf(item) : `${rarityOf(item)} ${typeOf(item).toLowerCase()}`}
           onOpen={() => onOpen(item.ref)}
         />

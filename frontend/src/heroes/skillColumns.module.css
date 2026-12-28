@@ -19,3 +19,20 @@
 tr[aria-current] .name {
   color: var(--orange);
 }
+
+/* When a skill is used has a column of its own only where there is room. Else it stands above what the skill does. */
+.folded {
+  display: none;
+}
+
+@container list (max-width: 769px) {
+  .folded {
+    display: block;
+  }
+}
+
+@media (max-width: 850px) {
+  .folded {
+    display: block;
+  }
+}

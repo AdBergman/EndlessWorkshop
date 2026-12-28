@@ -39,6 +39,7 @@ export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<Learne
       place: "text",
       cell: (skill) => (
         <>
+          <Used className={styles.folded} {...skill} />
           <LinesInRow effects={skill.effects} never={skill.never} />
           <LeadsTo skill={skill} all={all} onJump={onJump} />
         </>
@@ -48,8 +49,9 @@ export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<Learne
       id: "used",
       title: "Used",
       wraps: 150,
-      place: "text",
-      cell: ({ active }) => active && <small>Active, {activeInWords(active)}</small>,
+      // There, and on a phone, it stands above what the skill does: the class "folded".
+      leavesBelow: 770,
+      cell: (skill) => <Used {...skill} />,
     },
     {
       id: "learners",
@@ -61,3 +63,6 @@ export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<Learne
     },
   ];
 }
+
+const Used = ({ active, className }: LearnedSkill & { className?: string }) =>
+  active && <small className={className}>Active, {activeInWords(active)}</small>;

@@ -11,12 +11,12 @@ import { Explained, Notes } from "@/parts/HowItWorks";
 import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import { TakeAlong } from "@/parts/TakeAlong";
+import { useLater } from "@/parts/useLater";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
 import { useShowsKeys } from "@/parts/useShowsKeys";
 import { heroColumns } from "./columns";
 import { EveryClass } from "./EveryClass";
-import { HeroDetails } from "./HeroDetails";
 import styles from "./HeroDetails.module.css";
 import { HeroFilters } from "./HeroFilters";
 import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
@@ -24,6 +24,9 @@ import { HowHeroesWork } from "./HowHeroesWork";
 import { NotListed } from "./NotListed";
 import { PanelLinks } from "./PanelLinks";
 import { heroRows } from "./taken";
+
+// What an open row says: most readers look at the list first.
+const loadDetails = () => import("./HeroDetails");
 
 interface HeroesProps {
   answer: HeroesAnswer;
@@ -39,6 +42,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const helps = helpsFrom(params);
   const opened = useOpened(isThere ? heroes : undefined);
   const { shown, gone } = opened;
+  const Details = useLater(loadDetails, isThere)?.HeroDetails;
   const onPhone = useMedia(phone);
   const [hasKeys] = useShowsKeys();
 
@@ -83,12 +87,14 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
         onSort={(sort) => adjust({ sort })}
         openKey={shown?.ref.key}
         opened={
-          <Opened kind="Hero" opened={opened} inPlaces={3} className={styles.details}>
-            <PanelLinks>
-              {shown && <HeroDetails hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
-              {gone && <WithoutRow key={gone} thing={gone} more={NotListed} />}
-            </PanelLinks>
-          </Opened>
+          Details && (
+            <Opened kind="Hero" opened={opened} inPlaces={3} className={styles.details}>
+              <PanelLinks>
+                {shown && <Details hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
+                {gone && <WithoutRow key={gone} thing={gone} more={NotListed} />}
+              </PanelLinks>
+            </Opened>
+          )
         }
         empty={isThere ? <Nobody heroes={heroes} tabs={tabs} /> : "Loading heroes"}
       />

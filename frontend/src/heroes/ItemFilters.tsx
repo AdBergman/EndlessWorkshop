@@ -15,7 +15,7 @@ import { iconWith } from "./HeroFilters";
 import { placeIcon } from "./heroIcons";
 import { majorFactions } from "./heroList";
 import { noItemFilters, type KnownItem } from "./itemList";
-import { itemTypes, rarities, rarityColors, rarityOf, severalOf } from "./itemWords";
+import { colorOf, itemTypes, rarities, rarityOf, severalOf } from "./itemWords";
 import { counted, plural } from "./words";
 
 interface ItemFiltersProps {
@@ -54,7 +54,7 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
     filter(
       "rarity",
       "Rarity",
-      rarities.map((rarity) => ({ value: rarity, name: rarityOf({ rarity }), icon: <Icon src={gear} color={rarityColors[rarity]} /> })),
+      rarities.map((rarity) => ({ value: rarity, name: rarityOf({ rarity }), icon: <Icon src={gear} color={colorOf(rarity)} /> })),
     ),
     filter("faction", "Faction", majorFactions(heroes).map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
       note: "What only others can get stands last",

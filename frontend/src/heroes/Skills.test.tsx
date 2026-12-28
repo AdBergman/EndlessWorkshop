@@ -9,6 +9,9 @@ import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
 
+// The page loads them once its list stands.
+beforeAll(() => Promise.all([import("./HeroDetails"), import("./ItemDetails")]));
+
 beforeEach(() => {
   forgetAll();
   localStorage.clear();

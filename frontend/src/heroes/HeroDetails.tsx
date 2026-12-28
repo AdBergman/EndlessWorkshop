@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { abilityIcon } from "@/game/abilityIcons";
@@ -16,7 +16,8 @@ import type { Source } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
-import { Drawing, Facts, ForModders } from "@/parts/Opened";
+import { Drawing, Facts, ForModders, NameAlone } from "@/parts/Opened";
+import { StandsAlone } from "@/parts/standsAlone";
 import styles from "./HeroDetails.module.css";
 import { markOf, skillIcon } from "./heroIcons";
 import { isOnHaven, type KnownHero } from "./heroList";
@@ -39,21 +40,8 @@ export function HeroDetails({ hero, heroes, answer, outsideFilters }: HeroDetail
   const abilities = hero.abilities.flatMap(({ key }) => answer.abilities.find((one) => one.ref.key === key) ?? []);
   return (
     <WithStatusWords lines={abilities.flatMap(({ effects }) => effects)}>
-      <div>
-        {outsideFilters && (
-          <div className={styles.outside}>
-            <h2>{ref.name}</h2>
-            <p>
-              {hero.heroClass}, {hero.unitClass.name}
-              {hero.faction && (
-                <>
-                  , <Emblem faction={hero.faction} /> <ThingLink thing={hero.faction} />
-                </>
-              )}
-            </p>
-            <small>Outside the current filters</small>
-          </div>
-        )}
+      <NameAlone name={ref.name} isOutside={outsideFilters} />
+      <div className={styles.look}>
         <Drawing src={markOf(ref.key) ?? heroClassIcon(hero.heroClass) ?? ""} />
         <HeroNumbers hero={hero} heroes={heroes} attributes={answer.attributes} traits={answer.traits} />
         {lore && (
@@ -151,9 +139,13 @@ function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer
 function HeroFacts({ hero, hirePrices, rules }: { hero: KnownHero } & Pick<HeroesAnswer, "hirePrices" | "rules">) {
   const { addressWith } = useAddress();
   const bonuses = useExtra<UnitsAnswer>("/units")?.fight.classBonuses;
+  const isAlone = use(StandsAlone);
   const unitClass = classOfUnits(hero);
   const againstAll = bonuses?.filter(({ against }) => against.length === 0).map(({ percent, by }) => ({ percent, classes: by }));
   const facts: [string, ReactNode][] = [
+    // Else they stand in the row above.
+    ["Class", isAlone && `${hero.heroClass}, ${hero.unitClass.name}`],
+    ["Faction", isAlone && hero.faction && <><Emblem faction={hero.faction} /> <ThingLink thing={hero.faction} /></>],
     [
       "How to get",
       // Without the faction of the hero: a quest of its faction is not for the others, and that has to be said.

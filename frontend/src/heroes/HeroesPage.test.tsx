@@ -9,6 +9,9 @@ import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
 
+// The page loads them once its list stands.
+beforeAll(() => Promise.all([import("./HeroDetails"), import("./ItemDetails")]));
+
 /** What the server says of a thing by its key, or how it fails. It knows no other keys. */
 let previews: Record<string, Preview | number>;
 beforeEach(() => {
@@ -327,7 +330,10 @@ describe("the details of a hero", () => {
 
   it("says of its traits only what is true for them", async () => {
     await openAt("/heroes?open=Hero_Ember&class=Fisher");
+    // No row above says whose hero it is.
+    expect(details().getByRole("heading", { name: "Ember" })).toBeInTheDocument();
     expect(details().getByText("Outside the current filters")).toBeInTheDocument();
+    expect([fact("Class"), fact("Faction")]).toEqual(["Lamplighter, Torchbearer", "Lantern Guild"]);
     expect(brings("Drowsy")).toBe("Drowsy Trait+1 WarmthThis Hero is Drowsy and cannot have a Pillow.");
     expect(brings("Warm Home")).toBe("Warm Home Trait+2 Copper per Hero Level on HavenA Hero needs level 7 to build a Haven.");
     expect(details().getByText("They count what Drowsy gives.")).toBeInTheDocument();

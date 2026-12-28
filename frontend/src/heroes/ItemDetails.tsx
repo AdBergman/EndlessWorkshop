@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { activeInWords } from "@/game/activeWords";
@@ -7,11 +7,12 @@ import { EffectLines, GameText } from "@/game/GameText";
 import type { Hero, HeroAttribute } from "@/game/heroTypes";
 import type { Ref } from "@/game/types";
 import { WithStatusWords } from "@/game/WithStatusWords";
-import { Drawing, Facts, ForModders } from "@/parts/Opened";
+import { Drawing, Facts, ForModders, NameAlone } from "@/parts/Opened";
+import { StandsAlone } from "@/parts/standsAlone";
 import styles from "./HeroDetails.module.css";
 import { itemAbilityIcon, placeIcon } from "./heroIcons";
 import { usualStart, type KnownItem } from "./itemList";
-import { bonusesOf, rarityColors, rarityOf, typeOf } from "./itemWords";
+import { bonusesOf, colorOf, rarityOf, typeOf } from "./itemWords";
 import { Signed, SignedList } from "./Signed";
 import { growsInWords } from "./WhatItDoes";
 import { WhereFrom } from "./WhereFrom";
@@ -33,11 +34,13 @@ interface ItemDetailsProps {
 /** What an item is, under its row: the full words of what it does, and where it can come from. */
 export function ItemDetails({ item, raw, items, heroes, attributes, loot, faction, outsideFilters }: ItemDetailsProps) {
   const { ref, heroClass, does, sale, onePerEmpire, text } = item;
+  const isAlone = use(StandsAlone);
   const numbers = numbersOf(item, attributes);
   const facts: [string, ReactNode][] = [
     // Else they stand in the row above.
-    ["Adds", outsideFilters && numbers],
-    ["Sells for", outsideFilters && priceInWords(sale)],
+    ["Kind", isAlone && `${rarityOf(item)} ${typeOf(item).toLowerCase()}`],
+    ["Adds", isAlone && numbers],
+    ["Sells for", isAlone && priceInWords(sale)],
     ["Where from", <WhereFrom item={item} items={items} loot={loot} faction={faction} />],
     ["Worn by", heroClass ? `${plural(heroClass)} only` : "Every class"],
     ["At the start", heroClass && <UsualStart item={item} usual={usualStart(items, heroes, item)} attributes={attributes} />],
@@ -45,17 +48,9 @@ export function ItemDetails({ item, raw, items, heroes, attributes, loot, factio
   ];
   return (
     <WithStatusWords lines={does.flatMap(({ effects }) => effects)}>
-      <div>
-        {outsideFilters && (
-          <div className={styles.outside}>
-            <h2>{ref.name}</h2>
-            <p>
-              {rarityOf(item)} {typeOf(item).toLowerCase()}
-            </p>
-            <small>Outside the current filters</small>
-          </div>
-        )}
-        <Drawing src={placeIcon(item.type)} color={rarityColors[item.rarity]} />
+      <NameAlone name={ref.name} isOutside={outsideFilters} />
+      <div className={styles.look}>
+        <Drawing src={placeIcon(item.type)} color={colorOf(item.rarity)} />
         {text && (
           <p className={styles.lore}>
             <GameText text={text} />

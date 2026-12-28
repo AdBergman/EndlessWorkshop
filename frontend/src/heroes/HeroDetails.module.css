@@ -9,8 +9,11 @@
   }
 }
 
-.outside {
-  margin-bottom: 14px;
+/* On a phone the row above has the icon, and the numbers and words need the room. */
+@container list (max-width: 640px) {
+  .look > :first-child {
+    display: none;
+  }
 }
 
 .lore {

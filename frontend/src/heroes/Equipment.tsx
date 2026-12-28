@@ -13,12 +13,12 @@ import { Explained, Notes } from "@/parts/HowItWorks";
 import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import { TakeAlong } from "@/parts/TakeAlong";
+import { useLater } from "@/parts/useLater";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
 import { useShowsKeys } from "@/parts/useShowsKeys";
 import { HowEquipmentWorks } from "./HowEquipmentWorks";
 import { itemColumns } from "./itemColumns";
-import { ItemDetails } from "./ItemDetails";
 import { ItemFilters } from "./ItemFilters";
 import { findItems, groupsOfItems, itemsFor, itemsInPageOrder, noItemFilters, sharedBy, usualStart } from "./itemList";
 import type { ItemGroup, KnownItem } from "./itemList";
@@ -29,6 +29,9 @@ import { itemRows } from "./taken";
 import { plural } from "./words";
 
 const nothingYet: EquipmentAnswer = { items: [], abilities: [], loot: [], rules: { wearing: [], selling: [] } };
+
+// What an open row says: most readers look at the list first.
+const loadDetails = () => import("./ItemDetails");
 
 interface EquipmentProps {
   answer: HeroesAnswer;
@@ -51,6 +54,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
 
   const opened = useOpened(isReady ? items : undefined);
   const { shown, gone } = opened;
+  const Details = useLater(loadDetails, isReady)?.ItemDetails;
 
   const question = params.get("q") ?? "";
   const isHidden = findWith(new URLSearchParams({ q: question })).length > 0;
@@ -135,23 +139,25 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
         onSort={(sort) => adjust({ sort })}
         openKey={shown?.ref.key}
         opened={
-          <Opened kind="Item" opened={opened} inPlaces={3}>
-            <PanelLinks>
-              {shown && (
-                <ItemDetails
-                  item={shown}
-                  raw={raw.find(({ ref }) => ref.key === shown.ref.key) ?? shown}
-                  items={items}
-                  heroes={heroes}
-                  attributes={attributes}
-                  loot={loot}
-                  faction={faction}
-                  outsideFilters={!result.found.includes(shown)}
-                />
-              )}
-              {gone && <WithoutRow key={gone} thing={gone} more={NotListed} />}
-            </PanelLinks>
-          </Opened>
+          Details && (
+            <Opened kind="Item" opened={opened} inPlaces={3}>
+              <PanelLinks>
+                {shown && (
+                  <Details
+                    item={shown}
+                    raw={raw.find(({ ref }) => ref.key === shown.ref.key) ?? shown}
+                    items={items}
+                    heroes={heroes}
+                    attributes={attributes}
+                    loot={loot}
+                    faction={faction}
+                    outsideFilters={!result.found.includes(shown)}
+                  />
+                )}
+                {gone && <WithoutRow key={gone} thing={gone} more={NotListed} />}
+              </PanelLinks>
+            </Opened>
+          )
         }
         empty={isReady ? nothing : "Loading equipment"}
       />
