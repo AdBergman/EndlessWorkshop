@@ -19,7 +19,7 @@ export interface Column<Row> {
   leavesBelow?: number;
   /**
    * Where it stands on a phone. There a row is no line of columns but a small block: the first column and those at the
-   * "top", under them the "values" side by side, under them the "text". Without a place it is left out.
+   * "top", under them the "values" side by side, under them the "text", whose title is only heard. Without a place it is left out.
    */
   place?: "top" | "value" | "text";
   /** How much of the line of values it takes, against the others. */

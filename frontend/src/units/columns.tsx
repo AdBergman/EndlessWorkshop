@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FactionDot } from "@/game/FactionDot";
 import { unitClassIcon } from "@/game/icons";
-import { sourceInWords, sourcesOf } from "@/game/sources";
+import { isUnlock, sourceInWords, sourcesOf } from "@/game/sources";
 import type { Ability, Ref } from "@/game/types";
 import type { Combat, Unit } from "@/game/unitTypes";
 import { NameCell, type Column } from "@/parts/DataTable";
@@ -9,6 +9,7 @@ import { eraOf, type PathUnit } from "./paths";
 import { abilitiesOf } from "./unitList";
 import { AbilityNames, Critical, Price, ShortEra } from "./values";
 import { damage } from "./words";
+import styles from "./columns.module.css";
 
 export type RosterTab = "combat" | "recruitment" | "abilities";
 
@@ -117,6 +118,7 @@ const recruitment = (chosenEra: number | undefined): Column<PathUnit>[] => [
       if (!first) return null;
       return (
         <>
+          {isUnlock(first) && <span className={styles.onPhone}>Unlocked by </span>}
           {sourceInWords(first)} {others.length > 0 && <span className="muted">+{others.length}</span>}
         </>
       );

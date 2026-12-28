@@ -449,6 +449,11 @@ describe("the units page", () => {
     expect(rowOf("Drifter")).toContain("Minor faction +2");
   });
 
+  it("says in the row what unlocks a unit, for a phone without the title of the column", async () => {
+    await openAt("/units?view=recruitment&q=beacon");
+    expect(rowOf("Beacon").find((words) => words?.includes("Ground Lens"))).toMatch(/^Unlocked by Ground Lens/);
+  });
+
   it("says what is not known, and never 0", async () => {
     await openAt("/units?open=Unit_Lighthouse");
     // Health, damage, defense, move and critical chance.
