@@ -245,7 +245,10 @@ jobs:
               expect_http_header_contains "/tech" "200" "Cache-Control" "no-cache" "Tech shell cache policy" &&
               expect_http_header_contains "/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01/Branch_Pious/step-2?mode=strategy" "200" "Cache-Control" "no-cache" "Nested Quest shell cache policy" &&
               expect_http_status "/codex/Ability_Blossom" "404" "Non-public Codex path" &&
-              expect_http_status "/encyclopedia/tech/not-a-real-smoke-page" "404" "Missing generated SEO page" &&
+              expect_http_status "/sitemap.xml" "200" "Sitemap" &&
+              expect_http_status "/encyclopedia/units/archer" "200" "Encyclopedia page" &&
+              expect_http_status "/encyclopedia/factions/last-lords" "301" "Encyclopedia address that leads on" &&
+              expect_http_status "/encyclopedia/tech/not-a-real-smoke-page" "404" "Missing encyclopedia page" &&
               expect_http_status "/api/saved-tech-builds" "404" "Stale saved-build API path" "POST" '{"name":"Stale smoke","selectedFaction":"Tahuk","techIds":["stoneworking"]}' &&
               expect_http_not_200 "/v3/api-docs" "OpenAPI docs" &&
               expect_http_not_200 "/swagger-ui.html" "Swagger UI"

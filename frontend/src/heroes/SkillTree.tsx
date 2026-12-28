@@ -1,11 +1,13 @@
+import { activeInWords } from "@/game/activeWords";
 import { EffectLines } from "@/game/GameText";
 import type { Ref } from "@/game/types";
+import { WithStatusWords } from "@/game/WithStatusWords";
 import { walkNames } from "@/parts/walkNames";
 import { bringIntoView } from "./bringIntoView";
 import { LeadsTo } from "./LeadsTo";
 import { levelsOf, placeOfLevel, type LearnedSkill } from "./skillList";
 import styles from "./SkillTree.module.css";
-import { activeInWords, levelInWords } from "./words";
+import { levelInWords } from "./words";
 
 interface SkillTreeProps {
   /** What passes the search, of one class of one faction. */
@@ -44,7 +46,9 @@ export function SkillTree({ skills, all, openKey, onJump }: SkillTreeProps) {
                       <span className={styles.active}>Active</span> {activeInWords(skill.active)}
                     </p>
                   )}
-                  <EffectLines effects={skill.effects} never={skill.never} />
+                  <WithStatusWords lines={skill.effects}>
+                    <EffectLines effects={skill.effects} never={skill.never} />
+                  </WithStatusWords>
                   <LeadsTo skill={skill} all={all} onJump={onJump} />
                 </article>
               ))}

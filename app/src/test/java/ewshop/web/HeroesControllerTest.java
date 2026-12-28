@@ -71,6 +71,13 @@ class HeroesControllerTest {
         assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].effects[*].change.of[*]")).isEmpty();
     }
 
+    /** Its tooltip only has the first of them. */
+    @Test
+    void aTraitSaysWhatTheHeroCannotHave() {
+        assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].effects[1].text[*].text"))
+                .containsExactly("This Hero is ", "Drowsy", " and cannot have a Pillow.");
+    }
+
     @Test
     void whatACouncilorGivesStandsAsNumbersToo() {
         assertThat(all("$.councilorEffects[*].yields[*].of")).containsExactly("dust");

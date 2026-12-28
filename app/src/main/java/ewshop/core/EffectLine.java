@@ -57,6 +57,11 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         this(text, under, really, false, Optional.empty());
     }
 
+    /** Without the heading that it stands under. */
+    public EffectLine onItsOwn() {
+        return new EffectLine(text, false, really, notInTooltip, change);
+    }
+
     /** For lines that were cut off: a heading says nothing without what stood under it. */
     public static List<EffectLine> withoutHeadingAtTheEnd(List<EffectLine> lines) {
         int count = lines.size();
@@ -100,6 +105,11 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
     private EffectLine plain() {
         var words = new Piece(Optional.of(words()), Optional.empty(), Optional.empty(), false, false);
         return new EffectLine(List.of(words), under, really, notInTooltip, Optional.empty());
+    }
+
+    /** The same words, in other pieces. */
+    public EffectLine saying(List<Piece> pieces) {
+        return new EffectLine(pieces, under, really, notInTooltip, change);
     }
 
     public EffectLine notUnder() {

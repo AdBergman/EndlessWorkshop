@@ -2,6 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { statusWords } from "@/game/answers/statusWords";
 import { units as backendAnswer } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import { MyGameContext, useKeptGame } from "@/game/myGame";
@@ -439,9 +440,12 @@ describe("the units page", () => {
     localStorage.setItem("units.compared", JSON.stringify(["Unit_Beacon", "Unit_Drifter", "Unit_Heron", 7, "Seed"]));
     await openAt("/units");
     const bar = within(screen.getByRole("region", { name: "Comparison" }));
-    expect(bar.getByText("4 ticked, the most")).toBeInTheDocument();
+    expect(bar.getByText("4 is the most, so the other boxes are grey")).toBeInTheDocument();
     await click(screen.getByRole("checkbox", { name: /^Compare Heron/ }));
     expect(bar.getByText("3 ticked:")).toBeInTheDocument();
+    await click(screen.getByRole("checkbox", { name: /^Compare Heron/ }));
+    await click(bar.getByRole("button", { name: "Begin anew" }));
+    expect(screen.queryByRole("checkbox", { checked: true })).not.toBeInTheDocument();
   });
 
   it("does not break on what the browser has kept", async () => {
@@ -519,6 +523,64 @@ describe("the units page", () => {
     expect(row("Only this unit").getAllByRole("cell").map(wordsOf)).toEqual(["Kindle+1 Range on everybodySudden Flash", "None"]);
   });
 
+  it("says beside the tabs how a fight works, with the numbers of the game", async () => {
+    await openAt("/units");
+    const how = button("How a fight works");
+    expect(how).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("Defense takes a fixed amount off every hit")).toBeInTheDocument();
+
+    await click(how);
+    const part = (title: string) => wordsOf(screen.getByRole("heading", { name: title }).closest("section")!);
+    expect(part("One hit")).toContain("What is left when Defense is as high as the Damage: Not known.");
+    expect(part("One hit")).toContain("Percents on Damage are added up: +9% and +12% are +21%.");
+    expect(part("Striking back")).toContain("strikes back 2 times in a Battle Round, with 60% of its Damage.");
+    expect(part("Class against class, +9% Damage")).toContain("Torchbearer against TorchbearerTorchbearer against Heroes");
+    expect(part("Where a Unit stands")).toContain("4 enemies beside it: −20% Defense, and the same again for each further one");
+    expect(part("Where a Unit stands")).toContain("Wounded: −20% Damage at 40% of its Health, down to −40%");
+    expect(part("Before the fight")).toContain("the game itself calls it Cosy Evening or Long Night.");
+    expect(part("How it ends")).toContain("At most seven Battle Rounds, says the game.");
+    expect(part("Against the computer")).toContain("As an Owl: +5% Health and +4% Damage, then +6.5% Health and +2% Damage each time");
+    expect(part("Against the computer")).toContain("On Dozing your Units are the stronger ones.");
+  });
+
+  it("leaves out what is not known of a fight, and asks nobody to believe a number", async () => {
+    const { strikingBack: _, ...known } = answer.fight;
+    const fight = { ...known, strikingBack: null, classBonuses: [], higherDamage: null, forestDefense: null, guardShield: null, computer: [] };
+    answers.mockImplementation(() => Response.json({ ...answer, fight }));
+    await openAt("/units");
+    await click(button("How a fight works"));
+    expect(screen.getByText(/strikes back/)).toHaveTextContent("strikes back. How often, and with how much of its Damage: Not known.");
+    expect(screen.queryByText(/null|undefined|In a forest|added up:|Shield|Higher than|Against the computer|Class against/)).not.toBeInTheDocument();
+  });
+
+  it("says in the comparison how a fight works, under the numbers", async () => {
+    await openAt("/units?compare=Unit_Spark,Unit_Beacon");
+    await click(compared().getByRole("button", { name: "How a fight works" }));
+    expect(compared().getByRole("heading", { name: "Striking back" })).toBeInTheDocument();
+  });
+
+  it("says behind the name of a status what it does, once in a panel and for each unit that is compared, but not in a row", async () => {
+    const dazzled = ref("status", "Dazzled", "Status_Dazzled");
+    const shaded = ref("status", "Shaded");
+    const dazzles = { text: [{ text: "Makes " }, { text: "Dazzled", link: dazzled }, { text: ", then " }, { text: "Shaded", link: shaded }] };
+    const [blink, wink] = ["Blink", "Wink"].map((name) => ({ ref: ref("ability", name), effects: [dazzles, structuredClone(dazzles)] }));
+    const lamps = ["Lamp", "Torch"].map((name, index) => ({ ...grown(name, growers), abilities: [[blink, wink][index].ref] }));
+    const [lamp] = lamps;
+    lamp.abilities = [blink.ref, wink.ref];
+    answers.mockImplementation((path) =>
+      Response.json(path.endsWith("/statuses") ? statusWords : { ...answer, units: lamps, abilities: [blink, wink] }),
+    );
+    await openAt("/units?view=abilities&open=Lamp");
+    expect(inspector().getAllByText(/^Makes/).map(wordsOf)[0]).toBe("Makes Dazzled (+30% Critical, −20% Flames), then Shaded");
+    expect(inspector().getAllByText(/\(\+30% Critical/)).toHaveLength(1);
+    expect(rowOf("Lamp").join()).not.toContain("(");
+
+    await click(screen.getByRole("checkbox", { name: /^Compare Lamp/ }));
+    await click(screen.getByRole("checkbox", { name: /^Compare Torch/ }));
+    await click(button("Compare (2)"));
+    expect(compared().queryByText(/\(\+30% Critical/)).toBeInTheDocument();
+  });
+
   it("does not say that only one unit has what two of three have", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon,Unit_Heron");
     expect(compared().getByRole("rowheader", { name: "Not shared by all" })).toBeInTheDocument();
@@ -561,6 +623,8 @@ describe("the units page", () => {
       await click(screen.getByRole("checkbox", { name: new RegExp(`^Compare ${name}`) }));
     }
     expect(screen.getByRole("checkbox", { name: "Compare Fern Growers" })).toBeDisabled();
+    expect(screen.getByText("4 is the most, so the other boxes are grey.")).toBeInTheDocument();
+    expect(button("Begin anew")).toBeInTheDocument();
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Pruners"));
     await click(button("Remove Heron from comparison"));
     await click(button("Compare (3)"));

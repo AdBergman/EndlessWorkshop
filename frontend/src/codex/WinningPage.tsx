@@ -1,7 +1,9 @@
 import { Navigate } from "react-router-dom";
+import { entryAddress } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { PlaceLink } from "@/app/PlaceLink";
 import { useAddress } from "@/app/useAddress";
+import { PlaceName } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
@@ -10,6 +12,7 @@ import type { WinningAnswer } from "@/game/winningTypes";
 import art from "@/parts/art/codex.webp";
 import smallArt from "@/parts/art/codex-small.webp";
 import { Banner } from "@/parts/Banner";
+import { CodexTabs } from "./CodexTabs";
 import { Deeds } from "./Deeds";
 import { Difficulties } from "./Difficulties";
 import { OtherWays } from "./OtherWays";
@@ -18,7 +21,7 @@ import { Speeds } from "./Speeds";
 import { capital, inWords } from "./winning";
 import styles from "./WinningPage.module.css";
 
-/** Every way to win, and what is chosen before a game. The first part of the new Codex; the others still open in the old one. */
+/** Every way to win, and what is chosen before a game. */
 export default function WinningPage() {
   return (
     <main className="page">
@@ -28,8 +31,11 @@ export default function WinningPage() {
         path="/codex?view=winning"
       />
       <Banner subject="Codex" title="Winning" art={art} smallArt={smallArt} />
+      <CodexTabs current="Winning" />
       <Answer of="ways to win">
-        <EveryWay />
+        <PlaceName value="Winning">
+          <EveryWay />
+        </PlaceName>
       </Answer>
     </main>
   );
@@ -45,7 +51,7 @@ function EveryWay() {
   const conditions = [...paths.flatMap((path) => path.conditions.map(({ ref }) => ref.key)), ...otherWays.map(({ key }) => key)];
   const asked = /^#condition-(.+)/.exec(place)?.[1];
   // The game has more conditions than the standard one uses. Those have an entry, which says so.
-  if (asked && !conditions.includes(asked)) return <Navigate to={`/codex?entry=${asked}`} replace />;
+  if (asked && !conditions.includes(asked)) return <Navigate to={entryAddress({ key: decodeURIComponent(asked) })} replace />;
 
   const parts = [
     { id: "paths", name: `${capital(inWords(paths.length))} paths` },

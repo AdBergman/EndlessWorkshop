@@ -35,7 +35,10 @@ beforeEach(() => {
   };
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 function Page() {
   return (
@@ -415,5 +418,41 @@ describe("how many technologies I have", () => {
     localStorage.setItem("myGame", `{"technologies":${number}}`);
     await openAt(research);
     expect(amount()).toHaveValue(null);
+  });
+});
+
+describe("my Era", () => {
+  it("is not waited for once it is there", async () => {
+    localStorage.setItem("myGame", '{"era":2}');
+    keep(lantern, "Soap");
+    await openAt(research);
+    expect(screen.getByRole("link", { name: "In this plan: 1 technology" })).toBeInTheDocument();
+    await click(button("Add Candle to the plan"));
+    expect(screen.getByRole("link", { name: "In this plan: 1 more until Era 3" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["a phone, where the filters stand far above it", true, "#era-2"],
+    ["a wide window, where the filters stay in view", false, ""],
+  ])("comes after a filter on %s", async (_, matches, place) => {
+    localStorage.setItem("myGame", '{"era":2}');
+    vi.stubGlobal("matchMedia", () => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    // The reader is above the whole list.
+    vi.spyOn(HTMLTableSectionElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 500));
+    const router = await openAt("/tech");
+    await click(button("Dust"));
+    expect(router.state.location.hash).toBe(place);
+    // Whoever takes it away stays at the filters.
+    await click(button("Dust"));
+    expect(router.state.location.hash).toBe("");
+  });
+
+  it("does not take a reader away from the search field", async () => {
+    localStorage.setItem("myGame", '{"era":2}');
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    vi.spyOn(HTMLTableSectionElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 500));
+    const router = await openAt("/tech");
+    await act(async () => userEvent.type(screen.getByLabelText(/^Search technologies/), "rope"));
+    expect(router.state.location.search + router.state.location.hash).toBe("?q=rope");
   });
 });

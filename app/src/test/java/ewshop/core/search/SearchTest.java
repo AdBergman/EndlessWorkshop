@@ -253,6 +253,15 @@ class SearchTest {
     }
 
     @Test
+    void aHeadingAndItsLineAreOneTextAlsoWhenTheGamePrintsThemAsEqualLines() {
+        things.add(new Thing(new Ref(Kind.TRAIT, "Trait_Glow", "Glow"), true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), List.of(
+                line("When it burns:", false), line("+3 Flames", false), line("+2 Copper", false)), List.of()));
+
+        assertThat(found("glow")).containsExactly("Glow: When it burns: +3 Flames");
+        assertThat(found("copper")).containsExactly("Glow: When it burns: +2 Copper");
+    }
+
+    @Test
     void aHeadingAloneIsNoLine() {
         List<EffectLine> effects = List.of(line("When it burns: ", false));
         things.add(new Thing(new Ref(Kind.STATUS, "Glow", "Glow"), true, Optional.empty(), Optional.empty(),

@@ -1,6 +1,10 @@
 # SEO Backend Architecture
 
-Status: active guidance, not enforced tooling.
+Status: the generator described here is still in the repository, but no address of the site asks it any more.
+
+The server writes the pages below `/encyclopedia` and `/sitemap.xml` itself, from the game data and without a folder:
+package `ewshop.encyclopedia`, with `HeadWriter` and `SiteFiles` in `ewshop.platform`. `Encyclopedia` and `Sitemap` are
+asked before `FrontendController` and `SitemapController`. Everything below is about the old generator.
 
 SEO is an app-level generation subsystem. It should not become domain logic and
 should not be used as a style model for the rest of the backend until the large

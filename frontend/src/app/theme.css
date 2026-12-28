@@ -112,6 +112,11 @@ main.page {
   outline-offset: 2px;
 }
 
+/* The words of a search in what it has found: useMarks. */
+::highlight(found) {
+  background: #5c4a1e;
+}
+
 /* Only heard, wherever a page has placed it. A button in it is seen while the keyboard is there. */
 .heard:not(:focus-within) {
   position: absolute !important;

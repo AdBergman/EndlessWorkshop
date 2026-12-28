@@ -197,7 +197,8 @@ function classOf<Row>({ numeric, wraps, place }: Column<Row>, first: boolean, is
 
 const shareOf = <Row,>({ place, share = 1 }: Column<Row>) => (place === "value" ? share : 0);
 
-const styleOf = <Row,>(column: Column<Row>) => ({ minWidth: column.wraps, "--share": shareOf(column) }) as CSSProperties;
+const styleOf = <Row,>(column: Column<Row>) =>
+  ({ "--wraps": column.wraps && `${column.wraps}px`, "--share": shareOf(column) }) as CSSProperties;
 
 interface CellProps {
   /** The first cell names its row, for a reader who hears the table. */

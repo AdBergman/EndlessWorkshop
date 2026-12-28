@@ -14,6 +14,7 @@ import smallArt from "@/parts/art/units-small.webp";
 import { Banner } from "@/parts/Banner";
 import { Chips } from "@/parts/Chips";
 import { DataTable } from "@/parts/DataTable";
+import { Fold } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import { PickedBar } from "@/parts/PickedBar";
 import { sorted, sortingFrom } from "@/parts/sorted";
@@ -24,12 +25,14 @@ import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { unitColumns, type RosterTab } from "./columns";
+import { fixedDefense, HowAFightWorks } from "./HowAFightWorks";
 import { firstEraOf, formsOf, treesOf, withPaths, type PathUnit } from "./paths";
 import { SpecializationTree } from "./SpecializationTree";
 import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
 import { UnitInspector } from "./UnitInspector";
 import { findUnits, fromOldAddress, noFaction, noFilters } from "./unitList";
+import own from "./UnitsPage.module.css";
 
 const mostCompared = 4;
 
@@ -49,7 +52,7 @@ export default function UnitsPage() {
   );
 }
 
-const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [], criticalDamagePercent: null, veterancy: null };
+const nothingYet: Omit<UnitsAnswer, "fight"> = { units: [], classes: [], abilities: [], criticalDamagePercent: null, veterancy: null };
 
 function Units() {
   const answer = useAnswer<UnitsAnswer>("/units");
@@ -66,12 +69,13 @@ function Units() {
   const abilitiesByKey = new Map(abilities.map((ability) => [ability.ref.key, ability]));
   const isKnown = (key: string) => units.some((unit) => unit.ref.key === key);
   const picked = pickedKeys.filter(isKnown);
+  const isFull = picked.length === mostCompared;
 
   const onPick = (unit: Unit) => {
     const { key } = unit.ref;
     const others = (keys: string[]) => keys.filter((other) => other !== key && isKnown(other));
     if (picked.includes(key)) return () => changePicked(others);
-    return picked.length < mostCompared ? () => changePicked((keys) => [...others(keys), key].slice(-mostCompared)) : undefined;
+    return !isFull ? () => changePicked((keys) => [...others(keys), key].slice(-mostCompared)) : undefined;
   };
   const onOpen = (unit: Ref) => panel.open(unit.key);
 
@@ -126,6 +130,10 @@ function Units() {
             current: one === tab,
           }))}
         />
+        <p className={`muted ${own.sentence}`}>{fixedDefense}</p>
+        <Fold title="How a fight works">
+          {answer && <HowAFightWorks fight={answer.fight} criticalDamagePercent={criticalDamagePercent} units={units} />}
+        </Fold>
         {!onPhone && (
           <div className={styles.actions}>
             {!panel.covering && (
@@ -145,6 +153,7 @@ function Units() {
       <UnitFilters units={units} result={answer && result} />
       {!onPhone && (
         <Chosen
+          isFull={isFull}
           units={units.filter((unit) => picked.includes(unit.ref.key))}
           onRemove={(unit) => onPick(unit)?.()}
           onClear={() => changePicked(() => [])}
@@ -210,17 +219,20 @@ function Units() {
       {onPhone && (
         <PickedBar
           count={picked.length}
-          isFull={picked.length === mostCompared}
+          isFull={isFull}
           onCompare={compare}
           onClear={() => changePicked(() => [])}
         />
       )}
-      <UnitComparison
-        units={units}
-        classes={classes}
-        abilities={abilitiesByKey}
-        criticalDamagePercent={criticalDamagePercent}
-      />
+      {answer && (
+        <UnitComparison
+          units={units}
+          classes={classes}
+          abilities={abilitiesByKey}
+          criticalDamagePercent={criticalDamagePercent}
+          fight={answer.fight}
+        />
+      )}
     </div>
   );
 }
@@ -234,12 +246,14 @@ const tabs: { id: RosterTab | "paths"; name: string; short: string }[] = [
 
 interface ChosenProps {
   units: Unit[];
+  /** No more can be ticked. */
+  isFull: boolean;
   onRemove: (unit: Unit) => void;
   onClear: () => void;
 }
 
 /** The units picked for a comparison. They stay when the filters change. */
-function Chosen({ units, onRemove, onClear }: ChosenProps) {
+function Chosen({ units, isFull, onRemove, onClear }: ChosenProps) {
   if (units.length === 0) return null;
   return (
     <Chips
@@ -250,8 +264,9 @@ function Chosen({ units, onRemove, onClear }: ChosenProps) {
         onRemove: () => onRemove(unit),
       }))}
     >
-      <button className="quiet" onClick={() => thenToCount(onClear)}>
-        Clear all
+      <small aria-live="polite">{isFull && `${mostCompared} is the most, so the other boxes are grey.`}</small>
+      <button className={isFull ? undefined : "quiet"} onClick={() => thenToCount(onClear)}>
+        {isFull ? "Begin anew" : "Clear all"}
       </button>
     </Chips>
   );

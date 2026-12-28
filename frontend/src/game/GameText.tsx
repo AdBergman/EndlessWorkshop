@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import { use, type CSSProperties } from "react";
 import { textIcon } from "./icons";
+import { StatusMentions } from "./statusMentions";
 import { ThingLink } from "./ThingLink";
 import type { EffectLine, Piece, Text } from "./types";
 import styles from "./GameText.module.css";
@@ -22,7 +23,8 @@ function PieceOfText({ piece }: { piece: Piece }) {
   const icon = piece.icon && textIcon(piece.icon);
   // The game writes a loss with a hyphen, which many screen readers leave out. And "…" is a word that only a running game
   // knows: with the full stop after it that would be four dots.
-  const text = piece.text?.replace(/(^|\s)-(?=\d)/g, "$1−").replace(/…\.+/g, "…");
+  const text = piece.text && withMinus(piece.text).replace(/…\.+/g, "…");
+  const does = use(StatusMentions).get(piece);
   let words = piece.link ? <ThingLink thing={piece.link}>{text ?? piece.link.name}</ThingLink> : <>{text}</>;
   if (piece.bold) words = <strong>{words}</strong>;
   if (piece.italic) words = <em>{words}</em>;
@@ -32,9 +34,12 @@ function PieceOfText({ piece }: { piece: Piece }) {
         <span className={styles.icon} style={{ "--icon": `url(${icon.src})`, color: icon.color } as CSSProperties} />
       )}
       {words}
+      {does && ` (${withMinus(does)})`}
     </>
   );
 }
+
+const withMinus = (text: string) => text.replace(/(^|\s)-(?=\d)/g, "$1−");
 
 interface EffectLinesProps {
   effects: EffectLine[];

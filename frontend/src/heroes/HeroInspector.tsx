@@ -9,6 +9,7 @@ import { heroClassIcon } from "@/game/icons";
 import { Lore } from "@/game/Lore";
 import { ThingLink } from "@/game/ThingLink";
 import type { Source } from "@/game/types";
+import { WithStatusWords } from "@/game/WithStatusWords";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { isForEachOne, isOnHaven, type KnownHero } from "./heroList";
 import styles from "./HeroInspector.module.css";
@@ -30,7 +31,7 @@ export function HeroInspector({ hero, heroes, answer, outsideFilters }: HeroInsp
   const own = abilities.filter(({ ofClass }) => !ofClass);
   const ofClass = withoutRepeats(abilities.filter((ability) => ability.ofClass).flatMap(({ effects }) => effects));
   return (
-    <>
+    <WithStatusWords lines={[...own.flatMap(({ effects }) => effects), ...ofClass]}>
       <Heading hero={hero} />
       {outsideFilters && <small>Outside the current filters</small>}
       <Numbers hero={hero} heroes={heroes} attributes={answer.attributes} />
@@ -72,7 +73,7 @@ export function HeroInspector({ hero, heroes, answer, outsideFilters }: HeroInsp
         </InspectorSection>
       )}
       <Lore text={hero.lore} />
-    </>
+    </WithStatusWords>
   );
 }
 
@@ -200,8 +201,9 @@ function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer
             ))}
         </p>
       ))}
-      {/* On a phone the page may be scrolled down to this hero. The skills begin at their top. */}
-      <Link className={styles.allSkills} to={skillsAddress(hero)} onClick={() => window.scrollTo(0, 0)}>
+      {/* On a phone the page may be scrolled down to this hero. The skills begin at their top, but only after the step: before it, the
+          browser would keep the top as the place to go back to. */}
+      <Link className={styles.allSkills} to={skillsAddress(hero)} onClick={() => setTimeout(() => window.scrollTo(0, 0))}>
         What these {own.length} skills do
       </Link>
     </InspectorSection>

@@ -2,6 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { statusWords } from "@/game/answers/statusWords";
 import { forgetAll } from "@/game/load";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
@@ -67,6 +68,14 @@ describe("the skills of one class of one faction", () => {
     expect(wordsOf(card("Wide Swing"))).toBe(
       "Wide SwingActive twice in a battle · as far as its own attack · hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
     );
+  });
+
+  it("say behind the name of a status what it does", async () => {
+    const effects = [{ text: [{ text: "Makes " }, { text: "Dazzled", link: { kind: "status", key: "Status_Dazzled", name: "Dazzled" } }] }];
+    const skills = invented.skills.map((skill) => (skill.ref.key === "Skill_Swing" ? { ...skill, effects } : skill));
+    vi.stubGlobal("fetch", async (path: string) => Response.json(path === "/api/game/statuses" ? statusWords : { ...invented, skills }));
+    await openAt(tree);
+    expect(card("Lantern Swing")).toHaveTextContent("Makes Dazzled (+30% Critical, −20% Flames)");
   });
 
   it("lead to each other, also to one that the search hides, and Back leads back", async () => {
@@ -158,6 +167,15 @@ describe("the skills of several classes", () => {
 });
 
 describe("a link", () => {
+  it("from a hero to the skills goes to the top only after the step, or Back would find the list at its top", async () => {
+    const router = await openAt("/heroes?open=Wick");
+    const seen: string[] = [];
+    vi.spyOn(window, "scrollTo").mockImplementation(() => void seen.push(addressOf(router)));
+    await click(screen.getByRole("link", { name: /^What these \d+ skills do$/ }));
+    await vi.waitFor(() => expect(seen).toEqual([`${tree}&hero=Wick`]));
+    vi.restoreAllMocks();
+  });
+
   it.each([
     ["to a skill", "/heroes?open=Skill_Spark", "/heroes?open=Skill_Spark&view=skills&faction=Faction_Lantern&class=Fisher"],
     ["to a skill of several trees", "/heroes?open=Skill_Swing", "/heroes?open=Skill_Swing&view=skills"],

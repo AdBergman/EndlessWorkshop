@@ -1,0 +1,40 @@
+.kinds {
+  line-height: 1.6;
+}
+
+.kinds > div {
+  display: grid;
+  grid-template-columns: var(--kind-width, 176px) minmax(0, 1fr);
+  gap: 0 16px;
+}
+
+.kinds > div + div {
+  margin-top: 6px;
+}
+
+.kinds dt {
+  color: var(--muted);
+}
+
+.kinds .same {
+  grid-column: 1 / -1;
+}
+
+button.more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-size: inherit;
+}
+
+button.more:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 850px) {
+  .kinds > div {
+    grid-template-columns: var(--kind-width, 104px) minmax(0, 1fr);
+    gap: 0 12px;
+  }
+}

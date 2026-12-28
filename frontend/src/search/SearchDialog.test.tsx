@@ -46,6 +46,16 @@ const names = () => screen.queryAllByRole("option").map((row) => row.querySelect
 const chosen = () => screen.getByRole("combobox").getAttribute("aria-activedescendant");
 
 describe("the search over all sections", () => {
+  it("ends with the way to everything that it has found", async () => {
+    const address = openSearch();
+    await type("light");
+    await isAsked("light");
+    await act(async () => owed.get("light")?.(Response.json({ ...backendAnswer, all: 98 } satisfies SearchAnswer)));
+    await userEvent.click(screen.getByRole("link", { name: /^All 98 for “light” in the Codex/ }));
+    expect(address()).toBe("/codex?view=contents&q=light");
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("tells the steps of a story apart", async () => {
     const faction = { kind: "majorFaction", key: "Faction_Reed", name: "Reed Folk" } as const;
     const step = (key: string, place: Partial<QuestPlace>, line: string): Hit => ({
@@ -72,8 +82,8 @@ describe("the search over all sections", () => {
     await answer("immobile", immobile("A", { on: "army" }), immobile("B", { on: "unit", inBattle: true }));
 
     const [onTheMap, inBattle] = screen.getAllByRole("option");
-    expect(onTheMap).toHaveTextContent("ImmobileStatus of an army");
-    expect(inBattle).toHaveTextContent("ImmobileStatus in battle");
+    expect(onTheMap).toHaveTextContent("ImmobileStatus on an Army");
+    expect(inBattle).toHaveTextContent("ImmobileStatus on a Unit, in battle");
   });
 
   it("shows what was found with its kind, its faction and the words that match", async () => {

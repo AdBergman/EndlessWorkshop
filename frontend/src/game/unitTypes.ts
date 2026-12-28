@@ -1,4 +1,5 @@
 import type { Ability, Cost, EffectLine, Ref, Source, Text } from "./types";
+import type { UnitBonus } from "./winningTypes";
 
 /** GET /api/game/units: everything the units page shows. */
 export interface UnitsAnswer {
@@ -15,6 +16,47 @@ export interface UnitsAnswer {
    * damageMin and damageMax, and the first three defense more. The game file does not say how the game rounds the result.
    */
   veterancy: VeterancyLevel[] | null;
+  fight: Fight;
+}
+
+/** The rules of a battle that hold for every unit. Null is not known. Shares are in percent, and below 0 for a loss. */
+export interface Fight {
+  /** So many times in a round of a battle, with so much of its Damage. */
+  strikingBack: { times: number; percent: number } | null;
+  /** More Damage for a hit on another class. A class that is made of two has the bonuses of both. */
+  classBonuses: ClassBonus[];
+  /** Damage for whoever stands higher than its target. */
+  higherDamage: number | null;
+  /** On a District, a resource deposit or a village. */
+  securedDefense: number | null;
+  forestDefense: number | null;
+  /** In a river, but not on a bridge. */
+  riverDefense: number | null;
+  /** So many enemies beside a unit take this Defense away, and each further one again. */
+  surrounded: { from: number; defense: number } | null;
+  /** Damage of a ranged unit with an enemy beside it. */
+  besideEnemy: number | null;
+  /** For a unit that defends itself instead of attacking. */
+  defendingDefense: number | null;
+  /** With so much Health left it loses this Damage, and at the end the most. */
+  wounded: { health: number; damage: number; most: number } | null;
+  /** For every unit of an army that guards and is attacked. */
+  guardShield: number | null;
+  /** What every unit of a defender loses that retreats, of its highest Health. */
+  retreatHealth: number | null;
+  /** The word of the game: "five". */
+  mostRounds: string | null;
+  /** What the game calls a battle before it begins, the best one first. */
+  outlooks: string[];
+  /** The easiest difficulty first. Absent: as usual. */
+  computer: { name: string; yourUnits?: UnitBonus; theirUnits?: UnitBonus }[];
+}
+
+export interface ClassBonus {
+  percent: number;
+  by: Ref[];
+  /** The classes that it counts for. None: it counts for Heroes. */
+  against: Ref[];
 }
 
 export interface VeterancyLevel {
