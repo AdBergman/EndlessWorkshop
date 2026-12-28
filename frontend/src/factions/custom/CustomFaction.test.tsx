@@ -232,6 +232,31 @@ describe("a faction of one's own", () => {
     expect(sum()).toContain("50 of 60 used, 10 left");
   });
 
+  it("has the Units of one faction and the Battle Affinity of another", async () => {
+    answer.battleAffinities[0].points = 20;
+    const router = await openAt(listed);
+    await choose("Units", "Lantern Guild: Lamp Crew, 10");
+    expect(sum()).toContain("Affinity not chosen · Units 10 · Battle Affinity 10");
+    await choose("Battle Affinity", "Lantern Guild: Night Eyes, 20");
+    expect(sum()).toContain("Units 10 · Battle Affinity 20 · Traits 0 — 30 of 60 used");
+    expect(router.state.location.search).toBe("?view=custom&units=Faction_Lantern&battle=Faction_Lantern");
+    expect(within(own().getByRole("combobox", { name: "Battle Affinity" })).queryByRole("option", { name: /Late Prize/ })).not.toBeInTheDocument();
+    await press(inBar("Clear"));
+    expect(router.state.location.search).toBe("?view=custom");
+  });
+
+  it("says which Units cannot go with its affinity, until the player takes them out", async () => {
+    await openAt(`${listed}&units=Faction_Reed&affinity=Faction_Lantern`);
+    expect(own().getByText(/^Bird Crew need the affinity of the Reed Folk/)).toBeInTheDocument();
+    await choose("Affinity", "Reed Folk, 10");
+    expect(own().queryByText(/^Bird Crew/)).not.toBeInTheDocument();
+    await choose("Units", "Lantern Guild: Lamp Crew, 10");
+    const conflict = own().getByText(/^Lamp Crew cannot go with the Reed Folk/);
+    await press(within(conflict).getByRole("button", { name: "Take it out" }));
+    expect(own().getByRole("combobox", { name: "Units" })).toHaveDisplayValue("Choose some");
+    expect(own().getByRole("combobox", { name: "Affinity" })).toHaveDisplayValue("Reed Folk, 10");
+  });
+
   it("can cost too much: that locks nothing", async () => {
     await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Anybody,Trait_Chair`);
     expect(sum()).toContain("65 of 60 used, 5 points too many");
@@ -291,6 +316,15 @@ describe("a faction of one's own", () => {
     expect(own().queryByText(/^Choose one:/)).not.toBeInTheDocument();
   });
 
+  it("has the Units and the Battle Affinity too when it starts as a faction of the game", async () => {
+    const router = await openAt(listed);
+    await choose("Start as", "Lantern Guild");
+    expect(router.state.location.search).toContain("affinity=Faction_Lantern&units=Faction_Lantern&battle=Faction_Lantern");
+    expect(own().getByRole("combobox", { name: "Start as" })).toHaveDisplayValue("Lantern Guild");
+    await choose("Units", "Reed Folk: Bird Crew, 10");
+    expect(own().getByRole("combobox", { name: "Start as" })).toHaveDisplayValue("a faction");
+  });
+
   it("can begin with the traits of a faction of the game, and Back brings the old ones back", async () => {
     trait("Anything Goes").factions = [affinity(1)];
     const router = await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Chair`);
@@ -347,17 +381,20 @@ describe("a faction of one's own", () => {
   });
 
   it("says what a link has that the game has not", async () => {
-    await openAt(`${listed}&affinity=Faction_Gone&take=Trait_Boots,Trait_Gone`);
+    await openAt(`${listed}&affinity=Faction_Gone&units=Faction_Gone&battle=Faction_Gone&take=Trait_Boots,Trait_Gone`);
     expect(own().getByText("The affinity of this link is not in the game any more.")).toBeInTheDocument();
+    expect(own().getByText("The Units of this link are not in the game any more.")).toBeInTheDocument();
+    expect(own().getByText("The Battle Affinity of this link is not in the game any more.")).toBeInTheDocument();
     expect(own().getByText("One trait of this link is not in the game any more.")).toBeInTheDocument();
     expect(ticked()).toEqual(["Take Heavy Boots"]);
   });
 
   it("stays when a link leads to another row", async () => {
-    const router = await openAt(`${listed}&affinity=Faction_Owl&take=Trait_Boots`);
+    const all = "affinity=Faction_Owl&units=Faction_Lantern&battle=Faction_Lantern&take=Trait_Boots";
+    const router = await openAt(`${listed}&${all}`);
     await press(within(rowOf("Rope at Once")).getByRole("link", { name: "No Lamps" }));
     expect(rowOf("No Lamps")).toHaveAttribute("aria-current", "true");
-    expect(router.state.location.search).toContain("take=Trait_Boots");
+    expect(router.state.location.search).toContain(all);
     expect(ticked()).toEqual(["Take Heavy Boots"]);
   });
 
@@ -374,14 +411,56 @@ describe("a faction of one's own", () => {
     expect(row("Brings")).toBe("Stare, so you cannot buy Borrowed Stare.");
   });
 
+  it("says what a player goes without, where the name alone does not", async () => {
+    const barter = trait("Heavy Boots").trait.ref;
+    const thing = (kind: Ref["kind"], name: string): Ref => ({ kind, key: name, name });
+    const plain = { effects: [], unless: [], instead: [] };
+    answer.affinities[2].closes.push(
+      { ...plain, thing: thing("improvement", "Rope Loft"), unless: [barter] },
+      { ...plain, thing: thing("eraEffect", "Long Evenings"), era: 3, effects: [{ text: [{ text: "+1 Lamp" }] }, { text: [{ text: "+2 Songs" }] }] },
+      { ...plain, thing: thing("treaty", "Cold Porridge"), instead: [{ treaty: thing("treaty", "Loud Bell"), words: "Only if somebody listens." }] },
+    );
+    await openAt(`${listed}&affinity=Faction_Reed`);
+    const closes = within(page().getByRole("region", { name: "Your affinity" })).getByText("Closes", { selector: "dt" }).nextElementSibling!;
+    expect([...closes.children].map(wordsOf)).toEqual([
+      "Buildings 2: Lamp PostRope Loft, unless you take Heavy Boots",
+      "Era effects 1: Long Evenings, Era 3: +1 Lamp, +2 Songs",
+      "Treaties 1: Cold Porridge. That leaves Loud Bell. Only if somebody listens.",
+    ]);
+  });
+
   it("says what its affinity promises and only a trait does", async () => {
     const boots = trait("Heavy Boots").trait.ref;
     answer.affinities[2].remark = [{ text: "The free shoes come from " }, { text: boots.name, link: boots }, { text: "." }];
     await openAt(`${listed}&affinity=Faction_Reed`);
     const remark = page().getByText(/^The free shoes come from/);
-    expect(remark.closest("p")).toHaveTextContent("The free shoes come from Heavy Boots.");
+    expect(remark.closest("p")).toHaveTextContent("The free shoes come from Heavy Boots. Take them if you want them.");
     await press(within(remark.closest("p")!).getByRole("link", { name: "Heavy Boots" }));
     expect(rowOf("Heavy Boots")).toHaveAttribute("aria-current", "true");
+    await press(box("Heavy Boots"));
+    expect(remark.closest("p")).toHaveTextContent(/shoes come from Heavy Boots\.$/);
+  });
+
+  it("can be sent to a friend, without what else stands in the address", async () => {
+    const copied = vi.fn<(text: Promise<Blob>) => Promise<void>>().mockResolvedValue();
+    vi.stubGlobal("ClipboardItem", class { constructor(readonly data: Record<string, Promise<Blob>>) {} });
+    const write = ([{ data }]: { data: Record<string, Promise<Blob>> }[]) => copied(data["text/plain"]);
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { write } }));
+    const link = "/factions?view=custom&affinity=Faction_Owl&units=Faction_Lantern&battle=Faction_Lantern&take=Trait_Boots";
+    await openAt(`${link}&sort=points&show=mine&open=Trait_Boots`);
+    await press(inBar("Copy link"));
+    expect(await (await copied.mock.lastCall![0]).text()).toBe(window.location.origin + link);
+    const news = () => within(bar()!).getByRole("status");
+    expect(news()).toHaveTextContent("Link copied. Later changes need a new link.");
+    await press(box("Heavy Boots"));
+    expect(news()).toBeEmptyDOMElement();
+
+    copied.mockRejectedValue(new DOMException("Not now", "NotAllowedError"));
+    await press(inBar("Copy link"));
+    expect(news()).toHaveTextContent("Your browser did not copy the link, so here it is.");
+    const field = within(bar()!).getByRole<HTMLInputElement>("textbox", { name: "Link to this faction" });
+    expect(field).toHaveFocus();
+    expect(field.value).toContain("affinity=Faction_Owl");
   });
 
   it("has its sum at the lower edge as soon as something is chosen", async () => {

@@ -8,6 +8,7 @@ import { technologies as backendAnswer } from "@/game/answers/technologies";
 import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import type { Technology } from "@/game/technologyTypes";
+import "./planCsv"; // the page loads it at the press, and no test waits for that
 import TechnologiesPage from "./TechnologiesPage";
 
 const lantern = { key: "Faction_Lantern", name: "Lantern Guild" };

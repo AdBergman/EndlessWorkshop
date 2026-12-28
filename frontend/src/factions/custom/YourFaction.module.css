@@ -35,17 +35,36 @@
 }
 
 /* In the bar with the sum. */
-.mine {
-  margin-left: auto;
+.button {
+  flex: none;
 }
 
-.mine[aria-pressed="true"] {
+.button[aria-pressed="true"] {
   border-color: var(--gold);
   background: #292822;
   color: var(--gold);
 }
 
 @media (max-width: 850px) {
+  .button {
+    padding-inline: 9px;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  .line > span {
+    display: contents;
+  }
+
+  .line select {
+    width: 100%;
+    margin-left: 0;
+  }
+
   .filter {
     padding-block: 10px;
     margin-top: 0;

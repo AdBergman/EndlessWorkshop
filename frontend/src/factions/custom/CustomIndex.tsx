@@ -79,7 +79,7 @@ function Custom({ question, onReset }: { question: string; onReset: () => void }
       <OtherChoices answer={answer} />
       <LinkToRow openKey={openKey} traits={refs.map(({ ref }) => ref)}>
         <YourFaction answer={answer} own={own} />
-        {own.affinity && <ChosenAffinity affinity={own.affinity} answer={answer} />}
+        {own.affinity && <ChosenAffinity affinity={own.affinity} traits={own.traits} answer={answer} />}
         {result.found.length === 0 ? (
           <NothingSays question={question} onReset={onReset} />
         ) : shown.length === 0 ? (

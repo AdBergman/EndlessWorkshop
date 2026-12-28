@@ -12,3 +12,12 @@
   background: #0b131e;
   font-size: 14px;
 }
+
+.withNews {
+  flex-wrap: wrap;
+}
+
+/* The words make room for the buttons, so only the news needs a second line. */
+.withNews > span {
+  flex: 1 1 0;
+}

@@ -11,6 +11,7 @@ import ewshop.core.Cities;
 import ewshop.core.EffectLine;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.Technologies;
 import ewshop.core.Technology;
 import ewshop.core.Things;
 import ewshop.core.faction.CustomFaction;
@@ -107,7 +108,7 @@ final class CustomFactionReader {
      */
     private static final Map<String, String> REMARKS = Map.of("Faction_AlternateNecrophage", """
             In the file the free Unit comes from <a=FactionTrait_AlternateNecrophage_Trait02>Fight or Die</a> and the free Population from \
-            <a=FactionTrait_AlternateNecrophage_Trait03>Sterile</a>. Take them if you want them.""");
+            <a=FactionTrait_AlternateNecrophage_Trait03>Sterile</a>.""");
 
     private static final Pattern SAYS_THAT_IT_CLOSES = Pattern.compile("Unable to build (.+)");
 
@@ -147,29 +148,31 @@ final class CustomFactionReader {
         export.bad().reportIfNone("trait for a custom faction", rows.stream());
     }
 
-    CustomFaction read(Things things, List<Technology> technologies, Cities cities, List<MajorFaction> majorFactions) {
+    CustomFaction read(Things things, Technologies all, Cities cities, List<MajorFaction> majorFactions) {
+        List<Technology> technologies = all.technologies();
         List<Integer> points = export.sql(POINTS).query(Integer.class).list();
         export.bad().reportIfNone("number of points for a custom faction", points.stream());
-        return new CustomFaction(points.stream().findFirst().orElse(0), allAffinities(technologies, cities, majorFactions), rosters(),
+        return new CustomFaction(points.stream().findFirst().orElse(0), allAffinities(all, cities, majorFactions), rosters(),
                 battleAffinities(things),
                 export.sql(POPULATIONS).query(Populations.class).single(),
                 export.sql(NO_QUESTS).query(String.class).optional().flatMap(texts::read), groups(things, technologies),
                 rows.stream().filter(row -> !row.forPlayers).map(row -> catalogue.page(row.path)).sorted(Ref.BY_NAME).toList());
     }
 
-    private List<Affinity> allAffinities(List<Technology> technologies, Cities cities, List<MajorFaction> majorFactions) {
-        List<Ref> known = Stream.of(technologies.stream().map(Technology::ref), cities.buildings().stream().map(Building::ref),
+    private List<Affinity> allAffinities(Technologies technologies, Cities cities, List<MajorFaction> majorFactions) {
+        List<Ref> known = Stream.of(technologies.technologies().stream().map(Technology::ref), cities.buildings().stream().map(Building::ref),
                 OPENED_TOO.stream().flatMap(kind -> catalogue.listed(kind).stream()).map(Catalogue.Entry::ref)).flatMap(all -> all).toList();
         var gates = new AffinityGates(export, catalogue, factions, traits, known,
-                trait -> rows.stream().anyMatch(row -> theSame(row.path).contains(trait)));
+                trait -> rows.stream().filter(row -> theSame(row.path).contains(trait)).findFirst().map(row -> catalogue.page(row.path)));
+        var losses = new LossReader(export, catalogue, technologies.eras());
         Map<String, List<Ref>> byGauge = majorFactions.stream().collect(toMap(faction -> faction.ref().key(), faction -> faction.gauges().stream()
                 .flatMap(gauge -> gauge.steps().stream()).flatMap(step -> step.opens().stream()).toList()));
-        return affinities.stream().map(row -> affinity(row, gates, byGauge.getOrDefault(row.faction, List.of())))
+        return affinities.stream().map(row -> affinity(row, gates, losses, byGauge.getOrDefault(row.faction, List.of())))
                 .sorted(comparing(Affinity::faction, Ref.BY_NAME)).toList();
     }
 
     /** @param byGauge what the steps of its gauges open: those hang on the affinity */
-    private Affinity affinity(AffinityRow row, AffinityGates gates, List<Ref> byGauge) {
+    private Affinity affinity(AffinityRow row, AffinityGates gates, LossReader losses, List<Ref> byGauge) {
         List<String> brings = others(row.path, BRINGS).toList();
         AffinityGates.Gates gate = gates.of(row.faction, Stream.concat(Stream.of(row.path), brings.stream()).toList());
         // The game goes on with how to play the faction, which stands on its page.
@@ -177,7 +180,7 @@ final class CustomFactionReader {
                 Optional.ofNullable(row.text).flatMap(text -> text.lines().findFirst()).flatMap(texts::read), traits.whatAnAffinityDoes(row.path),
                 brings.stream().flatMap(trait -> catalogue.at(trait).stream()).toList(),
                 Stream.concat(gate.opens().stream(), byGauge.stream()).distinct().sorted(comparing(Ref::kind).thenComparing(Ref.BY_NAME)).toList(),
-                gate.closes(), texts.read(REMARKS.get(row.faction)));
+                losses.read(gate), texts.read(REMARKS.get(row.faction)));
     }
 
     private List<Roster> rosters() {

@@ -9,7 +9,7 @@ import { firstPriceInWords } from "@/game/price";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
-import type { CsvValue } from "@/parts/csv";
+import { toCsv, type CsvValue } from "@/parts/csv";
 import { findBuilding } from "./openedBuildings";
 import { openedBy, type PlanList } from "./planLists";
 import { kindsOfUnlock } from "./words";
@@ -19,8 +19,13 @@ import { kindsOfUnlock } from "./words";
  * are, and what is new gets a column at the end.
  */
 
-/** The rows of a list, the headings first. What the list needs is loaded already, or on the way. */
-export async function rowsOf(list: PlanList, plan: WorkedOut, faction: MajorFaction | undefined): Promise<CsvValue[][]> {
+/** What the list needs is loaded already, or on the way. */
+export async function fileOf(list: PlanList, plan: WorkedOut, faction: MajorFaction | undefined): Promise<{ name: string; text: string }> {
+  return { name: fileNameOf(list, plan.faction), text: toCsv(await rowsOf(list, plan, faction)) };
+}
+
+/** The rows of a list, the headings first. */
+async function rowsOf(list: PlanList, plan: WorkedOut, faction: MajorFaction | undefined): Promise<CsvValue[][]> {
   switch (list) {
     case "order":
       return [["Name", "Era", "Type", "Unlocks", "Description", "Place", "Price", "Sum"], ...orderRows(plan)];
@@ -122,7 +127,7 @@ const wordsInFiles: Record<string, string> = {
   Tahuks: "tahuk",
 };
 
-export function fileNameOf(list: PlanList, faction: { name: string }): string {
+function fileNameOf(list: PlanList, faction: { name: string }): string {
   const word = wordsInFiles[faction.name] ?? faction.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return `endless-workshop-${word}-${list === "order" ? "techs" : list}.csv`;
 }

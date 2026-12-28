@@ -25,6 +25,10 @@
   color: var(--muted);
 }
 
+.told {
+  padding-left: 12px;
+}
+
 .chosen dl > div {
   grid-template-columns: 64px minmax(0, 1fr);
   gap: 12px;

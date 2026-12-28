@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.EffectLine;
@@ -247,16 +248,52 @@ class RealCustomFactionTest {
                     .flatMap(one -> one.closes().stream()).map(CustomFaction.Closed::thing);
 
             assertThat(own.toList()).containsAll(constructible(affinity.opens()));
-            assertThat(lacks).containsAll(constructible(affinity.closes()));
-            assertThat(Stream.concat(affinity.closes().stream(), closedByThem).toList()).containsAll(lacks);
+            // What a trait opens on another way is not lost for a faction that begins with the trait.
+            List<Ref> closed = affinity.closes().stream().filter(lost -> lost.unless().isEmpty()).map(CustomFaction.Lost::thing).toList();
+            assertThat(lacks).containsAll(constructible(closed));
+            assertThat(Stream.concat(closed.stream(), closedByThem).toList()).containsAll(lacks);
         });
         assertThat(affinity("Last Lords").opens()).extracting(Ref::name).contains("Lord's Estate", "Feudalism");
         assertThat(affinity("Last Lords").closes()).hasSize(17);
         assertThat(affinity("Aspects").opens()).extracting(Ref::name).contains("Embrace Symbiosis", "Share Coral Exploitation");
-        assertThat(affinity("Severed Claws").closes()).extracting(Ref::name).contains("Unjustified War", "Foreign Affairs");
+        assertThat(affinity("Severed Claws").closes()).extracting(lost -> lost.thing().name()).contains("Unjustified War", "Foreign Affairs");
         assertThat(affinity("Tahuks").opens()).extracting(Ref::name).contains("Holy Oculum", "Geodissection");
         assertThat(affinity("Tahuks").closes()).isEmpty();
         assertThat(affinity("Order of Zelevas").closes()).isEmpty();
+    }
+
+    @Test
+    void anAffinitySaysWhatAPlayerGoesWithout() {
+        for (String faction : List.of("Severed Claws", "Necrophage")) {
+            List<CustomFaction.Lost> closes = affinity(faction).closes();
+            assertThat(closes).filteredOn(lost -> lost.era().isPresent())
+                    .extracting(lost -> lost.thing().name() + ", Era " + lost.era().orElseThrow() + ": "
+                            + lost.effects().stream().map(EffectLine::words).collect(joining(", ")))
+                    .containsExactly("Civic Oversight I, Era 2: +1 attachable Territory on City", "Civic Oversight II, Era 3: +1 City Cap",
+                            "Civic Oversight III, Era 4: +1 City Cap, +1 attachable Territory on City", "Civic Oversight IV, Era 5: +1 City Cap");
+            assertThat(closes).filteredOn(lost -> lost.thing().kind() == Kind.TREATY).singleElement()
+                    .satisfies(lost -> assertThat(lost.instead()).singleElement().satisfies(left -> {
+                        assertThat(left.treaty().name()).isEqualTo("Justified War");
+                        assertThat(left.words()).startsWith("Only if your public opinion").contains("Ever Fighting");
+                    }));
+        }
+        assertThat(custom.affinities().stream().flatMap(one -> one.closes().stream()).filter(lost -> !lost.unless().isEmpty())).singleElement()
+                .satisfies(lost -> {
+                    assertThat(lost.thing().name()).isEqualTo("Quarry Oversight");
+                    assertThat(lost.unless()).extracting(Ref::name).containsExactly("Barter System");
+                });
+    }
+
+    @Test
+    void anAffinitySaysWhichActionsItUnlocks() {
+        assertThat(custom.affinities()).filteredOn(one -> !actions(one).isEmpty())
+                .extracting(one -> one.faction().name() + ": " + String.join(", ", actions(one)))
+                .containsExactly("Aspects: Build Coral Spore", "Last Lords: Population Buyout", "Necrophage: Build Burrow, Feed the Masses",
+                        "Sandshapers: Raise Ruin", "Severed Claws: Build Burrow");
+    }
+
+    private static List<String> actions(CustomFaction.Affinity affinity) {
+        return affinity.opens().stream().filter(one -> one.kind() == Kind.ACTION).map(Ref::name).toList();
     }
 
     private static List<Ref> constructible(List<Ref> things) {
