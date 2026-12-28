@@ -99,7 +99,7 @@ function Group({ title, note, children }: { title: string; note: string | number
 function Row({ faction: { ref, archetype, summary, variantOf }, isMine }: { faction: MajorFactionLine; isMine?: true }) {
   return (
     <li>
-      <Link to={addressOf(ref) ?? ""} className={`${styles.row} ${isMine ? styles.mine : ""}`}>
+      <Link to={addressOf(ref)} className={`${styles.row} ${isMine ? styles.mine : ""}`}>
         <BigDot faction={ref} />
         <span className={styles.name}>
           <strong>{ref.name}</strong>

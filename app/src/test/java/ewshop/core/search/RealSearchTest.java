@@ -15,11 +15,13 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** How well a player finds the names of the real game. On a developer's machine only: the file is private. It prints no names. */
 @EnabledIf("theRealFileIsHere")
@@ -36,14 +38,14 @@ class RealSearchTest {
     @BeforeAll
     static void readTheGame() {
         game = GameFile.read(FILE);
-        search = new Search(game.things(), game.units().units(), game.quests());
+        search = new Search(game.things(), game.units().units(), game.quests(), game.codex());
     }
 
     @ParameterizedTest
     @CsvSource({"how do i get titanium,titanium", "how to get influence,influence", "titanium where,titanium", "what is fortification,fortification",
             "damage vs cavalry,cavalry", "damage against cavalry,cavalry"})
     void aWholeSentenceFindsWhatItIsAbout(String typed, String subject) {
-        assertThat(search.find(typed)).isNotEmpty().first().extracting(hit -> (hit.ref().name() + " " + hit.line().orElse("")).toLowerCase(Locale.ROOT))
+        assertThat(find(typed)).isNotEmpty().first().extracting(hit -> (hit.ref().name() + " " + hit.line().orElse("")).toLowerCase(Locale.ROOT))
                 .asString().contains(subject);
     }
 
@@ -70,14 +72,32 @@ class RealSearchTest {
         List<String> onThePage = game.cities().buildings().stream().map(building -> building.ref().key()).toList();
         var kinds = Set.of(Kind.DISTRICT, Kind.IMPROVEMENT);
         List<Ref> found = game.things().byKey().values().stream().filter(thing -> thing.listed() && kinds.contains(thing.ref().kind()))
-                .flatMap(thing -> search.find(thing.ref().name()).stream()).map(Search.Hit::ref).filter(ref -> kinds.contains(ref.kind())).distinct().toList();
+                .flatMap(thing -> find(thing.ref().name()).stream()).map(Search.Hit::ref).filter(ref -> kinds.contains(ref.kind())).distinct().toList();
 
         assertThat(found).extracting(Ref::key).containsAll(onThePage);
         assertThat(found).filteredOn(ref -> !onThePage.contains(ref.key())).isEmpty();
     }
 
+    /** The number that is said, the numbers by kind and the hits that are sent, for questions with few and with many hits. */
+    @ParameterizedTest
+    @ValueSource(strings = {"approval", "army", "unit", "shield", "slowed", "dust", "titanium", "necrophage", "guard", "public opinion"})
+    void theNumberSaidIsTheNumberOfHits(String typed) {
+        Search.Found first = search.find(typed, Set.of(), 0, 100);
+        List<Search.Hit> all = Stream.iterate(0, from -> from < first.all(), from -> from + 100)
+                .flatMap(from -> search.find(typed, Set.of(), from, 100).hits().stream()).toList();
+
+        assertThat(all).hasSize(first.all()).doesNotHaveDuplicates();
+        assertThat(first.kinds()).allSatisfy(kind ->
+                assertThat(search.find(typed, Set.of(kind.kind()), 0, first.all()).hits()).hasSize(kind.count()));
+        assertThat(first.kinds().stream().mapToInt(Search.Count::count).sum()).isEqualTo(first.all());
+    }
+
     private static double percentFound(List<String> names, UnaryOperator<String> typing) {
-        long found = names.stream().filter(name -> search.find(typing.apply(name)).stream().limit(5).anyMatch(hit -> hit.ref().name().equals(name))).count();
+        long found = names.stream().filter(name -> find(typing.apply(name)).stream().limit(5).anyMatch(hit -> hit.ref().name().equals(name))).count();
         return 100.0 * found / names.size();
+    }
+
+    private static List<Search.Hit> find(String typed) {
+        return search.find(typed, Set.of(), 0, 20).hits();
     }
 }

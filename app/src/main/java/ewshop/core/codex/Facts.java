@@ -15,6 +15,8 @@ import java.util.Set;
  * @param points               what a trait costs in a faction that the player puts together
  * @param eras                 that an Era effect comes with
  * @param notInTheStandardGame ways to win that the settings of the standard game do not have
+ * @param sameAction           the file has several entries for one action of the player: the one that stands for all, by each of them
  */
 public record Facts(Map<Ref, Status> statuses, List<Relation> relations, Set<Ref> named, Set<Ref> rulesOfBattle,
-                    Map<Ref, Active> actives, Map<Ref, Integer> points, Map<Ref, Integer> eras, Set<Ref> notInTheStandardGame) {}
+                    Map<Ref, Active> actives, Map<Ref, Integer> points, Map<Ref, Integer> eras, Set<Ref> notInTheStandardGame,
+                    Map<Ref, Ref> sameAction) {}

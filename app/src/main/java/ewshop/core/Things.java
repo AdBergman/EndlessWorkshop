@@ -15,6 +15,12 @@ public record Things(Map<String, Thing> byKey) {
         return new Things(things.stream().collect(toUnmodifiableMap(thing -> thing.ref().key(), Function.identity(), (first, _) -> first)));
     }
 
+    /** @param owners by the key of the thing. What a thing says itself counts more */
+    Things ownedBy(Map<String, Ref> owners) {
+        return of(byKey.values().stream().map(thing ->
+                thing.withFaction(thing.faction().or(() -> Optional.ofNullable(owners.get(thing.ref().key()))))).toList());
+    }
+
     /** The factions a player can choose, by name. */
     public List<Ref> majorFactions() {
         return byKey.values().stream().filter(Thing::listed).map(Thing::ref).filter(ref -> ref.kind() == Kind.MAJOR_FACTION)

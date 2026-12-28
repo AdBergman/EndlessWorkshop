@@ -20,8 +20,8 @@ const codexCategories: Partial<Record<Kind, string>> = {
 /** All the units that a technology opens. */
 export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=${encodeURIComponent(technology.key)}`;
 
-/** Where a thing opens. The only place that knows; undefined for a kind that has no page yet. */
-export function addressOf({ kind, key }: Ref): string | undefined {
+/** Where a thing opens. The only place that knows. What has no page of its own has an entry in the Codex. */
+export function addressOf({ kind, key }: Ref): string {
   const safeKey = encodeURIComponent(key);
   if (kind === "majorFaction" || kind === "minorFaction") return `/factions/${safeKey}`;
   if (kind === "treaty") return `/factions?view=treaties&open=${safeKey}`;
@@ -34,5 +34,5 @@ export function addressOf({ kind, key }: Ref): string | undefined {
   if (kind === "quest") return `/quests/${safeKey}`;
   if (kind === "narrativeEvent") return `/quests/events/${safeKey}`;
   const category = codexCategories[kind];
-  return category && `/codex?category=${category}&entry=${safeKey}`;
+  return category ? `/codex?category=${category}&entry=${safeKey}` : `/codex?entry=${safeKey}`;
 }

@@ -8,10 +8,9 @@ import { LinkOnThisPage } from "./LinkOnThisPage";
 import { load } from "./load";
 import type { Preview, Ref } from "./types";
 
-/** The name of a thing, with a preview. A link if the thing has a page, plain text if not. */
+/** The name of a thing, with a preview, as a link to where it opens. */
 export function ThingLink({ thing, children = thing.name }: { thing: Ref; children?: ReactNode }) {
-  const address = addressOf(thing);
-  const usual = address ? <Link to={address}>{children}</Link> : <span>{children}</span>;
+  const usual = <Link to={addressOf(thing)}>{children}</Link>;
   return <Hint content={<ThingPreview thing={thing} />}>{use(LinkOnThisPage)(thing, children) ?? usual}</Hint>;
 }
 

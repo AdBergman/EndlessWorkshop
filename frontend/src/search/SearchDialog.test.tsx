@@ -41,7 +41,7 @@ function openSearch() {
 const type = (keys: string) => userEvent.type(screen.getByRole("combobox"), keys);
 const isAsked = (question: string) => waitFor(() => expect(owed.has(question)).toBe(true));
 const answer = (question: string, ...hits: Hit[]) =>
-  act(async () => owed.get(question)?.(Response.json({ q: question, hits } satisfies SearchAnswer)));
+  act(async () => owed.get(question)?.(Response.json({ q: question, all: hits.length, kinds: [], hits } satisfies SearchAnswer)));
 const names = () => screen.queryAllByRole("option").map((row) => row.querySelector("strong")?.textContent);
 const chosen = () => screen.getByRole("combobox").getAttribute("aria-activedescendant");
 
@@ -73,12 +73,10 @@ describe("the search over all sections", () => {
     expect(names()).toEqual(backendAnswer.hits.map((hit) => hit.ref.name));
     const row = (name: string) => screen.getAllByRole("option")[names().indexOf(name)];
     const lighthouse = row("Lighthouse");
-    const deed = row("First Light");
     expect(lighthouse).toHaveTextContent("LighthouseLantern GuildUnit");
     expect(lighthouse).toHaveAttribute("href", "/units?open=Unit_Lighthouse");
     expect(row("Ground Lens")).toHaveTextContent("Light ×2 for each LampTechnology");
-    expect(deed).toHaveTextContent("No page yet");
-    expect(deed).toHaveAttribute("aria-disabled", "true");
+    expect(row("First Light")).toHaveAttribute("href", "/codex?entry=Deed_First");
   });
 
   it("opens the row that the arrows chose", async () => {
@@ -108,17 +106,6 @@ describe("the search over all sections", () => {
 
     await answer("moss", unit("Moss"));
     expect(address()).toBe("/units?open=Moss");
-  });
-
-  it("stays when the best hit has no page yet, and points at it", async () => {
-    const address = openSearch();
-    await type("first");
-    await isAsked("first");
-    const deed = backendAnswer.hits.find((hit) => hit.ref.kind === "deed")!;
-    await answer("first", deed, unit("Firstling"));
-    await type("{Enter}");
-    expect(await screen.findByRole("option", { selected: true })).toHaveTextContent("No page yet");
-    expect(address()).toBe("/start");
   });
 
   it("forgets an Enter when more is typed", async () => {

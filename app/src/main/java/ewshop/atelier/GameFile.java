@@ -86,7 +86,7 @@ public final class GameFile {
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
                 factionReader.winningOver(heroes), new TreatyReader(export, catalogue, factions, effects).read(things), quests,
                 new CodexReader(export, catalogue, actives, traits).read(), factions.noUseFor(),
-                new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
+                new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all()).withOwners();
     }
 
     private static GameVersion version(Export export) {

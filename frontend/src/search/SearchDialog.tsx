@@ -33,11 +33,8 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
   const open = (hit: Hit | undefined) => {
     if (!hit) return;
-    const address = addressOf(hit.ref);
-    // The row says that it has no page yet.
-    if (!address) return setChosenKey(hit.ref.key);
     dialog.current?.close();
-    navigate(address);
+    navigate(addressOf(hit.ref));
   };
 
   /** The list on the screen may still be the one for fewer letters, so this waits for the answer to what is typed now. */
@@ -113,11 +110,11 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 }
 
 function Row({ id, hit, chosen, onOpen }: { id: string; hit: Hit; chosen: boolean; onOpen: () => void }) {
-  const address = addressOf(hit.ref);
   const faction = hit.faction ?? hit.place?.faction;
-  const option = { id, role: "option", "aria-selected": chosen, className: styles.row };
-  const content = (
-    <>
+  // With Ctrl or Cmd the page opens in another tab, and the list stays for the next one.
+  const onClick = (event: MouseEvent) => event.ctrlKey || event.metaKey || onOpen();
+  return (
+    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={addressOf(hit.ref)} tabIndex={-1} onClick={onClick}>
       <span className={styles.name}>
         <strong>{hit.ref.name}</strong>
         {faction && (
@@ -129,24 +126,7 @@ function Row({ id, hit, chosen, onOpen }: { id: string; hit: Hit; chosen: boolea
         {hit.place && <small>{nameOfPlace(hit.place)}</small>}
       </span>
       {hit.line && <small className={styles.line}>{hit.line}</small>}
-      <span className={styles.kind}>
-        {nameOf(hit.ref.kind)}
-        {!address && <small>No page yet</small>}
-      </span>
-    </>
-  );
-  if (!address) {
-    return (
-      <div {...option} aria-disabled="true">
-        {content}
-      </div>
-    );
-  }
-  // With Ctrl or Cmd the page opens in another tab, and the list stays for the next one.
-  const onClick = (event: MouseEvent) => event.ctrlKey || event.metaKey || onOpen();
-  return (
-    <Link {...option} to={address} tabIndex={-1} onClick={onClick}>
-      {content}
+      <span className={styles.kind}>{nameOf(hit.ref.kind)}</span>
     </Link>
   );
 }

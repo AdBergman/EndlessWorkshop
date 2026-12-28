@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
@@ -28,6 +29,8 @@ final class CodexReader {
 
     private record VictoryCondition(String condition) {}
 
+    private record OtherEntry(String path) {}
+
     private final Export export;
     private final Catalogue catalogue;
     private final ActiveReader actives;
@@ -52,7 +55,19 @@ final class CodexReader {
                 byRef(export.field("eraEffect", EraEffect.class).entrySet().stream().filter(effect -> effect.getValue().era != null)
                         .map(effect -> new Numbered(effect.getKey(), effect.getValue().era))),
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
-                        .map(Catalogue.Entry::ref).collect(toSet()));
+                        .map(Catalogue.Entry::ref).collect(toSet()),
+                sameActions());
+    }
+
+    private Map<Ref, Ref> sameActions() {
+        return export.field("sameAction", OtherEntry[].class).entrySet().stream()
+                .flatMap(entry -> catalogue.at(entry.getKey()).stream().map(ref -> Map.entry(ref, first(ref, entry.getValue()))))
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private Ref first(Ref action, OtherEntry[] others) {
+        return Stream.concat(Stream.of(action), Stream.of(others).flatMap(other -> catalogue.at(other.path).stream())).min(comparing(Ref::key))
+                .orElseThrow();
     }
 
     private Map<Ref, Active> actives() {
