@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import type { QuestSearchAnswer, QuestSpot } from "@/game/questSearchTypes";
 import type { QuestRow } from "@/game/questTypes";
+import { useMarks } from "@/parts/useMarks";
 import { EventItem } from "./AllEvents";
 import { CanGet, isAmong } from "./canGet";
 import { givesOf, variantsOf } from "./gives";
@@ -8,7 +9,6 @@ import { KeptFold } from "./KeptFold";
 import { Objective, Row } from "./Row";
 import { StepLink } from "./StepLink";
 import { otherTasksInWords } from "./tasks";
-import { useMarks } from "./useMarks";
 import { inSentence, kindInWords, placeInWords } from "./words";
 import listStyles from "./AllEvents.module.css";
 import styles from "./Hits.module.css";

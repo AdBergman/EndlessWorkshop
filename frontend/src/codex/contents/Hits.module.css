@@ -1,0 +1,112 @@
+.page {
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr);
+  gap: 45px;
+}
+
+.page h2 {
+  margin-top: 18px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #6d5b3a;
+  overflow-wrap: anywhere;
+}
+
+.page h2:focus {
+  outline: 0;
+}
+
+.page h2 small {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.rows {
+  list-style: none;
+}
+
+.page h2 + button {
+  margin-top: 12px;
+}
+
+.page h2 + [aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #292822;
+  color: var(--gold);
+}
+
+.rows a {
+  scroll-margin-block: calc(var(--header-height) + 60px) 10px;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) auto;
+  gap: 3px 24px;
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  font-size: 15px;
+}
+
+.rows a:hover {
+  background: var(--surface-hover);
+  color: inherit;
+}
+
+.rows strong {
+  color: var(--name);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.kind {
+  grid-area: 1 / 2 / span 2;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.kind small {
+  display: block;
+  font-size: 13px;
+}
+
+.line {
+  grid-column: 1;
+  max-width: 760px;
+  line-height: 1.45;
+}
+
+.found > p {
+  margin-top: 16px;
+}
+
+.found > button {
+  margin-top: 16px;
+}
+
+/* It still answers fewer letters than are typed. On a fast line nobody sees this. */
+.found[aria-busy="true"] {
+  opacity: 0.55;
+  transition: opacity 0s 300ms;
+}
+
+@media (max-width: 1100px) {
+  .page {
+    display: block;
+  }
+}
+
+@media (max-width: 850px) {
+  .page h2 {
+    font-size: 24px;
+  }
+
+  .rows a {
+    column-gap: 14px;
+    padding-inline: 2px;
+  }
+
+  .kind {
+    max-width: 152px;
+    font-size: 13px;
+  }
+}

@@ -40,10 +40,11 @@ class ContentsControllerTest {
         AnswerFile.isUpToDate("effects", "EffectsAnswer", "codexTypes", json("/effects"));
     }
 
+    /** The Reed Folk's own Soup Kitchen shares the row of the common one. */
     @ParameterizedTest
     @CsvSource({"majorFaction, /factions, $.major", "minorFaction, /factions, $.minor", "treaty, /treaties, $.treaties", "unit, /units, $.units",
             "hero, /heroes, $.heroes", "heroSkill, /heroes, $.skills", "equipment, /equipment, $.items", "technology, /technologies, $.technologies",
-            "district, /cities, $.districts", "improvement, /cities, $.improvements", "resource, /cities, $.resources",
+            "district, /cities, $.districts", "improvement, /cities, $.improvements[?(@.ref.key!='Improvement_Reed_Soup')]", "resource, /cities, $.resources",
             "narrativeEvent, /events, $.events", "term, /words, $.words",
             "ability, /effects, $.effects[?(@.ref.kind=='ability')]", "status, /effects, $.effects[?(@.ref.kind=='status')]"})
     void aCountIsTheNumberOfRowsOnThePageWithTheList(String kind, String address, String rows) throws IOException {

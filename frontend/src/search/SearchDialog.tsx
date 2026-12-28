@@ -1,48 +1,19 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { addressOf } from "@/app/addresses";
+import { contentsAddress } from "@/app/addresses";
 import { FactionDot } from "@/game/FactionDot";
 import { SiteUpdated } from "@/game/load";
-import type { QuestPlace } from "@/game/questTypes";
-import { kindOf } from "@/game/statusWords";
-import type { Hit, Ref, SearchAnswer } from "@/game/types";
-import { sitePagesFor } from "./sitePages";
+import { useMarks } from "@/parts/useMarks";
+import { allFound, nameOfPlace, type Found } from "./found";
 import { ask, fewestLetters, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
-
-/** A thing of the game, or a page of the site. */
-interface Found {
-  key: string;
-  name: string;
-  address: string;
-  /** What it is: "Unit". */
-  kind: string;
-  faction?: Ref;
-  place?: QuestPlace;
-  line?: string;
-}
-
-/** Whoever types "win" wants the page about it more than the first windmill. */
-const allFound = ({ q, hits }: SearchAnswer): Found[] => [
-  ...sitePagesFor(q).map((page) => ({ ...page, key: page.address, kind: "Page" })),
-  ...hits.map(found),
-];
-
-const found = (hit: Hit): Found => ({
-  key: hit.ref.key,
-  name: hit.ref.name,
-  address: addressOf(hit.ref),
-  kind: kindOf(hit),
-  faction: hit.faction ?? hit.place?.faction,
-  place: hit.place,
-  line: hit.line,
-});
 
 /** The search over all sections. The keyboard stays in the box; the arrows choose a row of the list under it. */
 export function SearchDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
   const box = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const listId = useId();
   const [typed, setTyped] = useState("");
   // By key and not by place: the list can change after the choice.
@@ -53,6 +24,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const isFirstOnItsWay = question.length >= fewestLetters && !answer;
   const rows = answer ? allFound(answer) : [];
   const chosen = rows.findIndex(({ key }) => key === chosenKey);
+  useMarks(list, answer?.q ?? "");
   const rowId = (row: number) => `${listId}-${row}`;
 
   useEffect(() => {
@@ -76,6 +48,9 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
       },
       () => undefined, // useSearch asked the same and shows it.
     );
+
+  /** With Ctrl or Cmd the page opens in another tab, and the list stays for the next one. */
+  const closeUnlessBeside = (event: MouseEvent) => event.ctrlKey || event.metaKey || dialog.current?.close();
 
   const choose = (row: number) => {
     const next = (row + rows.length) % rows.length;
@@ -129,22 +104,27 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
         {answer && (rows.length > 0 ? <Keys /> : `Nothing found for “${answer.q}”.`)}
       </p>
       {rows.length > 0 && (
-        <div id={listId} role="listbox" aria-label="Found" aria-busy={answer?.q !== question} className={styles.list}>
+        <div ref={list} id={listId} role="listbox" aria-label="Found" aria-busy={answer?.q !== question} className={styles.list}>
           {rows.map((one, row) => (
-            <Row key={one.key} id={rowId(row)} found={one} chosen={row === chosen} onOpen={() => dialog.current?.close()} />
+            <Row key={one.key} id={rowId(row)} found={one} chosen={row === chosen} onOpen={closeUnlessBeside} />
           ))}
         </div>
+      )}
+      {answer && answer.all > answer.hits.length && (
+        <p className={styles.all}>
+          <Link to={contentsAddress({ q: answer.q })} onClick={closeUnlessBeside}>
+            All {answer.all} for “{answer.q}” in the Codex ›
+          </Link>
+        </p>
       )}
     </dialog>
   );
 }
 
-function Row({ id, found, chosen, onOpen }: { id: string; found: Found; chosen: boolean; onOpen: () => void }) {
+function Row({ id, found, chosen, onOpen }: { id: string; found: Found; chosen: boolean; onOpen: (event: MouseEvent) => void }) {
   const { name, address, kind, faction, place, line } = found;
-  // With Ctrl or Cmd the page opens in another tab, and the list stays for the next one.
-  const onClick = (event: MouseEvent) => event.ctrlKey || event.metaKey || onOpen();
   return (
-    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={address} tabIndex={-1} onClick={onClick}>
+    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={address} tabIndex={-1} onClick={onOpen}>
       <span className={styles.name}>
         <strong>{name}</strong>
         {faction && (
@@ -182,10 +162,4 @@ function Failed({ error }: { error: unknown }) {
       The site was updated. <button onClick={() => window.location.reload()}>Reload</button>
     </>
   );
-}
-
-/** Two roads of a story can have the same step. */
-function nameOfPlace({ chapter, step, after, afterFailure }: QuestPlace): string {
-  const road = after.length > 0 ? ` after ${after.join(" or ")}` : "";
-  return `Chapter ${chapter}, step ${step}${road}${afterFailure ? ", only after a failure" : ""}`;
 }

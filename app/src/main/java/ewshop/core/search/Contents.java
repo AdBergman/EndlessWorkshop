@@ -52,7 +52,7 @@ public record Contents(List<Count> kinds, List<Ref> startWith) {
         rows.put(Kind.EQUIPMENT, game.equipment().items().size());
         rows.put(Kind.TECHNOLOGY, game.technologies().technologies().size());
         rows.put(Kind.RESOURCE, game.cities().resources().size());
-        game.cities().buildings().forEach(building -> rows.merge(building.ref().kind(), 1, Integer::sum));
+        game.cities().buildings().stream().filter(building -> !building.sharesTheRowOfTheCommonOne()).forEach(building -> rows.merge(building.ref().kind(), 1, Integer::sum));
         rows.put(Kind.QUEST, game.quests().stories().stream().mapToInt(QuestStory::quests).sum() + game.quests().outsideTheStories().size());
         rows.put(Kind.NARRATIVE_EVENT, game.quests().events().size());
         rows.put(Kind.ABILITY, (int) listed(game).filter(thing -> thing.ref().kind() == Kind.ABILITY).count());

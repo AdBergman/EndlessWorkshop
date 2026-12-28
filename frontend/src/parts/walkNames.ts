@@ -13,6 +13,6 @@ export function walkNames(event: KeyboardEvent<HTMLElement>) {
   event.preventDefault();
   const all = [...event.currentTarget.querySelectorAll<HTMLElement>(names)];
   const next = all[all.indexOf(name) + step];
-  next?.closest("th, td, article")?.scrollIntoView?.({ block: "nearest" });
+  (next?.closest("th, td, article") ?? next)?.scrollIntoView?.({ block: "nearest" });
   next?.focus({ preventScroll: true });
 }

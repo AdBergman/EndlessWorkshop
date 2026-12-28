@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { entryAddress } from "@/app/addresses";
+import { contentsAddress, entryAddress } from "@/app/addresses";
 import type { StepToThing, WhereFrom } from "@/app/whereFrom";
 import { SideNav, small } from "@/parts/SideNav";
 import { useMedia } from "@/parts/useMedia";
@@ -36,7 +36,7 @@ export function EntryNav({ here, list, from }: EntryNavProps) {
 }
 
 /** One step back in the browser brings the old page with its filters and its place. */
-function Back({ from = { name: "The Codex", address: "/codex", steps: 0 } }: Pick<EntryNavProps, "from">) {
+function Back({ from = { name: "The Codex", address: contentsAddress(), steps: 0 } }: Pick<EntryNavProps, "from">) {
   const navigate = useNavigate();
   const goBack = (event: MouseEvent) => {
     if (!from.steps || event.ctrlKey || event.metaKey || event.shiftKey) return;

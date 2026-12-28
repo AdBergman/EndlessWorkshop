@@ -110,11 +110,15 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         return MINUS.matcher(SPACES.matcher(text).replaceAll(" ").strip()).replaceAll("−");
     }
 
-    /** A line under "When it burns:" says little without it, so the two are one text. */
+    /**
+     * A line under "When it burns:" says little without it, so the two are one text. In some texts, of traits above all, the game prints both as
+     * equal lines.
+     */
     static List<String> effects(List<EffectLine> lines) {
         var effects = new ArrayList<String>();
         String heading = "";
-        for (EffectLine line : lines) {
+        boolean isMarked = lines.stream().anyMatch(EffectLine::under);
+        for (EffectLine line : isMarked ? lines : EffectLine.underTheirHeadings(lines)) {
             String text = plain(line.text());
             if (!line.under()) {
                 heading = text;

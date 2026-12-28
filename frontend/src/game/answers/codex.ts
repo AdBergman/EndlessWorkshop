@@ -57,7 +57,7 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "improvement",
-      "count": 3
+      "count": 2
     },
     {
       "kind": "majorFaction",
