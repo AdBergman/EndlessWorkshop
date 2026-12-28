@@ -8,13 +8,18 @@ import java.util.Map;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
-/** What a page names and the site has no page for: the gauge and the leader of a faction, a game speed. */
+/**
+ * What a page names and the site has no page for: the gauge and the leader of a faction, a game speed, a seat in the Council. Some Heroes and
+ * Units only come in a quest or an event, and the game leaves them out of its own lists.
+ */
 final class NamesWithoutPage {
     private static final String NAMES = """
             SELECT path, title, description FROM names
-            WHERE visibility = 'public' AND title IS NOT NULL
+            WHERE title IS NOT NULL AND (visibility = 'public'
               AND category IN ('LeaderDefinition', 'EmpireFactionGaugeDefinition', 'GameSpeedDefinition',
-                               'EmpireFactionStateDefinition')
+                               'EmpireFactionStateDefinition', 'CouncilSeatDefinition')
+              OR path IN (SELECT to_path FROM derived_links
+                          WHERE field IN ('questFlow', 'narrativeEvent') AND to_path IS NOT NULL AND place LIKE '%.records[%].key'))
             """;
 
     private record Named(String path, String title, @Nullable String description) {}
@@ -28,8 +33,11 @@ final class NamesWithoutPage {
     }
 
     String name(@Nullable String path) {
-        return Optional.ofNullable(byPath.get(path)).flatMap(named -> texts.plain(named.title))
-                .orElseThrow(() -> new IllegalStateException("names something without a name: " + path));
+        return find(path).orElseThrow(() -> new IllegalStateException("names something without a name: " + path));
+    }
+
+    Optional<String> find(@Nullable String path) {
+        return Optional.ofNullable(byPath.get(path)).flatMap(named -> texts.plain(named.title));
     }
 
     Optional<List<Piece>> text(String path) {

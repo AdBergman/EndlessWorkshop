@@ -24,6 +24,13 @@ class SearchControllerTest {
     }
 
     @Test
+    void theFrontendHasTheAnswerForQuests() throws IOException {
+        MvcTestResult answer = site.get().uri("/api/game/search/quests?q=marsh&faction=Faction_Reed").exchange();
+        assertThat(answer).hasStatusOk();
+        AnswerFile.isUpToDate("questSearch", "QuestSearchAnswer", "questSearchTypes", answer.getResponse().getContentAsString());
+    }
+
+    @Test
     void theAnswerRepeatsTheQuestionAsItWasTyped() {
         assertThat(search(" Lamp  OIL?")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {
@@ -38,6 +45,8 @@ class SearchControllerTest {
     @Test
     void aQuestionIsNotNeeded() {
         assertThat(site.get().uri("/api/game/search")).hasStatusOk().bodyJson().isStrictlyEqualTo("{\"q\": \"\", \"hits\": []}");
+        assertThat(site.get().uri("/api/game/search/quests")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
+                {"q": "", "quests": {"found": 0, "hits": []}, "events": {"found": 0, "hits": []}}""");
     }
 
     @ParameterizedTest

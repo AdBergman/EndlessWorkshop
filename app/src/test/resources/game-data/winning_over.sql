@@ -1,4 +1,4 @@
--- Read after all other files, because it adds to what they say.
+-- Read after the files above, because it adds to what they say.
 
 -- What holds for every choir. Flattery is cheaper with the Twin Mirror, and for the Reed Folk after a quest; a trait that no faction has does not
 -- count. The Lantern Guild joins with nobody for a price.
@@ -8,8 +8,6 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('TechnologyDefinition/Tech_Mirror.json',  '/serializationData/SerializationNodes/9/Data', 'CostModifierDefinition/Modifier_Flattery.json'),
     ('FactionTrait/Trait_Reed_Flattery.json',  '/serializationData/SerializationNodes/9/Data', 'CostModifierDefinition/Modifier_Flattery.json'),
     ('FactionTrait/Trait_Anybody.json',        '/serializationData/SerializationNodes/9/Data', 'CostModifierDefinition/Modifier_Flattery.json');
-INSERT INTO derived_links (path, field, place, to_path) VALUES
-    ('QuestDefinition/Side_Reed_1.json', 'questFlow', '$.choices[0].steps[0].rewards[0].records[0].key', 'FactionTrait/Trait_Reed_Flattery.json');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('CostModifierDefinition/Modifier_Flattery.json', 'costModifier', '{"kind": "action", "costType": "Money", "operation": "multiply", "value": 0.75,
         "target": {"type": "ActionType", "names": ["BribeVillage"]}}'),

@@ -13,6 +13,9 @@ import ewshop.core.GameData;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.CouncilorEffect;
 import ewshop.core.Kind;
+import ewshop.core.OldQuests;
+import ewshop.core.quest.Outcome.Sort;
+import ewshop.core.quest.Quest;
 import ewshop.core.OldTechnologies;
 import ewshop.core.Piece;
 import ewshop.core.Technology;
@@ -119,6 +122,28 @@ class RealGameFileTest {
                 .map(technology -> technology.ref().name()).contains((String) step.get("technologyDisplayName")));
         assertThat(game.technologies().technologies()).extracting(technology -> technology.ref().name())
                 .containsAll(OldTechnologies.namesOfDroppedKeys().values());
+    }
+
+    /** The file has both under the same name. */
+    /** The export calls all nine an enemy. The one of Plague Winds only stands in the village that gives the quest. */
+    @Test
+    void anArmyIsAnEnemyWhereTheGameSendsItAgainstThePlayer() {
+        assertThat(game.quests().events().stream().filter(event -> event.answers().stream().flatMap(answer -> answer.gives().shown().stream())
+                .anyMatch(outcome -> outcome.sort() == Sort.ENEMY_ARMY)).map(event -> event.ref().name())).hasSize(8).contains("Healing Waters");
+        assertThat(game.quests().quests().stream().filter(Quest::reachable).filter(quest -> quest.answers().stream()
+                .flatMap(answer -> answer.tasks().stream()).flatMap(task -> task.gives().stream()).flatMap(gives -> gives.shown().stream())
+                .anyMatch(outcome -> outcome.sort() == Sort.OTHER_ARMY)).map(quest -> quest.ref().name())).containsExactly("Plague Winds");
+    }
+
+    @Test
+    void anOldQuestLeadsToOneThatAPlayerCanGet() {
+        var old = OldQuests.of(game.quests().quests());
+
+        assertThat(old.partners()).isNotEmpty().allSatisfy((key, partner) -> {
+            assertThat(old.quests().get(partner).reachable()).isTrue();
+            assertThat(old.find(key)).contains(old.quests().get(partner).ref());
+            assertThat(old.quests().get(key).ref().name()).isEqualTo(old.quests().get(partner).ref().name());
+        });
     }
 
     @Test

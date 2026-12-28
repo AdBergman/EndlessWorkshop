@@ -55,6 +55,12 @@ final class BadRecords {
         }
     }
 
+    /** The same for every part that one of these records may lack. */
+    void reportWhatNoneHas(String records, Stream<?> all) {
+        Completeness.neverThere(all.toList()).forEach(part -> report("In the game data file no " + records + " has the part " + part
+                + ". Has Atelier renamed it?"));
+    }
+
     private void leaveOut(String path, String why) {
         paths.add(path);
         leftOut.add(path + ", " + why);
