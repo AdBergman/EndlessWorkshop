@@ -88,7 +88,7 @@ class Addresses {
 
     /** What the site shows of any thing. The Codex has an entry for whatever stands nowhere else. */
     String onTheSiteOrInTheCodex(Ref thing) {
-        return onTheSite(thing).orElseGet(() -> address("/codex?entry={key}", thing.key()));
+        return onTheSite(thing).orElseGet(() -> address("/codex?view=entry&entry={key}", thing.key()));
     }
 
     /**

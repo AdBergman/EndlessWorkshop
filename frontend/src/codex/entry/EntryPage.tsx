@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { addressOf, entryAddress, isInCodex } from "@/app/addresses";
+import { addressOf, contentsAddress, entryAddress } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName, type StepToThing } from "@/app/whereFrom";
@@ -8,12 +8,10 @@ import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import type { ThingAnswer } from "@/game/codexTypes";
-import { LinkOnThisPage } from "@/game/LinkOnThisPage";
 import { useAnswer } from "@/game/load";
 import type { Ref } from "@/game/types";
 import { listOfKind, listWith, type CodexList } from "../lists";
 import { Entry } from "./Entry";
-import { EntryLink } from "./EntryLink";
 import { EntryNav } from "./EntryNav";
 import { EntrySeo } from "./EntrySeo";
 import { Head } from "./Head";
@@ -90,22 +88,18 @@ function LoadedEntry({ path, place, onList, children }: LoadedEntryProps) {
   return (
     <PlaceName value={thing.ref.name}>
       <EntrySeo thing={thing} />
-      <LinkOnThisPage value={linkInEntry}>
-        <Entry thing={thing} />
-      </LinkOnThisPage>
+      <Entry thing={thing} />
     </PlaceName>
   );
 }
 
 /** An old key opens what took its place, and a Unit its own page. */
 function opensElsewhere({ ref, page, notInTheStandardGame }: ThingAnswer): string | undefined {
-  if (page) return isInCodex(page.kind) ? entryAddress(page) : addressOf(page);
+  if (page) return addressOf(page);
+  const address = addressOf(ref);
   // Winning sends the ways to win here that the standard game does not have.
-  return isInCodex(ref.kind) || notInTheStandardGame ? undefined : addressOf(ref);
+  return address === entryAddress(ref) || notInTheStandardGame ? undefined : address;
 }
-
-/** From entry to entry one stays in the new Codex. Everywhere else these links still lead to the old one. */
-const linkInEntry = (thing: Ref, words: ReactNode) => (isInCodex(thing.kind) ? <EntryLink thing={thing}>{words}</EntryLink> : undefined);
 
 function Unknown() {
   return (
@@ -114,7 +108,7 @@ function Unknown() {
       <h1>No such entry</h1>
       <p role="alert">This is not in the game any more, or has another name.</p>
       <p>
-        <Link to="/codex">The Codex</Link>
+        <Link to={contentsAddress()}>The Codex</Link>
       </p>
     </div>
   );

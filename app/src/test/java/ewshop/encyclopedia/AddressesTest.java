@@ -68,7 +68,7 @@ class AddressesTest {
             "Trait_Choir_1, /encyclopedia/traits/evensong/trait-choir-1",
             "GameDust,      /encyclopedia/words/copper/gamedust",
             "Skill_Swing,   /heroes?open=Skill_Swing", "Tree_Net,      /heroes?open=Tree_Net",
-            "Attack_Poke,   /codex?entry=Attack_Poke",
+            "Attack_Poke,   /codex?view=entry&entry=Attack_Poke",
             "District_Post, /encyclopedia/districts/lamp-post/district-post"})
     void everyOtherThingHasItsKeyInItsAddressOrStandsOnTheSite(String key, String address) {
         assertThat(of(key)).isEqualTo(address);

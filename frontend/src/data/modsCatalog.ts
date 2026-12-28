@@ -129,7 +129,7 @@ export const standaloneMods: ModEntry[] = [
         name: "End Game Report",
         description: "Exports a victory-screen JSON report for upload to Endless Workshop Summary.",
         detail:
-            "Creates a structured end-of-run report you can feed back into Endless Workshop for summary analysis and sharing. Best treated as a companion utility rather than a gameplay mod.",
+            "The report has the scores, technologies and Cities of every empire. Your browser reads the file; it is not sent to us. Best treated as a companion utility rather than a gameplay mod.",
         releaseUrl: "https://github.com/AdBergman/EL2StatsMod/releases/tag/v1.1.0",
         screenshots: [
             {

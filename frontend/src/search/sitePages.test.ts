@@ -9,12 +9,13 @@ describe("the pages of the site that a search finds", () => {
     ["day of reckoning", ["The paths to victory"]],
     ["diffic", ["Difficulty"]],
     ["game speed", ["Game speed"]],
+    ["how does approval work", ["How Approval works"]],
   ])("%s", (question, names) => {
     expect(sitePagesFor(question).map(({ name }) => name)).toEqual(names);
   });
 
   // The last one is a page too, but the server knows it as a word of the game.
-  it.each(["wind", "sp", "movement speed", "how to", "game", "endless", "score victory"])("not %s", (question) => {
+  it.each(["wind", "sp", "movement speed", "how to", "game", "endless", "score victory", "approval failure"])("not %s", (question) => {
     expect(sitePagesFor(question)).toEqual([]);
   });
 });

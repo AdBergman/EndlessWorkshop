@@ -154,16 +154,15 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
     },
     summary: {
         path: "/summary",
-        title: titled("Game Summary of your own match"),
+        title: titled("Game report, your own match"),
         description:
-            "Upload or preview Endless Legend 2 end-game reports to review summaries, tech progress, empire stats, and city breakdowns.",
+            "Open the report of a finished Endless Legend 2 game: the scores, when each Era began, what every empire researched, and every City at the end.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
             "@type": "WebPage",
-            name: "Game Summary of your own match",
-            description:
-                "Endless Legend 2 end-game report viewer with summary, tech progress, empire stats, and city breakdown views.",
+            name: "Game report, your own match",
+            description: "Shows the report of a finished Endless Legend 2 game: scores, Eras, technologies and Cities of every empire.",
             url: `${SITE_URL}/summary`,
         },
     },

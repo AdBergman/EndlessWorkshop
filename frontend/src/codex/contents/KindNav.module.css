@@ -1,0 +1,9 @@
+.kinds li a {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kinds strong {
+  color: var(--gold);
+  font-weight: 600;
+}

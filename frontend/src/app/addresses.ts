@@ -1,19 +1,5 @@
-import type { Kind, Ref } from "@/game/types";
-
-/** Kinds that still open in the old Codex, with the name of their category there. */
-const codexCategories: Partial<Record<Kind, string>> = {
-  ability: "abilities",
-  action: "actions",
-  constructionAction: "actions",
-  costModifier: "modifiers",
-  councilorEffect: "counciloreffects",
-  factionAction: "actions",
-  naturalWonder: "naturalwonders",
-  partnerEffect: "partnereffects",
-  population: "populations",
-  status: "statuses",
-  trait: "traits",
-};
+import type { Kind, ListKind, Ref } from "@/game/types";
+import { changed } from "./useAddress";
 
 /** Kinds with a place on the page Winning. The place of "Bringer of Peace" is "deed-" and its key. */
 const placesOnWinning: Partial<Record<Kind, string>> = {
@@ -27,6 +13,12 @@ const termsOnWinning = ["GameVictorySupremacy", "GameVictoryScore"];
 
 /** All the units that a technology opens. */
 export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=${encodeURIComponent(technology.key)}`;
+
+/**
+ * The way into the new Codex: its contents, the list of a kind, or what a search finds. It stands beside the old one, which has "/codex"
+ * until it goes.
+ */
+export const contentsAddress = ({ q, kind }: { q?: string; kind?: ListKind } = {}) => changed("/codex?view=contents", { kind, q });
 
 /** The new entry of a thing. It stands beside the old Codex, whose own addresses are "/codex?entry=" and "/codex?category=". */
 export const entryAddress = ({ key }: Pick<Ref, "key">) => `/codex?view=entry&entry=${encodeURIComponent(key)}`;
@@ -47,9 +39,5 @@ export function addressOf({ kind, key }: Ref): string {
   if (termsOnWinning.includes(key)) return "/codex?view=winning#other-ways";
   const place = placesOnWinning[kind];
   if (place) return `/codex?view=winning#${place}-${safeKey}`;
-  const category = codexCategories[kind];
-  return category ? `/codex?category=${category}&entry=${safeKey}` : entryAddress({ key });
+  return entryAddress({ key });
 }
-
-/** Whether the Codex is the place for such a thing. The others open on a page of their own. */
-export const isInCodex = (kind: Kind) => kind in codexCategories || addressOf({ kind, key: "", name: "" }) === entryAddress({ key: "" });

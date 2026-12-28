@@ -139,7 +139,11 @@ function SearchButton() {
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return;
       if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      open();
+      // The Codex has a box for the same search on its page.
+      const box = document.querySelector<HTMLInputElement>("[data-searches-all]");
+      if (!box) return open();
+      box.focus();
+      box.select();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

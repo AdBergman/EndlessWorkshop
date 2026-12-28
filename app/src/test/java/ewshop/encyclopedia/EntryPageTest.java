@@ -81,7 +81,7 @@ class EntryPageTest {
             "Hero_Ember          | /heroes?open=Hero_Ember         | Open in Heroes    | Compare all heroes, skills and equipment",
             "Ability_Swing       | /heroes?open=Skill_Swing        | Open in Heroes    | Compare all heroes, skills and equipment",
             "District_Post       | /cities?open=District_Post      | Open in Cities    | See what else helps your City",
-            "GameDust            | /codex?entry=GameDust           | Open in the Codex | Search every word, ability and status",
+            "GameDust            | /codex?view=entry&amp;entry=GameDust | Open in the Codex | Search every word, ability and status",
             "Notable_Elder_Marsh | /factions/Minor_Marsh#gets      | Open in Factions  | See what else comes with this minor faction"})
     void theButtonOpensItWhereTheSiteHasIt(String key, String address, String button, String reason) {
         assertThat(page(key)).contains("<p class=\"way-in\"><a class=\"button\" href=\"" + address + "\">" + button + "</a><small>" + reason + "</small></p>");
