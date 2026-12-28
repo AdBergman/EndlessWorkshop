@@ -3,6 +3,7 @@ import { Costs } from "@/game/Costs";
 import { FactionDot } from "@/game/FactionDot";
 import { unitClassIcon } from "@/game/icons";
 import type { Ref } from "@/game/types";
+import { TableBox } from "@/parts/TableBox";
 import { eraOf, formsOf, priceAt, priceEra, wholePrice, type FactionTree, type PathUnit } from "./paths";
 import { ShortEra } from "./values";
 import { stepInWords } from "./words";
@@ -34,7 +35,7 @@ export function SpecializationTree(props: SpecializationTreeProps) {
   }, []);
 
   return (
-    <div ref={box} className={styles.box}>
+    <TableBox box={box} className={styles.box} openKey={openKey}>
       {muted.length > 0 && <small>Muted: {muted.every(isTooLate) ? `not by Era ${era}` : "outside the filters"}</small>}
       {trees.map(({ faction, steps, rows }) => (
         <section key={faction?.key ?? ""}>
@@ -81,7 +82,7 @@ export function SpecializationTree(props: SpecializationTreeProps) {
           </table>
         </section>
       ))}
-    </div>
+    </TableBox>
   );
 }
 
@@ -103,7 +104,7 @@ function Form({ unit, era, picked, onPick, onOpen }: FormProps) {
       </label>
       <img src={unitClassIcon(unit.unitClass.key)} alt={unit.unitClass.name} title={unit.unitClass.name} />
       <div>
-        <button onClick={() => onOpen(unit.ref)}>{unit.ref.name}</button>
+        <button data-opens onClick={() => onOpen(unit.ref)}>{unit.ref.name}</button>
         <small>
           {unit.era && "Era "}
           <ShortEra unit={unit} /> · <Costs costs={priceAt(unit, priceEra(unit, era))} />

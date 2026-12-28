@@ -26,6 +26,29 @@
   padding: 3px;
 }
 
+/* While the keyboard is in use, what its next key does stands in place of the word in the middle. Only beside the table. */
+.top small {
+  display: none;
+  font-size: 13px;
+}
+
+main:has([aria-current] [data-opens]:focus-visible) .beside .enter,
+.beside:has(:focus-visible) .escape {
+  display: inline;
+}
+
+main:has([aria-current] [data-opens]:focus-visible) .beside .kind,
+.beside:has(:focus-visible) .kind {
+  display: none;
+}
+
+/* The name stands close to the line above it, which would cover a ring around it. */
+.inspector h2:focus-visible {
+  margin-inline: -5px;
+  padding-inline: 5px;
+  outline-offset: -2px;
+}
+
 .section {
   margin-top: 16px;
   padding-top: 12px;

@@ -8,18 +8,20 @@ import { activeInWords } from "./words";
 
 interface ColumnNeeds {
   all: LearnedSkill[];
+  /** The one that stands first. The Tab key comes to it only, and the arrows go on from there. */
+  first?: LearnedSkill;
   onJump: (skill: Ref) => void;
 }
 
-export function skillColumns({ all, onJump }: ColumnNeeds): Column<LearnedSkill>[] {
+export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<LearnedSkill>[] {
   return [
     {
       id: "name",
       title: "Skill",
       wraps: 130,
-      cell: ({ ref }) => (
-        <span id={ref.key} tabIndex={-1} className={styles.name}>
-          {ref.name}
+      cell: (skill) => (
+        <span id={skill.ref.key} data-name tabIndex={skill === first ? 0 : -1} className={styles.name}>
+          {skill.ref.name}
         </span>
       ),
     },

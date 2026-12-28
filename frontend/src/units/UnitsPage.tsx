@@ -37,12 +37,11 @@ const readKeys = (kept: unknown) =>
   Array.isArray(kept) ? kept.filter((key) => typeof key === "string").slice(0, mostCompared) : [];
 
 export default function UnitsPage() {
-  const [compact, changeCompact] = useKept("units.compact", isTrue);
   return (
     <main className={`page ${styles.page}`}>
-      <Banner subject="Military" title="Unit archive" art={art} smallArt={smallArt} low={compact} />
+      <Banner subject="Military" title="Unit archive" art={art} smallArt={smallArt} />
       <Answer of="units">
-        <Units compact={compact} setCompact={(next) => changeCompact(() => next)} />
+        <Units />
       </Answer>
     </main>
   );
@@ -50,18 +49,14 @@ export default function UnitsPage() {
 
 const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [], criticalDamagePercent: null, veterancy: null };
 
-interface UnitsProps {
-  compact: boolean;
-  setCompact: (compact: boolean) => void;
-}
-
-function Units({ compact, setCompact }: UnitsProps) {
+function Units() {
   const answer = useAnswer<UnitsAnswer>("/units");
   const { classes, abilities, criticalDamagePercent, veterancy, ...known } = answer ?? nothingYet;
   const units = useMemo(() => withPaths(known.units), [known.units]);
   const { params, addressWith, go, adjust } = useAddress();
   const onPhone = useMedia(phone);
   const [{ era: myEra }] = useMyGame();
+  const [compact, changeCompact] = useKept("units.compact", isTrue);
   const [pickedKeys, changePicked] = useKept("units.compared", readKeys);
 
   const tab = tabs.find((one) => one.id === params.get("view")) ?? tabs[0];
@@ -138,7 +133,7 @@ function Units({ compact, setCompact }: UnitsProps) {
               </button>
             )}
             <label className="muted">
-              <input type="checkbox" checked={compact} onChange={() => setCompact(!compact)} /> Compact
+              <input type="checkbox" checked={compact} onChange={() => changeCompact(() => !compact)} /> Compact
             </label>
             <button className="main-action" disabled={picked.length < 2} onClick={compare}>
               Compare ({picked.length})
