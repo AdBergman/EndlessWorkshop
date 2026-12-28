@@ -1,12 +1,14 @@
 package ewshop.web;
 
 import ewshop.core.GameData;
+import ewshop.core.Ref;
 import ewshop.core.quest.EventRow;
 import ewshop.core.quest.QuestRow;
 import ewshop.core.search.QuestSearch;
 import ewshop.core.search.QuestSearch.Hits;
 import ewshop.core.search.Search;
 import java.util.List;
+import java.util.Set;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,10 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 class SearchController {
     private final Search search;
     private final QuestSearch questSearch;
+    private final Set<Ref> notInTheStandardGame;
 
     SearchController(GameData game) {
         search = new Search(game.things(), game.units().units(), game.quests());
         questSearch = new QuestSearch(game.quests());
+        notInTheStandardGame = game.codex().notInTheStandardGame();
     }
 
     /** @param q the question as it was typed: answers can overtake each other, and the browser has to know which one this is */
@@ -26,7 +30,8 @@ class SearchController {
 
     @GetMapping("/api/game/search")
     SearchAnswer search(@RequestParam(defaultValue = "") String q) {
-        return new SearchAnswer(q, search.find(q));
+        // Their pages cannot say that yet, and Winning has only those of the standard game.
+        return new SearchAnswer(q, search.find(q).stream().filter(hit -> !notInTheStandardGame.contains(hit.ref())).toList());
     }
 
     record QuestSearchAnswer(String q, Hits<QuestRow> quests, Hits<EventRow> events) {}

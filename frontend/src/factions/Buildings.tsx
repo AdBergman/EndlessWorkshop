@@ -1,10 +1,10 @@
 import type { BuildingRow } from "@/game/factionTypes";
 import { EffectLines } from "@/game/GameText";
 import { GrowingPrice } from "@/game/GrowingPrice";
+import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { UnitsOnce } from "@/game/UnitsOnce";
-import { Names } from "./Names";
 import { othersInWords } from "./words";
 import styles from "./Buildings.module.css";
 

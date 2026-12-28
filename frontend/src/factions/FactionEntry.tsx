@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { addressOf } from "@/app/addresses";
+import { usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
@@ -9,7 +10,6 @@ import type { Ref, Text } from "@/game/types";
 import { FactionNav, type FactionNavProps } from "./FactionNav";
 import { PartOfPage } from "./Part";
 import type { Part } from "./parts";
-import { usePlaceOfAddress } from "./place";
 import { textInWords } from "./words";
 import styles from "./FactionEntry.module.css";
 

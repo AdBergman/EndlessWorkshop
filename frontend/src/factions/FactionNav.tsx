@@ -1,13 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
+import { usePartInView } from "@/app/place";
 import { usePopup } from "@/app/usePopup";
 import { FactionDot } from "@/game/FactionDot";
 import type { Ref } from "@/game/types";
 import { useMedia } from "@/parts/useMedia";
 import { withOwn, type Part } from "./parts";
-import { usePartInView } from "./place";
-import { PlaceLink } from "./PlaceLink";
+import { PlaceLink } from "@/app/PlaceLink";
 import styles from "./FactionNav.module.css";
 
 export interface FactionNavProps {

@@ -325,7 +325,7 @@ class QuestsControllerTest {
     void aTraitSaysWhatItOpensAndWhichWayToWinItStandsFor() throws IOException {
         assertThat(this.<String>all("/Side_Reed_1", GIVES + ".shown[0].opens[*].name")).containsExactly("Lamp Loan");
         assertThat(this.<String>all("/Side_Reed_1", GIVES + ".shown[0].text[*].text")).containsExactly("You lend a ", "lamp", ". You hope.");
-        assertThat(this.<String>one("/Story_Lantern", GIVES + ".shown[0].counts.name")).isEqualTo("The Lit Way");
+        assertThat(this.<String>one("/Story_Lantern", GIVES + ".shown[0].counts.name")).isEqualTo("Outshine");
     }
 
     @Test

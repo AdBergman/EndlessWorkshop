@@ -1,10 +1,10 @@
+import { PlaceLink } from "@/app/PlaceLink";
 import { useAddress } from "@/app/useAddress";
 import type { ClergyView, FactionAction, MajorFactionAnswer, Stance } from "@/game/factionTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { EffectLine, Ref } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
 import { ActionHead } from "./Actions";
-import { PlaceLink } from "./PlaceLink";
 import { growsWith, priceFor } from "./stanceForms";
 import { lineInWords, readCount, turns } from "./words";
 import table from "./Actions.module.css";

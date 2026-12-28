@@ -2,6 +2,7 @@ package ewshop.core.quest;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * What the player can answer in a quest. A quest that asks nothing has one, without a word.
@@ -11,6 +12,12 @@ import java.util.Optional;
  * @param gives empty when it depends on the task; then each task says it
  */
 public record Answer(Optional<String> word, List<Task> tasks, Optional<Outcomes> gives) {
+
+    /** Also what the game does not show. */
+    public Stream<Outcome> everything() {
+        return Stream.concat(gives.stream(), tasks.stream().flatMap(task -> task.gives().stream()))
+                .flatMap(outcomes -> Stream.concat(outcomes.shown().stream(), outcomes.notShown().stream()));
+    }
 
     /** A row says what counts. What the story says about it is for those who open the quest. */
     public Answer inARow() {

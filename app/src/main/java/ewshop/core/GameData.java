@@ -19,5 +19,5 @@ import java.util.Map;
  */
 public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
                        Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
-                       Treaties treaties, Quests quests, Facts codex, Map<String, List<Yield.Kind>> noUseFor, List<OldBuilding> oldBuildings,
-                       List<String> oldHeroes, List<String> leftOut) {}
+                       Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, List<Yield.Kind>> noUseFor,
+                       List<OldBuilding> oldBuildings, List<String> oldHeroes, List<String> leftOut) {}

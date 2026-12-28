@@ -1,13 +1,13 @@
 import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
+import { PlaceLink } from "@/app/PlaceLink";
 import type { FactionTrait, FactionVersion, MajorFactionAnswer } from "@/game/factionTypes";
 import { LinkOnThisPage } from "@/game/LinkOnThisPage";
 import { load } from "@/game/load";
+import { Names } from "@/game/Names";
 import { DifferentUnits } from "./DifferentUnits";
 import { linksOf } from "./linksOf";
-import { Names } from "./Names";
-import { PlaceLink } from "./PlaceLink";
 import { WhatItDoes } from "./Traits";
 import tables from "./table.module.css";
 import { allOf, isTechnologyFromTheStart, numberInWords } from "./words";

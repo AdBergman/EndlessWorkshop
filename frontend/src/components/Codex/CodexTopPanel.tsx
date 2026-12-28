@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import CodexSearch from "@/components/Codex/CodexSearch";
 import { CodexKindIcon } from "@/features/icons/CodexKindIcon";
 
@@ -61,6 +62,9 @@ export default function CodexTopPanel({
                         <h2 className="codex-pageTitle" id="codex-page-title">
                             Encyclopedia
                         </h2>
+                        <p className="codex-header__winning">
+                            <Link to="/codex?view=winning">Winning</Link>: every way to win, the deeds, the difficulties and the game speeds
+                        </p>
                     </div>
                 ) : null}
             </div>
