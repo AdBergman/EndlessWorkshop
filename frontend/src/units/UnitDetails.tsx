@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { abilityIcon } from "@/game/abilityIcons";
+import { goodAgainst, weakAgainst, withoutBonuses } from "@/game/against";
+import { Classes, OneClass } from "@/game/Classes";
 import { Costs } from "@/game/Costs";
 import { EffectLines, GameText } from "@/game/GameText";
 import { FirstWays } from "@/game/HowToGetIt";
-import { heroIcon, textIcon, unitClassIcon } from "@/game/icons";
-import { listed } from "@/game/listed";
+import { textIcon, unitClassIcon } from "@/game/icons";
 import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
@@ -16,7 +17,6 @@ import { damage } from "@/game/unitWords";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
 import { Facts, ForModders } from "@/parts/Opened";
-import { goodAgainst, weakAgainst, withoutBonuses, type Against } from "./against";
 import { critical } from "./columns";
 import { eraOf, isRecruited, priceAt, priceEra, recruitingByEra, wholePrice, type PathUnit } from "./paths";
 import { pictureOf } from "./pictures";
@@ -233,28 +233,6 @@ function Price({ unit }: { unit: PathUnit }) {
     </table>
   );
 }
-
-function Classes({ of, says }: { of: Against[]; says: string }) {
-  if (of.length === 0) return "No class in particular";
-  return [...new Set(of.map(({ percent }) => percent))].map((percent) => {
-    const classes = of.filter((one) => one.percent === percent).flatMap((one) => (one.classes.length > 0 ? one.classes : undefined));
-    return (
-      <div key={percent}>
-        {listed(classes.map((one) => <OneClass of={one} />))}
-        <div className="muted">
-          {percent}% {says}
-        </div>
-      </div>
-    );
-  });
-}
-
-/** Without a class it is about Heroes. */
-const OneClass = ({ of }: { of?: Ref }) => (
-  <span className={styles.oneClass}>
-    <Icon src={(of ? unitClassIcon(of.key) : heroIcon) ?? ""} /> {of?.name ?? "Heroes"}
-  </span>
-);
 
 function Sharing({ count, thing, onShow }: { count: number; thing: Ref; onShow: () => void }) {
   if (count < 2) return null;
