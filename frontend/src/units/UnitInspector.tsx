@@ -127,11 +127,11 @@ function Abilities({ abilities, sharing }: { abilities: Ability[]; sharing: (thi
   return (
     <InspectorSection title="Abilities">
       <InspectorList>
-        {abilities.map(({ ref, effects }) => (
+        {abilities.map(({ ref, effects, never }) => (
           <li key={ref.key}>
             <strong>{ref.name}</strong>
             {sharing(ref)}
-            <EffectLines effects={effects} />
+            <EffectLines effects={effects} never={never} />
           </li>
         ))}
       </InspectorList>

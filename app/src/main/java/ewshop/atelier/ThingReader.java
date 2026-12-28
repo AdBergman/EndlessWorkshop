@@ -34,7 +34,7 @@ final class ThingReader {
     private Thing thing(Catalogue.Entry entry) {
         Optional<List<Piece>> text = texts.read(entry.description()).or(() -> texts.read(entry.lore()));
         return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), text,
-                effects.of(entry.path(), entry.ref().kind()));
+                effects.of(entry.path(), entry.ref().kind()), effects.never(entry.path()));
     }
 
     private Optional<Ref> levelOf(Catalogue.Entry entry) {

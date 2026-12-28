@@ -323,7 +323,8 @@ describe("the inspector of a hero", () => {
       "Blinding GlareWhen looked at:" +
         "Shield: 3 per Patience + 2 per WitThe game's tooltip says: Takes 3 extra Copper per Patience · Takes 1 extra Copper per Wit" +
         "Hats helpThe game's tooltip says: Ignores hats" +
-        "This amount comes from the game's own rules; not yet seen in play.",
+        "This amount comes from the game's own rules; not yet seen in play." +
+        "By the game's rules this never happens:Can stare again",
     );
     expect(section("Every Torchbearer unit")).toBe("When it burns:Adds 3 Flames+2 Copper per Turn");
   });

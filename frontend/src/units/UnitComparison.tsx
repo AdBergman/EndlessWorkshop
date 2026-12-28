@@ -115,10 +115,10 @@ function whatTheyDo(
         if (own.length === 0) return none;
         return (
           <InspectorList>
-            {own.map(({ ref, effects }) => (
+            {own.map(({ ref, effects, never }) => (
               <li key={ref.key}>
                 <strong>{ref.name}</strong>
-                <EffectLines effects={effects} />
+                <EffectLines effects={effects} never={never} />
               </li>
             ))}
           </InspectorList>
