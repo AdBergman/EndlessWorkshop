@@ -11,6 +11,7 @@ import { firstSection, openingOf } from "./sections";
 import { Arrival, Shell } from "./Shell";
 import { changed } from "./useAddress";
 import "./theme.css";
+import "./written.css";
 
 const FactionsPage = lazy(pages.factions);
 const UnitsPage = lazy(pages.units);

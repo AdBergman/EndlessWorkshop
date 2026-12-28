@@ -67,7 +67,7 @@ describe("Winning", () => {
 
   it("says for whom a goal is harder or easier, and what quests can add", async () => {
     await openAt(page);
-    expect(document.title).toMatch(/^Winning \|/);
+    expect(document.title).toBe("Victory conditions, how to win | Endless Legend 2");
     const goal = under("Good Company");
     expect(goal).toHaveTextContent("Every faction can destroy a Village and rebuild it");
     expect(goal).toHaveTextContent(

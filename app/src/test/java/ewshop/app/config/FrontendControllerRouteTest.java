@@ -1,7 +1,6 @@
 package ewshop.app.config;
 
 import ewshop.app.seo.storage.SeoOutputLocator;
-import ewshop.platform.FactionHead;
 import ewshop.platform.SiteFiles;
 import ewshop.platform.SiteVersion;
 import org.junit.jupiter.api.Test;
@@ -22,7 +21,6 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
@@ -371,11 +369,6 @@ class FrontendControllerRouteTest {
         @Bean
         SiteVersion siteVersion() {
             return new SiteVersion("test");
-        }
-
-        @Bean
-        FactionHead factionHead() {
-            return mock(invocation -> invocation.getArgument(1));
         }
     }
 }

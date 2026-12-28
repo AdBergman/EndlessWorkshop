@@ -12,13 +12,13 @@ import java.util.stream.Stream;
 final class ThinPages {
     private ThinPages() {}
 
-    static boolean isThin(Entry entry) {
-        return linesOf(entry) <= 1 && !namesAnotherThing(entry);
+    static boolean isThin(Entry entry, Facts facts) {
+        return linesOf(entry) + facts.numbers().size() <= 1 && facts.parts().stream().allMatch(Html::isEmpty) && !namesAnotherThing(entry);
     }
 
     private static long linesOf(Entry entry) {
         long sentences = Stream.of(entry.text(), entry.lore()).flatMap(Optional::stream).map(GameWords::plain)
-                .mapToLong(text -> text.split("(?<=[.!?…])\\s").length).sum();
+                .flatMap(SearchResult::sentencesOf).count();
         return sentences + entry.effects().map(List::size).orElse(0) + entry.never().map(List::size).orElse(0);
     }
 

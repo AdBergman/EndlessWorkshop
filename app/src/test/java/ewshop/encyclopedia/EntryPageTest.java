@@ -28,7 +28,9 @@ class EntryPageTest {
 
     private final GameData game = GameFile.read(TestGameFile.create());
     private final Codex codex = Codex.of(game);
-    private final EntryPage pages = new EntryPage(new Addresses(game, AddressesTest.oldAddresses()), 321);
+    private final Addresses addresses = new Addresses(game, AddressesTest.oldAddresses());
+    private final AllFacts facts = new AllFacts(game, addresses);
+    private final EntryPage pages = new EntryPage(addresses, facts, 321);
 
     private String page(String key) {
         return pages.of(entry(key)).code();
@@ -38,6 +40,14 @@ class EntryPageTest {
         return codex.find(key).orElseThrow();
     }
 
+    private SearchResult result(Entry entry) {
+        return SearchResult.of(entry, facts.of(entry));
+    }
+
+    private boolean isThin(Entry entry) {
+        return ThinPages.isThin(entry, facts.of(entry));
+    }
+
     /** Without its tags. */
     private String words(String key) {
         return TAGS.matcher(page(key)).replaceAll(" ").replaceAll("\\s+", " ").strip();
@@ -45,7 +55,7 @@ class EntryPageTest {
 
     /** Nothing is known about it but its name. */
     private Entry.EntryBuilder rope() {
-        return entry("Rule_Fog").toBuilder().ref(new Ref(Kind.TECHNOLOGY, "Tech_Rope", "Rope & <Knot>")).ruleOfBattle(false);
+        return entry("Rule_Fog").toBuilder().ref(new Ref(Kind.TECHNOLOGY, "Tech_Knot", "Rope & <Knot>")).ruleOfBattle(false);
     }
 
     private static List<Piece> text(String words) {
@@ -113,8 +123,24 @@ class EntryPageTest {
     }
 
     @Test
+    void aUnitOfTheSameNameIsToldByItsFactionAloneAndASecondOneThatSaysTheSameNotAtAll() {
+        var unit = Entry.Same.builder().ref(new Ref(Kind.UNIT, "Unit_Rope", "Beacon")).faction(Optional.of(new Ref(Kind.MAJOR_FACTION, "Faction_Reed", "Reed Folk")))
+                .on(Optional.empty()).says(Optional.of(List.of(new EffectLine(text("+62 Health"), false, Optional.empty())))).whoHas(Optional.empty())
+                .broughtBy(Optional.empty()).origin(Optional.empty()).build();
+        var twin = Entry.Same.builder().ref(new Ref(Kind.ACTION, "Action_Second", "Pull")).faction(Optional.empty()).on(Optional.empty())
+                .says(Optional.empty()).saysNothingElse(true).whoHas(Optional.empty()).broughtBy(Optional.empty()).origin(Optional.empty()).build();
+        Entry beacon = entry("Unit_Beacon").toBuilder().sameName(Optional.of(List.of(unit))).build();
+        Entry pull = rope().ref(new Ref(Kind.FACTION_ACTION, "Action_First", "Pull")).sameName(Optional.of(List.of(twin))).build();
+
+        assertThat(TAGS.matcher(pages.of(beacon).code()).replaceAll(" ")).containsPattern("The same name +Unit +Reed Folk +Costs more")
+                .doesNotContain("+62 Health");
+        assertThat(pages.of(pull).code()).doesNotContain("The same name");
+    }
+
+    @Test
     void aPartWithoutAnythingInItIsNotThere() {
-        assertThat(page("Unit_Beacon")).doesNotContain("says", "<section>").contains("</header><p class=\"way-in\">", "<p class=\"lore\">Costs more ");
+        assertThat(pages.of(rope().lore(Optional.of(text("Long ago"))).build()).code()).doesNotContain("says", "<section>")
+                .contains("</header><p class=\"way-in\">", "<p class=\"lore\">Long ago</p>");
     }
 
     @Test
@@ -154,14 +180,13 @@ class EntryPageTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-            "Unit_Beacon    | Beacon · Lantern Guild Unit | Beacon in Endless Legend 2: Unit of the faction Lantern Guild.",
             "Status_Dazzled | Dazzled · Status            | Negative Status: While dazzled: −2 Range. Brought by Sudden Flash.",
             "Ability_Flash  | Sudden Flash · Ability      | Dazzles its target. Who has it: Spark.",
             "Ability_Swing  | Lantern Swing · Hero Skill  | When swinging: Gives Flames to everybody near: 2 per Patience + 1 per Wit. Works once per Night.",
             "GameDust       | Copper explained            | Swept up by every wick.",
             "Status_Shaded  | Shaded · Status             | Shaded in Endless Legend 2: Status, on a Unit, in battle. Brought by Wide Hat."})
     void aSearchShowsItsNameFirstAndWhatItDoes(String key, String title, String description) {
-        assertThat(SearchResult.of(entry(key))).isEqualTo(new SearchResult(title + " | Endless Legend 2", description));
+        assertThat(result(entry(key))).isEqualTo(new SearchResult(title + " | Endless Legend 2", description));
     }
 
     @Test
@@ -170,16 +195,16 @@ class EntryPageTest {
         Entry status = entry("Status_Dazzled").toBuilder().ref(new Ref(Kind.STATUS, "Status_Rope", "Holding on to the end of a rope in the wind"))
                 .effects(Optional.of(List.of(new EffectLine(text(words), false, Optional.empty())))).build();
 
-        assertThat(SearchResult.of(status).description()).hasSizeBetween(140, 155).matches("Negative Status: Everybody .*\\w…");
-        assertThat(SearchResult.of(status).title()).isEqualTo("Holding on to the end of a rope in the wind | Endless Legend 2");
+        assertThat(result(status).description()).hasSizeBetween(140, 155).matches("Negative Status: Everybody .*\\w…");
+        assertThat(result(status).title()).isEqualTo("Holding on to the end of a rope in the wind | Endless Legend 2");
     }
 
     @Test
     void aPageIsThinWithAtMostOneLineAndNobodyElseOnIt() {
-        assertThat(ThinPages.isThin(entry("Rule_Fog"))).isTrue();
-        assertThat(ThinPages.isThin(rope().text(Optional.of(text("Holds."))).build())).isTrue();
-        assertThat(ThinPages.isThin(rope().text(Optional.of(text("Holds. Until it does not."))).build())).isFalse();
-        assertThat(ThinPages.isThin(entry("Status_Dazzled"))).isFalse();
-        assertThat(ThinPages.isThin(entry("GameDust"))).isFalse();
+        assertThat(isThin(entry("Rule_Fog"))).isTrue();
+        assertThat(isThin(rope().text(Optional.of(text("Holds."))).build())).isTrue();
+        assertThat(isThin(rope().text(Optional.of(text("Holds. Until it does not."))).build())).isFalse();
+        assertThat(isThin(entry("Status_Dazzled"))).isFalse();
+        assertThat(isThin(entry("GameDust"))).isFalse();
     }
 }

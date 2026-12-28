@@ -44,6 +44,13 @@
   font-size: 13.5px;
 }
 
+/* A preview writes its title in the letters of a title. These are none. */
+.who span > strong:first-child {
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
 .who span + span::before {
   content: " · ";
 }

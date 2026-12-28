@@ -2,6 +2,7 @@ import { cleanup, render, waitFor } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PageSeo from "./PageSeo";
+import { TabTitle } from "./TabTitle";
 
 function renderPageSeo() {
     return render(
@@ -150,5 +151,36 @@ describe("PageSeo", () => {
         expect(document.querySelectorAll('meta[name="description"], link[rel="canonical"], meta[property="og:title"]')).toHaveLength(3);
         expect(document.querySelector('script[type="application/ld+json"]')).toBeNull();
         expect(document.querySelector('meta[name="viewport"]')).not.toBeNull();
+    });
+
+    it("takes away the text that the server has sent only when the page has as much to say", () => {
+        document.body.insertAdjacentHTML("beforeend", '<div id="sent"><h1>Reed Folk</h1></div>');
+        const page = (isThere: boolean) => (
+            <HelmetProvider>
+                <PageSeo title="Own" description="Own" path="/own" isThere={isThere} />
+            </HelmetProvider>
+        );
+        const { rerender } = render(page(false));
+        expect(document.getElementById("sent")).toHaveTextContent("Reed Folk");
+        rerender(page(true));
+        expect(document.getElementById("sent")).toBeNull();
+    });
+
+    it("has the title of what is open in a table, and its own again when that is closed", () => {
+        const page = (open?: string) => (
+            <HelmetProvider>
+                <PageSeo title="Units" description="Own" path="/units" />
+                {open && <TabTitle title={open} />}
+            </HelmetProvider>
+        );
+        const { rerender } = render(page());
+        expect(document.title).toBe("Units");
+        rerender(page("Heron"));
+        expect([...document.querySelectorAll("title")].map((tag) => tag.textContent)).toEqual(["Heron"]);
+        expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute("href", "https://endlessworkshop.dev/units");
+        rerender(page("Moss"));
+        expect(document.title).toBe("Moss");
+        rerender(page());
+        expect(document.title).toBe("Units");
     });
 });

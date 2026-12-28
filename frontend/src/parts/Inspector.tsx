@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import type { Titled } from "@/app/titles";
 import { PlaceName } from "@/app/whereFrom";
+import { TabTitle } from "@/components/Seo/TabTitle";
 import { enterInspector } from "./enterInspector";
 import styles from "./Inspector.module.css";
 import { isTyping } from "./isTyping";
@@ -8,7 +10,7 @@ import type { Panel } from "./usePanel";
 interface InspectorProps {
   /** What it shows: "Unit". */
   kind: string;
-  panel: Panel<{ ref: { key: string; name: string } }>;
+  panel: Panel<Titled>;
   children: ReactNode;
 }
 
@@ -17,6 +19,7 @@ export function Inspector({ kind, panel, children }: InspectorProps) {
   return (
     panel.isOpen && (
       <OpenInspector kind={kind} {...panel}>
+        {panel.title && <TabTitle title={panel.title} />}
         <PlaceName value={panel.shown?.ref.name}>{children}</PlaceName>
       </OpenInspector>
     )

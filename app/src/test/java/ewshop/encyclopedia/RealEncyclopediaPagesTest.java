@@ -2,6 +2,7 @@ package ewshop.encyclopedia;
 
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.atelier.GameFile;
@@ -14,6 +15,8 @@ import ewshop.core.codex.Codex;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -66,11 +69,30 @@ class RealEncyclopediaPagesTest {
             PageHead page = encyclopedia.pageOf(thing);
             assertThat(page.title()).startsWith(thing.name()).endsWith(" | Endless Legend 2");
             assertThat(page.description().orElseThrow()).isNotBlank().hasSizeLessThanOrEqualTo(155);
-            assertThat(page.address()).contains(addresses.of(thing));
+            boolean itsOwn = codex.find(thing.key()).filter(encyclopedia::hasItsOwnAddress).isPresent();
+            assertThat(page.address().equals(Optional.of(addresses.of(thing)))).isEqualTo(itsOwn);
             assertThat(page.content()).containsOnlyOnce("<h1>");
             assertThat(TAGS.matcher(page.content()).replaceAll(" ")).doesNotContainPattern(NOT_FOR_PLAYERS);
             assertThat(page.title() + " " + page.description().orElseThrow()).doesNotContainPattern(NOT_FOR_PLAYERS);
         });
+    }
+
+    /** For 1.0.258: what the page of the old site said, but for its "Spawn type" and "Vision Range", which the game file does not have. */
+    @Test
+    void theArcherHasItsNumbersItsUpkeepItsAbilitiesAndWhatItBecomes() {
+        String page = encyclopedia.pageOf(addresses.find("Unit_KinOfSheredyn_Archer").orElseThrow()).content();
+
+        assertThat(TAGS.matcher(page).replaceAll(" ").replaceAll("\\s+", " ")).containsSubsequence("Unit · Kin of Sheredyn Archer",
+                "Health 140 Damage 45–55 Defense 0 Critical None Range 3 Movement 3 Upkeep 10 Dust", "Class Ranged",
+                "Evolves into Bloodletter and Heavy Archer", "Ranged III", "Coordinated Attack I");
+    }
+
+    @Test
+    void noTwoPagesOfTheSitemapLookTheSameInASearch() {
+        Set<String> listed = sitemap.addresses().collect(toSet());
+
+        assertThat(thingsWithAPage().filter(thing -> listed.contains(addresses.of(thing)))).extracting(encyclopedia::pageOf)
+                .extracting(page -> page.title() + " | " + page.description().orElseThrow()).hasSizeGreaterThan(2000).doesNotHaveDuplicates();
     }
 
     @Test
@@ -102,7 +124,7 @@ class RealEncyclopediaPagesTest {
                 .forEach(page -> System.out.println("  large: " + page.getKey().name() + " " + page.getKey().kind() + " " + page.getValue().content().length()));
         System.out.println("not for a search " + pages.entrySet().stream().filter(page -> !page.getValue().listed())
                 .collect(groupingBy(page -> page.getKey().kind() + (isListed(page.getKey()) ? ", thin" : ", nobody can get it"), TreeMap::new, counting())));
-        var twins = pages.entrySet().stream().filter(page -> page.getValue().listed())
+        var twins = pages.entrySet().stream().filter(page -> page.getValue().listed() && codex.find(page.getKey().key()).filter(encyclopedia::hasItsOwnAddress).isPresent())
                 .collect(groupingBy(page -> page.getValue().title() + " / " + page.getValue().description().orElse(""), TreeMap::new, counting()));
         twins.values().removeIf(count -> count == 1);
         System.out.println("same title and description: " + twins.size() + " groups, " + twins.values().stream().mapToLong(count -> count).sum() + " pages");

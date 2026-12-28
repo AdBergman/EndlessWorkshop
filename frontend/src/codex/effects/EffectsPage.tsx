@@ -2,8 +2,8 @@ import { useDeferredValue, useMemo, useRef } from "react";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
-import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import { viewSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import type { EffectsAnswer } from "@/game/codexTypes";
 import { useAnswer } from "@/game/load";
@@ -26,11 +26,7 @@ import styles from "./EffectsPage.module.css";
 export default function EffectsPage() {
   return (
     <main className="page">
-      <PageSeo
-        title={`Abilities and statuses | ${publicRouteSeo.codex.title}`}
-        description="Every ability and status of Endless Legend 2 with its icon: what it does, how long it stays, and who brings it."
-        path="/codex?view=effects"
-      />
+      <PageSeo {...viewSeo.effects} isThere={false} />
       <Banner subject="Codex" title="Abilities and statuses" art={art} smallArt={smallArt} />
       <CodexTabs current="Abilities and statuses" />
       <Answer of="abilities and statuses">
@@ -61,6 +57,7 @@ function Effects() {
   const withoutFilters = { kind: null, does: null, who: null, negative: null };
   return (
     <div className={styles.content} onKeyDown={intoNames}>
+      <PageIsThere />
       <EffectFilterLine result={result} all={rows.length} />
       <div ref={place} onKeyDown={walkNames}>
         {!areIcons && groups.length > 0 && (
