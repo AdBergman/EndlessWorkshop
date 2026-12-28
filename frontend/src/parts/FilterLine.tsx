@@ -54,7 +54,8 @@ export function FilterLine(props: FilterLineProps) {
     </button>
   );
   // The answer has the names for the chips, so they come late.
-  const isChipComing = count === undefined && filters.some(({ name }) => params.get(name));
+  const isChipComing = count === undefined && filters.some(({ name, chipOnly }) => (onPhone || chipOnly) && params.get(name));
+  const comingChip = isChipComing && <i className={styles.coming} />;
   const found = (
     <small {...countPlace} className={styles.count} aria-live="polite">
       {count}
@@ -79,7 +80,7 @@ export function FilterLine(props: FilterLineProps) {
         )}
         {always}
         <Chips chips={chips}>
-          {isChipComing && <i className={styles.coming} />}
+          {comingChip}
           {children}
           {found}
         </Chips>
@@ -107,7 +108,7 @@ export function FilterLine(props: FilterLineProps) {
           <button onClick={onClearMore}>Clear these</button>
         </div>
       )}
-      {chips.length > 0 && <Chips chips={chips} />}
+      {(chips.length > 0 || isChipComing) && <Chips chips={chips}>{comingChip}</Chips>}
     </>
   );
 }

@@ -228,6 +228,10 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('FactionTrait/Trait_Lantern_Units.json', '/serializationData/SerializationNodes/9/Data', 'Descriptor/Effect_Bold.json');
 INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Bold.json', '{"Effects": [{"Path": {"Validations": []}, "PropertyEffects": [
         {"TargetProperty": "Shy", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 1000}]}]}]}');
+INSERT INTO records (path, json) VALUES
+    ('PopulationRpnDefinition/Few_2.json', '{"RpnOperationStack": [], "ConstantStack": [{"RawValue": 2000}], "PropertyLocalNameStack": []}'),
+    ('PopulationRpnDefinition/Few_3.json', '{"RpnOperationStack": [10, 9, 1], "ConstantStack": [{"RawValue": 3000}], "PropertyLocalNameStack": ["Shy"]}'),
+    ('PopulationRpnDefinition/Few_6.json', '{"RpnOperationStack": [10, 9, 1], "ConstantStack": [{"RawValue": 6000}], "PropertyLocalNameStack": ["Shy"]}');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '[
         {"list": "Steps", "step": 2, "threshold": {"value": 9}, "effects": [
@@ -236,18 +240,21 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"list": "Steps", "step": 1, "threshold": {"value": 4}, "effects": [
             {"effect": "SimulationEventEffect_UnlockAction", "records": [{"key": "Act_Signal"}]}]}]'),
     ('PopulationDefinition/Population_Wicks.json', 'gives', '[
-        {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "3 - Shy", "words": "3 - shyness"}, "effects": [
+        {"list": "PopulationCollection", "step": 1, "threshold": {"formula": "Few_3", "words": "3 - shyness"}, "effects": [
             {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]},
             {"effect": "SimulationEventEffect_UnlockConstructible", "records": [{"key": "District_Post"}]}]}]'),
     ('PopulationDefinition/Population_Owls.json', 'gives', '[
-        {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "2", "words": "2"}, "effects": [
+        {"list": "PopulationCollection", "step": 1, "threshold": {"formula": "Few_2", "words": "2"}, "effects": [
             {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]}]},
-        {"list": "PopulationCollection", "step": 2, "threshold": {"rule": "6 - Shy", "words": "6 - shyness"}, "effects": [
+        {"list": "PopulationCollection", "step": 2, "threshold": {"formula": "Few_6", "words": "6 - shyness"}, "effects": [
             {"effect": "SimulationEventEffect_UnlockConstructible", "records": [{"key": "Improvement_Perch"}]}]}]');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[0].effects[0].records[0].key', 'UnitDefinition_Lantern/Unit_Lighthouse.json'),
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[0].effects[1].records[0].key', 'Descriptor/Effect_Evening.json'),
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[1].effects[0].records[0].key', 'EmpireActionDefinition/Act_Signal.json'),
+    ('PopulationDefinition/Population_Wicks.json', 'gives', '$[0].threshold.formula', 'PopulationRpnDefinition/Few_3.json'),
+    ('PopulationDefinition/Population_Owls.json', 'gives', '$[0].threshold.formula', 'PopulationRpnDefinition/Few_2.json'),
+    ('PopulationDefinition/Population_Owls.json', 'gives', '$[1].threshold.formula', 'PopulationRpnDefinition/Few_6.json'),
     ('PopulationDefinition/Population_Wicks.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Evening.json'),
     ('PopulationDefinition/Population_Wicks.json', 'gives', '$[0].effects[1].records[0].key', 'DistrictDefinition/District_Post.json'),
     ('PopulationDefinition/Population_Owls.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Evening.json'),
