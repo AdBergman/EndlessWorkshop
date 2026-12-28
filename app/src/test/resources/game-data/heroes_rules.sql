@@ -15,7 +15,7 @@ INSERT INTO records (path, json) VALUES
 INSERT INTO derived_fields (path, field, value) VALUES
     ('DeedDefinition/Deed_First.json', 'gives', '[{"list": "Effects", "effects": [
         {"effect": "SimulationEventEffect_DrawHeroes", "amount": {"value": 2}, "level": {"value": 8}, "records": []}]}]'),
-    ('DeedDefinition/Deed_First.json', 'targetText', '{"text": "Be the first to light 12 Beacons."}'),
+    ('DeedDefinition/Deed_First.json', 'targetText', '{"text": "Be the first to light 12 Beacons.", "parameters": [{"amount": {"value": 12}}]}'),
     ('EmpireDescriptor/Empire.json', 'basePrices', '[
         {"price": "healing", "currency": "Dust", "words": "To heal costs 3 Dust.", "numbers": {"base": 3}},
         {"price": "councilReassignment", "currency": "Dust", "words": "A change costs 15 Dust, and then more.", "numbers": {"base": 15, "perEarlier": 25}}]'),

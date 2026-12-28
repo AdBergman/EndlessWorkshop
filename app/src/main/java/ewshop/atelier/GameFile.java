@@ -10,6 +10,8 @@ import ewshop.core.Technologies;
 import ewshop.core.Technologies.EraStart;
 import ewshop.core.Things;
 import ewshop.core.Units;
+import ewshop.core.Winning;
+import ewshop.core.faction.WinningOver;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
@@ -69,9 +71,11 @@ public final class GameFile {
         var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency);
         Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
         var factionReader = new FactionReader(export, catalogue, texts, factions, sources, answers, effects, costs);
+        WinningOver winningOver = factionReader.winningOver(heroes);
+        Winning winning = new WinningReader(export, catalogue, texts, effects).read(things, cities, rules, winningOver);
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
-                factionReader.winningOver(heroes), new TreatyReader(export, catalogue).read(things), factions.noUseFor(),
+                winningOver, new TreatyReader(export, catalogue).read(things), winning, factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
     }
 

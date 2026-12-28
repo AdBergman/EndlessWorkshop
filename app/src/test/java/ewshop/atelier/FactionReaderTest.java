@@ -268,7 +268,7 @@ class FactionReaderTest {
             "costModifier      | Assimilation                   | change of the price for an assimilation",
             "costModifier      | `\"value\"`                    | change of a price",
             "costModifier      | RebuildVillage                 | change of the price for rebuilding a village",
-            "targetText        | `\"text\"`                     | what one has to do for a Protectorate Slot",
+            "targetText        | `\"text\"`                     | Deed_First.json, targetText",
             "productionCost    | `\"words\"`                    | price for rebuilding a village",
             "ruleForm          | `\"inputs\"`                   | inputs",
             "gives             | `\"ActionType\"`               | action that a trait forbids",

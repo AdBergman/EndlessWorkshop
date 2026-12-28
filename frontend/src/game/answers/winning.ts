@@ -1,0 +1,417 @@
+import type { WinningAnswer } from "../winningTypes";
+
+/** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
+export const winning: WinningAnswer = {
+  "reckoning": {
+    "event": {
+      "kind": "narrativeEvent",
+      "key": "Event_Owls_Ask",
+      "name": "The Owls Ask"
+    },
+    "tidefall": 2,
+    "onYourPath": [
+      {
+        "text": [
+          {
+            "text": "+4 Opinion"
+          }
+        ]
+      }
+    ],
+    "onAnother": [
+      {
+        "text": [
+          {
+            "text": "-9 Opinion"
+          }
+        ]
+      }
+    ]
+  },
+  "turnsToHold": 8,
+  "paths": [
+    {
+      "ref": {
+        "kind": "victoryPath",
+        "key": "Path_Bright",
+        "name": "Outshine"
+      },
+      "text": [
+        {
+          "text": "Let them see it from afar."
+        }
+      ],
+      "conditions": [
+        {
+          "ref": {
+            "kind": "victoryCondition",
+            "key": "Goal_Lenses",
+            "name": "Clear Sight"
+          },
+          "text": [
+            {
+              "text": "Research 2 "
+            },
+            {
+              "text": "lenses",
+              "link": {
+                "kind": "technology",
+                "key": "Tech_Lens",
+                "name": "Ground Lens"
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "technologies": [
+            {
+              "kind": "technology",
+              "key": "Tech_Lens",
+              "name": "Ground Lens"
+            },
+            {
+              "kind": "technology",
+              "key": "Tech_Mirror",
+              "name": "Twin Mirror"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "kind": "victoryCondition",
+            "key": "Goal_Choirs",
+            "name": "Good Company"
+          },
+          "text": [
+            {
+              "text": "Sing with"
+            }
+          ],
+          "byMap": {
+            "rule": {
+              "share": 6,
+              "plus": 1,
+              "always": 0.75
+            },
+            "unit": [
+              {
+                "text": "choirs",
+                "bold": true
+              },
+              {
+                "text": " of your neighbours."
+              }
+            ]
+          },
+          "technologies": [ ],
+          "pacifying": {
+            "cannotParley": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Owl",
+                "name": "Owl Court"
+              }
+            ],
+            "cannotBribe": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Owl",
+                "name": "Owl Court"
+              }
+            ]
+          }
+        }
+      ],
+      "gives": [
+        {
+          "ref": {
+            "kind": "trait",
+            "key": "Trait_Ladders",
+            "name": "Long Ladders"
+          },
+          "effects": [
+            {
+              "text": [
+                {
+                  "text": "+3 Songs"
+                }
+              ]
+            }
+          ],
+          "opens": [ ]
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "victoryPath",
+        "key": "Path_Late",
+        "name": "Outlast"
+      },
+      "conditions": [
+        {
+          "ref": {
+            "kind": "victoryCondition",
+            "key": "Goal_Owls",
+            "name": "Full House"
+          },
+          "text": [
+            {
+              "text": "Have 40 Owls."
+            }
+          ],
+          "technologies": [ ]
+        },
+        {
+          "ref": {
+            "kind": "victoryCondition",
+            "key": "Goal_Torches",
+            "name": "Torchlight"
+          },
+          "text": [
+            {
+              "text": "Build 3 Reed Torches."
+            }
+          ],
+          "technologies": [ ],
+          "monument": {
+            "building": {
+              "kind": "district",
+              "key": "District_Torch",
+              "name": "Reed Torch"
+            },
+            "count": 3,
+            "price": [
+              {
+                "amount": 18,
+                "currency": {
+                  "kind": "resource",
+                  "key": "Resource_Moth",
+                  "name": "Moths"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "gives": [
+        {
+          "ref": {
+            "kind": "trait",
+            "key": "Trait_Torches",
+            "name": "Torches for All"
+          },
+          "effects": [ ],
+          "opens": [
+            {
+              "kind": "district",
+              "key": "District_Torch",
+              "name": "Reed Torch"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "otherWays": [
+    {
+      "key": "Way_Alone",
+      "name": "Last Light",
+      "text": [
+        {
+          "text": "Be the last one awake."
+        }
+      ],
+      "atTheLastTurn": false
+    },
+    {
+      "key": "Way_Clock",
+      "name": "Until Morning",
+      "text": [
+        {
+          "text": "Have the most light when the night is over."
+        }
+      ],
+      "atTheLastTurn": true
+    }
+  ],
+  "sharedVictory": {
+    "kind": "treaty",
+    "key": "Treaty_SharedVictory",
+    "name": "Shared Lamp"
+  },
+  "maps": [
+    {
+      "name": "One Lake",
+      "tidefalls": [
+        {
+          "from": 10,
+          "to": 14
+        },
+        {
+          "from": 30,
+          "to": 40
+        },
+        {
+          "from": 90,
+          "to": 90
+        }
+      ]
+    },
+    {
+      "name": "Puddles",
+      "tidefalls": [
+        {
+          "from": 5,
+          "to": 6
+        },
+        {
+          "from": 30,
+          "to": 40
+        },
+        {
+          "from": 90,
+          "to": 90
+        }
+      ]
+    },
+    {
+      "name": "Any",
+      "tidefalls": null
+    }
+  ],
+  "deeds": [
+    {
+      "ref": {
+        "kind": "deed",
+        "key": "Deed_First",
+        "name": "First Light"
+      },
+      "text": [
+        {
+          "text": "Be the first to light 12 Beacons."
+        }
+      ],
+      "tidefall": 1,
+      "effects": [ ],
+      "protectorateSlots": 1,
+      "heroes": {
+        "amount": 2,
+        "fromLevel": 8,
+        "toLevel": 8
+      }
+    },
+    {
+      "ref": {
+        "kind": "deed",
+        "key": "Deed_Second",
+        "name": "Second Wind"
+      },
+      "text": [
+        {
+          "text": "Be the first to stay awake for 5 Nights."
+        }
+      ],
+      "tidefall": 2,
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+1 Songs"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "difficulties": [
+    {
+      "key": "Difficulty_Doze",
+      "name": "Dozing",
+      "text": [
+        {
+          "text": "Nobody wakes you."
+        }
+      ],
+      "peace": { },
+      "technologies": 0,
+      "territories": 0,
+      "armies": 0.4,
+      "seesAll": false,
+      "yourUnits": {
+        "damage": 25,
+        "health": 25,
+        "experience": 40
+      },
+      "theirUnits": {
+        "damage": -15,
+        "health": -15
+      }
+    },
+    {
+      "key": "Difficulty_Wake",
+      "name": "Awake",
+      "peace": {
+        "untilTurn": 20
+      },
+      "warFromTurn": 20,
+      "territories": 3,
+      "armies": 1,
+      "seesAll": false
+    },
+    {
+      "key": "Difficulty_Owl",
+      "name": "As an Owl",
+      "text": [
+        {
+          "text": "You asked for it."
+        }
+      ],
+      "warFromTurn": 0,
+      "armies": 1.25,
+      "seesAll": true,
+      "more": {
+        "upToTerritories": 12,
+        "eras": [
+          {
+            "era": 1,
+            "percent": 20
+          },
+          {
+            "era": 3,
+            "percent": 80
+          },
+          {
+            "era": 6,
+            "percent": 640
+          }
+        ]
+      }
+    }
+  ],
+  "speeds": [
+    {
+      "key": "Speed_Nap",
+      "name": "Nap",
+      "lastTurn": 90,
+      "prices": 1,
+      "tidefalls": 1,
+      "hold": 1,
+      "statuses": 1,
+      "turnsWithoutCapital": 6,
+      "turnsWithoutDust": 7
+    },
+    {
+      "key": "Speed_Night",
+      "name": "Night",
+      "lastTurn": 180,
+      "prices": 1.5,
+      "tidefalls": 2,
+      "hold": 1.25,
+      "statuses": 1,
+      "turnsWithoutCapital": 12,
+      "turnsWithoutDust": 14
+    }
+  ]
+};

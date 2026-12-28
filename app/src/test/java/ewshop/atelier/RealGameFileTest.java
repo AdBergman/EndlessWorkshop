@@ -19,6 +19,7 @@ import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Treaty;
 import ewshop.core.Unit;
+import ewshop.core.Winning;
 import ewshop.core.Yield;
 import ewshop.core.faction.FactionAction;
 import ewshop.core.faction.MajorFaction;
@@ -209,6 +210,22 @@ class RealGameFileTest {
         assertThat(treaties).hasSameSizeAs(listed(Kind.TREATY)).noneMatch(one -> one.text().isEmpty());
         assertThat(treaties.stream().flatMap(one -> Stream.of(Optional.of(one.price()), one.onlyIf(), one.notWhile(), one.ends()))
                 .flatMap(Optional::stream)).noneMatch(this::isRaw);
+    }
+
+    @Test
+    void everyWayToWinIsComplete() {
+        Winning winning = game.winning();
+        List<Winning.Condition> conditions = winning.paths().stream().flatMap(path -> path.conditions().stream()).toList();
+        System.out.printf("paths: %d, conditions %d, other ways %d, deeds %d, difficulties %d, speeds %d%n", winning.paths().size(),
+                conditions.size(), winning.otherWays().size(), winning.deeds().size(), winning.difficulties().size(), winning.speeds().size());
+
+        assertThat(winning.paths()).hasSize(3).noneMatch(path -> path.text().isEmpty() || path.gives().isEmpty() || path.conditions().size() != 2);
+        assertThat(conditions.stream().flatMap(condition -> condition.byMap().stream())).hasSize(2).noneMatch(byMap -> byMap.rule() == null);
+        assertThat(winning.deeds()).hasSameSizeAs(listed(Kind.DEED));
+        assertThat(winning.maps()).filteredOn(map -> map.tidefalls() == null).as("drawn at the start").extracting(Winning.MapType::name)
+                .containsExactly("Random");
+        assertThat(Stream.of(winning.difficulties().stream().map(Winning.Difficulty::text), winning.otherWays().stream().map(Winning.OtherWay::text))
+                .flatMap(texts -> texts)).noneMatch(Optional::isEmpty);
     }
 
     private static int sum(List<MajorFaction> factions, ToIntFunction<MajorFaction> count) {

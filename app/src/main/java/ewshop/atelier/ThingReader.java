@@ -6,6 +6,7 @@ import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Puts together what a tooltip shows of everything that has a page. */
@@ -16,6 +17,7 @@ final class ThingReader {
     private final EffectReader effects;
     private final BadRecords bad;
     private final Levels levels;
+    private final Map<String, TargetText> targets;
 
     ThingReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, EffectReader effects, Levels levels) {
         this.catalogue = catalogue;
@@ -24,6 +26,7 @@ final class ThingReader {
         this.effects = effects;
         this.levels = levels;
         bad = export.bad();
+        targets = export.field("targetText", TargetText.class);
     }
 
     Things read() {
@@ -32,9 +35,15 @@ final class ThingReader {
     }
 
     private Thing thing(Catalogue.Entry entry) {
-        Optional<List<Piece>> text = texts.read(entry.description()).or(() -> texts.read(entry.lore()));
-        return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), text,
+        return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), textOf(entry),
                 effects.of(entry.path(), entry.ref().kind()));
+    }
+
+    /** What a deed or a victory asks for has a hole in the game's text, and the export has filled it. */
+    private Optional<List<Piece>> textOf(Catalogue.Entry entry) {
+        return texts.read(entry.description())
+                .or(() -> Optional.ofNullable(targets.get(entry.path())).flatMap(target -> texts.read(target.text())))
+                .or(() -> texts.read(entry.lore()));
     }
 
     private Optional<Ref> levelOf(Catalogue.Entry entry) {

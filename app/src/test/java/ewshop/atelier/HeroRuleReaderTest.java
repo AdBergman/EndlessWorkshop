@@ -75,7 +75,7 @@ class HeroRuleReaderTest {
 
     @Test
     void aDeedThatDoesNotSayHowManyHeroesItOffersIsLeftOut() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '\"amount\"', '\"number\"') WHERE key = 'Deed_First'");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '\"amount\"', '\"number\"') WHERE key = 'Deed_First' AND field = 'gives'");
 
         GameData game = GameFile.read(file);
 
