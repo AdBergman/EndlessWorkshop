@@ -3,9 +3,12 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.Yield;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,11 +49,29 @@ final class Factions {
             GROUP BY gate.path HAVING sum(faction.value) IS NULL
             """;
 
+    /** What the game never shows to who has the trait. The affinity of the Last Lords hides Food, which they cannot produce or use. */
+    private static final String HIDDEN = """
+            SELECT gives.path, name.value ->> '$.name' AS number
+            FROM derived_fields gives
+            JOIN json_each(gives.value) list
+            JOIN json_each(list.value, '$.effects') effect
+            JOIN json_each(effect.value, '$.names') name
+            WHERE gives.field = 'gives' AND effect.value ->> '$.effect' = 'SimulationEventEffect_HideProperties'
+              AND name.value ->> '$.field' = 'HiddenPropertiesName'
+            """;
+
+    private static final Map<Yield.Kind, String> YIELDS = Map.of(
+            Yield.Kind.APPROVAL, "Approval", Yield.Kind.DUST, "Money", Yield.Kind.FOOD, "Food",
+            Yield.Kind.INDUSTRY, "Industry", Yield.Kind.INFLUENCE, "Influence", Yield.Kind.SCIENCE, "Science");
+
     private record Owner(String path, String faction) {}
+
+    private record Hidden(String path, String number) {}
 
     private final Map<String, List<String>> owners;
     private final Map<String, List<String>> openTo;
     private final Map<String, List<String>> withTrait;
+    private final Map<String, Set<String>> hidden;
     private final Set<String> given;
     private final Catalogue catalogue;
     private final List<String> major;
@@ -63,6 +84,7 @@ final class Factions {
         if (withTrait.isEmpty()) {
             export.bad().report("The game data file does not say with which traits a faction begins.");
         }
+        this.hidden = export.sql(HIDDEN).query(Hidden.class).stream().collect(groupingBy(Hidden::path, mapping(Hidden::number, toSet())));
         this.given = Set.copyOf(export.sql(GIVEN).query(String.class).list());
         this.catalogue = catalogue;
         this.major = catalogue.all().stream().map(Catalogue.Entry::ref).filter(ref -> ref.kind() == Kind.MAJOR_FACTION)
@@ -81,6 +103,18 @@ final class Factions {
     /** The keys of the factions that begin with this trait. */
     List<String> withTrait(String path) {
         return withTrait.getOrDefault(path, List.of());
+    }
+
+    /** The yields that are worth nothing to a faction, by its key: the game hides both what is produced of them and what comes in. */
+    Map<String, List<Yield.Kind>> noUseFor() {
+        return major.stream().collect(toMap(faction -> faction, this::noUseFor));
+    }
+
+    private List<Yield.Kind> noUseFor(String faction) {
+        Set<String> numbers = hidden.entrySet().stream().filter(trait -> withTrait(trait.getKey()).contains(faction))
+                .flatMap(trait -> trait.getValue().stream()).collect(toSet());
+        return YIELDS.keySet().stream().sorted()
+                .filter(kind -> numbers.containsAll(List.of(YIELDS.get(kind) + "Produced", YIELDS.get(kind) + "Gain"))).toList();
     }
 
     Optional<Ref> ownerOf(String path) {

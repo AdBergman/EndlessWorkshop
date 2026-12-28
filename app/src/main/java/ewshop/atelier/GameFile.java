@@ -57,7 +57,7 @@ public final class GameFile {
         var adjacency = new AdjacencyReader(export, effects, yields, index, factions);
         var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency);
         Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
-        return new GameData(version(export), things, units, technologies, cities, bad.all());
+        return new GameData(version(export), things, units, technologies, cities, factions.noUseFor(), bad.all());
     }
 
     private static GameVersion version(Export export) {

@@ -95,6 +95,11 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('FactionDefinition/Faction_Reed.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Reed.json'),
     ('FactionDefinition/Faction_Owl.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Owl.json'),
     ('MinorFactionDefinition/Minor_Marsh.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Marsh.json');
+-- The Owl Court never eats, so the game hides everything about Soup from them. Of Copper it only hides what comes in.
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('FactionAffinity/Affinity_Owl.json', 'gives', '[{"list": "Effects", "effects": [
+        {"effect": "SimulationEventEffect_HideProperties", "names": [{"field": "HiddenPropertiesName", "name": "FoodProduced"},
+            {"field": "HiddenPropertiesName", "name": "FoodGain"}, {"field": "HiddenPropertiesName", "name": "MoneyGain"}]}]}]');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('TechnologyDefinition/Tech_Lens.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false, "Faction_Owl": false}}'),
     ('TechnologyDefinition/Tech_Rope.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": true, "Faction_Owl": true}}');

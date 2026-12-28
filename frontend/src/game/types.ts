@@ -84,9 +84,14 @@ export interface InfoAnswer {
   /** How much of the game data could not be read. For the release, not for a page. */
   leftOut: number;
   /** The factions a player can choose, by name. */
-  majorFactions: Ref[];
+  majorFactions: MajorFaction[];
   /** How many Eras a game has. */
   eras: number;
+}
+
+export interface MajorFaction extends Ref {
+  /** What is worth nothing to it: Food for the Last Lords. */
+  noUseFor: YieldKind[];
 }
 
 /** GET /api/game/things/{key}/preview: a tooltip. */

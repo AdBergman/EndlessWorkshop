@@ -66,6 +66,7 @@ class RealGameFileTest {
         System.out.println("of these listed " + countByKind(game.things().byKey().values().stream().filter(Thing::listed).toList()));
 
         assertThat(game.leftOut()).isEmpty();
+        assertThat(game.noUseFor().values()).anyMatch(yields -> !yields.isEmpty());
     }
 
     @Test

@@ -8,17 +8,22 @@ export const info: InfoAnswer = {
     {
       "kind": "majorFaction",
       "key": "Faction_Lantern",
-      "name": "Lantern Guild"
+      "name": "Lantern Guild",
+      "noUseFor": [ ]
     },
     {
       "kind": "majorFaction",
       "key": "Faction_Owl",
-      "name": "Owl Court"
+      "name": "Owl Court",
+      "noUseFor": [
+        "food"
+      ]
     },
     {
       "kind": "majorFaction",
       "key": "Faction_Reed",
-      "name": "Reed Folk"
+      "name": "Reed Folk",
+      "noUseFor": [ ]
     }
   ],
   "eras": 3
