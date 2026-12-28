@@ -17,6 +17,14 @@
   border-bottom: 1px solid #33424f;
 }
 
+/* What a part begins with, before its table or its list. */
+.lead {
+  max-width: 860px;
+  margin-bottom: 9px;
+  color: #cfdae4;
+  line-height: 1.5;
+}
+
 .heading,
 .ownHeading {
   scroll-margin-top: var(--place-top);

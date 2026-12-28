@@ -5,6 +5,7 @@ import { NotKnown } from "@/game/NotKnown";
 import { bonusesStay, eatsInWords, workInWords } from "@/game/populationWords";
 import { numberInWords } from "@/game/words";
 import { Opened } from "./Buildings";
+import part from "./Part.module.css";
 import { AllEffects } from "./Traits";
 import styles from "./People.module.css";
 
@@ -19,7 +20,7 @@ export function People({ faction, others }: PeopleProps) {
   const { populations } = faction;
   return (
     <>
-      <p className={styles.lead}>
+      <p className={part.lead}>
         The numbers count your whole empire. {bonusesStay} {workInWords(populations)}
       </p>
       <div className={styles.peoples}>
