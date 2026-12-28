@@ -1,0 +1,30 @@
+package ewshop.core;
+
+import java.util.List;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The heroes with everything they share, each once.
+ *
+ * @param attributes Might and the other three, in the order of the game
+ * @param abilities  every ability of these heroes. What their skills and equipment give is not among them
+ * @param trees      every tree of these heroes
+ * @param skills     every skill in these trees
+ * @param hirePrices Dust for a hero on the market, by the number of heroes hired there before and then by the level of the hero, from 1. Before
+ *                   discounts. The game goes on after the end of both lists. Null when not known
+ */
+public record Heroes(List<Hero> heroes, List<HeroClass> classes, List<Attribute> attributes, List<Trait> traits,
+                     List<CouncilorEffect> councilorEffects, List<Ability> abilities, List<SkillTree> trees, List<HeroSkill> skills,
+                     @Nullable List<List<Integer>> hirePrices) {
+
+    public record HeroClass(String name, Optional<List<Piece>> text) {}
+
+    /** @param number the name of its number in {@link Hero.Numbers} */
+    public record Attribute(String number, Ref ref, Optional<List<Piece>> text) {}
+
+    public record Trait(Ref ref, List<EffectLine> effects) {}
+
+    /** @param seat the seat in the Council that the hero must take for it, as the game calls it, such as Defense Councilor */
+    public record CouncilorEffect(Ref ref, String seat, List<EffectLine> effects) {}
+}

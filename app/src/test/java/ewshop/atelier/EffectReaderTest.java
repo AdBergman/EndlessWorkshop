@@ -39,7 +39,7 @@ class EffectReaderTest {
     void whenNoHoleIsFilledAnyMoreThatIsReported() {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '\"holes\"', '\"gaps\"') WHERE field = 'tooltipAmounts'");
 
-        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("fills no hole");
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("words for a hole");
     }
 
     @Test
@@ -50,6 +50,11 @@ class EffectReaderTest {
 
         assertThat(game.leftOut()).singleElement().asString().contains("Ability_Swing", "tooltipAmounts");
         assertThat(game.things().find("Ability_Swing")).isEmpty();
+    }
+
+    @Test
+    void linesWithoutAHeadingStandAlone() {
+        assertThat(linesOf("Ability_Wide_Swing")).containsExactly("Reaches everybody", "Wakes everybody");
     }
 
     private List<String> linesOf(String key) {

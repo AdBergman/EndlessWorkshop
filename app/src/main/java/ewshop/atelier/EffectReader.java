@@ -120,9 +120,7 @@ final class EffectReader {
     /** The amounts stand on the ability. A hero skill has the tooltip of the ability it gives. */
     private void correctTheTooltips(Export export) {
         Map<String, TooltipAmounts> amounts = export.field("tooltipAmounts", TooltipAmounts.class);
-        if (amounts.values().stream().allMatch(one -> one.holes() == null)) {
-            export.bad().report("The game data file fills no hole in a tooltip, so lines are missing. Has Atelier renamed them?");
-        }
+        export.bad().reportIfNone("words for a hole in a tooltip", amounts.values().stream().filter(one -> one.holes() != null));
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
                 export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> found.correct(lines.get(tooltip)))
                         .ifPresent(right -> lines.put(tooltip, right))));
@@ -163,8 +161,8 @@ final class EffectReader {
     /** Where a line was left out, no heading may stay without its lines, and no line may stay under a heading that is gone. */
     private static List<EffectLine> withoutLooseEnds(List<EffectLine> shown) {
         List<EffectLine> lines = new ArrayList<>(EffectLine.withoutHeadingAtTheEnd(shown));
-        if (!lines.isEmpty() && lines.getFirst().under()) {
-            lines.addFirst(lines.removeFirst().notUnder());
+        for (int index = 0; index < lines.size() && lines.get(index).under(); index++) {
+            lines.set(index, lines.get(index).notUnder());
         }
         return lines;
     }

@@ -185,11 +185,14 @@ export interface Cost {
 export interface Source {
   way:
     | "ability"
+    /** It can be among the heroes that a player is offered. */
+    | "draw"
     | "eraEffect"
     | "event"
     | "evolution"
     | "gauge"
     | "improvement"
+    | "market"
     | "minorFaction"
     | "population"
     | "quest"

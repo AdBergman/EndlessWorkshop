@@ -6,7 +6,6 @@ import ewshop.core.Ref;
 import ewshop.core.Source;
 import ewshop.core.Source.Opens;
 import ewshop.core.Source.Way;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -71,13 +70,13 @@ final class SourceReader {
         String key = links.get(place + ".key");
         Optional<Ref> from = Stream.of(key, links.get(place + ".pathMapper")).flatMap(path -> catalogue.at(path).stream()).findFirst();
         return new Source(way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
-                Optional.ofNullable(route.opens).map(word -> constant(Opens.values(), word)),
+                Optional.ofNullable(route.opens).map(word -> Json.word(Opens.values(), word)),
                 era(route.era), Optional.ofNullable(route.step), route.drawn != null,
                 route.factions == null ? List.of() : factions.onlyFor(route.factions));
     }
 
     private static Way way(Route route) {
-        return "startingArmy".equals(route.when) ? Way.STARTING_ARMY : constant(Way.values(), route.kind);
+        return "startingArmy".equals(route.when) ? Way.STARTING_ARMY : Json.word(Way.values(), route.kind);
     }
 
     /** The file writes the time before Era 1 as Era 0. */
@@ -87,10 +86,5 @@ final class SourceReader {
 
     private static Optional<Integer> era(@Nullable Integer era) {
         return Optional.ofNullable(era).filter(number -> number > 0);
-    }
-
-    private static <E extends Enum<E>> E constant(E[] all, String word) {
-        return Arrays.stream(all).filter(one -> one.toString().equals(word)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("The site does not know the word " + word));
     }
 }

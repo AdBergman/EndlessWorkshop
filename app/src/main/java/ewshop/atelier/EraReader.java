@@ -84,7 +84,7 @@ final class EraReader {
             return new Found(definition.era, List.of()); // only for factions that players make, or nothing that the game tells
         }
         List<Ref> onlyFor = factions.onlyFor(getIt);
-        Stream<EraEffect> built = unlocked.getOrDefault(path, List.of()).stream().map(thing -> new EraEffect(page(thing), onlyFor, List.of()));
+        Stream<EraEffect> built = unlocked.getOrDefault(path, List.of()).stream().map(thing -> new EraEffect(catalogue.page(thing), onlyFor, List.of()));
         Stream<EraEffect> itself = catalogue.at(path).flatMap(ref -> things.find(ref.key())).stream()
                 .filter(effect -> !effect.effects().isEmpty()).map(effect -> new EraEffect(effect.ref(), onlyFor, effect.effects()));
         List<EraEffect> all = Stream.concat(built, itself).toList();
@@ -109,9 +109,5 @@ final class EraReader {
             }
         }
         return getIt;
-    }
-
-    private Ref page(String path) {
-        return catalogue.at(path).orElseThrow(() -> new IllegalStateException("names something without a page: " + path));
     }
 }

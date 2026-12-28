@@ -53,11 +53,13 @@ export function firstPrice(unit: Unit): Cost[] {
 
 const wayWords: Record<Source["way"], string> = {
   ability: "Ability",
+  draw: "Hero draw",
   eraEffect: "Era effect",
   event: "Event",
   evolution: "Evolution",
   gauge: "Gauge",
   improvement: "Improvement",
+  market: "Market",
   minorFaction: "Minor faction",
   population: "Population",
   quest: "Quest",

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -109,6 +110,26 @@ final class Catalogue {
 
     Collection<Entry> all() {
         return byPath.values();
+    }
+
+    /** What a list of this kind shows. */
+    List<Entry> listed(Kind kind) {
+        return byPath.values().stream().filter(entry -> entry.listed && entry.ref.kind() == kind).toList();
+    }
+
+    /** For what a reader cannot do without. */
+    Ref page(@Nullable String path) {
+        return at(path).orElseThrow(() -> new IllegalStateException("names something without a page: " + path));
+    }
+
+    /**
+     * What a list in a value names, in its order.
+     *
+     * @param links of the value, by place
+     * @param place of one entry, such as {@code $.gear[%d]}
+     */
+    List<Ref> pages(Map<String, String> links, String place, int count) {
+        return IntStream.range(0, count).mapToObj(index -> page(links.get(place.formatted(index)))).toList();
     }
 
     Optional<Ref> at(@Nullable String path) {

@@ -24,19 +24,24 @@ public final class AnswerFile {
 
     /** @param type the name of the answer's type in {@code types.ts} */
     public static void isUpToDate(String name, String type, String json) throws IOException {
+        isUpToDate(name, type, "types", json);
+    }
+
+    /** @param types the file in {@code frontend/src/game} that has the type */
+    public static void isUpToDate(String name, String type, String types, String json) throws IOException {
         Path file = FOLDER.resolve(name + ".ts");
         String content = """
-                import type { %s } from "../types";
+                import type { %s } from "../%s";
 
                 /** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
                 export const %s: %s = %s;
-                """.formatted(type, name, type, pretty(json));
+                """.formatted(type, types, name, type, pretty(json));
         if (Boolean.getBoolean("answers.update")) {
             Files.createDirectories(FOLDER);
             Files.writeString(file, content);
         }
-        assertThat(file).as("The answer has changed. If that is meant, adapt frontend/src/game/types.ts, run the backend tests once with"
-                + " -Danswers.update=true, and commit what they write").content().isEqualTo(content);
+        assertThat(file).as("The answer has changed. If that is meant, adapt frontend/src/game/" + types + ".ts, run the backend tests once"
+                + " with -Danswers.update=true, and commit what they write").content().isEqualTo(content);
     }
 
     private static String pretty(String json) {

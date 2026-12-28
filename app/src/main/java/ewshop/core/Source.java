@@ -19,11 +19,14 @@ public record Source(Way way, Optional<Ref> from, Optional<String> name, Optiona
 
     public enum Way {
         ABILITY,
+        /** It can be among the heroes that a player is offered. */
+        DRAW,
         ERA_EFFECT,
         EVENT,
         EVOLUTION,
         GAUGE,
         IMPROVEMENT,
+        MARKET,
         MINOR_FACTION,
         POPULATION,
         QUEST,
