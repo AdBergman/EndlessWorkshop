@@ -1,6 +1,7 @@
 import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
 import { HowToGetIt } from "@/game/HowToGetIt";
+import { isFor } from "@/game/isFor";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
 import type { Technology } from "@/game/technologyTypes";
@@ -8,7 +9,7 @@ import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { GiftName, OpensAndGives } from "./OpensAndGives";
-import { forWhom, isFor } from "./technologyList";
+import { forWhom } from "./technologyList";
 import { UnitGains } from "./UnitGains";
 import type { OpenPlan } from "./usePlans";
 import { kindsOfUnlock, mostUnits, questInWords, science, specializing } from "./words";

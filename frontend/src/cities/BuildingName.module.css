@@ -1,0 +1,18 @@
+.note {
+  display: block;
+  max-width: 250px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: normal;
+}
+
+/* Special places are easily missed, and then the District cannot be built. */
+.note.place {
+  color: var(--worse);
+}
+
+@media (min-width: 851px) {
+  .name {
+    margin-block: 4px;
+  }
+}

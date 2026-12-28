@@ -28,7 +28,7 @@ export function Heroes({ answer, isThere }: HeroesProps) {
   const factions = majorFactions(heroes);
   const faction = factions.find(({ key }) => key === params.get("faction"));
   const result = findHeroes(heroes, params, faction);
-  const panel = usePanel(isThere ? heroes : undefined, null);
+  const panel = usePanel(isThere ? heroes : undefined, false);
   const { shown } = panel;
 
   const sorting = sortingFrom(params.get("sort"));

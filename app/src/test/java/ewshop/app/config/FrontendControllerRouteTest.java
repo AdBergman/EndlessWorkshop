@@ -55,6 +55,10 @@ class FrontendControllerRouteTest {
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/heroes.html"));
 
+        mockMvc.perform(get("/cities").queryParam("open", "District_Works"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/cities.html"));
+
         mockMvc.perform(get("/codex").queryParam("entry", "Ability_Blossom"))
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/codex.html"));

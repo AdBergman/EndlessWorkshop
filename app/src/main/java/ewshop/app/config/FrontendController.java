@@ -26,14 +26,15 @@ public class FrontendController {
     }
 
     @RequestMapping(value = {
-            "/{page:tech|units|heroes|summary|codex|quests|mods|info}",
-            "/{page:tech|units|heroes|summary|codex|quests|mods|info}/"
+            "/{page:tech|units|heroes|cities|summary|codex|quests|mods|info}",
+            "/{page:tech|units|heroes|cities|summary|codex|quests|mods|info}/"
     })
     public String forwardStaticEntryDocument(@PathVariable String page) {
         return switch (page) {
             case "tech" -> "forward:/tech.html";
             case "units" -> "forward:/units.html";
             case "heroes" -> "forward:/heroes.html";
+            case "cities" -> "forward:/cities.html";
             case "summary" -> "forward:/summary.html";
             case "codex" -> "forward:/codex.html";
             case "quests" -> "forward:/quests.html";

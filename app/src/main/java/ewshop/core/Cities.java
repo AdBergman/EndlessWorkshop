@@ -8,10 +8,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * @param notInPrices   the Districts that do not count when a price grows with the Districts of the City, by name
  * @param levelWeights  the Districts that count as more than one neighbour when another one levels up, by name
+ * @param notForLevels  the Districts that do not count at all when another one levels up, by name
  * @param resourceRules what holds for every resource
  */
-public record Cities(List<District> districts, List<NamedDistrict> notInPrices, List<LevelWeight> levelWeights, List<Building> improvements,
-                     List<Resource> resources, ResourceRules resourceRules) {
+public record Cities(List<District> districts, List<NamedDistrict> notInPrices, List<LevelWeight> levelWeights, List<Ref> notForLevels,
+                     List<Building> improvements, List<Resource> resources, ResourceRules resourceRules) {
 
     /** Districts and improvements. */
     public List<Building> buildings() {

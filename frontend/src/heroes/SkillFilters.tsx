@@ -70,12 +70,10 @@ export function SkillFilters({ heroes, classes, faction, heroClass, who, all, re
       {onPhone && classButtons}
       {result && (
         <SearchNotes
-          // A skill says itself what it does.
-          result={{ ...result, foundIn: [] }}
+          result={result}
           inside={`for ${who}`}
           all="skills"
           onShowMore={() => go({ faction: null, class: null, hero: null })}
-          onNarrow={() => undefined}
         />
       )}
     </>

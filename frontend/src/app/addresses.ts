@@ -7,11 +7,9 @@ const codexCategories: Partial<Record<Kind, string>> = {
   constructionAction: "actions",
   costModifier: "modifiers",
   councilorEffect: "counciloreffects",
-  district: "districts",
   equipment: "equipment",
   extractor: "extractors",
   factionAction: "actions",
-  improvement: "improvements",
   majorFaction: "factions",
   minorFaction: "minorfactions",
   naturalWonder: "naturalwonders",
@@ -35,6 +33,7 @@ export function addressOf({ kind, key }: Ref): string | undefined {
   // The page finds out which of the three it is. It shows a skill in its tree, and one that stands in several in the list of all.
   if (kind === "hero" || kind === "heroSkill" || kind === "heroSkillTree") return `/heroes?open=${safeKey}`;
   if (kind === "technology") return `/tech?open=${safeKey}`;
+  if (kind === "district" || kind === "improvement") return `/cities?open=${safeKey}`;
   if (kind === "quest") return `/quests/${safeKey}`;
   const category = codexCategories[kind];
   return category && `/codex?category=${category}&entry=${safeKey}`;

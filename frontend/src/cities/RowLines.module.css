@@ -1,0 +1,34 @@
+.lines {
+  margin-block: 6px;
+  line-height: 18px;
+}
+
+.helps {
+  color: var(--moss);
+  font-weight: 600;
+}
+
+/* Every row has some. In gold they would outshine the names. */
+.lines :is(a, button) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.lines button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.lines :is(a, button):hover {
+  color: var(--gold);
+}
+
+@media (max-width: 850px) {
+  .lines {
+    margin-block: 0;
+    color: var(--text);
+  }
+}

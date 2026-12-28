@@ -1,0 +1,11 @@
+/* What holds for every row, said once above the table. */
+.rule {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* The headings are only the names of the Eras. */
+.workspace {
+  --group-height: 34px;
+}

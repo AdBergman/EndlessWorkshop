@@ -1,0 +1,38 @@
+.group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.group > span {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.group button {
+  padding-inline: 9px;
+}
+
+.group [aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #292822;
+  color: var(--gold);
+}
+
+/* One line on every phone. The names say what the buttons are for. */
+@media (max-width: 850px) {
+  .group {
+    margin-bottom: 8px;
+  }
+
+  .group > span {
+    display: none;
+  }
+
+  .group button {
+    flex: 1 1 auto;
+    padding-inline: 0;
+    font-size: min(13px, 3.3vw);
+  }
+}

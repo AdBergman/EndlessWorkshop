@@ -53,7 +53,10 @@ public final class Search {
         return place < 0 ? FIRST.size() : place;
     }
 
-    /** @return the best first. Of things that would look the same in a list only one: the steps of a quest share their name and text */
+    /**
+     * @return the best first. Of things that would look the same in a list only one: the steps of a quest share their name and text. And
+     *         only one that leads to a District, not one more for each of its levels
+     */
     public List<Hit> find(String typed) {
         Question question = Question.of(typed);
         if (question.phrase().length() < FEWEST_LETTERS) {
@@ -64,8 +67,10 @@ public final class Search {
             matches = matches(question.forgivingSlips(knownWords));
         }
         var seen = new HashSet<Look>();
+        var keys = new HashSet<String>();
         return matches.stream().map(match -> new Hit(match.entry().ref(), match.entry().faction(), match.line().map(Entry.Line::text)))
-                .filter(hit -> seen.add(new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.line))).limit(MOST_HITS).toList();
+                .filter(hit -> seen.add(new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.line))).filter(hit -> keys.add(hit.ref.key()))
+                .limit(MOST_HITS).toList();
     }
 
     private List<Match> matches(Question question) {

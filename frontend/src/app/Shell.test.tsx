@@ -30,6 +30,7 @@ const mainNavigation = () => screen.getByRole("navigation", { name: "Main naviga
 describe("the frame around every page", () => {
   it.each([
     ["/units?open=X", "Units"],
+    ["/cities?view=districts", "Cities"],
     ["/quests/Some_Quest?mode=strategy", "Quests"],
     ["/heroes?view=skills", "Heroes"],
     ["/codex?category=factions&entry=X", "Factions"],

@@ -49,7 +49,7 @@ public final class GameFile {
         var factions = new Factions(export, catalogue);
         var sources = new SourceReader(export, catalogue, texts, factions);
         var effects = new EffectReader(export, texts);
-        Things things = new ThingReader(catalogue, texts, sources, effects, bad).read();
+        Things things = new ThingReader(export, catalogue, texts, sources, effects).read();
         var growth = new GrowthReader(export, catalogue);
         var costs = new CostReader(export, catalogue, growth);
         var actives = new ActiveReader(export);

@@ -54,9 +54,10 @@ export const sections: Section[] = [
   },
   {
     name: "Cities",
-    address: "/codex?category=districts",
-    prepare: pages.codex,
+    address: "/cities",
+    prepare: pages.cities,
     icon: "M3 21V9h4v4h3V5l2-3 2 3v8h3V9h4v12zM10 21v-4h4v4",
+    startFilters: asFilters,
   },
   {
     name: "Quests",

@@ -16,6 +16,7 @@ public final class SeoRoutes {
             "/tech",
             "/units",
             "/heroes",
+            "/cities",
             "/codex",
             "/quests",
             "/summary",

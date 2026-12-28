@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useAddress, type AddressChanges } from "@/app/useAddress";
 import { erasToChoose, placeOfEra } from "@/game/eras";
+import { isFor } from "@/game/isFor";
 import { MyGameButton } from "@/game/MyGameButton";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
@@ -16,7 +17,7 @@ import { EraHeading } from "./EraHeading";
 import { EraLine } from "./EraLine";
 import { placeOnTop } from "./eraPlace";
 import { eraAt, priceAt } from "./plan";
-import { isFor, startingOf, usualPrice, type Filters } from "./technologyList";
+import { startingOf, usualPrice, type Filters } from "./technologyList";
 import type { OpenPlan } from "./usePlans";
 
 const allEras = Array.from({ length: erasToChoose }, (_, index) => index + 1);

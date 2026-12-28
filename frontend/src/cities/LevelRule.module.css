@@ -1,0 +1,29 @@
+.rule {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.rule strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.rule button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+}
+
+.rule button:hover {
+  color: white;
+}
+
+/* A phone needs the room for the table. The inspector says it beside the price. */
+@media (max-width: 850px) {
+  .prices {
+    display: none;
+  }
+}
