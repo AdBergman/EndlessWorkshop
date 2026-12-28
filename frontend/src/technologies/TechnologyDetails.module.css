@@ -76,4 +76,9 @@
   .look > :global(*:has(> i)) {
     display: none;
   }
+
+  /* Beside the button that closes it. */
+  .lore {
+    padding-right: 24px;
+  }
 }
