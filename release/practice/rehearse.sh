@@ -248,6 +248,22 @@ released_from_live() {
   tell switch
 }
 
+# The new site is broken and Neon is away, so neither "back" nor its way back can work. When Neon is there again, "back" has to work.
+broken_site_and_no_neon() {
+  on_server sh -c "cd $DATA/game && readlink current.sqlite > /tmp/right && head -c 3000000 \$(cat /tmp/right) > damaged.sqlite \
+    && ln -sfn damaged.sqlite current.sqlite && docker restart ewshop-app" > /dev/null
+  docker stop -t 1 ewshop-practice-neon > /dev/null
+  tell back
+  docker start ewshop-practice-neon > /dev/null
+  sleep 5
+  echo "--- Neon is there again"
+  tell back
+  on_server sh -c "cd $DATA/game && ln -sfn \$(cat /tmp/right) current.sqlite && rm damaged.sqlite"
+}
+
+# After a crash: finish the way back, and nothing else.
+only_the_way_back() { IMAGE='' ../on-server.sh switch || echo "(ended with $?)"; }
+
 # Nothing says that the builds of the old site were copied after its end. The new site has to be the one that runs.
 no_proof() {
   on_server rm "$home/ewshop-release/copied"

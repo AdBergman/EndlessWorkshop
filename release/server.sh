@@ -2,7 +2,7 @@
 # Everything that a release does on the server. on-server.sh sends this file there and starts it, for the workflow "Build & Deploy EWShop",
 # for a person and for the practice server alike.
 #
-#   switch                  put the image $IMAGE in the place of the site that runs now
+#   switch                  put the image $IMAGE in the place of the site that runs now. After a crash, without IMAGE: only finish the way back
 #   back                    put the old site with its Neon database in the place of the new one
 #   game <file> [<sha256>]  let the site read this file of the folder game/. With a hash, the file was just sent and is checked first
 #   restore <backup>        put a backup of the folder site/backups/ in the place of site.sqlite, with every newer build
@@ -70,7 +70,11 @@ undo() {
     patient=
     if [ "$failed" = 0 ]; then
       rm undo
-      say "The way back is done. Visitors see the $(kind "$site") site."
+      if [ "$(status /actuator/health)" = 200 ]; then
+        say "The way back is done. Visitors see the $(kind "$site") site."
+      else
+        say "The way back is done, BUT THE SITE FROM BEFORE DOES NOT ANSWER EITHER. The checklist says what to do."
+      fi
     elif [ "$(status /actuator/health)" = 200 ]; then
       say "THE WAY BACK DID NOT WORK TO ITS END. A site answers. Look into the newest private log on the server, then run the command again."
     else
@@ -150,6 +154,7 @@ settle() {
 }
 
 undo_switch() {
+  IMAGE=${IMAGE:-$(image_of_new_site || true)} # as long as its container is there, for the copy at the end
   if exists "$before"; then
     if is "$site" old; then
       docker update --restart=no "$site" >&2
@@ -164,7 +169,7 @@ undo_switch() {
     start "$site"
   fi
   docker update --restart=always "$site" >&2
-  wait_for_site
+  wait_for_site_from_before
   if is "$site" old && sudo test -s "$DATA/site/site.sqlite"; then
     copy_to_old_site || say "Some builds of the last minutes may be only in site.sqlite. The next switch finds them there."
   fi
@@ -240,6 +245,9 @@ wait_for_site() {
   done
   say "The site answers $((SECONDS - from)) s after its start. It was away for $((SECONDS - ${away_since:-$from})) s."
 }
+
+# It may have been broken before. That is no fault of the way back, and must not hold up the command that repairs it.
+wait_for_site_from_before() { wait_for_site || say "The site from before does not answer."; }
 
 check_pages() {
   local expected path got failed=0
@@ -388,7 +396,7 @@ link_game_file() {
 undo_game() {
   link_game_file "$1"
   docker restart "$site" >&2
-  wait_for_site
+  wait_for_site_from_before
 }
 
 game() {
@@ -433,13 +441,13 @@ undo_restore() {
     files_in "$DATA/site" -delete
     files_in "$bad" -exec cp -p -t "$DATA/site" {} +
     copy "/data/site/${bad##*/}/restored/site.sqlite" /data/site/site.sqlite < /dev/null \
-      || say "Not every build that was saved on the restored site could be copied back. They are in ${bad##*/}/restored."
+      || say "Not every build that was saved on the restored site could be copied back. They are in ${bad##*/}-undone/restored."
     sync
     sudo mv "$bad" "$bad-undone"
   fi
   start "$site"
   docker update --restart=always "$site" >&2
-  wait_for_site
+  wait_for_site_from_before
 }
 
 is_whole() {
@@ -496,9 +504,15 @@ restore() {
 
 main() {
   trap '' HUP
+  local left_over=no
+  if [ -e undo ]; then left_over=yes; fi
   undo # what a command left behind when the server went down
   if [ -e undo ]; then stop "Nothing new begins before the way back has worked."; fi
   if exists "$before"; then stop "The container $before is left over, and no way back is written down. A person has to look."; fi
+  if [ "$left_over" = yes ] && [ "$1" = switch ] && [ -z "${IMAGE:-}" ]; then
+    say "That was all: a new release would need IMAGE."
+    return
+  fi
   "$@"
 }
 

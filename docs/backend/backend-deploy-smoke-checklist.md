@@ -3,13 +3,37 @@
 What `release/server.sh` checks by itself, and what a person still looks at. Keep it aligned with that script. How a release is started is in
 [dependency-and-ci-maintenance.md](../dependency-and-ci-maintenance.md).
 
-## After a crash of the server, first
+## When it is urgent
 
-Docker starts the site that visitors saw last with all checks passed. Then run the command that was at work once more, for example
-`release/on-server.sh restore <backup>`: it first finishes the way back, and does nothing else as long as that does not work.
+- **The site is broken after a release:** `release/on-server.sh back`. The old site is there again in about half a minute, with every build.
+- **The server went down while a command worked:** `release/on-server.sh switch`, without `IMAGE`. See the next section.
+- **The script says that the way back did not work:** see "By hand", below.
 
-- **In two cases the site stays away until you do that:** after a crash during `restore`, and when the disk was full. With a full disk, make room first.
+### After a crash of the server
+
+Docker starts the site that visitors saw last with all checks passed.
+
+1. Which command was at work? `ssh ew-shop readlink ewshop-release/last.log` ends with its name. Look before you run another one.
+2. `release/on-server.sh switch`, without `IMAGE`, finishes the way back of whichever command it was. "That was all: a new release would need IMAGE" is
+   the good end.
+3. Then run the command from step 1 again, if you still want it.
+
+- **In two cases the site stays away until step 2:** after a crash during `restore`, and when the disk was full. With a full disk, make room first.
 - A build that somebody saved in the last seconds before the crash can be missing until then.
+
+### By hand
+
+The way back stays written down in `ewshop-release/undo`, and no command does anything new before it has worked. On the server:
+
+1. See why: the end of the newest `ewshop-release/*.private.log`. Mostly it is a full disk (`df -h`) or a Docker that does not answer
+   (`docker ps`; `sudo systemctl restart docker`).
+2. Repair that, then `release/on-server.sh switch` without `IMAGE`, as after a crash.
+3. If it still does not work, let visitors have a site first. When `docker ps -a` shows `ewshop-app-before`, that is the site from before:
+   `docker stop ewshop-app; docker start ewshop-app-before`. When it does not, `docker start ewshop-app`, but only if `site/site.sqlite` is there, or the
+   new site begins an empty one. Leave the file `undo` where it is.
+
+"The site from before does not answer either" is something else: the way back worked, but that site was broken already. Then `back`, or `restore`
+when `site.sqlite` is damaged. The old site needs Neon.
 
 ## The commands
 
@@ -57,7 +81,12 @@ builds of the new one. The workflow looks for the sentence below in the file of 
           exit 1
 ```
 
-After `back`, take that commit away again: then `live` is the site that visitors see.
+**Right after that commit, the owner moves the secret `LIGHTSAIL_SSH_KEY`** from the repository into the environment `production`. Until then a workflow
+in any pushed branch can read it. GitHub does not show the value again, so have the key at hand first.
+
+A run of `main` that waits for the approval holds up a run of `live`, because only one release works at a time. Cancel one that is not needed.
+
+After `back`, take that commit away again: then `live` is the site that visitors see. To release from there, the key has to be in the repository again.
 
 ## What the script checks
 
