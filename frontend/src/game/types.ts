@@ -99,6 +99,21 @@ export interface Preview {
   effects: EffectLine[];
 }
 
+/** GET /api/game/search?q=: at most twenty things, the best first. */
+export interface SearchAnswer {
+  /** The question as it was typed. */
+  q: string;
+  hits: Hit[];
+}
+
+export interface Hit {
+  ref: Ref;
+  /** Known for the same kinds as in a Preview. */
+  faction?: Ref;
+  /** The words that match, or if the name matches, the first thing the game says about it. Absent: it says nothing. */
+  line?: string;
+}
+
 /** GET /api/game/units: everything the units page shows. */
 export interface UnitsAnswer {
   units: Unit[];

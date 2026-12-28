@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { SearchDialog } from "@/search/SearchDialog";
 import { morePages, sectionAt, sections } from "./sections";
 import styles from "./Shell.module.css";
 
@@ -96,30 +97,35 @@ export function Header() {
           </Link>
         ))}
       </nav>
-      <SearchLink />
+      <SearchButton />
     </header>
   );
 }
 
-/** Until the search over all sections is built, it leads to the search of the old Codex. */
-function SearchLink() {
-  const navigate = useNavigate();
+const textFields = "input:not([type=checkbox], [type=radio]), select, textarea, [contenteditable]";
+
+function SearchButton() {
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-      if ((event.target as Element).closest?.("input, select, textarea, [contenteditable]")) return;
+      if ((event.target as Element).closest?.(textFields)) return;
+      if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      navigate("/codex");
+      setOpen(true);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [navigate]);
+  }, []);
   return (
-    <Link to="/codex" className={styles.search} aria-label="Search all sections">
-      <Icon path="M17 17l5 5M10 3a7 7 0 1 0 .01 0" />
-      <span>Search</span>
-      <kbd>/</kbd>
-    </Link>
+    <>
+      <button className={styles.search} aria-label="Search all sections" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Icon path="M17 17l5 5M10 3a7 7 0 1 0 .01 0" />
+        <span>Search</span>
+        <kbd>/</kbd>
+      </button>
+      {open && <SearchDialog onClose={() => setOpen(false)} />}
+    </>
   );
 }
 

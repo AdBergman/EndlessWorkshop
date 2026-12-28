@@ -1,0 +1,169 @@
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { search as backendAnswer } from "@/game/answers/search";
+import { forgetAll } from "@/game/load";
+import type { Hit, SearchAnswer } from "@/game/types";
+import { SearchDialog } from "./SearchDialog";
+
+const unit = (name: string): Hit => ({ ref: { kind: "unit", key: name, name } });
+const onClose = vi.fn();
+/** What the server still owes, by question. */
+const owed = new Map<string, (response: Response) => void>();
+
+beforeEach(() => {
+  forgetAll();
+  owed.clear();
+  onClose.mockReset();
+  vi.stubGlobal("fetch", (path: string) => {
+    const question = new URLSearchParams(path.split("?")[1]).get("q") ?? "";
+    return new Promise((resolve) => owed.set(question, resolve));
+  });
+  // jsdom has no dialogs yet.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+function openSearch() {
+  const router = createMemoryRouter([{ path: "*", element: <SearchDialog onClose={onClose} /> }], { initialEntries: ["/start"] });
+  render(<RouterProvider router={router} />);
+  return () => router.state.location.pathname + router.state.location.search;
+}
+
+const type = (keys: string) => userEvent.type(screen.getByRole("combobox"), keys);
+const isAsked = (question: string) => waitFor(() => expect(owed.has(question)).toBe(true));
+const answer = (question: string, ...hits: Hit[]) =>
+  act(async () => owed.get(question)?.(Response.json({ q: question, hits } satisfies SearchAnswer)));
+const names = () => screen.queryAllByRole("option").map((row) => row.querySelector("strong")?.textContent);
+const chosen = () => screen.getByRole("combobox").getAttribute("aria-activedescendant");
+
+describe("the search over all sections", () => {
+  it("shows what was found with its kind, its faction and the words that match", async () => {
+    openSearch();
+    await type("light");
+    await isAsked("light");
+    await answer("light", ...backendAnswer.hits);
+
+    expect(names()).toEqual(backendAnswer.hits.map((hit) => hit.ref.name));
+    const row = (name: string) => screen.getAllByRole("option")[names().indexOf(name)];
+    const lighthouse = row("Lighthouse");
+    const deed = row("First Light");
+    expect(lighthouse).toHaveTextContent("LighthouseLantern GuildUnit");
+    expect(lighthouse).toHaveAttribute("href", "/units?open=Unit_Lighthouse");
+    expect(row("Ground Lens")).toHaveTextContent("Light ×2 for each LampTechnology");
+    expect(deed).toHaveTextContent("No page yet");
+    expect(deed).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("opens the row that the arrows chose", async () => {
+    const address = openSearch();
+    await type("mo");
+    await isAsked("mo");
+    await answer("mo", unit("Moth"), unit("Moss"), unit("Mole"));
+
+    await type("{ArrowDown}{ArrowDown}");
+    expect(screen.getByRole("option", { selected: true })).toHaveTextContent("Moss");
+    expect(chosen()).toBe(screen.getByRole("option", { selected: true }).id);
+    await type("{ArrowUp}{ArrowUp}");
+    expect(screen.getByRole("option", { selected: true })).toHaveTextContent("Mole");
+    await type("{Enter}");
+    expect(address()).toBe("/units?open=Mole");
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("waits with Enter for the answer to everything that is typed", async () => {
+    const address = openSearch();
+    await type("mo");
+    await isAsked("mo");
+    await type("ss{Enter}");
+    await answer("mo", unit("Moth"));
+    expect(names()).toEqual(["Moth"]);
+    expect(address()).toBe("/start");
+
+    await answer("moss", unit("Moss"));
+    expect(address()).toBe("/units?open=Moss");
+  });
+
+  it("stays when the best hit has no page yet, and points at it", async () => {
+    const address = openSearch();
+    await type("first");
+    await isAsked("first");
+    await answer("first", backendAnswer.hits[2], unit("Firstling"));
+    await type("{Enter}");
+    expect(await screen.findByRole("option", { selected: true })).toHaveTextContent("No page yet");
+    expect(address()).toBe("/start");
+  });
+
+  it("forgets an Enter when more is typed", async () => {
+    const address = openSearch();
+    await type("mo");
+    await isAsked("mo");
+    await type("{Enter}s");
+    await answer("mo", unit("Moth"));
+    expect(names()).toEqual(["Moth"]);
+    expect(address()).toBe("/start");
+  });
+
+  it("never lets an old answer replace a newer one", async () => {
+    openSearch();
+    await type("mo");
+    await isAsked("mo");
+    await type("ss");
+    await isAsked("moss");
+    await answer("moss", unit("Moss"));
+    await answer("mo", unit("Moth"));
+    expect(names()).toEqual(["Moss"]);
+  });
+
+  it("keeps the last list, and the choice in it, until the next one arrives", async () => {
+    openSearch();
+    await type("mo");
+    await isAsked("mo");
+    await answer("mo", unit("Moth"), unit("Moss"));
+    await type("s");
+    await isAsked("mos");
+    expect(names()).toEqual(["Moth", "Moss"]);
+
+    await type("{ArrowDown}{ArrowDown}");
+    await answer("mos", unit("Moss"), unit("Mossback"));
+    expect(screen.getByRole("option", { selected: true })).toHaveTextContent("Moss");
+  });
+
+  it("says that it searches when the first answer takes long", async () => {
+    openSearch();
+    await type("moss");
+    await isAsked("moss");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(await screen.findByText("Searching…")).toBeInTheDocument();
+
+    await answer("moss", unit("Moss"));
+    expect(screen.queryByText("Searching…")).not.toBeInTheDocument();
+  });
+
+  it("says when nothing is found, and tries again after a failure", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const address = openSearch();
+    await type("xyzzy");
+    await isAsked("xyzzy");
+    await answer("xyzzy");
+    expect(screen.getByRole("status")).toHaveTextContent("Nothing found for “xyzzy”.");
+
+    await userEvent.clear(screen.getByRole("combobox"));
+    await type("moss");
+    await isAsked("moss");
+    await act(async () => owed.get("moss")?.(new Response(null, { status: 503 })));
+    expect(screen.getByRole("status")).toHaveTextContent("The search does not answer at the moment.");
+    owed.clear();
+    await type("{Enter}");
+    await isAsked("moss");
+    await answer("moss", unit("Moss"));
+    expect(address()).toBe("/units?open=Moss");
+  });
+});
