@@ -103,7 +103,7 @@ describe("the technologies page", () => {
   });
 
   it("shows what only others have when the faction has nothing like it", async () => {
-    await openAt("/tech?faction=Faction_Reed");
+    const router = await openAt("/tech?faction=Faction_Reed");
     await type(screen.getByLabelText(/^Search technologies/), "mirror");
     expect(shown()).toEqual(["Twin Mirror"]);
     expect(screen.getAllByRole("status")[0]).toHaveTextContent("mirror: not for Reed Folk, shown from all factions");
@@ -112,6 +112,8 @@ describe("the technologies page", () => {
     expect(shown()).toEqual(["Rope"]);
     await click(button("Show the 2 outside these filters"));
     expect(shown()).toEqual(["Rope", "Ground Lens", "Twin Mirror"]);
+    await act(() => router.navigate(-1));
+    expect(shown()).toEqual(["Rope"]);
   });
 
   it("says once when nothing is found, and names a part of a search that finds nothing", async () => {
@@ -135,7 +137,7 @@ describe("the technologies page", () => {
 
   it("says which answer in a quest gives a technology", async () => {
     await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
-    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for Reed Folk");
+    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for the Reed Folk");
   });
 
   it("has the panel closed until a name is pressed, and Back leads to the one before", async () => {
@@ -189,9 +191,12 @@ describe("the technologies page", () => {
     expect(answers).not.toHaveBeenCalledWith("/api/game/units");
   });
 
-  it("says so when the technology of a link is gone", async () => {
+  it("offers a search when the technology of a link is gone", async () => {
+    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Candle");
-    expect(inspector().getByText("This technology is not in the current game data.")).toBeInTheDocument();
+    expect(inspector().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
+    await click(inspector().getByRole("button", { name: "Close inspector" }));
+    expect(document.querySelector("tbody [data-opens]")).toHaveFocus();
   });
 
   it("can be used while the technologies are on the way", async () => {

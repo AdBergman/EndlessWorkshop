@@ -5,7 +5,7 @@ import type { MajorFaction } from "@/game/types";
 import { InspectorSection } from "@/parts/Inspector";
 import { sourcesFor } from "./cityList";
 import { InPlan } from "./InPlan";
-import { noWayInWords } from "./words";
+import { isFromTheStart } from "./words";
 
 interface WaysToUnlockProps {
   building: Building;
@@ -28,9 +28,10 @@ export function WaysToUnlock({ building, faction, plan, builtBy }: WaysToUnlockP
       />
     );
   }
+  if (!builtBy && !isFromTheStart(building, faction)) return null;
   return (
     <InspectorSection title="Unlocked by">
-      <p>{builtBy ?? noWayInWords(building, faction, "Nothing: it is there from the start")}</p>
+      <p>{builtBy ?? "Nothing: it is there from the start"}</p>
     </InspectorSection>
   );
 }

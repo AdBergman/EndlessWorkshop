@@ -26,15 +26,6 @@ export function factionsOf(technologies: Technology[], info?: InfoAnswer): Major
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
-/** "Last Lords", or for most of them "All but Last Lords". */
-export function forWhom(technology: Technology, factions: Ref[]): string {
-  const { onlyFor } = technology;
-  const names = (some: Ref[]) => some.map((faction) => faction.name).join(", ");
-  if (onlyFor.length === 0) return "All";
-  if (onlyFor.length <= factions.length / 2) return names(onlyFor);
-  return `All but ${names(factions.filter((faction) => !isFor(technology, faction)))}`;
-}
-
 /** What most technologies of an Era cost at least. The others say their own price. */
 export function usualPrice(technologies: Technology[], era: number): number | undefined {
   const prices = technologies.flatMap((technology) => (technology.era === era ? (technology.lowestPrice ?? []) : []));

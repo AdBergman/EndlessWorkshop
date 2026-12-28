@@ -29,10 +29,10 @@ export function Critical({ combat, percent }: CriticalProps) {
   );
 }
 
-/** For a table: "Start", "2" or "No Era". */
+/** For a table: "Start", "2" or "No fixed Era". */
 export function ShortEra({ unit }: { unit: Unit }) {
   if (unit.fromTheStart) return <>Start</>;
-  return unit.era ? <>{unit.era}</> : <span className="muted">No Era</span>;
+  return unit.era ? <>{unit.era}</> : <span className="muted">No fixed Era</span>;
 }
 
 export function Upkeep({ unit }: { unit: Unit }) {

@@ -47,7 +47,7 @@ export const weightsFor = (weights: LevelWeight[], { faction, canHave }: Player)
 
 /** Who builds a District that no City builds. Such a District has no price. */
 export const builderOf = (district: District): string | undefined =>
-  isUnexplained(district) ? "Not known: the game data does not say how it comes about" : district.builtBy;
+  isUnexplained(district) ? "Not known: the game's data does not say how it comes about" : district.builtBy;
 
 const wordsOf = (text: Text) => text.map((piece) => piece.text ?? "").join("").replace(/\s+/g, " ").trim();
 

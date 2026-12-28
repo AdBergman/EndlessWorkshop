@@ -22,6 +22,7 @@ import { ItemInspector } from "./ItemInspector";
 import { findItems, groupsOfItems, itemsFor, itemsInPageOrder, noItemFilters, sharedBy, usualStart, type ItemGroup, type KnownItem } from "./itemList";
 import { itemTypes } from "./itemWords";
 import { NotListed } from "./NotListed";
+import { PanelLinks } from "./PanelLinks";
 import { plural } from "./words";
 
 const nothingYet: EquipmentAnswer = { items: [], abilities: [], loot: [], rules: { wearing: [], selling: [] } };
@@ -45,7 +46,6 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
 
   const panel = usePanel(isReady ? items : undefined, false);
   const { shown } = panel;
-  const openKey = params.get("open");
 
   const question = params.get("q") ?? "";
   const isHidden = findItems(items, new URLSearchParams({ q: question }), { faction, attributes, loot }).found.length > 0;
@@ -64,10 +64,6 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
     onPhone,
     onOpen: ({ key }) => panel.open(key),
   });
-  const sort = (id: string) => {
-    const down = sorting?.column === id ? !sorting.down : columns.find((column) => column.id === id)?.highestFirst;
-    adjust({ sort: down ? `-${id}` : id });
-  };
   const groups = groupsOfItems(sorted(itemsInPageOrder(result.found), columns, sorting), faction);
   // Pets are only a look, so they stay folded. Whoever searches or follows a link still finds them.
   const [areUnfolded, areWanted] = [params.has("pets"), params.has("q") || shown?.type === "pet"];
@@ -123,19 +119,12 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
           })}
           rowKey={(item) => item.ref.key}
           sorting={sorting}
-          onSort={sort}
+          onSort={(sort) => adjust({ sort })}
           openKey={shown?.ref.key}
           empty={isReady ? <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} /> : "Loading equipment"}
         />
-        {panel.isOpen && (
-          <Inspector
-            kind="Item"
-            shownKey={shown?.ref.key ?? ""}
-            covering={panel.covering}
-            openButton={panel.openButton}
-            onBack={panel.onBack}
-            onClose={panel.onClose}
-          >
+        <Inspector kind="Item" panel={panel}>
+          <PanelLinks>
             {shown && (
               <ItemInspector
                 item={shown}
@@ -147,9 +136,9 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
                 outsideFilters={!result.found.includes(shown)}
               />
             )}
-            {panel.isGone && openKey && <WithoutRow key={openKey} thing={openKey} more={NotListed} />}
-          </Inspector>
-        )}
+            {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} more={NotListed} />}
+          </PanelLinks>
+        </Inspector>
       </div>
     </>
   );

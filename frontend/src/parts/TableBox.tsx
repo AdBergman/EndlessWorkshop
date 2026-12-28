@@ -1,5 +1,4 @@
 import { useState, type MouseEvent, type ReactNode, type RefObject } from "react";
-import styles from "./TableBox.module.css";
 import { useHeldRow } from "./useHeldRow";
 import { useListPlace } from "./useListPlace";
 import { walkNames } from "./walkNames";
@@ -42,7 +41,7 @@ export function TableBox({ box, className, openKey, columnsWidth, isMeasured = t
       }}
     >
       {/* It is always there, because only then a change of it is heard. */}
-      <p aria-live="polite" className={styles.heard}>
+      <p aria-live="polite" className="heard">
         {openKey && pressed && `${pressed} is open. Enter again goes to the details.`}
       </p>
       {children}
