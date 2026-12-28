@@ -178,7 +178,7 @@ function Cities() {
         </p>
       )}
       {!view && filters.helps && <p className={own.rule}>Once in every City, unless it says One per Empire</p>}
-      <div className={`${styles.workspace} ${own.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
+      <div className={`${styles.workspace} ${own.workspace} ${isGrid ? own.manyColumns : ""} ${panel.isOpen ? styles.withPanel : ""}`}>
         {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
         {isGrid && !isOneByOne && <NeighbourGrid {...shared} grid={grid} />}
         {isGrid && isOneByOne && (

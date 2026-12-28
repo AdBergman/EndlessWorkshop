@@ -1,6 +1,6 @@
-/* A table that is short of room has less air between its columns. */
+/* A table that is short of room has less air between its columns, and one with many columns always. */
 .box {
-  --air: 13px;
+  --air: var(--column-air, 13px);
   container-type: inline-size;
   min-height: 320px;
   max-height: 100%;
@@ -97,6 +97,11 @@
 .box tbody tr.group {
   --row: var(--surface-head);
   color: var(--muted);
+}
+
+/* Many systems show no scrollbar until somebody scrolls, so the edge itself says that there is more. */
+.goesOn {
+  mask-image: linear-gradient(to left, rgb(0 0 0 / 35%), #000 70px);
 }
 
 .name {

@@ -20,7 +20,7 @@ export function NeighbourGrid({ grid, openKey, onOpen, empty }: TableProps & { g
     ...columns.map((beside) => ({
       id: beside.id,
       title: beside.name,
-      wraps: 77,
+      wraps: 60,
       cell: (district: District) => <Changes lines={linesAt(district, beside)} />,
     })),
   ];
