@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Costs } from "@/game/Costs";
 import { FactionDot } from "@/game/FactionDot";
 import { unitClassIcon } from "@/game/icons";
@@ -27,12 +27,7 @@ export function SpecializationTree(props: SpecializationTreeProps) {
   const { trees, passing, era, openKey } = props;
   const muted = trees.flatMap(formsOf).filter((unit) => !passing.includes(unit));
   const isTooLate = (unit: PathUnit) => era !== undefined && (eraOf(unit) ?? 0) > era;
-
-  // Somebody who comes for one unit finds it in view. After that only the reader scrolls.
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.querySelector("[aria-current] button")?.scrollIntoView?.({ block: "nearest" });
-  }, []);
 
   return (
     <TableBox box={box} className={styles.box} openKey={openKey}>

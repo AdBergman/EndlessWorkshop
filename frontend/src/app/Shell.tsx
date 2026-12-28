@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { useMyGame } from "@/game/myGame";
 import { isTyping } from "@/parts/isTyping";
 import { useIsKept } from "@/parts/useKept";
@@ -12,6 +12,7 @@ import styles from "./Shell.module.css";
 /** Header, navigation and footer around every page. */
 export function Shell() {
   const isKept = useIsKept();
+  useStartOfPage();
   return (
     <>
       <Header />
@@ -33,6 +34,19 @@ export function Shell() {
       </footer>
     </>
   );
+}
+
+/** A page begins at its top, also when the one before it was scrolled. Going back, the browser finds the old place by itself. */
+function useStartOfPage() {
+  const page = useLocation().pathname.split("/")[1];
+  const isBack = useNavigationType() === "POP";
+  const last = useRef(page);
+  // Before the page itself goes to a row or a part that the address names.
+  useLayoutEffect(() => {
+    if (last.current === page) return;
+    last.current = page;
+    if (!isBack) document.documentElement.scrollTop = 0;
+  });
 }
 
 export function Header() {

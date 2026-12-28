@@ -6,7 +6,8 @@ import type { EffectLine, Ref } from "./types";
 interface AbilityNameProps {
   ability: Ref;
   effects: EffectLine[];
-  never?: EffectLine[];
+  /** Not optional, so that no page forgets it: without them an ability can be a name with nothing below it. */
+  never: EffectLine[] | undefined;
   children?: ReactNode;
 }
 

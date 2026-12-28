@@ -149,7 +149,7 @@ export function Research(props: ResearchProps) {
       >
         <MyGameButton />
       </FilterLine>
-      <EraLine isThere={isThere} eras={eras} plan={plan} filters={[faction?.key, field, q, isOwn, question?.kind].join()} />
+      <EraLine isThere={isThere} eras={eras} plan={plan} />
       <SearchNotes
         result={result}
         inside={`for ${faction?.name}`}

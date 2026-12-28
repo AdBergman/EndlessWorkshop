@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { headingId } from "./groupPlace";
 import { Hint } from "./Hint";
 import { TableBox } from "./TableBox";
 import { phone, useMedia } from "./useMedia";
@@ -40,7 +41,7 @@ export interface Sorting {
 
 /** Rows that stand together under a heading of their own. */
 export interface RowGroup<Row> {
-  /** Also the id of its heading, for links to it. */
+  /** Also its place in an address, "#era-2". */
   id: string;
   heading: ReactNode;
   /** A line of its own under the heading. It goes away with the rows, while the heading stays in view. */
@@ -70,20 +71,10 @@ interface DataTableProps<Row> {
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const { label, rows, groups, rowKey, sorting, onSort, hideTitles, openKey, pickedKeys = [], compact, empty } = props;
-  const openRow = useRef<HTMLTableRowElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box, openKey);
   const onPhone = useMedia(phone);
-  const columns = props.columns.filter(({ leavesBelow = 0, place }) => width >= leavesBelow || (onPhone && place));
-
-  // Somebody who follows a link to a row finds it in view, also when the rows come late. After that only the reader scrolls.
-  const hasRows = rows.length > 0;
-  const hadRows = useRef(false);
-  useEffect(() => {
-    if (!hasRows || hadRows.current) return;
-    hadRows.current = true;
-    openRow.current?.scrollIntoView?.({ block: "nearest" });
-  }, [hasRows]);
+  const columns = props.columns.filter(({ leavesBelow = 0, place }) => width === undefined || width >= leavesBelow || (onPhone && place));
 
   const rowOf = (row: Row) => {
     const key = rowKey(row);
@@ -93,7 +84,6 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         key={key}
         role="row"
         aria-current={isOpen || undefined}
-        ref={isOpen ? openRow : undefined}
         className={isOpen ? styles.open : pickedKeys.includes(key) ? styles.picked : undefined}
       >
         {cellsOf(columns, row).map(({ column, unknown, span }, index) => (
@@ -115,7 +105,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const allShares = columns.reduce((sum, column) => sum + shareOf(column), 0);
   // The roles are written out because a table that is laid out as blocks loses its own.
   return (
-    <TableBox box={box} className={`${styles.box} ${compact ? styles.compact : ""}`} openKey={openKey} columnsWidth={width}>
+    <TableBox box={box} className={`${styles.box} ${compact ? styles.compact : ""}`} openKey={openKey} columnsWidth={width} isMeasured={width !== undefined}>
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
         <thead role="rowgroup" className={hideTitles ? styles.heard : undefined}>
           <tr role="row">
@@ -128,7 +118,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           groups.map(({ id, heading, under, rows }) => (
             <tbody key={id} role="rowgroup">
               <tr role="row" className={styles.group}>
-                <th id={id} role="rowheader" scope="rowgroup" colSpan={columns.length} tabIndex={-1}>
+                <th id={headingId(id)} role="rowheader" scope="rowgroup" colSpan={columns.length} tabIndex={-1}>
                   {heading}
                 </th>
               </tr>
@@ -152,13 +142,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 }
 
 /**
- * The room inside an element, without its scrollbar.
+ * The room inside an element, without its scrollbar. Undefined until it is measured, which is before anybody sees it.
  * @param openKey the panel comes and goes with it, so the width is measured at once and no old columns are ever seen
  */
-function useWidth(element: RefObject<HTMLElement | null>, openKey: string | undefined): number {
-  const [width, setWidth] = useState(Infinity);
+function useWidth(element: RefObject<HTMLElement | null>, openKey: string | undefined): number | undefined {
+  // jsdom draws nothing, so it has no widths.
+  const [width, setWidth] = useState(window.ResizeObserver ? undefined : Infinity);
   useLayoutEffect(() => {
-    // jsdom draws nothing, so it has no widths.
     if (!element.current || !window.ResizeObserver) return;
     const measure = () => setWidth(element.current?.clientWidth ?? Infinity);
     measure();

@@ -53,7 +53,8 @@ function Places({ places, onNarrow }: { places: FoundIn[]; onNarrow: (ref: Ref) 
   return places.map(({ ref, lines, count }, index) => (
     <span key={ref.key}>
       {index > 0 && " · "}
-      <AbilityName ability={ref} effects={lines}>
+      {/* Only the sentences with the words of the search. */}
+      <AbilityName ability={ref} effects={lines} never={undefined}>
         <button onClick={() => onNarrow(ref)}>
           {ref.name} ({count})
         </button>
