@@ -3,11 +3,6 @@
   line-height: 18px;
 }
 
-.helps {
-  color: var(--moss);
-  font-weight: 600;
-}
-
 /* Every row has some. In gold they would outshine the names. */
 .lines :is(a, button) {
   color: inherit;

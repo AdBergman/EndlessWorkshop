@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import type { Player } from "@/game/buildings/forPlayer";
+import { linesOf, neighbourLinesOf } from "@/game/buildings/linesOf";
 import type { Building, CitiesAnswer, District, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import type { Named } from "@/game/named";
@@ -18,12 +20,10 @@ import {
   type Entry,
   type EntryGroup,
   type Filters,
-  type Player,
 } from "./cityList";
 import { builderOf } from "./districtRules";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { GrowingPrice } from "./GrowingPrice";
-import { linesOf, neighbourLinesOf } from "./linesOfRow";
 import { boosterOf, findResources } from "./resourceList";
 import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";

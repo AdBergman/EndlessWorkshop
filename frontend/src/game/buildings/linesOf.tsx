@@ -1,13 +1,18 @@
+import type { ReactNode } from "react";
 import type { Building, District } from "@/game/cityTypes";
 import { GameText } from "@/game/GameText";
 import { helpOf, yieldsIn } from "@/game/helpsWith";
 import type { Text, YieldKind } from "@/game/types";
-import { isOfUse, type Player } from "./cityList";
-import { isOfUseToo } from "./districtRules";
+import { isOfUse, isOfUseToo, type Player } from "./forPlayer";
 import { FromNeighbour } from "./FromNeighbour";
-import type { RowLine } from "./RowLines";
-import styles from "./RowLines.module.css";
+import styles from "./lines.module.css";
 import { UnitsOnce } from "./UnitsOnce";
+
+export interface RowLine {
+  content: ReactNode;
+  /** The lower, the earlier it stands in its row. */
+  rank: number;
+}
 
 /** What helps stands first, then what has a number. */
 const ranks = { gives: 0, saves: 1, number: 2, words: 3 };

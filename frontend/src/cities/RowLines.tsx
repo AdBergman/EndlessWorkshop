@@ -1,14 +1,8 @@
-import type { ReactNode } from "react";
+import type { RowLine } from "@/game/buildings/linesOf";
 import styles from "./RowLines.module.css";
 
 /** A row has room for so many lines. The inspector has all of them. */
 const mostLines = 3;
-
-export interface RowLine {
-  content: ReactNode;
-  /** The lower, the earlier it stands in its row. */
-  rank: number;
-}
 
 interface RowLinesProps {
   /** Whose lines they are. */

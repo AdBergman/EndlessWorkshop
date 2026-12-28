@@ -1,9 +1,9 @@
 import type { Building } from "@/game/cityTypes";
 import { EffectLines } from "@/game/GameText";
 import { yieldsIn } from "@/game/helpsWith";
-import { isOfUse, type Player } from "./cityList";
+import { isOfUse, type Player } from "./forPlayer";
+import styles from "./lines.module.css";
 import { UnitsOnce } from "./UnitsOnce";
-import styles from "./CityInspector.module.css";
 
 interface GivesProps {
   building: Pick<Building, "effects" | "givesUnits">;
@@ -20,7 +20,7 @@ export function Gives({ building: { effects, givesUnits }, player, nothing = "No
     <>
       <EffectLines effects={effects.filter(isUseful)} />
       {givesUnits.map((units) => (
-        <p key={units.unit.key} className={styles.line}>
+        <p key={units.unit.key} className={styles.units}>
           <UnitsOnce {...units} />
         </p>
       ))}

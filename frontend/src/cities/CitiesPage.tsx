@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
+import { playerOf, type Player } from "@/game/buildings/forPlayer";
 import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
 import { readEra } from "@/game/eras";
 import { nameOfYield, yieldsToChoose } from "@/game/helpsWith";
-import { isFor } from "@/game/isFor";
 import { useAnswer, useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
@@ -14,7 +14,7 @@ import { planOf, readPlans } from "@/game/plan/keptPlans";
 import { usePlans } from "@/game/plan/usePlans";
 import type { SearchResult } from "@/game/sentences";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
-import type { InfoAnswer, Ref } from "@/game/types";
+import type { InfoAnswer } from "@/game/types";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
 import { Banner } from "@/parts/Banner";
@@ -28,7 +28,7 @@ import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { CityFilters } from "./CityFilters";
-import { asDistrictEntry, findDistricts, findImprovements, type Filters, type Player } from "./cityList";
+import { asDistrictEntry, findDistricts, findImprovements, type Filters } from "./cityList";
 import { DistrictInspector } from "./DistrictInspector";
 import { levelsForOthers } from "./districtRules";
 import { DistrictsTable } from "./DistrictsTable";
@@ -79,11 +79,7 @@ function Cities() {
     era: readEra(params.get("era")),
     helps: yieldsToChoose.find((kind) => !isGrid && kind === params.get("helps") && !faction?.noUseFor.includes(kind)),
   };
-  const canHave = ({ key }: Ref) => {
-    const district = districts.find(({ building }) => building.ref.key === key);
-    return !district || isFor(district.building, faction);
-  };
-  const player = { faction, canHave };
+  const player = playerOf(faction, districts);
   const foundImprovements = findImprovements(improvements, filters, player);
   const foundDistricts = findDistricts(districts, filters, player);
   const foundResources = findResources(resources, filters);

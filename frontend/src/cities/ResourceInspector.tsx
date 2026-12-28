@@ -1,3 +1,5 @@
+import type { Player } from "@/game/buildings/forPlayer";
+import { Gives } from "@/game/buildings/Gives";
 import type { CitiesAnswer, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { EffectLines } from "@/game/GameText";
@@ -5,8 +7,6 @@ import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
 import { ThingLink } from "@/game/ThingLink";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
-import type { Player } from "./cityList";
-import { Gives } from "./Gives";
 import { PaysFor } from "./PaysFor";
 import { boosterOf } from "./resourceList";
 import { boosterInWords, priceInDust } from "./words";

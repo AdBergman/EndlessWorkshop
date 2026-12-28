@@ -1,12 +1,12 @@
 import { useAddress } from "@/app/useAddress";
 import { yieldsToChoose } from "@/game/helpsWith";
+import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import { FilterLine } from "@/parts/FilterLine";
 import { SearchBox } from "@/parts/Toolbar";
 import type { Filters } from "./cityList";
-import { HelpsWith } from "./HelpsWith";
 
 interface ResourceFiltersProps {
   filters: Filters;
@@ -32,7 +32,7 @@ export function ResourceFilters({ filters: { q, faction, helps }, amount, result
         }
         choices={null}
         always={
-          <HelpsWith
+          <HelpsWithButtons
             kinds={yieldsToChoose.filter((kind) => !faction?.noUseFor.includes(kind))}
             chosen={helps}
             onChoose={(kind) => adjust({ helps: kind })}
