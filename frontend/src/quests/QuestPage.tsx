@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { usePlaceOfAddress } from "@/app/place";
 import { Answer } from "@/game/Answer";
+import { useFactions } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import { useAnswer, useExtra } from "@/game/load";
 import type { QuestAnswer, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
@@ -132,6 +133,7 @@ function Answers({ quest }: { quest: QuestAnswer }) {
   const outcomes = answers.flatMap(({ tasks, gives }) => (gives ? [gives] : tasks.flatMap(({ gives }) => gives ?? [])));
   const pacifies = outcomes.length > 0 && outcomes.every(({ shown }) => shown.some(({ sort }) => sort === "pacification"));
   const again = story && nextStanceChoice(story, quest);
+  const allFactions = useFactions([{ onlyFor: quest.factions ?? [] }]);
   const isOne = answers.flatMap(({ tasks }) => tasks).length === 1;
   return (
     <>
@@ -158,7 +160,7 @@ function Answers({ quest }: { quest: QuestAnswer }) {
         ))}
         {group && !place && (
           <p>
-            <strong>Who can get it:</strong> {ownersInWords(quest)}
+            <strong>Who can get it:</strong> {ownersInWords(quest, allFactions)}
           </p>
         )}
       </div>

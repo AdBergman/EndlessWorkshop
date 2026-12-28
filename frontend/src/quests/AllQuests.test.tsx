@@ -80,7 +80,7 @@ describe("the way in to the quests", () => {
     const router = await openAt("/quests");
 
     expect(page().getAllByRole("link", { name: /chapter/ }).map(wordsOf)).toEqual([
-      "Lantern Guild2 chapters · 1 choice",
+      "Lantern Guild3 chapters · 1 choice",
       "Owl Court1 chapter",
       "Reed Folk3 chapters · 3 choices",
     ]);

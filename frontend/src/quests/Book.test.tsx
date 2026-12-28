@@ -19,6 +19,7 @@ const says = (text: string, page: Partial<TalkPage> = {}): TalkPage => ({
   text: [{ text }],
   onlyFor: [],
   notFor: [],
+  onlyWith: [],
   insteadOf: [],
   ...page,
 });
@@ -213,8 +214,8 @@ describe("the book", () => {
 });
 
 describe("pages that not everybody sees", () => {
-  const dark = "no lamp burns";
-  const light = "a lamp burns";
+  const dark = { text: "no lamp burns" };
+  const light = { text: "a lamp burns" };
   const either = (first: TalkPage, second: TalkPage) => [
     { ...first, insteadOf: [1] },
     { ...second, insteadOf: [0] },
@@ -229,7 +230,7 @@ describe("pages that not everybody sees", () => {
 
     expectInOrder("So dark here.", "Said in another case", "Dark as ever.", "Said in another case", "Three Knocks", "Said in another case", "Listen.");
     for (const other of ["So bright here.", "Bright as ever.", "My eyes hurt."]) expect(words()).not.toContain(other);
-    expect(page().getAllByText("Said in another case")[1].closest("details")).toHaveTextContent("If a lamp burns:Old Pike Bright as ever.");
+    expect(page().getAllByText("Said in another case")[1].closest("details")).toHaveTextContent("Only if a lamp burns:Old Pike Bright as ever.");
   });
 
   it("are one where all cases say the same", async () => {
@@ -243,6 +244,19 @@ describe("pages that not everybody sees", () => {
     known[0].opening = [says("So dark here.", { onlyIf: dark })];
     await openAt("/quests/Reed_1?mode=lore");
     expect(page().getByText("Not always said").closest("details")).toHaveTextContent("Only if no lamp burns.");
+  });
+
+  it("say who else must play, and nothing that a reader could press where the game has no words", async () => {
+    known[0].opening = [
+      says("The owls are here.", { onlyWith: [{ faction: owl, other: true }], onlyIf: dark }),
+      says("Reeds everywhere.", { onlyWith: [{ faction: reed }] }),
+      says("Somebody hums.", { onlyIf: {} }),
+    ];
+    await openAt("/quests/Reed_1?mode=lore");
+    const [owls, reeds, hums] = page().getAllByText("Not always said");
+    expect(owls.closest("details")).toHaveTextContent("Only if another empire plays the Owl Court and no lamp burns.");
+    expect(reeds.closest("details")).toHaveTextContent("Only if an empire in the game plays the Reed Folk.");
+    expect(hums.closest("details")).toBeNull();
   });
 
   it("are those of one faction, and say whose they are", async () => {

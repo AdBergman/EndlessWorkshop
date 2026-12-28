@@ -2,7 +2,7 @@ import type { QuestAnswer, QuestStop, QuestTask, Talk, TalkPage } from "@/game/q
 import type { Ref } from "@/game/types";
 import { textInWords } from "@/game/words";
 import type { Option } from "@/parts/Toolbar";
-import { speakerInWords } from "./words";
+import { caseOf, speakerInWords } from "./words";
 
 /** What a reader has chosen in a book. It stands in the history of the browser, so that a step back finds it again. */
 export interface Reading {
@@ -18,8 +18,8 @@ export interface Reading {
 export interface Line {
   /** Undefined: only in another case than that of the pages before it something is said here. */
   page?: TalkPage;
-  /** What has to hold for it, where nothing else is said instead. */
-  onlyIf?: string;
+  /** Nothing is ever said instead of it. */
+  isAlone: boolean;
   /** What is said instead in another case. */
   others: TalkPage[];
 }
@@ -33,16 +33,20 @@ export function linesOf(pages: TalkPage[], as: string, ruledOut: string[]): { li
     (onlyFor.length === 0 || onlyFor.some(({ key }) => key === as)) && !notFor.some(({ key }) => key === as);
   const lines: Line[] = [];
   const out = new Set(ruledOut);
+  const isRuledOut = (page: TalkPage) => {
+    const words = caseOf(page);
+    return !!words && out.has(words);
+  };
   pages.forEach((page, index) => {
     const cases = pages.filter((other, place) => (place === index || page.insteadOf.includes(place)) && isSeen(other));
     // The first of them stands for all.
     if (cases[0] !== page) return;
-    const taken = cases.find(({ onlyIf }) => !onlyIf || !out.has(onlyIf));
+    const taken = cases.find((one) => !isRuledOut(one));
     const others = cases.filter((one) => one !== taken);
-    if (taken) others.forEach(({ onlyIf }) => onlyIf && out.add(onlyIf));
+    if (taken) others.flatMap((other) => caseOf(other) ?? []).forEach((words) => out.add(words));
     lines.push({
       page: taken,
-      onlyIf: others.length === 0 ? taken?.onlyIf : undefined,
+      isAlone: others.length === 0,
       others: others.filter((other) => !taken || !isSaidAlike(other, taken)),
     });
   });

@@ -5,7 +5,7 @@ import { GameText } from "@/game/GameText";
 import type { TalkPage } from "@/game/questTypes";
 import { phone, useMedia } from "@/parts/useMedia";
 import { isBook, type QuestState } from "./addresses";
-import { forWhomInWords, speakerInWords } from "./words";
+import { forWhomInWords, isNotAlways, speakerInWords } from "./words";
 import styles from "./QuestPage.module.css";
 
 interface PageHeadProps {
@@ -50,7 +50,7 @@ const withoutReading = (state: QuestState | null) => state && { quest: state.que
 export const Said = ({ question }: { question: TalkPage[] }) =>
   question.map((page, index) => (
     <blockquote key={index} className={styles.said}>
-      “<GameText text={page.text} />” <cite>{[speakerInWords(page), forWhomInWords(page), page.onlyIf && "not always said"].filter(Boolean).join(" · ")}</cite>
+      “<GameText text={page.text} />” <cite>{[speakerInWords(page), forWhomInWords(page), isNotAlways(page) && "not always said"].filter(Boolean).join(" · ")}</cite>
     </blockquote>
   ));
 

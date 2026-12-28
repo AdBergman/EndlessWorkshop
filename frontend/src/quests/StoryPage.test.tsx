@@ -216,10 +216,13 @@ describe("the map of a story", () => {
   });
 
   it("says what a step waits for, and that it may not come", async () => {
-    Object.assign(reedFolk.steps[2], { comes: { fromTurn: 10, onlyIf: ["at least 1 Tidefall has come"] }, canBeSkipped: true });
+    const afterChapter = { turns: 10, chapter: 1, quest: reedFolk.steps[0].quest };
+    Object.assign(reedFolk.steps[2], { comes: { fromTurn: 10, afterChapter, onlyIf: ["at least 1 Tidefall has come"] }, canBeSkipped: true });
     await openAt(map);
 
-    expect(page().getByText("Comes from turn 10, if at least 1 Tidefall has come.")).toBeInTheDocument();
+    expect(
+      page().getByText("Comes from turn 10, and 10 turns after chapter 1 began at the earliest, if at least 1 Tidefall has come."),
+    ).toBeInTheDocument();
     expect(page().getByText("(this step comes only sometimes)")).toBeInTheDocument();
   });
 });

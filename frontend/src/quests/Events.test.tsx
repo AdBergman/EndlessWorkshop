@@ -150,7 +150,7 @@ describe("an event", () => {
 
   it("says whose words they are, and that not everybody hears them", async () => {
     const [words] = storm.question;
-    one = { ...storm, question: [{ ...words, by: { role: "person", name: "Old Pike" }, onlyFor: [reed], onlyIf: "you have a boat" }] };
+    one = { ...storm, question: [{ ...words, by: { role: "person", name: "Old Pike" }, onlyFor: [reed], onlyIf: { text: "you have a boat" } }] };
     await openAt("/quests/events/Event_Storm");
 
     expect(page().getByText("Old Pike · Only for the Reed Folk · not always said")).toBeInTheDocument();

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { AppRoutes } from "@/app/App";
+import { info } from "@/game/answers/info";
 import { majorFaction } from "@/game/answers/majorFaction";
 import { quest } from "@/game/answers/quest";
 import { quests } from "@/game/answers/quests";
@@ -40,6 +41,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (address: string) => {
     const path = address.replace("/api/game", "");
     if (path === "/quests") return Response.json(quests);
+    if (path === "/info") return Response.json(info);
     if (path === "/quests/stories/Faction_Reed") return Response.json(story);
     if (path === "/factions/Faction_Reed") return Response.json(majorFaction);
     if (path.startsWith("/quests/")) return answers(path.replace("/quests/", ""));
@@ -286,10 +288,17 @@ describe("the rewards", () => {
     const { shown, notShown } = lines();
 
     expect(shown).toMatch(/^Rewards−1 Songs Sulking · a loss · 3 turns · Old Pike−1 Night Owls Population your capital\+4 Songs/);
-    expect(shown).toContain("−2 Naps · +1 Yawns Wide Awake · a gain on the whole · 8 turns · and 1 more");
+    expect(shown).toContain("−2 Naps · +1 Yawns · −1 Beds Wide Awake · a gain on the whole · 8 turns · and 1 more");
     expect(shown).toContain("If you already have it, instead: +300 Copper");
     expect(notShown).toMatch(/^−1 Songs Sulking · a loss · for good/);
     expect(notShown).toContain("You lend a lamp. You hope. Sweet Talk · Trait, for good · opens Lamp Loan · as soon as the quest begins");
+  });
+
+  it("says of what the game calls neither good nor bad that it is both", async () => {
+    const answer = structuredClone(questWithATask.answers[0]);
+    delete answer.gives!.shown.find(({ mixed }) => mixed)!.gain;
+    await openWith(answer);
+    expect(lines().shown).toContain("−1 Beds Wide Awake · a gain and a loss · 8 turns");
   });
 
   it("calls an army an enemy only where the file does", async () => {
@@ -308,7 +317,7 @@ describe("the rewards", () => {
     awake.does[1].change = { how: "takes", of: ["food"] };
     await openWith(answer);
 
-    expect(lines().shown).toContain("+4 Songs · −2 Naps (a loss) · +1 Yawns Wide Awake · a gain on the whole");
+    expect(lines().shown).toContain("+4 Songs · −2 Naps (a loss) · +1 Yawns · −1 Beds Wide Awake · a gain on the whole");
     expect(page().getByText(/−2 Naps/).closest("[class*=loss]")).toBeInTheDocument();
     expect(page().getByText(/\+4 Songs/).closest("[class*=loss]")).not.toBeInTheDocument();
   });
@@ -403,6 +412,17 @@ describe("the way around a quest", () => {
     const others = within(screen.getByRole("navigation", { name: "Quests" }));
     expect(others.getAllByRole("link").map(wordsOf)).toEqual(["← All quests", "A Lost Slipper", "A Lost Slipper"]);
     expect(wordsOf(page().getByText("Who can get it:").parentElement)).toBe("Who can get it: Reed Folk");
+  });
+
+  it.each([
+    [["Reed Folk"], "Reed Folk and a faction of your own"],
+    [["Lantern Guild", "Reed Folk"], "every faction but the Owl Court"],
+    [[], "a faction of your own"],
+  ])("says who can get it, or who cannot where those are fewer: %j", async (names, words) => {
+    const factions = info.majorFactions.filter(({ name }) => names.includes(name));
+    answers.mockImplementation((key) => Response.json({ ...fromStory(key), factions, customFaction: true }));
+    await openAt("/quests/Side_Reed_1");
+    expect(wordsOf(page().getByText("Who can get it:").parentElement)).toBe(`Who can get it: ${words}`);
   });
 });
 

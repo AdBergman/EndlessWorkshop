@@ -145,7 +145,7 @@ function lineOf({ gain, mixed }: Outcome, line: EffectLine): EffectLine {
 
 /** What is good or bad only as a whole says which. Its lines alone would not. */
 function moodOf({ gain, mixed }: Outcome): string | undefined {
-  if (mixed) return gain ? "a gain on the whole" : "a loss on the whole";
+  if (mixed) return gain === undefined ? "a gain and a loss" : `${gain ? "a gain" : "a loss"} on the whole`;
   return gain === false ? "a loss" : undefined;
 }
 

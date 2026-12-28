@@ -3,7 +3,7 @@ import { GameText } from "@/game/GameText";
 import type { TalkPage } from "@/game/questTypes";
 import { Choice, Toolbar, type Option } from "@/parts/Toolbar";
 import { isSameSpeaker, type Line } from "./reading";
-import { forWhomInWords, speakerInWords } from "./words";
+import { caseOf, forWhomInWords, isNotAlways, speakerInWords } from "./words";
 import styles from "./Talk.module.css";
 
 interface ReadAsProps {
@@ -65,14 +65,14 @@ export function Buttons({ title, isAnswer, options, pressed, onPress }: ButtonsP
 }
 
 export const Pages = ({ lines }: { lines: Line[] }) =>
-  lines.map(({ page, onlyIf, others }, index) => (
+  lines.map(({ page, isAlone, others }, index) => (
     <Fragment key={index}>
-      {page && <Page page={page} onlyIf={onlyIf} last={lines[index - 1]?.page} />}
+      {page && <Page page={page} isAlone={isAlone} last={lines[index - 1]?.page} />}
       {others.length > 0 && (
         <OtherCase>
           {others.map((other, index) => (
             <Fragment key={index}>
-              {other.onlyIf && <p className="muted">If {other.onlyIf}:</p>}
+              {caseOf(other) && <p className="muted">Only if {caseOf(other)}:</p>}
               <Page page={other} />
             </Fragment>
           ))}
@@ -88,24 +88,36 @@ export const OtherCase = ({ children }: { children: ReactNode }) => (
   </details>
 );
 
-/** `last`: the page before it. The name of a speaker stands once, over all that he says in a row. */
-function Page({ page, onlyIf, last }: { page: TalkPage; onlyIf?: string; last?: TalkPage }) {
+interface PageProps {
+  page: TalkPage;
+  /** Nothing is ever said instead of it: it says itself that not everybody hears it. */
+  isAlone?: boolean;
+  /** The page before it. The name of a speaker stands once, over all that he says in a row. */
+  last?: TalkPage;
+}
+
+function Page({ page, isAlone, last }: PageProps) {
   const { role } = page.by;
   const isNarrator = role === "narrator";
   const forWhom = forWhomInWords(page);
+  const isRare = isAlone && isNotAlways(page);
+  const onlyIf = caseOf(page);
   const goesOn = !!last && isSameSpeaker(last, page);
   const look = [styles.page, isNarrator && styles.narrator, role === "leader" && styles.leader, goesOn && styles.goesOn];
   return (
     <div className={look.filter(Boolean).join(" ")}>
-      {(!goesOn || forWhom || onlyIf) && (
+      {(!goesOn || forWhom || isRare) && (
         <div className={styles.by}>
           {!goesOn && <strong className={isNarrator ? "heard" : undefined}>{speakerInWords(page) ?? "Narrator"}</strong>} {forWhom && <small>{forWhom}</small>}
-          {onlyIf && (
-            <details>
-              <summary>Not always said</summary>
-              Only if {onlyIf}.
-            </details>
-          )}
+          {isRare &&
+            (onlyIf ? (
+              <details>
+                <summary>Not always said</summary>
+                Only if {onlyIf}.
+              </details>
+            ) : (
+              <small>Not always said</small>
+            ))}
         </div>
       )}
       <p>
