@@ -2,6 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { info } from "@/game/answers/info";
+import { technologies } from "@/game/answers/technologies";
 import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import { AppRoutes } from "./App";
@@ -55,11 +56,42 @@ describe("My game", () => {
     expect(kept()).toEqual({ faction: lantern, era: 1 });
   });
 
+  it("says when the browser could not save it, until it can", async () => {
+    await openAt("/units");
+    await press(headerButton());
+    const full = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await press(panel().getByRole("button", { name: "Era 1" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Your browser could not save your last changes.");
+    expect(headerButton()).toHaveTextContent("Era 1");
+
+    full.mockRestore();
+    await press(panel().getByRole("button", { name: "Lantern Guild" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(kept()).toEqual({ faction: lantern, era: 1 });
+  });
+
   it("writes its filters into the link to Units and into the first page of the site", async () => {
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/");
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=2");
     expect(unitsLink()).toHaveAttribute("href", "/units?faction=Faction_Lantern&era=2");
+  });
+
+  it("opens Technologies at my Era, and moves there without hiding the others", async () => {
+    answers.mockImplementation((path) => Response.json({ "/api/game/info": info, "/api/game/units": units }[path] ?? technologies));
+    keepGame({ faction: lantern, era: 2 });
+    const router = await openAt("/units");
+    const link = header().getByRole("link", { name: "Technologies" });
+    expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern#era-2");
+    await press(link);
+    await screen.findByRole("heading", { name: "Technologies" });
+    await press(headerButton());
+    await press(panel().getByRole("button", { name: "Era 3" }));
+    expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern#era-3");
+    expect(within(screen.getByRole("table")).getByRole("button", { name: "Rope" })).toBeInTheDocument();
   });
 
   it("never changes an address that somebody opened", async () => {
@@ -162,10 +194,10 @@ describe("My game", () => {
     await openAt("/units");
     await press(headerButton());
     const words = "Links from others stay as they are. Kept in this browser only.";
-    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units opens with these, and this page follows. ${words}`);
+    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units, Technologies open with these, and this page follows. ${words}`);
     await press(header().getByRole("link", { name: "Mods" }));
     await press(headerButton());
-    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units opens with these. ${words}`);
+    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units, Technologies open with these. ${words}`);
   });
 
   it.each([

@@ -1,0 +1,64 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding-block: 12px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.heading strong {
+  color: var(--gold);
+}
+
+@media (min-width: 851px) {
+  .heading {
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 850px) {
+  .heading {
+    flex-wrap: nowrap;
+    padding-block: 1px;
+    font-size: 13px;
+  }
+
+  .heading:has(.brings) {
+    flex-wrap: wrap;
+  }
+
+  /* Beside the number of the Era, in as many lines as it needs. */
+  .heading > span {
+    flex: 1 1 60%;
+  }
+
+  .heading > button {
+    padding-block: 8px;
+  }
+}
+
+.heading > button {
+  margin-left: auto;
+  padding: 0 8px;
+  color: var(--gold);
+}
+
+.brings summary {
+  cursor: pointer;
+}
+
+.brings summary:hover {
+  color: var(--gold);
+}
+
+/* Its lines need the whole width. */
+.brings[open] {
+  flex-basis: 100%;
+  color: var(--text);
+}
+
+.brings[open] summary {
+  color: var(--muted);
+}

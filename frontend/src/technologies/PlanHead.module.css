@@ -1,0 +1,43 @@
+span.plan select {
+  width: 210px;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.total {
+  margin-left: auto;
+  font-size: 14px;
+}
+
+.naming {
+  display: flex;
+  gap: 9px;
+}
+
+@media (max-width: 850px) {
+  .plan {
+    flex: 1;
+  }
+
+  .actions {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  span.plan select {
+    width: 100%;
+  }
+
+  .total {
+    order: 1;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .naming input {
+    width: 190px;
+  }
+}

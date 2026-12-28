@@ -39,8 +39,8 @@ export default function ShareBuildHydrator({
                 onSharedBuildLoaded();
 
                 params.delete("share");
-                const newSearch = params.toString() ? `?${params.toString()}` : "";
-                navigate(`/tech${newSearch}`, { replace: true });
+                params.set("view", "old");
+                navigate(`/tech?${params.toString()}`, { replace: true });
             } catch (err) {
                 console.error("Failed to load shared build:", err);
             } finally {

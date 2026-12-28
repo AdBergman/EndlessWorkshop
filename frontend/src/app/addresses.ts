@@ -20,17 +20,20 @@ const codexCategories: Partial<Record<Kind, string>> = {
   population: "populations",
   resource: "resources",
   status: "statuses",
-  technology: "tech",
   trait: "traits",
   treaty: "diplomatictreaties",
   victoryCondition: "victoryconditions",
   victoryPath: "victorypaths",
 };
 
+/** All the units that a technology opens. */
+export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=${encodeURIComponent(technology.key)}`;
+
 /** Where a thing opens. The only place that knows; undefined for a kind that has no page yet. */
 export function addressOf({ kind, key }: Ref): string | undefined {
   const safeKey = encodeURIComponent(key);
   if (kind === "unit") return `/units?open=${safeKey}`;
+  if (kind === "technology") return `/tech?open=${safeKey}`;
   if (kind === "quest") return `/quests/${safeKey}`;
   const category = codexCategories[kind];
   return category && `/codex?category=${category}&entry=${safeKey}`;

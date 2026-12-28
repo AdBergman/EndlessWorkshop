@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import styles from "./Inspector.module.css";
+import { isTyping } from "./isTyping";
 
 interface InspectorProps {
   label: string;
@@ -9,7 +10,7 @@ interface InspectorProps {
   covering: boolean;
   /**
    * The button that opens the panel. It gets the focus after closing when nothing else opened the panel. Without the
-   * button, after following a link in a narrow window, the row in the table gets it.
+   * button, after following a link in a narrow window, the name in the table, marked with data-opens, gets it.
    */
   openButton: RefObject<HTMLButtonElement | null>;
   /** Undefined when there is nothing to go back to. */
@@ -38,7 +39,7 @@ export function Inspector(props: InspectorProps) {
 
   useLayoutEffect(() => {
     const [thisDialog, thisPanel] = [dialog.current, panel.current];
-    const fallback = openButton.current ?? document.querySelector<HTMLElement>("tr[aria-current] button");
+    const fallback = openButton.current ?? document.querySelector<HTMLElement>("tr[aria-current] [data-opens]");
     if (thisDialog) {
       thisDialog.showModal();
       closeButton.current?.focus({ preventScroll: true });
@@ -57,8 +58,7 @@ export function Inspector(props: InspectorProps) {
     // A dialog knows this key itself.
     if (covering) return;
     const onKey = (event: KeyboardEvent) => {
-      const isTyping = (event.target as Element).closest?.("input:not([type=checkbox]), select, textarea");
-      if (event.key === "Escape" && !isTyping && !document.querySelector("dialog[open]")) onClose();
+      if (event.key === "Escape" && !isTyping(event) && !document.querySelector("dialog[open]")) onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

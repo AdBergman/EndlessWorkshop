@@ -116,6 +116,18 @@
   font: 12px ui-monospace, monospace;
 }
 
+/* Under the header, also when a reader has scrolled down to what they change. */
+p.notKept {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 4;
+  padding: 8px var(--pad);
+  border-bottom: 1px solid var(--worse);
+  background: #0b131e;
+  color: var(--worse);
+  font-size: 14px;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;
