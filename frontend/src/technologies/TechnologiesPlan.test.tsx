@@ -119,6 +119,12 @@ describe("adding to the plan", () => {
     await click(button("Cheapest order"));
     expect(keptNames()).toEqual(["Rope", "Soap", "Ground Lens", "Twine"]);
     expect(said()).toMatch(/^Cheapest order: \d+ Science, \d+ less/);
+
+    // The second time there is nothing to change, and the way back is still there.
+    await click(button("Cheapest order"));
+    expect(said()).toContain("This is the cheapest order already.");
+    await click(button("Undo"));
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine", "Ground Lens"]);
   });
 
   it("does not offer what the faction begins with, or cannot have", async () => {

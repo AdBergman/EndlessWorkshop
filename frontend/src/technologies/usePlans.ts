@@ -4,7 +4,7 @@ import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import { useKept } from "@/parts/useKept";
 import { newPlan, planOf, readPlans, type Plan } from "./keptPlans";
 import { cheapestOrder, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd, type Step } from "./plan";
-import { changeInWords } from "./planWords";
+import { changeInWords, repairInWords } from "./planWords";
 import { science } from "./words";
 
 /** What the last action has done, and the way back. */
@@ -60,6 +60,9 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
     JSON.stringify(plans.find(({ id }) => id === (after ?? before)?.id)) === JSON.stringify(after);
 
   const isOfFaction = ({ before, after }: Done) => [undefined, faction.key].includes((after ?? before)?.faction.key);
+  const last = done && isOfFaction(done) && isStill(done, plans) ? done : undefined;
+  /** Without a change of the plan, so the way back stays. */
+  const sayOnly = (words: string) => setDone({ canUndo: false, ...last, words, offersCheapest: undefined });
 
   return {
     plans,
@@ -93,7 +96,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
         ),
       addAll: (group: Technology[]) => {
         const { added, leftOut } = whatToAdd(group, plan.technologies, rules);
-        if (added.length + leftOut.length === 0) return setDone({ words: "All of them are in the plan already.", canUndo: false });
+        if (added.length + leftOut.length === 0) return sayOnly("All of them are in the plan already.");
         const pairs = leftOut.map(([one, other]) => `${one.name} or ${other.name}`).join(", ");
         reorder(
           (before) => added.reduce((planned, { ref }) => putBefore(planned, ref), before),
@@ -107,11 +110,14 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
           true,
         );
       },
-      makeCheapest: () =>
+      makeCheapest: () => {
+        const isAlready = cheapestOrder(plan.technologies, rules).every(({ key }, index) => key === steps[index].planned.key);
+        if (isAlready) return sayOnly("This is the cheapest order already.");
         reorder(
           (before) => cheapestOrder(before, rules),
-          (after, before) => `Cheapest order: ${costs(after, before)}`,
-        ),
+          (after, before) => `Cheapest order: ${costs(after, before)}${repairInWords(before, after)}`,
+        );
+      },
       sortByEra: () =>
         reorder(
           (before) => sortedByEra(before, rules),
@@ -134,7 +140,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       },
     },
     /** It is said until the next action. */
-    done: done && isOfFaction(done) && isStill(done, plans) ? done : undefined,
+    done: last,
     undo: () => {
       if (!done) return;
       const { before, after } = done;
