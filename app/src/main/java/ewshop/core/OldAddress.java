@@ -53,6 +53,11 @@ public record OldAddress(String key, Optional<String> today, Optional<Lost> lost
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, saved -> read(saved.getValue())));
     }
 
+    /** What the old Codex called the keys that had no address in the encyclopedia, where the key does not say it. By key. */
+    public static Map<String, String> namesOfOthers() {
+        return SavedList.read("old-codex-names.properties");
+    }
+
     /** "Old_Key", "Old_Key | now: Key" or "Old_Key | why: Name | Key of the goal". */
     private static OldAddress read(String saved) {
         String[] parts = saved.strip().split(" \\| ");

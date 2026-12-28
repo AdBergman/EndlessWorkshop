@@ -34,6 +34,7 @@ import ewshop.core.codex.Does;
 import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Origin;
+import ewshop.core.codex.Owner;
 import ewshop.core.faction.FactionAction;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
@@ -382,9 +383,15 @@ class RealGameFileTest {
             assertThat(slowed.spreadBy().orElseThrow()).extracting(cause -> cause.by().name()).containsExactly("Fear of God");
         });
         assertThat(named(entries, "Serfdom", Kind.TRAIT)).filteredOn(one -> one.points().isEmpty()).singleElement().satisfies(serfdom -> {
-            assertThat(serfdom.whoHas().orElseThrow()).extracting(Ref::name).contains("Last Lords");
+            assertThat(serfdom.whoHas().orElseThrow()).extracting(Owner::name).contains("Last Lords");
             assertThat(serfdom.neededBy().orElseThrow()).extracting(Ref::name).contains("Lord's Estate");
         });
+
+        assertThat(named(entries, "Fortification", Kind.TERM)).singleElement().satisfies(word ->
+                assertThat(word.text().map(EffectLine::words).orElseThrow()).contains("represents the defensive strength of its walls", "take damage equal to"));
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.RESOURCE_DEPOSIT).isNotEmpty().allSatisfy(deposit ->
+                assertThat(deposit.brings().orElseThrow()).extracting(one -> one.ref().kind()).containsExactlyInAnyOrder(Kind.RESOURCE, Kind.EXTRACTOR));
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.COUNCILOR_EFFECT).allMatch(one -> one.councilor().isPresent());
 
         List<EffectRow> effects = EffectRow.all(game, codex);
         System.out.printf("effects: %s%n", effects.stream().collect(Collectors.groupingBy(EffectRow::group, TreeMap::new, Collectors.counting())));

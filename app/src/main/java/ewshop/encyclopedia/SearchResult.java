@@ -10,6 +10,7 @@ import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Cause;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Status;
 import java.util.List;
 import java.util.Optional;
@@ -101,7 +102,7 @@ record SearchResult(String title, String description) {
 
     static String others(Entry entry) {
         List<Ref> bringing = calledOtherwise(entry, entry.broughtBy().stream().flatMap(List::stream).map(Cause::by));
-        List<Ref> having = calledOtherwise(entry, entry.whoHas().stream().flatMap(List::stream));
+        List<Ref> having = calledOtherwise(entry, entry.whoHas().stream().flatMap(List::stream).map(Owner::ref));
         return !bringing.isEmpty() ? " " + others(EntryWords.broughtBy(entry.ref().kind()), bringing)
                 : having.isEmpty() ? withoutAPage(entry) : " " + others("Who has it:", having);
     }

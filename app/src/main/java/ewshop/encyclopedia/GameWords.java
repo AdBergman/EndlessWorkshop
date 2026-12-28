@@ -53,12 +53,25 @@ record GameWords(Addresses addresses, Set<Ref> drafts) {
 
     /** What a thing does, line by line, and what its tooltip only promises. */
     Html effects(List<EffectLine> lines, List<EffectLine> never) {
-        Html does = lines.isEmpty() ? Html.NOTHING : Html.tag("ul", lines.stream().map(this::line).toList());
+        Html does = lines.isEmpty() ? Html.NOTHING : Html.tag("ul", Formulas.asSentences(lines).stream().map(this::line).toList());
+        Html counts = Html.all(Formulas.in(lines).stream().map(formula -> Html.styled("p", "note", Html.text("The game counts: " + formula))).toList());
         Html ownRules = lines.stream().noneMatch(line -> line.really().isPresent()) ? Html.NOTHING
                 : Html.styled("p", "note", Html.text("This amount comes from the game's own rules; not yet seen in play."));
-        Html notTrue = never.isEmpty() ? Html.NOTHING
-                : Html.styled("div", "never", Html.text("By the game's rules this never happens:"), effects(never, List.of()));
-        return Html.all(does, ownRules, notTrue);
+        List<EffectLine> impossible = never.stream().filter(line -> !line.noSuchEffect()).toList();
+        Html notTrue = impossible.isEmpty() ? Html.NOTHING
+                : Html.styled("div", "never", Html.text("By the game's rules this never happens:"), effects(impossible, List.of()));
+        return Html.all(does, counts, ownRules, notTrue, inVain(never.stream().filter(EffectLine::noSuchEffect).toList()));
+    }
+
+    private Html inVain(List<EffectLine> lines) {
+        if (lines.isEmpty()) {
+            return Html.NOTHING;
+        }
+        Html says = text(lines.getFirst().text());
+        for (int index = 1; index < lines.size(); index++) {
+            says = Html.all(says, Html.text(lines.get(index - 1).endsWithColon() ? " " : ", "), text(lines.get(index).text()));
+        }
+        return Html.styled("p", "note", Html.text("The game's text says “"), says, Html.text("”; its data has no such effect."));
     }
 
     /** The same for one of several, where nothing would look like a mistake. */

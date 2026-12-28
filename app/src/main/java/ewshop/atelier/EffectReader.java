@@ -208,6 +208,7 @@ final class EffectReader {
     private final YieldReader yields;
     private final Map<String, Line[]> lines;
     private final Map<String, Line[]> never = new HashMap<>();
+    private final Map<String, Line[]> noSuchEffect = new HashMap<>();
     private final Map<String, String> tooltips;
     private final Map<String, List<Applied>> applied;
     private final Map<String, List<Applied>> appliedByTraits;
@@ -228,6 +229,7 @@ final class EffectReader {
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
                 .collect(groupingBy(Applied::path));
         setApartWhatNeverHappens(new NeverInBattle(export));
+        new MissingStatuses(export).namedBy(ability -> lines.getOrDefault(tooltips.get(ability), new Line[0])).forEach(this::setApartWhatNothingDoes);
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
         export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
@@ -299,6 +301,15 @@ final class EffectReader {
             lines.put(tooltips.get(ability), real);
             never.put(tooltips.get(ability), Stream.of(all).filter(line -> !List.of(real).contains(line)).toArray(Line[]::new));
         });
+    }
+
+    /** A heading with nothing else under it goes with the line. */
+    private void setApartWhatNothingDoes(String ability, Set<Line> promises) {
+        String tooltip = tooltips.get(ability);
+        List<Line> others = Stream.of(lines.get(tooltip)).filter(line -> !promises.contains(line)).toList();
+        boolean isAll = others.stream().allMatch(line -> line.text != null && line.text.endsWith(":"));
+        noSuchEffect.put(tooltip, isAll ? lines.get(tooltip) : promises.toArray(Line[]::new));
+        lines.put(tooltip, isAll ? new Line[0] : others.toArray(Line[]::new));
     }
 
     /** "When winning a Battle:", and the game shows the line behind it with a hole. By the rules the amount is known. */
@@ -381,9 +392,11 @@ final class EffectReader {
         return others;
     }
 
-    /** The lines of a tooltip that never happen by the rules of the game. */
+    /** The lines of a tooltip that never happen by the rules of the game, and those that promise what the thing has no effect for. */
     List<EffectLine> never(String path) {
-        return linesOf(never.getOrDefault(tooltips.get(path), new Line[0]), (_, _) -> true);
+        String tooltip = tooltips.get(path);
+        return Stream.concat(linesOf(never.getOrDefault(tooltip, new Line[0]), (_, _) -> true).stream(),
+                linesOf(noSuchEffect.getOrDefault(tooltip, new Line[0]), (_, _) -> true).stream().map(EffectLine::ofNoEffect)).toList();
     }
 
     /** The records behind the effects of a thing, by the places where it names them. A page can show what its neighbours add by itself. */
@@ -514,6 +527,6 @@ final class EffectReader {
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
         String words = AT_LEAST_LEVEL.matcher(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).replaceAll("of level $1 or higher");
         return texts.read(words).map(pieces ->
-                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, yields.change(pieces)));
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, false, yields.change(pieces)));
     }
 }

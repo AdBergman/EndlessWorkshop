@@ -59,21 +59,9 @@ final class HeroReader {
             ORDER BY title
             """;
 
-    /**
-     * The kind of a Councilor has the name of a seat. The game's inner word for it is not always the one that players see: its Development is
-     * the Economic Councilor.
-     */
-    private static final String SEATS = """
-            SELECT effect.key AS effect, seat.text AS seat FROM derived_fields effect
-            JOIN texts seat ON seat.text_key = effect.value ->> '$.title' AND seat.ordinal = 0 AND seat.unfinished = 0
-            WHERE effect.field = 'councilSeat'
-            """;
-
     private record Part(String hero, String part, String target) {}
 
     private record Named(String path, String title, @Nullable String description) {}
-
-    private record Seat(String effect, String seat) {}
 
     private record Start(List<Stat> attributes, List<Stat> stats, List<String> gear) {}
 
@@ -117,7 +105,6 @@ final class HeroReader {
 
     HeroReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, AbilityReader abilities,
                ActiveReader actives, YieldReader yields, DistrictIndex districts) {
-        export.needs("councilSeat");
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
@@ -129,7 +116,7 @@ final class HeroReader {
         classes = export.sql(CLASSES).query(Named.class).list();
         classNames = classes.stream().collect(toMap(Named::path, Named::title));
         skills = new HeroSkillReader(export, catalogue, classNames, actives);
-        seats = export.sql(SEATS).query(Seat.class).stream().collect(toMap(Seat::effect, Seat::seat));
+        seats = CouncilReader.kindsOfCouncilor(export);
         parts = export.sql(PARTS).query(Part.class).stream().collect(groupingBy(Part::hero));
         bad.reportIfNone("trait of a hero", parts.values().stream().flatMap(List::stream).filter(part -> part.part.equals("Traits")));
         starts = export.field("heroStart", Start.class);

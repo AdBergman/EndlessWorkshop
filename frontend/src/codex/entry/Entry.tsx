@@ -10,6 +10,7 @@ import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
 import { NamesByKind } from "./NamesByKind";
+import { WhatEnoughOfThemBring, WhatTheyNeed } from "./OfAPopulation";
 import { Part } from "./Part";
 import { SameName } from "./SameName";
 import { Together } from "./Together";
@@ -19,11 +20,12 @@ import styles from "./Entry.module.css";
 
 /** Everything about one thing, always in this order. A part without anything in it is not there. */
 export function Entry({ thing }: { thing: ThingAnswer }) {
-  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], lore, status } = thing;
+  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], lore, status, people } = thing;
   return (
     <>
       <Head thing={thing} />
       <WhatItSays thing={thing} />
+      {people && <WhatEnoughOfThemBring people={people} />}
       <WhoHasIt thing={thing} />
       <WhatBringsIt thing={thing} />
       {spreadBy.length > 0 && (
@@ -31,7 +33,8 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
           <Causes causes={spreadBy} />
         </Part>
       )}
-      <Brings thing={thing} />
+      {/* What enough of a population open stands above, each with its number. */}
+      {!people?.of.collection.length && <Brings thing={thing} />}
       {neededBy.length > 0 && (
         <Part title={`Only with this ${oneOf(ref.kind).toLowerCase()}`} count={neededBy.length}>
           <NamesByKind things={neededBy.map((ref) => ({ ref }))} />
@@ -71,6 +74,7 @@ function WhatItSays({ thing }: { thing: ThingAnswer }) {
       {(effects.length > 0 || never) && <EffectLines effects={effects} never={never} />}
       {isSilent && <SaysNothing onlyADraft={thing.onlyADraft} />}
       {notInTheStandardGame && <p>The standard game leaves this way to win out: no player can win by it there.</p>}
+      {thing.people && <WhatTheyNeed people={thing.people} />}
       <HowItEnds thing={thing} />
     </div>
   );
