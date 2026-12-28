@@ -34,17 +34,18 @@ export function HowItWorks({ sentence, title, children, startsOpen, beside }: Ho
   );
 }
 
-/** For a line that wraps: the button stays where it is, and what it opens goes under the line. */
+/** For a line that wraps: the button stays where it is, and what it opens goes under the line. It is not drawn before somebody opens it. */
 export function Fold({ title, startsOpen = false, children }: FoldProps) {
-  const [isOpen, setOpen] = useState(startsOpen);
+  /** Undefined until it was open once. */
+  const [isOpen, setOpen] = useState<boolean | undefined>(startsOpen || undefined);
   const id = useId();
   return (
     <>
-      <button className={styles.how} aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(!isOpen)}>
+      <button className={styles.how} aria-expanded={!!isOpen} aria-controls={id} onClick={() => setOpen(!isOpen)}>
         {title}
       </button>
       <div id={id} className={`fold ${styles.parts}`} hidden={!isOpen}>
-        {children}
+        {isOpen !== undefined && children}
       </div>
     </>
   );

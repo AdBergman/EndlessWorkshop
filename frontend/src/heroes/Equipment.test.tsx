@@ -239,6 +239,7 @@ describe("the equipment", () => {
 
   it("comes with the rules in the game's own words", async () => {
     await openAt(tab);
+    await click(button("How equipment works"));
     expect(screen.getByText("Hats are sold at a", { exact: false }).closest("section")).toHaveTextContent(
       "Selling itSell hats for Copper. A sold hat is gone.Hats are sold at a Lamp Post.The prices here are before the bonuses of your empire.",
     );
