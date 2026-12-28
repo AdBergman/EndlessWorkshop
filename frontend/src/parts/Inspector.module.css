@@ -14,16 +14,33 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  margin: 0 -17px;
+  min-height: 47px;
+  margin: 0 -17px 6px;
   padding: 12px 14px;
   background: linear-gradient(90deg, #1b2f3d, #17283500 160%), #17262f;
 }
 
 .top button {
   padding: 3px;
+}
+
+/* The word stays in the middle, also without the way back. */
+.top > * {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.top .back {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.top .close {
+  grid-column: 3;
+  justify-self: end;
 }
 
 /* While the keyboard is in use, what its next key does stands in place of the word in the middle. Only beside the table. */

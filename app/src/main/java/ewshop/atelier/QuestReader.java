@@ -42,7 +42,6 @@ final class QuestReader {
     private final Catalogue catalogue;
     private final QuestFlows quests;
     private final StoryReader stories;
-    private final SpokenTexts texts;
     private final TaskReader tasks;
     private final TalkReader talks;
     private final BadRecords bad;
@@ -51,16 +50,15 @@ final class QuestReader {
     /** The events that bring a quest, by its path. */
     private final Map<String, List<QuestFlows.Opened>> openedBy;
 
-    QuestReader(Export export, Catalogue catalogue, QuestFlows quests, StoryReader stories, SpokenTexts texts, TalkReader talks,
+    QuestReader(Export export, Catalogue catalogue, QuestFlows quests, StoryReader stories, TalkReader talks,
                 TaskReader tasks, Map<String, EventFlow> events) {
         this.catalogue = catalogue;
         this.quests = quests;
         this.stories = stories;
-        this.texts = texts;
         this.tasks = tasks;
         this.talks = talks;
         bad = export.bad();
-        roads = new QuestRoads(quests, texts);
+        roads = new QuestRoads(quests);
         this.events = events;
         openedBy = quests.reachable().flatMap(quest -> quest.answers().flatMap(quest::opened)).collect(groupingBy(QuestFlows.Opened::quest));
     }
@@ -107,7 +105,7 @@ final class QuestReader {
 
     private Answer answer(Quest quest, int answer, List<Joined> joined) {
         Optional<Outcomes> gives = TaskReader.givenByAll(joined);
-        return new Answer(texts.plain(quest.button(answer)), joined.stream().map(Joined::task)
+        return new Answer(quests.words(quest.path(), answer), joined.stream().map(Joined::task)
                 .map(task -> gives.isPresent() ? task.toBuilder().gives(Optional.empty()).build() : task).toList(), gives);
     }
 

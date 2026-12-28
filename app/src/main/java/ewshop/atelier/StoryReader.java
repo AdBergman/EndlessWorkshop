@@ -28,13 +28,11 @@ final class StoryReader {
      */
     private static final String STATES = """
             WITH answers AS (
-                SELECT quest.path, choice.key AS number, '$.choices[' || choice.key || ']' AS place, button.text,
-                       choice.value ->> '$.steps' AS outcomes
+                SELECT quest.path, choice.key AS number, '$.choices[' || choice.key || ']' AS place, choice.value ->> '$.steps' AS outcomes
                 FROM derived_fields quest JOIN json_each(quest.value, '$.choices') choice
-                LEFT JOIN texts button ON button.text_key = choice.value ->> '$.buttons[0].key' AND button.ordinal = 0 AND button.unfinished = 0
                 WHERE quest.field = 'questFlow')
             SELECT state.path AS quest, state.to_path AS state, answers.number AS answer, outcome.key AS outcome,
-                   coalesce(answers.text, earlier.text) AS words, coalesce(outcome.value ->> '$.onlyIf.never', 0) AS never,
+                   earlier.path AS earlierQuest, earlier.number AS earlierAnswer, coalesce(outcome.value ->> '$.onlyIf.never', 0) AS never,
                    (SELECT count(*) FROM json_each(answers.outcomes) other WHERE other.value ->> '$.onlyIf.never' IS NULL) AS possible
             FROM derived_links state
             JOIN answers ON answers.path = state.path
@@ -54,10 +52,12 @@ final class StoryReader {
     private record Begin(List<Turn> turns) {}
 
     /**
-     * @param never    this outcome waits for something that the game does not have
-     * @param possible how many outcomes the answer can have
+     * @param earlierQuest the one that leads to this quest, with this answer
+     * @param never        this outcome waits for something that the game does not have
+     * @param possible     how many outcomes the answer can have
      */
-    private record StateRow(String quest, String state, int answer, int outcome, @Nullable String words, boolean never, int possible) {}
+    private record StateRow(String quest, String state, int answer, int outcome, @Nullable String earlierQuest, @Nullable Integer earlierAnswer,
+                            boolean never, int possible) {}
 
     /**
      * What puts an empire into a state.
@@ -69,7 +69,6 @@ final class StoryReader {
                 .thenComparing(Opening::answer).thenComparing(Opening::outcome);
     }
 
-    private final RichText texts;
     private final NamesWithoutPage names;
     private final BadRecords bad;
     private final QuestFlows quests;
@@ -77,8 +76,7 @@ final class StoryReader {
     private final Map<String, Map<String, String>> beginLinks;
     private final Map<String, List<StateRow>> byState;
 
-    StoryReader(Export export, QuestFlows quests, RichText texts, NamesWithoutPage names) {
-        this.texts = texts;
+    StoryReader(Export export, QuestFlows quests, NamesWithoutPage names) {
         this.names = names;
         this.quests = quests;
         bad = export.bad();
@@ -87,7 +85,7 @@ final class StoryReader {
         byState = export.sql(STATES).query(StateRow.class).stream().filter(row -> reachable(row.quest).isPresent())
                 .collect(groupingBy(StateRow::state));
         List<StateRow> ways = byState.values().stream().flatMap(List::stream).toList();
-        bad.reportIfNone("answer that leads to a stance", ways.stream().filter(way -> way.words != null));
+        bad.reportIfNone("answer that leads to a stance", ways.stream().filter(way -> answerTo(way).isPresent()));
         bad.reportIfNone("way to a stance that can never come", ways.stream().filter(StateRow::never));
         bad.reportIfNone("quest that belongs to a tutorial or another scenario",
                 quests.reachable().filter(quest -> quest.flow().story().scenario() != null));
@@ -187,8 +185,13 @@ final class StoryReader {
         return byState.containsKey(state) && byState.get(state).stream().allMatch(StateRow::never);
     }
 
+    private Optional<String> answerTo(StateRow row) {
+        return quests.words(row.quest, row.answer)
+                .or(() -> row.earlierAnswer == null ? Optional.empty() : quests.words(row.earlierQuest, row.earlierAnswer));
+    }
+
     private Opening opening(StateRow row, Quest quest) {
         return new Opening(quest.chapter().number(), quest.chapter().index(), row.answer, row.outcome,
-                new Stance.Opening(quest.ref(), texts.plain(row.words), row.possible > 1));
+                new Stance.Opening(quest.ref(), answerTo(row), row.possible > 1));
     }
 }

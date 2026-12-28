@@ -1,7 +1,7 @@
+import { LinesInRow } from "@/game/LinesInRow";
 import type { Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { LeadsTo } from "./LeadsTo";
-import { LinesInRow } from "./LinesInRow";
 import type { LearnedSkill } from "./skillList";
 import styles from "./skillColumns.module.css";
 import { activeInWords } from "./words";

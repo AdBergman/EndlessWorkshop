@@ -33,12 +33,10 @@ final class QuestRoads {
     record Tale(Ref faction, List<Node> nodes, List<AfterFailing> afterFailing) {}
 
     private final QuestFlows quests;
-    private final SpokenTexts texts;
     private final Map<Quest, Place> places = new HashMap<>();
 
-    QuestRoads(QuestFlows quests, SpokenTexts texts) {
+    QuestRoads(QuestFlows quests) {
         this.quests = quests;
-        this.texts = texts;
     }
 
     Tale tale(Ref faction, Quest first) {
@@ -118,7 +116,7 @@ final class QuestRoads {
 
     private List<String> answersTo(Quest quest, Quest next) {
         return quest.answers().filter(answer -> quests.after(quest, answer).anyMatch(next::equals))
-                .flatMap(answer -> texts.plain(quest.button(answer)).stream()).toList();
+                .flatMap(answer -> quests.words(quest.path(), answer).stream()).toList();
     }
 
     /**

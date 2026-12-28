@@ -49,7 +49,9 @@ public final class GameFile {
         var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
         var texts = new RichText(tokens, catalogue.byKey());
         var factions = new Factions(export, catalogue);
-        var sources = new SourceReader(export, catalogue, texts, factions);
+        var spoken = new SpokenTexts(export, texts);
+        var flows = new QuestFlows(export, catalogue, spoken);
+        var sources = new SourceReader(export, catalogue, texts, factions, flows);
         var effects = new EffectReader(export, texts);
         var levels = new Levels(export);
         Things things = new ThingReader(export, catalogue, texts, sources, effects, levels).read();
@@ -71,16 +73,14 @@ public final class GameFile {
         Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
         var names = new NamesWithoutPage(export, texts);
         var traits = new TraitReader(export, catalogue, effects);
-        var flows = new QuestFlows(export, catalogue);
-        var stories = new StoryReader(export, flows, texts, names);
+        var stories = new StoryReader(export, flows, names);
         var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs, traits, names, stories);
-        var spoken = new SpokenTexts(export, texts);
         Map<String, EventFlow> events = export.field("narrativeEvent", EventFlow.class);
         bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
         var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
         var tasks = new TaskReader(export, catalogue, texts, spoken, outcomes);
         var talks = new TalkReader(catalogue, spoken);
-        Quests quests = new QuestReader(export, catalogue, flows, stories, spoken, talks, tasks, events).read(things.majorFactions(), factions,
+        Quests quests = new QuestReader(export, catalogue, flows, stories, talks, tasks, events).read(things.majorFactions(), factions,
                 things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),

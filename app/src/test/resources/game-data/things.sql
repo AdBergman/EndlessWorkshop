@@ -5,6 +5,7 @@ INSERT INTO thing VALUES
     ('FactionDefinition/Faction_Reed.json',         'other',         'Reed Folk',      'They keep them off.', NULL),
     ('FactionDefinition/Faction_Owl.json',          'other',         'Owl Court',      'They were awake anyway.', NULL),
     ('MinorFactionDefinition/Minor_Marsh.json',     'minorFaction',  'Marsh Choir',    'They sing.', 'Nobody has heard them twice.'),
+    ('MinorFactionDefinition/Minor_Bog.json',       'minorFaction',  'Bog Drummers',   'They drum.', 'Everybody has heard them.'),
     ('UnitClass_BaseClass/Class_Torch.json',        'other',         'Torchbearer',    NULL, NULL),
     ('UnitDefinition_Lantern/Unit_Spark.json',      'unit',          'Spark',          NULL, 'Small, and proud of it.'),
     ('UnitDefinition_Lantern/Unit_Beacon.json',     'unit',          'Beacon',         NULL, 'Costs more <a=GameDust>copper</a> than it looks.'),
@@ -76,11 +77,12 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('QuestDefinition/Quest_Dark.json', 'recordKind', '{"kind": "quest"}'),
     ('QuestDefinition/Quest_Dark.json', 'visibility', '{"visibility": "public"}'),
     ('QuestDefinition/Quest_Dark.json', 'displayText', '{"title": null, "description": null}'),
-    ('QuestDefinition/Quest_Dark.json', 'questFlow', '{"title": "%QuestDark", "story": {"line": null}, "choices": [{"steps": [{}]}]}'),
+    ('QuestDefinition/Quest_Dark.json', 'questFlow', '{"title": "%QuestDark", "story": {"line": null}, "choices": [
+        {"choice": "A", "buttons": [{"key": "%QuestDarkCandle"}], "steps": [{}]}, {"choice": "B", "buttons": [{"key": "%QuestDarkBed"}], "steps": [{}]}]}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'recordKind', '{"kind": "quest"}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'visibility', '{"visibility": "public"}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'displayText', '{"title": "%QuestDark"}');
-INSERT INTO texts (text_key, text) VALUES ('%QuestDark', 'Afraid of the Dark');
+INSERT INTO texts (text_key, text) VALUES ('%QuestDark', 'Afraid of the Dark'), ('%QuestDarkCandle', 'Light a candle'), ('%QuestDarkBed', 'Go to bed');
 
 -- What keeps a thing out of the lists, and what keeps it from having a page.
 INSERT INTO derived_fields (path, field, value) VALUES

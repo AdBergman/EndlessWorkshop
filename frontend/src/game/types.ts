@@ -203,6 +203,8 @@ export interface Source {
   from?: Ref;
   /** Its name when it has no page. Both absent: the game has no name for it. */
   name?: string;
+  /** What the player has to answer in the quest, in the words of the button. Absent: the answer does not matter. */
+  answer?: string;
   /** build: may then be built in a city. evolution: may then be evolved. research: may then be researched. Absent: gives the thing itself. */
   opens?: "build" | "evolution" | "research";
   era?: number;

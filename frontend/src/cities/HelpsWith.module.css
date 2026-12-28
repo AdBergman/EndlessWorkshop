@@ -20,14 +20,16 @@
   color: var(--gold);
 }
 
-/* One line on every phone. The names say what the buttons are for. */
+/* On a phone the buttons take one line, and the words stand above them. */
 @media (max-width: 850px) {
   .group {
+    flex-wrap: wrap;
     margin-bottom: 8px;
   }
 
   .group > span {
-    display: none;
+    flex-basis: 100%;
+    font-size: 13px;
   }
 
   .group button {

@@ -1,4 +1,5 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { phone, useMedia } from "./useMedia";
 import styles from "./Toolbar.module.css";
 
 /** The line of filters above a table. */
@@ -36,21 +37,23 @@ export function TypedInput({ value, onChange, ...rest }: TypedInputProps) {
 
 interface SearchBoxProps {
   label: string;
-  placeholder: string;
+  /** What can be typed: "Names and what they do: Shield". A phone has no room for it. */
+  example?: string;
   value: string;
   onChange: (text: string) => void;
   /** Where searching is all that is left to do. */
   autoFocus?: boolean;
 }
 
-export function SearchBox({ label, ...input }: SearchBoxProps) {
+export function SearchBox({ label, example, ...input }: SearchBoxProps) {
+  const onPhone = useMedia(phone);
   return (
     <label className={styles.search}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <circle cx="10" cy="10" r="7" />
         <path d="m15 15 6 6" />
       </svg>
-      <TypedInput type="search" aria-label={label} {...input} />
+      <TypedInput type="search" aria-label={label} placeholder={example && onPhone ? "Name or effect" : (example ?? label)} {...input} />
     </label>
   );
 }

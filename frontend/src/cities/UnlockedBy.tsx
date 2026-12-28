@@ -1,7 +1,7 @@
 import type { Building } from "@/game/cityTypes";
 import { whereInPlan } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
-import { wayOf } from "@/game/sources";
+import { answerInWords, wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction, Source } from "@/game/types";
 import { sourcesFor } from "./cityList";
@@ -23,7 +23,7 @@ export function UnlockedBy({ building, faction, plan, builtBy }: UnlockedByProps
   const ways = sourcesFor(building, faction);
   if (ways.length === 0) return <span className="muted">{noWayInWords(building, faction, "From the start")}</span>;
   // Several technologies can have one name, each for its own factions.
-  const different = new Map(ways.map((source) => [`${source.way} ${source.from?.name ?? source.name}`, source]));
+  const different = new Map(ways.map((source) => [`${source.way} ${source.from?.name ?? source.name} ${source.answer}`, source]));
   return (
     <div className={styles.ways}>
       <span className={styles.title}>Unlocked by </span>
@@ -37,7 +37,7 @@ export function UnlockedBy({ building, faction, plan, builtBy }: UnlockedByProps
   );
 }
 
-/** "Dustlytics · place 8 in your plan", "Ametrine Population", "Quest The Ultimatum". */
+/** "Dustlytics · place 8 in your plan", "Ametrine Population", "Quest The Ultimatum, if you answer Yes". */
 function Way({ source, plan }: { source: Source; plan?: OpenPlan }) {
   const name = source.from ? <ThingLink thing={source.from} /> : source.name;
   if (source.way === "technology") {
@@ -45,5 +45,5 @@ function Way({ source, plan }: { source: Source; plan?: OpenPlan }) {
     return <>{name}{where && <span className="muted"> · {where}</span>}</>;
   }
   const way = <span className="muted">{wayOf(source)}</span>;
-  return source.way === "population" ? <>{name} {way}</> : <>{way} {name}</>;
+  return source.way === "population" ? <>{name} {way}</> : <>{way} {name}{source.answer && `, ${answerInWords(source)}`}</>;
 }

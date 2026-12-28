@@ -87,7 +87,7 @@ const press = (keys: string) => act(async () => userEvent.keyboard(keys));
 /** Names repeat in the panel, so those of the table or the tree are asked for. */
 const name = (words: string) => screen.getAllByRole("button", { name: words }).find((one) => one.closest("table") && !one.closest("aside"))!;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const table = () => within(screen.getByRole("table", { name: "Unit archive" }));
+const table = () => within(screen.getByRole("table", { name: "Units" }));
 const headings = () => table().getAllByRole("columnheader").map((heading) => heading.textContent?.replace(/ [↑↓]$/, ""));
 /** Prices are kept on one line by spaces that do not break. */
 const wordsOf = (element: Element) => element.textContent?.replaceAll("\u00a0", " ");
@@ -128,7 +128,21 @@ describe("the units page", () => {
     expect(shownUnits()).not.toContain("Compare Lighthouse Lantern Guild");
 
     await act(async () => userEvent.type(screen.getByLabelText(/Health/), "000"));
-    expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+    expect(screen.getByText("No unit with these filters.")).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(shownUnits()).toHaveLength(10);
+  });
+
+  it("keeps the words of a search that only the filters hide, and offers no way out where there is none", async () => {
+    const router = await openAt("/units?q=heron&tier=2");
+    expect(screen.getByText('No unit matches "heron" with these filters.')).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(router.state.location.search).toBe("?q=heron");
+    expect(shownUnits()).toEqual(["Compare Heron Reed Folk"]);
+
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "zzz"));
+    expect(screen.getByText('No unit matches "heronzzz".')).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Without filters" })).not.toBeInTheDocument();
   });
 
   it("finds a unit by what it does, shows the sentence, and narrows to what says it", async () => {
@@ -173,7 +187,7 @@ describe("the units page", () => {
     expect(screen.getByText("3 of 10 units, 2 with no fixed Era")).toBeInTheDocument();
 
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Era"), "All Eras"));
-    expect(screen.getByText("10 of 10 units")).toBeInTheDocument();
+    expect(screen.getByText("10 units")).toBeInTheDocument();
   });
 
   it("shows the prices of the chosen Era, and of a path all steps together", async () => {
@@ -420,7 +434,7 @@ describe("the units page", () => {
     localStorage.setItem("units.compared", '{"a":1}');
     localStorage.setItem("units.compact", '"no"');
     await openAt("/units");
-    expect(button("Compare (0)")).toBeDisabled();
+    expect(button("Compare: tick 2 to 4")).toBeDisabled();
     expect(screen.getByRole("checkbox", { name: "Compact" })).not.toBeChecked();
   });
 
@@ -578,7 +592,7 @@ describe("the units page", () => {
     await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "kindle"));
     expect(screen.getByText("Muted: outside the filters")).toBeInTheDocument();
     await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "zzz"));
-    expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+    expect(screen.getByText('No unit matches "kindlezzz".')).toBeInTheDocument();
   });
 
   it("ticks and opens a form in the tree", async () => {
@@ -700,6 +714,7 @@ describe("the units page", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("The units could not be loaded.");
     await click(button("Try again"));
     expect(shownUnits()).toHaveLength(10);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
   it("asks for a preview when somebody rests on a link", async () => {

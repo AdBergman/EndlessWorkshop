@@ -56,8 +56,8 @@ class QuestReaderTest {
 
     /** No answer would look wrong, only empty. */
     @ParameterizedTest
-    @ValueSource(strings = {"opening", "chapter", "customFaction", "endings", "factions", "objective", "startDialog", "endDialog", "onlyIf", "picks",
-            "sentence", "price", "plain", "field", "amount", "atRunTime", "never", "level", "on", "turns", "permanent", "armyOf", "oneOf",
+    @ValueSource(strings = {"opening", "chapter", "choice", "customFaction", "endings", "factions", "objective", "startDialog", "endDialog", "onlyIf",
+            "picks", "sentence", "price", "plain", "field", "amount", "atRunTime", "never", "level", "on", "turns", "permanent", "armyOf", "oneOf",
             "openUnits", "when", "notice", "value", "share", "formula", "words", "nothing", "speaker", "name", "dependsOn", "onlyFor",
             "otherForms", "wait", "fromStart", "raisedBy", "description", "dialog"})
     void aPartThatNoQuestHasAnyMoreIsReported(String part) {

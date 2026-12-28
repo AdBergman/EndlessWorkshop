@@ -68,7 +68,7 @@ describe("the frame around every page", () => {
       this.open = true;
     };
     openAt("/mods");
-    const [menu, game] = ["Menu", "My game"].map((name) => screen.getByRole("button", { name }));
+    const [menu, game] = ["Menu", "My faction"].map((name) => screen.getByRole("button", { name }));
     const open = () => [menu, game].map((button) => button.getAttribute("aria-expanded"));
     // With the keyboard: a press beside something closes it anyway.
     menu.focus();

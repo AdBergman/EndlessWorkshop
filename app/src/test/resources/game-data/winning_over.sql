@@ -51,3 +51,45 @@ UPDATE derived_fields SET value = json_insert(value, '$[0].effects[#]', json('{"
 INSERT INTO derived_fields (path, field, value) VALUES
     ('Descriptor/Tag_Treaty.json', 'basePrices', '[{"price": "forceTreaty", "words": "To hold the pen for somebody costs 30 Influence.",
         "numbers": {"base": 30}, "givenBy": null, "changedBy": []}, {"price": "crossing", "words": "A bridge costs 2 Copper.", "givenBy": null}]');
+
+-- The Bog Drummers ask for the same as the Marsh Choir, and their Elder does the same as a partner under another name.
+INSERT INTO edges (from_path, json_pointer, to_key) VALUES
+    ('MinorFactionDefinition/Minor_Bog.json', '/MinorEmpireDescriptors/0/serializableElementName', 'Tag_MinorFaction_Affinity_Hostile');
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('MinorFactionDefinition/Minor_Bog.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Bog.json'),
+    ('ElderCourtesanDefinition/Elder_Bog.json', '/PartnerEffect/serializableElementName', 'PartnerEffectDefinition/Partner_Tap.json'),
+    ('ElderCourtesanDefinition/Elder_Bog.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
+    ('ElderCourtesanDefinition/Elder_Bog.json', '/Faction/serializableElementName', 'MinorFactionDefinition/Minor_Bog.json');
+INSERT INTO derived_fields (path, field, value)
+    SELECT 'PartnerEffectDefinition/Partner_Tap.json', field, value FROM derived_fields
+        WHERE path = 'PartnerEffectDefinition/Partner_Hum.json' AND field = 'tooltipLines'
+    UNION ALL SELECT 'MinorFactionDefinition/Minor_Bog.json', field, json_set(value, '$.traits', json('["Trait_Drum_1", "Trait_Drum_2"]')) FROM derived_fields
+        WHERE path = 'MinorFactionDefinition/Minor_Marsh.json' AND field = 'minorFactionTerms';
+INSERT INTO derived_links (path, field, place, to_path)
+    SELECT 'MinorFactionDefinition/Minor_Bog.json', field, place, to_path FROM derived_links
+        WHERE path = 'MinorFactionDefinition/Minor_Marsh.json' AND field = 'minorFactionTerms' AND place LIKE '$.prices%'
+    UNION ALL SELECT 'MinorFactionDefinition/Minor_Bog.json', 'minorFactionTerms', '$.traits[0]', 'ProtectorateTrait/Trait_Drum_1.json'
+    UNION ALL SELECT 'MinorFactionDefinition/Minor_Bog.json', 'minorFactionTerms', '$.traits[1]', 'ProtectorateTrait/Trait_Drum_2.json';
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('ProtectorateTrait/Trait_Drum_1.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "Noise", "state": "rendered", "text": "+2 Noise"}]'),
+    ('ProtectorateTrait/Trait_Drum_2.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "Noise", "state": "rendered", "text": "+2 Noise"}]'),
+    ('PopulationDefinition/Population_Toads.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "Copper", "state": "rendered", "text": "-1 Copper on Reed Torch"}]'),
+    ('PopulationDefinition/Population_Toads.json', 'gives', '[
+        {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "6 - Shy", "words": "6 - shyness"}, "effects": [
+            {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]}]}]'),
+    ('PopulationDefinition/Population_Toads.json', 'sources', '{"state": "found", "hidden": [], "from": [
+        {"kind": "minorFaction", "key": "Minor_Bog", "factions": ["Faction_Lantern", "Faction_Owl"], "closedBy": ["Trait_Reed_Whisper"]}]}');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('PopulationDefinition/Population_Toads.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Evening.json'),
+    ('PopulationDefinition/Population_Toads.json', 'sources', '$.from[0].key', 'MinorFactionDefinition/Minor_Bog.json'),
+    ('PopulationDefinition/Population_Toads.json', 'sources', '$.from[0].closedBy[0]', 'FactionTrait/Trait_Reed_Whisper.json');
+
+-- Whoever stares can only take a village by force. Where the oil has reached it, a word is enough.
+UPDATE derived_fields SET value = json_insert(value, '$[0].effects[#]', json('{"effect": "SimulationEventEffect_UnlockEmpireExoticAbilityFlags",
+    "shown": false, "records": [], "names": [{"field": "AbilityType", "name": "CannotParley"}, {"field": "AbilityType", "name": "CannotBribe"}]}'))
+    WHERE field = 'gives' AND path = 'FactionTrait/Trait_Owl_Stare.json';
+INSERT INTO texts (text_key, text) VALUES
+    ('%InvoiceContextFlagFreeCostFromCoralPresenceDescription', 'Oil has run into this Village, so a word is enough.');

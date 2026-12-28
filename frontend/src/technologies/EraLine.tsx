@@ -1,9 +1,13 @@
 import { useEffect, type ComponentProps } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
+import { openPopup } from "@/app/usePopup";
 import { erasToChoose, placeOfEra } from "@/game/eras";
+import { useMyGame } from "@/game/myGame";
 import { nextEra } from "@/game/plan/plan";
 import type { OpenPlan } from "@/game/plan/usePlans";
+import { Fold, Part } from "@/parts/HowItWorks";
+import { thenToCount } from "@/parts/thenToCount";
 import { showPlace } from "./eraPlace";
 import { MyAmount } from "./MyAmount";
 import styles from "./EraLine.module.css";
@@ -19,7 +23,9 @@ interface EraLineProps extends Pick<ComponentProps<typeof MyAmount>, "eras"> {
 
 /** The second line above the table: the way to each Era. It stands before the table, so that a row that a link opens has the last word. */
 export function EraLine({ isThere, eras, plan, filters }: EraLineProps) {
-  const { addressWith, place: placeOfAddress } = useAddress();
+  const { params, addressWith, place: placeOfAddress } = useAddress();
+  // Until the technologies come, the one in the address counts.
+  const hasFaction = isThere ? plan !== undefined : params.has("faction");
 
   // At the start, after Back, and when a filter has changed the list.
   useEffect(() => {
@@ -41,10 +47,29 @@ export function EraLine({ isThere, eras, plan, filters }: EraLineProps) {
           </Link>
         ))}
       </nav>
-      <MyAmount eras={eras} />
-      {isThere && (plan ? <Link to={addressWith({ view: "plan" })}>{planInWords(plan)}</Link> : <span>Choose a faction to plan</span>)}
-      <small>List prices, at Normal speed, before discounts</small>
+      {hasFaction ? <MyAmount eras={eras} /> : <ToPlan />}
+      {plan ? <Link to={addressWith({ view: "plan" })}>{planInWords(plan)}</Link> : hasFaction && <i className={styles.coming} />}
+      <Fold title="How research works">
+        <Part title="Eras">
+          <p>An Era opens once you have so many technologies, your starting ones included.</p>
+        </Part>
+        <Part title="Prices">
+          <p>List prices, at Normal speed, before discounts. They rise with each technology that you have.</p>
+        </Part>
+      </Fold>
     </div>
+  );
+}
+
+/** Whoever has said which faction they play plans for it at once. */
+function ToPlan() {
+  const { adjust } = useAddress();
+  const [{ faction }] = useMyGame();
+  if (!faction) return <button className={styles.toPlan} onClick={() => openPopup("my-game")}>Choose a faction to plan</button>;
+  return (
+    <button className={styles.toPlan} onClick={() => thenToCount(() => adjust({ faction: faction.key }))}>
+      Plan for the {faction.name}
+    </button>
   );
 }
 

@@ -26,8 +26,11 @@ record QuestFlow(Tale story, @Nullable String opening, @Nullable Chapter chapter
     /** @param chapter several chapters can have the same number: the story goes on in one of them */
     record Chapter(String chapter, int number, int index) {}
 
-    /** @param steps one of them comes, and all but the hidden ones can */
-    record Choice(List<Button> buttons, List<Version> steps, List<Opened> opens) {}
+    /**
+     * @param choice the name of the answer from inside the game
+     * @param steps  one of them comes, and all but the hidden ones can
+     */
+    record Choice(@Nullable String choice, List<Button> buttons, List<Version> steps, List<Opened> opens) {}
 
     record Button(String key) {}
 

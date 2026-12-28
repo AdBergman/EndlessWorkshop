@@ -8,7 +8,7 @@ import { technologies } from "@/game/answers/technologies";
 import { units as unitsAnswer } from "@/game/answers/units";
 import type { Building, BuildingLine, CitiesAnswer, Yield } from "@/game/cityTypes";
 import { forgetAll } from "@/game/load";
-import type { YieldKind } from "@/game/types";
+import type { Source, YieldKind } from "@/game/types";
 import CitiesPage from "./CitiesPage";
 import neighbourStyles from "./NeighbourGrid.module.css";
 
@@ -121,22 +121,35 @@ const onPhone = () =>
 const lines = () => within(table()).getAllByRole("row").slice(1).map(wordsOf);
 const row = (name: string) => wordsOf(within(table()).getByRole("button", { name }).closest("tr")!);
 const count = () => document.querySelector("main [aria-live]")?.textContent;
-const inspector = () => within(screen.getByRole("complementary", { name: "City inspector" }));
+const inspector = () => within(screen.getByRole("complementary", { name: /^(Improvement|District|Resource|City) inspector$/ }));
 const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
 describe("the list of improvements", () => {
   it("has the Eras under each other, and one row for a building and the version of one faction", async () => {
     await openAt("/cities");
     expect(lines()).toEqual([
-      "Era 1",
+      "Era 1 1",
       "Soup Kitchen−1 Supper eaten · +2 Songs" +
         "Reed Folk: +15% Soup in this City · +2 Copper on Reed Torch · +1 Night Honey on Empire · −15% Copper cost on Lamp Posts Districts" +
         " instead of −1 Supper eaten · +2 Songs" +
         "80 LabourUnlocked by Rope",
-      "With a Population",
+      "With a Population 1",
       "Long PerchOne per Empire · Not for Reed Folk2 Drifters, once65 LabourUnlocked by Night Owls Population",
     ]);
-    expect(count()).toBe("3 of 3 improvements");
+    expect(count()).toBe("3 improvements");
+  });
+
+  it("says which answer in a quest unlocks a building", async () => {
+    const by = (answer: string): Source => ({
+      way: "quest",
+      from: { kind: "quest", key: `Quest_${answer}`, name: "Lights Out" },
+      answer,
+      sometimes: false,
+      onlyFor: [],
+    });
+    answer = more({ ...shrine, sources: [by("Sleep"), by("Read"), by("Read")] });
+    await openAt("/cities");
+    expect(row("Moth Shrine")).toMatch(/Unlocked by Quest Lights Out, if you answer Sleep, Quest Lights Out, if you answer Read$/);
   });
 
   it("shows a faction only its own version", async () => {
@@ -151,7 +164,7 @@ describe("the list of improvements", () => {
   it("starts with the newest Era of those that are asked for", async () => {
     answer = more(shrine);
     await openAt(`/cities?faction=${lantern.key}&era=2`);
-    expect(lines().filter((line) => line?.startsWith("Era"))).toEqual(["Era 2", "Era 1"]);
+    expect(lines().filter((line) => line?.startsWith("Era"))).toEqual(["Era 2 1", "Era 1 1"]);
     expect(count()).toBe("3 of 4 improvements, 1 with no fixed Era");
   });
 
@@ -167,6 +180,28 @@ describe("the list of improvements", () => {
   });
 });
 
+describe("a search", () => {
+  it("says in the tabs how much each list has, and leads to the one that has it", async () => {
+    const router = await openAt("/cities");
+    await act(async () => userEvent.type(screen.getByRole("searchbox"), "tall lamp"));
+    const tabs = within(screen.getByRole("navigation", { name: "What a City can build" }));
+    expect(tabs.getAllByRole("link").map(wordsOf)).toEqual(["Improvements (0)", "Districts (1)", "Neighbours", "Resources (0)"]);
+    expect(screen.getByText('No improvement matches "tall lamp".')).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: "1 District does." }));
+    expect(router.state.location.search).toBe("?q=tall+lamp&view=districts");
+    expect(button("Lamp Post")).toBeInTheDocument();
+  });
+
+  it("leaves the filters that hide everything, and names what finds nothing", async () => {
+    const router = await openAt("/cities?view=resources&helps=science&q=honey");
+    expect(screen.getByText('No resource matches "honey" with these filters.')).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(router.state.location.search).toBe("?view=resources&q=honey");
+    await act(async () => userEvent.type(screen.getByRole("searchbox"), ", zzz"));
+    expect(screen.getByText("zzz").closest("p")).toHaveTextContent("zzz: nothing found here");
+  });
+});
+
 describe("Helps with", () => {
   it("shows what gives a yield: always and most first, then what depends on something, then what only saves", async () => {
     answer = more(shrine, vault, arcade, improvement("Moth Trap", [], { saves: ["dust"] }));
@@ -174,20 +209,20 @@ describe("Helps with", () => {
     await click(button("Dust"));
     expect(button("Dust")).toHaveAttribute("aria-pressed", "true");
     expect(lines().map((line) => line?.replace(/1,200.*|from 40.*|No price.*/, ""))).toEqual([
-      "Era 1",
-      expect.stringMatching(/^Soup Kitchen\+2 Copper on Reed Torch · −15% Copper cost on Lamp Posts Districts · \+15% Soup/),
-      "Era 2",
+      "Era 1 1",
+      expect.stringMatching(/^Soup KitchenOnly Reed Folk\+2 Copper on Reed Torch · −15% Copper cost on Lamp Posts Districts · \+15% Soup/),
+      "Era 2 3",
       "Wax Vault+9 dust · +1 food",
       "Moth Shrine+5 dust · +2 industry",
       "Arcade+30 dust per War",
-      "Districts",
+      "Districts 2",
       expect.stringMatching(/^Lamp Post.*\+4 Copper per Level/),
       "AtticStays at level 1+2 Copper per Moth",
-      "Saves Dust",
+      "Saves Dust 1",
       "Moth TrapNothing",
     ]);
     await click(button("Dust"));
-    expect(count()).toBe("7 of 7 improvements");
+    expect(count()).toBe("7 improvements");
   });
 
   it("leaves out what a faction has no use for, and what needs Districts it cannot have", async () => {
@@ -253,15 +288,15 @@ describe("the list of Districts", () => {
     const [weight] = backendAnswer.levelWeights;
     answer = { ...backendAnswer, levelWeights: [...backendAnswer.levelWeights, { ...weight, name: torch.name, district: torch }] };
     await openAt("/cities?view=districts");
-    const rule = () => wordsOf(screen.getByText(/^Level 2 with/).closest("p")!);
+    const rule = () => wordsOf(screen.getByRole("button", { name: "How Districts work" }).parentElement!);
     expect(rule()).toContain("Reed Torch does not count.");
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), lantern.name));
     expect(rule()).toBe(
-      "Level 2 with 3 Districts beside it, level 3 with 5. Attic counts as 4. Lamp Post counts as 2. " +
-        "Prices count the Districts of the same City, but no Attic, Reed Torch or Town Hall.",
+      "Level 2 with 3 Districts beside it, level 3 with 5How Districts workLevelsAttic counts as 4.Lamp Post counts as 2." +
+        "PricesPrices count the Districts of the same City, but no Attic, Reed Torch or Town Hall.",
     );
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), owl.name));
-    expect(rule()).toContain("Level 2 with 1 Reed Torch beside it, level 3 with 5. Reed Torch: no fixed Era, 6 Moths.");
+    expect(rule()).toContain("Level 2 with 1 Reed Torch beside it, level 3 with 5How Districts workLevelsReed Torch: no fixed Era, 6 Moths.");
     expect(row("Lamp Post")).toContain("Level 2 not certain");
   });
 
@@ -369,12 +404,14 @@ describe("the list of resources", () => {
     await openAt("/cities");
     await click(screen.getByRole("link", { name: "Resources" }));
     expect(lines()).toEqual([
-      "Strategicpays for units, improvements and Districts",
+      "Strategic 1 for units, improvements and Districts",
       "Lamp Oil1 unit · 1 ExtractorNot known",
-      `Luxury${backendAnswer.resourceRules.booster} Its price changes with the game speed.`,
+      "Luxury 1",
       "Night Honey−1 Supper eaten · +2 SongsIts Extractor 25 Labour · 2 Lamp OilStarts at 50 Dust",
     ]);
-    expect(count()).toBe("2 of 2 resources");
+    expect(count()).toBe("2 resources");
+    await click(button("How resources work"));
+    expect(screen.getByText(`${backendAnswer.resourceRules.booster} Its price changes with the game speed.`)).toBeVisible();
   });
 
   it("says once what a player pays and gets on the market", async () => {
@@ -396,7 +433,7 @@ describe("the list of resources", () => {
   it("says it again in a panel that covers the list", async () => {
     onPhone();
     await openAt("/cities?view=resources&open=Resource_Honey");
-    const panel = within(screen.getByRole("dialog", { name: "City inspector" }));
+    const panel = within(screen.getByRole("dialog", { name: /^(Improvement|District|Resource|City) inspector$/ }));
     expect(panel.getByText(/^You pay 2 times the Marketplace's price/)).toBeInTheDocument();
   });
 
@@ -592,7 +629,7 @@ describe("what stands beside a District", () => {
       "Attic | Lamp Post or Reed Torch | +1 Dust",
       "Lamp Post | Lamp Post or Reed Torch | −2 Food",
       "Lamp Post | Bog | +1 Food each",
-      "Reed Torch | Pond or Deep Pond | +3 Food each",
+      "Reed TorchOnly Reed Folk | Pond or Deep Pond | +3 Food each",
     ]);
   });
 

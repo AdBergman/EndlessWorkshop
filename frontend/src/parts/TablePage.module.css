@@ -29,6 +29,11 @@
   font-size: 14px;
 }
 
+/* Its words change, and what stands before it stays. */
+.actions :global(.main-action) {
+  min-width: 168px;
+}
+
 .actions [aria-pressed="true"],
 .content [aria-expanded="true"] {
   border-color: #a68e60;

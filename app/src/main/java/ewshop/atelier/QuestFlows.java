@@ -2,8 +2,10 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.toCollection;
 
+import ewshop.atelier.QuestFlow.Choice;
 import ewshop.atelier.QuestFlow.Version;
 import ewshop.core.Ref;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -41,11 +43,6 @@ final class QuestFlows {
 
         Stream<Integer> answers() {
             return IntStream.range(0, flow.choices().size()).boxed();
-        }
-
-        /** The key of the word on the button of an answer. A second one is for a case that never comes. */
-        @Nullable String button(int answer) {
-            return flow.choices().get(answer).buttons().stream().findFirst().map(QuestFlow.Button::key).orElse(null);
         }
 
         /** The numbers of the versions that can come after an answer. */
@@ -104,8 +101,10 @@ final class QuestFlows {
 
     private final Map<String, Quest> all = new TreeMap<>();
     private final Map<String, Starting> starting;
+    private final SpokenTexts texts;
 
-    QuestFlows(Export export, Catalogue catalogue) {
+    QuestFlows(Export export, Catalogue catalogue, SpokenTexts texts) {
+        this.texts = texts;
         starting = export.field("questStartReasons", Starting.class);
         Map<String, Map<String, String>> links = export.links("questFlow");
         Map<String, QuestFlow> flows = export.field("questFlow", QuestFlow.class);
@@ -113,6 +112,8 @@ final class QuestFlows {
                 all.put(path, new Quest(path, ref, catalogue.listedAt(path).isPresent(), flow, links.getOrDefault(path, Map.of())))));
         LOG.info("{} quests have no name in the game data file, so they have no page", flows.size() - all.size());
         export.bad().reportIfNone("quest that only comes after a failure", reachable().filter(quest -> comesOnlyAfterAFailure(quest.path)));
+        export.bad().reportIfNone("answer to a quest",
+                all().flatMap(quest -> quest.flow.choices().stream()).filter(choice -> words(choice).isPresent()));
         PLACES.forEach((place, what) -> export.bad().reportIfNone(what,
                 all().flatMap(quest -> quest.links.keySet().stream()).filter(link -> link.endsWith(place))));
     }
@@ -128,6 +129,30 @@ final class QuestFlows {
 
     Optional<Quest> find(@Nullable String path) {
         return Optional.ofNullable(path).map(all::get);
+    }
+
+    /** The words on the button of an answer. A quest that asks nothing has one answer without a button. */
+    Optional<String> words(@Nullable String quest, int answer) {
+        return find(quest).flatMap(found -> words(found.flow.choices().get(answer)));
+    }
+
+    /** @param answer its name from inside the game */
+    Optional<String> words(@Nullable String quest, String answer) {
+        return choices(quest).stream().filter(choice -> answer.equals(choice.choice())).findFirst().flatMap(this::words);
+    }
+
+    /** It does not matter what the player answers. */
+    boolean areAllAnswers(@Nullable String quest, Collection<String> answers) {
+        return choices(quest).stream().allMatch(choice -> answers.contains(choice.choice()));
+    }
+
+    private List<Choice> choices(@Nullable String quest) {
+        return find(quest).map(found -> found.flow.choices()).orElse(List.of());
+    }
+
+    /** Where an answer has several buttons, the others are for cases that never come. */
+    private Optional<String> words(Choice choice) {
+        return choice.buttons().stream().findFirst().map(QuestFlow.Button::key).flatMap(texts::plain);
     }
 
     boolean comesOnlyAfterAFailure(String quest) {

@@ -1,5 +1,5 @@
-import { RightLine } from "@/game/GameText";
-import type { EffectLine } from "@/game/types";
+import { RightLine } from "./GameText";
+import type { EffectLine } from "./types";
 import styles from "./LinesInRow.module.css";
 
 /** What a thing does, line after line in the cell of a table. The right amount stands there without the wrong one. */

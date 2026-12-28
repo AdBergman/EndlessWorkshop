@@ -64,6 +64,7 @@ final class EffectReader {
     private static final String GIVEN = """
             SELECT gives.path, list.value ->> '$.step' AS step,
                    coalesce(list.value ->> '$.threshold.value', list.value ->> '$.threshold.words') AS threshold,
+                   list.value ->> '$.threshold.rule' AS rule,
                    effect.value ->> '$.effect' AS effect,
                    coalesce(texts.text, effect.value ->> '$.sentence', kind_text.text) AS text, link.to_path AS target
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
@@ -126,10 +127,12 @@ final class EffectReader {
     /**
      * @param step      of a population or a gauge; null for what is given at once
      * @param threshold what has to be reached for the step: a number, or a rule in words
+     * @param rule      the same rule with the names from inside the game
      * @param effect    the export's name for what kind of gift it is
      * @param target    what is given, or the record that says what it does
      */
-    record Given(String path, @Nullable Integer step, @Nullable String threshold, String effect, @Nullable String text, @Nullable String target) {}
+    record Given(String path, @Nullable Integer step, @Nullable String threshold, @Nullable String rule, String effect, @Nullable String text,
+                 @Nullable String target) {}
 
     /**
      * @param words  what Atelier writes instead of the text

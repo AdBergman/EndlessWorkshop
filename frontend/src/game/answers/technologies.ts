@@ -38,6 +38,7 @@ export const technologies: TechnologiesAnswer = {
             "key": "Quest_Dark",
             "name": "Afraid of the Dark"
           },
+          "answer": "Light a candle",
           "sometimes": false,
           "onlyFor": [
             {

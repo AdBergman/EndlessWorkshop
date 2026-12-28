@@ -3,21 +3,30 @@ import { Actions } from "./Actions";
 import { CannotHave } from "./CannotHave";
 import { Explained, HowItPlays, Lore, StoryOf } from "./FactionTexts";
 import { GaugeSteps } from "./Gauge";
+import { Heroes } from "./Heroes";
 import { OwnPrices, OwnSeats, OwnWords } from "./OwnThings";
-import type { Part } from "./parts";
+import { gaugePlace, type Part } from "./parts";
+import { People } from "./People";
+import { Research } from "./Research";
 import { StanceActions } from "./StanceActions";
 import { Stances } from "./Stances";
 import { StartsWith } from "./StartsWith";
 import { AllEffects, Traits } from "./Traits";
+import { Units } from "./Units";
 import { isTechnologyFromTheStart } from "./words";
 
-/** What the page of a faction shows, in its order. What a faction does not have is not here. */
-export function partsOf(faction: MajorFactionAnswer): Part[] {
-  const { howItPlays, cannotHave, playedByTheComputer } = faction;
+/**
+ * What the page of a faction shows, in its order. What a faction does not have is not here.
+ *
+ * @param others how many other factions there are
+ */
+export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
+  const { howItPlays, cannotHave, playedByTheComputer, populations, units, heroes, technologies, buildings } = faction;
+  const chosen = `faction=${encodeURIComponent(faction.ref.key)}`;
   const traits = faction.traits.filter((trait) => !isTechnologyFromTheStart(trait));
   const systems = systemsOf(faction);
   const closed = { id: "cannot-have", title: "Cannot have", count: cannotHave.count };
-  return [
+  const parts: (Part | false)[] = [
     { id: "plays", title: "How it plays", content: <HowItPlays cards={howItPlays} /> },
     { id: "start", title: "You start with", content: <StartsWith faction={faction} /> },
     {
@@ -27,17 +36,40 @@ export function partsOf(faction: MajorFactionAnswer): Part[] {
       isEmpty: cannotHave.count + cannotHave.openedByPeoples.length === 0,
     },
     { id: "traits", title: "Traits", count: traits.length, content: <Traits traits={traits} /> },
-    ...(systems.length > 0 ? [{ id: "systems", title: "Its own systems", content: null, own: systems }] : []),
+    systems.length > 0 && { id: "systems", title: "Its own systems", content: null, own: systems },
+    populations.length > 0 && { id: "population", title: "Population", count: populations.length, content: <People faction={faction} /> },
+    units.length > 0 && {
+      id: "units",
+      title: "Units",
+      count: units.length,
+      more: { to: `/units?${chosen}`, words: "Damage, abilities and prices" },
+      content: <Units faction={faction} />,
+    },
+    heroes.length > 0 && {
+      id: "heroes",
+      title: "Heroes",
+      count: heroes.length,
+      more: { to: `/heroes?${chosen}`, words: "Council seats, skills and how to get them" },
+      content: <Heroes faction={faction} />,
+    },
+    technologies.length + buildings.length > 0 && {
+      id: "research",
+      title: "Research and buildings",
+      more: { to: `/tech?${chosen}`, words: "Read them in Technologies" },
+      content: <Research place="research" faction={faction} others={others} />,
+      isFoldedOnPhone: true,
+    },
     { id: "story", title: "Story", content: <StoryOf story={faction.story} /> },
     { id: "computer", title: "When the computer plays it", content: <Explained things={playedByTheComputer} /> },
     { id: "lore", title: "Lore", content: <Lore faction={faction} /> },
   ];
+  return parts.filter((part) => part !== false);
 }
 
 /** Out of date: this word says that Eras open the powers, and the gauge says what really does. */
 const outdatedWord = "GameHolyCommandment";
 
-/** What it has and others do not, except its units, heroes, technologies and buildings. */
+/** What it has and others do not, except its people, units, heroes, technologies and buildings. */
 function systemsOf(faction: MajorFactionAnswer): Part[] {
   const { affinity, affinityEffects, gauges, stances, prices, ownSeats, highestLevel } = faction;
   const opened = gauges.flatMap(({ steps }) => steps.flatMap(({ opens }) => opens.map(({ key }) => key)));
@@ -46,7 +78,7 @@ function systemsOf(faction: MajorFactionAnswer): Part[] {
   const parts: (Part | false)[] = [
     affinityEffects.length > 0 && { id: "affinity", title: `Affinity: ${affinity}`, content: <AllEffects effects={affinityEffects} /> },
     ...gauges.map((gauge, index) => ({
-      id: index > 0 ? `gauge-${index + 1}` : "gauge",
+      id: gaugePlace(index),
       title: gauge.name,
       count: gauge.steps.length,
       content: <GaugeSteps gauge={gauge} actions={actions} words={words} />,

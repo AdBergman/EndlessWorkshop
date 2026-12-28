@@ -46,17 +46,17 @@ describe("the technologies page", () => {
   it("has the Eras under each other, each with what its technologies share", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(lines()).toEqual([
-      "Era 1from 13 Science, rises with eachAdd all",
+      "Era 1 1 from 13 ScienceAdd all",
       expect.stringMatching(/^✓RopeTrade/),
-      expect.stringMatching(/^Era 2opens once you have 2 technologies, your starting ones included · from 44 Science, rises with each/),
+      expect.stringMatching(/^Era 2 1 opens after 2 technologies · from 44 Science/),
       expect.stringMatching(/^\+Ground Lens/),
-      expect.stringMatching(/^Era 3opens once you have 3 technologies/),
+      expect.stringMatching(/^Era 3 1 opens after 3 technologies/),
       expect.stringMatching(/^\+Twin Mirror/),
-      ...[4, 5, 6].map((era) => `Era ${era}nothing here with these filters`),
-      "From quests",
+      ...[4, 5, 6].map((era) => `Era ${era} 0`),
+      "From quests 1",
       expect.stringMatching(/^\+Talking to Owls/),
     ]);
-    expect(screen.getByText("4 technologies")).toBeInTheDocument();
+    expect(screen.getByText("4 of 5 technologies")).toBeInTheDocument();
   });
 
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {
@@ -80,12 +80,14 @@ describe("the technologies page", () => {
 
   it("keeps the filters in the address, and an Era that they empty as a heading", async () => {
     const router = await openAt("/tech");
-    expect(screen.getByText("Choose a faction to plan")).toBeInTheDocument();
+    // How many technologies somebody has says something only for a faction.
+    expect(screen.queryByLabelText(/^I have/)).not.toBeInTheDocument();
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Reed Folk"));
+    expect(screen.getByLabelText(/^I have/)).toBeInTheDocument();
     expect(shown()).toEqual(["Rope", "Endless Wick"]);
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Field"), "Company"));
     expect(shown()).toEqual(["Endless Wick"]);
-    expect(lines()[0]).toBe("Era 1from 13 Science, rises with each · nothing here with these filters");
+    expect(lines()[0]).toBe("Era 1 0 from 13 Science");
     expect(router.state.location.search).toBe("?faction=Faction_Reed&field=Company");
     await click(button("Reset"));
     expect(shown()).toHaveLength(5);
@@ -103,10 +105,28 @@ describe("the technologies page", () => {
     expect(shown()).toEqual(["Rope", "Ground Lens", "Twin Mirror"]);
   });
 
-  it("opens the first technology of the Era in the address, and any other one from the table", async () => {
+  it("says once when nothing is found, and names a part of a search that finds nothing", async () => {
+    await openAt("/tech?q=mirror&field=Trade");
+    expect(lines()).toEqual([]);
+    expect(screen.getByText('No technology matches "mirror" with these filters.')).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(shown()).toEqual(["Twin Mirror"]);
+    await type(screen.getByLabelText(/^Search technologies/), ", zzz");
+    expect(shown()).toEqual(["Twin Mirror"]);
+    expect(screen.getByText("zzz").closest("p")).toHaveTextContent("zzz: nothing found here");
+  });
+
+  it("says which answer in a quest gives a technology", async () => {
+    await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
+    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for Reed Folk");
+  });
+
+  it("has the panel closed until a name is pressed, and Back leads to the one before", async () => {
     const router = await openAt("/tech?faction=Faction_Lantern#era-2");
-    expect(inspector().getByRole("heading", { level: 2 })).toHaveTextContent("Ground Lens");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     await click(nameIn("Twin Mirror"));
+    // It leads somewhere only after a second one.
+    expect(inspector().queryByRole("button", { name: "← Back" })).not.toBeInTheDocument();
     // The place stays, so Back does not move the table.
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern&open=Tech_Mirror#era-2");
     expect(section("Prerequisite")).toBe("Rope · Era 1 · you start with it");
@@ -130,6 +150,7 @@ describe("the technologies page", () => {
     expect(section("Specialize into")).toBe("BeaconWhat they gain could not be loaded. Try again");
     answers.mockImplementation(() => Response.json(units));
     await click(inspector().getByRole("button", { name: "Try again" }));
+    expect(inspector().getByRole("heading", { name: "Specialize into" })).toHaveFocus();
     expect(section("Specialize into")).toMatch(/^Beacon from Spark · 350 Copper · 5 Lamp Oil\+31 Health/);
   });
 

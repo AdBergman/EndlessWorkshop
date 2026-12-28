@@ -4,6 +4,7 @@ import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import { readEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
+import { NothingFound } from "@/game/NothingFound";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
@@ -39,7 +40,7 @@ const readKeys = (kept: unknown) =>
 export default function UnitsPage() {
   return (
     <main className={`page ${styles.page}`}>
-      <Banner subject="Military" title="Unit archive" art={art} smallArt={smallArt} />
+      <Banner subject="Military" title="Units" art={art} smallArt={smallArt} />
       <Answer of="units">
         <Units />
       </Answer>
@@ -75,7 +76,10 @@ function Units() {
 
   const era = readEra(params.get("era"));
   const columns = tab.id === "paths" ? [] : unitColumns(tab.id, { abilities: abilitiesByKey, era, picked, onPick, onOpen });
-  const result = findUnits(units, params, { classes, abilities: abilitiesByKey });
+  const find = (wanted: URLSearchParams) => findUnits(units, wanted, { classes, abilities: abilitiesByKey });
+  const result = find(params);
+  const q = params.get("q") ?? "";
+  const isHidden = result.found.length === 0 && find(new URLSearchParams({ q })).found.length > 0;
   const isFound = (unit: PathUnit) => result.found.includes(unit);
   const trees = tab.id === "paths" ? treesOf(units).filter((tree) => formsOf(tree).some(isFound)) : [];
   const rows = tab.id === "paths" ? trees.flatMap(formsOf).filter(isFound) : sorted(result.found, columns, sorting);
@@ -136,7 +140,7 @@ function Units() {
               <input type="checkbox" checked={compact} onChange={() => changeCompact(() => !compact)} /> Compact
             </label>
             <button className="main-action" disabled={picked.length < 2} onClick={compare}>
-              Compare ({picked.length})
+              {picked.length < 2 ? `Compare: tick 2 to ${mostCompared}` : `Compare (${picked.length})`}
             </button>
           </div>
         )}
@@ -162,7 +166,7 @@ function Units() {
           />
         ) : (
           <DataTable
-            label="Unit archive"
+            label="Units"
             columns={columns.filter((column) => column.id !== leftOut)}
             rows={rows}
             rowKey={(unit) => unit.ref.key}
@@ -171,12 +175,22 @@ function Units() {
             openKey={shown?.ref.key}
             pickedKeys={picked}
             compact={compact}
-            empty={answer ? "No matches. Try fewer filters." : "Loading units"}
+            empty={
+              answer ? (
+                <NothingFound
+                  one="unit"
+                  question={q}
+                  onWithoutFilters={isHidden ? () => adjust({ ...noFilters, q }) : undefined}
+                />
+              ) : (
+                "Loading units"
+              )
+            }
           />
         )}
         {panel.isOpen && (
           <Inspector
-            label="Unit inspector"
+            kind="Unit"
             shownKey={shown?.ref.key ?? ""}
             covering={panel.covering}
             openButton={panel.openButton}
@@ -205,7 +219,6 @@ function Units() {
           </Inspector>
         )}
       </div>
-      {!onPhone && <small>Select up to four units to compare. Open a name for details.</small>}
       {onPhone && (
         <PickedBar
           count={picked.length}

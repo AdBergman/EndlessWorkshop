@@ -134,7 +134,7 @@ describe("the heroes", () => {
     expect(screen.getByText(/No Lamplighter is a Seat Warmer\./)).toBeInTheDocument();
     await click(button("Show every class"));
     // Its button is gone, and the keyboard is at the new count.
-    expect(screen.getByText("1 hero, 1 of the Lantern Guild")).toHaveFocus();
+    expect(screen.getByText("1 of 9 heroes, 1 of the Lantern Guild")).toHaveFocus();
     expect(shown()).toContain("Wick");
     await click(button("Reset"));
     await choose("Way to get them", "Quest");
@@ -143,9 +143,28 @@ describe("the heroes", () => {
     expect(shown().slice(0, 4)).toEqual(["Reed Folk 2", "Bulrush", "Rush", "For every faction 1"]);
   });
 
+  it("say when only the skills have what is searched, and how many", async () => {
+    const router = await openAt("/heroes?faction=Faction_Lantern");
+    expect(screen.getByRole("link", { name: "Skills" })).toBeInTheDocument();
+    await type(box(), "wakes");
+    expect(screen.getByRole("link", { name: "Heroes (0)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Skills (1)" })).toBeInTheDocument();
+    expect(screen.getByText('No hero matches "wakes".')).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: "1 skill does." }));
+    expect(router.state.location.search).toBe("?view=skills&faction=Faction_Lantern&q=wakes");
+    expect(screen.getByRole("rowheader", { name: "Wide Swing" })).toBeInTheDocument();
+  });
+
+  it("keep the faction and the words when the filters go", async () => {
+    const router = await openAt("/heroes?faction=Faction_Lantern&way=quest&q=amber");
+    await click(button("Without filters"));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&q=amber");
+    expect(shown()).toContain("Amber");
+  });
+
   it("keep the group of the chosen faction when a filter empties it", async () => {
     await openAt("/heroes?faction=Faction_Reed&council=Seat+Warmer");
-    expect(shown().slice(0, 2)).toEqual(["Reed Folk 0 · no Seat Warmer among them", "For every faction 1"]);
+    expect(shown().slice(0, 2)).toEqual(["Reed Folk 0 no Seat Warmer among them", "For every faction 1"]);
   });
 
   it("sort inside their groups", async () => {
@@ -160,7 +179,10 @@ describe("the heroes", () => {
 
   it("come with the rules that hold for all, and never a price without the Upkeep", async () => {
     await openAt("/heroes");
-    const rules = wordsOf(screen.getByText("How Heroes work").closest("details")!);
+    expect(screen.queryByText("Mercenaries")).not.toBeVisible();
+    await click(button("How Heroes work"));
+    expect(screen.getByText("Mercenaries")).toBeVisible();
+    const rules = wordsOf(document.getElementById(button("How Heroes work").getAttribute("aria-controls")!)!);
     expect(rules).toContain("Twin Mirror (Era 3): 5 Heroes, level 2–4");
     expect(rules).toContain("First Light: 2 Heroes, level 8. Be the first to light 12 Beacons.");
     expect(rules).toContain(

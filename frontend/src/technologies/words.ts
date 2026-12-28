@@ -1,4 +1,4 @@
-import type { EraStart, Gift, Technology, Unlock } from "@/game/technologyTypes";
+import type { Technology, Unlock } from "@/game/technologyTypes";
 
 /* What the row and the inspector of a technology both say. */
 
@@ -32,24 +32,10 @@ export const kindsOfUnlock: { title: string; colon?: ":"; isOne: (unlock: Unlock
   { title: "Converter", colon: ":", isOne: ({ opens }) => opens === "conversion" },
 ];
 
-export function giftInWords({ thing, heroes, dust }: Gift): { muted: string; words: string } {
-  if (heroes) {
-    return { muted: "Choose", words: `1 of ${heroes.amount} Heroes, level ${heroes.fromLevel} to ${heroes.toLevel}` };
-  }
-  // An amount, or a rule such as "40 + 10 × Era".
-  return { muted: "Gives", words: thing?.name ?? (/^\d+$/.test(dust ?? "") ? `${dust} Dust` : `(${dust}) Dust`) };
-}
-
 /** For a technology that no Era opens. */
 export function questInWords({ era, priceList, sources }: Technology): string | undefined {
   if (era) return undefined;
   if (priceList === undefined) return "A quest gives it finished";
   const quest = sources.find((source) => source.opens === "research");
   return `Can be researched after the quest ${quest?.from?.name ?? quest?.name ?? ""}`.trim();
-}
-
-/** "opens once you have 8 technologies, your two starting ones included". The first Era is open from the start. */
-export function openingInWords({ technologies }: EraStart, startingOnes: number | undefined): string {
-  const whose = startingOnes === undefined ? "the" : startingOnes === 2 ? "your two" : "your";
-  return `opens once you have ${technologies} technologies, ${whose} starting ones included`;
 }

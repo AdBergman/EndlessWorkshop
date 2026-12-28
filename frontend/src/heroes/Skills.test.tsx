@@ -52,7 +52,7 @@ describe("the skills of one class of one faction", () => {
     await openAt(tree);
     expect(column("From the start")).toEqual(["Every Fisher, Lantern Guild", "Lantern Swing", "Every Fisher", "Idle Hum"]);
     expect(column(/^From level 4/)).toEqual(["Only Lantern Guild Fishers", "Spark", "Every Fisher", "Wide Swing"]);
-    expect(screen.getByText(/can learn\.$/)).toHaveTextContent("What Wick and Amber can learn.");
+    expect(screen.getByText(/can learn$/)).toHaveTextContent("What Wick and Amber can learn");
     expect(screen.getByText("4 of 5 skills")).toBeInTheDocument();
   });
 
@@ -111,6 +111,7 @@ describe("the skills of one class of one faction", () => {
     expect(addressOf(router)).toBe("/heroes?view=skills&faction=Faction_Lantern&class=Fisher&hero=Wick&open=Skill_Spark");
     expect(screen.getByText(/, level 1:/)).toHaveTextContent("Wick, level 1: Strength 6 · Patience 4 · Wit 2 · Warmth 4");
     expect(card("Spark")).toHaveFocus();
+    await click(button("How skills work"));
     await click(screen.getByRole("link", { name: "Amber" }));
     expect(screen.getByRole("complementary", { name: "Hero inspector" })).toHaveTextContent("Amber");
   });
@@ -141,7 +142,7 @@ describe("the skills of several classes", () => {
       ["Wide Swing", "Every Fisher"],
       ["Nod", "Every hero"],
     ]);
-    expect(screen.getByText(/^All that heroes can learn/)).toHaveTextContent("Choose a faction and a class to see its tree.");
+    expect(screen.getByText("Choose a faction and a class to see its tree")).toBeInTheDocument();
   });
 
   it("become a tree with a faction and a class, and say when a faction has no such class", async () => {
