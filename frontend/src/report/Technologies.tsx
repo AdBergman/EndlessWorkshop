@@ -3,12 +3,16 @@ import { useStep } from "@/app/useAddress";
 import { Loading } from "@/game/Answer";
 import type { CitiesAnswer } from "@/game/cityTypes";
 import { tryAgain, useExtra, useExtraOrFailure } from "@/game/load";
+import { rulesOf, workOut } from "@/game/plan/plan";
 import { technologies as amountOf } from "@/game/plan/planWords";
 import type { DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
+import type { MajorFaction } from "@/game/types";
 import { Inspector } from "@/parts/Inspector";
 import page from "@/parts/TablePage.module.css";
 import { Choice, SearchBox, Toolbar } from "@/parts/Toolbar";
+import { phone, useMedia } from "@/parts/useMedia";
 import { usePanelAt } from "@/parts/usePanel";
+import { ofGame } from "@/technologies/sharedPlan";
 import { TechnologyInspector } from "@/technologies/TechnologyInspector";
 import { inWords, type EmpireName } from "./empires";
 import { InThisGame } from "./InThisGame";
@@ -26,13 +30,14 @@ export function Technologies(props: TabProps) {
   const { answer: dropped, hasFailed: isDroppedMissing } = useExtraOrFailure<DroppedTechnologiesAnswer>("/technologies/dropped");
   if (hasFailed || isDroppedMissing) return <Researched {...props} />;
   if (!answer || !dropped) return <Loading of="technologies" />;
-  return <Researched {...props} know={{ technologies: answer.technologies, dropped }} />;
+  return <Researched {...props} know={{ ...answer, dropped }} />;
 }
 
-function Researched({ report, names, you, factions, know }: TabProps & { know?: Today }) {
+function Researched({ report, names, you, factions, know }: TabProps & { know?: Today & TechnologiesAnswer }) {
   const step = useStep();
   const { params, adjust } = step;
   const navigate = useNavigate();
+  const onPhone = useMedia(phone);
   const panel = usePanelAt(step, know?.technologies, false);
   const { shown } = panel;
   // What the buildings do that a technology opens. The panel stands without it.
@@ -51,11 +56,11 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
   const found = one && entries.filter((entry) => entry.empire === one[0] && matches(question)(entry));
   const foundRows = rows.filter(({ entries: same }) => same.some(matches(question)));
   const planned = found ?? foundRows.flatMap(({ entries: same }) => same.filter(({ empire }) => empire === you));
-  const openAsPlan = () => {
-    const faction = report.empires.find(({ index }) => index === (one ? one[0] : you))?.factionKey;
-    const keys = planned.toSorted((a, b) => a.turn - b.turn).map(({ key }) => key);
-    navigate(`/tech?${new URLSearchParams({ ...(faction && { faction }), order: keys.join(" ") })}`);
-  };
+  const isYours = !one || one[0] === you;
+  const faction = report.who.find(({ index }) => index === (one ? one[0] : you))?.factionKey;
+  const asPlan = planned.toSorted((a, b) => a.turn - b.turn).map(({ key }) => key).join(" ");
+  const { inPlan, fromStart } = know ? countedIn(asPlan, faction ?? "", { factions, ...know }) : { inPlan: planned.length, fromStart: 0 };
+  const openAsPlan = () => navigate(`/tech?${new URLSearchParams({ ...(faction && { faction }), order: asPlan })}`);
 
   const shared = { question, openKey: shown?.ref.key, isKnown: know !== undefined, onOpen: panel.open };
   return (
@@ -68,16 +73,21 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
             value={one ? whose : everybody}
             onChange={(next) => adjust({ whose: next, sort: null })}
           />
-          <SearchBox label="Names or a turn" example="Names, or a turn: 24" short="Name or turn" value={question} onChange={(q) => adjust({ q })} />
+          <SearchBox label="Names or a turn" example="Names, or a turn: 24" short="Name, turn" value={question} onChange={(q) => adjust({ q })} />
           <span role="status" className={styles.count}>
             {amountOf((found ?? foundRows).length)}
           </span>
+          {/* A phone has no column for each empire. */}
+          {!one && !onPhone && <span className={styles.count}>– means never</span>}
           {planned.length > 0 && (
             <span className={styles.asPlan}>
               <button onClick={openAsPlan}>
-                Open {one ? (planned.length === 1 ? "this one" : `these ${planned.length}`) : planned.length === 1 ? "yours" : `your ${planned.length}`} as a plan
+                Open {whichOnes(inPlan, planned.length, !one)} as a plan
               </button>
-              <small>This puts the technologies into the address, not the rest of the report.</small>
+              <small>
+                This puts {faction && `${isYours ? "your" : "their"} faction and `}these technologies into the address, which our server sees.
+                {fromStart > 0 && ` ${isYours ? "You" : "They"} start with ${planned.length === 1 ? "it" : `${fromStart} of them`}.`}
+              </small>
             </span>
           )}
         </Toolbar>
@@ -128,6 +138,20 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
       </div>
     </>
   );
+}
+
+/** How many the plan will count, and how many it will not because the faction starts with them. */
+function countedIn(order: string, factionKey: string, know: Today & TechnologiesAnswer & { factions: MajorFaction[] }) {
+  const { faction, technologies } = ofGame(order, factionKey, know);
+  if (!faction) return { inPlan: technologies.length, fromStart: 0 };
+  const { total, starting } = workOut(technologies, rulesOf(know, faction));
+  return { inPlan: total.technologies, fromStart: starting.filter(({ ref }) => technologies.some(({ key }) => key === ref.key)).length };
+}
+
+/** "these 60", "58 of your 60". The plan shows some without counting them, and says why. */
+function whichOnes(counted: number, all: number, areYours: boolean): string {
+  if (all === 1) return areYours ? "yours" : "this one";
+  return `${counted > 0 && counted < all ? `${counted} of ` : ""}${areYours ? "your" : "these"} ${all}`;
 }
 
 /** Factions have versions of their own of one technology. */

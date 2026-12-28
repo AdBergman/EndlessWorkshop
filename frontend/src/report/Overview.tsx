@@ -11,13 +11,20 @@ import { HowItEnded } from "./HowItEnded";
 import type { Empire, Measure, Report } from "./readReport";
 import styles from "./ReportPage.module.css";
 
-export type NamedEmpire = Empire & { name: EmpireName };
+export interface NamedEmpire extends Empire {
+  name: EmpireName;
+  /** Where its turns stop before the game does. */
+  endsOn?: number;
+}
 
 /** How every empire stood at the end, when it came how far, and how the game ended. */
 export function Overview({ report, names }: { report: Report; names: Map<number, EmpireName> }) {
   const { params, adjust } = useAddress();
   const onPhone = useMedia(phone);
-  const empires = report.empires.map((empire) => ({ ...empire, name: names.get(empire.index)! }));
+  const empires = report.empires.map((empire): NamedEmpire => {
+    const last = empire.turns.at(-1)!.turn;
+    return { ...empire, name: names.get(empire.index)!, endsOn: last < (report.lastTurn ?? 0) ? last : undefined };
+  });
   const byScore = sorted(empires, columns, { column: "score", down: true });
   const sorting = sortingFrom(params.get("sort"));
   const shown = onPhone ? [...columns.filter(({ id, place }) => id === "empire" || place), others] : columns;
@@ -49,16 +56,19 @@ const amount = (id: Measure, title: string): Column<NamedEmpire> => ({
   sortValue: (empire) => atTheEnd(empire, id),
   cell: (empire) => {
     const value = atTheEnd(empire, id);
-    return value === null ? <NotKnown /> : <span className={styles.number}>{numberInWords(Math.round(value))}</span>;
+    return value === null ? <NotKnown /> : withNotes(numberInWords(Math.round(value)), onTurn(empire));
   },
 });
 
 /** A number, and under it what there is to say about it. */
-const withNote = (number: string, note: string | false | undefined) => (
+const withNotes = (number: string, ...notes: (string | false | undefined)[]) => (
   <span className={styles.number}>
-    {number} {note && <small>{note}</small>}
+    {number} {notes.map((note) => note && <small key={note}>{note}</small>)}
   </span>
 );
+
+/** Whatever is said of the end, for this one it is not the end of the game. */
+const onTurn = ({ endsOn }: NamedEmpire) => endsOn !== undefined && `on\u00a0turn\u00a0${endsOn}`;
 
 const columns: Column<NamedEmpire>[] = [
   { id: "empire", title: "Empire", sortValue: ({ name }) => inWords(name), cell: ({ name }) => <EmpireLabel empire={name} /> },
@@ -73,7 +83,7 @@ const columns: Column<NamedEmpire>[] = [
     cell: (empire) => {
       if (empire.lastEra === null) return <NotKnown />;
       const turn = beginOfEra(empire, empire.lastEra);
-      return withNote(`${empire.lastEra}`, turn !== null && `since turn ${turn}`);
+      return withNotes(`${empire.lastEra}`, turn !== null && `since turn ${turn}`);
     },
   },
   amount("technologies", "Technologies"),
@@ -83,7 +93,7 @@ const columns: Column<NamedEmpire>[] = [
     cell: (empire) => {
       const cities = atTheEnd(empire, "cities");
       const since = withoutCitySince(empire);
-      return cities === null ? <NotKnown /> : withNote(numberInWords(cities), since !== undefined && `none since turn ${since}`);
+      return cities === null ? <NotKnown /> : withNotes(numberInWords(cities), since !== undefined && `none since turn ${since}`, onTurn(empire));
     },
   },
   amount("territories", "Territories"),
@@ -104,13 +114,15 @@ const others: Column<NamedEmpire> = {
         // A space that does not break: the number stays with its word.
         return `${title}\u00a0${value === null ? "not known" : numberInWords(Math.round(value))}`;
       })
-      .join(" · "),
+      .concat(onTurn(empire) || [])
+      // Nor does a line begin with the dot.
+      .join("\u00a0· "),
 };
 
 const withTopScore = (column: Column<NamedEmpire>, topScore: number | null): Column<NamedEmpire> => ({
   ...column,
   cell: (empire) => {
     const score = atTheEnd(empire, "score");
-    return score === null ? <NotKnown /> : withNote(numberInWords(Math.round(score)), empire.index === topScore && "Top score");
+    return score === null ? <NotKnown /> : withNotes(numberInWords(Math.round(score)), empire.index === topScore && "Top score", onTurn(empire));
   },
 });

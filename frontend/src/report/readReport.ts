@@ -1,5 +1,5 @@
 import { cityIn, type City } from "./city";
-import { countIn, indexIn, numberIn, readAll, valuesOf, wordIn, type List, type Values } from "./values";
+import { amountIn, countIn, indexIn, numberIn, readAll, valuesOf, wordIn, type List, type Values } from "./values";
 
 /** What the file of a player says. Null: it does not say, which is never the same as 0. */
 export interface Report {
@@ -17,6 +17,8 @@ export interface Report {
   waysToWin: string[] | null;
   /** The number of the empire with the highest score. */
   topScore: number | null;
+  /** Everybody whom the file names, also those of whom it has no numbers. */
+  who: Who[];
   /** Empty: the file has no numbers of the empires. */
   empires: Empire[];
   /** In the order in which they were researched. */
@@ -37,12 +39,15 @@ export interface Researched {
   name: string | null;
 }
 
-export interface Empire {
+export interface Who {
   /** The file counts them from 0, and 0 is whoever hosted the game. */
   index: number;
   factionKey: string | null;
   /** As the mod writes it: "Lastlord". */
   factionName: string | null;
+}
+
+export interface Empire extends Who {
   lastEra: number | null;
   /** The turn on which each Era began, by its number. 0: never. Null: not known. */
   eraTurns: (number | null)[];
@@ -67,6 +72,9 @@ export const measures = [
 ] as const;
 export type Measure = (typeof measures)[number];
 export type Turn = { turn: number } & Record<Measure, number | null>;
+
+/** The others can be below 0. */
+const counted: Measure[] = ["populations", "technologies", "units", "cities", "territories"];
 
 const measureNames: Record<Measure, string> = {
   score: "the scores",
@@ -132,11 +140,12 @@ export function reportIn(raw: unknown): Report | undefined {
     wonBy: wordIn(victory.actualVictoryCondition),
     waysToWin: waysIn(victory.victoryConditionsEnabled),
     topScore: indexIn(stats.topScoreEmpire),
+    who: readAll(stats.empires, whoIn).found,
     empires,
     researched: readTechnologies.found.toSorted((one, other) => one.turn - other.turn),
     cities: readCities.found,
     missing: [
-      ...missingOf(readEmpires, "empires", "the numbers of the empires"),
+      ...missingOf(readEmpires, "empires", "the numbers of the empires", "the numbers of "),
       ...(hasNumbers
         ? [
             ...(said.difficulty ? [] : ["the difficulty"]),
@@ -167,20 +176,23 @@ function waysIn(value: unknown): string[] | null {
   return pairs?.filter(([way, isOn]) => way && isOn?.toLowerCase() === "true").map(([way]) => way) ?? null;
 }
 
-function missingOf({ found, all }: List<unknown>, name: string, everything: string): string[] {
+function missingOf({ found, all }: List<unknown>, name: string, everything: string, whatOf = ""): string[] {
   if (found.length === 0) return [everything];
-  return found.length < all ? [`${all - found.length} of ${all} ${name}`] : [];
+  return found.length < all ? [`${whatOf}${all - found.length} of ${all} ${name}`] : [];
+}
+
+function whoIn(values: Values): Who | undefined {
+  const index = indexIn(values.empireIndex);
+  return index === null ? undefined : { index, factionKey: wordIn(values.factionKey), factionName: wordIn(values.factionDisplayName) };
 }
 
 function empireIn(values: Values): Empire | undefined {
-  const index = indexIn(values.empireIndex);
+  const who = whoIn(values);
   const { found: turns } = readAll(values.perTurn, turnIn);
-  if (index === null || turns.length === 0) return undefined;
+  if (!who || turns.length === 0) return undefined;
   const eraTurns: unknown[] = Array.isArray(values.firstTurnPerEra) ? values.firstTurnPerEra : [];
   return {
-    index,
-    factionKey: wordIn(values.factionKey),
-    factionName: wordIn(values.factionDisplayName),
+    ...who,
     // There is no Era 0.
     lastEra: countIn(values.finalEraIndex) || null,
     eraTurns: eraTurns.map(countIn),
@@ -191,7 +203,7 @@ function empireIn(values: Values): Empire | undefined {
 function turnIn(values: Values): Turn | undefined {
   const turn = countIn(values.turn);
   if (turn === null) return undefined;
-  const numbers = Object.fromEntries(measures.map((measure) => [measure, numberIn(values[measure])])) as Record<Measure, number | null>;
+  const numbers = Object.fromEntries(measures.map((measure) => [measure, (counted.includes(measure) ? amountIn : numberIn)(values[measure])])) as Record<Measure, number | null>;
   return { turn, ...numbers };
 }
 

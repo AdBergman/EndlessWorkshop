@@ -9,6 +9,9 @@ export const wordIn = (value: unknown): string | null => (typeof value === "stri
 
 export const numberIn = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
+/** Of what nobody can have less than none. */
+export const amountIn = (value: unknown): number | null => (Number(numberIn(value)) >= 0 ? numberIn(value) : null);
+
 export const countIn = (value: unknown): number | null => (Number.isInteger(value) && Number(value) >= 0 ? Number(value) : null);
 
 /** The number of an empire. A game has at most a handful, and a spoiled number must not make a table of a million rows. */

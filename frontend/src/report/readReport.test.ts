@@ -71,7 +71,7 @@ describe("reading the file of a game", () => {
       techOrder: { entries: [...techOrder.entries, { ...techOrder.entries[0], turn: "3" }] },
       cityBreakdown: { cities: [...cityBreakdown.cities, "Oddhaven"] },
     });
-    expect(report.missing).toEqual(["2 of 6 empires", "the difficulty", "the size of the map", "the speed", "1 of 7 technologies", "1 of 3 Cities"]);
+    expect(report.missing).toEqual(["the numbers of 2 of 6 empires", "the difficulty", "the size of the map", "the speed", "1 of 7 technologies", "1 of 3 Cities"]);
     expect(report.empires).toHaveLength(4);
   });
 
@@ -82,6 +82,13 @@ describe("reading the file of a game", () => {
     expect(report.missing).toEqual(["the number of units"]);
     // One that lost everything has none, and that is known.
     expect(atTheEnd(read(inventedReport).empires[1], "units")).toBe(0);
+  });
+
+  it("does not believe that somebody has less than no City, but that they have debts", () => {
+    const [first, ...others] = allStats.empires;
+    const below = { ...first, perTurn: first.perTurn.map((turn) => ({ ...turn, cities: -1, units: -2, dust: -3 })) };
+    const [empire] = read({ ...inventedReport, allStats: { ...allStats, empires: [below, ...others] } }).empires;
+    expect([atTheEnd(empire, "cities"), atTheEnd(empire, "units"), atTheEnd(empire, "dust")]).toEqual([null, null, -3]);
   });
 
   it("does not make a 0 of a number that is not there", () => {
@@ -105,6 +112,14 @@ describe("the empires of a game", () => {
     const [first, ...others] = allStats.empires;
     const report = read({ ...inventedReport, allStats: { ...allStats, empires: [{ ...first, factionDisplayName: " " }, ...others] } });
     expect(namesIn(report, 0, [])).toEqual(["Faction_Lantern (you)", "Reedish 1", "Reedish 2", "Lanternish"]);
+  });
+
+  it("have it too when the file has nothing else of them", () => {
+    const [one, two, three, four] = allStats.empires;
+    const report = read({ ...inventedReport, allStats: { ...allStats, empires: [one, two, { ...three, perTurn: undefined }, four] } });
+    expect(report.empires.map(({ index }) => index)).toEqual([0, 1, 3]);
+    expect(report.missing).toEqual(["the numbers of 1 of 4 empires"]);
+    expect(namesIn(report)).toEqual(["Lantern Guild (you)", "Reed Folk 1", "Reed Folk 2", "Lantern Guild"]);
   });
 
   it("say since which turn they have no City, counted as the report counts them", () => {

@@ -1,7 +1,7 @@
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { inventedReport } from "./inventedReport";
-import { choose, openPage, rowsOf, server, startServer, theFile } from "./openReport";
+import { choose, onAPhone, openPage, rowsOf, server, startServer, theFile } from "./openReport";
 
 const { techOrder, allStats } = inventedReport;
 
@@ -78,7 +78,9 @@ describe("the technologies of one empire", () => {
     const router = await open();
     await ofOne();
     await search("3");
-    await userEvent.click(screen.getByRole("button", { name: "Open these 2 as a plan" }));
+    // The other one is not in today's game: the plan names it, and does not count it.
+    expect(screen.getByText("This puts your faction and these technologies into the address, which our server sees.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Open 1 of these 2 as a plan" }));
     const { pathname, search: query } = router.state.location;
     expect([pathname, Object.fromEntries(new URLSearchParams(query))]).toEqual([
       "/tech",
@@ -86,6 +88,23 @@ describe("the technologies of one empire", () => {
     ]);
     await act(() => router.navigate(-1));
     expect(await screen.findByLabelText(/^Names/)).toHaveValue("3");
+  });
+
+  it("say whose faction goes into the address, and count what the plan will count", async () => {
+    const into = (which: string) => `This puts ${which} faction and these technologies into the address, which our server sees.`;
+    const offer = () => screen.getByRole("button", { name: /as a plan/ }).parentElement!.textContent;
+    await open();
+    await ofOne();
+    // Of three one is no longer in the game.
+    expect(offer()).toBe(`Open 1 of these 3 as a plan${into("your")} You start with 1 of them.`);
+    // The plan shows the other one without a number: a quest gives it.
+    await whose("Reed Folk 2");
+    expect(offer()).toBe(`Open these 2 as a plan${into("their")} They start with 1 of them.`);
+    await whose("All empires");
+    expect(offer()).toBe(`Open 1 of your 3 as a plan${into("your")} You start with 1 of them.`);
+    await whose("Lantern Guild (you)");
+    await search("rope");
+    expect(offer()).toBe(`Open this one as a plan${into("your")} You start with it.`);
   });
 
   it("stand there in the words of the report when ours do not come, and with ours after Try again", async () => {
@@ -121,6 +140,7 @@ describe("the technologies of all empires", () => {
       ["Not in today's game 1"],
       ["Technology_Zyxmill", "3", "3", "–never", "–never"],
     ]);
+    expect(screen.getByText("– means never")).toBeInTheDocument();
     // Nothing of one is known, and that is not the same as nothing.
     expect(screen.getByText("The report does not say what they researched: Reed Folk 1.")).toBeInTheDocument();
 
@@ -129,6 +149,22 @@ describe("the technologies of all empires", () => {
     await search("4");
     expect(rowsOf(await ofAll()).map(([name]) => name.split("In")[0])).toEqual(["Endless Wick"]);
     expect(within(await ofAll()).getByText("4", { selector: "mark" })).toBeInTheDocument();
+  });
+
+  it("say on a phone who had it first, and with whom", async () => {
+    onAPhone();
+    const [mill, rope, lens, lamp] = techOrder.entries;
+    await open({ techOrder: { entries: [mill, rope, lens, lamp, { ...rope, empireIndex: 2 }, { ...lamp, empireIndex: 3 }, { ...lamp, empireIndex: 0, turn: 5 }] } });
+    await ofOne();
+    await whose("All empires");
+    const said = rowsOf(await ofAll()).filter(({ length }) => length > 1).map((cells) => `${/^(Rope|Ground Lens|Endless Wick|Tech.*)/.exec(cells[0])![0]}: ${cells.at(-1)}`);
+    expect(said).toEqual([
+      "Rope: You 1, among the first",
+      "Ground Lens: You 3, first",
+      "Endless Wick: You 5 · first: Reed Folk 2 and 1 more, 4",
+      "Technology_Zyxmill: Lantern Guild (you) 3",
+    ]);
+    expect(screen.queryByText("– means never")).not.toBeInTheDocument();
   });
 
   it("have every turn when an empire has one twice", async () => {
