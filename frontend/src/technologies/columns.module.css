@@ -19,9 +19,13 @@
   }
 }
 
-/* Room for the name, its picture and what it is in one line. */
+/* Room for the name, its picture and what it is in one line. What was asked for comes first. */
 @container list (min-width: 1200px) {
-  [data-key] > .unlocks.unlocks {
+  [data-key]:not([data-keys] *) > .unlocks.unlocks {
     min-width: 280px;
+  }
+
+  [data-key]:not([data-keys] *) > .asked.asked {
+    min-width: 370px;
   }
 }

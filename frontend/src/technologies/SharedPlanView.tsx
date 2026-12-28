@@ -56,7 +56,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
   const list = readList(params);
   const [{ faction: mine }] = useMyGame();
   const { remember } = useLinks();
-  const { title, keptName, faction, factionWord, technologies: planned, doubles, isPlayed, saved } = shared;
+  const { keptName, faction, factionWord, technologies: planned, doubles, isPlayed, saved } = shared;
   const { technologies } = answer;
   const technologyOf = ({ key }: Named) => technologies.find(({ ref }) => ref.key === key);
   const plan = faction && workOut(planned, rulesOf(answer, faction));
@@ -91,11 +91,12 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
     open(plans.add({ name: keptName, faction: whose, technologies: taken }, said.filter(Boolean).join(" ")));
   };
 
+  const heading = headingOf(shared);
   const isEmpty = planned.length === 0;
   const total = plan && (isPlayed ? { ...plan, total: { ...plan.total, short: undefined } } : plan);
   return (
     <PlanFrame
-      title={headingOf(shared)}
+      title={heading}
       tabs={tabs}
       plan={total}
       list={list}
@@ -133,7 +134,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
       {total && list !== "order" ? (
         <OpenedTable list={list} plan={total} cities={cities} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
       ) : total ? (
-        <PlanTable name={title} plan={total} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
+        <PlanTable name={heading} plan={total} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
       ) : (
         <>
           {details(undefined)}
@@ -149,7 +150,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
   );
 }
 
-/** "A shared plan: Bright, for the Lantern Guild". */
+/** "Bright, for the Lantern Guild". That it is a shared one says the button beside it. */
 function headingOf({ title, faction, factionWord, isPlayed }: SharedPlan): string {
   if (!faction) return factionWord ? `${title}, for “${factionWord}”` : title;
   return `${title}, ${isPlayed ? "as" : "for"} the ${faction.name}`;

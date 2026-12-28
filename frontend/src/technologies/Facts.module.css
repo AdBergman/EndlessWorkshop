@@ -19,7 +19,6 @@
 }
 
 .kind {
-  margin-left: 4px;
   color: var(--muted);
   font-size: var(--note-size);
 }

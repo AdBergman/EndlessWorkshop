@@ -176,7 +176,7 @@ describe("a shared plan", () => {
     keep("myGame", { faction: reed });
     await openAt("/tech?share=old");
     // The view of a shared plan is loaded on its own.
-    expect(await screen.findByRole("heading", { name: "A shared plan: Bright, for the Lantern Guild" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Bright, for the Lantern Guild" })).toBeInTheDocument();
     expect(screen.getByText("Made on 3 November 2025.")).toBeInTheDocument();
     expect(rows()).toEqual([
       "Era 1 You start with Rope",
@@ -248,7 +248,7 @@ describe("a shared plan", () => {
   it("names its technologies when the game has no such faction", async () => {
     shared = { ...build, selectedFaction: "Millers", faction: undefined };
     await openAt("/tech?share=old");
-    expect(screen.getByRole("heading", { name: "A shared plan: Bright, for “Millers”" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bright, for “Millers”" })).toBeInTheDocument();
     expect(screen.getByText("The game has no faction “Millers” today, so there are no prices.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ground Lens" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Keep it" })).not.toBeInTheDocument();

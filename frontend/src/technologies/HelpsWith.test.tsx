@@ -87,7 +87,7 @@ const list = () => {
   const titles = [...rows[0].children].map((one) => one.textContent ?? "");
   return rows.slice(1).map((row) => {
     const name = row.querySelector("[data-opens]");
-    const cells = ["Helps with", "Unlocks", "Gives"].flatMap((title) => row.children[titles.findIndex((one) => one.startsWith(title))] ?? []);
+    const cells = ["Helps with", "Unlocks", "Gives", "Also"].flatMap((title) => row.children[titles.findIndex((one) => one.startsWith(title))] ?? []);
     return name ? [name.textContent, ...cells.map((cell) => wordsOf(cell)?.trim())].join(" | ") : wordsOf(row);
   });
 };
@@ -102,11 +102,11 @@ describe("Helps with", () => {
     expect(router.state.location.search).toBe("?helps=dust");
     expect(list()).toEqual([
       expect.stringMatching(/^Era 1/),
-      "Posts | Lamp Post from 40 Labour and Copper, by a rule+4 Copper per Level+3 Copper on Capital | Soup Kitchen improvement | +1 Soup on Capital",
+      "Posts | Lamp Post from 40 Labour and Copper, by a rule+4 Copper per Level+3 Copper on Capital | Soup Kitchen improvement+1 Soup on Capital",
       expect.stringMatching(/^Era 2/),
-      "Exchange | Moonlighting converter Labour becomes Copper. |  | ",
-      "Makes something cheaper that costs Dust",
-      "Thrift | −20% Copper cost on Posts |  | ",
+      "Exchange | Moonlighting converter Labour becomes Copper. | ",
+      "Makes something cost less Dust",
+      "Thrift | −20% Copper cost on Posts | ",
     ]);
     expect(answersIn("Posts")).toEqual(["+4 Copper per Level", "+3 Copper on Capital"]);
     expect(answersIn("Thrift")).toEqual([]);

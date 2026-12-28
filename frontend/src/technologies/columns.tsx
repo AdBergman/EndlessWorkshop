@@ -30,40 +30,67 @@ interface CellNeeds {
   faction?: MajorFaction;
   /** For the pictures of the units. Undefined while they are on the way. */
   units?: UnitsAnswer;
-  /** What the reader is short of. */
-  question?: Question;
 }
 
 /** What it opens. */
-export const unlocksColumn = <Row,>(of: (row: Row) => Technology | undefined, { units, question }: CellNeeds): Column<Row> => ({
+export const unlocksColumn = <Row,>(of: (row: Row) => Technology | undefined, { units }: CellNeeds): Column<Row> => ({
   id: "unlocks",
   title: "Unlocks",
   className: styles.unlocks,
-  wraps: 210,
-  place: "text",
-  cell: (row) => {
-    const technology = of(row);
-    return technology && <Unlocks technology={technology} units={units} without={saidOf(technology, question)} />;
-  },
-});
-
-/** What it does by itself. */
-export const givesColumn = <Row,>(of: (row: Row) => Technology | undefined, { faction, question }: CellNeeds): Column<Row> => ({
-  id: "gives",
-  title: "Gives",
   wraps: 200,
   place: "text",
   cell: (row) => {
     const technology = of(row);
-    return technology && <OwnLines technology={technology} faction={faction} without={saidOf(technology, question)} />;
+    return technology && <Unlocks technology={technology} units={units} />;
   },
 });
 
-const saidOf = (technology: Technology, question?: Question) => (question ? whatHelps(technology, question).map(({ of }) => of) : []);
+/** What it does by itself. */
+export const givesColumn = <Row,>(of: (row: Row) => Technology | undefined, { faction }: CellNeeds): Column<Row> => ({
+  id: "gives",
+  title: "Gives",
+  wraps: 190,
+  place: "text",
+  cell: (row) => {
+    const technology = of(row);
+    return technology && <OwnLines technology={technology} faction={faction} />;
+  },
+});
+
+/** What helps with that, and in one column all the rest. */
+function answerColumns(question: Question, { units, faction }: CellNeeds): Column<Technology>[] {
+  return [
+    {
+      id: "helps",
+      title: `Helps with ${nameOfYield(question.kind)}`,
+      className: styles.asked,
+      wraps: 220,
+      place: "text",
+      cell: (technology) => whatHelps(technology, question).map(({ content }, index) => <div key={index}>{content}</div>),
+    },
+    {
+      id: "also",
+      title: "Also",
+      wraps: 175,
+      place: "text",
+      cell: (technology) => {
+        const said = whatHelps(technology, question).map(({ of }) => of);
+        return (
+          <>
+            <Unlocks technology={technology} units={units} without={said} />
+            <OwnLines technology={technology} faction={faction} without={said} />
+          </>
+        );
+      },
+    },
+  ];
+}
 
 interface ColumnNeeds extends NameNeeds, CellNeeds {
   faction?: MajorFaction;
   factions: Ref[];
+  /** What the reader is short of. */
+  question?: Question;
   /** Undefined without a faction. */
   plan?: OpenPlan;
   /** The price of a technology: the lowest, or that of the reader. */
@@ -115,15 +142,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       cell: ({ onlyFor }) => <ForWhom onlyFor={onlyFor} factions={factions} />,
     }),
     { id: "field", title: "Field", leavesBelow: 1000, sortValue: ({ field }) => field, cell: ({ field }) => field },
-    ...only(question !== undefined, {
-      id: "helps",
-      title: `Helps with ${question && nameOfYield(question.kind)}`,
-      wraps: 240,
-      place: "text",
-      cell: (technology) => whatHelps(technology, question!).map(({ content }, index) => <div key={index}>{content}</div>),
-    }),
-    unlocksColumn(itself, needs),
-    givesColumn(itself, needs),
+    ...(question ? answerColumns(question, needs) : [unlocksColumn(itself, needs), givesColumn(itself, needs)]),
     {
       id: "science",
       title: "Science",
@@ -137,7 +156,8 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
     {
       id: "needs",
       title: "Needs",
-      wraps: 140,
+      wraps: 130,
+      leavesBelow: 860,
       place: "text",
       cell: (technology) => <Needs technology={technology} onOpen={onOpen} />,
     },

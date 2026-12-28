@@ -25,7 +25,7 @@ interface PlanFrameProps {
   factions: MajorFaction[];
   /** After the title: what belongs to this plan. */
   actions?: ReactNode;
-  /** At the right end: what a reader takes along. */
+  /** After them, for what it says needs a line of its own under all this. */
   link?: ReactNode;
   /** At the end of the line with the sum: what changes the whole order. */
   tools?: ReactNode;
@@ -44,9 +44,9 @@ export function PlanFrame({ title, tabs, plan, list, factions, actions, link, to
     <>
       <TitleLine title={title} tabs={tabs}>
         {actions}
+        {link}
         {plan && (
           <div className={styles.whole}>
-            {link}
             <TakeAlong
               table={tableOf(list, title)}
               rows={list === "order" ? () => plannedRows(plan) : undefined}

@@ -70,6 +70,8 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   const place: Column<Step> = {
     id: "name",
     title: "Technology",
+    className: styles.name,
+    wraps: 230,
     cell: (step) => {
       const { planned, technology, place, price } = step;
       return (
@@ -111,7 +113,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   const needs: Column<Step> = {
     id: "needs",
     title: "Needs",
-    wraps: 190,
+    wraps: 170,
     place: "text",
     cell: (step) => (
       <>
@@ -185,7 +187,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
         columns={
           onPhone
             ? [place, canChange ? buttons : price, needs, ...(canChange ? [] : does)]
-            : [place, { id: "field", title: "Field", leavesBelow: 1100, cell: ({ technology }) => technology?.field }, ...does, price, sum, needs, ...(open ? [buttons] : [])]
+            : [place, { id: "field", title: "Field", leavesBelow: 1250, cell: ({ technology }) => technology?.field }, ...does, price, sum, needs, ...(open ? [buttons] : [])]
         }
         rows={steps}
         groups={groups}

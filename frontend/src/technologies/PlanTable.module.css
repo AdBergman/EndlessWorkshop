@@ -9,7 +9,15 @@
 }
 
 .first:not(.changing) {
+  align-items: baseline;
   gap: 14px;
+}
+
+/* Room for a long name beside its place. */
+@container list (min-width: 1300px) {
+  [data-key]:not([data-keys] *) > .name.name {
+    min-width: 312px;
+  }
 }
 
 .place {
@@ -55,6 +63,7 @@ tr:nth-child(2) .first .addHere {
 
 .warning {
   font-weight: 600;
+  text-wrap: pretty;
 }
 
 .warning + div:not(.warning) {

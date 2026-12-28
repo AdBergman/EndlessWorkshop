@@ -34,6 +34,8 @@ import { takenRows } from "./taken";
 import { findTechnologies, usualPrice, type Filters } from "./technologyList";
 import { isSaver, whatHelps, type Question } from "./whatHelps";
 
+/** So many need no way to an Era. Beside a filter there is no room for it. */
+const fewRows = 30;
 const allEras = Array.from({ length: erasToChoose }, (_, index) => index + 1);
 
 interface ResearchProps extends TechnologiesAnswer {
@@ -131,7 +133,7 @@ export function Research(props: ResearchProps) {
   });
   const fromQuests = others.filter((technology) => !technology.era);
   if (fromQuests.length > 0) groups.push({ id: "from-quests", rows: fromQuests, heading: <GroupHeading title="From quests" /> });
-  if (savers.length > 0) groups.push({ id: "saves", rows: savers, heading: <GroupHeading title={`Makes something cheaper that costs ${helps}`} /> });
+  if (savers.length > 0) groups.push({ id: "saves", rows: savers, heading: <GroupHeading title={`Makes something cost less ${helps}`} /> });
   const shownEras = allEras.filter((era) => groups.some(({ id }) => id === placeOfEra(era)));
 
   return (
@@ -146,7 +148,7 @@ export function Research(props: ResearchProps) {
       whole={
         <>
           {!faction && isThere && <ToPlan />}
-          {!sorting && shownEras.length > 1 && <ToEra eras={shownEras} />}
+          {!sorting && rows.length > fewRows && <ToEra eras={shownEras} />}
           <TakeAlong name="technologies" table="Technologies" rows={() => takenRows(rows, { factions, plan })} />
         </>
       }
