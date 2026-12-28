@@ -1,6 +1,6 @@
 import { NotKnown } from "@/game/NotKnown";
 import type { Combat, VeterancyLevel } from "@/game/unitTypes";
-import { damage } from "./words";
+import { damage } from "@/game/unitWords";
 import styles from "./ByVeterancy.module.css";
 
 /** What a unit has in a fight at each level of veterancy. */

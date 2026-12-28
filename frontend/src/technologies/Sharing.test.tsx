@@ -2,6 +2,8 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { build } from "@/game/answers/build";
+import { cities } from "@/game/answers/cities";
+import { info } from "@/game/answers/info";
 import { technologies as answer } from "@/game/answers/technologies";
 import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
@@ -32,6 +34,8 @@ beforeEach(() => {
     }
     if (address === "/api/game/technologies") return Response.json(answer);
     if (address === "/api/game/units") return Response.json(units);
+    if (address === "/api/game/cities") return Response.json(cities);
+    if (address === "/api/game/info") return Response.json(info);
     if (address === "/api/game/technologies/dropped") return Response.json({});
     if (address === "/api/builds/old") return Response.json(shared);
     if (address === "/api/builds/none") return Response.json({ detail: "Invalid UUID string: none" }, { status: 400 });

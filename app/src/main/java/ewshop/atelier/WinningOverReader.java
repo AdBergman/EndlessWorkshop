@@ -4,10 +4,10 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 
+import ewshop.core.Heroes;
 import ewshop.core.Kind;
-import ewshop.core.Piece;
 import ewshop.core.Ref;
-import ewshop.core.faction.FactionAction.Price;
+import ewshop.core.faction.MinorFaction.Price;
 import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.WinningOver;
 import ewshop.core.faction.WinningOver.Change;
@@ -22,8 +22,9 @@ import org.jspecify.annotations.Nullable;
 /** Reads what holds for every minor faction: where the slots for them come from, and what changes the prices. */
 final class WinningOverReader {
     private static final String SLOTS = """
-            SELECT gives.path AS by, effect.value ->> '$.amount.value' AS amount
+            SELECT gives.path AS by, effect.value ->> '$.amount.value' AS amount, goal.value ->> '$.text' AS asks
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
+            LEFT JOIN derived_fields goal ON goal.path = gives.path AND goal.field = 'targetText'
             WHERE gives.field = 'gives' AND effect.value ->> '$.effect' = 'SimulationEventEffect_UnlockProtectorateSlots'
             """;
 
@@ -49,12 +50,14 @@ final class WinningOverReader {
             FROM derived_fields modifier
             JOIN json_each(modifier.value, '$.target.names') action
             JOIN edges giver ON giver.to_path = modifier.path AND giver.proof = 'proven'
-            WHERE modifier.field = 'costModifier' AND modifier.value ->> '$.kind' = 'action' AND modifier.value ->> '$.operation' = 'multiply'
+            WHERE modifier.field = 'costModifier' AND modifier.value ->> '$.kind' IN ('action', 'constructible')
+                AND modifier.value ->> '$.operation' = 'multiply'
             """;
 
     private static final Map<Way, String> ACTIONS = Map.of(
-            Way.ASSIMILATION, "Assimilation", Way.BRIBE, "BribeVillage", Way.COHABITATION, "Cohabitation");
-    /** The Necrophage and the Severed Claws have a record of their own for it, with the same price. */
+            Way.ASSIMILATION, "Assimilation", Way.BRIBE, "BribeVillage", Way.COHABITATION, "Cohabitation",
+            Way.REBUILDING, "ConstructibleAction_RebuildVillage");
+    /** The Necrophage have a record of their own for it, with the same price, and nothing changes that one. */
     private static final String REBUILDING = "ConstructibleActionDefinitions/ConstructibleAction_RebuildVillage.json";
     private static final String PRICE = """
             SELECT price.value ->> '$.words' AS words, rule.to_path AS formula
@@ -75,13 +78,22 @@ final class WinningOverReader {
             WHERE gives.field = 'gives' AND effect.value ->> '$.effect' = 'SimulationEventEffect_UnlockEmpireExoticAbilityFlags'
             """;
 
-    private static final String FREE_BRIBE = "SELECT text FROM texts WHERE text_key = '%InvoiceContextFlagFreeCostFromCoralPresenceDescription'";
+    /** The bonus of a Protectorate starts from the relation of one empire with one minor faction, so what it counts is this one's. */
+    private static final String COUNTED = """
+            SELECT DISTINCT words.text FROM edges bonus
+            JOIN records effect ON effect.path = bonus.to_path, json_each(effect.json, '$.Effects') part,
+                json_each(part.value, '$.PropertyEffects') change, json_each(change.value, '$.PropertyLocalName') counted
+            JOIN edges word ON word.from_category = 'PropertyMapperCollection' AND word.from_key = counted.value AND word.json_pointer = '/Localization'
+            JOIN texts words ON words.text_key = word.to_key AND words.ordinal = 0
+            WHERE bonus.from_path IN (SELECT to_path FROM derived_links WHERE field = 'minorFactionTerms' AND place LIKE '$.traits%')
+                AND bonus.proof = 'proven' AND effect.json ->> '$.startingType' LIKE '%.MinorFactionRelation,%'
+            """;
 
     private static final String REWARDS = """
             SELECT DISTINCT to_path AS thing, path AS quest FROM derived_links WHERE field = 'questFlow' AND place LIKE '%.rewards[%'
             """;
 
-    private record SlotRow(String by, @Nullable Integer amount) {}
+    private record SlotRow(String by, @Nullable Integer amount, @Nullable String asks) {}
 
     private record Start(String faction, String event) {}
 
@@ -93,8 +105,12 @@ final class WinningOverReader {
 
     private record PriceRow(String words, @Nullable String formula) {}
 
-    /** @param onlyFor an empty list means all factions */
-    private record Haver(Ref by, Optional<Integer> era, List<Ref> onlyFor) {}
+    /**
+     * @param fromTheStart it is a trait that they begin with
+     * @param quest        what gives the trait to them
+     * @param onlyFor      an empty list means all factions
+     */
+    private record Haver(Ref by, boolean fromTheStart, Optional<Integer> era, Optional<Ref> quest, List<Ref> onlyFor) {}
 
     private final Export export;
     private final Catalogue catalogue;
@@ -123,22 +139,27 @@ final class WinningOverReader {
         rewards = export.sql(REWARDS).query(Reward.class).stream().collect(groupingBy(Reward::thing, mapping(Reward::quest, toList())));
         bad.reportIfNone("change of the price for an assimilation", changesOf(Way.ASSIMILATION).stream());
         bad.reportIfNone("change of the price for a bribe", changesOf(Way.BRIBE).stream());
+        bad.reportIfNone("change of the price for rebuilding a village", changesOf(Way.REBUILDING).stream());
         bad.reportIfNone("reward of a quest", rewards.keySet().stream());
     }
 
-    WinningOver read() {
+    WinningOver read(Heroes heroes) {
         List<Slots> slots = export.sql(SLOTS).query(SlotRow.class).stream()
                 .flatMap(row -> bad.leaveOutIfBad(row.by, "Protectorate Slots", () -> slots(row)).stream().flatMap(Optional::stream))
                 .sorted(Comparator.comparing((Slots slot) -> slot.by().filter(by -> by.kind() == Kind.DEED).isPresent())
                         .thenComparing(slot -> slot.era().orElse(0)).thenComparing(slot -> slot.by().map(Ref::name).orElse(""))).toList();
+        slots.stream().filter(slot -> slot.by().filter(by -> by.kind() == Kind.DEED).isPresent() && slot.asks().isEmpty())
+                .forEach(slot -> bad.report(slot.by().orElseThrow() + " does not say what one has to do for a Protectorate Slot."));
         bad.reportIfNone("way to get a Protectorate Slot", slots.stream().filter(slot -> slot.by().isPresent()));
         bad.reportIfNone("faction that begins without a Protectorate Slot",
                 slots.stream().filter(slot -> slot.by().isEmpty() && !slot.onlyFor().isEmpty()));
         List<Shut> shut = export.sql(SHUT).query(Shut.class).list();
-        Optional<List<Piece>> freeBribe = export.sql(FREE_BRIBE).query(String.class).optional().flatMap(texts::read);
-        bad.reportIfNone("word about a bribe that costs nothing", freeBribe.stream());
+        var bribes = new BribeReader(export, catalogue, factions);
+        List<String> counted = export.sql(COUNTED).query(String.class).stream().flatMap(text -> texts.plain(text).stream()).distinct().toList();
+        bad.reportIfNone("word for the villages that a Protectorate counts", counted.stream());
         return new WinningOver(slots, bad.leaveOutIfBad(REBUILDING, "price for rebuilding a village", this::rebuilding).orElse(null),
-                without(CANNOT_BRIBE, shut), without(CANNOT_PARLEY, shut), freeBribe);
+                without(CANNOT_BRIBE, shut), without(CANNOT_PARLEY, shut), bribes.free(), bribes.skills(heroes),
+                new OtherMealReader(export, catalogue, texts, factions).read(), counted.size() == 1 ? Optional.of(counted.getFirst()) : Optional.empty());
     }
 
     private List<Ref> without(String way, List<Shut> shut) {
@@ -151,37 +172,43 @@ final class WinningOverReader {
 
     private Optional<Slots> slots(SlotRow row) {
         List<String> begin = starts.getOrDefault(row.by, List.of());
-        return begin.isEmpty() ? haver(row.by).map(haver -> new Slots(row.amount, Optional.of(haver.by), haver.era, haver.onlyFor))
-                : Optional.of(new Slots(row.amount, Optional.empty(), Optional.empty(), factions.onlyFor(begin)));
+        return begin.isEmpty()
+                ? haver(row.by).map(haver -> new Slots(row.amount, Optional.of(haver.by), haver.fromTheStart, haver.era, texts.read(row.asks), haver.onlyFor))
+                : Optional.of(new Slots(row.amount, Optional.empty(), true, Optional.empty(), Optional.empty(), factions.onlyFor(begin)));
     }
 
     List<Change> changesOf(Way way) {
         return changes.getOrDefault(ACTIONS.get(way), List.of()).stream()
                 .flatMap(row -> bad.leaveOutIfBad(row.by, "change of a price", () -> haver(row.by)
-                        .map(haver -> new Change(row.times, haver.by, haver.era, haver.onlyFor))).stream().flatMap(Optional::stream))
+                        .map(haver -> new Change(row.times, haver.by, haver.era, haver.quest, haver.onlyFor))).stream().flatMap(Optional::stream))
                 .sorted(Comparator.comparing(change -> change.by().name())).toList();
     }
 
     /** Empty for what no faction of the game can have, such as a trait for those that players make. */
     private Optional<Haver> haver(String path) {
         return catalogue.listedAt(path).flatMap(by -> switch (by.kind()) {
-            case TECHNOLOGY -> Optional.of(new Haver(by, sources.of(path).era(), sources.onlyFor(path)));
-            case TRAIT -> Optional.of(withTrait(path)).filter(some -> !some.isEmpty())
-                    .map(some -> new Haver(by, Optional.empty(), factions.onlyFor(some)));
-            case DEED -> Optional.of(new Haver(by, Optional.empty(), List.of()));
+            case TECHNOLOGY -> Optional.of(new Haver(by, false, sources.of(path).era(), Optional.empty(), sources.onlyFor(path)));
+            case TRAIT -> trait(by, path);
+            case DEED -> Optional.of(new Haver(by, false, Optional.empty(), Optional.empty(), List.of()));
             default -> throw new IllegalStateException("The site does not know who can have a " + by.kind());
         });
     }
 
     /** They begin with it, or one of their quests gives it. */
-    private List<String> withTrait(String path) {
+    private Optional<Haver> trait(Ref by, String path) {
         List<String> begin = factions.withTrait(path);
-        return !begin.isEmpty() ? begin
-                : rewards.getOrDefault(path, List.of()).stream().flatMap(quest -> stories.factionsOf(quest).stream()).distinct().toList();
+        if (!begin.isEmpty()) {
+            return Optional.of(new Haver(by, true, Optional.empty(), Optional.empty(), factions.onlyFor(begin)));
+        }
+        List<String> quests = rewards.getOrDefault(path, List.of());
+        List<String> players = quests.stream().flatMap(quest -> stories.factionsOf(quest).stream()).distinct().toList();
+        return players.isEmpty() ? Optional.empty() : Optional.of(new Haver(by, false, Optional.empty(),
+                quests.stream().flatMap(quest -> catalogue.listedAt(quest).stream()).findFirst(), factions.onlyFor(players)));
     }
 
     private Price rebuilding() {
         PriceRow price = export.sql(PRICE).param("path", REBUILDING).query(PriceRow.class).single();
-        return new Price(price.words, catalogue.withKey("GameIndustry"), rises.of(price.formula, price.words));
+        return new Price(Way.REBUILDING, price.words, catalogue.withKey("GameIndustry"), false, rises.of(price.formula, price.words),
+                changesOf(Way.REBUILDING));
     }
 }

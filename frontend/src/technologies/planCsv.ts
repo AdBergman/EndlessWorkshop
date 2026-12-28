@@ -1,0 +1,128 @@
+import { isOfUse, isOfUseToo, playerOf } from "@/game/buildings/forPlayer";
+import type { Building, CitiesAnswer } from "@/game/cityTypes";
+import { giftInWords } from "@/game/giftWords";
+import { yieldsIn } from "@/game/helpsWith";
+import { load } from "@/game/load";
+import { plainText } from "@/game/plainText";
+import type { WorkedOut } from "@/game/plan/plan";
+import { firstPriceInWords } from "@/game/price";
+import type { Technology } from "@/game/technologyTypes";
+import type { MajorFaction } from "@/game/types";
+import type { Unit, UnitsAnswer } from "@/game/unitTypes";
+import type { CsvValue } from "@/parts/csv";
+import { findBuilding } from "./openedBuildings";
+import { openedBy, type PlanList } from "./planLists";
+import { kindsOfUnlock } from "./words";
+
+/*
+ * The lists of a plan as files. Players have sheets that read them, so their names, headings and kinds of value stay as they
+ * are, and what is new gets a column at the end.
+ */
+
+/** The rows of a list, the headings first. What the list needs is loaded already, or on the way. */
+export async function rowsOf(list: PlanList, plan: WorkedOut, faction: MajorFaction | undefined): Promise<CsvValue[][]> {
+  switch (list) {
+    case "order":
+      return [["Name", "Era", "Type", "Unlocks", "Description", "Place", "Price", "Sum"], ...orderRows(plan)];
+    case "improvements":
+      return [["Era", "Name", "Description Lines", "Unique", "Cost"], ...(await buildingRows(list, plan, faction))];
+    case "districts":
+      return [["Era", "Name", "Description Lines"], ...(await buildingRows(list, plan, faction)).map((row) => row.slice(0, 3))];
+    case "units":
+      return [
+        ["Era", "Name", "Class", "Tier", "Health", "Defense", "Damage", "Movement", "Upkeep", "Lowest Damage"],
+        ...(await unitRows(plan)),
+      ];
+  }
+}
+
+const inOneCell = (parts: string[]) => parts.join("; ");
+
+const orderRows = ({ steps }: WorkedOut): CsvValue[][] =>
+  steps.map(({ planned, technology, place, price, sum }) => [
+    planned.name,
+    technology?.era,
+    technology?.field,
+    technology && inOneCell(unlocksOf(technology)),
+    technology && inOneCell([...technology.effects.map(plainText), ...technology.gives.map(giftInOneLine)]),
+    place,
+    price,
+    place && sum,
+  ]);
+
+/** "Build Works, Bridge", "Landscaping: Build Dam". */
+const unlocksOf = ({ unlocks }: Technology) =>
+  kindsOfUnlock.flatMap(({ title, colon = "", isOne }) => {
+    const names = unlocks.filter(isOne).map(({ thing, name }) => thing?.name ?? name);
+    return names.length > 0 ? `${title}${colon} ${names.join(", ")}` : [];
+  });
+
+const giftInOneLine = (gift: Technology["gives"][number]) => Object.values(giftInWords(gift)).join(" ");
+
+/** One word, as these files have always had it. */
+const oncePer: Record<NonNullable<Building["limit"]>, string> = {
+  onePerCity: "City",
+  onePerEmpire: "Empire",
+  onePerSettlement: "City or camp",
+  onePerTerritory: "Territory",
+  onePerWorld: "World",
+};
+
+async function buildingRows(list: "improvements" | "districts", plan: WorkedOut, faction?: MajorFaction): Promise<CsvValue[][]> {
+  const cities = await load<CitiesAnswer>("/cities");
+  const player = playerOf(faction, cities.districts);
+  return openedBy(plan, list).map(({ thing, technology }) => {
+    const { building, district } = findBuilding(thing.key, cities);
+    if (!building) return [technology.era, thing.name];
+    const lines = [
+      ...building.effects.map((line) => {
+        const isLost = !isOfUse(player, line.districts, yieldsIn(line));
+        return `${plainText(line)}${isLost ? ` (of no use to the ${faction?.name})` : ""}`;
+      }),
+      ...building.givesUnits.map(({ unit, amount }) => `${amount} ${unit.name}, once`),
+      ...(district?.adjacency.filter((line) => isOfUseToo(line, player)).map(plainText) ?? []),
+    ];
+    const price = inOneCell(building.costs.map(firstPriceInWords)).replaceAll("\u00a0", " ");
+    return [technology.era, thing.name, inOneCell(lines), building.limit && oncePer[building.limit], price];
+  });
+}
+
+/** "Tier I" for a first form. The Necrophage begin with their Larvae, so those are "Tier 0". */
+function tierOf({ tier, faction }: Unit): string {
+  const beginsAtNought = faction?.key === "Faction_Necrophage";
+  return `Tier ${["0", "I", "II", "III", "IV", "V"][beginsAtNought ? tier : tier + 1]}`;
+}
+
+async function unitRows(plan: WorkedOut): Promise<CsvValue[][]> {
+  const { units } = await load<UnitsAnswer>("/units");
+  return openedBy(plan, "units").map(({ thing, technology }) => {
+    const unit = units.find(({ ref }) => ref.key === thing.key);
+    const combat = unit?.combat ?? undefined;
+    return [
+      technology.era,
+      thing.name,
+      unit?.unitClass.name,
+      unit && tierOf(unit),
+      combat?.health,
+      combat?.defense,
+      combat?.damageMax,
+      combat?.movement,
+      unit?.upkeep ?? undefined,
+      combat?.damageMin,
+    ];
+  });
+}
+
+/** What the files of these factions have always been called. */
+const wordsInFiles: Record<string, string> = {
+  Aspects: "aspects",
+  "Kin of Sheredyn": "kin",
+  "Last Lords": "lords",
+  Necrophage: "necrophages",
+  Tahuks: "tahuk",
+};
+
+export function fileNameOf(list: PlanList, faction: { name: string }): string {
+  const word = wordsInFiles[faction.name] ?? faction.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return `endless-workshop-${word}-${list === "order" ? "techs" : list}.csv`;
+}

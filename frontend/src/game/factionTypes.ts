@@ -16,18 +16,36 @@ export interface FactionsAnswer {
 /** What holds for every minor faction, and so stands once. In all lists of factions here, an empty one means all of them. */
 export interface WinningOver {
   /**
-   * A minor faction that joins takes one slot. `by` is a technology, a trait or a Deed; absent: these are there from the start. In the order
-   * of the game: from the start, by Era, and the Deed.
+   * A minor faction that joins takes one slot. `by` is a technology, a trait or a Deed, which `asks` for something. Without it all empires
+   * begin with these, and `fromTheStart` with it is a trait that a faction begins with. In the order of the game: from the start, by Era, and
+   * the Deed.
    */
-  protectorateSlots: { amount: number; by?: Ref; era?: number; onlyFor: Ref[] }[];
-  /** What a City pays to rebuild a destroyed village, which pacifies it too. Null: not known. */
-  rebuilding: { amount: string; currency: Ref; rises?: Rise } | null;
+  protectorateSlots: { amount: number; by?: Ref; fromTheStart: boolean; era?: number; asks?: Text; onlyFor: Ref[] }[];
+  /** What a City pays to rebuild a destroyed village in its Territory, which pacifies it too. Null: not known. */
+  rebuilding: JoiningPrice | null;
   /** The factions with a trait that shuts this way to them. Here an empty list means none. */
   cannotBribe: Ref[];
   /** The same for the quest that pacifies the villages. */
   cannotParley: Ref[];
-  /** What the game says where a bribe costs nothing. */
-  freeBribe?: Text;
+  /** Where a bribe costs nothing: what has to have reached the village. */
+  freeBribe?: { where: Ref; onlyFor: Ref[] };
+  /** What a hero can do about the price of a bribe, for the army that he leads. */
+  bribeSkills: { skill: Ref; effects: EffectLine[]; heroes: { hero: Ref; faction?: Ref }[] }[];
+  /** For whom the people of a minor faction do not eat what their entry says. */
+  otherMeals: OtherMeal[];
+  /** What the game calls the villages that the bonus of a Protectorate counts: only those of this one minor faction. */
+  countsItsOwn?: string;
+}
+
+/** With neither `paidIn` nor `into` they eat nothing. */
+export interface OtherMeal {
+  faction: Ref;
+  /** The trait behind it. Absent: it belongs to the faction itself. */
+  by?: Ref;
+  /** Each costs the same number of this instead of Food. */
+  paidIn?: Ref;
+  /** None of them stays: they turn into this. */
+  into?: Ref;
 }
 
 /** The game's word for it, Peaceful or Hostile, and what the game says about that, line by line. */
@@ -60,6 +78,8 @@ export interface MinorFactionLine {
   populations: Population[];
   /** What its people open with one of their steps. */
   buildings: BuildingRow[];
+  /** The first form first. */
+  units: Ref[];
   /** Its units are forms of the same one, so in most cases there is one class. */
   unitClasses: Ref[];
 }
@@ -355,6 +375,42 @@ export interface FactionVersion {
   /** Traits that only the other one has, and those that only this one has. */
   onlyThere: Ref[];
   onlyHere: Ref[];
+  /** Only beside the original. */
+  units?: UnitsCompared;
+}
+
+/** The units of a version against those of the original. The same unit has the same name in both, and a key of its own. */
+export interface UnitsCompared {
+  different: UnitDifference[];
+  onlyHere: Ref[];
+  onlyThere: Ref[];
+}
+
+export interface Both<Value> {
+  here: Value;
+  there: Value;
+}
+
+/** All that the page of the units says about one, but only what is not the same in both. A null is not known. */
+export interface UnitDifference {
+  unit: Ref;
+  unitClass?: Both<Ref>;
+  /** Evolutions from the first form, which is 0. */
+  step?: Both<number>;
+  health?: Both<number | null>;
+  damage?: Both<{ min: number; max: number } | null>;
+  defense?: Both<number | null>;
+  /** A fraction: 0.05 is 5%. */
+  criticalChance?: Both<number | null>;
+  movement?: Both<number | null>;
+  range?: Both<number>;
+  upkeep?: Both<number | null>;
+  comes?: Both<{ fromTheStart: boolean; era?: number }>;
+  origin?: Both<{ evolvesFrom?: Ref }>;
+  /** In the first Era in which both can be had and do not cost the same. */
+  costs?: Both<Cost[]>;
+  /** Those that the other one lacks. */
+  abilities?: Both<Ref[]>;
 }
 
 /** GET /api/game/factions/{key} for a faction that players meet in villages. */
@@ -363,8 +419,8 @@ export interface MinorFactionAnswer {
   temper: Temper;
   introduction: Text;
   alliance: Alliance[];
-  /** What its Elder does in the Council: in a seat, and as a partner. */
-  elder: { ref: Ref; asCouncilor: CouncilEffect; asPartner: CouncilEffect };
+  /** What its Elder does in the Council: in a seat, and as a partner. If he does not come with it, how to get him is not known. */
+  elder: { ref: Ref; comesWithIt: boolean; asCouncilor: CouncilEffect; asPartner: CouncilEffect };
   joining: Joining;
   units: UnitRow[];
   heroes: HeroRow[];
@@ -452,19 +508,24 @@ export interface Alliance {
   effects: EffectLine[];
 }
 
+export interface JoiningPrice {
+  way: "assimilation" | "bribe" | "cohabitation" | "rebuilding";
+  /** A number, or the rule for it in words. */
+  amount: string;
+  currency: Ref;
+  /** Paid every turn, not once. */
+  eachTurn: boolean;
+  /** The same rule in numbers. Absent: it is of another form. */
+  rises?: Rise;
+  /**
+   * Each by itself: `times` 0.75 is 25% less, 0 is free. `quest` gives the trait behind it. An empty `onlyFor` means all factions. What a hero
+   * does for his army is not here.
+   */
+  changedBy: { times: number; by: Ref; era?: number; quest?: Ref; onlyFor: Ref[] }[];
+}
+
 export interface Joining {
-  prices: {
-    way: "assimilation" | "bribe" | "cohabitation";
-    /** A number, or the rule for it in words. */
-    amount: string;
-    currency: Ref;
-    /** Paid every turn, not once. */
-    eachTurn: boolean;
-    /** The same rule in numbers. Absent: it is of another form. */
-    rises?: Rise;
-    /** Each by itself: `times` 0.75 is 25% less, 0 is free. An empty `onlyFor` means all factions. What a hero does for his army is not here. */
-    changedBy: { times: number; by: Ref; era?: number; onlyFor: Ref[] }[];
-  }[];
+  prices: JoiningPrice[];
   /** In whose cities its people can live. That is not who can win it over. */
   populationFor: Ref[];
   /** The traits that keep its people out. */

@@ -7,13 +7,14 @@ import { Lore } from "@/game/Lore";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Ref } from "@/game/types";
 import type { Unit, UnitClass, VeterancyLevel } from "@/game/unitTypes";
+import { damage } from "@/game/unitWords";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { ByVeterancy } from "./ByVeterancy";
 import { PathAndPrice } from "./PathAndPrice";
 import type { PathUnit } from "./paths";
 import { abilitiesOf, relatedTo } from "./unitList";
 import { CombatValue, Critical, Upkeep } from "./values";
-import { damage, eraInWords, stepInWords } from "./words";
+import { eraInWords, stepInWords } from "./words";
 import styles from "./UnitInspector.module.css";
 
 interface UnitInspectorProps {

@@ -7,27 +7,36 @@ import styles from "./rows.module.css";
 export function Traits({ traits }: { traits: FactionTrait[] }) {
   return (
     <dl className={styles.rows}>
-      {traits.map(({ ref, text, effects, statuses }) => (
-        <div key={ref.key}>
-          <dt>{ref.name}</dt>
+      {traits.map((trait) => (
+        <div key={trait.ref.key}>
+          <dt>{trait.ref.name}</dt>
           <dd>
-            {text && (
-              <p>
-                <GameText text={text} />
-              </p>
-            )}
-            <AllEffects effects={effects} />
-            {!text && effects.length === 0 && <NotKnown />}
-            {statuses.map((status) => (
-              <div key={status.ref.key} className={styles.status}>
-                <strong>{status.ref.name}</strong>
-                <EffectLines effects={status.effects} />
-              </div>
-            ))}
+            <WhatItDoes trait={trait} />
           </dd>
         </div>
       ))}
     </dl>
+  );
+}
+
+/** What the game says about a trait, its lines, and the statuses that they name. */
+export function WhatItDoes({ trait: { text, effects, statuses } }: { trait: FactionTrait }) {
+  return (
+    <>
+      {text && (
+        <p>
+          <GameText text={text} />
+        </p>
+      )}
+      <AllEffects effects={effects} />
+      {!text && effects.length === 0 && <NotKnown />}
+      {statuses.map((status) => (
+        <div key={status.ref.key} className={styles.status}>
+          <strong>{status.ref.name}</strong>
+          <EffectLines effects={status.effects} />
+        </div>
+      ))}
+    </>
   );
 }
 

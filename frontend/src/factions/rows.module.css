@@ -18,6 +18,15 @@
   line-height: 1.45;
 }
 
+/* A place that other pages lead to. */
+.rows dt[id] {
+  scroll-margin-top: var(--place-top);
+}
+
+.rows dt[id]:focus {
+  outline: 0;
+}
+
 .rows dt small {
   display: block;
   font-size: 12.5px;

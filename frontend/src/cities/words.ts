@@ -1,3 +1,4 @@
+import { limitInWords, oneOf } from "@/game/buildings/words";
 import type { Building, CitiesAnswer } from "@/game/cityTypes";
 import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
@@ -15,27 +16,17 @@ const shortLimits: Record<Limit, string | undefined> = {
   onePerWorld: "One in the world",
 };
 
-const limits: Record<Limit, string> = {
-  onePerCity: "one in each City",
-  onePerEmpire: "one in the whole empire",
-  onePerSettlement: "one in each City or camp",
-  onePerTerritory: "one in each Territory",
-  onePerWorld: "one in the whole world",
-};
-
 export const shortLimitOf = ({ limit }: Building) => limit && shortLimits[limit];
 
 export const eraInWords = (era?: number) => (era ? `Era ${era}` : "No fixed Era");
 
 /** "Era 2 · Era 1 for the Kin of Sheredyn · one in each City". */
 export function whenAndHowMany(dated: Dated, faction?: MajorFaction): string {
-  const { limit } = dated.building;
-  // A City has room for only so many Districts.
-  return [eraInWords(eraOf(dated, faction)), ...otherErasInWords(dated.building, faction), limit ? limits[limit] : "no limit of its own"].join(" · ");
+  const { building } = dated;
+  return [eraInWords(eraOf(dated, faction)), ...otherErasInWords(building, faction), limitInWords(building)].join(" · ");
 }
 
 const and = new Intl.ListFormat("en-GB");
-export const oneOf = new Intl.ListFormat("en-GB", { type: "disjunction" });
 
 export const allOf = (names: string[]) => and.format(names);
 /** "no Bridge, Foundation or Haven". */

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import type { Player } from "@/game/buildings/forPlayer";
+import { linesOf } from "@/game/buildings/linesOf";
 import type { CitiesAnswer, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { useExtra } from "@/game/load";
@@ -6,9 +8,7 @@ import type { Named } from "@/game/named";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
-import type { Player } from "./cityList";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { linesOf } from "./linesOfRow";
 import { boosterOf, paidInWords } from "./resourceList";
 import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";

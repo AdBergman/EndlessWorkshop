@@ -1,5 +1,5 @@
 import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { forgetFailed, LoadFailed, SiteUpdated } from "./load";
+import { forgetFailed, LoadFailed, SiteUpdated, tryAgain, whenTriedAgain } from "./load";
 import styles from "./Answer.module.css";
 
 interface AnswerProps {
@@ -16,13 +16,9 @@ interface AnswerProps {
 /** The place around everything that reads an answer: it shows waiting and failing, and the rest of the page goes on. */
 export function Answer({ of, failed, children }: AnswerProps) {
   const [attempt, setAttempt] = useState(0);
-  const tryAgain = () => {
-    forgetFailed();
-    setAttempt(attempt + 1);
-  };
   const isAgain = attempt > 0;
   return (
-    <Failure key={attempt} of={of} failed={failed} tryAgain={tryAgain} isAgain={isAgain}>
+    <Failure key={attempt} of={of} failed={failed} onAgain={() => setAttempt(attempt + 1)} isAgain={isAgain}>
       <Suspense fallback={<Loading of={of} />}>
         {isAgain && <GoOn at="h1, h2, h3" />}
         {children}
@@ -56,6 +52,12 @@ function GoOn({ at }: { at: string }) {
   return <span ref={here} hidden />;
 }
 
+/** Stands beside what has failed. The button that is pressed can be that of another failure on the page. */
+function NextAttempt({ start }: { start: () => void }) {
+  useEffect(() => whenTriedAgain(start), [start]);
+  return null;
+}
+
 export function Loading({ of }: { of: string }) {
   return (
     <p className={styles.loading} role="status">
@@ -67,7 +69,8 @@ export function Loading({ of }: { of: string }) {
 interface FailureProps {
   of: string;
   failed?: AnswerProps["failed"];
-  tryAgain: () => void;
+  /** The reader tries again. */
+  onAgain: () => void;
   /** The reader has asked for it more than once. */
   isAgain: boolean;
   children: ReactNode;
@@ -88,10 +91,11 @@ class Failure extends Component<FailureProps, { error: Error | null }> {
     const { error } = this.state;
     if (!error) return this.props.children;
     if (error instanceof LoadFailed) {
-      const { of, failed, tryAgain, isAgain } = this.props;
+      const { of, failed, onAgain, isAgain } = this.props;
       return (
         <>
           {isAgain && <GoOn at="[role=alert] button" />}
+          <NextAttempt start={onAgain} />
           {(typeof failed === "function" ? failed(tryAgain, error) : failed) ?? (
             <p className={styles.failed} role="alert">
               The {of} could not be loaded. <button onClick={tryAgain}>Try again</button>

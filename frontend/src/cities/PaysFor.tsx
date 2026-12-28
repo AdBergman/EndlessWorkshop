@@ -1,3 +1,4 @@
+import type { Player } from "@/game/buildings/forPlayer";
 import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
 import { useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
@@ -5,7 +6,6 @@ import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import { InspectorList } from "@/parts/Inspector";
-import type { Player } from "./cityList";
 import { isOwn, payers } from "./resourceList";
 import styles from "./CityInspector.module.css";
 

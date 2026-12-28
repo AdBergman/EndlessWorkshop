@@ -1,5 +1,5 @@
-import type { Building } from "@/game/cityTypes";
-import { ThingLink } from "@/game/ThingLink";
+import type { Building } from "./cityTypes";
+import { ThingLink } from "./ThingLink";
 
 /** Units that come with a building. */
 export function UnitsOnce({ unit, amount }: Building["givesUnits"][number]) {

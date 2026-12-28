@@ -55,6 +55,17 @@ describe("an answer of the game data", () => {
     expect(screen.getByText("Ferris")).toBeInTheDocument();
   });
 
+  it("comes back with every other one that failed when the reader tries again at one of them", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    fetchMock.mockImplementation(async () => answer({}, { status: 500 }));
+    await show("/names");
+    await show("/places");
+    fetchMock.mockImplementation(async (path) => answer({ names: [String(path)] }));
+    await act(async () => userEvent.click(screen.getAllByRole("button", { name: "Try again" })[1]));
+    expect(screen.getByText("/api/game/names")).toBeInTheDocument();
+    expect(screen.getByText("/api/game/places")).toBeInTheDocument();
+  });
+
   it("leads whoever tried again to its heading, or to the button when it failed again", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     fetchMock.mockImplementation(async () => answer({}, { status: 500 }));

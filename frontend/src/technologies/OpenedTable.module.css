@@ -1,0 +1,33 @@
+.technology {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--name);
+  text-align: left;
+}
+
+.technology:hover {
+  color: var(--gold);
+}
+
+.of {
+  display: block;
+  font-size: 12px;
+}
+
+.gives {
+  margin-block: 8px;
+  line-height: 19px;
+}
+
+/* The table scrolls inside it, also under the words of a failure. */
+.units {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.failed {
+  margin-bottom: 12px;
+}
