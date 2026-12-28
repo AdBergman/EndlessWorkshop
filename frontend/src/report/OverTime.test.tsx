@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { inventedReport } from "./inventedReport";
-import { choose, goTo, openPage, rowsOf, startServer, theFile } from "./openReport";
+import { choose, goTo, onAPhone, openPage, rowsOf, startServer, theFile } from "./openReport";
 
 const { allStats } = inventedReport;
 type InventedTurn = (typeof allStats.empires)[number]["perTurn"][number];
@@ -152,6 +152,16 @@ describe("a game turn by turn", () => {
     const table = screen.getByRole("table", { name: "Technologies by turn" });
     expect(within(table).getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["Turn", "Lantern Guild (you)", "Reed Folk 1", "Reed Folk 2", "Lantern Guild"]);
     expect(rowsOf(table)).toEqual([1, 2, 3, 4, 5].map((turn) => [turn, ...Array(4).fill(turn + 1)].map(String)));
+  });
+
+  it("keeps each name with its number on a phone", async () => {
+    onAPhone();
+    await openTab();
+    await userEvent.click(screen.getByText("As a table"));
+    const [cells] = rowsOf(screen.getByRole("table", { name: "Score by turn" }));
+    expect(cells[0]).toBe("Turn 1");
+    // Only the space after a dot can break.
+    expect(cells.at(-1)!.split(" ")).toEqual(["Lantern Guild (you): 300 ·", "Reed Folk 1: 20 ·", "Reed Folk 2: 1,000 ·", "Lantern Guild: 100"].map((part) => part.replaceAll(" ", "\u00a0")));
   });
 
   it("begins at the last turn of the next file", async () => {

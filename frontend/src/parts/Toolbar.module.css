@@ -24,6 +24,11 @@
   text-overflow: ellipsis;
 }
 
+/* The browser keeps room for its cross where there is nothing to clear, and cuts the hint for it. */
+.search input:placeholder-shown::-webkit-search-cancel-button {
+  display: none;
+}
+
 .search svg {
   position: absolute;
   top: 11px;

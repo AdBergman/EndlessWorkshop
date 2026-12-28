@@ -77,6 +77,8 @@ export function openPage(address = "/summary") {
 
 export const choose = async (file: File) => void fireEvent.change(document.querySelector("input[type=file]")!, { target: { files: [file] } });
 
+export const onAPhone = () => vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+
 /** Long enough for a preview, which would ask the server. */
 export const restOn = async (link: HTMLElement) => {
   await userEvent.hover(link);

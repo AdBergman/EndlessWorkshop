@@ -76,16 +76,19 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, isKnown, s
   );
 }
 
-const nameOf = (empires: [number, EmpireName][], empire: number) => empires.find(([index]) => index === empire)?.[1].name ?? "";
+function nameOf(empires: [number, EmpireName][], empire: number): string {
+  const name = empires.find(([index]) => index === empire)?.[1];
+  return name ? inWords(name) : "";
+}
 
 const turnsOf = ({ entries }: TechnologyRow, empire: number) => entries.filter((entry) => entry.empire === empire).map(({ turn }) => turn);
 
-/** "You 8 · first: Aspects, 5". */
+/** "You 8 · first: Aspects, 5", "You 1, among the first". */
 function youAndFirst(row: TechnologyRow, empires: [number, EmpireName][], you: number): string {
   const mine = turnsOf(row, you)[0];
-  if (mine === row.first) return `You ${mine}, first`;
-  const first = row.entries.find(({ turn }) => turn === row.first)!;
-  return `You ${mine ?? "never"} · first: ${nameOf(empires, first.empire)}, ${row.first}`;
+  const [first, ...others] = new Set(row.entries.filter(({ turn }) => turn === row.first).map(({ empire }) => empire));
+  if (mine === row.first) return `You ${mine}, ${others.length > 0 ? "among the first" : "first"}`;
+  return `You ${mine ?? "never"} · first: ${nameOf(empires, first)}${others.length > 0 ? ` and ${others.length} more` : ""}, ${row.first}`;
 }
 
 function Turns({ turns, asked }: { turns: number[]; asked: number[] }) {

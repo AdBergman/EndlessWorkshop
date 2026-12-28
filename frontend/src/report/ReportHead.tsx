@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { NotKnown } from "@/game/NotKnown";
-import { turns } from "@/game/words";
+import { allOf, turns } from "@/game/words";
 import { Fold, Part } from "@/parts/HowItWorks";
 import { Choice } from "@/parts/Toolbar";
 import { StaysHere } from "./Choosing";
@@ -89,6 +89,11 @@ export function ReportHead({ loaded, names, isNew, isChoosing, onChoose }: Repor
       {version !== null && version !== knownVersion && (
         <p role="status" className={styles.version}>
           This report is version {version}. This page knows {knownVersion}, so something may be missing.
+        </p>
+      )}
+      {missing.length > 0 && (
+        <p role="status" className={styles.notThere}>
+          Not in this report: {allOf(missing.length > 4 ? [...missing.slice(0, 3), `${missing.length - 3} more`] : missing)}.
         </p>
       )}
     </>
