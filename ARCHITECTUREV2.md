@@ -212,5 +212,5 @@ Backend/API contract changes:
 - `README.md`: broader project overview
 - `frontend/README.md`: frontend commands and boundaries
 - `docs/frontend/frontend-architecture-guidelines.md`: detailed frontend rules
-- `docs/frontend/frontend-refactor-backlog.md`: frontend cleanup backlog
+- `docs/archive/frontend-refactor-backlog.md`: frontend cleanup backlog
 - `docs/future-art-asset-action-plan.md`: future non-SVG art work

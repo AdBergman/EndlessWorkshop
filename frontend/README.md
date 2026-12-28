@@ -46,4 +46,4 @@ Prefer small, tested changes that follow existing stores, selectors, helpers, an
 For deeper architecture context, see
 `docs/frontend/frontend-architecture-guidelines.md`,
 `docs/frontend/frontend-testing-strategy.md`, and
-`docs/frontend/frontend-refactor-backlog.md`.
+`docs/archive/frontend-refactor-backlog.md`.
