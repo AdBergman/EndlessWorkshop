@@ -11,6 +11,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.Status;
 import ewshop.testing.TestGameFile;
 import java.util.List;
 import java.util.Optional;
@@ -98,7 +99,17 @@ class EntryPageTest {
 
     private static Entry.Cause cause(Ref by, Optional<String> answer, int turns, boolean forGood, List<Ref> who) {
         return new Entry.Cause(by, answer, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(turns), forGood, false,
-                Optional.of(who).filter(all -> !all.isEmpty()));
+                Optional.of(who).filter(all -> !all.isEmpty()), Optional.empty(), false);
+    }
+
+    @Test
+    void anotherOfTheSameNameSaysWhatIsDifferentAboutIt() {
+        var army = Entry.Same.builder().ref(new Ref(Kind.STATUS, "Status_Night_Shift", "Night Shift")).on(Optional.of(Status.On.UNIT)).inBattle(true)
+                .faction(Optional.empty()).says(Optional.empty()).saysNothingElse(true).broughtBy(Optional.empty()).origin(Optional.empty())
+                .whoHas(Optional.of(List.of(new Ref(Kind.UNIT, "Unit_Spark", "Spark")))).build();
+        String page = pages.of(entry("Status_Dazzled").toBuilder().sameName(Optional.of(List.of(army))).build()).code();
+
+        assertThat(TAGS.matcher(page).replaceAll("")).contains("The same nameStatus on a Unit, in battleThe game says the same about it.Who has it: Spark");
     }
 
     @Test

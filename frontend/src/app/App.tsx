@@ -19,6 +19,7 @@ const TechnologiesPage = lazy(pages.tech);
 const CitiesPage = lazy(pages.cities);
 const CodexPage = lazy(pages.codex);
 const WinningPage = lazy(pages.winning);
+const EntryPage = lazy(pages.entry);
 const QuestsPage = lazy(pages.quests);
 const SummaryPage = lazy(pages.summary);
 const ModsPage = lazy(pages.mods);
@@ -93,12 +94,14 @@ const kindsWithPages = new Map<string, Kind>([
 ]);
 
 /**
- * One part of the new Codex is there already, and the rest is the old page. Links of the site to what is no longer in it lead to where it
- * is today; those from outside are answered by the server, which knows more old keys.
+ * Two parts of the new Codex are there already, beside the old page, which keeps all its addresses. Links of the site to what is no
+ * longer in it lead to where it is today; those from outside are answered by the server, which knows more old keys.
  */
 function Codex() {
   const params = new URLSearchParams(useLocation().search);
-  if (params.get("view") === "winning") return page(<WinningPage />, "codex", { part: "winning", writesItsHead: true });
+  const view = params.get("view");
+  if (view === "winning") return page(<WinningPage />, "codex", { part: "winning", writesItsHead: true });
+  if (view === "entry" && params.get("entry")) return page(<EntryPage />, "codex", { part: "entry", writesItsHead: true });
   const category = params.get("category")?.toLowerCase() ?? "";
   const list = listsOfToday.get(category);
   if (!list) return page(<CodexPage />, "codex");

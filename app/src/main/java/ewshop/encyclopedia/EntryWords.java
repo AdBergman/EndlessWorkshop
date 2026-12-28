@@ -10,6 +10,7 @@ import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Brought;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Origin;
+import ewshop.core.codex.Entry.Same;
 import ewshop.core.codex.Relation.Lasts;
 import ewshop.core.codex.Relation.Reach;
 import ewshop.core.codex.Relation.When;
@@ -61,8 +62,18 @@ final class EntryWords {
         return status.good() ? "Status" : "Negative status";
     }
 
+    /** Of two that are called the same, the link says what it is: "Status on a Unit, in battle". */
+    static String kindOf(Same other) {
+        return other.on().map(on -> onWhat(on, other.inBattle()).map(where -> "Status " + where).orElse("Reason of public opinion"))
+                .orElseGet(() -> KindNames.of(other.ref().kind()).one());
+    }
+
     private static Optional<String> onWhat(Status status) {
-        return Optional.ofNullable(switch (status.on()) {
+        return onWhat(status.on(), status.inBattle());
+    }
+
+    private static Optional<String> onWhat(On on, boolean inBattle) {
+        return Optional.ofNullable(switch (on) {
             case ARMY -> "on an Army";
             case EMPIRE -> "on an Empire";
             case HAVEN -> "on a Haven";
@@ -72,7 +83,7 @@ final class EntryWords {
             case PUBLIC_OPINION -> null;
             case SETTLEMENT -> "on a City or Camp";
             case TERRITORY -> "on a Territory";
-            case UNIT -> status.inBattle() ? "on a Unit, in battle" : "on a Unit, on the map";
+            case UNIT -> inBattle ? "on a Unit, in battle" : "on a Unit, on the map";
         });
     }
 
@@ -206,6 +217,11 @@ final class EntryWords {
     static String origin(Origin origin, String gives) {
         return origin == Origin.NOTHING ? "Nothing in the game's files " + gives + " it. Either the game sets it itself, or it is not used."
                 : "Not known. Something in the game's files names it, and they do not say how a player comes by it.";
+    }
+
+    /** The same in short, for one of several. */
+    static String whyNobodyHasIt(Origin origin) {
+        return origin == Origin.NOTHING ? "Nothing in the game's files gives it." : "Who has it: Not known.";
     }
 
     static String turns(int turns) {

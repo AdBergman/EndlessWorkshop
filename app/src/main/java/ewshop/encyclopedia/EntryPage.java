@@ -181,8 +181,9 @@ class EntryPage {
     }
 
     private Html whoHas(Cause cause) {
-        return cause.who().map(who -> names.byKind(Named.all(who), cause.by().name(), Names.MOST))
-                .orElseGet(() -> Html.styled("p", "muted", Html.text("Who has it: Not known")));
+        return cause.who().map(who -> names.byKind(Named.all(who), cause.by().name(), Names.MOST)).orElseGet(() ->
+                cause.ruleOfBattle() ? Html.tag("p", Html.text("A rule of battle: every Unit has it."))
+                        : cause.origin().map(why -> Html.styled("p", "muted", Html.text(EntryWords.whyNobodyHasIt(why)))).orElse(Html.NOTHING));
     }
 
     private static Html row(Html name, String how, Html about) {
@@ -235,8 +236,8 @@ class EntryPage {
     }
 
     private Html theSameName(Entry entry) {
-        // An ability is often called like the skill that has it, and that one stands above already.
-        Set<Ref> said = Stream.of(whoHas(entry), entry.neededBy().stream().flatMap(List::stream),
+        // An ability is often called like the skill that has it or the status that it brings, and that one stands above already.
+        Set<Ref> said = Stream.of(whoHas(entry), entry.neededBy().stream().flatMap(List::stream), causes(entry.broughtBy()).map(Cause::by),
                 entry.brings().stream().flatMap(List::stream).map(Brought::ref)).flatMap(refs -> refs).collect(toSet());
         List<Html> others = entry.sameName().orElse(List.of()).stream().filter(other -> !said.contains(other.ref()) && !isTwin(entry, other))
                 .map(this::sameName).toList();
@@ -245,13 +246,24 @@ class EntryPage {
 
     /** The file has many actions twice, word for word. A second one that looks the same tells a reader nothing. */
     private static boolean isTwin(Entry entry, Same other) {
-        return ACTIONS.contains(entry.ref().kind()) && ACTIONS.contains(other.ref().kind())
-                && EffectLine.words(entry.text().orElse(List.of())).equals(EffectLine.words(other.says().orElse(List.of())));
+        return other.saysNothingElse() && ACTIONS.contains(entry.ref().kind()) && ACTIONS.contains(other.ref().kind());
     }
 
     private Html sameName(Same other) {
-        Html says = other.says().map(words::text).orElseGet(() -> Html.styled("span", "muted", Html.text("The game says nothing about it.")));
-        return row(Html.link(addresses.of(other.ref()), KindNames.of(other.ref().kind()).one()), other.faction().map(Ref::name).orElse(""), says);
+        return row(Html.link(addresses.of(other.ref()), EntryWords.kindOf(other)), other.faction().map(Ref::name).orElse(""),
+                other.says().map(lines -> words.effects(lines, List.of())).orElseGet(() -> whatIsDifferent(other)));
+    }
+
+    private Html whatIsDifferent(Same other) {
+        String words = other.saysNothingElse() ? "The game says the same about it." : "The game says nothing about it.";
+        return Html.all(Html.styled("p", "muted", Html.text(words)),
+                other.whoHas().map(who -> names("Who has it", who)).orElse(Html.NOTHING),
+                other.broughtBy().map(causes -> names(EntryWords.whatBringsIt(other.ref().kind()), causes)).orElse(Html.NOTHING),
+                other.origin().map(why -> Html.tag("p", Html.text(EntryWords.whyNobodyHasIt(why)))).orElse(Html.NOTHING));
+    }
+
+    private Html names(String title, List<Ref> refs) {
+        return Html.tag("p", Html.styled("span", "muted", Html.text(title + ": ")), names.inOneLine(refs));
     }
 
     private static Stream<Cause> causes(Optional<List<Cause>> causes) {

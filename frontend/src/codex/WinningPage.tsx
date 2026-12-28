@@ -1,7 +1,9 @@
 import { Navigate } from "react-router-dom";
+import { entryAddress } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { PlaceLink } from "@/app/PlaceLink";
 import { useAddress } from "@/app/useAddress";
+import { PlaceName } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
@@ -29,7 +31,9 @@ export default function WinningPage() {
       />
       <Banner subject="Codex" title="Winning" art={art} smallArt={smallArt} />
       <Answer of="ways to win">
-        <EveryWay />
+        <PlaceName value="Winning">
+          <EveryWay />
+        </PlaceName>
       </Answer>
     </main>
   );
@@ -45,7 +49,7 @@ function EveryWay() {
   const conditions = [...paths.flatMap((path) => path.conditions.map(({ ref }) => ref.key)), ...otherWays.map(({ key }) => key)];
   const asked = /^#condition-(.+)/.exec(place)?.[1];
   // The game has more conditions than the standard one uses. Those have an entry, which says so.
-  if (asked && !conditions.includes(asked)) return <Navigate to={`/codex?entry=${asked}`} replace />;
+  if (asked && !conditions.includes(asked)) return <Navigate to={entryAddress({ key: decodeURIComponent(asked) })} replace />;
 
   const parts = [
     { id: "paths", name: `${capital(inWords(paths.length))} paths` },

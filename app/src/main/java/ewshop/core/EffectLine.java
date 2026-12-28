@@ -57,6 +57,11 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         this(text, under, really, false, Optional.empty());
     }
 
+    /** Without the heading that it stands under. */
+    public EffectLine onItsOwn() {
+        return new EffectLine(text, false, really, notInTooltip, change);
+    }
+
     /** For lines that were cut off: a heading says nothing without what stood under it. */
     public static List<EffectLine> withoutHeadingAtTheEnd(List<EffectLine> lines) {
         int count = lines.size();

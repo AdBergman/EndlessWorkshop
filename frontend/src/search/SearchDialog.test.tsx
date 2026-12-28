@@ -72,8 +72,8 @@ describe("the search over all sections", () => {
     await answer("immobile", immobile("A", { on: "army" }), immobile("B", { on: "unit", inBattle: true }));
 
     const [onTheMap, inBattle] = screen.getAllByRole("option");
-    expect(onTheMap).toHaveTextContent("ImmobileStatus of an army");
-    expect(inBattle).toHaveTextContent("ImmobileStatus in battle");
+    expect(onTheMap).toHaveTextContent("ImmobileStatus on an Army");
+    expect(inBattle).toHaveTextContent("ImmobileStatus on a Unit, in battle");
   });
 
   it("shows what was found with its kind, its faction and the words that match", async () => {

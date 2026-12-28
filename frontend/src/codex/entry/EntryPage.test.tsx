@@ -1,0 +1,216 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { AppRoutes } from "@/app/App";
+import { effects } from "@/game/answers/effects";
+import { thingStatus } from "@/game/answers/thingStatus";
+import { thingTerm } from "@/game/answers/thingTerm";
+import { thingTrait } from "@/game/answers/thingTrait";
+import { words } from "@/game/answers/words";
+import type { ThingAnswer } from "@/game/codexTypes";
+import { forgetAll } from "@/game/load";
+import type { Ref } from "@/game/types";
+import { effectIcon } from "../effectIcon";
+import icons from "../effectIcons.json";
+
+vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> }));
+
+const flash: ThingAnswer = {
+  ref: { kind: "ability", key: "Ability_Flash", name: "Sudden Flash" },
+  text: [{ text: "Everybody blinks." }],
+  brings: [{ ref: thingStatus.ref, reaches: ["target"], lasts: "round" }],
+};
+
+/** What the server has. A test can add to it, and take away. */
+const answers = new Map<string, unknown>();
+
+beforeEach(() => {
+  forgetAll();
+  localStorage.clear();
+  answers.clear();
+  for (const thing of [thingStatus, thingTerm, thingTrait, flash]) has(thing);
+  answers.set("/api/game/effects", effects);
+  answers.set("/api/game/words", words);
+  vi.stubGlobal("fetch", async (address: string) => {
+    const answer = answers.get(address);
+    return answer ? Response.json(answer) : new Response(null, { status: address.includes("/things/") ? 404 : 500 });
+  });
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+const has = (thing: ThingAnswer) => answers.set(`/api/game/things/${thing.ref.key}`, thing);
+const entryOf = ({ key }: Pick<Ref, "key">) => `/codex?view=entry&entry=${key}`;
+
+async function openAt(...addresses: string[]) {
+  const router = createMemoryRouter([{ path: "*", element: <AppRoutes /> }], { initialEntries: addresses });
+  await act(async () =>
+    render(
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>,
+    ),
+  );
+  await screen.findByRole("main");
+  await act(async () => undefined);
+  return () => router.state.location.pathname + router.state.location.search;
+}
+
+/** What stands under a heading, up to the end of its part. */
+const under = (name: RegExp) => screen.getByRole("heading", { name }).parentElement!;
+
+describe("an entry of the Codex", () => {
+  it("stands beside the old Codex, which keeps its addresses", async () => {
+    await openAt(`/codex?entry=${thingStatus.ref.key}`);
+    expect(screen.getByText("The old Codex")).toBeInTheDocument();
+  });
+
+  it("says of a status what it does, how it ends, and what brings it to whom", async () => {
+    await openAt(entryOf(thingStatus.ref));
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Dazzled");
+    expect(screen.getByText("Negative status · on a Unit, in battle")).toBeInTheDocument();
+    expect(screen.getByText(/It ends with the Battle Round/)).toHaveTextContent(
+      "It ends with the Battle Round. It also ends at the end of the round, if it is not dark. Shaded makes immune.",
+    );
+    await waitFor(() => expect(document.title).toBe("Dazzled | EL2 Codex Encyclopedia | Endless Workshop"));
+    expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashon the target and adjacent enemies, for the Battle RoundUnitsSpark");
+    expect(under(/^What spreads it/)).toHaveTextContent("Only from a Unit that has it already.");
+    expect(under(/^What takes it away/)).toHaveTextContent("Hand Mirrorfrom itself and adjacent friends");
+    expect(under(/^Together with others/)).toHaveTextContent("No effect while the Unit hasDazzled, badly");
+  });
+
+  it("names what brings a status for longer than the rest, and says why nobody has that", async () => {
+    const [cause] = thingStatus.broughtBy!;
+    const slap: Ref = { kind: "ability", key: "Ability_Slap", name: "Slap" };
+    const [bite, dark] = ["Bite", "Dark"].map((name): Ref => ({ kind: "ability", key: name, name }));
+    has({
+      ...thingStatus,
+      broughtBy: [
+        cause,
+        { by: slap, lasts: "battle", reaches: ["target"], origin: "notKnown" },
+        { by: bite, lasts: "round", origin: "nothing" },
+        { by: dark, lasts: "round", ruleOfBattle: true },
+      ],
+    });
+    await openAt(entryOf(thingStatus.ref));
+    expect(await screen.findByText(/It ends with the Battle Round/)).toHaveTextContent("(Slap: with the Battle)");
+    const rows = within(under(/^What brings it/)).getAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringMatching(/^Sudden Flash/),
+      "Slapon the target, until the Battle endsWho has it: Not known.",
+      "Bitefor the Battle RoundNothing in the game's files gives it.",
+      "Darkfor the Battle RoundA rule of battle: every Unit has it.",
+    ]);
+  });
+
+  it("says what is different about others of the same name", async () => {
+    const other = (key: string, kind: Ref["kind"] = "ability"): Ref => ({ kind, key, name: flash.ref.name });
+    has({
+      ...flash,
+      whoHas: [other("D", "heroSkill")],
+      sameName: [
+        { ref: other("D", "heroSkill"), saysNothingElse: true },
+        { ref: other("A"), says: [{ text: [{ text: "Nobody blinks." }] }] },
+        { ref: other("B"), saysNothingElse: true, whoHas: [{ kind: "hero", key: "Hero_Ember", name: "Ember" }] },
+        { ref: other("C", "status"), on: "unit", inBattle: true, origin: "nothing" },
+      ],
+    });
+    await openAt(entryOf(flash.ref));
+    await screen.findByRole("heading", { name: /^The same name/ });
+    expect(under(/^The same name/)).toHaveTextContent(
+      "AbilityNobody blinks." +
+        "AbilityThe game says the same about it.Who has it: Ember" +
+        "Status on a Unit, in battleThe game says nothing about it.Nothing in the game's files gives it.",
+    );
+  });
+
+  it("says why nothing stands there that brings it", async () => {
+    has({ ref: thingStatus.ref, status: { on: "empire", good: true, turns: 3 }, origin: "nothing" });
+    await openAt(entryOf(thingStatus.ref));
+    expect(await screen.findByText("Status · on an Empire · 3 turns")).toBeInTheDocument();
+    expect(screen.getByText("The game says nothing about it.")).toBeInTheDocument();
+    expect(under(/^What brings it/)).toHaveTextContent("Nothing in the game's files gives it.");
+  });
+
+  it("says a name once, says how many have it, and brings the rest with a press", async () => {
+    const units = Array.from({ length: 10 }, (_, index): Ref => ({ kind: "unit", key: `Unit_${index}`, name: `Moth ${index % 9}` }));
+    has({ ...flash, whoHas: units });
+    await openAt(entryOf(flash.ref));
+    const who = await screen.findByRole("heading", { name: "Who has it 10" });
+    expect(who.parentElement).toHaveTextContent("Moth 0 (2), Moth 1, Moth 2, Moth 3, Moth 4, Moth 5 and 3 more");
+    await userEvent.click(screen.getByRole("button", { name: "3 more" }));
+    expect(who.parentElement).toHaveTextContent("Moth 7, Moth 8 and fewer");
+    expect(screen.getByRole("button", { name: "fewer" })).toHaveFocus();
+  });
+
+  it("names who has a trait, and what brings a status for longer than it says itself", async () => {
+    const reed: Ref = { kind: "minorFaction", key: "Minor_Reed", name: "Reed Folk" };
+    has({
+      ref: thingStatus.ref,
+      status: { on: "settlement", good: true, turns: 10 },
+      broughtBy: [
+        { by: thingTrait.ref, who: [reed] },
+        { by: { kind: "quest", key: "Quest_Night", name: "Night Watch" }, forGood: true },
+      ],
+    });
+    await openAt(entryOf(thingStatus.ref));
+    await screen.findByRole("heading", { level: 1 });
+    expect(under(/^What brings it/)).toHaveTextContent(`${thingTrait.ref.name} (Reed Folk)`);
+    expect(under(/^What brings it/)).toHaveTextContent("Night Watch (until something takes it away)");
+  });
+
+  it("says which answer brings something", async () => {
+    const quest: Ref = { kind: "quest", key: "Quest_Night", name: "Night Watch" };
+    has({ ...thingTrait, broughtBy: [{ by: quest, answer: "Sleep" }, { by: quest, answer: "Wake" }] });
+    await openAt(entryOf(thingTrait.ref));
+    await screen.findByRole("heading", { level: 1 });
+    expect(under(/^What gives it/)).toHaveTextContent("QuestsNight Watch (“Sleep” or “Wake”)In quotes: the answer that brings it.");
+    expect(under(/^Only with this trait/)).toHaveTextContent("TreatiesLamp Loan");
+  });
+
+  it("leads from one entry to the next and back by name, also after a walk through the list", async () => {
+    const address = await openAt(entryOf(flash.ref));
+    await userEvent.click(await screen.findByRole("link", { name: "Dazzled" }));
+    expect(address()).toBe(entryOf(thingStatus.ref));
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveFocus();
+
+    has({ ref: { kind: "status", key: "Status_Shaded", name: "Shaded" }, status: { on: "unit", inBattle: true, good: true } });
+    const list = screen.getByRole("navigation", { name: "Statuses in battle" });
+    const here = within(list).getByRole("link", { current: "page" });
+    expect(here).toHaveTextContent("Dazzled");
+    here.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await waitFor(() => expect(address()).toBe(entryOf({ key: "Status_Shaded" })));
+    await userEvent.click(screen.getByRole("link", { name: "← Sudden Flash" }));
+    await waitFor(() => expect(address()).toBe(entryOf(flash.ref)));
+  });
+
+  it("opens what took the place of an old key, and what has a page of its own there", async () => {
+    answers.set("/api/game/things/Term_Old", { ref: { ...thingTerm.ref, key: "Term_Old" }, page: thingTerm.ref } satisfies ThingAnswer);
+    const address = await openAt(entryOf({ key: "Term_Old" }));
+    await waitFor(() => expect(address()).toBe(entryOf(thingTerm.ref)));
+    expect(under(/^Named in the text of/)).toHaveTextContent("UnitsBeaconTreatiesLamp Loan");
+  });
+
+  it("says that a key is not in the game, and that an answer did not come", async () => {
+    await openAt(entryOf({ key: "Nobody" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This is not in the game any more, or has another name.");
+  });
+
+  it("keeps the list when an entry does not come, and tries again", async () => {
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 500 }));
+    await openAt(entryOf(thingTerm.ref));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This could not be loaded.");
+    vi.stubGlobal("fetch", async (address: string) => Response.json(answers.get(address)));
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Copper");
+  });
+});
+
+it("every icon of an ability or a status has its file", () => {
+  const files = Object.keys(import.meta.glob("/public/svg/**/*.svg"));
+  expect(files.length).toBeGreaterThan(0);
+  const missing = Object.keys(icons).filter((key) => !files.includes(`/public${effectIcon(key)}`));
+  expect(missing).toEqual([]);
+});
