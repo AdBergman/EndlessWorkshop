@@ -132,6 +132,11 @@ export interface Preview {
   text?: Text;
   /** At most six. */
   effects: EffectLine[];
+  /**
+   * Lines of its tooltip that never happen by the rules of the game. They are not among the effects. Print them apart: "By the game's rules this
+   * never happens". Absent: there are none.
+   */
+  never?: EffectLine[];
 }
 
 /** GET /api/game/search?q=: at most twenty things, the best first. */
@@ -236,6 +241,11 @@ export interface Source {
 export interface Ability {
   ref: Ref;
   effects: EffectLine[];
+  /**
+   * Lines of its tooltip that never happen by the rules of the game. They are not among the effects. Print them apart: "By the game's rules this
+   * never happens". Absent: there are none.
+   */
+  never?: EffectLine[];
   /** Comes with the class of a unit, and says what the class says already, sometimes in other words. */
   ofClass?: true;
   /** Absent: it always works. */

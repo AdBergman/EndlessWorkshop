@@ -34,7 +34,8 @@ export function HeroFilters({ answer, factions, result, own }: HeroFiltersProps)
     { name: "way", label: "Way to get them", all: "Any way to get them", options: ways.map((way) => ({ value: way, name: wayOf({ way }) })) },
   ];
   const chosen = filters.map(({ name, options }) => ({ name, words: options.find((option) => option.value === value(name))?.name }));
-  const shared = result?.found.flatMap(partsOf).find(({ key }) => key === value("with"))?.name;
+  // Of all heroes: the filter is on, also when the search finds nobody who has it.
+  const shared = answer.heroes.flatMap(partsOf).find(({ key }) => key === value("with"))?.name;
   return (
     <>
       <FilterLine

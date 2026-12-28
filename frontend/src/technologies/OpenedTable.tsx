@@ -187,10 +187,10 @@ function Units({ plan, known, ...rest }: UnitsProps & { known?: UnitsAnswer }) {
 /** Without those that only repeat the class. What each does shows on pointing at it. */
 function Abilities({ unit, known }: { unit: Unit; known?: UnitsAnswer }) {
   const own = unit.abilities.flatMap(({ key }) => known?.abilities.find(({ ref, ofClass }) => ref.key === key && !ofClass) ?? []);
-  return own.map(({ ref, effects }, index) => (
+  return own.map(({ ref, effects, never }, index) => (
     <span key={ref.key}>
       {index > 0 && " · "}
-      <AbilityName ability={ref} effects={effects} />
+      <AbilityName ability={ref} effects={effects} never={never} />
     </span>
   ));
 }

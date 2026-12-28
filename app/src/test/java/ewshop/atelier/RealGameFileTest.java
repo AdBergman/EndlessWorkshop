@@ -182,7 +182,7 @@ class RealGameFileTest {
 
         assertThat(all.heroes()).hasSameSizeAs(listed(Kind.HERO)).noneMatch(hero -> hero.sources().isEmpty() || hero.trees().isEmpty());
         assertThat(all.attributes()).hasSize(4);
-        assertThat(all.skills()).noneMatch(skill -> skill.effects().isEmpty());
+        assertThat(all.skills()).noneMatch(skill -> skill.effects().isEmpty() && skill.never().isEmpty());
         assertThat(all.hirePrices()).isNotNull();
         assertThat(Stream.concat(all.councilorEffects().stream().map(CouncilorEffect::seat),
                 all.skills().stream().flatMap(skill -> skill.active().stream()).map(Active::use))).noneMatch(this::isRaw);

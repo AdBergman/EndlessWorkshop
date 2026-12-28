@@ -115,14 +115,15 @@ class QuestsControllerTest {
         assertThat(json("/Story_Reed_3")).doesNotContain("\"meets\"");
     }
 
-    /** Whoever sits in the dark sees the morning. After the other answer nothing comes. */
+    /** Whoever sits in the dark sees the morning. After the other answer nothing comes, and it stands first, as in the quest. */
     @Test
     void aRoadCanBeTheEndOfTheStory() throws IOException {
         String lantern = "/stories/Faction_Lantern";
         assertThat(this.<String>all(lantern, "$.steps[*].quest.name")).containsExactly("A Long Evening", "A Longer One");
-        assertThat(this.<String>all(lantern, "$.steps[1].roads[*].after[*]")).containsExactly("Sit in the dark", "Feed them");
-        assertThat(this.<String>all(lantern, "$.steps[1].roads[0].steps[*].quest.name")).containsExactly("Morning at Last");
-        assertThat(this.<Object>all(lantern, "$.steps[1].roads[1].steps[*]")).isEmpty();
+        assertThat(this.<String>all(lantern, "$.steps[1].answers[*].word")).containsExactly("Feed them", "Sit in the dark");
+        assertThat(this.<String>all(lantern, "$.steps[1].roads[*].after[*]")).containsExactly("Feed them", "Sit in the dark");
+        assertThat(this.<Object>all(lantern, "$.steps[1].roads[0].steps[*]")).isEmpty();
+        assertThat(this.<String>all(lantern, "$.steps[1].roads[1].steps[*].quest.name")).containsExactly("Morning at Last");
         assertThat(this.<String>all("/Story_Lantern_3", "$.place.after[*]")).containsExactly("Sit in the dark");
         assertThat(json("/Story_Lantern_2")).doesNotContain("\"meets\"");
     }

@@ -36,7 +36,7 @@ final class ThingReader {
 
     private Thing thing(Catalogue.Entry entry) {
         return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), textOf(entry),
-                effects.of(entry.path(), entry.ref().kind()));
+                effects.of(entry.path(), entry.ref().kind()), effects.never(entry.path()));
     }
 
     /** What a deed or a victory asks for has a hole in the game's text, and the export has filled it. */

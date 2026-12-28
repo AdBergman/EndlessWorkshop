@@ -1,10 +1,12 @@
-import { RightLine } from "./GameText";
+import { neverHappens, RightLine } from "./GameText";
 import { helpOf } from "./helpsWith";
 import type { EffectLine, YieldKind } from "./types";
 import styles from "./LinesInRow.module.css";
 
 interface LinesInRowProps {
   effects: EffectLine[];
+  /** What its tooltip says and no battle ever does. */
+  never?: EffectLine[];
   /** What the player is short of. */
   helps?: YieldKind;
   /** The line in the words of the table. */
@@ -19,7 +21,7 @@ function lookOf(line: EffectLine, helps: YieldKind | undefined): string | undefi
 }
 
 /** What a thing does, line after line in the cell of a table. The right amount stands there without the wrong one. */
-export function LinesInRow({ effects, helps, asWritten = (line) => line }: LinesInRowProps) {
+export function LinesInRow({ effects, never, helps, asWritten = (line) => line }: LinesInRowProps) {
   return (
     <span className={styles.lines}>
       {effects.map((line, index) => (
@@ -31,6 +33,12 @@ export function LinesInRow({ effects, helps, asWritten = (line) => line }: Lines
           </span>
         </span>
       ))}
+      {never && (
+        <span className="muted">
+          {effects.length > 0 && " · "}
+          {neverHappens}: <LinesInRow effects={never} />
+        </span>
+      )}
     </span>
   );
 }
