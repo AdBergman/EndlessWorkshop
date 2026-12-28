@@ -112,6 +112,18 @@ class SearchTest {
         assertThat(!Search.WITHOUT_A_PAGE.contains(kind)).as("addresses.ts and Search.WITHOUT_A_PAGE disagree about " + kind).isEqualTo(hasAddress);
     }
 
+    /** A higher level has no page of its own. */
+    @Test
+    void aHigherLevelLeadsToItsDistrictAndStandsThereOnce() {
+        add(Kind.DISTRICT, "Lantern Works");
+        Ref works = things.getFirst().ref();
+        things.add(new Thing(new Ref(Kind.DISTRICT, "Works_2", "Grand Lantern Works"), true, Optional.of(works), Optional.empty(), Optional.empty(), List.of()));
+
+        assertThat(new Search(Things.of(things), units).find("grand lantern")).extracting(Search.Hit::ref)
+                .containsExactly(new Ref(Kind.DISTRICT, works.key(), "Grand Lantern Works"));
+        assertThat(namesFor("lantern works")).containsExactly("Lantern Works");
+    }
+
     @Test
     void aUnitIsFoundByItsClass() {
         add(Kind.UNIT, "Spark", LANTERNS);
@@ -170,7 +182,7 @@ class SearchTest {
 
     @Test
     void aLineIsReadTogetherWithTheHeadingOverIt() {
-        things.add(new Thing(new Ref(Kind.ABILITY, "Glow", "Glow"), true, Optional.empty(), Optional.empty(), List.of(
+        things.add(new Thing(new Ref(Kind.ABILITY, "Glow", "Glow"), true, Optional.empty(), Optional.empty(), Optional.empty(), List.of(
                 line("When it burns:", false), line("Adds 3 Flames", true), line("+2 Copper", false))));
 
         assertThat(found("burns flames")).containsExactly("Glow: When it burns: Adds 3 Flames");
@@ -180,15 +192,15 @@ class SearchTest {
     @Test
     void aHeadingAloneIsNoLine() {
         List<EffectLine> effects = List.of(line("When it burns: ", false));
-        things.add(new Thing(new Ref(Kind.STATUS, "Glow", "Glow"), true, Optional.empty(), Optional.of(text("While it lasts:\nIt is warm.")), effects));
-        things.add(new Thing(new Ref(Kind.STATUS, "Glimmer", "Glimmer"), true, Optional.empty(), Optional.empty(), effects));
+        things.add(new Thing(new Ref(Kind.STATUS, "Glow", "Glow"), true, Optional.empty(), Optional.empty(), Optional.of(text("While it lasts:\nIt is warm.")), effects));
+        things.add(new Thing(new Ref(Kind.STATUS, "Glimmer", "Glimmer"), true, Optional.empty(), Optional.empty(), Optional.empty(), effects));
 
         assertThat(found("gl")).containsExactly("Glow: It is warm.", "Glimmer: ");
     }
 
     @Test
     void whatIsNotListedIsNotFound() {
-        things.add(new Thing(new Ref(Kind.UNIT, "Secret", "Secret"), false, Optional.empty(), Optional.of(text("Nobody knows.")), List.of()));
+        things.add(new Thing(new Ref(Kind.UNIT, "Secret", "Secret"), false, Optional.empty(), Optional.empty(), Optional.of(text("Nobody knows.")), List.of()));
 
         assertThat(namesFor("secret")).isEmpty();
         assertThat(namesFor("knows")).isEmpty();
@@ -235,7 +247,7 @@ class SearchTest {
 
     private void add(Kind kind, String name, Optional<Ref> faction, String... lines) {
         List<EffectLine> effects = List.of(lines).stream().map(line -> line(line, false)).toList();
-        things.add(new Thing(new Ref(kind, "Key_" + things.size(), name), true, faction, Optional.empty(), effects));
+        things.add(new Thing(new Ref(kind, "Key_" + things.size(), name), true, Optional.empty(), faction, Optional.empty(), effects));
     }
 
     private static List<Piece> text(String words) {
