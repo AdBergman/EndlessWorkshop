@@ -1,0 +1,185 @@
+package ewshop.encyclopedia;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ewshop.atelier.GameFile;
+import ewshop.core.EffectLine;
+import ewshop.core.EffectLine.Amount;
+import ewshop.core.GameData;
+import ewshop.core.Kind;
+import ewshop.core.Piece;
+import ewshop.core.Ref;
+import ewshop.core.codex.Codex;
+import ewshop.core.codex.Entry;
+import ewshop.core.codex.Status;
+import ewshop.testing.TestGameFile;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/** What stands on the page of one thing, and what a search shows of it. */
+class EntryPageTest {
+    private static final Pattern TAGS = Pattern.compile("<[^>]*>");
+
+    private final GameData game = GameFile.read(TestGameFile.create());
+    private final Codex codex = Codex.of(game);
+    private final EntryPage pages = new EntryPage(new Addresses(game, AddressesTest.oldAddresses()), 321);
+
+    private String page(String key) {
+        return pages.of(entry(key)).code();
+    }
+
+    private Entry entry(String key) {
+        return codex.find(key).orElseThrow();
+    }
+
+    /** Without its tags. */
+    private String words(String key) {
+        return TAGS.matcher(page(key)).replaceAll(" ").replaceAll("\\s+", " ").strip();
+    }
+
+    /** Nothing is known about it but its name. */
+    private Entry.EntryBuilder rope() {
+        return entry("Rule_Fog").toBuilder().ref(new Ref(Kind.TECHNOLOGY, "Tech_Rope", "Rope & <Knot>")).ruleOfBattle(false);
+    }
+
+    private static List<Piece> text(String words) {
+        return List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false));
+    }
+
+    @Test
+    void theAnswerStandsFirstThenTheWayInThenTheOthers() {
+        assertThat(words("Status_Dazzled")).startsWith("Negative status · on a Unit, in battle Dazzled While dazzled: −2 Range"
+                        + " It ends with the Battle Round. It also ends at the end of the round, if it is not dark. Shaded makes immune."
+                        + " Open in the Codex Search every word, ability and status")
+                .containsSubsequence("What brings it Sudden Flash on the target and adjacent enemies, for the Battle Round Units Spark",
+                        "What spreads it Only from a Unit that has it already. Sudden Flash on the target&#39;s friends beside it",
+                        "What takes it away Hand Mirror from itself and adjacent friends Units Drifter",
+                        "Together with others No effect while the Unit has Dazzled, badly");
+        assertThat(page("Status_Dazzled")).startsWith("<header><p class=\"kicker\"><a href=\"/encyclopedia/bonuses\">Negative status · on a Unit, in battle</a></p>"
+                + "<h1>Dazzled</h1></header><div class=\"says\">").contains("<a href=\"/encyclopedia/units/spark/unit-spark\">Spark</a>");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Unit_Beacon         | /units?open=Unit_Beacon         | Open in Units     | Compare it with all 321 units",
+            "Hero_Ember          | /heroes?open=Hero_Ember         | Open in Heroes    | Compare all heroes, skills and equipment",
+            "Ability_Swing       | /heroes?open=Skill_Swing        | Open in Heroes    | Compare all heroes, skills and equipment",
+            "District_Post       | /cities?open=District_Post      | Open in Cities    | See what else helps your City",
+            "GameDust            | /codex?entry=GameDust           | Open in the Codex | Search every word, ability and status",
+            "Notable_Elder_Marsh | /factions/Minor_Marsh#gets      | Open in Factions  | See what else comes with this minor faction"})
+    void theButtonOpensItWhereTheSiteHasIt(String key, String address, String button, String reason) {
+        assertThat(page(key)).contains("<p class=\"way-in\"><a class=\"button\" href=\"" + address + "\">" + button + "</a><small>" + reason + "</small></p>");
+    }
+
+    @Test
+    void whatTheGameDoesNotSayIsSaidToBeUnknown() {
+        assertThat(words("Status_Forgotten")).contains("How long it stays: Not known.",
+                "What brings it Nothing in the game&#39;s files gives it. Either the game sets it itself, or it is not used.");
+        assertThat(words("Ability_Lost")).contains("The game says nothing about it.",
+                "Who has it Not known. Something in the game&#39;s files names it, and they do not say how a player comes by it.");
+        assertThat(pages.of(entry("Status_Night_Shift").toBuilder().broughtBy(Optional.empty()).build()).code())
+                .contains("<h2>What brings it</h2><p>The game brings it by a rule of its own.</p>");
+    }
+
+    @Test
+    void aCauseSaysWhatHasToBeSoAndWhoHasIt() {
+        Entry status = entry("Status_Night_Shift").toBuilder().broughtBy(Optional.of(List.of(
+                cause(new Ref(Kind.QUEST, "Quest_Rope", "Pull"), Optional.of("Together"), 2, false, List.of()),
+                cause(new Ref(Kind.TRAIT, "Trait_Rope", "Holders"), Optional.empty(), 5, true, List.of(new Ref(Kind.UNIT, "Unit_Spark", "Spark")))))).build();
+
+        assertThat(TAGS.matcher(pages.of(status).code()).replaceAll("")).contains("Pull (“Together”, 2 turns)",
+                "Holders (Spark, until something takes it away)", "In quotes: the answer that brings it.");
+    }
+
+    private static Entry.Cause cause(Ref by, Optional<String> answer, int turns, boolean forGood, List<Ref> who) {
+        return new Entry.Cause(by, answer, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(turns), forGood, false,
+                Optional.of(who).filter(all -> !all.isEmpty()), Optional.empty(), false);
+    }
+
+    @Test
+    void anotherOfTheSameNameSaysWhatIsDifferentAboutIt() {
+        var army = Entry.Same.builder().ref(new Ref(Kind.STATUS, "Status_Night_Shift", "Night Shift")).on(Optional.of(Status.On.UNIT)).inBattle(true)
+                .faction(Optional.empty()).says(Optional.empty()).saysNothingElse(true).broughtBy(Optional.empty()).origin(Optional.empty())
+                .whoHas(Optional.of(List.of(new Ref(Kind.UNIT, "Unit_Spark", "Spark")))).build();
+        String page = pages.of(entry("Status_Dazzled").toBuilder().sameName(Optional.of(List.of(army))).build()).code();
+
+        assertThat(TAGS.matcher(page).replaceAll("")).contains("The same nameStatus on a Unit, in battleThe game says the same about it.Who has it: Spark");
+    }
+
+    @Test
+    void aPartWithoutAnythingInItIsNotThere() {
+        assertThat(page("Unit_Beacon")).doesNotContain("says", "<section>").contains("</header><p class=\"way-in\">", "<p class=\"lore\">Costs more ");
+    }
+
+    @Test
+    void whatTheGameSaysIsNeverATag() {
+        Entry entry = rope().text(Optional.of(text("Ties <b>two</b> & more"))).build();
+
+        assertThat(pages.of(entry).code()).contains("<h1>Rope &amp; &lt;Knot&gt;</h1>", "Ties &lt;b&gt;two&lt;/b&gt; &amp; more").doesNotContain("<b>", "<Knot>");
+    }
+
+    @Test
+    void aWrongAmountIsCorrectedAndAnOpenOneCompleted() {
+        var wrong = new EffectLine(text("+1 Hold"), false, Optional.of(new Amount(Optional.of("Hold"), "3 per Wit")));
+        var open = new EffectLine(text("When pulling:"), false, Optional.of(new Amount(Optional.empty(), "2 per Wit", true)));
+
+        assertThat(pages.of(rope().effects(Optional.of(List.of(wrong, open))).build()).code())
+                .contains("<li>Hold: 3 per Wit<small class=\"note\">The game&#39;s tooltip says: +1 Hold</small></li>", "<li>When pulling: 2 per Wit</li>",
+                        "This amount comes from the game&#39;s own rules; not yet seen in play.");
+    }
+
+    @Test
+    void namesThatTheGameTellsApartOnlyByTheirIconsGetACommaBetweenThem() {
+        Stream<Piece> yields = Stream.of("\u00a0Bread ", "\u00a0Warm Soup ", "\u00a0Songs per Lamp")
+                .map(words -> new Piece(Optional.of(words), Optional.of("Icon"), Optional.empty(), false, false));
+        List<Piece> line = Stream.concat(text("+1").stream(), yields).toList();
+
+        assertThat(GameWords.plain(line)).isEqualTo("+1 Bread, Warm Soup, Songs per Lamp");
+    }
+
+    @Test
+    void thingsOfOneNameStandOnceAndALongListOpensWithAPress() {
+        var names = IntStream.rangeClosed(1, 9).mapToObj(i -> new Ref(Kind.UNIT, "Unit_" + i, "Moth " + Math.max(i, 2))).toList();
+
+        assertThat(pages.of(rope().ref(new Ref(Kind.ABILITY, "Ability_Rope", "Rope")).whoHas(Optional.of(names)).build()).code())
+                .contains("<h2>Who has it <small>9</small></h2>", ">Moth 2</a><span class=\"muted\"> (2)</span>, ",
+                        ">Moth 7</a> and <details><summary>2 more</summary> <a href=\"/encyclopedia/units/moth-8/unit-8\">Moth 8</a> and <a ");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Unit_Beacon    | Beacon · Lantern Guild Unit | Beacon in Endless Legend 2: Unit of the faction Lantern Guild.",
+            "Status_Dazzled | Dazzled · Status            | Negative Status: While dazzled: −2 Range. Brought by Sudden Flash.",
+            "Ability_Flash  | Sudden Flash · Ability      | Dazzles its target. Who has it: Spark.",
+            "Ability_Swing  | Lantern Swing · Hero Skill  | When swinging: Gives Flames to everybody near: 2 per Patience + 1 per Wit. Works once per Night.",
+            "GameDust       | Copper explained            | Swept up by every wick.",
+            "Status_Shaded  | Shaded · Status             | Shaded in Endless Legend 2: Status, on a Unit, in battle. Brought by Wide Hat."})
+    void aSearchShowsItsNameFirstAndWhatItDoes(String key, String title, String description) {
+        assertThat(SearchResult.of(entry(key))).isEqualTo(new SearchResult(title + " | Endless Legend 2", description));
+    }
+
+    @Test
+    void aLongDescriptionIsCutAtAWordAndALongTitleOfAStatusLosesItsKind() {
+        String words = "Everybody who holds the rope ".repeat(9);
+        Entry status = entry("Status_Dazzled").toBuilder().ref(new Ref(Kind.STATUS, "Status_Rope", "Holding on to the end of a rope in the wind"))
+                .effects(Optional.of(List.of(new EffectLine(text(words), false, Optional.empty())))).build();
+
+        assertThat(SearchResult.of(status).description()).hasSizeBetween(140, 155).matches("Negative Status: Everybody .*\\w…");
+        assertThat(SearchResult.of(status).title()).isEqualTo("Holding on to the end of a rope in the wind | Endless Legend 2");
+    }
+
+    @Test
+    void aPageIsThinWithAtMostOneLineAndNobodyElseOnIt() {
+        assertThat(ThinPages.isThin(entry("Rule_Fog"))).isTrue();
+        assertThat(ThinPages.isThin(rope().text(Optional.of(text("Holds."))).build())).isTrue();
+        assertThat(ThinPages.isThin(rope().text(Optional.of(text("Holds. Until it does not."))).build())).isFalse();
+        assertThat(ThinPages.isThin(entry("Status_Dazzled"))).isFalse();
+        assertThat(ThinPages.isThin(entry("GameDust"))).isFalse();
+    }
+}

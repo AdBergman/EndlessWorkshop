@@ -28,6 +28,7 @@ export default defineConfig(({ mode }) => {
                     quests: resolve(__dirname, 'quests.html'),
                     mods: resolve(__dirname, 'mods.html'),
                     info: resolve(__dirname, 'info.html'),
+                    encyclopedia: resolve(__dirname, 'encyclopedia.html'),
                 },
             },
         },
