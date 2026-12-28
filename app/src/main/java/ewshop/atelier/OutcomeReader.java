@@ -173,12 +173,16 @@ final class OutcomeReader {
      * army an enemy that is not the player's, also one that only appears in a village. A quest keeps its effects in a record of its own.
      */
     private static final String ATTACKERS = """
-            WITH sent AS MATERIALIZED (
-                SELECT DISTINCT record.path FROM records record, json_each(record.json, '$.serializationData.SerializationNodes') node
-                WHERE record.json LIKE '%NarrativeSpawner_SpawnArmy%' AND node.value ->> '$.Name' = 'AITarget' AND node.value ->> '$.Data' <> '')
-            SELECT path FROM sent
-            UNION
-            SELECT quest.from_path FROM edges quest JOIN sent ON quest.to_path = sent.path WHERE quest.proof = 'proven'
+            WITH sends AS (
+                SELECT path FROM derived_fields
+                WHERE field IN ('narrativeEvent', 'questFlow') AND instr(value, 'NarrativeSpawner_SpawnArmy')),
+            holds AS (
+                SELECT path, path AS record FROM sends
+                UNION
+                SELECT sends.path, link.to_path FROM sends JOIN edges link ON link.from_path = sends.path AND link.proof = 'proven')
+            SELECT DISTINCT holds.path FROM holds JOIN records record ON record.path = holds.record,
+                json_each(record.json, '$.serializationData.SerializationNodes') node
+            WHERE instr(record.json, 'NarrativeSpawner_SpawnArmy') AND node.value ->> '$.Name' = 'AITarget' AND node.value ->> '$.Data' <> ''
             """;
 
     private record Behind(String path, String target) {}

@@ -166,6 +166,7 @@ describe("What a plan gives", () => {
 
   it("is there for a shared plan too", async () => {
     await openAt("/tech?share=old&list=improvements");
+    await screen.findByRole("table"); // the view of a shared plan is loaded on its own
     expect(rows().map(([name]) => name)).toEqual(["Soup Kitchen"]);
     expect((await download()).lines).toHaveLength(2);
   });
