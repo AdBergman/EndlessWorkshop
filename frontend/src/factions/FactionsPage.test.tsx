@@ -266,9 +266,9 @@ describe("what a faction is", () => {
   it("says what a technology of its own opens where the trait has no words", async () => {
     const rope = reedFolk.traits.find(({ gives }) => gives.length > 0)!;
     rope.effects = [];
-    reedFolk.technologies = [{ ref: rope.gives[0], era: 1, opens: [ref("improvement", "Hammock")], gives: [], effects: [], requires: [], excludes: [], sources: [] }];
+    reedFolk.technologies = [{ ref: rope.gives[0], era: 1, opens: [ref("improvement", "Hammock")], opensToo: ["Swing"], gives: [], effects: [], requires: [], excludes: [], sources: [] }];
     await openAt("/factions/Faction_Reed");
-    expect(beside("Rope")).toBe("Opens Hammock");
+    expect(beside("Rope")).toBe("Opens Hammock, Swing");
   });
 
   it("has traits, with what the game hides, gets wrong or does not explain", async () => {
@@ -323,6 +323,7 @@ describe("what only one faction has", () => {
     era,
     lowestPrice: era && era * 100,
     opens: [],
+    opensToo: [],
     gives: [],
     effects: [],
     requires: [],
@@ -344,21 +345,21 @@ describe("what only one faction has", () => {
     within(page().getByRole("table", { name: "Research and buildings" })).getAllByRole("row").slice(1).map((row) => [...row.children].map(wordsOf));
 
   it("says what each of its people brings, and what enough of them bring", async () => {
-    const onSinging = { icon: "PopulationCategory_07", text: " Singers" };
     reedFolk.actions = [{ ref: ref("factionAction", "Hum"), text: [], costs: [], numbers: [] }];
     reedFolk.sharedBuildings = [building("Choir Loft")];
     reedFolk.populations = [
       {
         ref: ref("population", "Reeds"),
         eats: { amount: 4, of: ref("term", "Soup") },
-        effects: [line({ text: "+1 Song on " }, onSinging), line({ text: "+2 Soup" })],
+        effects: [line({ text: "+1 Song on Singers" }), line({ text: "+2 Soup from " }, { text: "a Hum", link: ref("factionAction", "Hum") })],
+        work: ["Singers"],
         collection: [
           { number: 1, at: "3", exceptions: [], opens: [ref("improvement", "Choir Loft")], effects: [] },
-          { number: 2, at: "1000", exceptions: [], opens: [], effects: [line({ text: "+9 Naps on " }, { icon: "PopulationCategory_08", text: " Dancers" })] },
+          { number: 2, at: "1000", exceptions: [], opens: [], effects: [line({ text: "+9 Naps on Dancers" })] },
         ],
         madeBy: [ref("factionAction", "Hum"), ref("district", "Reed Bed")],
       },
-      { ref: ref("population", "Mist"), explainedBy: { ...reedFolk.traits[0].ref }, eats: null, effects: [], collection: [], madeBy: [] },
+      { ref: ref("population", "Mist"), explainedBy: { ...reedFolk.traits[0].ref }, eats: null, effects: [], work: [], collection: [], madeBy: [] },
     ];
     reedFolk.traits[0].text = [{ text: "Comes and goes." }];
     await openAt("/factions/Faction_Reed");
@@ -366,12 +367,14 @@ describe("what only one faction has", () => {
     expect(part("Population")).toContain("The numbers count your whole empire. A bonus you have reached stays, even if you fall below the number later. “on Singers”: only while it works as one.");
     expect(part("Reeds")).toBe(
       "Reeds" +
-        "Each one+1 Song on Singers+2 SoupEats 4 Soup each turn" +
-        "With 3Opens Choir Loft (1,500 Sweat)+2 Naps · +1 Yawn" +
+        "Each one+1 Song on Singers+2 Soup from a HumEats 4 Soup each turn" +
+        "With 3Opens Choir Loft (1,500 Sweat)+2 Naps+1 Yawn" +
         "With 1,000+9 Naps on Dancers" +
         "Made byHum, Reed Bed",
     );
-    expect(page().getByRole("link", { name: "Hum" })).toHaveAttribute("href", "/factions/Faction_Reed#actions");
+    for (const name of ["Hum", "a Hum"]) {
+      expect(page().getByRole("link", { name })).toHaveAttribute("href", "/factions/Faction_Reed#actions");
+    }
     expect(page().getByRole("link", { name: "Reed Bed" })).toHaveAttribute("href", "/cities?open=Reed%20Bed");
     expect(part("Mist")).toBe("MistEach oneComes and goes.What it eats is not known");
     expect(contents().getByRole("link", { name: "Population 2" })).toBeInTheDocument();
@@ -447,12 +450,30 @@ describe("what only one faction has", () => {
     ]);
   });
 
+  it("says that others have another building of the same name", async () => {
+    const loft = building("Loft", { forOthers: { factions: 2, era: 1, same: false } });
+    reedFolk.technologies = [technology("Ladder", 1, { opens: [loft.ref] })];
+    reedFolk.buildings = [loft, { ...loft, ref: ref("improvement", "Attic") }];
+    await openAt("/factions/Faction_Reed");
+    expect(research()[0].at(-1)).toBe("Loft (1,500 Sweat)Most others have another form of it, in Era 1+2 Naps+1 Yawn");
+    expect(research()[1][1]).toBe("Attic1,500 SweatFrom the startMost others have another form of it, in Era 1");
+  });
+
+  it("leads to the Codex for an action that something opens, but not for one that only a sentence names", async () => {
+    const action = (name: string) => ({ text: name, link: ref("action", name) });
+    reedFolk.technologies = [technology("Talks", 1, { opens: [ref("action", "Bargain")], effects: [line({ text: "Unlocks " }, action("Insist"))] })];
+    await openAt("/factions/Faction_Reed");
+    expect(page().getByRole("link", { name: "Bargain" })).toHaveAttribute("href", "/codex?category=actions&entry=Bargain");
+    expect(page().getByText("Insist")).toBeInTheDocument();
+    expect(page().queryByRole("link", { name: "Insist" })).not.toBeInTheDocument();
+  });
+
   it("says what the next building of a kind costs, in the words of Cities", async () => {
     const nest = building("Nest", { costs: [{ purpose: "build", amount: 30, currency: industry, grows: { from: 30, by: [{ amount: 30, per: "Nest", itself: true }] } }] });
     reedFolk.technologies = [technology("Twigs", 1, { opens: [nest.ref] })];
     reedFolk.buildings = [nest, { ...nest, ref: ref("improvement", "Old Nest"), sources: [quest("The Tree", { answer: "Climb" })] }];
     await openAt("/factions/Faction_Reed");
-    expect(research()[0].at(-1)).toBe("Nest (30 Sweat, +30 per Nest)+2 Naps · +1 Yawn");
+    expect(research()[0].at(-1)).toBe("Nest (30 Sweat, +30 per Nest)+2 Naps+1 Yawn");
     expect(research()[1][1]).toBe("Old Nest30 Sweat, +30 per NestQuest The Tree, if you answer Climb");
   });
 
@@ -460,7 +481,7 @@ describe("what only one faction has", () => {
     const rope = reedFolk.traits.find(({ gives }) => gives.length > 0)!.gives[0];
     reedFolk.technologies = [
       technology("Echo", undefined, { sources: [quest("The Well"), quest("The Well"), quest("The Cave", { answer: "Shout", opens: "research" })] }),
-      technology("Weaving", 2, { opens: [ref("unit", "Heron"), ref("improvement", "Loom"), ref("unit", "Newt")], sources: [quest("The Net", { sometimes: true })] }),
+      technology("Weaving", 2, { opens: [ref("unit", "Heron"), ref("improvement", "Loom"), ref("unit", "Newt")], opensToo: ["Weave for hire"], sources: [quest("The Net", { sometimes: true })] }),
       technology("Dyeing", 2, { lowestPrice: 250, gives: [{ dust: "40" }], forOthers: { factions: 2, era: 1, same: true } }),
       technology("Felting", 2, { effects: [line({ text: "+3 Slippers" })], forOthers: { factions: 1, same: false } }),
       { ...technology("Rope", 1), ref: rope, sources: [quest("The Knot")] },
@@ -469,12 +490,12 @@ describe("what only one faction has", () => {
     await openAt("/factions/Faction_Reed");
     expect(research()).toEqual([
       ["Era 1from 100 Science", "RopeYou start with it", "Not known", ""],
-      ["Era 2from 200 Science", "WeavingAlso: Quest The Net, in some versions of it", "", "Loom (1,500 Sweat)+2 Naps · +1 YawnHeron, Newt"],
+      ["Era 2from 200 Science", "WeavingAlso: Quest The Net, in some versions of it", "", "Loom (1,500 Sweat)+2 Naps+1 YawnHeron, Newt, Weave for hire"],
       ["Dyeingfrom 250 ScienceMost others have the same, in Era 1", "Gives 40 Dust", ""],
       ["FeltingOne other faction has another form of it", "+3 Slippers", ""],
       ["No fixed Era", "EchoQuest The Well, Quest The Cave, if you answer Shout, then it can be researched", "Not known", ""],
     ]);
-    expect(page().getByRole("link", { name: /^Read them in Technologies/ })).toHaveAttribute("href", "/tech?faction=Faction_Reed");
+    expect(page().getByRole("link", { name: /^Read them in Technologies/ })).toHaveAttribute("href", "/tech?faction=Faction_Reed&own=1");
     // Only a phone folds it.
     expect(page().getByRole("table", { name: "Research and buildings" }).closest("details")).toBeNull();
   });
@@ -483,7 +504,7 @@ describe("what only one faction has", () => {
     const [trait] = reedFolk.traits;
     const opens = [ref("improvement", "Choir Loft")];
     reedFolk.technologies = [];
-    reedFolk.populations = [{ ref: ref("population", "Reeds"), eats: null, effects: [], collection: [{ number: 1, at: "3", exceptions: [], opens, effects: [] }], madeBy: [] }];
+    reedFolk.populations = [{ ref: ref("population", "Reeds"), eats: null, effects: [], work: [], collection: [{ number: 1, at: "3", exceptions: [], opens, effects: [] }], madeBy: [] }];
     reedFolk.buildings = [
       // It stands with the people that open it.
       building("Choir Loft"),

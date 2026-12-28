@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import type { ExplainedRef, FactionAction, Gauge } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
-import { PlaceLink } from "./PlaceLink";
 import { AllEffects } from "./Traits";
 import { numberInWords, actionPrice, actionWait } from "./words";
 import styles from "./Gauge.module.css";
@@ -44,7 +43,7 @@ export function GaugeSteps({ gauge: { name, text, unit, lost, steps }, actions, 
                     return (
                       <Fragment key={thing.key}>
                         {index > 0 && ", "}
-                        {action ? <PlaceLink id="actions">{thing.name}</PlaceLink> : <ThingLink thing={thing} />}
+                        <ThingLink thing={thing} />
                         {action && <Price action={action} />}
                       </Fragment>
                     );

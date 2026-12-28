@@ -309,6 +309,7 @@ export const minorFaction: MinorFactionAnswer = {
           ]
         }
       ],
+      "work": [ ],
       "collection": [
         {
           "number": 1,

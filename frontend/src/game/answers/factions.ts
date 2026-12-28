@@ -132,6 +132,7 @@ export const factions: FactionsAnswer = {
               ]
             }
           ],
+          "work": [ ],
           "collection": [
             {
               "number": 1,
@@ -289,7 +290,21 @@ export const factions: FactionsAnswer = {
                   "text": "-1 Copper on Reed Torch"
                 }
               ]
+            },
+            {
+              "text": [
+                {
+                  "text": "+2 Naps on "
+                },
+                {
+                  "text": " Loafers",
+                  "icon": "Loafer"
+                }
+              ]
             }
+          ],
+          "work": [
+            "Loafers"
           ],
           "collection": [
             {

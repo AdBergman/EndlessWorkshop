@@ -80,6 +80,7 @@ export function Research({ place, faction, others }: ResearchProps) {
                     <GrowingPrice costs={building.costs} inOneLine />
                   </small>
                   <small>{building.sources.length > 0 ? <Ways sources={building.sources} traits={traits} /> : "From the start"}</small>
+                  {building.forOthers && <small>{othersInWords(building.forOthers, others)}</small>}
                 </th>
                 <td className={styles.gives}>{building.effects.length > 0 ? <EffectLines effects={building.effects} /> : <NotKnown />}</td>
                 <td />
@@ -110,7 +111,7 @@ interface TechnologyProps {
 }
 
 function Technology({ technology, technologies, usualPrice, traits, others, buildings }: TechnologyProps) {
-  const { ref, era, lowestPrice, effects, gives, opens, forOthers, requires, excludes, sources } = technology;
+  const { ref, era, lowestPrice, effects, gives, opens, opensToo, forOthers, requires, excludes, sources } = technology;
   const oneOf = oneOfInWords(technology, technologies);
   const names = (some: Ref[]) => some.map(({ name }) => name).join(", ");
   const isKnown = traits.some(({ gives }) => gives.some(({ key }) => key === ref.key));
@@ -140,9 +141,9 @@ function Technology({ technology, technologies, usualPrice, traits, others, buil
             <GiftName gift={gift} />
           </p>
         ))}
-        {effects.length + gives.length + opens.length === 0 && <NotKnown />}
+        {effects.length + gives.length + opens.length + opensToo.length === 0 && <NotKnown />}
       </td>
-      <td className={styles.opens}>{opens.length > 0 && <Opened things={opens} buildings={buildings} />}</td>
+      <td className={styles.opens}>{opens.length + opensToo.length > 0 && <Opened things={opens} names={opensToo} buildings={buildings} others={others} />}</td>
     </>
   );
 }

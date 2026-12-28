@@ -687,6 +687,7 @@ export const majorFaction: MajorFactionAnswer = {
         "name": "Endless Wick"
       },
       "opens": [ ],
+      "opensToo": [ ],
       "gives": [
         {
           "thing": {
@@ -836,6 +837,11 @@ export const majorFaction: MajorFactionAnswer = {
         }
       ],
       "givesUnits": [ ],
+      "forOthers": {
+        "factions": 2,
+        "era": 1,
+        "same": false
+      },
       "sources": [ ]
     }
   ],

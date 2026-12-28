@@ -381,6 +381,12 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.sharedBuildings")).isEmpty();
     }
 
+    /** A people says what one of them has to work as. The Copper is there whatever it does. */
+    @Test
+    void aGainThatNeedsAKindOfWorkNamesIt() throws IOException {
+        assertThat(all("", "$.minor[*].populations[*].work[*]")).containsExactly("Loafers");
+    }
+
     @Test
     void aTechnologySaysWhatItNeedsAndWhatItShutsOut() throws IOException {
         assertThat(all(LANTERN, "$.technologies[2].requires[*].name")).containsExactly("Rope");
@@ -392,6 +398,13 @@ class FactionsControllerTest {
     void whatTheNextBuildingOfAKindCostsStandsInItsPriceOnly() throws IOException {
         assertThat(this.<Integer>all(REED, "$.buildings[0].costs[*].grows.by[*].amount")).containsExactly(3);
         assertThat(this.<String>all(REED, "$.buildings[0].effects[*].text[*].text")).noneMatch(text -> text.contains("cost"));
+    }
+
+    /** The Reed Folk have a Soup Kitchen of their own, and the two others share one. */
+    @Test
+    void aBuildingWithTheNameOfAnotherSaysWhatOthersHave() throws IOException {
+        assertThat(this.<Integer>all(REED, "$.buildings[*].forOthers.factions")).containsExactly(2);
+        assertThat(this.<Boolean>all(REED, "$.buildings[*].forOthers.same")).containsExactly(false);
     }
 
     /** What the page says about a technology or a people would name it only, and the reader would have to look it up. */

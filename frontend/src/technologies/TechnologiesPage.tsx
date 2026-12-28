@@ -50,7 +50,8 @@ function Technologies() {
   const faction = factions.find(({ key }) => key === chosen);
   const isPlan = !isShared && params.get("view") === "plan";
 
-  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction };
+  const isOwn = faction !== undefined && params.has("own");
+  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction, isOwn };
   const result = findTechnologies(technologies, filters);
   const rows = result.found;
   const plans = usePlans(known, faction);

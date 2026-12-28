@@ -3,6 +3,7 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 import ewshop.atelier.EffectReader.Given;
 import ewshop.core.EffectLine;
@@ -11,11 +12,8 @@ import ewshop.core.faction.Step;
 import ewshop.core.faction.Step.AtFor;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /** Reads the steps of a gauge and of a population. */
@@ -34,11 +32,18 @@ final class StepReader {
                 SELECT to_path FROM edges WHERE from_category = 'FactionDefinition' AND proof = 'proven')
             """;
 
-    private static final Pattern NUMBER = Pattern.compile("\\d+");
-    /** "5 - PopulationCollectionThreshold1Reduction" */
-    private static final Pattern LOWERED = Pattern.compile("(\\d+) - (\\w+)");
+    /** How many of a people a step needs: a number (10), and in most cases minus (1) a number of the empire (9). */
+    private static final String RULES = """
+            SELECT path, json ->> '$.ConstantStack[0].RawValue' / 1000 AS number, json ->> '$.PropertyLocalNameStack[0]' AS lowered_by
+            FROM records
+            WHERE path IN (SELECT to_path FROM derived_links WHERE field = 'gives' AND place LIKE '$[%].threshold.formula')
+                AND json -> '$.RpnOperationStack' IN ('[]', '[10,9,1]') AND json ->> '$.ConstantStack[0].RawValue' % 1000 = 0
+            """;
 
     private record Change(String trait, String property, @Nullable Integer amount) {}
+
+    /** @param loweredBy a number of the empire; null when nothing changes how many it is */
+    private record Rule(String path, int number, @Nullable String loweredBy) {}
 
     private record Threshold(String at, List<AtFor> exceptions) {}
 
@@ -47,6 +52,7 @@ final class StepReader {
     private final EffectReader effects;
     private final BadRecords bad;
     private final List<Change> changes;
+    private final Map<String, Rule> rules;
 
     StepReader(Export export, Catalogue catalogue, Factions factions, EffectReader effects) {
         this.catalogue = catalogue;
@@ -54,7 +60,9 @@ final class StepReader {
         this.effects = effects;
         bad = export.bad();
         changes = export.sql(TRAITS).query(Change.class).list();
+        rules = export.sql(RULES).query(Rule.class).stream().collect(toMap(Rule::path, Function.identity()));
         bad.reportIfNone("trait that changes a number of the empire", changes.stream());
+        bad.reportIfNone("step that needs fewer of a people for some factions", rules.values().stream().filter(rule -> rule.loweredBy != null));
     }
 
     /** Of a gauge. No trait changes its numbers. */
@@ -97,17 +105,17 @@ final class StepReader {
 
     /** What a faction with these traits has to reach. Where the site does not understand the rule, the words of the game stay. */
     private String lowered(Given step, List<String> traits) {
-        if (step.threshold() == null || NUMBER.matcher(step.threshold()).matches()) {
+        if (step.rule() == null) {
             return step.threshold();
         }
-        Matcher rule = LOWERED.matcher(Objects.requireNonNullElse(step.rule(), ""));
-        List<Change> lowering = !rule.matches() ? List.of()
-                : changes.stream().filter(change -> change.property.equals(rule.group(2)) && traits.contains(change.trait)).toList();
-        if (!rule.matches() || lowering.stream().anyMatch(change -> change.amount == null)) {
+        Rule rule = rules.get(step.rule());
+        List<Change> lowering = rule == null ? List.of()
+                : changes.stream().filter(change -> change.property.equals(rule.loweredBy) && traits.contains(change.trait)).toList();
+        if (rule == null || lowering.stream().anyMatch(change -> change.amount == null)) {
             bad.report("The site does not understand how many of a people a step needs: " + step.threshold());
             return step.threshold();
         }
-        return String.valueOf(Integer.parseInt(rule.group(1)) - lowering.stream().mapToInt(Change::amount).sum());
+        return String.valueOf(rule.number - lowering.stream().mapToInt(Change::amount).sum());
     }
 
     /** It has a page that says what it does. The rest are nameless effects, whose lines stand here. */

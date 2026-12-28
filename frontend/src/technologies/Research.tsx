@@ -40,7 +40,7 @@ interface ResearchProps extends TechnologiesAnswer {
 /** Everything that can be researched, Era by Era. */
 export function Research(props: ResearchProps) {
   const { isThere, technologies, priceLists, eras, factions, filters, result, plan, openKey, onOpen, layout } = props;
-  const { q, field, faction } = filters;
+  const { q, field, faction, isOwn } = filters;
   const { adjust } = useAddress();
   const [{ technologies: mine }] = useMyGame();
   // What is left of the list moves, so the reader stays at the Era that is at the top now.
@@ -114,19 +114,20 @@ export function Research(props: ResearchProps) {
         filters={[
           { name: "faction", words: faction?.name },
           { name: "field", words: field },
+          { name: "own", words: isOwn ? `What only the ${faction?.name} have` : undefined, chipOnly: true },
         ]}
         onRemove={(name) => filter({ [name]: null })}
-        onReset={() => filter({ q: null, faction: null, field: null })}
+        onReset={() => filter({ q: null, faction: null, field: null, own: null })}
         count={isThere ? `${rows.length} ${rows.length === 1 ? "technology" : "technologies"}` : undefined}
       >
         <MyGameButton />
       </FilterLine>
-      <EraLine isThere={isThere} eras={eras} plan={plan} filters={[faction?.key, field, q].join()} />
+      <EraLine isThere={isThere} eras={eras} plan={plan} filters={[faction?.key, field, q, isOwn].join()} />
       <SearchNotes
         result={result}
         inside={`for ${faction?.name}`}
         all="factions"
-        onShowMore={() => filter({ faction: null })}
+        onShowMore={() => filter({ faction: null, own: null })}
       />
       {layout(
         <DataTable
@@ -142,7 +143,7 @@ export function Research(props: ResearchProps) {
               <NothingFound
                 one="technology"
                 question={q}
-                onWithoutFilters={isHidden ? () => filter({ faction: null, field: null }) : undefined}
+                onWithoutFilters={isHidden ? () => filter({ faction: null, field: null, own: null }) : undefined}
               />
             ) : (
               "Loading technologies"
