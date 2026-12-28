@@ -1,6 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
-import { addressInCodex } from "@/app/addresses";
 import { titleId } from "@/app/place";
 import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
 import { Answer, Loading } from "@/game/Answer";
@@ -136,7 +135,7 @@ interface RowsProps {
 
 function Rows({ answer, list, place }: RowsProps) {
   useMarks(place, answer.q);
-  const rows = allFound(answer.q === "" ? { ...answer, hits: answer.hits.toSorted(byName) } : answer, addressInCodex);
+  const rows = allFound(answer.q === "" ? { ...answer, hits: answer.hits.toSorted(byName) } : answer);
   // Under "Traits" no row says that it is a trait.
   const said = list?.kinds.length === 1 ? oneOf(list.kinds[0]) : undefined;
   return (

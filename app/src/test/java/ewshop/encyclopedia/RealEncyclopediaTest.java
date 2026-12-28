@@ -98,7 +98,7 @@ class RealEncyclopediaTest {
 
         assertThat(withTheirOwn).extracting(addresses::of).doesNotHaveDuplicates()
                 .allMatch(address -> address.matches("/encyclopedia/[a-z]+(/[a-z0-9]+(-[a-z0-9]+)*){1,2}"
-                        + "|/(factions|quests|quests/events)/\\w+(#gets)?|/codex\\?entry=[\\w%]+|/heroes\\?open=\\w+"));
+                        + "|/(factions|quests|quests/events)/\\w+(#gets)?|/codex\\?view=entry&entry=[\\w%]+|/heroes\\?open=\\w+"));
         assertThat(things).filteredOn(thing -> !withTheirOwn.contains(thing)).allSatisfy(thing -> {
             Ref shown = addresses.find(thing.key()).orElseThrow();
             assertThat(withTheirOwn).as("the first level, or the quest that the old site showed").contains(shown);
