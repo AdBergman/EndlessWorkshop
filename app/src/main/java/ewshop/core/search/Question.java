@@ -104,6 +104,9 @@ record Question(String phrase, List<Word> words) {
     }
 
     Optional<Match> match(Entry entry) {
+        if (words.size() == 1 && entry.isNounOf(phrase)) {
+            return Optional.of(Match.of(entry, Fit.WHOLE_NAME));
+        }
         if (words.stream().allMatch(word -> word.isIn(entry.name()))) {
             return Optional.of(Match.of(entry, fitOf(entry.name())));
         }

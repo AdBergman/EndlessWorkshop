@@ -20,10 +20,10 @@ export interface Found {
   line?: string;
 }
 
-const found = (hit: Hit, address: string): Found => ({
+const found = (hit: Hit): Found => ({
   key: hit.ref.key,
   name: hit.ref.name,
-  address,
+  address: addressOf(hit.ref),
   kind: kindOf(hit),
   thing: hit.ref,
   faction: hit.faction ?? hit.place?.faction,
@@ -33,9 +33,9 @@ const found = (hit: Hit, address: string): Found => ({
 });
 
 /** Whoever types "win" wants the page about it more than the first windmill. */
-export const allFound = ({ q, hits }: SearchAnswer, addressIn = addressOf): Found[] => [
+export const allFound = ({ q, hits }: SearchAnswer): Found[] => [
   ...sitePagesFor(q).map((page) => ({ ...page, key: page.address, kind: `Page · ${page.section}` })),
-  ...hits.map((hit) => found(hit, addressIn(hit.ref))),
+  ...hits.map(found),
 ];
 
 /** Two roads of a story can have the same step. */

@@ -7,7 +7,7 @@ import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { isKind } from "@/game/kinds";
 import { Banner } from "@/parts/Banner";
 import { SearchBox } from "@/parts/Toolbar";
-import { names } from "@/parts/walkNames";
+import { intoNames } from "@/parts/walkNames";
 import art from "@/parts/art/codex.webp";
 import smallArt from "@/parts/art/codex-small.webp";
 import { CodexTabs } from "../CodexTabs";
@@ -39,11 +39,8 @@ export default function ContentsPage() {
     adjust({ q, all: null, kind: elsewhere && !q ? null : kind });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    if (event.key === "Enter") setEntered(question);
-    if (event.key !== "ArrowDown") return;
-    event.preventDefault();
-    event.currentTarget.querySelector<HTMLElement>(names)?.focus();
+    if (event.key === "Enter" && event.target instanceof HTMLInputElement) setEntered(question);
+    intoNames(event);
   };
   return (
     <main className={`page ${styles.page}`}>

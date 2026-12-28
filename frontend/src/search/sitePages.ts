@@ -2,7 +2,7 @@
 export interface SitePage {
   name: string;
   /** The section of the site in which it is. */
-  section: "Cities" | "Codex";
+  section: "Cities" | "Codex" | "Units";
   address: string;
   line: string;
 }
@@ -11,6 +11,10 @@ export interface SitePage {
 interface Words {
   words: string[];
   beside: string[];
+  /** Or one of these questions, whose words alone would mean something else. */
+  questions?: string[];
+  /** The page does not open this address yet. */
+  isComing?: true;
 }
 
 const winning = "/codex?view=winning";
@@ -53,8 +57,18 @@ const sitePages: (SitePage & Words)[] = [
     section: "Cities",
     address: "/cities?helps=approval",
     line: "What raises and lowers it, what each level gives, and everything that helps with it",
-    words: ["approval"],
+    words: ["approval", "unhappy", "unhappiness", "happiness"],
     beside: ["work", "works", "level", "levels", "raise", "raises", "lower", "lowers", "more", "low", "high", "city", "cities"],
+    questions: ["too many cities"],
+  },
+  {
+    name: "How a fight works",
+    section: "Units",
+    address: "/units?explain=fight",
+    line: "How damage, Defense and Retaliation are worked out",
+    words: ["fight", "fights", "damage", "defense", "retaliate", "retaliation"],
+    beside: ["work", "works", "unit", "units", "battle", "combat"],
+    isComing: true,
   },
 ];
 
@@ -67,7 +81,10 @@ const isTyped = (typed: string, word: string) => typed === word || (typed.length
 export function sitePagesFor(question: string): SitePage[] {
   const typed = question.toLowerCase().split(/[^a-z]+/).filter((word) => word && !smallWords.test(word));
   const fits = (word: string, words: string[]) => words.some((one) => isTyped(word, one));
+  const isAsked = (questions: string[]) => typed.length > 1 && questions.some((one) => one.startsWith(typed.join(" ")));
   return sitePages.filter(
-    ({ words, beside }) => typed.some((word) => fits(word, words)) && typed.every((word) => fits(word, [...words, ...beside])),
+    ({ words, beside, questions = [], isComing }) =>
+      !isComing &&
+      (isAsked(questions) || (typed.some((word) => fits(word, words)) && typed.every((word) => fits(word, [...words, ...beside])))),
   );
 }

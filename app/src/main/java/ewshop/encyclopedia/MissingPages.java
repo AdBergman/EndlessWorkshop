@@ -58,7 +58,7 @@ class MissingPages {
     /** @param name what the address seems to be about. A button to a search that finds nothing is worse than none */
     PageHead neverThere(Optional<String> name) {
         Html toItsName = name.filter(words -> search.find(words, Set.of(), 0, 1).all() > 0)
-                .map(words -> Html.button(Addresses.address("/codex?q={name}", words), "Search for \"" + words + "\"")).orElse(Html.NOTHING);
+                .map(words -> Html.button(Addresses.address("/codex?view=contents&q={name}", words), "Search for \"" + words + "\"")).orElse(Html.NOTHING);
         return page("Page not found", "There is no page here", "The address may have a slip in it.", toItsName, toAll(Section.CODEX));
     }
 
