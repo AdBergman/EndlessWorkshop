@@ -5,8 +5,11 @@ What `release/server.sh` checks by itself, and what a person still looks at. Kee
 
 ## After a crash of the server, first
 
-Docker starts the site that visitors saw last with all checks passed. Then run the command that was at work once more: it first finishes the way
-back, and does nothing else as long as that does not work. **After a crash during `restore` the site stays away until you do that.**
+Docker starts the site that visitors saw last with all checks passed. Then run the command that was at work once more, for example
+`release/on-server.sh restore <backup>`: it first finishes the way back, and does nothing else as long as that does not work.
+
+- **In two cases the site stays away until you do that:** after a crash during `restore`, and when the disk was full. With a full disk, make room first.
+- A build that somebody saved in the last seconds before the crash can be missing until then.
 
 ## The commands
 

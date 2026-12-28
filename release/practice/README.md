@@ -17,6 +17,8 @@ release/practice/practice.sh down      # removes all of it
   the site was away, and a fingerprint of all builds as visitors see them. The scenes, with everything that goes wrong on purpose, are the
   functions of that file.
 - The fingerprint must stay the same when a scene saves no build. `switch` saves one of its own, "Deploy smoke".
-- `load.py` lets 12 visitors open all answers at once. Before it, look that nothing else works on the computer.
-- After a change of the program: `docker build -t ewshop-practice/new .` and `practice.sh push new`.
+- `rehearse.sh starts` compares the start of the old and the new site, `rehearse.sh load` shows memory and answers with 12 visitors who never rest.
+  Before both, look that nothing else works on the computer.
+- After a change of the program: `docker build -t ewshop-practice/new .` and `practice.sh push new`. The version before stays without a name, and so do the broken ones of the
+  scenes; `docker images` shows them, `docker rmi <id>` removes them.
 - The site itself answers at <http://127.0.0.1:18080>.

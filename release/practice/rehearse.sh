@@ -108,6 +108,48 @@ restore() {
   tell restore "$(backup)"
 }
 
+# ---------- What is measured ----------
+
+# Old and new in turn, three starts each, with nothing else on the computer. The new site has to be the one that runs.
+starts() {
+  local times container
+  on_server docker stop ewshop-app > /dev/null
+  for times in 1 2 3; do
+    for container in ewshop-app-neon ewshop-app; do
+      on_server sh -c "docker start $container > /dev/null; from=\$(date +%s%N)
+        until curl -sf http://127.0.0.1:8080/actuator/health > /dev/null; do sleep 0.1; done
+        echo \"start $times of $container: \$(((\$(date +%s%N) - from) / 1000000)) ms\""
+      if [ "$container$times" != ewshop-app3 ]; then on_server docker stop "$container" > /dev/null; fi
+    done
+  done
+}
+
+# Linux counts the pages of files that it keeps for a container, here above all of the game file. It gives them back when memory is needed.
+memory() {
+  on_server python3 - "$1" "$(on_server docker inspect -f '{{.Id}} {{.RestartCount}}' ewshop-app)" << 'END'
+import pathlib, sys
+title, container = sys.argv[1:]
+name, again = container.split()
+folder = pathlib.Path("/sys/fs/cgroup/docker") / name
+def number(file): return int((folder / file).read_text()) // 1_000_000
+def table(file): return {key: int(value) for key, value in (line.split() for line in (folder / file).read_text().splitlines())}
+now, events = table("memory.stat"), table("memory.events")
+print(f"{title}: most {number('memory.peak')} MB, now {number('memory.current')} MB, of it files {now['file'] // 1_000_000} MB"
+      f" and program {(now['anon'] + now['kernel']) // 1_000_000} MB; swap {number('memory.swap.current')} MB;"
+      f" reached the limit {events['max']} times, killed {events['oom_kill']}, started again {again}")
+END
+}
+
+load() {
+  on_server docker restart ewshop-app > /dev/null
+  until curl -sf "$address/actuator/health" > /dev/null; do sleep 0.5; done
+  memory "after the start"
+  python3 load.py "$address" 20 | sed 's/^/first 20 s: /'
+  memory "after them"
+  python3 load.py "$address" 60 | sed 's/^/next 60 s: /'
+  memory "after them"
+}
+
 # ---------- What goes wrong ----------
 
 wrong_password() {
@@ -141,15 +183,17 @@ does_not_start() { broken stops "exit 1"; }
 page_is_wrong() { broken pages 'exec java $JAVA_OPTS -jar app.jar --springdoc.api-docs.enabled=true'; }
 too_little_memory() { broken small 'exec java $JAVA_OPTS -Xmx48m -Xms48m -jar app.jar'; }
 
+# The kernel may not end the program that takes the memory, so it has to end one of ours.
 server_is_full() {
-  on_server python3 -c "import time; x = b'x' * ${1:-700}_000_000; time.sleep(600)" &
+  on_server python3 -c "import time; open('/proc/self/oom_score_adj', 'w').write('-1000'); x = b'x' * ${1:-700}_000_000; time.sleep(600)" &
   sleep 5
   tell switch
-  on_server pkill -f 'x = b' || true
+  if on_server pkill -f 'x = b'; then echo "The memory was taken until the end."; else echo "THE MEMORY WAS NOT TAKEN until the end."; fi
 }
 
 damaged_file() {
-  on_server sh -c "cd $DATA/game && readlink current.sqlite > /tmp/right && head -c 3000000 \$(cat /tmp/right) > damaged.sqlite && ln -sfn damaged.sqlite current.sqlite"
+  on_server sh -c "cd $DATA/game && readlink current.sqlite > /tmp/right \
+    && head -c 3000000 \$(cat /tmp/right) > damaged.sqlite && ln -sfn damaged.sqlite current.sqlite"
   tell switch
   on_server sh -c "cd $DATA/game && ln -sfn \$(cat /tmp/right) current.sqlite && rm damaged.sqlite"
 }
@@ -202,6 +246,17 @@ released_from_live() {
   tell switch
 }
 
+# Nothing says that the builds of the old site were copied after its end. The new site has to be the one that runs.
+no_proof() {
+  on_server rm "$home/ewshop-release/copied"
+  tell switch
+  echo "--- and the old site is not there at all"
+  on_server rm "$home/ewshop-release/copied"
+  on_server docker rename ewshop-app-neon elsewhere
+  tell switch
+  on_server docker rename elsewhere ewshop-app-neon
+}
+
 backup() { on_server sh -c "cd $DATA/site/backups && ls -d before-*/site.sqlite | sort | ${1:-tail} -n 1"; }
 
 # Builds are saved on the restored site, and then it has to go back all the same.
@@ -228,7 +283,8 @@ restore_and_crash() {
 
 # The disk is full when the way back begins.
 restore_and_full_disk() {
-  on_server sh -c "docker stop ewshop-app && cd $DATA && mv site aside && mkdir site && mount -t tmpfs -o size=\$((\$(du -sm aside | cut -f1) + 60))m none site \
+  on_server sh -c "docker stop ewshop-app && cd $DATA && mv site aside && mkdir site \
+    && mount -t tmpfs -o size=\$((\$(du -sm aside | cut -f1) + 60))m none site \
     && cp -a aside/. site/ && docker start ewshop-app" > /dev/null
   until curl -sf "$address/actuator/health" > /dev/null; do sleep 0.5; done
   tell restore "$(backup)" &
