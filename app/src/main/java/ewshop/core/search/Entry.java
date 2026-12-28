@@ -5,6 +5,8 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 
+import ewshop.core.District;
+import ewshop.core.District.Level;
 import ewshop.core.EffectLine;
 import ewshop.core.Gift;
 import ewshop.core.Kind;
@@ -12,6 +14,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
+import ewshop.core.Things;
 import ewshop.core.Unit;
 import ewshop.core.quest.Event.Choice;
 import ewshop.core.quest.Place;
@@ -31,7 +34,7 @@ import java.util.stream.Stream;
  * @param ref   where it leads. A higher level of a District leads to that District, under its own name
  * @param place of a quest, in the story of its faction
  * @param about its name, kind and faction, and the class of a unit, so that "lantern infantry" finds the infantry of the Lantern Guild
- * @param facts of a unit or a technology, whose lines may only tell a tale about it
+ * @param facts of a unit, a technology or a level, whose lines may only tell a tale about it
  */
 record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, Words about, Optional<Line> facts, List<Line> lines) {
     private static final Pattern END_OF_SENTENCE = Pattern.compile("(?<=[.!?])\\s+|\\n+");
@@ -105,12 +108,26 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         return words.distinct().collect(joining(" / "));
     }
 
+    /** The names of the higher levels: "Grand Lantern Works", and what a reader finds there. */
+    static Stream<Entry> levels(List<District> districts, Things things) {
+        return districts.stream().flatMap(district -> things.find(district.building().ref().key()).stream().flatMap(first ->
+                district.levels().stream().filter(level -> level.name() != null).map(level -> of(new Ref(first.ref().kind(), first.ref().key(), level.name()),
+                        first.faction(), Optional.empty(), "", Optional.of(factsOf(level, first.ref())), Stream.of()))));
+    }
+
     private static Entry of(Thing thing, Optional<Place> place, String unitClass, Optional<String> facts, Stream<String> texts) {
-        String name = thing.ref().name();
-        Ref ref = thing.levelOf().map(district -> new Ref(district.kind(), district.key(), name)).orElse(thing.ref());
-        String faction = thing.faction().or(() -> place.map(Place::faction)).map(Ref::name).orElse("");
-        String about = String.join(" ", name, ref.kind().name().replace('_', ' '), faction, unitClass);
-        return new Entry(ref, thing.faction(), place, Words.of(name), Words.of(about), facts.map(Line::of), texts.map(Line::of).toList());
+        return of(thing.ref(), thing.faction(), place, unitClass, facts, texts);
+    }
+
+    private static Entry of(Ref ref, Optional<Ref> ofFaction, Optional<Place> place, String unitClass, Optional<String> facts, Stream<String> texts) {
+        String faction = ofFaction.or(() -> place.map(Place::faction)).map(Ref::name).orElse("");
+        String about = String.join(" ", ref.name(), ref.kind().name().replace('_', ' '), faction, unitClass);
+        return new Entry(ref, ofFaction, place, Words.of(ref.name()), Words.of(about), facts.map(Line::of), texts.map(Line::of).toList());
+    }
+
+    /** "Level 3 of Lantern Works · +2 Copper". */
+    private static String factsOf(Level level, Ref first) {
+        return inOneLine(Stream.concat(Stream.of("Level " + level.number() + " of " + first.name()), effects(level.adds()).stream()));
     }
 
     /** "Infantry · Era 4 · Shield Mastery I, Defensive Aura II". */

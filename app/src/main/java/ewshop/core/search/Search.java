@@ -8,6 +8,7 @@ import static java.util.stream.Collectors.toSet;
 import static java.util.stream.Collectors.toUnmodifiableMap;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
+import ewshop.core.District;
 import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
@@ -76,6 +77,7 @@ public final class Search {
     private record Action(String name, Ref standsForAll) {}
 
     private final List<Entry> entries;
+    private final Set<Entry> levels;
     private final Set<String> knownWords;
     private final Map<Ref, Integer> points;
     private final Map<Ref, Ref> sameAction;
@@ -83,16 +85,20 @@ public final class Search {
     private final Map<Ref, List<From>> causes;
 
     public static Search of(GameData game, Codex codex) {
-        return new Search(game.things(), game.units().units(), game.technologies().technologies(), game.quests(), game.codex(), codex::broughtBy);
+        return new Search(game.things(), game.units().units(), game.technologies().technologies(), game.cities().districts(), game.quests(), game.codex(),
+                codex::broughtBy);
     }
 
     /** @param broughtBy what gives a status */
-    Search(Things things, List<Unit> units, List<Technology> technologies, Quests quests, Facts codex, Function<Ref, List<Ref>> broughtBy) {
+    Search(Things things, List<Unit> units, List<Technology> technologies, List<District> districts, Quests quests, Facts codex,
+           Function<Ref, List<Ref>> broughtBy) {
         points = codex.points();
         sameAction = codex.sameAction();
         statuses = codex.statuses();
         causes = statuses.keySet().stream().collect(toUnmodifiableMap(Function.identity(), status -> byKind(broughtBy.apply(status))));
-        List<Entry> all = Entry.of(things.byKey().values().stream().filter(Thing::listed).toList(), units, technologies, quests);
+        levels = Entry.levels(districts, things).collect(toUnmodifiableSet());
+        List<Thing> listed = things.byKey().values().stream().filter(thing -> thing.listed() && thing.levelOf().isEmpty()).toList();
+        List<Entry> all = Stream.concat(Entry.of(listed, units, technologies, quests).stream(), levels.stream()).toList();
         Set<String> toldAbout = all.stream().filter(entry -> !entry.lines().isEmpty()).map(entry -> entry.ref().name()).collect(toUnmodifiableSet());
         entries = all.stream().sorted(comparing((Entry entry) -> entry.lines().isEmpty() && toldAbout.contains(entry.ref().name()))
                 .thenComparing(entry -> codex.rulesOfBattle().contains(entry.ref())).thenComparing(entry -> placeOf(entry.ref().kind()))
@@ -152,8 +158,9 @@ public final class Search {
         return entries.stream().flatMap(entry -> question.match(entry).stream()).sorted(Match.BEST_FIRST).toList();
     }
 
+    /** A list has a District once, under the name of its first level. */
     private List<Match> byName() {
-        return entries.stream().map(entry -> Match.of(entry, Fit.WHOLE_NAME))
+        return entries.stream().filter(entry -> !levels.contains(entry)).map(entry -> Match.of(entry, Fit.WHOLE_NAME))
                 .sorted(comparing(match -> match.entry().ref().name(), String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
