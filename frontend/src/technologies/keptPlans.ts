@@ -8,6 +8,9 @@ export interface Plan {
   technologies: Named[];
 }
 
+/** One from somewhere else. Without a name it gets the usual one. */
+export type NewPlan = Pick<Plan, "faction" | "technologies"> & { name?: string };
+
 /** So many can be made. */
 export const mostPlans = 50;
 
@@ -30,15 +33,21 @@ export function readPlans(kept: unknown): Plan[] {
   return plans;
 }
 
-const withoutDoubles = (technologies: Named[]) => [...new Map(technologies.map((one) => [one.key, one])).values()];
+export const withoutDoubles = (technologies: Named[]) => [...new Map(technologies.map((one) => [one.key, one])).values()];
 
 /** "Last Lords plan", then "Last Lords plan 2". */
-export function newPlan(plans: Plan[], { key, name }: Named): Plan {
+export function newPlan(plans: Plan[], { key, name }: Named, wanted = `${name} plan`): Plan {
   const isTaken = (words: string) => plans.some((plan) => plan.name === words);
-  let words = `${name} plan`;
-  for (let number = 2; isTaken(words); number++) words = `${name} plan ${number}`;
+  let words = wanted;
+  for (let number = 2; isTaken(words); number++) words = `${wanted} ${number}`;
   return { id: Math.max(0, ...plans.map((plan) => plan.id)) + 1, name: words, faction: { key, name }, technologies: [] };
 }
+
+/** The same order for the same faction. The name says nothing: a second plan gets another one. */
+export const isSameOrder = (one: NewPlan, other: NewPlan) =>
+  one.faction.key === other.faction.key &&
+  one.technologies.length === other.technologies.length &&
+  one.technologies.every(({ key }, index) => key === other.technologies[index].key);
 
 /** The plan that is open for a faction: the one used last. */
 export const planOf = (plans: Plan[], faction: Named) => plans.find((plan) => plan.faction.key === faction.key);

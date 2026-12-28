@@ -38,7 +38,7 @@ export function PlanView({ plans, factions, onFaction, openKey, onOpen, layout }
           <Discounts steps={open.steps} />
         </div>
       )}
-      {open && layout(<PlanTable key={open.plan.id} open={open} openKey={openKey} onOpen={onOpen} isChanging={isChanging} />)}
+      {open && layout(<PlanTable key={open.plan.id} name={open.plan.name} plan={open} open={open} openKey={openKey} onOpen={onOpen} isChanging={isChanging} />)}
     </>
   );
 }
@@ -47,7 +47,7 @@ export function PlanView({ plans, factions, onFaction, openKey, onOpen, layout }
 const discounts = ["Technology_Science_00", "DistrictImprovement_Science_07"];
 
 /** The prices of the plan are those of the lists, so a discount that is planned is named and not calculated. */
-function Discounts({ steps }: { steps: Step[] }) {
+export function Discounts({ steps }: { steps: Step[] }) {
   const names = steps
     .flatMap(({ technology }) => (technology ? [technology.ref, ...technology.unlocks.flatMap((unlock) => unlock.thing ?? [])] : []))
     .flatMap(({ key, name }) => (discounts.includes(key) ? name : []));

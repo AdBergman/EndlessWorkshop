@@ -1,0 +1,112 @@
+import { use } from "react";
+import { flushSync } from "react-dom";
+import { useAddress } from "@/app/useAddress";
+import { load } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
+import type { Named } from "@/game/named";
+import type { BuildAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
+import type { Ref } from "@/game/types";
+import { Toolbar } from "@/parts/Toolbar";
+import { usePanel } from "@/parts/usePanel";
+import type { Plan } from "./keptPlans";
+import { useLinks } from "./links";
+import { NameAndDot } from "./NameAndDot";
+import { rulesOf, workOut } from "./plan";
+import { planChoice } from "./PlanHead";
+import { PlanTable } from "./PlanTable";
+import { goneInWords, totalInWords } from "./planWords";
+import { Discounts } from "./PlanView";
+import { forFaction, ofBuild, type SharedPlan } from "./sharedPlan";
+import styles from "./SharedPlanView.module.css";
+import type { Plans } from "./usePlans";
+import { WithInspector } from "./WithInspector";
+
+interface SharedPlanViewProps {
+  answer: TechnologiesAnswer;
+  factions: Ref[];
+  /** Those of the reader. Nothing changes them but the two buttons here. */
+  plans: Plans;
+}
+
+/** The plan behind a link. The answer for an unknown link goes to the Answer around it. */
+export function SavedPlan({ uuid, ...rest }: SharedPlanViewProps & { uuid: string }) {
+  const build = use(load<BuildAnswer>(`/builds/${encodeURIComponent(uuid)}`));
+  return <SharedPlanView shared={ofBuild(build, rest.answer.technologies)} {...rest} />;
+}
+
+/** A plan from outside, to read. A reader can keep it, or take it over for the faction that he plays. */
+export function SharedPlanView({ shared, answer, factions, plans }: SharedPlanViewProps & { shared: SharedPlan }) {
+  const { go } = useAddress();
+  const [{ faction: mine }] = useMyGame();
+  const { remember } = useLinks();
+  const { title, keptName, faction, factionWord, technologies: planned, doubles, saved } = shared;
+  const { technologies } = answer;
+  const technologyOf = ({ key }: Named) => technologies.find(({ ref }) => ref.key === key);
+  const plan = faction && workOut(planned, rulesOf(answer, faction));
+  const inTable = plan ? plan.steps.map((step) => step.planned) : planned;
+  const panel = usePanel(technologies, inTable.map(technologyOf).find((technology) => technology !== undefined));
+  const onOpen = ({ key }: Named) => panel.open(key);
+  const openKey = panel.shown?.ref.key;
+
+  const open = (kept: Plan | undefined) => {
+    if (!kept) return;
+    flushSync(() => go({ share: null, order: null, open: null, view: "plan", faction: kept.faction.key }));
+    document.querySelector<HTMLElement>(`#${planChoice} select`)?.focus();
+  };
+  const keep = (whose: Named) => {
+    const kept = plans.add({ name: keptName, faction: whose, technologies: planned });
+    // Whoever shares it again gives the same link.
+    if (saved && kept && kept.name === keptName) remember(saved.uuid, kept);
+    open(kept);
+  };
+  const copyFor = (whose: Named) => {
+    const { technologies: taken, cannotHave, given } = forFaction(planned, whose, technologies);
+    const said = [
+      cannotHave.length > 0 ? `Not for the ${whose.name}, so left out: ${names(cannotHave)}.` : "Nothing had to be left out.",
+      given.length > 0 && `You start with ${names(given)}.`,
+    ];
+    open(plans.add({ name: keptName, faction: whose, technologies: taken }, said.filter(Boolean).join(" ")));
+  };
+
+  return (
+    <>
+      <Toolbar>
+        <h2 className={styles.title}>
+          {[title, faction?.name ?? factionWord].filter(Boolean).join(" · ")}
+        </h2>
+        {faction && planned.length > 0 && (
+          <button className="main-action" onClick={() => keep(faction)}>
+            Keep it
+          </button>
+        )}
+        {mine && mine.key !== faction?.key && planned.length > 0 && <button onClick={() => copyFor(mine)}>Copy for my faction</button>}
+        {plan && <span className={styles.total}>{totalInWords(plan.total)}</span>}
+      </Toolbar>
+      <p className={styles.about}>
+        {saved && <small>Made on {saved.day}.</small>}
+        {doubles.length > 0 && <small>It holds this more than once: {names(doubles)}. Here it stands once.</small>}
+        {!faction && (
+          <small>
+            {factionWord ? `The game has no faction “${factionWord}” today` : "It does not say for which faction it is"}, so there are no
+            prices.
+          </small>
+        )}
+        {plan && <Discounts steps={plan.steps} />}
+      </p>
+      <WithInspector panel={panel} technologies={technologies} factions={factions} faction={faction}>
+        {plan ? (
+          <PlanTable name={title} plan={plan} openKey={openKey} onOpen={onOpen} />
+        ) : (
+          <ol className={styles.names}>
+            {planned.map((one) => {
+              const technology = technologyOf(one);
+              return <li key={one.key}>{technology ? <NameAndDot technology={technology} dot onOpen={onOpen} /> : goneInWords(one)}</li>;
+            })}
+          </ol>
+        )}
+      </WithInspector>
+    </>
+  );
+}
+
+const names = (some: Named[]) => some.map(({ name }) => name).join(", ");

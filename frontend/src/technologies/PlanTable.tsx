@@ -10,7 +10,7 @@ import { AddHere } from "./AddHere";
 import columnStyles from "./columns.module.css";
 import { NameAndDot } from "./NameAndDot";
 import { OpensAndGives } from "./OpensAndGives";
-import { eraAt, type Step } from "./plan";
+import { eraAt, type Step, type WorkedOut } from "./plan";
 import styles from "./PlanTable.module.css";
 import { warningInWords } from "./planWords";
 import { PlaceField } from "./PlaceField";
@@ -19,12 +19,15 @@ import type { OpenPlan } from "./usePlans";
 const nothingPlanned = "nothing-planned";
 
 interface PlanTableProps {
-  open: OpenPlan;
+  name: string;
+  plan: WorkedOut;
+  /** Undefined for a plan that is only to be read. */
+  open?: OpenPlan;
   /** The technology in the inspector. */
   openKey?: string;
   onOpen: (technology: Named) => void;
   /** On a phone, which has no room to read and to change at the same time. */
-  isChanging: boolean;
+  isChanging?: boolean;
 }
 
 /** Does something, and moves the keyboard to the first of these that is there then and can be used. */
@@ -35,22 +38,22 @@ function act(action: () => void, ...ids: string[]) {
 }
 
 /** The order of research. Whoever moves something with the keyboard stays at the same button of the same technology. */
-export function PlanTable({ open, openKey, onOpen, isChanging }: PlanTableProps) {
+export function PlanTable({ name, plan, open, openKey, onOpen, isChanging }: PlanTableProps) {
   const { addressWith } = useAddress();
   const onPhone = useMedia(phone);
   const [addBefore, setAddBefore] = useState<Named>();
-  const { steps, starting } = open;
-  const canChange = !onPhone || isChanging;
+  const { steps, starting } = plan;
+  const canChange = open && (!onPhone || isChanging);
 
   const idOf = (part: string, step: Step | undefined) => `${part}-${step?.planned.key}`;
   /** In front of the one at that index now, or after it when it comes from above. */
   const moveTo = (step: Step, index: number, ...focus: string[]) => {
     const isDown = index > steps.indexOf(step);
-    act(() => open.put(step.planned, steps[isDown ? index + 1 : index]?.planned.key), ...focus);
+    act(() => open?.put(step.planned, steps[isDown ? index + 1 : index]?.planned.key), ...focus);
   };
   const remove = (step: Step) => {
     const index = steps.indexOf(step);
-    act(() => open.remove(step.planned), idOf("remove", steps[index + 1]), idOf("remove", steps[index - 1]), nothingPlanned);
+    act(() => open?.remove(step.planned), idOf("remove", steps[index + 1]), idOf("remove", steps[index - 1]), nothingPlanned);
   };
 
   const place: Column<Step> = {
@@ -78,7 +81,7 @@ export function PlanTable({ open, openKey, onOpen, isChanging }: PlanTableProps)
               id={idOf("place", step)}
               name={planned.name}
               place={place}
-              last={open.total.technologies}
+              last={plan.total.technologies}
               onMove={(to) => moveTo(step, steps.findIndex((other) => other.place === to), idOf("place", step))}
             />
           ) : (
@@ -99,7 +102,7 @@ export function PlanTable({ open, openKey, onOpen, isChanging }: PlanTableProps)
     place: "text",
     cell: (step) => (
       <div className={styles.text}>
-        <Warnings step={step} open={open} />
+        <Warnings step={step} faction={plan.faction} open={open} />
         {step.technology && (!onPhone || !canChange) && (
           <div className={`${columnStyles.gives} ${styles.gives}`}>
             <OpensAndGives technology={step.technology} />
@@ -150,7 +153,7 @@ export function PlanTable({ open, openKey, onOpen, isChanging }: PlanTableProps)
     },
   };
 
-  const groups = Array.from({ length: eraAt(open.has, open.eras) }, (_, index) => index + 1).map((era) => ({
+  const groups = Array.from({ length: eraAt(plan.has, plan.eras) }, (_, index) => index + 1).map((era) => ({
     id: `plan-era-${era}`,
     heading: (
       <div className={styles.heading}>
@@ -164,20 +167,24 @@ export function PlanTable({ open, openKey, onOpen, isChanging }: PlanTableProps)
   return (
     <>
       <DataTable
-        label={open.plan.name}
+        label={name}
         hideTitles
-        columns={!onPhone ? [place, gives, price, sum, buttons] : isChanging ? [place, buttons, gives] : [place, price, gives]}
+        columns={onPhone ? [place, canChange ? buttons : price, gives] : [place, gives, price, sum, ...(open ? [buttons] : [])]}
         rows={steps}
         groups={groups}
         rowKey={(step) => step.planned.key}
         openKey={openKey}
         empty={
-          <span id={nothingPlanned} tabIndex={-1}>
-            Nothing planned yet. Add technologies with + on <Link to={addressWith({ view: null })}>Research</Link>.
-          </span>
+          open ? (
+            <span id={nothingPlanned} tabIndex={-1}>
+              Nothing planned yet. Add technologies with + on <Link to={addressWith({ view: null })}>Research</Link>.
+            </span>
+          ) : (
+            "Nothing is planned here."
+          )
         }
       />
-      {addBefore && (
+      {open && addBefore && (
         <AddHere
           open={open}
           before={addBefore}
@@ -207,19 +214,21 @@ function Starting({ technologies, onOpen }: { technologies: Named[]; onOpen: Pla
 }
 
 /** They never stop anything, but most can be put right with one press. */
-function Warnings({ step, open }: { step: Step; open: OpenPlan }) {
+function Warnings({ step, faction, open }: { step: Step; faction: Named; open?: OpenPlan }) {
   const { planned, warnings } = step;
   // The button goes away with its warning.
   const putRight = (action: () => void) => () => act(action, `name-${planned.key}`);
   return warnings.map((warning) => (
     <div key={warning.kind === "needs" ? warning.other.key : warning.kind} className={styles.warning}>
-      {warningInWords(warning, step, open.faction.name)}
-      {warning.kind === "needs" && (
+      {warningInWords(warning, step, faction.name)}
+      {open && warning.kind === "needs" && (
         <button onClick={putRight(() => open.put(warning.other, planned.key))}>
           {warning.isLater ? "Move it before" : "Add it before"}
         </button>
       )}
-      {warning.kind === "exclusive" && <button onClick={putRight(() => open.remove(warning.other))}>Remove {warning.other.name}</button>}
+      {open && warning.kind === "exclusive" && (
+        <button onClick={putRight(() => open.remove(warning.other))}>Remove {warning.other.name}</button>
+      )}
     </div>
   ));
 }

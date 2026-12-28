@@ -4,10 +4,14 @@ import { MyGameButton } from "@/game/MyGameButton";
 import type { Named } from "@/game/named";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
+import { CopyLink } from "./CopyLink";
 import { mostPlans, type Plan } from "./keptPlans";
 import styles from "./PlanHead.module.css";
 import { totalInWords } from "./planWords";
-import type { OpenPlan, Plans } from "./usePlans";
+import { noRoom, type OpenPlan, type Plans } from "./usePlans";
+
+/** Where the keyboard goes on when another plan is open. */
+export const planChoice = "plan-choice";
 
 interface PlanHeadProps {
   plans: Plans;
@@ -24,6 +28,7 @@ export function PlanHead({ plans: { plans, open, choose }, factions, onFaction }
     onFaction(plan.faction.key);
   };
   const all = open && !open.isKept ? [open.plan, ...plans] : plans;
+  const onPhone = useMedia(phone);
   return (
     <Toolbar>
       {open && isNaming && (
@@ -48,6 +53,7 @@ export function PlanHead({ plans: { plans, open, choose }, factions, onFaction }
           />
         </span>
       )}
+      {open && onPhone && <CopyLink plan={open.plan} />}
       {open && <PlanActions open={open} isFull={plans.length >= mostPlans} onRename={() => setNaming(true)} />}
       {!open && factions.length > 0 && (
         <span className={styles.plan}>
@@ -66,6 +72,7 @@ export function PlanHead({ plans: { plans, open, choose }, factions, onFaction }
           {totalInWords(open.total)}
         </span>
       )}
+      {open && !onPhone && <CopyLink plan={open.plan} />}
     </Toolbar>
   );
 }
@@ -96,7 +103,7 @@ function PlanActions({ open, isFull, onRename }: { open: OpenPlan; isFull: boole
             className="quiet"
             // An empty one is new already.
             disabled={isEmpty || isFull}
-            title={isFull ? `There are ${mostPlans} plans. Delete one first.` : undefined}
+            title={isFull ? noRoom : undefined}
             onClick={andGoToChoice(open.start)}
           >
             New
@@ -110,7 +117,6 @@ function PlanActions({ open, isFull, onRename }: { open: OpenPlan; isFull: boole
   );
 }
 
-const planChoice = "plan-choice";
 const renameButton = "rename-plan";
 
 function NameField({ name, onName, onEnd }: { name: string; onName: (name: string) => void; onEnd: () => void }) {
