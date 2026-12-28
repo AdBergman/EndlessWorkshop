@@ -451,6 +451,7 @@ export const quests: QuestsAnswer = {
                     "name": "Owl Court"
                   }
                 ],
+                "gain": true,
                 "does": [
                   {
                     "text": [

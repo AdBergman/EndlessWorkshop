@@ -75,7 +75,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "-1 [FoodColored] Soup"}]'),
     ('StatusDefinition/Status_Wide_Awake.json', 'statusPolarity', '{"polarity": "Bonus"}'),
     ('StatusDefinition/Status_Sulk.json',       'statusPolarity', '{"polarity": "Malus"}'),
-    ('StatusDefinition/Status_Wide_Awake.json', 'statusDuration', '{"turns": 8, "mode": "turns"}'),
+    ('StatusDefinition/Status_Wide_Awake.json', 'statusDuration', '{"turns": 8, "mode": "finite"}'),
     ('StatusDefinition/Status_Sulk.json',       'statusDuration', '{"turns": null, "mode": "permanent"}'),
     ('EmpireBonusDescriptor/Bonus_Moon.json',   'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Moon", "state": "rendered", "text": "+1 Moon"},

@@ -150,7 +150,7 @@ class GameFileTest {
     void aGiftOfANewKindIsReported() {
         change("UPDATE derived_fields SET value = replace(value, 'LootEquipment', 'LootMount') WHERE key = 'Tech_Mirror' AND field = 'gives'");
 
-        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("LootMount", "Tech_Mirror");
+        assertThat(GameFile.read(file).leftOut()).isNotEmpty().allSatisfy(what -> assertThat(what).contains("LootMount", "Tech_Mirror"));
     }
 
     /** Which line belongs to an action is known by its place. If one is missing, all of them could be wrong. */

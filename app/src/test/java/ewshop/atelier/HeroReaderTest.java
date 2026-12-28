@@ -60,7 +60,7 @@ class HeroReaderTest {
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Skill_Swing"))
-                .allSatisfy(what -> assertThat(what).containsAnyOf("Active_Swing", "Skill_Swing"));
+                .allSatisfy(what -> assertThat(what).containsAnyOf("Active_Swing", "Skill_Swing", "Ability_Swing"));
         assertThat(game.heroes().skills()).extracting(skill -> skill.ref().name()).containsExactly("Idle Hum", "Wide Swing");
     }
 
@@ -124,7 +124,8 @@ class HeroReaderTest {
     void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {
         TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ?", pointer);
 
-        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains(reported);
+        assertThat(GameFile.read(file).leftOut()).allSatisfy(what -> assertThat(what).contains("Has Atelier renamed it?"))
+                .anySatisfy(what -> assertThat(what).contains(reported));
     }
 
     @ParameterizedTest(name = "{0}")

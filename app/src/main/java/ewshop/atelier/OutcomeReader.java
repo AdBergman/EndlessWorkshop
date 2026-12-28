@@ -252,12 +252,13 @@ final class OutcomeReader {
                 all.stream().filter(one -> SORTS.get(wordOf(one)) == Sort.STATUS_ENDS).flatMap(one -> one.keys.stream()).collect(toSet()), picks);
         var shown = new ArrayList<Outcome>();
         var notShown = new ArrayList<Outcome>();
+        var unsaid = new ArrayList<Outcome>();
         for (Found one : all) {
             boolean told = one.effect.shown() || Boolean.TRUE.equals(one.effect.notice());
-            outcome(one, together).filter(outcome -> told || decidesSomething(outcome) && !isStaging(one, outcome, together))
-                    .ifPresent((told ? shown : notShown)::add);
+            outcome(one, together).ifPresent(outcome ->
+                    (told ? shown : decidesSomething(outcome) && !isStaging(one, outcome, together) ? notShown : unsaid).add(outcome));
         }
-        return new Outcomes(withoutTheOtherCase(shown), withoutTheOtherCase(notShown));
+        return new Outcomes(withoutTheOtherCase(shown), withoutTheOtherCase(notShown), withoutTheOtherCase(unsaid));
     }
 
     /** The file says it once for a faction and once for all others. Where both get the same, everybody does. */

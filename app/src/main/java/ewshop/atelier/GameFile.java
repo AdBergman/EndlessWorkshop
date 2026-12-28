@@ -84,7 +84,8 @@ public final class GameFile {
                 things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
-                factionReader.winningOver(heroes), new TreatyReader(export, catalogue).read(things), quests, factions.noUseFor(),
+                factionReader.winningOver(heroes), new TreatyReader(export, catalogue).read(things), quests,
+                new CodexReader(export, catalogue, actives, traits).read(), factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
     }
 

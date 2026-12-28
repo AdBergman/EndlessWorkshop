@@ -188,7 +188,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
 
 INSERT INTO derived_fields (path, field, value) VALUES
     ('ImprovementDefinition/Improvement_Perch.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
-        {"effect": "SpawnArmy", "armyOf": "player", "amount": {"value": 1}, "records": [{"key": "Unit_Drifter"}, {"key": "Unit_Drifter"}]}]}]');
+        {"effect": "SimulationEventEffectNarrativeSpawner_SpawnArmy", "armyOf": "player", "amount": {"value": 1}, "records": [{"key": "Unit_Drifter"}, {"key": "Unit_Drifter"}]}]}]');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('ImprovementDefinition/Improvement_Perch.json', 'gives', '$[0].effects[0].records[0].key', 'UnitDefinition_Common/Unit_Drifter.json'),
     ('ImprovementDefinition/Improvement_Perch.json', 'gives', '$[0].effects[0].records[1].key', 'UnitDefinition_Common/Unit_Drifter.json');
