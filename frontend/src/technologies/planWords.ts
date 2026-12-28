@@ -1,0 +1,37 @@
+import type { Step, Total, Warning } from "./plan";
+import { science } from "./words";
+
+const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
+
+export function totalInWords({ technologies: amount, science: sum, withoutPrice, short }: Total): string {
+  const parts = [
+    science(sum),
+    withoutPrice > 0 && `${technologies(withoutPrice)} without a known price`,
+    short && `${technologies(short.missing)} still missing before Era ${short.era}`,
+  ];
+  return `${technologies(amount)} · ${parts.filter(Boolean).join(" + ")}`;
+}
+
+/** "1,945 Science, 254 less". */
+export function changeInWords(before: Total, after: Total): string {
+  const difference = after.science - before.science;
+  if (difference === 0) return science(after.science);
+  return `${science(after.science)}, ${Math.abs(difference).toLocaleString("en")} ${difference < 0 ? "less" : "more"}`;
+}
+
+export function warningInWords(warning: Warning, step: Step, factionName: string): string {
+  switch (warning.kind) {
+    case "gone":
+      return `No longer in the game: ${step.planned.name}`;
+    case "otherFaction":
+      return `Not for the ${factionName}`;
+    case "given":
+      return "It probably counts for the next Era, but the game data does not say so";
+    case "exclusive":
+      return `Exclusive with ${warning.other.name}, at place ${warning.place}: only one can be researched`;
+    case "needs":
+      return `Needs ${warning.other.name} first`;
+    case "early":
+      return `Era ${warning.era} opens at ${warning.opensAt}, here you have ${warning.has}`;
+  }
+}

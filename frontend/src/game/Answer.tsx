@@ -5,8 +5,11 @@ import styles from "./Answer.module.css";
 interface AnswerProps {
   /** What is being loaded, in the words of the page: "units". */
   of: string;
-  /** Shown instead of "Try again", where a reader has no use for it. The next one who needs the answer asks again. */
-  failed?: ReactNode;
+  /**
+   * Shown instead of "Try again", where a reader has no use for it. The next one who needs the answer asks again. As a
+   * function: what stays of use without the answer, with a way to try again.
+   */
+  failed?: ReactNode | ((tryAgain: () => void) => ReactNode);
   children: ReactNode;
 }
 
@@ -34,7 +37,7 @@ export function Loading({ of }: { of: string }) {
 
 interface FailureProps {
   of: string;
-  failed?: ReactNode;
+  failed?: AnswerProps["failed"];
   tryAgain: () => void;
   children: ReactNode;
 }
@@ -47,16 +50,18 @@ class Failure extends Component<FailureProps, { error: Error | null }> {
   }
 
   componentDidCatch() {
-    if (this.props.failed) forgetFailed();
+    if (this.props.failed && typeof this.props.failed !== "function") forgetFailed();
   }
 
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
     if (error instanceof LoadFailed) {
-      return this.props.failed ?? (
+      const { of, failed, tryAgain } = this.props;
+      if (typeof failed === "function") return failed(tryAgain);
+      return failed ?? (
         <p className={styles.failed} role="alert">
-          The {this.props.of} could not be loaded. <button onClick={this.props.tryAgain}>Try again</button>
+          The {of} could not be loaded. <button onClick={tryAgain}>Try again</button>
         </p>
       );
     }

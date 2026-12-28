@@ -1,0 +1,59 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.line nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.line nav a {
+  padding: 5px 9px;
+  border: 1px solid var(--field-line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.line nav a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.amount input {
+  width: 48px;
+  margin-inline: 6px;
+  padding: 5px 4px;
+  text-align: center;
+  appearance: textfield;
+}
+
+.amount input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.line > small {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .line {
+    row-gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .line nav a {
+    padding: 8px 11px;
+  }
+
+  .line > small {
+    margin-left: 0;
+  }
+}

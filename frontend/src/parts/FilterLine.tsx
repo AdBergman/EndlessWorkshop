@@ -17,10 +17,10 @@ interface FilterLineProps {
   /** The filters that are needed every time. */
   choices: ReactNode;
   /** The others, folded behind one button. */
-  more: ReactNode;
+  more?: ReactNode;
   /** How many of the others are on. */
-  moreOn: number;
-  onClearMore: () => void;
+  moreOn?: number;
+  onClearMore?: () => void;
   /** Every filter of the page. */
   filters: FilterInWords[];
   onRemove: (name: string) => void;
@@ -33,7 +33,7 @@ interface FilterLineProps {
 
 /** The filters above a table: in one line, or on a phone folded behind one button, with a chip for each that is on. */
 export function FilterLine(props: FilterLineProps) {
-  const { search, choices, more, moreOn, onClearMore, filters, onRemove, onReset, count, children } = props;
+  const { search, choices, more, moreOn = 0, onClearMore, filters, onRemove, onReset, count, children } = props;
   const onPhone = useMedia(phone);
   // A phone starts with all of them folded: its chips say what is on.
   const [isOpen, setOpen] = useState(moreOn > 0 && !onPhone);
@@ -82,14 +82,16 @@ export function FilterLine(props: FilterLineProps) {
       <Toolbar>
         {search}
         {choices}
-        <button aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
-          More {moreOn > 0 ? `(${moreOn})` : isOpen ? "−" : "+"}
-        </button>
+        {more && (
+          <button aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+            More {moreOn > 0 ? `(${moreOn})` : isOpen ? "−" : "+"}
+          </button>
+        )}
         {reset}
         {children}
         {found}
       </Toolbar>
-      {isOpen && (
+      {more && isOpen && (
         <div className={styles.more}>
           {more}
           <button onClick={onClearMore}>Clear these</button>

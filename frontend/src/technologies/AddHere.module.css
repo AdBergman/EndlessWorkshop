@@ -1,0 +1,45 @@
+/* It keeps its place at the top, so that the box does not move when the list gets shorter. */
+.dialog {
+  width: min(95%, 460px);
+  max-height: 84dvh;
+  margin: 12dvh auto auto;
+  padding: 18px;
+  border: 1px solid #506170;
+  border-radius: 8px;
+  background: #111e2a;
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: #020811bf;
+}
+
+.close {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+}
+
+.dialog input {
+  width: 100%;
+  margin: 10px 0;
+}
+
+.dialog ul {
+  list-style: none;
+}
+
+.dialog li button {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.dialog li button:is(:hover, :focus-visible) {
+  background: var(--surface-hover);
+}
+
+.dialog small {
+  font-size: 13px;
+}

@@ -1,0 +1,27 @@
+.name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.name button:hover,
+tr[aria-current] .name button {
+  color: var(--gold);
+}
+
+@media (max-width: 850px) {
+  .name button {
+    margin-block: -6px;
+    padding-block: 6px;
+  }
+}

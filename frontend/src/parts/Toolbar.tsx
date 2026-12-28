@@ -62,8 +62,8 @@ export interface Option {
 
 interface ChoiceProps {
   label: string;
-  /** The words for no choice: "All factions". */
-  all: string;
+  /** The words for no choice: "All factions". Without them one is always chosen. */
+  all?: string;
   options: Option[];
   value: string;
   onChange: (value: string) => void;
@@ -81,7 +81,7 @@ export function Choice({ label, all, options, value, onChange }: ChoiceProps) {
       ));
   return (
     <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
-      <option value="">{all}</option>
+      {all && <option value="">{all}</option>}
       {groups.map((group) =>
         group ? (
           <optgroup key={group} label={group}>
