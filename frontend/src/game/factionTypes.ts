@@ -588,15 +588,28 @@ export interface Joining {
 }
 
 /** GET /api/game/custom-faction: what a player can put a faction together from. An affinity is named after the faction that has it. */
+/**
+ * What an affinity closes. `era` and `effects` are there for an effect of an Era. `unless` are traits that open another way to it, and
+ * `instead` is what still leads to the same relation with another empire, with the sentence of the game file about when.
+ */
+export interface Lost {
+  thing: Ref;
+  era?: number;
+  effects: EffectLine[];
+  unless: Ref[];
+  instead: { treaty: Ref; words: string }[];
+}
+
 export interface CustomFactionAnswer {
   /** That a faction may cost. */
   points: number;
   /**
    * By name; a player takes one. `text` is a summary, and the game does not have it for all. `effects` is all that it does, and `brings` are
-   * traits that come with it for nothing. `opens` is what only this affinity has, or a few, and `closes` what nobody with it can have. What
-   * others have in another version under the same name is in neither. `remark` is what its sentences promise and only a trait does.
+   * traits that come with it for nothing. `opens` is what only this affinity has, or a few. What others have in another version under the
+   * same name is neither there nor in `closes`. `remark` is what its sentences promise and only a trait does, with
+   * links to those traits.
    */
-  affinities: { faction: Ref; points: number; text?: Text; effects: EffectLine[]; brings: Ref[]; opens: Ref[]; closes: Ref[]; remark?: Text }[];
+  affinities: { faction: Ref; points: number; text?: Text; effects: EffectLine[]; brings: Ref[]; opens: Ref[]; closes: Lost[]; remark?: Text }[];
   /** The Units of a faction. `onlyFor` are the only affinities that can have them, `notFor` those that cannot; both empty: all can. */
   rosters: { ref: Ref; faction: Ref; points: number; onlyFor: Ref[]; notFor: Ref[] }[];
   /** Without a faction a quest gives it, and the game data does not say whether a player can choose it. Those are last. */

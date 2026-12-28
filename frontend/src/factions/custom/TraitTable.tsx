@@ -18,7 +18,7 @@ import { nextSort, sorted, sortingFrom } from "@/parts/sorted";
 import tables from "../table.module.css";
 import { WhatItDoes } from "../Traits";
 import { isAmong, isTechnologyFromTheStart } from "../words";
-import { taking, whyNotWithYours, type OwnFaction } from "./ownFaction";
+import { chosenIn, taking, whyNotWithYours, type OwnFaction } from "./ownFaction";
 import { affinitiesInWords, pointsInWords, the, withTheFactions } from "./words";
 import styles from "./TraitTable.module.css";
 
@@ -107,12 +107,11 @@ export function TraitTable({ answer, found, own, openKey }: TraitTableProps) {
 /** Leads to the row of a trait, and keeps what a player has put together. */
 export function LinkToRow({ traits, openKey, children }: { traits: Ref[]; openKey: string | null; children: ReactNode }) {
   const { params } = useAddress();
-  const [affinity, take] = [params.get("affinity"), params.get("take")];
   const linkTo: LinkTo = (thing, words) =>
     isAmong(traits, thing) ? (
       // The page itself goes to another row. Only the one that is there already needs a push.
       <Link
-        to={changed("/factions?view=custom", { open: thing.key, affinity, take })}
+        to={changed("/factions?view=custom", { open: thing.key, ...chosenIn(params) })}
         onClick={() => thing.key === openKey && showPlace(thing.key)}
       >
         {words}

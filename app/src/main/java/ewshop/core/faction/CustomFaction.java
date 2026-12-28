@@ -27,11 +27,24 @@ public record CustomFaction(int points, List<Affinity> affinities, List<Roster> 
      * @param effects all that it does for the whole empire, as on the page of its faction
      * @param brings  traits that come with it, and that nobody has to pay for
      * @param opens   what only this affinity has, or a few, by kind and name. What others have in another version under the same name is not here
-     * @param closes  what nobody with it can have, by kind and name, also without another version under the same name
+     * @param closes  what a player with it goes without, by kind and name, also without another version under the same name
      * @param remark  what its sentences promise and only a trait does that has to be bought
      */
     public record Affinity(Ref faction, int points, Optional<List<Piece>> text, List<EffectLine> effects, List<Ref> brings, List<Ref> opens,
-                           List<Ref> closes, Optional<List<Piece>> remark) {}
+                           List<Lost> closes, Optional<List<Piece>> remark) {}
+
+    /**
+     * What an affinity closes. A name alone does not tell what a player goes without, so an effect of an Era says what it does.
+     *
+     * @param era     only for an effect of an Era, in which it comes
+     * @param effects only for an effect of an Era
+     * @param unless  traits that open another way to it; empty when it is closed for good
+     * @param instead what still leads to the same relation with another empire, for a treaty
+     */
+    public record Lost(Ref thing, Optional<Integer> era, List<EffectLine> effects, List<Ref> unless, List<Instead> instead) {}
+
+    /** @param words when that is possible, in a sentence of the game file */
+    public record Instead(Ref treaty, String words) {}
 
     /**
      * @param faction whose Units they are
