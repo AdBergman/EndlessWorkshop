@@ -58,6 +58,19 @@ vi.mock("@/components/GameSummary/GameSummaryPage", async () => {
     };
 });
 
+vi.mock("@/factions/FactionsPage", async () => {
+    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+
+    function MockFactionsRoute() {
+        const location = useLocation();
+        return <main data-testid="route-factions">{`${location.pathname}${location.search}`}</main>;
+    }
+
+    return {
+        default: MockFactionsRoute,
+    };
+});
+
 vi.mock("@/units/UnitsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -134,6 +147,8 @@ function renderRoute(initialEntry: string) {
 describe("the addresses of the site", () => {
     it.each([
         ["/", "route-units", "/units"],
+        ["/factions", "route-factions"],
+        ["/factions/Faction_Reed", "route-factions"],
         ["/tech", "route-technologies"],
         ["/tech?open=Tech_Rope", "route-technologies"],
         // The old page still knows these.

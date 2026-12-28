@@ -19,3 +19,10 @@
 .under {
   padding-left: 14px;
 }
+
+/* Under a line, or under all of them. */
+small.note {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.4;
+}

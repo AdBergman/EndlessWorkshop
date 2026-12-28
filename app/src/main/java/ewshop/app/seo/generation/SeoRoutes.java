@@ -13,6 +13,7 @@ public final class SeoRoutes {
     public static final String SITE_URL = "https://endlessworkshop.dev";
     public static final String DEFAULT_IMAGE_URL = SITE_URL + "/logo512.png";
     public static final List<String> INDEXABLE_PUBLIC_ROUTE_PATHS = List.of(
+            "/factions",
             "/tech",
             "/units",
             "/codex",

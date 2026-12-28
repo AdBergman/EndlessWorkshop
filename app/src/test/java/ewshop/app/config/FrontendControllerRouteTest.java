@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -50,6 +51,11 @@ class FrontendControllerRouteTest {
         mockMvc.perform(get("/units").queryParam("faction", "kin").queryParam("unitKey", "Unit_Sentinel"))
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/units.html"));
+
+        for (String address : List.of("/factions", "/factions/Faction_Mukag", "/factions/Faction_Mukag/")) {
+            mockMvc.perform(get(address)).andExpect(status().isOk()).andExpect(forwardedUrl("/factions.html"));
+        }
+        mockMvc.perform(get("/factions/Faction_Mukag/more")).andExpect(status().isNotFound());
 
         mockMvc.perform(get("/codex").queryParam("entry", "Ability_Blossom"))
                 .andExpect(status().isOk())

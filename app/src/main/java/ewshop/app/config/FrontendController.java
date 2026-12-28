@@ -26,11 +26,12 @@ public class FrontendController {
     }
 
     @RequestMapping(value = {
-            "/{page:tech|units|summary|codex|quests|mods|info}",
-            "/{page:tech|units|summary|codex|quests|mods|info}/"
+            "/{page:factions|tech|units|summary|codex|quests|mods|info}",
+            "/{page:factions|tech|units|summary|codex|quests|mods|info}/"
     })
     public String forwardStaticEntryDocument(@PathVariable String page) {
         return switch (page) {
+            case "factions" -> "forward:/factions.html";
             case "tech" -> "forward:/tech.html";
             case "units" -> "forward:/units.html";
             case "summary" -> "forward:/summary.html";
@@ -40,6 +41,12 @@ public class FrontendController {
             case "info" -> "forward:/info.html";
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         };
+    }
+
+    /** The page itself says when there is no such faction. */
+    @RequestMapping(value = {"/factions/{key}", "/factions/{key}/"})
+    public String forwardFactionDocument() {
+        return "forward:/factions.html";
     }
 
     @RequestMapping(value = "/quests/**")

@@ -31,8 +31,8 @@ export const firstSection = units;
 export const sections: Section[] = [
   {
     name: "Factions",
-    address: "/codex?category=factions",
-    prepare: pages.codex,
+    address: "/factions",
+    prepare: pages.factions,
     icon: "M5 22V3m0 1c6-5 8 5 15 0v11c-6 4-10-5-15 0",
   },
   units,

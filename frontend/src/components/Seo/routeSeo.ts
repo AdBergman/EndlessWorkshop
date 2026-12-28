@@ -6,6 +6,7 @@ type JsonLdNode = Record<string, unknown>;
 
 export type PublicRouteSeoKey =
     | "home"
+    | "factions"
     | "tech"
     | "units"
     | "codex"
@@ -38,6 +39,20 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
             "Interactive Endless Legend 2 tools and references for tech planning, unit evolution, codex browsing, mods, and end-game report analysis.",
         robots: "noindex, follow",
         indexable: false,
+    },
+    factions: {
+        path: "/factions",
+        title: "EL2 Factions | Endless Workshop",
+        description:
+            "Read how every Endless Legend 2 faction plays: what it starts with, what it cannot have, its traits, its powers and actions with their prices, and its story.",
+        indexable: true,
+        jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: "EL2 Factions",
+            description: "Endless Legend 2 factions with their traits, powers, prices and story.",
+            url: `${SITE_URL}/factions`,
+        },
     },
     tech: {
         path: "/tech",

@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => {
             rollupOptions: {
                 input: {
                     main: resolve(__dirname, 'index.html'),
+                    factions: resolve(__dirname, 'factions.html'),
                     tech: resolve(__dirname, 'tech.html'),
                     units: resolve(__dirname, 'units.html'),
                     summary: resolve(__dirname, 'summary.html'),

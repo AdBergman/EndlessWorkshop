@@ -1,7 +1,9 @@
 /** Icons of the game by the name the answers use. A new page adds the ones it meets. */
 const textIcons: Record<string, { file: string; color?: string }> = {
   AttackRange: { file: "unit-abilities/UI_UnitAbility_Ranged_3" },
+  Cadavers: { file: "constructibles/UI_SpecialResources_Cadavers", color: "#c3cbd2" },
   CadaversColored: { file: "constructibles/UI_SpecialResources_Cadavers", color: "#c3cbd2" },
+  Coral: { file: "resources/UI_SpecialResources_Coral" },
   CultureColored: { file: "resources/UI_Common_Resource_Influence", color: "#b98cf5" },
   Curiosity: { file: "quests/UI_QuestCategory_Curiosity" },
   Damage: { file: "heroes/UI_UnitItem_Damage", color: "#c872fc" },
@@ -15,6 +17,8 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   Health: { file: "units/UI_UnitItem_Health" },
   HealthRegen: { file: "status-effects/UI_UnitItem_HealthRegen" },
   IndustryColored: { file: "constructibles/UI_Common_Resource_Industry", color: "#f29a5c" },
+  MilitaryColored: { file: "common/UI_Common_Fortification", color: "#e0697a" },
+  MoneyColored: { file: "resources/UI_Common_Resource_Dust", color: "#f2cf63" },
   MovementPoints: { file: "status-effects/UI_UnitItem_MovementPoints" },
   Population: { file: "resources/UI_Settlement_PopulationPicto" },
   PopulationCategory_03: { file: "populations/UI_PopulationCategory_3" },
@@ -24,6 +28,8 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   Shield: { file: "other/UI_UnitItem_Shield" },
   Strategic02Colored: { file: "constructibles/UI_Resource_Strategic_Glasteel" },
   SubjugationPoints: { file: "resources/UI_SubjugationPoints" },
+  Technology: { file: "common/UI_Common_Technology" },
+  Territory: { file: "common/UI_Common_Territory" },
   Turn: { file: "common/UI_Common_Turn" },
   VisionRange: { file: "status-effects/UI_UnitItem_Vision" },
 };
