@@ -88,6 +88,23 @@ describe("the skills of one class of one faction", () => {
     expect(screen.getByRole("searchbox")).toHaveFocus();
   });
 
+  it.each([
+    ["in the tree", tree, ["Lantern Swing", "Idle Hum", "Spark", "Wide Swing"]],
+    ["in the table", "/heroes?view=skills&class=Fisher", ["Idle Hum", "Lantern Swing", "Spark", "Wide Swing"]],
+  ])("are gone through with the keys, %s", async (_, address, names) => {
+    await openAt(address);
+    const isAt = (name: string) => expect(document.activeElement).toHaveTextContent(new RegExp(`^${name}`));
+    const press = (keys: string) => act(async () => userEvent.keyboard(keys));
+    for (let tabs = 0; tabs < 40 && !document.activeElement?.matches("article, th *"); tabs++) await press("{Tab}");
+    isAt(names[0]);
+    for (const name of names.slice(1)) {
+      await press("{ArrowDown}");
+      isAt(name);
+    }
+    await press("{ArrowUp}");
+    isAt(names.at(-2)!);
+  });
+
   it("come with the numbers of the hero from whom a reader comes", async () => {
     const router = await openAt("/heroes?open=Wick");
     await click(screen.getByRole("link", { name: "Spark" }));

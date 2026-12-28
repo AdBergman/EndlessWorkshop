@@ -16,7 +16,7 @@ import { Skills } from "./Skills";
 export default function HeroesPage() {
   return (
     <main className={`page ${styles.page}`}>
-      <Banner subject="Characters" title="Heroes" art={art} smallArt={smallArt} low />
+      <Banner subject="Characters" title="Heroes" art={art} smallArt={smallArt} />
       <Answer of="heroes">
         <OpenTab />
       </Answer>

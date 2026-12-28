@@ -37,13 +37,16 @@
   letter-spacing: 2.6px;
 }
 
-.low {
-  height: 87px;
-}
+/* In most windows the rows need the room more. */
+@media (max-height: 999px) {
+  .banner {
+    height: 87px;
+  }
 
-.low h1 {
-  margin: 2px 0;
-  font-size: 30px;
+  .banner h1 {
+    margin: 2px 0;
+    font-size: 30px;
+  }
 }
 
 /* On a phone the table is more useful than the picture. */

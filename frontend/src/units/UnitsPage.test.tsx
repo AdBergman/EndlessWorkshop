@@ -53,7 +53,10 @@ beforeEach(() => {
   };
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 /** As App has it. */
 const WithMyGame = () => (
@@ -80,6 +83,9 @@ const onPhone = () =>
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
 
 const click = (target: Element) => act(async () => userEvent.click(target));
+const press = (keys: string) => act(async () => userEvent.keyboard(keys));
+/** Names repeat in the panel, so those of the table or the tree are asked for. */
+const name = (words: string) => screen.getAllByRole("button", { name: words }).find((one) => one.closest("table") && !one.closest("aside"))!;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const table = () => within(screen.getByRole("table", { name: "Unit archive" }));
 const headings = () => table().getAllByRole("columnheader").map((heading) => heading.textContent?.replace(/ [↑↓]$/, ""));
@@ -259,6 +265,89 @@ describe("the units page", () => {
     expect(button("Heron")).toHaveFocus();
   });
 
+  it("goes from name to name, into the panel and back with the keys alone", async () => {
+    await openAt("/units?faction=Faction_Lantern");
+    act(() => name("Beacon").focus());
+    await press("{ArrowDown}{ArrowDown}{ArrowUp}{Enter}");
+    expect(inspector().getByRole("heading", { level: 2 })).toHaveTextContent("Lighthouse");
+    expect(name("Lighthouse")).toHaveFocus();
+    expect(screen.getByText("Lighthouse is open. Enter again goes to the details.")).toBeInTheDocument();
+
+    await press("{Enter}");
+    expect(inspector().getByRole("heading", { level: 2 })).toHaveFocus();
+    expect(screen.queryByText(/Enter again goes to/)).not.toBeInTheDocument();
+    await press("{Escape}");
+    expect(name("Lighthouse")).toHaveFocus();
+    expect(screen.getByRole("complementary")).toBeInTheDocument();
+    await press("{Escape}");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(name("Lighthouse")).toHaveFocus();
+  });
+
+  it("stays at the first and the last name, and leaves the arrows alone in a field and with a second key", async () => {
+    await openAt("/units?faction=Faction_Lantern");
+    act(() => name("Spark").focus());
+    await press("{ArrowDown}{Meta>}{ArrowUp}{/Meta}{Shift>}{ArrowUp}{/Shift}");
+    expect(name("Spark")).toHaveFocus();
+    await press("{ArrowUp}{ArrowUp}{ArrowUp}");
+    expect(name("Beacon")).toHaveFocus();
+    act(() => screen.getByLabelText("Search units and abilities").focus());
+    await press("{ArrowDown}");
+    expect(screen.getByLabelText("Search units and abilities")).toHaveFocus();
+  });
+
+  it("keeps the row in its place while the panel makes the table narrow, and wide again", async () => {
+    // jsdom draws nothing: a row is 40 pixels high, and 60 beside the panel.
+    const isNarrow = () => screen.queryByRole("complementary") !== null;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => (isNarrow() ? 900 : 1300));
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(500);
+    vi.spyOn(HTMLTableRowElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLTableRowElement) {
+      const height = isNarrow() ? 60 : 40;
+      return { top: this.rowIndex * height - (this.closest("div")?.scrollTop ?? 0), height } as DOMRect;
+    });
+    await openAt("/units");
+    await click(button("Close inspector"));
+    const box = name("Moss").closest("tr")!.closest("div")!;
+    box.scrollTop = 100;
+    const place = () => name("Moss").closest("tr")!.getBoundingClientRect().top;
+    const before = place();
+    await click(name("Moss"));
+    expect(isNarrow()).toBe(true);
+    expect([place(), box.scrollTop]).toEqual([before, 100 + name("Moss").closest("tr")!.rowIndex * 20]);
+    await press("{Escape}");
+    expect(isNarrow()).toBe(false);
+    expect([place(), box.scrollTop]).toEqual([before, 100]);
+  });
+
+  it("goes back one step only, however often the same name was pressed", async () => {
+    const router = await openAt("/units");
+    await click(name("Heron"));
+    await click(name("Heron"));
+    await press("{Enter}");
+    await act(async () => router.navigate(-1));
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("goes on at the new name after a link in the panel and after Back, and from there to its row", async () => {
+    await openAt("/units?open=Unit_Spark");
+    act(() => inspector().getByRole("button", { name: "Beacon" }).focus());
+    await press("{Enter}");
+    expect(inspector().getByRole("heading", { name: "Beacon" })).toHaveFocus();
+    act(() => inspector().getByRole("button", { name: "← Back" }).focus());
+    await press("{Enter}");
+    expect(inspector().getByRole("heading", { name: "Spark" })).toHaveFocus();
+    await press("{Escape}");
+    expect(name("Spark")).toHaveFocus();
+  });
+
+  it("does not take the keyboard when a row goes away", async () => {
+    const router = await openAt("/units");
+    act(() => name("Moss").focus());
+    await act(async () => router.navigate("/units?faction=Faction_Lantern"));
+    expect(inspector().getByRole("heading", { level: 2 })).toHaveTextContent("Beacon");
+    expect(document.body).toHaveFocus();
+  });
+
   it("closes the panel with Escape, but not while typing", async () => {
     await openAt("/units?open=Unit_Heron");
     await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "x{Escape}"));
@@ -273,6 +362,7 @@ describe("the units page", () => {
     const router = await openAt("/units");
     await click(button("Heron"));
     const panel = within(screen.getByRole("dialog", { name: "Unit inspector" }));
+    expect(panel.getByRole("heading", { name: "Heron" })).toHaveFocus();
     await click(panel.getByRole("button", { name: "Close inspector" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(router.state.location.search).toBe("");
@@ -357,6 +447,11 @@ describe("the units page", () => {
     await openAt("/units?view=recruitment&q=drifter");
     // It also comes with a quest, but every player can win over the minor faction.
     expect(rowOf("Drifter")).toContain("Minor faction +2");
+  });
+
+  it("says in the row what unlocks a unit, for a phone without the title of the column", async () => {
+    await openAt("/units?view=recruitment&q=beacon");
+    expect(rowOf("Beacon").find((words) => words?.includes("Ground Lens"))).toMatch(/^Unlocked by Ground Lens/);
   });
 
   it("says what is not known, and never 0", async () => {
@@ -495,6 +590,19 @@ describe("the units page", () => {
     expect(inspector().getByRole("heading", { name: "Heron" })).toBeInTheDocument();
     expect(router.state.location.search).toBe("?view=paths&open=Unit_Heron");
     expect(inspector().queryByRole("button", { name: "See its tree" })).not.toBeInTheDocument();
+  });
+
+  it("goes through all branches of the tree with the keys, and into the panel", async () => {
+    await openAt("/units?view=paths");
+    act(() => name("Fern").focus());
+    await press("{ArrowDown}");
+    expect(name("Moss")).toHaveFocus();
+    // The tree of the next faction.
+    await press("{ArrowDown}{Enter}");
+    await press("{Enter}");
+    expect(inspector().getByRole("heading", { name: "Spark" })).toHaveFocus();
+    await press("{Escape}");
+    expect(name("Spark")).toHaveFocus();
   });
 
   it.each([

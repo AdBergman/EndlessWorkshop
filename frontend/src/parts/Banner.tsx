@@ -7,12 +7,11 @@ interface BannerProps {
   /** The picture for a wide window, and the one for up to 1050 pixels. Only one of the two is loaded. */
   art: string;
   smallArt: string;
-  low?: boolean;
 }
 
-export function Banner({ subject, title, art, smallArt, low }: BannerProps) {
+export function Banner({ subject, title, art, smallArt }: BannerProps) {
   return (
-    <div className={`${styles.banner} ${low ? styles.low : ""}`}>
+    <div className={styles.banner}>
       <picture>
         <source media="(max-width: 1050px)" srcSet={smallArt} />
         <img src={art} alt="" />

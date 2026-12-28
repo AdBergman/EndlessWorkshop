@@ -53,7 +53,7 @@ export function Skills({ answer, isThere }: SkillsProps) {
       <DataTable
         label="Skills"
         hideTitles={onPhone}
-        columns={skillColumns({ all, onJump: jumpTo })}
+        columns={skillColumns({ all, first: found.find(({ level }) => level === levels[0]), onJump: jumpTo })}
         rows={found}
         groups={levels.map((level) => ({
           id: placeOfLevel(level),
