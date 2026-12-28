@@ -12,7 +12,7 @@ const reasons: Partial<Record<Kind, string>> = {
 };
 
 /** What a link can still say about a hero, an item or a skill that no list has. */
-export function NotListed({ ref: { kind }, faction, effects }: Preview) {
+export function NotListed({ ref: { kind }, faction, effects, never }: Preview) {
   return (
     <>
       {faction && (
@@ -20,7 +20,7 @@ export function NotListed({ ref: { kind }, faction, effects }: Preview) {
           <ThingLink thing={faction} />
         </p>
       )}
-      <EffectLines effects={effects} />
+      <EffectLines effects={effects} never={never} />
       {reasons[kind] && <p className={styles.text}>{reasons[kind]}</p>}
     </>
   );

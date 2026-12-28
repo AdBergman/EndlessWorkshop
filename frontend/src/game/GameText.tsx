@@ -4,6 +4,9 @@ import { ThingLink } from "./ThingLink";
 import type { EffectLine, Piece, Text } from "./types";
 import styles from "./GameText.module.css";
 
+/** Said of lines that a tooltip has all the same. */
+export const neverHappens = "By the game's rules this never happens";
+
 /** A text of the game with its icons, links and line breaks. */
 export function GameText({ text }: { text: Text }) {
   return (
@@ -32,8 +35,14 @@ function PieceOfText({ piece }: { piece: Piece }) {
   );
 }
 
+interface EffectLinesProps {
+  effects: EffectLine[];
+  /** What its tooltip says and no battle ever does. */
+  never?: EffectLine[];
+}
+
 /** What a thing does, line by line. */
-export function EffectLines({ effects }: { effects: EffectLine[] }) {
+export function EffectLines({ effects, never }: EffectLinesProps) {
   return (
     <>
       <ul className={styles.effects}>
@@ -51,6 +60,12 @@ export function EffectLines({ effects }: { effects: EffectLine[] }) {
       </ul>
       {effects.some((line) => line.really) && (
         <small className={styles.note}>This amount comes from the game's own rules; not yet seen in play.</small>
+      )}
+      {never && (
+        <div className="muted">
+          {neverHappens}:
+          <EffectLines effects={never} />
+        </div>
       )}
     </>
   );

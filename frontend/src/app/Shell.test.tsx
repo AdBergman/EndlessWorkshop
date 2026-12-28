@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes, useLocation } from "react-router-dom";
 import { Shell } from "./Shell";
 
 function Address() {
@@ -39,6 +39,20 @@ describe("the frame around every page", () => {
   ])("marks where the reader is: %s", (address, section) => {
     openAt(address);
     expect(mainNavigation().querySelector("[aria-current=page]")).toHaveTextContent(section);
+  });
+
+  it("begins a new page at its top, and leaves the way back to the browser", async () => {
+    const router = createMemoryRouter([{ element: <Shell />, children: [{ path: "*", element: <Address /> }] }], { initialEntries: ["/units"] });
+    render(<RouterProvider router={router} />);
+    const page = document.documentElement;
+    page.scrollTop = 700;
+    await act(() => router.navigate("/units?open=X"));
+    expect(page.scrollTop).toBe(700);
+    await act(() => router.navigate("/tech"));
+    expect(page.scrollTop).toBe(0);
+    page.scrollTop = 300;
+    await act(() => router.navigate(-1));
+    expect(page.scrollTop).toBe(300);
   });
 
   it("opens the menu of a phone and closes it after a choice", async () => {

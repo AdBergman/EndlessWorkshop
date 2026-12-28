@@ -7,6 +7,7 @@ import { forgetAll } from "@/game/load";
 import { MyGameContext, useKeptGame } from "@/game/myGame";
 import type { Kind, Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
+import { forgetPlaces } from "@/parts/useListPlace";
 import UnitsPage from "./UnitsPage";
 
 const ref = (kind: Kind, name: string, key = name): Ref => ({ kind, key, name });
@@ -39,6 +40,7 @@ const answers = vi.fn<(path: string) => Response | Promise<Response>>();
 
 beforeEach(() => {
   forgetAll();
+  forgetPlaces();
   localStorage.clear();
   answers.mockReset().mockImplementation(() => Response.json(answer));
   vi.stubGlobal("fetch", async (path: string) => answers(path));
