@@ -1,5 +1,4 @@
 import type { AllStats, TechOrderEntry } from "@/types/endGameReport";
-import type { Tech } from "@/types/dataTypes";
 
 export type EmpireMeta = {
     idx: number;
@@ -92,23 +91,24 @@ export function techKeyOf(e: TechOrderEntry): string {
     return e.technologyDefinitionName;
 }
 
-export function resolveTechOrderDisplayLabel(
-    entry: TechOrderEntry,
-    techsByKey: Record<string, Tech>
-): string {
-    const reportDisplayName = cleanString(entry.technologyDisplayName);
-    if (reportDisplayName && !reportDisplayName.startsWith("%")) return reportDisplayName;
+/** The names of technologies by key, of today and of those that are gone. */
+export type TechNames = ReadonlyMap<string, string>;
 
-    const tech = techsByKey[techKeyOf(entry)];
-    return tech?.name || techKeyOf(entry);
+/** The name in the report comes first, then ours. Without either, the key in words. */
+export function resolveTechOrderDisplayLabel(entry: TechOrderEntry, names: TechNames): string {
+    const key = techKeyOf(entry);
+    return entry.technologyDisplayName ?? names.get(key) ?? keyInWords(key);
 }
 
-export function searchableTechOrderText(
-    entry: TechOrderEntry,
-    techsByKey: Record<string, Tech>
-): string {
-    const label = resolveTechOrderDisplayLabel(entry, techsByKey);
-    const def = entry.technologyDefinitionName ?? "";
-    const storeName = techsByKey[techKeyOf(entry)]?.name ?? "";
-    return `${label} ${def} ${storeName}`.toLowerCase();
+function keyInWords(key: string): string {
+    return key
+        .replace(/^Technology_/, "")
+        .replace(/_/g, " ")
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/\b0+(\d)\b/g, "$1");
+}
+
+export function searchableTechOrderText(entry: TechOrderEntry, names: TechNames): string {
+    return `${resolveTechOrderDisplayLabel(entry, names)} ${techKeyOf(entry)}`.toLowerCase();
 }

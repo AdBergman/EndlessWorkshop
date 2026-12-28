@@ -192,7 +192,7 @@ class SearchTest {
         add(Kind.UNIT, "Spark", LANTERNS);
         add(Kind.UNIT, "Heron", REEDS);
         Ref spark = things.getFirst().ref();
-        units.add(Unit.builder().ref(spark).unitClass(new Ref(Kind.UNIT_CLASS, "Class_Torch", "Torchbearer")).build());
+        units.add(Unit.builder().ref(spark).unitClass(new Ref(Kind.UNIT_CLASS, "Class_Torch", "Torchbearer")).era(Optional.empty()).abilities(List.of()).build());
 
         assertThat(namesFor("lantern torchbearers")).containsExactly("Spark");
         assertThat(namesFor("reed torchbearers")).isEmpty();
@@ -241,6 +241,28 @@ class SearchTest {
         add(Kind.TRAIT, "Well filled", "+5 Oil on every Unit");
 
         assertThat(found("oil")).containsExactly("Well filled: +5 Oil on every Unit");
+    }
+
+    /** Its lines only tell a tale. A line of it that has the words still stands there. */
+    @Test
+    void aUnitIsShownWithWhatItIsAndCanDo() {
+        add(Kind.UNIT, "Heron", "It waits in the shallow water.");
+        var infantry = new Ref(Kind.UNIT_CLASS, "Class_Infantry", "Heavy Infantry");
+        List<Ref> abilities = Stream.of("Infantry", "Long Beak II", "Patience").map(name -> new Ref(Kind.ABILITY, "Ability_" + name, name)).toList();
+        units.add(Unit.builder().ref(things.getFirst().ref()).unitClass(infantry).era(Optional.of(3)).abilities(abilities).build());
+
+        assertThat(found("heron")).containsExactly("Heron: Heavy Infantry · Era 3 · Long Beak II, Patience");
+        assertThat(found("shallow")).containsExactly("Heron: It waits in the shallow water.");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"retaliate, Retaliation", "retaliates, Retaliation", "declare, Declaration", "corrupt, Corruption"})
+    void aVerbFindsTheWordOfTheGameThatIsItsNoun(String verb, String noun) {
+        add(Kind.ABILITY, verb);
+        add(Kind.TERM, noun);
+        add(Kind.UNIT, noun);
+
+        assertThat(namesFor(verb)).startsWith(noun);
     }
 
     @Test

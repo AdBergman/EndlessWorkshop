@@ -7,7 +7,9 @@ import static java.util.stream.Collectors.toList;
 
 import ewshop.atelier.RuleNumbers.Operation;
 import ewshop.core.Fight;
+import ewshop.core.Fight.BesideEnemy;
 import ewshop.core.Fight.ByDifficulty;
+import ewshop.core.Fight.Charge;
 import ewshop.core.Fight.ClassBonus;
 import ewshop.core.Fight.StrikingBack;
 import ewshop.core.Fight.Surrounded;
@@ -48,17 +50,17 @@ final class FightReader {
                 AND json_array_length(effect.value, '$.amount.terms') = 0
             """;
 
-    /** Which class brings which ability to its units. A class that is made of two names the other one for what it has from there. */
-    private static final String GIVEN_BY_CLASSES = """
-            SELECT DISTINCT giver.to_path AS by_class, ability.to_path AS ability FROM derived_links ability
-            JOIN derived_links giver ON giver.path = ability.path AND giver.field = 'classAbilities'
-                AND giver.place = replace(ability.place, '.ability', '.from')
-            WHERE ability.field = 'classAbilities' AND ability.place LIKE '%.ability' AND ability.path LIKE 'UnitDefinition%'
+    /** Which abilities the units of a class have from it. Some come from another class that it is made of. */
+    private static final String WITH_CLASSES = """
+            WITH given AS (
+                SELECT DISTINCT class.to_path AS by_class, ability.to_path AS ability FROM derived_links ability
+                JOIN derived_links class ON class.path = ability.path AND class.field = 'classAbilities' AND class.place = '$.class'
+                WHERE ability.field = 'classAbilities' AND ability.place LIKE '%.ability' AND ability.path LIKE 'UnitDefinition%'
+            )
             """;
 
     /** Before a hit on a unit with a certain mark, the one that hits gets an effect. */
-    private static final String CLASS_BONUSES = "WITH given AS (" + GIVEN_BY_CLASSES + """
-            )
+    private static final String CLASS_BONUSES = WITH_CLASSES + """
             SELECT given.by_class, mark.to_path AS mark, bonus.to_path AS effect FROM given
             JOIN derived_links part ON part.path = given.ability AND part.field = 'abilityEffects'
             JOIN derived_fields does ON does.path = part.to_path AND does.field = 'battleEffects'
@@ -73,21 +75,53 @@ final class FightReader {
                 AND step.value ->> '$.effects[0].kind' = 'addModifier'
             """;
 
-    private static final String MARKS = "WITH given AS (" + GIVEN_BY_CLASSES + """
-            )
+    private static final String MARKS = WITH_CLASSES + """
             SELECT DISTINCT given.by_class, mark.to_path AS mark FROM given
             JOIN edges mark ON mark.from_path = given.ability AND mark.json_pointer LIKE '/DescriptorReferences/%' AND mark.proof = 'proven'
             """;
     private static final String MARK_OF_HEROES = "UnitDescriptor_Effect/Effect_Unit_HeroTag.json";
 
-    private static final String ABOUT_A_BATTLE = "SELECT text FROM texts WHERE text_key = '%NestedTooltipGameplay_GameBattle_Description'";
+    private static final String WEAK_BESIDE_ENEMIES = WITH_CLASSES + """
+            SELECT DISTINCT given.by_class FROM given
+            JOIN derived_links part ON part.path = given.ability AND part.field = 'abilityEffects'
+            JOIN derived_links status ON status.path = part.to_path AND status.field = 'battleEffects'
+                AND status.to_path LIKE '%/Status_Unit_BreakRangedDamage.json'
+            """;
+
+    /** After so many tiles the target of a unit cannot strike back any more. */
+    private static final String CHARGES = WITH_CLASSES + """
+            SELECT DISTINCT given.by_class, asked.value ->> '$.value' AS tiles FROM given
+            JOIN derived_links part ON part.path = given.ability AND part.field = 'abilityEffects'
+            JOIN derived_fields does ON does.path = part.to_path AND does.field = 'battleEffects'
+            JOIN json_each(does.value, '$.groups') step
+            JOIN json_each(step.value, '$.onlyIf.conditions') asked ON asked.value ->> '$.propertyName' = 'TileCount'
+                AND asked.value ->> '$.comparison' = 'greaterOrEqual' AND tiles IS NOT NULL
+            WHERE EXISTS (SELECT 1 FROM json_each(does.value, '$.groups') other, json_each(other.value, '$.effects') effect
+                WHERE effect.value ->> '$.kind' = 'setRetaliation' AND effect.value ->> '$.number' = 0)
+            """;
+
+    /** The free hit on whoever walks away asks for a tag that its target must not have, and an ability can give it. */
+    private static final String SLIP_AWAY = WITH_CLASSES + """
+            SELECT DISTINCT given.by_class FROM given JOIN records ability ON ability.path = given.ability
+            JOIN derived_fields hit ON hit.path = 'BattleAbilityDefinition_CommonRules/BattleAbility_OpportunityAttack.json'
+                AND hit.field = 'battleEffects'
+            JOIN json_each(hit.value, '$.groups') step
+            JOIN json_each(step.value, '$.onlyIf.conditions') asked ON asked.value ->> '$.type' = 'BattleCondition_HasUnitTag'
+                AND asked.value ->> '$.target.code' = 3 AND asked.value ->> '$.not' = 1
+            WHERE ability.json ->> '$.TagAsAbility' = asked.value ->> '$.unitTag'
+            """;
+
+    private static final String TEXT = "SELECT text FROM texts WHERE text_key = :key";
     private static final Pattern MOST_ROUNDS = Pattern.compile("up to (\\w+) Battle Rounds");
+    private static final Pattern LOST_HEALTH = Pattern.compile("losing Army are damaged for (\\d+)% of their max");
     /** In the order of their keys the best one stands first. */
     private static final String OUTLOOKS = "SELECT text FROM texts WHERE text_key LIKE '\\%BattleTendancy%Title' ESCAPE '\\' ORDER BY text_key";
 
     private record Bonus(String byClass, String mark, String effect) {}
 
     private record Mark(String byClass, String mark) {}
+
+    private record Charging(String byClass, int tiles) {}
 
     private final Export export;
     private final Catalogue catalogue;
@@ -107,18 +141,21 @@ final class FightReader {
     Fight read(List<Difficulty> difficulties) {
         return Fight.builder()
                 .strikingBack(strikingBack())
+                .charge(charge())
+                .slippingAway(classes(SLIP_AWAY, "class that nobody hits when it walks away"))
                 .classBonuses(classBonuses())
                 .higherDamage(percent(numbers.added("BattleAbility_Descriptor/BattleAbility_Descriptor_ElevationBonus.json", DAMAGE)))
                 .securedDefense(points(numbers.added(GROUND.formatted("SecuredPosition"), DEFENSE)))
                 .forestDefense(points(numbers.added(GROUND.formatted("Forest"), DEFENSE)))
                 .riverDefense(points(numbers.added(GROUND.formatted("DriedRiver"), DEFENSE)))
                 .surrounded(surrounded())
-                .besideEnemy(percent(numbers.added(STATUS.formatted("BreakRangedDamage"), DAMAGE)))
+                .besideEnemy(besideEnemy())
                 .defendingDefense(points(numbers.added(STATUS.formatted("DefensePosture_1"), DEFENSE)))
                 .wounded(wounded())
                 .guardShield(guardShield())
                 .retreatHealth(percent(numbers.added(EVERY_UNIT, "BattleRetreatDamage")))
-                .mostRounds(mostRounds())
+                .commandPostHealth(inText("%BattleVictoryTypeAttritionDescription", LOST_HEALTH).map(Integer::valueOf).orElse(null))
+                .mostRounds(inText("%NestedTooltipGameplay_GameBattle_Description", MOST_ROUNDS).orElse(null))
                 .outlooks(outlooks())
                 .computer(difficulties.stream().map(one -> new ByDifficulty(one.name(), one.yourUnits(), one.theirUnits())).toList())
                 .build();
@@ -128,6 +165,24 @@ final class FightReader {
         Integer times = points(numbers.added(LAND_UNIT, "RetaliationToken", NOT_ON_A_SHIP));
         Integer percent = percent(numbers.added(LAND_UNIT, "RetaliateDamageModifier", NOT_ON_A_SHIP));
         return times == null || percent == null ? null : new StrikingBack(times, percent);
+    }
+
+    private @Nullable Charge charge() {
+        List<Charging> charging = export.sql(CHARGES).query(Charging.class).list();
+        List<Integer> tiles = charging.stream().map(Charging::tiles).distinct().toList();
+        bad.reportIfNone("one number of tiles for a charge", tiles.stream().filter(_ -> tiles.size() == 1));
+        return tiles.size() == 1 ? new Charge(tiles.getFirst(), pages(charging.stream().map(Charging::byClass))) : null;
+    }
+
+    private @Nullable BesideEnemy besideEnemy() {
+        List<Ref> weak = classes(WEAK_BESIDE_ENEMIES, "class that is weak beside an enemy");
+        return numbers.added(STATUS.formatted("BreakRangedDamage"), DAMAGE).map(damage -> new BesideEnemy(percent(damage), weak)).orElse(null);
+    }
+
+    private List<Ref> classes(String sql, String what) {
+        List<Ref> classes = pages(export.sql(sql).query(String.class).stream());
+        bad.reportIfNone(what, classes.stream());
+        return classes;
     }
 
     private @Nullable Surrounded surrounded() {
@@ -169,16 +224,20 @@ final class FightReader {
                 inOrder(against.stream()));
     }
 
+    private List<Ref> pages(Stream<String> classes) {
+        return inOrder(classes.flatMap(path -> catalogue.at(path).stream()));
+    }
+
     private static List<Ref> inOrder(Stream<Ref> classes) {
         return classes.distinct().sorted(Ref.BY_NAME).toList();
     }
 
-    /** The game has this number only in words. */
-    private @Nullable String mostRounds() {
-        Optional<String> rounds = export.sql(ABOUT_A_BATTLE).query(String.class).stream().map(MOST_ROUNDS::matcher).filter(Matcher::find)
-                .map(found -> found.group(1)).findFirst();
-        bad.reportIfNone("sentence about how many rounds a battle has", rounds.stream());
-        return rounds.orElse(null);
+    /** For a number that the game has only in words. */
+    private Optional<String> inText(String key, Pattern number) {
+        Optional<String> found = export.sql(TEXT).param("key", key).query(String.class).stream().map(number::matcher).filter(Matcher::find)
+                .map(sentence -> sentence.group(1)).findFirst();
+        bad.reportIfNone("sentence with \"" + number + "\"", found.stream());
+        return found;
     }
 
     private List<String> outlooks() {

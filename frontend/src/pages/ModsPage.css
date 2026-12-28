@@ -301,11 +301,13 @@
     margin-top: 0.8rem;
 }
 
-.mods-row-actions a {
+.mods-row-actions a,
+.mods-row-description a {
     color: #f6d8c2;
 }
 
-.mods-row-actions a:hover {
+.mods-row-actions a:hover,
+.mods-row-description a:hover {
     color: #fff4ea;
 }
 

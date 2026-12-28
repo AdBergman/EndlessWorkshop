@@ -1,15 +1,18 @@
 package ewshop.atelier;
 
+import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import ewshop.core.Active;
 import ewshop.core.Approval;
+import ewshop.core.Approval.Vocation;
 import ewshop.core.Building;
 import ewshop.core.Completeness;
 import ewshop.core.District;
 import ewshop.core.EffectLine;
 import ewshop.core.Equipment;
+import ewshop.core.Fight.ClassBonus;
 import ewshop.core.GameData;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.CouncilorEffect;
@@ -46,11 +49,14 @@ import java.util.TreeMap;
 import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.condition.EnabledIf;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -66,6 +72,9 @@ class RealGameFileTest {
     static final Pattern RAW = Pattern.compile("[<>{}\\[\\]]|%\\p{Upper}|\\w_\\w|TBD");
     /** A name from inside the game, or two words without a space. Some of the game's texts have such a name rightly, but no page so far. */
     private static final Pattern INNER_NAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
+
+    private static final Pattern AGAINST = Pattern.compile("When attacking an? (.+) Unit:");
+    private static final Pattern MORE_DAMAGE = Pattern.compile("^\\W*Adds (\\d+)% .*Damage$");
 
     private final Export export = new Export(
             JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:file:" + FILE + "?immutable=1&open_mode=1")), new BadRecords());
@@ -120,7 +129,75 @@ class RealGameFileTest {
         assertThat(approval.vocations()).hasSize(4);
         assertThat(approval.cityCap().changes()).isNotEmpty();
         assertThat(approval.fromEvents()).isNotEmpty();
-        assertThat(approval.losses()).extracting(loss -> loss.by().kind()).contains(Kind.IMPROVEMENT, Kind.POPULATION, Kind.COUNCILOR_EFFECT);
+        assertThat(approval.losses()).extracting(loss -> loss.by().kind())
+                .contains(Kind.IMPROVEMENT, Kind.POPULATION, Kind.COUNCILOR_EFFECT, Kind.STATUS);
+        assertThat(approval.losses().stream().filter(loss -> loss.lines().isEmpty())).as("Corruption").hasSize(1);
+        assertThat(approval.overthrow()).isNotNull();
+        assertThat(approval.fromFactions()).isNotEmpty();
+        assertThat(approval.vocations()).flatExtracting(Vocation::exceptions).isNotEmpty();
+        assertThat(approval.cityCap().changes()).anyMatch(change -> change.territories().isPresent()).anyMatch(change -> change.gauge().isPresent())
+                .anyMatch(change -> change.deed().isPresent());
+    }
+
+    /** The panel of a unit has the game's own lines, the fold what the rules of the hits say. */
+    @Test
+    void theFoldAndTheLinesOfAClassSayTheSame() {
+        List<ClassBonus> bonuses = game.units().fight().classBonuses();
+        assertThat(game.units().classes()).hasSize(10).allSatisfy(one -> {
+            Set<String> inFold = bonuses.stream().filter(bonus -> bonus.by().contains(one.ref()))
+                    .map(bonus -> inOneWord(bonus.against()) + " " + bonus.percent()).collect(toSet());
+            List<String> lines = one.effects().stream().map(EffectLine::words).toList();
+            Set<String> inPanel = IntStream.range(1, lines.size()).filter(line -> AGAINST.matcher(lines.get(line - 1)).matches())
+                    .mapToObj(line -> AGAINST.matcher(lines.get(line - 1)).replaceFirst("$1") + " "
+                            + MORE_DAMAGE.matcher(lines.get(line)).replaceFirst("$1"))
+                    .collect(toSet());
+            assertThat(inFold).as(one.ref().name()).isEqualTo(inPanel);
+        });
+        assertThat(bonuses).allSatisfy(bonus -> assertThat(bonus.by()).isNotEmpty());
+    }
+
+    /** "Flying Ranged" and "Flying Swarm" are "Flying" too. No class is a Hero. */
+    private static String inOneWord(List<Ref> classes) {
+        return classes.stream().map(Ref::name).filter(name -> classes.stream().allMatch(other -> other.name().contains(name))).findFirst()
+                .orElse("Hero");
+    }
+
+    /** What the pages say about a fight and about Approval without a number, in the words of the export or of the game. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "BattleAbility_ShieldDecay       | at the end of the round   | it is not the turn of this Unit's empire and it is round 1 of the battle",
+            "BattleAbility_Defend_A          | at the start of the round | it is not the turn of this Unit's empire",
+            "BattleAbility_Terrain_Forest    | when the unit arrives on a tile | the target does not stand on a District or a resource deposit",
+            "BattleAbility_OpportunityAttack | on an opportunity attack  | this Unit has no ranged attack"})
+    void aRuleThatAPageSaysWithoutANumberIsStillThere(String ability, String when, String condition) {
+        assertThat(export.sql("SELECT step.value ->> '$.onlyIf.plain' FROM derived_fields does, json_each(does.value, '$.groups') step"
+                + " WHERE does.field = 'battleEffects' AND does.path LIKE '%/' || ? || '.json' AND step.value ->> '$.event.plain' = ?")
+                .params(ability, when).query(String.class).list()).anyMatch(plain -> plain.contains(condition));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "%UIBattleActionsTypeRetreatFromBattleAsDefenderDescription | If there are no free Tiles available, the Army will be destroyed",
+            "%UIBattleActionsTypeRetreatFromBattleAsAttackerDescription | the attack will be canceled",
+            "%NestedTooltipGameplay_GameGuard_Description               | the Army will be the one starting the Battle",
+            "%NestedTooltipBattle_BattleShield_Description              | used to absorb Damage before",
+            "%NestedTooltipBattle_BattleCapturePoint_Description        | Ending a Battle Round on an enemy Command Post will automatically win",
+            "%NestedTooltipGameplay_GameRebellion_Description           | rebel Armies are regularly formed, consuming Population",
+            "%RevolutionEmpireNotificationDataDescription               | ejected from their seats and all Decrees have been revoked",
+            "%NestedTooltipGameplay_GameEmpireApproval_Unstable_Description | Council seats locked",
+            "%NestedTooltipGameplay_GameWar_Description                 | the more War Fatigue they suffer"})
+    void aTextThatAPageRepeatsIsStillThere(String key, String words) {
+        assertThat(export.sql("SELECT text FROM texts WHERE text_key = ? AND ordinal = 0").param(key).query(String.class).single()
+                .replaceAll("<[^>]*>|\\[\\w+] ", "")).contains(words);
+    }
+
+    /** They count for the City Cap, so the page says so. */
+    @Test
+    void occupiedCitiesCount() {
+        assertThat(export.sql("SELECT change.value ->> '$.PropertyLocalName' FROM records empire, json_each(empire.json, '$.Effects') part,"
+                + " json_each(part.value, '$.PropertyEffects') change WHERE empire.path = 'EmpireTypeDescriptors/Tag_Empire_Major.json'"
+                + " AND change.value ->> '$.TargetProperty' = 'CityCountingTowardCap'").query(String.class).single())
+                .isEqualTo("[\"CityCount\",\"OccupiedCityCount\"]");
     }
 
     @Test

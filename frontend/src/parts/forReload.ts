@@ -6,6 +6,8 @@ const nameOf = (name: string) => `left-${name}`;
 export function keepForReload(name: string, value: () => unknown): () => void {
   const onLeave = () => {
     try {
+      // First, because the new one can be too big to be kept, and an older one would then come back in its place.
+      sessionStorage.removeItem(nameOf(name));
       sessionStorage.setItem(nameOf(name), JSON.stringify(value()));
     } catch {
       // Without it a page begins at its top.

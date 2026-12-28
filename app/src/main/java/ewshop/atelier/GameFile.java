@@ -14,6 +14,7 @@ import ewshop.core.Units;
 import ewshop.core.Winning;
 import ewshop.core.Winning.Difficulty;
 import ewshop.core.faction.MinorFaction.Way;
+import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.WinningOver;
 import ewshop.core.quest.Quests;
 import java.nio.file.Files;
@@ -92,11 +93,13 @@ public final class GameFile {
         var talks = new TalkReader(catalogue, spoken);
         Quests quests = new QuestReader(export, catalogue, factions, flows, stories, talks, tasks, events).read(things.majorFactions(), things,
                 new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
-        return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
-                factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
+        List<MajorFaction> majorFactions = factionReader.major(things, units, heroes, technologies, cities);
+        return new GameData(version(export), things, units, technologies, cities, heroes, equipment, majorFactions,
+                factionReader.minor(things, units, heroes, cities),
                 winningOver, new TreatyReader(export, catalogue, factions, effects).read(things), winning.with(quests), quests,
                 new CodexReader(export, catalogue, actives, traits).read(), new StatusWordsReader(export, catalogue, effects).read(),
-                new ApprovalReader(export, catalogue, texts, factions, yields).read(things, quests), factions.noUseFor(),
+                new ApprovalReader(export, catalogue, texts, factions, yields).read(things, quests, winning.deeds(), majorFactions),
+                factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all()).withOwnersAndReach();
     }
 

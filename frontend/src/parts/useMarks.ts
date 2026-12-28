@@ -5,7 +5,7 @@ export function useMarks(place: RefObject<HTMLElement | null>, question: string)
   useEffect(() => {
     // An old browser shows the words without marks.
     if (!question.trim() || !place.current || typeof Highlight === "undefined") return;
-    const words = question.split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]"));
+    const words = question.split(/[\s,]+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]"));
     const search = new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.filter(Boolean).join("|")})`, "giu");
     const texts = document.createTreeWalker(place.current, NodeFilter.SHOW_TEXT);
     const marks = new Highlight();
