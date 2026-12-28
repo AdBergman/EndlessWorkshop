@@ -1,0 +1,40 @@
+.does {
+  padding-block: 7px;
+  line-height: 1.4;
+}
+
+.does strong {
+  color: #f3e0bb;
+  font-weight: 600;
+}
+
+.active {
+  color: var(--moss);
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.numbers b {
+  font-weight: 500;
+}
+
+@media (max-width: 850px) {
+  .does {
+    padding-block: 0;
+    color: var(--text);
+  }
+
+  .numbers {
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .numbers b {
+    color: var(--text);
+  }
+}

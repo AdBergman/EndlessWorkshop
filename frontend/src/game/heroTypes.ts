@@ -1,6 +1,6 @@
 /** The answer for the tabs Heroes and Skills. The rules at the top of types.ts hold here too. */
 import type { Yield } from "./cityTypes";
-import type { Ability, Active, EffectLine, Ref, Source, Text, YieldKind } from "./types";
+import type { Ability, Active, EffectLine, Ref, Source, Text } from "./types";
 
 /** GET /api/game/heroes: everything these two tabs show. What heroes share stands once; a hero names it by Ref. */
 export interface HeroesAnswer {
@@ -134,7 +134,7 @@ export interface HeroTrait {
   ref: Ref;
   effects: EffectLine[];
   /** The numbers of a hero with it have in them already what it adds. */
-  counted?: true;
+  counted: boolean;
 }
 
 export interface CouncilorEffect {
@@ -143,8 +143,6 @@ export interface CouncilorEffect {
   seat: string;
   /** What it gives, as numbers, as for a building. The words are in effects. A line that takes something away is not here. */
   yields: Yield[];
-  /** What has to be paid in these is less with it. A saving in points, such as "-5 Dust Upkeep", stands only in effects. */
-  saves: YieldKind[];
   effects: EffectLine[];
 }
 

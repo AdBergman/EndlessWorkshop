@@ -10,3 +10,16 @@
 .lines a:hover {
   color: var(--gold);
 }
+
+.loss {
+  color: var(--worse);
+}
+
+.helps,
+.saves {
+  color: var(--moss);
+}
+
+.helps {
+  font-weight: 600;
+}

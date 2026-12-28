@@ -21,7 +21,17 @@ INSERT INTO records (path, json) VALUES ('HeroEquipment_Descriptor/Bonus_Snuffer
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('EquipmentDefinition/Equipment_Snuffer.json', '/serializationData/9/Data', 'HeroEquipment_Descriptor/Bonus_Snuffer.json'),
     ('EquipmentDefinition/Equipment_Snuffer.json', '/serializationData/19/Data', 'UnitAbility/Ability_Glare.json'),
-    ('EquipmentDefinition/Equipment_Rod.json', '/serializationData/19/Data', 'UnitAbility/Ability_Upkeep.json');
+    ('EquipmentDefinition/Equipment_Rod.json', '/serializationData/19/Data', 'UnitAbility/Ability_Upkeep.json'),
+    ('EquipmentDefinition/Equipment_Rod.json', '/serializationData/20/Data', 'UnitAbility/Ability_Reach.json'),
+    ('UnitAbility/Ability_Reach.json', '/DescriptorReferences/0/serializableElementName', 'UnitAbility_Descriptor/Effect_Reach.json');
+INSERT INTO records (path, json) VALUES ('UnitAbility_Descriptor/Effect_Reach.json',
+    '{"Effects": [{"PropertyEffects": [{"TargetProperty": "AttackRange", "ConstantStack": [{"RawValue": 3000}]}]}]}');
+INSERT INTO texts (text_key, text) VALUES
+    ('%HeroEquipFailureFlagsCannotChangeEquipmentOutsideAlliedTerritory', 'Nobody changes hats on the road.'),
+    ('%HeroEquipFailureFlagsCannotChangeEquipmentDuringBattle', 'Nobody changes hats in a battle.'),
+    ('%HeroEquipFailureFlagsCannotEquipWoundedHero', 'A hat does not go over a bandage.'),
+    ('%HeroEquipment_ModeToggle_SellDescription', 'Sell hats for [DustColored] Copper. A sold hat is gone.'),
+    ('%HeroEquipment_SellingNotAvailableDescription', 'Hats are sold at a <a=District_Post>Lamp Post</a>.');
 -- Each class has a weapon of its own, and both can have a pet.
 INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
     ('HeroClassDefinition/HeroClass_Lamp.json', '/AvailableWeapon/0/name', 'EquipmentType/EquipmentType_OneHanded.json', 'EquipmentType_OneHanded'),

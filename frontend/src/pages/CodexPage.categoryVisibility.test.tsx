@@ -163,10 +163,8 @@ describe("CodexPage category visibility", () => {
             "Councilors",
             "Councilor Effects",
             "Partner Effects",
-            "Equipment",
             "Factions",
             "Diplomacy",
-            "Heroes",
             "Minor Factions",
             "Populations",
             "Statuses",
@@ -225,7 +223,6 @@ describe("CodexPage category visibility", () => {
         seedCodexEntries([
             { exportKind: "actions", entryKey: "Action_A", displayName: "Action A", descriptionLines: [], referenceKeys: [] },
             { exportKind: "abilities", entryKey: "Ability_A", displayName: "Ability A", descriptionLines: [], referenceKeys: [] },
-            { exportKind: "equipment", entryKey: "Equipment_A", displayName: "Equipment A", descriptionLines: [], referenceKeys: [] },
             {
                 exportKind: "partnerEffects",
                 entryKey: "PartnerEffect_A",
@@ -249,24 +246,6 @@ describe("CodexPage category visibility", () => {
         expect(within(getCategoryToolbar()).getByRole("button", { name: /all/i }))
             .toHaveAttribute("aria-pressed", "false");
         expect(within(getCategoryToolbar()).getByRole("button", { name: /partner effects/i }))
-            .toHaveAttribute("aria-pressed", "true");
-
-        cleanup();
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=equipment"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "All Equipment" })).toBeInTheDocument();
-        const equipmentHeader = document.querySelector(".codex-header") as HTMLElement;
-        expect(equipmentHeader.querySelector(".codex-pageTitle")).not.toBeInTheDocument();
-        expect(within(getCategoryToolbar()).getByRole("button", { name: /all/i }))
-            .toHaveAttribute("aria-pressed", "false");
-        expect(within(getCategoryToolbar()).getByRole("button", { name: /equipment/i }))
             .toHaveAttribute("aria-pressed", "true");
 
         cleanup();

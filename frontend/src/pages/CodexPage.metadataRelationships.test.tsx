@@ -29,64 +29,6 @@ describe("CodexPage metadata relationship rendering", () => {
         return screen.getByRole("toolbar", { name: /filter codex by category/i });
     }
 
-    it("renders exact Hero granted ability links without unresolved reference leakage", async () => {
-        const user = userEvent.setup();
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "heroes",
-                entryKey: "Hero_GreenScion",
-                displayName: "Clar'usta",
-                descriptionLines: [],
-                referenceKeys: ["Ability_Fly", "UnitAbility_Hero_Unresolved"],
-                facts: [
-                    { label: "Faction", value: "Green Scion" },
-                    { label: "Class", value: "Flying Swarm Hero" },
-                ],
-                sections: [{ title: "Stats", lines: ["+140 [Health] Health", "+3 [MovementPoints] Movement Points"] }],
-            },
-            {
-                exportKind: "abilities",
-                entryKey: "Ability_Fly",
-                displayName: "Flying",
-                descriptionLines: ["Can fly over terrain."],
-                referenceKeys: [],
-                facts: [{ label: "Ability mechanic", value: "Passive" }],
-                sections: [{ title: "Effects", lines: ["Can pass over blockers."] }],
-            },
-        ];
-
-        seedCodexEntries(entries);
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=heroes"]}>
-                <Routes>
-                    <Route
-                        path="/codex"
-                        element={
-                            <>
-                                <LocationProbe />
-                                <CodexPage />
-                            </>
-                        }
-                    />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        const summaryList = await screen.findByLabelText("Heroes overview");
-        const heroRow = getSummaryRowForButton(within(summaryList).getByRole("button", { name: /clar'usta/i }));
-        expect(heroRow).not.toHaveTextContent("Grants:");
-        const heroTags = within(heroRow).getByLabelText("Hero tags");
-        expect(within(heroTags).getByRole("button", { name: /open flying in codex/i })).toBeInTheDocument();
-        expect(heroRow).not.toHaveTextContent("UnitAbility_Hero_Unresolved");
-
-        await user.click(within(heroTags).getByRole("button", { name: /open flying in codex/i }));
-        await waitFor(() => {
-            expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=abilities&entry=Ability_Fly");
-        });
-        expect(screen.getByRole("heading", { name: "Flying" })).toBeInTheDocument();
-    });
-
 
     it("keeps unresolved Unit granted ability references out of archive rows", async () => {
         const entries: CodexEntry[] = [
@@ -678,7 +620,6 @@ describe("CodexPage metadata relationship rendering", () => {
         expect(within(profile).queryByText("Kind")).not.toBeInTheDocument();
         expect(within(profile).queryByText("Category")).not.toBeInTheDocument();
     });
-
 
 
 

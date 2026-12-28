@@ -3,6 +3,7 @@ package ewshop.atelier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.GameData;
+import ewshop.core.Ref;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
 import java.util.List;
@@ -97,6 +98,26 @@ class EquipmentReaderTest {
         TestGameFile.change(file, sql, category);
 
         assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains(reported);
+    }
+
+    @Test
+    void aSentenceOfTheGameThatIsGoneIsReported() {
+        TestGameFile.change(file, "DELETE FROM texts WHERE text_key = '%HeroEquipment_ModeToggle_SellDescription'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("text %HeroEquipment_ModeToggle_SellDescription");
+        assertThat(game.equipment().rules().selling()).hasSize(1);
+    }
+
+    /** An ability that reaches far and does something else besides has more to say than the range. */
+    @Test
+    void anAbilityThatDoesMoreThanSetTheRangeStays() {
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, '}]}]}', '}]}, {\"TargetProperty\": \"Damage\"}]}') "
+                + "WHERE path = 'UnitAbility_Descriptor/Effect_Reach.json'");
+
+        assertThat(GameFile.read(file).equipment().items()).filteredOn(item -> item.ref().name().equals("Fishing Rod"))
+                .singleElement().satisfies(rod -> assertThat(rod.abilities()).extracting(Ref::name).contains("Long Reach"));
     }
 
     @Test

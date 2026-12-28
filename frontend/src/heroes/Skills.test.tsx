@@ -5,11 +5,12 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { forgetAll } from "@/game/load";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
+import { inventedItems } from "./inventedItems";
 
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
-  vi.stubGlobal("fetch", async () => Response.json(invented));
+  vi.stubGlobal("fetch", async (path: string) => Response.json(path === "/api/game/equipment" ? inventedItems : invented));
 });
 
 afterEach(() => vi.unstubAllGlobals());

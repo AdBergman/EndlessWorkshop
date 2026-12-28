@@ -51,6 +51,22 @@ class OldCodexLinksTest {
         assertThat(site.get().uri(URI.create("/codex?category=quests&entry=" + quest))).hasStatus(302).hasHeader("Location", "/quests/" + quest);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "/codex?category=heroes&entry=Hero_Ember,             /heroes?open=Hero_Ember",
+            "/codex?entry=Hero_Ember,                             /heroes?open=Hero_Ember",
+            "/codex?entry=Skill_Swing,                            /heroes?open=Skill_Swing",
+            "/codex/?category=equipment&entry=Equipment_Snuffer,  /heroes?open=Equipment_Snuffer&view=equipment"})
+    void anOldLinkOpensItsHeroOrItem(String old, String today) {
+        assertThat(site.get().uri(URI.create(old))).hasStatus(302).hasHeader("Location", today);
+    }
+
+    /** No answer has it, but the old Codex did. */
+    @Test
+    void thePageItselfSaysWhatIsLeftOfAHeroWhomNobodyMeets() {
+        assertThat(site.get().uri(URI.create("/codex?entry=Hero_Sunken"))).hasStatus(302).hasHeader("Location", "/heroes?open=Hero_Sunken");
+    }
+
     @Test
     void thePageItselfSaysThatAnotherOneIsGone() {
         assertThat(site.get().uri(URI.create("/codex?entry=District_Hall")))

@@ -1,4 +1,3 @@
-import { getCodexHeroStatLines } from "@/lib/codex/codexHeroStats";
 import { parseCodexStructuredDescription } from "@/lib/codex/codexStructuredDescription";
 import type { CodexEntry } from "@/types/dataTypes";
 
@@ -49,35 +48,18 @@ const STAT_COLUMNS: readonly CodexStatColumn[] = [
     { key: "upkeep", label: "Upkeep", fullLabel: "Dust Upkeep", token: "DustColored", lowerIsBetter: true },
 ];
 
-const HERO_STAT_KEYS: readonly CodexStatKey[] = [
-    "health",
-    "damage",
-    "defense",
-    "critical",
-    "movement",
-    "vision",
-];
-
 const PLAIN_STAT_LINE = /^([+-]?\d+(?:\.\d+)?)(%?)\s*\[([^\]]+)\]\s*(.+)$/;
-
-function normalizedKind(entry: CodexEntry): string {
-    return entry.exportKind.trim().toLowerCase();
-}
 
 export function getCodexRosterStatColumns(kind: string): readonly CodexStatColumn[] {
     switch (kind.trim().toLowerCase()) {
         case "units":
             return STAT_COLUMNS;
-        case "heroes":
-            return STAT_COLUMNS.filter((column) => HERO_STAT_KEYS.includes(column.key));
         default:
             return [];
     }
 }
 
 function getStatLines(entry: CodexEntry): string[] {
-    if (normalizedKind(entry) === "heroes") return getCodexHeroStatLines(entry);
-
     return parseCodexStructuredDescription(entry).sections
         .filter((section) => section.label.trim().toLowerCase() === "stats")
         .flatMap((section) => section.lines)

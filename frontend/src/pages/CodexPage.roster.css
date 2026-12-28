@@ -1,4 +1,4 @@
-/* Entry navigation, stat cells, sortable unit and hero lists, unit comparison. */
+/* Entry navigation, stat cells, sortable unit list, unit comparison. */
 
 .codex-statIcon {
     flex: 0 0 auto;
@@ -106,10 +106,6 @@
     line-height: 1.25;
 }
 
-.codex-heroProfile__statGroups .codex-statGrid {
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-}
-
 .codex-statGrid__cell dd {
     margin: 0;
     color: #f1eadc;
@@ -119,15 +115,13 @@
     line-height: 1;
 }
 
-/* ---------- unit and hero lists ---------- */
+/* ---------- unit list ---------- */
 
-.codex-workspace--unitArchive,
-.codex-workspace--heroArchive {
+.codex-workspace--unitArchive {
     --codex-roster-stat: 66px;
 }
 
-.codex-workspace--unitArchive .codex-detailPane__body,
-.codex-workspace--heroArchive .codex-detailPane__body {
+.codex-workspace--unitArchive .codex-detailPane__body {
     width: min(100%, 1120px);
 }
 
@@ -137,11 +131,6 @@
     grid-template-columns: minmax(0, 1fr) repeat(8, var(--codex-roster-stat, 66px));
     align-items: center;
     gap: 0;
-}
-
-.codex-rosterHeader--heroes,
-.codex-summaryList__item.codex-rosterRow--heroes {
-    grid-template-columns: minmax(0, 1fr) repeat(6, var(--codex-roster-stat, 66px));
 }
 
 .codex-rosterHeader {
@@ -198,8 +187,7 @@
     padding: 11px 10px 11px 12px;
 }
 
-.codex-rosterRow .codex-summaryList__unitArchiveMain,
-.codex-rosterRow .codex-summaryList__heroArchiveMain {
+.codex-rosterRow .codex-summaryList__unitArchiveMain {
     display: contents;
 }
 
@@ -246,8 +234,7 @@
     font-size: 13px;
 }
 
-.codex-rosterRow .codex-summaryList__unitMetaTop,
-.codex-rosterRow .codex-summaryList__heroMetaTop {
+.codex-rosterRow .codex-summaryList__unitMetaTop {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -255,14 +242,12 @@
     gap: 2px 8px;
 }
 
-.codex-rosterRow .codex-summaryList__unitMetadataLine,
-.codex-rosterRow .codex-summaryList__heroClassLine {
+.codex-rosterRow .codex-summaryList__unitMetadataLine {
     justify-self: start;
     text-align: left;
 }
 
-.codex-rosterRow .codex-summaryList__metadataText--unitFaction::before,
-.codex-rosterRow .codex-summaryList__metadataText--heroFaction::before {
+.codex-rosterRow .codex-summaryList__metadataText--unitFaction::before {
     margin-right: 8px;
     color: rgba(195, 152, 77, 0.7);
     content: "·";
@@ -452,8 +437,7 @@
 }
 
 @media (max-width: 1240px) {
-    .codex-workspace--unitArchive,
-    .codex-workspace--heroArchive {
+    .codex-workspace--unitArchive {
         --codex-roster-stat: 56px;
     }
 }
@@ -466,8 +450,7 @@
         border-top: 0;
     }
 
-    .codex-summaryList__unitTagLine,
-    .codex-summaryList__heroTagLine {
+    .codex-summaryList__unitTagLine {
         justify-content: flex-start;
     }
 
@@ -531,8 +514,7 @@
         padding: 0 9px;
     }
 
-    .codex-summaryList__item.codex-rosterRow,
-    .codex-summaryList__item.codex-rosterRow--heroes {
+    .codex-summaryList__item.codex-rosterRow {
         grid-template-columns: minmax(0, 1fr);
         padding: 14px 4px 14px 8px;
     }

@@ -15,11 +15,12 @@ routes, and hard `404`s from drifting into each other.
 | `/tech?order={keys}` | SPA shell | Opens the order of a game report in the same way: technology keys with a space between them, for the faction key in `faction`. |
 | `/tech?faction={word}&tech={key or name}` | old link | The server answers `302` to `/tech?faction={key}&open={key}`, or to `/tech?faction={key}&q={name}` when the game has no such technology. A faction can be its key or an old word such as `kin`, a name can have `_` or `-` for a space. Links with `share`, and `/tech` without `tech`, are not redirected. |
 | `/units` | SPA shell | Forwards to `units.html`; `open={unitKey}` opens a unit, and `view`, `compare`, the filters and `sort` stay frontend-owned. The old `faction` with `unitKey`, and `unit={name}`, lead to that unit. |
-| `/heroes` | SPA shell | Forwards to `heroes.html`; `open={heroKey}` opens a hero, `open={skillKey}` leads to the skill in `view=skills`, and `faction`, `class`, the other filters, `hero` and `sort` stay frontend-owned. `/heroes/{slug}` stays a legacy redirect. |
+| `/heroes` | SPA shell | Forwards to `heroes.html`; `open={heroKey}` opens a hero, `open={skillKey}` leads to the skill in `view=skills`, `view=equipment` with `open={itemKey}` opens an item, and `faction`, `class`, `helps`, the other filters, `hero` and `sort` stay frontend-owned. `/heroes/{slug}` stays a legacy redirect. |
 | `/cities` | SPA shell | Forwards to `cities.html`; `open={key}` of a District, an improvement, a resource or an Extractor opens it, whichever list it is in, and `view=districts`, `view=neighbours` (with `district={key}` for the one that a phone shows), `view=resources`, `faction`, `era`, `helps` and `q` stay frontend-owned. |
 | `/summary` | SPA shell | Forwards to `summary.html`. |
 | `/codex` | SPA shell | Interactive codex route. `/codex?entry={entryKey}` is the codex deep-link contract. |
 | `/codex?entry={key}` of a District, an improvement, a resource or an Extractor, with or without `category` | old link | The server answers `302` to `/cities?open={key}`; for a higher level the key is that of the first one, and for what has no page any more that of the only one with its name. Without one it leads to `/cities?open={old key}`, where the page says that it leads to nothing and offers a search. The SPA sends links of the site itself, and the categories without an entry, to `/cities?open={old key}`; the page asks the server for today's key. |
+| `/codex?entry={key}` of a hero, a skill or a tree of skills, or an item, with or without `category` | old link | The server answers `302` to `/heroes?open={key}`, and for an item to `/heroes?open={key}&view=equipment`. A hero, a skill or an item that no list has opens with what is known of it and why it is not in the list; for a hero that is internal to the game the page says that the address leads to nothing and offers a search. The SPA sends links of the site itself, and the categories without an entry, to the same places. |
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |
 | `/quests` | SPA shell | Interactive Quest Explorer route. |
 | `/quests/{entryKey}` | SPA shell | Canonical shareable quest deep-link route; query params such as `mode` remain frontend-owned. |
@@ -44,7 +45,7 @@ Current tests:
 
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
 - Old links to a technology: `OldTechnologyLinksTest`.
-- Old links to a District, an improvement, a resource or a quest in the Codex: `OldCodexLinksTest`.
+- Old links to what has left the Codex, `/codex?entry=`: `OldCodexLinksTest`.
 - Old links to a quest: `OldQuestLinksTest`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
