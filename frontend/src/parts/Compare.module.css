@@ -23,7 +23,7 @@
   margin: 4px 0 12px;
 }
 
-.dialog p {
+.explained {
   line-height: 1.55;
 }
 
@@ -136,7 +136,7 @@
     font-size: 24px;
   }
 
-  .dialog p {
+  .explained {
     display: none;
   }
 

@@ -54,7 +54,7 @@ export function Compare<Thing>(props: CompareProps<Thing>) {
         ✕
       </button>
       <h2>{title}</h2>
-      <p>Differences from {nameOf(baseline)} appear beside each value. Choose a name to change the baseline.</p>
+      <p className={styles.explained}>Differences from {nameOf(baseline)} appear beside each value. Choose a name to change the baseline.</p>
       {children}
       <div className={styles.scroll}>
         <table>

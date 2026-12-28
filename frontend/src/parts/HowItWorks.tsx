@@ -8,29 +8,35 @@ interface HowItWorksProps {
   title: string;
   /** The parts of the rest. */
   children?: ReactNode;
+  startsOpen?: boolean;
   /** At the end of the line, such as buttons that belong to the table. On a phone it has a line of its own above. */
   beside?: ReactNode;
 }
 
 interface FoldProps {
   title: string;
+  startsOpen?: boolean;
   children: ReactNode;
 }
 
 /** What is the same for a whole table: one sentence at most, and on the same line a fold with the rest. */
-export function HowItWorks({ sentence, title, children, beside }: HowItWorksProps) {
+export function HowItWorks({ sentence, title, children, startsOpen, beside }: HowItWorksProps) {
   return (
     <div className={styles.line}>
       {sentence && <p>{sentence}</p>}
-      {children && <Fold title={title}>{children}</Fold>}
+      {children && (
+        <Fold title={title} startsOpen={startsOpen}>
+          {children}
+        </Fold>
+      )}
       {beside && <div className={styles.beside}>{beside}</div>}
     </div>
   );
 }
 
 /** For a line that wraps: the button stays where it is, and what it opens goes under the line. */
-export function Fold({ title, children }: FoldProps) {
-  const [isOpen, setOpen] = useState(false);
+export function Fold({ title, startsOpen = false, children }: FoldProps) {
+  const [isOpen, setOpen] = useState(startsOpen);
   const id = useId();
   return (
     <>

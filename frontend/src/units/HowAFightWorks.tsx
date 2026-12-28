@@ -1,6 +1,6 @@
 import type { Fight, UnitsAnswer } from "@/game/unitTypes";
-import { signed } from "@/game/unitWords";
 import type { UnitBonus } from "@/game/winningTypes";
+import { allOf, anyOf, signed } from "@/game/words";
 import { Part } from "@/parts/HowItWorks";
 import type { PathUnit } from "./paths";
 import styles from "./HowAFightWorks.module.css";
@@ -43,7 +43,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units }: HowAFigh
           <ul className={styles.list}>
             {fight.classBonuses.map(({ by, against, percent }) => (
               <li key={by[0].key + against[0]?.key}>
-                {and.format(by.map(({ name }) => name))} against {against.length > 0 ? and.format(against.map(({ name }) => name)) : "Heroes"}
+                {allOf(by.map(({ name }) => name))} against {against.length > 0 ? allOf(against.map(({ name }) => name)) : "Heroes"}
                 {bonus === undefined && `: ${signed(percent)}% Damage`}
               </li>
             ))}
@@ -60,7 +60,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units }: HowAFigh
             A defender who retreats loses {retreatHealth}% of the highest Health of every Unit; an attacker who retreats only calls off the attack.
           </p>
         )}
-        {outlooks.length > 0 && <p>Before a battle the game itself calls it {or.format(outlooks)}.</p>}
+        {outlooks.length > 0 && <p>Before a battle the game itself calls it {anyOf(outlooks)}.</p>}
       </Part>
       <Part title="How it ends">
         <p>All enemies are dead, or your Unit ends a Battle Round on their Command Post.</p>
@@ -71,9 +71,6 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units }: HowAFigh
     </>
   );
 }
-
-const and = new Intl.ListFormat("en-GB");
-const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
 
 /** The one number for all classes, or undefined when they differ. */
 function commonBonus({ classBonuses }: Fight): number | undefined {
@@ -121,7 +118,7 @@ function AgainstTheComputer({ computer }: Pick<Fight, "computer">) {
           </li>
         ))}
       </ul>
-      {easier.length > 0 && <p>On {and.format(easier)} your Units are the stronger ones.</p>}
+      {easier.length > 0 && <p>On {allOf(easier)} your Units are the stronger ones.</p>}
     </Part>
   );
 }

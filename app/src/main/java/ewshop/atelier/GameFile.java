@@ -95,7 +95,8 @@ public final class GameFile {
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
                 winningOver, new TreatyReader(export, catalogue, factions, effects).read(things), winning.with(quests), quests,
-                new CodexReader(export, catalogue, actives, traits).read(), new StatusWordsReader(export, catalogue, effects).read(), factions.noUseFor(),
+                new CodexReader(export, catalogue, actives, traits).read(), new StatusWordsReader(export, catalogue, effects).read(),
+                new ApprovalReader(export, catalogue, texts, factions, yields).read(things, quests), factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
     }
 

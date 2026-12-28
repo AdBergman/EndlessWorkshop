@@ -53,6 +53,25 @@ final class RuleNumbers {
             return isFixed() && onlyIf == null && (is(Operation.MULTIPLIES) || is(Operation.AT_MOST)) && numbers().getFirst().signum() == 0;
         }
 
+        /** The fixed amount that is added; below 0 when it is taken away. */
+        Optional<BigDecimal> added() {
+            return fixed(Operation.ADDS).or(() -> fixed(Operation.TAKES_AWAY).map(BigDecimal::negate));
+        }
+
+        /** The same for a share of the number that is there: 0.15 is 15% more. */
+        Optional<BigDecimal> share() {
+            return fixed(Operation.ADDS_A_SHARE);
+        }
+
+        /** Whatever is there, no more than this is left. */
+        Optional<BigDecimal> atMost() {
+            return fixed(Operation.AT_MOST);
+        }
+
+        private Optional<BigDecimal> fixed(Operation operation) {
+            return isFixed() && is(operation) ? Optional.of(numbers().getFirst()) : Optional.empty();
+        }
+
         private boolean isFixed() {
             return steps.equals("[]") && numbers().size() == 1 && receivers == null;
         }
@@ -68,21 +87,12 @@ final class RuleNumbers {
         return export.sql(CHANGES).param("path", path).query(Change.class).list();
     }
 
-    /** The one fixed amount that a record always adds; below 0 when it takes something away. */
     Optional<BigDecimal> added(String path, String property) {
         return added(path, property, null);
     }
 
     Optional<BigDecimal> added(String path, String property, @Nullable String onlyIf) {
-        return one(path, property, change -> change.isFixed() && (change.is(Operation.ADDS) || change.is(Operation.TAKES_AWAY))
-                && Objects.equals(change.onlyIf, onlyIf))
-                .map(change -> change.is(Operation.ADDS) ? change.numbers().getFirst() : change.numbers().getFirst().negate());
-    }
-
-    /** The same for a share of the number that is there: 0.15 is 15% more. */
-    Optional<BigDecimal> share(String path, String property) {
-        return one(path, property, change -> change.isFixed() && change.is(Operation.ADDS_A_SHARE) && change.onlyIf == null)
-                .map(change -> change.numbers().getFirst());
+        return one(path, property, change -> change.added().isPresent() && Objects.equals(change.onlyIf, onlyIf)).flatMap(Change::added);
     }
 
     /** The numbers of a rule that the site knows how to work out. */

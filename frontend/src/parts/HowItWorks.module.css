@@ -83,6 +83,13 @@ button.how[aria-expanded] {
   display: none;
 }
 
+/* A table needs more room than sentences. */
+@media (min-width: 851px) {
+  .parts section:has(table) {
+    grid-column: span 2;
+  }
+}
+
 .parts h2 {
   font-family: inherit;
   margin-bottom: 5px;
