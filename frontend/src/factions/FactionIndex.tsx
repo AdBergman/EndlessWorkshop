@@ -30,7 +30,7 @@ export function FactionIndex({ notice, children }: FactionIndexProps) {
   return (
     <main className="page">
       <PageSeo {...publicRouteSeo.factions} />
-      <Banner subject="Empires" title="Factions" art={art} smallArt={smallArt} low />
+      <Banner subject="Empires" title="Factions" art={art} smallArt={smallArt} />
       <div className={styles.content}>
         <Tabs
           label="Views of the factions"
