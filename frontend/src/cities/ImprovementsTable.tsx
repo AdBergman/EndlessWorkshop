@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Building, CitiesAnswer, District, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
+import { GrowingPrice } from "@/game/GrowingPrice";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
@@ -22,7 +23,6 @@ import {
 } from "./cityList";
 import { builderOf } from "./districtRules";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { GrowingPrice } from "./GrowingPrice";
 import { linesOf, neighbourLinesOf } from "./linesOfRow";
 import { boosterOf, findResources } from "./resourceList";
 import { ResourceName } from "./ResourceName";

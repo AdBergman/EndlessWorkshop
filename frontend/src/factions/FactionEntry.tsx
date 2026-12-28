@@ -73,7 +73,7 @@ interface EntryProps extends KnownProps {
 }
 
 function Entry({ line: { ref, difficulty, archetype, variantOf, summary }, factions, faction, children }: EntryProps) {
-  const parts = faction ? partsOf(faction) : [];
+  const parts = faction ? partsOf(faction, factions.length - 1) : [];
   return (
     <>
       <FactionNav faction={ref} factions={factions} parts={parts.filter((part) => !part.isEmpty)} />

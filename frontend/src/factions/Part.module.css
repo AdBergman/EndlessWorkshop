@@ -6,6 +6,17 @@
   margin-top: 20px;
 }
 
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 16px;
+  margin-bottom: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #33424f;
+}
+
 .heading,
 .ownHeading {
   scroll-margin-top: var(--place-top);
@@ -17,9 +28,6 @@
 }
 
 .heading {
-  margin-bottom: 12px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid #33424f;
   font-size: 23px;
 }
 
@@ -35,12 +43,35 @@
   font: 400 14px system-ui, sans-serif;
 }
 
+/* It leads away from the page, so it looks like the links beside the headings of other pages. */
+.part .head a,
+.part .more a {
+  border: 0;
+  color: var(--gold);
+}
+
+.part .head a:hover,
+.part .more a:hover {
+  color: white;
+}
+
+.more {
+  margin: 8px 0 12px;
+}
+
+.part > summary {
+  padding-bottom: 7px;
+  border-bottom: 1px solid #33424f;
+  cursor: pointer;
+}
+
 .own summary {
   color: var(--gold);
   line-height: 1.5;
   cursor: pointer;
 }
 
+summary .heading,
 summary .ownHeading {
   display: inline;
 }
@@ -48,5 +79,9 @@ summary .ownHeading {
 @media (max-width: 850px) {
   .heading {
     font-size: 22px;
+  }
+
+  .head a {
+    width: 100%;
   }
 }

@@ -1,8 +1,9 @@
--- The three factions of the players and the Marsh Choir, each with something of its own:
+-- The three factions of the players and two that live in villages, each with something of its own:
 --   Lantern Guild  a gauge that opens an action, two kinds of people and a seat in the Council
 --   Reed Folk      stances that their story puts them into; they cannot have what most can; the computer plays them moody
 --   Owl Court      a version of the Reed Folk
 --   Marsh Choir    gentle; its two traits for an ally do the same; its people stay away from the Reed Folk
+--   Bog Drummers   grumpy; the same trait has two names; they have no unit, no Hero and no quest, and nobody knows what they eat
 CREATE TEMP TABLE faction_thing (path TEXT, kind TEXT, title TEXT, description TEXT);
 INSERT INTO faction_thing VALUES
     ('LeaderDefinition/Leader_Lantern.json',             'other',         'Keeper Oda',       NULL),
@@ -21,10 +22,15 @@ INSERT INTO faction_thing VALUES
     ('FactionTrait/Trait_Anybody.json',                  'trait',         'Anything Goes',    'Only for factions that players make.'),
     ('ProtectorateTrait/Trait_Choir_1.json',             'trait',         'Evensong',         NULL),
     ('ProtectorateTrait/Trait_Choir_2.json',             'trait',         'Evensong',         NULL),
+    ('ProtectorateTrait/Trait_Drum_1.json',              'trait',         'Long Beat',        NULL),
+    ('ProtectorateTrait/Trait_Drum_2.json',              'trait',         'Short Beat',       NULL),
     ('ElderCourtesanDefinition/Elder_Marsh.json',        'notable',       'Mother Midge',     NULL),
+    ('ElderCourtesanDefinition/Elder_Bog.json',          'notable',       'Uncle Thump',      NULL),
     ('PartnerEffectDefinition/Partner_Hum.json',         'partnerEffect', 'Humming',          NULL),
+    ('PartnerEffectDefinition/Partner_Tap.json',         'partnerEffect', 'Tapping',          NULL),
     ('PopulationDefinition/Population_Wicks.json',       'population',    'Wicks',            NULL),
     ('PopulationDefinition/Population_Embers.json',      'population',    'Embers',           NULL),
+    ('PopulationDefinition/Population_Toads.json',       'population',    'Toads',            NULL),
     ('EmpireActionDefinition/Act_Signal.json',           'factionAction', 'Signal Fire',      'Calls somebody in.'),
     ('EmpireActionDefinition/Act_Hush.json',             'factionAction', 'Hush',             'Everybody is quiet.'),
     ('EmpireActionDefinition/Act_Wave.json',             'factionAction', 'Wave',             'Somebody waves back.'),
@@ -216,7 +222,12 @@ INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
     ('EmpireFactionGaugeUIMapper/Oil_Spilled.json', '/Description', NULL, '%Spilled');
 INSERT INTO texts (text_key, text) VALUES ('%Jars', '<b>Jars</b>'), ('%Spilled', 'Somebody spilled it.');
 
--- The steps of the gauge stand here in the wrong order. The threshold of a population is a rule and not a number.
+-- The steps of the gauge stand here in the wrong order. The threshold of a population is a rule and not a number. A trait of the Lantern Guild makes
+-- its people less shy. Enough of them open the Lamp Post, which others have too.
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('FactionTrait/Trait_Lantern_Units.json', '/serializationData/SerializationNodes/9/Data', 'Descriptor/Effect_Bold.json');
+INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Bold.json', '{"Effects": [{"Path": {"Validations": []}, "PropertyEffects": [
+        {"TargetProperty": "Shy", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 1000}]}]}]}');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '[
         {"list": "Steps", "step": 2, "threshold": {"value": 9}, "effects": [
@@ -226,17 +237,19 @@ INSERT INTO derived_fields (path, field, value) VALUES
             {"effect": "SimulationEventEffect_UnlockAction", "records": [{"key": "Act_Signal"}]}]}]'),
     ('PopulationDefinition/Population_Wicks.json', 'gives', '[
         {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "3 - Shy", "words": "3 - shyness"}, "effects": [
-            {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]}]}]'),
+            {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]},
+            {"effect": "SimulationEventEffect_UnlockConstructible", "records": [{"key": "District_Post"}]}]}]'),
     ('PopulationDefinition/Population_Owls.json', 'gives', '[
         {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "2", "words": "2"}, "effects": [
             {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]}]},
-        {"list": "PopulationCollection", "step": 2, "threshold": {"rule": "6", "words": "6"}, "effects": [
+        {"list": "PopulationCollection", "step": 2, "threshold": {"rule": "6 - Shy", "words": "6 - shyness"}, "effects": [
             {"effect": "SimulationEventEffect_UnlockConstructible", "records": [{"key": "Improvement_Perch"}]}]}]');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[0].effects[0].records[0].key', 'UnitDefinition_Lantern/Unit_Lighthouse.json'),
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[0].effects[1].records[0].key', 'Descriptor/Effect_Evening.json'),
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[1].effects[0].records[0].key', 'EmpireActionDefinition/Act_Signal.json'),
     ('PopulationDefinition/Population_Wicks.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Evening.json'),
+    ('PopulationDefinition/Population_Wicks.json', 'gives', '$[0].effects[1].records[0].key', 'DistrictDefinition/District_Post.json'),
     ('PopulationDefinition/Population_Owls.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Evening.json'),
     ('PopulationDefinition/Population_Owls.json', 'gives', '$[1].effects[0].records[0].key', 'ImprovementDefinition/Improvement_Perch.json');
 
@@ -457,7 +470,9 @@ INSERT INTO word VALUES
     ('StaticDataTooltipDefinition_Game/GameInfluence.json',            'Say',         NULL),
     ('StaticDataTooltipDefinition_Game/GameScience.json',              'Ideas',       NULL),
     ('StaticDataTooltipDefinition_Game/GameFood.json',                 'Soup',        NULL),
-    ('StaticDataTooltipDefinition_Game/GameMinorFactionPeaceful.json', 'Gentle',    'Opens the door.'),
+    ('StaticDataTooltipDefinition_Game/GameMinorFactionPeaceful.json', 'Gentle',    'A word for choirs.
+Opens the door.
+Brings a cup.'),
     ('StaticDataTooltipDefinition_Game/GameMinorFactionHostile.json',  'Grumpy',     'Does not.'),
     ('StaticDataTooltipDefinition_Game/GameWhisper.json',              'Murmur',     'The Reed Folk talk like this near a <a=BattleWick>wick</a>.'),
     ('StaticDataTooltipDefinition_Game/GameVerdict.json',              'Verdict',     'Two Owl Courts never reach the same one.'),

@@ -1,7 +1,7 @@
 import type { Building, CitiesAnswer } from "@/game/cityTypes";
 import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
-import type { Cost, MajorFaction, Ref } from "@/game/types";
+import type { MajorFaction, Ref } from "@/game/types";
 import { eraOf, erasOf, type Dated } from "./cityList";
 
 type Limit = NonNullable<Building["limit"]>;
@@ -64,18 +64,6 @@ export const needInWords = ({ amount, of }: { amount: number; of?: Ref }) =>
 
 /** For what a District gives only at a higher level. */
 export const fromLevelInWords = (level?: number) => (level ? ` from level ${level}` : "");
-
-/** What the first one costs. A price of its own is just that; one worked out from what stands in the City is the lowest. */
-export const firstPrice = ({ amount, grows }: Cost) => ({
-  price: amount ?? grows?.from,
-  from: amount === undefined && grows !== undefined && grows.by.length > 0 ? "from " : "",
-});
-
-/** "from 60 Industry", "30 Corpses", "Influence, by a rule". */
-export function firstPriceInWords(cost: Cost): string {
-  const { price, from } = firstPrice(cost);
-  return price === undefined ? `${cost.currency.name}, by a rule` : `${from}${price.toLocaleString("en")}\u00a0${cost.currency.name}`;
-}
 
 /** The market has only one price in the answer, and it is in Dust: "37.5 Dust". */
 export const priceInDust = (price: number) => `${price.toLocaleString("en")}\u00a0${nameOfYield("dust")}`;

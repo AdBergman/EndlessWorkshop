@@ -110,13 +110,255 @@ export const factions: FactionsAnswer = {
       ],
       "populations": [
         {
-          "kind": "population",
-          "key": "Population_Owls",
-          "name": "Night Owls"
+          "ref": {
+            "kind": "population",
+            "key": "Population_Owls",
+            "name": "Night Owls"
+          },
+          "eats": {
+            "amount": 8,
+            "of": {
+              "kind": "term",
+              "key": "GameFood",
+              "name": "Soup"
+            }
+          },
+          "effects": [
+            {
+              "text": [
+                {
+                  "text": "+2 Songs"
+                }
+              ]
+            }
+          ],
+          "collection": [
+            {
+              "number": 1,
+              "at": "2",
+              "exceptions": [ ],
+              "opens": [ ],
+              "effects": [
+                {
+                  "text": [
+                    {
+                      "text": "+1 Lamp Cap"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "number": 2,
+              "at": "6",
+              "exceptions": [
+                {
+                  "at": "5",
+                  "factions": [
+                    {
+                      "kind": "majorFaction",
+                      "key": "Faction_Lantern",
+                      "name": "Lantern Guild"
+                    }
+                  ]
+                }
+              ],
+              "opens": [
+                {
+                  "kind": "improvement",
+                  "key": "Improvement_Perch",
+                  "name": "Long Perch"
+                }
+              ],
+              "effects": [ ]
+            }
+          ],
+          "madeBy": [ ]
         }
       ],
-      "units": 0,
-      "heroes": 0
+      "buildings": [
+        {
+          "ref": {
+            "kind": "improvement",
+            "key": "Improvement_Perch",
+            "name": "Long Perch"
+          },
+          "costs": [
+            {
+              "purpose": "build",
+              "amount": 65,
+              "currency": {
+                "kind": "term",
+                "key": "GameIndustry",
+                "name": "Labour"
+              }
+            }
+          ],
+          "effects": [ ],
+          "givesUnits": [
+            {
+              "unit": {
+                "kind": "unit",
+                "key": "Unit_Drifter",
+                "name": "Drifter"
+              },
+              "amount": 2
+            }
+          ],
+          "sources": [
+            {
+              "way": "population",
+              "from": {
+                "kind": "population",
+                "key": "Population_Owls",
+                "name": "Night Owls"
+              },
+              "step": 2,
+              "sometimes": false,
+              "onlyFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Lantern",
+                  "name": "Lantern Guild"
+                },
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Owl",
+                  "name": "Owl Court"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unitClasses": [ ]
+    },
+    {
+      "ref": {
+        "kind": "minorFaction",
+        "key": "Minor_Bog",
+        "name": "Bog Drummers"
+      },
+      "summary": [
+        {
+          "text": "Everybody has heard them."
+        }
+      ],
+      "temper": {
+        "kind": "term",
+        "key": "GameMinorFactionHostile",
+        "name": "Grumpy"
+      },
+      "alliance": [
+        {
+          "traits": [
+            {
+              "kind": "trait",
+              "key": "Trait_Drum_1",
+              "name": "Long Beat"
+            },
+            {
+              "kind": "trait",
+              "key": "Trait_Drum_2",
+              "name": "Short Beat"
+            }
+          ],
+          "effects": [
+            {
+              "text": [
+                {
+                  "text": "+2 Noise"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "populations": [
+        {
+          "ref": {
+            "kind": "population",
+            "key": "Population_Toads",
+            "name": "Toads"
+          },
+          "eats": null,
+          "effects": [
+            {
+              "text": [
+                {
+                  "text": "-1 Copper on Reed Torch"
+                }
+              ]
+            }
+          ],
+          "collection": [
+            {
+              "number": 1,
+              "at": "6",
+              "exceptions": [
+                {
+                  "at": "5",
+                  "factions": [
+                    {
+                      "kind": "majorFaction",
+                      "key": "Faction_Lantern",
+                      "name": "Lantern Guild"
+                    }
+                  ]
+                }
+              ],
+              "opens": [ ],
+              "effects": [
+                {
+                  "text": [
+                    {
+                      "text": "+1 Lamp Cap"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "madeBy": [ ]
+        }
+      ],
+      "buildings": [ ],
+      "unitClasses": [ ]
+    }
+  ],
+  "tempers": [
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameMinorFactionPeaceful",
+        "name": "Gentle"
+      },
+      "says": [
+        [
+          {
+            "text": "Opens the door."
+          }
+        ],
+        [
+          {
+            "text": "Brings a cup."
+          }
+        ]
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameMinorFactionHostile",
+        "name": "Grumpy"
+      },
+      "says": [
+        [
+          {
+            "text": "Does not."
+          }
+        ]
+      ]
     }
   ],
   "winningOver": {
@@ -193,6 +435,152 @@ export const factions: FactionsAnswer = {
           }
         ]
       }
-    }
+    },
+    "cannotBribe": [
+      {
+        "kind": "majorFaction",
+        "key": "Faction_Owl",
+        "name": "Owl Court"
+      }
+    ],
+    "cannotParley": [
+      {
+        "kind": "majorFaction",
+        "key": "Faction_Owl",
+        "name": "Owl Court"
+      }
+    ],
+    "freeBribe": [
+      {
+        "text": "Oil has run into this Village, so a word is enough."
+      }
+    ]
+  },
+  "sameForAll": {
+    "joining": {
+      "prices": [
+        {
+          "way": "assimilation",
+          "amount": "20 per choir",
+          "currency": {
+            "kind": "term",
+            "key": "GameInfluence",
+            "name": "Say"
+          },
+          "eachTurn": false,
+          "rises": {
+            "base": 0,
+            "by": [
+              {
+                "amount": 20,
+                "per": "choir"
+              }
+            ]
+          },
+          "changedBy": [
+            {
+              "times": 0,
+              "by": {
+                "kind": "trait",
+                "key": "Trait_Lantern_Embers",
+                "name": "Embers"
+              },
+              "onlyFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Lantern",
+                  "name": "Lantern Guild"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "way": "bribe",
+          "amount": "(40 + 30 × (Moon - 1) + 10 × songs sung) × mood",
+          "currency": {
+            "kind": "term",
+            "key": "GameDust",
+            "name": "Copper"
+          },
+          "eachTurn": false,
+          "rises": {
+            "base": 10,
+            "by": [
+              {
+                "amount": 30,
+                "per": "Moon"
+              },
+              {
+                "amount": 10,
+                "per": "songs sung"
+              }
+            ],
+            "times": "mood"
+          },
+          "changedBy": [
+            {
+              "times": 0.75,
+              "by": {
+                "kind": "trait",
+                "key": "Trait_Reed_Flattery",
+                "name": "Sweet Talk"
+              },
+              "onlyFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Reed",
+                  "name": "Reed Folk"
+                }
+              ]
+            },
+            {
+              "times": 0.75,
+              "by": {
+                "kind": "technology",
+                "key": "Tech_Mirror",
+                "name": "Twin Mirror"
+              },
+              "era": 3,
+              "onlyFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Lantern",
+                  "name": "Lantern Guild"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "populationFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        },
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Owl",
+          "name": "Owl Court"
+        }
+      ],
+      "closedBy": [
+        {
+          "kind": "trait",
+          "key": "Trait_Reed_Whisper",
+          "name": "Whispers"
+        }
+      ]
+    },
+    "asPartner": [
+      {
+        "text": [
+          {
+            "text": "+3 Songs"
+          }
+        ]
+      }
+    ]
   }
 };

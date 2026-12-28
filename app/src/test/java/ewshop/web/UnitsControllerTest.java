@@ -56,6 +56,12 @@ class UnitsControllerTest {
     }
 
     @Test
+    void aUnitThatEveryAnswerOfAQuestBringsNeedsNone() {
+        assertThat(JsonPath.<List<String>>read(json, "$.units[*].sources[?(@.from.key == 'Quest_Dark')].from.name")).containsOnlyOnce("Afraid of the Dark");
+        assertThat(JsonPath.<List<String>>read(json, "$.units[*].sources[*].answer")).isEmpty();
+    }
+
+    @Test
     void anAbilityThatComesWithTheClassIsMarked() {
         assertThat(JsonPath.<List<String>>read(json, "$.abilities[?(@.ofClass == true)].ref.name")).containsExactly("Glow");
     }
