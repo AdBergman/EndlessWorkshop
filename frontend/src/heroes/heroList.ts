@@ -124,16 +124,16 @@ export interface HeroGroup {
   heroes: KnownHero[];
 }
 
-/** For a faction: by how it gets them, its own first. Without one: by the faction they belong to. */
+/** For a faction: by how it gets them, its own first. Without one: by the faction they belong to. Most minor factions have only one. */
 export function groupsOf(heroes: KnownHero[], faction: Ref | undefined): HeroGroup[] {
   if (!faction) {
-    const groups = factionsOf(heroes).map((one) => ({
-      id: one.key,
-      title: one.name,
-      faction: one,
-      heroes: heroes.filter((hero) => hero.faction?.key === one.key),
-    }));
-    return [...groups, { id: "no-faction", title: "Of no faction", heroes: heroes.filter((hero) => !hero.faction) }];
+    const of = (one: Ref) => heroes.filter((hero) => hero.faction?.key === one.key);
+    const minor = factionsOf(heroes).filter(({ kind }) => kind === "minorFaction");
+    return [
+      ...majorFactions(heroes).map((one) => ({ id: one.key, title: one.name, faction: one, heroes: of(one) })),
+      { id: "minor-factions", title: "Minor factions", heroes: minor.flatMap(of) },
+      { id: "no-faction", title: "Of no faction", heroes: heroes.filter((hero) => !hero.faction) },
+    ];
   }
   const some = (group: Group) => heroes.filter((hero) => groupFor(hero, faction) === group);
   return [

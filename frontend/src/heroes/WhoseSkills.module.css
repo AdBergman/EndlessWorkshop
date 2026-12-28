@@ -1,0 +1,18 @@
+.whose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+  padding: 6px 10px 0;
+  color: var(--muted);
+  font-size: var(--note-size);
+}
+
+.whose a {
+  color: var(--ink);
+}
+
+@media (max-width: 850px) {
+  .whose {
+    padding-inline: 0;
+  }
+}

@@ -2,8 +2,13 @@ import { activeInWords } from "@/game/activeWords";
 import { EffectLines } from "@/game/GameText";
 import type { Ref } from "@/game/types";
 import { WithStatusWords } from "@/game/WithStatusWords";
+import { CopyButton } from "@/parts/CopyButton";
+import { Icon } from "@/parts/Icon";
+import { Key } from "@/parts/Key";
+import { useShowsKeys } from "@/parts/useShowsKeys";
 import { walkNames } from "@/parts/walkNames";
 import { bringIntoView } from "./bringIntoView";
+import { skillIcon } from "./heroIcons";
 import { LeadsTo } from "./LeadsTo";
 import { levelsOf, placeOfLevel, type LearnedSkill } from "./skillList";
 import styles from "./SkillTree.module.css";
@@ -18,8 +23,9 @@ interface SkillTreeProps {
   onJump: (skill: Ref) => void;
 }
 
-/** A column for each level that opens skills, because a level is what a player waits for. A card says everything. */
+/** A column for each level that opens skills, because a level is what a player waits for. Nothing has to be opened. */
 export function SkillTree({ skills, all, openKey, onJump }: SkillTreeProps) {
+  const [showsKeys] = useShowsKeys();
   const levels = levelsOf(skills).map((level) => ({ level, parts: partsOf(skills.filter((skill) => skill.level === level)) }));
   const first = levels[0]?.parts[0].skills[0];
   return (
@@ -40,16 +46,20 @@ export function SkillTree({ skills, all, openKey, onJump }: SkillTreeProps) {
                   // The Tab key comes to the first one only, and the arrows go on from there.
                   tabIndex={skill === first ? 0 : -1}
                 >
-                  <h4>{skill.ref.name}</h4>
-                  {skill.active && (
-                    <p className={styles.used}>
-                      <span className={styles.active}>Active</span> {activeInWords(skill.active)}
-                    </p>
-                  )}
-                  <WithStatusWords lines={skill.effects}>
-                    <EffectLines effects={skill.effects} never={skill.never} />
-                  </WithStatusWords>
-                  <LeadsTo skill={skill} all={all} onJump={onJump} />
+                  {skillIcon(skill.ref.key) && <Icon src={skillIcon(skill.ref.key)!} className={styles.icon} />}
+                  <div>
+                    <h4>{skill.ref.name}</h4>
+                    {skill.active && <small className={styles.used}>Active, {activeInWords(skill.active)}</small>}
+                    <WithStatusWords lines={skill.effects}>
+                      <EffectLines effects={skill.effects} never={skill.never} />
+                    </WithStatusWords>
+                    <LeadsTo skill={skill} all={all} onJump={onJump} />
+                    {showsKeys && (
+                      <CopyButton className={styles.key} text={() => skill.ref.key}>
+                        <Key of={skill.ref.key} />
+                      </CopyButton>
+                    )}
+                  </div>
                 </article>
               ))}
             </div>

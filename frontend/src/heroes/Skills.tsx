@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { titleOf } from "@/app/titles";
 import { useAddress } from "@/app/useAddress";
@@ -8,16 +7,19 @@ import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ref } from "@/game/types";
 import { DataTable } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { HowItWorks } from "@/parts/HowItWorks";
+import { Explained } from "@/parts/HowItWorks";
+import { TakeAlong } from "@/parts/TakeAlong";
 import { phone, useMedia } from "@/parts/useMedia";
-import { AboutSkills } from "./AboutSkills";
 import { bringIntoView } from "./bringIntoView";
 import { EveryClass } from "./EveryClass";
 import { HowSkillsWork } from "./HowSkillsWork";
 import { skillColumns } from "./skillColumns";
 import { SkillFilters } from "./SkillFilters";
-import { levelsOf, noFaction, placeOfLevel, skillsFor } from "./skillList";
+import { levelsOf, noFaction, placeOfLevel, skillsFor, type LearnedSkill } from "./skillList";
 import { SkillTree } from "./SkillTree";
+import styles from "./SkillTree.module.css";
+import { skillRows } from "./taken";
+import { WhoseSkills } from "./WhoseSkills";
 import { levelInWords, plural } from "./words";
 
 interface SkillsProps {
@@ -29,13 +31,9 @@ interface SkillsProps {
 
 /** What to learn: the tree of one class of one faction, or a table of all that some heroes can learn. */
 export function Skills({ answer, isThere, tabs }: SkillsProps) {
-  const { heroes, classes, skills } = answer;
+  const { classes, skills } = answer;
   const { params, go } = useAddress();
   const { faction, heroClass, learners, all, result } = skillsFor(answer, params);
-  const who = whoInWords(faction, heroClass);
-  const ofClass = classes.find(({ name }) => name === heroClass);
-  // What a tree still needs.
-  const missing = [!faction && "a faction", !heroClass && "a class"].filter(Boolean).join(" and ");
   const onPhone = useMedia(phone);
 
   const { found, onlyOutside } = result;
@@ -53,59 +51,73 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
     bringIntoView(document.getElementById(key));
   };
 
-  const table = (empty: ReactNode) => (
-      <DataTable
-        label="Skills"
-        hideTitles={onPhone}
-        columns={skillColumns({ all, first: found.find(({ level }) => level === levels[0]), onJump: jumpTo })}
-        rows={found}
-        groups={levels.map((level) => {
-          const rows = found.filter((skill) => skill.level === level);
-          return { id: placeOfLevel(level), rows, heading: <GroupHeading title={levelInWords(level)} amount={rows.length} /> };
-        })}
-        rowKey={(skill) => skill.ref.key}
-        openKey={openKey}
-        empty={empty}
-      />
-  );
-  const nobody = (
+  const nothing = question ? (
+    <NothingFound one="skill" question={question} tabs={tabs} />
+  ) : (
     <>
       No {heroClass} among the {whoInWords(faction, "")}. <EveryClass />
     </>
   );
   return (
-    <>
+    <SkillFilters
+      answer={answer}
+      all={all}
+      faction={faction?.value ?? ""}
+      heroClass={heroClass}
+      who={whoInWords(faction, heroClass)}
+      result={isThere ? result : undefined}
+      tabs={tabs}
+      whole={<TakeAlong name="skills" table="Skills" rows={() => skillRows(byLevel(found, levels))} />}
+    >
       {opened && <TabTitle title={titleOf(opened)} />}
-      <SkillFilters
-        heroes={heroes}
-        classes={classes}
-        faction={faction?.value ?? ""}
-        heroClass={heroClass}
-        who={who}
-        all={skills.length}
-        result={isThere ? result : undefined}
-      />
       {isTree ? (
         <>
-          <AboutSkills
-            attributes={answer.attributes}
-            heroClass={ofClass}
-            learners={learners}
-            hero={learners.find(({ ref }) => ref.key === params.get("hero"))}
-            levels={levels}
-          />
+          <WhoseSkills learners={learners} hero={learners.find(({ ref }) => ref.key === params.get("hero"))} attributes={answer.attributes} />
+          {onPhone && <LevelLinks levels={levels} />}
           <SkillTree skills={found} all={all} openKey={openKey} onJump={jumpTo} />
         </>
       ) : (
-        <>
-          <HowItWorks sentence={missing && `Choose ${missing} to see its tree`} title="How skills work">
-            <HowSkillsWork heroClass={ofClass} />
-          </HowItWorks>
-          {table(!isThere ? "Loading skills" : question ? <NothingFound one="skill" question={question} tabs={tabs} /> : nobody)}
-        </>
+        <DataTable
+          label="Skills"
+          hideTitles={onPhone}
+          columns={skillColumns({ all, first: found.find(({ level }) => level === levels[0]), onJump: jumpTo })}
+          rows={found}
+          groups={levels.map((level) => {
+            const rows = found.filter((skill) => skill.level === level);
+            return { id: placeOfLevel(level), rows, heading: <GroupHeading title={levelInWords(level)} amount={rows.length} /> };
+          })}
+          rowKey={(skill) => skill.ref.key}
+          hasKeys
+          openKey={openKey}
+          empty={isThere ? nothing : "Loading skills"}
+        />
       )}
-    </>
+      {isThere && (
+        <Explained id="skills" title="How skills work">
+          <HowSkillsWork heroClass={classes.find(({ name }) => name === heroClass)} />
+        </Explained>
+      )}
+    </SkillFilters>
   );
+}
+
+const byLevel = (skills: LearnedSkill[], levels: number[]) => levels.flatMap((level) => skills.filter((skill) => skill.level === level));
+
+/** On a phone the levels stand under each other. */
+const LevelLinks = ({ levels }: { levels: number[] }) => (
+  <nav aria-label="Levels" className={styles.levels}>
+    {levels.map((level) => (
+      <button key={level} onClick={() => goTo(placeOfLevel(level))}>
+        {level === 0 ? "From the start" : `Level ${level}`}
+      </button>
+    ))}
+  </nav>
+);
+
+function goTo(place: string) {
+  const level = document.getElementById(place);
+  level?.scrollIntoView();
+  level?.focus({ preventScroll: true });
 }
 
 /** "Last Lords Defenders", "heroes of the Last Lords", "Defenders", "heroes". */

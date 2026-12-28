@@ -1,27 +1,30 @@
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import type { EquipmentAnswer } from "@/game/equipmentTypes";
-import type { HeroesAnswer } from "@/game/heroTypes";
+import type { Hero, HeroesAnswer } from "@/game/heroTypes";
 import { LinesInRow } from "@/game/LinesInRow";
 import { useAnswer } from "@/game/load";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ability } from "@/game/types";
 import { WithoutRow } from "@/game/WithoutRow";
-import { DataTable } from "@/parts/DataTable";
+import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { HowItWorks } from "@/parts/HowItWorks";
+import { Explained, Notes } from "@/parts/HowItWorks";
 import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
+import { TakeAlong } from "@/parts/TakeAlong";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
+import { useShowsKeys } from "@/parts/useShowsKeys";
 import { HowEquipmentWorks } from "./HowEquipmentWorks";
 import { itemColumns } from "./itemColumns";
-import { ItemFilters } from "./ItemFilters";
 import { ItemDetails } from "./ItemDetails";
+import { ItemFilters } from "./ItemFilters";
 import { findItems, groupsOfItems, itemsFor, itemsInPageOrder, noItemFilters, sharedBy, usualStart, type ItemGroup, type KnownItem } from "./itemList";
 import { itemTypes } from "./itemWords";
 import { NotListed } from "./NotListed";
 import { PanelLinks } from "./PanelLinks";
+import { itemRows } from "./taken";
 import { plural } from "./words";
 
 const nothingYet: EquipmentAnswer = { items: [], abilities: [], loot: [], rules: { wearing: [], selling: [] } };
@@ -35,96 +38,107 @@ interface EquipmentProps {
 
 /** Whom to give an item to, where to find it, and whether to sell it. */
 export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProps) {
-  const { heroes, classes, attributes } = heroesAnswer;
+  const { heroes, attributes } = heroesAnswer;
   const { params, adjust } = useAddress();
   const answer = useAnswer<EquipmentAnswer>("/equipment");
   const onPhone = useMedia(phone);
-  const { loot, rules } = answer ?? nothingYet;
+  const [hasKeys] = useShowsKeys();
+  const { loot, rules, items: raw } = answer ?? nothingYet;
   const { items, faction, result } = itemsFor(answer ?? nothingYet, heroesAnswer, params);
+  const findWith = (wanted: URLSearchParams) => findItems(items, wanted, { faction, attributes, loot }).found;
   const isReady = isThere && answer !== undefined;
 
   const opened = useOpened(isReady ? items : undefined);
   const { shown, gone } = opened;
 
   const question = params.get("q") ?? "";
-  const isHidden = findItems(items, new URLSearchParams({ q: question }), { faction, attributes, loot }).found.length > 0;
+  const isHidden = findWith(new URLSearchParams({ q: question })).length > 0;
   // A faction hides nothing, so it stays.
   const withoutFilters = () => adjust({ ...noItemFilters, q: question, faction: params.get("faction") });
 
+  // Pets are only a look, so they stay folded. Whoever asks for them or follows a link still finds them.
+  const [areUnfolded, areWanted] = [params.has("pets"), params.has("q") || params.get("type") === "pet" || shown?.type === "pet"];
+  const isFolded = ({ type }: { type?: string }) => type === "pet" && !areUnfolded && !areWanted;
+
   const shared = new Map(itemTypes.map((type) => [type, sharedBy(items, type)]));
   const sorting = sortingFrom(params.get("sort"));
+  const groupsOf = (some: KnownItem[]) => groupsOfItems(some, faction);
+  const ofOthers = groupsOf(result.found).find(({ type }) => !type)?.items ?? [];
   const columns = itemColumns({
     shown: result.found,
     attributes,
     faction,
     loot,
-    shared,
+    saidOf: (item) => (sorting || ofOthers.includes(item) ? undefined : shared.get(item.type)),
     foundIn: result.foundIn,
     onPhone,
+    hasKeys,
+    onByType: sorting && (() => adjust({ sort: null })),
     onOpen: ({ key }) => opened.open(key),
   });
-  const groups = groupsOfItems(sorted(itemsInPageOrder(result.found), columns, sorting), faction);
-  // Pets are only a look, so they stay folded. Whoever searches or follows a link still finds them.
-  const [areUnfolded, areWanted] = [params.has("pets"), params.has("q") || shown?.type === "pet"];
+  const inOrder = sorted(itemsInPageOrder(result.found), columns, sorting);
+  const groups = groupsOf(inOrder);
+  // Who sorts all of them looks for the best of all, not of each type.
+  const rows = (sorting ? inOrder : groups.flatMap(({ items }) => items)).filter((item) => !isFolded(item));
+
+  const petsButton = !areWanted && (
+    <>
+      {" "}
+      <button className="quiet" aria-expanded={areUnfolded} onClick={() => adjust({ pets: areUnfolded ? null : "shown" })}>
+        {areUnfolded ? "Hide them" : "Show them"}
+      </button>
+    </>
+  );
+  const rowGroup = (group: ItemGroup): RowGroup<KnownItem> => {
+    const { type } = group;
+    // The items of other factions stand together whatever their type is.
+    const sharedHere = (type && shared.get(type)) ?? [];
+    const note = type === "pet" ? aboutPets(group.items) : type && <ForWhom {...group} items={items} heroes={heroes} />;
+    return {
+      id: group.id,
+      rows: isFolded(group) ? [] : group.items,
+      heading: (
+        <GroupHeading title={group.title} amount={group.items.length} note={onPhone ? undefined : note}>
+          {type === "pet" && petsButton}
+        </GroupHeading>
+      ),
+      // The heading stays in view, so it has one line only.
+      under: ((onPhone && note) || sharedHere.length > 0) && (
+        <>
+          {onPhone && note}
+          <AllWith abilities={sharedHere} />
+        </>
+      ),
+    };
+  };
 
   return (
-    <>
-      <ItemFilters
-        heroes={heroes}
-        classes={classes}
-        items={items}
-        result={isReady ? result : undefined}
-      />
-      <HowItWorks sentence="Items cannot be bought, and a sold one is gone" title="How equipment works">
-        {isReady && <HowEquipmentWorks rules={rules} />}
-      </HowItWorks>
+    <ItemFilters
+      answer={heroesAnswer}
+      items={items}
+      result={isReady ? result : undefined}
+      findWith={findWith}
+      tabs={tabs}
+      whole={<TakeAlong name="equipment" table="Equipment" rows={() => itemRows(rows, attributes, loot, faction)} />}
+    >
       <DataTable
         label="Equipment"
         hideTitles={onPhone}
         columns={columns}
-        rows={result.found}
-        groups={groups.map((group) => {
-          const isFolded = group.type === "pet" && !areUnfolded && !areWanted;
-          // The items of other factions stand together whatever their type is.
-          const sharedHere = (group.type && shared.get(group.type)) ?? [];
-          const note =
-            group.type === "pet"
-              ? aboutPets(group.items)
-              : group.type && <ForWhom {...group} start={usualStart(items, heroes, group.items[0])} />;
-          return {
-            id: group.id,
-            rows: isFolded ? [] : group.items,
-            heading: (
-              <GroupHeading title={group.title} amount={group.items.length} note={onPhone ? undefined : note}>
-                {group.type === "pet" && !areWanted && (
-                  <>
-                    {" "}
-                    <button className="quiet" aria-expanded={areUnfolded} onClick={() => adjust({ pets: areUnfolded ? null : "shown" })}>
-                      {areUnfolded ? "Hide them" : "Show them"}
-                    </button>
-                  </>
-                )}
-              </GroupHeading>
-            ),
-            // The heading stays in view, so it has one line only.
-            under: ((onPhone && note) || sharedHere.length > 0) && (
-              <>
-                {onPhone && note}
-                <AllWith abilities={sharedHere} />
-              </>
-            ),
-          };
-        })}
+        rows={sorting ? rows : result.found}
+        groups={sorting ? undefined : groups.map(rowGroup)}
         rowKey={(item) => item.ref.key}
+        hasKeys
         sorting={sorting}
         onSort={(sort) => adjust({ sort })}
         openKey={shown?.ref.key}
         opened={
-          <Opened kind="Item" opened={opened}>
+          <Opened kind="Item" opened={opened} inPlaces={3}>
             <PanelLinks>
               {shown && (
                 <ItemDetails
                   item={shown}
+                  raw={raw.find(({ ref }) => ref.key === shown.ref.key) ?? shown}
                   items={items}
                   heroes={heroes}
                   attributes={attributes}
@@ -139,21 +153,31 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
         }
         empty={isReady ? <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} /> : "Loading equipment"}
       />
-    </>
+      {rows.length > 0 && (
+        <Notes>
+          <p>You cannot buy an item, and one that you sell is gone. The Dust is what you get before the bonuses of your empire.</p>
+        </Notes>
+      )}
+      {isReady && (
+        <Explained id="equipment" title="How equipment works">
+          <HowEquipmentWorks rules={rules} />
+        </Explained>
+      )}
+    </ItemFilters>
   );
 }
 
-/** "for Defenders only · most start with Short Sword". */
-function ForWhom({ items, start }: ItemGroup & { start?: KnownItem }) {
+/** "for Defenders only; most start with Short Sword". */
+function ForWhom({ type, items, heroes }: ItemGroup & { heroes: Hero[] }) {
   const { addressWith } = useAddress();
-  const { heroClass } = items[0];
+  const first = items.find((item) => item.type === type)!;
+  const start = usualStart(items, heroes, first);
   return (
     <>
-      for {heroClass ? `${plural(heroClass)} only` : "every class"}
-      {heroClass && start && (
+      for {first.heroClass ? `${plural(first.heroClass)} only` : "every class"}
+      {first.heroClass && start && (
         <>
-          {" "}
-          · most start with <Link to={addressWith({ open: start.ref.key })}>{start.ref.name}</Link>
+          ; most start with <Link to={addressWith({ open: start.ref.key })}>{start.ref.name}</Link>
         </>
       )}
     </>

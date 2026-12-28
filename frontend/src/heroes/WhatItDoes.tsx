@@ -3,6 +3,9 @@ import type { HeroAttribute } from "@/game/heroTypes";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { Ability, Active } from "@/game/types";
+import { allOf } from "@/game/words";
+import { Icon } from "@/parts/Icon";
+import { itemAbilityIcon } from "./heroIcons";
 import type { KnownItem } from "./itemList";
 import type { Bonus } from "./itemWords";
 import styles from "./WhatItDoes.module.css";
@@ -20,16 +23,8 @@ interface WhatItDoesProps {
 /** In a row: what always works with its words, and what somebody has to use only by its name. All of a consumable is there to be used. */
 export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }: WhatItDoesProps) {
   return (
-    <div className={styles.does}>
-      {numbers.length > 0 && (
-        <p className={styles.numbers}>
-          {numbers.map(({ number, amount, name }) => (
-            <span key={number}>
-              <b>{amount}</b> {name}
-            </span>
-          ))}
-        </p>
-      )}
+    <>
+      {numbers.length > 0 && <div>{numbers.map(({ amount, name }) => `${amount} ${name}`).join(", ")}</div>}
       {item.does
         .filter((ability) => !without.includes(ability))
         .map((ability) => {
@@ -37,28 +32,31 @@ export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }:
           const isShort = active && item.type !== "consumable";
           // What the search has found stands in the row, and says itself what its amounts grow with.
           const lines = isShort ? (foundIn.find((one) => one.ref.key === ref.key)?.lines ?? []) : effects;
+          const icon = itemAbilityIcon(ref.key);
           return (
-            <div key={ref.key}>
-              {isShort && <span className={styles.active}>Active </span>}
-              {isShort ? (
-                <AbilityName ability={ref} effects={effects} never={never}>
+            <div key={ref.key} className={styles.does}>
+              {icon && <Icon src={icon} />}
+              <div>
+                {isShort ? (
+                  <AbilityName ability={ref} effects={effects} never={never}>
+                    <strong>{ref.name}</strong>
+                  </AbilityName>
+                ) : (
                   <strong>{ref.name}</strong>
-                </AbilityName>
-              ) : (
-                <strong>{ref.name}</strong>
-              )}
-              {isShort && lines.length === 0 && <GrowsWith active={active} attributes={attributes} />}{" "}
-              <LinesInRow effects={lines} never={isShort ? undefined : never} />
+                )}
+                {isShort && lines.length === 0 && <small>{["Active", growsInWords(active, attributes)].filter(Boolean).join(", ")}</small>}
+                <LinesInRow effects={lines} never={isShort ? undefined : never} />
+              </div>
             </div>
           );
         })}
-    </div>
+    </>
   );
 }
 
-/** Which attributes of the hero raise its amounts. */
-export function GrowsWith({ active: { growsWith }, attributes }: { active: Active; attributes: HeroAttribute[] }) {
-  if (growsWith?.length === 0) return null;
-  const names = attributes.filter(({ number }) => growsWith?.includes(number)).map(({ ref }) => ref.name);
-  return <span className="muted"> {growsWith ? `grows with ${names.join(", ")}` : "what it grows with is not known"}</span>;
+/** Which attributes of the hero raise its amounts: "grows with Might and Intuition". */
+export function growsInWords({ growsWith }: Active, attributes: HeroAttribute[]): string | undefined {
+  if (!growsWith) return "what it grows with is not known";
+  if (growsWith.length === 0) return undefined;
+  return `grows with ${allOf(attributes.filter(({ number }) => growsWith.includes(number)).map(({ ref }) => ref.name))}`;
 }

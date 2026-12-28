@@ -1,35 +1,21 @@
+.its {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.icon {
+  width: 34px;
+  height: 34px;
+}
+
 .name {
+  grid-column: 2;
   color: var(--head);
-  font-size: var(--text-size);
-  font-weight: 550;
+  font: 700 var(--name-size)/1.25 var(--serif);
   scroll-margin-block: 100px 40px;
 }
 
 tr[aria-current] .name {
   color: var(--orange);
-}
-
-.used {
-  color: var(--muted);
-  font-size: var(--note-size);
-  line-height: 1.4;
-}
-
-.active {
-  color: var(--head);
-}
-
-.does {
-  padding-block: 7px;
-}
-
-@media (max-width: 850px) {
-  .learners {
-    text-align: right;
-  }
-
-  .does {
-    padding-block: 0;
-    color: var(--ink);
-  }
 }

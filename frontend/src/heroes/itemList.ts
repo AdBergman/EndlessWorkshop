@@ -42,7 +42,7 @@ export const isOnlyForOthers = ({ loot, sources }: Item, faction: Ref | undefine
   loot.length === 0 && sources.length > 0 && !sources.some((source) => isFor(source, faction));
 
 /** Every filter of the items in the address, empty. */
-export const noItemFilters: AddressChanges = { q: null, faction: null, class: null, rarity: null, with: null, pets: null };
+export const noItemFilters: AddressChanges = { q: null, faction: null, class: null, type: null, rarity: null, with: null, pets: null };
 
 /** What passes the filters, and what the search finds only without them. A faction is none of them: it only makes a group. */
 export function findItems(
@@ -50,12 +50,13 @@ export function findItems(
   params: URLSearchParams,
   { faction, attributes, loot }: { faction?: Ref; attributes: HeroAttribute[]; loot: LootPlace[] },
 ): SearchResult<KnownItem> {
-  const [heroClass, rarity, ability] = ["class", "rarity", "with"].map((name) => params.get(name));
+  const [heroClass, type, rarity, ability] = ["class", "type", "rarity", "with"].map((name) => params.get(name));
   return search(
     params.get("q") ?? "",
     items,
     (item) =>
       (!heroClass || !item.heroClass || item.heroClass === heroClass) &&
+      (!type || item.type === type) &&
       (!rarity || item.rarity === rarity) &&
       (!ability || item.abilities.some(({ key }) => key === ability)),
     (item) => {
