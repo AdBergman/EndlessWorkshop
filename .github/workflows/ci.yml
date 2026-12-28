@@ -42,8 +42,8 @@ jobs:
       - name: Run backend tests
         run: ./mvnw -B -T 4 test
 
-  # The old site keeps the visitors' builds in Postgres, and this test copies them from there and back. It has its own job, because
-  # beside a database in a container every test that writes an SQLite file takes five times as long.
+  # The old site keeps the visitors' builds in Postgres, and this test copies them from there and back. It takes a minute, so it runs
+  # beside the other tests.
   copy-of-the-builds:
     runs-on: ubuntu-latest
     services:
