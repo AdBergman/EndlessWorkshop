@@ -10,6 +10,7 @@ import { Answer, Loading } from "@/game/Answer";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { useAnswer } from "@/game/load";
 import type { Ref } from "@/game/types";
+import { ForModders } from "@/parts/Opened";
 import { listOfKind, listWith, type CodexList } from "../lists";
 import { Entry } from "./Entry";
 import { EntryNav } from "./EntryNav";
@@ -89,6 +90,9 @@ function LoadedEntry({ path, place, onList, children }: LoadedEntryProps) {
     <PlaceName value={thing.ref.name}>
       <EntrySeo thing={thing} />
       <Entry thing={thing} />
+      <div className={styles.key}>
+        <ForModders thing={thing} />
+      </div>
     </PlaceName>
   );
 }

@@ -7,21 +7,28 @@ import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.EffectRow;
+import ewshop.core.codex.KindRow;
 import ewshop.core.search.Contents;
 import ewshop.core.search.Search;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 class ContentsController {
+    private final Search search;
+    private final Codex codex;
     private final Contents contents;
     private final WordsAnswer words;
     private final EffectsAnswer effects;
 
     ContentsController(GameData game, Search search, Codex codex) {
+        this.search = search;
+        this.codex = codex;
         contents = Contents.of(game, search);
         words = new WordsAnswer(game.things().byKey().values().stream().filter(thing -> thing.listed() && thing.ref().kind() == Kind.TERM)
                 .sorted(Comparator.comparing(Thing::ref, Ref.BY_NAME)).map(term -> new Word(term.ref(), term.text())).toList());
@@ -29,6 +36,8 @@ class ContentsController {
     }
 
     record EffectsAnswer(List<EffectRow> effects) {}
+
+    record KindAnswer(List<KindRow> rows) {}
 
     record WordsAnswer(List<Word> words) {}
 
@@ -38,6 +47,13 @@ class ContentsController {
     @GetMapping("/api/game/codex")
     Contents contents() {
         return contents;
+    }
+
+    /** The list of one kind, or of a few that stand together, by name. It has what the search has of them, and says more about each. */
+    @GetMapping("/api/game/codex/rows")
+    KindAnswer rows(@RequestParam(defaultValue = "") Set<String> kind) {
+        return new KindAnswer(search.find("", kind, 0, Integer.MAX_VALUE).hits().stream().flatMap(hit -> codex.find(hit.ref().key()).stream())
+                .map(KindRow::of).toList());
     }
 
     /** All abilities and statuses. */

@@ -215,6 +215,35 @@ export interface WordsAnswer {
   words: { ref: Ref; text?: Text }[];
 }
 
+/** /api/game/codex/rows?kind=trait: the list of a kind that has no page but the Codex, by name. */
+export interface KindAnswer {
+  rows: KindRow[];
+}
+
+/** What a list says of one thing. Its entry says all of it: ThingAnswer. */
+export interface KindRow {
+  ref: Ref;
+  faction?: Ref;
+  /** What a trait costs in a faction of your own. */
+  points?: number;
+  /** That an Era effect comes with. */
+  era?: number;
+  /** What a Notable or an effect in the Council is there: "Defense Councilor". */
+  councilor?: string;
+  /** How long an empire keeps this opinion. */
+  turns?: number;
+  text?: Text;
+  effects?: EffectLine[];
+  /** What comes with it. Only where the game has no line about what it does itself. */
+  brings?: Ref[];
+  /** The first of those that have it or give it, besides its faction. */
+  from?: Ref[];
+  /** How many others do. */
+  more?: number;
+  /** Why nobody stands there. */
+  origin?: ThingAnswer["origin"];
+}
+
 /** GET /api/game/effects: all abilities and statuses, by group and name. What empires think of each other is not among them. */
 export interface EffectsAnswer {
   effects: EffectRow[];

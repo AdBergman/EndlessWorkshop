@@ -52,7 +52,7 @@ export function SearchNotes({ result, inside, all, onShowMore, onNarrow }: Searc
 function Places({ places, onNarrow }: { places: FoundIn[]; onNarrow: (ref: Ref) => void }) {
   return places.map(({ ref, lines, count }, index) => (
     <span key={ref.key}>
-      {index > 0 && " · "}
+      {index > 0 && ", "}
       {/* Only the sentences with the words of the search. */}
       <AbilityName ability={ref} effects={lines} never={undefined}>
         <button onClick={() => onNarrow(ref)}>

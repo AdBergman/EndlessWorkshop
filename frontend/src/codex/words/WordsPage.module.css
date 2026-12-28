@@ -1,162 +1,48 @@
-.content {
-  padding: 0 var(--pad) 60px;
+.words {
+  padding-bottom: 40px;
 }
 
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--rule);
+.words h2 {
+  color: var(--head);
+  font-size: var(--name-size);
 }
 
-.tools > label {
-  flex: 0 1 400px;
+/* As long as a line can be read. */
+.says {
+  max-width: 680px;
 }
 
-.tools > p {
-  margin-left: auto;
-  font-size: var(--text-size);
+.further {
+  margin-top: 14px;
+}
+
+.words > .further {
+  padding-left: 10px;
 }
 
 .letters {
   display: flex;
   flex-wrap: wrap;
-  font: 400 var(--name-size) var(--serif);
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 0 4px;
 }
 
 .letters a {
-  padding: 5px 8px;
-}
-
-.letter {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--rule);
+  place-items: center;
+  min-width: 27px;
+  height: 30px;
+  border-radius: 5px;
 }
 
-.letter h2 {
-  scroll-margin-top: 10px;
-  padding-top: 9px;
-  color: var(--orange);
-  font-size: var(--title-size);
+.letters a:hover {
+  background: var(--raised);
 }
 
-.letter h2:focus {
-  outline: 0;
-}
-
-.rows {
-  list-style: none;
-}
-
-.rows li {
-  /* For the link of the name, which lies over the whole row. */
-  position: relative;
-  display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 2px 24px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rule);
-  font-size: var(--text-size);
-  line-height: 1.4;
-}
-
-.letter li:last-child {
-  border: 0;
-}
-
-.rows li:not(.part):hover {
-  background: var(--well);
-}
-
-.name {
-  font: 400 var(--name-size)/1.25 var(--serif);
-}
-
-.name a {
-  scroll-margin-block: 20px 20px;
-  color: var(--head);
-}
-
-.name a::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-}
-
-/* A list of things in one line, each after its icon. */
-.rows li > span {
-  white-space: normal;
-}
-
-/* Links in the texts of the game, above that of the row. */
-.rows li > span a {
-  position: relative;
-  border-bottom: 1px solid var(--rule);
-  color: inherit;
-}
-
-.rows li > span a:hover {
-  border-color: var(--orange);
-  color: var(--orange);
-}
-
-.rows .part {
-  padding-block: 6px;
-  color: var(--muted);
-  font-size: var(--note-size);
-}
-
-.further {
-  margin-top: 18px;
-}
-
-@media (max-width: 850px) {
-  .content {
-    padding-bottom: 30px;
-  }
-
-  .tools {
-    gap: 8px;
-    padding-bottom: 10px;
-  }
-
-  .tools > label {
-    flex: 1 1 100%;
-  }
-
-  .tools > p {
-    margin-left: 0;
-  }
-
+@media (max-width: 1000px) {
   .letters a {
-    padding: 6px 9px 6px 0;
-  }
-
-  .letter {
-    display: block;
-    padding-bottom: 10px;
-  }
-
-  .letter h2 {
-    font-size: var(--part-size);
-  }
-
-  .rows li {
-    display: block;
-  }
-
-  .name {
-    display: block;
-    margin-bottom: 2px;
-  }
-
-  .rows .part {
-    display: flex;
-    gap: 8px;
+    min-width: 40px;
+    height: 42px;
   }
 }

@@ -59,8 +59,8 @@ describe("the search over all sections", () => {
     await type("light");
     await isAsked("light");
     await act(async () => owed.get("light")?.(Response.json({ ...backendAnswer, all: 98 } satisfies SearchAnswer)));
-    await userEvent.click(screen.getByRole("link", { name: /^All 98 for “light” in the Codex/ }));
-    expect(address()).toBe("/codex?view=contents&q=light");
+    await userEvent.click(screen.getByRole("link", { name: "All 98 for “light” in the Codex" }));
+    expect(address()).toBe("/codex?q=light");
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -103,10 +103,18 @@ describe("the search over all sections", () => {
     expect(names()).toEqual(backendAnswer.hits.map((hit) => hit.ref.name));
     const row = (name: string) => screen.getAllByRole("option")[names().indexOf(name)];
     const lighthouse = row("Lighthouse");
-    expect(lighthouse).toHaveTextContent("LighthouseLantern GuildTorchbearer · GlowUnit");
+    expect(lighthouse).toHaveTextContent("LighthouseLantern GuildTorchbearer; GlowUnit");
     expect(lighthouse).toHaveAttribute("href", "/units?open=Unit_Lighthouse");
     expect(row("Ground Lens")).toHaveTextContent("Light ×2 for each LampTechnology");
     expect(row("First Light")).toHaveAttribute("href", "/codex?view=winning#deed-Deed_First");
+  });
+
+  it("shows the key of the game where only that has the word", async () => {
+    openSearch();
+    await type("teamplayer");
+    await isAsked("teamplayer");
+    await answer("teamplayer", { ref: { kind: "ability", key: "Ability_TeamPlayer_1", name: "Lend a Hand" }, byKey: true });
+    expect(screen.getByRole("option")).toHaveTextContent("Lend a HandAbility_TeamPlayer_1Ability");
   });
 
   it("finds the pages of the site first, also by a question", async () => {
@@ -131,13 +139,14 @@ describe("the search over all sections", () => {
     await waitFor(() => expect(address()).toBe("/tech?open=Tech_Feet&faction=Faction_Reed"));
   });
 
-  it("opens the row that the arrows chose", async () => {
+  it("has the first row chosen from the start, and opens the one that the arrows chose", async () => {
     const address = openSearch();
     await type("mo");
     await isAsked("mo");
     await answer("mo", unit("Moth"), unit("Moss"), unit("Mole"));
 
-    await type("{ArrowDown}{ArrowDown}");
+    expect(screen.getByRole("option", { selected: true })).toHaveTextContent("Moth");
+    await type("{ArrowDown}");
     expect(screen.getByRole("option", { selected: true })).toHaveTextContent("Moss");
     expect(chosen()).toBe(screen.getByRole("option", { selected: true }).id);
     await type("{ArrowUp}{ArrowUp}");
@@ -155,7 +164,7 @@ describe("the search over all sections", () => {
     await answer("mo", { ref: thing });
     await type("{Enter}");
     await waitFor(() => expect(router.state.location.search).toBe("?view=entry&entry=Moody"));
-    expect(router.state.location.state).toEqual({ thing, from: { name: "“mo”", address: "/codex?view=contents&q=mo", steps: 0 } });
+    expect(router.state.location.state).toEqual({ thing, from: { name: "“mo”", address: "/codex?q=mo", steps: 0 } });
   });
 
   it("waits with Enter for the answer to everything that is typed", async () => {
@@ -201,7 +210,7 @@ describe("the search over all sections", () => {
     await isAsked("mos");
     expect(names()).toEqual(["Moth", "Moss"]);
 
-    await type("{ArrowDown}{ArrowDown}");
+    await type("{ArrowDown}");
     await answer("mos", unit("Moss"), unit("Mossback"));
     expect(screen.getByRole("option", { selected: true })).toHaveTextContent("Moss");
   });

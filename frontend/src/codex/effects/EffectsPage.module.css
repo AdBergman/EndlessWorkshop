@@ -1,74 +1,47 @@
-.content {
-  padding: 0 var(--pad) 60px;
+.list {
+  padding-bottom: 40px;
 }
 
-/* Over the columns of Rows. */
-.titles {
-  display: grid;
-  grid-template-columns: 270px minmax(0, 1fr) 190px;
-  gap: 24px;
-  padding: 9px 14px;
-  border: 1px solid var(--rule);
-  border-bottom: 0;
-  background: var(--raised);
-  color: var(--muted);
-  font-size: var(--note-size);
-  font-weight: 600;
+.list > section > h2 {
+  padding: 10px;
+  font-size: var(--name-size);
 }
 
-.group + .group {
-  margin-top: 9px;
+.list > section + section {
+  border-top: 1px solid var(--rule);
 }
 
-.group h2 {
-  font: inherit;
+/* The heading of a group, which opens and closes it. */
+.list button.fold {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--head);
+  font: 700 var(--name-size)/1.25 var(--serif);
 }
 
-.group h2 button {
-  display: block;
-  width: 100%;
-  padding: 6px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 0;
-  background: var(--raised);
-  color: var(--orange);
-  font-size: var(--text-size);
-  font-weight: 600;
-  text-align: left;
-  scroll-margin-top: 10px;
+.list button.fold:hover {
+  color: var(--orange-soft);
 }
 
-.group h2 button:hover {
-  background: var(--well);
-}
-
-.group h2 button::before {
-  display: inline-block;
-  width: 18px;
-  font-size: var(--note-size);
-  content: "▸";
-}
-
-.group h2 button[aria-expanded="true"]::before {
-  content: "▾";
-}
-
-.group h2 small {
+.list button.fold small {
   margin-left: 4px;
+  font-family: var(--sans);
   font-weight: 400;
 }
 
-@media (max-width: 850px) {
-  .content {
-    padding-bottom: 30px;
-  }
+/* Down when it is open, as in the head of a table. */
+.list button.fold::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  margin-right: 8px;
+  background: var(--muted);
+  clip-path: polygon(3px 0, 10px 4.5px, 3px 9px);
+}
 
-  .titles {
-    display: none;
-  }
-
-  .group h2 button {
-    min-height: 44px;
-    padding-inline: 11px;
-  }
+.list button.fold[aria-expanded="true"]::before {
+  clip-path: polygon(0 1px, 11px 1px, 5.5px 8px);
 }

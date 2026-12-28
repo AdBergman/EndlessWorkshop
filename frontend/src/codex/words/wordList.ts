@@ -6,7 +6,7 @@ import { byName } from "../lists";
 type Word = WordsAnswer["words"][number];
 
 /** A row of the dictionary: a word with one sentence, or a part of a name that leads to the whole name. */
-export type WordRow = { name: string; ref: Ref; says?: Text; see?: undefined } | { name: string; see: Ref[] };
+export type WordRow = { name: string; ref: Ref; says?: Text; see?: undefined } | { name: string; ref?: undefined; says?: undefined; see: Ref[] };
 
 const endOfSentence = /(?<=[.!?])\s+(?=\S)|\n+/g;
 

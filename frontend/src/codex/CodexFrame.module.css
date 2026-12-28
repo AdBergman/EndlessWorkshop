@@ -1,0 +1,43 @@
+.search {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.search > label {
+  width: 340px;
+}
+
+.search > p {
+  min-width: 5em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1240px) {
+  .search > label {
+    width: 280px;
+  }
+}
+
+@media (max-width: 850px) {
+  .search {
+    flex: 1 0 100%;
+  }
+
+  .search > label {
+    flex: 1;
+  }
+
+  .search > p {
+    min-width: 0;
+  }
+
+  .search input {
+    min-height: 41px;
+  }
+
+  .search > p:empty {
+    display: none;
+  }
+}

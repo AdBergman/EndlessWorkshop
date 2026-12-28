@@ -60,7 +60,7 @@ export function EffectLines({ effects, never }: EffectLinesProps) {
             {line.really && !line.really.leftOpen && (
               <small className={styles.note}>
                 The game's tooltip says:{" "}
-                <GameText text={line.text.map((piece) => ({ ...piece, text: piece.text?.replaceAll("\n", " · ") }))} />
+                <GameText text={line.text.map((piece) => ({ ...piece, text: piece.text?.replaceAll("\n", "; ") }))} />
               </small>
             )}
           </li>
