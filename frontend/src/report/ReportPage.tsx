@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
+import { useExtraOrFailure } from "@/game/load";
 import type { InfoAnswer } from "@/game/types";
 import art from "@/parts/art/codex.webp";
 import smallArt from "@/parts/art/codex-small.webp";
@@ -12,7 +13,6 @@ import { useLoadedReport, type LoadedReport } from "./loadedReport";
 import { oldTabs } from "./oldTabs";
 import { Overview } from "./Overview";
 import { ReportHead } from "./ReportHead";
-import { useNames } from "./useNames";
 import { useDrop, useReading, type FileReading } from "./useReading";
 import { WithoutReport } from "./WithoutReport";
 import styles from "./ReportPage.module.css";
@@ -53,9 +53,9 @@ function Opened({ loaded, reading }: { loaded: LoadedReport; reading: FileReadin
   const { report, you } = loaded;
   const { params, addressWith } = useAddress();
   const [isChoosing, setChoosing] = useState(false);
-  const { answer, isComing } = useNames<InfoAnswer>("/info");
+  const { answer, hasFailed } = useExtraOrFailure<InfoAnswer>("/info");
   // A moment, or the empires would change their names and their places.
-  if (isComing) {
+  if (!answer && !hasFailed) {
     return (
       <div className={`page ${styles.content}`}>
         <Loading of="report" />
