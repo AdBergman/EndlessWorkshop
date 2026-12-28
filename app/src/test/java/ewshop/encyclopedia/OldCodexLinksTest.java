@@ -13,8 +13,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Together with the controller that serves the Codex, for both have the address /codex. */
-class OldCityLinksTest {
-    private final MockMvcTester site = MockMvcTester.of(new OldCityLinks(GameFile.read(TestGameFile.create())), new FrontendController(null));
+class OldCodexLinksTest {
+    private final MockMvcTester site = MockMvcTester.of(new OldCodexLinks(GameFile.read(TestGameFile.create())), new FrontendController(null));
 
     @ParameterizedTest
     @CsvSource({
@@ -43,6 +43,22 @@ class OldCityLinksTest {
             "Improvement_OldPerch,   /cities?open=Improvement_Perch"})
     void whatTheGameDroppedOpensTheOneThatHasItsName(String dropped, String today) {
         assertThat(site.get().uri(URI.create("/codex?entry=" + dropped))).hasStatus(302).hasHeader("Location", today);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "/codex?category=heroes&entry=Hero_Ember,             /heroes?open=Hero_Ember",
+            "/codex?entry=Hero_Ember,                             /heroes?open=Hero_Ember",
+            "/codex?entry=Skill_Swing,                            /heroes?open=Skill_Swing",
+            "/codex/?category=equipment&entry=Equipment_Snuffer,  /heroes?open=Equipment_Snuffer&view=equipment"})
+    void anOldLinkOpensItsHeroOrItem(String old, String today) {
+        assertThat(site.get().uri(URI.create(old))).hasStatus(302).hasHeader("Location", today);
+    }
+
+    /** No answer has it, but the old Codex did. */
+    @Test
+    void thePageItselfSaysWhatIsLeftOfAHeroWhomNobodyMeets() {
+        assertThat(site.get().uri(URI.create("/codex?entry=Hero_Sunken"))).hasStatus(302).hasHeader("Location", "/heroes?open=Hero_Sunken");
     }
 
     @Test

@@ -14,13 +14,6 @@ import { getDisplayedGrantedAbilityKeys } from "@/lib/codex/codexGrantedAbilityP
 import { getDisplayedPopulationThresholdTargetKeys } from "@/lib/codex/codexPopulationThresholdTargets";
 import { buildStatusRelationshipSourceEntries } from "@/lib/codex/codexStatusRelationships";
 import {
-    buildCodexHeroRichEnrichment,
-    getCodexHeroRichEnrichmentEntryKeys,
-    hasCodexHeroRichEnrichment,
-} from "@/lib/codex/codexHeroRichEnrichment";
-import { getCodexHeroStatGroups } from "@/lib/codex/codexHeroStats";
-import { buildCodexStatSheet } from "@/lib/codex/codexStatSheet";
-import {
     buildCodexTechRichEnrichment,
     hasCodexTechRichEnrichment,
 } from "@/lib/codex/codexTechRichEnrichment";
@@ -34,8 +27,6 @@ import {
     selectFactionLoading,
     useFactionStore,
 } from "@/stores/factionStore";
-import { useHeroStore } from "@/stores/heroStore";
-import { useSkillStore } from "@/stores/skillStore";
 import { useTechStore } from "@/stores/techStore";
 import { useUnitStore } from "@/stores/unitStore";
 import { codexIdentityFromEntry, type CodexRelatedTarget } from "@/lib/codex/codexRefs";
@@ -43,7 +34,6 @@ import { useLoadForEntry } from "@/lib/codex/useLoadForEntry";
 import type { CodexEntry, CodexIdentityRecord } from "@/types/dataTypes";
 import CodexFactionDetail from "./CodexFactionDetail";
 import CodexFactionPackage from "./CodexFactionPackage";
-import CodexHeroProfileSection from "./CodexHeroProfileSection";
 import CodexStructuredDetail from "./CodexStructuredDetail";
 import CodexTechPrerequisiteSection from "./CodexTechPrerequisiteSection";
 import CodexUnitProfileSection from "./CodexUnitProfileSection";
@@ -79,20 +69,8 @@ export default function CodexEntryDetail({
     const unitStoreLoaded = useUnitStore((state) => state.loaded);
     const unitStoreLoading = useUnitStore((state) => state.loading);
     const loadUnits = useUnitStore((state) => state.loadUnits);
-    const heroByKey = useHeroStore((state) => state.heroesByKey);
-    const heroStoreLoaded = useHeroStore((state) => state.loaded);
-    const heroStoreLoading = useHeroStore((state) => state.loading);
-    const loadHeroes = useHeroStore((state) => state.loadHeroes);
-    const skillTreesByKey = useSkillStore((state) => state.skillTreesByKey);
-    const skillTiersByKey = useSkillStore((state) => state.skillTiersByKey);
-    const skillsByKey = useSkillStore((state) => state.skillsByKey);
-    const skillDefaultsByHeroKey = useSkillStore((state) => state.heroSkillDefaultsByHeroKey);
-    const skillStoreLoaded = useSkillStore((state) => state.loaded);
-    const skillStoreLoading = useSkillStore((state) => state.loading);
-    const loadSkills = useSkillStore((state) => state.loadSkills);
     const normalizedEntryKey = entry?.entryKey.trim() ?? "";
     const normalizedExportKind = entry?.exportKind.trim().toLowerCase() ?? "";
-    const isHeroEntry = normalizedExportKind === "heroes";
     const isTechEntry = normalizedExportKind === "tech";
     const isUnitEntry = normalizedExportKind === "units";
     const richFaction = useFactionStore(selectFactionByKey(normalizedEntryKey));
@@ -110,20 +88,6 @@ export default function CodexEntryDetail({
             ? buildCodexUnitRichEnrichment(entry, richUnitByKey, allEntries)
             : { previousUnit: null, evolvesInto: [] },
         [entry, richUnitByKey, allEntries]
-    );
-    const heroRichEnrichment = useMemo(
-        () => entry
-            ? buildCodexHeroRichEnrichment(
-                    entry,
-                    heroByKey,
-                    skillTreesByKey,
-                    skillTiersByKey,
-                    skillsByKey,
-                    skillDefaultsByHeroKey,
-                    allEntries
-                )
-            : { origin: null, classLabel: null, skillPathTypes: [], startingSkills: [], skillOptions: [] },
-        [allEntries, entry, heroByKey, skillDefaultsByHeroKey, skillTiersByKey, skillTreesByKey, skillsByKey]
     );
     const isFactionEntry = normalizedExportKind === "factions";
     const isMinorFactionEntry = normalizedExportKind === "minorfactions";
@@ -159,18 +123,6 @@ export default function CodexEntryDetail({
         load: loadTechs,
     });
 
-    useLoadForEntry(isHeroEntry ? normalizedEntryKey : null, {
-        loaded: heroStoreLoaded,
-        loading: heroStoreLoading,
-        load: loadHeroes,
-    });
-
-    useLoadForEntry(isHeroEntry ? normalizedEntryKey : null, {
-        loaded: skillStoreLoaded,
-        loading: skillStoreLoading,
-        load: loadSkills,
-    });
-
     if (!entry) {
         return (
             <section className="codex-detail codex-detail--empty" aria-live="polite">
@@ -194,7 +146,6 @@ export default function CodexEntryDetail({
         ...displayedGrantedAbilityKeys,
         ...displayedThresholdTargetKeys,
         ...richFactionPackageEntryKeys,
-        ...getCodexHeroRichEnrichmentEntryKeys(heroRichEnrichment),
     ]);
     const relatedTargetsForDisplay = hiddenRelatedEntryKeys.size > 0
         ? relatedTargets.filter((relatedTarget) => (
@@ -210,9 +161,6 @@ export default function CodexEntryDetail({
     }));
     const showTechRichEnrichment = isTechEntry && hasCodexTechRichEnrichment(techRichEnrichment);
     const showUnitRichEnrichment = isUnitEntry && hasCodexUnitRichEnrichment(unitRichEnrichment);
-    const showHeroRichEnrichment = isHeroEntry && hasCodexHeroRichEnrichment(heroRichEnrichment);
-    const heroStatGroups = isHeroEntry ? getCodexHeroStatGroups(entry) : [];
-    const showHeroProfile = isHeroEntry && (showHeroRichEnrichment || heroStatGroups.length > 0);
 
     return (
         <article className="codex-detail">
@@ -239,7 +187,7 @@ export default function CodexEntryDetail({
                     packageGroups={factionPackageGroups}
                     onSelectEntry={onSelectRelated}
                 />
-            ) : showHeroRichEnrichment ? null : (
+            ) : (
                 <>
                     <CodexStructuredDetail
                         entry={entry}
@@ -265,15 +213,6 @@ export default function CodexEntryDetail({
             {showTechRichEnrichment ? (
                 <CodexTechPrerequisiteSection
                     enrichment={techRichEnrichment}
-                    onSelect={onSelectRelated}
-                />
-            ) : null}
-
-            {showHeroProfile ? (
-                <CodexHeroProfileSection
-                    enrichment={heroRichEnrichment}
-                    statGroups={heroStatGroups}
-                    statSheet={buildCodexStatSheet(entry)}
                     onSelect={onSelectRelated}
                 />
             ) : null}

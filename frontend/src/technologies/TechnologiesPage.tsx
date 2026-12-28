@@ -57,9 +57,10 @@ function Technologies() {
   const faction = factions.find(({ key }) => key === chosen);
   const isPlan = !isShared && params.get("view") === "plan";
 
+  const isOwn = faction !== undefined && params.has("own");
   const helps = yieldsToChoose.find((kind) => kind === params.get("helps") && !faction?.noUseFor.includes(kind));
   const question = helps && { kind: helps, player: playerOf(faction, cities?.districts ?? []), cities };
-  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction, question };
+  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction, isOwn, question };
   const result = findTechnologies(technologies, filters);
   const rows = result.found;
   const plans = usePlans(known, faction);

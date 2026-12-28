@@ -125,6 +125,14 @@ describe("the technologies page", () => {
     expect(screen.getByText("zzz").closest("p")).toHaveTextContent("zzz: nothing found here");
   });
 
+  it("shows only what no other faction has for who comes from its page, and all of it with one press", async () => {
+    const router = await openAt("/tech?faction=Faction_Reed&own=1");
+    expect(shown()).toEqual(["Endless Wick"]);
+    await click(button("Remove the filter What only the Reed Folk have"));
+    expect(shown()).toEqual(["Rope", "Endless Wick"]);
+    expect(router.state.location.search).toBe("?faction=Faction_Reed");
+  });
+
   it("says which answer in a quest gives a technology", async () => {
     await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
     expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for Reed Folk");

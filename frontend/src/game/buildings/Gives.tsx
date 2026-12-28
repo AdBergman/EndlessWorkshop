@@ -14,7 +14,7 @@ interface GivesProps {
 
 /** All of its lines. Those that are lost on the faction are named as such. */
 export function Gives({ building: { effects, givesUnits }, player, nothing = "Nothing" }: GivesProps) {
-  const isUseful = ({ text, districts }: (typeof effects)[number]) => isOfUse(player, districts, yieldsIn(text));
+  const isUseful = (line: (typeof effects)[number]) => isOfUse(player, line.districts, yieldsIn(line));
   const useless = effects.filter((line) => !isUseful(line));
   return (
     <>

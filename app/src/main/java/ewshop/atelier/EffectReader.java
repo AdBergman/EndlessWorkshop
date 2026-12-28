@@ -54,6 +54,7 @@ final class EffectReader {
             JOIN derived_links link ON link.path = ability.path AND link.field = 'battleEffects'
                 AND link.place LIKE '$.groups[' || part.key || '].effects[' || effect.key || '].records[%'
             WHERE kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'ability' AND part.value ->> '$.never' IS NULL
+                AND effect.value ->> '$.never' IS NULL
             ORDER BY ability.path, part.key, effect.key, link.place
             """;
 
@@ -64,7 +65,7 @@ final class EffectReader {
     private static final String GIVEN = """
             SELECT gives.path, list.value ->> '$.step' AS step,
                    coalesce(list.value ->> '$.threshold.value', list.value ->> '$.threshold.words') AS threshold,
-                   list.value ->> '$.threshold.rule' AS rule,
+                   rule.to_path AS rule,
                    effect.value ->> '$.effect' AS effect,
                    coalesce(texts.text, effect.value ->> '$.sentence', kind_text.text) AS text, link.to_path AS target
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
@@ -74,6 +75,8 @@ final class EffectReader {
             LEFT JOIN texts kind_text ON kind_text.text_key = kind.to_key AND kind_text.ordinal = 0 AND kind_text.unfinished = 0
             LEFT JOIN derived_links link ON link.path = gives.path AND link.field = 'gives'
                 AND link.place LIKE '$[' || list.key || '].effects[' || effect.key || '].records[%'
+            LEFT JOIN derived_links rule ON rule.path = gives.path AND rule.field = 'gives'
+                AND rule.place = '$[' || list.key || '].threshold.formula'
             WHERE gives.field = 'gives' AND effect.value ->> '$.shown' IS NOT 0
             ORDER BY gives.path, list.key, effect.key, link.place
             """;
@@ -127,7 +130,7 @@ final class EffectReader {
     /**
      * @param step      of a population or a gauge; null for what is given at once
      * @param threshold what has to be reached for the step: a number, or a rule in words
-     * @param rule      the same rule with the names from inside the game
+     * @param rule      the record with the same rule; null for a number that is always the same
      * @param effect    the export's name for what kind of gift it is
      * @param target    what is given, or the record that says what it does
      */
@@ -152,15 +155,17 @@ final class EffectReader {
     }
 
     private final RichText texts;
+    private final YieldReader yields;
     private final Map<String, Line[]> lines;
     private final Map<String, String> tooltips;
     private final Map<String, List<Applied>> applied;
     private final Map<String, List<Applied>> appliedByTraits;
     private final Map<String, List<Given>> given;
 
-    EffectReader(Export export, RichText texts) {
+    EffectReader(Export export, RichText texts, YieldReader yields) {
         export.needs("gives", "battleEffects");
         this.texts = texts;
+        this.yields = yields;
         lines = export.field("tooltipLines", Line[].class);
         tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
         correctTheTooltips(export);
@@ -168,6 +173,7 @@ final class EffectReader {
         new TraitLineReader(export, texts).wholeAmounts().forEach(this::sayTheWholeAmounts);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
                 .collect(groupingBy(Applied::path));
+        leaveOutWhatNeverHappens(new NeverInBattle(export));
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
         export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
@@ -182,6 +188,13 @@ final class EffectReader {
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
                 export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> nouns.name(ability, found.correct(lines.get(tooltip))))
                         .ifPresent(right -> lines.put(tooltip, right))));
+    }
+
+    /** Its tooltip can also be about what the ability changes all the time. */
+    private void leaveOutWhatNeverHappens(NeverInBattle never) {
+        never.abilities().stream().filter(ability -> lines.containsKey(tooltips.get(ability))).forEach(ability ->
+                lines.computeIfPresent(tooltips.get(ability), (_, tooltip) ->
+                        never.isAllOf(ability) && !applied.containsKey(ability) ? new Line[0] : never.leaveOut(ability, tooltip)));
     }
 
     /** "When winning a Battle:", and the game shows the line behind it with a hole. By the rules the amount is known. */
@@ -316,6 +329,7 @@ final class EffectReader {
     }
 
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
-        return texts.read(text).map(pieces -> new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really));
+        return texts.read(text).map(pieces ->
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, yields.change(pieces)));
     }
 }

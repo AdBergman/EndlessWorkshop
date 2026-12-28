@@ -10,7 +10,8 @@ CREATE TABLE tokens (token TEXT NOT NULL PRIMARY KEY, print TEXT NOT NULL, word 
 CREATE TABLE records (
     path TEXT NOT NULL PRIMARY KEY,
     json TEXT,
-    category TEXT GENERATED ALWAYS AS (substr(path, 1, instr(path, '/') - 1)));
+    category TEXT GENERATED ALWAYS AS (substr(path, 1, instr(path, '/') - 1)),
+    key TEXT GENERATED ALWAYS AS (replace(substr(path, instr(path, '/') + 1), '.json', '')));
 CREATE TABLE derived_fields (
     path TEXT NOT NULL,
     field TEXT NOT NULL,

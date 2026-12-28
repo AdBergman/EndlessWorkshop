@@ -46,7 +46,7 @@ export function OpensAndGives({ technology, faction, question }: OpensAndGivesPr
       );
     }),
     ...technology.effects
-      .filter((line) => isLeft(line) && !isWasted(yieldsIn(line.text), faction))
+      .filter((line) => isLeft(line) && !isWasted(yieldsIn(line), faction))
       .map((line) => <GameText text={line.text} />),
     ...technology.gives.filter(isLeft).map((gift) => <GiftName gift={gift} />),
   ];

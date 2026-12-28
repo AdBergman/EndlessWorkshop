@@ -24,7 +24,8 @@ export const minorFaction: MinorFactionAnswer = {
           "text": "Brings a cup."
         }
       ]
-    ]
+    ],
+    "attacksFirst": false
   },
   "introduction": [
     {
@@ -80,7 +81,13 @@ export const minorFaction: MinorFactionAnswer = {
               "text": " Copper on Reed Torch",
               "icon": "DustColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "dust"
+            ]
+          }
         },
         {
           "text": [
@@ -91,7 +98,13 @@ export const minorFaction: MinorFactionAnswer = {
               "text": " Soup consumption",
               "icon": "FoodColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "saves",
+            "of": [
+              "food"
+            ]
+          }
         }
       ]
     },
@@ -128,7 +141,8 @@ export const minorFaction: MinorFactionAnswer = {
           "by": [
             {
               "amount": 20,
-              "per": "choir"
+              "per": "choir",
+              "perEra": false
             }
           ]
         },
@@ -164,11 +178,13 @@ export const minorFaction: MinorFactionAnswer = {
           "by": [
             {
               "amount": 30,
-              "per": "Moon"
+              "per": "Moon",
+              "perEra": true
             },
             {
               "amount": 10,
-              "per": "songs sung"
+              "per": "songs sung",
+              "perEra": false
             }
           ],
           "times": "mood"
@@ -309,6 +325,7 @@ export const minorFaction: MinorFactionAnswer = {
           ]
         }
       ],
+      "work": [ ],
       "collection": [
         {
           "number": 1,

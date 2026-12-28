@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { FactionDot } from "@/game/FactionDot";
+import { yieldsToChoose } from "@/game/helpsWith";
+import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import type { HeroesAnswer } from "@/game/heroTypes";
+import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { HowItWorks } from "@/parts/HowItWorks";
@@ -14,9 +17,10 @@ import { NothingFound, type ListTab } from "@/game/NothingFound";
 import { heroColumns } from "./columns";
 import { HeroFilters } from "./HeroFilters";
 import { HeroInspector } from "./HeroInspector";
-import { findHeroes, groupsOf, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
+import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
 import { EveryClass } from "./EveryClass";
 import { HowHeroesWork } from "./HowHeroesWork";
+import { NotListed } from "./NotListed";
 
 interface HeroesProps {
   answer: HeroesAnswer;
@@ -29,13 +33,15 @@ interface HeroesProps {
 export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const { params, adjust } = useAddress();
   const { heroes, factions, faction, result } = heroesFor(answer, params);
+  const helps = helpsFrom(params);
   const panel = usePanel(isThere ? heroes : undefined, false);
   const { shown } = panel;
+  const openKey = params.get("open");
   const onPhone = useMedia(phone);
 
   const sorting = sortingFrom(params.get("sort"));
-  const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, onOpen: ({ key }) => panel.open(key) });
-  const groups = groupsOf(sorted(inPageOrder(result.found, faction), columns, sorting), faction);
+  const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => panel.open(key) });
+  const groups = groupsOf(sorted(inPageOrder(result.found, faction, helps), columns, sorting), faction);
   const own = faction && groups[0];
   const sort = (column: string) => adjust({ sort: sorting?.column === column && !sorting.down ? `-${column}` : column });
 
@@ -47,7 +53,11 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
         result={isThere ? result : undefined}
         own={own && { name: own.title, amount: own.heroes.length }}
       />
-      <HowItWorks sentence="At level 1, with their own gear" title="How Heroes work">
+      <HowItWorks
+        sentence="At level 1, with their own gear"
+        title="How Heroes work"
+        beside={<HelpsWithButtons kinds={yieldsToChoose} chosen={helps} onChoose={(kind) => adjust({ helps: kind })} />}
+      >
         {isThere && <HowHeroesWork {...answer} />}
       </HowItWorks>
       <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
@@ -72,7 +82,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
             onClose={panel.onClose}
           >
             {shown && <HeroInspector hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
-            {panel.isGone && <p>This hero is not in the current game data.</p>}
+            {panel.isGone && openKey && <WithoutRow key={openKey} thing={openKey} more={NotListed} />}
           </Inspector>
         )}
       </div>
@@ -120,14 +130,14 @@ function Heading({ title, note, faction, heroes }: HeroGroup) {
 /** What nobody is, when only one filter can be the reason: "Archer". */
 function useMissing(): string | undefined {
   const { params } = useAddress();
-  const on = ["q", "class", "council", "way", "with"].filter((name) => params.get(name));
+  const on = ["q", "class", "council", "way", "helps", "with"].filter((name) => params.get(name));
   return on.length === 1 && (on[0] === "class" || on[0] === "council") ? (params.get(on[0]) ?? undefined) : undefined;
 }
 
 function Nobody({ heroes, tabs }: { heroes: KnownHero[]; tabs: ListTab[] }): ReactNode {
   const { params, adjust } = useAddress();
   const [heroClass, council] = [params.get("class"), params.get("council")];
-  if (!heroClass || !council || ["q", "way", "with"].some((name) => params.get(name))) {
+  if (!heroClass || !council || ["q", "way", "helps", "with"].some((name) => params.get(name))) {
     const q = params.get("q") ?? "";
     const isHidden = findHeroes(heroes, new URLSearchParams({ q }), undefined).found.length > 0;
     // A faction hides nobody, so it stays.

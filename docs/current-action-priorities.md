@@ -142,10 +142,9 @@ Current rules:
 - Districts, improvements, resources and their Extractors are no Codex categories
   any more: they have the page `/cities`, and their old addresses lead there. In
   the Codex they stay in the search and as links.
-- Heroes use compact Hero Archive mode: Class/Faction rail plus stat-grid rows,
-  Faction/Class metadata, exact faction icon identity where safely resolvable,
-  and compact exact granted ability links where references resolve. Repeated
-  generic Hero title icons were removed as visual noise.
+- Heroes and equipment are no Codex categories any more: they have the page
+  `/heroes`, and their old addresses lead there. In the Codex they stay in the
+  search and as links.
 - Quests are hidden from top-level Codex browsing because repeated titles are
   not safe identity and Codex should not recreate Quest Explorer. Quest Codex
   records remain searchable/direct-linkable, and `/codex?category=quests` still
@@ -188,8 +187,7 @@ Current rules:
   metadata-adoption sweep.
 - Production is populated through Admin Import, not `local-imports/`. Any
   prod-ready frontend enrichment that depends on rich APIs must have a working
-  Admin Import path and populated target APIs; Hero enrichment requires
-  `/api/heroes` and `/api/skills`, and Faction enrichment requires
+  Admin Import path and populated target APIs; Faction enrichment requires
   `/api/factions`.
 - No `EW-CODEX-UI-006` ticket is currently defined.
 

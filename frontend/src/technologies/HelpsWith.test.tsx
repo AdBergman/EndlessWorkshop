@@ -4,9 +4,10 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { cities } from "@/game/answers/cities";
 import { info } from "@/game/answers/info";
 import { technologies as backendAnswer } from "@/game/answers/technologies";
+import { pictureOf } from "@/game/helpsWith";
 import { forgetAll } from "@/game/load";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
-import type { Text } from "@/game/types";
+import type { Change, EffectLine, YieldKind } from "@/game/types";
 import TechnologiesPage from "./TechnologiesPage";
 
 const owl = info.majorFactions.find(({ name }) => name === "Owl Court")!;
@@ -15,7 +16,10 @@ const [post, soup] = ["District_Post", "Improvement_Soup"].map((key) =>
 );
 const rope = backendAnswer.technologies.find(({ ref }) => ref.name === "Rope")!;
 
-const line = (amount: string, icon: string, words: string): Text => [{ text: amount }, { icon, text: words }];
+const line = (how: Change["how"], of: YieldKind, amount: string, words: string): EffectLine => ({
+  text: [{ text: amount }, { icon: pictureOf(of), text: words }],
+  change: { how, of: [of] },
+});
 const technology = (name: string, parts: Partial<Technology>): Technology => ({
   ...rope,
   ref: { ...rope.ref, key: name, name },
@@ -28,7 +32,7 @@ const answer: TechnologiesAnswer = {
   technologies: [
     technology("Posts", {
       unlocks: [soup, post].map(({ ref }) => ({ opens: "build", thing: ref })),
-      effects: [{ text: line("+3 ", "DustColored", " Copper on Capital") }, { text: line("+1 ", "FoodColored", " Soup on Capital") }],
+      effects: [line("gives", "dust", "+3 ", " Copper on Capital"), line("gives", "food", "+1 ", " Soup on Capital")],
     }),
     technology("Exchange", {
       era: 2,
@@ -40,9 +44,9 @@ const answer: TechnologiesAnswer = {
         },
       ],
     }),
-    technology("Thrift", { era: 2, lowestPrice: 44, effects: [{ text: line("-20% ", "DustColored", " Copper cost on Posts") }] }),
-    technology("Moths", { onlyFor: [owl], effects: [{ text: line("-1 ", "DustColored", " Copper per Moth") }] }),
-    technology("Broth", { effects: [{ text: line("+2 ", "FoodColored", " Soup on Capital") }] }),
+    technology("Thrift", { era: 2, lowestPrice: 44, effects: [line("saves", "dust", "-20% ", " Copper cost on Posts")] }),
+    technology("Moths", { onlyFor: [owl], effects: [line("takes", "dust", "-1 ", " Copper per Moth")] }),
+    technology("Broth", { effects: [line("gives", "food", "+2 ", " Soup on Capital")] }),
   ],
 };
 

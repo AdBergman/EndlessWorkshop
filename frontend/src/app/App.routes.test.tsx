@@ -168,10 +168,12 @@ describe("the addresses of the site", () => {
         ["/heroes?open=Hero_Ember", "route-heroes"],
         ["/cities?open=District_Works", "route-cities"],
         ["/codex?entry=District_MarketSquare", "route-codex"],
-        // What the Codex had of a City is no longer there.
+        // What has a page of its own is no longer in the Codex.
         ["/codex?category=districts&entry=District_Works", "route-cities", "/cities?view=districts&open=District_Works"],
         ["/codex?category=improvements", "route-cities", "/cities"],
         ["/codex?category=extractors&entry=Extractor_Salt", "route-cities", "/cities?view=resources&open=Extractor_Salt"],
+        ["/codex?category=heroes&entry=Hero_Ember", "route-heroes", "/heroes?open=Hero_Ember"],
+        ["/codex?category=equipment", "route-heroes", "/heroes?view=equipment"],
         ["/codex?category=traits&entry=Trait_A", "route-codex"],
         ["/quests?quest=Quest_A", "route-quests"],
         ["/quests/Quest_A?mode=lore", "route-quests"],

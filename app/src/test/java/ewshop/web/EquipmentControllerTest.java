@@ -45,6 +45,15 @@ class EquipmentControllerTest {
     }
 
     @Test
+    void theGameSaysWhatHoldsForWearingAndSelling() {
+        assertThat(all("$.rules.wearing[*][0].text"))
+                .containsExactly("Nobody changes hats on the road.", "Nobody changes hats in a battle.", "A hat does not go over a bandage.");
+        assertThat(all("$.rules.selling[*][0].text")).containsExactly("Sell hats for ", "Hats are sold at a ");
+        assertThat(all("$.rules.selling[1][*].link.key")).containsExactly("District_Post");
+    }
+
+    /** It has an ability that says no more than this. */
+    @Test
     void onlyAWeaponHasARange() {
         assertThat(item("Rod")).containsEntry("range", 3);
         assertThat(item("Firefly")).doesNotContainKey("range");

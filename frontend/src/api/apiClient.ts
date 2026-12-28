@@ -1,4 +1,4 @@
-import { Tech, Unit, Codex, CodexIdentityRecord, CodexKindSummary, RichFaction, Hero, Skills } from "@/types/dataTypes";
+import { Tech, Unit, Codex, CodexIdentityRecord, CodexKindSummary, RichFaction } from "@/types/dataTypes";
 import type { QuestExplorerResponse } from "@/types/questTypes";
 
 export type SeoRegenerationResult = {
@@ -120,8 +120,6 @@ export const apiClient = {
     getTechs: () => fetcherJson<Tech[]>("/techs"),
     getUnits: () => fetcherJson<Unit[]>("/units"),
     getFactions: () => fetcherJson<RichFaction[]>("/factions"),
-    getHeroes: () => fetcherJson<Hero[]>("/heroes"),
-    getSkills: () => fetcherJson<Skills>("/skills"),
     getCodex: () => fetcherJson<Codex[]>("/codex"),
     getCodexIdentities: () => fetcherJson<CodexIdentityRecord[]>("/codex/identities"),
     getCodexCategory: (category: string) =>

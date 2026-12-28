@@ -34,6 +34,8 @@ export interface WinningOver {
 export interface Temper {
   ref: Ref;
   says: Text[];
+  /** The hostile ones do, and the others never. */
+  attacksFirst: boolean;
 }
 
 export interface MajorFactionLine {
@@ -233,6 +235,8 @@ export interface Rise {
     amount: number;
     /** What is counted: "Holy Oculum level". Absent: the sentence of the price says it. */
     per?: string;
+    /** It counts the Eras, and the first Era is one. */
+    perEra: boolean;
   }[];
   most?: number;
   times?: string;
@@ -274,6 +278,16 @@ export interface HeroRow {
   sources: Source[];
 }
 
+/**
+ * Another technology or building of the same name, for other factions: how many have it, and in which Era. `same`: it does the same. Where there
+ * are two, this is the one that more of them have. Absent: nobody else has this name.
+ */
+export interface ForOthers {
+  factions: number;
+  era?: number;
+  same: boolean;
+}
+
 export interface TechnologyRow {
   ref: Ref;
   /** Absent: it does not come with an Era, but from a quest for example. */
@@ -281,13 +295,11 @@ export interface TechnologyRow {
   /** The least Science that a player pays for it. Absent: it is not researched, or the game data does not say. */
   lowestPrice?: number;
   opens: Ref[];
+  /** The names of what it opens that has no page. */
+  opensToo: string[];
   gives: Gift[];
   effects: EffectLine[];
-  /**
-   * Another technology of the same name, for other factions: how many have it, and in which Era. `same`: it opens, gives and does the same.
-   * Where there are two, this is the one that more of them have. Absent: nobody else has this name.
-   */
-  forOthers?: { factions: number; era?: number; same: boolean };
+  forOthers?: ForOthers;
   /** Must be known first. */
   requires: Ref[];
   /** A player who has one of these can no longer research it. */
@@ -305,6 +317,7 @@ export interface BuildingRow {
   effects: EffectLine[];
   /** Units that come with it, once. */
   givesUnits: { unit: Ref; amount: number }[];
+  forOthers?: ForOthers;
   /** Each of these ways lets a City build it. Empty: nothing has to be researched, found or won. */
   sources: Source[];
 }
@@ -318,6 +331,8 @@ export interface Population {
   eats: { amount: number; of: Ref } | null;
   /** Of each one in a city. */
   effects: EffectLine[];
+  /** What it has to work as for some of these effects, such as Artisans. */
+  work: string[];
   /** What the empire gets for having so many of them. */
   collection: Step[];
   /** The actions and Districts that make them. */

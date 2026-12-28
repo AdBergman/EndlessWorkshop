@@ -52,6 +52,7 @@ class FactionsControllerTest {
         assertThat(all("", "$.tempers[*].ref.name")).containsExactly("Gentle", "Grumpy");
         assertThat(all("", "$.tempers[0].says[*][*].text")).containsExactly("Opens the door.", "Brings a cup.");
         assertThat(all("", "$.tempers[1].says[*][*].text")).containsExactly("Does not.");
+        assertThat(this.<Boolean>all("", "$.tempers[*].attacksFirst")).containsExactly(false, true);
         assertThat(all(MARSH, "$.temper.says[*][*].text")).containsExactly("Opens the door.", "Brings a cup.");
     }
 
@@ -363,7 +364,7 @@ class FactionsControllerTest {
         assertThat(this.<Boolean>all(LANTERN, "$.units[*].fromTheStart")).containsExactly(true, false, false);
         assertThat(all(LANTERN, "$.heroes[*].ref.name")).containsExactly("Ember");
         assertThat(this.<Integer>all(LANTERN, "$.heroes[*].health")).containsExactly(120);
-        assertThat(all(LANTERN, "$.heroes[0].traits[*].name")).containsExactly("Drowsy");
+        assertThat(all(LANTERN, "$.heroes[0].traits[*].name")).containsExactly("Drowsy", "Warm Home");
     }
 
     @Test
@@ -381,6 +382,12 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.sharedBuildings")).isEmpty();
     }
 
+    /** A people says what one of them has to work as. The Copper is there whatever it does. */
+    @Test
+    void aGainThatNeedsAKindOfWorkNamesIt() throws IOException {
+        assertThat(all("", "$.minor[*].populations[*].work[*]")).containsExactly("Loafers");
+    }
+
     @Test
     void aTechnologySaysWhatItNeedsAndWhatItShutsOut() throws IOException {
         assertThat(all(LANTERN, "$.technologies[2].requires[*].name")).containsExactly("Rope");
@@ -392,6 +399,13 @@ class FactionsControllerTest {
     void whatTheNextBuildingOfAKindCostsStandsInItsPriceOnly() throws IOException {
         assertThat(this.<Integer>all(REED, "$.buildings[0].costs[*].grows.by[*].amount")).containsExactly(3);
         assertThat(this.<String>all(REED, "$.buildings[0].effects[*].text[*].text")).noneMatch(text -> text.contains("cost"));
+    }
+
+    /** The Reed Folk have a Soup Kitchen of their own, and the two others share one. */
+    @Test
+    void aBuildingWithTheNameOfAnotherSaysWhatOthersHave() throws IOException {
+        assertThat(this.<Integer>all(REED, "$.buildings[*].forOthers.factions")).containsExactly(2);
+        assertThat(this.<Boolean>all(REED, "$.buildings[*].forOthers.same")).containsExactly(false);
     }
 
     /** What the page says about a technology or a people would name it only, and the reader would have to look it up. */
@@ -486,6 +500,7 @@ class FactionsControllerTest {
         assertThat(this.<Integer>all(MARSH, "$.joining.prices[*].rises.base")).containsExactly(0, 10);
         assertThat(this.<Integer>all(MARSH, "$.joining.prices[*].rises.by[*].amount")).containsExactly(20, 30, 10);
         assertThat(all(MARSH, "$.joining.prices[*].rises.by[*].per")).containsExactly("choir", "Moon", "songs sung");
+        assertThat(this.<Boolean>all(MARSH, "$.joining.prices[*].rises.by[*].perEra")).containsExactly(false, true, false);
         assertThat(all(MARSH, "$.joining.prices[*].rises.times")).containsExactly("mood");
         assertThat(all(MARSH, "$.joining.prices[0].changedBy[*].by.name")).containsExactly("Embers");
         assertThat(this.<Number>all(MARSH, "$.joining.prices[*].changedBy[*].times")).containsExactly(0, 0.75, 0.75);

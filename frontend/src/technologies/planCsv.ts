@@ -62,7 +62,7 @@ async function buildingRows(list: "improvements" | "districts", plan: WorkedOut,
     if (!building) return [technology.era, thing.name];
     const lines = [
       ...building.effects.map((line) => {
-        const isLost = !isOfUse(player, line.districts, yieldsIn(line.text));
+        const isLost = !isOfUse(player, line.districts, yieldsIn(line));
         return `${plainText(line)}${isLost ? ` (of no use to the ${faction?.name})` : ""}`;
       }),
       ...building.givesUnits.map(({ unit, amount }) => `${amount} ${unit.name}, once`),

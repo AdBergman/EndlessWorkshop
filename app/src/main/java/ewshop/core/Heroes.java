@@ -32,7 +32,6 @@ public record Heroes(List<Hero> heroes, List<HeroClass> classes, List<Attribute>
     /**
      * @param seat   the kind of Councilor that it makes of a hero, by the seat of that name, such as Defense Councilor. It works in any seat
      * @param yields what it gives, as numbers
-     * @param saves  what has to be paid in these yields is less with it
      */
-    public record CouncilorEffect(Ref ref, String seat, List<Yield> yields, List<Yield.Kind> saves, List<EffectLine> effects) {}
+    public record CouncilorEffect(Ref ref, String seat, List<Yield> yields, List<EffectLine> effects) {}
 }

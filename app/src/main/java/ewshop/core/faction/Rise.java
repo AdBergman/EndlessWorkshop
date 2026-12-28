@@ -15,6 +15,11 @@ public record Rise(int base, List<Part> by, Optional<Integer> most, Optional<Str
      * @param amount below 0 where it gets less
      * @param per    what is counted, in the words of the rule or by its name: "Holy Oculum level". Empty where the sentence of the
      *               price says it
+     * @param perEra it counts the Eras, and the first Era is one
      */
-    public record Part(int amount, Optional<String> per) {}
+    public record Part(int amount, Optional<String> per, boolean perEra) {
+        public Part(int amount, Optional<String> per) {
+            this(amount, per, false);
+        }
+    }
 }

@@ -46,20 +46,29 @@ export interface Filters {
   q: string;
   field: string;
   faction?: MajorFaction;
+  /** Only what no other faction has. */
+  isOwn?: boolean;
   /** What they shall help with. */
   question?: Question;
 }
 
+const isOnlyFor = ({ onlyFor }: Technology, faction?: Ref) => onlyFor.length === 1 && onlyFor[0].key === faction?.key;
+
 /** The field stays as it is, but what a faction does not have is looked for in the others. */
-export const findTechnologies = (technologies: Technology[], { q, field, faction, question }: Filters): SearchResult<Technology> =>
-  search(
+export function findTechnologies(technologies: Technology[], filters: Filters): SearchResult<Technology> {
+  const { q, field, faction, isOwn, question } = filters;
+  return search(
     q,
     technologies.filter(
-      (technology) => (!field || technology.field === field) && (!question || whatHelps(technology, question).length > 0),
+      (technology) =>
+        (!field || technology.field === field) &&
+        (!isOwn || isOnlyFor(technology, faction)) &&
+        (!question || whatHelps(technology, question).length > 0),
     ),
     (technology) => isFor(technology, faction),
     whatToRead,
   );
+}
 
 const whatToRead = ({ ref, unlocks, gives, effects }: Technology): Searchable => ({
   name: ref.name,

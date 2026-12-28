@@ -227,5 +227,51 @@ export const equipment: EquipmentAnswer = {
         "Rats"
       ]
     }
-  ]
+  ],
+  "rules": {
+    "wearing": [
+      [
+        {
+          "text": "Nobody changes hats on the road."
+        }
+      ],
+      [
+        {
+          "text": "Nobody changes hats in a battle."
+        }
+      ],
+      [
+        {
+          "text": "A hat does not go over a bandage."
+        }
+      ]
+    ],
+    "selling": [
+      [
+        {
+          "text": "Sell hats for "
+        },
+        {
+          "text": " Copper. A sold hat is gone.",
+          "icon": "DustColored"
+        }
+      ],
+      [
+        {
+          "text": "Hats are sold at a "
+        },
+        {
+          "text": "Lamp Post",
+          "link": {
+            "kind": "district",
+            "key": "District_Post",
+            "name": "Lamp Post"
+          }
+        },
+        {
+          "text": "."
+        }
+      ]
+    ]
+  }
 };

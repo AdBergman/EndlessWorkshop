@@ -37,7 +37,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
     },
     { id: "traits", title: "Traits", count: traits.length, content: <Traits traits={traits} /> },
     systems.length > 0 && { id: "systems", title: "Its own systems", content: null, own: systems },
-    populations.length > 0 && { id: "population", title: "Population", count: populations.length, content: <People faction={faction} /> },
+    populations.length > 0 && { id: "population", title: "Population", count: populations.length, content: <People faction={faction} others={others} /> },
     units.length > 0 && {
       id: "units",
       title: "Units",
@@ -55,7 +55,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
     technologies.length + buildings.length > 0 && {
       id: "research",
       title: "Research and buildings",
-      more: { to: `/tech?${chosen}`, words: "Read them in Technologies" },
+      more: { to: `/tech?${chosen}&own=1`, words: "Read them in Technologies" },
       content: <Research place="research" faction={faction} others={others} />,
       isFoldedOnPhone: true,
     },

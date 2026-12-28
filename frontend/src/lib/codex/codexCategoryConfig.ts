@@ -3,8 +3,6 @@ export type CodexCategoryMode =
     | "actionArchive"
     | "abilityArchive"
     | "diplomacyArchive"
-    | "equipmentArchive"
-    | "heroArchive"
     | "populationArchive"
     | "questArchive"
     | "statusArchive"
@@ -19,10 +17,8 @@ export const PREFERRED_CODEX_KIND_ORDER = [
     "councilors",
     "counciloreffects",
     "partnereffects",
-    "equipment",
     "factions",
     "diplomatictreaties",
-    "heroes",
     "minorfactions",
     "populations",
     "quests",
@@ -37,8 +33,18 @@ export const PREFERRED_CODEX_KIND_ORDER = [
 
 export type CodexTopLevelVisibility = "public" | "localOnly" | "hidden";
 
-/** Districts, improvements and resources have a page of their own at /cities. */
-const HIDDEN_TOP_LEVEL_CODEX_KINDS = new Set(["bonuses", "districts", "extractors", "improvements", "modifiers", "quests", "resources"]);
+/** Districts, improvements and resources have a page of their own at /cities, heroes and equipment at /heroes. */
+const HIDDEN_TOP_LEVEL_CODEX_KINDS = new Set([
+    "bonuses",
+    "districts",
+    "equipment",
+    "extractors",
+    "heroes",
+    "improvements",
+    "modifiers",
+    "quests",
+    "resources",
+]);
 const LOCAL_ONLY_TOP_LEVEL_CODEX_KINDS = new Set(["victoryconditions", "victorypaths"]);
 const HIDDEN_CATEGORY_BROWSE_KINDS = new Set(["quests"]);
 const FULL_WIDTH_REFERENCE_OVERVIEW_KINDS = new Set([
@@ -66,14 +72,6 @@ export function getCodexCategoryMode(kind: string): CodexCategoryMode {
 
     if (normalizedKind === "diplomatictreaties") {
         return "diplomacyArchive";
-    }
-
-    if (normalizedKind === "equipment") {
-        return "equipmentArchive";
-    }
-
-    if (normalizedKind === "heroes") {
-        return "heroArchive";
     }
 
     if (normalizedKind === "populations") {

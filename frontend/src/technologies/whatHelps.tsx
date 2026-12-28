@@ -28,7 +28,7 @@ export function whatHelps({ effects, unlocks, gives }: Technology, question: Que
   const { kind } = question;
   return [
     ...unlocks.flatMap((unlock) => helpOfUnlock(unlock, question)),
-    ...effects.map((line) => ({ of: line, ...rowLine(line.text, kind) })).filter(isHelp),
+    ...effects.map((line) => ({ of: line, ...rowLine(line, kind) })).filter(isHelp),
     ...gives.flatMap((gift) =>
       gift.dust && kind === "dust" ? { of: gift, rank: ranks.gives, content: <Helping><GiftName gift={gift} /></Helping> } : [],
     ),
