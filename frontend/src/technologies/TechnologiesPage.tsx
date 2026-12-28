@@ -14,8 +14,8 @@ import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer, YieldKind } from "@/game/types";
 import { TitleLine } from "@/parts/TitleLine";
+import { useLater } from "@/parts/useLater";
 import { useOpened } from "@/parts/useOpened";
-import { OpenedTechnology } from "./OpenedTechnology";
 import { Research } from "./Research";
 import { factionsOf, inPageOrder, needs, type Filters } from "./technologyList";
 import styles from "./TechnologiesPage.module.css";
@@ -35,6 +35,9 @@ export default function TechnologiesPage() {
 const PlanView = lazy(async () => ({ default: (await import("./PlanView")).PlanView }));
 const SavedPlan = lazy(async () => ({ default: (await import("./SharedPlanView")).SavedPlan }));
 const GamePlan = lazy(async () => ({ default: (await import("./SharedPlanView")).GamePlan }));
+
+// What an open row says: most readers look at the list first.
+const loadDetails = () => import("./OpenedTechnology");
 
 const buildings = "/cities";
 const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
@@ -74,6 +77,7 @@ function Technologies() {
   const plan = plans.open;
   const opened = useOpened(answer && technologies);
   const { shown } = opened;
+  const Details = useLater(loadDetails, answer !== undefined)?.OpenedTechnology;
   const open = (technology: Named) => opened.open(technology.key);
   const viewAt = (view: string | null) =>
     addressWith({ view, list: null, ...(isShared && { share: null, order: null, open: null, faction: faction?.key }) });
@@ -140,7 +144,7 @@ function Technologies() {
             onFaction={(key) => adjust({ faction: key, open: null })}
             openKey={shown?.ref.key}
             onOpen={open}
-            opened={(said) => <OpenedTechnology {...details} said={said} />}
+            opened={(said) => Details && <Details {...details} said={said} />}
           />
         </Answer>
       ) : (
@@ -156,9 +160,9 @@ function Technologies() {
           plan={plan}
           openKey={shown?.ref.key}
           onOpen={open}
-          opened={(rows) => (
-            <OpenedTechnology {...details} said={shown && rows.includes(shown) ? "everything" : undefined} note="Outside the current filters" />
-          )}
+          opened={(rows) =>
+            Details && <Details {...details} said={shown && rows.includes(shown) ? "everything" : undefined} note="Outside the current filters" />
+          }
           notice={notice}
         />
       )}

@@ -11,9 +11,9 @@ import type { UnitsAnswer } from "@/game/unitTypes";
 import { Opened } from "@/parts/Opened";
 import { Choice, SearchBox, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
+import { useLater } from "@/parts/useLater";
 import { useOpenedAt } from "@/parts/useOpened";
 import { ofGame } from "@/technologies/sharedPlan";
-import { hasMore, TechnologyDetails } from "@/technologies/TechnologyDetails";
 import { inWords, type EmpireName } from "./empires";
 import { InThisGame } from "./InThisGame";
 import { OfAllEmpires } from "./OfAllEmpires";
@@ -23,6 +23,9 @@ import { inOrder, type TabProps } from "./tabs";
 import styles from "./ReportPage.module.css";
 
 const everybody = "all";
+
+// What an open row says: most readers look at the list first.
+const loadDetails = () => import("@/technologies/TechnologyDetails");
 
 /** Who researched what, and on which turn. */
 export function Technologies(props: TabProps) {
@@ -40,6 +43,7 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
   const onPhone = useMedia(phone);
   const opened = useOpenedAt(step, know?.technologies);
   const { shown } = opened;
+  const later = useLater(loadDetails, know !== undefined);
   // What the buildings do that a technology opens. The details stand without it.
   const cities = useExtra<CitiesAnswer>(shown && "/cities");
   const units = useExtra<UnitsAnswer>(shown && "/units");
@@ -71,9 +75,9 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
     said: one ? ("everything" as const) : ("name" as const),
   });
   const details = (
-    <Opened kind="Technology" opened={opened} inPlaces={shown && hasMore(about(shown)) ? 3 : 2}>
-      {shown && (
-        <TechnologyDetails
+    <Opened kind="Technology" opened={opened} inPlaces={shown && later?.hasMore(about(shown)) ? 3 : 2}>
+      {shown && later && (
+        <later.TechnologyDetails
           {...about(shown)}
           technologies={know?.technologies ?? []}
           units={units}
@@ -81,7 +85,7 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
           onOpen={({ key }) => opened.open(key)}
         >
           <InThisGame row={rows.find((row) => row.technology && isSame(row, shown.ref.key, shown.ref.name))} names={names} order={order} />
-        </TechnologyDetails>
+        </later.TechnologyDetails>
       )}
       {opened.gone && <p>This technology is not in today's game.</p>}
     </Opened>
