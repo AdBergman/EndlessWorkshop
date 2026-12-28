@@ -26,7 +26,15 @@ export function PlanHead({ plans: { plans, open, choose }, factions, onFaction }
   const all = open && !open.isKept ? [open.plan, ...plans] : plans;
   return (
     <Toolbar>
-      {open && isNaming && <NameField name={open.plan.name} onName={open.rename} onEnd={() => setNaming(false)} />}
+      {open && isNaming && (
+        // Two plans that are not kept yet have the same number.
+        <NameField
+          key={`${open.plan.faction.key} ${open.plan.id}`}
+          name={open.plan.name}
+          onName={open.rename}
+          onEnd={() => setNaming(false)}
+        />
+      )}
       {!isNaming && all.length > 0 && (
         <span id={planChoice} className={styles.plan}>
           <Choice

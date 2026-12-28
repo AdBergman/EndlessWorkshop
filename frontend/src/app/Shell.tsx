@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useMyGame } from "@/game/myGame";
+import { isTyping } from "@/parts/isTyping";
 import { useIsKept } from "@/parts/useKept";
 import { SearchDialog } from "@/search/SearchDialog";
 import { MyGame } from "./MyGame";
@@ -90,8 +91,6 @@ export function Header() {
   );
 }
 
-const textFields = "input:not([type=checkbox], [type=radio]), select, textarea, [contenteditable]";
-
 function SearchButton() {
   const [isOpen, setOpen] = useState(false);
   const open = () => {
@@ -100,8 +99,7 @@ function SearchButton() {
   };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-      if ((event.target as Element).closest?.(textFields)) return;
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return;
       if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
       open();

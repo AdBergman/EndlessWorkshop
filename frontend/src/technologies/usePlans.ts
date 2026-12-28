@@ -150,6 +150,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       const { science: sum } = totalOf(stepsOf(before?.technologies ?? [], rules));
       setDone({ words: `Undone · ${science(sum)}`, before: after ?? before, after: before, canUndo: false });
     },
-    forget: () => setDone(undefined),
+    /** The way back stays, for the keyboard. */
+    forget: () => sayOnly(""),
   };
 }

@@ -230,6 +230,27 @@ describe("the plan", () => {
     expect(place("Rope")).toHaveValue(1);
   });
 
+  it.each(["{Control>}z{/Control}", "{Meta>}z{/Meta}"])("takes back the last change with %s, but not in a field", async (keys) => {
+    keep(lantern, "Rope", "Soap", "Twine");
+    await openAt(plan);
+    button("Move Twine up").focus();
+    await press("{Enter}");
+    await click(place("Soap"));
+    await press(keys);
+    expect(keptNames()).toEqual(["Rope", "Twine", "Soap"]);
+
+    // Also when the reader has closed what was said about it.
+    await click(button("Close this message"));
+    button("Move Twine down").focus();
+    await press(keys);
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine"]);
+    expect(said()).toContain("Undone");
+    // There is no way down for the last one.
+    expect(button("Move Twine down")).toBeDisabled();
+    await press(keys);
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine"]);
+  });
+
   it("adds between two rows", async () => {
     keep(lantern, "Rope", "Soap");
     await openAt(plan);
@@ -277,9 +298,22 @@ describe("the plans of a reader", () => {
     expect(order()).toContain("Rope");
     await click(button("Delete"));
     expect(kept().map(({ name }) => name)).toEqual(["Lantern Guild plan"]);
-    await click(button("Undo"));
+    expect(screen.getByRole("combobox", { name: "Plan" })).toHaveFocus();
+    await press("{Control>}z{/Control}");
     expect(kept().map(({ name }) => name)).toEqual(["Fast light", "Lantern Guild plan"]);
     expect(router.state.location.search).toContain(lantern.key);
+  });
+
+  it("keep their names when another one opens while a name is typed", async () => {
+    // Neither is kept yet, so both would be number 1.
+    const router = await openAt(plan);
+    await click(button("Rename"));
+    await press("Fast light");
+    await act(async () => router.navigate(`/tech?faction=${reed.key}&view=plan`));
+    expect(screen.getByRole("textbox", { name: "Name of the plan" })).toHaveValue("Reed Folk plan");
+    await click(button("Save"));
+    expect(screen.getByRole("combobox", { name: "Plan" })).toHaveDisplayValue("Reed Folk plan");
+    expect(kept()).toEqual([]);
   });
 
   it("can be opened without a faction in the address", async () => {
