@@ -1,9 +1,10 @@
 import type { AddressChanges } from "@/app/useAddress";
 import { readEra } from "@/game/eras";
 import { isCalled, plain } from "@/game/oldNames";
-import type { Ref } from "@/game/types";
-import type { Unit } from "@/game/unitTypes";
-import { eraOf } from "./paths";
+import { search, type SearchResult } from "@/game/sentences";
+import type { Ability, Ref } from "@/game/types";
+import type { Unit, UnitClass } from "@/game/unitTypes";
+import { eraOf, type PathUnit } from "./paths";
 
 /** The filters that ask for a number. A unit whose value is not known never passes one. */
 export const limits = [
@@ -23,22 +24,40 @@ export const noFilters: AddressChanges = Object.fromEntries(
   ["q", "faction", "era", "class", "tier", "with", ...limits.map((limit) => limit.id)].map((name) => [name, null]),
 );
 
-export function matchingUnits<Listed extends Unit>(units: Listed[], params: URLSearchParams): Listed[] {
+/** What passes the filters. Class, step and numbers are strict; a search also looks outside the faction and the Era. */
+export function findUnits(
+  units: PathUnit[],
+  params: URLSearchParams,
+  { classes, abilities }: { classes: UnitClass[]; abilities: Map<string, Ability> },
+): SearchResult<PathUnit> {
   const wanted = (name: string) => params.get(name) ?? "";
-  const words = wanted("q").toLowerCase().split(/\s+/).filter(Boolean);
   const era = readEra(params.get("era"));
   const activeLimits = limits.filter((limit) => wanted(limit.id));
-  return units.filter(
+  const passing = units.filter(
     (unit) =>
-      (!wanted("faction") || isOf(unit.faction, wanted("faction"))) &&
-      // Nobody can say when a unit without a fixed Era comes, so it stays.
-      (!era || (eraOf(unit) ?? 0) <= era) &&
       (!wanted("class") || wanted("class") === unit.unitClass.key) &&
       (!wanted("tier") || wanted("tier") === String(unit.tier)) &&
       (!wanted("with") || relatedTo(unit).some((ref) => ref.key === wanted("with"))) &&
-      activeLimits.every((limit) => limit.passes(unit, Number(wanted(limit.id)))) &&
-      hasWords(unit, words),
+      activeLimits.every((limit) => limit.passes(unit, Number(wanted(limit.id)))),
   );
+  const isInside = (unit: PathUnit) =>
+    (!wanted("faction") || isOf(unit.faction, wanted("faction"))) &&
+    // Nobody can say when a unit without a fixed Era comes, so it stays.
+    (!era || (eraOf(unit) ?? 0) <= era);
+
+  return search(wanted("q"), passing, isInside, (unit) => {
+    const who = [unit.ref, unit.faction].flatMap((ref) => ref?.name ?? []);
+    const others = [unit.unitClass, unit.evolvesFrom, ...relatedTo(unit)].flatMap((ref) => ref?.name ?? []);
+    return {
+      who,
+      names: [...who, ...others],
+      does: [
+        ...classes.filter((one) => one.ref.key === unit.unitClass.key),
+        // What only repeats the class counts as said by the class.
+        ...abilitiesOf(unit, abilities).map(({ ref, effects, ofClass }) => ({ ref: ofClass ? unit.unitClass : ref, effects })),
+      ],
+    };
+  });
 }
 
 function isOf(faction: Ref | undefined, wanted: string): boolean {
@@ -46,33 +65,13 @@ function isOf(faction: Ref | undefined, wanted: string): boolean {
   return wanted === faction.key || wanted === (faction.kind === "majorFaction" ? allMajor : allMinor);
 }
 
+/** Its abilities with what they do. */
+export const abilitiesOf = (unit: Unit, known: Map<string, Ability>): Ability[] =>
+  unit.abilities.map((ref) => known.get(ref.key) ?? { ref, effects: [] });
+
 /** Everything two units can share: their abilities and what gives them. */
 export function relatedTo(unit: Unit): Ref[] {
   return [...unit.abilities, ...unit.sources.flatMap((source) => source.from ?? [])];
-}
-
-function hasWords(unit: Unit, words: string[]): boolean {
-  if (words.length === 0) return true;
-  const names = [unit.ref, unit.unitClass, unit.faction, unit.evolvesFrom, ...relatedTo(unit)];
-  const text = names.map((ref) => ref?.name ?? "").join(" ").toLowerCase();
-  return words.every((word) => text.includes(word));
-}
-
-/** Keys of the two factions whose units grow along long paths. The second is a variant of the first. */
-const necrophages = ["Faction_Necrophage", "Faction_AlternateNecrophage"];
-
-/** The factions of this tab, as far as the answer has units of them. */
-export function pathFactions(units: Unit[]): Ref[] {
-  return necrophages.flatMap((key) => units.find((unit) => unit.faction?.key === key)?.faction ?? []);
-}
-
-/** From the first form to each last form, step by step. */
-export function evolutionPaths(units: Unit[]): Unit[][] {
-  const follow = (path: Unit[]): Unit[][] => {
-    const next = units.filter((unit) => unit.evolvesFrom?.key === path.at(-1)?.ref.key && !path.includes(unit));
-    return next.length ? next.flatMap((unit) => follow([...path, unit])) : [path];
-  };
-  return units.filter((unit) => !unit.evolvesFrom).flatMap((unit) => follow([unit]));
 }
 
 /**

@@ -1,0 +1,114 @@
+import { useEffect, useRef, type CSSProperties } from "react";
+import { Costs } from "@/game/Costs";
+import { FactionDot } from "@/game/FactionDot";
+import { unitClassIcon } from "@/game/icons";
+import type { Ref } from "@/game/types";
+import { eraOf, formsOf, priceAt, priceEra, wholePrice, type FactionTree, type PathUnit } from "./paths";
+import { ShortEra } from "./values";
+import { stepInWords } from "./words";
+import styles from "./SpecializationTree.module.css";
+
+interface SpecializationTreeProps {
+  trees: FactionTree[];
+  /** What passes the filters. The other forms are muted. */
+  passing: PathUnit[];
+  /** The Era of the filters. */
+  era?: number;
+  openKey?: string;
+  picked: string[];
+  /** Undefined for a unit that cannot be picked, because the comparison is full. */
+  onPick: (unit: PathUnit) => (() => void) | undefined;
+  onOpen: (unit: Ref) => void;
+}
+
+/** What every base form can become: a table for each faction, in which each form stands once. */
+export function SpecializationTree(props: SpecializationTreeProps) {
+  const { trees, passing, era, openKey } = props;
+  const muted = trees.flatMap(formsOf).filter((unit) => !passing.includes(unit));
+  const isTooLate = (unit: PathUnit) => era !== undefined && (eraOf(unit) ?? 0) > era;
+
+  // Somebody who comes for one unit finds it in view. After that only the reader scrolls.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.querySelector("[aria-current] button")?.scrollIntoView?.({ block: "nearest" });
+  }, []);
+
+  return (
+    <div ref={box} className={styles.box}>
+      {muted.length > 0 && <small>Muted: {muted.every(isTooLate) ? `not by Era ${era}` : "outside the filters"}</small>}
+      {trees.map(({ faction, steps, rows }) => (
+        <section key={faction?.key ?? ""}>
+          <h2>
+            {faction && <FactionDot faction={faction} />}
+            {faction?.name ?? "No faction"}
+          </h2>
+          {/* The roles are written out because a table that is laid out as blocks loses its own. */}
+          <table role="table" aria-label={`Specialization Tree of ${faction?.name ?? "units without a faction"}`}>
+            <thead role="rowgroup">
+              <tr role="row">
+                {Array.from({ length: steps }, (_, step) => (
+                  <th key={step} role="columnheader">
+                    {stepInWords(step)}
+                  </th>
+                ))}
+                <th role="columnheader">Whole path</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {rows.map(({ forms, last }) => (
+                <tr key={last.ref.key} role="row">
+                  {forms.map(({ unit, ends }) => (
+                    <td
+                      key={unit.ref.key}
+                      role="cell"
+                      rowSpan={ends}
+                      aria-rowspan={ends}
+                      aria-current={unit.ref.key === openKey || undefined}
+                      className={muted.includes(unit) ? styles.muted : undefined}
+                      style={{ "--step": unit.path.length - 1 } as CSSProperties}
+                    >
+                      <Form {...props} unit={unit} />
+                    </td>
+                  ))}
+                  {last.path.length < steps && <td role="cell" className={styles.gap} colSpan={steps - last.path.length} />}
+                  <td role="cell" className={`${styles.whole} ${muted.includes(last) ? styles.muted : ""}`}>
+                    <span>Whole path </span>
+                    <Costs costs={wholePrice(last.path, priceEra(last, era))} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+type FormProps = Pick<SpecializationTreeProps, "era" | "picked" | "onPick" | "onOpen"> & { unit: PathUnit };
+
+function Form({ unit, era, picked, onPick, onOpen }: FormProps) {
+  const pick = onPick(unit);
+  return (
+    <div className={styles.form}>
+      {/* The label is what a finger can hit. */}
+      <label>
+        <input
+          type="checkbox"
+          aria-label={`Compare ${unit.ref.name} ${unit.faction?.name ?? ""}`.trim()}
+          checked={picked.includes(unit.ref.key)}
+          disabled={!pick}
+          onChange={pick}
+        />
+      </label>
+      <img src={unitClassIcon(unit.unitClass.key)} alt={unit.unitClass.name} title={unit.unitClass.name} />
+      <div>
+        <button onClick={() => onOpen(unit.ref)}>{unit.ref.name}</button>
+        <small>
+          {unit.era && "Era "}
+          <ShortEra unit={unit} /> · <Costs costs={priceAt(unit, priceEra(unit, era))} />
+        </small>
+      </div>
+    </div>
+  );
+}
