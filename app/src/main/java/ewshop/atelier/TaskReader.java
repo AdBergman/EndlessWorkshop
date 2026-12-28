@@ -1,0 +1,318 @@
+package ewshop.atelier;
+
+import static java.util.Comparator.comparing;
+import static java.util.function.Predicate.not;
+import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
+
+import ewshop.atelier.Conditions.Condition;
+import ewshop.atelier.QuestFlow.Completion;
+import ewshop.atelier.QuestFlow.Parameter;
+import ewshop.atelier.QuestFlow.Version;
+import ewshop.atelier.QuestFlows.Quest;
+import ewshop.core.Ref;
+import ewshop.core.quest.Outcome;
+import ewshop.core.quest.Outcome.Sort;
+import ewshop.core.quest.Outcomes;
+import ewshop.core.quest.Stop;
+import ewshop.core.quest.Task;
+import ewshop.core.quest.Task.Instead;
+import ewshop.core.quest.Task.Price;
+import ewshop.core.quest.Task.Rung;
+import ewshop.core.quest.Task.What;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Reads the tasks behind an answer. The file has a version for every case, up to ten of them, and many differ only in when they come or in a
+ * number. The player gets one, so what he can tell apart is a task, and the rest is the same task.
+ */
+final class TaskReader {
+    /** What an empire can do has its words in a record of its own, and the sentences name that one. */
+    private static final String ACTIONS_BY_THEIR_WORDS = """
+            SELECT value ->> '$.mapper' AS words, path AS action FROM derived_fields
+            WHERE field = 'displayText' AND category = 'EmpireActionDefinition' AND value ->> '$.mapper' IS NOT NULL
+            """;
+
+    private static final String ACTION = "ActionType";
+    private static final String TURNS = "NumberOfTurnToValidate";
+    /** "Be an Empire": everybody is one, so that the quest goes on by itself. */
+    private static final String HOLDS_ALWAYS = "Tag_Empire_Major";
+    private static final Set<String> TOLD = Set.of("text", "unfilled");
+    /** The conditions for a place that can be about the player instead: whom he plays, and how he stands with others. */
+    private static final Set<String> ABOUT_THE_PLAYER = Set.of("relation", "empireAffinity", "empireFaction", "inTheGame", "partnership", "treaty",
+            "playedByAi");
+    /** What the game asks of a place that it looks for on the map. */
+    private static final Set<String> ABOUT_A_PLACE = Set.of("tile", "territory", "reachable", "fortress", "biome");
+    /** These can be about a place, too, and also about an army. */
+    private static final Set<String> BESIDE_A_PLACE = Set.of("distance", "same");
+    private static final String WORLD_HEROES = """
+            SELECT to_path AS quest, from_path AS hero FROM edges
+            WHERE json_pointer LIKE '/RecruitmentQuest/%' AND proof = 'proven' AND to_path IS NOT NULL
+            """;
+    /** The game gives such a small weight to a task that is only there when no other is possible. */
+    private static final int WAY_OUT = 100;
+
+    private record Action(String words, String action) {}
+
+    private record WorldHero(String quest, String hero) {}
+
+    /**
+     * A task with the versions that it stands for.
+     *
+     * @param task still without what depends on the others
+     */
+    record Joined(Task task, List<Integer> versions, List<Version> all) {
+
+        int weight() {
+            return all.stream().mapToInt(Version::weight).max().orElseThrow();
+        }
+
+        Optional<Completion> completion() {
+            return all.getFirst().completion().stream().findFirst();
+        }
+
+        /** The number of the field in the sentence. */
+        int number(String field) {
+            return completion().orElseThrow().sentence().parameters().stream().filter(parameter -> field.equals(parameter.field()))
+                    .flatMap(parameter -> Stream.ofNullable(parameter.amount())).findFirst().orElseThrow().value().intValueExact();
+        }
+
+        boolean hasCondition() {
+            return all.stream().allMatch(version -> !aboutThePlayer(version).isEmpty());
+        }
+
+        Joined with(Joined other) {
+            return new Joined(task, Stream.of(versions, other.versions).flatMap(List::stream).toList(),
+                    Stream.of(all, other.all).flatMap(List::stream).toList());
+        }
+
+        Joined as(Task other) {
+            return new Joined(other, versions, all);
+        }
+    }
+
+    private final Catalogue catalogue;
+    private final RichText texts;
+    private final SpokenTexts spoken;
+    private final OutcomeReader outcomes;
+    private final Map<String, String> actions;
+    /** The Hero of the world that a quest brings, by the path of the quest. */
+    private final Map<String, String> worldHeroes;
+
+    TaskReader(Export export, Catalogue catalogue, RichText texts, SpokenTexts spoken, OutcomeReader outcomes) {
+        this.catalogue = catalogue;
+        this.texts = texts;
+        this.spoken = spoken;
+        this.outcomes = outcomes;
+        actions = export.sql(ACTIONS_BY_THEIR_WORDS).query(Action.class).stream()
+                .collect(toMap(Action::words, Action::action, (first, _) -> first));
+        worldHeroes = export.sql(WORLD_HEROES).query(WorldHero.class).stream().collect(toMap(WorldHero::quest, WorldHero::hero, (first, _) -> first));
+        export.bad().reportIfNone("Hero of the world that a quest brings", worldHeroes.keySet().stream());
+    }
+
+    /**
+     * The tasks that the game can give after an answer: the likely ones first, and the way out at the end.
+     *
+     * @param stops where a path leads
+     */
+    List<Joined> read(Quest quest, int answer, Function<String, Optional<Stop>> stops) {
+        var same = new LinkedHashMap<Task, Joined>();
+        for (int version : quest.versions(answer)) {
+            Task task = task(quest, answer, version, stops);
+            same.merge(task, new Joined(task, List.of(version), List.of(quest.flow().choices().get(answer).steps().get(version))), Joined::with);
+        }
+        List<Joined> tasks = joinNumbers(same.values()).stream().sorted(comparing(Joined::weight, Comparator.reverseOrder())).toList();
+        return tasks.stream().map(task -> task.as(whenItComes(task, tasks))).toList();
+    }
+
+    private Task task(Quest quest, int answer, int number, Function<String, Optional<Stop>> stops) {
+        Version version = quest.flow().choices().get(answer).steps().get(number);
+        String place = "$.choices[%d].steps[%d]".formatted(answer, number);
+        Optional<Completion> completion = version.completion().stream().findFirst();
+        boolean atOnce = completion.isEmpty() || completion.filter(TaskReader::holdsAlways).isPresent();
+        return Task.builder()
+                .objective(completion.flatMap(what -> Optional.ofNullable(what.sentence())).flatMap(sentence -> texts.read(sentence.plain()))
+                        .orElse(null))
+                .atOnce(atOnce)
+                .numbers(List.of())
+                .story(TOLD.contains(version.objectiveState()) ? spoken.read(version.objective()) : Optional.empty())
+                .action(completion.flatMap(what -> actionOf(what, place + ".completion[0]", quest.links())))
+                .price(completion.map(what -> prices(what, place + ".completion[0]", quest.links())).orElse(List.of()))
+                .onlyIf(List.of())
+                .where(List.of())
+                .instead(Optional.empty())
+                .leadsTo(Optional.ofNullable(quest.next(answer, number)).flatMap(stops))
+                .last(quest.next(answer, number) == null)
+                .ifItFails(Optional.ofNullable(quest.fail(answer, number)).flatMap(stops))
+                .failsWhen(version.failureConditions().stream().filter(failure -> !Boolean.TRUE.equals(failure.never()))
+                        .map(QuestFlow.Failure::plain).toList())
+                .gives(Optional.of(outcomes.read(Stream.of(
+                        OutcomeReader.Found.in(quest.path(), version.rewards(), place + ".rewards", quest.links()),
+                        OutcomeReader.Found.in(quest.path(), version.conditionalRewards(), place + ".conditionalRewards", quest.links()),
+                        OutcomeReader.Found.in(quest.path(), version.hiddenRewards(), place + ".hiddenRewards", quest.links()))
+                        .flatMap(List::stream).toList(),
+                        Conditions.of(version.picks())).map(outcome -> withItsHero(outcome, quest))))
+                .build();
+    }
+
+    /** The effect only says "the Hero the quest picks", and the Hero says which quest it is. */
+    private Outcome withItsHero(Outcome outcome, Quest quest) {
+        Optional<Ref> hero = outcome.sort() == Sort.HERO_JOINS && outcome.things().isEmpty()
+                ? catalogue.at(worldHeroes.get(quest.path())) : Optional.empty();
+        return hero.map(who -> outcome.toBuilder().things(List.of(who)).where(Optional.empty()).build()).orElse(outcome);
+    }
+
+    private static boolean holdsAlways(Completion completion) {
+        return completion.sentence() != null && completion.sentence().plain() == null
+                && completion.sentence().parameters().stream().anyMatch(parameter -> parameter.records().contains(HOLDS_ALWAYS));
+    }
+
+    private Optional<Ref> actionOf(Completion completion, String place, Map<String, String> links) {
+        List<Parameter> parameters = completion.sentence() == null ? List.of() : completion.sentence().parameters();
+        return IntStream.range(0, parameters.size()).filter(index -> ACTION.equals(parameters.get(index).field()))
+                .mapToObj(index -> links.get(place + ".sentence.parameters[" + index + "].records[0]"))
+                .flatMap(path -> catalogue.at(actions.getOrDefault(path, path)).stream()).findFirst();
+    }
+
+    private List<Price> prices(Completion completion, String place, Map<String, String> links) {
+        List<QuestFlow.Price> prices = completion.price() == null ? List.of() : completion.price();
+        return IntStream.range(0, prices.size()).mapToObj(index -> {
+            QuestFlow.Price price = prices.get(index);
+            String at = place + ".price[" + index + "]";
+            What what = Json.word(What.values(), price.what());
+            Optional<Ref> of = switch (what) {
+                case MONEY -> Optional.of(catalogue.withKey("GameDust"));
+                case INFLUENCE -> Optional.of(catalogue.withKey("GameInfluence"));
+                default -> catalogue.at(links.get(at + ".record"));
+            };
+            return new Price(what, of, Optional.ofNullable(price.amount()).map(amount -> outcomes.amount(amount, links.get(at + ".amount.formula"))));
+        }).toList();
+    }
+
+    /** "Have 800 Dust", "Have 1,000 Dust" and so on are one task. The higher number is for those who have the lower one already. */
+    private static List<Joined> joinNumbers(Collection<Joined> tasks) {
+        var rows = new ArrayList<List<Joined>>();
+        for (Joined task : tasks) {
+            rows.stream().filter(row -> row.stream().allMatch(other -> numberThatDiffers(other, task).isPresent())).findFirst()
+                    .ifPresentOrElse(row -> row.add(task), () -> rows.add(new ArrayList<>(List.of(task))));
+        }
+        return rows.stream().flatMap(row -> joinNumbers(row).stream()).toList();
+    }
+
+    private static List<Joined> joinNumbers(List<Joined> row) {
+        if (row.size() == 1) {
+            return row;
+        }
+        String field = numberThatDiffers(row.get(0), row.get(1)).orElseThrow();
+        List<Joined> rising = row.stream().sorted(comparing(one -> one.number(field))).toList();
+        if (!rising.stream().skip(1).allMatch(TaskReader::isForThoseWhoHaveMore)) {
+            return row;
+        }
+        List<Rung> numbers = rising.stream().map(one -> new Rung(one.number(field), turns(one))).toList();
+        Joined all = rising.stream().reduce(Joined::with).orElseThrow();
+        return List.of(all.as(all.task().toBuilder().numbers(numbers).build()));
+    }
+
+    private static Optional<Integer> turns(Joined task) {
+        boolean says = task.completion().orElseThrow().sentence().parameters().stream().anyMatch(parameter -> TURNS.equals(parameter.field()));
+        return says ? Optional.of(task.number(TURNS)).filter(turns -> turns > 0) : Optional.empty();
+    }
+
+    /** It asks for something that is done already, or for a game that has gone on for a while. */
+    private static boolean isForThoseWhoHaveMore(Joined task) {
+        return task.all().stream().allMatch(version -> Conditions.of(version.onlyIf()).stream().anyMatch(not(Condition::absent)));
+    }
+
+    /** The field of the one number in which two tasks differ. */
+    private static Optional<String> numberThatDiffers(Joined one, Joined other) {
+        Optional<Completion> here = one.completion().filter(completion -> completion.sentence() != null);
+        Optional<Completion> there = other.completion().filter(completion -> completion.sentence() != null);
+        if (here.isEmpty() || there.isEmpty() || !here.get().type().equals(there.get().type())
+                || !withoutObjective(one).equals(withoutObjective(other))) {
+            return Optional.empty();
+        }
+        List<Parameter> left = here.get().sentence().parameters();
+        List<Parameter> right = there.get().sentence().parameters();
+        if (!left.stream().map(Parameter::withoutAmount).toList().equals(right.stream().map(Parameter::withoutAmount).toList())) {
+            return Optional.empty();
+        }
+        List<@Nullable String> fields = IntStream.range(0, left.size())
+                .filter(index -> !Objects.equals(left.get(index).amount(), right.get(index).amount()))
+                .mapToObj(index -> left.get(index).field()).filter(field -> !TURNS.equals(field)).distinct().toList();
+        return fields.size() == 1 ? Optional.ofNullable(fields.getFirst()) : Optional.empty();
+    }
+
+    private static Task withoutObjective(Joined joined) {
+        return joined.task().toBuilder().objective(null).build();
+    }
+
+    private static Task whenItComes(Joined task, List<Joined> all) {
+        List<Version> likely = all.stream().flatMap(one -> one.all().stream())
+                .filter(version -> version.weight() * WAY_OUT > all.getFirst().weight()).toList();
+        boolean isWayOut = !likely.isEmpty() && task.all().stream().noneMatch(likely::contains) && !task.hasCondition();
+        return task.task().toBuilder()
+                .onlyIf(task.task().numbers().isEmpty() ? oneOf(task, TaskReader::aboutThePlayer) : List.of())
+                .where(oneOf(task, TaskReader::aboutThePlace))
+                .instead(isWayOut ? insteadOf(task, likely) : Optional.empty())
+                .build();
+    }
+
+    /** The way out comes only where all others are impossible, so what one of them needs besides says enough. */
+    private static Optional<Instead> insteadOf(Joined wayOut, List<Version> likely) {
+        Set<String> alsoForTheWayOut = wayOut.all().stream().flatMap(TaskReader::all).map(Condition::plain).collect(toSet());
+        List<List<Condition>> needed = likely.stream()
+                .map(version -> all(version).filter(condition -> !alsoForTheWayOut.contains(condition.plain())).toList()).toList();
+        if (needed.stream().anyMatch(TaskReader::isOnlyAPlace)) {
+            return Optional.of(Instead.NO_PLACE);
+        }
+        boolean canBeSeen = needed.stream().allMatch(conditions -> !conditions.isEmpty() && conditions.stream().noneMatch(Condition::isAMark));
+        return canBeSeen ? Optional.of(Instead.OTHERWISE) : Optional.empty();
+    }
+
+    private static Stream<Condition> all(Version version) {
+        return Stream.of(Conditions.of(version.onlyIf()), Conditions.of(version.picks())).flatMap(List::stream);
+    }
+
+    private static boolean isOnlyAPlace(List<Condition> conditions) {
+        return conditions.stream().anyMatch(condition -> ABOUT_A_PLACE.contains(condition.type()))
+                && conditions.stream().allMatch(condition -> ABOUT_A_PLACE.contains(condition.type()) || BESIDE_A_PLACE.contains(condition.type()));
+    }
+
+    /** Any one of these is enough. A version without a condition can always come, and then the others say nothing. */
+    private static List<String> oneOf(Joined task, Function<Version, List<Condition>> conditions) {
+        List<List<Condition>> all = task.all().stream().map(conditions).toList();
+        return all.stream().anyMatch(List::isEmpty) ? List.of()
+                : all.stream().map(one -> one.stream().map(Condition::plain).collect(joining(" and "))).distinct().toList();
+    }
+
+    private static List<Condition> aboutThePlayer(Version version) {
+        return Stream.concat(Conditions.of(version.onlyIf()).stream(),
+                Conditions.of(version.picks()).stream().filter(condition -> ABOUT_THE_PLAYER.contains(condition.type()))).toList();
+    }
+
+    /** The player cannot see a mark, so it stands here only where nothing else tells two tasks apart. */
+    private static List<Condition> aboutThePlace(Version version) {
+        List<Condition> all = Conditions.of(version.picks()).stream().filter(condition -> !ABOUT_THE_PLAYER.contains(condition.type())).toList();
+        List<Condition> visible = all.stream().filter(not(Condition::isAMark)).toList();
+        return visible.isEmpty() ? all : visible;
+    }
+
+    /** What all tasks of an answer give, if it is the same. */
+    static Optional<Outcomes> givenByAll(List<Joined> tasks) {
+        List<Outcomes> all = tasks.stream().flatMap(task -> task.task().gives().stream()).distinct().toList();
+        return all.size() == 1 ? Optional.of(all.getFirst()) : Optional.empty();
+    }
+}

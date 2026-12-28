@@ -88,10 +88,10 @@ function AbilityChanges({ unit, before, abilities }: { unit: Unit; before: Unit;
             {index > 0 && " · "}
             {title}{" "}
           </span>
-          {some.map(({ ref, effects }, place) => (
+          {some.map(({ ref, effects, never }, place) => (
             <span key={ref.key}>
               {place > 0 && ", "}
-              <AbilityName ability={ref} effects={effects} />
+              <AbilityName ability={ref} effects={effects} never={never} />
             </span>
           ))}
         </span>

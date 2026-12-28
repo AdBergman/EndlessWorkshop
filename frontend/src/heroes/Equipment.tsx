@@ -166,11 +166,11 @@ function ForWhom({ items, start }: ItemGroup & { start?: KnownItem }) {
 }
 
 const AllWith = ({ abilities }: { abilities: Ability[] }) =>
-  abilities.map(({ ref, effects }) => (
+  abilities.map(({ ref, effects, never }) => (
     <div key={ref.key}>
       All with {ref.name}
-      {effects.length > 0 && ": "}
-      <LinesInRow effects={effects} />
+      {(effects.length > 0 || never) && ": "}
+      <LinesInRow effects={effects} never={never} />
     </div>
   ));
 

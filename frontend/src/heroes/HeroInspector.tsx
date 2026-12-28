@@ -57,10 +57,10 @@ export function HeroInspector({ hero, heroes, answer, outsideFilters }: HeroInsp
       {own.length > 0 && (
         <InspectorSection title="Abilities">
           <InspectorList>
-            {own.map(({ ref, effects }) => (
+            {own.map(({ ref, effects, never }) => (
               <li key={ref.key}>
                 <strong>{ref.name}</strong>
-                <EffectLines effects={effects} />
+                <EffectLines effects={effects} never={never} />
               </li>
             ))}
           </InspectorList>
@@ -190,10 +190,10 @@ function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer
           <span className="muted">{levelInWords(level)}</span>
           {own
             .filter((skill) => skill.level === level)
-            .map(({ ref, effects }, index) => (
+            .map(({ ref, effects, never }, index) => (
               <span key={ref.key}>
                 {index > 0 && <span className="muted"> · </span>}
-                <AbilityName ability={ref} effects={effects}>
+                <AbilityName ability={ref} effects={effects} never={never}>
                   <Link to={skillsAddress(hero, ref.key)}>{ref.name}</Link>
                 </AbilityName>
               </span>

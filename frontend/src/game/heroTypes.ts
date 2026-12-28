@@ -166,6 +166,8 @@ export interface HeroSkill {
   /** Absent: it always works. */
   active?: Active;
   effects: EffectLine[];
+  /** Lines of its tooltip that never happen by the rules of the game, as with an ability. */
+  never?: EffectLine[];
   /** The hero must have all of these first. */
   needs: Ref[];
   /** A hero who has one of these no longer has this one. */

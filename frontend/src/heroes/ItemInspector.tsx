@@ -60,7 +60,7 @@ export function ItemInspector({ item, items, heroes, attributes, loot, faction, 
       {does.length > 0 && (
         <InspectorSection title="What it does">
           <InspectorList>
-            {does.map(({ ref: ability, effects, active }) => (
+            {does.map(({ ref: ability, effects, never, active }) => (
               <li key={ability.key}>
                 <strong>{ability.name}</strong>
                 {active && (
@@ -70,7 +70,7 @@ export function ItemInspector({ item, items, heroes, attributes, loot, faction, 
                     <GrowsWith active={active} attributes={attributes} />
                   </small>
                 )}
-                <EffectLines effects={effects} />
+                <EffectLines effects={effects} never={never} />
               </li>
             ))}
           </InspectorList>

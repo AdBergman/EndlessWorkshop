@@ -84,6 +84,8 @@ class TreatyReaderTest {
             TestGameFile.change(file, "UPDATE " + table + " SET path = ? WHERE path = 'TreatyDefinition/Treaty_Lamp_Loan.json'",
                     EffectReader.TURNED_ROUND);
         }
+        TestGameFile.change(file, "UPDATE edges SET from_path = ? WHERE from_path = 'TreatyDefinition/Treaty_Lamp_Loan.json'",
+                EffectReader.TURNED_ROUND);
 
         GameData game = GameFile.read(file);
 

@@ -94,7 +94,7 @@ final class AbilityReader {
     /** What these abilities do, each once. */
     List<Ability> explain(Stream<Ref> abilities, Things things) {
         Set<Ref> ofClasses = classes.keySet().stream().flatMap(this::ofClass).collect(toSet());
-        return things.behind(abilities).stream().flatMap(one -> bad.leaveOutIfBad(one.ref().key(), "ability", () ->
-                new Ability(one.ref(), one.effects(), ofClasses.contains(one.ref()), actives.of(paths.get(one.ref())))).stream()).toList();
+        return things.behind(abilities).stream().flatMap(one -> bad.leaveOutIfBad(one.ref().key(), "ability", () -> new Ability(one.ref(),
+                one.effects(), one.neverHappens(), ofClasses.contains(one.ref()), actives.of(paths.get(one.ref())))).stream()).toList();
     }
 }

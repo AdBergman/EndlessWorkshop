@@ -58,7 +58,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "mapperLine", "key": "%16", "state": "rendered", "text": "When looked at:"},
         {"kind": "mapperLine", "key": "%17", "state": "rendered", "text": "[DoubleArrow] Takes 3 extra [ColoredCoin] Copper per Patience"},
         {"kind": "mapperLine", "key": "%18", "state": "rendered", "text": "[DoubleArrow] Takes 1 extra [ColoredCoin] Copper per Wit"},
-        {"kind": "mapperLine", "key": "%19", "state": "rendered", "text": "[DoubleArrow] Ignores hats"}]'),
+        {"kind": "mapperLine", "key": "%19", "state": "rendered", "text": "[DoubleArrow] Ignores hats"},
+        {"kind": "mapperLine", "key": "%UnitAbility_Others_RefreshSkill", "state": "rendered", "text": "Can stare again"}]'),
     ('UnitAbility/Ability_Glare.json', 'tooltipAmounts', '{"compared": 3, "differs": [
         {"line": 2, "says": "1 per Wit", "effects": ["3 per Patience + 2 per Wit"]},
         {"line": 3, "says": "hats do not help", "effects": ["Hats help"]}]}'),
@@ -66,7 +67,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ActiveSkillDefinition/Active_Glare.json', 'battleEffects', '{"groups": [{"effects": [
         {"kind": "heal", "amount": {"plain": "1 per Wit"}}, {"kind": "endMovement"},
         {"kind": "shield", "amount": {"plain": "3 per Patience + 2 per Wit", "terms": [
-            {"value": 2, "stat": "intuition"}, {"value": 3, "stat": "determination"}]}}]}]}');
+            {"value": 2, "stat": "intuition"}, {"value": 3, "stat": "determination"}]}}]},
+        {"never": true, "effects": [{"kind": "refreshSkill"}]}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitAbility/Ability_Glare.json', 'abilityEffects', '$.parts[0].key', 'ActiveSkillDefinition/Active_Glare.json');
 

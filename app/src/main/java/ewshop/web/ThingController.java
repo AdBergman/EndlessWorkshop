@@ -28,10 +28,11 @@ class ThingController {
     }
 
     /** @param page what opens in its place, for a higher level of a District and for the key of an old link */
-    record Preview(Ref ref, Optional<Ref> page, Optional<Ref> faction, Optional<List<Piece>> text, List<EffectLine> effects) {
+    record Preview(Ref ref, Optional<Ref> page, Optional<Ref> faction, Optional<List<Piece>> text, List<EffectLine> effects,
+                   Optional<List<EffectLine>> never) {
         static Preview of(Thing thing, Optional<Ref> page) {
             List<EffectLine> first = thing.effects().stream().limit(LINES_IN_A_TOOLTIP).toList();
-            return new Preview(thing.ref(), page, thing.faction(), thing.text(), EffectLine.withoutHeadingAtTheEnd(first));
+            return new Preview(thing.ref(), page, thing.faction(), thing.text(), EffectLine.withoutHeadingAtTheEnd(first), thing.neverHappens());
         }
     }
 

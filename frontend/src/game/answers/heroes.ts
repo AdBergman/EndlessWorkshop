@@ -439,6 +439,15 @@ export const heroes: HeroesAnswer = {
           }
         }
       ],
+      "never": [
+        {
+          "text": [
+            {
+              "text": "Can stare again"
+            }
+          ]
+        }
+      ],
       "active": {
         "use": "Once in a battle",
         "range": 2,

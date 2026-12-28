@@ -44,7 +44,7 @@ export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<Learne
       place: "text",
       cell: (skill) => (
         <div className={styles.does}>
-          <LinesInRow effects={skill.effects} />
+          <LinesInRow effects={skill.effects} never={skill.never} />
           <LeadsTo skill={skill} all={all} onJump={onJump} />
         </div>
       ),

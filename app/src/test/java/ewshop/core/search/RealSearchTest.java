@@ -36,7 +36,7 @@ class RealSearchTest {
     @BeforeAll
     static void readTheGame() {
         game = GameFile.read(FILE);
-        search = new Search(game.things(), game.units().units());
+        search = new Search(game.things(), game.units().units(), game.quests());
     }
 
     @ParameterizedTest

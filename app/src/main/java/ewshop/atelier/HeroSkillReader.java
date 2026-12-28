@@ -10,6 +10,7 @@ import ewshop.core.Ref;
 import ewshop.core.SkillTree;
 import ewshop.core.SkillTree.Level;
 import ewshop.core.SkillTree.Type;
+import ewshop.core.Thing;
 import ewshop.core.Things;
 import java.util.Comparator;
 import java.util.List;
@@ -66,8 +67,8 @@ final class HeroSkillReader {
             throw new IllegalStateException("has more than one level: " + levels);
         }
         Learned skill = learned.get(entry.path());
-        return Optional.of(new HeroSkill(entry.ref(), levels.getFirst(), actives.of(entry.path()),
-                things.find(entry.ref().key()).orElseThrow().effects(),
+        Thing thing = things.find(entry.ref().key()).orElseThrow();
+        return Optional.of(new HeroSkill(entry.ref(), levels.getFirst(), actives.of(entry.path()), thing.effects(), thing.neverHappens(),
                 catalogue.pages(links.get(entry.path()), "$.requires[%d]", skill.requires.size()),
                 catalogue.pages(links.get(entry.path()), "$.replacedBy[%d]", skill.replacedBy.size())));
     }
