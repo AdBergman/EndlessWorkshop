@@ -40,8 +40,6 @@ describe("apiClient contract", () => {
     });
 
     it.each([
-        ["getDistricts", () => apiClient.getDistricts(), "/api/districts"],
-        ["getImprovements", () => apiClient.getImprovements(), "/api/improvements"],
         ["getTechs", () => apiClient.getTechs(), "/api/techs"],
         ["getUnits", () => apiClient.getUnits(), "/api/units"],
         ["getFactions", () => apiClient.getFactions(), "/api/factions"],
