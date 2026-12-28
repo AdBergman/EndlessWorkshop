@@ -70,6 +70,9 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one.
+  `/api/game/search/quests?q=` looks in all that stands on a player's screen in a quest or an event: names, buttons, tasks, what an
+  answer gives, and the talk. Its hits are the rows of the lists, with the place of the words, so that nothing has to be opened. The
+  search of the whole site knows the words on the buttons.
 
 **A link is always `{kind, key, name}`,** a `Ref`. The browser makes the address from it and never reads a key. Something
 without a page of its own is a plain name.

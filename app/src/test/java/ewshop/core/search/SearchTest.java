@@ -9,6 +9,10 @@ import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Unit;
+import ewshop.core.quest.Answer;
+import ewshop.core.quest.Place;
+import ewshop.core.quest.Quest;
+import ewshop.core.quest.Quests;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -27,6 +32,7 @@ class SearchTest {
 
     private final List<Thing> things = new ArrayList<>();
     private final List<Unit> units = new ArrayList<>();
+    private final List<Quest> quests = new ArrayList<>();
 
     @Test
     void aNameComesBeforeATextAndTheStartOfANameBeforeItsMiddle() {
@@ -98,7 +104,7 @@ class SearchTest {
         add(Kind.RESOURCE, "Moth");
         add(Kind.ABILITY, "Moth Hunter");
 
-        assertThat(new Search(Things.of(things), units).find("moth")).extracting(hit -> hit.ref().kind())
+        assertThat(search().find("moth")).extracting(hit -> hit.ref().kind())
                 .containsExactly(Kind.RESOURCE, Kind.TERM, Kind.ABILITY, Kind.BATTLE_SKILL);
     }
 
@@ -119,7 +125,7 @@ class SearchTest {
         Ref works = things.getFirst().ref();
         things.add(new Thing(new Ref(Kind.DISTRICT, "Works_2", "Grand Lantern Works"), true, Optional.of(works), Optional.empty(), Optional.empty(), List.of()));
 
-        assertThat(new Search(Things.of(things), units).find("grand lantern")).extracting(Search.Hit::ref)
+        assertThat(search().find("grand lantern")).extracting(Search.Hit::ref)
                 .containsExactly(new Ref(Kind.DISTRICT, works.key(), "Grand Lantern Works"));
         assertThat(namesFor("lantern works")).containsExactly("Lantern Works");
     }
@@ -168,7 +174,7 @@ class SearchTest {
         add(Kind.QUEST, "Moth", "The first step.");
         add(Kind.QUEST, "Moth", "The first step.");
 
-        assertThat(new Search(Things.of(things), units).find("moth")).extracting(hit -> hit.ref().kind() + hit.faction().map(of -> " of " + of.name()).orElse(""))
+        assertThat(search().find("moth")).extracting(hit -> hit.ref().kind() + hit.faction().map(of -> " of " + of.name()).orElse(""))
                 .containsExactlyInAnyOrder("unit of Reed Folk", "unit of Lantern Guild", "resource", "quest");
     }
 
@@ -229,12 +235,43 @@ class SearchTest {
         assertThat(namesFor("lamp")).hasSize(20);
     }
 
+    @Test
+    void aNumberIsTheSameWithAndWithoutAComma() {
+        add(Kind.TRAIT, "Well filled", "Opens at 1,800 Oil");
+
+        assertThat(namesFor("1800 oil")).containsExactly("Well filled");
+        assertThat(namesFor("1,800 oil")).containsExactly("Well filled");
+    }
+
+    @Test
+    void eachStepOfAStoryIsAHitWithTheWordsOnItsButtons() {
+        add(Kind.QUEST, "Moth", "The same chapter.");
+        add(Kind.QUEST, "Moth", "The same chapter.");
+        quest(0, 1, "Catch it", "Let it fly");
+        quest(1, 2);
+
+        assertThat(search().find("moth")).extracting(hit -> hit.place().orElseThrow().step() + " " + hit.line().orElse(""))
+                .containsExactly("1 Catch it / Let it fly", "2 The same chapter.");
+        assertThat(found("let it")).containsExactly("Moth: Catch it / Let it fly");
+        assertThat(search().find("reed quest")).hasSize(2);
+    }
+
+    /** @param thing its place in the list of things */
+    private void quest(int thing, int step, String... buttons) {
+        quests.add(Quest.builder().ref(things.get(thing).ref()).place(Optional.of(new Place(REEDS, 1, step, List.of(), false)))
+                .answers(Stream.of(buttons).map(word -> new Answer(Optional.of(word), List.of(), Optional.empty())).toList()).build());
+    }
+
+    private Search search() {
+        return new Search(Things.of(things), units, new Quests(quests, List.of(), List.of()));
+    }
+
     private List<String> namesFor(String typed) {
-        return new Search(Things.of(things), units).find(typed).stream().map(hit -> hit.ref().name()).toList();
+        return search().find(typed).stream().map(hit -> hit.ref().name()).toList();
     }
 
     private List<String> found(String typed) {
-        return new Search(Things.of(things), units).find(typed).stream().map(hit -> hit.ref().name() + ": " + hit.line().orElse("")).toList();
+        return search().find(typed).stream().map(hit -> hit.ref().name() + ": " + hit.line().orElse("")).toList();
     }
 
     private void add(Kind kind, String name, String... lines) {

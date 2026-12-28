@@ -22,6 +22,16 @@ export const search: SearchAnswer = {
         "key": "Story_Reed_1",
         "name": "Lights Out"
       },
+      "place": {
+        "faction": {
+          "kind": "majorFaction",
+          "key": "Faction_Reed",
+          "name": "Reed Folk"
+        },
+        "chapter": 1,
+        "step": 1,
+        "after": [ ]
+      },
       "line": "Somebody has to turn off the light."
     },
     {
@@ -29,7 +39,18 @@ export const search: SearchAnswer = {
         "kind": "quest",
         "key": "Story_Reed_1_Next",
         "name": "Lights Out"
-      }
+      },
+      "place": {
+        "faction": {
+          "kind": "majorFaction",
+          "key": "Faction_Reed",
+          "name": "Reed Folk"
+        },
+        "chapter": 1,
+        "step": 2,
+        "after": [ ]
+      },
+      "line": "Blow it out / Hit the drum"
     },
     {
       "ref": {
@@ -74,6 +95,14 @@ export const search: SearchAnswer = {
         "name": "Lantern Guild"
       },
       "line": "They keep the lights on."
+    },
+    {
+      "ref": {
+        "kind": "quest",
+        "key": "Quest_Dark",
+        "name": "Afraid of the Dark"
+      },
+      "line": "Light a candle / Go to bed"
     },
     {
       "ref": {

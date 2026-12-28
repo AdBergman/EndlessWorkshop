@@ -10,7 +10,11 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Unit;
+import ewshop.core.quest.Event.Choice;
+import ewshop.core.quest.Place;
+import ewshop.core.quest.Quests;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,9 +26,10 @@ import java.util.stream.Stream;
  * Something that can be found.
  *
  * @param ref   where it leads. A higher level of a District leads to that District, under its own name
+ * @param place of a quest, in the story of its faction
  * @param about its name, kind and faction, and the class of a unit, so that "lantern infantry" finds the infantry of the Lantern Guild
  */
-record Entry(Ref ref, Optional<Ref> faction, Words name, Words about, List<Line> lines) {
+record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, Words about, List<Line> lines) {
     private static final Pattern END_OF_SENTENCE = Pattern.compile("(?<=[.!?])\\s+|\\n+");
     private static final Pattern SPACES = Pattern.compile("[\\s\\u00a0]+");
     private static final Pattern NUMBER = Pattern.compile("\\d+(\\.\\d+)?");
@@ -34,19 +39,37 @@ record Entry(Ref ref, Optional<Ref> faction, Words name, Words about, List<Line>
     /** An effect or a sentence, as it is shown and as it is compared. */
     record Line(String text, Words words) {}
 
-    static List<Entry> of(List<Thing> things, List<Unit> units) {
+    static List<Entry> of(List<Thing> things, List<Unit> units, Quests quests) {
         Map<String, String> classes = units.stream().collect(toMap(unit -> unit.ref().key(), unit -> unit.unitClass().name()));
+        Map<String, Place> places = quests.quests().stream().filter(quest -> quest.place().isPresent())
+                .collect(toMap(quest -> quest.ref().key(), quest -> quest.place().orElseThrow()));
+        Map<String, String> buttons = buttons(quests);
         Map<String, Long> thingsWith = things.stream().flatMap(thing -> texts(thing).map(Entry::withoutNumbers).distinct())
                 .collect(groupingBy(Function.identity(), counting()));
-        return things.stream().map(thing -> of(thing, classes.getOrDefault(thing.ref().key(), ""),
-                texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE))).toList();
+        return things.stream().map(thing -> of(thing, Optional.ofNullable(places.get(thing.ref().key())), classes.getOrDefault(thing.ref().key(), ""),
+                Stream.concat(Stream.ofNullable(buttons.get(thing.ref().key())),
+                        texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE)))).toList();
     }
 
-    private static Entry of(Thing thing, String unitClass, Stream<String> texts) {
+    /** "Hunt Down / Ensnare", by the key of the quest or event that asks. */
+    private static Map<String, String> buttons(Quests quests) {
+        var buttons = new HashMap<String, String>();
+        quests.quests().forEach(quest -> buttons.put(quest.ref().key(), together(quest.answers().stream().flatMap(answer -> answer.word().stream()))));
+        quests.events().forEach(event -> buttons.put(event.ref().key(), together(event.answers().stream().map(Choice::word))));
+        buttons.values().removeIf(String::isEmpty);
+        return buttons;
+    }
+
+    private static String together(Stream<String> words) {
+        return words.distinct().collect(joining(" / "));
+    }
+
+    private static Entry of(Thing thing, Optional<Place> place, String unitClass, Stream<String> texts) {
         String name = thing.ref().name();
         Ref ref = thing.levelOf().map(district -> new Ref(district.kind(), district.key(), name)).orElse(thing.ref());
-        String about = String.join(" ", name, ref.kind().name().replace('_', ' '), thing.faction().map(Ref::name).orElse(""), unitClass);
-        return new Entry(ref, thing.faction(), Words.of(name), Words.of(about), texts.map(text -> new Line(text, Words.of(text))).toList());
+        String faction = thing.faction().or(() -> place.map(Place::faction)).map(Ref::name).orElse("");
+        String about = String.join(" ", name, ref.kind().name().replace('_', ' '), faction, unitClass);
+        return new Entry(ref, thing.faction(), place, Words.of(name), Words.of(about), texts.map(text -> new Line(text, Words.of(text))).toList());
     }
 
     private static String withoutNumbers(String text) {
@@ -55,13 +78,20 @@ record Entry(Ref ref, Optional<Ref> faction, Words name, Words about, List<Line>
 
     /** What it does stands before what is told about it. A heading alone, such as "When it burns:", says nothing. */
     private static Stream<String> texts(Thing thing) {
-        Stream<String> sentences = thing.text().stream().flatMap(text -> END_OF_SENTENCE.splitAsStream(plain(text)));
-        return Stream.concat(effects(thing.effects()).stream(), sentences).map(text -> SPACES.matcher(text).replaceAll(" ").strip())
+        return Stream.concat(effects(thing.effects()).stream(), thing.text().stream().flatMap(Entry::sentences))
                 .filter(text -> !text.isEmpty() && !text.endsWith(":"));
     }
 
+    static Stream<String> sentences(List<Piece> text) {
+        return END_OF_SENTENCE.splitAsStream(plain(text)).map(Entry::withSingleSpaces).filter(sentence -> !sentence.isEmpty());
+    }
+
+    private static String withSingleSpaces(String text) {
+        return SPACES.matcher(text).replaceAll(" ").strip();
+    }
+
     /** A line under "When it burns:" says little without it, so the two are one text. */
-    private static List<String> effects(List<EffectLine> lines) {
+    static List<String> effects(List<EffectLine> lines) {
         var effects = new ArrayList<String>();
         String heading = "";
         for (EffectLine line : lines) {
@@ -69,7 +99,7 @@ record Entry(Ref ref, Optional<Ref> faction, Words name, Words about, List<Line>
             if (!line.under()) {
                 heading = text;
             }
-            effects.add(line.under() ? heading + " " + text : text);
+            effects.add(withSingleSpaces(line.under() ? heading + " " + text : text));
         }
         return effects;
     }

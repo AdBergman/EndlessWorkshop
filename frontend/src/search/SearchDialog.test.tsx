@@ -45,6 +45,23 @@ const names = () => screen.queryAllByRole("option").map((row) => row.querySelect
 const chosen = () => screen.getByRole("combobox").getAttribute("aria-activedescendant");
 
 describe("the search over all sections", () => {
+  it("tells the steps of a story apart", async () => {
+    const faction = { kind: "majorFaction", key: "Faction_Reed", name: "Reed Folk" } as const;
+    const step = (key: string, after: string[], line: string): Hit => ({
+      ref: { kind: "quest", key, name: "Lights Out" },
+      place: { faction, chapter: 4, step: 2, after },
+      line,
+    });
+    openSearch();
+    await type("lights out");
+    await isAsked("lights out");
+    await answer("lights out", step("A", [], "Blow / Drum"), step("B", ["Trust", "Hope"], "Sit / Run"));
+
+    const [first, second] = screen.getAllByRole("option");
+    expect(first).toHaveTextContent("Lights OutReed FolkChapter 4, step 2Blow / DrumQuest");
+    expect(second).toHaveTextContent("Lights OutReed FolkChapter 4, step 2 after Trust or HopeSit / RunQuest");
+  });
+
   it("shows what was found with its kind, its faction and the words that match", async () => {
     openSearch();
     await type("light");

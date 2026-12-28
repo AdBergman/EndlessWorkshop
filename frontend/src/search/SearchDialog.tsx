@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { FactionDot } from "@/game/FactionDot";
 import { SiteUpdated } from "@/game/load";
+import type { QuestPlace } from "@/game/questTypes";
 import type { Hit, Kind } from "@/game/types";
 import { ask, fewestLetters, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
@@ -113,17 +114,19 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
 function Row({ id, hit, chosen, onOpen }: { id: string; hit: Hit; chosen: boolean; onOpen: () => void }) {
   const address = addressOf(hit.ref);
+  const faction = hit.faction ?? hit.place?.faction;
   const option = { id, role: "option", "aria-selected": chosen, className: styles.row };
   const content = (
     <>
       <span className={styles.name}>
         <strong>{hit.ref.name}</strong>
-        {hit.faction && (
+        {faction && (
           <small>
-            <FactionDot faction={hit.faction} />
-            {hit.faction.name}
+            <FactionDot faction={faction} />
+            {faction.name}
           </small>
         )}
+        {hit.place && <small>{nameOfPlace(hit.place)}</small>}
       </span>
       {hit.line && <small className={styles.line}>{hit.line}</small>}
       <span className={styles.kind}>
@@ -169,6 +172,11 @@ function Failed({ error }: { error: unknown }) {
       The site was updated. <button onClick={() => window.location.reload()}>Reload</button>
     </>
   );
+}
+
+/** Two roads of a story can have the same step. */
+function nameOfPlace({ chapter, step, after }: QuestPlace): string {
+  return `Chapter ${chapter}, step ${step}${after.length > 0 ? ` after ${after.join(" or ")}` : ""}`;
 }
 
 /** "majorFaction" is a Major faction. */
