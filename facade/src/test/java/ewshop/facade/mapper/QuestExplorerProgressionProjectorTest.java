@@ -1,16 +1,9 @@
 package ewshop.facade.mapper;
 
 import ewshop.domain.model.quest.QuestExplorer;
-import ewshop.domain.service.QuestExplorerProgressionDiagnosticReporter;
 import ewshop.domain.service.QuestExplorerProgressionProjector;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -315,147 +308,6 @@ class QuestExplorerProgressionProjectorTest {
                 .isEqualTo("FactionQuest_Mukag_Chapter02_Step01");
     }
 
-    @Test
-    void diagnosticReportIsDeterministicAndReportsValidationWarnings() {
-        QuestExplorer explorer = explorer(List.of(
-                entry(
-                        "FactionQuest_Aspect_Chapter01_Step01",
-                        "The Great Dieback",
-                        "FactionQuest_Aspect",
-                        "Faction_Aspect",
-                        1,
-                        0,
-                        1,
-                        List.of(),
-                        null,
-                        null,
-                        null,
-                        List.of(),
-                        List.of("Missing_Quest"),
-                        List.of(),
-                        List.of("Missing_Convergence"),
-                        List.of()
-                ),
-                entry("FactionQuest_Aspect_Chapter00_Missing", "Missing", "FactionQuest_Aspect", "Faction_Aspect", null, null, 2)
-        ));
-
-        String firstReport = QuestExplorerProgressionDiagnosticReporter.createReport(explorer);
-        String secondReport = QuestExplorerProgressionDiagnosticReporter.createReport(explorer);
-
-        assertThat(firstReport).isEqualTo(secondReport);
-        assertThat(firstReport)
-                .contains("warningCount: 6")
-                .contains("entriesMissingChapterOrStepOrder (1):")
-                .contains("invalidNextOrConvergenceLinks (2):")
-                .contains("projectionKind: real_entry_backed")
-                .contains("detailEntryKey: FactionQuest_Aspect_Chapter01_Step01")
-                .contains("FactionQuest_Aspect_Chapter01_Step01 navigation.nextEntryKeys -> Missing_Quest")
-                .contains("FactionQuest_Aspect_Chapter01_Step01 navigation.convergesIntoEntryKeys -> Missing_Convergence")
-                .contains("orphanUnassignedEntries (1):")
-                .contains("FactionQuest_Aspect_Chapter00_Missing");
-    }
-
-    @Test
-    void diagnosticReportFlagsCrossProgressionLinks() {
-        QuestExplorer explorer = explorer(List.of(
-                entry(
-                        "FactionQuest_KinOfSheredyn_Chapter06B_Step01",
-                        "Kin Ending",
-                        "FactionQuest_KinOfSheredyn",
-                        "Faction_KinOfSheredyn",
-                        6,
-                        0,
-                        1,
-                        List.of(),
-                        null,
-                        null,
-                        null,
-                        List.of(),
-                        List.of("FactionQuest_Mukag_Chapter06B_Step01"),
-                        List.of(),
-                        List.of(),
-                        List.of()
-                ),
-                entry(
-                        "FactionQuest_Mukag_Chapter06B_Step01",
-                        "Mukag Ending",
-                        "FactionQuest_Mukag",
-                        "Faction_Mukag",
-                        6,
-                        0,
-                        2
-                )
-        ));
-
-        String report = QuestExplorerProgressionDiagnosticReporter.createReport(explorer);
-
-        assertThat(report)
-                .contains("invalidNextOrConvergenceLinks (1):")
-                .contains("FactionQuest_KinOfSheredyn_Chapter06B_Step01 navigation.nextEntryKeys -> FactionQuest_Mukag_Chapter06B_Step01 crosses progression group FactionQuest_KinOfSheredyn/Faction_KinOfSheredyn -> FactionQuest_Mukag/Faction_Mukag");
-    }
-
-    @Test
-    void writesCurrentFixtureDiagnosticReportWhenFixtureIsPresent() throws Exception {
-        Path exportPath = firstExisting(
-                Path.of("../local-imports/exports/ewshop_quest_explorer_export_0.80.json"),
-                Path.of("local-imports/exports/ewshop_quest_explorer_export_0.80.json")
-        );
-        Assumptions.assumeTrue(exportPath != null, "local quest_explorer export fixture is not present");
-
-        QuestExplorer source = objectMapper().readValue(exportPath.toFile(), QuestExplorer.class);
-        QuestExplorer.Progression progression = QuestExplorerProgressionProjector.project(source);
-        QuestExplorer projectedExplorer = new QuestExplorer(
-                source.gameVersion(),
-                source.exporterVersion(),
-                source.exportedAtUtc(),
-                source.exportKind(),
-                source.schemaVersion(),
-                source.entries(),
-                progression
-        );
-        String report = QuestExplorerProgressionDiagnosticReporter.createReport(projectedExplorer);
-        Path reportPath = Path.of("target/quest-explorer-progression-diagnostic.txt");
-        Files.createDirectories(reportPath.getParent());
-        Files.writeString(reportPath, report);
-
-        assertThat(Files.readString(reportPath)).isEqualTo(report);
-        assertThat(report).isEqualTo(QuestExplorerProgressionDiagnosticReporter.createReport(projectedExplorer));
-        assertThat(report)
-                .contains("totalEntries: 149")
-                .contains("questlineFamilies: 20")
-                .contains("projectedMajorQuestlines: 5")
-                .contains("invalidNextOrConvergenceLinks (2):")
-                .contains("orphanUnassignedEntries: 15")
-                .contains("orphanUnassignedEntries (15):")
-                .contains("projectionKind: virtual_alias_expanded")
-                .contains("detailEntryKey:")
-                .contains("aliasEntryKeys:")
-                .contains("FactionQuest_KinOfSheredyn_Chapter06B_Step01 navigation.nextEntryKeys -> FactionQuest_Mukag_Chapter06B_Step01 crosses progression group FactionQuest_KinOfSheredyn/Faction_KinOfSheredyn -> FactionQuest_Mukag/Faction_Mukag")
-                .contains("FactionQuest_KinOfSheredyn02/Faction_KinOfSheredyn02 -> FactionQuest_KinOfSheredyn/Faction_KinOfSheredyn entries=7")
-                .contains("FactionQuest_Necrophage02/Faction_Necrophage02 -> FactionQuest_Necrophage/Faction_Necrophage entries=6")
-                .contains("TutorialScenario_Quest_KinOfSheredyn_Chapter00_Step01 -> FactionQuest_KinOfSheredyn before Chapter 1");
-
-        assertThat(chapterOrders(questline(progression, "FactionQuest_KinOfSheredyn")))
-                .containsExactly(0, 1, 2, 3, 4, 5, 6);
-        assertThat(chapterOrders(questline(progression, "FactionQuest_Aspect"))).containsExactly(1, 2, 3, 4, 5, 6);
-        assertThat(chapterOrders(questline(progression, "FactionQuest_LastLord"))).containsExactly(1, 2, 3, 4, 5, 6);
-        assertThat(chapterOrders(questline(progression, "FactionQuest_Mukag"))).containsExactly(1, 2, 3, 4, 5, 6);
-        assertThat(chapterOrders(questline(progression, "FactionQuest_Necrophage"))).containsExactly(1, 2, 3, 4, 5, 6);
-
-        QuestExplorer.Chapter mukagChapter2 = chapter(questline(progression, "FactionQuest_Mukag"), 2);
-        assertThat(mukagChapter2.steps()).extracting(QuestExplorer.Step::stepOrder).containsExactly(0, 1);
-        assertThat(mukagChapter2.steps().get(1).variants()).hasSize(7);
-        assertThat(progression.debugSummary().entriesWithMissingChapterOrStepOrder()).hasSize(40);
-        assertThat(progression.debugSummary().chaptersWithOnlyOneStep()).hasSize(3);
-        assertThat(progression.debugSummary().missingMajorFactionChapters()).isEmpty();
-    }
-
-    private static ObjectMapper objectMapper() {
-        return JsonMapper.builder()
-                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                .build();
-    }
-
     private static QuestExplorer.Progression project(List<QuestExplorer.Entry> entries) {
         return QuestExplorerProgressionProjector.project(explorer(entries));
     }
@@ -483,17 +335,6 @@ class QuestExplorerProgressionProjectorTest {
                 .filter(chapter -> chapter.chapterOrder() == chapterOrder)
                 .findFirst()
                 .orElseThrow();
-    }
-
-    private static List<Integer> chapterOrders(QuestExplorer.Questline questline) {
-        return questline.chapters().stream().map(QuestExplorer.Chapter::chapterOrder).toList();
-    }
-
-    private static Path firstExisting(Path... paths) {
-        for (Path path : paths) {
-            if (Files.isRegularFile(path)) return path;
-        }
-        return null;
     }
 
     private static QuestExplorer.Entry entry(

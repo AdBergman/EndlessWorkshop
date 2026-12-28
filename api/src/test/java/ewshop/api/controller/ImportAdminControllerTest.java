@@ -17,8 +17,6 @@ import ewshop.facade.dto.importing.codex.CodexImportBatchDto;
 import ewshop.facade.dto.importing.districts.DistrictImportBatchDto;
 import ewshop.facade.dto.importing.improvements.ImprovementImportBatchDto;
 import ewshop.facade.dto.importing.quests.QuestExplorerImportBatchDto;
-import ewshop.facade.dto.importing.tech.TechImportBatchDto;
-import ewshop.facade.dto.importing.tech.TechImportTechDto;
 import ewshop.facade.dto.importing.units.UnitImportBatchDto;
 import ewshop.facade.dto.importing.units.UnitImportUnitDto;
 import org.junit.jupiter.api.BeforeEach;
@@ -153,39 +151,6 @@ class ImportAdminControllerTest {
     }
 
     @Test
-    void smokeTestTechs_returnsOk_andCallsFacade_whenPayloadHasTechs() throws Exception {
-        TechImportBatchDto payload = new TechImportBatchDto(
-                "Endless Legend 2",
-                "0.80",
-                "0.1.0",
-                "now",
-                "tech",
-                List.of(new TechImportTechDto(
-                        "Tech_A",
-                        "A",
-                        null,
-                        false,
-                        1,
-                        "Discovery",
-                        List.of(),
-                        List.of(),
-                        List.of(),
-                        List.of()
-                ))
-        );
-
-        mockMvc.perform(post("/api/admin/import/techs/smoke")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(payload)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.kind").value("tech"))
-                .andExpect(jsonPath("$.received").value(1));
-
-        assertEquals(payload, techFacade.lastSmokeDto);
-        assertNull(techFacade.lastImportDto);
-    }
-
-    @Test
     void importTechs_ignoresUnknownExporterFields() throws Exception {
         String payload = """
                 {
@@ -304,46 +269,6 @@ class ImportAdminControllerTest {
         assertNotNull(improvementFacade.lastDto);
         assertEquals("Improvement_A", improvementFacade.lastDto.improvements().getFirst().constructibleKey());
         assertEquals("+15 Approval", improvementFacade.lastDto.improvements().getFirst().descriptionLines().getFirst());
-    }
-
-    @Test
-    void smokeTestUnits_returnsOk_andCallsFacade_whenPayloadHasUnits() throws Exception {
-        UnitImportBatchDto payload = new UnitImportBatchDto(
-                "Endless Legend 2",
-                "0.80",
-                "0.1.0",
-                "now",
-                "units",
-                List.of(new UnitImportUnitDto(
-                        "Unit_A",
-                        "A",
-                        "Kin",
-                        true,
-                        false,
-                        false,
-                        "Land",
-                        null,
-                        List.of(),
-                        0,
-                        "UnitClass_Ranged",
-                        null,
-                        List.of(),
-                        List.of(),
-                        List.of(),
-                        List.of(),
-                        List.of()
-                ))
-        );
-
-        mockMvc.perform(post("/api/admin/import/units/smoke")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(payload)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.kind").value("units"))
-                .andExpect(jsonPath("$.received").value(1));
-
-        assertEquals(payload, unitFacade.lastSmokeDto);
-        assertNull(unitFacade.lastImportDto);
     }
 
     @Test

@@ -1,7 +1,6 @@
 package ewshop.api.controller;
 
 import ewshop.facade.dto.importing.ImportSummaryDto;
-import ewshop.facade.dto.importing.ImportPreviewSummaryDto;
 import ewshop.facade.dto.response.importing.AdminLatestImportDto;
 import ewshop.facade.dto.importing.codex.CodexImportBatchDto;
 import ewshop.facade.dto.importing.districts.DistrictImportBatchDto;
@@ -90,11 +89,6 @@ public class ImportAdminController {
         return importWithHistory(filename, metadata(dto), () -> techImportAdminFacade.importTechs(dto));
     }
 
-    @PostMapping(value = "/techs/smoke", consumes = "application/json", produces = "application/json")
-    public ImportPreviewSummaryDto smokeTestTechs(@RequestBody TechImportBatchDto dto) {
-        return techImportAdminFacade.smokeTestTechs(dto);
-    }
-
     @PostMapping(value = "/districts", consumes = "application/json", produces = "application/json")
     public ImportSummaryDto importDistricts(
             @RequestHeader(value = "X-Import-Filename", required = false) String filename,
@@ -117,11 +111,6 @@ public class ImportAdminController {
             @RequestBody UnitImportBatchDto dto
     ) {
         return importWithHistory(filename, metadata(dto), () -> unitImportAdminFacade.importUnits(dto));
-    }
-
-    @PostMapping(value = "/units/smoke", consumes = "application/json", produces = "application/json")
-    public ImportPreviewSummaryDto smokeTestUnits(@RequestBody UnitImportBatchDto dto) {
-        return unitImportAdminFacade.smokeTestUnits(dto);
     }
 
     @PostMapping(value = "/factions", consumes = "application/json", produces = "application/json")
