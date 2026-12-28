@@ -101,6 +101,32 @@ describe("Copy link", () => {
     expect(await lastCopied()).toMatch(/uuid-1$/);
   });
 
+  it("saves once however often it is pressed, and says so when the plan is another one by then", async () => {
+    const other = { ...mine, id: 2, name: "Other" };
+    keep("plans", [mine, other]);
+    let arrive = () => {};
+    answerToSave = async () => {
+      await new Promise<void>((resolve) => (arrive = resolve));
+      return Response.json({ uuid: `uuid-${saved.length}` });
+    };
+    await openAt(myPlan);
+    await click("Copy link");
+    await click("Copy link");
+    expect(said()).toContain("Making the link");
+    await click("Remove Twin Mirror");
+    await act(async () => arrive());
+    expect(said()).toContain("Link copied. It opens the plan as it was before you changed it: copy it again for the new one.");
+    expect(saved).toHaveLength(1);
+
+    await click("Undo");
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Plan" }), "Other"));
+    await click("Copy link");
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Plan" }), "Mine"));
+    await act(async () => arrive());
+    expect(said()).toContain("Link copied. It opens “Other”, not the plan you see now.");
+    expect(saved).toHaveLength(2);
+  });
+
   it("says when it failed, and tries again", async () => {
     answerToSave = async () => Promise.reject(new TypeError("Failed to fetch"));
     await openAt(myPlan);
