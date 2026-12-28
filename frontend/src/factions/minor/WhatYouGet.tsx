@@ -1,9 +1,11 @@
 import { Fragment } from "react";
 import type { FactionsAnswer, HeroRow, MinorFactionAnswer, UnitRow } from "@/game/factionTypes";
+import { forWhom } from "@/game/forWhom";
 import { EffectLines, RightLine } from "@/game/GameText";
 import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
+import type { Ref } from "@/game/types";
 import { Opened } from "../Buildings";
 import { Rows, type Row } from "../Rows";
 import { AllEffects } from "../Traits";
@@ -100,7 +102,7 @@ export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll }
     },
     {
       title: heroes.length > 1 ? "Its Heroes" : "Its Hero",
-      content: heroes.length > 0 ? heroes.map((hero) => <HeroLine key={hero.ref.key} hero={hero} />) : "None",
+      content: heroes.length > 0 ? heroes.map((hero) => <HeroLine key={hero.ref.key} hero={hero} factions={major.map(({ ref }) => ref)} />) : "None",
     },
   ];
   return (
@@ -131,7 +133,7 @@ function UnitLine({ units }: { units: UnitRow[] }) {
   );
 }
 
-function HeroLine({ hero: { ref, heroClass, unitClass, sources } }: { hero: HeroRow }) {
+function HeroLine({ hero: { ref, heroClass, unitClass, sources }, factions }: { hero: HeroRow; factions: Ref[] }) {
   // Everybody can meet the others.
   const only = sources.every(({ onlyFor }) => onlyFor.length > 0) ? sources.at(0)?.onlyFor : undefined;
   return (
@@ -141,7 +143,8 @@ function HeroLine({ hero: { ref, heroClass, unitClass, sources } }: { hero: Hero
         {heroClass}, {unitClass.name}
         {only && (
           <>
-            {" · "}only for {theFactions(only)}, <Ways sources={sources} />
+            {" · "}
+            {forWhom(only, factions)}, <Ways sources={sources} />
           </>
         )}
       </span>

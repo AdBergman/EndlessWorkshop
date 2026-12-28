@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { MajorFactionAnswer, UnitRow } from "@/game/factionTypes";
 import { ThingLink } from "@/game/ThingLink";
+import { phone, useMedia } from "@/parts/useMedia";
 import { When } from "./When";
 import styles from "./Units.module.css";
 
@@ -55,6 +56,7 @@ interface FormsProps {
 }
 
 function Forms({ forms, step, before, faction }: FormsProps) {
+  const onPhone = useMedia(phone);
   if (forms.length === 0) return null;
   return (
     <ul aria-label={column(step)}>
@@ -71,7 +73,8 @@ function Forms({ forms, step, before, faction }: FormsProps) {
               ) : (
                 <>
                   {unit.health}
-                  <span className={styles.health}> Health</span>
+                  {/* On a phone the line above says it once. For a screen reader it stays. */}
+                  <span className={onPhone ? "heard" : undefined}> Health</span>
                 </>
               )}
               {" · "}
