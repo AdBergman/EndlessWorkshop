@@ -121,8 +121,7 @@ function endOfBattle(causes: Cause[], ends: StatusEnd[]): string | undefined {
     ...new Set(causes.filter((cause) => cause.lasts === lasts).map(({ by }) => by.name)),
   ]);
   if (forRound.length === 0 && forBattle.length === 0) return undefined;
-  const isLatest = ends.length > 0 && causes.every(({ lasts }) => lasts);
-  const earlier = ends.some(endsWithAHit) ? ", or earlier with a hit that uses it" : isLatest ? " at the latest" : "";
+  const earlier = ends.some(endsWithAHit) ? ", or earlier with a hit that uses it" : "";
   if (forBattle.length === 0) return `It ends with the Battle Round${earlier}.`;
   if (forRound.length === 0) return earlier ? `It ends with the Battle${earlier}.` : "It stays until the Battle ends or something takes it away.";
   if (forBattle.length <= Math.min(3, forRound.length)) return `It ends with the Battle Round (${anyOf(forBattle)}: with the Battle)${earlier}.`;

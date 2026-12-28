@@ -21,8 +21,8 @@ describe("how a status in battle ends", () => {
     ["It ends at the end of the enemy's next Battle Round.", [afterTheEnemy], []],
     ["It ends with the Battle Round, or earlier with a hit that uses it.", [withAHit], [by("Flash", "round")]],
     // The game's own lines say what ends it: nobody has to read a rule here.
-    ["It ends with the Battle Round at the latest.", [withAStep], [by("Flash", "round")]],
-    ["It ends with the Battle Round.", [withAStep], [by("Flash", "round"), by("Quest")]],
+    ["It ends with the Battle Round.", [withAStep], [by("Flash", "round")]],
+    ["It stays until the Battle ends or something takes it away.", [withAStep], [by("Flash", "battle")]],
     ["", [withAStep], []],
     ["How long it stays: Not known.", [], []],
   ])("says: %s", (sentence, rules, causes) => {

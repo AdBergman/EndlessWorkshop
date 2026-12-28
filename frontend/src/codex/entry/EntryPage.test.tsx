@@ -94,7 +94,7 @@ describe("an entry of the Codex", () => {
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Dazzled");
     expect(screen.getByText("Negative status · on a Unit, in battle")).toBeInTheDocument();
     expect(screen.getByText(/It ends with the Battle Round/)).toHaveTextContent(
-      "It ends with the Battle Round at the latest. Shaded makes immune.",
+      "It ends with the Battle Round. Shaded makes immune.",
     );
     await waitFor(() => expect(document.title).toBe("Dazzled · Status | Endless Legend 2"));
     expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashon the target and enemy Units beside the attacker, for the Battle RoundUnitsSpark");
