@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import ewshop.core.Ability;
 import ewshop.core.Cost;
 import ewshop.core.EffectLine;
+import ewshop.core.Item;
 import ewshop.core.Piece;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
@@ -47,7 +48,8 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Piece.class, OnlyWhenTrue.class)
                 .addMixIn(EffectLine.class, OnlyWhenTrue.class)
                 .addMixIn(Ability.class, OnlyWhenTrue.class)
-                .addMixIn(Cost.class, OnlyWhenTrue.class);
+                .addMixIn(Cost.class, OnlyWhenTrue.class)
+                .addMixIn(Item.class, OnlyWhenTrue.class);
     }
 
     /** For what is seldom true. Texts are most of an answer, and few pieces are bold. */
@@ -57,5 +59,6 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean under();
         @JsonInclude(Include.NON_DEFAULT) boolean ofClass();
         @JsonInclude(Include.NON_DEFAULT) boolean notConfirmed();
+        @JsonInclude(Include.NON_DEFAULT) boolean onePerEmpire();
     }
 }

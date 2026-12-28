@@ -191,10 +191,16 @@ export interface Source {
     | "event"
     | "evolution"
     | "gauge"
+    /** A hero comes with it. */
+    | "heroGear"
+    /** A hero who has learned the skill can make or find it. */
+    | "heroSkill"
     | "improvement"
     | "market"
     | "minorFaction"
     | "population"
+    /** It comes with the profile of the player, from outside the game. */
+    | "profile"
     | "quest"
     | "startingArmy"
     | "technology"

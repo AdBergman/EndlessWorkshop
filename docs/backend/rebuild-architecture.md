@@ -48,9 +48,10 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 
 **A page asks for what it shows.** Nothing is loaded for the whole site at the start.
 
-- **One complete list per tab** for units, heroes, technologies, cities and treaties, up to about 35 KB compressed. The
-  list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or a skill tree
-  that many rows share is sent once.
+- **One complete list per tab** for units, heroes, equipment, technologies, cities and treaties, up to about 35 KB
+  compressed. The list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or
+  a skill tree that many rows share is sent once. `/api/game/heroes` serves two tabs, Heroes and Skills;
+  `/api/game/equipment` is separate, because the two together are too large.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
@@ -60,6 +61,9 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 without a page of its own is a plain name.
 
 **Text arrives ready to print:** a list of pieces with text, icon, link and weight. No game markup reaches the browser.
+
+**Where the game's tooltip is wrong,** the line keeps the game's words in `text` and has the right amount in `really`. A line
+with a hole says the amount that stood there.
 
 **One field, one meaning:**
 

@@ -1,4 +1,4 @@
--- Heroes, their skills and their equipment. The names stand here and not in things.sql, whose table does not exist yet when this file is read.
+-- Heroes and their skills, with the names of their equipment. The names stand here and not in things.sql, whose table does not exist yet when this file is read.
 CREATE TEMP TABLE hero_thing (path TEXT, kind TEXT, title TEXT, description TEXT, lore TEXT, mapper TEXT);
 INSERT INTO hero_thing VALUES
     ('HeroDefinition_Lantern/Hero_Ember.json',            'hero',            'Ember',           NULL, 'Never sleeps.', NULL),
@@ -21,13 +21,20 @@ INSERT INTO hero_thing VALUES
     ('Heroskill_Definition/Skill_Lost.json',              'heroSkill',       'Lost Art',        NULL, NULL, NULL),
     ('UnitAbility/Ability_Swing.json',                    'ability',         'Lantern Swing',   NULL, NULL, 'UIMapper/Ability_Swing.json'),
     ('UnitAbility/Ability_Wide_Swing.json',               'ability',         'Wide Swing',      NULL, NULL, NULL),
-    ('UnitAbility/Ability_Glare.json',                    'ability',         'Blinding Glare',  NULL, NULL, 'UIMapper/Ability_Glare.json');
+    ('UnitAbility/Ability_Glare.json',                    'ability',         'Blinding Glare',  NULL, NULL, 'UIMapper/Ability_Glare.json'),
+    ('EquipmentDefinition/Equipment_Rod.json',            'equipment',       'Fishing Rod',     'Catches moths, too.', NULL, NULL),
+    ('EquipmentDefinition/Equipment_Firefly.json',        'equipment',       'Firefly',         NULL, NULL, NULL),
+    ('CollectibleDefinition/Crate_On_Sand.json',          'other',           'Crate',           NULL, NULL, NULL),
+    ('CollectibleDefinition/Crate_On_Grass.json',         'other',           'Crate',           NULL, NULL, NULL),
+    ('CollectibleDefinition/Chest_Of_A_Quest.json',       'other',           'Buried Chest',    NULL, NULL, NULL),
+    ('DungeonTypeDefinition/Cellar.json',                 'other',           'Old Cellar',      NULL, NULL, NULL),
+    ('LesserFactionDefinition/Rats.json',                 'other',           'Rats',            NULL, NULL, NULL);
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' title', title FROM hero_thing;
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' description', description FROM hero_thing WHERE description IS NOT NULL;
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' lore', lore FROM hero_thing WHERE lore IS NOT NULL;
 INSERT INTO derived_fields (path, field, value)
     SELECT path, 'recordKind', json_object('kind', kind) FROM hero_thing
-    UNION ALL SELECT path, 'visibility', '{"visibility": "public"}' FROM hero_thing
+    UNION ALL SELECT path, 'visibility', iif(title = 'Rats', '{"visibility": "internal"}', '{"visibility": "public"}') FROM hero_thing
     UNION ALL SELECT path, 'displayText', json_object('title', '%' || path || ' title', 'description', '%' || path || ' description',
         'lore', '%' || path || ' lore', 'mapper', mapper) FROM hero_thing;
 

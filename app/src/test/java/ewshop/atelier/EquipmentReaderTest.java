@@ -1,0 +1,98 @@
+package ewshop.atelier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ewshop.core.GameData;
+import ewshop.core.Item;
+import ewshop.testing.TestGameFile;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/** What happens with items and loot that cannot be read. */
+class EquipmentReaderTest {
+    private final Path file = TestGameFile.create();
+
+    @ParameterizedTest(name = "{0} {2}")
+    @CsvSource({
+            "equipmentClass, EquipmentType_Pet, EquipmentType_Chitin, know the word EquipmentType_Chitin",
+            "equipmentClass, Rarity_Common, Rarity_Mythical, know the word HeroEquipmentRarity_Mythical",
+            "uniqueness, onePerEmpire, onePerWorld, know the word onePerWorld",
+            "sources, profile, present, know the word present"})
+    void anItemWithAWordThatWeDoNotKnowIsLeftOut(String field, String old, String changed, String reported) {
+        change("Equipment_Firefly", field, old, changed);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Equipment_Firefly", reported);
+        assertThat(itemsOf(game)).containsExactly("Fishing Rod", "Silver Snuffer");
+    }
+
+    @Test
+    void anItemThatDoesNotSayHowToGetItIsLeftOut() {
+        change("Equipment_Rod", "sources", "from", "ways");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Equipment_Rod", "sources");
+        assertThat(itemsOf(game)).containsExactly("Firefly", "Silver Snuffer");
+    }
+
+    /** The first is not an addition any more. The second is a number that a hero does not have. The third is half a point. */
+    @ParameterizedTest(name = "{1}")
+    @CsvSource(delimiter = '|', value = {
+            "Strength\", \"ToTargetOperation\": 0 | Strength\", \"ToTargetOperation\": 2 | how much",
+            "\"Strength\"                         | \"Appetite\"                         | how much",
+            "2000}]}]}]}                          | 2500}]}]}]}                          | Rounding necessary"})
+    void anItemWhoseBonusIsNotAPlainNumberIsLeftOut(String old, String changed, String reported) {
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, ?, ?)", old, changed);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Equipment_Snuffer", reported);
+        assertThat(itemsOf(game)).containsExactly("Firefly", "Fishing Rod");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"Cellar_1, fortress, '2}', '3}', not one place", "Chest_Of_A_Quest, curiosity, comes, arrives, comes"})
+    void aPlaceWithLootThatCannotBeReadIsLeftOutAndTheItemsKeepTheOthers(String key, String field, String old, String changed, String reported) {
+        change(key, field, old, changed);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Loot_", reported);
+        assertThat(game.equipment().loot()).hasSize(3);
+        assertThat(game.equipment().items()).filteredOn(item -> !item.loot().isEmpty()).hasSize(2)
+                .allSatisfy(item -> assertThat(item.loot()).allMatch(place -> place < 3));
+    }
+
+    @Test
+    void anItemWithoutAValueCanPerhapsBeSold() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = '{\"worth\": 50}' WHERE key = 'Equipment_Snuffer' AND field = 'marketValue'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Equipment_Snuffer", "marketValue");
+        assertThat(game.equipment().items().getLast().sale()).contains(new Item.Sale(null));
+    }
+
+    /** These are links in the records themselves, not fields that Atelier wrote. */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"HeroEquipment_Descriptor, bonus of an item", "UnitAbility, ability of an item"})
+    void aRenamedPartOfAllItemsIsReported(String category, String reported) {
+        String sql = "UPDATE edges SET to_path = 'Renamed/One.json' WHERE to_category = ? AND from_category = 'EquipmentDefinition'";
+        TestGameFile.change(file, sql, category);
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains(reported);
+    }
+
+    private void change(String key, String field, String old, String changed) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE key = ? AND field = ?", old, changed, key, field);
+    }
+
+    private static List<String> itemsOf(GameData game) {
+        return game.equipment().items().stream().map(item -> item.ref().name()).toList();
+    }
+}

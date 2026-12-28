@@ -1,0 +1,48 @@
+/** The answer for the tab Equipment. The rules at the top of types.ts hold here too. */
+import type { Ability, Ref, Source, Text } from "./types";
+
+/** GET /api/game/equipment: everything this tab shows. */
+export interface EquipmentAnswer {
+  items: Item[];
+  /** Every ability of these items, once. An item names them by Ref. */
+  abilities: Ability[];
+  /** Every place where some of them can be found, once. item.loot has their numbers here, from 0. */
+  loot: LootPlace[];
+}
+
+/** Something that a hero wears, carries or uses up. */
+export interface Item {
+  ref: Ref;
+  type: "accessory" | "armor" | "bow" | "consumable" | "exotic" | "oneHanded" | "pet" | "twoHanded";
+  rarity: "common" | "uncommon" | "rare" | "legendary";
+  /** What it adds to the numbers of the hero, by their names in HeroNumbers. Empty: nothing. */
+  bonus: Partial<Record<ItemBonus, number>>;
+  /** Of a weapon, in tiles. */
+  range?: number;
+  abilities: Ref[];
+  /**
+   * Absent: it cannot be sold. dust is what a player gets for it, before the bonuses of the empire. No item can be bought: never call this
+   * a price.
+   */
+  sale?: { dust: number | null };
+  /** An empire can have it only once. */
+  onePerEmpire?: true;
+  /** Where it can be found, as numbers of places in the answer. In most places the game draws one of several items. */
+  loot: number[];
+  /** Every other way to get it. */
+  sources: Source[];
+  text?: Text;
+}
+
+export type ItemBonus = "defense" | "movement" | "might" | "determination" | "intuition" | "resilience";
+
+export interface LootPlace {
+  /** questCuriosity: only a quest or a story event puts this Curiosity on the map. */
+  where: "battle" | "curiosity" | "fortress" | "questCuriosity";
+  /** Of a Fortress: 1 to 3. */
+  dangerLevel?: number;
+  /** After a battle: the factions whose armies leave it. */
+  against: Ref[];
+  /** What has no page: the Curiosities, the Fortresses, or armies of no faction, such as "Bandits". */
+  names: string[];
+}

@@ -25,10 +25,16 @@ public record Source(Way way, Optional<Ref> from, Optional<String> name, Optiona
         EVENT,
         EVOLUTION,
         GAUGE,
+        /** A hero comes with it. */
+        HERO_GEAR,
+        /** A hero who has learned the skill can make or find it. */
+        HERO_SKILL,
         IMPROVEMENT,
         MARKET,
         MINOR_FACTION,
         POPULATION,
+        /** It comes with the profile of the player, from outside the game. */
+        PROFILE,
         QUEST,
         /** A faction begins the game with it. */
         STARTING_ARMY,

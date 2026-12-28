@@ -8,6 +8,7 @@ import ewshop.core.Source.Opens;
 import ewshop.core.Source.Way;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -22,13 +23,35 @@ final class SourceReader {
                            WHERE field = 'sources' AND (place LIKE '$.from[%].key' OR place LIKE '$.hidden[%].key'))
             """;
 
+    /** The skill that gives an ability to a hero. Players see the skill. Where several give the same ability, the way names the ability. */
+    private static final String SKILLS = """
+            SELECT gives.to_path AS ability, min(gives.path) AS skill
+            FROM derived_links gives
+            JOIN derived_fields kind ON kind.path = gives.path AND kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'heroSkill'
+            WHERE gives.field = 'gives' GROUP BY gives.to_path HAVING count(DISTINCT gives.path) = 1
+            """;
+
     private record Name(String path, String title) {}
+
+    private record Skill(String ability, String skill) {}
 
     /** @param hidden ways that the game gives without saying so */
     private record Sources(@Nullable Integer era, List<Route> from, List<Route> hidden) {}
 
     private record Route(String kind, @Nullable Integer era, @Nullable String opens, @Nullable Integer step, @Nullable String when,
-                         @Nullable Object drawn, @Nullable List<String> factions) {}
+                         @Nullable Object drawn, @Nullable List<String> factions, @Nullable List<Found> foundIn) {
+        boolean isLoot() {
+            return kind.equals("lootTable");
+        }
+    }
+
+    private record Found(String place) {}
+
+    /**
+     * @param where  what kind of place gives it, in the words of the export
+     * @param givers the paths of the factions whose armies leave it, or of the Fortresses
+     */
+    record LootTable(String path, List<String> where, List<String> givers) {}
 
     /** @param era the first Era; empty from the start, and for what does not come with an Era */
     record Availability(boolean fromTheStart, Optional<Integer> era, List<Source> ways) {}
@@ -38,6 +61,7 @@ final class SourceReader {
     private final Map<String, Sources> sources;
     private final Map<String, Map<String, String>> links;
     private final Map<String, String> names;
+    private final Map<String, String> skills;
 
     SourceReader(Export export, Catalogue catalogue, RichText texts, Factions factions) {
         this.catalogue = catalogue;
@@ -47,6 +71,7 @@ final class SourceReader {
         names = export.sql(NAMES).query(Name.class).stream()
                 .flatMap(name -> texts.plain(name.title).map(words -> new Name(name.path, words)).stream())
                 .collect(toMap(Name::path, Name::title));
+        skills = export.sql(SKILLS).query(Skill.class).stream().collect(toMap(Skill::ability, Skill::skill));
     }
 
     Availability of(String path) {
@@ -56,9 +81,27 @@ final class SourceReader {
     }
 
     private List<Source> ways(String path, List<Route> routes, String list) {
-        return IntStream.range(0, routes.size()).filter(index -> isForAFactionOfTheGame(routes.get(index)))
+        return IntStream.range(0, routes.size()).filter(index -> isForAFactionOfTheGame(routes.get(index)) && !routes.get(index).isLoot())
                 .mapToObj(index -> source(routes.get(index), list + "[" + index + "]", links.getOrDefault(path, Map.of())))
-                .distinct().toList();
+                .filter(SourceReader::saysSomething).distinct().toList();
+    }
+
+    /** The export names two heroes for what they wear and says that no player sees them. */
+    private static boolean saysSomething(Source source) {
+        return source.way() != Way.HERO_GEAR || source.from().isPresent();
+    }
+
+    /** What the game draws as loot. Only items have it, and most of them name the same few tables. */
+    List<LootTable> loot(String path) {
+        List<Route> routes = Optional.ofNullable(sources.get(path)).map(Sources::from).orElse(List.of());
+        return IntStream.range(0, routes.size()).filter(index -> routes.get(index).isLoot())
+                .mapToObj(index -> lootTable(routes.get(index).foundIn, "$.from[" + index + "]", links.get(path))).toList();
+    }
+
+    private static LootTable lootTable(List<Found> found, String place, Map<String, String> links) {
+        return new LootTable(links.get(place + ".key"), found.stream().map(Found::place).distinct().toList(),
+                IntStream.range(0, found.size()).mapToObj(index -> links.get(place + ".foundIn[" + index + "].key"))
+                        .filter(Objects::nonNull).toList());
     }
 
     /** Some ways are only for factions that players make. Without this, "for nobody" would turn into "for all of them". */
@@ -67,9 +110,11 @@ final class SourceReader {
     }
 
     private Source source(Route route, String place, Map<String, String> links) {
-        String key = links.get(place + ".key");
+        String named = links.get(place + ".key");
+        boolean isSkill = route.kind.equals("ability") && skills.containsKey(named);
+        String key = isSkill ? skills.get(named) : named;
         Optional<Ref> from = Stream.of(key, links.get(place + ".pathMapper")).flatMap(path -> catalogue.at(path).stream()).findFirst();
-        return new Source(way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
+        return new Source(isSkill ? Way.HERO_SKILL : way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
                 Optional.ofNullable(route.opens).map(word -> Json.word(Opens.values(), word)),
                 era(route.era), Optional.ofNullable(route.step), route.drawn != null,
                 route.factions == null ? List.of() : factions.onlyFor(route.factions));

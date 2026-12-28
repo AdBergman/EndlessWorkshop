@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import ewshop.core.Equipment;
 import ewshop.core.GameData;
 import ewshop.core.GameVersion;
 import ewshop.core.Heroes;
@@ -48,9 +49,10 @@ public final class GameFile {
         var abilities = new AbilityReader(export, catalogue);
         Units units = new UnitReader(export, catalogue, texts, factions, sources, abilities).read(things);
         Heroes heroes = new HeroReader(export, catalogue, texts, factions, sources, abilities).read(things);
+        Equipment equipment = new EquipmentReader(export, catalogue, texts, sources, abilities).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
         Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources, eras).read(things);
-        return new GameData(version(export), things, units, technologies, heroes, bad.all());
+        return new GameData(version(export), things, units, technologies, heroes, equipment, bad.all());
     }
 
     private static GameVersion version(Export export) {
