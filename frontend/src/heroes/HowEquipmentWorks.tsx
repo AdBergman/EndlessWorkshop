@@ -21,6 +21,11 @@ export function HowEquipmentWorks({ rules: { wearing, selling } }: Pick<Equipmen
       <Part title="Finding it">
         <p>A Curiosity, a Fortress or a battle gives one of many items. The game's data does not say how likely each is.</p>
       </Part>
+      <Part title="Comparing two">
+        <p>
+          Search for both with a comma: <b>katana, spine</b> shows them under each other.
+        </p>
+      </Part>
     </>
   );
 }
