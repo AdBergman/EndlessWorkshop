@@ -195,6 +195,10 @@ export interface EffectRow {
   /** A bad status. Gives the word and the colour of the icon, never the colour of a line: some have good and bad lines. */
   negative?: true;
   turns?: number;
+  /** How long a battle status stays. With both it depends on what brings it. Absent: the file does not say, or it has turns. */
+  lasts?: ("round" | "battle")[];
+  /** Something in the battle can end it before that. Its entry says what. */
+  endsEarlier?: true;
   /** All that the game says. Without text, effects and never, the game says nothing about it. */
   text?: Text;
   effects?: EffectLine[];

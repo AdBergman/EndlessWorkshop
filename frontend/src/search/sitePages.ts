@@ -13,8 +13,6 @@ interface Words {
   beside: string[];
   /** Or one of these questions, whose words alone would mean something else. */
   questions?: string[];
-  /** The page does not open this address yet. */
-  isComing?: true;
 }
 
 const winning = "/codex?view=winning";
@@ -68,7 +66,6 @@ const sitePages: (SitePage & Words)[] = [
     line: "How damage, Defense and Retaliation are worked out",
     words: ["fight", "fights", "damage", "defense", "retaliate", "retaliation"],
     beside: ["work", "works", "unit", "units", "battle", "combat"],
-    isComing: true,
   },
 ];
 
@@ -83,8 +80,7 @@ export function sitePagesFor(question: string): SitePage[] {
   const fits = (word: string, words: string[]) => words.some((one) => isTyped(word, one));
   const isAsked = (questions: string[]) => typed.length > 1 && questions.some((one) => one.startsWith(typed.join(" ")));
   return sitePages.filter(
-    ({ words, beside, questions = [], isComing }) =>
-      !isComing &&
-      (isAsked(questions) || (typed.some((word) => fits(word, words)) && typed.every((word) => fits(word, [...words, ...beside])))),
+    ({ words, beside, questions = [] }) =>
+      isAsked(questions) || (typed.some((word) => fits(word, words)) && typed.every((word) => fits(word, [...words, ...beside]))),
   );
 }

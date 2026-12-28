@@ -6,6 +6,7 @@ import ewshop.core.GameData;
 import ewshop.core.Heading;
 import ewshop.core.PageHead;
 import ewshop.core.Ref;
+import ewshop.core.codex.Codex;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.quest.Event;
@@ -24,7 +25,7 @@ import org.springframework.web.servlet.function.ServerRequest;
 import org.springframework.web.servlet.function.ServerResponse;
 
 /**
- * Factions, quests, events and five lists, which a script draws. A search engine reads the html file before the script runs, and not every one
+ * Factions, quests, events and six lists, which a script draws. A search engine reads the html file before the script runs, and not every one
  * runs it. So each of them gets its title, description and address into the file, and beside the place of the script what it is about, in
  * words and links. The browser writes the same title, description and address later: {@code PageSeo.tsx}.
  */
@@ -40,6 +41,8 @@ class SitePages implements RouterFunction<ServerResponse> {
             "Every event of Endless Legend 2 by what lets it come, with all its answers and what each of them gives and takes.");
     static final Heading WORDS = Heading.of("Words of the game, what each means",
             "Every word that Endless Legend 2 explains, from A to Z, with the first sentence of what the game says about it.");
+    static final Heading EFFECTS = Heading.of("Abilities and statuses, what each does",
+            "Every ability and status of Endless Legend 2 with its icon: what it does, how long it stays, and who brings it.");
     static final Heading WINNING = Heading.of("Victory conditions, how to win",
             "Every way to win a game of Endless Legend 2, the deeds, and what difficulty and game speed change.");
 
@@ -54,9 +57,9 @@ class SitePages implements RouterFunction<ServerResponse> {
     private final Map<String, Quest> quests;
     private final Map<String, Event> events;
 
-    SitePages(GameData game, Addresses addresses) {
+    SitePages(GameData game, Codex codex, Addresses addresses) {
         this.addresses = addresses;
-        texts = new SiteTexts(game, addresses);
+        texts = new SiteTexts(game, codex, addresses);
         headings = new QuestHeadings(game.quests());
         majorFactions = game.majorFactions().stream().collect(toMap(faction -> faction.ref().key(), faction -> faction));
         minorFactions = game.minorFactions().stream().collect(toMap(faction -> faction.ref().key(), faction -> faction));
@@ -92,6 +95,7 @@ class SitePages implements RouterFunction<ServerResponse> {
             case "/factions?view=treaties" -> Optional.of(() -> new Page("factions", TREATIES, view, true, texts.treaties()));
             case "/quests?view=events" -> Optional.<Supplier<Page>>of(() -> new Page("quests", EVENTS, view, true, texts.events())).filter(_ -> !namesAnOldQuest);
             case "/codex?view=words" -> Optional.of(() -> new Page("codex", WORDS, view, true, texts.wordsOfTheGame()));
+            case "/codex?view=effects" -> Optional.of(() -> new Page("codex", EFFECTS, view, true, texts.abilitiesAndStatuses()));
             case "/codex?view=winning" -> Optional.of(() -> new Page("codex", WINNING, view, true, texts.winning()));
             default -> Optional.empty();
         };

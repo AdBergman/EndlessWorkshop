@@ -39,8 +39,8 @@ class EncyclopediaTest {
     }
 
     static Encyclopedia of(GameData game, Codex codex, Addresses addresses, ListPages lists) {
-        var search = new Search(game.things(), game.units().units(), game.quests(), game.codex());
-        return new Encyclopedia(game, codex, addresses, new AllFacts(game, addresses), lists, new MissingPages(game, addresses, search));
+        return new Encyclopedia(game, codex, addresses, new AllFacts(game, addresses), lists,
+                new MissingPages(game, addresses, Search.of(game, codex)));
     }
 
     private static OldAddress lost(String name, Why why, @Nullable String goal) {

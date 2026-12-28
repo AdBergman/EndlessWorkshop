@@ -11,6 +11,10 @@ export const effects: EffectsAnswer = {
       },
       "group": "battleStatus",
       "negative": true,
+      "lasts": [
+        "round"
+      ],
+      "endsEarlier": true,
       "effects": [
         {
           "text": [
@@ -41,6 +45,9 @@ export const effects: EffectsAnswer = {
       },
       "group": "battleStatus",
       "negative": true,
+      "lasts": [
+        "battle"
+      ],
       "who": {
         "ability": 1
       }
@@ -52,6 +59,10 @@ export const effects: EffectsAnswer = {
         "name": "Shaded"
       },
       "group": "battleStatus",
+      "lasts": [
+        "battle"
+      ],
+      "endsEarlier": true,
       "who": {
         "ability": 1
       }

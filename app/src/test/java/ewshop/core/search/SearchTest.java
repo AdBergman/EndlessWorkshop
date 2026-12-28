@@ -3,13 +3,17 @@ package ewshop.core.search;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.EffectLine;
+import ewshop.core.Gift;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Unit;
+import ewshop.core.Unlock;
 import ewshop.core.codex.Facts;
+import ewshop.core.codex.Status;
 import ewshop.core.quest.Answer;
 import ewshop.core.quest.Place;
 import ewshop.core.quest.Quest;
@@ -37,7 +41,10 @@ class SearchTest {
 
     private final List<Thing> things = new ArrayList<>();
     private final List<Unit> units = new ArrayList<>();
+    private final List<Technology> technologies = new ArrayList<>();
     private final List<Quest> quests = new ArrayList<>();
+    private final Map<Ref, Status> statuses = new HashMap<>();
+    private final Map<Ref, List<Ref>> broughtBy = new HashMap<>();
     private final Map<Ref, Integer> points = new HashMap<>();
     private final Map<Ref, Ref> sameAction = new HashMap<>();
 
@@ -255,6 +262,37 @@ class SearchTest {
         assertThat(found("shallow")).containsExactly("Heron: It waits in the shallow water.");
     }
 
+    /** Its tale is only shown where nothing else is there. */
+    @Test
+    void aTechnologyIsShownWithWhatItUnlocks() {
+        add(Kind.TECHNOLOGY, "Dry Feet", "The marsh has patience.");
+        add(Kind.TECHNOLOGY, "Dry Hands", "Nobody knows why.");
+        var bridge = new Unlock(Unlock.Opens.BUILD, Optional.of(new Ref(Kind.IMPROVEMENT, "Bridge", "Plank Bridge")), Optional.empty(), Optional.empty());
+        technologies.add(technology(0).unlocks(List.of(bridge)).gives(List.of(Gift.ofDust("40"))).effects(List.of(line("+2 Copper", false))).build());
+        technologies.add(technology(1).build());
+
+        assertThat(found("dry")).containsExactly("Dry Feet: Unlocks Plank Bridge · Gives 40 Dust · +2 Copper", "Dry Hands: Nobody knows why.");
+    }
+
+    private Technology.TechnologyBuilder technology(int thing) {
+        return Technology.builder().ref(things.get(thing).ref()).unlocks(List.of()).gives(List.of()).effects(List.of());
+    }
+
+    @Test
+    void aStatusSaysWhatBringsIt() {
+        add(Kind.STATUS, "Damp");
+        add(Kind.STATUS, "Dampened");
+        Ref damp = things.getFirst().ref();
+        things.forEach(thing -> statuses.put(thing.ref(), new Status(Status.On.UNIT, false, true, Optional.empty(), false, Optional.empty(), false,
+                Optional.empty(), Optional.empty())));
+        broughtBy.put(damp, List.of(new Ref(Kind.QUEST, "Rain", "Rain"), new Ref(Kind.NARRATIVE_EVENT, "Mist", "Mist"),
+                new Ref(Kind.NARRATIVE_EVENT, "Fog", "Fog")));
+
+        assertThat(hits("damp")).extracting(Search.Hit::from).containsExactly(
+                Optional.of(List.of(new Search.From(Kind.NARRATIVE_EVENT, 2, Optional.empty()), new Search.From(Kind.QUEST, 1, Optional.of("Rain")))),
+                Optional.empty());
+    }
+
     @ParameterizedTest
     @CsvSource({"retaliate, Retaliation", "retaliates, Retaliation", "declare, Declaration", "corrupt, Corruption"})
     void aVerbFindsTheWordOfTheGameThatIsItsNoun(String verb, String noun) {
@@ -399,8 +437,9 @@ class SearchTest {
     }
 
     private Search search() {
-        return new Search(Things.of(things), units, new Quests(quests, List.of(), List.of()),
-                new Facts(Map.of(), List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Map.of(), Set.of(), sameAction));
+        return new Search(Things.of(things), units, technologies, new Quests(quests, List.of(), List.of()),
+                new Facts(statuses, List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Map.of(), Set.of(), sameAction),
+                status -> broughtBy.getOrDefault(status, List.of()));
     }
 
     private List<Search.Hit> hits(String typed) {

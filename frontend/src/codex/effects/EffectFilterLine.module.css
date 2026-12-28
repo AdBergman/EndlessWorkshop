@@ -1,0 +1,25 @@
+/* Two buttons that look like one switch. */
+.show {
+  display: flex;
+}
+
+.show button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.show button:last-child {
+  margin-left: -1px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.show button[aria-pressed="true"] {
+  background: #29404d;
+  color: var(--title);
+}
+
+.negative {
+  font-size: 14.5px;
+  white-space: nowrap;
+}

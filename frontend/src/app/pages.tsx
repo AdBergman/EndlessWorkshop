@@ -39,6 +39,10 @@ export const pages = {
     void load("/words");
     return import("@/codex/words/WordsPage");
   },
+  effects: () => {
+    void load("/effects");
+    return import("@/codex/effects/EffectsPage");
+  },
   winning: () => {
     void load("/winning");
     return import("@/codex/WinningPage");
