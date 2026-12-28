@@ -122,8 +122,8 @@ function Buildings({ list, plan, cities, factions, ...rest }: OpenedTableProps) 
         </div>
       )),
     },
-    { id: "limit", title: "How many", wraps: 100, place: "value", cell: whenKnown((building) => limitInWords(building) ?? "any number") },
-    { id: "price", title: "Price", wraps: 130, place: "value", cell: whenKnown(({ costs }) => <GrowingPrice costs={costs} />) },
+    { id: "limit", title: "How many", wraps: 90, place: "value", cell: whenKnown((building) => limitInWords(building) ?? "any number") },
+    { id: "price", title: "Price", wraps: 110, place: "value", cell: whenKnown(({ costs }) => <GrowingPrice costs={costs} />) },
   ];
   return <Table list={list} rows={rows} columns={columns} {...rest} />;
 }
