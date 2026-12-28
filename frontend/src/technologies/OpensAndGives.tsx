@@ -1,13 +1,23 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { unitsOpenedBy } from "@/app/addresses";
+import { isWasted } from "@/game/buildings/forPlayer";
 import { GameText } from "@/game/GameText";
-import type { Gift, Technology, Unlock } from "@/game/technologyTypes";
+import { GiftName } from "@/game/GiftName";
+import { yieldsIn } from "@/game/helpsWith";
+import type { Technology, Unlock } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
-import { giftInWords, kindsOfUnlock, mostUnits, questInWords, specializing } from "./words";
+import type { MajorFaction } from "@/game/types";
+import { kindsOfUnlock, mostUnits, questInWords, specializing } from "./words";
+
+interface OpensAndGivesProps {
+  technology: Technology;
+  /** Lines that are of no use to it are left out. */
+  faction?: MajorFaction;
+}
 
 /** What a technology does, one after the other: first what it opens, then its own lines, then what it hands over. */
-export function OpensAndGives({ technology }: { technology: Technology }) {
+export function OpensAndGives({ technology, faction }: OpensAndGivesProps) {
   const { unlocks, effects, gives } = technology;
   const quest = questInWords(technology);
   const parts: ReactNode[] = [
@@ -29,7 +39,7 @@ export function OpensAndGives({ technology }: { technology: Technology }) {
         </>
       );
     }),
-    ...effects.map((line) => <GameText text={line.text} />),
+    ...effects.filter((line) => !isWasted(yieldsIn(line.text), faction)).map((line) => <GameText text={line.text} />),
     ...gives.map((gift) => <GiftName gift={gift} />),
   ];
   return (
@@ -51,14 +61,4 @@ function Names({ unlocks }: { unlocks: Unlock[] }) {
       {thing ? <ThingLink thing={thing} /> : name}
     </span>
   ));
-}
-
-/** "Gives Poison Salts", "Choose 1 of 4 Heroes". */
-export function GiftName({ gift }: { gift: Gift }) {
-  const { muted, words } = giftInWords(gift);
-  return (
-    <>
-      <span className="muted">{muted}</span> {gift.thing ? <ThingLink thing={gift.thing} /> : words}
-    </>
-  );
 }

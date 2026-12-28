@@ -4,7 +4,7 @@ import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
-import type { Ref } from "@/game/types";
+import type { MajorFaction, Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { OpensAndGives } from "./OpensAndGives";
 import { Conditions } from "./Conditions";
@@ -15,7 +15,7 @@ import styles from "./columns.module.css";
 interface ColumnNeeds {
   factions: Ref[];
   /** Undefined: technologies of all factions. */
-  faction?: Named;
+  faction?: MajorFaction;
   /** Undefined without a faction. */
   plan?: OpenPlan;
   /** What the Era of a technology costs at least, when it is not the same. */
@@ -65,7 +65,7 @@ export function technologyColumns({ factions, faction, plan, usualPrices, onOpen
       cell: (technology) => (
         <div className={plan && styles.besideButton}>
           <div className={styles.gives}>
-            <OpensAndGives technology={technology} />
+            <OpensAndGives technology={technology} faction={faction} />
           </div>
         </div>
       ),

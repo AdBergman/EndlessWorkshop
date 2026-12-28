@@ -1,6 +1,7 @@
 import { use } from "react";
 import { flushSync } from "react-dom";
 import { useAddress } from "@/app/useAddress";
+import type { CitiesAnswer } from "@/game/cityTypes";
 import { load } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import { NameAndDot } from "@/game/NameAndDot";
@@ -10,7 +11,7 @@ import { rulesOf, workOut } from "@/game/plan/plan";
 import { goneInWords, totalInWords } from "@/game/plan/planWords";
 import type { Plans } from "@/game/plan/usePlans";
 import type { BuildAnswer, DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
-import type { Ref } from "@/game/types";
+import type { MajorFaction } from "@/game/types";
 import { Toolbar } from "@/parts/Toolbar";
 import { usePanel } from "@/parts/usePanel";
 import { useLinks } from "./links";
@@ -23,7 +24,8 @@ import { WithInspector } from "./WithInspector";
 
 interface SharedPlanViewProps {
   answer: TechnologiesAnswer;
-  factions: Ref[];
+  cities?: CitiesAnswer;
+  factions: MajorFaction[];
   /** Those of the reader. Nothing changes them but the two buttons here. */
   plans: Plans;
 }
@@ -42,7 +44,7 @@ export function GamePlan({ order, faction, ...rest }: SharedPlanViewProps & { or
 }
 
 /** A plan from outside, to read. A reader can keep it, or take it over for the faction that he plays. */
-export function SharedPlanView({ shared, answer, factions, plans }: SharedPlanViewProps & { shared: SharedPlan }) {
+export function SharedPlanView({ shared, answer, cities, factions, plans }: SharedPlanViewProps & { shared: SharedPlan }) {
   const { go } = useAddress();
   const [{ faction: mine }] = useMyGame();
   const { remember } = useLinks();
@@ -104,9 +106,9 @@ export function SharedPlanView({ shared, answer, factions, plans }: SharedPlanVi
         )}
         {plan && <Discounts steps={plan.steps} />}
       </p>
-      <WithInspector panel={panel} technologies={technologies} factions={factions} faction={faction}>
+      <WithInspector panel={panel} technologies={technologies} cities={cities} factions={factions} faction={faction}>
         {plan ? (
-          <PlanTable name={title} plan={plan} openKey={openKey} onOpen={onOpen} />
+          <PlanTable name={title} plan={plan} factions={factions} openKey={openKey} onOpen={onOpen} />
         ) : (
           <ol className={styles.names}>
             {planned.map((one) => {

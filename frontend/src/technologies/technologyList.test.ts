@@ -1,14 +1,14 @@
 import { technologies as backendAnswer } from "@/game/answers/technologies";
 import { startingOf } from "@/game/plan/plan";
 import type { Technology } from "@/game/technologyTypes";
-import type { Ref } from "@/game/types";
+import type { MajorFaction, Ref } from "@/game/types";
 import { factionsOf, findTechnologies, forWhom, inPageOrder, usualPrice } from "./technologyList";
 
 const all = inPageOrder(backendAnswer.technologies);
 const named = (name: string) => all.find((technology) => technology.ref.name === name)!;
 const names = (technologies: Technology[]) => technologies.map((technology) => technology.ref.name);
 const [lantern, reed] = factionsOf(all);
-const search = (q: string, faction?: Ref) => findTechnologies(all, { q, field: "", faction });
+const search = (q: string, faction?: MajorFaction) => findTechnologies(all, { q, field: "", faction });
 
 describe("the list of technologies", () => {
   it("goes through the Eras, and ends with what quests give", () => {

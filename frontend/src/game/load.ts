@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useReducer, useSyncExternalStore } from "react";
 
 /**
  * Every answer under /api/game is asked for once and kept until the page is reloaded: game data does not change while
@@ -62,6 +62,33 @@ export function useExtra<T>(path: string | undefined): T | undefined {
   );
   const outcome = useSyncExternalStore(tellWhenDone, () => (path ? outcomes.get(path) : undefined));
   return outcome && "answer" in outcome ? (outcome.answer as T) : undefined;
+}
+
+/**
+ * As useExtra, for a page that says when it has failed: tryAgain is there only then. Who leaves the page and needs the answer
+ * elsewhere asks again.
+ */
+export function useExtraOrRetry<T>(path: string | undefined): { answer?: T; tryAgain?: () => void } {
+  const [, redraw] = useReducer((count: number) => count + 1, 0);
+  const tellWhenDone = useCallback(
+    (onDone: () => void) => {
+      if (path) load(path).then(onDone, onDone);
+      return forgetFailed;
+    },
+    [path],
+  );
+  const outcome = useSyncExternalStore(tellWhenDone, () => (path ? outcomes.get(path) : undefined));
+  if (!path || !outcome) return {};
+  if ("answer" in outcome) return { answer: outcome.answer as T };
+  return {
+    tryAgain: () => {
+      // The same question would lead to the same words.
+      if (outcome.failure instanceof SiteUpdated) return window.location.reload();
+      forget(path);
+      load(path).then(redraw, redraw);
+      redraw();
+    },
+  };
 }
 
 export function forgetFailed(): void {

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { Named } from "@/game/named";
 import type { Step } from "@/game/plan/plan";
 import type { Plans } from "@/game/plan/usePlans";
+import type { MajorFaction } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
 import { PlanHead } from "./PlanHead";
 import { PlanTable } from "./PlanTable";
@@ -10,7 +11,7 @@ import styles from "./PlanView.module.css";
 interface PlanViewProps {
   plans: Plans;
   /** All that can have a plan. */
-  factions: Named[];
+  factions: MajorFaction[];
   onFaction: (key: string) => void;
   openKey?: string;
   onOpen: (technology: Named) => void;
@@ -38,7 +39,19 @@ export function PlanView({ plans, factions, onFaction, openKey, onOpen, layout }
           <Discounts steps={open.steps} />
         </div>
       )}
-      {open && layout(<PlanTable key={open.plan.id} name={open.plan.name} plan={open} open={open} openKey={openKey} onOpen={onOpen} isChanging={isChanging} />)}
+      {open &&
+        layout(
+          <PlanTable
+            key={open.plan.id}
+            name={open.plan.name}
+            plan={open}
+            factions={factions}
+            open={open}
+            openKey={openKey}
+            onOpen={onOpen}
+            isChanging={isChanging}
+          />,
+        )}
     </>
   );
 }

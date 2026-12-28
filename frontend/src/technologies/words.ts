@@ -1,4 +1,4 @@
-import type { EraStart, Gift, Technology, Unlock } from "@/game/technologyTypes";
+import type { EraStart, Technology, Unlock } from "@/game/technologyTypes";
 
 /* What the row and the inspector of a technology both say. */
 
@@ -31,14 +31,6 @@ export const kindsOfUnlock: { title: string; colon?: ":"; isOne: (unlock: Unlock
   { title: "Order", colon: ":", isOne: (unlock) => unlock.opens === "action" && !isLandscaping(unlock) },
   { title: "Converter", colon: ":", isOne: ({ opens }) => opens === "conversion" },
 ];
-
-export function giftInWords({ thing, heroes, dust }: Gift): { muted: string; words: string } {
-  if (heroes) {
-    return { muted: "Choose", words: `1 of ${heroes.amount} Heroes, level ${heroes.fromLevel} to ${heroes.toLevel}` };
-  }
-  // An amount, or a rule such as "40 + 10 × Era".
-  return { muted: "Gives", words: thing?.name ?? (/^\d+$/.test(dust ?? "") ? `${dust} Dust` : `(${dust}) Dust`) };
-}
 
 /** For a technology that no Era opens. */
 export function questInWords({ era, priceList, sources }: Technology): string | undefined {

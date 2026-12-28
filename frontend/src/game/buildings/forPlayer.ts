@@ -19,11 +19,13 @@ export const playerOf = (faction: MajorFaction | undefined, districts: District[
   },
 });
 
-/** A faction gets nothing from a line that needs Districts it cannot have, or that gives only what it has no use for. */
-export function isOfUse({ faction, canHave }: Player, districts: Ref[], kinds: YieldKind[]): boolean {
-  const isWasted = kinds.length > 0 && kinds.every((kind) => faction?.noUseFor.includes(kind));
-  return !isWasted && (districts.length === 0 || districts.some(canHave));
-}
+/** A line that gives only what the faction has no use for. */
+export const isWasted = (kinds: YieldKind[], faction: MajorFaction | undefined): boolean =>
+  kinds.length > 0 && kinds.every((kind) => faction?.noUseFor.includes(kind));
+
+/** A faction gets nothing from a line that needs Districts it cannot have, or that is wasted. */
+export const isOfUse = ({ faction, canHave }: Player, districts: Ref[], kinds: YieldKind[]): boolean =>
+  !isWasted(kinds, faction) && (districts.length === 0 || districts.some(canHave));
 
 /** What it gives of one yield. */
 export const yieldsOf = (building: Building, kind: YieldKind, player: Player): Yield[] =>

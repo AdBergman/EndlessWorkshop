@@ -1,8 +1,7 @@
 import { isFor } from "@/game/isFor";
-import type { Named } from "@/game/named";
 import { search, type Searchable, type SearchResult } from "@/game/sentences";
 import type { Technology } from "@/game/technologyTypes";
-import type { Ref } from "@/game/types";
+import type { InfoAnswer, MajorFaction, Ref } from "@/game/types";
 
 /** The Eras one after the other, in each the fields, and in those the names. What a quest gives is last. */
 export function inPageOrder(technologies: Technology[]): Technology[] {
@@ -14,10 +13,16 @@ export function inPageOrder(technologies: Technology[]): Technology[] {
   );
 }
 
-/** The factions that can research, by name. Each of them has technologies that not all others have. */
-export function factionsOf(technologies: Technology[]): Ref[] {
+/**
+ * The factions that can research, by name. Each of them has technologies that not all others have.
+ * @param info says what is worth nothing to a faction. The page can do without it
+ */
+export function factionsOf(technologies: Technology[], info?: InfoAnswer): MajorFaction[] {
   const byKey = new Map(technologies.flatMap(({ onlyFor }) => onlyFor).map((faction) => [faction.key, faction]));
-  return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const noUseFor = (faction: Ref) => info?.majorFactions.find(({ key }) => key === faction.key)?.noUseFor ?? [];
+  return [...byKey.values()]
+    .map((faction) => ({ ...faction, noUseFor: noUseFor(faction) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
 /** "Last Lords", or for most of them "All but Last Lords". */
@@ -39,7 +44,7 @@ export function usualPrice(technologies: Technology[], era: number): number | un
 export interface Filters {
   q: string;
   field: string;
-  faction?: Named;
+  faction?: MajorFaction;
 }
 
 /** The field stays as it is, but what a faction does not have is looked for in the others. */

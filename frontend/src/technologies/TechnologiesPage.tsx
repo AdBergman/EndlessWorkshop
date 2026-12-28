@@ -2,13 +2,15 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
+import type { CitiesAnswer } from "@/game/cityTypes";
 import { placeOfEra } from "@/game/eras";
-import { useAnswer } from "@/game/load";
+import { useAnswer, useExtra, useExtraOrRetry } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import { DoneLine } from "@/game/plan/DoneLine";
 import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
+import type { InfoAnswer } from "@/game/types";
 import art from "@/parts/art/technologies.webp";
 import smallArt from "@/parts/art/technologies-small.webp";
 import { Banner } from "@/parts/Banner";
@@ -20,6 +22,7 @@ import { Research } from "./Research";
 import { GamePlan, SavedPlan } from "./SharedPlanView";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
 import { WithInspector } from "./WithInspector";
+import own from "./TechnologiesPage.module.css";
 
 export default function TechnologiesPage() {
   return (
@@ -36,11 +39,14 @@ const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras:
 
 function Technologies() {
   const answer = useAnswer<TechnologiesAnswer>("/technologies");
+  // What the buildings do that a technology opens. The page stands without it.
+  const { answer: cities, tryAgain } = useExtraOrRetry<CitiesAnswer>(answer && "/cities");
+  const info = useExtra<InfoAnswer>("/info");
   const { params, place, addressWith, adjust } = useAddress();
   const [game] = useMyGame();
   const known = answer ?? nothingYet;
   const technologies = inPageOrder(known.technologies);
-  const factions = factionsOf(technologies);
+  const factions = factionsOf(technologies, info);
 
   const link = params.get("share");
   const order = params.get("order");
@@ -67,6 +73,7 @@ function Technologies() {
     <WithInspector
       panel={panel}
       technologies={technologies}
+      cities={cities}
       factions={factions}
       faction={faction}
       plan={plan}
@@ -75,7 +82,7 @@ function Technologies() {
       {table}
     </WithInspector>
   );
-  const shared = { answer: known, factions, plans };
+  const shared = { answer: known, cities, factions, plans };
 
   return (
     <div className={styles.content}>
@@ -93,6 +100,11 @@ function Technologies() {
           ]}
         />
       </div>
+      {tryAgain && (
+        <p role="alert" className={own.failed}>
+          What the buildings do could not be loaded. <button onClick={tryAgain}>Try again</button>
+        </p>
+      )}
       {isShared && !answer ? (
         <Loading of="plan" />
       ) : link ? (
