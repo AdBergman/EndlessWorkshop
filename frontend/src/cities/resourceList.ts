@@ -18,7 +18,7 @@ export function findResources(resources: Resource[], { q, helps }: Filters): Sea
     ({ ref, booster, extractor, givenBy }) => ({
       name: ref.name,
       who: [ref.name],
-      names: [ref, ...(extractor ? [extractor.ref] : []), ...givenBy].map(({ name }) => name),
+      names: [ref, ...(extractor ? [extractor.ref] : []), ...givenBy.map((giver) => giver.ref)].map(({ name }) => name),
       does: [{ ref, effects: booster }],
     }),
   );
@@ -46,7 +46,11 @@ export const payers: { kind: Kind; one: string; many: string }[] = [
 export function isOwn({ faction }: Player, buildings: Building[], units: Unit[] = []) {
   return ({ kind, key }: Ref): boolean => {
     if (!faction || kind === "extractor") return true;
-    if (kind === "unit") return units.find((unit) => unit.ref.key === key)?.faction?.key === faction.key;
+    if (kind === "unit") {
+      const unit = units.find((one) => one.ref.key === key);
+      // One that belongs to no faction is for all of them.
+      return unit !== undefined && (!unit.faction || unit.faction.key === faction.key);
+    }
     return buildings.some((building) => building.ref.key === key && isFor(building, faction));
   };
 }

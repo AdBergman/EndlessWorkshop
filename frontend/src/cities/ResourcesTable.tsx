@@ -12,7 +12,7 @@ import { linesOf } from "./linesOfRow";
 import { boosterOf, paidInWords } from "./resourceList";
 import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";
-import { priceInDust } from "./words";
+import { boosterInWords, priceInDust } from "./words";
 import styles from "./CityTable.module.css";
 
 interface ResourcesTableProps {
@@ -71,7 +71,7 @@ export function ResourcesTable({ answer, found, player, openKey, onOpen, empty }
   ];
   const groups = [
     { id: "strategic", title: "Strategic", note: "pays for units, improvements and Districts" },
-    { id: "luxury", title: "Luxury", note: answer?.resourceRules.booster },
+    { id: "luxury", title: "Luxury", note: answer && boosterInWords(answer.resourceRules) },
   ]
     .map(({ id, ...heading }) => ({
       id,

@@ -29,6 +29,7 @@ import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";
 import { UnlockedBy } from "./UnlockedBy";
 import { Versions } from "./Versions";
+import { boosterInWords } from "./words";
 import styles from "./CityTable.module.css";
 
 interface ImprovementsTableProps {
@@ -116,7 +117,7 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
     groupOf({ id: "districts", title: "Districts", entries: districtEntries.filter((entry) => !isSaver(entry, filters, player)) }),
     {
       id: "boosters",
-      heading: <GroupHeading title="Resource Boosters" note={answer?.resourceRules.booster} />,
+      heading: <GroupHeading title="Resource Boosters" note={answer && boosterInWords(answer.resourceRules)} />,
       rows: boosters.map(boosterRow),
     },
     ...saversOf([...entries, ...districtEntries], filters, player).map(groupOf),

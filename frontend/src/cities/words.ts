@@ -62,6 +62,9 @@ export const noWayInWords = (building: Building, faction: MajorFaction | undefin
 export const needInWords = ({ amount, of }: { amount: number; of?: Ref }) =>
   `${amount} ${of?.name ?? (amount === 1 ? "District" : "Districts")}`;
 
+/** For what a District gives only at a higher level. */
+export const fromLevelInWords = (level?: number) => (level ? ` from level ${level}` : "");
+
 /** What the first one costs. A price of its own is just that; one worked out from what stands in the City is the lowest. */
 export const firstPrice = ({ amount, grows }: Cost) => ({
   price: amount ?? grows?.from,
@@ -82,3 +85,7 @@ export const tradingInWords = ({ buying, selling }: CitiesAnswer["resourceRules"
   buying && selling
     ? `You pay ${buying} times the Marketplace's price, and get ${selling === 0.5 ? "half of it" : `${selling} times as much`} when you sell.`
     : undefined;
+
+/** What a Resource Booster costs. Undefined when the file does not say it. */
+export const boosterInWords = ({ booster, boosterFollowsSpeed }: CitiesAnswer["resourceRules"]): string | undefined =>
+  booster ? `${booster}${boosterFollowsSpeed ? " Its price changes with the game speed." : ""}` : undefined;

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
@@ -8,6 +9,7 @@ import { isFor } from "@/game/isFor";
 import { useAnswer, useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
 import { DoneLine } from "@/game/plan/DoneLine";
+import { planOf, readPlans } from "@/game/plan/keptPlans";
 import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer, Ref } from "@/game/types";
@@ -19,15 +21,18 @@ import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { thenToCount } from "@/parts/thenToCount";
 import { Choice } from "@/parts/Toolbar";
+import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { CityFilters } from "./CityFilters";
 import { asDistrictEntry, findDistricts, findImprovements, type Filters } from "./cityList";
 import { DistrictInspector } from "./DistrictInspector";
+import { levelsForOthers } from "./districtRules";
 import { DistrictsTable } from "./DistrictsTable";
 import { ImprovementInspector } from "./ImprovementInspector";
 import { ImprovementsTable } from "./ImprovementsTable";
 import { LevelRule } from "./LevelRule";
+import { LevelsForOthers } from "./LevelsForOthers";
 import { NeighbourFilters } from "./NeighbourFilters";
 import { NeighbourGrid, OneDistrict } from "./NeighbourGrid";
 import { ResourceFilters } from "./ResourceFilters";
@@ -86,11 +91,6 @@ function Cities() {
   const one = foundDistricts.found.find(({ building }) => building.ref.key === params.get("district")) ?? grid.rows[0];
   const untouched = foundDistricts.found.filter((district) => !grid.rows.includes(district));
 
-  // Only they say what a technology costs at its place. Without them there is no plan here.
-  const technologies = useExtra<TechnologiesAnswer>(faction && "/technologies");
-  const plans = usePlans(technologies ?? noTechnologies, faction);
-  const plan = technologies && plans.open;
-
   const panel = usePanel<Building | Resource>(
     answer && [...improvements, ...districts.map((district) => district.building), ...resources],
     false,
@@ -102,6 +102,16 @@ function Cities() {
   const shownResource = resources.find((resource) => resource === shown);
   const open = (thing: Named) => panel.open(thing.key);
 
+  // Only the technologies say what one costs at its place, so without them there is no plan here. They are many: they come for a list that
+  // marks what is in a plan, or for a building that can go into one, and then they stay.
+  const [keptPlans] = useKept("plans", readPlans);
+  const [isPlanning, setPlanning] = useState(false);
+  const isPlanShown = shownImprovement || shownDistrict || ((!view || view === "districts") && faction && planOf(keptPlans, faction));
+  if (isPlanShown && !isPlanning) setPlanning(true);
+  const technologies = useExtra<TechnologiesAnswer>(faction && isPlanning ? "/technologies" : undefined);
+  const plans = usePlans(technologies ?? noTechnologies, faction);
+  const plan = technologies && plans.open;
+
   // A link names only the thing, so the list is found by it. An Extractor stands with what it digs up.
   const dug = resources.find(({ extractor }) => extractor && extractor.ref.key === openKey);
   if (dug) return <Navigate to={addressWith({ view: "resources", open: dug.ref.key })} replace />;
@@ -112,7 +122,8 @@ function Cities() {
     factions,
     filters,
     player,
-    plan,
+    // The rows only mark what is in a plan that there is.
+    plan: plan?.isKept ? plan : undefined,
     openKey: shown?.ref.key,
     onOpen: open,
     empty: answer ? <Empty filters={filters} onLaterEras={() => adjust({ era: null })} /> : "Loading cities",
@@ -181,7 +192,10 @@ function Cities() {
         {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
         {isGrid && !isOneByOne && <NeighbourGrid {...shared} grid={grid} />}
         {isGrid && isOneByOne && (
-          <OneDistrict {...shared} district={one} sides={one ? grid.sidesOf(one) : []} />
+          <div>
+            <OneDistrict {...shared} district={one} sides={one ? grid.sidesOf(one) : []} />
+            {one && <LevelsForOthers steps={levelsForOthers(one, foundDistricts.found, faction)} />}
+          </div>
         )}
         {view === "resources" && <ResourcesTable {...shared} answer={answer} found={foundResources.found} />}
         {!view && (
@@ -232,8 +246,8 @@ function Cities() {
                 key={shownResource.ref.key}
                 resource={shownResource}
                 answer={answer}
-                // The list of the resources says it above.
-                trading={view === "resources" ? undefined : tradingInWords(answer.resourceRules)}
+                // The list of the resources says it above, unless the panel covers that.
+                trading={view === "resources" && !panel.covering ? undefined : tradingInWords(answer.resourceRules)}
                 player={player}
                 outsideFilters={!foundResources.found.includes(shownResource)}
                 onOpen={open}

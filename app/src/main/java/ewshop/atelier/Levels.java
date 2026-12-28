@@ -22,4 +22,10 @@ final class Levels {
         }
         return first;
     }
+
+    /** 1 for the first, and for all that has no levels. */
+    int number(String path) {
+        String lower = below.get(path);
+        return lower == null ? 1 : number(lower) + 1;
+    }
 }

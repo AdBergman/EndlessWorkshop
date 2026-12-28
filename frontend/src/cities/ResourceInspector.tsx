@@ -3,22 +3,22 @@ import { Costs } from "@/game/Costs";
 import { EffectLines } from "@/game/GameText";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
-import type { EffectLine, Ref } from "@/game/types";
+import { ThingLink } from "@/game/ThingLink";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import type { Player } from "./cityList";
 import { Gives } from "./Gives";
 import { PaysFor } from "./PaysFor";
 import { boosterOf } from "./resourceList";
-import { priceInDust } from "./words";
+import { boosterInWords, priceInDust } from "./words";
 import styles from "./CityInspector.module.css";
 
 interface ResourceInspectorProps {
   resource: Resource;
   answer: CitiesAnswer;
   player: Player;
-  /** Said when it does not pass them. */
   /** How the price of the market becomes what a player pays and gets, unless it is said beside the inspector. */
   trading?: string;
+  /** Said when it is not in the table beside it. */
   outsideFilters: boolean;
   onOpen: (thing: Named) => void;
 }
@@ -38,7 +38,7 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
       {booster.length > 0 && (
         <InspectorSection title="As a Resource Booster">
           <Gives building={boosterOf(resource)} player={player} />
-          {resourceRules.booster && <p className={styles.rule}>{resourceRules.booster}</p>}
+          {boosterInWords(resourceRules) && <p className={styles.rule}>{boosterInWords(resourceRules)}</p>}
         </InspectorSection>
       )}
 
@@ -52,12 +52,17 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
           </>
         )}
         <InspectorList>
-          {givenBy.map((giver) => (
-            <li key={giver.key}>
-              <button className={styles.link} onClick={() => onOpen(giver)}>
-                {giver.name}
-              </button>
-              <EffectLines effects={linesAbout(ref, buildings.find((building) => building.ref.key === giver.key)?.effects)} />
+          {givenBy.map(({ ref: giver, faction, effects }) => (
+            <li key={giver.key} className={player.faction && faction && faction.key !== player.faction.key ? "muted" : undefined}>
+              {buildings.some((building) => building.ref.key === giver.key) ? (
+                <button className={styles.link} onClick={() => onOpen(giver)}>
+                  {giver.name}
+                </button>
+              ) : (
+                <ThingLink thing={giver} />
+              )}
+              {faction && <span className="muted"> · {faction.name}</span>}
+              <EffectLines effects={effects} />
             </li>
           ))}
         </InspectorList>
@@ -104,7 +109,3 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
     </>
   );
 }
-
-/** Of the lines of a building those that name the resource. */
-const linesAbout = ({ name }: Ref, lines: EffectLine[] = []) =>
-  lines.filter(({ text }) => text.some((piece) => piece.text?.includes(name)));

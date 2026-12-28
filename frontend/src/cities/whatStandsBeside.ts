@@ -1,7 +1,7 @@
 import type { Adjacency, Building, District } from "@/game/cityTypes";
 import type { MajorFaction, Ref } from "@/game/types";
 import type { Player } from "./cityList";
-import { givesTo, isAlone, isOfUseToo } from "./districtRules";
+import { canStandTogether, givesTo, isOfUseToo, type Given } from "./districtRules";
 import { oneOf } from "./words";
 
 /* What Districts get from what stands beside them, all lines of the game in one grid. */
@@ -18,7 +18,7 @@ export interface Beside {
 export interface Side {
   beside: Beside;
   gets: Adjacency[];
-  gives: Adjacency[];
+  gives: Pick<Given, "line" | "fromLevel">[];
 }
 
 /** What the game names with the same words is one column. */
@@ -30,36 +30,44 @@ const inOrder = (one: Beside, other: Beside) =>
 
 /** @param districts all that can be built, and so all that can stand beside each other */
 export function gridOf(districts: District[], faction?: MajorFaction) {
-  const player: Player = { faction, canHave: ({ key }) => districts.some(({ building }) => building.ref.key === key) };
+  const buildings = new Map(districts.map(({ building }) => [building.ref.key, building]));
+  const player: Player = { faction, canHave: ({ key }) => buildings.has(key) };
   const linesOf = ({ adjacency }: District) => adjacency.filter((line) => isOfUseToo(line, player));
   const linesAt = (district: District, { id }: Beside) => linesOf(district).filter((line) => idOf(line) === id);
 
-  /** @param to one that an empire has once does not stand beside itself */
-  const besideOf = (line: Adjacency, to?: Building): Beside => {
-    const possible = line.beside.flatMap(({ name, districts: named }) =>
-      named
-        .filter((one) => player.canHave(one) && !(to && isAlone(to) && one.key === to.ref.key))
+  /** @param to who gets it. What no faction has together with any of them is left out */
+  const besideOf = (line: Adjacency, to: Building[]): Beside => {
+    const parts = line.beside.map(({ name, districts: named, fromLevel }) => {
+      const possible = named
+        .filter(({ key }) => to.some((one) => buildings.has(key) && canStandTogether(one, buildings.get(key)!)))
         // The one that the word names comes first.
-        .sort((a, b) => Number(b.name === name) - Number(a.name === name)),
-    );
-    const others = line.beside.filter((one) => one.districts.length === 0);
-    return { id: idOf(line), name: oneOf.format([...possible, ...others].map(({ name }) => name)), districts: possible };
+        .sort((a, b) => Number(b.name === name) - Number(a.name === name));
+      return { names: named.length === 0 || fromLevel ? [name] : possible.map((one) => one.name), districts: possible };
+    });
+    return { id: idOf(line), name: oneOf.format(parts.flatMap(({ names }) => names)), districts: parts.flatMap((part) => part.districts) };
   };
 
-  const columns = [...new Map(districts.flatMap(linesOf).map((line) => [idOf(line), besideOf(line)])).values()].sort(inOrder);
+  const lines = districts.flatMap((district) => linesOf(district).map((line) => ({ line, to: district.building })));
+  const columns = [...new Map(lines.map(({ line }) => [idOf(line), line])).values()]
+    .map((line) =>
+      besideOf(
+        line,
+        lines.filter((one) => idOf(one.line) === idOf(line)).map(({ to }) => to),
+      ),
+    )
+    .sort(inOrder);
 
   /** The row of one District and its column, for a screen that has no room for the grid. */
   const sidesOf = (district: District): Side[] => {
     const sides = columns
       .map((beside) => linesAt(district, beside))
       .filter((lines) => lines.length > 0)
-      .map((gets): Side => ({ beside: besideOf(gets[0], district.building), gets, gives: [] }));
-    for (const { to, line } of givesTo(district.building, districts)) {
-      if (!isOfUseToo(line, player)) continue;
+      .map((gets): Side => ({ beside: besideOf(gets[0], [district.building]), gets, gives: [] }));
+    for (const { to, line, fromLevel } of givesTo(district, districts, faction)) {
       const { ref } = to.building;
       const known = sides.find(({ beside }) => beside.districts.length === 1 && beside.districts[0].key === ref.key);
-      if (known) known.gives.push(line);
-      else sides.push({ beside: { id: ref.key, name: ref.name, districts: [ref] }, gets: [], gives: [line] });
+      if (known) known.gives.push({ line, fromLevel });
+      else sides.push({ beside: { id: ref.key, name: ref.name, districts: [ref] }, gets: [], gives: [{ line, fromLevel }] });
     }
     return sides.sort((one, other) => inOrder(one.beside, other.beside));
   };

@@ -993,9 +993,25 @@ export const cities: CitiesAnswer = {
       },
       "givenBy": [
         {
-          "kind": "improvement",
-          "key": "Improvement_Reed_Soup",
-          "name": "Soup Kitchen"
+          "ref": {
+            "kind": "improvement",
+            "key": "Improvement_Reed_Soup",
+            "name": "Soup Kitchen"
+          },
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Reed",
+            "name": "Reed Folk"
+          },
+          "effects": [
+            {
+              "text": [
+                {
+                  "text": "+1 Night Honey on Empire"
+                }
+              ]
+            }
+          ]
         }
       ],
       "usedBy": [ ]
@@ -1004,6 +1020,7 @@ export const cities: CitiesAnswer = {
   "resourceRules": {
     "buying": 2,
     "selling": 0.25,
-    "booster": "A booster costs 4 of its resource and lasts 6 Turns."
+    "booster": "A booster costs 4 of its resource and lasts 6 Turns.",
+    "boosterFollowsSpeed": true
   }
 };

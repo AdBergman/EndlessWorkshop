@@ -12,13 +12,14 @@ import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
 import { Change } from "./Change";
 import { asDistrictEntry, type Player } from "./cityList";
-import { builderOf, givesTo, hasUsualPlace, improvementsFor, isOfUseToo, levelsOf, neighboursOf, perLevel, secondInWords } from "./districtRules";
+import { builderOf, givesTo, hasUsualPlace, improvementsFor, isOfUseToo, levelsOf, levelsForOthers, neighboursOf, perLevel, secondInWords } from "./districtRules";
 import { DistrictPrice } from "./DistrictPrice";
 import { FromNeighbour } from "./FromNeighbour";
 import { Gives } from "./Gives";
 import { LevelLine } from "./LevelLine";
+import { LevelsForOthers } from "./LevelsForOthers";
 import { WaysToUnlock } from "./WaysToUnlock";
-import { eraInWords, oneOf } from "./words";
+import { eraInWords, fromLevelInWords, oneOf } from "./words";
 import styles from "./CityInspector.module.css";
 
 interface DistrictInspectorProps {
@@ -38,7 +39,8 @@ export function DistrictInspector(props: DistrictInspectorProps) {
   const { districts, improvements, notInPrices } = answer;
   const { faction } = player;
   const { ref, standsFor, lore } = building;
-  const given = givesTo(building, districts);
+  const given = givesTo(district, districts, faction);
+  const levelled = levelsForOthers(district, districts, faction);
   const helping = improvementsFor(district, improvements, player);
   const special = placement.filter((rule) => rule.byGame);
   const others = placement.filter((rule) => !rule.byGame);
@@ -86,10 +88,10 @@ export function DistrictInspector(props: DistrictInspectorProps) {
         </InspectorSection>
       )}
 
-      {given.length > 0 && (
+      {(given.length > 0 || levelled.length > 0) && (
         <InspectorSection title="Gives to its neighbours">
           <InspectorList>
-            {given.map(({ to, line }, index) => {
+            {given.map(({ to, line, fromLevel }, index) => {
               const canHave = isFor(to.building, faction);
               const isUseful = canHave && isOfUseToo(line, player);
               return (
@@ -98,12 +100,17 @@ export function DistrictInspector(props: DistrictInspectorProps) {
                   <span className={isUseful && (line.amount ?? 0) < 0 ? styles.loss : undefined}>
                     <Change line={line} />
                   </span>
-                  <span className="muted"> · {line.each ? `each ${ref.name}` : secondInWords(line, ref.name)}</span>
+                  <span className="muted">
+                    {" · "}
+                    {line.each ? `each ${ref.name}` : secondInWords(line, ref.name)}
+                    {fromLevelInWords(fromLevel)}
+                  </span>
                   {canHave ? !isUseful && noUse : ` · not for the ${faction?.name}`}
                 </li>
               );
             })}
           </InspectorList>
+          <LevelsForOthers steps={levelled} />
         </InspectorSection>
       )}
 

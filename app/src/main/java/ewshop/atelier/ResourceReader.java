@@ -9,10 +9,12 @@ import ewshop.core.Cost;
 import ewshop.core.Cost.Purpose;
 import ewshop.core.District;
 import ewshop.core.EffectLine;
+import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Resource;
 import ewshop.core.Resource.AtStock;
 import ewshop.core.Resource.Extractor;
+import ewshop.core.Resource.Giver;
 import ewshop.core.Resource.Group;
 import ewshop.core.Resource.MarketPrice;
 import ewshop.core.Thing;
@@ -40,7 +42,8 @@ final class ResourceReader {
             """;
 
     private static final String RULES = """
-            SELECT price.value ->> '$.price' AS name, price.value ->> '$.words' AS words, price.value ->> '$.numbers.times' AS times
+            SELECT price.value ->> '$.price' AS name, price.value ->> '$.words' AS words, price.value ->> '$.numbers.times' AS times,
+                   price.value ->> '$.gameSpeed' IS NOT NULL AS follows_speed
             FROM derived_fields rules, json_each(rules.value) price
             WHERE rules.field = 'basePrices' AND words IS NOT NULL
             """;
@@ -50,8 +53,11 @@ final class ResourceReader {
 
     private record Deposit(String resource, String extractor) {}
 
-    /** @param times what the market's price is taken by, only for buying and selling */
-    private record Rule(String name, String words, @Nullable BigDecimal times) {}
+    /**
+     * @param times        what the market's price is taken by, only for buying and selling
+     * @param followsSpeed the speed of the game has a factor for this price, which the words do not say
+     */
+    private record Rule(String name, String words, @Nullable BigDecimal times, boolean followsSpeed) {}
 
     /** @param slot the game shows them in this order */
     private record Row(String kind, int slot, boolean allowBooster) {}
@@ -92,7 +98,7 @@ final class ResourceReader {
 
     ResourceRules rules() {
         return new ResourceRules(rule("marketBuying").map(Rule::times).orElse(null), rule("marketSelling").map(Rule::times).orElse(null),
-                rule("resourceBooster").map(Rule::words).orElse(null));
+                rule("resourceBooster").map(Rule::words).orElse(null), rule("resourceBooster").map(Rule::followsSpeed).orElse(false));
     }
 
     private Optional<Rule> rule(String name) {
@@ -110,17 +116,17 @@ final class ResourceReader {
         return catalogue.all().stream()
                 .filter(entry -> entry.listed() && resources.containsKey(entry.path()) && group(entry.path()).isPresent())
                 .sorted(comparing(entry -> resources.get(entry.path()).slot))
-                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "resource", () -> resource(entry, things, priced, buildings)).stream()).toList();
+                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "resource", () -> resource(entry, things, priced)).stream()).toList();
     }
 
-    private Resource resource(Catalogue.Entry entry, Things things, List<Priced> priced, List<Building> buildings) {
+    private Resource resource(Catalogue.Entry entry, Things things, List<Priced> priced) {
         String path = entry.path();
         Thing thing = things.find(entry.ref().key()).orElseThrow();
         return new Resource(entry.ref(), group(path).orElseThrow(), thing.text(),
                 Optional.ofNullable(prices.get(path)).map(ResourceReader::marketPrice).orElse(null),
                 resources.get(path).allowBooster ? thing.effects() : List.of(),
                 Optional.ofNullable(extractors.get(path)).map(extractor -> extractor(extractor, things)),
-                buildings.stream().filter(building -> gives(building, entry.ref())).map(Building::ref).sorted(Ref.BY_NAME).toList(),
+                givers(things, entry.ref()),
                 priced.stream().filter(one -> isPaidWith(entry.ref(), one)).map(Priced::ref).toList());
     }
 
@@ -131,9 +137,14 @@ final class ResourceReader {
                 isTheFormula ? STOCKS.stream().map(stock -> new AtStock(stock, price.at(stock))).toList() : List.of());
     }
 
-    private static boolean gives(Building building, Ref resource) {
-        Pattern line = Pattern.compile("\\+\\d+ " + Pattern.quote(resource.name()) + " on Empire");
-        return building.effects().stream().anyMatch(effect -> line.matcher(EffectLine.words(effect.text())).matches());
+    /** Everything that a player can have or meet with a line such as "+1 Glassteel on City Hall". Room for more in stock gives none. */
+    private static List<Giver> givers(Things things, Ref resource) {
+        Pattern gives = Pattern.compile("\\+\\d+ " + Pattern.quote(resource.name()) + "\\b(?! stock capacity).*");
+        return things.byKey().values().stream()
+                .filter(thing -> thing.listed() && thing.levelOf().isEmpty() && thing.ref().kind() != Kind.EXTRACTOR)
+                .map(thing -> new Giver(thing.ref(), thing.faction(),
+                        thing.effects().stream().filter(line -> gives.matcher(EffectLine.words(line.text())).matches()).toList()))
+                .filter(giver -> !giver.effects().isEmpty()).sorted(comparing(Giver::ref, Ref.BY_NAME)).toList();
     }
 
     private Extractor extractor(Catalogue.Entry entry, Things things) {

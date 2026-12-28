@@ -56,7 +56,7 @@ public final class GameFile {
         var actives = new ActiveReader(export);
         var abilities = new AbilityReader(export, catalogue, actives);
         Units units = new UnitReader(export, catalogue, texts, factions, sources, costs, abilities).read(things);
-        var index = new DistrictIndex(export, catalogue, texts);
+        var index = new DistrictIndex(export, catalogue, texts, levels);
         var yields = new YieldReader(tokens, catalogue.byKey());
         Equipment equipment = new EquipmentReader(export, catalogue, texts, sources, abilities).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);

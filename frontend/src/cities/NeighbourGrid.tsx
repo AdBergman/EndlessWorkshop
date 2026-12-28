@@ -5,6 +5,7 @@ import type { Named } from "@/game/named";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { Change } from "./Change";
 import type { Grid, Side } from "./whatStandsBeside";
+import { fromLevelInWords } from "./words";
 import styles from "./NeighbourGrid.module.css";
 
 interface TableProps {
@@ -53,7 +54,7 @@ export function OneDistrict({ district, sides, onOpen, empty }: TableProps & { d
       },
     },
     { id: "gets", title: "It gets", place: "value", cell: ({ gets }) => <Changes lines={gets} /> },
-    { id: "gives", title: "It gives", place: "value", cell: ({ gives }) => <Changes lines={gives} /> },
+    { id: "gives", title: "It gives", place: "value", cell: ({ gives }) => gives.map(({ line, fromLevel }, index) => <Changes key={index} lines={[line]} fromLevel={fromLevel} />) },
   ];
   return (
     <DataTable
@@ -66,10 +67,13 @@ export function OneDistrict({ district, sides, onOpen, empty }: TableProps & { d
   );
 }
 
-const Changes = ({ lines }: { lines: Adjacency[] }) =>
+const Changes = ({ lines, fromLevel }: { lines: Adjacency[]; fromLevel?: number }) =>
   lines.map((line, index) => (
     <div key={index} className={`${styles.change} ${(line.amount ?? 0) < 0 ? styles.loss : ""}`}>
       <Change line={line} />
-      {line.each && <span className="muted"> each</span>}
+      <span className="muted">
+        {line.each && " each"}
+        {fromLevelInWords(fromLevel)}
+      </span>
     </div>
   ));
