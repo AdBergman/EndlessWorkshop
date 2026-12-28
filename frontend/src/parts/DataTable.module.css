@@ -278,7 +278,7 @@
   }
 
   /* What a link or the keyboard brings into view is not under the head, and not under a bar at the lower edge. */
-  .box tbody :is(tr, input, button) {
+  .box tbody :is(tr, th, input, button) {
     scroll-margin-block: calc(var(--header-height) + 75px) 75px;
   }
 

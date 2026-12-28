@@ -1,5 +1,6 @@
 import { EffectLines } from "@/game/GameText";
 import type { Ref } from "@/game/types";
+import { walkNames } from "@/parts/walkNames";
 import { bringIntoView } from "./bringIntoView";
 import { LeadsTo } from "./LeadsTo";
 import { LevelHeading } from "./LevelHeading";
@@ -18,14 +19,16 @@ interface SkillTreeProps {
 
 /** A column for each level that opens skills, because a level is what a player waits for. A card says everything. */
 export function SkillTree({ skills, all, openKey, onJump }: SkillTreeProps) {
+  const levels = levelsOf(skills).map((level) => ({ level, parts: partsOf(skills.filter((skill) => skill.level === level)) }));
+  const first = levels[0]?.parts[0].skills[0];
   return (
-    <div className={styles.tree}>
-      {levelsOf(skills).map((level) => (
+    <div className={styles.tree} onKeyDown={walkNames}>
+      {levels.map(({ level, parts }) => (
         <section key={level} id={placeOfLevel(level)} tabIndex={-1} className={styles.level} aria-labelledby={`${placeOfLevel(level)}-name`}>
           <h2 id={`${placeOfLevel(level)}-name`}>
             <LevelHeading level={level} />
           </h2>
-          {partsOf(skills.filter((skill) => skill.level === level)).map(({ title, skills }) => (
+          {parts.map(({ title, skills }) => (
             <div key={title} className={styles.part}>
               <h3>{title}</h3>
               {skills.map((skill) => (
@@ -34,7 +37,9 @@ export function SkillTree({ skills, all, openKey, onJump }: SkillTreeProps) {
                   id={skill.ref.key}
                   ref={skill.ref.key === openKey ? bringIntoView : undefined}
                   aria-current={skill.ref.key === openKey || undefined}
-                  tabIndex={-1}
+                  data-name
+                  // The Tab key comes to the first one only, and the arrows go on from there.
+                  tabIndex={skill === first ? 0 : -1}
                 >
                   <h4>{skill.ref.name}</h4>
                   {skill.active && (

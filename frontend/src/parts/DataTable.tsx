@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Hint } from "./Hint";
+import { TableBox } from "./TableBox";
 import { phone, useMedia } from "./useMedia";
 import styles from "./DataTable.module.css";
 
@@ -110,7 +111,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const allShares = columns.reduce((sum, column) => sum + shareOf(column), 0);
   // The roles are written out because a table that is laid out as blocks loses its own.
   return (
-    <div ref={box} className={`${styles.box} ${compact ? styles.compact : ""}`}>
+    <TableBox box={box} className={`${styles.box} ${compact ? styles.compact : ""}`} openKey={openKey}>
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
         <thead role="rowgroup" className={hideTitles ? styles.heard : undefined}>
           <tr role="row">
@@ -135,7 +136,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         )}
       </table>
       {rows.length === 0 && <div className={styles.empty}>{empty}</div>}
-    </div>
+    </TableBox>
   );
 }
 

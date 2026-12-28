@@ -196,6 +196,16 @@ describe("the inspector of a hero", () => {
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 
+  it("is reached with the keys, also across the groups", async () => {
+    await openAt("/heroes?faction=Faction_Lantern");
+    act(() => button("Bulrush").focus());
+    await act(async () => userEvent.keyboard("{ArrowDown}{Enter}"));
+    await act(async () => userEvent.keyboard("{Enter}"));
+    expect(inspector().getByRole("heading", { name: "Fenn" })).toHaveFocus();
+    await act(async () => userEvent.keyboard("{Escape}{ArrowUp}"));
+    expect(button("Bulrush")).toHaveFocus();
+  });
+
   it("says the numbers with the gear, and those without it where they differ", async () => {
     await openAt("/heroes?open=Hero_Ember");
     const number = (name: string) => wordsOf(inspector().getByText(name, { selector: "dt" }).nextElementSibling!);

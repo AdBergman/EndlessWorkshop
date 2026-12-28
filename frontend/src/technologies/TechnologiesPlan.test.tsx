@@ -198,6 +198,18 @@ describe("the plan", () => {
     expect(screen.getByText(/^Nothing planned yet/)).toHaveFocus();
   });
 
+  it("goes from name to name with the arrows, and leaves the field for the place alone", async () => {
+    keep(lantern, "Rope", "Soap", "Twine");
+    await openAt(plan);
+    rowOf("Rope").querySelector<HTMLElement>("[data-opens]")!.focus();
+    await press("{ArrowDown}{ArrowDown}{ArrowUp}");
+    expect(document.activeElement).toHaveTextContent("Soap");
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine"]);
+    place("Soap").focus();
+    await press("{ArrowDown}");
+    expect(place("Soap")).toHaveFocus();
+  });
+
   it("warns in words, stops nothing, and puts it right with one press", async () => {
     keep(lantern, "Twin Mirror");
     await openAt(plan);
