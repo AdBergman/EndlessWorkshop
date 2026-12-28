@@ -1,8 +1,8 @@
-import { Fragment } from "react";
+import { Fragment, useId, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { showPlace, usePlaceOfAddress } from "@/app/place";
-import { useAddress } from "@/app/useAddress";
+import { changed, useAddress } from "@/app/useAddress";
 import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
 import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
 import { FactionDot } from "@/game/FactionDot";
@@ -10,6 +10,7 @@ import { EffectLines } from "@/game/GameText";
 import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
+import type { Ref } from "@/game/types";
 import { allOf } from "@/game/words";
 import type { Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
@@ -17,7 +18,8 @@ import { nextSort, sorted, sortingFrom } from "@/parts/sorted";
 import tables from "../table.module.css";
 import { WhatItDoes } from "../Traits";
 import { isAmong, isTechnologyFromTheStart } from "../words";
-import { affinitiesInWords, pointsInWords, the, traitsOf, withTheFactions } from "./words";
+import { chosenIn, taking, whyNotWithYours, type OwnFaction } from "./ownFaction";
+import { affinitiesInWords, pointsInWords, the, withTheFactions } from "./words";
 import styles from "./TraitTable.module.css";
 
 type Group = CustomFactionAnswer["groups"][number];
@@ -35,32 +37,37 @@ const byPoints: Column<TraitForSale> = {
 interface TraitTableProps {
   answer: CustomFactionAnswer;
   found: TraitForSale[];
+  own: OwnFaction;
   /** The trait of the address. */
   openKey: string | null;
 }
 
 /** All traits in the groups of the game, or in one list by their points. */
-export function TraitTable({ answer, found, openKey }: TraitTableProps) {
+export function TraitTable({ answer, found, own, openKey }: TraitTableProps) {
   const { params, adjust } = useAddress();
   const sorting = sortingFrom(params.get("sort"));
   const isSorted = sorting?.column === byPoints.id;
-  const linkTo: LinkTo = (thing, words) =>
-    isAmong(traitsOf(answer).map(({ trait }) => trait.ref), thing) ? (
-      // The page itself goes to another row. Only the one that is there already needs a push.
-      <Link to={`/factions?view=custom&open=${encodeURIComponent(thing.key)}`} onClick={() => thing.key === openKey && showPlace(thing.key)}>
-        {words}
-      </Link>
-    ) : undefined;
+  const onTake = (choice: TraitForSale) =>
+    adjust({ take: taking(own.traits.includes(choice) ? own.traits.filter((one) => one !== choice) : [...own.traits, choice]) });
   const rowsOf = (traits: TraitForSale[]) =>
     traits.map((one) => (
-      <Row key={one.trait.ref.key} choice={one} answer={answer} isOpen={one.trait.ref.key === openKey} isAlone={isSorted} />
+      <Row
+        key={one.trait.ref.key}
+        choice={one}
+        answer={answer}
+        own={own}
+        onTake={() => onTake(one)}
+        isOpen={one.trait.ref.key === openKey}
+        isAlone={isSorted}
+      />
     ));
   return (
-    <LinkOnThisPage value={linkTo}>
+    <>
       {openKey && <RowOfAddress row={openKey} />}
       <table className={`${tables.table} ${styles.table}`} aria-label="Traits for a custom faction">
         <thead>
           <tr>
+            <th scope="col">Take</th>
             <th scope="col">Trait</th>
             <th scope="col">What it does</th>
             <th scope="col">Begins with it today</th>
@@ -82,7 +89,7 @@ export function TraitTable({ answer, found, openKey }: TraitTableProps) {
               traits.length > 0 && (
                 <tbody key={group.title}>
                   <tr className={styles.group}>
-                    <th scope="rowgroup" colSpan={5}>
+                    <th scope="rowgroup" colSpan={6}>
                       <GroupHeading title={<TitleOf group={group} />} amount={traits.length} note={noteOf(group)} />
                     </th>
                   </tr>
@@ -93,8 +100,24 @@ export function TraitTable({ answer, found, openKey }: TraitTableProps) {
           })
         )}
       </table>
-    </LinkOnThisPage>
+    </>
   );
+}
+
+/** Leads to the row of a trait, and keeps what a player has put together. */
+export function LinkToRow({ traits, openKey, children }: { traits: Ref[]; openKey: string | null; children: ReactNode }) {
+  const { params } = useAddress();
+  const linkTo: LinkTo = (thing, words) =>
+    isAmong(traits, thing) ? (
+      // The page itself goes to another row. Only the one that is there already needs a push.
+      <Link
+        to={changed("/factions?view=custom", { open: thing.key, ...chosenIn(params) })}
+        onClick={() => thing.key === openKey && showPlace(thing.key)}
+      >
+        {words}
+      </Link>
+    ) : undefined;
+  return <LinkOnThisPage value={linkTo}>{children}</LinkOnThisPage>;
 }
 
 const TitleOf = ({ group: { title, faction } }: { group: Group }) =>
@@ -117,18 +140,40 @@ const hasNoFaction = (traits: TraitForSale[]) => traits.every(({ factions }) => 
 interface RowProps {
   choice: TraitForSale;
   answer: CustomFactionAnswer;
+  own: OwnFaction;
+  onTake: () => void;
   isOpen: boolean;
   /** No heading above says its group, and what is so for all of it. */
   isAlone: boolean;
 }
 
-function Row({ choice, answer: { groups, affinities }, isOpen, isAlone }: RowProps) {
+function Row({ choice, answer: { groups, affinities }, own, onTake, isOpen, isAlone }: RowProps) {
   const { trait, factions, notWith, closes, onlySaid, technology } = choice;
   const from = useWhereFrom();
+  const whyId = useId();
   const { ref } = trait;
   const group = groups.find(({ traits }) => traits.includes(choice))!;
+  const isTaken = own.traits.includes(choice);
+  const why = whyNotWithYours(choice, own);
+  const isLocked = !isTaken && why.length > 0;
+  // What the reason says already is not said again.
+  const limits = affinitiesInWords(choice, affinities.map(({ faction }) => faction)).filter((words) => !why.some((one) => one.startsWith(words)));
+  const notWithOthers = notWith.filter((other) => !isAmong(own.traits.map((one) => one.trait.ref), other));
   return (
     <tr className={isOpen ? styles.open : undefined} aria-current={isOpen || undefined}>
+      <td className={styles.take}>
+        {/* The label is what a finger can hit. A locked box is not disabled: the keyboard still finds it, and a screen reader says why. */}
+        <label>
+          <input
+            type="checkbox"
+            aria-label={`Take ${ref.name}`}
+            aria-disabled={isLocked || undefined}
+            aria-describedby={why.length > 0 ? whyId : undefined}
+            checked={isTaken}
+            onChange={() => !isLocked && onTake()}
+          />
+        </label>
+      </td>
       <th scope="row" id={ref.key} tabIndex={-1}>
         <strong>
           <Link to={addressOf(ref)} state={{ thing: ref, from } satisfies StepToThing}>
@@ -176,12 +221,17 @@ function Row({ choice, answer: { groups, affinities }, isOpen, isAlone }: RowPro
         {factions.length === 0 && (isAlone || !hasNoFaction(group.traits)) && <p className="muted">No faction</p>}
       </td>
       <td className={styles.limits}>
-        {affinitiesInWords(choice, affinities.map(({ faction }) => faction)).map((words) => (
+        {why.length > 0 && (
+          <p id={whyId} className={styles.why}>
+            {why.join(". ")}
+          </p>
+        )}
+        {limits.map((words) => (
           <p key={words}>{words}</p>
         ))}
-        {notWith.length > 0 && (
+        {notWithOthers.length > 0 && (
           <p>
-            Not with <Names things={notWith} />
+            Not with <Names things={notWithOthers} />
           </p>
         )}
       </td>

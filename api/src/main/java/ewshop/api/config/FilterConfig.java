@@ -14,23 +14,10 @@ public class FilterConfig {
     }
 
     @Bean
-    public RequestLoggingFilter requestLoggingFilter() {
-        return new RequestLoggingFilter();
-    }
-
-    @Bean
     public FilterRegistrationBean<AdminTokenFilter> adminTokenFilterRegistration(AdminTokenFilter filter) {
         FilterRegistrationBean<AdminTokenFilter> reg = new FilterRegistrationBean<>();
         reg.setFilter(filter);
         reg.setOrder(0);
-        return reg;
-    }
-
-    @Bean
-    public FilterRegistrationBean<RequestLoggingFilter> requestLoggingFilterRegistration(RequestLoggingFilter filter) {
-        FilterRegistrationBean<RequestLoggingFilter> reg = new FilterRegistrationBean<>();
-        reg.setFilter(filter);
-        reg.setOrder(10);
         return reg;
     }
 }

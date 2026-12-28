@@ -32,6 +32,11 @@ jobs:
             exit 1
           fi
 
+      - name: Check the scripts of a release
+        run: |
+          find release -name '*.sh' -exec shellcheck {} +
+          python3 -m py_compile release/*.py release/practice/*.py
+
       - name: Set up Java
         uses: actions/setup-java@v6
         with:

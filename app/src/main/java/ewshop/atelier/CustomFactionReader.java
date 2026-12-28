@@ -4,10 +4,14 @@ import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
+import ewshop.core.Building;
+import ewshop.core.Cities;
 import ewshop.core.EffectLine;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.Technologies;
 import ewshop.core.Technology;
 import ewshop.core.Things;
 import ewshop.core.faction.CustomFaction;
@@ -22,11 +26,13 @@ import ewshop.core.faction.CustomFaction.Populations;
 import ewshop.core.faction.CustomFaction.Roster;
 import ewshop.core.faction.CustomFaction.ShutOut;
 import ewshop.core.faction.CustomFaction.Why;
+import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MajorFaction.Trait;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -93,6 +99,17 @@ final class CustomFactionReader {
             SELECT text FROM texts WHERE text_key = '%FactionQuestAreNotAvailableForCustomFaction' AND ordinal = 0 AND unfinished = 0
             """;
 
+    /** Beside technologies and buildings. */
+    private static final Set<Kind> OPENED_TOO = Set.of(Kind.UNIT, Kind.TREATY, Kind.CONSTRUCTION_ACTION, Kind.FACTION_ACTION, Kind.ERA_EFFECT);
+
+    /**
+     * By faction, looked up by hand. The game's sentence belongs to a flag that the Necrophage have too, without a free Unit or Population.
+     * RealCustomFactionTest says so when the file changes.
+     */
+    private static final Map<String, String> REMARKS = Map.of("Faction_AlternateNecrophage", """
+            In the file the free Unit comes from <a=FactionTrait_AlternateNecrophage_Trait02>Fight or Die</a> and the free Population from \
+            <a=FactionTrait_AlternateNecrophage_Trait03>Sterile</a>.""");
+
     private static final Pattern SAYS_THAT_IT_CLOSES = Pattern.compile("Unable to build (.+)");
 
     private record AffinityRow(String path, String faction, int points, @Nullable String text) {}
@@ -131,21 +148,39 @@ final class CustomFactionReader {
         export.bad().reportIfNone("trait for a custom faction", rows.stream());
     }
 
-    CustomFaction read(Things things, List<Technology> technologies) {
+    CustomFaction read(Things things, Technologies all, Cities cities, List<MajorFaction> majorFactions) {
+        List<Technology> technologies = all.technologies();
         List<Integer> points = export.sql(POINTS).query(Integer.class).list();
         export.bad().reportIfNone("number of points for a custom faction", points.stream());
-        return new CustomFaction(points.stream().findFirst().orElse(0), allAffinities(), rosters(), battleAffinities(things),
+        return new CustomFaction(points.stream().findFirst().orElse(0), allAffinities(all, cities, majorFactions), rosters(),
+                battleAffinities(things),
                 export.sql(POPULATIONS).query(Populations.class).single(),
                 export.sql(NO_QUESTS).query(String.class).optional().flatMap(texts::read), groups(things, technologies),
                 rows.stream().filter(row -> !row.forPlayers).map(row -> catalogue.page(row.path)).sorted(Ref.BY_NAME).toList());
     }
 
-    private List<Affinity> allAffinities() {
-        return affinities.stream().map(row -> new Affinity(catalogue.withKey(row.faction), row.points,
-                        // The game goes on with how to play the faction, which stands on its page.
-                        Optional.ofNullable(row.text).flatMap(text -> text.lines().findFirst()).flatMap(texts::read),
-                        traits.whatAnAffinityDoes(row.path), others(row.path, BRINGS).flatMap(trait -> catalogue.at(trait).stream()).toList()))
+    private List<Affinity> allAffinities(Technologies technologies, Cities cities, List<MajorFaction> majorFactions) {
+        List<Ref> known = Stream.of(technologies.technologies().stream().map(Technology::ref), cities.buildings().stream().map(Building::ref),
+                OPENED_TOO.stream().flatMap(kind -> catalogue.listed(kind).stream()).map(Catalogue.Entry::ref)).flatMap(all -> all).toList();
+        var gates = new AffinityGates(export, catalogue, factions, traits, known,
+                trait -> rows.stream().filter(row -> theSame(row.path).contains(trait)).findFirst().map(row -> catalogue.page(row.path)));
+        var losses = new LossReader(export, catalogue, technologies.eras());
+        Map<String, List<Ref>> byGauge = majorFactions.stream().collect(toMap(faction -> faction.ref().key(), faction -> faction.gauges().stream()
+                .flatMap(gauge -> gauge.steps().stream()).flatMap(step -> step.opens().stream()).toList()));
+        return affinities.stream().map(row -> affinity(row, gates, losses, byGauge.getOrDefault(row.faction, List.of())))
                 .sorted(comparing(Affinity::faction, Ref.BY_NAME)).toList();
+    }
+
+    /** @param byGauge what the steps of its gauges open: those hang on the affinity */
+    private Affinity affinity(AffinityRow row, AffinityGates gates, LossReader losses, List<Ref> byGauge) {
+        List<String> brings = others(row.path, BRINGS).toList();
+        AffinityGates.Gates gate = gates.of(row.faction, Stream.concat(Stream.of(row.path), brings.stream()).toList());
+        // The game goes on with how to play the faction, which stands on its page.
+        return new Affinity(catalogue.withKey(row.faction), row.points,
+                Optional.ofNullable(row.text).flatMap(text -> text.lines().findFirst()).flatMap(texts::read), traits.whatAnAffinityDoes(row.path),
+                brings.stream().flatMap(trait -> catalogue.at(trait).stream()).toList(),
+                Stream.concat(gate.opens().stream(), byGauge.stream()).distinct().sorted(comparing(Ref::kind).thenComparing(Ref.BY_NAME)).toList(),
+                losses.read(gate), texts.read(REMARKS.get(row.faction)));
     }
 
     private List<Roster> rosters() {

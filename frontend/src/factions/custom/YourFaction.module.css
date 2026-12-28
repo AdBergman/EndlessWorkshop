@@ -1,0 +1,72 @@
+.own {
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.own > p {
+  margin-top: 8px;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+
+.line select {
+  margin-left: 4px;
+}
+
+.filter {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.conflict {
+  color: var(--worse);
+}
+
+.conflict button {
+  margin-left: 6px;
+}
+
+/* In the bar with the sum. */
+.button {
+  flex: none;
+}
+
+.button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #292822;
+  color: var(--gold);
+}
+
+@media (max-width: 850px) {
+  .button {
+    padding-inline: 9px;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  .line > span {
+    display: contents;
+  }
+
+  .line select {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .filter {
+    padding-block: 10px;
+    margin-top: 0;
+  }
+}
