@@ -36,6 +36,7 @@ final class UnitReader {
     private final SourceReader sources;
     private final AbilityReader abilities;
     private final CostReader costs;
+    private final VeterancyReader veterancy;
     private final BadRecords bad;
     private final Map<String, Stat[]> stats;
     private final Map<String, String> parents = new HashMap<>();
@@ -49,6 +50,7 @@ final class UnitReader {
         this.sources = sources;
         this.costs = costs;
         this.abilities = abilities;
+        veterancy = new VeterancyReader(export);
         bad = export.bad();
         stats = export.field("combatStats", Stat[].class);
         export.links("evolvesFrom").forEach((path, link) -> parents.put(path, link.get("$.unit")));
@@ -61,7 +63,7 @@ final class UnitReader {
         return new Units(units,
                 things.behind(units.stream().map(Unit::unitClass)).stream().map(one -> new UnitClass(one.ref(), one.effects())).toList(),
                 abilities.explain(units.stream().flatMap(unit -> unit.abilities().stream()), things),
-                criticalDamage(things));
+                criticalDamage(things), veterancy.levels());
     }
 
     /** The game has this number only in words: "deal 150% of the attacking Unit's maximum Damage". */

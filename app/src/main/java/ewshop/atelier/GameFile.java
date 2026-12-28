@@ -4,6 +4,7 @@ import ewshop.core.Cities;
 import ewshop.core.Equipment;
 import ewshop.core.GameData;
 import ewshop.core.GameVersion;
+import ewshop.core.HeroRules;
 import ewshop.core.Heroes;
 import ewshop.core.Technologies;
 import ewshop.core.Technologies.EraStart;
@@ -41,6 +42,7 @@ public final class GameFile {
     private static GameData read(JdbcClient database) {
         var bad = new BadRecords();
         var export = new Export(database, bad);
+        export.hideWhatIsNoJson();
         Map<String, Token> tokens = Token.read(export);
         var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
         var texts = new RichText(tokens, catalogue.byKey());
@@ -50,19 +52,24 @@ public final class GameFile {
         Things things = new ThingReader(catalogue, texts, sources, effects, bad).read();
         var growth = new GrowthReader(export, catalogue);
         var costs = new CostReader(export, catalogue, growth);
-        var abilities = new AbilityReader(export, catalogue);
+        var actives = new ActiveReader(export);
+        var abilities = new AbilityReader(export, catalogue, actives);
         Units units = new UnitReader(export, catalogue, texts, factions, sources, costs, abilities).read(things);
-        Heroes heroes = new HeroReader(export, catalogue, texts, factions, sources, abilities).read(things);
+        var index = new DistrictIndex(export, catalogue, texts);
+        var yields = new YieldReader(tokens, catalogue.byKey());
         Equipment equipment = new EquipmentReader(export, catalogue, texts, sources, abilities).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
         Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources, eras).read(things);
-        var index = new DistrictIndex(export, catalogue, texts);
-        var yields = new YieldReader(tokens, catalogue.byKey());
+        HeroRules rules = new HeroRuleReader(export, catalogue, texts).read(technologies);
+        Heroes heroes = new HeroReader(export, catalogue, texts, factions, sources, abilities, actives, yields, index).read(things, rules);
         var buildings = new BuildingReader(export, catalogue, texts, factions, sources, yields, costs, index);
         var adjacency = new AdjacencyReader(export, effects, yields, index, factions);
         var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency);
         Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
-        return new GameData(version(export), things, units, technologies, cities, heroes, equipment, factions.noUseFor(), bad.all());
+        var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs);
+        return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
+                factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
+                new TreatyReader(export, catalogue).read(things), factions.noUseFor(), bad.all());
     }
 
     private static GameVersion version(Export export) {

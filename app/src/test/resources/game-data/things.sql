@@ -4,7 +4,7 @@ INSERT INTO thing VALUES
     ('FactionDefinition/Faction_Lantern.json',      'other',         'Lantern Guild',  'They keep the lights on.', NULL),
     ('FactionDefinition/Faction_Reed.json',         'other',         'Reed Folk',      'They keep them off.', NULL),
     ('FactionDefinition/Faction_Owl.json',          'other',         'Owl Court',      'They were awake anyway.', NULL),
-    ('MinorFactionDefinition/Minor_Marsh.json',     'minorFaction',  'Marsh Choir',    'They sing.', NULL),
+    ('MinorFactionDefinition/Minor_Marsh.json',     'minorFaction',  'Marsh Choir',    'They sing.', 'Nobody has heard them twice.'),
     ('UnitClass_BaseClass/Class_Torch.json',        'other',         'Torchbearer',    NULL, NULL),
     ('UnitDefinition_Lantern/Unit_Spark.json',      'unit',          'Spark',          NULL, 'Small, and proud of it.'),
     ('UnitDefinition_Lantern/Unit_Beacon.json',     'unit',          'Beacon',         NULL, 'Costs more <a=GameDust>copper</a> than it looks.'),
@@ -33,7 +33,7 @@ INSERT INTO thing VALUES
     ('FactionTrait/Trait_Lantern_Units.json',       'trait',         'First Lights',   NULL, NULL),
     ('FactionTrait/Trait_Bribe.json',               'trait',         NULL,             'Has no name in the game.', NULL),
     ('FactionTrait/Trait_Rope.json',                'trait',         'Born with Rope', NULL, NULL),
-    ('GaugeDefinition/Gauge_Oil.json',              'other',         'Oil Level',      NULL, NULL),
+    ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'other',         'Oil Level',      'How much is left.', NULL),
     ('DeedDefinition/Deed_First.json',              'deed',          'First Light',    'Be the first to light {0} Beacons.', NULL),
     ('HeroDefinition/Hero_Nobody.json',             'hero',          'Old Wickman',    NULL, NULL),
     ('EraEffectDefinition/Era_Unused.json',         'eraEffect',     'Never Comes',    NULL, NULL),
@@ -59,7 +59,9 @@ INSERT INTO texts (text_key, text) SELECT '%' || path || ' lore', lore FROM thin
 INSERT INTO derived_fields (path, field, value) SELECT path, 'recordKind', json_object('kind', kind) FROM thing;
 INSERT INTO derived_fields (path, field, value)
     SELECT path, 'displayText', json_object('title', '%' || path || ' title', 'description', '%' || path || ' description',
-        'lore', '%' || path || ' lore', 'mapper', CASE path WHEN 'UnitAbility/Ability_Glow.json' THEN 'UIMapper/Ability_Glow.json' END)
+        'lore', '%' || path || ' lore', 'mapper', CASE
+            WHEN path = 'UnitAbility/Ability_Glow.json' THEN 'UIMapper/Ability_Glow.json'
+            WHEN path LIKE 'FactionDefinition/%' THEN replace(path, 'FactionDefinition', 'FactionUIMapper') END)
     FROM thing;
 INSERT INTO derived_fields (path, field, value)
     SELECT path, 'visibility', CASE path
@@ -74,7 +76,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('QuestDefinition/Quest_Dark.json', 'recordKind', '{"kind": "quest"}'),
     ('QuestDefinition/Quest_Dark.json', 'visibility', '{"visibility": "public"}'),
     ('QuestDefinition/Quest_Dark.json', 'displayText', '{"title": null, "description": null}'),
-    ('QuestDefinition/Quest_Dark.json', 'questFlow', '{"title": "%QuestDark"}'),
+    ('QuestDefinition/Quest_Dark.json', 'questFlow', '{"title": "%QuestDark", "story": {"line": null}}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'recordKind', '{"kind": "quest"}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'visibility', '{"visibility": "public"}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'displayText', '{"title": "%QuestDark"}');

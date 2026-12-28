@@ -9,14 +9,16 @@ import org.jspecify.annotations.Nullable;
 /**
  * Something that a hero wears, carries or uses up.
  *
- * @param bonus what it adds to the numbers of the hero, by their names in {@link Hero.Numbers}
- * @param range of a weapon, in tiles
- * @param sale  empty when it cannot be sold
- * @param loot  the places in {@link Equipment#loot} where it can be found
+ * @param heroClass the only class of heroes that can wear it; empty when every class can
+ * @param bonus     what it adds to the numbers of the hero, by their names in {@link Hero.Numbers}
+ * @param range     of a weapon, in tiles
+ * @param sale      empty when it cannot be sold
+ * @param loot      the places in {@link Equipment#loot} where it can be found
  */
 @Builder
-public record Item(Ref ref, Type type, Rarity rarity, Map<String, Integer> bonus, Optional<Integer> range, List<Ref> abilities,
-                   Optional<Sale> sale, boolean onePerEmpire, List<Integer> loot, List<Source> sources, Optional<List<Piece>> text) {
+public record Item(Ref ref, Type type, Optional<String> heroClass, Rarity rarity, Map<String, Integer> bonus, Optional<Integer> range,
+                   List<Ref> abilities, Optional<Sale> sale, boolean onePerEmpire, List<Integer> loot, List<Source> sources,
+                   Optional<List<Piece>> text) {
 
     public enum Type {
         ACCESSORY,

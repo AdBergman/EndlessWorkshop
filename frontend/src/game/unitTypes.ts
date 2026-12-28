@@ -9,6 +9,23 @@ export interface UnitsAnswer {
   abilities: Ability[];
   /** What a critical hit deals, in percent of a unit's highest damage: 150. */
   criticalDamagePercent: number | null;
+  /**
+   * What a unit gains with each level of veterancy, from level 1. The same for all: the game names no unit that is an exception, and heroes
+   * have levels of their own. The levels add up: at level 3 a unit has health × (1 + the first three healthPercent / 100), the same for
+   * damageMin and damageMax, and the first three defense more. The game file does not say how the game rounds the result.
+   * Always sent; optional here only until UnitsPage has it in its empty answer.
+   */
+  veterancy?: VeterancyLevel[] | null;
+}
+
+export interface VeterancyLevel {
+  level: number;
+  /** What a unit needs from the level before. */
+  experience: number | null;
+  healthPercent: number;
+  damagePercent: number;
+  /** In points. */
+  defense: number;
 }
 
 /** Its effects are those of every unit of the class. */

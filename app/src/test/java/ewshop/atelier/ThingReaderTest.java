@@ -26,7 +26,7 @@ class ThingReaderTest {
     @Test
     void whatNobodyCanGetOrTheGameDoesNotListKeepsAPageOnly() {
         assertThat(game.things().byKey().values()).filteredOn(thing -> !thing.listed()).extracting(thing -> thing.ref().key())
-                .containsExactlyInAnyOrder("Hero_Nobody", "Ability_Upkeep", "Ability_Kindle_Part");
+                .containsExactlyInAnyOrder("Hero_Nobody", "Ability_Upkeep", "Ability_Kindle_Part", "Story_Reed_Old");
     }
 
     @Test
