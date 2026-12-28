@@ -48,10 +48,10 @@ export function Price({ unit, era }: { unit: PathUnit; era?: number }) {
 
 /** Abilities in one line. What each does shows on pointing at it. */
 export function AbilityNames({ abilities }: { abilities: Ability[] }) {
-  return abilities.map(({ ref, effects }, index) => (
+  return abilities.map(({ ref, effects, never }, index) => (
     <span key={ref.key}>
       {index > 0 && " · "}
-      <AbilityName ability={ref} effects={effects} />
+      <AbilityName ability={ref} effects={effects} never={never} />
     </span>
   ));
 }

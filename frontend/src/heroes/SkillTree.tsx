@@ -44,7 +44,7 @@ export function SkillTree({ skills, all, openKey, onJump }: SkillTreeProps) {
                       <span className={styles.active}>Active</span> {activeInWords(skill.active)}
                     </p>
                   )}
-                  <EffectLines effects={skill.effects} />
+                  <EffectLines effects={skill.effects} never={skill.never} />
                   <LeadsTo skill={skill} all={all} onJump={onJump} />
                 </article>
               ))}

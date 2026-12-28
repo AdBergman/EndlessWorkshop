@@ -68,6 +68,8 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   A condition that the game never looks at is in no answer. A road without steps, where nothing comes next, is the end of the story.
   `/api/game/events` has every event that a player can get, with what each answer brings, and `/api/game/events/{key}` adds the
   talk. An event without a window has no page: the game answers it itself, and what it brings stands with the answer that sets it off.
+- **A line that never happens** by the rules of the game stands apart from the effects of an ability or a skill, in `never`, and the page
+  says so.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one.

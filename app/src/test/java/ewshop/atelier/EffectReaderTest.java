@@ -30,19 +30,22 @@ class EffectReaderTest {
     }
 
     @Test
-    void anAbilityThatNeverDoesAnythingInABattlePromisesNothing() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.groups[0].never', json('true')) WHERE key = 'Active_Glare' AND field = 'battleEffects'");
+    void whatAnAbilityNeverDoesInABattleStandsApart() {
+        GameData game = GameFile.read(file);
 
-        assertThat(linesOf("Ability_Glare")).isEmpty();
+        assertThat(linesOf(game, "Ability_Glare")).hasSize(3).noneMatch(line -> line.contains("again"));
+        assertThat(neverOf(game, "Ability_Glare")).containsExactly("Can stare again");
+        assertThat(neverOf(game, "Ability_Swing")).isEmpty();
     }
 
     @Test
-    void anEffectThatNeverHappensHasNoLineBesideTheOthers() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.groups[1]', json('{\"never\": true, \"effects\": [{\"kind\": \"refreshSkill\"}]}'))"
-                + " WHERE key = 'Active_Glare' AND field = 'battleEffects'");
-        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '%19', '%UnitAbility_Others_RefreshSkill') WHERE key = 'Ability_Glare'");
+    void anAbilityThatNeverDoesAnythingInABattleHasOnlyLinesThatNeverHappen() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.groups[0].never', json('true')) WHERE key = 'Active_Glare' AND field = 'battleEffects'");
 
-        assertThat(linesOf("Ability_Glare")).hasSize(2).noneMatch(line -> line.contains("Ignores hats"));
+        GameData game = GameFile.read(file);
+
+        assertThat(linesOf(game, "Ability_Glare")).isEmpty();
+        assertThat(neverOf(game, "Ability_Glare")).hasSize(4).contains("When looked at:", "Can stare again");
     }
 
     /** Nothing in a battle has the amount, so it is of what the ability changes all the time. */
@@ -126,6 +129,10 @@ class EffectReaderTest {
 
     private static List<String> linesOf(GameData game, String key) {
         return game.things().find(key).orElseThrow().effects().stream().map(EffectReaderTest::say).toList();
+    }
+
+    private static List<String> neverOf(GameData game, String key) {
+        return game.things().find(key).orElseThrow().never().stream().map(EffectReaderTest::say).toList();
     }
 
     private static String say(EffectLine line) {

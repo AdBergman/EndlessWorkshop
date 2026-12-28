@@ -71,7 +71,8 @@ function OpenTab() {
     },
   ];
   const tabs = lists.map(({ listFor, filters, ...tab }): ListTab => {
-    const address = changed("/heroes", filters);
+    // The number on the open one is that of the list below it, with all its filters. The others have some of them.
+    const address = tab.current ? addressWith({ open: null }) : changed("/heroes", filters);
     const list = answer && q ? listFor(answer, new URLSearchParams(address.split("?")[1])) : undefined;
     return { ...tab, address, found: list?.result.found.length };
   });

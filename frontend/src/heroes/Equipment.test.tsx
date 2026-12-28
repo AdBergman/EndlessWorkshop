@@ -190,6 +190,12 @@ describe("the equipment", () => {
     expect(shown()).toContain("Silver Snuffer");
   });
 
+  it("keeps the name of what is chosen when the search finds nothing that has it", async () => {
+    await openAt(`${tab}&with=Splash&q=snuffer`);
+    expect(button("Remove the filter Splash")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("snuffer: not among those with Splash, shown from all equipment");
+  });
+
   it("leads to the tab that has what is searched, and out of filters that hide all", async () => {
     const router = await openAt(`${tab}&q=pike`);
     expect(screen.getByRole("link", { name: "Equipment (0)" })).toBeInTheDocument();
@@ -261,7 +267,8 @@ describe("the inspector of an item", () => {
       "Blinding GlareActive once in a battle · up to 2 tiles away · grows with Patience, WitWhen looked at:" +
         "Shield: 3 per Patience + 2 per WitThe game's tooltip says: Takes 3 extra Copper per Patience · Takes 1 extra Copper per Wit" +
         "Hats helpThe game's tooltip says: Ignores hats" +
-        "This amount comes from the game's own rules; not yet seen in play.",
+        "This amount comes from the game's own rules; not yet seen in play." +
+        "By the game's rules this never happens:Can stare again",
     );
   });
 });
