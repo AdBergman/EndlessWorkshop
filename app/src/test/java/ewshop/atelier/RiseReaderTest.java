@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.faction.Rise;
 import ewshop.testing.TestGameFile;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -30,13 +32,20 @@ class RiseReaderTest {
             "50 × (songs of the Choir + 1) + 50          | 100 | 50 songs of the Choir |",
             "100 per Moths                               | 0  | 100 Moths |",
             "5 + 2 × Moths + 3 × songs of the Choir      | 5  | 2 Moths, 3 songs of the Choir |",
-            "75 + cost of a Wick                         | 75 | 7 Wicks |"})
+            "75 + cost of a Wick                         | 75 | 7 Wicks |",
+            "150 + 50 × (Moths - 1)                      | 100 | 50 Moths |"})
     void aPriceThatRisesEvenlyHasItsParts(String rule, int base, String parts, Integer most) {
         Rise rise = rises.of(RULE, rule).orElseThrow();
 
         assertThat(rise.base()).isEqualTo(base);
         assertThat(rise.by().stream().map(part -> part.amount() + " " + part.per().orElseThrow())).containsExactly(parts.split(", "));
         assertThat(rise.most().orElse(null)).isEqualTo(most);
+    }
+
+    @Test
+    void aFactorIsNotLostWithTheBrackets() {
+        assertThat(rises.of(RULE, "(12 + 2 × Moths) × songs of the Choir"))
+                .contains(new Rise(12, List.of(new Rise.Part(2, Optional.of("Moths"))), Optional.empty(), Optional.of("songs of the Choir")));
     }
 
     /** Half a price would be a wrong one. */

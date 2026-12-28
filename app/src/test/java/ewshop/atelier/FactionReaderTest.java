@@ -174,7 +174,7 @@ class FactionReaderTest {
     @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
             "SET value = replace(value, 'bribe', 'flatter') WHERE key = 'Minor_Marsh'                | does not know the word flatter",
-            "SET value = replace(value, '`30 × songs`', 'null') WHERE key = 'Minor_Marsh'            | has a price without an amount",
+            "SET value = json_remove(value, '$.prices[2].words') WHERE key = 'Minor_Marsh'           | has a price without an amount",
             "SET value = json_remove(value, '$.from[1].factions') WHERE key = 'Population_Owls'      | does not say for whom $.from[1] is",
             "SET field = 'gone' WHERE field = 'sources' AND key = 'Population_Owls'                  | does not say how to get it",
             "SET value = json_set(value, '$.traits', json('[]')) WHERE key = 'Minor_Marsh'           | does not say what it gives to an ally"})
@@ -203,6 +203,7 @@ class FactionReaderTest {
             "/SerializableNotificationLoss%          | message that a step of a gauge is lost",
             "/serializationData/%                    | effect of the affinity of a faction",
             "/MinorEmpireDescriptors/%               | is not either peaceful or hostile",
+            "/Descriptors/%                          | Food that a population eats",
             "/PartnerEffect/%                        | has no Elder"})
     void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {
         TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ?", pointer);
@@ -248,6 +249,16 @@ class FactionReaderTest {
             "basePrices        | `\"perFurther\"`               | price that rises, with its numbers",
             "ruleForm          | `\"word\"`                     | action with a price that rises",
             "gives             | `\"shown\"`                    | gift that the game hides",
+            "gives             | UnlockProtectorateSlots        | way to get a Protectorate Slot",
+            "gives             | `\"value\"`                    | Protectorate Slots",
+            "gives             | DiplomaticAbilities            | faction that can force a treaty",
+            "basePrices        | `\"price\"`                    | price for forcing a treaty",
+            "costModifier      | `\"kind\"`                     | change of the price for a bribe",
+            "costModifier      | BribeVillage                   | change of the price for a bribe",
+            "costModifier      | Assimilation                   | change of the price for an assimilation",
+            "costModifier      | `\"value\"`                    | change of a price",
+            "productionCost    | `\"words\"`                    | price for rebuilding a village",
+            "ruleForm          | `\"inputs\"`                   | inputs",
             "gives             | `\"ActionType\"`               | action that a trait forbids"})
     void aRenamedPartOfAFieldIsReported(String field, String part, String reported) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?", part, renamed(part), field);
@@ -267,6 +278,7 @@ class FactionReaderTest {
             "powerEffects      | .status          | names something without a page",
             "basePrices        | .givenBy[%       | price that only one faction pays",
             "questStarts       | $.quest          | has a story without a line of quests",
+            "minorFactionTerms | .key             | price of a minor faction in numbers",
             "sources           | .key             | population of a minor faction"})
     void aRenamedPlaceOfALinkIsReported(String field, String place, String reported) {
         TestGameFile.change(file, "UPDATE derived_links SET place = 'renamed' || place WHERE field = ? AND place LIKE '%' || ?", field, place);
@@ -335,6 +347,42 @@ class FactionReaderTest {
 
     private static MajorFaction major(GameData game, String key) {
         return game.majorFactions().stream().filter(faction -> faction.ref().key().equals(key)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void aRenamedPlaceOfTheRewardsOfAQuestIsReported() {
+        TestGameFile.change(file, "UPDATE derived_links SET place = replace(place, '.rewards[', '.gifts[') WHERE field = 'questFlow'");
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("reward of a quest"));
+    }
+
+    /** Without the mark of its trait, the Owl Court would read as one more faction that begins with a seat. */
+    @Test
+    void aMarkThatNoTraitSetsAnyMoreIsReported() {
+        TestGameFile.change(file, "DELETE FROM edges WHERE to_path = 'Descriptor/Mark_Welcome.json' AND from_category = 'FactionTrait'");
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("begins without a Protectorate Slot"));
+    }
+
+    /** Then the second number counts: what its people cost in Copper. */
+    @Test
+    void whereNobodyEatsAPopulationCostsCopper() {
+        TestGameFile.change(file, "INSERT INTO derived_fields (path, field, value) SELECT 'FactionAffinity/Affinity_Lantern.json', field, value "
+                + "FROM derived_fields WHERE field = 'gives' AND path = 'FactionAffinity/Affinity_Owl.json'");
+
+        assertThat(major(GameFile.read(file), "Faction_Lantern").populations().getFirst().eats())
+                .satisfies(eats -> assertThat(eats.amount() + " " + eats.of().name()).isEqualTo("5 Copper"));
+    }
+
+    /** "Not known", and not "nothing". */
+    @Test
+    void aFoodThatIsNoWholeNumberIsNotKnown() {
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, '4000', '4500') WHERE path = 'Descriptor/Effect_Appetite.json'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(major(game, "Faction_Lantern").populations().getFirst().eats()).isNull();
+        assertThat(game.leftOut()).isEmpty();
     }
 
     private static MinorFaction minor(GameData game) {

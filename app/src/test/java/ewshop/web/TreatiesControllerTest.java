@@ -52,6 +52,22 @@ class TreatiesControllerTest {
         assertThat(treaty("Polite Nod")).doesNotContainKeys("onlyIf", "notWhile", "ends").containsEntry("effects", List.of());
     }
 
+    /** The pact of the Polite Nod has a number of turns too, but it does not end after them. */
+    @Test
+    void aTreatySaysWhoSignsItAndHowLongItLasts() {
+        assertThat(treaty("Lamp Loan")).containsEntry("signedByBoth", true).containsEntry("turns", 12);
+        assertThat(treaty("Polite Nod")).containsEntry("signedByBoth", false).doesNotContainKey("turns");
+        assertThat(treaty("Cold Porridge")).containsEntry("notIn", List.of("War", "Truce"));
+    }
+
+    @Test
+    void thePriceOfATreatyStandsInNumbersToo() {
+        assertThat(treaty("Lamp Loan")).containsEntry("toCancel", Map.of("base", 3, "perOpinion", 0.25, "lowest", 1, "highest", 28, "most", 90,
+                "changes", List.of("twice as much at night")));
+        assertThat(treaty("Cold Porridge")).doesNotContainKey("toCancel")
+                .containsEntry("toPropose", Map.of("base", 7, "perOpinion", 0, "lowest", 7, "highest", 7, "changes", List.of()));
+    }
+
     private Map<String, Object> treaty(String name) {
         return JsonPath.<List<Map<String, Object>>>read(json, "$.treaties[?(@.ref.name == '" + name + "')]").getFirst();
     }

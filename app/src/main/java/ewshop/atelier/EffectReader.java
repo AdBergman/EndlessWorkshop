@@ -104,6 +104,11 @@ final class EffectReader {
 
     /** The game's tooltip of a population leaves out what it eats. Anywhere else such a line is an effect like any other. */
     private static final Set<String> WHAT_A_POPULATION_EATS = Set.of("PopulationFoodConsumption", "PopulationMoneyConsumption");
+    /**
+     * Coral Siphon. Its text says that it takes Dust from the other empire, and its two lines in the file say that it gives it. Only a running
+     * game can tell, so nobody sees the lines.
+     */
+    static final String TURNED_ROUND = "TreatyDefinition/Declaration_FactionQuest_Aspect_Chapter06AStep02.json";
     private static final String UNDER_THE_LINE_BEFORE = "[DoubleArrow]";
 
     /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
@@ -185,7 +190,7 @@ final class EffectReader {
 
     /** @return nothing for a hero: the lines there are the numbers that a sum starts from, not what the hero has or does */
     List<EffectLine> of(String path, Kind kind) {
-        if (kind == Kind.HERO) {
+        if (kind == Kind.HERO || path.equals(TURNED_ROUND)) {
             return List.of();
         }
         Set<String> hidden = kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of();

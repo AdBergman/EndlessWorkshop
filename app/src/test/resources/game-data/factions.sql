@@ -15,6 +15,9 @@ INSERT INTO faction_thing VALUES
     ('FactionTrait/Trait_Reed_Feet.json',                'trait',         'Cold Feet',        NULL),
     ('FactionTrait/Trait_Reed_Supper.json',              'trait',         'Late Supper',      NULL),
     ('FactionTrait/Trait_Owl_Stare.json',                'trait',         'Stare',            'Nobody looks away first.'),
+    ('FactionTrait/Trait_Lantern_Embers.json',           'trait',         'Embers',           'They glow for whoever is near.'),
+    ('FactionTrait/Trait_Reed_Flattery.json',            'trait',         'Sweet Talk',       NULL),
+    ('FactionTrait/Trait_Anybody.json',                  'trait',         'Anything Goes',    'Only for factions that players make.'),
     ('ProtectorateTrait/Trait_Choir_1.json',             'trait',         'Evensong',         NULL),
     ('ProtectorateTrait/Trait_Choir_2.json',             'trait',         'Evensong',         NULL),
     ('ElderCourtesanDefinition/Elder_Marsh.json',        'notable',       'Mother Midge',     NULL),
@@ -353,6 +356,7 @@ CREATE TEMP TABLE word (path TEXT, title TEXT, description TEXT);
 INSERT INTO word VALUES
     ('StaticDataTooltipDefinition_Game/GameInfluence.json',            'Say',         NULL),
     ('StaticDataTooltipDefinition_Game/GameScience.json',              'Ideas',       NULL),
+    ('StaticDataTooltipDefinition_Game/GameFood.json',                 'Soup',        NULL),
     ('StaticDataTooltipDefinition_Game/GameMinorFactionPeaceful.json', 'Gentle',    'Opens the door.'),
     ('StaticDataTooltipDefinition_Game/GameMinorFactionHostile.json',  'Grumpy',     'Does not.'),
     ('StaticDataTooltipDefinition_Game/GameWhisper.json',              'Murmur',     'The Reed Folk talk like this near a <a=BattleWick>wick</a>.'),
@@ -383,7 +387,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '{"traits": ["Trait_Choir_1", "Trait_Choir_2"], "prices": [
         {"for": "assimilation", "resource": "Influence", "eachTurn": false, "amount": null, "words": "20 per choir"},
         {"for": "cohabitation", "resource": "Influence", "eachTurn": true, "amount": 3},
-        {"for": "bribe", "resource": "Dust", "eachTurn": false, "words": "30 × songs"}]}');
+        {"for": "bribe", "resource": "Dust", "eachTurn": false, "words": "(40 + 30 × (Moon - 1) + 10 × songs sung) × mood"}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.traits[0]', 'ProtectorateTrait/Trait_Choir_1.json'),
-    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.traits[1]', 'ProtectorateTrait/Trait_Choir_2.json');
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.traits[1]', 'ProtectorateTrait/Trait_Choir_2.json'),
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.prices[0].key', 'RpnDefinition/Rule_Choir.json'),
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.prices[2].key', 'RpnDefinition/Rule_Flatter.json');

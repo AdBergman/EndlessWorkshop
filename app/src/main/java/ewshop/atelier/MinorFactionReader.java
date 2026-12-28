@@ -3,6 +3,7 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ewshop.atelier.SourceReader.Giver;
@@ -21,6 +22,7 @@ import ewshop.core.faction.MinorFaction.Alliance;
 import ewshop.core.faction.MinorFaction.CouncilEffect;
 import ewshop.core.faction.MinorFaction.Elder;
 import ewshop.core.faction.MinorFaction.Joining;
+import ewshop.core.faction.MinorFaction.Opened;
 import ewshop.core.faction.MinorFaction.Price;
 import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.Population;
@@ -32,6 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 
 /** Puts together the factions that players meet in villages. */
@@ -70,25 +73,33 @@ final class MinorFactionReader {
     private final RichText texts;
     private final Factions factions;
     private final CostReader costs;
+    private final RiseReader rises;
+    private final WinningOverReader winningOver;
     private final PopulationReader populations;
     private final StoryReader stories;
     private final BadRecords bad;
     private final Map<String, List<String>> tempers;
+    private final Map<String, String> temperTexts;
     private final Map<String, List<ElderEffect>> elders;
     private final Map<String, Terms> terms;
     private final Map<String, Map<String, String>> termLinks;
 
-    MinorFactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, CostReader costs, PopulationReader populations,
-                       StoryReader stories) {
+    MinorFactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, CostReader costs, RiseReader rises,
+                       WinningOverReader winningOver, PopulationReader populations, StoryReader stories) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.costs = costs;
+        this.rises = rises;
+        this.winningOver = winningOver;
         this.populations = populations;
         this.stories = stories;
         bad = export.bad();
         tempers = export.sql(TAGS).query(Tag.class).stream().filter(tag -> TEMPERS.containsKey(tag.tag))
                 .collect(groupingBy(Tag::faction, mapping(tag -> TEMPERS.get(tag.tag), toList())));
+        temperTexts = catalogue.listed(Kind.TERM).stream()
+                .filter(term -> TEMPERS.containsValue(term.ref().key()) && term.description() != null)
+                .collect(toMap(term -> term.ref().key(), Catalogue.Entry::description));
         elders = export.sql(ELDERS).query(ElderEffect.class).stream().collect(groupingBy(ElderEffect::faction));
         terms = export.field("minorFactionTerms", Terms.class);
         termLinks = export.links("minorFactionTerms");
@@ -101,6 +112,8 @@ final class MinorFactionReader {
         bad.reportIfNone("population of a minor faction", read.stream().flatMap(one -> one.populations().stream()));
         bad.reportIfNone("building of a minor faction", read.stream().flatMap(one -> one.buildings().stream()));
         bad.reportIfNone("trait that keeps a minor faction out", read.stream().flatMap(one -> one.joining().closedBy().stream()));
+        bad.reportIfNone("price of a minor faction in numbers",
+                read.stream().flatMap(one -> one.joining().prices().stream()).filter(price -> price.rises().isPresent()));
         bad.reportIfNone("quest of a minor faction", read.stream().flatMap(one -> one.quests().stream()));
         return read;
     }
@@ -119,13 +132,15 @@ final class MinorFactionReader {
         return MinorFaction.builder()
                 .ref(faction)
                 .temper(catalogue.withKey(temper.getFirst()))
+                .temperText(texts.read(temperTexts.get(temper.getFirst()))
+                        .orElseThrow(() -> new IllegalStateException("has a temper that the game does not explain")))
                 .introduction(texts.read(entry.lore()).orElseThrow(() -> new IllegalStateException("has no introduction")))
                 .alliance(alliance(path, things))
                 .elder(elder(path, things))
                 .joining(joining(path, faction))
                 .units(UnitRow.of(faction, units.units()))
                 .heroes(HeroRow.of(faction, heroes.heroes()))
-                .buildings(BuildingRow.of(broughtBy(people, cities), things))
+                .buildings(broughtBy(people, cities, things))
                 .populations(people)
                 .quests(stories.questsOf(faction))
                 .build();
@@ -158,20 +173,27 @@ final class MinorFactionReader {
 
     private Joining joining(String path, Ref faction) {
         List<Giver> ways = populations.waysFrom(faction);
-        return new Joining(terms.get(path).prices.stream().filter(price -> !factions.isForbiddenToAll(price.way)).map(this::price).toList(),
+        List<TermPrice> prices = terms.get(path).prices;
+        return new Joining(IntStream.range(0, prices.size()).filter(index -> !factions.isForbiddenToAll(prices.get(index).way))
+                .mapToObj(index -> price(prices.get(index), termLinks.get(path).get("$.prices[" + index + "].key"))).toList(),
                 ways.stream().flatMap(way -> way.factions().stream()).distinct().map(catalogue::withKey).sorted(Ref.BY_NAME).toList(),
                 ways.stream().flatMap(way -> way.closedBy().stream()).distinct().toList());
     }
 
-    private Price price(TermPrice price) {
+    /** @param formula the record behind the rule */
+    private Price price(TermPrice price, @Nullable String formula) {
         String amount = Optional.ofNullable(price.words).or(() -> Optional.ofNullable(price.amount).map(BigDecimal::toPlainString))
                 .orElseThrow(() -> new IllegalStateException("has a price without an amount"));
-        return new Price(Json.word(Way.values(), price.way), amount, costs.currency(price.resource), price.eachTurn);
+        Way way = Json.word(Way.values(), price.way);
+        return new Price(way, amount, costs.currency(price.resource), price.eachTurn, rises.of(formula, amount), winningOver.changesOf(way));
     }
 
     /** Its people bring it with one of their steps. */
-    private static List<Building> broughtBy(List<Population> people, Cities cities) {
+    private static List<Opened> broughtBy(List<Population> people, Cities cities, Things things) {
         List<Ref> opened = people.stream().flatMap(population -> population.collection().stream()).flatMap(step -> step.opens().stream()).toList();
-        return cities.buildings().stream().filter(building -> opened.contains(building.ref())).toList();
+        Map<Ref, Building> buildings = cities.buildings().stream().filter(building -> opened.contains(building.ref()))
+                .collect(toMap(Building::ref, building -> building));
+        return BuildingRow.of(List.copyOf(buildings.values()), things).stream()
+                .map(row -> new Opened(row.ref(), row.era(), buildings.get(row.ref()).costs(), row.effects(), row.givesUnits())).toList();
     }
 }

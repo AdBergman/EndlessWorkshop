@@ -8,6 +8,7 @@ import ewshop.core.faction.MajorFaction.Version;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.MinorFaction.Alliance;
 import ewshop.core.faction.Population;
+import ewshop.core.faction.WinningOver;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,12 +26,12 @@ class FactionsController {
 
     FactionsController(GameData game) {
         index = new FactionsAnswer(game.majorFactions().stream().map(MajorLine::of).toList(),
-                game.minorFactions().stream().map(MinorLine::of).toList());
+                game.minorFactions().stream().map(MinorLine::of).toList(), game.winningOver());
         game.majorFactions().forEach(faction -> byKey.put(faction.ref().key(), faction));
         game.minorFactions().forEach(faction -> byKey.put(faction.ref().key(), faction));
     }
 
-    record FactionsAnswer(List<MajorLine> major, List<MinorLine> minor) {}
+    record FactionsAnswer(List<MajorLine> major, List<MinorLine> minor, WinningOver winningOver) {}
 
     /**
      * @param variantOf the faction that it is a version of
