@@ -8,6 +8,7 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
 export function useHeldRow(box: RefObject<HTMLDivElement | null>, columnsWidth?: number) {
   const held = useRef<{ row: Element; top: number; open: Element | null }>(undefined);
   const lastWidths = useRef("");
+  const hadRows = useRef(false);
 
   /** How far a row is under the upper edge of the box. */
   const topOf = (row: Element) => row.getBoundingClientRect().top - box.current!.getBoundingClientRect().top;
@@ -26,6 +27,12 @@ export function useHeldRow(box: RefObject<HTMLDivElement | null>, columnsWidth?:
     const open = openRow();
     const isMoved = widths !== lastWidths.current && row?.isConnected;
     lastWidths.current = widths;
+    if (!hadRows.current) {
+      // The first rows: whoever comes for one of them is brought to it now, so nothing is held yet.
+      hadRows.current = box.current.querySelector("[data-opens]") !== null;
+      held.current = undefined;
+      return;
+    }
     if (isMoved) box.current.scrollTop += topOf(row) - top;
     // The columns follow the width in a second change. It still counts from the first place, so that nothing adds up, and the
     // row that was just closed is held until then.
