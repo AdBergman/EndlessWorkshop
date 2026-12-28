@@ -18,7 +18,8 @@ interface EraHeadingProps {
   price?: number;
   /** For a reader who has said how many technologies they have. Undefined while the Era is not open for them. */
   nextPrice?: number;
-  isEmpty: boolean;
+  /** In place of its technologies, when the filters leave none. */
+  nothing?: string;
   /** How many of its technologies are in the plan. */
   planned?: number;
   onAddAll?: () => void;
@@ -26,20 +27,20 @@ interface EraHeadingProps {
 
 /** What all technologies of an Era share, said once. */
 export function EraHeading(props: EraHeadingProps) {
-  const { era, start, faction, startingOnes, price, nextPrice, isEmpty, planned = 0, onAddAll } = props;
+  const { era, start, faction, startingOnes, price, nextPrice, nothing, planned = 0, onAddAll } = props;
   const facts = [
     ...(nextPrice !== undefined
       ? [`your next one: ${science(nextPrice)}`]
       : [start && openingInWords(start, startingOnes), price !== undefined && `from ${science(price)}, rises with each`]),
     planned > 0 && `${planned} in the plan`,
-    isEmpty && "nothing here with these filters",
+    nothing,
   ].filter(Boolean);
   return (
     <div className={styles.heading}>
       <strong>Era {era}</strong>
       <span>{facts.join(" · ")}</span>
       {start && faction && <Brings start={start} faction={faction} />}
-      {onAddAll && !isEmpty && (
+      {onAddAll && !nothing && (
         <button className="quiet" aria-label={`Add all of Era ${era}`} onClick={onAddAll}>
           Add all
         </button>

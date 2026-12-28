@@ -5,7 +5,7 @@ import { helpOf, yieldsIn } from "@/game/helpsWith";
 import type { Text, YieldKind } from "@/game/types";
 import { isOfUse, isOfUseToo, type Player } from "./forPlayer";
 import { FromNeighbour } from "./FromNeighbour";
-import styles from "./lines.module.css";
+import { Helping } from "./Helping";
 import { UnitsOnce } from "./UnitsOnce";
 
 export interface RowLine {
@@ -15,12 +15,12 @@ export interface RowLine {
 }
 
 /** What helps stands first, then what has a number. */
-const ranks = { gives: 0, saves: 1, number: 2, words: 3 };
+export const ranks = { gives: 0, saves: 1, number: 2, words: 3 };
 
 export function rowLine(text: Text, helps?: YieldKind): RowLine {
   const content = <GameText text={text} />;
   const help = helpOf(text);
-  if (helps && help.gives.includes(helps)) return { content: <strong className={styles.helps}>{content}</strong>, rank: ranks.gives };
+  if (helps && help.gives.includes(helps)) return { content: <Helping>{content}</Helping>, rank: ranks.gives };
   if (helps && help.saves.includes(helps)) return { content, rank: ranks.saves };
   return { content, rank: text.some((piece) => /\d/.test(piece.text ?? "")) ? ranks.number : ranks.words };
 }

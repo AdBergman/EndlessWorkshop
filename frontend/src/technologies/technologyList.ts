@@ -2,6 +2,7 @@ import { isFor } from "@/game/isFor";
 import { search, type Searchable, type SearchResult } from "@/game/sentences";
 import type { Technology } from "@/game/technologyTypes";
 import type { InfoAnswer, MajorFaction, Ref } from "@/game/types";
+import { whatHelps, type Question } from "./whatHelps";
 
 /** The Eras one after the other, in each the fields, and in those the names. What a quest gives is last. */
 export function inPageOrder(technologies: Technology[]): Technology[] {
@@ -45,13 +46,17 @@ export interface Filters {
   q: string;
   field: string;
   faction?: MajorFaction;
+  /** What they shall help with. */
+  question?: Question;
 }
 
 /** The field stays as it is, but what a faction does not have is looked for in the others. */
-export const findTechnologies = (technologies: Technology[], { q, field, faction }: Filters): SearchResult<Technology> =>
+export const findTechnologies = (technologies: Technology[], { q, field, faction, question }: Filters): SearchResult<Technology> =>
   search(
     q,
-    technologies.filter((technology) => !field || technology.field === field),
+    technologies.filter(
+      (technology) => (!field || technology.field === field) && (!question || whatHelps(technology, question).length > 0),
+    ),
     (technology) => isFor(technology, faction),
     whatToRead,
   );

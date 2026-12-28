@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
+import { playerOf } from "@/game/buildings/forPlayer";
 import type { CitiesAnswer } from "@/game/cityTypes";
 import { placeOfEra } from "@/game/eras";
+import { yieldsToChoose } from "@/game/helpsWith";
 import { useAnswer, useExtra, useExtraOrRetry } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
@@ -56,7 +58,9 @@ function Technologies() {
   const faction = factions.find(({ key }) => key === chosen);
   const isPlan = !isShared && params.get("view") === "plan";
 
-  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction };
+  const helps = yieldsToChoose.find((kind) => kind === params.get("helps") && !faction?.noUseFor.includes(kind));
+  const question = helps && { kind: helps, player: playerOf(faction, cities?.districts ?? []), cities };
+  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction, question };
   const result = findTechnologies(technologies, filters);
   const rows = result.found;
   const plans = usePlans(known, faction);
@@ -102,7 +106,8 @@ function Technologies() {
       </div>
       {tryAgain && (
         <p role="alert" className={own.failed}>
-          What the buildings do could not be loaded. <button onClick={tryAgain}>Try again</button>
+          What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
+          <button onClick={tryAgain}>Try again</button>
         </p>
       )}
       {isShared && !answer ? (
@@ -133,7 +138,8 @@ function Technologies() {
         <Research
           {...known}
           technologies={technologies}
-          isThere={answer !== undefined}
+          // An answer without the buildings would be too short.
+          isThere={answer !== undefined && !(helps && !cities && !tryAgain)}
           factions={factions}
           filters={filters}
           result={result}
