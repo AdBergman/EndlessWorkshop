@@ -563,7 +563,7 @@ describe("what only one faction has", () => {
     const action = (name: string) => ({ text: name, link: ref("action", name) });
     reedFolk.technologies = [technology("Talks", 1, { opens: [ref("action", "Bargain")], effects: [line({ text: "Unlocks " }, action("Insist"))] })];
     await openAt("/factions/Faction_Reed");
-    expect(page().getByRole("link", { name: "Bargain" })).toHaveAttribute("href", "/codex?category=actions&entry=Bargain");
+    expect(page().getByRole("link", { name: "Bargain" })).toHaveAttribute("href", "/codex?view=entry&entry=Bargain");
     expect(page().getByText("Insist")).toBeInTheDocument();
     expect(page().queryByRole("link", { name: "Insist" })).not.toBeInTheDocument();
   });

@@ -3,9 +3,9 @@ import { contentsAddress } from "@/app/addresses";
 import type { CodexAnswer } from "@/game/codexTypes";
 import { allOfKind } from "@/game/kinds";
 import { useExtra } from "@/game/load";
+import { ThingLink } from "@/game/ThingLink";
 import type { ListKind } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
-import { EntryLink } from "../entry/EntryLink";
 import { contents, moreKinds, type ContentsRow } from "./contents";
 import styles from "./Front.module.css";
 
@@ -45,7 +45,7 @@ export function Front() {
           <ul className={styles.words}>
             {startWith.map((word) => (
               <li key={word.key}>
-                <EntryLink thing={word}>{word.name}</EntryLink>
+                <ThingLink thing={word} />
               </li>
             ))}
           </ul>
