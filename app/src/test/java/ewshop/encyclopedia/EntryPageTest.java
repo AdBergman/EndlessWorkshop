@@ -168,11 +168,11 @@ class EntryPageTest {
 
     @Test
     void aWrongAmountIsCorrectedAndAnOpenOneCompleted() {
-        var wrong = new EffectLine(text("+1 Hold"), false, Optional.of(new Amount(Optional.of("Hold"), "3 per Wit")));
+        var wrong = new EffectLine(text("+1 Hold"), false, Optional.of(new Amount(Optional.of("Hold"), "-3 per Wit")));
         var open = new EffectLine(text("When pulling:"), false, Optional.of(new Amount(Optional.empty(), "2 per Wit", true)));
 
         assertThat(pages.of(rope().effects(Optional.of(List.of(wrong, open))).build()).code())
-                .contains("<li>Hold: 3 per Wit<small class=\"note\">The game&#39;s tooltip says: +1 Hold</small></li>", "<li>When pulling: 2 per Wit</li>",
+                .contains("<li>Hold: −3 per Wit<small class=\"note\">The game&#39;s tooltip says: +1 Hold</small></li>", "<li>When pulling: 2 per Wit</li>",
                         "This amount comes from the game&#39;s own rules; not yet seen in play.");
     }
 

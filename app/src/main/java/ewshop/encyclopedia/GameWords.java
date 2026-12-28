@@ -79,7 +79,7 @@ record GameWords(Addresses addresses, Set<Ref> drafts) {
 
     private static String right(Amount amount) {
         String between = amount.leftOpen() ? ", " : ": ";
-        return amount.of().map(of -> of + between).orElse("") + amount.amount();
+        return amount.of().map(of -> of + between).orElse("") + EntryWords.withMinus(amount.amount());
     }
 
     /** The same as a line of plain words, for the results of a search. */
