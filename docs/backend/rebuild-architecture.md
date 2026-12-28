@@ -58,6 +58,9 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   `/api/game/factions` is the small list to choose from, with the rules that hold for all minor factions;
   `/api/game/factions/{key}` is the document. A faction's units,
   technologies and buildings are short rows there, made from the same records as their own answers; at most 8 KB compressed.
+  `/api/game/quests/{key}` is one quest with everything it says, brings and leads to, also one that no player can reach any more.
+  What an answer brings is an `Outcome`. Whether that is a gain or a loss stands in
+  `gain` and is never read from a sign; what happens although the game does not show it stands apart, in `notShown`.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one.

@@ -10,12 +10,14 @@ import ewshop.core.Technologies;
 import ewshop.core.Technologies.EraStart;
 import ewshop.core.Things;
 import ewshop.core.Units;
+import ewshop.core.quest.Quests;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
@@ -67,10 +69,20 @@ public final class GameFile {
         var adjacency = new AdjacencyReader(export, effects, yields, index, factions);
         var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency);
         Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
-        var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs);
+        var names = new NamesWithoutPage(export, texts);
+        var traits = new TraitReader(export, catalogue, effects);
+        var flows = new QuestFlows(export, catalogue);
+        var stories = new StoryReader(export, flows, texts, names);
+        var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs, traits, names, stories);
+        var spoken = new SpokenTexts(export, texts);
+        Map<String, EventFlow> events = export.field("narrativeEvent", EventFlow.class);
+        bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
+        var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
+        var tasks = new TaskReader(export, catalogue, texts, spoken, outcomes);
+        Quests quests = new QuestReader(export, catalogue, flows, stories, spoken, tasks, events).read(things.majorFactions(), factions, things);
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
-                factionReader.winningOver(), new TreatyReader(export, catalogue).read(things), factions.noUseFor(),
+                factionReader.winningOver(), new TreatyReader(export, catalogue).read(things), quests, factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), bad.all());
     }
 

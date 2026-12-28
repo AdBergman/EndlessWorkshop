@@ -1,0 +1,156 @@
+package ewshop.atelier;
+
+import static java.util.stream.Collectors.toCollection;
+
+import ewshop.atelier.QuestFlow.Version;
+import ewshop.core.Ref;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
+
+/** The quests of the file, and how one leads to the next. */
+final class QuestFlows {
+    /** How the places of the links end, and what is lost without them. */
+    private static final Map<String, String> PLACES = Map.of(
+            ".next", "quest that leads to another one",
+            ".fail", "quest that somebody gets who fails",
+            ".trigger", "event that brings a quest",
+            "].key", "record behind what a quest brings",
+            ".formula", "rule behind an amount in a quest",
+            ".record", "record behind what a task costs",
+            ".records[0]", "record behind a word of a task");
+
+    /**
+     * @param reachable a player can get it. The file also has old copies, and pages of the journal that no quest leads to
+     * @param links     the records behind the keys in the flow, by place
+     */
+    record Quest(String path, Ref ref, boolean reachable, QuestFlow flow, Map<String, String> links) {
+
+        QuestFlow.Chapter chapter() {
+            return Optional.ofNullable(flow.chapter()).orElseThrow(() -> new IllegalStateException("does not say its chapter: " + path));
+        }
+
+        Stream<Integer> answers() {
+            return IntStream.range(0, flow.choices().size()).boxed();
+        }
+
+        /** The key of the word on the button of an answer. A second one is for a case that never comes. */
+        @Nullable String button(int answer) {
+            return flow.choices().get(answer).buttons().stream().findFirst().map(QuestFlow.Button::key).orElse(null);
+        }
+
+        /** The numbers of the versions that can come after an answer. */
+        List<Integer> versions(int answer) {
+            List<Version> all = flow.choices().get(answer).steps();
+            return IntStream.range(0, all.size()).filter(index -> all.get(index).canCome()).boxed().toList();
+        }
+
+        /** The path of what comes after this version of an answer; null when the story ends. An event can bring it, too. */
+        @Nullable String next(int answer, int version) {
+            String next = links.get("$.choices[%d].steps[%d].next".formatted(answer, version));
+            if (next != null) {
+                return next;
+            }
+            List<String> opened = opened(answer).map(Opened::quest).distinct().toList();
+            if (opened.size() > 1) {
+                throw new IllegalStateException("leads to several quests at once: " + opened);
+            }
+            return opened.isEmpty() ? null : opened.getFirst();
+        }
+
+        @Nullable String fail(int answer, int version) {
+            return links.get("$.choices[%d].steps[%d].fail".formatted(answer, version));
+        }
+
+        /** The flow is large, and there is only one with this path. */
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Quest quest && quest.path.equals(path);
+        }
+
+        @Override
+        public int hashCode() {
+            return path.hashCode();
+        }
+
+        /** What an event brings after this answer. */
+        Stream<Opened> opened(int answer) {
+            List<QuestFlow.Opened> opened = flow.choices().get(answer).opens();
+            return IntStream.range(0, opened.size()).boxed().flatMap(index -> {
+                String place = "$.choices[%d].opens[%d]".formatted(answer, index);
+                return IntStream.range(0, opened.get(index).quests().size())
+                        .mapToObj(quest -> new Opened(links.get(place + ".trigger"), links.get(place + ".quests[" + quest + "]")));
+            });
+        }
+    }
+
+    /** Both are paths. */
+    record Opened(String event, String quest) {}
+
+    /**
+     * @param onlyAfterFailure nobody gets it who never failed
+     * @param pool             the kind of quest, for the game
+     */
+    private record Starting(@Nullable Boolean onlyAfterFailure, @Nullable String pool) {}
+
+    private final Map<String, Quest> all = new TreeMap<>();
+    private final Map<String, Starting> starting;
+
+    QuestFlows(Export export, Catalogue catalogue) {
+        starting = export.field("questStartReasons", Starting.class);
+        Map<String, Map<String, String>> links = export.links("questFlow");
+        export.field("questFlow", QuestFlow.class).forEach((path, flow) -> catalogue.at(path).ifPresent(ref ->
+                all.put(path, new Quest(path, ref, catalogue.listedAt(path).isPresent(), flow, links.getOrDefault(path, Map.of())))));
+        export.bad().reportIfNone("quest that only comes after a failure", reachable().filter(quest -> comesOnlyAfterAFailure(quest.path)));
+        PLACES.forEach((place, what) -> export.bad().reportIfNone(what,
+                all().flatMap(quest -> quest.links.keySet().stream()).filter(link -> link.endsWith(place))));
+    }
+
+    /** By their paths. */
+    Stream<Quest> all() {
+        return all.values().stream();
+    }
+
+    Stream<Quest> reachable() {
+        return all().filter(Quest::reachable);
+    }
+
+    Optional<Quest> find(@Nullable String path) {
+        return Optional.ofNullable(path).map(all::get);
+    }
+
+    boolean comesOnlyAfterAFailure(String quest) {
+        return starting.containsKey(quest) && Boolean.TRUE.equals(starting.get(quest).onlyAfterFailure);
+    }
+
+    Optional<String> pool(String quest) {
+        return Optional.ofNullable(starting.get(quest)).map(Starting::pool);
+    }
+
+    /** Where this answer leads, with every version that can come. */
+    Stream<Quest> after(Quest quest, int answer) {
+        return quest.versions(answer).stream().flatMap(version -> find(quest.next(answer, version)).stream()).distinct();
+    }
+
+    Set<Quest> after(Quest quest) {
+        return quest.answers().flatMap(answer -> after(quest, answer)).collect(toCollection(LinkedHashSet::new));
+    }
+
+    /** Where those come who fail. */
+    Set<Quest> afterFailing(Quest quest) {
+        return quest.answers().flatMap(answer -> quest.versions(answer).stream().flatMap(version -> find(quest.fail(answer, version)).stream()))
+                .collect(toCollection(LinkedHashSet::new));
+    }
+
+    /** With one version of its answers, the story ends. */
+    boolean canEnd(Quest quest) {
+        return quest.answers().anyMatch(answer -> quest.versions(answer).stream()
+                .anyMatch(version -> find(quest.next(answer, version)).isEmpty()));
+    }
+}

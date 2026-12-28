@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 final class Catalogue {
     /**
      * A page: public, with a finished name, not from an archive and really used by the game. Listed: a player can also meet it or get it.
-     * A quest has its own title in questFlow; what has no questFlow is only a chapter of one.
+     * A quest has its own title in questFlow; what has no questFlow is only a chapter of one. Every quest with a name has a page, so that old
+     * links open.
      */
     private static final String NAMED = """
             WITH named AS (
@@ -31,7 +32,6 @@ final class Catalogue {
                 UNION ALL
                 SELECT quest.path, quest.category, quest.key, 'quest', coalesce(texts.text, names.title), names.description
                 FROM derived_fields quest
-                JOIN derived_fields seen ON seen.path = quest.path AND seen.field = 'visibility' AND seen.value ->> '$.visibility' = 'public'
                 LEFT JOIN texts ON texts.text_key = quest.value ->> '$.title' AND texts.ordinal = 0
                 LEFT JOIN names ON names.path = quest.path
                 WHERE quest.field = 'questFlow')

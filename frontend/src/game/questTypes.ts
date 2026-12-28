@@ -1,0 +1,262 @@
+/** The answers for the quests. The rules at the top of types.ts hold here too. */
+import type { EffectLine, Ref, Text } from "./types";
+
+/**
+ * GET /api/game/quests/{key}: everything of one quest, the talk included. Every quest with a name opens, also one that no player can reach.
+ */
+export interface QuestAnswer {
+  ref: Ref;
+  /** False: no player can reach this quest any more. It then has no `group` and no `place`. */
+  reachable: boolean;
+  group?: QuestGroup;
+  /** What the game says about its chapter, or about the quest itself. */
+  text?: Text;
+  /** In the story of a faction. */
+  place?: QuestPlace;
+  /** Who can get it. Null: the file does not say it. Empty, with `customFaction`: only a faction of the player's own. */
+  factions: Ref[] | null;
+  /** A faction that the player puts together can get it, too. */
+  customFaction?: true;
+  /** The minor faction that gives it, where only one does. */
+  minorFaction?: Ref;
+  /** What it waits for. Absent: it comes as soon as the quest before it is done. */
+  comes?: QuestWait;
+  /** What somebody says when the buttons appear: one page, or two where the last one is very short. Empty: the quest asks nothing. */
+  question: TalkPage[];
+  /** One without a `word` when the quest asks nothing. */
+  answers: QuestAnswerOption[];
+  /** The first quest that every road leads through, whatever the player answers. */
+  meets?: QuestStop;
+  /** What ends it whatever the task is. `failed: false`: it is only cancelled. */
+  endsWhen: { failed: boolean; text: string }[];
+  /** The talk before the answer. */
+  opening: TalkPage[];
+  talks: Talk[];
+}
+
+/** `village` comes from a Parley, `hero` from a Hero of the world, and `afterFailure` only to those who failed in a story. */
+export type QuestGroup = "story" | "afterFailure" | "awakening" | "curiosity" | "hero" | "village" | "tutorial";
+
+/** Where a quest stands in a story. Several quests can have the same chapter and step: then `after` or the name tells them apart. */
+export interface QuestPlace {
+  faction: Ref;
+  chapter: number;
+  /** Counted on the road that leads to it, from 1 in each chapter. */
+  step: number;
+  /** The words on the buttons that lead onto its road: "after Trust". Empty as long as there is only one road. */
+  after: string[];
+  /** It stands on a road that only a failure opens. */
+  afterFailure?: true;
+}
+
+/** Where something leads. Without a place it is no quest of a story. */
+export interface QuestStop {
+  quest: Ref;
+  place?: QuestPlace;
+}
+
+/** All of `onlyIf` must hold. The words stand after "if". */
+export interface QuestWait {
+  fromTurn?: number;
+  onlyIf: string[];
+}
+
+export interface QuestAnswerOption {
+  /** On the button. */
+  word?: string;
+  /** The game picks one of them when the quest begins. The way out, for when no other is possible, stands last. */
+  tasks: QuestTask[];
+  /** What the answer brings. Absent: it depends on the task, and each task has its own `gives`. */
+  gives?: Outcomes;
+}
+
+export interface QuestTask {
+  /** What counts, in the words of the game's own window. Null: with `atOnce` there is nothing to do; otherwise the file does not say it. */
+  objective: Text | null;
+  /** Nothing to do: the answer decides at once, or the quest goes on by itself as soon as `onlyIf` holds. */
+  atOnce?: true;
+  /**
+   * The same task with a higher number for those who have more already, the lowest first. The objective has the lowest. Empty: only one number.
+   * `turns`: how long it has to hold.
+   */
+  numbers: { number: number; turns?: number }[];
+  /** What the story says about it. "…" stands for a name that only the running game knows. */
+  story?: Text;
+  /** The action that the task asks for. Its price is in the answer for the factions. */
+  action?: Ref;
+  price: QuestPrice[];
+  /** The game picks this task only if one of these holds. Empty: it can always come. */
+  onlyIf: string[];
+  /** What the place has to be like that the game picks for it; one of these. */
+  where: string[];
+  /** It is the way out: `noPlace`: the map has no place for any other; `otherwise`: what the others wait for does not hold. */
+  instead?: "noPlace" | "otherwise";
+  /** Nothing comes after it. In a story: with this task it ends here. */
+  last?: true;
+  leadsTo?: QuestStop;
+  /** What comes for those who fail. */
+  ifItFails?: QuestStop;
+  /** What makes it fail, where the file says it. */
+  failsWhen: string[];
+  /** Only where it depends on the task. */
+  gives?: Outcomes;
+}
+
+/** Without `of`, the file does not name it, such as units that the game picks. */
+export interface QuestPrice {
+  what: "money" | "influence" | "resource" | "units" | "hero" | "equipment";
+  of?: Ref;
+  amount?: QuestAmount;
+}
+
+/** One of `value`, `by` and `rule`. What is taken away has a minus. */
+export interface QuestAmount {
+  value?: number;
+  /** The value is a share: 50 is one half. */
+  percent?: true;
+  /** One value for each Era or number of Tidefalls so far, the first one for `from`. `lastHolds`: the last one stays from then on. */
+  by?: { count: "era" | "tidefalls"; from: number; values: number[]; lastHolds?: true };
+  /** In words. */
+  rule?: string;
+}
+
+/** `notShown`: this happens as well, and the game does not show it. */
+export interface Outcomes {
+  shown: Outcome[];
+  notShown: Outcome[];
+}
+
+/**
+ * One thing that an answer brings.
+ *
+ * | sort | what stands where |
+ * | --- | --- |
+ * | `amount` | `things` is the currency or the resource |
+ * | `population` | `things` is the kind; empty: not known which one |
+ * | `status`, `statusEnds` | one thing or one name, or neither: then only its lines |
+ * | `empireEffect` | only lines |
+ * | `priceChange` | `amount` in percent; the lines say of what |
+ * | `equipment` | one, or several with `oneOf` |
+ * | `unlock` | something that can be built or done from now on |
+ * | `councilSeat`, `stance`, `leader` | `names` |
+ * | `pacification` | the minor faction that gives the quest |
+ * | `army`, `enemyArmy` | its units, as often as they are in it, and `more` that the game picks |
+ * | `unitAbility`, `unitAbilityEnds` | `where` is the class of units, if not all have it |
+ * | `heroJoins`, `notableLost` | without things and names, `where` says who |
+ * | `health` | a share of the whole |
+ */
+export interface Outcome {
+  sort: OutcomeSort;
+  things: Ref[];
+  /** Of what has no page. Without things and names the file has no word for it. */
+  names: string[];
+  /** Only one of the things, by chance. */
+  oneOf?: true;
+  amount?: QuestAmount;
+  /** Of a Hero who joins, or of those who come with an army. */
+  level?: QuestAmount;
+  /** Units of the army that the game picks itself. */
+  more?: number;
+  /** Whom or what it reaches, in words. Absent: the whole empire. */
+  where?: string;
+  turns?: number;
+  /** It never ends. */
+  forGood?: true;
+  /** True for a gain, false for a loss. Absent: the file does not tell, so no colour. Never look at a sign instead. */
+  gain?: boolean;
+  /** The lines are good and bad: `gain` is only about the status as a whole, and its lines have no colour. */
+  mixed?: true;
+  /** The first lines of what it does, at most three. */
+  does: EffectLine[];
+  /** How many there are after those. */
+  moreLines?: number;
+  /** What the game says about it, where it has no lines. Of a trait that only opens something: what it says about that. */
+  text?: Text;
+  /** What a trait opens, as far as no other outcome of the same answer names it. */
+  opens: Ref[];
+  /** The way to win that a trait stands for. Whether it counts for winning is not known. */
+  counts?: Ref;
+  onlyIf?: OutcomeCondition;
+  /** It comes when the task begins, not at its end. */
+  atStart?: true;
+}
+
+/** The text stands after "if". */
+export interface OutcomeCondition {
+  text: string;
+  /** The same condition as factions: only they or, with `not`, all others. Empty: it is about something else. */
+  factions: Ref[];
+  not?: true;
+  /** It asks for something that this very answer gives: true: "If you already have it", false: "If you do not have it yet". */
+  had?: boolean;
+}
+
+export type OutcomeSort =
+  | "amount"
+  | "army"
+  | "councilSeat"
+  | "councilorLost"
+  | "empireEffect"
+  | "enemyArmy"
+  | "equipment"
+  | "experience"
+  | "health"
+  | "heroJoins"
+  | "heroLevel"
+  | "heroTrait"
+  | "leader"
+  | "notableJoins"
+  | "notableLost"
+  | "pacification"
+  | "population"
+  | "priceChange"
+  | "settlement"
+  | "stance"
+  | "status"
+  | "statusEnds"
+  | "technology"
+  | "tileSterile"
+  | "trait"
+  | "unitAbility"
+  | "unitAbilityEnds"
+  | "unitDies"
+  | "unitJoins"
+  | "unlock"
+  | "vision";
+
+/** What is said around the tasks of one answer. Both are places in the lists, from 0. One task can have several talks, of which one is heard. */
+export interface Talk {
+  answer: number;
+  tasks: number[];
+  /** When the task is given. */
+  before: TalkPage[];
+  /** When it is done. */
+  after: TalkPage[];
+}
+
+export interface TalkPage {
+  /** `name` is absent where it depends on the game that is played. A `person` always has one. */
+  by: { role: SpeakerRole; name?: string };
+  /** "…" stands for a name that only the running game knows. */
+  text: Text;
+  /** Only those who play one of these factions see it. Empty: everybody. */
+  onlyFor: Ref[];
+  /** Those who play one of these do not see it. */
+  notFor: Ref[];
+  /** The words stand after "if". */
+  onlyIf?: string;
+  /** The places, from 0, of other pages of the same talk. Of all these only one is seen. */
+  insteadOf: number[];
+}
+
+/** `leader` is the player's own, and `otherLeader` leads another empire. */
+export type SpeakerRole =
+  | "narrator"
+  | "leader"
+  | "otherLeader"
+  | "minorFaction"
+  | "hero"
+  | "startingHero"
+  | "notable"
+  | "councilor"
+  | "person";

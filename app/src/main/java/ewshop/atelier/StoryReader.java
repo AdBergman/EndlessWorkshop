@@ -1,10 +1,9 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toSet;
 
+import ewshop.atelier.QuestFlows.Quest;
 import ewshop.core.Ref;
 import ewshop.core.faction.Stance;
 import ewshop.core.faction.Story;
@@ -17,7 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
@@ -47,25 +45,8 @@ final class StoryReader {
             WHERE state.field = 'questFlow' AND state.to_category = 'EmpireFactionStateDefinition'
             """;
 
-    /** From one quest to the next, by the choices or by how a step ends. */
-    private static final String LEADS_TO = """
-            SELECT DISTINCT path AS quest, to_path AS next FROM derived_links WHERE field = 'questFlow' AND place LIKE '$.choices[%].next'
-            """;
-
-    /**
-     * @param line     of quests that follow each other
-     * @param scenario it belongs to something like the tutorial
-     */
-    private record Tale(@Nullable String line, @Nullable List<String> factions, @Nullable String scenario, @Nullable String minorFaction) {}
-
-    /** @param chapter several chapters can have the same number: the story goes on in one of them */
-    private record Place(String chapter, int number, int index) {}
-
-    private record Flow(Tale story, @Nullable Place chapter) {}
-
-    private record Starting(@Nullable Boolean onlyAfterFailure) {}
-
-    private record Way(String quest, String next) {}
+    private static final Comparator<Quest> IN_ORDER = Comparator.comparing((Quest quest) -> quest.chapter().number())
+            .thenComparing(quest -> quest.chapter().chapter()).thenComparing(quest -> quest.chapter().index());
 
     /** @param choice offered, or hidden where the game goes on without asking */
     private record Turn(String choice, int turn) {}
@@ -77,15 +58,6 @@ final class StoryReader {
      * @param possible how many outcomes the answer can have
      */
     private record StateRow(String quest, String state, int answer, int outcome, @Nullable String words, boolean never, int possible) {}
-
-    private record Quest(String path, Ref ref, Flow flow) {
-        private static final Comparator<Quest> IN_ORDER = Comparator.comparing((Quest quest) -> quest.chapter().number)
-                .thenComparing(quest -> quest.chapter().chapter).thenComparing(quest -> quest.chapter().index);
-
-        Place chapter() {
-            return Optional.ofNullable(flow.chapter).orElseThrow(() -> new IllegalStateException("does not say its chapter: " + path));
-        }
-    }
 
     /**
      * What puts an empire into a state.
@@ -100,43 +72,46 @@ final class StoryReader {
     private final RichText texts;
     private final NamesWithoutPage names;
     private final BadRecords bad;
-    /** Those that a player can reach. The file also has old copies, and pages of the journal that no quest leads to. */
-    private final Map<String, Quest> quests = new TreeMap<>();
-    private final Map<String, Starting> starting;
+    private final QuestFlows quests;
     private final Map<String, Begin> begins;
     private final Map<String, Map<String, String>> beginLinks;
     private final Map<String, List<StateRow>> byState;
-    /** The paths of the quests that one leads to. */
-    private final Map<String, Set<String>> next;
 
-    StoryReader(Export export, Catalogue catalogue, RichText texts, NamesWithoutPage names) {
+    StoryReader(Export export, QuestFlows quests, RichText texts, NamesWithoutPage names) {
         this.texts = texts;
         this.names = names;
+        this.quests = quests;
         bad = export.bad();
-        starting = export.field("questStartReasons", Starting.class);
-        export.field("questFlow", Flow.class).forEach((path, flow) -> catalogue.listedAt(path)
-                .ifPresent(ref -> quests.put(path, new Quest(path, ref, flow))));
         begins = export.field("questStarts", Begin.class);
         beginLinks = export.links("questStarts");
-        byState = export.sql(STATES).query(StateRow.class).stream().filter(row -> quests.containsKey(row.quest)).collect(groupingBy(StateRow::state));
-        next = export.sql(LEADS_TO).query(Way.class).stream().collect(groupingBy(Way::quest, mapping(Way::next, toSet())));
+        byState = export.sql(STATES).query(StateRow.class).stream().filter(row -> reachable(row.quest).isPresent())
+                .collect(groupingBy(StateRow::state));
         List<StateRow> ways = byState.values().stream().flatMap(List::stream).toList();
         bad.reportIfNone("answer that leads to a stance", ways.stream().filter(way -> way.words != null));
         bad.reportIfNone("way to a stance that can never come", ways.stream().filter(StateRow::never));
         bad.reportIfNone("quest that belongs to a tutorial or another scenario",
-                quests.values().stream().filter(quest -> quest.flow.story.scenario != null));
-        bad.reportIfNone("quest that only comes after a failure", quests.keySet().stream().filter(this::comesOnlyAfterAFailure));
+                quests.reachable().filter(quest -> quest.flow().story().scenario() != null));
     }
 
     /** @param traits the paths of what the faction begins with; its affinity says how the story begins */
     Story storyOf(Ref faction, List<String> traits) {
-        String affinity = traits.stream().filter(begins::containsKey).findFirst()
-                .orElseThrow(() -> new IllegalStateException("does not say how its story begins"));
-        String first = beginLinks.get(affinity).get("$.quest");
-        String line = Optional.ofNullable(first).map(quests::get).map(quest -> quest.flow.story.line)
-                .orElseThrow(() -> new IllegalStateException("has a story without a line of quests: " + first));
-        List<Quest> sideQuests = quests.values().stream().filter(quest -> isASideQuest(quest, faction, line)).toList();
-        return new Story(starts(affinity), chapters(line), onePerName(sideQuests));
+        String line = firstOf(traits).map(quest -> quest.flow().story().line())
+                .orElseThrow(() -> new IllegalStateException("has a story without a line of quests"));
+        List<Quest> sideQuests = quests.reachable().filter(quest -> isASideQuest(quest, faction, line)).toList();
+        return new Story(startsOf(traits), chapters(line), onePerName(sideQuests));
+    }
+
+    /** The quest with which the story begins. */
+    Optional<Quest> firstOf(List<String> traits) {
+        return affinityOf(traits).map(affinity -> beginLinks.get(affinity).get("$.quest")).flatMap(this::reachable);
+    }
+
+    List<Start> startsOf(List<String> traits) {
+        return affinityOf(traits).map(this::starts).orElseThrow(() -> new IllegalStateException("does not say how its story begins"));
+    }
+
+    private Optional<String> affinityOf(List<String> traits) {
+        return traits.stream().filter(begins::containsKey).findFirst();
     }
 
     private List<Start> starts(String affinity) {
@@ -147,14 +122,14 @@ final class StoryReader {
     }
 
     private List<Chapter> chapters(String line) {
-        return quests.values().stream().filter(quest -> line.equals(quest.flow.story.line)).filter(this::hasAChapter).sorted(Quest.IN_ORDER)
-                .collect(groupingBy(quest -> quest.chapter().number, TreeMap::new, toList())).entrySet().stream()
+        return quests.reachable().filter(quest -> line.equals(quest.flow().story().line())).filter(this::hasAChapter).sorted(IN_ORDER)
+                .collect(groupingBy(quest -> quest.chapter().number(), TreeMap::new, toList())).entrySet().stream()
                 .map(chapter -> new Chapter(chapter.getKey(), stepsOf(chapter.getValue()))).toList();
     }
 
     /** A chapter can have several branches. One that another leads to comes after it, and of those that nothing here leads to only one comes. */
     private List<List<Ref>> stepsOf(List<Quest> chapter) {
-        Map<String, List<Quest>> branches = chapter.stream().collect(groupingBy(quest -> quest.chapter().chapter, LinkedHashMap::new, toList()));
+        Map<String, List<Quest>> branches = chapter.stream().collect(groupingBy(quest -> quest.chapter().chapter(), LinkedHashMap::new, toList()));
         var steps = new ArrayList<List<Ref>>();
         while (!branches.isEmpty()) {
             List<List<Quest>> now = branches.values().stream()
@@ -169,12 +144,11 @@ final class StoryReader {
     }
 
     private boolean leadsTo(List<Quest> from, List<Quest> to) {
-        return from.stream().flatMap(quest -> next.getOrDefault(quest.path, Set.of()).stream())
-                .anyMatch(path -> to.stream().anyMatch(quest -> quest.path.equals(path)));
+        return from.stream().flatMap(quest -> quests.after(quest).stream()).anyMatch(to::contains);
     }
 
     private boolean hasAChapter(Quest quest) {
-        return bad.leaveOutIfBad(quest.path, "quest of a story", quest::chapter).isPresent();
+        return bad.leaveOutIfBad(quest.path(), "quest of a story", quest::chapter).isPresent();
     }
 
     /** The steps of a story have a name together. */
@@ -184,28 +158,28 @@ final class StoryReader {
     }
 
     private boolean isASideQuest(Quest quest, Ref faction, String line) {
-        Tale story = quest.flow.story;
-        return List.of(faction.key()).equals(story.factions) && !line.equals(story.line) && story.scenario == null
-                && !comesOnlyAfterAFailure(quest.path);
+        QuestFlow.Tale story = quest.flow().story();
+        return List.of(faction.key()).equals(story.factions()) && !line.equals(story.line()) && story.scenario() == null
+                && !quests.comesOnlyAfterAFailure(quest.path());
     }
 
-    private boolean comesOnlyAfterAFailure(String quest) {
-        return starting.containsKey(quest) && Boolean.TRUE.equals(starting.get(quest).onlyAfterFailure);
+    private Optional<Quest> reachable(String path) {
+        return quests.find(path).filter(Quest::reachable);
     }
 
     /** The keys of the factions that can get this quest. */
     List<String> factionsOf(String quest) {
-        return Optional.ofNullable(quests.get(quest)).map(found -> found.flow.story.factions).orElse(List.of());
+        return reachable(quest).map(found -> found.flow().story().factions()).orElse(List.of());
     }
 
     List<Ref> questsOf(Ref minorFaction) {
-        return onePerName(quests.values().stream().filter(quest -> minorFaction.key().equals(quest.flow.story.minorFaction)).toList());
+        return onePerName(quests.reachable().filter(quest -> minorFaction.key().equals(quest.flow().story().minorFaction())).toList());
     }
 
     /** What puts the empire into this state, in the order of the story. */
     List<Opening> openingsOf(String state) {
         return byState.getOrDefault(state, List.of()).stream().filter(row -> !row.never)
-                .map(row -> opening(row, quests.get(row.quest))).sorted(Opening.IN_ORDER).toList();
+                .map(row -> opening(row, reachable(row.quest).orElseThrow())).sorted(Opening.IN_ORDER).toList();
     }
 
     /** The story has a place for this state, and no player can get there. That is no gap in the file. */
@@ -214,7 +188,7 @@ final class StoryReader {
     }
 
     private Opening opening(StateRow row, Quest quest) {
-        return new Opening(quest.chapter().number, quest.chapter().index, row.answer, row.outcome,
-                new Stance.Opening(quest.ref, texts.plain(row.words), row.possible > 1));
+        return new Opening(quest.chapter().number(), quest.chapter().index(), row.answer, row.outcome,
+                new Stance.Opening(quest.ref(), texts.plain(row.words), row.possible > 1));
     }
 }

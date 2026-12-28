@@ -136,7 +136,7 @@ class FactionReaderTest {
 
         GameData game = GameFile.read(file);
 
-        assertThat(game.leftOut()).singleElement().asString().contains("State_Quiet_2", "no quest leads to");
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("State_Quiet_2", "no quest leads to"));
         assertThat(major(game, "Faction_Reed").stances()).allMatch(stance -> stance.forms().size() == 1);
     }
 

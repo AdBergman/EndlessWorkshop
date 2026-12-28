@@ -21,6 +21,14 @@ export const search: SearchAnswer = {
         "kind": "quest",
         "key": "Story_Reed_1",
         "name": "Lights Out"
+      },
+      "line": "Somebody has to turn off the light."
+    },
+    {
+      "ref": {
+        "kind": "quest",
+        "key": "Story_Reed_1_Next",
+        "name": "Lights Out"
       }
     },
     {

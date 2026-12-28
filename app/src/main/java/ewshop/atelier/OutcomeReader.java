@@ -1,0 +1,458 @@
+package ewshop.atelier;
+
+import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
+
+import ewshop.atelier.Conditions.Condition;
+import ewshop.core.EffectLine;
+import ewshop.core.Kind;
+import ewshop.core.Piece;
+import ewshop.core.Ref;
+import ewshop.core.Thing;
+import ewshop.core.Things;
+import ewshop.core.faction.MajorFaction.Trait;
+import ewshop.core.quest.Amount;
+import ewshop.core.quest.Amount.Count;
+import ewshop.core.quest.Amount.Table;
+import ewshop.core.quest.Outcome;
+import ewshop.core.quest.Outcome.OnlyIf;
+import ewshop.core.quest.Outcome.Sort;
+import ewshop.core.quest.Outcomes;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
+
+/** Reads what the answers of quests and events bring. A wrong sign here costs a player his game, so nothing is guessed from a number alone. */
+final class OutcomeReader {
+    private static final String EVENT_EFFECT = "SimulationEventEffect";
+
+    /** By the export's name for the effect, without the beginning that all have. */
+    private static final Map<String, Sort> SORTS = Map.ofEntries(
+            Map.entry("_AddOrRemoveMoney", Sort.AMOUNT),
+            Map.entry("_AddOrRemoveInfluence", Sort.AMOUNT),
+            Map.entry("_AddResearch", Sort.AMOUNT),
+            Map.entry("_AddFoodStock", Sort.AMOUNT),
+            Map.entry("_AddOrRemoveResource", Sort.AMOUNT),
+            Map.entry("_AddOrRemovePopulation", Sort.POPULATION),
+            Map.entry("_AddOrRemovePopulationFromEmpire", Sort.POPULATION),
+            Map.entry("_AddOrRemoveMinorEmpirePopulation", Sort.POPULATION),
+            Map.entry("_ApplyStatus", Sort.STATUS),
+            Map.entry("_ApplyStatusOnArmyUnits", Sort.STATUS),
+            Map.entry("_ApplyStatusOnEmpireSettlements", Sort.STATUS),
+            Map.entry("_ApplyStatusOnEmpireArmiesUnits", Sort.STATUS),
+            Map.entry("_RemoveStatus", Sort.STATUS_ENDS),
+            Map.entry("_AddEmpirePermanentFactionTrait", Sort.TRAIT),
+            Map.entry("_ApplyDescriptor", Sort.EMPIRE_EFFECT),
+            Map.entry("_ApplyCostModifier", Sort.PRICE_CHANGE),
+            Map.entry("_LootEquipment", Sort.EQUIPMENT),
+            Map.entry("_AddRandomEquipment", Sort.EQUIPMENT),
+            Map.entry("_UnlockTechnology", Sort.TECHNOLOGY),
+            Map.entry("_UnlockConstructible", Sort.UNLOCK),
+            Map.entry("_UnlockEmpireAction", Sort.UNLOCK),
+            Map.entry("_ChangeEmpireFactionState", Sort.STANCE),
+            Map.entry("_SwitchFactionLeader", Sort.LEADER),
+            Map.entry("_PacifyMinorFaction", Sort.PACIFICATION),
+            Map.entry("NarrativeSpawner_SpawnArmy", Sort.ARMY),
+            Map.entry("Narrative_AddMinorUnitInArmy", Sort.UNIT_JOINS),
+            Map.entry("_KillUnitFromArmy", Sort.UNIT_DIES),
+            Map.entry("_AddEmpireUnitAbility", Sort.UNIT_ABILITY),
+            Map.entry("_RemoveEmpireUnitAbility", Sort.UNIT_ABILITY_ENDS),
+            Map.entry("_UnlockHero", Sort.HERO_JOINS),
+            Map.entry("_TransferWorldHeroToMajorEmpire", Sort.HERO_JOINS),
+            Map.entry("Narrative_AddHeroPointToHero", Sort.HERO_LEVEL),
+            Map.entry("Narrative_AddHeroPointToAllHeroes", Sort.HERO_LEVEL),
+            Map.entry("_AddHeroTrait", Sort.HERO_TRAIT),
+            Map.entry("_ApplyLoneWolfOnHero", Sort.HERO_TRAIT),
+            Map.entry("Narrative_AddExperienceToEntity", Sort.EXPERIENCE),
+            Map.entry("_HealEntity", Sort.HEALTH),
+            Map.entry("_HurtEntity", Sort.HEALTH),
+            Map.entry("_GiveCourtesan", Sort.NOTABLE_JOINS),
+            Map.entry("_DestroyCourtesanPermanently", Sort.NOTABLE_LOST),
+            Map.entry("_RevokeCouncilor", Sort.COUNCILOR_LOST),
+            Map.entry("_SpawnSettlement", Sort.SETTLEMENT),
+            Map.entry("_GiveVision", Sort.VISION),
+            Map.entry("Narrative_RevealTerritory", Sort.VISION),
+            Map.entry("_SterilizeTile", Sort.TILE_STERILE));
+
+    /** What only sets up the scene for a quest or for the game's own computer players, and changes nothing that a player has. */
+    private static final Set<String> SETS_THE_SCENE = Set.of("_TriggerQuest", "_TriggerMoodMessage", "_AskToSelectVictoryPath",
+            "_TriggerTutorialScenarioEnd", "NarrativeSpawner_SpawnCollectible", "NarrativeSpawner_SpawnQuestPOI", "_SpawnSandRuin");
+    /** The same where the game hides it: what a map shows, and how strong the armies are that a task asks to beat. */
+    private static final Set<Sort> SETS_THE_SCENE_WHEN_HIDDEN = Set.of(Sort.VISION, Sort.EXPERIENCE, Sort.HEALTH);
+
+    /** By the export's word for the effect. A resource is a record of its own. */
+    private static final Map<String, String> CURRENCIES = Map.of("_AddOrRemoveMoney", "GameDust", "_AddOrRemoveInfluence", "GameInfluence",
+            "_AddResearch", "GameScience", "_AddFoodStock", "GameFood");
+    private static final Map<String, Count> COUNTS = Map.of("EraLevel", Count.ERA, "RecessCount", Count.TIDEFALLS);
+    private static final Map<String, Boolean> POLARITIES = Map.of("Bonus", true, "Malus", false);
+    private static final Map<String, Boolean> OWNERS = Map.of("player", true, "enemy", false);
+    private static final String WHOM_HE_PLAYS = "affinity";
+    /** An event without a window: the game answers it by itself, so what it brings belongs to the answer that sets it off. */
+    private static final String SETS_OFF = "_TriggerNarrativeEventConsequence";
+    /** Which units get an ability. The record is a class of units. */
+    private static final String FOR_UNITS = "UnitClassFilter";
+
+    private static final Set<Sort> GAINS = Set.of(Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK, Sort.COUNCIL_SEAT, Sort.PACIFICATION, Sort.ARMY,
+            Sort.UNIT_JOINS, Sort.HERO_JOINS, Sort.HERO_LEVEL, Sort.NOTABLE_JOINS, Sort.VISION);
+    private static final Set<Sort> LOSSES = Set.of(Sort.ENEMY_ARMY, Sort.UNIT_DIES, Sort.NOTABLE_LOST, Sort.COUNCILOR_LOST, Sort.TILE_STERILE);
+    /** What the game explains in a sentence where it has no lines for it. */
+    private static final Set<Sort> EXPLAINED = Set.of(Sort.TRAIT, Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK);
+    /** Their amount says it. */
+    private static final Set<Sort> COUNTED = Set.of(Sort.AMOUNT, Sort.POPULATION, Sort.EXPERIENCE, Sort.HEALTH);
+    private static final Pattern MORE = Pattern.compile("\\+\\d|\\b(Gains|Adds)\\b");
+    private static final Pattern LESS = Pattern.compile("-\\d|\\b(Loses|Minimizes)\\b");
+    private static final int LINES = 3;
+
+    /** The seat that a mark on the empire opens, and what a Notable does in the Council. */
+    private static final String BEHIND = """
+            SELECT to_path AS path, from_path AS target FROM edges
+            WHERE from_category = 'CouncilSeatDefinition' AND to_category = 'EmpireBonusDescriptor' AND proof = 'proven'
+            UNION ALL
+            SELECT from_path, to_path FROM edges
+            WHERE json_pointer LIKE '/CouncilorEffect/%' AND proof = 'proven' AND to_path IS NOT NULL
+            """;
+
+    /**
+     * An effect, and the paths and keys of the records that it names.
+     *
+     * @param atStart it comes when a task begins
+     */
+    record Found(Effect effect, List<String> records, List<String> keys, @Nullable String amount, @Nullable String level, boolean atStart) {
+
+        /** @param place of the list in its value, such as {@code $.answers[0].effects} */
+        static List<Found> in(List<Effect> effects, String place, Map<String, String> links) {
+            return IntStream.range(0, effects.size()).mapToObj(index -> {
+                Effect effect = effects.get(index);
+                String at = place + "[" + index + "]";
+                List<String> records = IntStream.range(0, effect.records().size())
+                        .mapToObj(record -> links.get(at + ".records[" + record + "].key")).toList();
+                return new Found(effect, records, effect.records().stream().map(Effect.Named::key).toList(), links.get(at + ".amount.formula"),
+                        links.get(at + ".level.formula"), "start".equals(effect.when()));
+            }).toList();
+        }
+    }
+
+    private record Behind(String path, String target) {}
+
+    private record Polarity(String polarity) {}
+
+    private record Duration(@Nullable Integer turns, String mode) {}
+
+    private record Change(String operation, BigDecimal value) {}
+
+    private record VictoryPath(List<String> keyBeatTraits) {}
+
+    /** @param steps null for a rule that has no table */
+    private record Rule(@Nullable Steps steps) {}
+
+    private record Steps(String count, Integer from, List<Integer> values, Boolean lastHolds) {}
+
+    private final Catalogue catalogue;
+    private final NamesWithoutPage names;
+    private final EffectReader effects;
+    private final TraitReader traits;
+    private final Things things;
+    private final BadRecords bad;
+    private final Factions factions;
+    private final Map<String, EventFlow> events;
+    private final Map<String, Map<String, String>> eventLinks;
+    private final Map<String, String> behind;
+    private final Map<String, Polarity> polarities;
+    private final Map<String, Duration> durations;
+    private final Map<String, Change> changes;
+    private final Map<String, Rule> rules;
+    /** The way to win for each trait that belongs to one. */
+    private final Map<String, Ref> victoryPaths;
+
+    OutcomeReader(Export export, Catalogue catalogue, NamesWithoutPage names, EffectReader effects, TraitReader traits, Factions factions,
+                  Map<String, EventFlow> events, Things things) {
+        this.catalogue = catalogue;
+        this.names = names;
+        this.effects = effects;
+        this.traits = traits;
+        this.things = things;
+        this.factions = factions;
+        this.events = events;
+        eventLinks = export.links("narrativeEvent");
+        bad = export.bad();
+        behind = export.sql(BEHIND).query(Behind.class).stream().collect(toMap(Behind::path, Behind::target, (first, _) -> first));
+        polarities = export.field("statusPolarity", Polarity.class);
+        durations = export.field("statusDuration", Duration.class);
+        changes = export.field("costModifier", Change.class);
+        rules = export.field("ruleForm", Rule.class);
+        victoryPaths = victoryPaths(export);
+    }
+
+    private Map<String, Ref> victoryPaths(Export export) {
+        Map<String, Map<String, String>> links = export.links("victoryPath");
+        return export.field("victoryPath", VictoryPath.class).entrySet().stream().flatMap(path -> catalogue.at(path.getKey()).stream()
+                .flatMap(ref -> IntStream.range(0, path.getValue().keyBeatTraits.size())
+                        .mapToObj(index -> links.get(path.getKey()).get("$.keyBeatTraits[" + index + "]"))
+                        .filter(Objects::nonNull).map(trait -> Map.entry(trait, ref))))
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
+    }
+
+    /**
+     * @param found of one answer, or of one task of an answer
+     * @param picks what the game looks for before
+     */
+    Outcomes read(List<Found> found, List<Condition> picks) {
+        List<Found> all = found.stream().flatMap(this::withWhatItSetsOff).toList();
+        Set<String> given = all.stream().flatMap(one -> Stream.concat(one.keys.stream(), one.records.stream().flatMap(this::openedByTechnology)))
+                .collect(toSet());
+        var shown = new ArrayList<Outcome>();
+        var notShown = new ArrayList<Outcome>();
+        for (Found one : all) {
+            boolean told = one.effect.shown() || Boolean.TRUE.equals(one.effect.notice());
+            outcome(one, given, picks).filter(outcome -> told || decidesSomething(outcome)).ifPresent((told ? shown : notShown)::add);
+        }
+        return new Outcomes(shown, notShown);
+    }
+
+    private Stream<String> openedByTechnology(@Nullable String path) {
+        return catalogue.at(path).filter(ref -> ref.kind() == Kind.TECHNOLOGY).stream()
+                .flatMap(_ -> effects.given(path).stream()).flatMap(gift -> catalogue.at(gift.target()).stream()).map(Ref::key);
+    }
+
+    private Stream<Found> withWhatItSetsOff(Found found) {
+        EventFlow event = found.effect.effect().equals(EVENT_EFFECT + SETS_OFF) ? events.get(found.records.getFirst()) : null;
+        if (event == null || event.opening() != null) {
+            return Stream.of(found);
+        }
+        Map<String, String> links = eventLinks.getOrDefault(found.records.getFirst(), Map.of());
+        return IntStream.range(0, event.answers().size()).boxed().flatMap(index -> {
+            EventFlow.Choice answer = event.answers().get(index);
+            String place = "$.answers[" + index + "]";
+            String conditions = Stream.of(event.trigger().onlyIf(), event.trigger().picks(), answer.onlyIf())
+                    .flatMap(some -> Conditions.of(some).stream()).filter(condition -> !condition.isAMark()).map(Condition::plain)
+                    .collect(joining(" and "));
+            var onlyIf = conditions.isEmpty() ? null : new Effect.OnlyIf(conditions, whomHePlays(answer.onlyIf(), place, links));
+            return Found.in(answer.effects().stream().map(effect -> effect.hiddenAnd(onlyIf)).toList(), place + ".effects", links).stream();
+        });
+    }
+
+    private List<Effect.NeededTrait> whomHePlays(@Nullable Conditions conditions, String place, Map<String, String> links) {
+        List<Condition> all = conditions == null ? List.of() : conditions.conditions();
+        return IntStream.range(0, all.size()).filter(index -> all.get(index).type().equals(WHOM_HE_PLAYS)).mapToObj(index -> {
+            String affinity = links.get(place + ".onlyIf.conditions[" + index + "].records[0]");
+            return new Effect.NeededTrait(all.get(index).records().getFirst(), !all.get(index).absent(), factions.withTrait(affinity));
+        }).toList();
+    }
+
+    /** A mark that nothing asks for is only a note of the game to itself. */
+    private static boolean decidesSomething(Outcome outcome) {
+        return switch (outcome.sort()) {
+            case TRAIT, STATUS, STATUS_ENDS, EMPIRE_EFFECT -> !outcome.does().isEmpty() || !outcome.opens().isEmpty();
+            default -> !SETS_THE_SCENE_WHEN_HIDDEN.contains(outcome.sort());
+        };
+    }
+
+    private Optional<Outcome> outcome(Found found, Set<String> given, List<Condition> picks) {
+        String word = found.effect.effect().replaceFirst("^" + EVENT_EFFECT, "");
+        if (found.effect.reachesNothing() || SETS_THE_SCENE.contains(word)) {
+            return Optional.empty();
+        }
+        if (!SORTS.containsKey(word)) {
+            bad.report("The site has no words for what an answer brings: " + found.effect.effect());
+            return Optional.empty();
+        }
+        Sort sort = sortOf(SORTS.get(word), found);
+        Effect effect = found.effect;
+        List<EffectLine> does = does(sort, found.records);
+        List<Ref> things = CURRENCIES.containsKey(word) ? List.of(catalogue.withKey(CURRENCIES.get(word))) : thingsOf(found);
+        List<Ref> opens = sort == Sort.TRAIT ? opens(found.records.getFirst(), given) : List.of();
+        Optional<Amount> amount = amount(sort, found);
+        return Optional.of(Outcome.builder()
+                .sort(sort)
+                .things(things)
+                .names(namesOf(sort, found))
+                .oneOf(Boolean.TRUE.equals(effect.oneOf()))
+                .amount(amount.filter(many -> sort != Sort.ARMY || !many.value().equals(Optional.of(BigDecimal.ONE))))
+                .level(Optional.ofNullable(effect.level()).map(level -> amount(level, found.level)))
+                .more(Optional.ofNullable(effect.openUnits()).orElse(0))
+                .where(Optional.ofNullable(effect.on()).map(target -> reached(target, picks)).or(() -> unitsOf(found)))
+                .turns(turns(sort, found))
+                .forGood(isForGood(sort, found))
+                .gain(gain(sort, found, amount))
+                .mixed(sort == Sort.STATUS && does.stream().anyMatch(says(MORE)) && does.stream().anyMatch(says(LESS)))
+                .does(firstOf(does))
+                .moreLines(does.size() - firstOf(does).size())
+                .text(does.isEmpty() && EXPLAINED.contains(sort) ? textOf(things).or(() -> textOf(opens)) : Optional.empty())
+                .opens(opens)
+                .counts(found.records.stream().flatMap(path -> Stream.ofNullable(victoryPaths.get(path))).findFirst())
+                .onlyIf(Optional.ofNullable(effect.onlyIf()).map(condition -> onlyIf(condition, given)))
+                .atStart(found.atStart)
+                .build());
+    }
+
+    private Sort sortOf(Sort sort, Found found) {
+        return switch (sort) {
+            case ARMY -> Json.word(OWNERS, String.valueOf(found.effect.armyOf())) ? Sort.ARMY : Sort.ENEMY_ARMY;
+            case EMPIRE_EFFECT -> behind.containsKey(found.records.getFirst()) ? Sort.COUNCIL_SEAT : Sort.EMPIRE_EFFECT;
+            default -> sort;
+        };
+    }
+
+    /** A record without a page is not left out silently: the outcome then has a name or lines, or nothing at all, and the page says that. */
+    private List<Ref> thingsOf(Found found) {
+        List<Effect.Named> records = found.effect.records();
+        return IntStream.range(0, records.size()).filter(index -> !records.get(index).field().equals(FOR_UNITS))
+                .mapToObj(found.records::get).flatMap(path -> catalogue.at(path).stream()).toList();
+    }
+
+    /** "the Hero the quest picks", and "the Hero the quest picks is Pryzja" is a condition. */
+    private static String reached(Effect.Target target, List<Condition> picks) {
+        String is = target.plain() + " is ";
+        return picks.stream().filter(condition -> !condition.absent() && !condition.records().isEmpty()).map(Condition::plain)
+                .filter(plain -> plain.startsWith(is)).map(plain -> plain.substring(is.length())).findFirst().orElse(target.plain());
+    }
+
+    private Optional<String> unitsOf(Found found) {
+        List<Effect.Named> records = found.effect.records();
+        return IntStream.range(0, records.size()).filter(index -> records.get(index).field().equals(FOR_UNITS))
+                .mapToObj(found.records::get).flatMap(path -> catalogue.at(path).stream()).map(Ref::name).findFirst();
+    }
+
+    private List<String> namesOf(Sort sort, Found found) {
+        return switch (sort) {
+            case STANCE, LEADER -> List.of(names.name(found.records.getFirst()));
+            case COUNCIL_SEAT -> List.of(names.name(behind.get(found.records.getFirst())));
+            default -> found.records.stream().filter(path -> catalogue.at(path).isEmpty()).flatMap(path -> names.find(path).stream()).toList();
+        };
+    }
+
+    /** What the empire can build or do because it has the trait. A higher level of a District needs no word of its own. */
+    private List<Ref> opens(String trait, Set<String> given) {
+        return traits.opens(trait).stream().filter(ref -> !given.contains(ref.key()))
+                .filter(ref -> things.find(ref.key()).flatMap(Thing::levelOf).isEmpty()).toList();
+    }
+
+    private Optional<List<Piece>> textOf(List<Ref> some) {
+        return some.size() == 1 ? things.find(some.getFirst().key()).flatMap(Thing::text) : Optional.empty();
+    }
+
+    private List<EffectLine> does(Sort sort, List<String> records) {
+        if (records.size() != 1 && sort != Sort.UNIT_ABILITY) {
+            return List.of();
+        }
+        String path = records.getFirst();
+        return switch (sort) {
+            case STATUS, STATUS_ENDS -> thingAt(path).map(Thing::effects).orElseGet(() -> effects.of(path, Kind.STATUS));
+            case TRAIT -> thingAt(path).map(_ -> traits.read(path, things)).map(Trait::effects).orElseGet(() -> effects.appliedByTrait(path));
+            case EMPIRE_EFFECT -> effects.shownBy(path);
+            case PRICE_CHANGE -> effects.linesOf(List.of(path));
+            case NOTABLE_JOINS, NOTABLE_LOST -> thingAt(behind.get(path)).map(Thing::effects).orElse(List.of());
+            case AMOUNT, POPULATION, ARMY, ENEMY_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
+            default -> thingAt(path).map(Thing::effects).orElse(List.of());
+        };
+    }
+
+    private static List<EffectLine> firstOf(List<EffectLine> lines) {
+        return EffectLine.withoutHeadingAtTheEnd(lines.stream().limit(LINES).toList());
+    }
+
+    private static Predicate<EffectLine> says(Pattern pattern) {
+        return line -> pattern.matcher(line.words()).find();
+    }
+
+    private Optional<Thing> thingAt(@Nullable String path) {
+        return catalogue.at(path).flatMap(ref -> things.find(ref.key()));
+    }
+
+    private Optional<Amount> amount(Sort sort, Found found) {
+        Effect.Amount amount = found.effect.amount();
+        if (sort == Sort.PRICE_CHANGE) {
+            return Optional.of(percent(changeOf(found).value.subtract(BigDecimal.ONE)));
+        }
+        if (amount == null) {
+            return Optional.empty();
+        }
+        Amount read = amount(amount, found.amount);
+        return Optional.of(isHurt(found) ? read.less() : read);
+    }
+
+    private static boolean isHurt(Found found) {
+        return found.effect.effect().equals(EVENT_EFFECT + "_HurtEntity");
+    }
+
+    private Change changeOf(Found found) {
+        Change change = changes.get(found.records.getFirst());
+        if (change == null || !change.operation.equals("multiply")) {
+            throw new IllegalStateException("changes a price in a way that the site does not know: " + change);
+        }
+        return change;
+    }
+
+    private static Amount percent(BigDecimal share) {
+        return new Amount(Optional.of(plain(share.movePointRight(2))), true, Optional.empty(), Optional.empty());
+    }
+
+    /** 50 instead of 50.0 or 5E+1. */
+    private static BigDecimal plain(BigDecimal number) {
+        return new BigDecimal(number.stripTrailingZeros().toPlainString());
+    }
+
+    /** @param formula the path of the rule behind the amount */
+    Amount amount(Effect.Amount amount, @Nullable String formula) {
+        if (amount.value() != null) {
+            return Boolean.TRUE.equals(amount.share()) ? percent(amount.value())
+                    : new Amount(Optional.of(plain(amount.value())), false, Optional.empty(), Optional.empty());
+        }
+        Optional<Table> table = Optional.ofNullable(rules.get(formula)).map(Rule::steps)
+                .map(steps -> new Table(Json.word(COUNTS, steps.count), steps.from, steps.values, steps.lastHolds));
+        return new Amount(Optional.empty(), false, table, table.isPresent() ? Optional.empty() : Optional.of(amount.words()));
+    }
+
+    private Optional<Integer> turns(Sort sort, Found found) {
+        return Optional.ofNullable(found.effect.turns()).or(() -> sort == Sort.STATUS && !Boolean.TRUE.equals(found.effect.permanent())
+                ? Optional.ofNullable(durations.get(found.records.getFirst())).map(Duration::turns) : Optional.empty());
+    }
+
+    private boolean isForGood(Sort sort, Found found) {
+        if (sort != Sort.STATUS) {
+            return sort == Sort.TRAIT;
+        }
+        Duration own = durations.get(found.records.getFirst());
+        return found.effect.turns() == null && (Boolean.TRUE.equals(found.effect.permanent()) || own != null && own.mode.equals("permanent"));
+    }
+
+    private Optional<Boolean> gain(Sort sort, Found found, Optional<Amount> amount) {
+        if (GAINS.contains(sort)) {
+            return Optional.of(true);
+        }
+        if (LOSSES.contains(sort)) {
+            return Optional.of(false);
+        }
+        if (COUNTED.contains(sort)) {
+            return amount.map(many -> !many.takesAway());
+        }
+        return switch (sort) {
+            case PRICE_CHANGE -> amount.map(Amount::takesAway);
+            case STATUS -> isGood(found.records.getFirst());
+            case STATUS_ENDS -> isGood(found.records.getFirst()).map(good -> !good);
+            default -> Optional.empty();
+        };
+    }
+
+    private Optional<Boolean> isGood(String status) {
+        return Optional.ofNullable(polarities.get(status)).map(polarity -> POLARITIES.get(polarity.polarity));
+    }
+
+    private OnlyIf onlyIf(Effect.OnlyIf condition, Set<String> given) {
+        List<Effect.NeededTrait> needed = condition.traits();
+        boolean ofThisAnswer = needed.size() == 1 && given.contains(needed.getFirst().trait());
+        List<Ref> played = needed.stream().flatMap(trait -> trait.factions().stream()).map(catalogue::withKey).toList();
+        return new OnlyIf(Conditions.words(condition.plain()), needed.stream().anyMatch(trait -> !trait.has()), played,
+                ofThisAnswer ? Optional.of(needed.getFirst().has()) : Optional.empty());
+    }
+}

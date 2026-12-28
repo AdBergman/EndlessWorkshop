@@ -17,6 +17,14 @@ class CompletenessTest {
     }
 
     @Test
+    void aPartThatNoneHasIsNamedOnce() {
+        var withoutHeight = new Lamp("Beacon", null, Optional.empty(), List.of(new Lamp("Spark", null, Optional.empty(), List.of())));
+
+        assertThat(Completeness.neverThere(List.of(withoutHeight, withoutHeight))).containsExactly("Lamp.height");
+        assertThat(Completeness.neverThere(List.of(withoutHeight, new Lamp("Ember", 2, Optional.empty(), List.of())))).isEmpty();
+    }
+
+    @Test
     void aForgottenValueIsFoundHoweverDeep() {
         var forgotten = new Lamp(null, 3, null, Arrays.asList(new Lamp("Spark", 1, Optional.of("Guild"), null), null));
 
