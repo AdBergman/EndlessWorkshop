@@ -41,11 +41,13 @@ final class TidefallReader {
             ORDER BY type.value ->> '$.Value' = option.json ->> '$.Default' DESC, type.key, rate.key
             """;
 
+    /** The event opens no window of its own, so it has no page, only a name. */
     private static final String RECKONING = """
-            SELECT event.path, reached.value ->> '$.value' AS tidefall
+            SELECT names.title AS name, reached.value ->> '$.value' AS tidefall
             FROM derived_fields event, json_each(event.value, '$.answers') answer, json_each(answer.value, '$.effects') effect
+            JOIN names ON names.path = event.path AND names.visibility = 'public'
             JOIN json_each(event.value, '$.trigger.onlyIf.conditions') reached ON reached.value ->> '$.property' = 'RecessCount'
-                AND reached.value ->> '$.comparison' = 'atLeast'
+                AND reached.value ->> '$.comparison' = 'atLeast' AND reached.value ->> '$.value' IS NOT NULL
             WHERE event.field = 'narrativeEvent' AND effect.value ->> '$.effect' = 'SimulationEventEffect_AskToSelectVictoryPath'
             """;
 
@@ -65,7 +67,7 @@ final class TidefallReader {
 
     private record Rate(@Nullable String map, @Nullable Integer first, @Nullable Integer last) {}
 
-    private record Asking(String path, int tidefall) {}
+    private record Asking(@Nullable String name, int tidefall) {}
 
     private record Opinion(boolean samePath, String status) {}
 
@@ -73,12 +75,14 @@ final class TidefallReader {
 
     private final Export export;
     private final Catalogue catalogue;
+    private final RichText texts;
     private final BadRecords bad;
 
-    TidefallReader(Export export, Catalogue catalogue) {
+    TidefallReader(Export export, Catalogue catalogue, RichText texts) {
         export.needs("narrativeEvent", "gives", "recordKind");
         this.export = export;
         this.catalogue = catalogue;
+        this.texts = texts;
         bad = export.bad();
     }
 
@@ -95,16 +99,16 @@ final class TidefallReader {
     }
 
     @Nullable Reckoning reckoning(Things things) {
-        List<Asking> asking = export.sql(RECKONING).query(Asking.class).stream().filter(event -> catalogue.at(event.path).isPresent()).toList();
         Map<Boolean, List<EffectLine>> opinions = export.sql(OPINIONS).query(Opinion.class).stream().collect(toMap(Opinion::samePath,
                 opinion -> catalogue.at(opinion.status).flatMap(status -> things.find(status.key())).map(Thing::effects).orElse(List.of())));
         List<EffectLine> samePath = opinions.getOrDefault(true, List.of());
         List<EffectLine> anotherPath = opinions.getOrDefault(false, List.of());
+        List<Reckoning> asking = export.sql(RECKONING).query(Asking.class).stream().flatMap(event -> texts.plain(event.name).stream()
+                .map(name -> new Reckoning(name, event.tidefall, samePath, anotherPath))).toList();
         bad.reportIfNone("event that asks for a victory path", asking.stream());
         bad.reportIfNone("opinion about an empire on the same victory path", samePath.stream());
         bad.reportIfNone("opinion about an empire on another victory path", anotherPath.stream());
-        return asking.stream().findFirst().map(event ->
-                new Reckoning(catalogue.page(event.path), event.tidefall, samePath, anotherPath)).orElse(null);
+        return asking.stream().findFirst().orElse(null);
     }
 
     List<Deed> deeds(Things things, HeroRules heroes, WinningOver winningOver) {

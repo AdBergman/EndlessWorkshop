@@ -26,7 +26,8 @@ export interface WinningAnswer {
 }
 
 export interface Reckoning {
-  event: Ref;
+  /** Its name. */
+  event: string;
   /** It comes after this Tidefall. */
   tidefall: number;
   /** What an empire on the same path thinks of you from then on. */

@@ -100,7 +100,7 @@ final class WinningReader {
     }
 
     Winning read(Things things, Cities cities, HeroRules heroes, WinningOver winningOver) {
-        var tidefalls = new TidefallReader(export, catalogue);
+        var tidefalls = new TidefallReader(export, catalogue, texts);
         var setup = new SetupReader(export, texts);
         Optional<Ref> shared = Optional.ofNullable(catalogue.byKey().get(SHARED_VICTORY));
         bad.reportIfNone("treaty for a shared victory", shared.stream());

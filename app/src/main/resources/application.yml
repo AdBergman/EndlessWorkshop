@@ -3,3 +3,7 @@ management:
   info:
     build:
       enabled: false # /actuator/info is public, and nobody needs to know when and as what this was built
+
+server:
+  tomcat:
+    use-relative-redirects: true # visitors come over https, and behind the proxy the site does not know that

@@ -45,19 +45,19 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('VictoryGoalUIMappers/Goal_Owls.json', 'victoryCondition', '{"condition": "Population", "path": "Late", "turnsToHold": {"rule": "8 per Game Speed"}}'),
     ('VictoryGoalUIMappers/Way_Alone.json', 'victoryCondition', '{"condition": "Alone", "path": null}'),
     ('VictoryGoalUIMappers/Way_Clock.json', 'victoryCondition', '{"condition": "Clock", "path": null, "turnLimit": 90}'),
-    ('VictoryPathUIMappers/Path_Bright.json', 'victoryPath', '{"traits": ["Trait_Ladders"]}'),
-    ('VictoryPathUIMappers/Path_Late.json', 'victoryPath', '{"traits": ["Trait_Torches"]}'),
+    ('VictoryPathUIMappers/Path_Bright.json', 'victoryPath', '{"traits": ["Trait_Ladders"], "keyBeatTraits": ["Trait_Lantern_Shoes"]}'),
+    ('VictoryPathUIMappers/Path_Late.json', 'victoryPath', '{"traits": ["Trait_Torches"], "keyBeatTraits": []}'),
     ('VictoryTrait/Trait_Ladders.json', 'tooltipLines', '[{"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+3 Songs"}]'),
     ('VictoryTrait/Trait_Torches.json', 'gives', '[{"list": "Effects", "effects": [{"effect": "SimulationEventEffect_UnlockConstructible", "records": []}]}]'),
     ('OpinionStatusDefinition/Status_Same_Way.json', 'tooltipLines', '[{"kind": "propertyEffect", "key": "Opinion", "state": "rendered", "text": "+4 Opinion"}]'),
     ('OpinionStatusDefinition/Status_Other_Way.json', 'tooltipLines', '[{"kind": "propertyEffect", "key": "Opinion", "state": "rendered", "text": "-9 Opinion"}]'),
     ('NarrativeEvents_End/Event_Owls_Ask.json', 'narrativeEvent', '{"answers": [{"effects": [{"effect": "SimulationEventEffect_AskToSelectVictoryPath"}]}],
-        "trigger": {"onlyIf": {"conditions": [{"property": "RecessCount", "comparison": "atLeast", "value": 2}]}}}');
+        "trigger": {"onlyIf": {"plain": "Only if at least 2 Tidefalls have come", "conditions": [
+            {"type": "property", "plain": "at least 2 Tidefalls have come", "property": "RecessCount", "comparison": "atLeast", "value": 2}]}}}');
 INSERT INTO derived_links (path, field, place, to_path)
     SELECT path, 'victoryCondition', '$.definition', 'EndDefinition/Ending_Usual.json' FROM derived_fields WHERE field = 'victoryCondition'
     UNION ALL SELECT path, 'victoryCondition', '$.pathMapper', 'VictoryPathUIMappers/Path_' || (value ->> '$.path') || '.json' FROM derived_fields
         WHERE field = 'victoryCondition' AND value ->> '$.path' IS NOT NULL
-    UNION ALL SELECT path, 'victoryPath', '$.traits[0]', 'VictoryTrait/' || (value ->> '$.traits[0]') || '.json' FROM derived_fields WHERE field = 'victoryPath'
     UNION ALL SELECT 'VictoryTrait/Trait_Torches.json', 'gives', '$[0].effects[0].records[0].key', 'DistrictDefinition/District_Torch.json'
     UNION ALL SELECT 'PublicOpinionEffectEventDefinition/Same_Way.json', 'gives', '$[0].effects[0].records[0].key', 'OpinionStatusDefinition/Status_Same_Way.json'
     UNION ALL SELECT 'PublicOpinionEffectEventDefinition/Other_Way.json', 'gives', '$[0].effects[0].records[0].key', 'OpinionStatusDefinition/Status_Other_Way.json';

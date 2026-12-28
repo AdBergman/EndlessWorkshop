@@ -9,10 +9,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** What a player typed, as one phrase and word by word. */
 record Question(String phrase, List<Word> words) {
+    private static final int FEWEST_LETTERS = 2;
     /** Nobody types more, and somebody could send a book. */
     private static final int MOST_LETTERS = 100;
     private static final int MOST_WORDS = 8;
@@ -57,6 +59,26 @@ record Question(String phrase, List<Word> words) {
         }
     }
 
+    /**
+     * Looks for what was typed. Where nothing has it, the small words are left out, and in the end slips are forgiven.
+     *
+     * @param knownWords of everything that can be found
+     */
+    static <T> List<T> ask(String typed, Collection<String> knownWords, Function<Question, List<T>> look) {
+        Question question = of(typed);
+        if (question.phrase.length() < FEWEST_LETTERS) {
+            return List.of();
+        }
+        List<T> found = question.orWithoutSmallWords(look);
+        return found.isEmpty() ? question.forgivingSlips(knownWords).orWithoutSmallWords(look) : found;
+    }
+
+    private <T> List<T> orWithoutSmallWords(Function<Question, List<T>> look) {
+        List<T> found = look.apply(this);
+        Question shorter = withoutSmallWords();
+        return found.isEmpty() && !shorter.equals(this) ? look.apply(shorter) : found;
+    }
+
     static Question of(String typed) {
         String read = typed.substring(0, Math.min(typed.length(), MOST_LETTERS));
         return of(Words.of(read).each().stream().limit(MOST_WORDS).map(Word::of).toList());
@@ -67,12 +89,12 @@ record Question(String phrase, List<Word> words) {
     }
 
     /** "How do I get copper" is a question for copper. */
-    Question withoutSmallWords() {
+    private Question withoutSmallWords() {
         List<Word> others = words.stream().filter(word -> !SMALL_WORDS.contains(word.typed())).toList();
         return others.isEmpty() ? this : of(others);
     }
 
-    Question forgivingSlips(Collection<String> knownWords) {
+    private Question forgivingSlips(Collection<String> knownWords) {
         return new Question(phrase, words.stream().map(word -> word.orNearly(knownWords)).toList());
     }
 

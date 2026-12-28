@@ -3,11 +3,7 @@ import type { WinningAnswer } from "../winningTypes";
 /** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
 export const winning: WinningAnswer = {
   "reckoning": {
-    "event": {
-      "kind": "narrativeEvent",
-      "key": "Event_Owls_Ask",
-      "name": "The Owls Ask"
-    },
+    "event": "The Owls Ask",
     "tidefall": 2,
     "onYourPath": [
       {

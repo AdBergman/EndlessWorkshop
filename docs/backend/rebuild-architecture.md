@@ -62,9 +62,20 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   technologies and buildings are short rows there, made from the same records as their own answers. At most 10 KB compressed
   (the largest, the Tahuks, has 9): one page shows all of it, with what each building costs and does, so that a reader does not
   have to open three others.
+  `/api/game/quests` has the eight stories with their counts, and all quests that belong to none as rows.
+  `/api/game/quests/{key}` is one quest with everything it says, brings and leads to, also one that no player can reach any more.
+  `/api/game/quests/stories/{faction}` is the map of a story: its steps in order, the roads that part and meet again, and what
+  each row prints, without the talk. What an answer brings is an `Outcome` in both. Whether that is a gain or a loss stands in
+  `gain` and is never read from a sign; what happens although the game does not show it stands apart, in `notShown`.
+  A condition that the game never looks at is in no answer. A road without steps, where nothing comes next, is the end of the story.
+  `/api/game/events` has every event that a player can get, with what each answer brings, and `/api/game/events/{key}` adds the
+  talk. An event without a window has no page: the game answers it itself, and what it brings stands with the answer that sets it off.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one.
+  `/api/game/search/quests?q=` looks in all that stands on a player's screen in a quest or an event: names, buttons, tasks, what an
+  answer gives, and the talk. Its hits are the rows of the lists, with the place of the words, so that nothing has to be opened. The
+  search of the whole site knows the words on the buttons.
 
 **A link is always `{kind, key, name}`,** a `Ref`. The browser makes the address from it and never reads a key. Something
 without a page of its own is a plain name.

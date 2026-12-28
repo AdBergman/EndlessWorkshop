@@ -46,6 +46,12 @@ class OldCodexLinksTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"Story_Reed_1", "Story_Reed_Old"})
+    void anOldLinkOpensItsQuestAlsoWhenNobodyCanReachIt(String quest) {
+        assertThat(site.get().uri(URI.create("/codex?category=quests&entry=" + quest))).hasStatus(302).hasHeader("Location", "/quests/" + quest);
+    }
+
+    @ParameterizedTest
     @CsvSource({
             "/codex?category=heroes&entry=Hero_Ember,             /heroes?open=Hero_Ember",
             "/codex?entry=Hero_Ember,                             /heroes?open=Hero_Ember",

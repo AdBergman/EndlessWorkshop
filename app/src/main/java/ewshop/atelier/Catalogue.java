@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 final class Catalogue {
     /**
      * A page: public, with a finished name, not from an archive and really used by the game. Listed: a player can also meet it or get it.
-     * A quest has its own title in questFlow; what has no questFlow is only a chapter of one.
+     * A quest has its own title in questFlow; what has no questFlow is only a chapter of one. Every quest with a name has a page, so that old
+     * links open. An event has one if it can come and opens a window; the game answers the others itself.
      */
     private static final String NAMED = """
             WITH named AS (
@@ -31,7 +32,6 @@ final class Catalogue {
                 UNION ALL
                 SELECT quest.path, quest.category, quest.key, 'quest', coalesce(texts.text, names.title), names.description
                 FROM derived_fields quest
-                JOIN derived_fields seen ON seen.path = quest.path AND seen.field = 'visibility' AND seen.value ->> '$.visibility' = 'public'
                 LEFT JOIN texts ON texts.text_key = quest.value ->> '$.title' AND texts.ordinal = 0
                 LEFT JOIN names ON names.path = quest.path
                 WHERE quest.field = 'questFlow')
@@ -51,6 +51,8 @@ final class Catalogue {
                     WHEN 'visibility' THEN mark.value ->> '$.unfinished' LIKE '%"title"%'
                     WHEN 'eraEffect' THEN NOT mark.value ->> '$.used'
                     WHEN 'abilityParts' THEN NOT mark.value ->> '$.named'
+                    WHEN 'narrativeEvent' THEN mark.value ->> '$.again' = 'never' OR mark.value ->> '$.opening' IS NULL
+                        OR coalesce(mark.value ->> '$.trigger.onlyIf.never', 0)
                     END)
             """;
 
@@ -92,8 +94,8 @@ final class Catalogue {
     private final Map<String, Ref> byKey;
 
     Catalogue(Export export, RichText names) {
-        export.needs("visibility", "displayText", "recordKind", "questFlow", "eraEffect", "abilityParts", "sources", "councilorSources",
-                "questStartReasons", "skillUse");
+        export.needs("visibility", "displayText", "recordKind", "questFlow", "narrativeEvent", "eraEffect", "abilityParts", "sources",
+                "councilorSources", "questStartReasons", "skillUse");
         for (String sql : List.of(NAMED, TERMS)) {
             export.sql(sql).query(Named.class).stream().forEach(named -> kindOf(named).ifPresent(kind ->
                     names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name)))));

@@ -44,6 +44,9 @@ class RealWinningTest {
         assertThat(winning.difficulties()).hasSize(7);
         assertThat(winning.speeds()).hasSize(4);
         assertThat(winning.sharedVictory()).isPresent();
+        assertThat(winning.turnsToHold()).isNotNull();
+        assertThat(winning.reckoning()).isNotNull().satisfies(asking -> assertThat(asking.onYourPath()).isNotEmpty())
+                .satisfies(asking -> assertThat(asking.onAnother()).isNotEmpty());
         assertThat(winning.maps()).filteredOn(map -> map.tidefalls() == null).as("drawn at the start").extracting(MapType::name)
                 .containsExactly("Random");
     }

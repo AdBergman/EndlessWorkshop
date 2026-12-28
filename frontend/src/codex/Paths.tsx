@@ -20,7 +20,7 @@ export function Paths({ winning }: { winning: WinningAnswer }) {
   return (
     <section>
       <Heading id="paths">
-        {capital(inWords(paths.length))} paths{reckoning && `, from ${reckoning.event.name.replace(/^The /, "the ")} on`}
+        {capital(inWords(paths.length))} paths{reckoning && `, from ${reckoning.event.replace(/^The /, "the ")} on`}
       </Heading>
       <dl className={styles.facts}>
         <dt>When</dt>
@@ -57,7 +57,7 @@ function Reckoning({ reckoning: { event, tidefall }, maps }: { reckoning: NonNul
   const turns = turnsOfTidefall(maps, tidefall);
   return (
     <>
-      The event <ThingLink thing={event} /> asks you to choose. It comes after the {ordinal(tidefall)} Tidefall:{" "}
+      The event {event} asks you to choose. It comes after the {ordinal(tidefall)} Tidefall:{" "}
       {turns ? `turn ${turnsInWords(turns)} at Normal speed, sometimes later` : <NotKnown />}.
     </>
   );

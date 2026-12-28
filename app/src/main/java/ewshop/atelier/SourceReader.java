@@ -94,16 +94,16 @@ final class SourceReader {
 
     private final Catalogue catalogue;
     private final Factions factions;
-    private final QuestAnswers answers;
+    private final QuestFlows quests;
     private final Map<String, Sources> sources;
     private final Map<String, Map<String, String>> links;
     private final Map<String, String> names;
     private final Map<String, String> skills;
 
-    SourceReader(Export export, Catalogue catalogue, RichText texts, Factions factions, QuestAnswers answers) {
+    SourceReader(Export export, Catalogue catalogue, RichText texts, Factions factions, QuestFlows quests) {
         this.catalogue = catalogue;
         this.factions = factions;
-        this.answers = answers;
+        this.quests = quests;
         sources = export.field("sources", Sources.class);
         reportWhatIsGone(export.bad());
         links = export.links("sources");
@@ -215,7 +215,7 @@ final class SourceReader {
 
     /** Empty where every answer brings it. Then two ways are one. */
     private Optional<String> answer(@Nullable String quest, @Nullable String choice, Map<String, List<String>> choices) {
-        return choice == null || quest == null || answers.areAll(quest, choices.get(quest)) ? Optional.empty() : answers.words(quest, choice);
+        return choice == null || quest == null || quests.areAllAnswers(quest, choices.get(quest)) ? Optional.empty() : quests.words(quest, choice);
     }
 
     /** The export marks some heroes as internal, also when a quest gives them. They have no page, and the way would say nothing. */

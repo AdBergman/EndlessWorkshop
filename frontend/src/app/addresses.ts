@@ -37,6 +37,7 @@ export function addressOf({ kind, key }: Ref): string | undefined {
   if (kind === "technology") return `/tech?open=${safeKey}`;
   if (kind === "district" || kind === "extractor" || kind === "improvement" || kind === "resource") return `/cities?open=${safeKey}`;
   if (kind === "quest") return `/quests/${safeKey}`;
+  if (kind === "narrativeEvent") return `/quests/events/${safeKey}`;
   const place = placesOnWinning[kind];
   if (place) return `/codex?view=winning#${place}-${safeKey}`;
   const category = codexCategories[kind];

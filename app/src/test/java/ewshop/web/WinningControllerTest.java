@@ -57,7 +57,7 @@ class WinningControllerTest {
 
     @Test
     void theEventThatAsksForAPathSaysWhenItComesAndWhatTheOthersThink() {
-        assertThat(this.<String>read("$.reckoning.event.name")).isEqualTo("The Owls Ask");
+        assertThat(this.<String>read("$.reckoning.event")).isEqualTo("The Owls Ask");
         assertThat(this.<Integer>read("$.reckoning.tidefall")).isEqualTo(2);
         assertThat(this.<List<String>>read("$.reckoning['onYourPath', 'onAnother'][*].text[*].text")).containsExactly("+4 Opinion", "-9 Opinion");
     }

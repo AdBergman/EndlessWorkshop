@@ -22,11 +22,12 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
     /**
      * The event in which an empire chooses its path.
      *
+     * @param event      its name
      * @param tidefall   it comes after this one
      * @param onYourPath what an empire that has chosen the same path thinks of you from then on
      * @param onAnother  the same for one on another path
      */
-    public record Reckoning(Ref event, int tidefall, List<EffectLine> onYourPath, List<EffectLine> onAnother) {}
+    public record Reckoning(String event, int tidefall, List<EffectLine> onYourPath, List<EffectLine> onAnother) {}
 
     public record Path(Ref ref, Optional<List<Piece>> text, List<Condition> conditions, List<Trait> gives) {}
 
