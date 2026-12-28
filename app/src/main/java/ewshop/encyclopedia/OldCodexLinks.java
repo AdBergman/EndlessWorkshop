@@ -1,12 +1,9 @@
 package ewshop.encyclopedia;
 
 import ewshop.core.GameData;
-import ewshop.core.Kind;
 import ewshop.core.OldAddress;
 import ewshop.core.OldBuilding;
 import ewshop.core.OldBuildings;
-import ewshop.core.OldThings;
-import ewshop.core.Ref;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -17,14 +14,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * Sends old links on from the Codex to where a District, an improvement, a resource, a hero, a skill, an item, a quest, a faction or a treaty
- * opens today, and what has another key today to its entry. The name of what is gone stands in the box of the search.
+ * The old Codex had everything at {@code /codex?entry=}, and those links stay out there for good. Each leads to the page that the thing has
+ * today, or to its entry in the Codex. The name of what is gone stands in the box of the search.
  */
 @Controller
 class OldCodexLinks {
-    /** They have a page of their own too, but the Codex still shows what an old link names. */
-    private static final Set<Kind> STILL_IN_THE_CODEX = Set.of(Kind.TECHNOLOGY, Kind.UNIT);
-
     private static final Pattern KIND_OF_AN_ACTION = Pattern.compile("^[A-Za-z]*ActionType");
     private static final Pattern BETWEEN_WORDS = Pattern.compile("_+|(?<=[a-z0-9])(?=[A-Z])");
 
@@ -48,16 +42,15 @@ class OldCodexLinks {
 
     /**
      * Not a permanent redirect: a browser would remember it, but the next version of the game can have another answer. An address with a view is of
-     * the new Codex, where an Elder has an entry of his own.
+     * the new Codex, where an Elder has an entry of his own, and one with "old" is of the old page itself.
      */
-    @GetMapping(path = {"/codex", "/codex/"}, params = {"entry", "!view"})
+    @GetMapping(path = {"/codex", "/codex/"}, params = {"entry", "!view", "!old"})
     String open(@RequestParam String entry) {
-        return addresses.ofElder(entry).or(() -> itsPage(entry)).or(() -> gone(entry)).or(() -> underAnotherKeyOrName(entry))
-                .map(address -> "redirect:" + address).orElse("forward:/codex.html");
-    }
-
-    private Optional<String> itsPage(String entry) {
-        return addresses.find(entry).filter(thing -> !STILL_IN_THE_CODEX.contains(thing.kind())).flatMap(addresses::onTheSite);
+        if (entry.isBlank()) {
+            return "forward:/codex.html";
+        }
+        return "redirect:" + addresses.ofElder(entry).or(() -> addresses.find(entry).flatMap(addresses::onTheSite)).or(() -> gone(entry))
+                .orElseGet(() -> inTheCodex(entry));
     }
 
     /** The page says that it is gone and what is known of it, beside the list to look for something else in. */
@@ -66,19 +59,11 @@ class OldCodexLinks {
                 .or(() -> Optional.of(entry).filter(heroes::contains).map(hero -> Addresses.address("/heroes?open={key}", hero)));
     }
 
-    /** Empty for what the Codex has under this key. */
-    private Optional<String> underAnotherKeyOrName(String entry) {
-        Optional<Ref> today = addresses.find(entry);
-        if (entry.isBlank() || today.filter(thing -> isItsKey(entry, thing)).isPresent()) {
-            return Optional.empty();
-        }
+    /** Its entry, also under another key or by its name. */
+    private String inTheCodex(String entry) {
         String name = nameOf(entry);
-        return Optional.of(today.or(() -> addresses.ofOldKey(entry).flatMap(addresses::thingAt)).or(() -> addresses.named(name, entry))
-                .map(addresses::onTheSiteOrInTheCodex).orElseGet(() -> Addresses.address("/codex?view=contents&q={name}", name)));
-    }
-
-    private static boolean isItsKey(String entry, Ref thing) {
-        return OldThings.inAddress(entry).equals(OldThings.inAddress(thing.key()));
+        return addresses.find(entry).or(() -> addresses.ofOldKey(entry).flatMap(addresses::thingAt)).or(() -> addresses.named(name, entry))
+                .map(addresses::onTheSiteOrInTheCodex).orElseGet(() -> Addresses.address("/codex?q={name}", name));
     }
 
     /** The old site made a name out of the key where the game had none, and so do we where only the key is known. */

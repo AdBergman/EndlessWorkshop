@@ -1,20 +1,19 @@
-import { useState, type KeyboardEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { useEffect, useState, type KeyboardEvent } from "react";
+import { Navigate, useNavigationType } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, titled } from "@/components/Seo/routeSeo";
 import { isKind } from "@/game/kinds";
-import { TitleLine } from "@/parts/TitleLine";
 import { SearchBox } from "@/parts/Toolbar";
-import { intoNames } from "@/parts/walkNames";
-import { codexTabs } from "../codexTabs";
-import type { CodexList } from "../lists";
+import { countPlace } from "@/parts/thenToCount";
+import { CodexFrame } from "../CodexFrame";
 import { askedFor } from "./asked";
-import { listElsewhere } from "./contents";
+import { listElsewhere, rowOf } from "./contents";
 import { Front } from "./Front";
 import { Hits } from "./Hits";
-import styles from "./ContentsPage.module.css";
+import { KindList } from "./KindList";
+import { useHits } from "./useHits";
 
 /** The way into the Codex: a search over everything, and below it the contents, what the search finds, or the list of a kind. */
 export default function ContentsPage() {
@@ -22,9 +21,11 @@ export default function ContentsPage() {
   const typed = params.get("q") ?? "";
   const kind = params.get("kind");
   const asked = askedFor(params);
-  const { question, list } = asked;
+  const { question, list, isTable } = asked;
+  const hits = useHits(asked);
   /** The words after which somebody has pressed Enter. Their first hit can still be on its way. */
   const [entered, setEntered] = useState<string>();
+  useStartOfList(list?.name);
 
   const elsewhere = isKind(kind) && listElsewhere(kind);
   if (elsewhere && !typed) return <Navigate to={elsewhere} replace />;
@@ -38,40 +39,53 @@ export default function ContentsPage() {
   };
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Enter" && event.target instanceof HTMLInputElement) setEntered(question);
-    intoNames(event);
   };
+  const here = isKind(kind) ? rowOf(kind)?.name : undefined;
+  const nav = question || list ? { here, found: question ? { question, answer: hits.answer } : undefined } : undefined;
+  const box = (
+    <SearchBox
+      label={here ? `Search in ${here}` : "Search the Codex"}
+      example={here ? `Search in ${here}` : "Any name of the game, or what it does"}
+      short={here ? `Search in ${here}` : "Name, or what it does"}
+      value={typed}
+      onChange={type}
+      data-searches-all
+    />
+  );
+  // One frame for all of them, or the box would lose the keyboard with the first letter.
+  const frame = { title: here ?? "Codex", nav, box };
+  const opensFirst = question !== "" && entered === question;
   return (
-    <main className={`page ${styles.page}`}>
-      <Seo list={list} question={question} />
-      <TitleLine title="Codex" tabs={codexTabs("Contents")} />
-      <div className={styles.content} onKeyDown={onKeyDown}>
-        <SearchBox
-          label={list ? `Search in ${list.name}` : "Search the Codex"}
-          example={list ? `Search in ${list.name}` : "Any name of the game, or what a thing does"}
-          short={list ? `Search in ${list.name}` : "Any name, or what it does"}
-          value={typed}
-          onChange={type}
-          data-searches-all
-        />
-        {question || list ? (
-          <PlaceName value={question ? `“${question}”` : list?.name}>
-            <Hits
-              asked={asked}
-              opensFirst={question !== "" && entered === question}
-              onAll={() => adjust({ all: "1" })}
-            />
-          </PlaceName>
+    <main className="page" onKeyDown={onKeyDown}>
+      <Seo list={here} question={question} />
+      <PlaceName value={question ? `“${question}”` : here}>
+        {isTable && list ? (
+          <KindList key={here} frame={frame} list={list} question={question} hits={hits} opensFirst={opensFirst} />
         ) : (
-          <Front />
+          <CodexFrame {...frame} count={question && hits.found ? `${hits.found.all} found` : undefined}>
+            {question ? <Hits hits={hits} question={question} list={here} opensFirst={opensFirst} onAll={() => adjust({ all: "1" })} /> : <Front />}
+          </CodexFrame>
         )}
-      </div>
+      </PlaceName>
     </main>
   );
 }
 
-/** Search engines get the lists when the old Codex goes, at the addresses that stay. What somebody has searched for is no page for them. */
-function Seo({ list, question }: { list?: CodexList; question: string }) {
+/** Whoever follows a link to another list begins at its top. Whoever types stays in the box, and going back the browser finds the old place. */
+function useStartOfList(name: string | undefined) {
+  const isNew = useNavigationType() === "PUSH";
+  useEffect(() => {
+    if (!isNew) return;
+    document.documentElement.scrollTop = 0;
+    document.getElementById(countPlace.id)?.focus({ preventScroll: true });
+    // Opening a row is a step too, and moves nothing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name]);
+}
+
+/** What somebody has searched for is no page for a search engine, and a list is found by its entries. */
+function Seo({ list, question }: { list?: string; question: string }) {
   const { codex } = publicRouteSeo;
-  const what = question ? `“${question}”` : list?.name;
+  const what = question ? `“${question}”` : list;
   return what ? <PageSeo {...codex} title={titled(`${what} · Codex`)} robots="noindex, follow" /> : <PageSeo {...codex} />;
 }

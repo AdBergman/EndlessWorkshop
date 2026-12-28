@@ -1,88 +1,57 @@
 /* As a player sees them: many beside each other, so that one is found by its look. */
 .icons {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  border: 1px solid var(--rule);
-  border-top: 0;
-  background: var(--raised);
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2px 14px;
+  padding: 2px 10px 14px;
   list-style: none;
 }
 
-.icons li {
-  border-right: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  /* The lines at the edge lie on the border around all of them. */
-  margin: 0 -1px -1px 0;
-}
-
 .icons a {
-  --icon-size: 30px;
-
   display: flex;
   align-items: center;
-  gap: 11px;
-  height: 100%;
-  min-height: 53px;
-  padding: 6px 12px;
+  gap: 10px;
+  min-height: 46px;
+  padding: 4px 6px;
+  border-radius: 5px;
   color: var(--head);
   font-size: var(--note-size);
-  line-height: 1.2;
+  line-height: 1.25;
   overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.icons a > i {
+  width: 32px;
+  height: 32px;
 }
 
 .icons a:hover {
-  background: var(--well);
-  color: var(--orange);
-}
-
-.icons a:focus-visible {
-  outline-offset: -2px;
-}
-
-.who {
-  color: var(--muted);
-  font-size: var(--note-size);
-}
-
-/* A preview writes its title in the letters of a title. These are none. */
-.who span > strong:first-child {
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-}
-
-.who span + span::before {
-  content: " · ";
+  background: var(--raised);
+  color: var(--orange-soft);
 }
 
 .others {
-  padding: 9px 0;
+  max-width: 900px;
+  padding: 0 10px 16px;
   color: var(--muted);
-  font-size: var(--note-size);
 }
 
 .others a {
-  color: var(--head);
-}
-
-@media (max-width: 1220px) {
-  .icons {
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  }
+  color: var(--ink);
 }
 
 @media (max-width: 850px) {
   .icons {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 4px;
   }
 
   .icons a {
     flex-direction: column;
     justify-content: flex-start;
     gap: 5px;
-    min-height: 0;
-    padding: 8px 3px 7px;
-    font-size: var(--note-size);
+    padding: 8px 3px;
     text-align: center;
   }
 

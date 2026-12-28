@@ -28,7 +28,6 @@ export interface RowBeside {
   address: string;
   /** Not of a page of the site. */
   thing?: Ref;
-  negative?: true;
   /** What it is, where several kinds stand in the list. */
   kind?: string;
 }
@@ -59,7 +58,7 @@ export function useBeside(list: CodexList | undefined, from: WhereFrom | undefin
   const result = useMemo(() => (answer === undefined ? undefined : search?.rowsOf(answer)), [answer, search]);
   const isSearch = search !== undefined && !hasFailed;
   const ofList = useRowsOf(isSearch ? undefined : list);
-  const rowsOfList = useMemo(() => ofList?.map(({ ref, negative }) => rowOf(ref, { negative })), [ofList]);
+  const rowsOfList = useMemo(() => ofList?.map(({ ref }) => rowOf(ref)), [ofList]);
   if (isSearch) return { title: result ? titleOf(result) : "Found", rows: result?.rows };
   return list && { title: list.name, rows: rowsOfList };
 }
@@ -67,23 +66,25 @@ export function useBeside(list: CodexList | undefined, from: WhereFrom | undefin
 /** A Unit opens on its own page, away from this list. */
 function otherSection(address: string): string | undefined {
   const name = sectionAt({ pathname: address.split("?")[0] })?.name;
-  return name === "Codex" ? undefined : name && `in ${name} ›`;
+  return name === "Codex" ? undefined : name && `in ${name}`;
 }
 
 const titleOf = ({ rows, all }: FoundRows) => (all > rows.length ? `The best ${rows.length} of ${all}` : `${all} found`);
 
-const rowOf = (thing: Ref, more?: Pick<RowBeside, "negative" | "kind">): RowBeside => ({
+const rowOf = (thing: Ref, kind?: string): RowBeside => ({
   key: thing.key,
   name: thing.name,
   address: entryAddress(thing),
   thing,
-  ...more,
+  kind,
 });
 
 function searchAt(address = "", mine?: Named): Search | undefined {
   const [path, query] = address.split("?");
   const params = new URLSearchParams(query);
-  const view = path === "/codex" && params.get("view");
+  if (path !== "/codex") return undefined;
+  // An address of before has "contents" there.
+  const view = params.get("view") ?? "contents";
   if (view === "contents") return hitsOf(params, mine);
   if (view === "effects") return effectsOf(params);
   return view === "words" ? wordsOf(params) : undefined;
@@ -100,7 +101,7 @@ function hitsOf(params: URLSearchParams, mine?: Named): Search | undefined {
       name,
       address,
       thing,
-      kind: [kind, faction?.name, otherSection(address)].filter(Boolean).join(" · "),
+      kind: [kind, faction?.name, otherSection(address)].filter(Boolean).join(", "),
     }));
     return { rows: beside, all };
   });
@@ -113,7 +114,7 @@ function effectsOf(params: URLSearchParams): Search | undefined {
   if (!question && !does && !who && !isNegative) return undefined;
   return searching<EffectsAnswer>("/effects", ({ effects }) => {
     const rows = inGroups(found(effects, filters).found).flatMap((group) => group.rows);
-    return allOf(rows.map(({ ref, negative }) => rowOf(ref, { negative, kind: filters.kind ? undefined : oneOf(ref.kind) })));
+    return allOf(rows.map(({ ref }) => rowOf(ref, filters.kind ? undefined : oneOf(ref.kind))));
   });
 }
 
@@ -121,7 +122,7 @@ function wordsOf(params: URLSearchParams): Search | undefined {
   const question = params.get("q")?.trim();
   if (!question) return undefined;
   return searching<WordsAnswer>("/words", ({ words }) =>
-    allOf(findWords(withItsNoun(question, words), words).flatMap((row) => ("ref" in row ? rowOf(row.ref) : []))),
+    allOf(findWords(withItsNoun(question, words), words).flatMap((row) => (row.ref ? rowOf(row.ref) : []))),
   );
 }
 

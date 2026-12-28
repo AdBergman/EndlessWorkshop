@@ -1,0 +1,70 @@
+import type { KindRow } from "@/game/codexTypes";
+import type { Column } from "@/parts/DataTable";
+import { Key } from "@/parts/Key";
+import { RowName } from "@/parts/RowName";
+import { thingIcon } from "../thingIcon";
+import { WhatItDoes, WhereFrom } from "./KindCells";
+import { withoutCouncilor } from "./kindFilters";
+
+interface Needs {
+  /** All of the list: a column that no row has a word for is left out. */
+  rows: KindRow[];
+  onOpen: (row: KindRow) => void;
+  /** Found by their key alone, so it has to be seen. */
+  byKey: Set<string>;
+}
+
+export function kindColumns({ rows, onOpen, byKey }: Needs): Column<KindRow>[] {
+  const has = (value: (row: KindRow) => unknown) => rows.some((row) => value(row) !== undefined);
+  const columns: (Column<KindRow> | false)[] = [
+    {
+      id: "name",
+      title: "Name",
+      sortValue: ({ ref }) => ref.name,
+      wraps: 190,
+      cell: (row) => <RowName name={row.ref.name} icon={iconOf(row.ref.key)} note={byKey.has(row.ref.key) && <Key of={row.ref.key} />} onOpen={() => onOpen(row)} />,
+    },
+    has(({ points }) => points) && {
+      id: "points",
+      title: "Points",
+      hint: "What it costs in a faction of your own. Without a number no such faction can have it.",
+      numeric: true,
+      lowestFirst: true,
+      place: "top",
+      sortValue: ({ points }) => points,
+      cell: ({ points }) => (points === undefined ? "" : `${points}`.replace("-", "−")),
+    },
+    has(({ era }) => era) && { id: "era", title: "Era", numeric: true, lowestFirst: true, place: "top", sortValue: ({ era }) => era, cell: ({ era }) => era },
+    has(({ councilor }) => councilor) && {
+      id: "councilor",
+      title: "Councilor",
+      place: "top",
+      sortValue: ({ councilor }) => councilor,
+      cell: ({ councilor }) => councilor && withoutCouncilor(councilor),
+    },
+    has(({ turns }) => turns) && {
+      id: "turns",
+      title: "Turns",
+      hint: "How long an empire keeps this opinion.",
+      numeric: true,
+      place: "top",
+      sortValue: ({ turns }) => turns,
+      cell: ({ turns }) => turns,
+    },
+    { id: "does", title: "What it does", place: "text", wraps: 280, cell: (row) => <WhatItDoes {...row} /> },
+    has(({ faction, from, origin }) => faction ?? from ?? origin) && {
+      id: "from",
+      title: "Where it comes from",
+      place: "text",
+      wraps: 200,
+      sortValue: ({ faction, from }) => faction?.name ?? from?.[0].name,
+      cell: (row) => <WhereFrom {...row} />,
+    },
+  ];
+  return columns.filter((column) => column !== false);
+}
+
+function iconOf(key: string) {
+  const src = thingIcon(key);
+  return src ? { src } : undefined;
+}

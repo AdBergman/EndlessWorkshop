@@ -4,18 +4,18 @@ import { onWhat } from "@/game/statusWords";
 import type { EffectLine, ListKind, Text } from "@/game/types";
 import { allOf, turns as inTurns } from "@/game/words";
 
-/** The line above the name: "Negative status · on a Unit, in battle". */
+/** What it is, under its name: "Negative status on a Unit, in battle, for 3 turns". */
 export function kindLine({ ref, status, active, ruleOfBattle, points, era, notInTheStandardGame }: ThingAnswer): string {
+  const kind = status ? statusInWords(status) : active ? "Active Skill" : ruleOfBattle ? "Rule of battle" : kindInWords(ref.kind);
   return [
-    status ? statusInWords(status) : active ? "Active Skill" : ruleOfBattle ? "Rule of battle" : kindInWords(ref.kind),
-    status && onWhat(status),
-    status?.turns !== undefined && inTurns(status.turns),
-    points !== undefined && `${points} points`.replace("-", "−"),
-    era !== undefined && `Era ${era}`,
+    [kind, status && onWhat(status)].filter(Boolean).join(" "),
+    status?.turns !== undefined && `for ${inTurns(status.turns)}`,
+    points !== undefined && `${points} points in a faction of your own`.replace("-", "−"),
+    era !== undefined && `from Era ${era} on`,
     notInTheStandardGame && "not in the standard game",
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 
 function statusInWords({ on, good }: StatusFacts): string {

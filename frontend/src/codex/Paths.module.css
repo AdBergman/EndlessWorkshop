@@ -1,60 +1,57 @@
 .facts {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 4px 18px;
-  max-width: 1100px;
+  gap: 8px 24px;
+  max-width: 800px;
 }
 
 .facts dt {
   color: var(--muted);
 }
 
+/* Beside each other, because a player compares them. */
 .cards {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 14px;
-  margin-top: 14px;
-}
-
-.card {
-  padding: 16px 20px 18px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--raised);
+  gap: 40px;
+  margin-top: 26px;
 }
 
 .card h3 {
-  color: var(--head);
-  font: 400 var(--part-size)/1.3 var(--serif);
+  font-size: var(--part-size);
 }
 
 .card > :global(.kicker) {
-  margin-top: 14px;
+  margin-top: 20px;
 }
 
 .motto {
-  color: var(--ink);
+  margin-top: 4px;
+  color: var(--muted);
   font: italic var(--text-size)/1.45 var(--serif);
 }
 
 .condition {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .condition small + small,
 .fromQuests {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .condition h4 {
-  color: var(--muted);
-  font: 400 var(--note-size)/1.4 system-ui, sans-serif;
+  color: var(--head);
+  font: 700 var(--name-size)/1.25 var(--serif);
 }
 
 .goal {
-  color: white;
-  font-size: var(--text-size);
+  margin-top: 2px;
+}
+
+.goal output {
+  color: var(--head);
   font-weight: 600;
 }
 
@@ -63,12 +60,7 @@
 }
 
 .gives {
-  margin-top: 5px;
-  color: var(--head);
-}
-
-.gives > span:first-child {
-  color: var(--ink);
+  margin-top: 6px;
 }
 
 .turns {
@@ -80,17 +72,17 @@
 }
 
 .turns strong {
-  color: white;
+  color: var(--head);
   font-size: var(--name-size);
 }
 
 .below {
-  max-width: 1100px;
-  margin-top: 12px;
+  max-width: 680px;
+  margin-top: 20px;
 }
 
 .below p + p {
-  margin-top: 5px;
+  margin-top: 8px;
 }
 
 @media (max-width: 850px) {
@@ -99,23 +91,19 @@
   }
 
   .facts dd + dt {
-    margin-top: 7px;
+    margin-top: 10px;
   }
 
   .cards {
     grid-auto-flow: row;
+    gap: 30px;
   }
 
-  .card {
-    padding: 13px 16px 15px;
-  }
-
-  /* Whoever is led to a goal in the middle of a card sees whose it is. */
+  /* Whoever is led to a goal in the middle of a path sees whose it is. */
   .card h3 {
     position: sticky;
     top: 0;
-    margin-inline: -16px;
-    padding: 4px 16px;
-    background: var(--well);
+    padding: 4px 0;
+    background: var(--ground);
   }
 }

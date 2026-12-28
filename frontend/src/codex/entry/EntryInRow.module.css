@@ -1,0 +1,16 @@
+.place {
+  container: entry / inline-size;
+}
+
+.place > section:first-child,
+.place > :empty:first-child + section {
+  margin-top: 0;
+}
+
+.name {
+  margin-bottom: 6px;
+}
+
+.page {
+  margin-top: 20px;
+}

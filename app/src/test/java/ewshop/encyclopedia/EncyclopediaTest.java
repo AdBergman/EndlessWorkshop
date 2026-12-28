@@ -158,7 +158,7 @@ class EncyclopediaTest {
     @Test
     void aNameThatTheOldSiteMadeUpIsNotPrinted() {
         isGone("/encyclopedia/actions/mukag-light01", "This page is gone", "It showed an entry from the files of the game that we do not show any more.",
-                "<a class=\"button\" href=\"/codex?view=contents\">Open the Codex</a>");
+                "<a class=\"button\" href=\"/codex\">Open the Codex</a>");
     }
 
     @ParameterizedTest
@@ -173,8 +173,8 @@ class EncyclopediaTest {
         assertThat(page.title()).isEqualTo("Page not found | Endless Legend 2");
         assertThat(page.listed()).isFalse();
         assertThat(page.content()).contains("<h1>There is no page here</h1>", "<p>The address may have a slip in it.</p>", "<p class=\"way-in\">"
-                + "<a class=\"button\" href=\"/codex?view=contents&amp;q=" + name + "\">Search for &quot;" + name + "&quot;</a>"
-                + "<a class=\"button\" href=\"/codex?view=contents\">Open the Codex</a></p>");
+                + "<a class=\"button\" href=\"/codex?q=" + name + "\">Search for &quot;" + name + "&quot;</a>"
+                + "<a class=\"button\" href=\"/codex\">Open the Codex</a></p>");
     }
 
     @ParameterizedTest

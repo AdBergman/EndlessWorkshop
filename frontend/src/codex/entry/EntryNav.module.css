@@ -9,14 +9,13 @@
   background: var(--ground);
 }
 
-.top p {
-  margin-top: 14px;
-  padding: 13px 0 8px 8px;
-  border-top: 1px solid var(--rule);
+.top a {
+  padding-left: 8px;
 }
 
-.back {
-  color: var(--orange);
+.top h2 {
+  padding: 16px 0 6px 8px;
+  font-size: var(--name-size);
 }
 
 .list li a {
@@ -36,7 +35,7 @@
     border: 1px solid var(--rule);
     border-radius: 5px;
     background: var(--raised);
-    font-size: var(--note-size);
+    text-decoration: none;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

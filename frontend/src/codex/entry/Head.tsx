@@ -2,28 +2,30 @@ import { titleId } from "@/app/place";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { Emblem } from "@/game/Emblem";
 import { ThingLink } from "@/game/ThingLink";
-import { EffectIcon } from "./EffectIcon";
+import { Icon } from "@/parts/Icon";
+import { thingIcon } from "../thingIcon";
 import { kindLine } from "./words";
 import styles from "./Head.module.css";
 
-/** What it is, its picture and its name. All but the name and the kind can come later. */
+/** Its picture, its name, and what it is. All but the name and the kind can come later. */
 export function Head({ thing }: { thing: ThingAnswer }) {
-  const { ref, faction, status, councilor } = thing;
+  const { ref, faction, councilor } = thing;
+  const icon = thingIcon(ref.key);
   return (
     <header className={styles.head}>
-      <EffectIcon thing={ref} isNegative={status && !status.good} />
+      {icon && <Icon src={icon} className={styles.icon} />}
       <div>
-        <p className="kicker">{kindLine(thing)}</p>
         <h1 id={titleId} tabIndex={-1}>
           {ref.name}
         </h1>
+        <p className="muted">{kindLine(thing)}</p>
+        {councilor && <p className="muted">{councilor}</p>}
         {faction && (
-          <p className={styles.faction}>
-            {faction.kind === "majorFaction" && <Emblem faction={faction} />}
+          <p>
+            <Emblem faction={faction} />
             <ThingLink thing={faction} />
           </p>
         )}
-        {councilor && <p className={styles.faction}>Kind of Councilor: {councilor}</p>}
       </div>
     </header>
   );
