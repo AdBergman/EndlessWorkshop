@@ -33,7 +33,8 @@ class WinningControllerTest {
 
     @Test
     void aPathSaysWhatItAsksForAndWhatItGives() {
-        assertThat(this.<List<String>>read("$.paths[*].conditions[*].ref.name")).containsExactly("Clear Sight", "Good Company", "Full House", "Torchlight");
+        assertThat(this.<List<String>>read("$.paths[*].conditions[*].ref.name"))
+                .containsExactly("Clear Sight", "Good Company", "Full House", "Torchlight");
         assertThat(this.<List<String>>read("$.paths[1].conditions[0].text[*].text")).containsExactly("Have 40 Owls.");
         assertThat(this.<List<String>>read("$.paths[0].gives[0].effects[*].text[*].text")).containsExactly("+3 Songs");
         assertThat(this.<List<String>>read("$.paths[1].gives[0].opens[*].name")).containsExactly("Reed Torch");
@@ -88,20 +89,26 @@ class WinningControllerTest {
     @Test
     void aDifficultySaysWhatTheComputerPlayersMayDo() {
         assertThat(this.<List<String>>read("$.difficulties[*].name")).containsExactly("Dozing", "Awake", "As an Owl");
-        assertThat(this.<Map<String, Object>>read("$.difficulties[0]")).containsEntry("peace", Map.of()).doesNotContainKeys("warFromTurn", "more")
+        assertThat(this.<Map<String, Object>>read("$.difficulties[0]"))
+                .containsEntry("peace", Map.of()).doesNotContainKeys("warFromTurn", "more")
                 .containsEntry("technologies", 0).containsEntry("armies", 0.4)
-                .containsEntry("yourUnits", Map.of("damage", 25, "health", 25, "experience", 40)).containsEntry("theirUnits", Map.of("damage", -15, "health", -15));
-        assertThat(this.<Map<String, Object>>read("$.difficulties[1]")).containsEntry("peace", Map.of("untilTurn", 20)).containsEntry("warFromTurn", 20)
-                .containsEntry("territories", 3).doesNotContainKeys("technologies", "yourUnits", "theirUnits");
+                .containsEntry("yourUnits", Map.of("damage", 25, "health", 25, "experience", 40))
+                .containsEntry("theirUnits", Map.of("damage", -15, "health", -15));
+        assertThat(this.<Map<String, Object>>read("$.difficulties[1]"))
+                .containsEntry("peace", Map.of("untilTurn", 20)).containsEntry("warFromTurn", 20).containsEntry("territories", 3)
+                .doesNotContainKeys("technologies", "yourUnits", "theirUnits");
         assertThat(this.<Map<String, Object>>read("$.difficulties[2]")).doesNotContainKeys("peace", "technologies", "territories")
                 .containsEntry("warFromTurn", 0).containsEntry("seesAll", true);
+        assertThat(this.<Map<String, Object>>read("$.difficulties[2].theirUnits"))
+                .isEqualTo(Map.of("damage", 4, "health", 5, "eachTidefall", Map.of("damage", 2, "health", 6.5)));
         assertThat(this.<List<Integer>>read("$.difficulties[2].more.eras[*].percent")).as("Industry and Dust, and not Food").containsExactly(20, 80, 640);
     }
 
     @Test
     void onlyTheSpeedsThatCanBeChosenAreThere() {
         assertThat(this.<List<String>>read("$.speeds[*].name")).containsExactly("Nap", "Night");
-        assertThat(this.<Map<String, Object>>read("$.speeds[1]")).containsEntry("lastTurn", 180).containsEntry("prices", 1.5).containsEntry("tidefalls", 2)
+        assertThat(this.<Map<String, Object>>read("$.speeds[1]"))
+                .containsEntry("lastTurn", 180).containsEntry("prices", 1.5).containsEntry("tidefalls", 2)
                 .containsEntry("hold", 1.25).containsEntry("turnsWithoutCapital", 12).containsEntry("turnsWithoutDust", 14);
     }
 

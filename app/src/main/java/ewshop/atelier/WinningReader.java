@@ -174,7 +174,8 @@ final class WinningReader {
         Ref building = whatCounts.stream().filter(counts -> counts.kind() == Kind.DISTRICT).findFirst().orElseThrow();
         int count = target.parameters().getFirst().amount().value();
         List<Cost> costs = cities.buildings().stream().filter(one -> one.ref().equals(building)).findFirst().orElseThrow().costs();
-        List<Payment> price = costs.stream().flatMap(cost -> priceOfEach(cost).stream().map(each -> new Payment(count * each, cost.currency()))).toList();
+        List<Payment> price = costs.stream()
+                .flatMap(cost -> priceOfEach(cost).stream().map(each -> new Payment(count * each, cost.currency()))).toList();
         return new Monument(building, count, price.size() == costs.size() ? price : null);
     }
 
@@ -185,6 +186,7 @@ final class WinningReader {
 
     private List<OtherWay> otherWays() {
         return export.sql(OTHER_WAYS).query(Named.class).stream().flatMap(way -> bad.leaveOutIfBad(way.path, "way to win", () ->
-                new OtherWay(way.key, texts.plain(way.name).orElseThrow(), texts.read(way.text), ways.get(way.path).turnLimit != null)).stream()).toList();
+                new OtherWay(way.key, texts.plain(way.name).orElseThrow(), texts.read(way.text), ways.get(way.path).turnLimit != null))
+                .stream()).toList();
     }
 }

@@ -105,8 +105,14 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
     /** @param untilTurn at Normal speed, and later in a slower game; empty when it never ends */
     public record Peace(Optional<Integer> untilTurn) {}
 
-    /** In percent. */
-    public record UnitBonus(int damage, int health, Optional<Integer> experience) {}
+    /**
+     * In percent.
+     *
+     * @param eachTidefall so much more after each of them
+     */
+    public record UnitBonus(BigDecimal damage, BigDecimal health, Optional<BigDecimal> experience, Optional<Growth> eachTidefall) {}
+
+    public record Growth(BigDecimal damage, BigDecimal health) {}
 
     /**
      * More Industry and Dust in every City of a computer player. It grows with the Eras, and an empire with many Territories gets less of it.

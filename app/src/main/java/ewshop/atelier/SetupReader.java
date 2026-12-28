@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.toMap;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ewshop.core.Winning.Difficulty;
+import ewshop.core.Winning.Growth;
 import ewshop.core.Winning.More;
 import ewshop.core.Winning.Peace;
 import ewshop.core.Winning.Speed;
@@ -14,6 +15,7 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -35,6 +37,9 @@ final class SetupReader {
     /** "+20% [Damage] Damage on Unit". The export has a line for Heroes and one for the others. A bonus against some enemies only is no match. */
     private static final Pattern UNIT_BONUS =
             Pattern.compile("(?<percent>[+-]\\d+)% \\[(?<of>Damage|Health|Experience)] .+ on (Hero |non-Hero )?Unit");
+    /** "+((0.03 + 0.055 × Tidefalls so far) × 100)% Health on every Unit of the empire", and the share as "+(0.03 + 0.028 × …) Damage factor on …". */
+    private static final Pattern GROWING_UNIT_BONUS = Pattern.compile("\\+\\(+(?<first>[\\d.]+) \\+ (?<more>[\\d.]+) × Tidefalls so far\\)"
+            + "(?: × 100\\)%)? (?<of>Damage|Health)( factor)? on every Unit of the empire");
     /** "+((0.02 × 1.5 ^ Era × 16 ÷ (the larger of 16 and Territories)) × 100)% [DustColored] Dust in every City of the empire". */
     private static final Pattern MORE = Pattern.compile("\\+\\(\\((?<share>[\\d.]+) × (?<perEra>[\\d.]+) \\^ Era × (?<territories>\\d+) ÷ "
             + "\\(the larger of \\k<territories> and Territories\\)\\) × 100\\)% \\[(Industry|Dust)Colored] .+ in every City of the empire");
@@ -96,6 +101,8 @@ final class SetupReader {
                 .flatMap(one -> bad.leaveOutIfBad(one.path, "difficulty", () -> difficulty(one, rules.get(one.path))).stream()).toList();
         bad.reportIfNone("difficulty with more Industry and Dust for the computer players", read.stream().filter(one -> one.more().isPresent()));
         bad.reportIfNone("difficulty with a bonus for the units of a player", read.stream().filter(one -> one.yourUnits().isPresent()));
+        bad.reportIfNone("difficulty with more for the units of the computer players after each Tidefall",
+                read.stream().filter(one -> one.theirUnits().flatMap(UnitBonus::eachTidefall).isPresent()));
         return read;
     }
 
@@ -116,7 +123,7 @@ final class SetupReader {
                 .seesAll(named.seesAll)
                 .more(more(rules))
                 .yourUnits(unitBonus(rules, PLAYERS))
-                .theirUnits(unitBonus(rules, COMPUTER))
+                .theirUnits(unitBonus(rules, COMPUTER).or(() -> growingUnitBonus(rules)))
                 .build();
     }
 
@@ -128,10 +135,27 @@ final class SetupReader {
     }
 
     private static Optional<UnitBonus> unitBonus(Rules rules, String who) {
-        Map<String, Integer> percents = rules.lines(who, UNIT_BONUS).collect(toMap(line -> line.group("of"),
-                line -> Integer.valueOf(line.group("percent")), (first, second) -> one(Stream.of(first, second).distinct().toList()).orElseThrow()));
-        return percents.isEmpty() ? Optional.empty()
-                : Optional.of(new UnitBonus(percents.get("Damage"), percents.get("Health"), Optional.ofNullable(percents.get("Experience"))));
+        Map<String, BigDecimal> percents = percents(rules.lines(who, UNIT_BONUS), line -> new BigDecimal(line.group("percent")));
+        return percents.isEmpty() ? Optional.empty() : Optional.of(new UnitBonus(
+                percents.get("Damage"), percents.get("Health"), Optional.ofNullable(percents.get("Experience")), Optional.empty()));
+    }
+
+    private static Optional<UnitBonus> growingUnitBonus(Rules rules) {
+        Map<String, BigDecimal> first = percents(rules.lines(COMPUTER, GROWING_UNIT_BONUS), line -> share(line.group("first")));
+        Map<String, BigDecimal> more = percents(rules.lines(COMPUTER, GROWING_UNIT_BONUS), line -> share(line.group("more")));
+        return first.isEmpty() ? Optional.empty() : Optional.of(new UnitBonus(
+                first.get("Damage"), first.get("Health"), Optional.empty(), Optional.of(new Growth(more.get("Damage"), more.get("Health")))));
+    }
+
+    /** By what they are a bonus of. */
+    private static Map<String, BigDecimal> percents(Stream<MatchResult> lines, Function<MatchResult, BigDecimal> percent) {
+        return lines.collect(toMap(line -> line.group("of"), percent,
+                (first, second) -> one(Stream.of(first, second).distinct().toList()).orElseThrow()));
+    }
+
+    /** A share of 0.03 is 3 percent. */
+    private static BigDecimal share(String share) {
+        return new BigDecimal(share).movePointRight(2);
     }
 
     private static <T> Optional<T> one(List<T> found) {

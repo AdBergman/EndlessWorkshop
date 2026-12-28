@@ -104,7 +104,10 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "research": {"overHumans": null}, "territories": {"overHumans": null}, "bonuses": [{"for": "computer players", "lines": [
             "+((0.1 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [IndustryColored] Labour in every City of the empire",
             "+((0.1 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [DustColored] Copper in every City of the empire",
-            "+((0.3 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [FoodColored] Soup in every City of the empire"]}]}');
+            "+((0.3 × 2 ^ Era × 12 ÷ (the larger of 12 and Territories)) × 100)% [FoodColored] Soup in every City of the empire",
+            "+((0.05 + 0.065 × Tidefalls so far) × 100)% Health on every Unit of the empire",
+            "+(0.04 + 0.02 × Tidefalls so far) Damage factor on every Unit of the empire",
+            "+(0.07 + 0.09 × Tidefalls so far) [Experience] Experience gain on every Unit of the empire"]}]}');
 INSERT INTO derived_fields (path, field, value)
     SELECT 'GameSpeedDefinition/Speed_' || column1 || '.json', 'gameSpeed', json_object('choice', column2, 'lastTurn', column3, 'changes', json_array(
         json_object('field', 'ProductionCostMultiplier', 'factor', column4), json_object('field', 'MoneyInstantCostMultiplier', 'factor', column4),

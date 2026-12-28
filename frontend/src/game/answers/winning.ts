@@ -387,6 +387,14 @@ export const winning: WinningAnswer = {
             "percent": 640
           }
         ]
+      },
+      "theirUnits": {
+        "damage": 4,
+        "health": 5,
+        "eachTidefall": {
+          "damage": 2,
+          "health": 6.5
+        }
       }
     }
   ],

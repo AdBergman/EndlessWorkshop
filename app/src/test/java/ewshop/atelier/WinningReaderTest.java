@@ -45,7 +45,9 @@ class WinningReaderTest {
 
     @Test
     void aPriceThatGrowsHasNoSum() {
-        TestGameFile.change(file, "UPDATE edges SET to_path = 'DistrictDefinition/District_Post.json' WHERE from_path LIKE 'EndDefinition/%' AND to_path LIKE '%Torch.json'");
+        TestGameFile.change(file, """
+                UPDATE edges SET to_path = 'DistrictDefinition/District_Post.json' WHERE from_path LIKE 'EndDefinition/%' AND to_path LIKE '%Torch.json'
+                """);
 
         assertThat(condition(GameFile.read(file).winning(), "Goal_Torches").monument().orElseThrow().price()).isNull();
     }
@@ -66,6 +68,7 @@ class WinningReaderTest {
     }
 
     private static Condition condition(Winning winning, String key) {
-        return winning.paths().stream().map(Path::conditions).flatMap(List::stream).filter(one -> one.ref().key().equals(key)).findFirst().orElseThrow();
+        return winning.paths().stream().map(Path::conditions).flatMap(List::stream).filter(one -> one.ref().key().equals(key)).findFirst()
+                .orElseThrow();
     }
 }

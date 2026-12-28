@@ -118,6 +118,8 @@ export interface UnitBonus {
   damage: number;
   health: number;
   experience?: number;
+  /** So much more after each of them. */
+  eachTidefall?: { damage: number; health: number };
 }
 
 /** The numbers with a decimal point are factors on what holds at Normal speed. */
