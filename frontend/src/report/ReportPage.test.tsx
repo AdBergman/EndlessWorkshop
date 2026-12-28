@@ -39,7 +39,12 @@ describe("the file of a player", () => {
     await restOn(within(panel).getByRole("link", { name: "Reed Folk" }));
     for (const link of within(panel).getAllByRole("link")) await restOn(link);
     await goTo("Over time");
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Empire Stats" })).toBeInTheDocument());
+    for (const [show, line] of [["Approval", "Reed Folk (you)"], ["Economy: Lantern Guild 1", "Dust"]]) {
+      await userEvent.selectOptions(screen.getByLabelText("Show"), show);
+      fireEvent.change(screen.getByRole("slider", { name: "Turn" }), { target: { value: 3 } });
+      await userEvent.click(screen.getByRole("checkbox", { name: (name) => name.startsWith(line) }));
+      await userEvent.click(screen.getByText("As a table"));
+    }
     await goTo("Cities");
     await userEvent.click(await screen.findByRole("button", { name: "Oddhaven" }));
     await userEvent.click(screen.getByRole("button", { name: "By empire" }));
@@ -59,7 +64,8 @@ describe("the file of a player", () => {
     expect(send).not.toHaveBeenCalled();
     expect(beacon).not.toHaveBeenCalled();
     expect(localStorage).toHaveLength(0);
-  });
+    // It walks through the whole page, and rests on every link for as long as a preview needs.
+  }, 30_000);
 
   it("can be chosen, dropped anywhere, or be the example, and whoever opened it goes on at its first line", async () => {
     openPage();

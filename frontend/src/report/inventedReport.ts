@@ -1,6 +1,6 @@
 /** For tests: the file of an invented game of five turns. No word in it stands anywhere else on the site. */
 
-const measures = { food: 3, industry: 4, dust: 5, science: 6, influence: 0, approval: 50 };
+const measures = { food: 3, industry: 4, dust: 5, science: 6, influence: 2, approval: 50 };
 
 /** The turns of an empire, from turn 0, from the number of its Cities on each. */
 const turnsWith = (cities: number[], score: number) =>

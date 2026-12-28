@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
-import { Answer, Loading } from "@/game/Answer";
+import { Loading } from "@/game/Answer";
 import { useExtraOrFailure } from "@/game/load";
 import type { InfoAnswer } from "@/game/types";
 import { WithoutPreviews } from "@/game/WithoutPreviews";
@@ -14,8 +14,8 @@ import { Choosing } from "./Choosing";
 import { Cities } from "./Cities";
 import { nameEmpires } from "./empires";
 import { useLoadedReport, type LoadedReport } from "./loadedReport";
-import { OldOverTime } from "./oldTabs";
 import { Overview } from "./Overview";
+import { OverTime } from "./OverTime";
 import { ReportHead } from "./ReportHead";
 import { Technologies } from "./Technologies";
 import { useDrop, useReading, type FileReading } from "./useReading";
@@ -113,12 +113,8 @@ function Opened({ loaded, reading }: { loaded: LoadedReport; reading: FileReadin
         {view && !has[view.id] && <Missing words={view.missing} />}
         {view?.id === "technologies" && has.technologies && <Technologies {...shared} />}
         {view?.id === "cities" && has.cities && <Cities {...shared} />}
+        {view?.id === "over-time" && hasNumbers && <OverTime {...shared} />}
       </div>
-      {view?.id === "over-time" && hasNumbers && (
-        <Answer of="numbers">
-          <OldOverTime report={report} />
-        </Answer>
-      )}
     </>
   );
 }

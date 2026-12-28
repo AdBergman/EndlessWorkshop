@@ -73,8 +73,6 @@ describe("reading the file of a game", () => {
     });
     expect(report.missing).toEqual(["2 of 6 empires", "the difficulty", "the size of the map", "the speed", "1 of 7 technologies", "1 of 3 Cities"]);
     expect(report.empires).toHaveLength(4);
-    // Or the old tabs would count a thousand million empires.
-    expect(report.forOldTabs.allStats.empireCount).toBe(4);
   });
 
   it("does not take the 0 that the mod writes for what it could not read as a number", () => {
