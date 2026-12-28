@@ -45,12 +45,31 @@ export function useAnswer<T>(path: string): T | undefined {
   return outcome?.answer as T | undefined;
 }
 
+/**
+ * For what a page can do without: undefined while it is on the way, when it has failed, and when nothing is asked for. The
+ * next one who needs it asks again.
+ */
+export function useExtra<T>(path: string | undefined): T | undefined {
+  const tellWhenDone = useCallback(
+    (onDone: () => void) => {
+      if (path) load(path).then(onDone, () => forget(path));
+      return () => undefined;
+    },
+    [path],
+  );
+  const outcome = useSyncExternalStore(tellWhenDone, () => (path ? outcomes.get(path) : undefined));
+  return outcome && "answer" in outcome ? (outcome.answer as T) : undefined;
+}
+
 export function forgetFailed(): void {
   outcomes.forEach((outcome, path) => {
-    if (!("failure" in outcome)) return;
-    answers.delete(path);
-    outcomes.delete(path);
+    if ("failure" in outcome) forget(path);
   });
+}
+
+function forget(path: string): void {
+  answers.delete(path);
+  outcomes.delete(path);
 }
 
 /** For tests: the next page starts without answers. */

@@ -1,21 +1,23 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { CitiesAnswer, District } from "@/game/cityTypes";
+import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
 import { amountAsText, nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
 import { asDistrictEntry, type Player } from "./cityList";
-import { builderOf, givesTo, hasUsualPlace, isOfUseToo, levelsOf, neighboursOf, perLevel, secondInWords } from "./districtRules";
+import { builderOf, givesTo, hasUsualPlace, improvementsFor, isOfUseToo, levelsOf, neighboursOf, perLevel, secondInWords } from "./districtRules";
 import { DistrictPrice } from "./DistrictPrice";
 import { FromNeighbour } from "./FromNeighbour";
 import { Gives } from "./Gives";
 import { LevelLine } from "./LevelLine";
 import { WaysToUnlock } from "./WaysToUnlock";
-import { oneOf } from "./words";
+import { eraInWords, oneOf } from "./words";
 import styles from "./CityInspector.module.css";
 
 interface DistrictInspectorProps {
@@ -23,17 +25,20 @@ interface DistrictInspectorProps {
   answer: CitiesAnswer;
   factions: MajorFaction[];
   player: Player;
+  plan?: OpenPlan;
   /** Said when it is not in the table beside it. */
   outsideFilters: boolean;
   onOpen: (building: Named) => void;
 }
 
-export function DistrictInspector({ district, answer, factions, player, outsideFilters, onOpen }: DistrictInspectorProps) {
+export function DistrictInspector(props: DistrictInspectorProps) {
+  const { district, answer, factions, player, plan, outsideFilters, onOpen } = props;
   const { building, adjacency, placement } = district;
-  const { districts, notInPrices } = answer;
+  const { districts, improvements, notInPrices } = answer;
   const { faction } = player;
   const { ref, standsFor, lore } = building;
   const given = givesTo(building, districts);
+  const helping = improvementsFor(district, improvements, player);
   const special = placement.filter((rule) => rule.byGame);
   const others = placement.filter((rule) => !rule.byGame);
   const versions = districts.filter((other) => other.building.standsFor?.key === ref.key);
@@ -105,6 +110,26 @@ export function DistrictInspector({ district, answer, factions, player, outsideF
         </InspectorSection>
       )}
 
+      {helping.length > 0 && (
+        <InspectorSection title="Improvements for it">
+          <InspectorList>
+            {helping.map(({ improvement, lines, era }) => (
+              <li key={improvement.ref.key}>
+                {link(improvement.ref)}{" "}
+                {!faction && improvement.onlyFor.length === 1 && <FactionDot faction={improvement.onlyFor[0]} />}
+                {lines.map(({ text }, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && " · "}
+                    <GameText text={text} />
+                  </Fragment>
+                ))}
+                <span className="muted"> · {eraInWords(era)}</span>
+              </li>
+            ))}
+          </InspectorList>
+        </InspectorSection>
+      )}
+
       {placement.length > 0 && (
         <InspectorSection title="Where it can stand">
           {special.map(({ text }, index) => (
@@ -128,7 +153,7 @@ export function DistrictInspector({ district, answer, factions, player, outsideF
         </InspectorSection>
       )}
 
-      <WaysToUnlock building={building} faction={faction} builtBy={builderOf(district)} />
+      <WaysToUnlock building={building} faction={faction} plan={plan} builtBy={builderOf(district)} />
       <Lore text={lore} />
     </>
   );

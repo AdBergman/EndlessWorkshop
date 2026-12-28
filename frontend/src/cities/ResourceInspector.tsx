@@ -9,7 +9,6 @@ import type { Player } from "./cityList";
 import { Gives } from "./Gives";
 import { PaysFor } from "./PaysFor";
 import { boosterOf } from "./resourceList";
-import { WithUnits } from "./WithUnits";
 import { priceInDust } from "./words";
 import styles from "./CityInspector.module.css";
 
@@ -97,7 +96,7 @@ export function ResourceInspector({ resource, answer, player, outsideFilters, on
 
       {usedBy.length > 0 && (
         <InspectorSection title="Pays for">
-          <WithUnits>{(units) => <PaysFor {...{ resource, answer, buildings, player, units, onOpen }} />}</WithUnits>
+          <PaysFor {...{ resource, answer, buildings, player, onOpen }} />
         </InspectorSection>
       )}
       <Lore text={text} />

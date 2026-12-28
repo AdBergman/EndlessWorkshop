@@ -1,8 +1,9 @@
 import type { Adjacency, Building, District, DistrictLevel, LevelWeight } from "@/game/cityTypes";
-import { pictureOf } from "@/game/helpsWith";
+import { erasToChoose } from "@/game/eras";
+import { pictureOf, yieldsIn } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Cost, MajorFaction, Ref, Text } from "@/game/types";
-import { isOfUse, isUnexplained, type Player } from "./cityList";
+import { eraOf, isOfUse, isUnexplained, type Player } from "./cityList";
 
 /* What the page works out about Districts. */
 
@@ -36,7 +37,8 @@ export function usualNeeds(districts: District[], number: number, faction?: Majo
     }));
 }
 
-const different = (factions: Ref[]) => [...new Map(factions.map((faction) => [faction.key, faction])).values()];
+/** Each only once. */
+export const different = (things: Ref[]) => [...new Map(things.map((thing) => [thing.key, thing])).values()];
 
 /** What counts as more than one District when another one levels up, for a faction that can have it. */
 export const weightsFor = (weights: LevelWeight[], { faction, canHave }: Player): LevelWeight[] =>
@@ -101,6 +103,20 @@ export const givesTo = (building: Building, districts: District[]): { to: Distri
 /** Some faction can have both. */
 const canStandTogether = (one: Building, other: Building) =>
   !(isAlone(one) && one === other) && (one.onlyFor.length === 0 || one.onlyFor.some((faction) => isFor(other, faction)));
+
+/** The improvements with something for a District, and what that is. The earliest first. */
+export const improvementsFor = ({ building: { ref } }: District, improvements: Building[], player: Player) =>
+  improvements
+    .filter((improvement) => isFor(improvement, player.faction))
+    .map((improvement) => ({
+      improvement,
+      lines: improvement.effects.filter(
+        ({ text, districts }) => districts.some(({ key }) => key === ref.key) && isOfUse(player, districts, yieldsIn(text)),
+      ),
+      era: eraOf({ building: improvement }, player.faction),
+    }))
+    .filter(({ lines }) => lines.length > 0)
+    .sort((a, b) => (a.era ?? erasToChoose + 1) - (b.era ?? erasToChoose + 1));
 
 /** Whether its rules for a place, beside those that the game has words for, are those that most Districts have. */
 export function hasUsualPlace(district: District, districts: District[]): boolean {

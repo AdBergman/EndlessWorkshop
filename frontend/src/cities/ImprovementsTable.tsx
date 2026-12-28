@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Building, CitiesAnswer, District, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import { DataTable, type Column, type RowGroup } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
@@ -36,6 +37,7 @@ interface ImprovementsTableProps {
   factions: MajorFaction[];
   filters: Filters;
   player: Player;
+  plan?: OpenPlan;
   /** What passes the filters. */
   found: Building[];
   /** The Districts that help, where somebody asks what helps. */
@@ -57,7 +59,7 @@ interface Row {
 }
 
 export function ImprovementsTable(props: ImprovementsTableProps) {
-  const { answer, factions, filters, player, found, districts, openKey, isNarrow, onOpen, empty } = props;
+  const { answer, factions, filters, player, plan, found, districts, openKey, isNarrow, onOpen, empty } = props;
   const { helps, faction, q } = filters;
   const onPhone = useMedia(phone);
 
@@ -82,7 +84,7 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
           {building.costs.length === 0 || district ? <GrowingPrice costs={building.costs} /> : <Costs costs={building.costs} />}
         </div>
       ),
-      unlockedBy: <UnlockedBy building={building} faction={faction} builtBy={district && builderOf(district)} />,
+      unlockedBy: <UnlockedBy building={building} faction={faction} plan={plan} builtBy={district && builderOf(district)} />,
     };
   };
   /** What a booster costs is the same for all of them and stands in the heading. */

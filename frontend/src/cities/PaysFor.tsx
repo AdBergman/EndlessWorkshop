@@ -1,8 +1,9 @@
 import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
+import { useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
-import type { Unit } from "@/game/unitTypes";
+import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import { InspectorList } from "@/parts/Inspector";
 import type { Player } from "./cityList";
 import { isOwn, payers } from "./resourceList";
@@ -17,13 +18,13 @@ interface PaysForProps {
   /** Districts and improvements. */
   buildings: Building[];
   player: Player;
-  /** Undefined while nobody knows whose the units are. */
-  units?: Unit[];
   onOpen: (thing: Named) => void;
 }
 
 /** What is paid with a resource. What the chosen faction can have stands first. */
-export function PaysFor({ resource, answer, buildings, player, units, onOpen }: PaysForProps) {
+export function PaysFor({ resource, answer, buildings, player, onOpen }: PaysForProps) {
+  // Undefined while nobody knows whose the units are.
+  const units = useExtra<UnitsAnswer>("/units")?.units;
   const isPaid = isOwn(player, buildings, units);
   const entry = (thing: Ref) => (
     <li key={thing.key} className={isPaid(thing) ? undefined : "muted"}>
@@ -63,7 +64,7 @@ export function PaysFor({ resource, answer, buildings, player, units, onOpen }: 
 }
 
 /** Several units have one name, each for its own faction. */
-function OwnerOf({ thing, buildings, units }: { thing: Ref } & Pick<PaysForProps, "buildings" | "units">) {
+function OwnerOf({ thing, buildings, units }: { thing: Ref; buildings: Building[]; units?: Unit[] }) {
   const owners =
     thing.kind === "unit"
       ? [units?.find((unit) => unit.ref.key === thing.key)?.faction]

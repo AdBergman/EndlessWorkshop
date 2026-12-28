@@ -1,4 +1,6 @@
+import type { Named } from "@/game/named";
 import { totalOf, type Step, type Total, type Warning } from "./plan";
+import type { OpenPlan } from "./usePlans";
 import { science } from "./words";
 
 const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
@@ -30,6 +32,13 @@ export function repairInWords(before: Step[], after: Step[]): string {
     warns(before, (warning) => warning.kind === "needs" && warning.isLater) && "nothing comes before what it needs",
   ].filter(Boolean);
   return repairs.length > 0 ? `, and now ${repairs.join(" and ")}` : "";
+}
+
+/** "place 8 in your plan". Undefined when it is not in there. */
+export function whereInPlan(plan: OpenPlan, technology: Named): string | undefined {
+  if (plan.isStarting(technology)) return "you start with it";
+  const step = plan.stepOf(technology);
+  return step && (step.place ? `place ${step.place} in your plan` : "in your plan, but not counted");
 }
 
 export function warningInWords(warning: Warning, step: Step, factionName: string): string {

@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { cities as backendAnswer } from "@/game/answers/cities";
 import { info } from "@/game/answers/info";
+import { technologies } from "@/game/answers/technologies";
 import { units as unitsAnswer } from "@/game/answers/units";
 import type { Building, BuildingLine, CitiesAnswer, Yield } from "@/game/cityTypes";
 import { forgetAll } from "@/game/load";
@@ -141,7 +142,8 @@ describe("the list of improvements", () => {
 
   it("looks for words also outside the faction, and says so", async () => {
     await openAt(`/cities?faction=${lantern.key}&q=honey`);
-    expect(screen.getByRole("status")).toHaveTextContent("honey: not for the Lantern Guild, shown from all improvements");
+    // The other one is for the plan.
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent("honey: not for the Lantern Guild, shown from all improvements");
     expect(row("Soup Kitchen")).toContain("Not for Lantern Guild");
     // Its own faction needs nothing for it. That says nothing about the others.
     expect(row("Soup Kitchen")).toMatch(/Not for the Lantern Guild$/);
@@ -417,6 +419,71 @@ describe("the inspector of a resource", () => {
     await click(button("Night Honey"));
     expect(inspector().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Improvements" })).toBeInTheDocument();
+  });
+});
+
+describe("the plan", () => {
+  const planned = () => JSON.parse(localStorage.getItem("plans") ?? "[]")[0]?.technologies;
+
+  it("takes what unlocks an improvement, says its place in the row, and gives it back", async () => {
+    answer = more(shrine);
+    others["/api/game/technologies"] = technologies;
+    await openAt(`/cities?faction=${lantern.key}`);
+    expect(row("Moth Shrine")).toMatch(/Unlocked by Ground Lens$/);
+
+    await click(button("Moth Shrine"));
+    await click(button("+ Add Ground Lens to plan"));
+    expect(planned()).toEqual([{ key: "Tech_Lens", name: "Ground Lens" }]);
+    expect(section("Unlocked by")).toContain("In your plan, place 1");
+    expect(screen.getByRole("status")).toHaveTextContent("Ground Lens is place 1 of 1");
+    expect(button("Remove Ground Lens from plan")).toHaveFocus();
+
+    await click(button("Close inspector"));
+    expect(row("Moth Shrine")).toMatch(/Unlocked by Ground Lens · place 1 in your plan$/);
+    await click(button("Undo"));
+    expect(planned()).toBeUndefined();
+    expect(row("Moth Shrine")).toMatch(/Unlocked by Ground Lens$/);
+  });
+
+  it("does not add what the faction starts with", async () => {
+    answer = more(improvement("Knot Loft", [], { sources: [{ ...shrine.sources[0], from: { kind: "technology", key: "Tech_Rope", name: "Rope" } }] }));
+    others["/api/game/technologies"] = technologies;
+    await openAt(`/cities?faction=${reed.key}`);
+    expect(row("Knot Loft")).toMatch(/Rope · you start with it$/);
+    await click(button("Knot Loft"));
+    expect(section("Unlocked by")).toContain("you start with it");
+    expect(screen.queryByRole("button", { name: /to plan/ })).not.toBeInTheDocument();
+  });
+
+  it("needs a faction, and the page goes on without the technologies", async () => {
+    answer = more(shrine);
+    await openAt("/cities?open=Improvement_Moth+Shrine");
+    expect(screen.queryByRole("button", { name: /to plan/ })).not.toBeInTheDocument();
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), lantern.name));
+    expect(section("Unlocked by")).toBe("Technology: Ground Lens · Era 2");
+  });
+});
+
+describe("what goes with what", () => {
+  it("leads from an improvement to the Districts that its lines name, and back", async () => {
+    const later = improvement("Reed Loft", [gives(8, "dust", "on Reed Torch", [torch])], { era: 5 });
+    answer = more(shrine, later, reeds);
+    await openAt(`/cities?open=${reeds.ref.key.replaceAll(" ", "+")}`);
+    expect(section("Goes with")).toBe("Reed Torch");
+    await click(inspector().getByRole("button", { name: "Reed Torch" }));
+    expect(section("Improvements for it")).toBe(
+      "Soup Kitchen +2 Copper on Reed Torch · -15% Copper cost on Lamp Posts Districts · Era 1Reed Barn +4 dust on Reed Torch · Era 2Reed Loft +8 dust on Reed Torch · Era 5",
+    );
+    await click(inspector().getByRole("button", { name: "Reed Loft" }));
+    expect(inspector().getByRole("heading", { name: "Reed Loft" })).toBeInTheDocument();
+  });
+
+  it("names for a faction only what it can have", async () => {
+    answer = more({ ...reeds, onlyFor: [owl] });
+    await openAt(`/cities?open=${torch.key}&faction=${reed.key}`);
+    expect(section("Improvements for it")).not.toContain("Reed Barn");
+    await openAt(`/cities?open=Improvement_Reed+Barn&faction=${owl.key}`);
+    expect(screen.queryByRole("heading", { name: "Goes with" })).not.toBeInTheDocument();
   });
 });
 

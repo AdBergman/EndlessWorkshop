@@ -5,8 +5,11 @@ import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
 import { readEra } from "@/game/eras";
 import { nameOfYield, yieldsToChoose } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
-import { useAnswer } from "@/game/load";
+import { useAnswer, useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
+import { DoneLine } from "@/game/plan/DoneLine";
+import { usePlans } from "@/game/plan/usePlans";
+import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer, Ref } from "@/game/types";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
@@ -40,6 +43,8 @@ export default function CitiesPage() {
   );
 }
 
+const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
+
 /** The lists beside the first one, as they stand in the address. */
 const views = ["districts", "resources"] as const;
 
@@ -66,6 +71,11 @@ function Cities() {
   const foundDistricts = findDistricts(districts, filters, player);
   const foundResources = findResources(resources, filters);
 
+  // Only they say what a technology costs at its place. Without them there is no plan here.
+  const technologies = useExtra<TechnologiesAnswer>(faction && "/technologies");
+  const plans = usePlans(technologies ?? noTechnologies, faction);
+  const plan = technologies && plans.open;
+
   const panel = usePanel<Building | Resource>(
     answer && [...improvements, ...districts.map((district) => district.building), ...resources],
     false,
@@ -87,6 +97,7 @@ function Cities() {
     factions,
     filters,
     player,
+    plan,
     openKey: shown?.ref.key,
     onOpen: open,
     empty: answer ? <Empty filters={filters} onLaterEras={() => adjust({ era: null })} /> : "Loading cities",
@@ -156,6 +167,7 @@ function Cities() {
                 improvements={improvements}
                 factions={factions}
                 player={player}
+                plan={plan}
                 outsideFilters={!foundImprovements.found.includes(shownImprovement)}
                 onOpen={open}
               />
@@ -167,6 +179,7 @@ function Cities() {
                 answer={answer}
                 factions={factions}
                 player={player}
+                plan={plan}
                 outsideFilters={!foundDistricts.found.includes(shownDistrict)}
                 onOpen={open}
               />
@@ -185,6 +198,7 @@ function Cities() {
           </Inspector>
         )}
       </div>
+      <DoneLine plans={plans} />
     </div>
   );
 }

@@ -25,12 +25,13 @@ const limits: Record<Limit, string> = {
 
 export const shortLimitOf = ({ limit }: Building) => limit && shortLimits[limit];
 
+export const eraInWords = (era?: number) => (era ? `Era ${era}` : "No fixed Era");
+
 /** "Era 2 · Era 1 for the Kin of Sheredyn · one in each City". */
 export function whenAndHowMany(dated: Dated, faction?: MajorFaction): string {
-  const era = eraOf(dated, faction);
   const { limit } = dated.building;
   // A City has room for only so many Districts.
-  return [era ? `Era ${era}` : "No fixed Era", ...otherErasInWords(dated.building, faction), limit ? limits[limit] : "no limit of its own"].join(" · ");
+  return [eraInWords(eraOf(dated, faction)), ...otherErasInWords(dated.building, faction), limit ? limits[limit] : "no limit of its own"].join(" · ");
 }
 
 const and = new Intl.ListFormat("en-GB");

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import type { CitiesAnswer, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
+import { useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
+import type { UnitsAnswer } from "@/game/unitTypes";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
 import type { Player } from "./cityList";
@@ -10,7 +12,6 @@ import { linesOf } from "./linesOfRow";
 import { boosterOf, paidInWords } from "./resourceList";
 import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";
-import { WithUnits } from "./WithUnits";
 import { priceInDust } from "./words";
 import styles from "./CityTable.module.css";
 
@@ -26,6 +27,8 @@ interface ResourcesTableProps {
 
 export function ResourcesTable({ answer, found, player, openKey, onOpen, empty }: ResourcesTableProps) {
   const onPhone = useMedia(phone);
+  // Only they say whose a unit is.
+  const units = useExtra<UnitsAnswer>(player.faction && "/units")?.units;
   const buildings = answer ? [...answer.improvements, ...answer.districts.map(({ building }) => building)] : [];
 
   const columns: Column<Resource>[] = [
@@ -35,7 +38,15 @@ export function ResourcesTable({ answer, found, player, openKey, onOpen, empty }
       title: "What it is for",
       wraps: 220,
       place: "text",
-      cell: (resource) => <WhatItIsFor resource={resource} player={player} buildings={buildings} onOpen={onOpen} />,
+      cell: (resource) => {
+        const { ref, booster } = resource;
+        const nothing = player.faction ? `Nothing for the ${player.faction.name}` : "Nothing";
+        return booster.length > 0 ? (
+          <RowLines name={ref.name} lines={linesOf(boosterOf(resource), player)} nothing={nothing} onOpen={() => onOpen(ref)} />
+        ) : (
+          paidInWords(resource, player, buildings, units) || nothing
+        );
+      },
     },
     {
       id: "extractor",
@@ -81,20 +92,4 @@ export function ResourcesTable({ answer, found, player, openKey, onOpen, empty }
       empty={empty}
     />
   );
-}
-
-interface WhatItIsForProps extends Pick<ResourcesTableProps, "player" | "onOpen"> {
-  resource: Resource;
-  buildings: Parameters<typeof paidInWords>[2];
-}
-
-/** "+20 Dust on City", "23 units · 2 Extractors". */
-function WhatItIsFor({ resource, player, buildings, onOpen }: WhatItIsForProps) {
-  const { ref, booster, usedBy } = resource;
-  const nothing = player.faction ? `Nothing for the ${player.faction.name}` : "Nothing";
-  if (booster.length > 0) {
-    return <RowLines name={ref.name} lines={linesOf(boosterOf(resource), player)} nothing={nothing} onOpen={() => onOpen(ref)} />;
-  }
-  if (!player.faction || !usedBy.some(({ kind }) => kind === "unit")) return paidInWords(resource, player, buildings) || nothing;
-  return <WithUnits>{(units) => paidInWords(resource, player, buildings, units) || nothing}</WithUnits>;
 }
