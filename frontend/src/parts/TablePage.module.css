@@ -54,6 +54,12 @@
   font-size: 13px;
 }
 
+/* What is read from top to bottom: the page scrolls, and nothing in it. */
+.page:has(.long) {
+  height: auto;
+  min-height: calc(100dvh - var(--header-height));
+}
+
 @media (max-width: 1220px) {
   .withPanel {
     grid-template-columns: minmax(0, 1fr);

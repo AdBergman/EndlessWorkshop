@@ -5,7 +5,6 @@ import { changed, type AddressChanges } from "./useAddress";
 
 export interface Section {
   name: string;
-  /** Until its own page is built, a section leads to the old page that knows most about it. */
   address: string;
   /** Loads the page's code, and its data if it is a new page. */
   prepare: () => Promise<unknown>;
@@ -38,9 +37,10 @@ export const sections: Section[] = [
   units,
   {
     name: "Heroes",
-    address: "/codex?category=heroes",
-    prepare: pages.codex,
+    address: "/heroes",
+    prepare: pages.heroes,
     icon: "M12 2l8 5-1 11-5 4v-9l4-3-6 1-6-1 4 3v9l-5-4L4 7zM12 2v6",
+    startFilters: ({ faction }) => ({ faction: faction?.key }),
   },
   {
     name: "Technologies",
@@ -53,9 +53,10 @@ export const sections: Section[] = [
   },
   {
     name: "Cities",
-    address: "/codex?category=districts",
-    prepare: pages.codex,
+    address: "/cities",
+    prepare: pages.cities,
     icon: "M3 21V9h4v4h3V5l2-3 2 3v8h3V9h4v12zM10 21v-4h4v4",
+    startFilters: asFilters,
   },
   {
     name: "Quests",
@@ -82,11 +83,6 @@ export const morePages = [
 export const openingOf = ({ address, startFilters, startPlace }: Section, game: MyGame) =>
   (startFilters ? changed(address, startFilters(game)) : address) + (startPlace?.(game) ?? "");
 
-/** The section a reader is in. `/codex?category=heroes` is Heroes, any other category is the Codex. */
-export function sectionAt({ pathname, search }: { pathname: string; search: string }): Section | undefined {
-  const category = new URLSearchParams(search).get("category");
-  return (
-    sections.find((section) => section.address === `${pathname}?category=${category}`) ??
-    sections.find((section) => pathname === section.address || pathname.startsWith(`${section.address}/`))
-  );
-}
+/** The section a reader is in. */
+export const sectionAt = ({ pathname }: { pathname: string }): Section | undefined =>
+  sections.find(({ address }) => pathname === address || pathname.startsWith(`${address}/`));

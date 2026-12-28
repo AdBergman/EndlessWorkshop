@@ -9,6 +9,8 @@ export type PublicRouteSeoKey =
     | "factions"
     | "tech"
     | "units"
+    | "heroes"
+    | "cities"
     | "codex"
     | "quests"
     | "summary"
@@ -80,6 +82,34 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
             name: "EL2 Unit Evolution Explorer",
             description: "Interactive Endless Legend 2 unit evolution explorer and reference.",
             url: `${SITE_URL}/units`,
+        },
+    },
+    heroes: {
+        path: "/heroes",
+        title: "EL2 Heroes and Skills | Endless Workshop",
+        description:
+            "Compare every Endless Legend 2 hero by class, Council effect and traits, see how to get them, and read the skills of each class level by level.",
+        indexable: true,
+        jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: "EL2 Heroes and Skills",
+            description: "Endless Legend 2 heroes, their Council effects and their skills.",
+            url: `${SITE_URL}/heroes`,
+        },
+    },
+    cities: {
+        path: "/cities",
+        title: "EL2 Districts and Improvements | Endless Workshop",
+        description:
+            "Look up every Endless Legend 2 District and city improvement: what it gives, what it costs, what its neighbours add, and what unlocks it.",
+        indexable: true,
+        jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: "EL2 Districts and Improvements",
+            description: "Endless Legend 2 Districts and city improvements, with prices, effects and what unlocks them.",
+            url: `${SITE_URL}/cities`,
         },
     },
     codex: {

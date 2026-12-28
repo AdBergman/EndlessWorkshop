@@ -15,3 +15,9 @@ export function sorted<Row>(rows: Row[], columns: Column<Row>[], sorting: Sortin
     return direction * order;
   });
 }
+
+/** The sorting of an address: `health` is upwards, `-health` is downwards. */
+export function sortingFrom(value: string | null): Sorting | undefined {
+  if (!value) return undefined;
+  return value.startsWith("-") ? { column: value.slice(1), down: true } : { column: value, down: false };
+}

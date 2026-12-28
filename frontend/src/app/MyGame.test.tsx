@@ -109,6 +109,7 @@ describe("My game", () => {
     await press(main.getByRole("button", { name: "My game" }));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=2");
     expect(main.queryByRole("button", { name: "My game" })).not.toBeInTheDocument();
+    expect(main.getByText(/ of \d+ units/)).toHaveFocus();
   });
 
   it("does not follow what a reader looks at", async () => {
@@ -194,10 +195,10 @@ describe("My game", () => {
     await openAt("/units");
     await press(headerButton());
     const words = "Links from others stay as they are. Kept in this browser only.";
-    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units, Technologies open with these, and this page follows. ${words}`);
+    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units, Heroes, Technologies and Cities open with these, and this page follows. ${words}`);
     await press(header().getByRole("link", { name: "Mods" }));
     await press(headerButton());
-    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units, Technologies open with these. ${words}`);
+    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units, Heroes, Technologies and Cities open with these. ${words}`);
   });
 
   it.each([

@@ -8,6 +8,8 @@ export interface CitiesAnswer {
   notInPrices: { name: string; district?: Ref }[];
   /** The Districts that count as more than one neighbour when another District levels up, by name. */
   levelWeights: LevelWeight[];
+  /** The Districts that do not count at all when another District levels up, by name. */
+  notForLevels: Ref[];
   improvements: Building[];
   /** The resources that the market has, in the order of the game. */
   resources: Resource[];

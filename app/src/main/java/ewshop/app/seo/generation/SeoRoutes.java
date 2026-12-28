@@ -16,6 +16,8 @@ public final class SeoRoutes {
             "/factions",
             "/tech",
             "/units",
+            "/heroes",
+            "/cities",
             "/codex",
             "/quests",
             "/summary",

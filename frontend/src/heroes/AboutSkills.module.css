@@ -1,0 +1,30 @@
+.about {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.about strong {
+  color: var(--text);
+  font-weight: 550;
+}
+
+/* They stay under the header, so that the next level is always one press away. */
+.levels {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  margin-inline: calc(-1 * var(--pad));
+  margin-bottom: 4px;
+  padding: 6px var(--pad);
+  background: var(--ground);
+}
+
+.levels button {
+  flex: 1;
+  padding: 9px 4px;
+  color: var(--gold);
+}

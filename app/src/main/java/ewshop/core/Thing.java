@@ -6,7 +6,9 @@ import java.util.Optional;
 /**
  * What a tooltip or a search needs of anything that has a page.
  *
- * @param listed a player can meet it or get it. The rest keeps its page, but is left out of lists and the search
- * @param text   what the game says about it; the empty Optional means nothing
+ * @param listed  a player can meet it or get it. The rest keeps its page, but is left out of lists and the search
+ * @param levelOf the District of which this is a higher level. It has no page of its own
+ * @param text    what the game says about it; the empty Optional means nothing
  */
-public record Thing(Ref ref, boolean listed, Optional<Ref> faction, Optional<List<Piece>> text, List<EffectLine> effects) {}
+public record Thing(Ref ref, boolean listed, Optional<Ref> levelOf, Optional<Ref> faction, Optional<List<Piece>> text,
+                    List<EffectLine> effects) {}

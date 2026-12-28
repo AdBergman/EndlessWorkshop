@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { thenToCount } from "./thenToCount";
 import styles from "./Chips.module.css";
 
 export interface Chip {
@@ -14,7 +15,7 @@ export function Chips({ chips, children }: { chips: Chip[]; children?: ReactNode
   return (
     <div className={styles.chips}>
       {chips.map(({ key, name, label, onRemove }) => (
-        <button key={key} aria-label={label} onClick={onRemove}>
+        <button key={key} aria-label={label} onClick={() => thenToCount(onRemove)}>
           {name} ×
         </button>
       ))}

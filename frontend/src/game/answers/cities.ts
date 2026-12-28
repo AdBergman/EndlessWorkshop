@@ -606,6 +606,13 @@ export const cities: CitiesAnswer = {
       ]
     }
   ],
+  "notForLevels": [
+    {
+      "kind": "district",
+      "key": "District_Torch",
+      "name": "Reed Torch"
+    }
+  ],
   "improvements": [
     {
       "ref": {

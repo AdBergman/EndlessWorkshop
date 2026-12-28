@@ -1,0 +1,166 @@
+import type { AddressChanges } from "@/app/useAddress";
+import type { CouncilorEffect, Hero, HeroesAnswer, HeroTrait } from "@/game/heroTypes";
+import { search, type SearchResult } from "@/game/sentences";
+import type { EffectLine, Ref } from "@/game/types";
+import { lineInWords, startsWith, waysInWords } from "./words";
+
+/** A hero with what the answer says about its parts elsewhere. */
+export interface KnownHero extends Hero {
+  councilor?: CouncilorEffect;
+  /** Its traits that say more than the attributes do. What a Haven gives stands first. */
+  tellingTraits: HeroTrait[];
+  /** The place of its kind of Councilor among all kinds. */
+  councilorPlace: number;
+}
+
+export function knownHeroes({ heroes, councilorEffects, traits, attributes, rules }: HeroesAnswer): KnownHero[] {
+  const kinds = kindsOfCouncilor({ councilorEffects, heroes, rules });
+  // An attribute is known by its name: "+2 Might".
+  const isAttribute = ({ effects }: HeroTrait) =>
+    effects.every((line) => attributes.some(({ ref }) => lineInWords(line).endsWith(` ${ref.name}`)));
+  return heroes.map((hero) => {
+    const councilor = councilorEffects.find(({ ref }) => ref.key === hero.councilorEffect.key);
+    return {
+      ...hero,
+      councilor,
+      councilorPlace: councilor ? kinds.indexOf(councilor.seat) : kinds.length,
+      tellingTraits: hero.traits
+        .flatMap(({ key }) => traits.filter(({ ref }) => ref.key === key))
+        .filter((trait) => !isAttribute(trait))
+        .sort((a, b) => Number(isOnHaven(b)) - Number(isOnHaven(a))),
+    };
+  });
+}
+
+const onHaven = / on Haven$/;
+export const isOnHaven = ({ effects }: HeroTrait) => effects.some((line) => onHaven.test(lineInWords(line)));
+
+/** "Haven: +2 Science per Hero Level": what it is for stands first. */
+export function placeFirst(line: EffectLine): EffectLine {
+  if (!onHaven.test(lineInWords(line))) return line;
+  const end = line.text.at(-1)!;
+  return { ...line, text: [{ text: "Haven: " }, ...line.text.slice(0, -1), { ...end, text: end.text?.replace(onHaven, "") }] };
+}
+
+const onEachOne = / on .*\b(Districts|Cities|Units)\b| on .*\b(District|City|Unit)$/;
+/** It gives something on every District, or on every one of a kind, on every City or on every Unit. */
+export const isForEachOne = ({ effects, yields }: CouncilorEffect) =>
+  effects.some((line) => onEachOne.test(lineInWords(line))) || yields.some(({ districts }) => districts.length > 0);
+
+/** "Economic Councilor" and the others, in the order in which their seats open. Of two at the same time, the one with more heroes. */
+export function kindsOfCouncilor({ councilorEffects, heroes, rules }: Pick<HeroesAnswer, "councilorEffects" | "heroes" | "rules">): string[] {
+  // A kind and a seat share their first word.
+  const opens = (kind: string) => rules.seats?.find((seat) => seat.name.split(" ")[0] === kind.split(" ")[0])?.monsoons ?? Infinity;
+  const amount = (kind: string) =>
+    heroes.filter((hero) => councilorEffects.some(({ ref, seat }) => seat === kind && ref.key === hero.councilorEffect.key)).length;
+  const kinds = [...new Set(councilorEffects.map(({ seat }) => seat))];
+  return kinds.sort((a, b) => (opens(a) === opens(b) ? amount(b) - amount(a) : opens(a) - opens(b)));
+}
+
+/** The factions that somebody can play, by name. */
+export const majorFactions = (heroes: Hero[]): Ref[] => factionsOf(heroes).filter(({ kind }) => kind === "majorFaction");
+
+/** The major ones by name, then the minor ones. */
+export function factionsOf(heroes: Hero[]): Ref[] {
+  const byKey = new Map(heroes.flatMap(({ faction }) => (faction ? [[faction.key, faction]] : [])));
+  return [...byKey.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, "en"));
+}
+
+/** Every filter of the heroes in the address, empty. */
+export const noFilters: AddressChanges = { q: null, faction: null, class: null, council: null, way: null, with: null };
+
+/** What passes the filters. A faction is none of them: it only makes the groups. */
+export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction: Ref | undefined): SearchResult<KnownHero> {
+  const [heroClass, council, way, shared] = ["class", "council", "way", "with"].map((name) => params.get(name));
+  const passing = heroes.filter(
+    (hero) =>
+      (!heroClass || hero.heroClass === heroClass) &&
+      (!council || hero.councilor?.seat === council) &&
+      (!way || hero.sources.some((source) => source.way === way)) &&
+      (!shared || partsOf(hero).some(({ key }) => key === shared)),
+  );
+  return search(
+    params.get("q") ?? "",
+    passing,
+    () => true,
+    (hero) => {
+      const who = [hero.ref.name, hero.faction?.name, hero.heroClass, hero.councilor?.seat].filter((name) => name !== undefined);
+      return {
+        name: hero.ref.name,
+        who,
+        // Only what the row shows. The names of traits and of what they give in the Council stand in the inspector.
+        names: [...who, hero.unitClass.name, ...waysInWords(hero, faction)],
+        does: [...(hero.councilor ? [hero.councilor] : []), ...hero.tellingTraits],
+      };
+    },
+  );
+}
+
+/** What several heroes can share. */
+export const partsOf = (hero: KnownHero): Ref[] => [hero.councilorEffect, ...hero.traits];
+
+export interface HeroGroup {
+  id: string;
+  title: string;
+  /** Said of all of them. */
+  note?: string;
+  faction?: Ref;
+  heroes: KnownHero[];
+}
+
+/** For a faction: by how it gets them, its own first. Without one: by the faction they belong to. */
+export function groupsOf(heroes: KnownHero[], faction: Ref | undefined): HeroGroup[] {
+  if (!faction) {
+    const groups = factionsOf(heroes).map((one) => ({
+      id: one.key,
+      title: one.name,
+      faction: one,
+      heroes: heroes.filter((hero) => hero.faction?.key === one.key),
+    }));
+    return [...groups, { id: "no-faction", title: "Of no faction", heroes: heroes.filter((hero) => !hero.faction) }];
+  }
+  const some = (group: Group) => heroes.filter((hero) => groupFor(hero, faction) === group);
+  return [
+    { id: "own", title: faction.name, faction, heroes: some("own") },
+    { id: "everybody", title: "For every faction", heroes: some("everybody") },
+    {
+      id: "population",
+      title: "Once their Population lives in your empire",
+      note: "a Hero Draft can offer them then",
+      heroes: some("population"),
+    },
+    {
+      id: "others",
+      title: "Only from a quest of another faction",
+      note: "a dismissed Hero can be hired by others as a Mercenary",
+      heroes: some("others"),
+    },
+  ];
+}
+
+type Group = "own" | "everybody" | "population" | "others";
+
+/** The easiest way in which a faction gets a hero. */
+function groupFor({ faction: own, sources, drawnWithPopulation }: Hero, faction: Ref): Group {
+  // A quest can give a faction a hero of another one.
+  const isOwn = own?.key === faction.key || sources.some(({ onlyFor }) => onlyFor.some(({ key }) => key === faction.key));
+  if (isOwn) return "own";
+  const isDrawn = sources.some(({ way }) => way === "draw");
+  const isForAll = ({ way, onlyFor }: Hero["sources"][number]) => onlyFor.length === 0 && !(way === "draw" && drawnWithPopulation);
+  if (sources.some(isForAll)) return "everybody";
+  return isDrawn ? "population" : "others";
+}
+
+/** Who is there from the start, then the kinds of Councilor, then the names. */
+export function inPageOrder(heroes: KnownHero[], faction: Ref | undefined): KnownHero[] {
+  const isFirst = (hero: KnownHero) => Number(startsWith(hero, faction ?? hero.faction));
+  return heroes.toSorted(
+    (a, b) => isFirst(b) - isFirst(a) || a.councilorPlace - b.councilorPlace || a.ref.name.localeCompare(b.ref.name, "en"),
+  );
+}
+
+/** The attribute that most heroes have. More than that is a strength, less a weakness. */
+export function usualAttribute(heroes: Hero[]): number {
+  const all = heroes.flatMap(({ start }) => [start.might, start.determination, start.intuition, start.resilience]);
+  return all.sort((a, b) => a - b).at(all.length / 2) ?? 0;
+}

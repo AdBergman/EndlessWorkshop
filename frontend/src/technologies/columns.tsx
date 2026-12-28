@@ -1,13 +1,14 @@
 import { FactionDot } from "@/game/FactionDot";
+import { isFor } from "@/game/isFor";
+import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { OpensAndGives } from "./OpensAndGives";
 import { Conditions } from "./Conditions";
-import { NameAndDot } from "./NameAndDot";
 import { PlanButton } from "./PlanButton";
-import { forWhom, isFor } from "./technologyList";
+import { forWhom } from "./technologyList";
 import type { OpenPlan } from "./usePlans";
 import styles from "./columns.module.css";
 
@@ -48,7 +49,7 @@ export function technologyColumns({ factions, faction, plan, usualPrices, onOpen
         <div className={styles.first}>
           {plan && (isFor(technology, plan.faction) ? <PlanButton technology={technology} plan={plan} /> : <i className={styles.noButton} />)}
           <div>
-            <NameAndDot technology={technology} dot={faction !== undefined} onOpen={onOpen} />
+            <NameAndDot thing={technology} dot={faction !== undefined} onOpen={onOpen} />
             <Conditions technology={technology} usualPrice={usualPrices.get(technology.era ?? 0)} />
           </div>
         </div>

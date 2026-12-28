@@ -1,3 +1,4 @@
+import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import { search, type Searchable, type SearchResult } from "@/game/sentences";
 import type { Technology } from "@/game/technologyTypes";
@@ -12,10 +13,6 @@ export function inPageOrder(technologies: Technology[]): Technology[] {
       a.ref.name.localeCompare(b.ref.name, "en"),
   );
 }
-
-/** Something without factions of its own is for all of them. Without a faction everything is. */
-export const isFor = ({ onlyFor }: Pick<Technology, "onlyFor">, faction: Pick<Named, "key"> | undefined) =>
-  !faction || onlyFor.length === 0 || onlyFor.some((other) => other.key === faction.key);
 
 /** Every faction begins with some technologies: one of its traits gives them. They cost nothing, and they count. */
 export const startingOf = (technologies: Technology[], faction: Pick<Named, "key">) =>
@@ -63,6 +60,7 @@ export const findTechnologies = (technologies: Technology[], { q, field, faction
   );
 
 const whatToRead = ({ ref, unlocks, gives, effects }: Technology): Searchable => ({
+  name: ref.name,
   names: [ref.name, ...unlocks.map(({ thing, name }) => thing?.name ?? name ?? ""), ...gives.map(({ thing }) => thing?.name ?? "")],
   // "Persuasion" is no answer to "dust per turn".
   who: [],

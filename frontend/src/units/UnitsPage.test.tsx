@@ -232,6 +232,18 @@ describe("the units page", () => {
 
   });
 
+  it("shows what a unit gains with each level of veterancy, and nothing where its fight is not known", async () => {
+    const router = await openAt("/units?open=Unit_Beacon");
+    const levels = () => inspector().queryByRole("table", { name: "By veterancy level" });
+    // The levels add up: at level 2 it has 10% and 15% more health than without any.
+    expect(within(levels()!).getAllByRole("row").slice(1).map((row) => [...row.children].map(wordsOf))).toEqual([
+      ["1", "68.2", "13.2–16.8", "10", "+40"],
+      ["2", "77.5", "15.4–19.6", "14", "+90"],
+    ]);
+    await act(async () => router.navigate("/units?open=Unit_Lighthouse"));
+    expect(levels()).not.toBeInTheDocument();
+  });
+
   it("shows every unit with the same ability", async () => {
     const router = await openAt("/units?open=Moss");
     await click(inspector().getByRole("button", { name: "Show the 5 units with Spores" }));
@@ -284,6 +296,8 @@ describe("the units page", () => {
     await click(button("Remove the filter By Era 5"));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&health=10");
     await click(button("Remove the filter Health ≥ 10"));
+    // Not in the search box: that would open the keyboard of the phone.
+    expect(screen.getByText(/ of \d+ units/)).toHaveFocus();
     await click(button("Filters (1)"));
     expect(screen.getByLabelText("Faction")).toHaveDisplayValue("Lantern Guild");
     expect(shownUnits()).toHaveLength(3);
@@ -428,6 +442,10 @@ describe("the units page", () => {
     await click(button("Remove Heron from comparison"));
     await click(button("Compare (3)"));
     expect(screen.getByRole("dialog", { name: "Compare units" })).toHaveTextContent("Seed");
+    await click(button("Close"));
+    await click(button("Clear all"));
+    expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
+    expect(screen.getByText(/ of \d+ units/)).toHaveFocus();
   });
 
   /** Each row of a tree: its forms, and what the whole path costs. */

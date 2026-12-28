@@ -28,8 +28,8 @@ public final class Search {
             Kind.EQUIPMENT, Kind.ABILITY);
 
     /** Of equally good hits these come last, because they cannot be opened yet: the frontend's addresses.ts has none for them. */
-    static final Set<Kind> WITHOUT_A_PAGE = Set.of(Kind.BATTLE_SKILL, Kind.DEED, Kind.ERA_EFFECT, Kind.HERO_SKILL, Kind.HERO_SKILL_TREE,
-            Kind.NARRATIVE_EVENT, Kind.NOTABLE, Kind.POINT_OF_INTEREST, Kind.RESOURCE_DEPOSIT, Kind.TERM, Kind.TERRAIN, Kind.UNIT_CLASS);
+    static final Set<Kind> WITHOUT_A_PAGE = Set.of(Kind.BATTLE_SKILL, Kind.DEED, Kind.ERA_EFFECT, Kind.NARRATIVE_EVENT, Kind.NOTABLE,
+            Kind.POINT_OF_INTEREST, Kind.RESOURCE_DEPOSIT, Kind.TERM, Kind.TERRAIN, Kind.UNIT_CLASS);
 
     /** @param line the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing */
     public record Hit(Ref ref, Optional<Ref> faction, Optional<String> line) {}
@@ -53,7 +53,10 @@ public final class Search {
         return place < 0 ? FIRST.size() : place;
     }
 
-    /** @return the best first. Of things that would look the same in a list only one: the steps of a quest share their name and text */
+    /**
+     * @return the best first. Of things that would look the same in a list only one: the steps of a quest share their name and text. And
+     *         only one that leads to a District, not one more for each of its levels
+     */
     public List<Hit> find(String typed) {
         Question question = Question.of(typed);
         if (question.phrase().length() < FEWEST_LETTERS) {
@@ -64,8 +67,10 @@ public final class Search {
             matches = matches(question.forgivingSlips(knownWords));
         }
         var seen = new HashSet<Look>();
+        var keys = new HashSet<String>();
         return matches.stream().map(match -> new Hit(match.entry().ref(), match.entry().faction(), match.line().map(Entry.Line::text)))
-                .filter(hit -> seen.add(new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.line))).limit(MOST_HITS).toList();
+                .filter(hit -> seen.add(new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.line))).filter(hit -> keys.add(hit.ref.key()))
+                .limit(MOST_HITS).toList();
     }
 
     private List<Match> matches(Question question) {

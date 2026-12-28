@@ -21,6 +21,8 @@ export default defineConfig(({ mode }) => {
                     factions: resolve(__dirname, 'factions.html'),
                     tech: resolve(__dirname, 'tech.html'),
                     units: resolve(__dirname, 'units.html'),
+                    heroes: resolve(__dirname, 'heroes.html'),
+                    cities: resolve(__dirname, 'cities.html'),
                     summary: resolve(__dirname, 'summary.html'),
                     codex: resolve(__dirname, 'codex.html'),
                     quests: resolve(__dirname, 'quests.html'),

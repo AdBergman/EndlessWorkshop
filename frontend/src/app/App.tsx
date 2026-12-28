@@ -11,7 +11,9 @@ import "./theme.css";
 
 const FactionsPage = lazy(pages.factions);
 const UnitsPage = lazy(pages.units);
+const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
+const CitiesPage = lazy(pages.cities);
 const OldTechPage = lazy(pages.oldTech);
 const CodexPage = lazy(pages.codex);
 const QuestsPage = lazy(pages.quests);
@@ -46,6 +48,8 @@ export function AppRoutes() {
           <Route path="factions/:key?" element={page(<FactionsPage />, "factions")} />
           <Route path="tech" element={<Technologies />} />
           <Route path="units" element={page(<UnitsPage />, "units")} />
+          <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
+          <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={page(<CodexPage />, "codex")} />
           <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
           <Route path="summary" element={page(<SummaryPage />, "summary")} />
