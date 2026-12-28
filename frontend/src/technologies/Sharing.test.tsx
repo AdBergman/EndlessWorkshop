@@ -167,7 +167,8 @@ describe("a shared plan", () => {
   it("opens in its order, names what is gone, and changes nothing", async () => {
     keep("myGame", { faction: reed });
     await openAt("/tech?share=old");
-    expect(screen.getByRole("heading", { name: "A shared plan: Bright · Lantern Guild" })).toBeInTheDocument();
+    // The view of a shared plan is loaded on its own.
+    expect(await screen.findByRole("heading", { name: "A shared plan: Bright · Lantern Guild" })).toBeInTheDocument();
     expect(screen.getByText("Made on 3 November 2025.")).toBeInTheDocument();
     expect(rows()).toEqual([
       "Era 1 You start with Rope",

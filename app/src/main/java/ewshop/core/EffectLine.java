@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * One line of what a thing does.
@@ -23,6 +24,7 @@ import java.util.Optional;
  */
 public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip, boolean noSuchEffect,
                          Optional<Change> change) {
+    private static final Pattern SPACES = Pattern.compile("\\s+");
 
     /**
      * @param of       what it is an amount of, such as Shield. Empty for a whole sentence, "Defense reduces the damage"
@@ -138,7 +140,7 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
     }
 
     public static String words(List<Piece> text) {
-        return text.stream().flatMap(piece -> piece.text().stream()).collect(joining()).replaceAll("\\s+", " ").strip();
+        return SPACES.matcher(text.stream().flatMap(piece -> piece.text().stream()).collect(joining())).replaceAll(" ").strip();
     }
 
     /** One with an amount of its own says something without the lines behind it. */
