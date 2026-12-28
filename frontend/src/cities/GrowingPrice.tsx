@@ -1,5 +1,5 @@
+import { firstPriceInWords } from "@/game/price";
 import type { Cost } from "@/game/types";
-import { firstPriceInWords } from "./words";
 import styles from "./GrowingPrice.module.css";
 
 /** In a row: what the first one costs, and under it what makes the next ones dearer. The inspector has the whole rule. */

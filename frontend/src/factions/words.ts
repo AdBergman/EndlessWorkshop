@@ -1,5 +1,5 @@
-import { firstPriceInWords } from "@/cities/words";
 import type { ActionNumber, BuildingRow, FactionAction, FactionTrait, MajorFactionLine, TechnologyRow } from "@/game/factionTypes";
+import { firstPriceInWords } from "@/game/price";
 import type { EffectLine, Text } from "@/game/types";
 
 /** From the easiest to the hardest. No answer says the order; a word that is not here comes last. */

@@ -1,8 +1,9 @@
 import type { CitiesAnswer } from "@/game/cityTypes";
 import type { Named } from "@/game/named";
+import { firstPriceInWords } from "@/game/price";
 import { asDistrictEntry, eraOf, type Player } from "./cityList";
 import { usualNeeds, weightsFor } from "./districtRules";
-import { allOf, firstPriceInWords, needInWords, noneOf, ofFactions } from "./words";
+import { allOf, needInWords, noneOf, ofFactions } from "./words";
 import styles from "./LevelRule.module.css";
 
 interface LevelRuleProps {

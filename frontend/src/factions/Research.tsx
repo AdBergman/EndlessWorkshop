@@ -1,11 +1,11 @@
 import { Fragment } from "react";
 import type { BuildingRow, FactionTrait, MajorFactionAnswer, TechnologyRow } from "@/game/factionTypes";
 import { EffectLines } from "@/game/GameText";
+import { GiftName } from "@/game/GiftName";
 import { NotKnown } from "@/game/NotKnown";
 import { wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { Source } from "@/game/types";
-import { GiftName } from "@/technologies/OpensAndGives";
 import { Opened } from "./Buildings";
 import { PlaceLink } from "./PlaceLink";
 import { buildingPrice, fromScience, othersInWords, usualOf } from "./words";
