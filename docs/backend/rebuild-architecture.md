@@ -175,6 +175,10 @@ Things that bite with SQLite, all tested:
 - Back up with `VACUUM INTO` or `.backup`. A plain copy can miss the newest rows.
 - A migration that rebuilds a table deletes its child rows through `ON DELETE CASCADE`.
 
+**The nightly backup.** `NightlyBackup` copies `site.sqlite` at 03:30 UTC to `backups/site-<day>.sqlite` beside it, checks the copy, gives it
+its name only then, and keeps the newest 30. It cleans up only files with such a name. Nobody is told when a night fails: it is in the log, and
+the date of the newest file shows it.
+
 **Moving the visitors' builds.** `ewshop.build.CopyBuilds <from> <to>` copies them between the old site's Postgres (`neon`) and a
 `site.sqlite`, in both directions, or between two files. How to start it is written at the class. It adds only builds whose link the other
 side does not have, never changes or deletes one, then compares every build and fails on a single difference. It prints numbers only, because
