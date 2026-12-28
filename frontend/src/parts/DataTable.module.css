@@ -227,6 +227,10 @@
     height: 34px;
   }
 
+  .box .under td {
+    height: 34px;
+  }
+
   /* Its lines would cover the rows. */
   .box .group th:has([open]) {
     position: static;

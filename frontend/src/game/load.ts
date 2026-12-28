@@ -55,7 +55,8 @@ export function useAnswer<T>(path: string): T | undefined {
 export function useExtra<T>(path: string | undefined): T | undefined {
   const tellWhenDone = useCallback(
     (onDone: () => void) => {
-      if (path) load(path).then(onDone, () => forget(path));
+      // A moment later, so that a list that cannot do without it still hears of the failure.
+      if (path) load(path).then(onDone, () => setTimeout(() => forget(path)));
       return () => undefined;
     },
     [path],

@@ -1,5 +1,6 @@
 package ewshop.core;
 
+import ewshop.core.EffectLine.Change;
 import java.util.List;
 import java.util.Optional;
 import lombok.Builder;
@@ -25,8 +26,9 @@ public record Building(Ref ref, Optional<Integer> era, List<FactionEra> eraByFac
     /**
      * @param under     it belongs under the line before it
      * @param districts those that the line names. A faction that can have none of them gets nothing from it
+     * @param change    as in {@link EffectLine}
      */
-    public record Line(List<Piece> text, boolean under, List<Ref> districts) {}
+    public record Line(List<Piece> text, boolean under, List<Ref> districts, Optional<Change> change) {}
 
     /** Units that come with it, once. */
     public record Army(Ref unit, int amount) {}

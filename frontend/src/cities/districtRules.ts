@@ -150,7 +150,7 @@ export const improvementsFor = ({ building: { ref } }: District, improvements: B
     .map((improvement) => ({
       improvement,
       lines: improvement.effects.filter(
-        ({ text, districts }) => districts.some(({ key }) => key === ref.key) && isOfUse(player, districts, yieldsIn(text)),
+        (line) => line.districts.some(({ key }) => key === ref.key) && isOfUse(player, line.districts, yieldsIn(line)),
       ),
       era: eraOf({ building: improvement }, player.faction),
     }))

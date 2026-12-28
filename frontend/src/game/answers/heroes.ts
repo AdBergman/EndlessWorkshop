@@ -61,6 +61,11 @@ export const heroes: HeroesAnswer = {
           "kind": "trait",
           "key": "HeroTrait_Drowsy",
           "name": "Drowsy"
+        },
+        {
+          "kind": "trait",
+          "key": "HeroTrait_Warm_Home",
+          "name": "Warm Home"
         }
       ],
       "councilorEffect": {
@@ -291,6 +296,33 @@ export const heroes: HeroesAnswer = {
         }
       ],
       "counted": true
+    },
+    {
+      "ref": {
+        "kind": "trait",
+        "key": "HeroTrait_Warm_Home",
+        "name": "Warm Home"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+2 "
+            },
+            {
+              "text": " Copper per Hero Level on Haven",
+              "icon": "DustColored"
+            }
+          ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "dust"
+            ]
+          }
+        }
+      ],
+      "counted": false
     }
   ],
   "councilorEffects": [
@@ -315,9 +347,6 @@ export const heroes: HeroesAnswer = {
           ]
         }
       ],
-      "saves": [
-        "food"
-      ],
       "effects": [
         {
           "text": [
@@ -335,7 +364,13 @@ export const heroes: HeroesAnswer = {
               "text": " Copper on Reed Torch",
               "icon": "DustColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "dust"
+            ]
+          }
         },
         {
           "text": [
@@ -346,7 +381,13 @@ export const heroes: HeroesAnswer = {
               "text": " Soup consumption",
               "icon": "FoodColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "saves",
+            "of": [
+              "food"
+            ]
+          }
         }
       ]
     }

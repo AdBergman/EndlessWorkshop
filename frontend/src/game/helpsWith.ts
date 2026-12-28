@@ -1,6 +1,6 @@
-import type { Text, YieldKind } from "./types";
+import type { Change, EffectLine, Text, YieldKind } from "./types";
 
-/* What a line of the game helps with: "I am short of Dust, what gives me some?" The same rule for every page. */
+/* What a line of the game helps with: "I am short of Dust, what gives me some?" */
 
 /** What a City can be short of. */
 export const yieldsToChoose: YieldKind[] = ["dust", "food", "industry", "science", "influence", "approval"];
@@ -26,37 +26,12 @@ export const amountAsText = (of: YieldKind, amount: number): Text => [
   { text: ` ${nameOfYield(of)}`, icon: pictures[of] },
 ];
 
-/** A number with its sign, or a formula: "+20 ", "-25% ", "+(6 × level) ". */
-const amount = /^\s*[+-](\(.*\)|[\d.,]+%?)\s*$/;
-/** The name of a yield, and after it at most when or where: not "Dust reward from Raze". */
-const name = /^\s*\S*\s*(?<when>\b(for|if|in|on|per)\b.*)?$/;
-/** After the name it is a price or a use. Less of it helps, more does not. */
-const isSpent = /\b(cost|consumption|upkeep)\b/i;
+/** What a line says of these: the yield that it gives, saves or takes. Empty: it is about something else, such as Experience. */
+export const yieldsIn = ({ change }: EffectLine): YieldKind[] => change?.of ?? [];
 
-/**
- * What the number at the start of a line counts: Dust in "+2 Dust on Farms", six yields in "+100% Food Industry Dust …".
- * Empty: something else, such as Experience.
- */
-export function yieldsIn([first, ...rest]: Text): YieldKind[] {
-  if (!amount.test(first?.text ?? "")) return [];
-  const found: YieldKind[] = [];
-  for (const { icon, text = "" } of rest) {
-    const kind = yieldsToChoose.find((one) => pictures[one] === icon);
-    const words = name.exec(text);
-    if (!kind || (!words && !isSpent.test(text))) break;
-    found.push(kind);
-    // Another yield behind this says where, and not what.
-    if (!words || words.groups?.when) break;
-  }
-  return found;
-}
+/** What a line does for who is short of a yield. The backend has read it from the words, for every page. */
+export const helpOf = ({ change }: EffectLine, kind: YieldKind | undefined): Change["how"] | undefined =>
+  kind && change?.of.includes(kind) ? change.how : undefined;
 
-/** What a line adds, and what it only saves: "-25% Food consumption". A line that takes something away helps with nothing. */
-export function helpOf(line: Text): { gives: YieldKind[]; saves: YieldKind[] } {
-  const isLess = line[0]?.text?.trimStart().startsWith("-");
-  const isPrice = line.some((piece) => isSpent.test(piece.text ?? ""));
-  return {
-    gives: !isLess && !isPrice ? yieldsIn(line) : [],
-    saves: isLess && isPrice ? yieldsIn(line) : [],
-  };
-}
+/** The line gives some, or something costs less of it. */
+export const isHelping = (line: EffectLine, kind: YieldKind | undefined): boolean => ["gives", "saves"].includes(helpOf(line, kind) ?? "");

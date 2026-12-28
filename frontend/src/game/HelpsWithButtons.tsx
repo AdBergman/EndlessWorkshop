@@ -1,8 +1,8 @@
-import { nameOfYield } from "@/game/helpsWith";
-import type { YieldKind } from "@/game/types";
-import styles from "./HelpsWith.module.css";
+import { nameOfYield } from "./helpsWith";
+import styles from "./HelpsWithButtons.module.css";
+import type { YieldKind } from "./types";
 
-interface HelpsWithProps {
+interface HelpsWithButtonsProps {
   kinds: YieldKind[];
   chosen?: YieldKind;
   /** Undefined: none of them any more. */
@@ -10,7 +10,7 @@ interface HelpsWithProps {
 }
 
 /** What a player is short of. */
-export function HelpsWith({ kinds, chosen, onChoose }: HelpsWithProps) {
+export function HelpsWithButtons({ kinds, chosen, onChoose }: HelpsWithButtonsProps) {
   return (
     <div role="group" aria-label="Helps with" className={styles.group}>
       <span aria-hidden="true">Helps with</span>

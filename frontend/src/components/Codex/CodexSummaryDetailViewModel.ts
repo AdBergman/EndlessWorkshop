@@ -20,18 +20,6 @@ export type StatusArchiveMetadataItem = {
     key: string;
     value: string;
 };
-export type EquipmentArchiveMetadataItem = {
-    key: string;
-    value: string;
-};
-export type HeroArchiveMetadataItem = {
-    key: string;
-    value: string;
-};
-export type HeroFactionIdentity = {
-    label: string;
-    iconPath: string | null;
-};
 export type UnitArchiveMetadataItem = {
     key: string;
     value: string;
@@ -87,15 +75,12 @@ export const OVERVIEW_METADATA_BY_KIND: Record<string, OverviewMetadataConfig[]>
 export const MAX_OVERVIEW_METADATA_ITEMS = 5;
 export const MAX_ABILITY_EFFECT_PREVIEW_LINES = 7;
 export const MAX_STATUS_EFFECT_PREVIEW_LINES = 3;
-export const MAX_EQUIPMENT_EFFECT_PREVIEW_LINES = 5;
-export const MAX_HERO_GRANTED_ABILITY_LINKS = 3;
 export const MAX_UNIT_GRANTED_ABILITY_LINKS = 3;
 export const MAX_POPULATION_WORKER_PREVIEW_LINES = 3;
 export const MAX_POPULATION_THRESHOLD_PREVIEW_LINES = 3;
 export const MAX_DIPLOMACY_SIGNAL_LINES = 2;
 export const MAX_QUEST_PREVIEW_LINES = 3;
 export const MAX_QUEST_INLINE_LINKS = 5;
-export const MAX_EQUIPMENT_GRANTED_ABILITY_LINKS = 3;
 export const MAX_TECH_EFFECT_PREVIEW_LINES = 4;
 export const MAX_TECH_UNLOCK_LINKS = 4;
 export const MAX_VICTORY_CONDITION_PREVIEW_LINES = 3;
@@ -289,47 +274,6 @@ export function getTechArchiveMetadata(entry: CodexEntry): TechArchiveMetadataIt
     getCodexFactValues(entry, "Era").forEach((value) => addValue("era", formatTechEraValue(value)));
     getCodexFactValues(entry, "Quadrant").forEach((value) => addValue("quadrant", value));
     getCodexFactValues(entry, "Faction").forEach((value) => addValue("faction", value));
-
-    return items;
-}
-
-export function formatEquipmentTierValue(value: string): string {
-    const trimmedValue = value.trim();
-    if (!trimmedValue) return "";
-    return trimmedValue === "0" ? "Base" : `Tier ${trimmedValue}`;
-}
-
-export function formatEquipmentValue(value: string): string {
-    const trimmedValue = value.trim();
-    if (!trimmedValue) return "";
-
-    const numericValue = Number(trimmedValue);
-    const displayValue = Number.isFinite(numericValue)
-        ? String(Number.parseFloat(numericValue.toFixed(2)))
-        : trimmedValue;
-
-    return `Value ${displayValue}`;
-}
-
-export function getEquipmentArchiveMetadata(entry: CodexEntry): EquipmentArchiveMetadataItem[] {
-    const items: EquipmentArchiveMetadataItem[] = [];
-    const seenValues = new Set<string>();
-
-    const addValue = (key: string, value: string) => {
-        const trimmedValue = value.trim();
-        if (!trimmedValue) return;
-
-        const normalizedValue = `${key}:${trimmedValue}`.toLowerCase();
-        if (seenValues.has(normalizedValue)) return;
-
-        seenValues.add(normalizedValue);
-        items.push({ key, value: trimmedValue });
-    };
-
-    getCodexFactValues(entry, "Type").forEach((value) => addValue("type", value));
-    getCodexFactValues(entry, "Rarity").forEach((value) => addValue("rarity", value));
-    getCodexFactValues(entry, "Tier").forEach((value) => addValue("tier", formatEquipmentTierValue(value)));
-    getCodexFactValues(entry, "Value").forEach((value) => addValue("value", formatEquipmentValue(value)));
 
     return items;
 }

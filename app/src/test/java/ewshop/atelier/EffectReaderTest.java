@@ -29,6 +29,22 @@ class EffectReaderTest {
                 "> Ignores hats (really Hats help)");
     }
 
+    @Test
+    void anAbilityThatNeverDoesAnythingInABattlePromisesNothing() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.groups[0].never', json('true')) WHERE key = 'Active_Glare' AND field = 'battleEffects'");
+
+        assertThat(linesOf("Ability_Glare")).isEmpty();
+    }
+
+    @Test
+    void anEffectThatNeverHappensHasNoLineBesideTheOthers() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.groups[1]', json('{\"never\": true, \"effects\": [{\"kind\": \"refreshSkill\"}]}'))"
+                + " WHERE key = 'Active_Glare' AND field = 'battleEffects'");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '%19', '%UnitAbility_Others_RefreshSkill') WHERE key = 'Ability_Glare'");
+
+        assertThat(linesOf("Ability_Glare")).hasSize(2).noneMatch(line -> line.contains("Ignores hats"));
+    }
+
     /** Nothing in a battle has the amount, so it is of what the ability changes all the time. */
     @ParameterizedTest(name = "{0} {1}: {3}")
     @CsvSource(delimiter = '|', value = {

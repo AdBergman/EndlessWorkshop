@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
  * @param heroClass the only class of heroes that can wear it; empty when every class can
  * @param bonus     what it adds to the numbers of the hero, by their names in {@link Hero.Numbers}
  * @param range     of a weapon, in tiles
+ * @param abilities without the one that only sets the range
  * @param sale      empty when it cannot be sold
  * @param loot      the places in {@link Equipment#loot} where it can be found
  */

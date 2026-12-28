@@ -8,6 +8,8 @@ interface HowItWorksProps {
   title: string;
   /** The parts of the rest. */
   children?: ReactNode;
+  /** At the end of the line, such as buttons that belong to the table. On a phone it has a line of its own above. */
+  beside?: ReactNode;
 }
 
 interface FoldProps {
@@ -16,11 +18,12 @@ interface FoldProps {
 }
 
 /** What is the same for a whole table: one sentence at most, and on the same line a fold with the rest. */
-export function HowItWorks({ sentence, title, children }: HowItWorksProps) {
+export function HowItWorks({ sentence, title, children, beside }: HowItWorksProps) {
   return (
     <div className={styles.line}>
       {sentence && <p>{sentence}</p>}
       {children && <Fold title={title}>{children}</Fold>}
+      {beside && <div className={styles.beside}>{beside}</div>}
     </div>
   );
 }

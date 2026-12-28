@@ -21,6 +21,7 @@ import ewshop.core.Ref;
 import ewshop.core.Source;
 import ewshop.core.Thing;
 import ewshop.core.Things;
+import ewshop.core.Yield;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
@@ -138,6 +139,11 @@ final class HeroReader {
         trees = export.field("heroSkillTrees", Object[].class);
         treeLinks = export.links("heroSkillTrees");
         hirePrices = export.field("hirePrice", HirePrices.class);
+    }
+
+    /** The heroes of the old Codex: also those that the game's files mark as internal. */
+    static List<String> allKeys(Export export) {
+        return export.sql("SELECT key FROM names WHERE kind = 'hero' AND title IS NOT NULL").query(String.class).list();
     }
 
     Heroes read(Things things, HeroRules rules) {
@@ -271,8 +277,10 @@ final class HeroReader {
 
     private Optional<CouncilorEffect> councilorEffect(Thing effect) {
         String key = effect.ref().key();
-        return bad.leaveOutIfBad(key, "seat in the Council", () -> new CouncilorEffect(effect.ref(), seats.get(key),
-                effect.effects().stream().flatMap(line -> yields.in(line, districts.namedIn(line)).stream()).toList(),
-                effect.effects().stream().flatMap(line -> yields.savedBy(line).stream()).distinct().toList(), effect.effects()));
+        return bad.leaveOutIfBad(key, "seat in the Council", () -> new CouncilorEffect(effect.ref(), seats.get(key), yieldsOf(effect), effect.effects()));
+    }
+
+    private List<Yield> yieldsOf(Thing thing) {
+        return thing.effects().stream().flatMap(line -> yields.in(line, districts.namedIn(line)).stream()).toList();
     }
 }

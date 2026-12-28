@@ -763,7 +763,13 @@ export const majorFaction: MajorFactionAnswer = {
               "text": " Soup for each adjacent Pond or Deep Pond",
               "icon": "FoodColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "food"
+            ]
+          }
         }
       ],
       "givesUnits": [ ],
@@ -804,7 +810,13 @@ export const majorFaction: MajorFactionAnswer = {
               "text": " Soup in this City",
               "icon": "FoodColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "food"
+            ]
+          }
         },
         {
           "text": [
@@ -815,7 +827,13 @@ export const majorFaction: MajorFactionAnswer = {
               "text": " Copper on Reed Torch",
               "icon": "DustColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "dust"
+            ]
+          }
         },
         {
           "text": [
@@ -837,7 +855,13 @@ export const majorFaction: MajorFactionAnswer = {
               "text": " Lamp Posts Districts",
               "icon": "Flame"
             }
-          ]
+          ],
+          "change": {
+            "how": "saves",
+            "of": [
+              "dust"
+            ]
+          }
         }
       ],
       "givesUnits": [ ],
