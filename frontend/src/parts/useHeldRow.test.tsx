@@ -3,12 +3,22 @@ import { useEffect, useRef } from "react";
 import { useHeldRow } from "./useHeldRow";
 
 /** Forty rows in a box that shows ten, or five where the columns are narrow. jsdom has no layout, so it is told here. */
-function Table({ open, columnsWidth, linked }: { open?: number; columnsWidth: number; linked?: boolean }) {
+interface TableProps {
+  open?: number;
+  columnsWidth: number;
+  linked?: boolean;
+  /** How high a row is, in wide columns and in narrow ones. */
+  heights?: [number, number];
+}
+
+function Table({ open, columnsWidth, linked, heights = [10, 20] }: TableProps) {
   const box = useRef<HTMLDivElement>(null);
-  const { onScroll } = useHeldRow(box, columnsWidth);
-  const height = columnsWidth < 500 ? 20 : 10;
+  const { onPress, onScroll } = useHeldRow(box, columnsWidth);
+  const height = heights[columnsWidth < 500 ? 1 : 0];
   const layOut = (row: HTMLTableRowElement | null, index: number) => {
-    if (row) row.getBoundingClientRect = () => new DOMRect(0, index * height - box.current!.scrollTop, 0, height);
+    for (const one of row ? [row, ...row.cells] : []) {
+      one.getBoundingClientRect = () => new DOMRect(0, index * height - box.current!.scrollTop, 0, height);
+    }
   };
   useEffect(() => {
     // As the table does it for whoever follows a link.
@@ -18,6 +28,7 @@ function Table({ open, columnsWidth, linked }: { open?: number; columnsWidth: nu
     <div
       data-testid="box"
       onScroll={onScroll}
+      onClickCapture={(event) => onPress(event.target as Element)}
       ref={(element) => {
         box.current = element;
         if (element) Object.defineProperty(element, "clientHeight", { value: 100, configurable: true });
@@ -53,6 +64,37 @@ describe("a table beside a panel", () => {
     view.rerender(<Table open={5} columnsWidth={400} />);
     // It was 50 under the edge and would be at 100 now.
     expect(scrolledTo(view)).toBe(50);
+  });
+
+  it("keeps the row that is pressed, not the one that was open", () => {
+    const view = render(<Table open={2} columnsWidth={900} />);
+    view.getByRole("button", { name: "4" }).click();
+    view.rerender(<Table open={4} columnsWidth={400} />);
+    // It was 40 under the edge and would be at 80 now. The other one would have moved by 20.
+    expect(scrolledTo(view)).toBe(40);
+  });
+
+  it("does not let the row wander off when the panel comes and goes many times", () => {
+    const heights: [number, number] = [10, 20.5];
+    const view = render(<Table columnsWidth={900} heights={heights} />);
+    const box = view.getByTestId("box");
+    // A browser scrolls by whole pixels, and says that it did.
+    let scrolled = 0;
+    Object.defineProperty(box, "scrollTop", {
+      get: () => scrolled,
+      set: (wanted: number) => {
+        scrolled = Math.round(wanted);
+        box.dispatchEvent(new Event("scroll", { bubbles: true }));
+      },
+    });
+    view.getByRole("button", { name: "9" }).click();
+    for (let times = 0; times < 20; times++) {
+      view.rerender(<Table open={9} columnsWidth={400} heights={heights} />);
+      view.rerender(<Table open={9} columnsWidth={400} heights={heights} />);
+      view.rerender(<Table columnsWidth={900} heights={heights} />);
+      view.rerender(<Table columnsWidth={900} heights={heights} />);
+    }
+    expect(Math.abs(scrolled)).toBeLessThanOrEqual(1);
   });
 
   it("keeps the first row in view in its place when the open one is far away", () => {

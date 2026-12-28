@@ -16,7 +16,11 @@ export function useHeldRow(box: RefObject<HTMLDivElement | null>, columnsWidth?:
   const hold = (wanted: Element | null | undefined) => {
     const isInView = wanted && topOf(wanted) + wanted.getBoundingClientRect().height > 0 && topOf(wanted) < box.current!.clientHeight;
     const row = isInView ? wanted : [...box.current!.querySelectorAll("tbody tr")].find((one) => topOf(one) >= 0);
-    held.current = row && { row, top: topOf(row), open: openRow() };
+    if (!row) return void (held.current = undefined);
+    const [last, top] = [held.current, topOf(row)];
+    // A browser scrolls by whole pixels. Taking the place that comes of it for the wanted one would move the row a little each time.
+    const isOnlyRounded = last?.row === row && Math.abs(top - last.top) < 1;
+    held.current = { row, top: isOnlyRounded ? last.top : top, open: openRow() };
   };
 
   // After every change, because the open row can stand somewhere else then.
