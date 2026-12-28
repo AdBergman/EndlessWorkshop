@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePartInView } from "@/app/place";
 import { PlaceLink } from "@/app/PlaceLink";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import type { Ref } from "@/game/types";
 import { SideNav } from "@/parts/SideNav";
 import { withOwn, type Part } from "./parts";
@@ -81,7 +81,7 @@ function Factions({ faction, ways, groups, place }: Omit<FactionNavProps, "parts
 }
 
 /** Only the factions that a player can choose have a color of their own. */
-const Dot = ({ faction }: { faction: Ref }) => faction.kind === "majorFaction" && <FactionDot faction={faction} />;
+const Dot = ({ faction }: { faction: Ref }) => faction.kind === "majorFaction" && <Emblem faction={faction} />;
 
 function Contents({ parts, inView }: { parts: Part[]; inView: string | undefined }) {
   return (

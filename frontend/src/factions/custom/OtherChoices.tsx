@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { CustomFactionAnswer } from "@/game/factionTypes";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
@@ -37,7 +37,7 @@ export function OtherChoices({ answer }: { answer: CustomFactionAnswer }) {
               return (
                 <tr key={faction.key}>
                   <th scope="row">
-                    <FactionDot faction={faction} /> <ThingLink thing={faction} />
+                    <Emblem faction={faction} /> <ThingLink thing={faction} />
                   </th>
                   <td data-label="Affinity">
                     <strong>{pointsInWords(points)} points.</strong> {text && <GameText text={text} />}

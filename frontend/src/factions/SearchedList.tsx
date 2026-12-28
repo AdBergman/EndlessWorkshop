@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import type { Named } from "@/game/named";
 import { countPlace, thenToCount } from "@/parts/thenToCount";
 import { SearchBox, Toolbar } from "@/parts/Toolbar";
@@ -49,7 +49,7 @@ export function ListNote({ children }: { children: ReactNode }) {
 export function ForMyFaction({ faction, children }: { faction: Named; children: ReactNode }) {
   return (
     <p className={styles.mine}>
-      <FactionDot faction={faction} /> <strong>{faction.name}</strong>: {children}
+      <Emblem faction={faction} /> <strong>{faction.name}</strong>: {children}
     </p>
   );
 }

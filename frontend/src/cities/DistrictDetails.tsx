@@ -4,7 +4,7 @@ import { FromNeighbour } from "@/game/buildings/FromNeighbour";
 import { Gives } from "@/game/buildings/Gives";
 import { oneOf, secondInWords } from "@/game/buildings/words";
 import type { CitiesAnswer, District } from "@/game/cityTypes";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { whoHas } from "@/game/forWhom";
 import { EffectLines, GameText } from "@/game/GameText";
 import { nameOfYield } from "@/game/helpsWith";
@@ -125,7 +125,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
               <li key={improvement.ref.key}>
                 {link(improvement.ref)}{" "}
                 {!faction && improvement.onlyFor.length === 1 && (
-                  <FactionDot faction={improvement.onlyFor[0]} says={`Only ${improvement.onlyFor[0].name}`} />
+                  <Emblem faction={improvement.onlyFor[0]} says={`Only ${improvement.onlyFor[0].name}`} />
                 )}
                 {lines.map(({ text }, index) => (
                   <Fragment key={index}>

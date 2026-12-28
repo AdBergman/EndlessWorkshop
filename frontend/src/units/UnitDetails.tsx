@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { EffectLines } from "@/game/GameText";
 import { HowToGetIt } from "@/game/HowToGetIt";
 import { unitClassIcon } from "@/game/icons";
@@ -96,7 +96,7 @@ function UnitHeading({ unit }: { unit: PathUnit }) {
         <small>
           {unit.faction && (
             <>
-              <FactionDot faction={unit.faction} />
+              <Emblem faction={unit.faction} />
               <ThingLink thing={unit.faction} /> ·{" "}
             </>
           )}

@@ -1,4 +1,4 @@
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { GameText } from "@/game/GameText";
 import type { Named } from "@/game/named";
 import { ThingLink } from "@/game/ThingLink";
@@ -25,7 +25,7 @@ export function FromFactions({ lines, faction }: FromFactionsProps) {
         <li key={key}>
           {same.map((one) => (
             <span key={one.faction.key} className={styles.faction}>
-              <FactionDot faction={one.faction} />
+              <Emblem faction={one.faction} />
               <ThingLink thing={one.faction} />
             </span>
           ))}

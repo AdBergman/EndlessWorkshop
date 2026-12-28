@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AbilityName } from "@/game/AbilityName";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { HeroesAnswer, HeroNumbers } from "@/game/heroTypes";
 import { HowToGetIt } from "@/game/HowToGetIt";
@@ -87,7 +87,7 @@ function Heading({ hero: { ref, faction, heroClass, unitClass } }: { hero: Known
         <small>
           {faction ? (
             <>
-              <FactionDot faction={faction} />
+              <Emblem faction={faction} />
               <ThingLink thing={faction} />
             </>
           ) : (

@@ -1,11 +1,11 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Answer } from "@/game/Answer";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { useAnswer } from "@/game/load";
 import { useMyGame, type MyGame as Game } from "@/game/myGame";
 import type { InfoAnswer } from "@/game/types";
-import { sections, type Section } from "./sections";
+import { sections } from "./sections";
 import { useAddress, type AddressChanges } from "./useAddress";
 import { usePopup } from "./usePopup";
 import styles from "./MyGame.module.css";
@@ -27,11 +27,12 @@ export function MyGame() {
       >
         {faction && (
           <>
-            <FactionDot faction={faction} />
+            <Emblem faction={faction} />
             <span className={styles.name}>{faction.name}</span>
           </>
         )}
-        <span>{!words ? "My faction" : era && `${faction ? " · " : ""}Era ${era}`}</span>
+        {!words && "My faction"}
+        {era && <span className={styles.era}>Era {era}</span>}
       </button>
       <section ref={popup} id="my-game" aria-label="My faction" hidden={!isOpen} className={styles.panel}>
         {isOpen && (
@@ -43,9 +44,6 @@ export function MyGame() {
     </div>
   );
 }
-
-/** "Units, Technologies and Cities". */
-const inWords = new Intl.ListFormat("en-GB");
 
 function Choices() {
   const info = useAnswer<InfoAnswer>("/info");
@@ -67,54 +65,40 @@ function Choices() {
     keep((before) => ({ ...before, ...change }));
     changePage?.(game, { ...game, ...change });
   };
-  const namesOf = (some: Section[]) => inWords.format(some.map((section) => section.name));
-  const withFaction = sections.filter((section) => section.startFilters);
-  const withEra = withFaction.filter(({ startFilters, startPlace }) => startFilters?.({ era: 1 }).era || startPlace?.({ era: 1 }));
-  const others = withFaction.filter((section) => !withEra.includes(section));
   return (
     <>
-      <Choice title="My faction" className={styles.factions}>
+      <div role="group" aria-label="My faction" className={styles.factions}>
         {info?.majorFactions.map(({ key, name }) => {
           const isMine = key === faction?.key;
           return (
             <button key={key} aria-pressed={isMine} onClick={() => choose({ faction: isMine ? undefined : { key, name } })}>
-              <FactionDot faction={{ key }} />
+              <span>
+                <Emblem faction={{ key }} />
+              </span>
               {name}
             </button>
           );
         })}
-      </Choice>
-      <Choice title="My Era" className={styles.eras}>
-        {Array.from({ length: info?.eras ?? 0 }, (_, index) => index + 1).map((one) => (
-          <button
-            key={one}
-            aria-label={`Era ${one}`}
-            aria-pressed={one === era}
-            onClick={() => choose({ era: one === era ? undefined : one })}
-          >
-            {one}
-          </button>
-        ))}
-      </Choice>
-      <small>
-        {namesOf(withEra)} open with these{others.length > 0 && `, ${namesOf(others)} with the faction`}
-        {changePage && ", and this page follows"}. Links from others stay as they are. Kept in this browser only.
-      </small>
-      <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined, technologies: undefined })}>
-        Clear
-      </button>
+      </div>
+      <div className={styles.foot}>
+        <span aria-hidden="true">Era</span>
+        <div role="group" aria-label="My Era">
+          {Array.from({ length: info?.eras ?? 0 }, (_, index) => index + 1).map((one) => (
+            <button
+              key={one}
+              aria-label={`Era ${one}`}
+              aria-pressed={one === era}
+              onClick={() => choose({ era: one === era ? undefined : one })}
+            >
+              {one}
+            </button>
+          ))}
+        </div>
+        <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined, technologies: undefined })}>
+          Clear
+        </button>
+      </div>
     </>
-  );
-}
-
-function Choice({ title, className, children }: { title: string; className: string; children: ReactNode }) {
-  return (
-    <div role="group" aria-label={title}>
-      <p className="kicker" aria-hidden="true">
-        {title}
-      </p>
-      <div className={className}>{children}</div>
-    </div>
   );
 }
 

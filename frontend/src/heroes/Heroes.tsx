@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import type { HeroesAnswer } from "@/game/heroTypes";
@@ -108,7 +108,7 @@ function Heading({ title, note, faction, heroes }: HeroGroup) {
     <GroupHeading
       title={
         <>
-          {faction && <FactionDot faction={faction} />}
+          {faction && <Emblem faction={faction} />}
           {title}
         </>
       }

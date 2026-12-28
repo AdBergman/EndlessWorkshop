@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { Link, useNavigate } from "react-router-dom";
 import { contentsAddress } from "@/app/addresses";
 import type { StepToThing } from "@/app/whereFrom";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { SiteUpdated } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import { useMarks } from "@/parts/useMarks";
@@ -145,7 +145,7 @@ function Row({ id, found, q, chosen, onOpen }: RowProps) {
         <strong>{name}</strong>
         {faction && (
           <small>
-            <FactionDot faction={faction} />
+            <Emblem faction={faction} />
             {faction.name}
           </small>
         )}

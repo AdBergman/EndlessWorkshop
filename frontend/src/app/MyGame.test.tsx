@@ -46,7 +46,7 @@ describe("My game", () => {
     await press(panel().getByRole("button", { name: "Era 1" }));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=1");
     expect(headerButton()).toHaveAccessibleName("My faction: Lantern Guild · Era 1");
-    expect(headerButton()).toHaveTextContent("Lantern Guild · Era 1");
+    expect(headerButton()).toHaveTextContent("Lantern GuildEra 1");
     expect(kept()).toEqual({ faction: lantern, era: 1 });
     expect(screen.getByText("2 of 5 units, 1 with no fixed Era")).toBeInTheDocument();
 
@@ -84,7 +84,7 @@ describe("My game", () => {
     answers.mockImplementation((path) => Response.json({ "/api/game/info": info, "/api/game/units": units }[path] ?? technologies));
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/units");
-    const link = header().getByRole("link", { name: "Technologies" });
+    const link = header().getByRole("link", { name: "Tech" });
     expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern#era-2");
     await press(link);
     await screen.findByRole("heading", { name: "Technologies" });
@@ -185,7 +185,7 @@ describe("My game", () => {
     const router = await openAt("/units?era=1");
     keepGame({ faction: lantern, era: 2 });
     act(() => void window.dispatchEvent(new StorageEvent("storage", { key: "myGame" })));
-    expect(headerButton()).toHaveTextContent("Lantern Guild · Era 2");
+    expect(headerButton()).toHaveTextContent("Lantern GuildEra 2");
     expect(unitsLink()).toHaveAttribute("href", "/units?faction=Faction_Lantern&era=2");
     expect(router.state.location.search).toBe("?era=1");
   });
@@ -197,17 +197,7 @@ describe("My game", () => {
     keepGame({ faction: lantern });
     await press(panel().getByRole("button", { name: "Era 2" }));
     expect(kept()).toEqual({ faction: lantern, era: 2 });
-    expect(headerButton()).toHaveTextContent("Lantern Guild · Era 2");
-  });
-
-  it("says that the page follows only where it does", async () => {
-    await openAt("/units");
-    await press(headerButton());
-    const words = "Links from others stay as they are. Kept in this browser only.";
-    expect(screen.getByRole("region", { name: "My faction" })).toHaveTextContent(`Units, Technologies and Cities open with these, Heroes and Quests with the faction, and this page follows. ${words}`);
-    await press(header().getByRole("link", { name: "Mods" }));
-    await press(headerButton());
-    expect(screen.getByRole("region", { name: "My faction" })).toHaveTextContent(`Units, Technologies and Cities open with these, Heroes and Quests with the faction. ${words}`);
+    expect(headerButton()).toHaveTextContent("Lantern GuildEra 2");
   });
 
   it.each([

@@ -1,4 +1,4 @@
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import type { HeroAttribute, HeroesAnswer } from "@/game/heroTypes";
 import { heroClassIcon } from "@/game/icons";
 import { LinesInRow } from "@/game/LinesInRow";
@@ -39,7 +39,7 @@ export function heroColumns({ heroes, attributes, rules, faction, foundIn, helps
             {/* Without a faction the heading of the group says it. */}
             {faction && hero.faction && hero.faction.key !== faction.key && (
               <>
-                <FactionDot faction={hero.faction} />
+                <Emblem faction={hero.faction} />
                 {hero.faction.name} ·{" "}
               </>
             )}

@@ -1,4 +1,4 @@
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { forWhom } from "@/game/forWhom";
 import { isFor } from "@/game/isFor";
 import { NameAndDot } from "@/game/NameAndDot";
@@ -39,7 +39,7 @@ export function technologyColumns({ factions, faction, question, plan, usualPric
       if (onlyFor.length > 1) return <span className="muted">{capitalized(forWhom(onlyFor, factions))}</span>;
       return (
         <>
-          <FactionDot faction={onlyFor[0]} />
+          <Emblem faction={onlyFor[0]} />
           {onlyFor[0].name}
         </>
       );

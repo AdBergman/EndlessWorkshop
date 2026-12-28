@@ -5,7 +5,7 @@ import { showPlace, usePlaceOfAddress } from "@/app/place";
 import { changed, useAddress } from "@/app/useAddress";
 import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
 import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { EffectLines } from "@/game/GameText";
 import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { Names } from "@/game/Names";
@@ -123,7 +123,7 @@ export function LinkToRow({ traits, openKey, children }: { traits: Ref[]; openKe
 const TitleOf = ({ group: { title, faction } }: { group: Group }) =>
   faction ? (
     <>
-      <FactionDot faction={faction} /> {faction.name}
+      <Emblem faction={faction} /> {faction.name}
     </>
   ) : (
     title
@@ -215,7 +215,7 @@ function Row({ choice, answer: { groups, affinities }, own, onTake, isOpen, isAl
       <td data-label="Begins with it today" className={styles.factions}>
         {factions.map((faction) => (
           <p key={faction.key}>
-            <FactionDot faction={faction} /> <ThingLink thing={faction} />
+            <Emblem faction={faction} /> <ThingLink thing={faction} />
           </p>
         ))}
         {factions.length === 0 && (isAlone || !hasNoFaction(group.traits)) && <p className="muted">No faction</p>}

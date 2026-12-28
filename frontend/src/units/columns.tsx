@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { unitClassIcon } from "@/game/icons";
 import { isUnlock, sourceInWords, sourcesOf } from "@/game/sources";
 import type { Ability, Ref } from "@/game/types";
@@ -22,7 +22,7 @@ const faction: Column<PathUnit> = {
   cell: (unit) =>
     unit.faction && (
       <>
-        <FactionDot faction={unit.faction} />
+        <Emblem faction={unit.faction} />
         {unit.faction.name}
       </>
     ),

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { Costs } from "@/game/Costs";
 import { erasToChoose, readEra } from "@/game/eras";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { EffectLines } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
 import type { Ability } from "@/game/types";
@@ -55,7 +55,7 @@ export function UnitComparison({ units, veterancy, ...known }: UnitComparisonPro
         <>
           {unit.faction && (
             <>
-              <FactionDot faction={unit.faction} />
+              <Emblem faction={unit.faction} />
               {unit.faction.name}
               <br />
             </>

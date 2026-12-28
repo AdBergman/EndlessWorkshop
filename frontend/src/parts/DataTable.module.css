@@ -64,6 +64,7 @@
 
 .box thead button {
   position: relative;
+  min-height: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -115,6 +116,7 @@
 }
 
 .box tbody [data-opens] {
+  min-height: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -138,7 +140,7 @@
   color: var(--orange);
 }
 
-.outside {
+.outside:not(:empty) {
   padding: 24px;
   background: var(--raised);
 }

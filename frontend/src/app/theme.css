@@ -1,5 +1,11 @@
 /* The colours, sizes and controls of the site. DESIGN.md at the root of the repository says what each is for; change both together.
    Everything hangs on .page: old pages keep their own look (old.css) until they are replaced. */
+@font-face {
+  font-family: Audiowide;
+  src: url("./fonts/audiowide.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
   --ground: #0c0a08;
   --raised: #151210;
@@ -21,6 +27,12 @@
   --approval: #f0529d;
   --fortification: #dc5361;
   --worse: var(--fortification);
+  /* The small dark buttons, and what they open. */
+  --button: rgb(255 255 255 / 0.045);
+  --button-line: rgb(255 255 255 / 0.1);
+  --button-line-strong: rgb(255 255 255 / 0.24);
+  --here: rgb(255 127 50 / 0.12);
+  --here-line: rgb(255 127 50 / 0.42);
   /* Turns a white or coloured icon of the game into the colour of titles, and into orange. */
   --head-filter: brightness(0) invert(95%) sepia(9%) saturate(500%) hue-rotate(345deg);
   --orange-filter: brightness(0) invert(58%) sepia(83%) saturate(1700%) hue-rotate(340deg) brightness(102%);
@@ -32,9 +44,9 @@
   --name-size: 18px;
   --text-size: 16px;
   --note-size: 14px;
-  --pad: clamp(16px, 3vw, 48px);
-  /* It scrolls away with the page, so nothing has to keep clear of it. */
-  --header-height: 54px;
+  --pad: clamp(16px, 2.2vw, 32px);
+  /* The bar scrolls away with the page, so nothing has to keep clear of it. */
+  --header-height: 53px;
 }
 
 * {
@@ -92,10 +104,11 @@ main.page {
 }
 
 :where(.page) :is(button, input, select) {
-  padding: 5px 11px;
-  border: 1px solid var(--rule);
+  min-height: 33px;
+  padding: 3px 11px;
+  border: 1px solid var(--button-line);
   border-radius: 5px;
-  background: var(--well);
+  background: var(--button);
   color: inherit;
   font: inherit;
 }
@@ -110,13 +123,14 @@ main.page {
 }
 
 :where(.page) :is(button, select):hover {
-  border-color: var(--orange);
-  color: var(--orange);
+  border-color: var(--button-line-strong);
+  color: var(--head);
 }
 
 /* Something that is on, or a page that one is at. */
 :where(.page) :is([aria-pressed="true"], button[aria-expanded="true"]) {
-  border-color: var(--orange);
+  border-color: var(--here-line);
+  background: var(--here);
   color: var(--orange);
 }
 
@@ -128,6 +142,7 @@ main.page {
 :where(.page) [type="checkbox"] {
   width: 16px;
   height: 16px;
+  min-height: 0;
   accent-color: var(--orange);
   vertical-align: middle;
 }
@@ -160,6 +175,7 @@ main.page {
 
 /* A button that looks like text. */
 .page .quiet {
+  min-height: 0;
   padding: 5px;
   border: 0;
   background: none;

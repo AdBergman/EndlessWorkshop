@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Costs } from "@/game/Costs";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { unitClassIcon } from "@/game/icons";
 import type { Ref } from "@/game/types";
 import { stepInWords } from "@/game/unitWords";
@@ -37,7 +37,7 @@ export function SpecializationTree(props: SpecializationTreeProps) {
       {trees.map(({ faction, steps, rows }) => (
         <section key={faction?.key ?? ""}>
           <h2>
-            {faction && <FactionDot faction={faction} />}
+            {faction && <Emblem faction={faction} />}
             {faction?.name ?? "No faction"} <span className="muted">{amountIn(formsOf({ faction, steps, rows }), isMuted)}</span>
           </h2>
           {/* The roles are written out because a table that is laid out as blocks loses its own. */}

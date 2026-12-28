@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { playerOf, type Player } from "@/game/buildings/forPlayer";
 import { Gives as Lines } from "@/game/buildings/Gives";
 import type { CitiesAnswer } from "@/game/cityTypes";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { forWhom } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import { GiftName } from "@/game/GiftName";
@@ -125,7 +125,7 @@ function Heading({ technology, factions }: { technology: Technology; factions: R
     <div className={styles.heading}>
       <h2>{ref.name}</h2>
       <small>
-        {onlyFor.length === 1 && <FactionDot faction={onlyFor[0]} />}
+        {onlyFor.length === 1 && <Emblem faction={onlyFor[0]} />}
         {[whose, era && `Era ${era}`, field].filter(Boolean).join(" · ")}
       </small>
       <p>

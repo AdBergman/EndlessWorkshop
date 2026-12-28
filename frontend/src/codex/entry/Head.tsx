@@ -1,6 +1,6 @@
 import { titleId } from "@/app/place";
 import type { ThingAnswer } from "@/game/codexTypes";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { ThingLink } from "@/game/ThingLink";
 import { EffectIcon } from "./EffectIcon";
 import { kindLine } from "./words";
@@ -19,7 +19,7 @@ export function Head({ thing }: { thing: ThingAnswer }) {
         </h1>
         {faction && (
           <p className={styles.faction}>
-            {faction.kind === "majorFaction" && <FactionDot faction={faction} />}
+            {faction.kind === "majorFaction" && <Emblem faction={faction} />}
             <ThingLink thing={faction} />
           </p>
         )}

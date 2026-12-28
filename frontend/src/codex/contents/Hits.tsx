@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { titleId } from "@/app/place";
 import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
 import { Answer, Loading } from "@/game/Answer";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { oneOf } from "@/game/kinds";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
@@ -147,7 +147,7 @@ function Row({ row: { name, address, thing, faction, place, points, line }, kind
           {kind}
           {faction && (
             <small>
-              <FactionDot faction={faction} />
+              <Emblem faction={faction} />
               {faction.name}
             </small>
           )}
