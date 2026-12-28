@@ -25,20 +25,28 @@ import java.util.Optional;
  * @param sources    each way lets a City build it; none means that nothing has to be researched, found or won
  * @param givesUnits come with it, once
  */
-public record BuildingRow(Ref ref, Optional<Integer> era, List<Cost> costs, List<EffectLine> effects, List<Army> givesUnits, List<Source> sources) {
+public record BuildingRow(Ref ref, Optional<Integer> era, List<Cost> costs, List<EffectLine> effects, List<Army> givesUnits,
+                          Optional<ForOthers> forOthers, List<Source> sources) {
 
     /** In the order of their Eras. */
     public static List<BuildingRow> of(List<Building> buildings, Cities cities, Things things) {
         Map<Ref, List<EffectLine>> priceChanges = cities.districts().stream()
                 .collect(toMap(district -> district.building().ref(), District::priceChanges));
-        return buildings.stream().map(building -> of(building, priceChanges.getOrDefault(building.ref(), List.of()), things))
+        return buildings.stream().map(building -> of(building, priceChanges.getOrDefault(building.ref(), List.of()), cities, things))
                 .sorted(Comparator.comparing((BuildingRow row) -> row.era.orElse(0)).thenComparing(BuildingRow::ref, Ref.BY_NAME)).toList();
     }
 
-    private static BuildingRow of(Building building, List<EffectLine> priceChanges, Things things) {
+    private static BuildingRow of(Building building, List<EffectLine> priceChanges, Cities cities, Things things) {
         boolean priceSaysIt = building.costs().stream().anyMatch(cost -> cost.grows().isPresent());
         List<EffectLine> effects = things.find(building.ref().key()).orElseThrow().effects().stream()
                 .filter(line -> !priceSaysIt || !priceChanges.contains(line)).toList();
-        return new BuildingRow(building.ref(), building.era(), building.costs(), effects, building.givesUnits(), building.sources());
+        Optional<ForOthers> forOthers = ForOthers.mostCommonOf(cities.buildings().stream()
+                .filter(other -> other.ref().name().equals(building.ref().name()) && !other.equals(building))
+                .map(other -> new ForOthers(other.onlyFor().size(), other.era(), doesTheSame(building, other))));
+        return new BuildingRow(building.ref(), building.era(), building.costs(), effects, building.givesUnits(), forOthers, building.sources());
+    }
+
+    private static boolean doesTheSame(Building one, Building other) {
+        return one.effects().equals(other.effects()) && one.costs().equals(other.costs()) && one.givesUnits().equals(other.givesUnits());
     }
 }

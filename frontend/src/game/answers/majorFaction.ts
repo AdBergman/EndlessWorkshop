@@ -544,7 +544,8 @@ export const majorFaction: MajorFactionAnswer = {
             "by": [
               {
                 "amount": 2,
-                "per": "Moths"
+                "per": "Moths",
+                "perEra": false
               }
             ]
           }
@@ -559,7 +560,8 @@ export const majorFaction: MajorFactionAnswer = {
             "by": [
               {
                 "amount": 5,
-                "per": "Moths"
+                "per": "Moths",
+                "perEra": false
               }
             ]
           }
@@ -572,7 +574,8 @@ export const majorFaction: MajorFactionAnswer = {
             "by": [
               {
                 "amount": -20,
-                "per": "Moths"
+                "per": "Moths",
+                "perEra": false
               }
             ]
           }
@@ -616,7 +619,8 @@ export const majorFaction: MajorFactionAnswer = {
         "base": 1,
         "by": [
           {
-            "amount": 2
+            "amount": 2,
+            "perEra": false
           }
         ],
         "most": 9
@@ -687,6 +691,7 @@ export const majorFaction: MajorFactionAnswer = {
         "name": "Endless Wick"
       },
       "opens": [ ],
+      "opensToo": [ ],
       "gives": [
         {
           "thing": {
@@ -836,6 +841,11 @@ export const majorFaction: MajorFactionAnswer = {
         }
       ],
       "givesUnits": [ ],
+      "forOthers": {
+        "factions": 2,
+        "era": 1,
+        "same": false
+      },
       "sources": [ ]
     }
   ],

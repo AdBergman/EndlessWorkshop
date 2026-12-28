@@ -22,10 +22,11 @@ public record MinorFaction(Ref ref, Temper temper, List<Piece> introduction, Lis
                            List<Ref> quests) {
 
     /**
-     * @param ref  the game's word for it: Peaceful or Hostile
-     * @param says what the game says about that, one line after the other
+     * @param ref          the game's word for it: Peaceful or Hostile
+     * @param says         what the game says about that, one line after the other
+     * @param attacksFirst the hostile ones do, and the others never
      */
-    public record Temper(Ref ref, List<List<Piece>> says) {}
+    public record Temper(Ref ref, List<List<Piece>> says, boolean attacksFirst) {}
 
     /** @param traits more than one only where the same effect has several names */
     public record Alliance(List<Ref> traits, List<EffectLine> effects) {}

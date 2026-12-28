@@ -16,7 +16,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('CostModifierDefinition/Modifier_Free.json', 'costModifier', '{"kind": "action", "costType": "Influence", "operation": "multiply", "value": 0,
         "target": {"type": "ActionType", "names": ["Assimilation"]}}'),
     ('RpnDefinition/Rule_Choir.json', 'ruleForm', '{"inputs": [{"property": "ChoirCount", "word": "choir"}]}'),
-    ('RpnDefinition/Rule_Flatter.json', 'ruleForm', '{"inputs": [{"property": "MoonLevel", "word": "Moon"},
+    ('RpnDefinition/Rule_Flatter.json', 'ruleForm', '{"inputs": [{"property": "EraLevel", "word": "Moon"},
         {"variable": "SongsSung", "atelierWord": "songs sung"}, {"variable": "Mood", "atelierWord": "mood"}]}'),
     ('ConstructibleActionDefinitions/ConstructibleAction_RebuildVillage.json', 'productionCost', '{"type": "Production", "words": "50 per Moon"}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
@@ -72,19 +72,24 @@ INSERT INTO derived_links (path, field, place, to_path)
         WHERE path = 'MinorFactionDefinition/Minor_Marsh.json' AND field = 'minorFactionTerms' AND place LIKE '$.prices%'
     UNION ALL SELECT 'MinorFactionDefinition/Minor_Bog.json', 'minorFactionTerms', '$.traits[0]', 'ProtectorateTrait/Trait_Drum_1.json'
     UNION ALL SELECT 'MinorFactionDefinition/Minor_Bog.json', 'minorFactionTerms', '$.traits[1]', 'ProtectorateTrait/Trait_Drum_2.json';
+-- Only a Toad that works as a Loafer naps.
+INSERT INTO records (path, json) VALUES ('PopulationCategoryDefinition/Loafer.json', '{}');
+INSERT INTO tokens (token, print, word, forms) VALUES ('Loafer', 'word', 'Loafers', '["Loafers", "Loafer"]');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('ProtectorateTrait/Trait_Drum_1.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Noise", "state": "rendered", "text": "+2 Noise"}]'),
     ('ProtectorateTrait/Trait_Drum_2.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Noise", "state": "rendered", "text": "+2 Noise"}]'),
     ('PopulationDefinition/Population_Toads.json', 'tooltipLines', '[
-        {"kind": "propertyEffect", "key": "Copper", "state": "rendered", "text": "-1 Copper on Reed Torch"}]'),
+        {"kind": "propertyEffect", "key": "Copper", "state": "rendered", "text": "-1 Copper on Reed Torch"},
+        {"kind": "propertyEffect", "key": "Naps", "state": "rendered", "text": "+2 Naps on [Loafer] Loafers"}]'),
     ('PopulationDefinition/Population_Toads.json', 'gives', '[
-        {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "6 - Shy", "words": "6 - shyness"}, "effects": [
+        {"list": "PopulationCollection", "step": 1, "threshold": {"formula": "Few_6", "words": "6 - shyness"}, "effects": [
             {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]}]}]'),
     ('PopulationDefinition/Population_Toads.json', 'sources', '{"state": "found", "hidden": [], "from": [
         {"kind": "minorFaction", "key": "Minor_Bog", "factions": ["Faction_Lantern", "Faction_Owl"], "closedBy": ["Trait_Reed_Whisper"]}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('PopulationDefinition/Population_Toads.json', 'gives', '$[0].threshold.formula', 'PopulationRpnDefinition/Few_6.json'),
     ('PopulationDefinition/Population_Toads.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Evening.json'),
     ('PopulationDefinition/Population_Toads.json', 'sources', '$.from[0].key', 'MinorFactionDefinition/Minor_Bog.json'),
     ('PopulationDefinition/Population_Toads.json', 'sources', '$.from[0].closedBy[0]', 'FactionTrait/Trait_Reed_Whisper.json');

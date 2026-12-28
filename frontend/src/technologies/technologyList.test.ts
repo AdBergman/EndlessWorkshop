@@ -50,4 +50,8 @@ describe("the search", () => {
     expect(search("lamp", reed)).toMatchObject({ found: [named("Rope")], onlyOutside: [], more: 2 });
     expect(findTechnologies(all, { q: "mirror", field: named("Rope").field, faction: reed }).found).toEqual([]);
   });
+
+  it("can leave only what no other faction has", () => {
+    expect(names(findTechnologies(all, { q: "", field: "", faction: reed, isOwn: true }).found)).toEqual(["Endless Wick"]);
+  });
 });

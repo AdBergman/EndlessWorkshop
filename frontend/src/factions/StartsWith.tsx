@@ -3,6 +3,7 @@ import type { MajorFactionAnswer } from "@/game/factionTypes";
 import { EffectLines } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
+import { NamesToo } from "./Buildings";
 import { Names } from "./Names";
 import { isTechnologyFromTheStart, lineInWords } from "./words";
 import styles from "./rows.module.css";
@@ -50,9 +51,9 @@ export function StartsWith({ faction }: { faction: MajorFactionAnswer }) {
         return (
           <Row key={ref.key} name={<Names things={gives} />} note="Technology">
             <EffectLines effects={lines} />
-            {lines.length === 0 && own && own.opens.length > 0 && (
+            {lines.length === 0 && own && own.opens.length + own.opensToo.length > 0 && (
               <>
-                Opens <Names things={own.opens} />
+                Opens <NamesToo things={own.opens} names={own.opensToo} />
               </>
             )}
           </Row>

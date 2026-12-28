@@ -15,21 +15,15 @@ import java.util.Optional;
  * @param era         empty when it does not come with an Era, but from a quest for example
  * @param lowestPrice the least Science that a player pays for it; empty when it is not researched, or its price is not known
  * @param opens       what it lets the empire build or do that has a page
+ * @param opensToo    the names of what it opens that has no page
  * @param gives       what comes with it at once
- * @param forOthers   another technology of the same name, for other factions. Where there are two, the one that more of them have
  * @param requires    must be known first
  * @param excludes    a player who has one of these can no longer research it
  * @param sources     the ways to get it beside research
  */
-public record TechnologyRow(Ref ref, Optional<Integer> era, Optional<Integer> lowestPrice, List<Ref> opens, List<Gift> gives,
-                            List<EffectLine> effects, Optional<ForOthers> forOthers, List<Ref> requires, List<Ref> excludes,
+public record TechnologyRow(Ref ref, Optional<Integer> era, Optional<Integer> lowestPrice, List<Ref> opens, List<String> opensToo,
+                            List<Gift> gives, List<EffectLine> effects, Optional<ForOthers> forOthers, List<Ref> requires, List<Ref> excludes,
                             List<Source> sources) {
-
-    /**
-     * @param factions how many have it
-     * @param same     it opens, gives and does the same, so that at most the Era is different
-     */
-    public record ForOthers(int factions, Optional<Integer> era, boolean same) {}
 
     /** Those that no other faction can have, in the order of their Eras. */
     public static List<TechnologyRow> of(Ref faction, List<Technology> technologies) {
@@ -39,10 +33,12 @@ public record TechnologyRow(Ref ref, Optional<Integer> era, Optional<Integer> lo
     }
 
     private static TechnologyRow of(Technology technology, List<Technology> all) {
-        Optional<ForOthers> forOthers = all.stream().filter(other -> other.ref().name().equals(technology.ref().name()) && !other.equals(technology))
-                .max(Comparator.comparing(other -> other.onlyFor().size()))
-                .map(other -> new ForOthers(other.onlyFor().size(), other.era(), doesTheSame(technology, other)));
-        return new TechnologyRow(technology.ref(), technology.era(), technology.lowestPrice(), opens(technology), technology.gives(),
+        Optional<ForOthers> forOthers = ForOthers.mostCommonOf(all.stream()
+                .filter(other -> other.ref().name().equals(technology.ref().name()) && !other.equals(technology))
+                .map(other -> new ForOthers(other.onlyFor().size(), other.era(), doesTheSame(technology, other))));
+        List<String> opensToo = technology.unlocks().stream().filter(unlock -> unlock.thing().isEmpty()).flatMap(unlock -> unlock.name().stream())
+                .toList();
+        return new TechnologyRow(technology.ref(), technology.era(), technology.lowestPrice(), opens(technology), opensToo, technology.gives(),
                 technology.effects(), forOthers, technology.requires(), technology.excludes(), technology.sources());
     }
 
