@@ -118,13 +118,14 @@ final class EntryWords {
             case ALLIES -> "all friends";
             case ENEMIES -> "all enemies";
             case ALLIES_BESIDE_IT -> "adjacent friends";
-            case ENEMIES_BESIDE_IT -> "adjacent enemies";
+            case ENEMIES_BESIDE_IT, ENEMIES_BESIDE_DEFENDER -> "adjacent enemies";
             case ATTACKER -> "the attacker";
             case TARGET -> "the target";
             case ALLIES_OF_TARGET -> "all friends of the target";
             case ENEMIES_OF_TARGET -> "all enemies of the target";
             case ALLIES_BESIDE_TARGET -> "the target's friends beside it";
             case ENEMIES_BESIDE_TARGET -> "the target's enemies beside it";
+            case BESIDE_NEW_TILE -> "all Units beside the empty Tile it teleports to";
         };
     }
 

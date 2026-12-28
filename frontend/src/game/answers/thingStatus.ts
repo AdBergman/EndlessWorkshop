@@ -61,7 +61,7 @@ export const thingStatus: ThingAnswer = {
       },
       "reaches": [
         "target",
-        "enemiesBesideIt"
+        "enemiesBesideDefender"
       ],
       "lasts": "round",
       "who": [

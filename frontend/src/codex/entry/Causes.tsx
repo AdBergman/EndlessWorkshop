@@ -1,7 +1,8 @@
 import type { Cause, StatusFacts } from "@/game/codexTypes";
 import { ThingLink } from "@/game/ThingLink";
 import { NamesByKind } from "./NamesByKind";
-import { endsAfterTheEnemy, howItComes, onlyWhen, whyNobodyHasIt } from "./words";
+import { endByRule } from "./ends";
+import { howItComes, onlyWhen, whyNobodyHasIt } from "./words";
 import styles from "./rows.module.css";
 
 interface CausesProps {
@@ -23,7 +24,7 @@ export function Causes({ causes, status, how }: CausesProps) {
   // Whoever takes a bad status away does it for a friend.
   const isAgainst = status && status.good === (how === "from");
   // Then the sentence above says when, of all of them.
-  const isSaid = status && endsAfterTheEnemy(status);
+  const isSaid = status && endByRule(status);
   return (
     <>
       <ul className={styles.rows}>

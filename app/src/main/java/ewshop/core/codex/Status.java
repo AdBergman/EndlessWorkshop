@@ -15,11 +15,13 @@ import java.util.Optional;
  * @param forGood       it stays until something takes it away
  * @param ends          rules of the battle that end it earlier
  * @param setByTheGame  a rule of the game brings it, and no thing that a player can look up
+ * @param fromMonsoons  a Monsoon gives it to the armies of Minor Factions
  * @param noEffectWhile whoever has one of these gets nothing from this one, such as from Slowed I beside Slowed II
  * @param immuneWith    the same for a bad status and a good one that keeps it off
  */
 public record Status(On on, boolean inBattle, boolean good, Optional<Integer> turns, boolean forGood,
-                     Optional<List<End>> ends, boolean setByTheGame, Optional<List<Ref>> noEffectWhile, Optional<List<Ref>> immuneWith) {
+                     Optional<List<End>> ends, boolean setByTheGame, boolean fromMonsoons, Optional<List<Ref>> noEffectWhile,
+                     Optional<List<Ref>> immuneWith) {
 
     /** Who can have it. */
     public enum On {

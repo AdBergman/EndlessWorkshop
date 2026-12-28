@@ -74,6 +74,8 @@ export interface StatusFacts {
   ends?: StatusEnd[];
   /** The game brings it by a rule of its own. */
   setByTheGame?: true;
+  /** "Some Monsoons give it to the armies of Minor Factions." */
+  fromMonsoons?: true;
   /** The same status in a stronger form: whoever has one of these gets nothing from this one. */
   noEffectWhile?: Ref[];
   /** Whoever has one of these good ones gets nothing from this bad one. */
@@ -104,7 +106,11 @@ export type Reach =
   | "alliesOfTarget"
   | "enemiesOfTarget"
   | "alliesBesideTarget"
-  | "enemiesBesideTarget";
+  | "enemiesBesideTarget"
+  /** The enemies beside the unit when it defends. The others get it when it attacks. */
+  | "enemiesBesideDefender"
+  /** Everybody beside the empty Tile to which the unit teleports. */
+  | "besideNewTile";
 
 export interface Cause {
   by: Ref;

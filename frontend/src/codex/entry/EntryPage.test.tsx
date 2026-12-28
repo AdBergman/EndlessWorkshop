@@ -97,7 +97,7 @@ describe("an entry of the Codex", () => {
       "It ends with the Battle Round. Shaded makes immune.",
     );
     await waitFor(() => expect(document.title).toBe("Dazzled · Status | Endless Legend 2"));
-    expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashon the target and enemy Units beside the attacker, for the Battle RoundUnitsSpark");
+    expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashwhen attacking: on the target; when defending: on enemy Units beside it, for the Battle RoundUnitsSpark");
     expect(under(/^What spreads it/)).toHaveTextContent("Only from a Unit that has it already.");
     expect(under(/^What takes it away/)).toHaveTextContent("Hand Mirrorfrom itself and friendly Units beside it");
     expect(under(/^Together with others/)).toHaveTextContent("No effect while the Unit hasDazzled, badly");

@@ -57,7 +57,11 @@ public record Relation(Ref of, Way way, Ref by, Optional<String> answer, Optiona
         ALLIES_OF_TARGET,
         ENEMIES_OF_TARGET,
         ALLIES_BESIDE_TARGET,
-        ENEMIES_BESIDE_TARGET;
+        ENEMIES_BESIDE_TARGET,
+        /** The enemies beside it when it defends. Its attack reaches somebody else. */
+        ENEMIES_BESIDE_DEFENDER,
+        /** Everybody beside the empty Tile to which the unit teleports. */
+        BESIDE_NEW_TILE;
 
         /** The word for it in answers. */
         @Override

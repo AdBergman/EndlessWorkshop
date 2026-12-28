@@ -10,12 +10,13 @@ import { formulasIn, plainLines } from "../plainLines";
 import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
+import { howItEnds, withoutAWrongEnd } from "./ends";
 import { NamesByKind } from "./NamesByKind";
 import { Part } from "./Part";
 import { SameName } from "./SameName";
 import { Together } from "./Together";
 import { WhoHasIt } from "./WhoHasIt";
-import { howItEnds, originInWords, saysTheSame, whatBringsIt } from "./words";
+import { originInWords, saysTheSame, whatBringsIt } from "./words";
 import styles from "./Entry.module.css";
 
 /** Everything about one thing, always in this order. A part without anything in it is not there. */
@@ -57,7 +58,8 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
 
 function WhatItSays({ thing }: { thing: ThingAnswer }) {
   const { text, never, active, whoHas, lore, notInTheStandardGame } = thing;
-  const effects = plainLines(thing.effects ?? [], thing.status?.good === false);
+  const [lines, wrongEnd] = withoutAWrongEnd(thing.effects ?? [], thing.ref.name, thing.status);
+  const effects = plainLines(lines, thing.status?.good === false);
   // A few have the same words twice, as a text and as lines.
   const isTwice = text && saysTheSame(text, effects);
   const isSilent = !text && effects.length === 0 && !never && !lore && !notInTheStandardGame;
@@ -76,6 +78,7 @@ function WhatItSays({ thing }: { thing: ThingAnswer }) {
           The game counts: {formula}
         </small>
       ))}
+      {wrongEnd && <small className={styles.formula}>The game's text says: {wrongEnd}</small>}
       {isSilent && <SaysNothing onlyADraft={thing.onlyADraft} />}
       {notInTheStandardGame && <p>The standard game leaves this way to win out: no player can win by it there.</p>}
       <HowItEnds thing={thing} />
@@ -112,6 +115,7 @@ function WhatBringsIt({ thing }: { thing: ThingAnswer }) {
       </Part>
     );
   }
+  if (status?.fromMonsoons) return <Part title={title}>Some Monsoons give it to the armies of Minor Factions.</Part>;
   if (status?.setByTheGame) return <Part title={title}>The game brings it by a rule of its own.</Part>;
   // Of an ability and a trait the part above says it.
   if (!origin || ref.kind === "ability" || ref.kind === "trait") return null;

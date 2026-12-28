@@ -283,7 +283,7 @@ class SearchTest {
         add(Kind.STATUS, "Damp");
         add(Kind.STATUS, "Dampened");
         Ref damp = things.getFirst().ref();
-        things.forEach(thing -> statuses.put(thing.ref(), new Status(Status.On.UNIT, false, true, Optional.empty(), false, Optional.empty(), false,
+        things.forEach(thing -> statuses.put(thing.ref(), new Status(Status.On.UNIT, false, true, Optional.empty(), false, Optional.empty(), false, false,
                 Optional.empty(), Optional.empty())));
         broughtBy.put(damp, List.of(new Ref(Kind.QUEST, "Rain", "Rain"), new Ref(Kind.NARRATIVE_EVENT, "Mist", "Mist"),
                 new Ref(Kind.NARRATIVE_EVENT, "Fog", "Fog")));

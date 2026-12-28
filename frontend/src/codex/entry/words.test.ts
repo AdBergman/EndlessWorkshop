@@ -1,42 +1,32 @@
-import type { Cause, StatusFacts } from "@/game/codexTypes";
+import type { Cause, Reach, StatusEnd } from "@/game/codexTypes";
 import type { EffectLine } from "@/game/types";
 import { formulasIn, plainLines } from "../plainLines";
-import { howItEnds, whomItReaches } from "./words";
-
-const by = (name: string, lasts?: "round" | "battle"): Cause => ({ by: { kind: "ability", key: name, name }, lasts });
-const ends = (facts: Partial<StatusFacts>, ...broughtBy: Cause[]) =>
-  howItEnds({ ref: { kind: "status", key: "S", name: "S" }, status: { on: "unit", good: false, inBattle: true, ...facts }, broughtBy }).join(" ");
+import { howItEnds, withoutAWrongEnd } from "./ends";
+import sameWords from "./sameWords.json";
+import { howItComes } from "./words";
 
 const words = (lines: EffectLine[]) => lines.map(({ text }) => text.map((piece) => piece.text).join(""));
 
-describe("how a status in battle ends", () => {
-  const afterTheEnemy = { on: "itself", when: "at the end of the round", onlyIf: ["it is not the turn of this Unit's empire"] } as const;
-  const withAHit = { on: "target", when: "after the hit", onlyIf: ["this Unit is the one acting"] } as const;
-  const withAStep = { on: "itself", when: "when the unit leaves a tile", onlyIf: ["this Unit is the one acting"] } as const;
-
-  it.each([
-    ["It ends with the Battle Round.", [], [by("Flash", "round")]],
-    ["It stays until the Battle ends or something takes it away.", [], [by("Flash", "battle")]],
-    ["It ends at the end of the enemy's next Battle Round.", [afterTheEnemy], [by("Flash", "battle")]],
-    ["It ends at the end of the enemy's next Battle Round.", [afterTheEnemy], []],
-    ["It ends with the Battle Round, or earlier with a hit that uses it.", [withAHit], [by("Flash", "round")]],
-    // The game's own lines say what ends it: nobody has to read a rule here.
-    ["It ends with the Battle Round.", [withAStep], [by("Flash", "round")]],
-    ["It stays until the Battle ends or something takes it away.", [withAStep], [by("Flash", "battle")]],
-    ["", [withAStep], []],
-    ["How long it stays: Not known.", [], []],
-  ])("says: %s", (sentence, rules, causes) => {
-    expect(ends({ ends: rules.map((rule) => ({ ...rule, onlyIf: [...rule.onlyIf] })) }, ...causes)).toBe(sentence);
+/** The encyclopedia is tested against the same cases, so that nobody reads two different things about a status. */
+describe("a status in battle", () => {
+  it.each(sameWords.ends)("says how it ends: $says", ({ says, ends, causes }) => {
+    const broughtBy = Object.entries(causes).map(([name, lasts]): Cause => ({ by: { kind: "ability", key: name, name }, lasts: lasts as Cause["lasts"] }));
+    expect(howItEnds({ status: { on: "unit", good: false, inBattle: true, ends: ends as StatusEnd[] | undefined }, broughtBy }).join(" ")).toBe(says);
   });
-});
 
-it("says whose Units stand beside a target, which is an enemy only for a bad status", () => {
-  expect(whomItReaches(["target", "alliesBesideTarget"], true)).toBe("the target and enemy Units beside the target");
-  expect(whomItReaches(["target", "alliesBesideTarget"], false)).toBe("the target and friendly Units beside the target");
-  expect(whomItReaches(["alliesBesideTarget"])).toBe("Units of its army beside the target");
-  expect(whomItReaches(["alliesBesideTarget", "enemiesBesideTarget"], true)).toBe("Units beside the target");
-  expect(whomItReaches(["target", "enemiesBesideIt"], true)).toBe("the target and enemy Units beside the attacker");
-  expect(whomItReaches(["enemiesBesideIt"], true)).toBe("enemy Units beside it");
+  it.each(sameWords.reaches)("says who gets it: $says", ({ says, reaches, good }) => {
+    expect(howItComes({ reaches: reaches as Reach[] }, !good)).toBe(says);
+  });
+
+  it("leaves to the game's text an end that its rules do not have", () => {
+    const lines = ["Loses 2 Movement Points", "When Battle Round ends:", "Removes Dazzled"].map((text) => ({ text: [{ text }] }));
+    const rule = (when: string): StatusEnd => ({ on: "itself", when, onlyIf: [] });
+    const [others, wrongEnd] = withoutAWrongEnd(lines, "Dazzled", { ends: [rule("at the start of the round")] });
+    expect(words(others)).toEqual(["Loses 2 Movement Points"]);
+    expect(wrongEnd).toBe("When Battle Round ends: Removes Dazzled");
+    expect(withoutAWrongEnd(lines, "Dazzled", { ends: [rule("at the end of the round")] })).toEqual([lines]);
+    expect(withoutAWrongEnd(lines, "Dazzled")).toEqual([lines]);
+  });
 });
 
 it("says that whoever hits a Unit gets what a bad status gives for the Damage", () => {
