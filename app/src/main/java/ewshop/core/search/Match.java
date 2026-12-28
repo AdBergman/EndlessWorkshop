@@ -10,7 +10,7 @@ record Match(Entry entry, Fit fit, Optional<Line> line) {
     /** Best first. */
     enum Fit {
         WHOLE_NAME, START_OF_NAME, WORDS_IN_NAME, INSIDE_NAME,
-        /** "Lantern unit": at least one word is only there. */
+        /** "Lantern unit" or "Lantern infantry": at least one word is only there. */
         KIND_OR_FACTION,
         SIDE_BY_SIDE_IN_A_LINE, WORDS_IN_A_LINE
     }

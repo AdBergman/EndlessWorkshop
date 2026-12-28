@@ -3,11 +3,13 @@ package ewshop.core.search;
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.EffectLine;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
+import ewshop.core.Unit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,10 +21,9 @@ import java.util.stream.Stream;
 /**
  * Something that can be found.
  *
- * @param name  as {@link Words}, like the next one
- * @param about its name, kind and faction, so that "lantern unit" finds the units of the Lantern Guild
+ * @param about its name, kind and faction, and the class of a unit, so that "lantern infantry" finds the infantry of the Lantern Guild
  */
-record Entry(Ref ref, Optional<Ref> faction, String name, String about, List<Line> lines) {
+record Entry(Ref ref, Optional<Ref> faction, Words name, Words about, List<Line> lines) {
     private static final Pattern END_OF_SENTENCE = Pattern.compile("(?<=[.!?])\\s+|\\n+");
     private static final Pattern SPACES = Pattern.compile("[\\s\\u00a0]+");
     private static final Pattern NUMBER = Pattern.compile("\\d+(\\.\\d+)?");
@@ -30,18 +31,19 @@ record Entry(Ref ref, Optional<Ref> faction, String name, String about, List<Lin
     private static final int THINGS_WITH_A_VALUE = 100;
 
     /** An effect or a sentence, as it is shown and as it is compared. */
-    record Line(String text, String words) {}
+    record Line(String text, Words words) {}
 
-    static List<Entry> of(List<Thing> things) {
+    static List<Entry> of(List<Thing> things, List<Unit> units) {
+        Map<String, String> classes = units.stream().collect(toMap(unit -> unit.ref().key(), unit -> unit.unitClass().name()));
         Map<String, Long> thingsWith = things.stream().flatMap(thing -> texts(thing).map(Entry::withoutNumbers).distinct())
                 .collect(groupingBy(Function.identity(), counting()));
-        return things.stream()
-                .map(thing -> of(thing, texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE))).toList();
+        return things.stream().map(thing -> of(thing, classes.getOrDefault(thing.ref().key(), ""),
+                texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE))).toList();
     }
 
-    private static Entry of(Thing thing, Stream<String> texts) {
+    private static Entry of(Thing thing, String unitClass, Stream<String> texts) {
         Ref ref = thing.ref();
-        String about = ref.name() + " " + ref.kind().name().replace('_', ' ') + " " + thing.faction().map(Ref::name).orElse("");
+        String about = String.join(" ", ref.name(), ref.kind().name().replace('_', ' '), thing.faction().map(Ref::name).orElse(""), unitClass);
         return new Entry(ref, thing.faction(), Words.of(ref.name()), Words.of(about), texts.map(text -> new Line(text, Words.of(text))).toList());
     }
 
@@ -49,11 +51,11 @@ record Entry(Ref ref, Optional<Ref> faction, String name, String about, List<Lin
         return NUMBER.matcher(text).replaceAll("");
     }
 
-    /** What it does stands before what is told about it. */
+    /** What it does stands before what is told about it. A heading alone, such as "When it burns:", says nothing. */
     private static Stream<String> texts(Thing thing) {
         Stream<String> sentences = thing.text().stream().flatMap(text -> END_OF_SENTENCE.splitAsStream(plain(text)));
         return Stream.concat(effects(thing.effects()).stream(), sentences).map(text -> SPACES.matcher(text).replaceAll(" ").strip())
-                .filter(text -> !text.isEmpty());
+                .filter(text -> !text.isEmpty() && !text.endsWith(":"));
     }
 
     /** A line under "When it burns:" says little without it, so the two are one text. */
@@ -65,9 +67,7 @@ record Entry(Ref ref, Optional<Ref> faction, String name, String about, List<Lin
             if (!line.under()) {
                 heading = text;
             }
-            if (!text.endsWith(":")) {
-                effects.add(line.under() ? heading + " " + text : text);
-            }
+            effects.add(line.under() ? heading + " " + text : text);
         }
         return effects;
     }

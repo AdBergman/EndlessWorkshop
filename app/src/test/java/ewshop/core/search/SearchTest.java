@@ -8,12 +8,17 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Things;
+import ewshop.core.Unit;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class SearchTest {
@@ -21,6 +26,7 @@ class SearchTest {
     private static final Ref REEDS = new Ref(Kind.MAJOR_FACTION, "Faction_Reed", "Reed Folk");
 
     private final List<Thing> things = new ArrayList<>();
+    private final List<Unit> units = new ArrayList<>();
 
     @Test
     void aNameComesBeforeATextAndTheStartOfANameBeforeItsMiddle() {
@@ -51,6 +57,70 @@ class SearchTest {
         assertThat(namesFor("moth")).containsExactly("Moth");
         assertThat(namesFor("mouht")).containsExactly("Mouth");
         assertThat(namesFor("om")).isEmpty();
+    }
+
+    @Test
+    void aFewLettersAreOnlyFoundWithinAWord() {
+        add(Kind.DISTRICT, "Ash Pit");
+        add(Kind.DISTRICT, "Sharpener");
+
+        assertThat(namesFor("arp")).containsExactly("Sharpener");
+        assertThat(namesFor("hp")).isEmpty();
+        assertThat(namesFor("h p")).isEmpty();
+        assertThat(namesFor("ashpit")).containsExactly("Ash Pit");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"how do i get copper", "how to get copper", "copper where", "what is copper", "how do i get coper", "more copper for herons",
+            "copper vs herons", "copper versus herons", "copper against herons"})
+    void smallWordsAreLeftOutWhenNothingHasThem(String typed) {
+        add(Kind.TRAIT, "Frugal", "+5 Copper from Herons");
+
+        assertThat(namesFor(typed)).containsExactly("Frugal");
+    }
+
+    @Test
+    void smallWordsCountWhereSomethingHasThem() {
+        add(Kind.QUEST, "How to Get More");
+        add(Kind.QUEST, "The Moth");
+        add(Kind.UNIT, "Moth");
+
+        assertThat(namesFor("how to get more")).containsExactly("How to Get More");
+        assertThat(namesFor("the moth")).containsExactly("The Moth");
+        assertThat(namesFor("teh moth")).containsExactly("The Moth");
+        assertThat(namesFor("what is the")).isEmpty();
+    }
+
+    @Test
+    void ofEquallyGoodHitsTheOneWithAPageComesFirst() {
+        add(Kind.TERM, "Moth");
+        add(Kind.HERO_SKILL, "Mothlight");
+        add(Kind.RESOURCE, "Moth");
+        add(Kind.ABILITY, "Moth Hunter");
+
+        assertThat(new Search(Things.of(things), units).find("moth")).extracting(hit -> hit.ref().kind())
+                .containsExactly(Kind.RESOURCE, Kind.TERM, Kind.ABILITY, Kind.HERO_SKILL);
+    }
+
+    /** Two lists in two languages, because only the browser knows addresses and only the server sees all hits. Here they are held together. */
+    @ParameterizedTest
+    @EnumSource(Kind.class)
+    void aKindHasAPageWhenTheFrontendHasAnAddressForIt(Kind kind) throws IOException {
+        String addresses = Files.readString(Path.of("..", "frontend", "src", "app", "addresses.ts"));
+        boolean hasAddress = addresses.contains("\n  " + kind + ": \"") || addresses.contains("kind === \"" + kind + "\"");
+
+        assertThat(!Search.WITHOUT_A_PAGE.contains(kind)).as("addresses.ts and Search.WITHOUT_A_PAGE disagree about " + kind).isEqualTo(hasAddress);
+    }
+
+    @Test
+    void aUnitIsFoundByItsClass() {
+        add(Kind.UNIT, "Spark", LANTERNS);
+        add(Kind.UNIT, "Heron", REEDS);
+        Ref spark = things.getFirst().ref();
+        units.add(Unit.builder().ref(spark).unitClass(new Ref(Kind.UNIT_CLASS, "Class_Torch", "Torchbearer")).build());
+
+        assertThat(namesFor("lantern torchbearers")).containsExactly("Spark");
+        assertThat(namesFor("reed torchbearers")).isEmpty();
     }
 
     @Test
@@ -86,7 +156,7 @@ class SearchTest {
         add(Kind.QUEST, "Moth", "The first step.");
         add(Kind.QUEST, "Moth", "The first step.");
 
-        assertThat(new Search(Things.of(things)).find("moth")).extracting(hit -> hit.ref().kind() + hit.faction().map(of -> " of " + of.name()).orElse(""))
+        assertThat(new Search(Things.of(things), units).find("moth")).extracting(hit -> hit.ref().kind() + hit.faction().map(of -> " of " + of.name()).orElse(""))
                 .containsExactlyInAnyOrder("unit of Reed Folk", "unit of Lantern Guild", "resource", "quest");
     }
 
@@ -105,6 +175,15 @@ class SearchTest {
 
         assertThat(found("burns flames")).containsExactly("Glow: When it burns: Adds 3 Flames");
         assertThat(found("copper")).containsExactly("Glow: +2 Copper");
+    }
+
+    @Test
+    void aHeadingAloneIsNoLine() {
+        List<EffectLine> effects = List.of(new EffectLine(text("When it burns: "), false));
+        things.add(new Thing(new Ref(Kind.STATUS, "Glow", "Glow"), true, Optional.empty(), Optional.of(text("While it lasts:\nIt is warm.")), effects));
+        things.add(new Thing(new Ref(Kind.STATUS, "Glimmer", "Glimmer"), true, Optional.empty(), Optional.empty(), effects));
+
+        assertThat(found("gl")).containsExactly("Glow: It is warm.", "Glimmer: ");
     }
 
     @Test
@@ -139,11 +218,11 @@ class SearchTest {
     }
 
     private List<String> namesFor(String typed) {
-        return new Search(Things.of(things)).find(typed).stream().map(hit -> hit.ref().name()).toList();
+        return new Search(Things.of(things), units).find(typed).stream().map(hit -> hit.ref().name()).toList();
     }
 
     private List<String> found(String typed) {
-        return new Search(Things.of(things)).find(typed).stream().map(hit -> hit.ref().name() + ": " + hit.line().orElse("")).toList();
+        return new Search(Things.of(things), units).find(typed).stream().map(hit -> hit.ref().name() + ": " + hit.line().orElse("")).toList();
     }
 
     private void add(Kind kind, String name, String... lines) {

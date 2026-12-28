@@ -12,7 +12,7 @@ class SearchController {
     private final Search search;
 
     SearchController(GameData game) {
-        this.search = new Search(game.things());
+        this.search = new Search(game.things(), game.units().units());
     }
 
     /** @param q the question as it was typed: answers can overtake each other, and the browser has to know which one this is */

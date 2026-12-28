@@ -3,36 +3,57 @@ package ewshop.core.search;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.atelier.GameFile;
+import ewshop.core.GameData;
 import ewshop.core.Thing;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** How well a player finds the names of the real game. On a developer's machine only: the file is private. It prints no names. */
 @EnabledIf("theRealFileIsHere")
 class RealSearchTest {
     private static final Path FILE = Path.of("../local-data/game-data.sqlite");
 
+    private static GameData game;
+    private static Search search;
+
     static boolean theRealFileIsHere() {
         return Files.exists(FILE);
     }
 
+    @BeforeAll
+    static void readTheGame() {
+        game = GameFile.read(FILE);
+        search = new Search(game.things(), game.units().units());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"how do i get titanium,titanium", "how to get influence,influence", "titanium where,titanium", "what is fortification,fortification",
+            "damage vs cavalry,cavalry", "damage against cavalry,cavalry"})
+    void aWholeSentenceFindsWhatItIsAbout(String typed, String subject) {
+        assertThat(search.find(typed)).isNotEmpty().first().extracting(hit -> (hit.ref().name() + " " + hit.line().orElse("")).toLowerCase(Locale.ROOT))
+                .asString().contains(subject);
+    }
+
     @Test
     void aNameIsAmongTheFirstFiveAlsoWithASlip() {
-        var things = GameFile.read(FILE).things();
-        var search = new Search(things);
+        var things = game.things();
         List<String> all = things.byKey().values().stream().filter(Thing::listed).map(thing -> thing.ref().name()).distinct().sorted().toList();
         List<String> names = IntStream.range(0, all.size()).filter(place -> place % 20 == 0).mapToObj(all::get).filter(name -> name.length() > 4).toList();
         var random = new Random(1);
 
-        double whole = percentFound(search, names, name -> name);
-        double fiveLetters = percentFound(search, names, name -> name.substring(0, 5));
-        double withASlip = percentFound(search, names, name -> new StringBuilder(name).deleteCharAt(random.nextInt(name.length())).toString());
+        double whole = percentFound(names, name -> name);
+        double fiveLetters = percentFound(names, name -> name.substring(0, 5));
+        double withASlip = percentFound(names, name -> new StringBuilder(name).deleteCharAt(random.nextInt(name.length())).toString());
         System.out.printf("search: %d names, in the first five: whole %.0f%%, five letters %.0f%%, one letter left out %.0f%%%n",
                 names.size(), whole, fiveLetters, withASlip);
 
@@ -41,7 +62,7 @@ class RealSearchTest {
         assertThat(withASlip).isGreaterThan(90);
     }
 
-    private static double percentFound(Search search, List<String> names, UnaryOperator<String> typing) {
+    private static double percentFound(List<String> names, UnaryOperator<String> typing) {
         long found = names.stream().filter(name -> search.find(typing.apply(name)).stream().limit(5).anyMatch(hit -> hit.ref().name().equals(name))).count();
         return 100.0 * found / names.size();
     }
