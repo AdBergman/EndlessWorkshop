@@ -232,6 +232,7 @@ export const factions: FactionsAnswer = {
           ]
         }
       ],
+      "units": [ ],
       "unitClasses": [ ]
     },
     {
@@ -338,6 +339,7 @@ export const factions: FactionsAnswer = {
         }
       ],
       "buildings": [ ],
+      "units": [ ],
       "unitClasses": [ ]
     }
   ],
@@ -382,6 +384,7 @@ export const factions: FactionsAnswer = {
     "protectorateSlots": [
       {
         "amount": 1,
+        "fromTheStart": true,
         "onlyFor": [
           {
             "kind": "majorFaction",
@@ -402,6 +405,7 @@ export const factions: FactionsAnswer = {
           "key": "Trait_Reed_Flattery",
           "name": "Sweet Talk"
         },
+        "fromTheStart": false,
         "onlyFor": [
           {
             "kind": "majorFaction",
@@ -417,6 +421,7 @@ export const factions: FactionsAnswer = {
           "key": "Tech_Mirror",
           "name": "Twin Mirror"
         },
+        "fromTheStart": false,
         "era": 3,
         "onlyFor": [
           {
@@ -433,16 +438,24 @@ export const factions: FactionsAnswer = {
           "key": "Deed_First",
           "name": "First Light"
         },
+        "fromTheStart": false,
+        "asks": [
+          {
+            "text": "Be the first to light 12 Beacons."
+          }
+        ],
         "onlyFor": [ ]
       }
     ],
     "rebuilding": {
+      "way": "rebuilding",
       "amount": "50 per Moon",
       "currency": {
         "kind": "term",
         "key": "GameIndustry",
         "name": "Labour"
       },
+      "eachTurn": false,
       "rises": {
         "base": 0,
         "by": [
@@ -452,7 +465,29 @@ export const factions: FactionsAnswer = {
             "perEra": true
           }
         ]
-      }
+      },
+      "changedBy": [
+        {
+          "times": 0,
+          "by": {
+            "kind": "trait",
+            "key": "Trait_Reed_Flattery",
+            "name": "Sweet Talk"
+          },
+          "quest": {
+            "kind": "quest",
+            "key": "Side_Reed_1",
+            "name": "A Lost Slipper"
+          },
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Reed",
+              "name": "Reed Folk"
+            }
+          ]
+        }
+      ]
     },
     "cannotBribe": [
       {
@@ -468,11 +503,103 @@ export const factions: FactionsAnswer = {
         "name": "Owl Court"
       }
     ],
-    "freeBribe": [
+    "freeBribe": {
+      "where": {
+        "kind": "term",
+        "key": "GameDust",
+        "name": "Copper"
+      },
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Reed",
+          "name": "Reed Folk"
+        }
+      ]
+    },
+    "bribeSkills": [
       {
-        "text": "Oil has run into this Village, so a word is enough."
+        "skill": {
+          "kind": "heroSkill",
+          "key": "Skill_Hum",
+          "name": "Idle Hum"
+        },
+        "effects": [
+          {
+            "text": [
+              {
+                "text": "+1 Range on everybody"
+              }
+            ]
+          }
+        ],
+        "heroes": [
+          {
+            "hero": {
+              "kind": "hero",
+              "key": "Hero_Ember",
+              "name": "Ember"
+            },
+            "faction": {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            }
+          },
+          {
+            "hero": {
+              "kind": "hero",
+              "key": "Hero_Pike",
+              "name": "Old Pike"
+            }
+          }
+        ]
       }
-    ]
+    ],
+    "otherMeals": [
+      {
+        "faction": {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        },
+        "by": {
+          "kind": "trait",
+          "key": "Trait_Lantern_Embers",
+          "name": "Embers"
+        }
+      },
+      {
+        "faction": {
+          "kind": "majorFaction",
+          "key": "Faction_Owl",
+          "name": "Owl Court"
+        },
+        "paidIn": {
+          "kind": "term",
+          "key": "GameDust",
+          "name": "Copper"
+        }
+      },
+      {
+        "faction": {
+          "kind": "majorFaction",
+          "key": "Faction_Reed",
+          "name": "Reed Folk"
+        },
+        "by": {
+          "kind": "trait",
+          "key": "Trait_Reed_Moss",
+          "name": "Moss Beds"
+        },
+        "into": {
+          "kind": "term",
+          "key": "GameDust",
+          "name": "Copper"
+        }
+      }
+    ],
+    "countsItsOwn": "Quiet Villages"
   },
   "sameForAll": {
     "joining": {
@@ -546,6 +673,11 @@ export const factions: FactionsAnswer = {
                 "kind": "trait",
                 "key": "Trait_Reed_Flattery",
                 "name": "Sweet Talk"
+              },
+              "quest": {
+                "kind": "quest",
+                "key": "Side_Reed_1",
+                "name": "A Lost Slipper"
               },
               "onlyFor": [
                 {

@@ -3,6 +3,7 @@ import { EffectLines } from "@/game/GameText";
 import { GrowingPrice } from "@/game/GrowingPrice";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
+import { UnitsOnce } from "@/game/UnitsOnce";
 import { Names } from "./Names";
 import { othersInWords } from "./words";
 import styles from "./Buildings.module.css";
@@ -25,7 +26,7 @@ export function Opened({ things, names = [], buildings, others, isSentence }: Op
   const opens = isSentence && "Opens ";
   return (
     <>
-      {rows.map(({ ref, costs, effects, forOthers }) => (
+      {rows.map(({ ref, costs, effects, givesUnits, forOthers }) => (
         <div key={ref.key} className={styles.building}>
           {opens}
           <ThingLink thing={ref} />{" "}
@@ -34,6 +35,11 @@ export function Opened({ things, names = [], buildings, others, isSentence }: Op
           </span>
           {forOthers && <small>{othersInWords(forOthers, others)}</small>}
           {effects.length > 0 && <EffectLines effects={effects} />}
+          {givesUnits.map((units) => (
+            <p key={units.unit.key}>
+              Gives <UnitsOnce {...units} />
+            </p>
+          ))}
         </div>
       ))}
       {rest.length + names.length > 0 && (

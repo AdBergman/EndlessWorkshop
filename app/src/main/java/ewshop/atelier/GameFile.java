@@ -71,7 +71,7 @@ public final class GameFile {
         var factionReader = new FactionReader(export, catalogue, texts, factions, sources, answers, effects, costs);
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
-                factionReader.winningOver(), new TreatyReader(export, catalogue).read(things), factions.noUseFor(),
+                factionReader.winningOver(heroes), new TreatyReader(export, catalogue).read(things), factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
     }
 

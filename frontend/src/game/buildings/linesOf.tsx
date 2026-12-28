@@ -3,10 +3,10 @@ import type { Building, District } from "@/game/cityTypes";
 import { GameText } from "@/game/GameText";
 import { helpOf, yieldsIn } from "@/game/helpsWith";
 import type { EffectLine, YieldKind } from "@/game/types";
+import { UnitsOnce } from "@/game/UnitsOnce";
 import { isOfUse, isOfUseToo, type Player } from "./forPlayer";
 import { FromNeighbour } from "./FromNeighbour";
 import { Helping } from "./Helping";
-import { UnitsOnce } from "./UnitsOnce";
 
 export interface RowLine {
   content: ReactNode;

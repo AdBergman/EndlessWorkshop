@@ -6,6 +6,7 @@ import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { Opened } from "./Buildings";
+import tables from "./table.module.css";
 import { fromScience, oneOfInWords, othersInWords, usualOf } from "./words";
 import { Ways } from "./Ways";
 import styles from "./Research.module.css";
@@ -26,7 +27,7 @@ export function Research({ place, faction, others }: ResearchProps) {
   return (
     <>
       <p className={styles.lead}>What only the {ref.name} have. Where other factions know a technology by the same name, it says so.</p>
-      <table className={styles.table} aria-labelledby={place}>
+      <table className={`${tables.table} ${styles.table}`} aria-labelledby={place}>
         <thead>
           <tr>
             <th scope="col">
@@ -82,7 +83,7 @@ export function Research({ place, faction, others }: ResearchProps) {
                   <small>{building.sources.length > 0 ? <Ways sources={building.sources} traits={traits} /> : "From the start"}</small>
                   {building.forOthers && <small>{othersInWords(building.forOthers, others)}</small>}
                 </th>
-                <td className={styles.gives}>{building.effects.length > 0 ? <EffectLines effects={building.effects} /> : <NotKnown />}</td>
+                <td data-label="Gives">{building.effects.length > 0 ? <EffectLines effects={building.effects} /> : <NotKnown />}</td>
                 <td />
               </tr>
             ))}
@@ -134,7 +135,7 @@ function Technology({ technology, technologies, usualPrice, traits, others, buil
         {excludes.length > 0 && <small>Exclusive with {names(excludes)}</small>}
         {forOthers && <small>{othersInWords(forOthers, others)}</small>}
       </th>
-      <td className={styles.gives}>
+      <td data-label="Gives">
         {effects.length > 0 && <EffectLines effects={effects} />}
         {gives.map((gift, index) => (
           <p key={index}>
@@ -143,7 +144,7 @@ function Technology({ technology, technologies, usualPrice, traits, others, buil
         ))}
         {effects.length + gives.length + opens.length + opensToo.length === 0 && <NotKnown />}
       </td>
-      <td className={styles.opens}>{opens.length + opensToo.length > 0 && <Opened things={opens} names={opensToo} buildings={buildings} others={others} />}</td>
+      <td data-label="Opens">{opens.length + opensToo.length > 0 && <Opened things={opens} names={opensToo} buildings={buildings} others={others} />}</td>
     </>
   );
 }

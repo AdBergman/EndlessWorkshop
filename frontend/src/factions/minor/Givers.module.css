@@ -1,0 +1,9 @@
+.changes,
+.slots {
+  list-style: none;
+}
+
+.slots {
+  columns: 2 300px;
+  column-gap: 24px;
+}

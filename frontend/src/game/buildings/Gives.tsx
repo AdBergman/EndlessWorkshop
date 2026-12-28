@@ -1,9 +1,9 @@
 import type { Building } from "@/game/cityTypes";
 import { EffectLines } from "@/game/GameText";
 import { yieldsIn } from "@/game/helpsWith";
+import { UnitsOnce } from "@/game/UnitsOnce";
 import { isOfUse, type Player } from "./forPlayer";
 import styles from "./lines.module.css";
-import { UnitsOnce } from "./UnitsOnce";
 
 interface GivesProps {
   building: Pick<Building, "effects" | "givesUnits">;

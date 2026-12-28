@@ -44,6 +44,7 @@ class FactionsControllerTest {
         assertThat(all("", "$.minor[*].summary[*].text")).containsExactly("Nobody has heard them twice.", "Everybody has heard them.");
         assertThat(all("", "$.minor[*].populations[*].ref.name")).containsExactly("Night Owls", "Toads");
         assertThat(all("", "$.minor[*].buildings[*].ref.name")).containsExactly("Long Perch");
+        assertThat(all("", "$.minor[*].units[*].name")).isEmpty();
     }
 
     /** The first of several lines only says what kind of word it is. */
@@ -77,7 +78,47 @@ class FactionsControllerTest {
     void whoCannotBribeOrParleyStandsThere() throws IOException {
         assertThat(all("", "$.winningOver.cannotBribe[*].name")).containsExactly("Owl Court");
         assertThat(all("", "$.winningOver.cannotParley[*].name")).containsExactly("Owl Court");
-        assertThat(all("", "$.winningOver.freeBribe[*].text")).containsExactly("Oil has run into this Village, so a word is enough.");
+        assertThat(JsonPath.<String>read(json(""), "$.winningOver.freeBribe.where.name")).isEqualTo("Copper");
+        assertThat(all("", "$.winningOver.freeBribe.onlyFor[*].name")).containsExactly("Reed Folk");
+    }
+
+    /** The Idle Hum is in a tree that both heroes have. */
+    @Test
+    void aSkillThatMakesABribeCheaperNamesWhoCanLearnIt() throws IOException {
+        assertThat(all("", "$.winningOver.bribeSkills[*].skill.name")).containsExactly("Idle Hum");
+        assertThat(all("", "$.winningOver.bribeSkills[*].heroes[*].hero.name")).containsExactly("Ember", "Old Pike");
+        assertThat(all("", "$.winningOver.bribeSkills[*].heroes[*].faction.name")).containsExactly("Lantern Guild");
+    }
+
+    /** They eat nothing with the first, cost Copper with the second and turn into it with the third. */
+    @Test
+    void whereThePeopleOfOthersDoNotEatStandsOnce() throws IOException {
+        String meals = "$.winningOver.otherMeals";
+
+        assertThat(all("", meals + "[*].faction.name")).containsExactly("Lantern Guild", "Owl Court", "Reed Folk");
+        assertThat(all("", meals + "[*].by.name")).containsExactly("Embers", "Moss Beds");
+        assertThat(JsonPath.<Map<String, Object>>read(json(""), meals + "[0]")).doesNotContainKeys("paidIn", "into");
+        assertThat(JsonPath.<Map<String, Object>>read(json(""), meals + "[1]")).containsKey("paidIn").doesNotContainKeys("by", "into");
+        assertThat(JsonPath.<Map<String, Object>>read(json(""), meals + "[2]")).containsKey("into").doesNotContainKey("paidIn");
+    }
+
+    /** Both forms of its trait bring Mother Midge. How to get the Elder of the Bog Drummers, the file does not say. */
+    @Test
+    void anElderComesWithTheTraitsOfAProtectorate() throws IOException {
+        assertThat(JsonPath.<Boolean>read(json(MARSH), "$.elder.comesWithIt")).isTrue();
+        assertThat(JsonPath.<Boolean>read(json("/Minor_Bog"), "$.elder.comesWithIt")).isFalse();
+    }
+
+    @Test
+    void theVillagesThatAProtectorateCountsHaveTheWordOfTheGame() throws IOException {
+        assertThat(JsonPath.<String>read(json(""), "$.winningOver.countsItsOwn")).isEqualTo("Quiet Villages");
+    }
+
+    /** The Heron is the only unit of the Reed Folk, and the Owl Court has none. */
+    @Test
+    void onlyAVersionSaysWhatIsDifferentInItsUnits() throws IOException {
+        assertThat(all(OWL, "$.versions[*].units.onlyThere[*].name")).containsExactly("Heron");
+        assertThat(all(REED, "$.versions[*].units")).isEmpty();
     }
 
     @ParameterizedTest
@@ -519,9 +560,13 @@ class FactionsControllerTest {
         assertThat(all("", slots + "[*].by.name")).containsExactly("Sweet Talk", "Twin Mirror", "First Light");
         assertThat(this.<Integer>all("", slots + "[*].amount")).containsExactly(1, 2, 1, 1);
         assertThat(this.<Integer>all("", slots + "[*].era")).containsExactly(3);
+        assertThat(this.<Boolean>all("", slots + "[*].fromTheStart")).containsExactly(true, false, false, false);
+        assertThat(all("", slots + "[3].asks[*].text")).containsExactly("Be the first to light 12 Beacons.");
         assertThat(all("", slots + "[3].onlyFor[*].name")).isEmpty();
         assertThat(JsonPath.<Map<String, Object>>read(json(""), "$.winningOver.rebuilding")).containsEntry("amount", "50 per Moon");
         assertThat(this.<Integer>all("", "$.winningOver.rebuilding.rises.by[*].amount")).containsExactly(50);
+        assertThat(all("", "$.winningOver.rebuilding.changedBy[*].by.name")).containsExactly("Sweet Talk");
+        assertThat(this.<Integer>all("", "$.winningOver.rebuilding.changedBy[*].times")).containsExactly(0);
     }
 
     @Test
