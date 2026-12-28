@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -103,6 +103,8 @@ const rowOf = (name: string) => {
 };
 const inspector = () => within(screen.getByRole("complementary", { name: "Unit inspector" }));
 const compared = () => within(screen.getByRole("dialog", { name: "Compare units" }));
+/** One of the numbers above the comparison. */
+const numberOf = (group: string, number: number) => within(compared().getByRole("group", { name: group })).getByRole("button", { name: `${number}` });
 const shownUnits = () =>
   table()
     .getAllByRole("row")
@@ -664,16 +666,52 @@ describe("the units page", () => {
     const prices = (title: string) =>
       within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
     // Without an Era in the address it is the first in which both can be had.
-    expect(compared().getByRole("button", { name: "3" })).toHaveAttribute("aria-pressed", "true");
+    expect(numberOf("Prices in Era", 3)).toHaveAttribute("aria-pressed", "true");
     expect(prices("Price")).toEqual(["150 Labour to recruit", "350 Copper · 5 Lamp Oil to specialize"]);
     expect(prices("Whole path")).toEqual(["150 Labour", "170 Labour · 350 Copper · 5 Lamp Oil"]);
 
-    await click(compared().getByRole("button", { name: "1" }));
+    await click(numberOf("Prices in Era", 1));
     expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=1");
     expect(prices("Whole path")).toEqual(["150 Labour from Era 3", "170 Labour · 350 Copper · 5 Lamp Oil from Era 3"]);
 
     await click(compared().getByRole("button", { name: "Close" }));
     expect(router.state.location.search).toBe("");
+  });
+
+  it("compares all units at one level of veterancy, with the values that each has in its own panel", async () => {
+    await openAt("/units?open=Unit_Beacon");
+    const fold = within(inspector().getByRole("table", { name: "By veterancy level" })).getAllByRole("row").slice(1);
+    const inPanel = fold.map((row) => [...row.children].map(wordsOf).slice(0, 4));
+    cleanup();
+
+    const router = await openAt("/units?compare=Unit_Spark,Unit_Beacon,Unit_Lighthouse&at=1");
+    const values = (title: string) => within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
+    expect(numberOf("Veterancy level", 0)).toHaveAttribute("aria-pressed", "true");
+    expect(values("Health")).toEqual(["31", "62+31", "Not known"]);
+    expect(compared().queryByText(/does not say how/)).not.toBeInTheDocument();
+
+    for (const [level, ...values] of inPanel) {
+      await click(numberOf("Veterancy level", Number(level)));
+      const ofBeacon = ["Health", "Damage", "Defense"].map((title) => compared().getByRole("row", { name: new RegExp(`^${title}`) }).children[2]);
+      expect(ofBeacon.map((cell) => cell.firstChild?.textContent)).toEqual(values);
+    }
+    expect(new URLSearchParams(router.state.location.search).get("veterancy")).toBe("2");
+    expect(values("Health")).toEqual(["38.75", "77.5+38.75", "Not known"]);
+    expect(compared().getByText(/does not say how the game combines and rounds them/)).toBeInTheDocument();
+
+    await click(numberOf("Veterancy level", 0));
+    expect(router.state.location.search).toBe("?compare=Unit_Spark%2CUnit_Beacon%2CUnit_Lighthouse&at=1");
+  });
+
+  it("has no switch for the level when nothing is known of it, and none that an address has made up", async () => {
+    await openAt("/units?compare=Unit_Spark,Unit_Beacon&veterancy=7");
+    expect(numberOf("Veterancy level", 0)).toHaveAttribute("aria-pressed", "true");
+    cleanup();
+    forgetAll();
+    answers.mockImplementation(() => Response.json({ ...answer, veterancy: null }));
+    await openAt("/units?compare=Unit_Spark,Unit_Beacon&veterancy=2");
+    expect(compared().queryByRole("group", { name: "Veterancy level" })).not.toBeInTheDocument();
+    expect(compared().getByRole("row", { name: /^Health/ })).toHaveTextContent("Health3162+31");
   });
 
   it.each([

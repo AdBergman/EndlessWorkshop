@@ -24,6 +24,9 @@ export const noFilters: AddressChanges = Object.fromEntries(
   ["q", "faction", "era", "class", "tier", "with", ...limits.map((limit) => limit.id)].map((name) => [name, null]),
 );
 
+/** Everything that the address says about a comparison, empty. */
+export const noComparison: AddressChanges = { compare: null, at: null, veterancy: null };
+
 /** What passes the filters. Class, step and numbers are strict; a search also looks outside the faction and the Era. */
 export function findUnits(
   units: PathUnit[],
