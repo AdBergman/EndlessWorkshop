@@ -8,56 +8,48 @@ type Page = { default: ComponentType };
  * same time, so that the one does not wait for the other.
  */
 export const pages = {
-  factions: () => {
-    void load("/factions");
-    return import("@/factions/FactionsPage");
-  },
-  units: () => {
-    void load("/units");
-    return import("@/units/UnitsPage");
-  },
-  tech: () => {
-    void load("/technologies");
-    return import("@/technologies/TechnologiesPage");
-  },
-  cities: () => {
-    void load("/cities");
-    void load("/info");
-    return import("@/cities/CitiesPage");
-  },
-  heroes: () => {
-    void load("/heroes");
-    return import("@/heroes/HeroesPage");
-  },
-  codex: () => old(import("@/pages/CodexPage")),
-  contents: () => {
-    void load("/codex");
-    return import("@/codex/contents/ContentsPage");
-  },
-  entry: () => import("@/codex/entry/EntryPage"),
-  words: () => {
-    void load("/words");
-    return import("@/codex/words/WordsPage");
-  },
-  effects: () => {
-    void load("/effects");
-    return import("@/codex/effects/EffectsPage");
-  },
-  winning: () => {
-    void load("/winning");
-    return import("@/codex/WinningPage");
-  },
-  quests: () => import("@/quests/QuestsPage"),
-  summary: () => {
-    void load("/info");
-    return import("@/report/ReportPage");
-  },
+  factions: page(() => import("@/factions/FactionsPage"), "/factions"),
+  units: page(() => import("@/units/UnitsPage"), "/units"),
+  tech: page(() => import("@/technologies/TechnologiesPage"), "/technologies"),
+  cities: page(() => import("@/cities/CitiesPage"), "/cities", "/info"),
+  heroes: page(() => import("@/heroes/HeroesPage"), "/heroes"),
+  codex: page(() => old(import("@/pages/CodexPage"))),
+  contents: page(() => import("@/codex/contents/ContentsPage"), "/codex"),
+  entry: page(() => import("@/codex/entry/EntryPage")),
+  words: page(() => import("@/codex/words/WordsPage"), "/words"),
+  effects: page(() => import("@/codex/effects/EffectsPage"), "/effects"),
+  winning: page(() => import("@/codex/WinningPage"), "/winning"),
+  quests: page(() => import("@/quests/QuestsPage"), "/quests"),
+  summary: page(() => import("@/report/ReportPage"), "/info"),
   /** The game report as it was, to be looked at beside the new one: "/summary?old=1". */
-  oldSummary: () => old(import("@/components/GameSummary/GameSummaryPage")),
-  mods: () => old(import("@/pages/ModsPage")),
-  info: () => old(import("@/components/InfoPage/InfoPage")),
-  adminImport: () => old(import("@/components/AdminImport/AdminImportPage")),
+  oldSummary: page(() => old(import("@/components/GameSummary/GameSummaryPage"))),
+  mods: page(() => old(import("@/pages/ModsPage"))),
+  info: page(() => old(import("@/components/InfoPage/InfoPage"))),
+  adminImport: page(() => old(import("@/components/AdminImport/AdminImportPage"))),
 };
+
+/**
+ * For lazy() of React. It shows "Loading" for 0.3 seconds at least, so that the word does not flash, and it does that also
+ * for a promise that is already kept. So once a page is there with its data, whoever asks hears of it at once.
+ */
+function page(code: () => Promise<Page>, ...answers: string[]): () => Promise<Page> {
+  let there: Page | undefined;
+  return () => {
+    if (there) return keptAlready(there);
+    const data = answers.map((path) => load(path));
+    const coming = code();
+    // Without its data the page would only show "Loading" itself, and maybe for a moment.
+    Promise.all([coming, ...data]).then(
+      ([page]) => (there = page),
+      () => undefined,
+    );
+    return coming;
+  };
+}
+
+/** A promise that does not wait for the end of what is going on, as every other one does. */
+const keptAlready = (page: Page): Promise<Page> =>
+  Object.assign(Promise.resolve(page), { then: (onKept?: (page: Page) => unknown) => onKept?.(page) }) as Promise<Page>;
 
 /** Puts a page that is not rebuilt yet into the surroundings it still needs. */
 async function old(code: Promise<Page>): Promise<Page> {
