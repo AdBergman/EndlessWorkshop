@@ -40,6 +40,7 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
     private final GameData game;
     private final AllFacts facts;
     private final Namesakes namesakes;
+    private final SearchResults results;
     private final EntryPage entries;
     private final ListPages lists;
     private final MissingPages missing;
@@ -50,6 +51,10 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
         this.game = game;
         this.facts = facts;
         this.namesakes = new Namesakes(codex::find, addresses, facts);
+        this.results = new SearchResults(facts, namesakes, () -> game.things().byKey().values().stream().map(Thing::ref)
+                .filter(thing -> addresses.find(thing.key()).filter(thing::equals).isPresent() && addresses.of(thing).startsWith(ENCYCLOPEDIA))
+                .flatMap(thing -> codex.find(thing.key()).stream())
+                .filter(entry -> isWorthFinding(entry) && hasItsOwnAddress(entry)));
         this.entries = new EntryPage(addresses, facts, new GameWords(addresses, game.codex().drafts()), lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
         this.lists = lists;
         this.missing = missing;
@@ -112,7 +117,7 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
     PageHead pageOf(Ref thing) {
         Entry entry = codex.find(thing.key()).orElseThrow();
         Html content = Html.all(entries.of(entry), Html.styled("p", "version", Html.text(SearchResult.version(game))));
-        SearchResult result = namesakes.resultOf(entry);
+        SearchResult result = results.of(entry);
         return new PageHead(result.title(), Optional.of(result.description()), Optional.of(addresses.of(namesakes.mainOf(entry))), isWorthFinding(entry),
                 content.code());
     }

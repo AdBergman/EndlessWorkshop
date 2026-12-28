@@ -29,6 +29,17 @@ class EffectReaderTest {
                 "> Ignores hats (really Hats help)");
     }
 
+    /** Every empire has such a trait, and no window of the game shows it. */
+    @Test
+    void aTraitThatNoFactionNamesHasTheLinesOfItsEffects() {
+        String moss = "DELETE FROM edges WHERE from_category = 'FactionDefinition' AND to_path = 'FactionTrait/Trait_Reed_Moss.json'";
+        assertThat(linesOf("Trait_Reed_Moss")).as("its faction says what is hidden").isEmpty();
+
+        TestGameFile.change(file, moss);
+
+        assertThat(linesOf("Trait_Reed_Moss")).containsExactly("+3 Moss on Beds");
+    }
+
     @Test
     void whatAnAbilityNeverDoesInABattleStandsApart() {
         GameData game = GameFile.read(file);

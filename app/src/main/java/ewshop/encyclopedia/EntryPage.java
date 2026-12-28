@@ -88,7 +88,7 @@ class EntryPage {
         return !lines.isEmpty() && EffectLine.words(text).equals(String.join(" ", lines.stream().map(EffectLine::words).toList()));
     }
 
-    private static String userOf(Entry entry) {
+    static String userOf(Entry entry) {
         return whoHas(entry).anyMatch(who -> who.kind() == Kind.UNIT) ? "Unit" : "Hero";
     }
 

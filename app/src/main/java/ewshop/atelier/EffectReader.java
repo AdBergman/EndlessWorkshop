@@ -174,6 +174,7 @@ final class EffectReader {
     private final Map<String, String> tooltips;
     private final Map<String, List<Applied>> applied;
     private final Map<String, List<Applied>> appliedByTraits;
+    private final Map<String, List<Applied>> behindTraits;
     private final Map<String, List<Given>> given;
     private final CoralIncome coral;
 
@@ -195,7 +196,8 @@ final class EffectReader {
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
         coral = new CoralIncome(export, texts);
         applied.forEach(this::correctByItsEffects);
-        export.sql(BEHIND_A_TRAIT).query(Applied.class).stream().collect(groupingBy(Applied::path)).forEach(this::correctByItsEffects);
+        behindTraits = export.sql(BEHIND_A_TRAIT).query(Applied.class).stream().collect(groupingBy(Applied::path));
+        behindTraits.forEach(this::correctByItsEffects);
     }
 
     /** The amounts stand on the ability. A hero skill has the tooltip of the ability it gives. */
@@ -271,6 +273,10 @@ final class EffectReader {
             return List.of();
         }
         List<EffectLine> found = firstLines(path, kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of());
+        if (found.isEmpty() && kind == Kind.TRAIT && !appliedByTraits.containsKey(path)) {
+            // No faction names "Communal Habitations", for every empire gets that trait. It says in plain words what the District does.
+            return EffectLine.withoutRepeats(behindTraits.getOrDefault(path, List.of()).stream().flatMap(effect -> shownBy(effect.target).stream()).toList());
+        }
         if (kind != Kind.TREATY) {
             return found;
         }

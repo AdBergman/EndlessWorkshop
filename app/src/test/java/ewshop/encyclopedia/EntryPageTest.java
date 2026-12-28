@@ -215,11 +215,50 @@ class EntryPageTest {
         assertThat(result(status).title()).isEqualTo("Holding on to the end of a rope in the wind | Endless Legend 2");
     }
 
+    private static EffectLine line(String words) {
+        return new EffectLine(text(words), false, Optional.empty());
+    }
+
+    private static Entry.Same sameName(Kind kind, String says) {
+        return Entry.Same.builder().ref(new Ref(kind, "Other_Rope", "Rope")).faction(Optional.empty()).on(Optional.empty()).says(Optional.of(List.of(line(says))))
+                .whoHas(Optional.empty()).broughtBy(Optional.empty()).origin(Optional.empty()).build();
+    }
+
+    private String description(Kind kind, String text, List<String> lines, Entry.Same... others) {
+        Status status = entry("Status_Dazzled").status().orElseThrow();
+        return SearchResult.of(rope().ref(new Ref(kind, "Rope", "Rope")).status(Optional.of(status).filter(_ -> kind == Kind.STATUS))
+                .text(Optional.ofNullable(text).map(EntryPageTest::text)).effects(Optional.of(lines.stream().map(EntryPageTest::line).toList()))
+                .sameName(Optional.of(List.of(others))).build(), Facts.NONE).description();
+    }
+
+    @Test
+    void aFormulaStandsOnThePageAndNotInASearch() {
+        String formula = "+(level of the Rope × Knots for each level) Hold";
+        Entry.Same word = sameName(Kind.TERM, "A Rope is a long thing. Some are longer.");
+
+        assertThat(description(Kind.STATUS, "This Lamp is on a Rope.", List.of("Hold ×(1 + Knots ÷ 2)"))).isEqualTo("Negative Status: This Lamp is on a Rope.");
+        assertThat(description(Kind.STATUS, "This Lamp is on a Rope.", List.of("-(5 - what helps) Hold"), word)).isEqualTo("Negative Status: A Rope is a long thing.");
+        assertThat(description(Kind.DISTRICT, null, List.of(formula, "+3 Light"), sameName(Kind.TRAIT, "+1 Hold per Rope Level on Long Ropes")))
+                .isEqualTo("+1 Hold per Rope Level. +3 Light.");
+        assertThat(description(Kind.DISTRICT, null, List.of(), word)).isEqualTo("A Rope is a long thing.");
+        assertThat(description(Kind.TRAIT, "They tie.", List.of(formula))).isEqualTo("They tie.");
+        assertThat(description(Kind.TRAIT, "They tie.", List.of("Hold ×0.5", "+3 Light (each)"), word)).isEqualTo("Hold ×0.5. +3 Light (each).");
+    }
+
+    @Test
+    void theTextOfAStatusStandsBeforeItsNumbersButNeverInsteadOfThem() {
+        assertThat(description(Kind.STATUS, "This Lamp is on a Rope.", List.of("+3 Light"))).isEqualTo("Negative Status: This Lamp is on a Rope. +3 Light.");
+        assertThat(description(Kind.STATUS, "This Lamp is on a Rope. ".repeat(8), List.of("+3 Light"))).isEqualTo("Negative Status: +3 Light.");
+    }
+
     @Test
     void aPageIsThinWithAtMostOneLineAndNobodyElseOnIt() {
         assertThat(isThin(entry("Rule_Fog"))).isTrue();
         assertThat(isThin(rope().text(Optional.of(text("Holds."))).build())).isTrue();
         assertThat(isThin(rope().text(Optional.of(text("Holds. Until it does not."))).build())).isFalse();
+        assertThat(isThin(rope().text(Optional.of(text("Allows you to climb up."))).build())).isFalse();
+        assertThat(isThin(rope().text(Optional.of(text("Adds 5 Climbing on Moths"))).build())).isTrue();
+        assertThat(isThin(rope().text(Optional.of(text("−10 Fog on every Lamp"))).build())).isTrue();
         assertThat(isThin(entry("Status_Dazzled"))).isFalse();
         assertThat(isThin(entry("GameDust"))).isFalse();
     }

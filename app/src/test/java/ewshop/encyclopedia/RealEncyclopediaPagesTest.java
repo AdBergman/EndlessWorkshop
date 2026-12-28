@@ -105,11 +105,12 @@ class RealEncyclopediaPagesTest {
     }
 
     @Test
-    void noTwoPagesOfTheSitemapLookTheSameInASearch() {
+    void noTwoPagesOfTheSitemapHaveTheSameDescription() {
         Set<String> listed = sitemap.addresses().collect(toSet());
 
         assertThat(thingsWithAPage().filter(thing -> listed.contains(addresses.of(thing)))).extracting(encyclopedia::pageOf)
-                .extracting(page -> page.title() + " | " + page.description().orElseThrow()).hasSizeGreaterThan(2000).doesNotHaveDuplicates();
+                .extracting(page -> page.description().orElseThrow()).hasSizeGreaterThan(2000).doesNotHaveDuplicates()
+                .allSatisfy(description -> assertThat(description).as("no formula").doesNotContainPattern("[+−×-]\\("));
     }
 
     @Test
