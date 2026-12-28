@@ -49,7 +49,7 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, opened, is
     title: "Who had it",
     place: "text",
     // One without a name to press has no details that would say the rest.
-    cell: (row) => (row.technology ? youAndFirst(row, empires, you) : row.entries.map(({ empire, turn }) => `${nameOf(empires, empire)} ${turn}`)).map((words) => <div key={words}>{words}</div>),
+    cell: (row) => (row.technology ? youAndFirst(row, empires, you) : row.entries.map(({ empire, turn }) => `${nameOf(empires, empire)}: turn ${turn}`)).map((words) => <div key={words}>{words}</div>),
   };
   const sorting = sortingFrom(sort) ?? { column: "first", down: false };
   const inOrderOf = (some: TechnologyRow[]) => sorted(some, columns, sorting);
@@ -85,12 +85,12 @@ function nameOf(empires: [number, EmpireName][], empire: number): string {
 
 const turnsOf = ({ entries }: TechnologyRow, empire: number) => entries.filter((entry) => entry.empire === empire).map(({ turn }) => turn);
 
-/** "You 8" and "First: Aspects, 5", or "You 1, among the first". */
+/** "You: turn 8" and "First: Aspects, turn 5", or "You: turn 1, among the first". */
 function youAndFirst(row: TechnologyRow, empires: [number, EmpireName][], you: number): string[] {
   const mine = turnsOf(row, you)[0];
   const [first, ...others] = new Set(row.entries.filter(({ turn }) => turn === row.first).map(({ empire }) => empire));
-  if (mine === row.first) return [`You ${mine}, ${others.length > 0 ? "among the first" : "first"}`];
-  return [`You ${mine ?? "never"}`, `First: ${nameOf(empires, first)}${others.length > 0 ? ` and ${others.length} more` : ""}, ${row.first}`];
+  if (mine === row.first) return [`You: turn ${mine}, ${others.length > 0 ? "among the first" : "first"}`];
+  return [`You: ${mine ? `turn ${mine}` : "never"}`, `First: ${nameOf(empires, first)}${others.length > 0 ? ` and ${others.length} more` : ""}, turn ${row.first}`];
 }
 
 function Turns({ turns, asked }: { turns: number[]; asked: number[] }) {

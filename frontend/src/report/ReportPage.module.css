@@ -127,6 +127,11 @@
   color: var(--muted);
 }
 
+/* Here the reader is: the lines have the same turn in the same colour. */
+.onTurn {
+  color: var(--orange);
+}
+
 /* ---- the lines over the turns ---- */
 
 .turns {
@@ -154,6 +159,13 @@
 
 .byTurn {
   grid-column: 1 / -1;
+}
+
+/* As every table, not as those in an explanation. */
+.byTurn tbody :is(th, td) {
+  padding: 0 8px;
+  border-bottom: 0;
+  vertical-align: middle;
 }
 
 .byTurn > button {
@@ -195,6 +207,11 @@
   background: none;
   color: var(--orange);
   font-weight: 700;
+}
+
+/* The facts about it follow. */
+.when:last-child {
+  padding-bottom: 16px;
 }
 
 .when {
@@ -239,5 +256,14 @@
 
   .empireRow small {
     margin-left: 0;
+  }
+
+  /* On one line with the choice in it. */
+  .heading h2 {
+    font-size: var(--name-size);
+  }
+
+  .heading select {
+    min-height: 44px;
   }
 }

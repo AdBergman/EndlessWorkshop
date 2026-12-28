@@ -15,6 +15,7 @@ import { Opened } from "@/parts/Opened";
 import { TakeAlong } from "@/parts/TakeAlong";
 import { SearchBox } from "@/parts/Toolbar";
 import { useLater } from "@/parts/useLater";
+import { phone, useMedia } from "@/parts/useMedia";
 import { useOpenedAt } from "@/parts/useOpened";
 import { ofGame } from "@/technologies/sharedPlan";
 import { inWords, type EmpireName } from "./empires";
@@ -45,6 +46,7 @@ function Researched({ report, names, you, factions, frame, know }: TabProps & { 
   const { params, adjust } = step;
   const navigate = useNavigate();
   const [isPlanning, setPlanning] = useState(false);
+  const onPhone = useMedia(phone);
   const opened = useOpenedAt(step, know?.technologies);
   const { shown } = opened;
   const later = useLater(loadDetails, know !== undefined);
@@ -88,7 +90,10 @@ function Researched({ report, names, you, factions, frame, know }: TabProps & { 
           factions={factions}
           onOpen={({ key }) => opened.open(key)}
         >
-          <InThisGame row={rows.find((row) => row.technology && isSame(row, shown.ref.key, shown.ref.name))} names={names} order={order} />
+          {/* The row of all empires has their turns, but not on a phone. */}
+          {(one || onPhone) && (
+            <InThisGame row={rows.find((row) => row.technology && isSame(row, shown.ref.key, shown.ref.name))} names={names} order={order} />
+          )}
         </later.TechnologyDetails>
       )}
       {opened.gone && <p>This technology is not in today's game.</p>}

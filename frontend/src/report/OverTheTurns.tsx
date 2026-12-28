@@ -7,6 +7,7 @@ import { Explained } from "@/parts/HowItWorks";
 import type { ChartLine } from "@/parts/LineChart";
 import { saveAs } from "@/parts/saveAs";
 import { Choice } from "@/parts/Toolbar";
+import { phone, useMedia } from "@/parts/useMedia";
 import { isWithoutCity, leadOf, linesOfAll, titles, valueInWords } from "./chartLines";
 import { measures, type Measure } from "./readReport";
 import { inOrder, type TabProps } from "./tabs";
@@ -39,9 +40,13 @@ export function OverTheTurns({ report: { empires }, names, you, measure, onMeasu
   const withoutCity = ({ id }: ChartLine, turn: number) =>
     isWithoutCity(empires.find(({ index }) => `${index}` === id)?.turns.find((one) => one.turn === turn), measure) ? "no City" : undefined;
   const words = (line: ChartLine, turn: number) => withoutCity(line, turn) ?? valueInWords(line, turn);
+  const onPhone = useMedia(phone);
+  const shown = lines.filter(({ id }) => !hidden.includes(id));
   const columns: Column<number>[] = [
-    { id: "turn", title: "Turn", cell: (turn) => turn },
-    ...lines.map((line): Column<number> => ({ id: line.id, title: line.name, numeric: true, wraps: 72, cell: (turn) => words(line, turn) })),
+    { id: "turn", title: "Turn", cell: (turn) => (onPhone ? `Turn ${turn}` : turn) },
+    ...(onPhone
+      ? [{ id: "all", title: "Values", place: "text", cell: (turn) => shown.map((line) => <div key={line.id}>{`${line.name}: ${words(line, turn)}`}</div>) } satisfies Column<number>]
+      : shown.map((line): Column<number> => ({ id: line.id, title: line.name, numeric: true, wraps: 72, cell: (turn) => words(line, turn) }))),
   ];
   const everyTurn = Array.from({ length: turns.last - turns.first + 1 }, (_, index) => turns.first + index);
   const save = () => {

@@ -19,7 +19,7 @@ interface CityDetailsProps {
 
 /** What the report says of a City beside what stands in its row. */
 export function CityDetails({ city, empire, factions }: CityDetailsProps) {
-  const { districts, territories, fortification, fortificationLevel, militia, builds, foodGain, isCapital, fromCapital } = city;
+  const { industry, districts, territories, fortification, fortificationLevel, militia, builds, foodGain, isCapital, fromCapital } = city;
   const onPhone = useMedia(phone);
   // Which of our buildings that is. The names are compared here, and nothing of the report is asked for.
   const buildings = useExtra<CitiesAnswer>("/cities");
@@ -32,6 +32,8 @@ export function CityDetails({ city, empire, factions }: CityDetailsProps) {
             ["Population", growthInWords(city) ?? <NotKnown />],
             ["Food", foodInWords(city) ?? <NotKnown />],
             ["Food gain", percentInWords(foodGain) ?? <NotKnown />],
+            // The row has it as a whole number.
+            ["Industry", industry !== null && !Number.isInteger(industry) && numberInWords(industry)],
             ["Builds", builds === null ? <NotKnown /> : built ? <ThingLink thing={built}>{builds}</ThingLink> : builds],
           ]}
         />

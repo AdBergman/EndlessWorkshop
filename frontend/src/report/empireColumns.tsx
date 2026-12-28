@@ -1,9 +1,8 @@
 import { Emblem } from "@/game/Emblem";
 import { NotKnown } from "@/game/NotKnown";
-import { numberInWords } from "@/game/words";
 import type { Column } from "@/parts/DataTable";
 import { RowButton } from "@/parts/RowButton";
-import { isWithoutCity, titles } from "./chartLines";
+import { isWithoutCity, roundInWords, titles } from "./chartLines";
 import { beginOfEra, eraOn, inWords, withoutCitySince, type EmpireName } from "./empires";
 import type { Empire, Measure, Turn } from "./readReport";
 import styles from "./ReportPage.module.css";
@@ -21,7 +20,7 @@ export const valueOf = ({ now }: EmpireRow, measure: Measure) => (!now || isWith
 
 export function valueInCell(empire: EmpireRow, measure: Measure) {
   const value = valueOf(empire, measure);
-  if (value !== null) return numberInWords(Math.round(value) + 0);
+  if (value !== null) return roundInWords(value);
   return isWithoutCity(empire.now, measure) ? <span className="muted">no City</span> : <NotKnown />;
 }
 
@@ -41,7 +40,7 @@ export const empireColumns = (turn: number, onOpen: (key: string) => void): Colu
   {
     id: "empire",
     title: "Empire",
-    gained: `on turn ${turn}`,
+    beside: <span className={styles.onTurn}> on turn {turn}</span>,
     wraps: 190,
     sortValue: ({ name }) => inWords(name),
     cell: ({ ref, name, now, ...empire }) => {

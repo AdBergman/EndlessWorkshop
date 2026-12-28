@@ -128,10 +128,10 @@ export function LineChart(props: LineChartProps) {
           <Lines lines={shown} strong={strong} scale={scale} xOf={xOf} yOf={yOf} />
           {named.map(({ line: { id, color }, end, here, place }) => (
             <g key={id} opacity={fade(id, 0.2)}>
-              {here !== null && <circle cx={xOf(at)} cy={yOf(here)} r={4} fill={color} className={styles.dot} />}
+              {here !== null && <circle cx={xOf(at)} cy={yOf(here)} r={4} style={{ fill: color }} className={styles.dot} />}
               {/* To its name. One that stops before the end goes on as a thin line. */}
               {!isNarrow && end && (
-                <path className={styles.toName} stroke={color} d={`M${xOf(end.x)} ${yOf(end.y!)}H${plot.right + 3}L${width} ${place}`} />
+                <path className={styles.toName} style={{ stroke: color }} d={`M${xOf(end.x)} ${yOf(end.y!)}H${plot.right + 3}L${width} ${place}`} />
               )}
             </g>
           ))}
@@ -148,6 +148,12 @@ export function LineChart(props: LineChartProps) {
         />
       </div>
       <ul aria-label={`On ${xName.toLowerCase()} ${at}`} className={styles.names}>
+        {/* At the end the lines and the numbers say the same. */}
+        {!isNarrow && at < to && (
+          <li aria-hidden="true" className={styles.on}>
+            on {xName.toLowerCase()} {at}
+          </li>
+        )}
         {inOrder.map(({ line, place }) => (
           <li key={line.id} style={isNarrow ? undefined : { translate: `0 ${place - nameHeight / 2}px` }}>
             <button
@@ -217,7 +223,7 @@ const Lines = memo(
           key={id}
           data-drawn={id}
           d={pathOf(points, xOf, yOf)}
-          stroke={color}
+          style={{ stroke: color }}
           strokeWidth={isThick ? 3.5 : 2}
           strokeDasharray={dash}
           opacity={isOneStrong && strong !== id ? 0.2 : 1}
@@ -257,6 +263,6 @@ function useWidth(element: RefObject<HTMLElement | null>): number {
 /** Where the names stand under the chart: which line is whose. */
 const LineKey = ({ line: { color, dash, isThick } }: { line: ChartLine }) => (
   <svg width={30} height={8} aria-hidden="true">
-    <line x1={2} x2={28} y1={4} y2={4} stroke={color} strokeWidth={isThick ? 3.5 : 2} strokeDasharray={dash} />
+    <line x1={2} x2={28} y1={4} y2={4} style={{ stroke: color }} strokeWidth={isThick ? 3.5 : 2} strokeDasharray={dash} />
   </svg>
 );

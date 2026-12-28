@@ -33,7 +33,7 @@ export function EmpireDetails({ empire, report, onIsMine, ...turn }: EmpireDetai
       <OpenedSection title="Economy over the turns">
         <TurnLines {...turn} title="The economy" lines={lines} hidden={hidden} onHide={setHidden} isLow />
       </OpenedSection>
-      <OpenedSection title="More of it">
+      <OpenedSection title="In this game">
         <Facts
           facts={[
             ...(onPhone ? notOnPhone.map((measure): [string, ReactNode] => [titles[measure], valueInCell(empire, measure)]) : []),

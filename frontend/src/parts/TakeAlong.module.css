@@ -18,6 +18,7 @@
 
 .withoutKeys {
   width: 86px;
+  max-width: 224px;
 }
 
 /* What the short words leave out is still heard. */

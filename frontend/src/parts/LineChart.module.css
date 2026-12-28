@@ -66,6 +66,12 @@
   height: 24px;
 }
 
+.names .on {
+  color: var(--orange);
+  font-size: var(--note-size);
+  text-align: right;
+}
+
 .names button {
   display: flex;
   align-items: center;

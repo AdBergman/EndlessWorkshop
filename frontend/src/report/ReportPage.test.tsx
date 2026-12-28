@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { inventedReport } from "./inventedReport";
-import { choose, fileWith, goTo, onAPhone, openPage, restOn, rowsOf, scoreVictory, server, startServer, theFile } from "./openReport";
+import { choose, fileWith, goTo, onAPhone, openPage, restOn, rowsOf, scoreVictory, server, startServer, theFile, whose } from "./openReport";
 
 const { allStats } = inventedReport;
 
@@ -10,7 +10,7 @@ beforeEach(startServer);
 afterEach(() => vi.unstubAllGlobals());
 
 const drop = (file: File) => fireEvent.drop(window, { dataTransfer: { types: ["Files"], files: [file] } });
-const overview = () => screen.findByRole("table", { name: "The empires at the end" });
+const overview = () => screen.findByRole("table", { name: "The empires" });
 
 describe("the file of a player", () => {
   it("stays in the browser: no word of it is sent, kept or written into the address", async () => {
@@ -28,30 +28,35 @@ describe("the file of a player", () => {
     await choose(theFile());
 
     // Everything on the page is pointed at, opened and changed.
-    await restOn(within(await overview()).getAllByRole("link", { name: /Reed Folk/ })[0]);
+    await userEvent.click(within(await overview()).getByRole("button", { name: "Reed Folk 2" }));
+    const empire = within(screen.getByRole("region", { name: "Empire details" }));
+    for (const link of empire.getAllByRole("link")) await restOn(link);
+    fireEvent.change(empire.getByRole("slider", { name: "Turn" }), { target: { value: 3 } });
+    await userEvent.click(empire.getByRole("checkbox", { name: /^Dust/ }));
+    await userEvent.click(empire.getByRole("button", { name: "I played this one" }));
     await userEvent.click(screen.getByRole("button", { name: "Territories" }));
+    await restOn(within(screen.getByRole("table", { name: "The turn on which each Era began" })).getAllByRole("link", { name: /Lantern Guild/ })[0]);
+    await userEvent.selectOptions(screen.getByLabelText("Lines of"), "Approval");
+    fireEvent.change(screen.getAllByRole("slider", { name: "Turn" }).at(-1)!, { target: { value: 4 } });
+    await userEvent.click(screen.getAllByRole("checkbox", { name: /^Lantern Guild 1/ }).at(-1)!);
+    await userEvent.click(screen.getByRole("button", { name: /as a table$/ }));
     await userEvent.click(screen.getByRole("button", { name: "About this report" }));
+    await userEvent.selectOptions(screen.getByLabelText("You played"), "0");
     await userEvent.selectOptions(screen.getByLabelText("You played"), "2");
     await restOn(await screen.findByRole("link", { name: "Most Applause" }));
     await goTo("Technologies");
     await userEvent.type(await screen.findByLabelText(/^Names/), "Knotlore");
-    await userEvent.selectOptions(screen.getByLabelText("Whose technologies"), "All empires");
-    await userEvent.selectOptions(screen.getByLabelText("Whose technologies"), "Reed Folk (you)");
+    await whose("All empires");
+    await whose("Reed Folk (you)");
+    await userEvent.click(screen.getByRole("button", { name: "Open as a plan" }));
     await restOn(await screen.findByRole("link", { name: "Soup Kitchen" }));
     await userEvent.click(screen.getByRole("button", { name: "Rope" }));
     const panel = screen.getByRole("region", { name: "Technology details" });
     await restOn(within(panel).getByRole("link", { name: "Reed Folk" }));
     for (const link of within(panel).getAllByRole("link")) await restOn(link);
-    await goTo("Over time");
-    for (const [show, line] of [["Approval", "Reed Folk (you)"], ["Economy: Lantern Guild 1", "Dust"]]) {
-      await userEvent.selectOptions(screen.getByLabelText("Show"), show);
-      fireEvent.change(screen.getByRole("slider", { name: "Turn" }), { target: { value: 3 } });
-      await userEvent.click(screen.getByRole("checkbox", { name: (name) => name.startsWith(line) }));
-      await userEvent.click(screen.getByText("As a table"));
-    }
     await goTo("Cities");
     await userEvent.click(await screen.findByRole("button", { name: "Oddhaven" }));
-    await userEvent.click(screen.getByRole("button", { name: "By empire" }));
+    await userEvent.click(screen.getByRole("button", { name: /^By empire/ }));
     await userEvent.click(screen.getByRole("button", { name: "Empire" }));
     await restOn(screen.getAllByRole("link", { name: "Lantern Guild 1" })[0]);
 
@@ -62,27 +67,30 @@ describe("the file of a player", () => {
     const lists = ["info", "winning", "technologies", "technologies/dropped", "cities", "units"].map((list) => `/api/game/${list} ""`);
     expect(new Set(server.sent)).toEqual(new Set(lists));
     expect(new Set(addresses)).toEqual(
-      new Set(["", "?sort=-territories", ...["technologies", "over-time", "cities"].map((view) => `?sort=-territories&view=${view}`)].map((query) => `/summary${query}`)),
+      new Set(["", "?sort=-territories", "?sort=-approval", ...["technologies", "cities"].map((view) => `?sort=-approval&view=${view}`)].map((query) => `/summary${query}`)),
     );
     const outside = [...server.sent, ...addresses, document.title, ...titles, ...Object.values({ ...localStorage })].join("\n").toLowerCase();
     expect(words.filter((word) => outside.includes(word.toLowerCase()))).toEqual([]);
     expect(send).not.toHaveBeenCalled();
     expect(beacon).not.toHaveBeenCalled();
-    expect(localStorage).toHaveLength(0);
+    // It was there before: the filters of the whole site are open.
+    expect([localStorage.length, localStorage.getItem("filtersOpen")]).toEqual([1, "true"]);
     // It walks through the whole page, and rests on every link for as long as a preview needs.
   }, 30_000);
 
   it("can be chosen, dropped anywhere, or be the example, and whoever opened it goes on at its first line", async () => {
     openPage();
-    expect(screen.getByText("The file stays on your computer.")).toBeInTheDocument();
+    expect(screen.getByText(/^The file stays on your computer./)).toBeInTheDocument();
     drop(theFile());
     await overview();
-    expect(screen.getByText(/5 turns · Murderous · Vastish map · Snailish speed/)).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Lantern Guild and 3 others" })).toHaveFocus();
+    expect(screen.getByText("5 turns, Murderous, Vastish map, Snailish speed")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Load another file" }));
     server.example = async () => Response.json({ ...inventedReport, gameId: "Second", allStats: { ...allStats, maxTurn: 4 } });
     await userEvent.click(screen.getByRole("button", { name: "Load the example" }));
-    expect(await screen.findByText(/4 turns · Murderous/)).toHaveFocus();
+    expect(await screen.findByText(/^4 turns, Murderous/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Choose a file" })).not.toBeInTheDocument();
   });
 
@@ -114,7 +122,7 @@ describe("the file of a player", () => {
 
     await choose(theFile());
     await overview();
-    expect(screen.getByText(/5 turns · Murderous/)).toHaveFocus();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
     drop(file);
     expect(await screen.findByRole("alert")).toHaveTextContent(words);
     expect(screen.getByRole("button", { name: "Choose a file" })).toHaveFocus();
@@ -127,7 +135,7 @@ describe("the file of a player", () => {
     openPage();
     const seen: string[] = [];
     const observer = new MutationObserver(() => {
-      if (document.querySelector("[role=alert], main p[tabindex]")) seen.push(document.activeElement!.textContent.slice(0, 20));
+      if (document.querySelector("[role=alert], main h1[tabindex]")) seen.push(document.activeElement!.textContent.slice(0, 20));
     });
     observer.observe(document.body, { childList: true, subtree: true });
     await choose(fileWith(""));
@@ -137,7 +145,7 @@ describe("the file of a player", () => {
     await choose(theFile());
     await overview();
     observer.disconnect();
-    expect(seen.find((words) => words !== "Choose a file")).toBe("Lantern Guild (you) ");
+    expect(seen.find((words) => words !== "Choose a file")).toBe("Lantern Guild and 3 ");
   });
 
   it("does not hide the parts that are there behind one that is not", async () => {
@@ -149,14 +157,12 @@ describe("the file of a player", () => {
 
     drop(theFile({ allStats: undefined }));
     expect(await screen.findByText(/^This report has no numbers of the empires./)).toBeInTheDocument();
-    expect(screen.getByText(/^· Game of 9 July 2031$/)).toBeInTheDocument();
-    await goTo("Over time");
-    expect(screen.getByText(/^This report has no numbers of the empires./)).toBeInTheDocument();
+    expect(screen.getByText("Game of 9 July 2031")).toBeInTheDocument();
     await goTo("Cities");
     expect(await screen.findByRole("button", { name: "Oddhaven" })).toBeInTheDocument();
 
     drop(theFile({ techOrder: {} }));
-    await screen.findByText(/5 turns · Murderous/);
+    await screen.findByRole("button", { name: "Oddhaven" });
     await goTo("Technologies");
     expect(screen.getByText(/^This report has no technologies./)).toBeInTheDocument();
     // Back goes through the tabs, and the report stays.
@@ -196,39 +202,37 @@ describe("the overview", () => {
   it("has every empire as it was on the last turn, the highest score first", async () => {
     openPage();
     await choose(theFile());
+    const economy = ["3", "4", "5", "6", "2"];
     expect(rowsOf(await overview())).toEqual([
-      ["Reed Folk 2", "5,000 Top score", "3 since turn 4", "6", "1", "2", "7", "3"],
-      ["Lantern Guild (you)", "1,500", "3 since turn 5", "6", "2", "4", "14", "6"],
-      ["Lantern Guild", "500", "2 since turn 4", "6", "1", "2", "7", "3"],
-      ["Reed Folk 1", "100", "1 since turn 1", "6", "0 none since turn 4", "0", "0", "0"],
+      ["Reed Folk 2", "5,000", "3", "1", "2", "7", "3", "6", ...economy, "50"],
+      ["Lantern Guild (you)", "1,500", "3", "2", "4", "14", "6", "6", ...economy, "50"],
+      ["Lantern Guild", "500", "2", "1", "2", "7", "3", "6", ...economy, "50"],
+      ["Reed Folk 1 no City since turn 4", "100", "1", "0", "0", "0", "0", "6", ...economy, "no City"],
     ]);
-    expect(within(await overview()).getByRole("link", { name: "Reed Folk 2" })).toHaveAttribute("href", "/factions/Faction_Reed");
     // Of the two in Era 3, the one that came there first.
     await userEvent.click(screen.getByRole("button", { name: "Era" }));
-    expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk 2", "Lantern Guild (you)", "Lantern Guild", "Reed Folk 1"]);
+    expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk 2", "Lantern Guild (you)", "Lantern Guild", "Reed Folk 1 no City since turn 4"]);
     await userEvent.click(screen.getByRole("button", { name: "Era" }));
-    expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk 1", "Lantern Guild", "Lantern Guild (you)", "Reed Folk 2"]);
+    expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk 1 no City since turn 4", "Lantern Guild", "Lantern Guild (you)", "Reed Folk 2"]);
   });
 
   it("says on which turn it was where an empire's turns stop before the game does", async () => {
     const empires = allStats.empires.map((empire) => (empire.empireIndex === 2 ? { ...empire, perTurn: empire.perTurn.slice(0, 4) } : empire));
     openPage();
     await choose(theFile({ allStats: { ...allStats, empires } }));
-    const on = "on\u00a0turn\u00a03";
-    expect(rowsOf(await overview()).slice(0, 2)).toEqual([
-      ["Reed Folk 2", `3,000 Top score${on}`, "3 since turn 4", `4 ${on}`, `1 ${on}`, `2 ${on}`, `7 ${on}`, `3 ${on}`],
-      ["Lantern Guild (you)", "1,500", "3 since turn 5", "6", "2", "4", "14", "6"],
-    ]);
+    const [first, second] = rowsOf(await overview());
+    expect(first.slice(0, 7)).toEqual(["Reed Folk 2 numbers of turn 3", "3,000", "3", "1", "2", "7", "3"]);
+    expect(second.slice(0, 2)).toEqual(["Lantern Guild (you)", "1,500"]);
   });
 
-  it("says that on a phone, too", async () => {
+  it("has the rest of the numbers in the opened row on a phone", async () => {
     onAPhone();
-    const empires = allStats.empires.map((empire) => (empire.empireIndex === 2 ? { ...empire, perTurn: empire.perTurn.slice(0, 4) } : empire));
     openPage();
-    await choose(theFile({ allStats: { ...allStats, empires } }));
-    const [first, second] = rowsOf(await overview());
-    expect(first.at(-1)).toBe("Technologies 4 · Territories 2 · Population 7 · Units 3 · on turn 3".replaceAll(" ", "\u00a0").replaceAll("·\u00a0", "· "));
-    expect(second.at(-1)).toMatch(/Units\u00a06$/);
+    await choose(theFile());
+    await overview();
+    await userEvent.click(screen.getByRole("button", { name: "Reed Folk 2" }));
+    const facts = within(screen.getByRole("region", { name: "Empire details" })).getAllByRole("definition");
+    expect(facts.slice(0, 4).map((fact) => `${fact.previousElementSibling!.textContent} ${fact.textContent}`)).toEqual(["Territories 2", "Population 7", "Units 3", "Approval 50"]);
   });
 
   it("says when each Era began, and how the game ended", async () => {
@@ -241,8 +245,11 @@ describe("the overview", () => {
       ["Lantern Guild", "4", "–never"],
       ["Reed Folk 1", "–never", "–never"],
     ]);
-    expect(await screen.findByText(/^Won by: Victory Path/)).toHaveTextContent("The report does not say which path, nor who won.");
-    expect(screen.getByText(/^Ways to win in this game:/)).toHaveTextContent("Grottoes Emptied, Most Applause");
+    expect(await ending()).toEqual([
+      "Won by: Victory Path The report does not say which path, nor who won.",
+      "Top score: Reed Folk 2",
+      "Ways to win: Grottoes EmptiedMost Applause",
+    ]);
     expect(screen.getByRole("link", { name: "Most Applause" })).toHaveAttribute("href", `/codex?view=winning#condition-${scoreVictory.key}`);
   });
 
@@ -252,10 +259,9 @@ describe("the overview", () => {
     openPage();
     await choose(theFile({ allStats: { ...allStats, victory: null, empires: [hollow, ...others] } }));
     const [, mine] = rowsOf(await overview());
-    expect(mine).toEqual(["Lantern Guild (you)", "1,500", ...Array(6).fill("Not known")]);
+    expect(mine).toEqual(["Lantern Guild (you)", "1,500", ...Array(12).fill("Not known")]);
     expect(rowsOf(screen.getByRole("table", { name: "The turn on which each Era began" }))[1]).toEqual(["Lantern Guild (you)", "Not known", "Not known"]);
-    expect(await screen.findByText(/^Won by:/)).toHaveTextContent("Won by: Not known. The report does not say who won.");
-    expect(screen.getByText("Ways to win in this game:", { exact: false })).toHaveTextContent("Not known");
+    expect(await ending()).toEqual(["Won by: Not known The report does not say who won.", "Top score: Reed Folk 2", "Ways to win: Not known"]);
   });
 
   it("lets a guest say whom they played, and that stays on every tab", async () => {
@@ -264,16 +270,20 @@ describe("the overview", () => {
     await overview();
     await userEvent.click(screen.getByRole("button", { name: "About this report" }));
     await userEvent.selectOptions(screen.getByLabelText("You played"), "2");
-    expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk (you)", "Lantern Guild 1", "Lantern Guild 2", "Reed Folk"]);
-    await goTo("Cities");
-    expect(screen.getByText(/5 turns · Murderous/)).toHaveTextContent("Reed Folk (you) · 5 turns");
+    expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk (you)", "Lantern Guild 1", "Lantern Guild 2", "Reed Folk no City since turn 4"]);
+    // Or in the row of that empire.
+    await userEvent.click(screen.getByRole("button", { name: "Lantern Guild 1" }));
+    await userEvent.click(screen.getByRole("button", { name: "I played this one" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Lantern Guild and 3 others");
+    await goTo("Technologies");
+    expect(await screen.findByRole("heading", { name: "3 technologies of Lantern Guild (you)" })).toBeInTheDocument();
   });
 
   it("does without our names when they do not come, also after the reader was on another tab", async () => {
     server.blocked = ["/info"];
     openPage();
     await choose(theFile());
-    const names = ["Reedish 2", "Lanternish (you)", "Lanternish", "Reedish 1"];
+    const names = ["Reedish 2", "Lanternish (you)", "Lanternish", "Reedish 1 no City since turn 4"];
     expect(rowsOf(await overview()).map(([name]) => name)).toEqual(names);
     await goTo("Cities");
     await screen.findByRole("button", { name: "Oddhaven" });
@@ -291,6 +301,12 @@ describe("the overview", () => {
     await waitFor(async () => expect(rowsOf(await overview())).toHaveLength(4));
   });
 });
+
+/** The facts under "How it ended", with their names. */
+async function ending(): Promise<string[]> {
+  const section = (await screen.findByRole("heading", { name: "How it ended" })).parentElement!;
+  return within(section).getAllByRole("definition").map((fact) => `${fact.previousElementSibling!.textContent}: ${fact.textContent}`);
+}
 
 /** Everything that a file says, whole and word by word, and its own name. Not those of three letters: "Fast" can stand in any address, "Oddhaven" cannot. */
 function wordsIn(file: unknown): string[] {
