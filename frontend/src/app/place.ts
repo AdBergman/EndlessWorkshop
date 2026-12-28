@@ -22,7 +22,7 @@ export function showPlace(id: string): boolean {
  */
 export function usePlaceOfAddress(isThere: boolean, row?: string | null): void {
   const { pathname, hash, key, state } = useLocation();
-  const stays = !!(state as { stays?: true } | null)?.stays;
+  const { stays = false, staysInList = false } = (state ?? {}) as { stays?: true; staysInList?: boolean };
   // The address that a window was opened with counts as a step back too, and is called "default".
   const isBack = useNavigationType() === "POP";
   const isFirst = key === "default";
@@ -45,8 +45,8 @@ export function usePlaceOfAddress(isThere: boolean, row?: string | null): void {
     if (place && showPlace(place)) return;
     if (isBack) return;
     document.documentElement.scrollTop = 0;
-    document.getElementById(titleId)?.focus({ preventScroll: true });
-  }, [isThere, pathname, place, stays, isBack, isFirst]);
+    if (!staysInList) document.getElementById(titleId)?.focus({ preventScroll: true });
+  }, [isThere, pathname, place, stays, staysInList, isBack, isFirst]);
 }
 
 /** The part a reader has reached. */

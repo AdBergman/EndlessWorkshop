@@ -72,7 +72,9 @@ function Dictionary() {
       </div>
       <div ref={place} onKeyDown={walkNames}>
         {found ? (
-          <Rows rows={found} />
+          <PlaceName value={`“${question}”`}>
+            <Rows rows={found} />
+          </PlaceName>
         ) : (
           letters.map(({ letter, rows }) => (
             <section key={letter} aria-labelledby={placeOf(letter)} className={styles.letter}>

@@ -32,8 +32,10 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+let router: ReturnType<typeof createMemoryRouter>;
+
 function openSearch() {
-  const router = createMemoryRouter([{ path: "*", element: <SearchDialog onClose={onClose} /> }], { initialEntries: ["/start"] });
+  router = createMemoryRouter([{ path: "*", element: <SearchDialog onClose={onClose} /> }], { initialEntries: ["/start"] });
   render(<RouterProvider router={router} />);
   return () => router.state.location.pathname + router.state.location.search;
 }
@@ -127,6 +129,17 @@ describe("the search over all sections", () => {
     await type("{Enter}");
     expect(address()).toBe("/units?open=Mole");
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("tells an entry what was searched for, so that the rest of it stands beside it", async () => {
+    openSearch();
+    await type("mo");
+    await isAsked("mo");
+    const thing: Hit["ref"] = { kind: "trait", key: "Moody", name: "Moody" };
+    await answer("mo", { ref: thing });
+    await type("{Enter}");
+    await waitFor(() => expect(router.state.location.search).toBe("?view=entry&entry=Moody"));
+    expect(router.state.location.state).toEqual({ thing, from: { name: "“mo”", address: "/codex?view=contents&q=mo", steps: 0 } });
   });
 
   it("waits with Enter for the answer to everything that is typed", async () => {
