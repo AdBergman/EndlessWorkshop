@@ -15,6 +15,7 @@ import type { MajorFaction } from "@/game/types";
 import { Toolbar } from "@/parts/Toolbar";
 import { usePanel } from "@/parts/usePanel";
 import { useLinks } from "./links";
+import { DownloadCsv } from "./DownloadCsv";
 import { OpenedTable } from "./OpenedTable";
 import { planChoice } from "./PlanHead";
 import { readList } from "./planLists";
@@ -98,6 +99,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
         )}
         {mine && mine.key !== faction?.key && planned.length > 0 && <button onClick={() => copyFor(mine)}>Copy for my faction</button>}
         {plan && <span className={styles.total}>{totalInWords(plan.total)}</span>}
+        {plan && <DownloadCsv plan={plan} factions={factions} />}
       </Toolbar>
       <p className={styles.about}>
         {saved && <small>Made on {saved.day}.</small>}

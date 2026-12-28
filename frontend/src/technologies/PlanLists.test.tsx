@@ -39,9 +39,11 @@ const answer = {
 const planned = ["Öl, “fine”", rope.ref.key, "Posts again", lens.ref.key, "Others' perch", "=1+1"];
 
 let answers: Record<string, unknown>;
+let files: { name: string; text: Promise<string> }[];
 
 beforeEach(() => {
   forgetAll();
+  files = [];
   answers = {
     "/api/game/technologies": answer,
     "/api/game/cities": cities,
@@ -52,6 +54,15 @@ beforeEach(() => {
   const technologies = planned.map((key) => ({ key, name: key }));
   localStorage.setItem("plans", JSON.stringify([{ id: 1, name: "Mine", faction: lantern, technologies }]));
   vi.stubGlobal("fetch", async (path: string) => (path in answers ? Response.json(answers[path]) : new Response(null, { status: 503 })));
+  // jsdom saves no files.
+  let last: Blob;
+  URL.createObjectURL = (blob) => {
+    last = blob as Blob;
+    return "blob:file";
+  };
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    files.push({ name: this.download, text: last.text() });
+  });
 });
 
 afterEach(() => {
@@ -75,6 +86,11 @@ const rows = () =>
     .getAllByRole("row")
     .slice(1)
     .map((row) => [...row.children].map(wordsOf));
+async function download() {
+  await click(screen.getByRole("button", { name: "Download CSV" }));
+  const { name, text } = files.at(-1)!;
+  return { name, lines: (await text).replace("\uFEFF", "").trimEnd().split("\r\n") };
+}
 
 describe("What a plan gives", () => {
   it("counts each thing once, and nothing that the faction cannot have", async () => {
@@ -106,6 +122,9 @@ describe("What a plan gives", () => {
     await openAt(`${plan}&list=units`);
     expect(screen.getByText(/What the units can do could not be loaded/)).toBeInTheDocument();
     expect(rows()[0].slice(0, 3)).toEqual(["Beacon", "2", "Ground Lens"]);
+    await click(screen.getByRole("button", { name: "Download CSV" }));
+    expect(files).toEqual([]);
+    expect(screen.getByText(/The file could not be made/)).toBeInTheDocument();
 
     answers = { ...others, "/api/game/units": later };
     await click(screen.getAllByRole("button", { name: "Try again" })[0]);
@@ -127,5 +146,35 @@ describe("What a plan gives", () => {
   it("is there for a shared plan too", async () => {
     await openAt("/tech?share=old&list=improvements");
     expect(rows().map(([name]) => name)).toEqual(["Soup Kitchen"]);
+    expect((await download()).lines).toHaveLength(2);
+  });
+});
+
+describe("Download CSV", () => {
+  it("has the order with place, price and sum behind the headings that it always had", async () => {
+    await openAt(plan);
+    const { name, lines } = await download();
+    expect(name).toBe("endless-workshop-lantern-guild-techs.csv");
+    expect(lines[0]).toBe('"Name","Era","Type","Unlocks","Description","Place","Price","Sum"');
+    expect(lines[1]).toMatch(/^"Öl, “fine”",1,"\w+","",/);
+    expect(lines[1]).toMatch(/" \+3 Copper; Gives 7 Dust",1,\d+,\d+$/);
+    expect(lines[2]).toMatch(/^"Rope",1,"\w+","Build Soup Kitchen; Order: Dim.*; Converter: Wax Works",/);
+    // Nobody can research it, so it has no place. And a name from a link is never a formula.
+    expect(lines.at(-1)).toBe('" =1+1",,,,,,,');
+  });
+
+  it("has the values of the other lists under the headings that they always had", async () => {
+    await openAt(`${plan}&list=improvements`);
+    expect(await download()).toEqual({
+      name: "endless-workshop-lantern-guild-improvements.csv",
+      lines: ['"Era","Name","Description Lines","Unique","Cost"', '1,"Soup Kitchen"," -1 Supper eaten; +2 Songs","one in each City","80 Labour"'],
+    });
+    await click(tabs()[2]);
+    expect((await download()).lines).toEqual(['"Era","Name","Description Lines"', expect.stringMatching(/^1,"Lamp Post"," \+4 Copper per Level; /)]);
+    await click(tabs()[3]);
+    expect((await download()).lines).toEqual([
+      '"Era","Name","Class","Tier","Health","Defense","Damage","Movement","Upkeep"',
+      expect.stringMatching(/^2,"Beacon","[^"]+",\d,\d+,\d+,"\d+–\d+",\d+,\d*$/),
+    ]);
   });
 });
