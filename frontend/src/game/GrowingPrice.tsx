@@ -1,6 +1,7 @@
 import styles from "./GrowingPrice.module.css";
 import { firstPriceInWords } from "./price";
 import type { Cost } from "./types";
+import { allOf } from "./words";
 
 interface GrowingPriceProps {
   costs: Cost[];
@@ -18,7 +19,7 @@ export function GrowingPrice({ costs, inOneLine }: GrowingPriceProps) {
   );
   return (
     <>
-      {inOneLine ? costs.map(firstPriceInWords).join("\u00a0· ") : costs.map((cost) => <div key={cost.currency.key}>{firstPriceInWords(cost)}</div>)}
+      {inOneLine ? allOf(costs.map(firstPriceInWords)) : costs.map((cost) => <div key={cost.currency.key}>{firstPriceInWords(cost)}</div>)}
       {parts.length > 0 && (inOneLine ? `, ${parts.join(", ")}` : <small className={styles.parts}>{parts.join(", ")}</small>)}
     </>
   );
