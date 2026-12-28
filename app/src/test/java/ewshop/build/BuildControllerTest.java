@@ -49,6 +49,13 @@ class BuildControllerTest {
                 .hasPathSatisfying("$.technologies[*].stored", keys -> keys.assertThat().asArray().containsExactly("Tech_C", "Tech_A", "Tech_B", "Tech_A"));
     }
 
+    /** An older page can still be open in a browser. */
+    @Test
+    void aFieldThatTheSiteDoesNotKnowIsNoError() {
+        assertThat(save("""
+                {"selectedFaction": "Faction_Test", "techIds": ["Tech_A"], "lampOil": 1}""")).hasStatusOk();
+    }
+
     /** Of the five steps, one is another faction's, and two are gone from the game. */
     @Test
     void anOldBuildIsAnsweredWithTheTechnologiesOfToday() throws IOException {
