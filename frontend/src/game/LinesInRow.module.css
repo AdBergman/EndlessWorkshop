@@ -15,7 +15,11 @@
   color: var(--worse);
 }
 
-.helps {
+.helps,
+.saves {
   color: var(--moss);
+}
+
+.helps {
   font-weight: 600;
 }

@@ -49,7 +49,8 @@ public final class GameFile {
         var factions = new Factions(export, catalogue);
         var answers = new QuestAnswers(export, texts);
         var sources = new SourceReader(export, catalogue, texts, factions, answers);
-        var effects = new EffectReader(export, texts);
+        var yields = new YieldReader(tokens, catalogue.byKey());
+        var effects = new EffectReader(export, texts, yields);
         var levels = new Levels(export);
         Things things = new ThingReader(export, catalogue, texts, sources, effects, levels).read();
         var growth = new GrowthReader(export, catalogue);
@@ -58,7 +59,6 @@ public final class GameFile {
         var abilities = new AbilityReader(export, catalogue, actives);
         Units units = new UnitReader(export, catalogue, texts, factions, sources, costs, abilities).read(things);
         var index = new DistrictIndex(export, catalogue, texts, levels);
-        var yields = new YieldReader(tokens, catalogue.byKey());
         Equipment equipment = new EquipmentReader(export, catalogue, texts, sources, abilities).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
         Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources, eras).read(things);

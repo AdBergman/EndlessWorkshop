@@ -158,7 +158,7 @@ final class HeroReader {
         return new Heroes(heroes,
                 classes.stream().map(one -> new HeroClass(one.title, texts.read(one.description))).toList(),
                 attributes(things),
-                traits.stream().map(one -> new Trait(one.ref(), yieldsOf(one), one.effects(), counted.contains(one.ref().key()))).toList(),
+                traits.stream().map(one -> new Trait(one.ref(), one.effects(), counted.contains(one.ref().key()))).toList(),
                 things.behind(heroes.stream().map(Hero::councilorEffect)).stream().flatMap(one -> councilorEffect(one).stream()).toList(),
                 abilities.explain(heroes.stream().flatMap(hero -> hero.abilities().stream()), things),
                 skills.trees(used, learned), learned,
@@ -277,8 +277,7 @@ final class HeroReader {
 
     private Optional<CouncilorEffect> councilorEffect(Thing effect) {
         String key = effect.ref().key();
-        return bad.leaveOutIfBad(key, "seat in the Council", () -> new CouncilorEffect(effect.ref(), seats.get(key), yieldsOf(effect),
-                effect.effects().stream().flatMap(line -> yields.savedBy(line).stream()).distinct().toList(), effect.effects()));
+        return bad.leaveOutIfBad(key, "seat in the Council", () -> new CouncilorEffect(effect.ref(), seats.get(key), yieldsOf(effect), effect.effects()));
     }
 
     private List<Yield> yieldsOf(Thing thing) {

@@ -66,17 +66,17 @@ class HeroesControllerTest {
     }
 
     @Test
-    void whatATraitGivesStandsAsNumbersToo() {
-        assertThat(all("$.traits[?(@.ref.name == 'Warm Home')].yields[*].of")).containsExactly("dust");
-        assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].yields[*]")).isEmpty();
+    void aLineOfATraitSaysWhatItGives() {
+        assertThat(all("$.traits[?(@.ref.name == 'Warm Home')].effects[*].change.of[*]")).containsExactly("dust");
+        assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].effects[*].change")).isEmpty();
     }
 
     @Test
-    void whatACouncilorGivesAndSavesStandsAsNumbersToo() {
+    void whatACouncilorGivesStandsAsNumbersToo() {
         assertThat(all("$.councilorEffects[*].yields[*].of")).containsExactly("dust");
         assertThat(JsonPath.<List<Integer>>read(json, "$.councilorEffects[*].yields[*].amount")).containsExactly(3);
         assertThat(all("$.councilorEffects[*].yields[*].districts[*].name")).containsExactly("Reed Torch");
-        assertThat(all("$.councilorEffects[*].saves[*]")).containsExactly("food");
+        assertThat(all("$.councilorEffects[*].effects[*].change.how")).containsExactly("gives", "saves");
     }
 
     @Test

@@ -156,6 +156,17 @@ describe("the heroes", () => {
     expect(button("Influence")).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("that only save what a player is short of count too, stand last and look less loud", async () => {
+    await openAt("/heroes?faction=Faction_Lantern&helps=food");
+    // Without the filter Ember, with whom the Guild starts, stands first.
+    expect(shown().slice(0, 5)).toEqual(["Lantern Guild 4", "Wick", "Ember", "Amber", "Bulrush"]);
+    const marked = (name: string, look: string) =>
+      [...button(name).closest("tr")!.querySelectorAll(`[class*=${look}]`)].map(wordsOf);
+    expect(marked("Wick", "helps")).toEqual(["+3 Soup"]);
+    expect(marked("Ember", "helps")).toEqual([]);
+    expect(marked("Ember", "saves")).toEqual(["−10% Soup consumption"]);
+  });
+
   it("filter by class, kind of Councilor and way, and say when the chosen faction has none", async () => {
     const router = await openAt("/heroes?faction=Faction_Lantern");
     await choose("Kind of Councilor", "Seat Warmer");

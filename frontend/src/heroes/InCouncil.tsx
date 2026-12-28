@@ -19,7 +19,7 @@ export function InCouncil({ councilor: { ref, seat, effects }, foundIn, helps }:
   // What was searched or asked for stands in the row, also in a long one.
   const found = foundIn.find((one) => one.ref.key === ref.key)?.lines ?? [];
   const shown =
-    effects.length > mostLines ? effects.filter((line, index) => index < 2 || found.includes(line) || isHelping(line.text, helps)) : effects;
+    effects.length > mostLines ? effects.filter((line, index) => index < 2 || found.includes(line) || isHelping(line, helps)) : effects;
   const others = effects.length - shown.length;
   return (
     <div className={`${styles.words} ${styles.council}`}>

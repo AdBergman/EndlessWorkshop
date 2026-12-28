@@ -1,5 +1,5 @@
 import { RightLine } from "./GameText";
-import { helpOf, isHelping } from "./helpsWith";
+import { helpOf } from "./helpsWith";
 import type { EffectLine, YieldKind } from "./types";
 import styles from "./LinesInRow.module.css";
 
@@ -11,9 +11,11 @@ interface LinesInRowProps {
   asWritten?: (line: EffectLine) => EffectLine;
 }
 
-function lookOf({ text }: EffectLine, helps: YieldKind | undefined): string | undefined {
-  if (isHelping(text, helps)) return styles.helps;
-  return helpOf(text).takes.length > 0 ? styles.loss : undefined;
+function lookOf(line: EffectLine, helps: YieldKind | undefined): string | undefined {
+  const help = helpOf(line, helps);
+  if (help === "gives") return styles.helps;
+  if (help === "saves") return styles.saves;
+  return line.change?.how === "takes" ? styles.loss : undefined;
 }
 
 /** What a thing does, line after line in the cell of a table. The right amount stands there without the wrong one. */

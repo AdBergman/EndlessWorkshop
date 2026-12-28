@@ -1,6 +1,6 @@
 import type { AddressChanges } from "@/app/useAddress";
 import type { CouncilorEffect, Hero, HeroesAnswer, HeroTrait } from "@/game/heroTypes";
-import { yieldsToChoose } from "@/game/helpsWith";
+import { helpOf, isHelping, yieldsToChoose } from "@/game/helpsWith";
 import { search, type SearchResult } from "@/game/sentences";
 import type { EffectLine, Ref, YieldKind } from "@/game/types";
 import { lineInWords, startsWith, waysInWords } from "./words";
@@ -73,8 +73,7 @@ export const noFilters: AddressChanges = { q: null, faction: null, class: null, 
 /** The yield that the player is short of. */
 export const helpsFrom = (params: URLSearchParams): YieldKind | undefined => yieldsToChoose.find((kind) => kind === params.get("helps"));
 
-const isHelping = ({ councilor, tellingTraits }: KnownHero, kind: YieldKind) =>
-  councilor?.saves.includes(kind) || [councilor, ...tellingTraits].some((one) => one?.yields.some(({ of }) => of === kind));
+const linesOf = ({ councilor, tellingTraits }: KnownHero) => [...(councilor?.effects ?? []), ...tellingTraits.flatMap(({ effects }) => effects)];
 
 /** What passes the filters. A faction is none of them: it only makes the groups. */
 export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction: Ref | undefined): SearchResult<KnownHero> {
@@ -84,7 +83,7 @@ export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction
     (hero) =>
       (!heroClass || hero.heroClass === heroClass) &&
       (!council || hero.councilor?.seat === council) &&
-      (!helps || isHelping(hero, helps)) &&
+      (!helps || linesOf(hero).some((line) => isHelping(line, helps))) &&
       (!way || hero.sources.some((source) => source.way === way)) &&
       (!shared || partsOf(hero).some(({ key }) => key === shared)),
   );
@@ -168,11 +167,12 @@ function groupFor({ faction: own, sources, drawnWithPopulation }: Hero, faction:
   return isDrawn ? "population" : "others";
 }
 
-/** Who is there from the start, then the kinds of Councilor, then the names. */
-export function inPageOrder(heroes: KnownHero[], faction: Ref | undefined): KnownHero[] {
+/** Who is there from the start, then the kinds of Councilor, then the names. For a yield, who only saves some stands last. */
+export function inPageOrder(heroes: KnownHero[], faction: Ref | undefined, helps?: YieldKind): KnownHero[] {
   const isFirst = (hero: KnownHero) => Number(startsWith(hero, faction ?? hero.faction));
+  const gives = (hero: KnownHero) => Number(linesOf(hero).some((line) => helpOf(line, helps) === "gives"));
   return heroes.toSorted(
-    (a, b) => isFirst(b) - isFirst(a) || a.councilorPlace - b.councilorPlace || a.ref.name.localeCompare(b.ref.name, "en"),
+    (a, b) => gives(b) - gives(a) || isFirst(b) - isFirst(a) || a.councilorPlace - b.councilorPlace || a.ref.name.localeCompare(b.ref.name, "en"),
   );
 }
 

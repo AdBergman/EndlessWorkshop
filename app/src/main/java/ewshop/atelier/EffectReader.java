@@ -152,15 +152,17 @@ final class EffectReader {
     }
 
     private final RichText texts;
+    private final YieldReader yields;
     private final Map<String, Line[]> lines;
     private final Map<String, String> tooltips;
     private final Map<String, List<Applied>> applied;
     private final Map<String, List<Applied>> appliedByTraits;
     private final Map<String, List<Given>> given;
 
-    EffectReader(Export export, RichText texts) {
+    EffectReader(Export export, RichText texts, YieldReader yields) {
         export.needs("gives", "battleEffects");
         this.texts = texts;
+        this.yields = yields;
         lines = export.field("tooltipLines", Line[].class);
         tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
         correctTheTooltips(export);
@@ -316,6 +318,7 @@ final class EffectReader {
     }
 
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
-        return texts.read(text).map(pieces -> new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really));
+        return texts.read(text).map(pieces ->
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, yields.change(pieces)));
     }
 }

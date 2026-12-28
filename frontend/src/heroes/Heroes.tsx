@@ -41,7 +41,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
 
   const sorting = sortingFrom(params.get("sort"));
   const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => panel.open(key) });
-  const groups = groupsOf(sorted(inPageOrder(result.found, faction), columns, sorting), faction);
+  const groups = groupsOf(sorted(inPageOrder(result.found, faction, helps), columns, sorting), faction);
   const own = faction && groups[0];
   const sort = (column: string) => adjust({ sort: sorting?.column === column && !sorting.down ? `-${column}` : column });
 

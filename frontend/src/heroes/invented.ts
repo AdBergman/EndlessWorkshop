@@ -48,7 +48,7 @@ export const invented: HeroesAnswer = {
   ],
   traits: [
     ...backendAnswer.traits,
-    { ref: reader, yields: [], effects: lines("+10% Stories on Hero"), counted: false },
+    { ref: reader, effects: lines("+10% Stories on Hero"), counted: false },
   ],
   councilorEffects: [
     ...backendAnswer.councilorEffects,
@@ -56,10 +56,11 @@ export const invented: HeroesAnswer = {
       ref: naps,
       seat: "Seat Warmer",
       yields: [{ of: "science", amount: 2, districts: [] }],
-      saves: [],
       effects: [
-        ...lines("+1 Pillow", "+2 Blankets", "+3 Socks", "+4 Slippers", "-5 Alarms"),
-        { text: [{ text: "+2 " }, { text: " Dreams", icon: "ScienceColored" }] },
+        ...lines("+1 Pillow", "+2 Blankets"),
+        { text: [{ text: "+3 " }, { text: " Soup", icon: "FoodColored" }], change: { how: "gives", of: ["food"] } },
+        ...lines("+4 Slippers", "-5 Alarms"),
+        { text: [{ text: "+2 " }, { text: " Dreams", icon: "ScienceColored" }], change: { how: "gives", of: ["science"] } },
       ],
     },
   ],
