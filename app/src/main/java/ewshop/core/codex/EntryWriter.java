@@ -112,6 +112,7 @@ final class EntryWriter {
                 .ruleOfBattle(facts.rulesOfBattle().contains(ref))
                 .notInTheStandardGame(facts.notInTheStandardGame().contains(ref))
                 .whoHas(some(by(toIt, Way.HAS)))
+                .council(Optional.ofNullable(facts.council().get(ref)))
                 .broughtBy(some(causes(toIt, Way.GIVES)))
                 .spreadBy(some(causes(toIt, Way.SPREADS)))
                 .origin(origin(ref, status, toIt))

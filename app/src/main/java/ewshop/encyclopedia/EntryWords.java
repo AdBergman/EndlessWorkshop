@@ -6,6 +6,9 @@ import static java.util.stream.Collectors.joining;
 import ewshop.core.Active;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.codex.CouncilPeople;
+import ewshop.core.codex.CouncilPeople.HeroOfAQuest;
+import ewshop.core.codex.CouncilPeople.RandomNotables;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Brought;
 import ewshop.core.codex.Entry.Cause;
@@ -220,6 +223,32 @@ final class EntryWords {
             default -> brings.stream().anyMatch(brought -> brought.ref().kind() != Kind.STATUS) ? "What it brings"
                     : brings.size() == 1 ? "The status it brings" : "The statuses it brings";
         };
+    }
+
+    /** A sentence about one thing, which is a link on a page. */
+    record Sentence(String before, Optional<Ref> thing, String after) {
+        String plain() {
+            return before + thing.map(Ref::name).orElse("") + after;
+        }
+    }
+
+    /** Who has an effect in the Council and no page: "A random Notable can have it from Era 3 on." */
+    static List<Sentence> withoutAPage(CouncilPeople people) {
+        return Stream.concat(people.random().stream().map(EntryWords::random), people.heroes().stream().map(EntryWords::ofAQuest)).toList();
+    }
+
+    private static Sentence random(RandomNotables notables) {
+        String from = " can have it from Era " + notables.era() + " on";
+        if (notables.of().isPresent()) {
+            return new Sentence("A random Notable of the ", notables.of(), from + ", but only in an empire with their affinity.");
+        }
+        return notables.notOf().isEmpty() ? new Sentence("A random Notable" + from + ".", Optional.empty(), "")
+                : new Sentence("A random Notable" + from + ", but not one of the ", notables.notOf(), " in an empire with their affinity.");
+    }
+
+    private static Sentence ofAQuest(HeroOfAQuest hero) {
+        return new Sentence(hero.name() + " has it, a Hero from the quest ", Optional.of(hero.quest()),
+                hero.answer().map(answer -> " (answer “" + answer + "”).").orElse("."));
     }
 
     /** Why nothing stands there that "gives" it, or "has" it. */
