@@ -854,15 +854,31 @@ describe("the inspector", () => {
 describe("how Approval works", () => {
   const takes = (words: string): EffectLine => ({ text: [{ text: words }], change: { how: "takes", of: ["approval"] } });
   const loss = (kind: Kind, name: string, words: string, key = name) => ({ by: { kind, key, name }, lines: [takes(words)] });
+  const fromTrait = (key: string, name: string, trait: string, ...lines: string[]) => ({
+    faction: { kind: "majorFaction" as const, key, name },
+    trait: { kind: "trait" as const, key: trait, name: trait },
+    lines: lines.map((text): EffectLine => ({ text: [{ text }] })),
+  });
   const all: Approval = {
     ...approval,
     losses: [
       loss("improvement", "Moth Shrine", "-2 Approval on Bakers", shrine.ref.key),
       loss("population", "Moths", "-3 Approval on Poets"),
       loss("population", "Toads", "-3 Approval on Poets"),
+      loss("status", "Locked Out", "-80 Approval"),
+      { ...loss("status", "Rust", ""), lines: [] },
     ],
     fromEvents: [{ turns: 5, amounts: [-1, -4] }],
+    fromFactions: [
+      fromTrait("Faction_Lantern", "Lantern Guild", "Lamps", "+4 Approval on Lamps"),
+      fromTrait("Faction_Owl", "Owl Court", "Lamps", "+4 Approval on Lamps"),
+      fromTrait("Faction_Reed", "Reed Folk", "Reeds", "Adds to Reeds:", "+1 Approval"),
+    ],
   };
+  const reedCap = "For the Reed Folk it stays at 2.";
+  const lanternCaps =
+    "For the Lantern Guild it is 1 less, and each City can attach 1 Territory more." +
+    "For the Lantern Guild Oil Level at 4 Jars ends the City Cap.";
   const fold = () => button("How Approval works");
   const part = (title: string) => wordsOf(screen.getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
@@ -896,26 +912,72 @@ describe("how Approval works", () => {
       "Yawning 20 to below 70no changeno change",
       "Humming 70 to 90+25% Food and Industry+8% Dust and Influence",
     ]);
+    expect(screen.getByText(/^In a City only/)).toHaveTextContent(
+      "In a City only 20 and 70 matter: below 70 it loses the +25%. For the average of your empire every point counts.",
+    );
     expect(part("What lowers it")).toBe(
       "Growth: −4 for each of your Bakers, −7 for each of your Sofa Guests. Poets cost nothing." +
-        "Attic beside Lamp Post: −6.Some events: −1 or −4 for 5 turns.There may be other causes." +
+        "Attic beside Lamp Post: −6.Locked Out: −80 Approval.Some events: −1 or −4 for 5 turns." +
+        "War Fatigue and a lack of Dust: how much they take is Not known." +
         "4 Bakers and nothing that raises Approval: 35 − 16 = 19, Grumpy.",
     );
     expect(part("Too many Cities")).toBe(
-      "The first above your City Cap costs 12 in every City and Camp, each further one 25 more." +
-        "The City Cap is 2, and 1 more with Era 2 and 3.For the Reed Folk it stays at 2.For the Lantern Guild it is 1 less." +
-        "The deed First Light adds 1.For the Lantern Guild a step of Oil Level ends the City Cap.",
+      "The first above your City Cap costs 12 in every City and Camp, each further one 25 more. Occupied Cities count too." +
+        "The City Cap is 2, and 1 more with Era 2 and 3.The deed First Light of Tidefall 1 adds 1: Be the first to light 12 Beacons." +
+        reedCap +
+        lanternCaps,
     );
-    expect(part("Some peoples")).toBe("−3 Approval on Poets: Moths, Toads");
     expect(part("What to do, and what it costs")).toContain(
-      "Move one of your Bakers to the Poets: +4 Approval and +3 Science, but −5 Food, before other bonuses.",
+      "Move one of your Bakers to the Poets: +4 Approval and +3 Science, but −5 Food." +
+        "Before other bonuses, and only while the Poets have a free slot." +
+        "For the Owl Court: one of your Bakers to the Poets +4 Approval and +3 Science, but −2 Dust.",
+    );
+    expect(part("If it stays low")).toContain(
+      "stays there for 6 turns at Normal speed, all Councilors lose their seats, all Decrees end, and every City has −30% Food and Science for 3 turns." +
+        " After that +45 Approval for 8 turns.",
     );
   });
 
-  it("opens an improvement that takes some beside it", async () => {
+  it("says to whoever has chosen a faction only what is for it, and the rest behind one more step", async () => {
+    await openAt("/cities?helps=approval&faction=Faction_Lantern");
+    const cities = within(screen.getByRole("heading", { name: "Too many Cities" }).closest("section")!);
+    expect(cities.getByText(/^For the Lantern Guild it is/)).toBeVisible();
+    expect(cities.getByText(reedCap)).not.toBeVisible();
+    await click(cities.getByText("Other factions"));
+    expect(cities.getByText(reedCap)).toBeVisible();
+    expect(part("What to do, and what it costs")).not.toContain("Owl Court");
+  });
+
+  it("counts for a faction with what its people give there", async () => {
+    await openAt("/cities?helps=approval&faction=Faction_Owl");
+    expect(part("What to do, and what it costs")).toContain("Move one of your Bakers to the Poets: +4 Approval and +3 Science, but −2 Dust.");
+  });
+
+  it("folds what costs Approval, with how many there are", async () => {
     await openAt("/cities?helps=approval");
-    expect(part("Improvements that pay with Approval")).toBe("−2 Approval on Bakers: Moth Shrine (Era 2)");
-    await click(within(screen.getByRole("heading", { name: "Improvements that pay with Approval" }).closest("section")!).getByRole("button"));
+    const title = screen.getByRole("heading", { name: "Peoples that cost Approval (2)" });
+    expect(screen.getByRole("link", { name: "Toads" })).not.toBeVisible();
+    await click(title);
+    expect(screen.getByRole("link", { name: "Toads" })).toBeVisible();
+    expect(part("Peoples that cost Approval (2)")).toBe("−3 Approval on Poets: Moths, Toads");
+    expect(part("Statuses that cost Approval (2)")).toBe("−80 Approval: Locked OutNot one number: Rust");
+  });
+
+  it("puts what a faction has of its own above the list, and leads to it", async () => {
+    const own = () => screen.queryByRole("list", { name: "From the traits of a faction" });
+    await openAt("/cities?helps=approval");
+    expect(own()).toHaveTextContent("Lantern GuildOwl Court+4 Approval on Lamps Reed FolkAdds to Reeds: +1 Approval");
+    expect(within(own()!).getByRole("link", { name: "Reed Folk" })).toHaveAttribute("href", "/factions/Faction_Reed");
+    await click(button("Dust"));
+    expect(own()).not.toBeInTheDocument();
+  });
+
+  it("opens an improvement that takes some beside what it gives", async () => {
+    await openAt("/cities?helps=approval");
+    const title = "Improvements that cost Approval, and what they give (1)";
+    await click(screen.getByRole("heading", { name: title }));
+    expect(part(title)).toMatch(/^Moth Shrine \(Era 2\): ./);
+    await click(within(screen.getByRole("heading", { name: title }).closest("section")!).getByRole("button"));
     expect(inspector().getByRole("heading", { level: 2, name: "Moth Shrine" })).toBeInTheDocument();
     expect(fold()).toHaveAttribute("aria-expanded", "true");
   });
@@ -928,11 +990,23 @@ describe("how Approval works", () => {
     expect(document.activeElement).toHaveTextContent(count()!);
   });
 
+  it("closes also what a reader has opened by hand, or the list would stand below the window", async () => {
+    await openAt("/cities");
+    await click(fold());
+    await click(button(/^What raises Approval/));
+    expect(fold()).toHaveAttribute("aria-expanded", "false");
+    // And again, now that the address stays the same.
+    await click(fold());
+    await click(button(/^What raises Approval/));
+    expect(fold()).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("leaves out what is not known, and never says a wrong number", async () => {
     const cityCap = { start: null, first: null, further: null, changes: [] };
-    others["/api/game/approval"] = { start: null, steps: [], vocations: [], cityCap, losses: [], fromEvents: [] } satisfies Approval;
+    const nothing = { start: null, steps: [], vocations: [], cityCap, losses: [], fromEvents: [], overthrow: null, fromFactions: [] };
+    others["/api/game/approval"] = nothing satisfies Approval;
     await openAt("/cities?helps=approval");
-    expect(part("What lowers it")).toBe("Attic beside Lamp Post: −6.There may be other causes.");
+    expect(part("What lowers it")).toBe("Attic beside Lamp Post: −6.War Fatigue and a lack of Dust: how much they take is Not known.");
     expect(part("Too many Cities")).toBe("What they cost: Not known.");
     expect(screen.queryByText(/null|undefined|NaN|starts with/)).not.toBeInTheDocument();
   });

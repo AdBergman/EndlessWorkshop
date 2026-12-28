@@ -86,14 +86,54 @@ button.how[aria-expanded] {
 
 /* A table needs more room than sentences. */
 @media (min-width: 851px) {
-  .parts section:has(table) {
+  .parts section:is(.wide, :has(table)) {
     grid-column: span 2;
   }
+}
+
+.first,
+.proof {
+  grid-column: 1 / -1;
+}
+
+.first {
+  font-size: 15px;
+  font-weight: 550;
 }
 
 .parts h2 {
   font-family: inherit;
   margin-bottom: 5px;
+}
+
+.parts table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+.parts :is(th, td) {
+  padding: 4px 14px 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.parts thead {
+  color: var(--muted);
+}
+
+.parts summary {
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.parts summary:hover {
+  color: white;
+}
+
+.parts summary h2 {
+  display: inline;
 }
 
 .parts :is(p, ul) + :is(p, ul) {
@@ -137,5 +177,18 @@ button.how[aria-expanded] {
 
   .parts {
     margin-block: 8px 0;
+  }
+
+  .parts :is(th, td) {
+    padding-right: 8px;
+  }
+
+  .parts tbody th strong {
+    display: block;
+  }
+
+  /* High enough for a finger. */
+  .parts summary {
+    padding-block: 9px;
   }
 }

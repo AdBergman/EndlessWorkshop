@@ -559,6 +559,23 @@ export const units: UnitsAnswer = {
       "times": 2,
       "percent": 60
     },
+    "charge": {
+      "tiles": 4,
+      "by": [
+        {
+          "kind": "unitClass",
+          "key": "Class_Torch",
+          "name": "Torchbearer"
+        }
+      ]
+    },
+    "slippingAway": [
+      {
+        "kind": "unitClass",
+        "key": "Class_Torch",
+        "name": "Torchbearer"
+      }
+    ],
     "classBonuses": [
       {
         "percent": 9,
@@ -597,7 +614,16 @@ export const units: UnitsAnswer = {
       "from": 4,
       "defense": -20
     },
-    "besideEnemy": -25,
+    "besideEnemy": {
+      "damage": -25,
+      "classes": [
+        {
+          "kind": "unitClass",
+          "key": "Class_Torch",
+          "name": "Torchbearer"
+        }
+      ]
+    },
     "defendingDefense": 6,
     "wounded": {
       "health": 40,
@@ -606,6 +632,7 @@ export const units: UnitsAnswer = {
     },
     "guardShield": 50,
     "retreatHealth": 30,
+    "commandPostHealth": 35,
     "mostRounds": "seven",
     "outlooks": [
       "Cosy Evening",

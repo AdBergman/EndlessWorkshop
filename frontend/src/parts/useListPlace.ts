@@ -49,8 +49,9 @@ export function useListPlace(box: RefObject<HTMLDivElement | null>, isMeasured: 
         // The place of the page itself is not ours in a window that has just come.
         if (!isBack || !isFirst) showStart(box.current);
         showGroup(hash.slice(1));
-        // Whoever follows a link to a row finds it in view. After that only the reader scrolls.
-        if (isFirst) box.current.querySelector("tr[aria-current], [aria-current] button")?.scrollIntoView?.({ block: "nearest" });
+        // Whoever follows a link to a row finds it in view. After that only the reader scrolls. The row that a panel shows by itself
+        // stays where it is: something above the list may be what the link is for.
+        if (isFirst && new URLSearchParams(search).has("open")) box.current.querySelector("tr[aria-current], [aria-current] button")?.scrollIntoView?.({ block: "nearest" });
       }
     }
     keep();

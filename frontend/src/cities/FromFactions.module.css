@@ -1,0 +1,14 @@
+.lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.faction {
+  margin-right: 8px;
+  white-space: nowrap;
+}

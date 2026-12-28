@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useAddress } from "@/app/useAddress";
 import type { Building, District } from "@/game/cityTypes";
@@ -7,9 +7,9 @@ import { GameText } from "@/game/GameText";
 import { nameOfYield } from "@/game/helpsWith";
 import type { Named } from "@/game/named";
 import { ThingLink } from "@/game/ThingLink";
-import type { Approval, ApprovalStep, CapChange, Kind, Share, Vocation } from "@/game/types";
+import type { Approval, ApprovalLoss, ApprovalStep, CapChange, EffectLine, Kind, Share, Vocation } from "@/game/types";
 import { allOf, anyOf, signed, textInWords, turns } from "@/game/words";
-import { HowItWorks, Part } from "@/parts/HowItWorks";
+import { FirstSentence, HowItWorks, Part, Proof } from "@/parts/HowItWorks";
 import { countPlace } from "@/parts/thenToCount";
 import { eraOf } from "./cityList";
 import { eraInWords } from "./words";
@@ -31,40 +31,54 @@ const toTheList = "list";
 
 /** "Why is my Approval falling?" Whoever asks what helps with it reads this first. */
 export function HowApprovalWorks({ approval, isAskedFor, ...cities }: HowApprovalWorksProps) {
-  const { stepState } = useAddress();
+  const { go, stepState } = useAddress();
+  const [timesLeft, setTimesLeft] = useState(0);
   const startsOpen = isAskedFor && stepState !== toTheList;
+  const showWhatRaisesIt = () => {
+    flushSync(() => {
+      // Also closes what the reader has opened, or the list would stand below the window.
+      setTimesLeft(timesLeft + 1);
+      go({ view: null, open: null, helps: "approval" }, toTheList);
+    });
+    document.getElementById(countPlace.id)?.focus();
+  };
   return (
     <HowItWorks
-      key={`${startsOpen}`}
+      key={`${startsOpen} ${timesLeft}`}
       sentence={approval && approval.start !== null && `Every City starts with ${approval.start} Approval`}
       title="How Approval works"
       startsOpen={startsOpen}
     >
-      {approval && <Parts approval={approval} {...cities} />}
+      {approval && <Parts approval={approval} onWhatRaisesIt={showWhatRaisesIt} {...cities} />}
     </HowItWorks>
   );
 }
 
-type PartsProps = Omit<HowApprovalWorksProps, "approval" | "isAskedFor"> & { approval: Approval };
+interface PartsProps extends Omit<HowApprovalWorksProps, "approval" | "isAskedFor"> {
+  approval: Approval;
+  onWhatRaisesIt: () => void;
+}
 
-function Parts({ approval, improvements, districts, faction, onOpen }: PartsProps) {
-  const { steps, vocations, cityCap, fromEvents } = approval;
-  const { go } = useAddress();
+function Parts({ approval, improvements, districts, faction, onOpen, onWhatRaisesIt }: PartsProps) {
+  const { steps, vocations, cityCap, fromEvents, losses, overthrow } = approval;
+  const lossesOf = (kind: Kind) => losses.filter(({ by }) => by.kind === kind);
   const beside = districts.flatMap(({ building, adjacency }) =>
     adjacency.flatMap((one) => (one.of === "approval" && one.amount && one.amount < 0 ? [{ ...one, name: building.ref.name, amount: one.amount }] : [])),
   );
-  const eraOfImprovement = (key: string) => {
-    const building = improvements.find(({ ref }) => ref.key === key);
-    return building && eraInWords(eraOf({ building }, faction));
-  };
-  const showWhatRaisesIt = () => {
-    flushSync(() => go({ view: null, open: null, helps: "approval" }, toTheList));
-    // The fold is closed now, so the list stands under this.
-    document.getElementById(countPlace.id)?.focus();
-  };
+  const [worst] = lossesOf("status");
   return (
     <>
+      <WhatMatters steps={steps} />
       {steps.length > 0 && <Steps steps={steps} />}
+      <Part title="What to do, and what it costs">
+        <Moves vocations={vocations} faction={faction} />
+        <p>Attach a Territory instead of founding a City above the cap.</p>
+        <p>
+          <button className={styles.link} onClick={onWhatRaisesIt}>
+            What raises Approval ›
+          </button>
+        </p>
+      </Part>
       <Part title="What lowers it">
         {growthInWords(vocations).map((words) => (
           <p key={words}>{words}</p>
@@ -74,61 +88,68 @@ function Parts({ approval, improvements, districts, faction, onOpen }: PartsProp
             {name} beside {anyOf(neighbours.map((one) => one.name))}: {signed(amount)}.
           </p>
         ))}
+        {worst?.lines[0] && (
+          <p>
+            <ThingLink thing={worst.by} />: <GameText text={worst.lines[0].text} />.
+          </p>
+        )}
         {fromEvents.map((some) => (
           <p key={some.turns}>
             Some events: {anyOf(some.amounts.map(signed))} for {turns(some.turns)}.
           </p>
         ))}
-        <p>There may be other causes.</p>
+        <p>War Fatigue and a lack of Dust: how much they take is Not known.</p>
         <Example approval={approval} />
       </Part>
-      <Part title="Too many Cities">
+      <Part title="Too many Cities" isWide>
         <p>
           {cityCap.first !== null && cityCap.further !== null
-            ? `The first above your City Cap costs ${cityCap.first} in every City and Camp, each further one ${cityCap.further} more.`
+            ? `The first above your City Cap costs ${cityCap.first} in every City and Camp, each further one ${cityCap.further} more. Occupied Cities count too.`
             : "What they cost: Not known."}
         </p>
-        <CityCapInWords {...cityCap} />
-      </Part>
-      <Losses title="Improvements that pay with Approval" kind="improvement" losses={approval.losses}>
-        {({ key, name }) => (
-          <>
-            <button className={styles.link} onClick={() => onOpen({ key, name })}>
-              {name}
-            </button>{" "}
-            ({eraOfImprovement(key)})
-          </>
-        )}
-      </Losses>
-      <Losses title="Some peoples" kind="population" losses={approval.losses} />
-      <Losses title="Some Councilors" kind="councilorEffect" losses={approval.losses} />
-      <Part title="What to do, and what it costs">
-        {movesInWords(vocations).map((words) => (
-          <p key={words}>{words}</p>
-        ))}
-        <p>Attach a Territory instead of founding a City above the cap.</p>
-        <p>
-          <button className={styles.link} onClick={showWhatRaisesIt}>
-            What raises Approval ›
-          </button>
-        </p>
+        <CityCapInWords {...cityCap} faction={faction} />
       </Part>
       <Part title="If it stays low">
-        <p>At some point a Rebel Army appears. From when, how often, and at which speed: Not known.</p>
         <p>
-          If the whole empire stays {steps[0]?.name ?? "at the lowest step"} for several turns, Councilors are thrown out and their seats locked. After
-          how many turns: Not known.
+          In a City that is {steps[0]?.name ?? "at the lowest step"} rebel Armies appear regularly and use up Population, says the game's text. After how many
+          turns: Not known.
         </p>
+        {overthrow && (
+          <p>
+            If the average of your empire stays there for {turns(overthrow.after)} at Normal speed, all Councilors lose their seats, all Decrees end, and
+            every City has {sharesInWords(overthrow.inCities)} for {turns(overthrow.lasts)}. After that {signed(overthrow.gives)} Approval for{" "}
+            {turns(overthrow.givesFor)}.
+          </p>
+        )}
       </Part>
+      <div>
+        <Improvements losses={lossesOf("improvement")} improvements={improvements} faction={faction} onOpen={onOpen} />
+        <Losses title="Peoples that cost Approval" losses={lossesOf("population")} />
+        <Losses title="Councilors that cost Approval" losses={lossesOf("councilorEffect")} />
+        <Losses title="Statuses that cost Approval" losses={lossesOf("status")} />
+      </div>
+      <Proof />
     </>
   );
 }
 
-function Steps({ steps }: { steps: ApprovalStep[] }) {
+/** "In a City only 25, 60 and 85 matter: below 60 it loses the +15%." */
+function WhatMatters({ steps }: { steps: ApprovalStep[] }) {
+  if (steps.length < 2) return null;
   const gain = steps.find(({ inCity }) => inCity.some(({ percent }) => percent > 0));
+  const [percent, ...others] = new Set(gain?.inCity.map((share) => share.percent));
+  return (
+    <FirstSentence>
+      In a City only {allOf(steps.slice(1).map(({ from }) => `${from}`))} matter
+      {gain && others.length === 0 && `: below ${gain.from} it loses the ${signed(percent)}%`}. For the average of your empire every point counts.
+    </FirstSentence>
+  );
+}
+
+function Steps({ steps }: { steps: ApprovalStep[] }) {
   return (
     <Part title="What it gives">
-      <table className={styles.steps}>
+      <table>
         <thead>
           <tr>
             <th scope="col">Approval</th>
@@ -149,12 +170,30 @@ function Steps({ steps }: { steps: ApprovalStep[] }) {
           ))}
         </tbody>
       </table>
-      {gain && (
-        <p>
-          Only the steps count: {gain.from} and {gain.to - 1} give the same.
-        </p>
-      )}
     </Part>
+  );
+}
+
+interface OfSomeFactions {
+  factions: Named[];
+  says: ReactNode;
+}
+
+/** Whoever has chosen a faction reads its own lines at once, and the others behind one more step. */
+function ForSomeFactions({ lines, faction }: { lines: OfSomeFactions[]; faction?: Named }) {
+  const isOwn = ({ factions }: OfSomeFactions) => !faction || factions.some(({ key }) => key === faction.key);
+  const others = lines.filter((line) => !isOwn(line));
+  const inWords = (some: OfSomeFactions[]) => some.map(({ says }, index) => <p key={index}>{says}</p>);
+  return (
+    <>
+      {inWords(lines.filter(isOwn))}
+      {others.length > 0 && (
+        <details>
+          <summary>Other factions</summary>
+          {inWords(others)}
+        </details>
+      )}
+    </>
   );
 }
 
@@ -195,32 +234,70 @@ function Example({ approval: { start, steps, vocations } }: { approval: Approval
 }
 
 /** Whoever costs Approval can work where nobody does. */
-function movesInWords(vocations: Vocation[]): string[] {
+function Moves({ vocations, faction }: { vocations: Vocation[]; faction?: Named }) {
   const open = vocations.filter(({ whenFull }) => !whenFull);
   const free = open.find((one) => approvalOf(one) === 0);
-  if (!free) return [];
-  return open
-    .filter((one) => approvalOf(one) < 0)
-    .map((one) => {
-      const kinds = [...new Set(["approval" as const, ...free.each.map(({ of }) => of), ...one.each.map(({ of }) => of)])];
-      const amountIn = ({ each }: Vocation, kind: string) => each.find(({ of }) => of === kind)?.amount ?? 0;
-      const changes = kinds.map((kind) => ({ kind, amount: amountIn(free, kind) - amountIn(one, kind) }));
-      const inWords = (some: typeof changes) => allOf(some.map(({ kind, amount }) => `${signed(amount)} ${nameOfYield(kind)}`));
-      const losses = changes.filter(({ amount }) => amount < 0);
-      return (
-        `Move one of your ${one.name} to the ${free.name}: ${inWords(changes.filter(({ amount }) => amount > 0))}` +
-        `${losses.length > 0 ? `, but ${inWords(losses)}` : ""}, before other bonuses.`
-      );
-    });
+  if (!free) return null;
+  const moves = open.filter((one) => approvalOf(one) < 0);
+  const oneOf = ({ name }: Vocation) => `one of your ${name} to the ${free.name}`;
+  const factions = new Map(moves.flatMap(({ exceptions }) => exceptions.map((one) => [one.faction.key, one.faction])));
+  const others = [...factions.values()].map((other) => ({
+    factions: [other],
+    says: `For the ${other.name}: ${moves
+      .filter(({ exceptions }) => exceptions.some((one) => one.faction.key === other.key))
+      .map((one) => `${oneOf(one)} ${changeInWords(one, free, other)}`)
+      .join("; ")}.`,
+  }));
+  return (
+    <>
+      {moves.map((one) => (
+        <p key={one.name}>
+          Move {oneOf(one)}: {changeInWords(one, free, faction)}.
+        </p>
+      ))}
+      <p>
+        Before other bonuses, and only while the {free.name} have a free slot.
+      </p>
+      {!faction && <ForSomeFactions lines={others} />}
+    </>
+  );
 }
 
-function CityCapInWords({ start, changes }: Approval["cityCap"]) {
-  const adding = (change: CapChange) => (change.adds === undefined ? "ends the City Cap" : `adds ${change.adds}`);
+/** "+3 Approval and +2 Science, but −4 Food and −1 Dust". */
+function changeInWords(from: Vocation, to: Vocation, faction?: Named): string {
+  const givenIn = ({ each, exceptions }: Vocation) => exceptions.find((one) => one.faction.key === faction?.key)?.each ?? each;
+  const amountIn = (vocation: Vocation, kind: string) => givenIn(vocation).find(({ of }) => of === kind)?.amount ?? 0;
+  const kinds = [...new Set(["approval" as const, ...[...givenIn(to), ...givenIn(from)].map(({ of }) => of)])];
+  const changes = kinds.map((kind) => ({ kind, amount: amountIn(to, kind) - amountIn(from, kind) }));
+  const inWords = (some: typeof changes) => allOf(some.map(({ kind, amount }) => `${signed(amount)} ${nameOfYield(kind)}`));
+  const losses = changes.filter(({ amount }) => amount < 0);
+  return `${inWords(changes.filter(({ amount }) => amount > 0))}${losses.length > 0 ? `, but ${inWords(losses)}` : ""}`;
+}
+
+function CityCapInWords({ start, changes, faction }: Approval["cityCap"] & { faction?: Named }) {
+  const adding = ({ adds }: CapChange) => (adds === undefined ? "ends the City Cap" : `adds ${adds}`);
   const withEra = changes.filter(({ era, adds }) => era && adds);
   const sameEach = withEra.every(({ adds }) => adds === withEra[0].adds);
-  const cap = (limit: number) => changes.filter(({ most }) => most === limit).flatMap(({ factions }) => factions);
   const limits = [...new Set(changes.flatMap(({ most }) => most ?? []))];
-  const less = changes.filter(({ adds, factions }) => adds && adds < 0 && factions.length > 0);
+  const ofFactions: OfSomeFactions[] = [
+    ...limits.map((limit) => {
+      const factions = changes.filter(({ most }) => most === limit).flatMap((change) => change.factions);
+      return { factions, says: `For ${theFactions(factions)} it stays at ${limit}.` };
+    }),
+    ...changes
+      .filter(({ adds, factions }) => adds && adds < 0 && factions.length > 0)
+      .map(({ adds = 0, territories, factions }) => {
+        const more = territories ? `, and each City can attach ${territories} ${territories === 1 ? "Territory" : "Territories"} more` : "";
+        const isNone = start !== null && start + adds < 1 && withEra.length > 0;
+        const first = isNone ? ` Whether the Capital alone is one too many before Era ${withEra[0].era}: Not known.` : "";
+        return { factions, says: `For ${theFactions(factions)} it is ${-adds} less${more}.${first}` };
+      }),
+    ...changes.flatMap((change) => {
+      const { gauge, factions } = change;
+      if (!gauge) return [];
+      return { factions, says: `For ${theFactions(factions)} ${gauge.name} at ${gauge.at}${gauge.unit ? ` ${gauge.unit}` : ""} ${adding(change)}.` };
+    }),
+  ];
   return (
     <>
       {start !== null && (
@@ -229,67 +306,73 @@ function CityCapInWords({ start, changes }: Approval["cityCap"]) {
           {withEra.length > 0 && sameEach && `, and ${withEra[0].adds} more with Era ${allOf(withEra.map(({ era }) => `${era}`))}`}.
         </p>
       )}
-      {limits.map((limit) => (
-        <p key={limit}>
-          For {theFactions(cap(limit))} it stays at {limit}.
-        </p>
-      ))}
-      {less.map(({ adds, factions }) => (
-        <p key={factions[0].key}>
-          For {theFactions(factions)} it is {-adds!} less.
-        </p>
-      ))}
       {changes.map(
         (change) =>
           change.deed && (
-            <p key={change.deed.key}>
-              The deed <ThingLink thing={change.deed} /> {adding(change)}.
+            <p key={change.deed.ref.key}>
+              The deed <ThingLink thing={change.deed.ref} /> of Tidefall {change.deed.tidefall} {adding(change)}
+              {change.deed.text ? (
+                <>
+                  : <GameText text={change.deed.text} />
+                </>
+              ) : (
+                "."
+              )}
             </p>
           ),
       )}
-      {changes.map(
-        (change) =>
-          change.gauge && (
-            <p key={change.gauge}>
-              For {theFactions(change.factions)} a step of {change.gauge} {adding(change)}.
-            </p>
-          ),
-      )}
+      <ForSomeFactions lines={ofFactions} faction={faction} />
     </>
   );
 }
 
-interface LossesProps {
-  title: string;
-  kind: Kind;
-  losses: Approval["losses"];
-  /** How a name is printed; without it as a link. */
-  children?: (by: Named) => ReactNode;
+interface ImprovementsProps extends Pick<HowApprovalWorksProps, "improvements" | "faction" | "onOpen"> {
+  losses: ApprovalLoss[];
 }
 
-/** What takes the same stands together: "−3 Approval on Citizens: Hydracorn, Last Lord". */
-function Losses({ title, kind, losses, children }: LossesProps) {
-  const groups = Map.groupBy(
-    losses.filter(({ by }) => by.kind === kind),
-    ({ lines }) => lines.map(({ text }) => textInWords(text)).join(),
+/** What each of them takes, and beside it all that it gives. */
+function Improvements({ losses, improvements, faction, onOpen }: ImprovementsProps) {
+  const known = losses.flatMap(({ by }) => improvements.find(({ ref }) => ref.key === by.key) ?? []);
+  if (known.length === 0) return null;
+  return (
+    <Part title={`Improvements that cost Approval, and what they give (${known.length})`} isFolded>
+      <ul className={styles.losses}>
+        {known.map((building) => (
+          <li key={building.ref.key}>
+            <button className={styles.link} onClick={() => onOpen(building.ref)}>
+              {building.ref.name}
+            </button>{" "}
+            ({eraInWords(eraOf({ building }, faction))}): <Lines lines={building.effects} />
+          </li>
+        ))}
+      </ul>
+    </Part>
   );
+}
+
+/** In one sentence. */
+const Lines = ({ lines }: { lines: EffectLine[] }) =>
+  lines.map(({ text }, index) => (
+    <Fragment key={index}>
+      {index > 0 && ", "}
+      <GameText text={text} />
+    </Fragment>
+  ));
+
+/** What takes the same stands together: "−3 Approval on Citizens: Hydracorn, Last Lord". */
+function Losses({ title, losses }: { title: string; losses: ApprovalLoss[] }) {
+  const groups = Map.groupBy(losses, ({ lines }) => lines.map(({ text }) => textInWords(text)).join());
   if (groups.size === 0) return null;
   return (
-    <Part title={title}>
+    <Part title={`${title} (${losses.length})`} isFolded>
       <ul className={styles.losses}>
         {[...groups].map(([words, same]) => (
           <li key={words}>
-            {same[0].lines.map(({ text }, index) => (
-              <Fragment key={index}>
-                {index > 0 && ", "}
-                <GameText text={text} />
-              </Fragment>
-            ))}
-            :{" "}
+            {words ? <Lines lines={same[0].lines} /> : "Not one number"}:{" "}
             {same.map(({ by }, index) => (
               <Fragment key={by.key}>
                 {index > 0 && ", "}
-                {children ? children(by) : <ThingLink thing={by} />}
+                <ThingLink thing={by} />
               </Fragment>
             ))}
           </li>

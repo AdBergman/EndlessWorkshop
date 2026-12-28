@@ -35,7 +35,13 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', '/serializationData/SerializationNodes/9/Data', 'EmpireBonusDescriptor/No_City_Cap.json'),
     ('FactionTrait/Trait_Reed_Moody.json',       '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/Stays_Small.json'),
     ('FactionTrait/Trait_Lantern_Shoes.json',    '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/One_City_Less.json'),
-    ('FactionTrait/Trait_Anybody.json',          '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/One_City_Less.json');
+    ('FactionTrait/Trait_Anybody.json',          '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/One_City_Less.json'),
+    ('FactionAffinity/Affinity_Owl.json',        '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/Sells_Bread.json'),
+    ('GameSpeedDefinition/GameSpeed_Normal.json', '/RevolutionReference/serializableElementName', 'RevolutionDefinition/Pillow_Fight.json'),
+    ('RevolutionDefinition/Pillow_Fight.json',   '/RevolutionEffectDescriptor/serializableElementName', 'RevolutionDescriptorCollection/Feathers.json'),
+    ('RevolutionDefinition/Pillow_Fight.json',   '/PostRevolutionDescriptor/serializableElementName', 'RevolutionDescriptorCollection/Good_Night.json');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[1].effects[1].records[0].key', 'EmpireBonusDescriptor/No_City_Cap.json');
 
 -- One change of one number each, by a fixed amount or by one that the steps work out.
 CREATE TEMP TABLE approval_change (path TEXT, property TEXT, operation INTEGER, steps TEXT, constants TEXT);
@@ -65,6 +71,23 @@ INSERT INTO records (path, json)
     SELECT path, json_object('Effects', json_group_array(json_object('Path', json('{"PropertyToFollow": [], "Validations": []}'), 'PropertyEffects',
         json_array(json_object('TargetProperty', property, 'ToTargetOperation', operation, 'RpnOperationStack', json(steps),
             'ConstantStack', json(constants)))))) FROM approval_change GROUP BY path;
+INSERT INTO records (path, json) VALUES
+    ('RevolutionDefinition/Pillow_Fight.json', '{"TimeBeforeRevolution": 6, "RevolutionDuration": 3, "PostRevolutionDuration": 8}'),
+    ('RevolutionDescriptorCollection/Feathers.json', '{"Effects": [
+        {"Path": {"PropertyToFollow": ["Cities"], "Validations": []}, "PropertyEffects": [
+            {"TargetProperty": "FoodGain", "ToTargetOperation": 4, "RpnOperationStack": [], "ConstantStack": [{"RawValue": -300}]},
+            {"TargetProperty": "ScienceGain", "ToTargetOperation": 4, "RpnOperationStack": [], "ConstantStack": [{"RawValue": -300}]}]},
+        {"Path": {"PropertyToFollow": [], "Validations": []}, "PropertyEffects": [
+            {"TargetProperty": "PillowCost", "ToTargetOperation": 4, "RpnOperationStack": [], "ConstantStack": [{"RawValue": -500}]}]}]}'),
+    ('RevolutionDescriptorCollection/Good_Night.json', '{"Effects": [
+        {"Path": {"PropertyToFollow": ["Cities"], "Validations": []}, "PropertyEffects": [
+            {"TargetProperty": "ApprovalGain", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 45000}]}]}]}'),
+    ('FactionTraitDescriptor/Sells_Bread.json', '{"Effects": [
+        {"Path": {"PropertyToFollow": ["Settlements", "PopulationCategories"], "Validations": [{"serializableElementName": "Any_Work"}]}, "PropertyEffects": [
+            {"TargetProperty": "MoneyPerPopulation", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 2000}]}]}]}');
+UPDATE records SET json = json_insert(json, '$.Effects[#]', json('{"Path": {"PropertyToFollow": ["Cities"], "Validations": []}, "PropertyEffects": [
+    {"TargetProperty": "TerritoryCap", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 1000}]}]}'))
+    WHERE path = 'FactionTraitDescriptor/One_City_Less.json';
 INSERT INTO records (path, json) SELECT path, '{}' FROM approval_name WHERE path LIKE 'PopulationCategoryDefinition/%';
 INSERT INTO derived_fields (path, field, value) SELECT DISTINCT path, 'tooltipLines', '[{"kind": "propertyEffect", "key": "CityCap", "state": "hidden"}]'
     FROM approval_change WHERE property = 'CityCap';

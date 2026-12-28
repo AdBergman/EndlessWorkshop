@@ -25,7 +25,8 @@ class FightReaderTest {
             Map.entry("higher", Fight::higherDamage), Map.entry("secured", Fight::securedDefense), Map.entry("forest", Fight::forestDefense),
             Map.entry("river", Fight::riverDefense), Map.entry("surrounded", Fight::surrounded), Map.entry("besideEnemy", Fight::besideEnemy),
             Map.entry("defending", Fight::defendingDefense), Map.entry("wounded", Fight::wounded), Map.entry("shield", Fight::guardShield),
-            Map.entry("retreat", Fight::retreatHealth), Map.entry("rounds", Fight::mostRounds));
+            Map.entry("retreat", Fight::retreatHealth), Map.entry("rounds", Fight::mostRounds), Map.entry("commandPost", Fight::commandPostHealth),
+            Map.entry("charge", Fight::charge));
 
     private final Path file = TestGameFile.create();
 
@@ -39,11 +40,20 @@ class FightReaderTest {
         assertThat(fight.forestDefense()).isEqualTo(3);
         assertThat(fight.riverDefense()).as("it is taken away").isEqualTo(-4);
         assertThat(fight.surrounded()).isEqualTo(new Surrounded(4, -20));
-        assertThat(fight.besideEnemy()).isEqualTo(-25);
+        assertThat(fight.besideEnemy()).isNotNull().satisfies(beside -> {
+            assertThat(beside.damage()).isEqualTo(-25);
+            assertThat(beside.classes()).extracting(Ref::name).containsExactly("Torchbearer");
+        });
+        assertThat(fight.charge()).isNotNull().satisfies(charge -> {
+            assertThat(charge.tiles()).isEqualTo(4);
+            assertThat(charge.by()).extracting(Ref::name).containsExactly("Torchbearer");
+        });
+        assertThat(fight.slippingAway()).extracting(Ref::name).containsExactly("Torchbearer");
         assertThat(fight.defendingDefense()).isEqualTo(6);
         assertThat(fight.wounded()).isEqualTo(new Wounded(40, -20, -40));
         assertThat(fight.guardShield()).isEqualTo(50);
         assertThat(fight.retreatHealth()).isEqualTo(30);
+        assertThat(fight.commandPostHealth()).isEqualTo(35);
         assertThat(fight.mostRounds()).isEqualTo("seven");
         assertThat(fight.outlooks()).containsExactly("Cosy Evening", "Long Night");
     }
@@ -57,6 +67,17 @@ class FightReaderTest {
                     assertThat(bonus.against()).extracting(Ref::name).containsExactly("Torchbearer");
                 },
                 bonus -> assertThat(bonus.against()).as("Heroes are no class").isEmpty());
+    }
+
+    /** The file also says where an ability comes from, and that is another class. */
+    @Test
+    void aClassHasWhatItsUnitsHave() {
+        TestGameFile.change(file, "UPDATE derived_links SET to_path = 'UnitClass_BaseClass_Hero/Class_Torch_Hero.json'"
+                + " WHERE path LIKE '%Unit_Heron.json' AND field = 'classAbilities' AND place = '$.class'");
+
+        assertThat(GameFile.read(file).units().fight().classBonuses()).filteredOn(bonus -> !bonus.against().isEmpty()).singleElement()
+                .satisfies(bonus -> assertThat(bonus.by()).isEqualTo(bonus.against()).extracting(Ref::key)
+                        .contains("Class_Torch", "Class_Torch_Hero"));
     }
 
     /** It would look like one against Heroes. */
@@ -91,6 +112,8 @@ class FightReaderTest {
     @ParameterizedTest(name = "{0}: {1}")
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
             "shield | UPDATE derived_fields SET value = replace(value, '\"shield\"', '\"song\"')",
+            "charge | UPDATE derived_fields SET value = replace(value, '\"TileCount\"', '\"RoundCount\"')",
+            "commandPost | UPDATE texts SET text = replace(text, '35%', 'half')",
             "rounds | UPDATE texts SET text = replace(text, 'up to seven', 'some')"})
     void aSentenceOrAnEffectThatIsGoneIsNotKnown(String rule, String change) {
         TestGameFile.change(file, change);

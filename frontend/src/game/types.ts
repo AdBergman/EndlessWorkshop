@@ -8,6 +8,7 @@
  */
 
 import type { QuestPlace } from "./questTypes";
+import type { Deed } from "./winningTypes";
 
 /** Everything with a page of its own. */
 export type Kind =
@@ -325,10 +326,30 @@ export interface Approval {
   steps: ApprovalStep[];
   vocations: Vocation[];
   cityCap: CityCap;
-  /** Improvements, peoples and Councilors that take some, with the game's own lines about that. */
-  losses: { by: Ref; lines: EffectLine[] }[];
+  /** Improvements, peoples, Councilors and statuses that take some, of each the greatest loss first, with the game's own lines about that. */
+  losses: ApprovalLoss[];
   /** Some answers in events take one of these amounts for a time. */
   fromEvents: { turns: number; amounts: number[] }[];
+  overthrow: Overthrow | null;
+  /** What raises it because of a trait. */
+  fromFactions: { faction: Ref; trait: Ref; lines: EffectLine[] }[];
+}
+
+/** Without a line, how much it takes is not one number. */
+export interface ApprovalLoss {
+  by: Ref;
+  lines: EffectLine[];
+}
+
+/** What comes when the average of all Cities stays at the lowest step. All in turns at Normal speed. */
+export interface Overthrow {
+  after: number;
+  lasts: number;
+  /** What every City loses as long as it lasts. */
+  inCities: Share[];
+  /** Approval for every City when it is over, and for how long. */
+  gives: number;
+  givesFor: number;
 }
 
 export interface ApprovalStep {
@@ -352,7 +373,14 @@ export interface Vocation {
   /** Only who finds no room in the others is here. */
   whenFull: boolean;
   /** What everybody there gives, below 0 what they take. */
-  each: { of: YieldKind; amount: number }[];
+  each: YieldAmount[];
+  /** The factions for which it is something else. */
+  exceptions: { faction: Ref; each: YieldAmount[] }[];
+}
+
+export interface YieldAmount {
+  of: YieldKind;
+  amount: number;
 }
 
 export interface CityCap {
@@ -370,9 +398,11 @@ export interface CapChange {
   /** It stays there, whatever else adds to it. */
   most?: number;
   era?: number;
-  deed?: Ref;
-  /** It comes with a step of this gauge of the factions. */
-  gauge?: string;
+  deed?: Deed;
+  /** It comes with this step of a gauge of the factions. Without a unit the game has no word for what it counts. */
+  gauge?: { name: string; at: number; unit?: string };
+  /** So many more can belong to each City. */
+  territories?: number;
   /** Empty: everybody. */
   factions: Ref[];
 }
