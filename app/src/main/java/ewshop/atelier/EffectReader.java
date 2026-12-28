@@ -90,6 +90,13 @@ final class EffectReader {
             ORDER BY id
             """;
 
+    /** The effects of every trait, also of one that only players choose for a faction of their own. */
+    private static final String BEHIND_A_TRAIT = """
+            SELECT from_path AS path, 'serializationData' AS place, to_path AS target FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND from_category LIKE 'FactionTrait%' AND json_pointer LIKE '/serializationData/%'
+            ORDER BY path, id
+            """;
+
     /** What an event gives that a trait waits for, such as Influence for a battle that was won. */
     private static final String GIVEN_AT_AN_EVENT = """
             SELECT trait.from_path AS trait, effect.value ->> '$.kind' AS kind, effect.value ->> '$.amount.words' AS amount
@@ -121,6 +128,7 @@ final class EffectReader {
     /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
     private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
+    private static final String WRITTEN_BY_HAND = "mapperLine";
     private static final Pattern NOTHING = Pattern.compile("[+-]0%? ");
     /** "+1 Movement Points on Outside of battle". In its own lines the game says "Movement Points outside battle". */
     private static final Pattern OUTSIDE_BATTLE = Pattern.compile("( on| if)? Outside of battle\\b");
@@ -186,6 +194,8 @@ final class EffectReader {
         export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
         coral = new CoralIncome(export, texts);
+        applied.forEach(this::correctByItsEffects);
+        export.sql(BEHIND_A_TRAIT).query(Applied.class).stream().collect(groupingBy(Applied::path)).forEach(this::correctByItsEffects);
     }
 
     /** The amounts stand on the ability. A hero skill has the tooltip of the ability it gives. */
@@ -197,6 +207,35 @@ final class EffectReader {
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
                 export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> nouns.name(ability, found.correct(lines.get(tooltip))))
                         .ifPresent(right -> lines.put(tooltip, right))));
+    }
+
+    /**
+     * Where every effect behind a line has another amount than the line, the line is wrong. Then all effects that no line names belong to it.
+     * Atelier compares only the tooltips of abilities, so the site does the same for a status and a trait.
+     */
+    private void correctByItsEffects(String path, List<Applied> behind) {
+        lines.computeIfPresent(tooltips.getOrDefault(path, ""), (_, tooltip) -> {
+            List<String> effects = behind.stream().flatMap(effect -> shownBy(effect.target).stream()).map(EffectLine::words).distinct().toList();
+            List<String> said = Stream.of(tooltip).filter(EffectReader::isShown).flatMap(line -> split(line.text).stream()).map(EffectLine::words).toList();
+            return Stream.of(tooltip).map(line -> isWrong(line, effects)
+                    ? line.saying(line.text, new Amount(Optional.empty(), String.join(", ", effects.stream().filter(effect -> !isSaid(effect, said)).toList())))
+                    : line).toArray(Line[]::new);
+        });
+    }
+
+    private boolean isWrong(Line line, List<String> effects) {
+        if (!line.kind.equals(WRITTEN_BY_HAND) || !isShown(line) || line.words != null || line.really != null) {
+            return false;
+        }
+        return split(line.text).stream().flatMap(own -> StatedAmount.in(own.words()).stream()).anyMatch(own -> {
+            List<StatedAmount> aboutIt = effects.stream().flatMap(effect -> StatedAmount.in(effect).stream()).filter(own::isAbout).toList();
+            return !aboutIt.isEmpty() && aboutIt.stream().noneMatch(own::isTheSameAs);
+        });
+    }
+
+    private static boolean isSaid(String effect, List<String> tooltip) {
+        return StatedAmount.in(effect).filter(does -> tooltip.stream().flatMap(line -> StatedAmount.in(line).stream()).anyMatch(own -> own.isTheSameAs(does)))
+                .isPresent();
     }
 
     /** Its tooltip can also be about what the ability changes all the time. */
