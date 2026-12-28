@@ -4,7 +4,6 @@ import { useExtra } from "@/game/load";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind, Ref } from "@/game/types";
 import { SaysNothing } from "../SaysNothing";
-import { plainLines } from "../plainLines";
 import { NamesByKind, NamesInLine } from "./NamesByKind";
 import { Part } from "./Part";
 import { howItComes, whatItBrings, whomItReaches } from "./words";
@@ -61,7 +60,7 @@ function Row({ ref: thing, effects, onlyADraft, seat, isBad, ...how }: RowProps)
         <ThingLink thing={thing} />
         <small>{howItComes(how, isBad)}</small>
       </div>
-      {effects ? <EffectLines effects={plainLines(effects, isBad)} /> : <SaysNothing onlyADraft={onlyADraft} />}
+      {effects ? <EffectLines effects={effects} /> : <SaysNothing onlyADraft={onlyADraft} />}
     </li>
   );
 }

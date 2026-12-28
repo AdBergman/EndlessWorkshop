@@ -527,6 +527,6 @@ final class EffectReader {
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
         String words = AT_LEAST_LEVEL.matcher(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).replaceAll("of level $1 or higher");
         return texts.read(words).map(pieces ->
-                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, false, yields.change(pieces)));
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really).withChange(yields.change(pieces)));
     }
 }

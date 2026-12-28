@@ -31,7 +31,7 @@ final class StatusNames {
     }
 
     EffectLine linkedIn(EffectLine line) {
-        return new EffectLine(linkedIn(line.text()), line.under(), line.really(), line.notInTooltip(), line.noSuchEffect(), line.change());
+        return line.withText(linkedIn(line.text()));
     }
 
     private List<Piece> linkedIn(List<Piece> text) {

@@ -39,6 +39,11 @@ public record GameData(GameVersion version, @With Things things, Units units, Te
         return withThings(things.withoutInLists(outOfReach()).ownedBy(Owners.of(this)));
     }
 
+    /** Only what is known about a status tells whom its lines are about, and whether they are true. */
+    public GameData inPlainWords() {
+        return withThings(things.inPlainWords(codex.statuses()));
+    }
+
     /** Skills that no hero can learn, and quests of the tutorial, which is a game of its own. */
     private Set<Ref> outOfReach() {
         Set<Ref> learned = heroes.skills().stream().map(HeroSkill::ref).collect(toSet());

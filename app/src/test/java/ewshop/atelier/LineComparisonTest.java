@@ -40,7 +40,7 @@ class LineComparisonTest {
             -100% Moss on Beds        | They do not need Moss    | true
             """)
     void anAmountHasToBeThere(String effect, String line, boolean isSaid) {
-        var amount = new EffectLine(line(effect).text(), false, Optional.empty(), false, false,
+        var amount = line(effect).withChange(
                 Optional.of(new Change(How.GIVES, List.of(Yield.Kind.FOOD))));
 
         assertThat(LineComparison.isSaid(amount, false, List.of(line(line)))).isEqualTo(isSaid);

@@ -27,8 +27,9 @@ interface HitsProps {
 export function Hits({ asked, opensFirst, onAll }: HitsProps) {
   const { question, list } = asked;
   const { answer, path, hasFailed, isOld } = useHits(asked);
+  const found = answer && allFound(answer.q === "" ? { ...answer, hits: answer.hits.toSorted(byName) } : answer, !!list);
   const rows = useRef<HTMLUListElement>(null);
-  const showAll = useShowAll(rows, answer?.hits.length ?? 0, onAll);
+  const showAll = useShowAll(rows, found?.rows.length ?? 0, onAll);
   useStartOfList();
   useEffect(() => {
     if (opensFirst && !isOld) rows.current?.querySelector<HTMLElement>(names)?.click();
@@ -38,7 +39,7 @@ export function Hits({ asked, opensFirst, onAll }: HitsProps) {
       <KindNav question={question} list={list} answer={answer} />
       <section aria-labelledby={titleId}>
         <h2 id={titleId} tabIndex={-1}>
-          <Title question={answer?.q || question} list={list} count={answer?.all} />
+          <Title question={answer?.q || question} list={list} count={found?.all} />
         </h2>
         {list?.kinds[0] === "trait" && (
           <p>
@@ -46,9 +47,9 @@ export function Hits({ asked, opensFirst, onAll }: HitsProps) {
           </p>
         )}
         <p role="status" className="heard">
-          {answer && !isOld && `${answer.all} found`}
+          {found && !isOld && `${found.all} found`}
         </p>
-        {hasFailed || !answer ? (
+        {hasFailed || !answer || !found ? (
           path && (
             <Answer key={path} of="search">
               <OnItsWay path={path} />
@@ -56,9 +57,9 @@ export function Hits({ asked, opensFirst, onAll }: HitsProps) {
           )
         ) : (
           <div aria-busy={isOld} className={styles.found}>
-            <Rows answer={answer} list={list} place={rows} />
-            {answer.all === 0 && <p>{nothingFound(answer.q, !!list)}</p>}
-            {answer.all > answer.hits.length && <Rest answer={answer} onAll={showAll} />}
+            <Rows q={answer.q} rows={found.rows} list={list} place={rows} />
+            {found.all === 0 && <p>{nothingFound(answer.q, !!list)}</p>}
+            {answer.all > answer.hits.length && <Rest answer={answer} pages={found.all - answer.all} onAll={showAll} />}
           </div>
         )}
       </section>
@@ -115,14 +116,14 @@ function OnItsWay({ path }: { path: string }) {
 }
 
 interface RowsProps {
-  answer: SearchAnswer;
+  q: string;
+  rows: Found[];
   list?: CodexList;
   place: RefObject<HTMLUListElement | null>;
 }
 
-function Rows({ answer, list, place }: RowsProps) {
-  useMarks(place, answer.q);
-  const rows = allFound(answer.q === "" ? { ...answer, hits: answer.hits.toSorted(byName) } : answer);
+function Rows({ q, rows, list, place }: RowsProps) {
+  useMarks(place, q);
   // Under "Traits" no row says that it is a trait.
   const said = list?.kinds.length === 1 ? oneOf(list.kinds[0]) : undefined;
   return (
@@ -162,7 +163,18 @@ function Row({ row: { name, address, thing, faction, place, points, line }, kind
   );
 }
 
-function Rest({ answer: { all, hits }, onAll }: { answer: SearchAnswer; onAll: () => void }) {
-  if (hits.length === most) return <p className="muted">These are the best {hits.length} of {all}. With a kind or another word there are fewer.</p>;
-  return <button onClick={onAll}>Show {Math.min(all, most) - hits.length} more</button>;
+interface RestProps {
+  answer: SearchAnswer;
+  /** How many pages of the site stand above the hits. */
+  pages: number;
+  onAll: () => void;
+}
+
+function Rest({ answer: { all, hits }, pages, onAll }: RestProps) {
+  if (hits.length < most) return <button onClick={onAll}>Show {Math.min(all, most) - hits.length} more</button>;
+  return (
+    <p className="muted">
+      These are the best {most + pages} of {all + pages}. With a kind or another word there are fewer.
+    </p>
+  );
 }

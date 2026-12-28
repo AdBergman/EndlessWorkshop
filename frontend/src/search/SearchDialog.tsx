@@ -23,7 +23,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const question = typed.trim();
   const { answer, error, tryAgain } = useSearch(question);
   const isFirstOnItsWay = question.length >= fewestLetters && !answer;
-  const rows = answer ? allFound(answer) : [];
+  const { rows, all } = answer ? allFound(answer) : { rows: [], all: 0 };
   const chosen = rows.findIndex(({ key }) => key === chosenKey);
   useMarks(list, answer?.q ?? "");
   const rowId = (row: number) => `${listId}-${row}`;
@@ -45,7 +45,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     ask(question).then(
       (best) => {
         const isStillTyped = dialog.current?.open && box.current?.value.trim() === question;
-        if (isStillTyped) open(allFound(best)[0], best.q);
+        if (isStillTyped) open(allFound(best).rows[0], best.q);
       },
       () => undefined, // useSearch asked the same and shows it.
     );
@@ -111,10 +111,10 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       )}
-      {answer && answer.all > answer.hits.length && (
+      {answer && all > rows.length && (
         <p className={styles.all}>
           <Link to={contentsAddress({ q: answer.q })} onClick={closeUnlessBeside}>
-            All {answer.all} for “{answer.q}” in the Codex ›
+            All {all} for “{answer.q}” in the Codex ›
           </Link>
         </p>
       )}

@@ -8,11 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import lombok.With;
 
 /**
  * One line of what a thing does.
  *
- * @param text         what the game's tooltip says
+ * @param text         what the game's tooltip says, or a sentence that means the same
  * @param under        it belongs under the line before it, such as "When it burns:"
  * @param really       only where the tooltip is wrong or leaves the amount open: the whole amount by the game's rules. The text then holds
  *                     everything that the tooltip says about this amount, also when it needs several lines for it. {@link Amount#leftOpen}
@@ -21,9 +22,11 @@ import java.util.regex.Pattern;
  * @param noSuchEffect the tooltip says it, and the data of the thing has nothing that does it. Only among the lines that never happen
  * @param change       what it does to the yields of an empire. Empty when it is about something else, and {@link How#TAKES} of
  *                     nothing where it takes what is no yield, such as a Friend
+ * @param formula      what the game counts with, where the text is a sentence in its place
  */
+@With
 public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip, boolean noSuchEffect,
-                         Optional<Change> change) {
+                         Optional<Change> change, Optional<String> formula) {
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
     /**
@@ -58,12 +61,12 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
 
     /** About no yield. */
     public EffectLine(List<Piece> text, boolean under, Optional<Amount> really) {
-        this(text, under, really, false, false, Optional.empty());
+        this(text, under, really, false, false, Optional.empty(), Optional.empty());
     }
 
     /** Without the heading that it stands under. */
     public EffectLine onItsOwn() {
-        return new EffectLine(text, false, really, notInTooltip, noSuchEffect, change);
+        return withUnder(false);
     }
 
     /** For lines that were cut off: a heading says nothing without what stood under it. */
@@ -84,8 +87,7 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         boolean under = false;
         for (EffectLine line : withoutHeadingAtTheEnd(lines)) {
             boolean isHeading = line.endsWithColon();
-            nested.add(new EffectLine(line.text, line.under || under && !isHeading, line.really, line.notInTooltip, line.noSuchEffect,
-                    line.change));
+            nested.add(line.withUnder(line.under || under && !isHeading));
             under = under || isHeading;
         }
         return nested;
@@ -109,29 +111,24 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
 
     private EffectLine plain() {
         var words = new Piece(Optional.of(words()), Optional.empty(), Optional.empty(), false, false);
-        return new EffectLine(List.of(words), under, really, notInTooltip, noSuchEffect, Optional.empty());
-    }
-
-    /** The same words, in other pieces. */
-    public EffectLine saying(List<Piece> pieces) {
-        return new EffectLine(pieces, under, really, notInTooltip, noSuchEffect, change);
+        return withText(List.of(words)).withChange(Optional.empty());
     }
 
     public EffectLine notUnder() {
-        return new EffectLine(text, false, really, notInTooltip, noSuchEffect, change);
+        return withUnder(false);
     }
 
     /** With the right amount in place of the one in the text. */
     public EffectLine really(Amount amount) {
-        return new EffectLine(text, under, Optional.of(amount), notInTooltip, noSuchEffect, change);
+        return withReally(Optional.of(amount));
     }
 
     public EffectLine hiddenByTheGame() {
-        return new EffectLine(text, under, really, true, noSuchEffect, change);
+        return withNotInTooltip(true);
     }
 
     public EffectLine ofNoEffect() {
-        return new EffectLine(text, under, really, notInTooltip, true, change);
+        return withNoSuchEffect(true);
     }
 
     /** Without icons, links and weight. */
