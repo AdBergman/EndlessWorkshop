@@ -194,6 +194,8 @@ final class MajorFactionReader {
 
         List<Population> people = read.stream().flatMap(faction -> faction.populations().stream()).toList();
         bad.reportIfNone("population of one faction", people.stream());
+        bad.reportIfNone("building that a technology or a people of one faction opens, and others have too",
+                read.stream().flatMap(faction -> faction.sharedBuildings().stream()));
         bad.reportIfNone("step of a population", people.stream().flatMap(population -> population.collection().stream()));
         bad.reportIfNone("population that an action or a District makes", people.stream().flatMap(population -> population.madeBy().stream()));
 
@@ -210,6 +212,7 @@ final class MajorFactionReader {
         List<TechnologyRow> ownTechnologies = TechnologyRow.of(faction, technologies.technologies());
         List<Building> own = cities.buildings().stream().filter(building -> building.onlyFor().equals(List.of(faction))).toList();
         List<BuildingRow> ownBuildings = BuildingRow.of(own, things);
+        List<Population> people = populations.onlyOf(faction, traits, things);
         Map<String, String> head = heads.getOrDefault(entry.path(), Map.of());
         return MajorFaction.builder()
                 .ref(faction)
@@ -243,8 +246,9 @@ final class MajorFactionReader {
                 .heroes(HeroRow.of(faction, heroes.heroes()))
                 .technologies(ownTechnologies)
                 .buildings(ownBuildings)
+                .sharedBuildings(BuildingRow.of(openedBy(ownTechnologies, people, cities).filter(building -> !own.contains(building)).toList(), things))
                 .cannotHave(cannotHave(faction, technologies, cities, ownTechnologies, ownBuildings))
-                .populations(populations.onlyOf(faction, things))
+                .populations(people)
                 .story(stories.storyOf(faction, traits))
                 .versions(versionsOf(entry))
                 .build();
@@ -346,6 +350,12 @@ final class MajorFactionReader {
                 closedTo(faction, own, technologies.technologies(), Technology::ref, Technology::onlyFor),
                 closedTo(faction, own, byPeople.get(false), Building::ref, Building::onlyFor),
                 closedTo(faction, own, byPeople.get(true), Building::ref, Building::onlyFor));
+    }
+
+    private static Stream<Building> openedBy(List<TechnologyRow> technologies, List<Population> people, Cities cities) {
+        Set<Ref> opened = Stream.concat(technologies.stream().flatMap(technology -> technology.opens().stream()),
+                people.stream().flatMap(Population::opens)).collect(toSet());
+        return cities.buildings().stream().filter(building -> opened.contains(building.ref()));
     }
 
     private static boolean isOpenedByPeople(Building building) {

@@ -7,7 +7,6 @@ import static java.util.stream.Collectors.toMap;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ewshop.atelier.SourceReader.Giver;
-import ewshop.core.Building;
 import ewshop.core.Cities;
 import ewshop.core.EffectLine;
 import ewshop.core.Heroes;
@@ -22,7 +21,6 @@ import ewshop.core.faction.MinorFaction.Alliance;
 import ewshop.core.faction.MinorFaction.CouncilEffect;
 import ewshop.core.faction.MinorFaction.Elder;
 import ewshop.core.faction.MinorFaction.Joining;
-import ewshop.core.faction.MinorFaction.Opened;
 import ewshop.core.faction.MinorFaction.Price;
 import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.Population;
@@ -189,11 +187,8 @@ final class MinorFactionReader {
     }
 
     /** Its people bring it with one of their steps. */
-    private static List<Opened> broughtBy(List<Population> people, Cities cities, Things things) {
-        List<Ref> opened = people.stream().flatMap(population -> population.collection().stream()).flatMap(step -> step.opens().stream()).toList();
-        Map<Ref, Building> buildings = cities.buildings().stream().filter(building -> opened.contains(building.ref()))
-                .collect(toMap(Building::ref, building -> building));
-        return BuildingRow.of(List.copyOf(buildings.values()), things).stream()
-                .map(row -> new Opened(row.ref(), row.era(), buildings.get(row.ref()).costs(), row.effects(), row.givesUnits())).toList();
+    private static List<BuildingRow> broughtBy(List<Population> people, Cities cities, Things things) {
+        List<Ref> opened = people.stream().flatMap(Population::opens).toList();
+        return BuildingRow.of(cities.buildings().stream().filter(building -> opened.contains(building.ref())).toList(), things);
     }
 }

@@ -27,6 +27,8 @@ import org.jspecify.annotations.Nullable;
  * @param prices              what only this faction pays
  * @param terms               the words of the game's glossary whose text names this faction and no other
  * @param ownSeats            seats in the Council that only it has
+ * @param buildings           those that no other faction has
+ * @param sharedBuildings     those that others have too, and that its own technologies or its own people open
  * @param cannotHave          what more than half of the factions can have. Something with an own version under the same name is not here
  * @param versions            the faction that it is a version of, or its own versions
  */
@@ -37,8 +39,8 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
                            List<Gauge> gauges, Optional<Card> beforeTheStances, List<Stance> stances, List<FactionAction> actions,
                            Optional<List<Piece>> howProjectsArePaid, Optional<Integer> highestLevel, List<PriceRule> prices,
                            List<Explained> terms, List<Seat> ownSeats, List<UnitRow> units, List<HeroRow> heroes,
-                           List<TechnologyRow> technologies, List<BuildingRow> buildings, CannotHave cannotHave, List<Population> populations,
-                           Story story, List<Version> versions) {
+                           List<TechnologyRow> technologies, List<BuildingRow> buildings, List<BuildingRow> sharedBuildings, CannotHave cannotHave,
+                           List<Population> populations, Story story, List<Version> versions) {
 
     public record Card(String title, List<Piece> text) {}
 

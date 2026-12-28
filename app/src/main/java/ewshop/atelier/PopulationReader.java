@@ -74,17 +74,21 @@ final class PopulationReader {
                 .toList();
     }
 
-    /** Those that no other faction can have. The record of a faction does not name all of them. */
-    List<Population> onlyOf(Ref faction, Things things) {
+    /**
+     * Those that no other faction can have. The record of a faction does not name all of them.
+     *
+     * @param traits the paths of those of the faction
+     */
+    List<Population> onlyOf(Ref faction, List<String> traits, Things things) {
         boolean food = !factions.noUseFor(faction.key()).contains(Yield.Kind.FOOD);
         return all.stream().filter(people -> people.reach().equals(List.of(faction.key())))
-                .flatMap(people -> read(people, things, food).stream()).toList();
+                .flatMap(people -> read(people, things, food, traits).stream()).toList();
     }
 
     /** Those that come with a minor faction. They are most of what it is, so without one of them it cannot be shown. */
     List<Population> comingWith(Ref minorFaction, Things things) {
         return all.stream().filter(people -> people.givers.stream().anyMatch(giver -> giver.isThing(minorFaction)))
-                .map(people -> read(people, things, true)
+                .map(people -> read(people, things, true, null)
                         .orElseThrow(() -> new IllegalStateException("cannot show its " + people.entry.ref().name())))
                 .toList();
     }
@@ -100,16 +104,16 @@ final class PopulationReader {
         return amount == null ? null : new Food(amount, catalogue.withKey(food ? "GameFood" : "GameDust"));
     }
 
-    private Optional<Population> read(People people, Things things, boolean food) {
-        return bad.leaveOutIfBad(people.entry.path(), "population", () -> population(people, things, eats(people, food)));
+    private Optional<Population> read(People people, Things things, boolean food, @Nullable List<String> traits) {
+        return bad.leaveOutIfBad(people.entry.path(), "population", () -> population(people, things, eats(people, food), traits));
     }
 
-    private Population population(People people, Things things, @Nullable Food eats) {
+    private Population population(People people, Things things, @Nullable Food eats, @Nullable List<String> traits) {
         List<Ref> madeBy = people.givers.stream().filter(giver -> MAKES_THEM.contains(giver.kind())).flatMap(giver -> giver.thing().stream())
                 .distinct().toList();
         var thing = things.find(people.entry.ref().key()).orElseThrow();
         Optional<Ref> trait = catalogue.listed(Kind.TRAIT).stream().map(Catalogue.Entry::ref)
                 .filter(ref -> ref.name().equals(thing.ref().name())).findFirst();
-        return new Population(thing.ref(), thing.text(), trait, eats, thing.effects(), steps.of(people.entry.path()), madeBy);
+        return new Population(thing.ref(), thing.text(), trait, eats, thing.effects(), steps.of(people.entry.path(), traits), madeBy);
     }
 }

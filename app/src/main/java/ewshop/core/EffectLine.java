@@ -4,10 +4,9 @@ import static java.util.stream.Collectors.joining;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * One line of what a thing does.
@@ -62,17 +61,24 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         return nested;
     }
 
-    /** The same line says something new under another heading: a trait can give the same to a City Hall and to a Ministry. */
+    /**
+     * The same line says something new under another heading: a trait can give the same to a City Hall and to a Ministry. The same words are the
+     * same line, also when only one of them has a word in bold.
+     */
     public static List<EffectLine> withoutRepeats(List<EffectLine> lines) {
-        var byHeading = new LinkedHashMap<Optional<EffectLine>, Set<EffectLine>>();
+        var byHeading = new LinkedHashMap<Optional<EffectLine>, Map<EffectLine, EffectLine>>();
         Optional<EffectLine> heading = Optional.empty();
         for (EffectLine line : lines) {
             if (line.endsWithColon()) {
                 heading = Optional.of(line);
             }
-            byHeading.computeIfAbsent(heading, _ -> new LinkedHashSet<>()).add(line);
+            byHeading.computeIfAbsent(heading, _ -> new LinkedHashMap<>()).putIfAbsent(line.plain(), line);
         }
-        return byHeading.values().stream().flatMap(Set::stream).toList();
+        return byHeading.values().stream().flatMap(once -> once.values().stream()).toList();
+    }
+
+    private EffectLine plain() {
+        return new EffectLine(List.of(new Piece(Optional.of(words()), Optional.empty(), Optional.empty(), false, false)), under, really, notInTooltip);
     }
 
     public EffectLine notUnder() {

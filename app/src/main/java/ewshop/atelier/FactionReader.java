@@ -19,7 +19,7 @@ final class FactionReader {
     FactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, EffectReader effects,
                   CostReader costs) {
         var names = new NamesWithoutPage(export, texts);
-        var steps = new StepReader(catalogue, effects);
+        var steps = new StepReader(export, catalogue, effects);
         var populations = new PopulationReader(export, catalogue, factions, sources, steps);
         var stories = new StoryReader(export, catalogue, texts, names);
         var rises = new RiseReader(export, catalogue, texts);

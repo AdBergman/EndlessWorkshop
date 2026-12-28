@@ -216,7 +216,12 @@ INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
     ('EmpireFactionGaugeUIMapper/Oil_Spilled.json', '/Description', NULL, '%Spilled');
 INSERT INTO texts (text_key, text) VALUES ('%Jars', '<b>Jars</b>'), ('%Spilled', 'Somebody spilled it.');
 
--- The steps of the gauge stand here in the wrong order. The threshold of a population is a rule and not a number.
+-- The steps of the gauge stand here in the wrong order. The threshold of a population is a rule and not a number. A trait of the Lantern Guild makes
+-- its people less shy. Enough of them open the Lamp Post, which others have too.
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('FactionTrait/Trait_Lantern_Units.json', '/serializationData/SerializationNodes/9/Data', 'Descriptor/Effect_Bold.json');
+INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Bold.json', '{"Effects": [{"Path": {"Validations": []}, "PropertyEffects": [
+        {"TargetProperty": "Shy", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 1000}]}]}]}');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '[
         {"list": "Steps", "step": 2, "threshold": {"value": 9}, "effects": [
@@ -226,7 +231,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
             {"effect": "SimulationEventEffect_UnlockAction", "records": [{"key": "Act_Signal"}]}]}]'),
     ('PopulationDefinition/Population_Wicks.json', 'gives', '[
         {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "3 - Shy", "words": "3 - shyness"}, "effects": [
-            {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]}]}]'),
+            {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]},
+            {"effect": "SimulationEventEffect_UnlockConstructible", "records": [{"key": "District_Post"}]}]}]'),
     ('PopulationDefinition/Population_Owls.json', 'gives', '[
         {"list": "PopulationCollection", "step": 1, "threshold": {"rule": "2", "words": "2"}, "effects": [
             {"effect": "SimulationEventEffect_ApplyDescriptor", "records": [{"key": "Effect_Evening"}]}]},
@@ -237,6 +243,7 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[0].effects[1].records[0].key', 'Descriptor/Effect_Evening.json'),
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '$[1].effects[0].records[0].key', 'EmpireActionDefinition/Act_Signal.json'),
     ('PopulationDefinition/Population_Wicks.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Evening.json'),
+    ('PopulationDefinition/Population_Wicks.json', 'gives', '$[0].effects[1].records[0].key', 'DistrictDefinition/District_Post.json'),
     ('PopulationDefinition/Population_Owls.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Evening.json'),
     ('PopulationDefinition/Population_Owls.json', 'gives', '$[1].effects[0].records[0].key', 'ImprovementDefinition/Improvement_Perch.json');
 

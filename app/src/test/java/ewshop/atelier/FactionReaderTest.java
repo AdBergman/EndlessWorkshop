@@ -233,6 +233,7 @@ class FactionReaderTest {
             "gives             | AddUnitsToStartingArmy         | unit that a faction begins with",
             "gives             | `\"step\"`                     | step of a population",
             "gives             | `\"threshold\"`                | at",
+            "gives             | `\"rule\"`                   | how many of a people a step needs",
             "factionAction     | `\"project\"`                  | faction action that is a project",
             "factionAction     | `\"factionStates\"`            | factionStates",
             "powerEffects      | `\"councilEventChance\"`       | councilEventChance",
@@ -380,6 +381,17 @@ class FactionReaderTest {
 
         assertThat(major(GameFile.read(file), "Faction_Lantern").populations().getFirst().eats())
                 .satisfies(eats -> assertThat(eats.amount() + " " + eats.of().name()).isEqualTo("5 Copper"));
+    }
+
+    /** The site knows what it means that a trait adds a number. At anything else the words of the game stay, and the log says so. */
+    @Test
+    void aTraitThatLowersAStepInAnotherWayIsNotGuessed() {
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, 'Operation\": 0', 'Operation\": 4') WHERE path = 'Descriptor/Effect_Bold.json'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(major(game, "Faction_Lantern").populations().getFirst().collection().getFirst().at()).isEqualTo("3 - shyness");
+        assertThat(game.leftOut()).singleElement().asString().contains("3 - shyness");
     }
 
     /** "Not known", and not "nothing". */

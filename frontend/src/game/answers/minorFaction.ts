@@ -251,6 +251,30 @@ export const minorFaction: MinorFactionAnswer = {
           },
           "amount": 2
         }
+      ],
+      "sources": [
+        {
+          "way": "population",
+          "from": {
+            "kind": "population",
+            "key": "Population_Owls",
+            "name": "Night Owls"
+          },
+          "step": 2,
+          "sometimes": false,
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            },
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Owl",
+              "name": "Owl Court"
+            }
+          ]
+        }
       ]
     }
   ],

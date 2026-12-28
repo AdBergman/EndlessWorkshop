@@ -1,6 +1,6 @@
 /** The answers for the factions. The rules at the top of types.ts hold here too. */
 import type { Gift } from "./technologyTypes";
-import type { Cost, EffectLine, Ref, Text } from "./types";
+import type { Cost, EffectLine, Ref, Source, Text } from "./types";
 
 /** GET /api/game/factions: enough to choose one. Both lists by name. */
 export interface FactionsAnswer {
@@ -94,6 +94,8 @@ export interface MajorFactionAnswer {
   /** Those that no other faction has, by Era. */
   technologies: TechnologyRow[];
   buildings: BuildingRow[];
+  /** Those that others have too, and that its own technologies or its own people open. */
+  sharedBuildings: BuildingRow[];
   /**
    * What more than half of the factions can have and it cannot. What it has an own version of, under the same name, is not here.
    * `openedByPeoples`: buildings that only other peoples open, and those do not live with it. They are not in the count.
@@ -132,7 +134,7 @@ export interface Gauge {
 /** A step of a gauge or of a population. */
 export interface Step {
   number: number;
-  /** What has to be reached: a number, or the game's rule for it: "5 - reduction". */
+  /** What has to be reached: a number, on the page of a faction the one for this faction; or the game's rule for it: "5 - reduction". */
   at: string;
   /** What may be built or done from here on. */
   opens: Ref[];
@@ -251,6 +253,8 @@ export interface TechnologyRow {
   ref: Ref;
   /** Absent: it does not come with an Era, but from a quest for example. */
   era?: number;
+  /** The least Science that a player pays for it. Absent: it is not researched, or the game data does not say. */
+  lowestPrice?: number;
   opens: Ref[];
   gives: Gift[];
   effects: EffectLine[];
@@ -259,15 +263,21 @@ export interface TechnologyRow {
    * Where there are two, this is the one that more of them have. Absent: nobody else has this name.
    */
   forOthers?: { factions: number; era?: number; same: boolean };
+  /** The ways to get it beside research. */
+  sources: Source[];
 }
 
 export interface BuildingRow {
   ref: Ref;
   /** Absent: it does not come with an Era. */
   era?: number;
+  /** All of them are paid. */
+  costs: Cost[];
   effects: EffectLine[];
   /** Units that come with it, once. */
   givesUnits: { unit: Ref; amount: number }[];
+  /** Each of these ways lets a City build it. Empty: nothing has to be researched, found or won. */
+  sources: Source[];
 }
 
 export interface Population {
@@ -317,8 +327,8 @@ export interface MinorFactionAnswer {
   joining: Joining;
   units: UnitRow[];
   heroes: HeroRow[];
-  /** What its people open with one of their steps. All of the costs are paid. */
-  buildings: (BuildingRow & { costs: Cost[] })[];
+  /** What its people open with one of their steps. */
+  buildings: BuildingRow[];
   populations: Population[];
   quests: Ref[];
 }
