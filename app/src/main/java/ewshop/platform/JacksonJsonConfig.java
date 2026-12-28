@@ -1,12 +1,13 @@
-package ewshop.api.config;
+package ewshop.platform;
 
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.DeserializationFeature;
 
+/** Whoever sends more than the site reads, such as a field of an older page, gets no error for it. */
 @Configuration
-public class JacksonJsonConfig {
+class JacksonJsonConfig {
 
     @Bean
     JsonMapperBuilderCustomizer ewshopJsonMapperCustomizer() {
