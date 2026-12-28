@@ -30,6 +30,7 @@ export const equipment: EquipmentAnswer = {
         "name": "Fishing Rod"
       },
       "type": "bow",
+      "heroClass": "Fisher",
       "rarity": "legendary",
       "bonus": { },
       "range": 3,
@@ -73,6 +74,7 @@ export const equipment: EquipmentAnswer = {
         "name": "Silver Snuffer"
       },
       "type": "oneHanded",
+      "heroClass": "Lamplighter",
       "rarity": "uncommon",
       "bonus": {
         "defense": 10,
