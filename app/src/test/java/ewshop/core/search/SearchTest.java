@@ -94,12 +94,12 @@ class SearchTest {
     @Test
     void ofEquallyGoodHitsTheOneWithAPageComesFirst() {
         add(Kind.TERM, "Moth");
-        add(Kind.HERO_SKILL, "Mothlight");
+        add(Kind.BATTLE_SKILL, "Mothlight");
         add(Kind.RESOURCE, "Moth");
         add(Kind.ABILITY, "Moth Hunter");
 
         assertThat(new Search(Things.of(things), units).find("moth")).extracting(hit -> hit.ref().kind())
-                .containsExactly(Kind.RESOURCE, Kind.TERM, Kind.ABILITY, Kind.HERO_SKILL);
+                .containsExactly(Kind.RESOURCE, Kind.TERM, Kind.ABILITY, Kind.BATTLE_SKILL);
     }
 
     /** Two lists in two languages, because only the browser knows addresses and only the server sees all hits. Here they are held together. */

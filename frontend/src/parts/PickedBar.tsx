@@ -1,3 +1,4 @@
+import { thenToCount } from "./thenToCount";
 import styles from "./PickedBar.module.css";
 
 interface PickedBarProps {
@@ -17,7 +18,7 @@ export function PickedBar({ count, isFull, onCompare, onClear }: PickedBarProps)
       <button className="main-action" disabled={count < 2} onClick={onCompare}>
         Compare
       </button>
-      <button onClick={onClear}>Clear</button>
+      <button onClick={() => thenToCount(onClear)}>Clear</button>
     </section>
   );
 }

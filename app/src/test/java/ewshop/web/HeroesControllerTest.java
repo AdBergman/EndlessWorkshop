@@ -80,6 +80,18 @@ class HeroesControllerTest {
         assertThat(all("$.attributes[2].text[*].text")).containsExactly("Gives 5% more stories.");
     }
 
+    @Test
+    void aTraitSaysWhetherTheNumbersOfItsHeroesHaveIt() {
+        assertThat(all("$.traits[?(@.counted == true)].ref.name")).containsExactly("Drowsy");
+    }
+
+    @Test
+    void whereTheGameHasOneAmountForTwoTheRightOnesStandBesideIt() {
+        assertThat(all("$.attributes[?(@.really)].number")).containsExactly("might");
+        assertThat(JsonPath.<Map<String, String>>read(json, "$.attributes[0].really"))
+                .isEqualTo(Map.of("of", "Damage", "amount", "1 to the lowest and 2 to the highest per Strength"));
+    }
+
     /** The quest that gives Ember is only there in a scenario. */
     @Test
     void aHeroCanComeFromTheDrawOrTheMarket() {

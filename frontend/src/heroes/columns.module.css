@@ -1,0 +1,82 @@
+.name,
+.words {
+  padding-block: 5px;
+}
+
+.name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.name button:hover,
+tr[aria-current] .name button {
+  color: var(--gold);
+}
+
+.name small,
+.class small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.class {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.class img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: var(--gold-filter);
+}
+
+.seat {
+  margin-right: 4px;
+  color: var(--gold);
+}
+
+.low {
+  color: var(--muted);
+}
+
+@media (max-width: 850px) {
+  .name,
+  .words {
+    padding-block: 0;
+  }
+
+  .name button {
+    margin-block: -6px;
+    padding-block: 6px;
+  }
+
+  .name small {
+    margin-top: 0;
+  }
+
+  /* The first of two texts without titles. */
+  .council {
+    color: var(--text);
+  }
+
+  .class {
+    gap: 6px;
+  }
+
+  .class img {
+    width: 18px;
+    height: 18px;
+  }
+
+  .class small {
+    margin-top: 0;
+  }
+}

@@ -20,10 +20,14 @@ public record Heroes(List<Hero> heroes, List<HeroClass> classes, List<Attribute>
 
     public record HeroClass(String name, Optional<List<Piece>> text) {}
 
-    /** @param number the name of its number in {@link Hero.Numbers} */
-    public record Attribute(String number, Ref ref, Optional<List<Piece>> text) {}
+    /**
+     * @param number the name of its number in {@link Hero.Numbers}
+     * @param really what one point adds by the game's rules, only where the text has another amount
+     */
+    public record Attribute(String number, Ref ref, Optional<List<Piece>> text, Optional<EffectLine.Amount> really) {}
 
-    public record Trait(Ref ref, List<EffectLine> effects) {}
+    /** @param counted the numbers of a hero with it have in them already what it adds */
+    public record Trait(Ref ref, List<EffectLine> effects, boolean counted) {}
 
     /**
      * @param seat   the kind of Councilor that it makes of a hero, by the seat of that name, such as Defense Councilor. It works in any seat
