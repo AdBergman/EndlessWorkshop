@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.GameData;
 import ewshop.core.Thing;
-import ewshop.core.Things;
 import ewshop.core.Winning;
 import ewshop.core.Winning.Condition;
 import ewshop.core.Winning.Path;
@@ -79,16 +78,11 @@ class WinningReaderTest {
         assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("does not show: -30% [CultureColored] Fame on Ships");
     }
 
-    /** The search shows only what is listed. It also has a line for each: on which map somebody plays, nobody knows there. */
+    /** Such as the search, where nobody has said on which map he plays. */
     @Test
-    void onlyTheConditionsOfTheStandardGameAreListed() {
-        TestGameFile.change(file, "DELETE FROM derived_fields WHERE field = 'victoryCondition' AND key = 'Goal_Owls'");
+    void aNumberThatDependsOnTheMapHasWordsEverywhereElse() {
+        Thing choirs = GameFile.read(file).things().find("Goal_Choirs").orElseThrow();
 
-        Things things = GameFile.read(file).things();
-
-        assertThat(things.find("Goal_Owls").orElseThrow().listed()).isFalse();
-        Thing choirs = things.find("Goal_Choirs").orElseThrow();
-        assertThat(choirs.listed()).isTrue();
         assertThat(choirs.text().orElseThrow().stream().flatMap(piece -> piece.text().stream()).collect(joining()))
                 .isEqualTo("Sing with a number of choirs of your neighbours. How many depends on the map and the number of empires.");
     }

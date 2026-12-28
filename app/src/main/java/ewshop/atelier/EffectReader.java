@@ -110,6 +110,10 @@ final class EffectReader {
 
     /** The game's tooltip of a population leaves out what it eats. Anywhere else such a line is an effect like any other. */
     private static final Set<String> WHAT_A_POPULATION_EATS = Set.of("PopulationFoodConsumption", "PopulationMoneyConsumption");
+    /** "Level at most highest level" keeps one number of the game below another and names no amount. "Defense at most 0" does. */
+    private static final Pattern ONE_NUMBER_AGAINST_ANOTHER = Pattern.compile(" at (most|least) [^\\d(-]");
+    /** It stands over the lines of a status, and says nothing there. */
+    private static final Pattern WHILE_IT_IS_ACTIVE = Pattern.compile("When this (Positive |Negative )?Status is active:");
     private static final String UNDER_THE_LINE_BEFORE = "[DoubleArrow]";
 
     /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
@@ -257,7 +261,21 @@ final class EffectReader {
 
     private List<EffectLine> firstLines(String path, Set<String> hidden) {
         return Stream.of(linesAt(tooltips.get(path), hidden), linesAt(path, hidden), linesOfItsEffects(path, hidden))
-                .filter(found -> !found.isEmpty()).findFirst().orElse(List.of());
+                .filter(found -> !found.isEmpty()).findFirst().map(EffectReader::withoutItIsActive).orElse(List.of());
+    }
+
+    private static List<EffectLine> withoutItIsActive(List<EffectLine> lines) {
+        var others = new ArrayList<EffectLine>();
+        boolean isUnderIt = false;
+        for (EffectLine line : lines) {
+            if (WHILE_IT_IS_ACTIVE.matcher(line.words()).matches()) {
+                isUnderIt = true;
+            } else {
+                isUnderIt = isUnderIt && !line.endsWithColon();
+                others.add(isUnderIt ? line.notUnder() : line);
+            }
+        }
+        return others;
     }
 
     /** The lines of a tooltip that never happen by the rules of the game. */
@@ -365,7 +383,8 @@ final class EffectReader {
     /** A line of game setup can differ from what happens in play. The condition of a synergy stands in its effect as well. */
     private static boolean isShown(Line line) {
         boolean ready = line.words != null || line.state.equals("rendered") || line.state.equals("rule");
-        return ready && line.shownIn == null && !line.kind.equals("synergyCondition") && !WHO_LEADS_AN_ARMY.contains(line.key);
+        boolean saysNothing = line.state.equals("rule") && line.text != null && ONE_NUMBER_AGAINST_ANOTHER.matcher(line.text).find();
+        return ready && !saysNothing && line.shownIn == null && !line.kind.equals("synergyCondition") && !WHO_LEADS_AN_ARMY.contains(line.key);
     }
 
     private static boolean hasNameFromInsideTheGame(EffectLine line) {

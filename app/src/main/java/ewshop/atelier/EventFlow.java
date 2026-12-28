@@ -26,8 +26,18 @@ record EventFlow(Trigger trigger, String again, @JsonProperty("wait") @Nullable 
 
     record RaisedBy(List<String> factions) {}
 
-    /** @param fromStart the first turn on which it can come */
-    record Pause(@Nullable Integer fromStart) {}
+    /**
+     * @param fromStart the first turn on which it can come
+     * @param after     how long it cannot come after an event of these kinds. The first one is its own kind
+     */
+    record Pause(@Nullable Integer fromStart, @Nullable List<After> after) {}
+
+    record After(String category, Integer turns) {}
+
+    /** Empty for an event that does not wait for others. */
+    Optional<After> afterItsOwnKind() {
+        return Optional.ofNullable(pause).map(Pause::after).flatMap(all -> all.stream().findFirst());
+    }
 
     /**
      * @param title       the word on the button

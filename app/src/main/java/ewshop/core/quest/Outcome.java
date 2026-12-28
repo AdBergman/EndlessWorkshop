@@ -21,9 +21,9 @@ import lombok.Builder;
  * @param turns    until it ends
  * @param forGood  it never ends
  * @param gain     true for a gain, false for a loss; empty where the file does not tell, as for an army that only appears
- * @param mixed    the lines of a status are good and bad: then {@code gain} is only about the status as a whole
- * @param does     the first lines of what the thing does
- * @param moreLines how many there are after those
+ * @param mixed    some lines are good and some are bad: then {@code gain} is only about the thing as a whole
+ * @param does     what the thing does: everything if it has no page, otherwise the first lines and every loss
+ * @param moreLines how many lines are left out
  * @param text     what the game says about it, where it has no such lines
  * @param opens    what a trait opens or gives, as far as no other outcome of the answer names it
  * @param counts   the way to win that a trait stands for

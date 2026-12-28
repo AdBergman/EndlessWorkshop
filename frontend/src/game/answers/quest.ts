@@ -39,6 +39,7 @@ export const quest: QuestAnswer = {
       ],
       "onlyFor": [ ],
       "notFor": [ ],
+      "onlyWith": [ ],
       "insteadOf": [ ]
     },
     {
@@ -53,6 +54,7 @@ export const quest: QuestAnswer = {
       ],
       "onlyFor": [ ],
       "notFor": [ ],
+      "onlyWith": [ ],
       "insteadOf": [ ]
     }
   ],
@@ -185,6 +187,7 @@ export const quest: QuestAnswer = {
       ],
       "onlyFor": [ ],
       "notFor": [ ],
+      "onlyWith": [ ],
       "insteadOf": [ ]
     },
     {
@@ -199,6 +202,7 @@ export const quest: QuestAnswer = {
       ],
       "onlyFor": [ ],
       "notFor": [ ],
+      "onlyWith": [ ],
       "insteadOf": [ ]
     }
   ],

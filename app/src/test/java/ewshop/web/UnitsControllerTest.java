@@ -51,8 +51,8 @@ class UnitsControllerTest {
 
     @Test
     void anAbilityOfManyUnitsIsSentOnceAndOnlyIfTheGameListsIt() {
-        assertThat(JsonPath.<List<String>>read(json, "$.abilities[*].ref.name")).containsExactly("Glow", "Kindle");
-        assertThat(JsonPath.<List<String>>read(unit("Unit_Spark"), "$.abilities[*].name")).containsExactly("Kindle", "Glow");
+        assertThat(JsonPath.<List<String>>read(json, "$.abilities[*].ref.name")).containsExactly("Glow", "Hand Mirror", "Kindle", "Sudden Flash");
+        assertThat(JsonPath.<List<String>>read(unit("Unit_Spark"), "$.abilities[*].name")).containsExactly("Kindle", "Sudden Flash", "Glow");
     }
 
     @Test

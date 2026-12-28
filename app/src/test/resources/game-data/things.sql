@@ -142,8 +142,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('TerrainType/Terrain_Bog.json', 'tooltipLines', '[
         {"kind": "mapperLine", "key": "%7", "state": "rendered", "text": "One LampBot\nTwo\nThree\nFour\nFive\nAt night:\n[DoubleArrow] Seven"}]'),
     ('UnitAbility/Ability_Hunter.json', 'battleEffects', '{"groups": [
-        {"onlyIf": {"conditions": [{"descriptor": "Tag_Moth"}]}, "effects": [{"records": [{"key": "Effect_Hunter"}]}]},
-        {"never": true, "effects": [{"records": [{"key": "Effect_Never"}]}]}]}'),
+        {"onlyIf": {"conditions": [{"descriptor": "Tag_Moth"}]}, "effects": [{"kind": "applyDescriptor", "receivers": {"code": 1}, "records": [{"key": "Effect_Hunter"}]}]},
+        {"never": true, "effects": [{"kind": "applyDescriptor", "receivers": {"code": 1}, "records": [{"key": "Effect_Never"}]}]}]}'),
     ('TechnologyDefinition/Tech_Lens.json', 'gives', '[{"list": "Effects", "effects": [
         {"effect": "SimulationEventEffect_UnlockConstructible", "textKey": "%LensText", "records": [{"key": "Unit_Beacon"}]},
         {"effect": "SimulationEventEffect_AddEmpireUnitAbility", "sentence": "Unlocks [Hum]", "records": []},

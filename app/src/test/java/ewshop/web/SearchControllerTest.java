@@ -50,7 +50,7 @@ class SearchControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"secret", "old status", "wickman", "second half", "never comes"})
+    @ValueSource(strings = {"secret", "old status", "wickman", "second half", "never comes", "longest nap"})
     void whatAPlayerCannotMeetIsNotFound(String hidden) {
         assertThat(search(hidden)).hasStatusOk().bodyJson().extractingPath("$.hits").asArray().isEmpty();
     }

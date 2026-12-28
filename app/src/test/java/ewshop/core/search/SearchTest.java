@@ -124,7 +124,7 @@ class SearchTest {
         add(Kind.DISTRICT, "Lantern Works");
         Ref works = things.getFirst().ref();
         things.add(new Thing(new Ref(Kind.DISTRICT, "Works_2", "Grand Lantern Works"), true, Optional.of(works), Optional.empty(), Optional.empty(),
-                List.of(), List.of()));
+                Optional.empty(), List.of(), List.of()));
 
         assertThat(search().find("grand lantern")).extracting(Search.Hit::ref)
                 .containsExactly(new Ref(Kind.DISTRICT, works.key(), "Grand Lantern Works"));
@@ -189,7 +189,7 @@ class SearchTest {
 
     @Test
     void aLineIsReadTogetherWithTheHeadingOverIt() {
-        things.add(new Thing(new Ref(Kind.ABILITY, "Glow", "Glow"), true, Optional.empty(), Optional.empty(), Optional.empty(), List.of(
+        things.add(new Thing(new Ref(Kind.ABILITY, "Glow", "Glow"), true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), List.of(
                 line("When it burns:", false), line("Adds 3 Flames", true), line("+2 Copper", false)), List.of()));
 
         assertThat(found("burns flames")).containsExactly("Glow: When it burns: Adds 3 Flames");
@@ -200,9 +200,9 @@ class SearchTest {
     void aHeadingAloneIsNoLine() {
         List<EffectLine> effects = List.of(line("When it burns: ", false));
         things.add(new Thing(new Ref(Kind.STATUS, "Glow", "Glow"), true, Optional.empty(), Optional.empty(),
-                Optional.of(text("While it lasts:\nIt is warm.")), effects, List.of()));
-        things.add(new Thing(new Ref(Kind.STATUS, "Glimmer", "Glimmer"), true, Optional.empty(), Optional.empty(), Optional.empty(), effects,
-                List.of()));
+                Optional.of(text("While it lasts:\nIt is warm.")), Optional.empty(), effects, List.of()));
+        things.add(new Thing(new Ref(Kind.STATUS, "Glimmer", "Glimmer"), true, Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), effects, List.of()));
 
         assertThat(found("gl")).containsExactly("Glow: It is warm.", "Glimmer: ");
     }
@@ -210,7 +210,7 @@ class SearchTest {
     @Test
     void whatIsNotListedIsNotFound() {
         things.add(new Thing(new Ref(Kind.UNIT, "Secret", "Secret"), false, Optional.empty(), Optional.empty(), Optional.of(text("Nobody knows.")),
-                List.of(), List.of()));
+                Optional.empty(), List.of(), List.of()));
 
         assertThat(namesFor("secret")).isEmpty();
         assertThat(namesFor("knows")).isEmpty();
@@ -288,7 +288,8 @@ class SearchTest {
 
     private void add(Kind kind, String name, Optional<Ref> faction, String... lines) {
         List<EffectLine> effects = List.of(lines).stream().map(line -> line(line, false)).toList();
-        things.add(new Thing(new Ref(kind, "Key_" + things.size(), name), true, Optional.empty(), faction, Optional.empty(), effects, List.of()));
+        things.add(new Thing(new Ref(kind, "Key_" + things.size(), name), true, Optional.empty(), faction, Optional.empty(), Optional.empty(), effects,
+                List.of()));
     }
 
     private static List<Piece> text(String words) {

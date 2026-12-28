@@ -159,6 +159,15 @@ class QuestsControllerTest {
         assertThat(json("/Story_Lantern")).doesNotContain("\"last\"", "\"comes\"");
     }
 
+    /** The events of the evening wait for each other. The first chapter came without one, so the second waits for nothing but its turn. */
+    @Test
+    void aLaterChapterWaitsForTheOneBefore() throws IOException {
+        assertThat(this.<Integer>one("/Story_Lantern_3", "$.comes.afterChapter.turns")).isEqualTo(5);
+        assertThat(this.<Integer>one("/Story_Lantern_3", "$.comes.afterChapter.chapter")).isEqualTo(2);
+        assertThat(this.<String>one("/Story_Lantern_3", "$.comes.afterChapter.quest.name")).isEqualTo("A Longer One");
+        assertThat(json("/Story_Lantern_2")).doesNotContain("afterChapter");
+    }
+
     /** "Well?" alone would say nothing. A second button is for a case that never comes. The last page of the knocks is only for the Owl Court. */
     @Test
     void aQuestionStandsWithWhatIsSaidBeforeItWhenItIsShort() throws IOException {
@@ -225,8 +234,23 @@ class QuestsControllerTest {
         assertThat(this.<Boolean>all("/Story_Reed_2_Loud", GIVES + ".shown[?(@.sort == 'status')].gain")).containsExactly(false, true);
         assertThat(this.<String>all("/Story_Reed_2_Loud", GIVES + ".shown[?(@.mixed)].things[0].name")).containsExactly("Wide Awake");
         assertThat(this.<Integer>all("/Story_Reed_2_Loud", GIVES + ".shown[?(@.sort == 'status')].turns")).containsExactly(3, 8);
-        assertThat(this.<Object>all("/Story_Reed_2_Loud", GIVES + ".shown[1].does[*]")).hasSize(3);
+    }
+
+    /** That the lines hold while the status is active goes without saying. */
+    @Test
+    void whatIsCutOffIsNeverALoss() throws IOException {
+        assertThat(this.<String>all("/Story_Reed_2_Loud", GIVES + ".shown[1].does[*].text[0].text"))
+                .containsExactly("+4 Songs", "-2 Naps", "+1 Yawns", "-1 Beds");
         assertThat(this.<Integer>one("/Story_Reed_2_Loud", GIVES + ".shown[1].moreLines")).isEqualTo(1);
+    }
+
+    /** Aunt Candle has no page where the rest could stand. */
+    @Test
+    void whatHasNoPageSaysEverythingHere() throws IOException {
+        assertThat(this.<String>all("/Story_Reed_3", "$.answers[1].gives.shown[3].does[*].text[0].text"))
+                .containsExactly("+1 Songs", "+1 Naps", "+1 Moss", "+1 Beds", "+50% Soup consumption");
+        assertThat(this.<Map<String, Object>>one("/Story_Reed_3", "$.answers[1].gives.shown[3]"))
+                .containsEntry("mixed", true).doesNotContainKey("moreLines");
     }
 
     /** "When it rains:" only says when. The Sweet Talk has no lines. */
@@ -336,12 +360,24 @@ class QuestsControllerTest {
     @Test
     void aTalkSaysWhoSpeaksAndWhichPagesStandForEachOther() throws IOException {
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].text[*].text"))
-                .containsExactly("It gets dark.", "Is this …, or am I early?");
-        assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].by.role")).containsExactly("narrator", "person");
-        assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].onlyIf")).containsExactly("it rains");
+                .startsWith("It gets dark.", "Is this …, or am I early?");
+        assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].by.role")).containsExactly("narrator", "person", "narrator");
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].after[*].by.name")).containsExactly("Old Rushes");
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].after[0].onlyFor[*].name")).containsExactly("Reed Folk");
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].after[1].notFor[*].name")).containsExactly("Reed Folk");
         assertThat(this.<Integer>all("/Story_Reed_1", "$.talks[0].after[*].insteadOf[*]")).containsExactly(1, 0);
+    }
+
+    /** That somebody "was marked earlier" tells a player nothing, but not everybody sees the page. */
+    @Test
+    void aPageThatWaitsForSomethingWithoutANameSaysOnlyThatItWaits() throws IOException {
+        assertThat(this.<Object>all("/Story_Reed_1", "$.talks[0].before[*].onlyIf"))
+                .containsExactly(Map.of("text", "it rains and the Hero is Old Rushes and your city has a well"), Map.of());
+    }
+
+    @Test
+    void aPageCanWaitForWhatSomebodyElsePlays() throws IOException {
+        assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[2].onlyWith[?(@.other)].faction.name")).containsExactly("Owl Court");
+        assertThat(this.<Object>all("/Story_Reed_1", "$.talks[0].before[0].onlyWith[*]")).isEmpty();
     }
 }

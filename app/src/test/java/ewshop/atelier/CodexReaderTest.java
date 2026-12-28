@@ -1,0 +1,100 @@
+package ewshop.atelier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ewshop.core.GameData;
+import ewshop.core.Ref;
+import ewshop.core.codex.Relation;
+import ewshop.core.codex.Relation.Way;
+import ewshop.testing.TestGameFile;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class CodexReaderTest {
+    private final Path file = TestGameFile.create();
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/AttackSkill/", "/UnitClass/", "/CouncilorEffect/", "/PartnerEffect/", "/TraitReferences/", "/ProtectorateTraits/",
+            "/Population/", "/RelatedStatuses/", "/ObservatoryStatusToApply/", "/CityStatus/", "/ForcedToHomelessPopulationStatus/",
+            "/OtherAcceptedTreatyStatus/", "/OtherCancelledTreatyStatus/", "/InhibitedByStatus/"})
+    void aRenamedLinkIsReported(String field) {
+        TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ? || '%'", field);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("Has Atelier renamed it?"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', value = {
+            "battleEffects    | \"addStatus\"    | called addStatus",
+            "battleEffects    | \"removeStatus\" | called removeStatus",
+            "battleEffects    | \"receivers\"    | has no",
+            "traitWindows     | \"customFaction\" | price of a trait",
+            "statusScope      | \"receiver\"     | Status_Dazzled",
+            "statusPolarity   | \"polarity\"     | Status_Dazzled",
+            "statusDuration   | \"mode\"         | Status_Dazzled",
+            "statusScope      | Settlement       | does not know the word",
+            "statusDuration   | finite           | does not know the word"})
+    void aWordThatTheSiteDoesNotKnowAnyMoreIsReported(String field, String word, String reported) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, upper(?)) WHERE field = ?", word, word, field);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    @ParameterizedTest(name = "{1}")
+    @CsvSource(delimiter = '|', value = {
+            "UPDATE records SET asset_type = NULL                                            | rule of battle",
+            "UPDATE derived_fields SET field = 'x' WHERE field = 'victoryCondition'          | victoryCondition",
+            "UPDATE derived_links SET place = replace(place, '$', 'x') WHERE field = 'victoryPath' | trait of a path to victory",
+            "DELETE FROM edges WHERE from_category IN ('MonsoonThemeDefinitions', 'PublicOpinionEffectEventDefinition') | status that the game sets by itself",
+            "DELETE FROM edges WHERE from_category = 'UnitAbilityEventDefinition'            | status that an ability brings when something happens"})
+    void somethingThatIsGoneFromTheFileIsReported(String change, String reported) {
+        TestGameFile.change(file, change);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    /** 512 stands for nobody that the site knows. The rest of the Codex goes on without this part. */
+    @Test
+    void anEffectOnSomebodyUnknownIsLeftOutWithItsPart() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.groups[0].effects[1].receivers.code', 513)"
+                + " WHERE key = 'Part_Flash' AND field = 'battleEffects'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Part_Flash", "receivers", "513");
+        assertThat(givers(game, "Dazzled")).isEmpty();
+        assertThat(givers(game, "Shaded")).containsExactly("Wide Hat");
+    }
+
+    @Test
+    void aGiftOfANewSortIsReportedAndNobodyIsSaidToHaveIt() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'SimulationEventEffect_ApplyUnitAbilityOnHero',"
+                + " 'SimulationEventEffect_LendUnitAbility') WHERE key = 'Skill_Swing' AND field = 'gives'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Skill_Swing", "LendUnitAbility"));
+        assertThat(relations(game, "Lantern Swing", Way.HAS).map(Ref::key)).doesNotContain("Skill_Swing");
+    }
+
+    /** The event at dusk takes the Broth away before it wakes everybody. Only the last effect before a status is about it. */
+    @Test
+    void whatHappensToAStatusStandsBeforeIt() {
+        GameData game = GameFile.read(file);
+
+        assertThat(givers(game, "Wide Awake")).contains("Wide Hat");
+        assertThat(givers(game, "Broth")).doesNotContain("Wide Hat");
+    }
+
+    private static Stream<String> givers(GameData game, String status) {
+        return relations(game, status, Way.GIVES).map(Ref::name);
+    }
+
+    private static Stream<Ref> relations(GameData game, String of, Way way) {
+        return game.codex().relations().stream().filter(one -> one.way() == way && one.of().name().equals(of)).map(Relation::by);
+    }
+}

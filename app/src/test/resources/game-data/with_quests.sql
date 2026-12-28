@@ -7,7 +7,7 @@ CREATE TEMP TABLE tale (key TEXT, title TEXT, line TEXT, faction TEXT, minor TEX
 INSERT INTO tale VALUES
     ('Story_Lantern',      'A Long Evening',      'Line_Lantern', 'Faction_Lantern', NULL, NULL, 1, 0, 'yes', 0, NULL),
     ('Story_Lantern_2',    'A Longer One',        'Line_Lantern', 'Faction_Lantern', NULL, NULL, 2, 0, 'yes', 0, NULL),
-    ('Story_Lantern_3',    'Morning at Last',     'Line_Lantern', 'Faction_Lantern', NULL, NULL, 2, 1, 'yes', 0, NULL),
+    ('Story_Lantern_3',    'Morning at Last',     'Line_Lantern', 'Faction_Lantern', NULL, NULL, 3, 0, 'yes', 0, NULL),
     ('Story_Owl',          'Court Is in Session', 'Line_Owl',     'Faction_Owl',     NULL, NULL, 1, 0, 'yes', 0, NULL),
     ('Story_Owl_Break',    'Court Takes a Break', 'Line_Owl',     'Faction_Owl',     NULL, NULL, 1, 1, 'yes', 0, NULL),
     ('Story_Owl_Verdict',  'Court Has Decided',   'Line_Owl',     'Faction_Owl',     NULL, NULL, 1, 2, 'yes', 0, NULL),
@@ -47,6 +47,7 @@ INSERT INTO quest_thing VALUES
     ('FactionTrait/Trait_Broth.json',             'trait',       'Broth for All', 'public'),
     ('FactionTrait/Trait_Fast.json',              'trait',       'Fasting',       'public'),
     ('CourtesanDefinition/Notable_Candle.json',   'notable',     'Aunt Candle',   'public'),
+    ('CouncilorEffectDefinitions/Council_Candle.json', 'councilorEffect', 'Candlelight', 'public'),
     ('NarrativeEvent/Event_Storm.json',           'narrativeEvent', 'The Long Storm', 'public'),
     ('NarrativeEvent/Event_Visit.json',           'narrativeEvent', 'A Visit',    'public'),
     ('NarrativeEvent/Event_Clear.json',           'narrativeEvent', 'Look Up',    'public'),
@@ -59,10 +60,18 @@ INSERT INTO derived_fields (path, field, value)
     UNION ALL SELECT path, 'displayText', json_object('title', '%' || path || ' title') FROM quest_thing;
 INSERT INTO derived_fields (path, field, value) VALUES
     ('StatusDefinition/Status_Wide_Awake.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "%Active", "state": "rendered", "text": "When this Positive Status is active:"},
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+4 Songs"},
         {"kind": "propertyEffect", "key": "Naps", "state": "rendered", "text": "-2 Naps"},
         {"kind": "propertyEffect", "key": "Yawns", "state": "rendered", "text": "+1 Yawns"},
-        {"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+1 Moss"}]'),
+        {"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+1 Moss"},
+        {"kind": "propertyEffect", "key": "Beds", "state": "rendered", "text": "-1 Beds"}]'),
+    ('CouncilorEffectDefinitions/Council_Candle.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+1 Songs"},
+        {"kind": "propertyEffect", "key": "Naps", "state": "rendered", "text": "+1 Naps"},
+        {"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+1 Moss"},
+        {"kind": "propertyEffect", "key": "Beds", "state": "rendered", "text": "+1 Beds"},
+        {"kind": "propertyEffect", "key": "Eats", "state": "rendered", "text": "+50% Soup consumption"}]'),
     ('StatusDefinition/Status_Broth.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "-2 [FoodColored] Soup"}]'),
     ('StatusDefinition/Status_Nameless.json', 'tooltipLines', '[
@@ -74,7 +83,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "-1 [FoodColored] Soup"}]'),
     ('StatusDefinition/Status_Wide_Awake.json', 'statusPolarity', '{"polarity": "Bonus"}'),
     ('StatusDefinition/Status_Sulk.json',       'statusPolarity', '{"polarity": "Malus"}'),
-    ('StatusDefinition/Status_Wide_Awake.json', 'statusDuration', '{"turns": 8, "mode": "turns"}'),
+    ('StatusDefinition/Status_Wide_Awake.json', 'statusDuration', '{"turns": 8, "mode": "finite"}'),
     ('StatusDefinition/Status_Sulk.json',       'statusDuration', '{"turns": null, "mode": "permanent"}'),
     ('EmpireBonusDescriptor/Bonus_Moon.json',   'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Moon", "state": "rendered", "text": "+1 Moon"},
@@ -84,7 +93,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('RpnDefinition/Rule_Oil.json', 'ruleForm', '{"inputs": [], "steps": {"count": "RecessCount", "from": 0, "values": [-5, -10], "lastHolds": false}}');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('CouncilSeatDefinition/Seat_Oil.json',       '/Prerequisite/serializableElementName', 'EmpireBonusDescriptor/Mark_Lamp.json'),
-    ('CourtesanDefinition/Notable_Candle.json',   '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
+    ('CourtesanDefinition/Notable_Candle.json',   '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Candle.json'),
     ('HeroDefinition_World/Hero_Pike.json', '/RecruitmentQuest/serializableElementName', 'QuestDefinition/Side_Reed_2.json');
 -- A Lamp Loan is only for those who have the Sweet Talk, and a Polite Nod only for those who do not.
 UPDATE records SET json = json_set(json, '$.InitiatorFactionTraitPrerequisites', json('[{"Operator": 0, "FactionTrait": {"serializableElementName": "Trait_Reed_Flattery"}}]'))
@@ -127,7 +136,13 @@ UPDATE derived_fields SET value = json_patch(value, '{
             {"key": "%Dusk", "side": "narrator", "kind": "text", "onlyIf": {"plain": "Only if nobody was here", "conditions": [
                 {"type": "mark", "plain": "nobody was here", "notChecked": true}]}},
             {"key": "%Hello", "side": "left", "kind": "text", "speaker": {"name": "%Neighbour"}, "onlyIf": {"plain": "Only if it rains", "conditions": [
-                {"type": "mark", "plain": "nobody was here", "notChecked": true}, {"type": "weather", "plain": "it rains"}]}},
+                {"type": "mark", "plain": "nobody was here", "notChecked": true}, {"type": "weather", "plain": "it rains"},
+                {"type": "mark", "plain": "the Hero the page needs was marked earlier with a mark the game does not name"},
+                {"type": "hero", "plain": "the Hero the page needs is Old Rushes"}, {"type": "count", "plain": "the city of yours the page needs has a well"},
+                {"type": "territory", "plain": "the territory the page needs is yours"}]}},
+            {"key": "%Knock", "side": "narrator", "kind": "text", "onlyWith": [{"faction": "Faction_Owl", "absent": false, "other": true}],
+                "onlyIf": {"plain": "Only if marked", "conditions": [
+                    {"type": "mark", "plain": "your empire was not marked earlier with a mark the game does not name", "absent": true}]}},
             {"key": "%Dusk Draft", "side": "narrator", "kind": "text"}],
         "End": [
             {"key": "%Dusk Draft", "side": "narrator", "kind": "text", "otherForms": [2, 3]},
@@ -260,7 +275,7 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{
 
 UPDATE derived_fields SET value = json_patch(value, '{"choices": [
     {"buttons": [{"key": "%Feed"}], "steps": [{}]},
-    {"buttons": [{"key": "%Sit"}], "steps": [{"next": "Story_Lantern_3"}]}]}')
+    {"buttons": [{"key": "%Sit"}], "opens": [{"trigger": "Event_Dawn", "quests": ["Story_Lantern_3"]}], "steps": [{}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Lantern_2.json';
 
 -- Nobody can fail here, although the file says what would come then. The Reed Folk and all others get the same Copper, and one trait has no name.
@@ -296,7 +311,8 @@ UPDATE derived_fields SET value = json_patch(value, '{
 
 -- The events. The first two open a window; the game answers the others itself, although one of them has a name.
 INSERT INTO derived_fields (path, field, value) VALUES
-    ('NarrativeEvent/Event_Storm.json', 'narrativeEvent', '{"opening": "Storm", "wait": {"fromStart": 20},
+    ('NarrativeEvent/Event_Storm.json', 'narrativeEvent', '{"opening": "Storm",
+        "wait": {"fromStart": 20, "after": [{"category": "Weather", "turns": 6}, {"category": "Visits", "turns": 0}, {"category": "News", "turns": 9}]},
         "trigger": {
             "onlyIf": {"plain": "Only if all of it is so", "conditions": [
                 {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "factions": ["Faction_Owl"]},
@@ -332,9 +348,12 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "windows": {"Visit": [{"key": "%Well", "side": "narrator", "kind": "choice"}]}}'),
     ('NarrativeEvent/Event_Clear.json', 'narrativeEvent', '{"trigger": {"onlyIf": {"plain": "Only if at least 1 Tidefall has come and the sky is clear",
         "conditions": [{"type": "property", "plain": "at least 1 Tidefall has come"}, {"type": "sky", "plain": "the sky is clear"},
-            {"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name"}]}}, "wait": {"fromStart": 10}}'),
+            {"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name"}]}},
+        "wait": {"fromStart": 10, "after": [{"category": "Evenings", "turns": 4}]}}'),
     ('NarrativeEvent/Event_Cloudy.json', 'narrativeEvent', '{"trigger": {"onlyIf": {"plain": "Only if at least 1 Tidefall has come and the sky is cloudy",
-        "conditions": [{"type": "property", "plain": "at least 1 Tidefall has come"}, {"type": "sky", "plain": "the sky is cloudy"}]}}, "wait": {"fromStart": 12}}'),
+        "conditions": [{"type": "property", "plain": "at least 1 Tidefall has come"}, {"type": "sky", "plain": "the sky is cloudy"}]}},
+        "wait": {"fromStart": 12, "after": [{"category": "Evenings", "turns": 4}]}}'),
+    ('NarrativeEvent/Event_Dawn.json', 'narrativeEvent', '{"wait": {"fromStart": 10, "after": [{"category": "Evenings", "turns": 5}]}}'),
     ('NarrativeEvent/Event_Echo.json', 'narrativeEvent', '{"trigger": {
             "picks": {"plain": "Only if somebody listens", "conditions": [{"type": "count", "plain": "somebody listens"}]}},
         "answers": [

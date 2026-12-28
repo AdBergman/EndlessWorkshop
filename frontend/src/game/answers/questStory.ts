@@ -557,6 +557,13 @@ export const questStory: QuestStoryAnswer = {
                                 "text": "+1 Yawns"
                               }
                             ]
+                          },
+                          {
+                            "text": [
+                              {
+                                "text": "-1 Beds"
+                              }
+                            ]
                           }
                         ],
                         "moreLines": 1,
@@ -870,47 +877,42 @@ export const questStory: QuestStoryAnswer = {
                 ],
                 "names": [ ],
                 "gain": true,
+                "mixed": true,
                 "does": [
                   {
                     "text": [
                       {
-                        "text": "+5 Warm Nights"
+                        "text": "+1 Songs"
                       }
                     ]
                   },
                   {
                     "text": [
                       {
-                        "text": "+3 "
-                      },
-                      {
-                        "text": " Copper on Reed Torch",
-                        "icon": "DustColored"
+                        "text": "+1 Naps"
                       }
-                    ],
-                    "change": {
-                      "how": "gives",
-                      "of": [
-                        "dust"
-                      ]
-                    }
+                    ]
                   },
                   {
                     "text": [
                       {
-                        "text": "-10% "
-                      },
-                      {
-                        "text": " Soup consumption",
-                        "icon": "FoodColored"
+                        "text": "+1 Moss"
                       }
-                    ],
-                    "change": {
-                      "how": "saves",
-                      "of": [
-                        "food"
-                      ]
-                    }
+                    ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "+1 Beds"
+                      }
+                    ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "+50% Soup consumption"
+                      }
+                    ]
                   }
                 ],
                 "opens": [ ]

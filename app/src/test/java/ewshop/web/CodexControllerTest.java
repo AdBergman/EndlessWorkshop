@@ -1,0 +1,152 @@
+package ewshop.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.jayway.jsonpath.JsonPath;
+import ewshop.testing.AnswerFile;
+import ewshop.testing.SiteTest;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+/** What the Codex says about one thing. */
+@SiteTest
+class CodexControllerTest {
+    @Autowired MockMvcTester site;
+
+    @Test
+    void theFrontendHasTheAnswers() throws IOException {
+        AnswerFile.isUpToDate("thingStatus", "ThingAnswer", "codexTypes", thing("Status_Dazzled").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingTrait", "ThingAnswer", "codexTypes", thing("Trait_Reed_Flattery").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingAction", "ThingAnswer", "codexTypes", thing("Act_Hush").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingTerm", "ThingAnswer", "codexTypes", thing("GameDust").getResponse().getContentAsString());
+    }
+
+    /** The Flash also passes it on, and the Mirror takes it away. What the Flash never does is no cause of the bad kind. */
+    @Test
+    void aStatusSaysWhatBringsItAndWhoHasThat() {
+        assertThat(thing("Status_Dazzled")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
+                {
+                  "ref": {"kind": "status", "key": "Status_Dazzled", "name": "Dazzled"},
+                  "effects": [{"text": [{"text": "While dazzled:"}]}, {"text": [{"text": "-2 Range"}], "under": true}],
+                  "status": {
+                    "on": "unit", "inBattle": true, "good": false,
+                    "ends": [{"when": "at the end of the round", "onlyIf": ["it is not dark"], "on": "itself"}],
+                    "noEffectWhile": [{"kind": "status", "key": "Status_Dazzled_2", "name": "Dazzled, badly"}],
+                    "immuneWith": [{"kind": "status", "key": "Status_Shaded", "name": "Shaded"}]
+                  },
+                  "broughtBy": [{
+                    "by": {"kind": "ability", "key": "Ability_Flash", "name": "Sudden Flash"},
+                    "reaches": ["target", "enemiesBesideIt"], "lasts": "round",
+                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark"}]
+                  }],
+                  "spreadBy": [{
+                    "by": {"kind": "ability", "key": "Ability_Flash", "name": "Sudden Flash"},
+                    "reaches": ["alliesBesideTarget"], "lasts": "round",
+                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark"}]
+                  }],
+                  "takenAwayBy": [{
+                    "by": {"kind": "ability", "key": "Ability_Mirror", "name": "Hand Mirror"},
+                    "reaches": ["itself", "alliesBesideIt"],
+                    "who": [{"kind": "unit", "key": "Unit_Drifter", "name": "Drifter"}]
+                  }]
+                }""");
+    }
+
+    /** The ability itself ends what it gives, so nobody takes it away. */
+    @Test
+    void whatEndsAStatusByItselfDoesNotTakeItAway() {
+        assertThat(thing("Status_Shaded")).bodyJson().doesNotHavePath("$.takenAwayBy").extractingPath("$.status.ends[*].when").asArray()
+                .containsExactly("after a hit");
+        assertThat(thing("Status_Shaded")).bodyJson().extractingPath("$.takesTheEffectOf[*].name").asArray().containsExactly("Dazzled");
+    }
+
+    /**
+     * The Lost Trick is of a Hero whom nobody can get, so the bad kind has a cause, and the trick has none that a player would know. What the
+     * weather brings is set by the game. Nobody remembers the Forgotten: that it keeps another status off does not mean that anybody has it.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "Status_Forgotten, nothing", "Ability_Lost, notKnown", "Status_Night_Shift,", "Rule_Fog,", "Trait_Anybody,", "Status_Dazzled,",
+            "Status_Dazzled_2,", "GameDust,"})
+    void whereSomethingComesFromIsSaidEvenWhenNobodyKnows(String key, String origin) {
+        if (origin == null) {
+            assertThat(thing(key)).hasStatusOk().bodyJson().doesNotHavePath("$.origin");
+        } else {
+            assertThat(thing(key)).bodyJson().extractingPath("$.origin").isEqualTo(origin);
+        }
+    }
+
+    @Test
+    void whatNoPlayerGetsFromSomebodyHasAReason() {
+        assertThat(thing("Status_Night_Shift")).bodyJson().extractingPath("$.status.setByTheGame").isEqualTo(true);
+        assertThat(thing("Rule_Fog")).bodyJson().extractingPath("$.ruleOfBattle").isEqualTo(true);
+        assertThat(thing("Ability_Flash")).bodyJson().doesNotHavePath("$.ruleOfBattle");
+        assertThat(thing("Trait_Anybody")).bodyJson().extractingPath("$.points").isEqualTo(15);
+        assertThat(thing("Win_Nap")).bodyJson().extractingPath("$.notInTheStandardGame").isEqualTo(true);
+        assertThat(thing("Win_Light")).hasStatusOk().bodyJson().doesNotHavePath("$.notInTheStandardGame");
+    }
+
+    /** A Lamp Loan asks for the Sweet Talk. A Polite Nod is only for those who do not have it, and that is no need. */
+    @Test
+    void aTraitSaysWhoHasItAndWhatNeedsIt() {
+        assertThat(names("Trait_Reed_Feet", "$.whoHas[*].name")).containsExactly("Reed Folk");
+        assertThat(names("Trait_Reed_Flattery", "$.neededBy[*].name")).contains("Lamp Loan").doesNotContain("Polite Nod");
+    }
+
+    @Test
+    void anActionATreatyAStanceAndAnEventBringAStatus() {
+        assertThat(names("Status_Broth", "$.broughtBy[*].by.name")).contains("Hush").doesNotContain("Wide Hat");
+        assertThat(names("Status_Wide_Awake", "$.broughtBy[*].by.name")).contains("Wide Hat", "Wave", "Signal Fire");
+        assertThat(names("Status_Rumour", "$.broughtBy[*].when")).containsExactly("signed", "cancelled");
+        assertThat(names("Status_Sulk", "$.broughtBy[?(@.stance)].by.name")).containsOnly("Hush");
+        assertThat(names("Status_Sulk", "$.broughtBy[?(@.answer)].by.kind")).isNotEmpty().allMatch(kind -> kind.matches("quest|narrativeEvent"));
+    }
+
+    /** What it brings stands there with what that does, if no page of its own says it. */
+    @Test
+    void anAbilityLeadsToItsStatus() {
+        assertThat(names("Ability_Flash", "$.brings[*].ref.name")).containsExactly("Dazzled");
+        assertThat(names("Ability_Flash", "$.brings[0].effects[*].text[*].text")).containsExactly("While dazzled:", "-2 Range");
+    }
+
+    @Test
+    void aWordKnowsWhoseTextsLinkToIt() {
+        assertThat(names("GameDust", "$.namedIn[*].name")).contains("Beacon").doesNotContain("Copper");
+    }
+
+    @Test
+    void thingsWithTheSameNameAreToldApart() {
+        assertThat(names("Improvement_Soup", "$.sameName[*].ref.key")).containsExactly("Improvement_Reed_Soup");
+        assertThat(names("Improvement_Soup", "$.sameName[*].faction.name")).containsExactly("Reed Folk");
+    }
+
+    @Test
+    void anOldKeyAnswersWithWhatTookItsPlace() {
+        assertThat(thing("District_OldPost")).hasStatusOk().bodyJson().extractingPath("$.ref.key").isEqualTo("District_Post");
+        assertThat(thing("Unit_Secret")).hasStatus(404).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    private List<String> names(String key, String path) {
+        return JsonPath.read(body(key), path);
+    }
+
+    private String body(String key) {
+        try {
+            return thing(key).getResponse().getContentAsString();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private MvcTestResult thing(String key) {
+        return site.get().uri("/api/game/things/{key}", key).exchange();
+    }
+}

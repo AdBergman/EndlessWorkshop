@@ -9,7 +9,7 @@ export const quests: QuestsAnswer = {
         "key": "Faction_Lantern",
         "name": "Lantern Guild"
       },
-      "chapters": 2,
+      "chapters": 3,
       "quests": 3,
       "choices": 1
     },
@@ -188,6 +188,13 @@ export const quests: QuestsAnswer = {
                         "text": "+1 Yawns"
                       }
                     ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "-1 Beds"
+                      }
+                    ]
                   }
                 ],
                 "moreLines": 1,
@@ -225,6 +232,13 @@ export const quests: QuestsAnswer = {
                     "text": [
                       {
                         "text": "+1 Yawns"
+                      }
+                    ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "-1 Beds"
                       }
                     ]
                   }
@@ -451,6 +465,7 @@ export const quests: QuestsAnswer = {
                     "name": "Owl Court"
                   }
                 ],
+                "gain": true,
                 "does": [
                   {
                     "text": [
