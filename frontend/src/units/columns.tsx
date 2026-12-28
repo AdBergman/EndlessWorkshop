@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AbilityName } from "@/game/AbilityName";
 import { FactionDot } from "@/game/FactionDot";
 import { unitClassIcon } from "@/game/icons";
-import { sourcesOf, wayOf } from "@/game/sources";
+import { sourceInWords, sourcesOf } from "@/game/sources";
 import type { Ref } from "@/game/types";
 import type { Ability, Combat, Unit } from "@/game/unitTypes";
 import { NameCell, type Column } from "@/parts/DataTable";
@@ -75,7 +75,7 @@ const damageColumn = fight("damage", "Damage", (combat) => combat.damageMin + co
 const move = fight("move", "Move", (combat) => combat.movement);
 
 /** How wide each value has to be on a phone of 360 pixels. A wider one gives them more in the same proportion. */
-const shares: Record<string, number> = { era: 47, health: 40, damage: 61, defense: 49, critical: 45, range: 37, move: 29 };
+const shares: Record<string, number> = { era: 45, health: 41, damage: 60, defense: 51, critical: 45, range: 40, move: 28 };
 
 const combat = [
   era,
@@ -111,12 +111,13 @@ const recruitment = (chosenEra: number | undefined): Column<PathUnit>[] => [
     title: "How to get it",
     wraps: 110,
     place: "text",
-    sortValue: (unit) => firstSourceInWords(unit) || null,
+    sortValue: (unit) => sourcesOf(unit).slice(0, 1).map(sourceInWords).at(0),
     cell: (unit) => {
-      const more = sourcesOf(unit).length - 1;
+      const [first, ...others] = sourcesOf(unit);
+      if (!first) return null;
       return (
         <>
-          {firstSourceInWords(unit)} {more > 0 && <span className="muted">+{more}</span>}
+          {sourceInWords(first)} {others.length > 0 && <span className="muted">+{others.length}</span>}
         </>
       );
     },
@@ -139,13 +140,6 @@ const recruitment = (chosenEra: number | undefined): Column<PathUnit>[] => [
     unknown: (unit) => (unit.upkeep === null ? "Not known" : undefined),
   },
 ];
-
-/** Short, for the table: the name of a technology, and of anything else what it is. The inspector says all. */
-function firstSourceInWords(unit: Unit): string {
-  const source = sourcesOf(unit).at(0);
-  if (!source) return "";
-  return (source.way === "technology" && source.from?.name) || wayOf(source);
-}
 
 const abilities = (known: Map<string, Ability>): Column<PathUnit>[] => [
   { ...era, share: 1.4 },
