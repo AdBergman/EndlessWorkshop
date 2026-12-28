@@ -1,4 +1,4 @@
-import type { Cost, EffectLine, Ref, Source, Text } from "./types";
+import type { Ability, Cost, EffectLine, Ref, Source, Text } from "./types";
 
 /** GET /api/game/units: everything the units page shows. */
 export interface UnitsAnswer {
@@ -15,13 +15,6 @@ export interface UnitsAnswer {
 export interface UnitClass {
   ref: Ref;
   effects: EffectLine[];
-}
-
-export interface Ability {
-  ref: Ref;
-  effects: EffectLine[];
-  /** Comes with the class of a unit, and says what the class says already, sometimes in other words. */
-  ofClass?: true;
 }
 
 export interface Unit {

@@ -8,7 +8,9 @@ import ewshop.core.Cost;
 import ewshop.core.District.Neighbours;
 import ewshop.core.District.Rule;
 import ewshop.core.EffectLine;
+import ewshop.core.Item;
 import ewshop.core.Piece;
+import ewshop.core.Source;
 import ewshop.core.Yield;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
@@ -55,7 +57,9 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Building.Line.class, OnlyWhenTrue.class)
                 .addMixIn(Yield.class, OnlyWhenTrue.class)
                 .addMixIn(Rule.class, OnlyWhenTrue.class)
-                .addMixIn(Neighbours.class, OnlyWhenTrue.class);
+                .addMixIn(Neighbours.class, OnlyWhenTrue.class)
+                .addMixIn(Item.class, OnlyWhenTrue.class)
+                .addMixIn(Source.class, OnlyWhenTrue.class);
     }
 
     /** For what is seldom true. Texts are most of an answer, and few pieces are bold. */
@@ -67,5 +71,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean notConfirmed();
         @JsonInclude(Include.NON_DEFAULT) boolean perLevel();
         @JsonInclude(Include.NON_DEFAULT) boolean byGame();
+        @JsonInclude(Include.NON_DEFAULT) boolean onePerEmpire();
+        @JsonInclude(Include.NON_DEFAULT) boolean oneOfSeveral();
     }
 }

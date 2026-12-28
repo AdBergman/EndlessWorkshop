@@ -8,7 +8,6 @@ import ewshop.core.Ref;
 import ewshop.core.Source;
 import ewshop.core.Source.Opens;
 import ewshop.core.Source.Way;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,7 +25,17 @@ final class SourceReader {
                            WHERE field = 'sources' AND (place LIKE '$.from[%].key' OR place LIKE '$.hidden[%].key'))
             """;
 
+    /** The skill that gives an ability to a hero. Players see the skill. Where several give the same ability, the way names the ability. */
+    private static final String SKILLS = """
+            SELECT gives.to_path AS ability, min(gives.path) AS skill
+            FROM derived_links gives
+            JOIN derived_fields kind ON kind.path = gives.path AND kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'heroSkill'
+            WHERE gives.field = 'gives' GROUP BY gives.to_path HAVING count(DISTINCT gives.path) = 1
+            """;
+
     private record Name(String path, String title) {}
+
+    private record Skill(String ability, String skill) {}
 
     /** @param hidden ways that the game gives without saying so */
     private record Sources(@Nullable Integer era, @Nullable Map<String, Integer> eras, List<Route> from, List<Route> hidden) {
@@ -40,7 +49,28 @@ final class SourceReader {
     }
 
     private record Route(String kind, @Nullable Integer era, @Nullable String opens, @Nullable Integer step, @Nullable String when,
-                         @Nullable Object drawn, @Nullable List<String> factions) {}
+                         @Nullable Object drawn, @Nullable Boolean oneOf, @Nullable String scenario, @Nullable List<String> factions,
+                         @Nullable List<Found> foundIn) {
+        /**
+         * Some ways are only in a scenario, such as the tutorial, and some only for factions that players make. Without this, "for nobody" would
+         * turn into "for all of them".
+         */
+        boolean isForAFactionOfTheGame() {
+            return scenario == null && (factions == null || !factions.isEmpty());
+        }
+
+        boolean isLoot() {
+            return kind.equals("lootTable");
+        }
+    }
+
+    private record Found(String place, @Nullable String key) {}
+
+    /**
+     * @param where  what kind of place gives it, in the words of the export
+     * @param givers the paths of the factions whose armies leave it, or of the Fortresses
+     */
+    record LootTable(String path, List<String> where, List<String> givers) {}
 
     /** @param era the first Era; empty from the start, and for what does not come with an Era */
     record Availability(boolean fromTheStart, Optional<Integer> era, List<Source> ways) {}
@@ -50,15 +80,27 @@ final class SourceReader {
     private final Map<String, Sources> sources;
     private final Map<String, Map<String, String>> links;
     private final Map<String, String> names;
+    private final Map<String, String> skills;
 
     SourceReader(Export export, Catalogue catalogue, RichText texts, Factions factions) {
         this.catalogue = catalogue;
         this.factions = factions;
         sources = export.field("sources", Sources.class);
+        reportWhatIsGone(export.bad());
         links = export.links("sources");
         names = export.sql(NAMES).query(Name.class).stream()
                 .flatMap(name -> texts.plain(name.title).map(words -> new Name(name.path, words)).stream())
                 .collect(toMap(Name::path, Name::title));
+        skills = export.sql(SKILLS).query(Skill.class).stream().collect(toMap(Skill::ability, Skill::skill));
+    }
+
+    /** Each way may lack these. Without them, a way would seem to be for everybody, or certain. */
+    private void reportWhatIsGone(BadRecords bad) {
+        List<Route> all = sources.values().stream().flatMap(found -> found.used().stream()).toList();
+        bad.reportIfNone("way that is only for some factions", all.stream().filter(route -> route.factions != null));
+        bad.reportIfNone("way that only some versions of a quest have", all.stream().filter(route -> route.drawn != null));
+        bad.reportIfNone("way that gives one of several things", all.stream().filter(route -> route.oneOf != null));
+        bad.reportIfNone("unit in the army that a faction begins with", all.stream().filter(route -> "startingArmy".equals(route.when)));
     }
 
     Availability of(String path) {
@@ -109,32 +151,47 @@ final class SourceReader {
 
     /** The factions that one of its ways works for. A way that names no faction works for all of them. */
     private List<String> reachedBy(String path) {
-        return Stream.ofNullable(sources.get(path)).flatMap(found -> found.used().stream())
+        return Stream.ofNullable(sources.get(path)).flatMap(found -> found.used().stream()).filter(Route::isForAFactionOfTheGame)
                 .flatMap(route -> (route.factions == null ? factions.major() : route.factions).stream()).distinct().toList();
     }
 
     private List<Source> ways(String path, List<Route> routes, String list) {
-        return IntStream.range(0, routes.size()).filter(index -> isForAFactionOfTheGame(routes.get(index)))
+        return IntStream.range(0, routes.size()).filter(index -> routes.get(index).isForAFactionOfTheGame() && !routes.get(index).isLoot())
                 .mapToObj(index -> source(routes.get(index), list + "[" + index + "]", links.getOrDefault(path, Map.of())))
-                .distinct().toList();
+                .filter(SourceReader::saysSomething).distinct().toList();
     }
 
-    /** Some ways are only for factions that players make. Without this, "for nobody" would turn into "for all of them". */
-    private static boolean isForAFactionOfTheGame(Route route) {
-        return route.factions == null || !route.factions.isEmpty();
+    /** The export marks some heroes as internal, also when a quest gives them. They have no page, and the way would say nothing. */
+    private static boolean saysSomething(Source source) {
+        return source.way() != Way.HERO_GEAR || source.from().isPresent();
+    }
+
+    /** What the game draws as loot. Only items have it, and most of them name the same few tables. */
+    List<LootTable> loot(String path) {
+        List<Route> routes = Optional.ofNullable(sources.get(path)).map(Sources::from).orElse(List.of());
+        return IntStream.range(0, routes.size()).filter(index -> routes.get(index).isLoot())
+                .mapToObj(index -> lootTable(routes.get(index).foundIn, "$.from[" + index + "]", links.get(path))).toList();
+    }
+
+    private static LootTable lootTable(List<Found> found, String place, Map<String, String> links) {
+        return new LootTable(links.get(place + ".key"), found.stream().map(Found::place).distinct().toList(),
+                IntStream.range(0, found.size()).filter(index -> found.get(index).key != null)
+                        .mapToObj(index -> links.get(place + ".foundIn[" + index + "].key")).toList());
     }
 
     private Source source(Route route, String place, Map<String, String> links) {
-        String key = links.get(place + ".key");
+        String named = links.get(place + ".key");
+        boolean isSkill = route.kind.equals("ability") && skills.containsKey(named);
+        String key = isSkill ? skills.get(named) : named;
         Optional<Ref> from = Stream.of(key, links.get(place + ".pathMapper")).flatMap(path -> catalogue.at(path).stream()).findFirst();
-        return new Source(way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
-                Optional.ofNullable(route.opens).map(word -> constant(Opens.values(), word)),
-                era(route.era), Optional.ofNullable(route.step), route.drawn != null,
+        return new Source(isSkill ? Way.HERO_SKILL : way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
+                Optional.ofNullable(route.opens).map(word -> Json.word(Opens.values(), word)),
+                era(route.era), Optional.ofNullable(route.step), route.drawn != null, route.oneOf != null && route.oneOf,
                 route.factions == null ? List.of() : factions.onlyFor(route.factions));
     }
 
     private static Way way(Route route) {
-        return "startingArmy".equals(route.when) ? Way.STARTING_ARMY : constant(Way.values(), route.kind);
+        return "startingArmy".equals(route.when) ? Way.STARTING_ARMY : Json.word(Way.values(), route.kind);
     }
 
     /** The file writes the time before Era 1 as Era 0. */
@@ -144,10 +201,5 @@ final class SourceReader {
 
     private static Optional<Integer> era(@Nullable Integer era) {
         return Optional.ofNullable(era).filter(number -> number > 0);
-    }
-
-    private static <E extends Enum<E>> E constant(E[] all, String word) {
-        return Arrays.stream(all).filter(one -> one.toString().equals(word)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("The site does not know the word " + word));
     }
 }

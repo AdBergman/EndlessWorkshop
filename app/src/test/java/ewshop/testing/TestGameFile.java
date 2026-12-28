@@ -9,6 +9,7 @@ import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 
@@ -36,5 +37,10 @@ public class TestGameFile implements ApplicationContextInitializer<ConfigurableA
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** For a test of how the site reads another file than the usual one. */
+    public static void change(Path file, String sql, Object... values) {
+        JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + file)).sql(sql).params(values).update();
     }
 }

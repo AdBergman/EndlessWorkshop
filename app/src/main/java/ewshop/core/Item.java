@@ -1,0 +1,51 @@
+package ewshop.core;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import lombok.Builder;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Something that a hero wears, carries or uses up.
+ *
+ * @param bonus what it adds to the numbers of the hero, by their names in {@link Hero.Numbers}
+ * @param range of a weapon, in tiles
+ * @param sale  empty when it cannot be sold
+ * @param loot  the places in {@link Equipment#loot} where it can be found
+ */
+@Builder
+public record Item(Ref ref, Type type, Rarity rarity, Map<String, Integer> bonus, Optional<Integer> range, List<Ref> abilities,
+                   Optional<Sale> sale, boolean onePerEmpire, List<Integer> loot, List<Source> sources, Optional<List<Piece>> text) {
+
+    public enum Type {
+        ACCESSORY,
+        ARMOR,
+        BOW,
+        CONSUMABLE,
+        EXOTIC,
+        ONE_HANDED,
+        PET,
+        TWO_HANDED;
+
+        @Override
+        public String toString() {
+            return CamelCase.of(this);
+        }
+    }
+
+    public enum Rarity {
+        COMMON,
+        UNCOMMON,
+        RARE,
+        LEGENDARY;
+
+        @Override
+        public String toString() {
+            return CamelCase.of(this);
+        }
+    }
+
+    /** @param dust what a player gets for it, before the bonuses of the empire. Null when not known */
+    public record Sale(@Nullable Integer dust) {}
+}

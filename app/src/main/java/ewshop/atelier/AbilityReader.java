@@ -1,0 +1,74 @@
+package ewshop.atelier;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
+
+import ewshop.core.Ability;
+import ewshop.core.Ref;
+import ewshop.core.Things;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+/** The class of a unit or a hero, its abilities, and how far it reaches. The game does not list every ability, and neither do we. */
+final class AbilityReader {
+    private static final String OWN_ABILITIES = """
+            SELECT from_path AS unit, to_path AS ability FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND json_pointer LIKE '/OwnAbilityReferences/%'
+            ORDER BY id
+            """;
+
+    private record OwnAbility(String unit, String ability) {}
+
+    private record ClassAbilities(List<Object> abilities) {}
+
+    private record AttackRange(int tiles) {}
+
+    private final Catalogue catalogue;
+    private final Map<String, ClassAbilities> classes;
+    private final Map<String, Map<String, String>> classLinks;
+    private final Map<String, List<String>> own;
+    private final Map<String, AttackRange> ranges;
+
+    AbilityReader(Export export, Catalogue catalogue) {
+        this.catalogue = catalogue;
+        classes = export.field("classAbilities", ClassAbilities.class);
+        classLinks = export.links("classAbilities");
+        own = export.sql(OWN_ABILITIES).query(OwnAbility.class).stream()
+                .collect(groupingBy(OwnAbility::unit, mapping(OwnAbility::ability, toList())));
+        export.bad().reportIfNone("ability of its own for a unit", own.values().stream());
+        ranges = export.field("attackRange", AttackRange.class);
+    }
+
+    Ref classOf(String path) {
+        return catalogue.page(classLinks.get(path).get("$.class"));
+    }
+
+    /** In tiles. An item has one too, if it is a weapon to shoot with. */
+    Optional<Integer> range(String path) {
+        return Optional.ofNullable(ranges.get(path)).map(AttackRange::tiles);
+    }
+
+    /** Its own first, then those of its class. */
+    List<Ref> of(String path) {
+        Stream<String> ofItsOwn = own.getOrDefault(path, List.of()).stream();
+        return Stream.concat(ofItsOwn.flatMap(ability -> catalogue.listedAt(ability).stream()), ofClass(path)).distinct().toList();
+    }
+
+    private Stream<Ref> ofClass(String path) {
+        return IntStream.range(0, classes.get(path).abilities.size())
+                .mapToObj(index -> classLinks.getOrDefault(path, Map.of()).get("$.abilities[" + index + "].ability"))
+                .flatMap(ability -> catalogue.listedAt(ability).stream());
+    }
+
+    /** What these abilities do, each once. */
+    List<Ability> explain(Stream<Ref> abilities, Things things) {
+        Set<Ref> ofClasses = classes.keySet().stream().flatMap(this::ofClass).collect(toSet());
+        return things.behind(abilities).stream().map(one -> new Ability(one.ref(), one.effects(), ofClasses.contains(one.ref()))).toList();
+    }
+}

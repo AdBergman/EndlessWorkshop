@@ -12,20 +12,30 @@ import java.util.Optional;
  * @param era       the first Era of this way; empty from the start, and for what does not come with an Era
  * @param step      which step of a gauge or a population
  * @param sometimes only in some versions of the quest
+ * @param oneOfSeveral it gives one of several things, so perhaps another
  * @param onlyFor   the factions of the game this way works for; an empty list means all of them. Factions that players make are not counted
  */
 public record Source(Way way, Optional<Ref> from, Optional<String> name, Optional<Opens> opens, Optional<Integer> era,
-                     Optional<Integer> step, boolean sometimes, List<Ref> onlyFor) {
+                     Optional<Integer> step, boolean sometimes, boolean oneOfSeveral, List<Ref> onlyFor) {
 
     public enum Way {
         ABILITY,
+        /** It can be among the heroes that a player is offered. */
+        DRAW,
         ERA_EFFECT,
         EVENT,
         EVOLUTION,
         GAUGE,
+        /** A hero comes with it. */
+        HERO_GEAR,
+        /** A hero who has learned the skill can make or find it. */
+        HERO_SKILL,
         IMPROVEMENT,
+        MARKET,
         MINOR_FACTION,
         POPULATION,
+        /** It comes with the profile of the player, from outside the game. */
+        PROFILE,
         QUEST,
         /** A faction begins the game with it. */
         STARTING_ARMY,

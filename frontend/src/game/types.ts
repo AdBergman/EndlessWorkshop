@@ -72,9 +72,15 @@ export interface Piece {
 
 /** One line of what a thing does. */
 export interface EffectLine {
+  /** What the game's tooltip says. */
   text: Text;
   /** Belongs under the line before it, such as "When it burns:". */
   under?: true;
+  /**
+   * Only where the tooltip is wrong: the whole amount by the game's rules, "8 per Determination + 4 per Might". Print it first, and the
+   * text small below it: "The game's tooltip says …". The text then holds all lines of the tooltip about this amount.
+   */
+  really?: string;
 }
 
 /** GET /api/game/info: what is true for the whole game. */
@@ -159,13 +165,22 @@ export interface Cost {
 export interface Source {
   way:
     | "ability"
+    /** It can be among the heroes that a player is offered. */
+    | "draw"
     | "eraEffect"
     | "event"
     | "evolution"
     | "gauge"
+    /** A hero comes with it. */
+    | "heroGear"
+    /** A hero who has learned the skill can make or find it. */
+    | "heroSkill"
     | "improvement"
+    | "market"
     | "minorFaction"
     | "population"
+    /** It comes with the profile of the player, from outside the game. */
+    | "profile"
     | "quest"
     | "startingArmy"
     | "technology"
@@ -183,6 +198,15 @@ export interface Source {
   step?: number;
   /** Only in some versions of the quest. */
   sometimes: boolean;
+  /** It gives one of several things, so perhaps another. Say "can give", never "gives". */
+  oneOfSeveral?: true;
   /** Only for these factions of the game. Empty: for all of them. Factions that players make are not counted. */
   onlyFor: Ref[];
+}
+
+export interface Ability {
+  ref: Ref;
+  effects: EffectLine[];
+  /** Comes with the class of a unit, and says what the class says already, sometimes in other words. */
+  ofClass?: true;
 }
