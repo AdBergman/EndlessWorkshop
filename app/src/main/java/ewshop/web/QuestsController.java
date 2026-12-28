@@ -1,0 +1,71 @@
+package ewshop.web;
+
+import static java.util.stream.Collectors.toMap;
+
+import ewshop.core.GameData;
+import ewshop.core.Ref;
+import ewshop.core.quest.Quest;
+import ewshop.core.quest.Quest.Group;
+import ewshop.core.quest.QuestRow;
+import ewshop.core.quest.QuestStory;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/game/quests")
+class QuestsController {
+    /** The quests of a story stand in the story. A tutorial has its own game. */
+    private static final Set<Group> OUTSIDE_A_STORY = EnumSet.of(Group.AWAKENING, Group.CURIOSITY, Group.HERO, Group.VILLAGE);
+
+    private final QuestsAnswer index;
+    private final Map<String, Quest> quests;
+    private final Map<String, QuestStory> stories;
+
+    QuestsController(GameData game) {
+        index = new QuestsAnswer(game.quests().stories().stream().map(StoryLine::of).toList(), game.quests().quests().stream()
+                .filter(quest -> quest.group().filter(OUTSIDE_A_STORY::contains).isPresent()).map(QuestRow::of).toList());
+        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest -> quest));
+        stories = game.quests().stories().stream().collect(toMap(story -> story.faction().key(), story -> story));
+    }
+
+    /** @param others those that belong to no story */
+    record QuestsAnswer(List<StoryLine> stories, List<QuestRow> others) {}
+
+    /** All three are counted without the roads after a failure. */
+    record StoryLine(Ref faction, int chapters, int quests, int choices) {
+        static StoryLine of(QuestStory story) {
+            return new StoryLine(story.faction(), story.chapters(), story.quests(), story.choices());
+        }
+    }
+
+    /** The way in: the stories to choose from, and what happens beside them. */
+    @GetMapping
+    QuestsAnswer quests() {
+        return index;
+    }
+
+    /** All of one quest. It opens also when no player can reach it any more. */
+    @GetMapping("/{key}")
+    Quest quest(@PathVariable String key) {
+        return Optional.ofNullable(quests.get(key)).orElseThrow(() -> notFound("quest"));
+    }
+
+    /** The map of a story, without the talk. */
+    @GetMapping("/stories/{faction}")
+    QuestStory story(@PathVariable String faction) {
+        return Optional.ofNullable(stories.get(faction)).orElseThrow(() -> notFound("faction with a story"));
+    }
+
+    private static ResponseStatusException notFound(String what) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "The game data has no " + what + " with this key.");
+    }
+}

@@ -1,15 +1,12 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.partitioningBy;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Building;
 import ewshop.core.Cities;
-import ewshop.core.EffectLine;
-import ewshop.core.EffectLine.Amount;
 import ewshop.core.Heroes;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
@@ -17,7 +14,6 @@ import ewshop.core.Ref;
 import ewshop.core.Source.Way;
 import ewshop.core.Technologies;
 import ewshop.core.Technology;
-import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Units;
 import ewshop.core.faction.BuildingRow;
@@ -30,7 +26,6 @@ import ewshop.core.faction.MajorFaction.Explained;
 import ewshop.core.faction.MajorFaction.Gauge;
 import ewshop.core.faction.MajorFaction.PriceRule;
 import ewshop.core.faction.MajorFaction.Seat;
-import ewshop.core.faction.MajorFaction.Status;
 import ewshop.core.faction.MajorFaction.Trait;
 import ewshop.core.faction.MajorFaction.Version;
 import ewshop.core.faction.Population;
@@ -46,7 +41,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -71,32 +65,13 @@ final class MajorFactionReader {
               AND proof = 'proven' AND to_path IS NOT NULL
             """;
 
-    /** A line of a trait can name something by its tooltip, a status for example. */
-    private static final String STATUSES = """
-            WITH tooltip AS MATERIALIZED (
-                SELECT path, value ->> '$.mapper' AS mapper FROM derived_fields WHERE field = 'displayText')
-            SELECT trait.path AS trait, status.path AS status
-            FROM edges named JOIN tooltip trait ON trait.mapper = named.from_path JOIN tooltip status ON status.mapper = named.to_path
-            WHERE named.from_category LIKE 'FactionTrait%' AND named.json_pointer LIKE '/LocalizationLines/%/UIMapperReference/%'
-              AND named.proof = 'proven' ORDER BY named.id
-            """;
-
     private static final String STARTING_ARMY = "SimulationEventEffect_AddUnitsToStartingArmy";
-    /** The game's own window of an empire. */
-    private static final String SHOWN = "empire";
-    private static final Pattern NUMBERS = Pattern.compile("^[+-] ?|\\d+(\\.\\d+)?");
-    private static final Pattern SIGN = Pattern.compile("^[+-] ?");
-    private static final Set<Kind> GIFTS = Set.of(Kind.TECHNOLOGY, Kind.UNIT, Kind.HERO, Kind.DISTRICT, Kind.IMPROVEMENT, Kind.EQUIPMENT);
 
     private record Head(String faction, String place, String text) {}
 
     private record LeaderOf(String affinity, String leader) {}
 
     private record VersionOf(String original, String version) {}
-
-    private record NamedStatus(String trait, String status) {}
-
-    private record Windows(List<String> windows) {}
 
     /** What the computer does with it stands there only for its developers. That a trait has it at all is what counts. */
     private record Character(String archetype) {}
@@ -105,6 +80,7 @@ final class MajorFactionReader {
     private final RichText texts;
     private final Factions factions;
     private final EffectReader effects;
+    private final TraitReader traitReader;
     private final NamesWithoutPage names;
     private final FactionSystemReader systems;
     private final FactionActionReader actions;
@@ -115,17 +91,16 @@ final class MajorFactionReader {
     private final Map<String, Map<String, String>> heads;
     private final Map<String, String> leaders;
     private final List<VersionOf> versions;
-    private final Map<String, Windows> windows;
     private final Set<String> characters;
-    private final List<NamedStatus> statuses;
 
     MajorFactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects,
-                       NamesWithoutPage names, FactionSystemReader systems, FactionActionReader actions, StanceReader stances,
-                       PopulationReader populations, StoryReader stories) {
+                       TraitReader traitReader, NamesWithoutPage names, FactionSystemReader systems, FactionActionReader actions,
+                       StanceReader stances, PopulationReader populations, StoryReader stories) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.effects = effects;
+        this.traitReader = traitReader;
         this.names = names;
         this.systems = systems;
         this.actions = actions;
@@ -137,9 +112,7 @@ final class MajorFactionReader {
                 .collect(groupingBy(Head::faction, toMap(Head::place, Head::text, (first, _) -> first)));
         leaders = export.sql(LEADERS).query(LeaderOf.class).stream().collect(toMap(LeaderOf::affinity, LeaderOf::leader, (first, _) -> first));
         versions = export.sql(VERSIONS).query(VersionOf.class).list();
-        windows = export.field("traitWindows", Windows.class);
         characters = export.field("aiCharacter", Character.class).keySet();
-        statuses = export.sql(STATUSES).query(NamedStatus.class).list();
     }
 
     List<MajorFaction> read(Things things, Units units, Heroes heroes, Technologies technologies, Cities cities) {
@@ -279,16 +252,12 @@ final class MajorFactionReader {
     }
 
     private Stream<String> shownOf(Ref faction) {
-        return factions.traitsOf(faction.key()).stream().filter(this::isShown);
-    }
-
-    private boolean isShown(String trait) {
-        return windows.containsKey(trait) && windows.get(trait).windows.contains(SHOWN);
+        return factions.traitsOf(faction.key()).stream().filter(traitReader::isShown);
     }
 
     /** Those that the game shows, and those that it does not show although they change something. The first of all is the affinity. */
     private Stream<String> sayingSomething(List<String> traits) {
-        return traits.stream().skip(1).filter(trait -> isShown(trait) || !effects.appliedByTrait(trait).isEmpty());
+        return traits.stream().skip(1).filter(trait -> traitReader.isShown(trait) || !effects.appliedByTrait(trait).isEmpty());
     }
 
     private Explained explained(String path, Things things) {
@@ -297,44 +266,11 @@ final class MajorFactionReader {
     }
 
     private Trait trait(String path, Things things) {
-        Ref trait = catalogue.page(path);
-        List<Ref> gives = effects.given(path).stream().flatMap(gift -> catalogue.at(gift.target()).stream())
-                .filter(gift -> GIFTS.contains(gift.kind())).distinct().toList();
-        Thing thing = things.find(trait.key()).orElseThrow();
-        List<EffectLine> does = whatItDoes(path, thing);
-        if (thing.text().isEmpty() && does.isEmpty() && gives.isEmpty()) {
+        Trait trait = traitReader.read(path, things);
+        if (trait.text().isEmpty() && trait.effects().isEmpty() && trait.gives().isEmpty()) {
             bad.report(path + " is a trait that the game shows, and the file does not say what it does.");
         }
-        return new Trait(trait, thing.text(), does, gives, statuses.stream().filter(one -> one.trait.equals(path))
-                .flatMap(one -> catalogue.at(one.status).stream()).filter(named -> named.kind() == Kind.STATUS).distinct()
-                .map(status -> new Status(status, things.find(status.key()).orElseThrow().effects())).toList());
-    }
-
-    /** The lines of a trait and the effects behind them say the same, so one of them is enough. Of a hidden trait the game says neither. */
-    private List<EffectLine> whatItDoes(String path, Thing trait) {
-        List<EffectLine> own = EffectLine.underTheirHeadings(trait.effects());
-        List<EffectLine> applied = effects.appliedByTrait(path);
-        if (isShown(path)) {
-            return own.isEmpty() ? applied : own.stream().map(line -> putRight(line, own, applied)).toList();
-        }
-        return Stream.concat(own.stream(), applied.stream()).map(EffectLine::hiddenByTheGame).toList();
-    }
-
-    /** Where every effect behind a line has another number than the line, the line is wrong. Then all effects that no line names belong to it. */
-    private static EffectLine putRight(EffectLine line, List<EffectLine> own, List<EffectLine> applied) {
-        List<EffectLine> sameWords = applied.stream().filter(effect -> isAbout(line, effect, NUMBERS)).toList();
-        if (line.really().isPresent() || sameWords.isEmpty() || sameWords.stream().anyMatch(effect -> isAbout(line, effect, SIGN))) {
-            return line;
-        }
-        String amount = applied.stream().filter(effect -> own.stream().noneMatch(said -> isAbout(said, effect, SIGN)))
-                .map(EffectLine::words).collect(joining(", "));
-        return line.really(new Amount(Optional.empty(), amount));
-    }
-
-    /** A line of a tooltip leaves out where the effect happens when the heading above has said it. */
-    private static boolean isAbout(EffectLine line, EffectLine effect, Pattern without) {
-        String words = without.matcher(line.words()).replaceAll("");
-        return !words.isBlank() && without.matcher(effect.words()).replaceAll("").startsWith(words);
+        return trait;
     }
 
     private List<Ref> armyOf(List<String> traits) {

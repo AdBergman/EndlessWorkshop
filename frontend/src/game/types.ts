@@ -7,6 +7,8 @@
  *   T[]          empty: none.
  */
 
+import type { QuestPlace } from "./questTypes";
+
 /** Everything with a page of its own. */
 export type Kind =
   | "ability"
@@ -143,7 +145,12 @@ export interface Hit {
   ref: Ref;
   /** Known for the same kinds as in a Preview. */
   faction?: Ref;
-  /** The words that match, or if the name matches, the first thing the game says about it. Absent: it says nothing. */
+  /** Of a quest that belongs to a story. The steps of a chapter have the same name, and only this tells them apart. */
+  place?: QuestPlace;
+  /**
+   * The words that match, or if the name matches, the first thing the game says about it. Of a quest or an event these are the words on
+   * its buttons: "Hunt Down / Ensnare". Absent: it says nothing.
+   */
   line?: string;
 }
 

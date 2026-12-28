@@ -258,9 +258,14 @@ final class EffectReader {
         Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
         var said = new HashSet<List<Piece>>();
         return appliedByTraits.getOrDefault(path, List.of()).stream()
-                .flatMap(effect -> linesAt(effect.target, (_, line) -> line.state.equals("rendered")).stream()
+                .flatMap(effect -> shownBy(effect.target).stream()
                         .map(line -> shown.contains(effect.target) ? line : line.hiddenByTheGame()))
                 .filter(line -> said.add(line.text()) && !(line.notInTooltip() && NOTHING.matcher(line.words()).lookingAt())).toList();
+    }
+
+    /** The lines of an effect that the game has words for. */
+    List<EffectLine> shownBy(String effect) {
+        return linesAt(effect, (_, line) -> line.state.equals("rendered"));
     }
 
     List<EffectLine> linesOf(Collection<String> effects) {

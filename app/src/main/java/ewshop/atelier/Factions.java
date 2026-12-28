@@ -36,6 +36,11 @@ final class Factions {
             WHERE gate.field = 'factionGate' AND faction.value
             """;
 
+    private static final String CLOSED_TO = """
+            SELECT gate.path, faction.key AS faction FROM derived_fields gate, json_each(gate.value, '$.factions') faction
+            WHERE gate.field = 'factionGate' AND NOT faction.value
+            """;
+
     /** What a faction begins with. Its affinity counts as a trait, and comes first. */
     private static final String TRAITS = """
             SELECT to_path AS path, from_key AS faction FROM edges
@@ -84,6 +89,7 @@ final class Factions {
 
     private final Map<String, List<String>> owners;
     private final Map<String, List<String>> openTo;
+    private final Map<String, List<String>> closedTo;
     private final Map<String, List<String>> withTrait;
     private final Map<String, List<String>> traits;
     private final Map<String, Set<String>> hidden;
@@ -96,6 +102,7 @@ final class Factions {
         export.needs("factionAffinity", "factionGate");
         this.owners = factionsByPath(rows(export, OWNERS));
         this.openTo = factionsByPath(rows(export, OPEN_TO));
+        this.closedTo = factionsByPath(rows(export, CLOSED_TO));
         List<Owner> begins = rows(export, TRAITS);
         this.withTrait = factionsByPath(begins);
         this.traits = begins.stream().collect(groupingBy(Owner::faction, mapping(Owner::path, toList())));
@@ -163,6 +170,11 @@ final class Factions {
     /** The keys of the major factions that can have it by themselves. */
     List<String> openTo(String path) {
         return openTo.getOrDefault(path, List.of());
+    }
+
+    /** The keys of the major factions that can never have it, not even as a gift. */
+    List<String> closedTo(String path) {
+        return closedTo.getOrDefault(path, List.of());
     }
 
     /** It is open to nobody by itself. Its sources say who gets it. */

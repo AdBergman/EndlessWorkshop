@@ -14,6 +14,14 @@ import ewshop.core.Item;
 import ewshop.core.Piece;
 import ewshop.core.Source;
 import ewshop.core.Yield;
+import ewshop.core.quest.Amount;
+import ewshop.core.quest.Event;
+import ewshop.core.quest.Outcome;
+import ewshop.core.quest.Place;
+import ewshop.core.quest.Quest;
+import ewshop.core.quest.QuestRow;
+import ewshop.core.quest.QuestStory.Step;
+import ewshop.core.quest.Task;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
@@ -64,7 +72,18 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Rule.class, OnlyWhenTrue.class)
                 .addMixIn(Neighbours.class, OnlyWhenTrue.class)
                 .addMixIn(Item.class, OnlyWhenTrue.class)
-                .addMixIn(Source.class, OnlyWhenTrue.class);
+                .addMixIn(Source.class, OnlyWhenTrue.class)
+                .addMixIn(Quest.class, OnlyWhenTrue.class)
+                .addMixIn(QuestRow.class, OnlyWhenTrue.class)
+                .addMixIn(Place.class, OnlyWhenTrue.class)
+                .addMixIn(Step.class, OnlyWhenTrue.class)
+                .addMixIn(Task.class, OnlyWhenTrue.class)
+                .addMixIn(Amount.class, OnlyWhenTrue.class)
+                .addMixIn(Amount.Table.class, OnlyWhenTrue.class)
+                .addMixIn(Event.class, OnlyWhenTrue.class)
+                .addMixIn(Event.Choice.class, OnlyWhenTrue.class)
+                .addMixIn(Outcome.class, OnlyWhenTrue.class)
+                .addMixIn(Outcome.OnlyIf.class, OnlyWhenTrue.class);
     }
 
     /** For what is seldom true. Texts are most of an answer, and few pieces are bold. */
@@ -82,5 +101,22 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean byGame();
         @JsonInclude(Include.NON_DEFAULT) boolean onePerEmpire();
         @JsonInclude(Include.NON_DEFAULT) boolean oneOfSeveral();
+        @JsonInclude(Include.NON_DEFAULT) boolean customFaction();
+        @JsonInclude(Include.NON_DEFAULT) boolean afterFailure();
+        @JsonInclude(Include.NON_DEFAULT) boolean canBeSkipped();
+        @JsonInclude(Include.NON_DEFAULT) boolean atOnce();
+        @JsonInclude(Include.NON_DEFAULT) boolean last();
+        @JsonInclude(Include.NON_DEFAULT) boolean percent();
+        @JsonInclude(Include.NON_DEFAULT) boolean lastHolds();
+        @JsonInclude(Include.NON_DEFAULT) boolean oneOf();
+        @JsonInclude(Include.NON_DEFAULT) boolean forGood();
+        @JsonInclude(Include.NON_DEFAULT) boolean mixed();
+        @JsonInclude(Include.NON_DEFAULT) boolean atStart();
+        @JsonInclude(Include.NON_DEFAULT) boolean not();
+        @JsonInclude(Include.NON_DEFAULT) boolean once();
+        @JsonInclude(Include.NON_DEFAULT) boolean lasting();
+        @JsonInclude(Include.NON_DEFAULT) boolean costs();
+        @JsonInclude(Include.NON_DEFAULT) int more();
+        @JsonInclude(Include.NON_DEFAULT) int moreLines();
     }
 }

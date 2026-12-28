@@ -78,7 +78,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('QuestDefinition/Quest_Dark.json', 'visibility', '{"visibility": "public"}'),
     ('QuestDefinition/Quest_Dark.json', 'displayText', '{"title": null, "description": null}'),
     ('QuestDefinition/Quest_Dark.json', 'questFlow', '{"title": "%QuestDark", "story": {"line": null}, "choices": [
-        {"choice": "A", "buttons": [{"key": "%QuestDarkCandle"}]}, {"choice": "B", "buttons": [{"key": "%QuestDarkBed"}]}]}'),
+        {"choice": "A", "buttons": [{"key": "%QuestDarkCandle"}], "steps": [{}]}, {"choice": "B", "buttons": [{"key": "%QuestDarkBed"}], "steps": [{}]}]}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'recordKind', '{"kind": "quest"}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'visibility', '{"visibility": "public"}'),
     ('QuestDefinition/Quest_Dark_Chapter.json', 'displayText', '{"title": "%QuestDark"}');
