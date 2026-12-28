@@ -28,8 +28,8 @@ public final class Search {
             Kind.EQUIPMENT, Kind.ABILITY);
 
     /** Of equally good hits these come last, because they cannot be opened yet: the frontend's addresses.ts has none for them. */
-    static final Set<Kind> WITHOUT_A_PAGE = Set.of(Kind.BATTLE_SKILL, Kind.DEED, Kind.ERA_EFFECT, Kind.HERO_SKILL, Kind.HERO_SKILL_TREE,
-            Kind.NARRATIVE_EVENT, Kind.NOTABLE, Kind.POINT_OF_INTEREST, Kind.RESOURCE_DEPOSIT, Kind.TERM, Kind.TERRAIN, Kind.UNIT_CLASS);
+    static final Set<Kind> WITHOUT_A_PAGE = Set.of(Kind.BATTLE_SKILL, Kind.DEED, Kind.ERA_EFFECT, Kind.NARRATIVE_EVENT, Kind.NOTABLE,
+            Kind.POINT_OF_INTEREST, Kind.RESOURCE_DEPOSIT, Kind.TERM, Kind.TERRAIN, Kind.UNIT_CLASS);
 
     /** @param line the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing */
     public record Hit(Ref ref, Optional<Ref> faction, Optional<String> line) {}
