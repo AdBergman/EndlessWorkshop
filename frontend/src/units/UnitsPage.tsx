@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
@@ -63,6 +63,8 @@ function Units() {
   const [{ era: myEra }] = useMyGame();
   const [compact, changeCompact] = useKept("units.compact", isTrue);
   const [pickedKeys, changePicked] = useKept("units.compared", readKeys);
+  const isFightAskedFor = params.get("explain") === "fight";
+  const [timesLeft, setTimesLeft] = useState(0);
 
   const tab = tabs.find((one) => one.id === params.get("view")) ?? tabs[0];
   const sorting = sortingFrom(params.get("sort"));
@@ -106,6 +108,12 @@ function Units() {
       view: ref.kind === "ability" ? "abilities" : "recruitment",
       ...(panel.covering && { open: null }),
     });
+  /** From the text about a fight. It closes, or the list would stand below the window. */
+  const showWhoIsGoodAgainst = (word: string) =>
+    thenToCount(() => {
+      setTimesLeft(timesLeft + 1);
+      go({ q: `against ${word}`, explain: null, compare: null, at: null });
+    });
   const showTree = (unit: PathUnit) =>
     go({
       // Filters that hide the unit could hide its tree too.
@@ -131,8 +139,15 @@ function Units() {
           }))}
         />
         <p className={`muted ${own.sentence}`}>{fixedDefense}</p>
-        <Fold title="How a fight works">
-          {answer && <HowAFightWorks fight={answer.fight} criticalDamagePercent={criticalDamagePercent} units={units} />}
+        <Fold key={`${isFightAskedFor} ${timesLeft}`} title="How a fight works" startsOpen={isFightAskedFor}>
+          {answer && (
+            <HowAFightWorks
+              fight={answer.fight}
+              criticalDamagePercent={criticalDamagePercent}
+              units={units}
+              onAgainst={showWhoIsGoodAgainst}
+            />
+          )}
         </Fold>
         {!onPhone && (
           <div className={styles.actions}>
@@ -231,6 +246,7 @@ function Units() {
           abilities={abilitiesByKey}
           criticalDamagePercent={criticalDamagePercent}
           fight={answer.fight}
+          onAgainst={showWhoIsGoodAgainst}
         />
       )}
     </div>

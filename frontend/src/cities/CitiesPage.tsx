@@ -34,6 +34,7 @@ import { asDistrictEntry, asEntries, findDistricts, findImprovements, type Filte
 import { DistrictInspector } from "./DistrictInspector";
 import { levelsForOthers } from "./districtRules";
 import { DistrictsTable } from "./DistrictsTable";
+import { FromFactions } from "./FromFactions";
 import { HowApprovalWorks } from "./HowApprovalWorks";
 import { ImprovementInspector } from "./ImprovementInspector";
 import { ImprovementsTable } from "./ImprovementsTable";
@@ -210,6 +211,9 @@ function Cities() {
             onOpen={open}
           />
         </div>
+      )}
+      {approval && (!view || view === "districts") && filters.helps === "approval" && (
+        <FromFactions lines={approval.fromFactions} faction={faction} />
       )}
       {view === "resources" && (
         <HowItWorks sentence={answer ? tradingInWords(answer.resourceRules) : <span className={own.coming} />} title="How resources work">

@@ -7,7 +7,7 @@ import { units as backendAnswer } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import { MyGameContext, useKeptGame } from "@/game/myGame";
 import type { Kind, Ref } from "@/game/types";
-import type { Unit, UnitsAnswer } from "@/game/unitTypes";
+import type { Fight, Unit, UnitsAnswer } from "@/game/unitTypes";
 import { forgetPlaces } from "@/parts/useListPlace";
 import UnitsPage from "./UnitsPage";
 
@@ -527,36 +527,83 @@ describe("the units page", () => {
     await openAt("/units");
     const how = button("How a fight works");
     expect(how).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText("Defense takes a fixed amount off every hit")).toBeInTheDocument();
+    expect(screen.getByText("Defense takes a fixed amount off a hit")).toBeInTheDocument();
 
     await click(how);
     const part = (title: string) => wordsOf(screen.getByRole("heading", { name: title }).closest("section")!);
     expect(part("One hit")).toContain("What is left when Defense is as high as the Damage: Not known.");
     expect(part("One hit")).toContain("Percents on Damage are added up: +9% and +12% are +21%.");
+    expect(screen.getByText(/^Send/)).toHaveTextContent(
+      "Send Torchbearer at Torchbearer Units and stand beside them: +9% Damage for you, −25% for them.",
+    );
     expect(part("Striking back")).toContain("strikes back 2 times in a Battle Round, with 60% of its Damage.");
-    expect(part("Class against class, +9% Damage")).toContain("Torchbearer against TorchbearerTorchbearer against Heroes");
+    expect(part("Striking back")).toContain("nobody strikes back at a shot from afar, or at Torchbearer after 4 tiles of movement.");
+    expect(part("Striking back")).toContain("it hits you for free, but not Torchbearer.");
+    expect(part("Class against class, +9% Damage")).toContain("Against Torchbearer: TorchbearerAgainst Heroes: Torchbearer");
     expect(part("Where a Unit stands")).toContain("4 enemies beside it: −20% Defense, and the same again for each further one");
     expect(part("Where a Unit stands")).toContain("Wounded: −20% Damage at 40% of its Health, down to −40%");
     expect(part("Before the fight")).toContain("the game itself calls it Cosy Evening or Long Night.");
-    expect(part("How it ends")).toContain("At most seven Battle Rounds, says the game.");
-    expect(part("Against the computer")).toContain("As an Owl: +5% Health and +4% Damage, then +6.5% Health and +2% Damage each time");
+    expect(part("Before the fight")).toContain("begins the battle, and each of its Units has 50 Shield.");
+    expect(part("How it ends")).toContain("the Units of the loser also lose 35% of their highest Health.");
+    expect(part("How it ends")).toContain("At most seven Battle Rounds, says the game's text");
+    expect(part("Against the computer")).toContain("As an Owl+5% Health and +4% Damage+6.5% Health and +2% Damage");
     expect(part("Against the computer")).toContain("On Dozing your Units are the stronger ones.");
   });
 
+  it("does not scroll past the text about a fight to the unit that the panel shows", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    onTestFinished(() => void Reflect.deleteProperty(Element.prototype, "scrollIntoView"));
+    await openAt("/units?explain=fight");
+    expect(shownUnits()).toHaveLength(10);
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it("opens the text about a fight for whoever is sent there, and leads from it to who is good against a class", async () => {
+    const router = await openAt("/units?explain=fight");
+    expect(button("How a fight works")).toHaveAttribute("aria-expanded", "true");
+    await click(button("Against Torchbearer"));
+    expect(router.state.location.search).toBe("?q=against+torchbearer");
+    expect(button("How a fight works")).toHaveAttribute("aria-expanded", "false");
+    // Also after a reader has opened it by hand.
+    await click(button("How a fight works"));
+    await click(button("Against Heroes"));
+    expect(button("How a fight works")).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("leaves out what is not known of a fight, and asks nobody to believe a number", async () => {
-    const { strikingBack: _, ...known } = answer.fight;
-    const fight = { ...known, strikingBack: null, classBonuses: [], higherDamage: null, forestDefense: null, guardShield: null, computer: [] };
+    const fight: Fight = {
+      strikingBack: null,
+      charge: null,
+      slippingAway: [],
+      classBonuses: [],
+      higherDamage: null,
+      securedDefense: null,
+      forestDefense: null,
+      riverDefense: null,
+      surrounded: null,
+      besideEnemy: null,
+      defendingDefense: null,
+      wounded: null,
+      guardShield: null,
+      retreatHealth: null,
+      commandPostHealth: null,
+      mostRounds: null,
+      outlooks: [],
+      computer: [],
+    };
     answers.mockImplementation(() => Response.json({ ...answer, fight }));
     await openAt("/units");
     await click(button("How a fight works"));
     expect(screen.getByText(/strikes back/)).toHaveTextContent("strikes back. How often, and with how much of its Damage: Not known.");
-    expect(screen.queryByText(/null|undefined|In a forest|added up:|Shield|Higher than|Against the computer|Class against/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/null|undefined|NaN|In a forest|added up:|Send|Higher than|Against the computer|Class against/)).not.toBeInTheDocument();
   });
 
   it("says in the comparison how a fight works, under the numbers", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon");
     await click(compared().getByRole("button", { name: "How a fight works" }));
     expect(compared().getByRole("heading", { name: "Striking back" })).toBeInTheDocument();
+    expect(compared().getByText(/^This does not say who wins/)).toBeInTheDocument();
   });
 
   it("says behind the name of a status what it does, once in a panel and for each unit that is compared, but not in a row", async () => {

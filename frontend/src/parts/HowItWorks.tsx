@@ -50,11 +50,36 @@ export function Fold({ title, startsOpen = false, children }: FoldProps) {
   );
 }
 
-export function Part({ title, children }: { title: string; children: ReactNode }) {
+interface PartProps {
+  title: string;
+  /** Only its title is there at first: not every reader wants it. */
+  isFolded?: boolean;
+  /** Many short sentences: two columns wide, where there are two. */
+  isWide?: boolean;
+  children: ReactNode;
+}
+
+export function Part({ title, isFolded, isWide, children }: PartProps) {
+  const heading = <h2 className="kicker">{title}</h2>;
   return (
-    <section>
-      <h2 className="kicker">{title}</h2>
-      {children}
+    <section className={isWide ? styles.wide : undefined}>
+      {isFolded ? (
+        <details>
+          <summary>{heading}</summary>
+          {children}
+        </details>
+      ) : (
+        <>
+          {heading}
+          {children}
+        </>
+      )}
     </section>
   );
 }
+
+/** Above all the parts: what helps most. */
+export const FirstSentence = ({ children }: { children: ReactNode }) => <p className={styles.first}>{children}</p>;
+
+/** Under all the parts. */
+export const Proof = () => <p className={`muted ${styles.proof}`}>Read from the game's data, not yet seen in play.</p>;
