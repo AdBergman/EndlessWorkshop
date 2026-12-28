@@ -37,6 +37,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The values stand beside the picture, in as many rows as fill its height. */
+.withPicture {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 14px 0;
+}
+
+.withPicture img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+/* Critical is in the second column, and the longest: "20%, for 112.5". */
+.withPicture .stats {
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0;
+}
+
 .stats dt {
   margin-bottom: 2px;
   color: var(--muted);

@@ -6,7 +6,7 @@ import { FactionDot } from "@/game/FactionDot";
 import { EffectLines } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
 import type { Ability } from "@/game/types";
-import type { Fight, UnitClass } from "@/game/unitTypes";
+import type { Fight, UnitClass, VeterancyLevel } from "@/game/unitTypes";
 import { damage, stepInWords } from "@/game/unitWords";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Compare, type ComparedValue, type SharedValue } from "@/parts/Compare";
@@ -14,8 +14,9 @@ import { HowItWorks } from "@/parts/HowItWorks";
 import { InspectorList } from "@/parts/Inspector";
 import { HowAFightWorks } from "./HowAFightWorks";
 import { firstEraOf, wholePrice, type PathUnit } from "./paths";
-import { abilitiesOf } from "./unitList";
+import { abilitiesOf, noComparison } from "./unitList";
 import { AbilityNames, CombatValue, Critical, Price } from "./values";
+import { atLevel, howLevelsAddUp } from "./veterancy";
 import { eraInWords } from "./words";
 import styles from "./UnitComparison.module.css";
 
@@ -25,16 +26,22 @@ interface UnitComparisonProps {
   abilities: Map<string, Ability>;
   /** See UnitsAnswer. */
   criticalDamagePercent: number | null;
+  /** See UnitsAnswer. */
+  veterancy: VeterancyLevel[] | null;
   fight: Fight;
   /** Leaves the comparison for the list of who is good against a class. */
   onAgainst: (word: string) => void;
 }
 
 /** The comparison is open when the address names the units, so it can be shared and Back closes it. */
-export function UnitComparison({ units, ...known }: UnitComparisonProps) {
+export function UnitComparison({ units, veterancy, ...known }: UnitComparisonProps) {
   const { params, go, adjust } = useAddress();
   const keys = params.get("compare")?.split(",") ?? [];
-  const compared = keys.flatMap((key) => units.find((unit) => unit.ref.key === key) ?? []);
+  const levels = veterancy ?? [];
+  const level = levels.find((one) => `${one.level}` === params.get("veterancy"))?.level ?? 0;
+  const compared = keys
+    .flatMap((key) => units.find((unit) => unit.ref.key === key) ?? [])
+    .map((unit) => ({ ...unit, combat: unit.combat && atLevel(unit.combat, level, levels) }));
   if (compared.length < 2) return null;
   // Never the Era of the reader's own game: a link shows the same to everyone.
   const era = readEra(params.get("at")) ?? firstEraOf(...compared);
@@ -64,7 +71,7 @@ export function UnitComparison({ units, ...known }: UnitComparisonProps) {
           title: "How a fight works",
           whole: (
             <HowItWorks
-              sentence="This does not say who wins: class, ground and striking back are not counted."
+              sentence={`${level > 0 ? `${howLevelsAddUp} ` : ""}This does not say who wins: class, ground and striking back are not counted.`}
               title="How a fight works"
             >
               <HowAFightWorks {...known} units={units} />
@@ -75,17 +82,46 @@ export function UnitComparison({ units, ...known }: UnitComparisonProps) {
         ...getting(era),
       ]}
       onBaseline={(key) => adjust({ compare: [key, ...keys.filter((other) => other !== key)].join(",") })}
-      onClose={() => go({ compare: null, at: null })}
+      onClose={() => go(noComparison)}
     >
-      <div role="group" aria-label="Prices in Era" className={styles.eras}>
-        <span aria-hidden="true">Prices in Era</span>
-        {Array.from({ length: erasToChoose }, (_, index) => index + 1).map((one) => (
-          <button key={one} aria-pressed={one === era} onClick={() => adjust({ at: `${one}` })}>
-            {one}
-          </button>
-        ))}
+      <div className={styles.switches}>
+        {levels.length > 0 && (
+          <Switch
+            label="Veterancy level"
+            values={[0, ...levels.map((one) => one.level)]}
+            chosen={level}
+            onChoose={(one) => adjust({ veterancy: one > 0 ? `${one}` : null })}
+          />
+        )}
+        <Switch
+          label="Prices in Era"
+          values={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
+          chosen={era}
+          onChoose={(one) => adjust({ at: `${one}` })}
+        />
       </div>
     </Compare>
+  );
+}
+
+interface SwitchProps {
+  label: string;
+  values: number[];
+  chosen: number;
+  onChoose: (value: number) => void;
+}
+
+/** One number for all units that are compared. */
+function Switch({ label, values, chosen, onChoose }: SwitchProps) {
+  return (
+    <div role="group" aria-label={label} className={styles.switch}>
+      <span aria-hidden="true">{label}</span>
+      {values.map((one) => (
+        <button key={one} aria-pressed={one === chosen} onClick={() => onChoose(one)}>
+          {one}
+        </button>
+      ))}
+    </div>
   );
 }
 

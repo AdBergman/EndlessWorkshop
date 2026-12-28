@@ -13,6 +13,7 @@ import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { ByVeterancy } from "./ByVeterancy";
 import { PathAndPrice } from "./PathAndPrice";
 import type { PathUnit } from "./paths";
+import { pictureOf } from "./pictures";
 import { abilitiesOf, relatedTo } from "./unitList";
 import { CombatValue, Critical, Upkeep } from "./values";
 import { eraInWords } from "./words";
@@ -56,6 +57,7 @@ export function UnitInspector(props: UnitInspectorProps) {
   const abilities = abilitiesOf(unit, props.abilities);
   const own = abilities.filter((ability) => !ability.ofClass);
   const unitClass = classes.find((one) => one.ref.key === unit.unitClass.key);
+  const picture = pictureOf(unit);
 
   const getting = (
     <>
@@ -67,7 +69,11 @@ export function UnitInspector(props: UnitInspectorProps) {
     <WithStatusWords lines={[...own, ...(unitClass ? [unitClass] : [])].flatMap(({ effects }) => effects)}>
       <UnitHeading unit={unit} />
       {outsideFilters && <small>Outside the current filters</small>}
-      <Stats unit={unit} criticalDamagePercent={props.criticalDamagePercent} />
+      <div className={picture && styles.withPicture}>
+        {/* With its key, or the picture of the unit before would stay until this one has come. */}
+        {picture && <img key={picture} src={picture} alt="" width={300} height={250} />}
+        <Stats unit={unit} criticalDamagePercent={props.criticalDamagePercent} />
+      </div>
       <button className={styles.pick} disabled={!onPick} onClick={onPick}>
         {picked ? "Remove from comparison" : onPick ? "+ Compare" : "The comparison is full"}
       </button>

@@ -31,7 +31,7 @@ import { SpecializationTree } from "./SpecializationTree";
 import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
 import { UnitInspector } from "./UnitInspector";
-import { findUnits, fromOldAddress, noFaction, noFilters } from "./unitList";
+import { findUnits, fromOldAddress, noComparison, noFaction, noFilters } from "./unitList";
 import own from "./UnitsPage.module.css";
 
 const mostCompared = 4;
@@ -112,7 +112,7 @@ function Units() {
   const showWhoIsGoodAgainst = (word: string) =>
     thenToCount(() => {
       setTimesLeft(timesLeft + 1);
-      go({ q: `against ${word}`, explain: null, compare: null, at: null });
+      go({ ...noComparison, q: `against ${word}`, explain: null });
     });
   const showTree = (unit: PathUnit) =>
     go({
@@ -248,6 +248,7 @@ function Units() {
           classes={classes}
           abilities={abilitiesByKey}
           criticalDamagePercent={criticalDamagePercent}
+          veterancy={veterancy}
           fight={answer.fight}
           onAgainst={showWhoIsGoodAgainst}
         />

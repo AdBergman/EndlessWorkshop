@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AppRoutes } from "./App";
 import { apiClient } from "@/api/apiClient";
@@ -74,12 +73,8 @@ describe("App route data hydration", () => {
         );
     }
 
-    it("loads codex summary data on the first Codex navigation instead of rendering a permanent empty result", async () => {
-        const user = userEvent.setup();
-
-        renderAt();
-
-        await user.click(screen.getByRole("link", { name: "Codex" }));
+    it("still opens the old Codex at its address, with its summary and not as a permanent empty result", async () => {
+        renderAt("/codex");
 
         expect(await screen.findByRole("heading", { name: "Encyclopedia" })).toBeInTheDocument();
         expect((await screen.findAllByRole("button", { name: /wonders 1/i })).length).toBeGreaterThan(0);

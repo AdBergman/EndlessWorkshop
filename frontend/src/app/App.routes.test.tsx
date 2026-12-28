@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AppRoutes } from "./App";
 
@@ -123,6 +124,19 @@ vi.mock("@/pages/CodexPage", async () => {
     };
 });
 
+vi.mock("@/codex/contents/ContentsPage", async () => {
+    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+
+    function MockContentsRoute() {
+        const location = useLocation();
+        return <main data-testid="route-contents">{`${location.pathname}${location.search}`}</main>;
+    }
+
+    return {
+        default: MockContentsRoute,
+    };
+});
+
 vi.mock("@/pages/ModsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -194,6 +208,8 @@ describe("the addresses of the site", () => {
         ["/codex?category=diplomatictreaties", "route-factions", "/factions?view=treaties"],
         ["/codex?category=diplomatictreaties&entry=Treaty_Bell", "route-factions", "/factions?view=treaties&open=Treaty_Bell"],
         ["/codex?category=traits&entry=Trait_A", "route-codex"],
+        ["/codex", "route-codex"],
+        ["/codex?view=contents", "route-contents"],
         ["/quests/Quest_A", "route-quests"],
         ["/codex?category=quests", "route-quests", "/quests"],
         ["/codex?category=quests&entry=Quest_A", "route-quests", "/quests/Quest_A"],
@@ -209,5 +225,16 @@ describe("the addresses of the site", () => {
         renderRoute(initialEntry);
 
         expect(await screen.findByTestId(testId)).toHaveTextContent(expectedEntry);
+    });
+
+    it("leads to the new Codex from the header, and from an address with a slip", async () => {
+        renderRoute("/info");
+        const header = within(screen.getByRole("navigation", { name: "Main navigation" }));
+        await act(async () => userEvent.click(header.getByRole("link", { name: "Codex" })));
+        expect(await screen.findByTestId("route-contents")).toHaveTextContent("/codex?view=contents");
+        expect(header.getByRole("link", { name: "Codex" })).toHaveAttribute("aria-current", "page");
+
+        renderRoute("/nothing-here");
+        expect(screen.getByRole("link", { name: "Open the Codex" })).toHaveAttribute("href", "/codex?view=contents");
     });
 });

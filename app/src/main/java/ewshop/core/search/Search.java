@@ -8,7 +8,7 @@ import static java.util.stream.Collectors.toSet;
 import static java.util.stream.Collectors.toUnmodifiableMap;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
-import ewshop.core.District;
+import ewshop.core.Cities;
 import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
@@ -44,14 +44,15 @@ public final class Search {
             Kind.HERO_SKILL, Kind.EQUIPMENT, Kind.ABILITY);
 
     /**
+     * @param onlyFor of a technology or a building: the factions that can have it; empty when all of them can
      * @param points what a trait costs in a faction that the player puts together. A faction can have a trait of the same name
      * @param place  of a quest in the story of its faction. The steps of a chapter have the same name
      * @param on     who can have the status. Two can have the same name, one for an army and one for a unit in a battle
      * @param line   the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing
      * @param from   what brings the status, by kind, the most first; empty when the file does not say
      */
-    public record Hit(Ref ref, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<Status.On> on, boolean inBattle,
-                      Optional<String> line, Optional<List<From>> from) {}
+    public record Hit(Ref ref, Optional<Ref> faction, Optional<List<Ref>> onlyFor, Optional<Integer> points, Optional<Place> place,
+                      Optional<Status.On> on, boolean inBattle, Optional<String> line, Optional<List<From>> from) {}
 
     /** @param name only where it is a single one */
     public record From(Kind kind, int count, Optional<String> name) {}
@@ -79,24 +80,28 @@ public final class Search {
     private final List<Entry> entries;
     private final Set<Entry> levels;
     private final Set<String> knownWords;
+    private final Map<String, List<Ref>> onlyFor;
     private final Map<Ref, Integer> points;
     private final Map<Ref, Ref> sameAction;
     private final Map<Ref, Status> statuses;
     private final Map<Ref, List<From>> causes;
 
     public static Search of(GameData game, Codex codex) {
-        return new Search(game.things(), game.units().units(), game.technologies().technologies(), game.cities().districts(), game.quests(), game.codex(),
+        return new Search(game.things(), game.units().units(), game.technologies().technologies(), game.cities(), game.quests(), game.codex(),
                 codex::broughtBy);
     }
 
     /** @param broughtBy what gives a status */
-    Search(Things things, List<Unit> units, List<Technology> technologies, List<District> districts, Quests quests, Facts codex,
+    Search(Things things, List<Unit> units, List<Technology> technologies, Cities cities, Quests quests, Facts codex,
            Function<Ref, List<Ref>> broughtBy) {
+        onlyFor = Stream.concat(technologies.stream().map(one -> Map.entry(one.ref().key(), one.onlyFor())),
+                cities.buildings().stream().map(one -> Map.entry(one.ref().key(), one.onlyFor()))).filter(one -> !one.getValue().isEmpty())
+                .collect(toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
         points = codex.points();
         sameAction = codex.sameAction();
         statuses = codex.statuses();
         causes = statuses.keySet().stream().collect(toUnmodifiableMap(Function.identity(), status -> byKind(broughtBy.apply(status))));
-        levels = Entry.levels(districts, things).collect(toUnmodifiableSet());
+        levels = Entry.levels(cities.districts(), things).collect(toUnmodifiableSet());
         List<Thing> listed = things.byKey().values().stream().filter(thing -> thing.listed() && thing.levelOf().isEmpty()).toList();
         List<Entry> all = Stream.concat(Entry.of(listed, units, technologies, quests).stream(), levels.stream()).toList();
         Set<String> toldAbout = all.stream().filter(entry -> !entry.lines().isEmpty()).map(entry -> entry.ref().name()).collect(toUnmodifiableSet());
@@ -179,8 +184,9 @@ public final class Search {
     private Hit hit(Match match) {
         Entry entry = match.entry();
         Optional<Status> status = Optional.ofNullable(statuses.get(entry.ref()));
-        return new Hit(entry.ref(), entry.faction(), Optional.ofNullable(points.get(entry.ref())), entry.place(), status.map(Status::on),
-                status.filter(Status::inBattle).isPresent(), match.line().map(Entry.Line::text),
+        return new Hit(entry.ref(), entry.faction(), Optional.ofNullable(onlyFor.get(entry.ref().key())),
+                Optional.ofNullable(points.get(entry.ref())), entry.place(), status.map(Status::on), status.filter(Status::inBattle).isPresent(),
+                match.line().map(Entry.Line::text),
                 Optional.ofNullable(causes.get(entry.ref())).filter(from -> !from.isEmpty()));
     }
 }

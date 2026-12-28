@@ -107,8 +107,6 @@ export function Header() {
           <Link
             key={section.name}
             to={openingOf(section, game)}
-            // The old Codex starts afresh when this differs from the last time.
-            state={{ codexResetNonce: location.key }}
             aria-current={section === current ? "page" : undefined}
             {...prepareOnApproach(section)}
           >

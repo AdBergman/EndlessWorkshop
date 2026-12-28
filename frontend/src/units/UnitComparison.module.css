@@ -1,4 +1,9 @@
-.eras {
+.switches {
+  display: grid;
+  gap: 6px;
+}
+
+.switch {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -6,30 +11,32 @@
   font-size: 14px;
 }
 
-.eras span {
+.switch span {
   margin-right: auto;
   white-space: nowrap;
 }
 
-.eras button {
+.switch button {
   flex: 0 1 40px;
   min-width: 0;
   padding: 8px 0;
   color: var(--text);
 }
 
-.eras [aria-pressed="true"] {
+.switch [aria-pressed="true"] {
   border-color: var(--gold);
   background: #292822;
   color: var(--gold);
 }
 
 @media (min-width: 851px) {
-  .eras {
+  .switches {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
     margin-top: 14px;
   }
 
-  .eras span {
-    margin-right: 6px;
+  .switch button {
+    min-width: 40px;
   }
 }

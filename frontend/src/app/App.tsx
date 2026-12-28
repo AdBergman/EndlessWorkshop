@@ -5,7 +5,7 @@ import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
 import type { Kind } from "@/game/types";
-import { addressOf } from "./addresses";
+import { addressOf, contentsAddress } from "./addresses";
 import { pages } from "./pages";
 import { firstSection, openingOf } from "./sections";
 import { Arrival, Shell } from "./Shell";
@@ -146,7 +146,7 @@ function NoSuchPage() {
       <h1>There is no page here</h1>
       <p>The address may have a slip in it.</p>
       <p>
-        <Link to="/codex">Open the Codex</Link>
+        <Link to={contentsAddress()}>Open the Codex</Link>
       </p>
       <Arrival />
     </main>

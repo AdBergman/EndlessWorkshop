@@ -8,7 +8,8 @@ enum Section {
     TECHNOLOGIES("Technologies", "/tech", "Open in Technologies", "See its Era and plan your research"),
     CITIES("Cities", "/cities", "Open in Cities", "See what else helps your City"),
     QUESTS("Quests", "/quests", "Open in Quests", "See every answer and what it brings"),
-    CODEX("Codex", "/codex", "Open in the Codex", "Search every word, ability and status");
+    /** Without a view the address is the old Codex, until that goes. */
+    CODEX("Codex", "/codex?view=contents", "Open in the Codex", "Search every word, ability and status");
 
     final String title;
     final String address;
