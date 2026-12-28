@@ -53,13 +53,14 @@ record GameWords(Addresses addresses, Set<Ref> drafts) {
 
     /** What a thing does, line by line, and what its tooltip only promises. */
     Html effects(List<EffectLine> lines, List<EffectLine> never) {
-        Html does = lines.isEmpty() ? Html.NOTHING : Html.tag("ul", lines.stream().map(this::line).toList());
+        Html does = lines.isEmpty() ? Html.NOTHING : Html.tag("ul", Formulas.asSentences(lines).stream().map(this::line).toList());
+        Html counts = Html.all(Formulas.in(lines).stream().map(formula -> Html.styled("p", "note", Html.text("The game counts: " + formula))).toList());
         Html ownRules = lines.stream().noneMatch(line -> line.really().isPresent()) ? Html.NOTHING
                 : Html.styled("p", "note", Html.text("This amount comes from the game's own rules; not yet seen in play."));
         List<EffectLine> impossible = never.stream().filter(line -> !line.noSuchEffect()).toList();
         Html notTrue = impossible.isEmpty() ? Html.NOTHING
                 : Html.styled("div", "never", Html.text("By the game's rules this never happens:"), effects(impossible, List.of()));
-        return Html.all(does, ownRules, notTrue, inVain(never.stream().filter(EffectLine::noSuchEffect).toList()));
+        return Html.all(does, counts, ownRules, notTrue, inVain(never.stream().filter(EffectLine::noSuchEffect).toList()));
     }
 
     private Html inVain(List<EffectLine> lines) {
