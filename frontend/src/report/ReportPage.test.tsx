@@ -1,74 +1,16 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { info } from "@/game/answers/info";
-import { technologies } from "@/game/answers/technologies";
-import { winning } from "@/game/answers/winning";
-import { forgetAll } from "@/game/load";
-import type { WinningAnswer } from "@/game/winningTypes";
 import { inventedReport } from "./inventedReport";
-import { setLoadedReport } from "./loadedReport";
-import ReportPage from "./ReportPage";
+import { choose, fileWith, goTo, openPage, restOn, rowsOf, scoreVictory, server, startServer, theFile } from "./openReport";
 
 const { allStats } = inventedReport;
-const scoreVictory = { key: "EndGameConditionTypeTurnLimit", name: "Most Applause", atTheLastTurn: true };
-const winningToday: WinningAnswer = { ...winning, otherWays: [scoreVictory] };
 
-/** Everything that went to a server: the address, and what was sent with it. */
-let sent: string[];
-let example: () => Promise<Response>;
-let isInfoThere: boolean;
-
-beforeEach(() => {
-  forgetAll();
-  localStorage.clear();
-  sessionStorage.clear();
-  setLoadedReport(null);
-  sent = [];
-  isInfoThere = true;
-  example = async () => Response.json(inventedReport);
-  vi.stubGlobal("fetch", async (address: string, options?: RequestInit) => {
-    sent.push(`${address} ${JSON.stringify(options ?? "")}`);
-    if (address.endsWith(".json")) return example();
-    if (address === "/api/game/info" && isInfoThere) return Response.json(info);
-    if (address === "/api/game/winning") return Response.json(winningToday);
-    if (address === "/api/game/technologies") return Response.json(technologies);
-    if (address === "/api/game/technologies/dropped") return Response.json({});
-    return Response.json({}, { status: 404 });
-  });
-});
+beforeEach(startServer);
 
 afterEach(() => vi.unstubAllGlobals());
 
-const fileWith = (text: string, name = "mine.json") => new File([text], name, { type: "application/json" });
-const theFile = (changes: object = {}) => fileWith(JSON.stringify({ ...inventedReport, ...changes }));
-
-function openPage(address = "/summary") {
-  const router = createMemoryRouter(
-    [
-      { path: "summary", element: <ReportPage /> },
-      { path: "*", element: <p>Another page</p> },
-    ],
-    { initialEntries: [address] },
-  );
-  render(<RouterProvider router={router} />);
-  return router;
-}
-
-const choose = async (file: File) => void fireEvent.change(document.querySelector("input[type=file]")!, { target: { files: [file] } });
 const drop = (file: File) => fireEvent.drop(window, { dataTransfer: { types: ["Files"], files: [file] } });
-/** Long enough for a preview, which would ask the server. */
-const restOn = async (link: HTMLElement) => {
-  await userEvent.hover(link);
-  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
-};
 const overview = () => screen.findByRole("table", { name: "The empires at the end" });
-const rowsOf = (table: HTMLElement) =>
-  within(table)
-    .getAllByRole("row")
-    .slice(1)
-    .map((row) => [...row.children].map((cell) => cell.textContent.trim()));
-const goTo = (tab: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Parts of the report" })).getByRole("link", { name: tab }));
 
 describe("the file of a player", () => {
   it("stays in the browser: no word of it is sent, kept or written into the address", async () => {
@@ -77,7 +19,12 @@ describe("the file of a player", () => {
     Object.assign(navigator, { sendBeacon: beacon });
     const router = openPage();
     const addresses: string[] = [];
-    router.subscribe(({ location }) => addresses.push(location.pathname + location.search + location.hash + JSON.stringify(location.state ?? "")));
+    // Not the state of a step: that never leaves the window.
+    router.subscribe(({ location }) => addresses.push(location.pathname + location.search + location.hash));
+    // The browser keeps the name of a tab in its history.
+    const titles = new Set<string>();
+    const watcher = new MutationObserver(() => titles.add(document.title));
+    watcher.observe(document.head, { childList: true, subtree: true, characterData: true });
     await choose(theFile());
 
     // Everything on the page is pointed at, opened and changed.
@@ -87,23 +34,43 @@ describe("the file of a player", () => {
     await userEvent.selectOptions(screen.getByLabelText("You played"), "2");
     await restOn(await screen.findByRole("link", { name: "Most Applause" }));
     await goTo("Technologies");
-    expect(await screen.findByText("Knotlore")).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText("Filter techs"), "Knotlore");
+    await userEvent.type(await screen.findByLabelText(/^Names/), "Knotlore");
+    await userEvent.selectOptions(screen.getByLabelText("Whose technologies"), "All empires");
+    await userEvent.selectOptions(screen.getByLabelText("Whose technologies"), "Reed Folk (you)");
+    await restOn(await screen.findByRole("link", { name: "Soup Kitchen" }));
+    await userEvent.click(screen.getByRole("button", { name: "Rope" }));
+    const panel = screen.getByRole("complementary", { name: "Technology inspector" });
+    await restOn(within(panel).getByRole("link", { name: "Reed Folk" }));
+    for (const link of within(panel).getAllByRole("link")) await restOn(link);
     await goTo("Over time");
-    expect(await screen.findByRole("heading", { name: "Empire Stats" })).toBeInTheDocument();
+    for (const [show, line] of [["Approval", "Reed Folk (you)"], ["Economy: Lantern Guild 1", "Dust"]]) {
+      await userEvent.selectOptions(screen.getByLabelText("Show"), show);
+      fireEvent.change(screen.getByRole("slider", { name: "Turn" }), { target: { value: 3 } });
+      await userEvent.click(screen.getByRole("checkbox", { name: (name) => name.startsWith(line) }));
+      await userEvent.click(screen.getByText("As a table"));
+    }
     await goTo("Cities");
-    expect((await screen.findAllByText("Oddhaven")).length).toBeGreaterThan(0);
+    await userEvent.click(await screen.findByRole("button", { name: "Oddhaven" }));
+    await userEvent.click(screen.getByRole("button", { name: "By empire" }));
+    await userEvent.click(screen.getByRole("button", { name: "Empire" }));
+    await restOn(screen.getAllByRole("link", { name: "Lantern Guild 1" })[0]);
 
+    watcher.disconnect();
     const words = wordsIn(inventedReport);
-    expect(words).toEqual(expect.arrayContaining(["Oddhaven", "TurnLimit", "Technology_Zyxrope", "EL2_Zyxgame", "Faction_Reed", "Murderous", "mine.json"]));
-    expect(sent.length).toBeGreaterThan(0);
-    expect(addresses).toHaveLength(4);
-    const outside = [...sent, ...addresses, document.title, ...Object.values({ ...localStorage })].join("\n").toLowerCase();
+    expect(words).toEqual(expect.arrayContaining(["Oddhaven", "TurnLimit", "Technology_Zyxmill", "Tech_Rope", "Knotlore", "EL2_Zyxgame", "Faction_Reed", "Murderous", "mine.json"]));
+    // Only whole lists are asked for, whatever is in the file. The address has the tab and the order of the overview.
+    const lists = ["info", "winning", "technologies", "technologies/dropped", "cities"].map((list) => `/api/game/${list} ""`);
+    expect(new Set(server.sent)).toEqual(new Set(lists));
+    expect(new Set(addresses)).toEqual(
+      new Set(["", "?sort=-territories", ...["technologies", "over-time", "cities"].map((view) => `?sort=-territories&view=${view}`)].map((query) => `/summary${query}`)),
+    );
+    const outside = [...server.sent, ...addresses, document.title, ...titles, ...Object.values({ ...localStorage })].join("\n").toLowerCase();
     expect(words.filter((word) => outside.includes(word.toLowerCase()))).toEqual([]);
     expect(send).not.toHaveBeenCalled();
     expect(beacon).not.toHaveBeenCalled();
     expect(localStorage).toHaveLength(0);
-  });
+    // It walks through the whole page, and rests on every link for as long as a preview needs.
+  }, 30_000);
 
   it("can be chosen, dropped anywhere, or be the example, and whoever opened it goes on at its first line", async () => {
     openPage();
@@ -113,7 +80,7 @@ describe("the file of a player", () => {
     expect(screen.getByText(/5 turns · Murderous · Vastish map · Snailish speed/)).toHaveFocus();
 
     await userEvent.click(screen.getByRole("button", { name: "Load another file" }));
-    example = async () => Response.json({ ...inventedReport, gameId: "Second", allStats: { ...allStats, maxTurn: 4 } });
+    server.example = async () => Response.json({ ...inventedReport, gameId: "Second", allStats: { ...allStats, maxTurn: 4 } });
     await userEvent.click(screen.getByRole("button", { name: "Load the example" }));
     expect(await screen.findByText(/4 turns · Murderous/)).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Choose a file" })).not.toBeInTheDocument();
@@ -156,6 +123,23 @@ describe("the file of a player", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("moves the keyboard in the same step in which the message or the report comes", async () => {
+    openPage();
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => {
+      if (document.querySelector("[role=alert], main p[tabindex]")) seen.push(document.activeElement!.textContent.slice(0, 20));
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    await choose(fileWith(""));
+    await screen.findByRole("alert");
+    expect(seen[0]).toBe("Choose a file");
+    seen.length = 0;
+    await choose(theFile());
+    await overview();
+    observer.disconnect();
+    expect(seen.find((words) => words !== "Choose a file")).toBe("Lantern Guild (you) ");
+  });
+
   it("does not hide the parts that are there behind one that is not", async () => {
     const router = openPage("/summary?view=cities");
     await choose(theFile({ cityBreakdown: "nothing" }));
@@ -165,11 +149,11 @@ describe("the file of a player", () => {
 
     drop(theFile({ allStats: undefined }));
     expect(await screen.findByText(/^This report has no numbers of the empires./)).toBeInTheDocument();
-    expect(screen.getByText("Game of 9 July 2031")).toBeInTheDocument();
+    expect(screen.getByText(/^· Game of 9 July 2031$/)).toBeInTheDocument();
     await goTo("Over time");
     expect(screen.getByText(/^This report has no numbers of the empires./)).toBeInTheDocument();
     await goTo("Cities");
-    expect((await screen.findAllByText("Oddhaven")).length).toBeGreaterThan(0);
+    expect(await screen.findByRole("button", { name: "Oddhaven" })).toBeInTheDocument();
 
     drop(theFile({ techOrder: {} }));
     await screen.findByText(/5 turns · Murderous/);
@@ -177,7 +161,7 @@ describe("the file of a player", () => {
     expect(screen.getByText(/^This report has no technologies./)).toBeInTheDocument();
     // Back goes through the tabs, and the report stays.
     await act(() => router.navigate(-1));
-    expect((await screen.findAllByText("Oddhaven")).length).toBeGreaterThan(0);
+    expect(await screen.findByRole("button", { name: "Oddhaven" })).toBeInTheDocument();
   });
 
   it("opens in another version, and says that something may be missing", async () => {
@@ -245,13 +229,13 @@ describe("the overview", () => {
   });
 
   it("does without our names when they do not come, also after the reader was on another tab", async () => {
-    isInfoThere = false;
+    server.blocked = ["/info"];
     openPage();
     await choose(theFile());
     const names = ["Reedish 2", "Lanternish (you)", "Lanternish", "Reedish 1"];
     expect(rowsOf(await overview()).map(([name]) => name)).toEqual(names);
     await goTo("Cities");
-    await screen.findAllByText("Oddhaven");
+    await screen.findByRole("button", { name: "Oddhaven" });
     await goTo("Overview");
     expect(rowsOf(await overview()).map(([name]) => name)).toEqual(names);
   });

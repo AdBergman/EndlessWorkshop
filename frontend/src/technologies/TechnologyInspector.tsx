@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { playerOf, type Player } from "@/game/buildings/forPlayer";
 import { Gives as Lines } from "@/game/buildings/Gives";
 import type { CitiesAnswer } from "@/game/cityTypes";
@@ -36,10 +37,12 @@ interface TechnologyInspectorProps {
   /** Said when the technology is not in the table beside it. */
   outsideFilters: boolean;
   onOpen: (technology: Named) => void;
+  /** What the page has to say of it, before everything that is always so. */
+  children?: ReactNode;
 }
 
 export function TechnologyInspector(props: TechnologyInspectorProps) {
-  const { technology, technologies, cities, factions, faction, plan, outsideFilters, onOpen } = props;
+  const { technology, technologies, cities, factions, faction, plan, outsideFilters, onOpen, children } = props;
   const { ref, era, unlocks, requires, excludes, sources, lore } = technology;
   const neededBy = technologies.filter(
     (other) => isFor(other, faction) && other.requires.some((required) => required.key === ref.key),
@@ -71,6 +74,7 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
       <Heading technology={technology} factions={factions} />
       {plan && isFor(technology, plan.faction) && <InPlan technology={ref} plan={plan} />}
       {outsideFilters && <small>Outside the current filters</small>}
+      {children}
       {others("Prerequisite", requires, { saysWhere: true })}
       {/* With all it opens and gives, so that both can be read here. */}
       {others("Exclusive with", excludes, { inFull: true })}

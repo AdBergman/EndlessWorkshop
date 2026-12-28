@@ -30,6 +30,8 @@ export interface ThingAnswer {
   notInTheStandardGame?: true;
   /** What a player can get stands first by kind: classes, units, abilities, heroes, skills, items, factions. */
   whoHas?: Ref[];
+  /** Only for what somebody does in the Council: who can do it, too, and has no page. */
+  council?: CouncilPeople;
   broughtBy?: Cause[];
   /** Only from one who has it to others: no way to get it. */
   spreadBy?: Cause[];
@@ -119,6 +121,22 @@ export interface Cause {
   origin?: ThingAnswer["origin"];
   /** Nobody has it either: the game applies it to every unit. */
   ruleOfBattle?: true;
+}
+
+export interface CouncilPeople {
+  /** Notables whom the game makes up. It draws what they do in the Council; how likely each is, is not known. */
+  random: RandomNotables[];
+  /** Who come with a quest and stand in no list. Without an answer every answer brings them. */
+  heroes: { name: string; quest: Ref; answer?: string }[];
+}
+
+export interface RandomNotables {
+  /** The first one. In every later one it is possible, too. */
+  era: number;
+  /** Only Notables of this faction, and only in an empire with its affinity. */
+  of?: Ref;
+  /** Not the Notables of this faction in an empire with its affinity, but all others. */
+  notOf?: Ref;
 }
 
 export interface Brought {

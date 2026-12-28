@@ -617,6 +617,7 @@ export const units: UnitsAnswer = {
     "guardShield": 50,
     "retreatHealth": 30,
     "commandPostHealth": 35,
+    "minorFactionHealth": 90,
     "mostRounds": "seven",
     "outlooks": [
       "Cosy Evening",

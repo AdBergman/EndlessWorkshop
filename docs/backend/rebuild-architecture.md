@@ -175,6 +175,18 @@ Things that bite with SQLite, all tested:
 - Back up with `VACUUM INTO` or `.backup`. A plain copy can miss the newest rows.
 - A migration that rebuilds a table deletes its child rows through `ON DELETE CASCADE`.
 
+**The nightly backup.** `NightlyBackup` copies `site.sqlite` at 03:30 UTC into `backups/` beside it, checks the copy, and only then gives it
+its name: `site-<day>-<number of builds>-builds.sqlite`. The newest 30 stay. An older one goes only when tonight's copy has at least as many
+builds, because the site never deletes one: fewer means a loss. Each night is one line in the log, a warning as long as a copy with more builds
+is there. Nobody is told when a night fails: the error is in the log, and the date of the newest file shows it.
+
+**Moving the visitors' builds.** `ewshop.build.CopyBuilds <from> <to>` copies them between the old site's Postgres (`neon`) and a
+`site.sqlite`, in both directions, or between two files. How to start it is written at the class. It adds only builds whose link the other
+side does not have, never changes or deletes one, then compares every build and fails on a single difference. A build that the other side
+refuses does not hold up the others; a locked or broken place ends the copy at once. It prints numbers and kinds of errors only, because the log
+of a release is public: the links of refused builds are in `<file>.refused`. `CopyBuildsTest` tests the ways from and to Postgres only where
+`TEST_POSTGRES` is set. On GitHub it has a job of its own, which fails when a test is skipped.
+
 ## While old and new live side by side
 
 The old database (H2 locally, Postgres on the live site) stays Spring's default until it is deleted. The SQLite beans are

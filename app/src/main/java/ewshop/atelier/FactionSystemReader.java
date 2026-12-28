@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -44,6 +45,8 @@ final class FactionSystemReader {
             """;
     private static final String UNIT = "/SerializableGaugePropertyOverride";
     private static final String LOST = "/SerializableNotificationLossUIMapperName";
+    /** Some gauges name what they count only in the text of a step: "Reach {0} Ruins across Saiadha". */
+    private static final Pattern IN_A_STEP = Pattern.compile("^Reach \\{0} (\\p{Lu}\\p{L}+)");
 
     /** The glossary of battles is left out: its words can name a faction without belonging to it. */
     private static final String GENERAL_TERMS = "SELECT DISTINCT from_path FROM edges WHERE from_category = 'StaticDataTooltipDefinition_Game'";
@@ -116,7 +119,9 @@ final class FactionSystemReader {
 
     private Gauge gauge(String path) {
         Map<String, String> words = gaugeWords.getOrDefault(path, Map.of());
-        return new Gauge(names.name(path), names.text(path), texts.plain(words.get(UNIT)).orElse(null), texts.read(words.get(LOST)), steps.of(path));
+        String unit = texts.plain(words.get(UNIT)).or(() -> words.values().stream().sorted().map(IN_A_STEP::matcher).filter(Matcher::find)
+                .map(word -> word.group(1)).findFirst()).orElse(null);
+        return new Gauge(names.name(path), names.text(path), unit, texts.read(words.get(LOST)), steps.of(path));
     }
 
     List<String> gaugePaths(List<String> traits) {

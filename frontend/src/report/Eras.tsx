@@ -2,6 +2,7 @@ import { NotKnown } from "@/game/NotKnown";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { beginOfEra } from "./empires";
 import { EmpireLabel } from "./EmpireLabel";
+import { Never } from "./Never";
 import type { NamedEmpire } from "./Overview";
 import styles from "./ReportPage.module.css";
 
@@ -41,11 +42,5 @@ export function Eras({ empires }: { empires: NamedEmpire[] }) {
 
 function Turn({ turn }: { turn: number | null }) {
   if (turn === null) return <NotKnown />;
-  if (turn > 0) return turn;
-  return (
-    <>
-      <span aria-hidden="true">–</span>
-      <span className="heard">never</span>
-    </>
-  );
+  return turn || <Never />;
 }

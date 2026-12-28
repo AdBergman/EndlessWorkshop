@@ -42,6 +42,36 @@ jobs:
       - name: Run backend tests
         run: ./mvnw -B -T 4 test
 
+  # The old site keeps the visitors' builds in Postgres, and this test copies them from there and back. It takes a minute, so it runs
+  # beside the other tests.
+  copy-of-the-builds:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: invented
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Copy builds from Postgres and back
+        env:
+          TEST_POSTGRES: 'yes'
+        # The report is missing when no test ran, and a skipped test is a failure here.
+        run: |
+          ./mvnw -B -T 4 -pl app -am test -Dtest=CopyBuildsTest -Dsurefire.failIfNoSpecifiedTests=false
+          grep '<testsuite .* tests="[1-9][0-9]*" .* skipped="0"' app/target/surefire-reports/TEST-ewshop.build.CopyBuildsTest.xml
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
