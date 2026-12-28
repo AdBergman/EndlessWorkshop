@@ -2,7 +2,6 @@ package ewshop.domain.service;
 
 import ewshop.domain.command.TechImportSnapshot;
 import ewshop.domain.model.results.ImportResult;
-import ewshop.domain.model.results.TechImportPreview;
 import ewshop.domain.repository.TechRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -31,20 +30,16 @@ public class TechImportService {
             return new ImportResult();
         }
 
-        TechImportPreview preview = previewSnapshot(techImportSnapshots);
+        List<TechImportSnapshot> publicSnapshots = publicSnapshots(techImportSnapshots);
 
-        if (preview.importableSnapshots().isEmpty()) {
+        if (publicSnapshots.isEmpty()) {
             throw new IllegalStateException("Tech import produced 0 public techs; refusing to write/delete.");
         }
 
-        return techRepository.importTechSnapshot(preview.importableSnapshots());
+        return techRepository.importTechSnapshot(publicSnapshots);
     }
 
-    public TechImportPreview previewSnapshot(List<TechImportSnapshot> techImportSnapshots) {
-        if (techImportSnapshots == null || techImportSnapshots.isEmpty()) {
-            return new TechImportPreview(List.of(), 0, 0);
-        }
-
+    private List<TechImportSnapshot> publicSnapshots(List<TechImportSnapshot> techImportSnapshots) {
         Set<String> importedMajorFactions = techImportSnapshots.stream()
                 .filter(snapshot -> !snapshot.hidden())
                 .map(TechImportSnapshot::factionDisplayName)
@@ -52,24 +47,10 @@ public class TechImportService {
                 .collect(Collectors.toSet());
 
         Map<String, Set<String>> factionTraits = gateEvaluator.factionTraits();
-        List<TechImportSnapshot> enrichedSnapshots = techImportSnapshots.stream()
+        return techImportSnapshots.stream()
                 .map(snapshot -> gateEvaluator.withDerivedAvailableFactions(snapshot, importedMajorFactions, factionTraits))
-                .toList();
-
-        List<TechImportSnapshot> publicSnapshots = enrichedSnapshots.stream()
                 .filter(snapshot -> !snapshot.hidden())
                 .filter(snapshot -> snapshot.availableMajorFactions() != null && !snapshot.availableMajorFactions().isEmpty())
                 .toList();
-
-        int hidden = (int) enrichedSnapshots.stream()
-                .filter(TechImportSnapshot::hidden)
-                .count();
-
-        int noAvailableFactions = (int) enrichedSnapshots.stream()
-                .filter(snapshot -> !snapshot.hidden())
-                .filter(snapshot -> snapshot.availableMajorFactions() == null || snapshot.availableMajorFactions().isEmpty())
-                .count();
-
-        return new TechImportPreview(publicSnapshots, hidden, noAvailableFactions);
     }
 }

@@ -18,20 +18,4 @@ public enum MajorFaction {
     public String getDisplayName() {
         return displayName;
     }
-
-    public String getSlug() {
-        return displayName
-                .toLowerCase()
-                .trim()
-                .replaceAll("\\s+", "_")
-                .replaceAll("[^a-z0-9_]", "");
-    }
-
-    public static MajorFaction parseImportedMajorFaction(String raw) {
-        return FactionNamePolicy.parseImportedMajorFaction(raw);
-    }
-
-    public static MajorFaction fromDisplayName(String raw) {
-        return FactionNamePolicy.parseImportedMajorFaction(raw);
-    }
 }

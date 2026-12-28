@@ -2,7 +2,6 @@ import type {
   QuestBranch,
   QuestExplorerEntry,
   QuestExplorerProgression,
-  QuestExplorerResponse,
 } from "@/types/questTypes";
 import {
   progressionQuestline,
@@ -495,17 +494,6 @@ export const canonicalSemanticProgression: QuestExplorerProgression = {
     }),
   ],
   debugSummary: null,
-};
-
-export const canonicalSemanticQuestExplorer: QuestExplorerResponse = {
-  gameVersion: "0.80",
-  exporterVersion: "canonical-fixture",
-  exportedAtUtc: "deterministic",
-  exportKind: "quest_explorer",
-  schemaVersion: "quest_explorer.v3",
-  chapterRootEvidence: {},
-  entries: canonicalSemanticEntriesList,
-  progression: canonicalSemanticProgression,
 };
 
 export const canonicalSemanticEntriesByKey: Record<string, QuestExplorerEntry> = Object.fromEntries(

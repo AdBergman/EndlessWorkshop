@@ -248,11 +248,4 @@ export const useDistrictStore = create<DistrictStore>((set, get) => ({
     },
 }));
 
-export const selectDistricts = (state: DistrictStore) => state.districts;
 export const selectDistrictsByKey = (state: DistrictStore) => state.districtsByKey;
-export const selectDistrictLoading = (state: DistrictStore) => state.loading;
-export const selectDistrictLoaded = (state: DistrictStore) => state.loaded;
-export const selectDistrictError = (state: DistrictStore) => state.error;
-
-export const selectDistrictByKey = (key: string) => (state: DistrictStore) =>
-    state.districtsByKey[normalizeDistrictKey(key)];

@@ -294,10 +294,7 @@ Open gap:
   Diplomatic Treaties, Resources, and similar public categories now use small
   explicit usefulness expectations.
 - Source docs/files:
-  - `docs/active/codex-content-quality-diagnostics.md`
   - `docs/active/codex-audit/exporter-request-register.md`
-  - `frontend/scripts/codex-player-content-quality-diagnostic.ts`
-  - `frontend/src/lib/codex/codexPlayerContentQualityDiagnostics.ts`
 - Snapshot/export version: local `0.82` Codex and rich exports in
   `local-imports/codex` and `local-imports/exports` as of 2026-08-20.
 - Decision/result: the earlier 117-row bookkeeping-only snapshot is superseded.
@@ -357,11 +354,8 @@ Open gap:
   display identity groups, strict-thin public record checks, and category
   summaries.
 - Source docs/files:
-  - `docs/active/codex-reference-diagnostics.md`
   - `docs/active/db-exporter-codex-diagnostics-evidence-handoff.md`
   - `docs/active/codex-audit/exporter-request-register.md`
-  - `frontend/scripts/codex-reference-diagnostics.ts`
-  - `frontend/src/lib/codex/codexReferenceDiagnosticReport.ts`
   - `frontend/src/lib/codex/codexReferenceDiagnostics.ts`
 - Snapshot/export version: local `0.82` Codex exports in
   `local-imports/codex` as of 2026-08-19.
@@ -731,10 +725,7 @@ Open gap:
   public records that only expose classification/bookkeeping facts, while
   leaving reference integrity and strict-thin structural diagnostics unchanged.
 - Source docs/files:
-  - `docs/active/codex-content-quality-diagnostics.md`
   - `docs/active/codex-audit/exporter-request-register.md`
-  - `frontend/scripts/codex-player-content-quality-diagnostic.ts`
-  - `frontend/src/lib/codex/codexPlayerContentQualityDiagnostics.ts`
 - Snapshot/export version: local `0.82` Codex and rich exports in
   `local-imports/codex` and `local-imports/exports` as of 2026-08-20.
 - Decision/result: initial snapshot superseded by the refined 2026-08-20

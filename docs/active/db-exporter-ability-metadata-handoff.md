@@ -31,9 +31,6 @@ a Codex projection gap, a split item, or an EWShop resolver opportunity.
 
 Active:
 
-- `docs/active/codex-content-quality-diagnostics.md`
-  - current workflow for separating EWShop display work from exporter/content
-  follow-up.
 - `docs/frontend/svg-icon-contracts.md`
   - current frontend-safe icon contract guidance: do not hardcode icon filenames
   or infer icons from raw keys.

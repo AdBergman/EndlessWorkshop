@@ -1,6 +1,5 @@
 package ewshop.domain.model;
 
-import ewshop.domain.model.enums.MajorFaction;
 import ewshop.domain.model.enums.TechType;
 
 import java.util.*;
@@ -84,7 +83,6 @@ public class Tech {
             if (lines != null) this.descriptionLines.addAll(lines);
             return this;
         }
-        public Builder addDescriptionLine(String line) { this.descriptionLines.add(line); return this; }
 
         public Builder unlocks(List<TechUnlockRef> unlocks) {
             this.unlocks.clear();
@@ -130,10 +128,6 @@ public class Tech {
                 this.majorFactions.add(value);
             }
             return this;
-        }
-
-        public Builder addFaction(MajorFaction majorFaction) {
-            return addFaction(majorFaction == null ? null : majorFaction.getDisplayName());
         }
 
         public Tech build() { return new Tech(this); }

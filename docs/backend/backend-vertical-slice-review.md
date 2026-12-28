@@ -83,7 +83,6 @@ Updated: 2026-06-07
 - `BE-VS-074`: done as review. Enrichment stays in domain read/projection services because it is semantic quest/faction meaning, not DTO formatting.
 - `BE-VS-075`: done by existing progression projector golden tests for grouping, variants, links, numeric collapse, tutorial placement, missing positions, and diagnostics.
 - `BE-VS-076`: pragmatic skip. Projector split is deferred; broad extraction would be high-risk churn without new behavior.
-- `BE-VS-077`: pragmatic skip. Diagnostic reporter output is deterministic and tested; split only if report formats expand.
 - `BE-VS-078`: pragmatic skip/review. Nested Quest Explorer JPA model stays together for now; ordering/cascade behavior is covered by repository roundtrip tests.
 - `BE-VS-080`: done. Saved build requests validate request presence, selected faction, `techIds`, null entries, and max list size.
 - `BE-VS-081`: done. Saved build tech IDs are trimmed, blank IDs dropped, order preserved, and duplicates intentionally preserved.
@@ -415,11 +414,6 @@ Do not broad-refactor without guardrail tests.
 - Extract named policies/steps only after BE-VS-075.
 - Avoid mechanical line-count split.
 - Acceptance: projector behavior remains identical and reviewability improves.
-
-**BE-VS-077: Split QuestExplorerProgressionDiagnosticReporter**
-
-- Separate data collection from markdown/json/report rendering if current tests become brittle.
-- Acceptance: diagnostics output remains stable.
 
 **BE-VS-078: Review QuestExplorerEntryEntity Nested JPA Model**
 

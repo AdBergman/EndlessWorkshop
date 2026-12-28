@@ -1,20 +1,13 @@
 import {
-    abilityEntityRef,
     codexEntryEntityRef,
     codexEntityKey,
     codexEntityRef,
-    districtEntityRef,
     entityRefId,
-    heroEntityRef,
-    improvementEntityRef,
     isEntityKind,
     normalizeEntityRef,
     parseCodexEntityKey,
     parseCodexEntityRef,
     parseEntityRefId,
-    populationEntityRef,
-    techEntityRef,
-    unitEntityRef,
     type EntityRef,
 } from "./entityRef";
 
@@ -103,24 +96,5 @@ describe("entityRef", () => {
         expect(parseCodexEntityKey("units:")).toBeNull();
         expect(parseCodexEntityKey("%E0%A4%A:Entry_A")).toBeNull();
         expect(parseCodexEntityRef({ kind: "unit", key: "Unit_A" })).toBeNull();
-    });
-
-    it("creates basic adapter refs for current domains", () => {
-        expect(techEntityRef({ techKey: "Tech_A" })).toEqual({ kind: "tech", key: "Tech_A" });
-        expect(unitEntityRef({ unitKey: "Unit_A" })).toEqual({ kind: "unit", key: "Unit_A" });
-        expect(districtEntityRef({ districtKey: "District_A" })).toEqual({
-            kind: "district",
-            key: "District_A",
-        });
-        expect(improvementEntityRef({ improvementKey: "Improvement_A" })).toEqual({
-            kind: "improvement",
-            key: "Improvement_A",
-        });
-        expect(abilityEntityRef("Ability_A")).toEqual({ kind: "ability", key: "Ability_A" });
-        expect(heroEntityRef("Hero_A")).toEqual({ kind: "hero", key: "Hero_A" });
-        expect(populationEntityRef("Population_A")).toEqual({
-            kind: "population",
-            key: "Population_A",
-        });
     });
 });

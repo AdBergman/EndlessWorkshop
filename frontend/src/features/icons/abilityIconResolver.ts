@@ -25,14 +25,3 @@ export function getAbilityIconPath(abilityKey: string): string | null {
     const icon = abilityIcons[normalized];
     return icon?.path?.trim() || null;
 }
-
-export function getAbilityIconMetadata(abilityKey: string): AbilityIconMetadata | null {
-    const normalized = normalizeAbilityKey(abilityKey);
-    if (!normalized) return null;
-
-    const icon = abilityIcons[normalized];
-    const path = icon?.path?.trim();
-    if (!icon || !path) return null;
-
-    return { ...icon, path };
-}

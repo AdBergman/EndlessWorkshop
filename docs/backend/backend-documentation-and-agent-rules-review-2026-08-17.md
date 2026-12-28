@@ -312,7 +312,6 @@ Largest production files:
 | 484 | `infrastructure/.../QuestExplorerEntryEntity.java` | Large nested JPA model. |
 | 385 | `facade/.../QuestExplorerDto.java` | Large nested API contract DTO. |
 | 380 | `facade/.../QuestExplorerImportMapper.java` | Large import mapper, already documented as guarded. |
-| 350 | `domain/.../QuestExplorerProgressionDiagnosticReporter.java` | Diagnostics/reporting hotspot. |
 
 Recommended review thresholds:
 
@@ -344,7 +343,6 @@ Quest Explorer owns most of the backend's large-file risk:
 - `QuestExplorerEntryEntity.java` at 484 LOC.
 - `QuestExplorerDto.java` at 385 LOC.
 - `QuestExplorerImportMapper.java` at 380 LOC.
-- `QuestExplorerProgressionDiagnosticReporter.java` at 350 LOC.
 
 This is not accidental mess. It reflects a complicated domain projection with
 branching, chronology, strategy objectives, lore, diagnostics, and nested

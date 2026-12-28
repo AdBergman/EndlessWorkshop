@@ -116,14 +116,6 @@ export function formatRatioPctMaybe(v: unknown): string | null {
     return `${Math.ceil(pct)}%`;
 }
 
-export function formatSignedPct(v: unknown): string | null {
-    const n = safeNumber(v);
-    if (n === null) return null;
-    const pct = Math.ceil(n * 100);
-    const sign = pct > 0 ? "+" : "";
-    return `${sign}${pct}%`;
-}
-
 /* ---------------------------------------------
  * City model builder (camelCase export)
  * ------------------------------------------- */
@@ -300,10 +292,6 @@ export function groupCitiesByEmpire(cities: CityVM[]): Map<number, CityVM[]> {
         else map.set(c.empireIndex, [c]);
     }
     return map;
-}
-
-export function defaultEmpireFilterIndex(): number {
-    return 0;
 }
 
 export function findCityById(cities: CityVM[], id: string | null): CityVM | null {

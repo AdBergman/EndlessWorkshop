@@ -240,14 +240,6 @@
     box-shadow: none;
 }
 
-.codex-kindFilter {
-    display: flex;
-    flex: 1 1 320px;
-    flex-wrap: wrap;
-    gap: 7px;
-    min-width: 0;
-}
-
 .codex-kindFilter__chip {
     display: inline-flex;
     align-items: center;
@@ -275,11 +267,6 @@
         linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent),
         var(--codex-accent-soft);
     color: #f1eadc;
-}
-
-.codex-kindFilter__count {
-    color: var(--codex-ink-muted);
-    font-size: 12px;
 }
 
 .codex-controlBand .codex-search {
