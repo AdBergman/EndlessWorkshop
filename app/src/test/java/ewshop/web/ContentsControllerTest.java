@@ -37,13 +37,15 @@ class ContentsControllerTest {
     void theFrontendHasTheseAnswers() throws IOException {
         AnswerFile.isUpToDate("codex", "CodexAnswer", "codexTypes", json("/codex"));
         AnswerFile.isUpToDate("words", "WordsAnswer", "codexTypes", json("/words"));
+        AnswerFile.isUpToDate("effects", "EffectsAnswer", "codexTypes", json("/effects"));
     }
 
     @ParameterizedTest
     @CsvSource({"majorFaction, /factions, $.major", "minorFaction, /factions, $.minor", "treaty, /treaties, $.treaties", "unit, /units, $.units",
             "hero, /heroes, $.heroes", "heroSkill, /heroes, $.skills", "equipment, /equipment, $.items", "technology, /technologies, $.technologies",
             "district, /cities, $.districts", "improvement, /cities, $.improvements", "resource, /cities, $.resources",
-            "narrativeEvent, /events, $.events", "term, /words, $.words"})
+            "narrativeEvent, /events, $.events", "term, /words, $.words",
+            "ability, /effects, $.effects[?(@.ref.kind=='ability')]", "status, /effects, $.effects[?(@.ref.kind=='status')]"})
     void aCountIsTheNumberOfRowsOnThePageWithTheList(String kind, String address, String rows) throws IOException {
         assertThat(counts()).containsEntry(kind, JsonPath.<List<Object>>read(json(address), rows).size());
     }
@@ -60,12 +62,43 @@ class ContentsControllerTest {
     @Test
     void allOtherCountsAreThoseOfTheSearch() throws IOException {
         Set<String> onOtherPages = Set.of("majorFaction", "minorFaction", "treaty", "unit", "hero", "heroSkill", "equipment", "technology",
-                "district", "improvement", "resource", "narrativeEvent", "quest");
+                "district", "improvement", "resource", "narrativeEvent", "quest", "ability", "status");
         for (Map.Entry<String, Integer> kind : counts().entrySet()) {
             if (!onOtherPages.contains(kind.getKey())) {
                 assertThat(JsonPath.<Integer>read(json("/search?kind=" + kind.getKey()), "$.all")).as(kind.getKey()).isEqualTo(kind.getValue());
             }
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Status_Dazzled, battleStatus", "Ability_Glare, activeSkill", "Ability_Flash, passiveSkill", "Rule_Fog, ruleOfBattle"})
+    void anAbilityOrAStatusStandsInItsGroup(String key, String group) throws IOException {
+        assertThat(this.<String>ofEffect(key, "group")).containsExactly(group);
+    }
+
+    /** What the empires think of each other is a status for the file, and has a list of its own. */
+    @Test
+    void aReasonOfPublicOpinionIsNotAmongTheEffects() throws IOException {
+        assertThat(this.<String>ofEffect("Status_Rumour", "group")).isEmpty();
+    }
+
+    /** The Flash would also summon somebody, but by the rules of the game that never happens. The Hat only ends what it gave. */
+    @Test
+    void whatAnAbilityDoesIsWhatHappens() throws IOException {
+        assertThat(this.<List<String>>ofEffect("Ability_Flash", "does")).containsExactly(List.of("damage", "givesStatus"));
+        assertThat(this.<List<String>>ofEffect("Ability_Mirror", "does")).containsExactly(List.of("push", "teleport", "takesStatusAway"));
+        assertThat(this.<List<String>>ofEffect("Ability_Hat", "does")).containsExactly(List.of("givesStatus"));
+        assertThat(this.<List<String>>ofEffect("Status_Dazzled", "does")).isEmpty();
+    }
+
+    /** The Flash brings it, and the Spark has the Flash. */
+    @Test
+    void whoHasTheAbilityThatBringsAStatusCountsToo() throws IOException {
+        assertThat(this.<Map<String, Integer>>ofEffect("Status_Dazzled", "who")).containsExactly(Map.of("ability", 1, "unit", 1));
+    }
+
+    private <T> List<T> ofEffect(String key, String part) throws IOException {
+        return JsonPath.read(json("/effects"), "$.effects[?(@.ref.key=='" + key + "')]." + part);
     }
 
     /** The texts name Dust more often than anything else that has a word. */

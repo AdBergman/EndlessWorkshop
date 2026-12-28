@@ -1,4 +1,4 @@
-import type { Active, EffectLine, ListKind, Ref, Text } from "./types";
+import type { Active, EffectLine, Kind, ListKind, Ref, Text } from "./types";
 
 /**
  * GET /api/game/things/{key}: what the Codex says about one thing. Every key answers that has a page or stands in a list; an old key answers
@@ -144,3 +144,46 @@ export interface CodexAnswer {
 export interface WordsAnswer {
   words: { ref: Ref; text?: Text }[];
 }
+
+/** GET /api/game/effects: all abilities and statuses, by group and name. What empires think of each other is not among them. */
+export interface EffectsAnswer {
+  effects: EffectRow[];
+}
+
+export interface EffectRow {
+  /** An ability or a status. */
+  ref: Ref;
+  group: EffectGroup;
+  /** A bad status. Gives the word and the colour of the icon, never the colour of a line: some have good and bad lines. */
+  negative?: true;
+  turns?: number;
+  /** All that the game says. Without text, effects and never, the game says nothing about it. */
+  text?: Text;
+  effects?: EffectLine[];
+  /** Lines of its tooltip that never happen by the rules of the game. */
+  never?: EffectLine[];
+  /**
+   * Only of abilities. An ability without it does none of these in a battle, and that is known. It can still change numbers. For a status the
+   * file has no such words, so a filter by these is a filter of abilities.
+   */
+  does?: Does[];
+  /**
+   * How many have it or bring it, by kind: `unit: 16` also counts the units with an ability that brings the status. Absent: `origin` or
+   * `setByTheGame` says why, and a rule of battle is had by every unit.
+   */
+  who?: Partial<Record<Kind, number>>;
+  setByTheGame?: true;
+  origin?: ThingAnswer["origin"];
+}
+
+/** In the order of the answer. A status of a unit is one on the map, and the others are of an empire, a Hero, a Haven or a Territory. */
+export type EffectGroup =
+  | "battleStatus"
+  | "unitStatus"
+  | "activeSkill"
+  | "passiveSkill"
+  | "ruleOfBattle"
+  | "settlementStatus"
+  | "otherStatus";
+
+export type Does = "damage" | "heal" | "shield" | "push" | "teleport" | "summon" | "givesStatus" | "takesStatusAway";

@@ -1,16 +1,24 @@
 package ewshop.atelier;
 
 import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Active;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.codex.Does;
 import ewshop.core.codex.Facts;
+import ewshop.core.codex.Relation;
+import ewshop.core.codex.Relation.Way;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -22,6 +30,23 @@ final class CodexReader {
             FROM derived_fields shown, json_each(shown.value, '$.windows') window JOIN records record ON record.path = shown.path
             WHERE shown.field = 'traitWindows' AND window.value = 'customFaction'
             """;
+
+    /** What each part of an ability does. A rule of the battle has no parts. What never happens in the game does not count. */
+    private static final String IN_BATTLE = """
+            WITH parts AS (
+                SELECT path, to_path AS part FROM derived_links WHERE field = 'abilityEffects'
+                UNION SELECT path, path FROM derived_fields WHERE field = 'battleEffects')
+            SELECT DISTINCT parts.path, effect.value ->> '$.kind' AS kind
+            FROM parts JOIN derived_fields does ON does.path = parts.part AND does.field = 'battleEffects',
+                 json_each(does.value, '$.groups') one, json_each(one.value, '$.effects') effect
+            WHERE one.value ->> '$.never' IS NULL AND effect.value ->> '$.never' IS NULL
+            """;
+
+    /** For the kinds of effect that a player would look for. What an ability does with a status is told by its relations. */
+    private static final Map<String, Does> KINDS = Map.of("damage", Does.DAMAGE, "trueDamage", Does.DAMAGE, "heal", Does.HEAL,
+            "shield", Does.SHIELD, "push", Does.PUSH, "teleport", Does.TELEPORT, "summon", Does.SUMMON);
+
+    private record InBattle(String path, String kind) {}
 
     private record Numbered(String path, Integer number) {}
 
@@ -51,7 +76,7 @@ final class CodexReader {
         var relations = new RelationReader(export, catalogue, traits);
         return new Facts(new StatusReader(export, catalogue, battle).read(),
                 Stream.concat(battle.relations().stream(), relations.read().stream()).toList(), relations.named(),
-                battle.rulesOfBattle(), actives(), byRef(points.stream()),
+                battle.rulesOfBattle(), actives(), does(battle.relations()), byRef(points.stream()),
                 byRef(export.field("eraEffect", EraEffect.class).entrySet().stream().filter(effect -> effect.getValue().era != null)
                         .map(effect -> new Numbered(effect.getKey(), effect.getValue().era))),
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
@@ -75,6 +100,18 @@ final class CodexReader {
                 .flatMap(entry -> export.bad().leaveOutIfBad(entry.path(), "use in a battle", () -> actives.of(entry.path())).stream()
                         .flatMap(Optional::stream).map(active -> Map.entry(entry.ref(), active)))
                 .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
+    }
+
+    private Map<Ref, Set<Does>> does(List<Relation> inBattle) {
+        List<InBattle> effects = export.sql(IN_BATTLE).query(InBattle.class).list();
+        KINDS.keySet().forEach(kind -> export.bad().reportIfNone("effect of a battle that is called " + kind,
+                effects.stream().filter(effect -> effect.kind.equals(kind))));
+        return Stream.concat(
+                        effects.stream().filter(effect -> KINDS.containsKey(effect.kind))
+                                .flatMap(effect -> catalogue.at(effect.path).stream().map(ability -> Map.entry(ability, KINDS.get(effect.kind)))),
+                        inBattle.stream().map(one ->
+                                Map.entry(one.by(), one.way() == Way.TAKES_AWAY ? Does.TAKES_STATUS_AWAY : Does.GIVES_STATUS)))
+                .collect(groupingBy(Map.Entry::getKey, mapping(Map.Entry::getValue, toCollection(() -> EnumSet.noneOf(Does.class)))));
     }
 
     private Map<Ref, Integer> byRef(Stream<Numbered> all) {

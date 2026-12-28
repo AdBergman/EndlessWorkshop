@@ -76,6 +76,8 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   an ability or a status, `origin` says whether the file is silent or names it without saying how a player gets it. Things with a page
   of their own have only their basics here. `/api/game/codex` is its front: how many rows the list of each kind has, wherever it
   stands, and words to start with. A test holds every number against its list. `/api/game/words` has all words with their whole texts.
+  `/api/game/effects` has all abilities and statuses in one list, because a player who sees an icon cannot know which of the two it is.
+  The export knows a picture only by a number of the game's own, so the browser finds the icon by the key, as it does for unit classes.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one. It says how many hits there are, in all and by kind, and sends the part that `from=` and `most=`
   ask for. With `kind=` and no question it is the list of a kind: whatever has no page of its own has its list there. What the file has

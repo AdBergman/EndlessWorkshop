@@ -42,13 +42,15 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"event": {"plain": "when defending"}, "mainTarget": {"code": 1}, "effects": [
             {"kind": "addStatus", "receivers": {"code": 32}, "lasts": "round", "records": [{"key": "Status_Dazzled"}]}]},
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "never": true, "effects": [
-            {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]}]}]}'),
+            {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]},
+            {"kind": "summon", "receivers": {"code": 1}}]}]}'),
     ('BattleAbility/Part_Pass.json',    'battleEffects', '{"groups": [
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "onlyIf": {"conditions": [{"plain": "the target is dazzled"}]}, "effects": [
             {"kind": "addStatus", "receivers": {"code": 8}, "lasts": "round", "records": [{"key": "Status_Dazzled"}]}]}]}'),
     ('BattleAbility/Part_Mirror.json',  'battleEffects', '{"groups": [
         {"event": {"plain": "when the round begins"}, "mainTarget": {"code": 1}, "effects": [
-            {"kind": "removeStatus", "receivers": {"code": 9}, "records": [{"key": "Status_Dazzled"}]}]}]}'),
+            {"kind": "removeStatus", "receivers": {"code": 9}, "records": [{"key": "Status_Dazzled"}]},
+            {"kind": "push", "receivers": {"code": 1}}, {"kind": "teleport", "receivers": {"code": 1}}]}]}'),
     ('BattleAbility/Part_Hat.json',     'battleEffects', '{"groups": [
         {"event": {"plain": "when the round begins"}, "mainTarget": {"code": 1}, "effects": [
             {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Shaded"}]}]},
@@ -56,7 +58,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
             {"kind": "removeStatus", "receivers": {"code": 1}, "records": [{"key": "Status_Shaded"}]}]}]}'),
     ('BattleAbility/Part_Lost.json',    'battleEffects', '{"groups": [
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "effects": [
-            {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]}]}]}'),
+            {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]},
+            {"kind": "trueDamage", "receivers": {"code": 1}}, {"kind": "summon", "receivers": {"code": 1}}]}]}'),
     ('BattleAbility/Part_Common.json',  'battleEffects', '{"groups": [
         {"event": {"plain": "at the end of the round"}, "mainTarget": {"code": 1},
          "onlyIf": {"conditions": [{"plain": "this Unit is dazzled"}, {"plain": "it is not dark", "not": true}]}, "effects": [

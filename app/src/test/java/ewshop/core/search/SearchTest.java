@@ -313,7 +313,7 @@ class SearchTest {
 
     private Search search() {
         return new Search(Things.of(things), units, new Quests(quests, List.of(), List.of()),
-                new Facts(Map.of(), List.of(), Set.of(), Set.of(), Map.of(), points, Map.of(), Set.of(), sameAction));
+                new Facts(Map.of(), List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Set.of(), sameAction));
     }
 
     private List<Search.Hit> hits(String typed) {
