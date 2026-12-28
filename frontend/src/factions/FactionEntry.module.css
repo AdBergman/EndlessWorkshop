@@ -44,6 +44,8 @@
 
 .quote {
   color: var(--muted);
+  /* It comes a moment later than the name. */
+  min-height: 1.4em;
   font: italic 16px/1.4 var(--serif);
 }
 
@@ -94,6 +96,10 @@
 
   .head h1 {
     font-size: 29px;
+  }
+
+  .quote {
+    min-height: 2.8em;
   }
 
   .play {

@@ -65,8 +65,11 @@ const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], e
 const views = ["districts", "neighbours", "resources"] as const;
 
 function Cities() {
-  const answer = useAnswer<CitiesAnswer>("/cities");
-  const factions = useAnswer<InfoAnswer>("/info")?.majorFactions ?? [];
+  const cities = useAnswer<CitiesAnswer>("/cities");
+  const info = useAnswer<InfoAnswer>("/info");
+  // Without the faction of the address the list would be another one for a moment.
+  const answer = info && cities;
+  const factions = info?.majorFactions ?? [];
   const { params, addressWith, adjust } = useAddress();
   const { improvements = [], districts = [], resources = [] } = answer ?? {};
   const view = views.find((one) => one === params.get("view"));
@@ -192,16 +195,17 @@ function Cities() {
               })}
         />
       )}
-      {answer && view === "districts" && <LevelRule answer={answer} player={player} onOpen={open} />}
-      {answer && view === "resources" && (
-        <HowItWorks sentence={tradingInWords(answer.resourceRules)} title="How resources work">
+      {view === "districts" &&
+        (answer ? <LevelRule answer={answer} player={player} onOpen={open} /> : <HowItWorks title="How Districts work" />)}
+      {view === "resources" && (
+        <HowItWorks sentence={answer ? tradingInWords(answer.resourceRules) : <span className={own.coming} />} title="How resources work">
           <Part title="Marketplace">
             <p>The price falls as the stock grows and rises with each one bought.</p>
           </Part>
           {aboutBoosters}
         </HowItWorks>
       )}
-      {answer && isGrid && (
+      {isGrid && (
         <HowItWorks
           sentence={
             <>
@@ -221,7 +225,7 @@ function Cities() {
           )}
         </HowItWorks>
       )}
-      {answer && !view && filters.helps && (
+      {!view && filters.helps && (
         <HowItWorks sentence="Once in every City, unless it says One per Empire" title="How Boosters work">
           {foundResources.found.length > 0 && aboutBoosters}
         </HowItWorks>

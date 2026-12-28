@@ -1,3 +1,11 @@
 .manyColumns {
   --column-air: 8px;
 }
+
+/* On a phone the sentence about the Marketplace takes three lines. */
+@media (max-width: 850px) {
+  .coming {
+    display: block;
+    height: 3.9em;
+  }
+}
