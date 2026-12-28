@@ -64,10 +64,6 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
     onPhone,
     onOpen: ({ key }) => panel.open(key),
   });
-  const sort = (id: string) => {
-    const down = sorting?.column === id ? !sorting.down : columns.find((column) => column.id === id)?.highestFirst;
-    adjust({ sort: down ? `-${id}` : id });
-  };
   const groups = groupsOfItems(sorted(itemsInPageOrder(result.found), columns, sorting), faction);
   // Pets are only a look, so they stay folded. Whoever searches or follows a link still finds them.
   const [areUnfolded, areWanted] = [params.has("pets"), params.has("q") || shown?.type === "pet"];
@@ -123,7 +119,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
           })}
           rowKey={(item) => item.ref.key}
           sorting={sorting}
-          onSort={sort}
+          onSort={(sort) => adjust({ sort })}
           openKey={shown?.ref.key}
           empty={isReady ? <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} /> : "Loading equipment"}
         />

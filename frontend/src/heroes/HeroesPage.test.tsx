@@ -231,7 +231,6 @@ describe("the heroes", () => {
   it("sort inside their groups", async () => {
     const router = await openAt("/heroes?faction=Faction_Lantern");
     await click(button(/^Strength/));
-    await click(button(/^Strength/));
     expect(router.state.location.search).toContain("sort=-might");
     expect(shown().slice(0, 3)).toEqual(["Lantern Guild 4", "Ember", "Wick"]);
     await click(button(/^Hero/));

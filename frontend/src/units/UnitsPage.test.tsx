@@ -229,11 +229,23 @@ describe("the units page", () => {
   });
 
   it("sorts in both directions, with unknown values last", async () => {
-    await openAt("/units?faction=Faction_Lantern");
+    const router = await openAt("/units?faction=Faction_Lantern");
+    expect(button(/^Health/)).toHaveTextContent("↓");
+    await click(button(/^Health/));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&sort=-health");
+    expect(shownUnits().map((name) => name?.split(" ")[1])).toEqual(["Beacon", "Spark", "Lighthouse"]);
     await click(button(/^Health/));
     expect(shownUnits().map((name) => name?.split(" ")[1])).toEqual(["Spark", "Beacon", "Lighthouse"]);
-    await click(button(/^Health/));
-    expect(shownUnits().map((name) => name?.split(" ")[1])).toEqual(["Beacon", "Spark", "Lighthouse"]);
+  });
+
+  it("begins with the least of a price, an Era and a name", async () => {
+    const router = await openAt("/units?view=recruitment");
+    const sort = () => new URLSearchParams(router.state.location.search).get("sort");
+    for (const [title, begins] of [["Upkeep", "upkeep"], ["Era", "era"], ["Unit", "name"]]) {
+      expect(button(title)).toHaveTextContent("↑");
+      await click(button(title));
+      expect(sort()).toBe(begins);
+    }
   });
 
   it("opens a unit, follows its evolution, and comes back", async () => {

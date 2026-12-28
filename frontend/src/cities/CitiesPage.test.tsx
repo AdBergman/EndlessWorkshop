@@ -136,7 +136,8 @@ describe("the list of improvements", () => {
       "With a Population 1",
       "Long PerchOne per Empire · Not for Reed Folk2 Drifters, once65 LabourUnlocked by Night Owls Population",
     ]);
-    expect(count()).toBe("3 improvements");
+    // The version stands in the row of the other one.
+    expect(count()).toBe("2 improvements");
   });
 
   it("says which answer in a quest unlocks a building", async () => {
@@ -165,7 +166,7 @@ describe("the list of improvements", () => {
     answer = more(shrine);
     await openAt(`/cities?faction=${lantern.key}&era=2`);
     expect(lines().filter((line) => line?.startsWith("Era"))).toEqual(["Era 2 1", "Era 1 1"]);
-    expect(count()).toBe("3 of 4 improvements, 1 with no fixed Era");
+    expect(count()).toBe("3 improvements, 1 with no fixed Era");
   });
 
   it("looks for words also outside the faction, and says so", async () => {
@@ -190,6 +191,21 @@ describe("a search", () => {
     await click(screen.getByRole("link", { name: "1 District does." }));
     expect(router.state.location.search).toBe("?q=tall+lamp&view=districts");
     expect(button("Lamp Post")).toBeInTheDocument();
+    expect(screen.getByText("1 of 3 Districts")).toHaveFocus();
+  });
+
+  it("counts what stands in the list, on its tab and outside the filters too", async () => {
+    const router = await openAt(`/cities?faction=${reed.key}&q=night`);
+    const tab = () => wordsOf(screen.getByRole("navigation", { name: "What a City can build" }).querySelector("a")!);
+    expect(count()).toBe("1 of 2 improvements");
+    expect(tab()).toBe("Improvements (1)");
+    await click(button("Show the 1 outside these filters"));
+    expect(count()).toBe("2 improvements");
+    expect(tab()).toBe("Improvements (2)");
+    // The version of the Reed Folk would stand in the same row.
+    await act(() => router.navigate(`/cities?faction=${owl.key}&q=soup`));
+    expect(count()).toBe("1 of 2 improvements");
+    expect(screen.queryByText(/outside these filters/)).not.toBeInTheDocument();
   });
 
   it("leaves the filters that hide everything, and names what finds nothing", async () => {
@@ -222,7 +238,7 @@ describe("Helps with", () => {
       "Moth TrapNothing",
     ]);
     await click(button("Dust"));
-    expect(count()).toBe("7 improvements");
+    expect(count()).toBe("6 improvements");
   });
 
   it("leaves out what a faction has no use for, and what needs Districts it cannot have", async () => {
@@ -232,7 +248,7 @@ describe("Helps with", () => {
     expect(row("Wax Vault")).toMatch(/^Wax Vault\+9 dust1,200/);
     expect(row("Reed Barn")).toMatch(/^Reed BarnNothing for the Owl Court/);
     await click(button("Dust"));
-    expect(count()).toBe("1 of 5 improvements");
+    expect(count()).toBe("1 of 4 improvements");
 
     await click(button("Wax Vault"));
     expect(section("Gives")).toBe("+9 dust+1 foodof no use to the Owl Court");

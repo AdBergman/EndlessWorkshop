@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { headingId } from "./groupPlace";
 import { Hint } from "./Hint";
+import { beginsDown, nextSort } from "./sorted";
 import { TableBox } from "./TableBox";
 import { phone, useMedia } from "./useMedia";
 import styles from "./DataTable.module.css";
@@ -25,8 +26,8 @@ export interface Column<Row> {
   place?: "top" | "value" | "text";
   /** How much of the line of values it takes, against the others. */
   share?: number;
-  /** The first press on its title shows who has the most. */
-  highestFirst?: true;
+  /** A number that is better when it is low, such as a price: the first press on its title shows the lowest. */
+  lowestFirst?: true;
   /** What to sort by; undefined and null are not known or do not apply. Without it the column cannot be sorted. */
   sortValue?: (row: Row) => string | number | null | undefined;
   cell: (row: Row) => ReactNode;
@@ -58,7 +59,8 @@ interface DataTableProps<Row> {
   groups?: RowGroup<Row>[];
   rowKey: (row: Row) => string;
   sorting?: Sorting;
-  onSort?: (column: string) => void;
+  /** Told what the address says of the new sorting. */
+  onSort?: (sort: string) => void;
   /** The titles of the columns are only heard, because every value says itself what it is. */
   hideTitles?: boolean;
   /** The row whose details are open. */
@@ -205,7 +207,7 @@ interface HeadingProps<Row> {
   first: boolean;
   column: Column<Row>;
   sorting?: Sorting;
-  onSort?: (column: string) => void;
+  onSort?: (sort: string) => void;
 }
 
 function Heading<Row>({ first, column, sorting, onSort }: HeadingProps<Row>) {
@@ -225,8 +227,8 @@ function Heading<Row>({ first, column, sorting, onSort }: HeadingProps<Row>) {
   // The arrow of the others shows where a click leads, while somebody points at them.
   const down = sorting?.column === column.id ? sorting.down : undefined;
   const button = (
-    <button onClick={() => onSort?.(column.id)}>
-      {words} <span aria-hidden="true">{(down ?? column.highestFirst) ? "↓" : "↑"}</span>
+    <button onClick={() => onSort?.(nextSort(column, sorting))}>
+      {words} <span aria-hidden="true">{(down ?? beginsDown(column)) ? "↓" : "↑"}</span>
     </button>
   );
   return (

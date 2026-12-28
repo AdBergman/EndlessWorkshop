@@ -43,7 +43,6 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => panel.open(key) });
   const groups = groupsOf(sorted(inPageOrder(result.found, faction, helps), columns, sorting), faction);
   const own = faction && groups[0];
-  const sort = (column: string) => adjust({ sort: sorting?.column === column && !sorting.down ? `-${column}` : column });
 
   return (
     <>
@@ -68,7 +67,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
           groups={result.found.length > 0 ? rowGroups(groups, own, onPhone) : undefined}
           rowKey={(hero) => hero.ref.key}
           sorting={sorting}
-          onSort={sort}
+          onSort={(sort) => adjust({ sort })}
           openKey={shown?.ref.key}
           empty={isThere ? <Nobody heroes={heroes} tabs={tabs} /> : "Loading heroes"}
         />

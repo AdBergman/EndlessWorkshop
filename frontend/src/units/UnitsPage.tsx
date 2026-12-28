@@ -110,10 +110,6 @@ function Units() {
       view: "paths",
       open: panel.covering ? null : unit.ref.key,
     });
-  const sort = (column: string) => {
-    const down = sorting?.column === column && !sorting.down;
-    adjust({ sort: down ? `-${column}` : column });
-  };
 
   const noSuchEra = params.has("era") && !era ? { era: null } : undefined;
   const translated = noSuchEra ?? (answer && fromOldAddress(params, units));
@@ -172,7 +168,7 @@ function Units() {
             rows={rows}
             rowKey={(unit) => unit.ref.key}
             sorting={sorting}
-            onSort={sort}
+            onSort={(sort) => adjust({ sort })}
             openKey={shown?.ref.key}
             pickedKeys={picked}
             compact={compact}

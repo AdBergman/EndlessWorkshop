@@ -136,6 +136,7 @@ const recruitment = (chosenEra: number | undefined): Column<PathUnit>[] => [
     id: "upkeep",
     title: "Upkeep",
     numeric: true,
+    lowestFirst: true,
     place: "value",
     sortValue: (unit) => unit.upkeep,
     cell: (unit) => unit.upkeep,

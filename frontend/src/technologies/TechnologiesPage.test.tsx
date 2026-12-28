@@ -103,7 +103,7 @@ describe("the technologies page", () => {
   });
 
   it("shows what only others have when the faction has nothing like it", async () => {
-    await openAt("/tech?faction=Faction_Reed");
+    const router = await openAt("/tech?faction=Faction_Reed");
     await type(screen.getByLabelText(/^Search technologies/), "mirror");
     expect(shown()).toEqual(["Twin Mirror"]);
     expect(screen.getAllByRole("status")[0]).toHaveTextContent("mirror: not for Reed Folk, shown from all factions");
@@ -112,6 +112,8 @@ describe("the technologies page", () => {
     expect(shown()).toEqual(["Rope"]);
     await click(button("Show the 2 outside these filters"));
     expect(shown()).toEqual(["Rope", "Ground Lens", "Twin Mirror"]);
+    await act(() => router.navigate(-1));
+    expect(shown()).toEqual(["Rope"]);
   });
 
   it("says once when nothing is found, and names a part of a search that finds nothing", async () => {

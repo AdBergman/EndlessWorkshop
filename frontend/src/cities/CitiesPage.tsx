@@ -30,7 +30,7 @@ import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { CityFilters } from "./CityFilters";
-import { asDistrictEntry, findDistricts, findImprovements, type Filters } from "./cityList";
+import { asDistrictEntry, asEntries, findDistricts, findImprovements, type Filters } from "./cityList";
 import { DistrictInspector } from "./DistrictInspector";
 import { levelsForOthers } from "./districtRules";
 import { DistrictsTable } from "./DistrictsTable";
@@ -185,9 +185,9 @@ function Cities() {
             ? { all: "Districts", amount: districts.length, result: answer && foundDistricts, found: foundDistricts.found.map(asDistrictEntry) }
             : {
                 all: "improvements",
-                amount: improvements.length,
+                amount: asEntries(improvements).length,
                 result: answer && foundImprovements,
-                found: foundImprovements.found.map((building) => ({ building })),
+                found: foundImprovements.found,
               })}
         />
       )}
@@ -257,7 +257,7 @@ function Cities() {
               factions={factions}
               player={player}
               plan={plan}
-              outsideFilters={!foundImprovements.found.includes(shownImprovement)}
+              outsideFilters={!foundImprovements.found.some(({ building, versions }) => [building, ...versions].includes(shownImprovement))}
               onOpen={open}
             />
           )}
