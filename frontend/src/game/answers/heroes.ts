@@ -300,12 +300,12 @@ export const heroes: HeroesAnswer = {
         {
           "of": "dust",
           "amount": 3,
-          "when": "on Lamp Post",
+          "when": "on Reed Torch",
           "districts": [
             {
               "kind": "district",
-              "key": "District_Post",
-              "name": "Lamp Post"
+              "key": "District_Torch",
+              "name": "Reed Torch"
             }
           ]
         }
@@ -327,7 +327,7 @@ export const heroes: HeroesAnswer = {
               "text": "+3 "
             },
             {
-              "text": " Copper on Lamp Post",
+              "text": " Copper on Reed Torch",
               "icon": "DustColored"
             }
           ]

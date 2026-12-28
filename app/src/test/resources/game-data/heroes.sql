@@ -116,7 +116,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "Warmth", "state": "rendered", "text": "+1 Warmth"}]'),
     ('CouncilorEffectDefinitions/Council_Oil.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Oil", "state": "rendered", "text": "+5 Warm Nights"},
-        {"kind": "propertyEffect", "key": "Money", "state": "rendered", "text": "+3 [DustColored] Copper on Lamp Post"},
+        {"kind": "propertyEffect", "key": "Money", "state": "rendered", "text": "+3 [DustColored] Copper on Reed Torch"},
         {"kind": "propertyEffect", "key": "Food", "state": "rendered", "text": "-10% [FoodColored] Soup consumption"}]'),
     ('CouncilorEffectDefinitions/Council_Oil.json', 'councilSeat', '{"seat": "Development", "title": "%SeatDevelopment"}'),
     ('RpnDefinition/Hire.json', 'hirePrice', '{"table": [{"hiredBefore": 0, "byLevel": [10, 14, 18]}, {"hiredBefore": 1, "byLevel": [40, 44, 48]}]}');
