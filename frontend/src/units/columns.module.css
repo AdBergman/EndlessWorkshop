@@ -1,0 +1,6 @@
+/* The title of the column says it where there is one. */
+@media (min-width: 851px) {
+  .onPhone {
+    display: none;
+  }
+}

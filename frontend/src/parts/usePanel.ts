@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useAddress } from "@/app/useAddress";
+import { enterInspector } from "./enterInspector";
 import { useMedia } from "./useMedia";
 
 interface Row {
@@ -13,7 +14,7 @@ interface Row {
  * @param first false: the panel stays closed until a row is opened
  */
 export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Thing | undefined | false) {
-  const { params, go, back, stepState } = useAddress();
+  const { params, go, adjust, back, stepState } = useAddress();
   // Too narrow for the panel beside the table. The same width as in TablePage.module.css.
   const covering = useMedia("(max-width: 1220px)");
   const [isWanted, setWanted] = useState(first !== false);
@@ -35,8 +36,16 @@ export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Th
     /** The address asks for something that is not there. */
     isGone,
     isOpen,
-    /** The panel knows the way back to what it showed before. */
-    open: (key: string) => go({ open: key }, { hasOneBefore: shown !== undefined }),
+    open: (key: string) => {
+      if (key === shown?.ref.key) {
+        // Nothing new to go back from. Whoever presses again wants to go in.
+        adjust({ open: key });
+        enterInspector();
+      } else {
+        // The panel knows the way back to what it showed before.
+        go({ open: key }, { hasOneBefore: shown !== undefined });
+      }
+    },
     toggle: () => (isOpen ? close() : setWanted(true)),
     covering,
     /** For the button that calls toggle. A narrow window has none. */

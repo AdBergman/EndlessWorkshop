@@ -293,13 +293,23 @@
   }
 
   /* What a link or the keyboard brings into view is not under the head, and not under a bar at the lower edge. */
-  .box tbody :is(tr, input, button) {
+  .box tbody :is(tr, th, input, button) {
     scroll-margin-block: calc(var(--header-height) + 75px) 75px;
   }
 
   .box thead tr {
     row-gap: 0;
     padding-block: 4px;
+  }
+
+  /* The titles of words are only heard, or the head would take more lines than a row. The words say themselves what they are. A
+     title that sorts is seen while the keyboard is at it. */
+  .box thead .text:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   /* The end of the first line. */

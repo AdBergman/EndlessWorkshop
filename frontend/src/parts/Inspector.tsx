@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { enterInspector } from "./enterInspector";
 import styles from "./Inspector.module.css";
 import { isTyping } from "./isTyping";
 
@@ -24,25 +25,31 @@ export function Inspector(props: InspectorProps) {
   const { label, shownKey, covering, openButton, onBack, onClose, children } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement>(null);
   const lastKey = useRef("");
+  /** Whether the keyboard is in the panel. It stays true when what had the focus is taken away. */
+  const isInside = useRef(false);
 
   useLayoutEffect(() => {
     const focused = focusedElement();
-    if (panel.current) panel.current.scrollTop = 0;
-    if (focused && !panel.current?.contains(focused)) opener.current = focused;
-    // The button that led from one thing to the next is gone, and the focus with it.
-    if (!focused && lastKey.current && lastKey.current !== shownKey) closeButton.current?.focus({ preventScroll: true });
+    const isNew = lastKey.current !== shownKey;
     lastKey.current = shownKey;
-  }, [shownKey]);
+    if (isNew && panel.current) panel.current.scrollTop = 0;
+    if (focused && !panel.current?.contains(focused)) {
+      isInside.current = false;
+      if (isNew) opener.current = focused;
+    } else if (isInside.current && (isNew || !focused)) {
+      // Whoever follows a link or Back in here goes on at the new name, and so does whoever pressed a button that is gone.
+      enterInspector();
+    }
+  });
 
   useLayoutEffect(() => {
     const [thisDialog, thisPanel] = [dialog.current, panel.current];
-    const fallback = openButton.current ?? document.querySelector<HTMLElement>("tr[aria-current] [data-opens]");
+    const fallback = openButton.current ?? openName();
     if (thisDialog) {
       thisDialog.showModal();
-      closeButton.current?.focus({ preventScroll: true });
+      enterInspector();
     }
     // Whoever closes the panel goes on where they opened it.
     return () => {
@@ -58,7 +65,12 @@ export function Inspector(props: InspectorProps) {
     // A dialog knows this key itself.
     if (covering) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isTyping(event) && !document.querySelector("dialog[open]")) onClose();
+      if (event.key !== "Escape" || isTyping(event) || document.querySelector("dialog[open]")) return;
+      // From the panel it leads back to the table first.
+      const isIn = panel.current?.contains(event.target as Node);
+      const name = isIn ? (openName() ?? opener.current) : null;
+      if (name?.isConnected) name.focus();
+      else onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -70,17 +82,29 @@ export function Inspector(props: InspectorProps) {
         <button className="quiet" disabled={!onBack} onClick={onBack}>
           ← Back
         </button>
-        <span className="kicker">Inspector</span>
-        <button ref={closeButton} className="quiet" aria-label="Close inspector" onClick={onClose}>
+        <span className={`kicker ${styles.kind}`}>Inspector</span>
+        <small className={styles.enter}>Enter again: go in</small>
+        <small className={styles.escape}>Esc: back to the table</small>
+        <button className="quiet" aria-label="Close inspector" onClick={onClose}>
           ✕
         </button>
       </div>
       {children}
     </>
   );
+  const panelProps = {
+    ref: panel,
+    "data-inspector": true,
+    onFocus: () => {
+      isInside.current = true;
+    },
+    onBlur: () => {
+      isInside.current = false;
+    },
+  };
   if (!covering) {
     return (
-      <aside ref={panel} aria-label={label} className={styles.inspector}>
+      <aside {...panelProps} aria-label={label} className={`${styles.inspector} ${styles.beside}`}>
         {content}
       </aside>
     );
@@ -95,12 +119,15 @@ export function Inspector(props: InspectorProps) {
       // The panel fills the dialog, so a click on the dialog itself is a click beside it.
       onClick={(event) => event.target === dialog.current && onClose()}
     >
-      <div ref={panel} className={styles.inspector}>
+      <div {...panelProps} className={styles.inspector}>
         {content}
       </div>
     </dialog>
   );
 }
+
+/** The name of what is open, in the table or the tree. */
+const openName = () => document.querySelector<HTMLElement>("[aria-current] [data-opens]");
 
 function focusedElement(): HTMLElement | undefined {
   const focused = document.activeElement;

@@ -42,7 +42,7 @@ import own from "./CitiesPage.module.css";
 export default function CitiesPage() {
   return (
     <main className={`page ${styles.page}`}>
-      <Banner subject="Empire" title="Cities" art={art} smallArt={smallArt} low />
+      <Banner subject="Empire" title="Cities" art={art} smallArt={smallArt} />
       <Answer of="cities">
         <Cities />
       </Answer>

@@ -24,7 +24,7 @@ import { WithInspector } from "./WithInspector";
 export default function TechnologiesPage() {
   return (
     <main className={`page ${styles.page}`}>
-      <Banner subject="Research" title="Technologies" art={art} smallArt={smallArt} low />
+      <Banner subject="Research" title="Technologies" art={art} smallArt={smallArt} />
       <Answer of="technologies">
         <Technologies />
       </Answer>

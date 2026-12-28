@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Hint } from "./Hint";
+import { TableBox } from "./TableBox";
 import { phone, useMedia } from "./useMedia";
 import styles from "./DataTable.module.css";
 
@@ -18,7 +19,7 @@ export interface Column<Row> {
   leavesBelow?: number;
   /**
    * Where it stands on a phone. There a row is no line of columns but a small block: the first column and those at the
-   * "top", under them the "values" side by side, under them the "text". Without a place it is left out.
+   * "top", under them the "values" side by side, under them the "text", whose title is only heard. Without a place it is left out.
    */
   place?: "top" | "value" | "text";
   /** How much of the line of values it takes, against the others. */
@@ -67,7 +68,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const { label, rows, groups, rowKey, sorting, onSort, hideTitles, openKey, pickedKeys = [], compact, empty } = props;
   const openRow = useRef<HTMLTableRowElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const width = useWidth(box);
+  const width = useWidth(box, openKey);
   const onPhone = useMedia(phone);
   const columns = props.columns.filter(({ leavesBelow = 0, place }) => width >= leavesBelow || (onPhone && place));
 
@@ -110,7 +111,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const allShares = columns.reduce((sum, column) => sum + shareOf(column), 0);
   // The roles are written out because a table that is laid out as blocks loses its own.
   return (
-    <div ref={box} className={`${styles.box} ${compact ? styles.compact : ""}`}>
+    <TableBox box={box} className={`${styles.box} ${compact ? styles.compact : ""}`} openKey={openKey} columnsWidth={width}>
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
         <thead role="rowgroup" className={hideTitles ? styles.heard : undefined}>
           <tr role="row">
@@ -135,12 +136,15 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         )}
       </table>
       {rows.length === 0 && <div className={styles.empty}>{empty}</div>}
-    </div>
+    </TableBox>
   );
 }
 
-/** The room inside an element, without its scrollbar. */
-function useWidth(element: RefObject<HTMLElement | null>): number {
+/**
+ * The room inside an element, without its scrollbar.
+ * @param openKey the panel comes and goes with it, so the width is measured at once and no old columns are ever seen
+ */
+function useWidth(element: RefObject<HTMLElement | null>, openKey: string | undefined): number {
   const [width, setWidth] = useState(Infinity);
   useLayoutEffect(() => {
     // jsdom draws nothing, so it has no widths.
@@ -150,7 +154,7 @@ function useWidth(element: RefObject<HTMLElement | null>): number {
     const observer = new ResizeObserver(measure);
     observer.observe(element.current);
     return () => observer.disconnect();
-  }, [element]);
+  }, [element, openKey]);
   return width;
 }
 
