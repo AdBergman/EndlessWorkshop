@@ -36,7 +36,16 @@ function Way({ source, plan }: { source: Source; plan?: OpenPlan }) {
   const name = source.from ? <ThingLink thing={source.from} /> : source.name;
   if (source.way === "technology") {
     const where = plan && source.from && whereInPlan(plan, source.from);
-    return <>{name}{where && <small>{capitalized(where)}</small>}</>;
+    return (
+      <>
+        {name}
+        {where && (
+          <div>
+            <small>{capitalized(where)}</small>
+          </div>
+        )}
+      </>
+    );
   }
   if (source.way === "population") return <>{name} {wayOf(source)}</>;
   return <>{wayOf(source)} {name}{source.answer && `, ${answerInWords(source)}`}</>;

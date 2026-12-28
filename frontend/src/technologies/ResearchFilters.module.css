@@ -1,0 +1,17 @@
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+}
+
+.amount input {
+  width: 52px;
+  padding-inline: 4px;
+  text-align: center;
+  appearance: textfield;
+}
+
+.amount input::-webkit-inner-spin-button {
+  display: none;
+}

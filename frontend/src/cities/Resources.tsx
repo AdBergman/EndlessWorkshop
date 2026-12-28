@@ -68,7 +68,7 @@ export function Resources(props: ResourcesProps) {
       result={answer && result}
       total={answer?.resources.length ?? 0}
       countWith={(others) => findResources(answer?.resources ?? [], others).found.length}
-      whole={<TakeAlong isShort name="resources" table="Resources" />}
+      whole={<TakeAlong name="resources" table="Resources" />}
     >
       <DataTable
         label="Resources"

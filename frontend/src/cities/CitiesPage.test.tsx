@@ -101,8 +101,8 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-// The page loads it when it is opened. No test waits for that.
-beforeAll(() => Promise.all([import("./Neighbours"), import("./HowApprovalWorks")]));
+// The page loads it once a list stands. No test waits for that.
+beforeAll(() => import("./later"));
 
 async function openAt(address: string) {
   const router = createMemoryRouter([{ path: "/cities", element: <CitiesPage /> }], { initialEntries: [address] });

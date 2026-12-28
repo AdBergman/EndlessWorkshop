@@ -1,7 +1,7 @@
-import { lazy, useState } from "react";
+import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
-import { Answer } from "@/game/Answer";
+import { Answer, Loading } from "@/game/Answer";
 import { playerOf, type Player } from "@/game/buildings/forPlayer";
 import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
 import { readEra } from "@/game/eras";
@@ -20,17 +20,14 @@ import { WithoutRow } from "@/game/WithoutRow";
 import { Opened } from "@/parts/Opened";
 import { thenToCount } from "@/parts/thenToCount";
 import { TitleLine } from "@/parts/TitleLine";
-import { Choice } from "@/parts/Toolbar";
 import { useKept } from "@/parts/useKept";
+import { useLater } from "@/parts/useLater";
 import { useOpened } from "@/parts/useOpened";
 import { ofMinorFactions, tabsLabel, withoutEra, yieldsOfCities } from "./CityFilters";
 import { findDistricts, findImprovements, type Filters } from "./cityList";
-import { DistrictDetails } from "./DistrictDetails";
 import { Districts } from "./Districts";
-import { ImprovementDetails } from "./ImprovementDetails";
 import { Improvements } from "./Improvements";
 import type { CityListProps } from "./lists";
-import { ResourceDetails } from "./ResourceDetails";
 import { findResources } from "./resourceList";
 import { Resources } from "./Resources";
 import styles from "./details.module.css";
@@ -45,9 +42,8 @@ export default function CitiesPage() {
   );
 }
 
-// Loaded when somebody opens them: most come for a list.
-const Neighbours = lazy(async () => ({ default: (await import("./Neighbours")).Neighbours }));
-const HowApprovalWorks = lazy(async () => ({ default: (await import("./HowApprovalWorks")).HowApprovalWorks }));
+// What an open row says, and the parts that are no lists: most readers look at a list first.
+const loadLater = () => import("./later");
 
 const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
 
@@ -69,6 +65,7 @@ function Cities() {
   const faction = factions.find((one) => one.key === params.get("faction"));
   // It is read as a whole, for what a player can build.
   const isList = view !== "neighbours";
+  const isLater = view === "neighbours" || view === "approval";
   const filters: Filters = {
     q: (isList && params.get("q")) || "",
     faction,
@@ -85,6 +82,7 @@ function Cities() {
   const opened = useOpened<Building | Resource>(answer && [...improvements, ...districts.map(({ building }) => building), ...resources]);
   const { shown, gone } = opened;
   const openKey = params.get("open");
+  const later = useLater(loadLater, isLater || answer !== undefined);
   const shownImprovement = improvements.find((improvement) => improvement === shown);
   const shownDistrict = districts.find((district) => district.building === shown);
   const shownResource = resources.find((resource) => resource === shown);
@@ -133,8 +131,8 @@ function Cities() {
       inPlaces={3}
       className={styles.building}
     >
-      {shownImprovement && (
-        <ImprovementDetails
+      {later && shownImprovement && (
+        <later.ImprovementDetails
           // Or the focus would stay on a button of the one before it.
           key={shownImprovement.ref.key}
           improvement={shownImprovement}
@@ -148,8 +146,8 @@ function Cities() {
           onOpen={open}
         />
       )}
-      {answer && shownDistrict && (
-        <DistrictDetails
+      {later && answer && shownDistrict && (
+        <later.DistrictDetails
           key={shownDistrict.building.ref.key}
           district={shownDistrict}
           answer={answer}
@@ -161,8 +159,8 @@ function Cities() {
           onOpen={open}
         />
       )}
-      {answer && shownResource && (
-        <ResourceDetails
+      {later && answer && shownResource && (
+        <later.ResourceDetails
           key={shownResource.ref.key}
           resource={shownResource}
           answer={answer}
@@ -198,22 +196,12 @@ function Cities() {
       {!view && <Improvements {...shared} result={foundImprovements} districts={filters.helps ? foundDistricts.found : []} />}
       {view === "districts" && <Districts {...shared} result={foundDistricts} />}
       {view === "resources" && <Resources {...shared} result={foundResources} />}
-      {/* While it is loaded the list before it stays. */}
-      {view === "neighbours" && <Neighbours {...shared} result={foundDistricts} />}
-      {view === "approval" && (
+      {view === "neighbours" && later && <later.Neighbours {...shared} result={foundDistricts} />}
+      {view === "approval" && later && <later.HowApprovalWorks tabs={tabs} answer={answer} factions={factions} faction={faction} />}
+      {isLater && !later && (
         <>
-          <TitleLine isLarge title="How Approval works" tabs={{ label: tabsLabel, tabs }}>
-            <Choice
-              label="Faction"
-              all="For every faction"
-              options={factions.map(({ key, name }) => ({ value: key, name: `For the ${name}` }))}
-              value={faction?.key ?? ""}
-              onChange={(key) => adjust({ faction: key || null })}
-            />
-          </TitleLine>
-          <Answer of="rules of Approval">
-            <HowApprovalWorks answer={answer} faction={faction} />
-          </Answer>
+          <TitleLine title="Cities" tabs={{ label: tabsLabel, tabs }} />
+          <Loading of="cities" />
         </>
       )}
       <DoneLine plans={plans} />

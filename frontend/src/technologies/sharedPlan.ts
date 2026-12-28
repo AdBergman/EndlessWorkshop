@@ -6,7 +6,7 @@ import type { BuildAnswer, DroppedTechnologiesAnswer, Technology } from "@/game/
 
 /** An order of research from outside: a saved build, or what a player has researched in a game. It is read, and can be kept. */
 export interface SharedPlan {
-  /** "A shared plan: Fast Dust". */
+  /** As its maker has called it: "Fast Dust". */
   title: string;
   /** What it is called once a reader has kept it. Without it like any other plan. */
   keptName?: string;
@@ -27,7 +27,7 @@ export function ofBuild(build: BuildAnswer, technologies: Technology[]): SharedP
   const { uuid, selectedFaction, faction, createdAt } = build;
   const givenName = build.name.trim();
   return {
-    title: givenName ? `A shared plan: ${givenName}` : "A shared plan",
+    title: givenName || "A shared plan",
     keptName: givenName || undefined,
     faction,
     factionWord: selectedFaction,

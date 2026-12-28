@@ -5,13 +5,14 @@ import { science } from "./words";
 
 export const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
 
-export function totalInWords({ technologies: amount, science: sum, withoutPrice, short }: Total): string {
+/** What a plan costs, and what is missing for that: "1,945 Science, 3 technologies still missing before Era 3". */
+export function totalInWords({ science: sum, withoutPrice, short }: Omit<Total, "technologies">): string {
   const parts = [
     science(sum),
     withoutPrice > 0 && `${technologies(withoutPrice)} without a known price`,
     short && `${technologies(short.missing)} still missing before Era ${short.era}`,
   ];
-  return `${technologies(amount)} · ${parts.filter(Boolean).join(" + ")}`;
+  return parts.filter(Boolean).join(", ");
 }
 
 /** "1,945 Science, 254 less". */

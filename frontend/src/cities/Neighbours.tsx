@@ -43,7 +43,7 @@ export function Neighbours(props: NeighboursProps) {
       result={answer && { ...result, found: grid.rows }}
       total={all.length}
       countWith={(others) => gridOf(findDistricts(all, others, playerOf(others.faction, all)).found, others.faction).rows.length}
-      whole={!isOneByOne && <TakeAlong isShort name="neighbours" table={neighboursLabel} />}
+      whole={!isOneByOne && <TakeAlong name="neighbours" table={neighboursLabel} />}
     >
       {isOneByOne && (
         <div className={styles.one}>

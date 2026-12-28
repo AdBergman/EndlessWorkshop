@@ -72,8 +72,8 @@ afterEach(() => {
   localStorage.clear();
 });
 
-// The page loads it when it is opened. No test waits for that.
-beforeAll(() => import("./PlanView"));
+// The page loads the one when it is opened, and the other once the list stands. No test waits for that.
+beforeAll(() => Promise.all([import("./PlanView"), import("./OpenedTechnology")]));
 
 async function openAt(address: string) {
   const router = createMemoryRouter([{ path: "/tech", element: <TechnologiesPage /> }], { initialEntries: [address] });
@@ -83,7 +83,7 @@ async function openAt(address: string) {
 
 const plan = `/tech?view=plan&faction=${lantern.key}`;
 const click = (element: Element) => act(async () => userEvent.click(element));
-const wordsOf = (element: Element) => element.textContent?.replace(/\s+/g, " ");
+const wordsOf = (element: Element) => element.textContent?.replace(/\s+/g, " ").trim();
 const tabs = () => within(screen.getByRole("navigation", { name: "Lists of the plan" })).getAllByRole("link");
 const rows = () =>
   within(screen.getByRole("table"))
@@ -91,7 +91,7 @@ const rows = () =>
     .slice(1)
     .map((row) => [...row.children].map(wordsOf));
 async function download() {
-  await click(screen.getByRole("button", { name: "Download CSV" }));
+  await click(screen.getByRole("button", { name: "Save as CSV" }));
   const { name, text } = files.at(-1)!;
   return { name, lines: (await text).replace("\uFEFF", "").trimEnd().split("\r\n") };
 }
@@ -99,7 +99,7 @@ async function download() {
 describe("What a plan gives", () => {
   it("counts each thing once, and nothing that the faction cannot have", async () => {
     const router = await openAt(plan);
-    expect(tabs().map(wordsOf)).toEqual(["Order", "Improvements (1)", "Districts (1)", "Units (1)"]);
+    expect(tabs().map(wordsOf)).toEqual(["4 technologies", "1 improvement", "1 District", "1 unit"]);
     await click(tabs()[2]);
     expect(router.state.location.search).toContain("list=districts");
     // The first technology that opens it stands there, and that is the one that the faction begins with.
@@ -141,7 +141,7 @@ describe("What a plan gives", () => {
     await openAt(`${plan}&list=units`);
     expect(screen.getByText(/What the units can do could not be loaded/)).toBeInTheDocument();
     expect(rows()[0].slice(0, 3)).toEqual(["Beacon", "2", "Ground Lens"]);
-    await click(screen.getByRole("button", { name: "Download CSV" }));
+    await click(screen.getByRole("button", { name: "Save as CSV" }));
     expect(files).toEqual([]);
     expect(screen.getByText(/The file could not be made/)).toBeInTheDocument();
 
@@ -176,7 +176,7 @@ describe("What a plan gives", () => {
   });
 });
 
-describe("Download CSV", () => {
+describe("Save as CSV", () => {
   it("has the order with place, price and sum behind the headings that it always had", async () => {
     await openAt(plan);
     const { name, lines } = await download();

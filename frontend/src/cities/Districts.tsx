@@ -45,7 +45,7 @@ export function Districts(props: DistrictsProps) {
       result={answer && result}
       total={answer?.districts.length ?? 0}
       countWith={(changed) => findDistricts(answer?.districts ?? [], changed, playerOf(changed.faction, answer?.districts ?? [])).found.length}
-      whole={<TakeAlong isShort name="districts" table="Districts" rows={() => takenRows([...others, ...savers], "District", player)} />}
+      whole={<TakeAlong name="districts" table="Districts" rows={() => takenRows([...others, ...savers], "District", player)} />}
     >
       <DataTable
         label="Districts"

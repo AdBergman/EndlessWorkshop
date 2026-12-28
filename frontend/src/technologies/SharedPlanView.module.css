@@ -1,28 +1,6 @@
-.title {
-  font-size: var(--part-size);
-}
-
-.total {
-  margin-left: auto;
-  font-size: var(--note-size);
-}
-
-.about {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-bottom: 12px;
-}
-
-.about small {
-  font-size: var(--note-size);
-}
-
 .names {
-  max-height: 100%;
-  overflow: auto;
-  padding-left: 34px;
-  line-height: 30px;
+  padding: 8px 10px 0 44px;
+  line-height: 1.9;
 }
 
 .names li::marker {
@@ -30,20 +8,9 @@
 }
 
 .names button {
+  min-height: 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--head);
-}
-
-@media (max-width: 850px) {
-  .title {
-    flex-basis: 100%;
-    font-size: var(--name-size);
-  }
-
-  .total {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
 }

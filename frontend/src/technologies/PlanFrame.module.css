@@ -1,0 +1,52 @@
+/* Up to the right end. */
+.whole {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin-left: auto;
+}
+
+.page {
+  padding-inline: var(--pad);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  padding: 0 10px 2px;
+}
+
+.line nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+
+.line nav a[aria-current] {
+  color: var(--orange);
+}
+
+@media (max-width: 1000px) {
+  .whole {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 850px) {
+  .line,
+  .line nav {
+    column-gap: 18px;
+  }
+
+  .line {
+    padding-inline: 0;
+  }
+
+  /* High enough for a finger. */
+  .line :is(a, button) {
+    padding-block: 9px;
+  }
+}

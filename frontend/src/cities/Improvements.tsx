@@ -62,7 +62,7 @@ export function Improvements(props: ImprovementsProps) {
       result={answer && result}
       total={asEntries(answer?.improvements ?? []).length}
       countWith={(others) => findImprovements(answer?.improvements ?? [], others, playerOf(others.faction, answer?.districts ?? [])).found.length}
-      whole={<TakeAlong isShort name="improvements" table="Improvements" rows={() => takenRows(groups.flatMap(({ rows }) => rows), "Improvement", player)} />}
+      whole={<TakeAlong name="improvements" table="Improvements" rows={() => takenRows(groups.flatMap(({ rows }) => rows), "Improvement", player)} />}
     >
       <DataTable
         label="Improvements"

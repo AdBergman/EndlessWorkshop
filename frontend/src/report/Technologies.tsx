@@ -5,14 +5,15 @@ import type { CitiesAnswer } from "@/game/cityTypes";
 import { tryAgain, useExtra, useExtraOrFailure } from "@/game/load";
 import { rulesOf, workOut } from "@/game/plan/plan";
 import { technologies as amountOf } from "@/game/plan/planWords";
-import type { DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
+import type { DroppedTechnologiesAnswer, TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
+import type { UnitsAnswer } from "@/game/unitTypes";
 import { Opened } from "@/parts/Opened";
 import { Choice, SearchBox, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
+import { useLater } from "@/parts/useLater";
 import { useOpenedAt } from "@/parts/useOpened";
 import { ofGame } from "@/technologies/sharedPlan";
-import { TechnologyDetails } from "@/technologies/TechnologyDetails";
 import { inWords, type EmpireName } from "./empires";
 import { InThisGame } from "./InThisGame";
 import { OfAllEmpires } from "./OfAllEmpires";
@@ -22,6 +23,9 @@ import { inOrder, type TabProps } from "./tabs";
 import styles from "./ReportPage.module.css";
 
 const everybody = "all";
+
+// What an open row says: most readers look at the list first.
+const loadDetails = () => import("@/technologies/TechnologyDetails");
 
 /** Who researched what, and on which turn. */
 export function Technologies(props: TabProps) {
@@ -39,8 +43,10 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
   const onPhone = useMedia(phone);
   const opened = useOpenedAt(step, know?.technologies);
   const { shown } = opened;
+  const later = useLater(loadDetails, know !== undefined);
   // What the buildings do that a technology opens. The details stand without it.
   const cities = useExtra<CitiesAnswer>(shown && "/cities");
+  const units = useExtra<UnitsAnswer>(shown && "/units");
 
   const question = params.get("q") ?? "";
   const entries = entriesOf(report.researched, names, know);
@@ -61,20 +67,25 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
   const { inPlan, fromStart } = know ? countedIn(asPlan, faction ?? "", { factions, ...know }) : { inPlan: planned.length, fromStart: 0 };
   const openAsPlan = () => navigate(`/tech?${new URLSearchParams({ ...(faction && { faction }), order: asPlan })}`);
 
+  const about = (technology: Technology) => ({
+    technology,
+    cities,
+    faction: factionOf((one ?? order.find(([index]) => index === you))?.[1]),
+    // The table of all empires has the names only.
+    said: one ? ("everything" as const) : ("name" as const),
+  });
   const details = (
-    <Opened kind="Technology" opened={opened}>
-      {shown && (
-        <TechnologyDetails
-          technology={shown}
+    <Opened kind="Technology" opened={opened} inPlaces={shown && later?.hasMore(about(shown)) ? 3 : 2}>
+      {shown && later && (
+        <later.TechnologyDetails
+          {...about(shown)}
           technologies={know?.technologies ?? []}
-          cities={cities}
+          units={units}
           factions={factions}
-          faction={factionOf((one ?? order.find(([index]) => index === you))?.[1])}
-          outsideFilters={false}
           onOpen={({ key }) => opened.open(key)}
         >
           <InThisGame row={rows.find((row) => row.technology && isSame(row, shown.ref.key, shown.ref.name))} names={names} order={order} />
-        </TechnologyDetails>
+        </later.TechnologyDetails>
       )}
       {opened.gone && <p>This technology is not in today's game.</p>}
     </Opened>

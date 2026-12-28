@@ -1,11 +1,13 @@
 import { AbilityName } from "@/game/AbilityName";
 import { Answer } from "@/game/Answer";
 import { Costs } from "@/game/Costs";
+import { unitClassIcon } from "@/game/icons";
+import { listed } from "@/game/listed";
 import { useAnswer } from "@/game/load";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
-import { OpenedList } from "@/parts/Opened";
+import { Icon } from "@/parts/Icon";
 import { gainInWords } from "./gain";
 import { mostUnits } from "./words";
 import styles from "./TechnologyDetails.module.css";
@@ -18,9 +20,11 @@ export function UnitGains({ units }: { units: Ref[] }) {
       failed={(tryAgain) => (
         <>
           <Forms units={units} />
-          <p role="alert">
-            What they gain could not be loaded. <button onClick={tryAgain}>Try again</button>
-          </p>
+          <li role="alert">
+            <div>
+              What they gain could not be loaded. <button onClick={tryAgain}>Try again</button>
+            </div>
+          </li>
         </>
       )}
     >
@@ -29,10 +33,12 @@ export function UnitGains({ units }: { units: Ref[] }) {
   );
   if (units.length <= mostUnits) return list;
   return (
-    <details className={styles.folded}>
-      <summary>{units.length} units</summary>
-      {list}
-    </details>
+    <li>
+      <details className={styles.folded}>
+        <summary>{units.length} units to specialize into</summary>
+        <ul>{list}</ul>
+      </details>
+    </li>
   );
 }
 
@@ -42,32 +48,33 @@ function FormsWithGain({ units }: { units: Ref[] }) {
 
 function Forms({ units, known }: { units: Ref[]; known?: UnitsAnswer }) {
   const find = (key: string | undefined) => known?.units.find((unit) => unit.ref.key === key);
-  return (
-    <OpenedList>
-      {units.map((ref) => {
-        const unit = find(ref.key);
-        const before = find(unit?.evolvesFrom?.key);
-        return (
-          <li key={ref.key}>
+  return units.map((ref) => {
+    const unit = find(ref.key);
+    const before = find(unit?.evolvesFrom?.key);
+    const icon = unitClassIcon(unit?.unitClass.key ?? "");
+    return (
+      <li key={ref.key}>
+        {icon && <Icon src={icon} className={styles.sign} />}
+        <div>
+          <h3>
             <ThingLink thing={ref} />
-            {unit && before && (
-              <>
-                <span className="muted">
-                  {" "}
-                  from {before.ref.name} · <Costs costs={unit.costs.filter((cost) => cost.purpose === "upgrade")} />
-                </span>
-                <div>{gainInWords(unit, before)}</div>
-                <AbilityChanges unit={unit} before={before} abilities={known?.abilities ?? []} />
-              </>
-            )}
-          </li>
-        );
-      })}
-    </OpenedList>
-  );
+          </h3>{" "}
+          {unit && before && (
+            <>
+              <small>
+                out of the {before.ref.name} for <Costs costs={unit.costs.filter((cost) => cost.purpose === "upgrade")} />
+              </small>
+              <div>{gainInWords(unit, before)}</div>
+              <AbilityChanges unit={unit} before={before} abilities={known?.abilities ?? []} />
+            </>
+          )}
+        </div>
+      </li>
+    );
+  });
 }
 
-/** "Gains Terror II · Loses Terror I", without those that only repeat the class. */
+/** "Gains Terror II", and under it "Loses Terror I", without those that only repeat the class. */
 function AbilityChanges({ unit, before, abilities }: { unit: Unit; before: Unit; abilities: Ability[] }) {
   const onlyIn = (one: Unit, other: Unit) =>
     one.abilities.flatMap(({ key }) =>
@@ -78,24 +85,14 @@ function AbilityChanges({ unit, before, abilities }: { unit: Unit; before: Unit;
   const changes = [
     { title: "Gains", some: onlyIn(unit, before) },
     { title: "Loses", some: onlyIn(before, unit) },
-  ].filter(({ some }) => some.length > 0);
-  if (changes.length === 0) return null;
-  return (
-    <div>
-      {changes.map(({ title, some }, index) => (
-        <span key={title}>
-          <span className="muted">
-            {index > 0 && " · "}
-            {title}{" "}
-          </span>
-          {some.map(({ ref, effects, never }, place) => (
-            <span key={ref.key}>
-              {place > 0 && ", "}
-              <AbilityName ability={ref} effects={effects} never={never} />
-            </span>
-          ))}
-        </span>
-      ))}
-    </div>
+  ];
+  return changes.map(
+    ({ title, some }) =>
+      some.length > 0 && (
+        <div key={title}>
+          <span className="muted">{title}</span>{" "}
+          {listed(some.map(({ ref, effects, never }) => <AbilityName ability={ref} effects={effects} never={never} />))}
+        </div>
+      ),
   );
 }

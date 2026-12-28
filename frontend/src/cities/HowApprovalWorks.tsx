@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
+import { Answer } from "@/game/Answer";
 import type { Building, CitiesAnswer, District } from "@/game/cityTypes";
 import { Emblem } from "@/game/Emblem";
 import { theFactions } from "@/game/forWhom";
@@ -13,10 +14,19 @@ import type { Approval, ApprovalLoss, ApprovalStep, CapChange, EffectLine, Kind,
 import { allOf, anyOf, signed, textInWords, turns } from "@/game/words";
 import { Proof } from "@/parts/HowItWorks";
 import { Reading, type Chapter } from "@/parts/Reading";
+import type { Tab } from "@/parts/Tabs";
+import { TitleLine } from "@/parts/TitleLine";
+import { Choice } from "@/parts/Toolbar";
+import { tabsLabel } from "./CityFilters";
 import { eraOf } from "./cityList";
 import { eraInWords } from "./words";
 
-interface HowApprovalWorksProps {
+interface HowApprovalWorksProps extends RulesProps {
+  tabs: Tab[];
+  factions: Named[];
+}
+
+interface RulesProps {
   /** Undefined while it is on the way. */
   answer?: CitiesAnswer;
   /** Who reads it. */
@@ -24,7 +34,27 @@ interface HowApprovalWorksProps {
 }
 
 /** "Why is my Approval falling?" */
-export function HowApprovalWorks({ answer, faction }: HowApprovalWorksProps) {
+export function HowApprovalWorks({ tabs, factions, ...props }: HowApprovalWorksProps) {
+  const { adjust } = useAddress();
+  return (
+    <>
+      <TitleLine isLarge title="How Approval works" tabs={{ label: tabsLabel, tabs }}>
+        <Choice
+          label="Faction"
+          all="For every faction"
+          options={factions.map(({ key, name }) => ({ value: key, name: `For the ${name}` }))}
+          value={props.faction?.key ?? ""}
+          onChange={(key) => adjust({ faction: key || null })}
+        />
+      </TitleLine>
+      <Answer of="rules of Approval">
+        <Rules {...props} />
+      </Answer>
+    </>
+  );
+}
+
+function Rules({ answer, faction }: RulesProps) {
   const approval = useAnswer<Approval>("/approval");
   return approval && answer && <Chapters approval={approval} {...answer} faction={faction} />;
 }
