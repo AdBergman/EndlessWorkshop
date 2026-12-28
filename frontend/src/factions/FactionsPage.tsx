@@ -27,14 +27,18 @@ export default function FactionsPage() {
   );
 }
 
+const pathOf = (key: string) => `/factions/${encodeURIComponent(key)}`;
+
 function OneFaction({ factionKey }: { factionKey: string }) {
-  const path = `/factions/${encodeURIComponent(factionKey)}`;
+  const path = pathOf(factionKey);
   // Asked for at the same time as the list, not after it.
   void load(path);
   const answer = use(load<FactionsAnswer>("/factions"));
   const { major, minor } = answer;
   const isIt = ({ ref }: { ref: { key: string } }) => ref.key === factionKey;
   const majorLine = major.find(isIt);
+  // The page of a version compares it with the original.
+  if (majorLine?.variantOf) void load(pathOf(majorLine.variantOf.key));
   if (majorLine) return <MajorEntry line={majorLine} path={path} factions={major} />;
   const minorLine = minor.find(isIt);
   if (minorLine) return <MinorEntry line={minorLine} path={path} answer={answer} />;

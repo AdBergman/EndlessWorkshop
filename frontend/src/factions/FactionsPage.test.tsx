@@ -312,6 +312,62 @@ describe("what a faction is", () => {
   });
 });
 
+describe("a version of another faction", () => {
+  /** What the server says about the Owl Court, a version of the Reed Folk. */
+  const owlCourt = (): MajorFactionAnswer => {
+    const { versions, traits, actions, units } = reedFolk;
+    const [{ onlyHere, onlyThere }] = versions;
+    const stare = { ref: onlyThere[0], effects: [{ text: [{ text: "+1 Stare" }] }], gives: [], statuses: [] };
+    return {
+      ...reedFolk,
+      ref: { kind: "majorFaction", key: "Faction_Owl", name: "Owl Court" },
+      versions: [{ faction: reedFolk.ref, isTheOriginal: true, onlyHere: onlyThere, onlyThere: onlyHere }],
+      traits: [...traits.filter(({ ref }) => !onlyHere.some(({ key }) => key === ref.key)), stare],
+      actions: actions.slice(0, 1).map((action) => ({ ...action, ref: { ...action.ref, key: "Owl_Hush" } })),
+      gauges: [{ name: "Silence", unit: "Nights", steps: [2, 1000].map((at, number) => ({ number, at: `${at}`, exceptions: [], opens: [], effects: [] })) }],
+      cannotHave: { count: 0, technologies: [], buildings: [], openedByPeoples: [] },
+      units: units.map((unit) => ({ ...unit, health: 40 })),
+    };
+  };
+  const rowOf = (name: string) => [...page().getByRole("rowheader", { name }).closest("tr")!.querySelectorAll("td")].map(wordsOf);
+
+  it("stands beside the original in place of its traits", async () => {
+    answers.mockImplementation((key) => Response.json(key === "Faction_Owl" ? owlCourt() : reedFolk));
+    await openAt("/factions/Faction_Owl#traits");
+    expect(document.activeElement).toHaveTextContent("Different from the Reed Folk");
+    expect(contents().getByRole("link", { name: "Different from the Reed Folk" })).toBeInTheDocument();
+    expect(rowOf("Its powers open with")).toEqual(["Silence2 and 1,000 Nights", "None"]);
+    const [only, original] = rowOf("Traits that only one has");
+    expect(only).toBe("Stare +1 Stare");
+    expect(original).toMatch(/^Dark Nights .*Whispers They hear everything.*Cold Feet .*Late Supper /);
+    expect(rowOf("Traits of both")[0]).toMatch(/^Born with Rope technology known from turn 1Moss Beds /);
+    expect(rowOf("Actions that only one has")).toEqual(["None", "Wave"]);
+    expect(page().getByRole("link", { name: "Wave" })).toHaveAttribute("href", "/factions/Faction_Reed#actions");
+    expect(rowOf("Cannot have")).toEqual(["Nothing that most others have", "Lamp PostAlso what other peoples open, 1 in number"]);
+
+    await press(page().getByText("1 of 1 units differ"));
+    expect(rowOf("Heron")).toEqual(["40 Health", "44 Health"]);
+  });
+
+  it("has its traits when the original cannot be loaded", async () => {
+    answers.mockImplementation((key) => (key === "Faction_Owl" ? Response.json(owlCourt()) : new Response("", { status: 500 })));
+    await openAt("/factions/Faction_Owl");
+    expect(screen.getByRole("alert")).toHaveTextContent("The Reed Folk could not be loaded, so only the traits of the Owl Court stand here.");
+    expect(beside("Stare")).toBe("+1 Stare");
+
+    answers.mockImplementation((key) => Response.json(key === "Faction_Owl" ? owlCourt() : reedFolk));
+    await press(button("Try again"));
+    expect(rowOf("Actions that only one has")).toEqual(["None", "Wave"]);
+  });
+
+  it("is named on the page of the original", async () => {
+    const router = await openAt("/factions/Faction_Reed");
+    expect(part("Traits")).toContain("There is a version of this faction, the Owl Court: what is different there");
+    await press(page().getByRole("link", { name: "what is different there" }));
+    expect(router.state.location.pathname + router.state.location.hash).toBe("/factions/Faction_Owl#traits");
+  });
+});
+
 describe("what only one faction has", () => {
   const ref = (kind: Ref["kind"], name: string): Ref => ({ kind, key: name, name });
   const line = (...text: EffectLine["text"]): EffectLine => ({ text });

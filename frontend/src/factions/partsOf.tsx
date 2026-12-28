@@ -11,6 +11,7 @@ import { Research } from "./Research";
 import { StanceActions } from "./StanceActions";
 import { Stances } from "./Stances";
 import { StartsWith } from "./StartsWith";
+import { Compared, Versions } from "./Versions";
 import { AllEffects, Traits } from "./Traits";
 import { Units } from "./Units";
 import { isTechnologyFromTheStart } from "./words";
@@ -25,6 +26,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
   const chosen = `faction=${encodeURIComponent(faction.ref.key)}`;
   const traits = faction.traits.filter((trait) => !isTechnologyFromTheStart(trait));
   const systems = systemsOf(faction);
+  const original = faction.versions.find(({ isTheOriginal }) => isTheOriginal);
   const closed = { id: "cannot-have", title: "Cannot have", count: cannotHave.count };
   const parts: (Part | false)[] = [
     { id: "plays", title: "How it plays", content: <HowItPlays cards={howItPlays} /> },
@@ -35,7 +37,19 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       hasOwnHeading: true,
       isEmpty: cannotHave.count + cannotHave.openedByPeoples.length === 0,
     },
-    { id: "traits", title: "Traits", count: traits.length, content: <Traits traits={traits} /> },
+    original
+      ? { id: "traits", title: `Different from the ${original.faction.name}`, content: <Compared faction={faction} original={original} traits={traits} /> }
+      : {
+          id: "traits",
+          title: "Traits",
+          count: traits.length,
+          content: (
+            <>
+              <Versions of={faction} />
+              <Traits traits={traits} />
+            </>
+          ),
+        },
     systems.length > 0 && { id: "systems", title: "Its own systems", content: null, own: systems },
     populations.length > 0 && { id: "population", title: "Population", count: populations.length, content: <People faction={faction} others={others} /> },
     units.length > 0 && {
