@@ -175,6 +175,11 @@ Things that bite with SQLite, all tested:
 - Back up with `VACUUM INTO` or `.backup`. A plain copy can miss the newest rows.
 - A migration that rebuilds a table deletes its child rows through `ON DELETE CASCADE`.
 
+**Moving the visitors' builds.** `ewshop.build.CopyBuilds <from> <to>` copies them between the old site's Postgres (`neon`) and a
+`site.sqlite`, in both directions, or between two files. How to start it is written at the class. It adds only builds whose link the other
+side does not have, never changes or deletes one, then compares every build and fails on a single difference. It prints numbers only, because
+the log of a release is public. `CopyBuildsTest` tests the ways from and to Postgres only where `TEST_POSTGRES` is set, as on GitHub.
+
 ## While old and new live side by side
 
 The old database (H2 locally, Postgres on the live site) stays Spring's default until it is deleted. The SQLite beans are

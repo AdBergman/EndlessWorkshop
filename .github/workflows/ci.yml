@@ -20,6 +20,14 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    # The old site keeps the visitors' builds in Postgres, and CopyBuildsTest copies them from there and back.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: invented
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -40,6 +48,8 @@ jobs:
           cache: maven
 
       - name: Run backend tests
+        env:
+          TEST_POSTGRES: 'yes'
         run: ./mvnw -B -T 4 test
 
   frontend:
