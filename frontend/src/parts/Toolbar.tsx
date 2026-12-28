@@ -39,13 +39,15 @@ interface SearchBoxProps {
   label: string;
   /** What can be typed: "Names and what they do: Shield". A phone has no room for it. */
   example?: string;
+  /** What a phone says instead. */
+  short?: string;
   value: string;
   onChange: (text: string) => void;
   /** Where searching is all that is left to do. */
   autoFocus?: boolean;
 }
 
-export function SearchBox({ label, example, ...input }: SearchBoxProps) {
+export function SearchBox({ label, example, short = "Name or effect", ...input }: SearchBoxProps) {
   const onPhone = useMedia(phone);
   return (
     <label className={styles.search}>
@@ -53,7 +55,7 @@ export function SearchBox({ label, example, ...input }: SearchBoxProps) {
         <circle cx="10" cy="10" r="7" />
         <path d="m15 15 6 6" />
       </svg>
-      <TypedInput type="search" aria-label={label} placeholder={example && onPhone ? "Name or effect" : (example ?? label)} {...input} />
+      <TypedInput type="search" aria-label={label} placeholder={example && onPhone ? short : (example ?? label)} {...input} />
     </label>
   );
 }

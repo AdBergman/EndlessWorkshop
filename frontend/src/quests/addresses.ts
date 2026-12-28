@@ -7,6 +7,9 @@ import type { Reading } from "./reading";
 /** The map of a story, at the row of a quest if one is given. */
 export const storyAddress = ({ key }: Pick<Named, "key">, quest?: Ref) => `/quests?faction=${encodeURIComponent(key)}${quest ? `#${quest.key}` : ""}`;
 
+/** Where the server has the story of a faction. */
+export const storyPath = (key: string) => `/quests/stories/${encodeURIComponent(key)}`;
+
 /** All events, or first those that a faction can get. At the row of one if it is given. */
 export const eventsAddress = (faction?: Pick<Named, "key">, event?: Ref) =>
   `/quests?view=events${faction ? `&faction=${encodeURIComponent(faction.key)}` : ""}${event ? `#${event.key}` : ""}`;

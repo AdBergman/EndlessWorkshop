@@ -4,10 +4,10 @@ import { usePlaceOfAddress } from "@/app/place";
 import { Answer } from "@/game/Answer";
 import { GameText } from "@/game/GameText";
 import { useAnswer, useExtra } from "@/game/load";
-import type { QuestAnswer, QuestGroup, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
+import type { QuestAnswer, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
 import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
-import { bookAddress, isBook, type QuestState } from "./addresses";
+import { bookAddress, isBook, storyPath, type QuestState } from "./addresses";
 import { AnswerCard } from "./AnswerCard";
 import { Book } from "./Book";
 import { CanGet, isAmong } from "./canGet";
@@ -19,17 +19,9 @@ import { QuestSeo } from "./QuestSeo";
 import { StepLink } from "./StepLink";
 import { Roads } from "./StoryMap";
 import { StoryNav } from "./StoryNav";
-import { inSentence, ownersInWords, placeInWords, roadInWords, sameOfAll, stopInWords, waitInWords } from "./words";
+import { inSentence, kindInWords, ownersInWords, placeInWords, roadInWords, sameOfAll, stopInWords, waitInWords } from "./words";
 import foldBox from "./foldBox.module.css";
 import styles from "./QuestPage.module.css";
-
-const kinds: Partial<Record<QuestGroup, string>> = {
-  awakening: "Awakening Quest",
-  curiosity: "World Quest",
-  hero: "World Quest",
-  tutorial: "Tutorial",
-  village: "Pacification Quest",
-};
 
 /** Everything about one quest: its answers, or what is said in it and after it. */
 export function QuestPage({ questKey }: { questKey: string }) {
@@ -101,7 +93,7 @@ function Frame({ stop, quest, children }: FrameProps) {
       <article>
         {quest && !isDialogue && <QuestSeo quest={quest} />}
         {quest && !quest.reachable && <p className={styles.gone}>No player can reach this quest any more.</p>}
-        <PageHead kicker={place ? placeLine(place, isPhone) : kindLine(quest)} name={stop?.quest.name ?? "Quest"} answers={quest && "Objectives"} />
+        <PageHead kicker={place ? placeLine(place, isPhone) : kindInWords(quest)} name={stop?.quest.name ?? "Quest"} answers={quest && "Objectives"} />
         {isDialogue && first && first.quest.key !== stop?.quest.key && (
           <p className={styles.beginning}>
             <Link to={bookAddress(first.quest)} state={{ quest: first.quest, place: first.place } satisfies QuestState}>
@@ -116,14 +108,11 @@ function Frame({ stop, quest, children }: FrameProps) {
 }
 
 const useStory = (place: QuestPlace | undefined) =>
-  useExtra<QuestStoryAnswer>(place && `/quests/stories/${encodeURIComponent(place.faction.key)}`);
+  useExtra<QuestStoryAnswer>(place && storyPath(place.faction.key));
 
 /** On a phone the faction stands in the line above. */
 const placeLine = (place: QuestPlace, isPhone: boolean) =>
   [!isPhone && place.faction.name, `Chapter ${place.chapter}`, `Step ${place.step}`, roadInWords(place)].filter(Boolean).join(" · ");
-
-const kindLine = (quest: QuestAnswer | undefined) =>
-  [(quest?.group && kinds[quest.group]) ?? "Quest", quest?.minorFaction?.name].filter(Boolean).join(" · ");
 
 /** Where nobody says anything, what the chapter is about. */
 function WhatIsSaid({ quest: { question, text } }: { quest: QuestAnswer }) {

@@ -107,6 +107,15 @@ describe("the map of a story", () => {
     expect(row(/Stand at the door$/)).toMatch(/Depends on the task:If it is darkHeron joins you.*If it is late −5 to −10 Lamp Oil/);
   });
 
+  it("names no task where nothing tells them apart, and says that the game decides", async () => {
+    const [step] = reedFolk.steps[2].roads[0].steps;
+    const [first, second] = step.answers[0].tasks;
+    step.answers[0].tasks = [{ ...first, onlyIf: [], instead: undefined }, { ...first, onlyIf: [], instead: undefined, gives: second.gives }];
+    await openAt(map);
+
+    expect(row(/Stand at the door/)).toMatch(/The game decides which:Heron joins you.*−5 to −10 Lamp Oil/);
+  });
+
   it("does not take two tasks apart that bring the same", async () => {
     const [step] = reedFolk.steps[2].roads[0].steps;
     const [first, second] = step.answers[0].tasks;

@@ -1,4 +1,4 @@
-import { use } from "react";
+import { use, type ReactNode } from "react";
 import { titleId, usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import PageSeo from "@/components/Seo/PageSeo";
@@ -8,12 +8,10 @@ import type { EventChoice, EventRow, EventsAnswer } from "@/game/eventTypes";
 import { load, useExtra } from "@/game/load";
 import type { Outcome, QuestsAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
-import { countOf } from "@/parts/countOf";
-import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { eventsAddress } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
-import { canGet, fits, forWhom, groupsOfEvents, momentInWords } from "./events";
+import { canGet, chosenOf, filtersOf, forWhom, groupsOfEvents, momentInWords } from "./events";
 import { KeptFold } from "./KeptFold";
 import { OutcomeLine } from "./Outcomes";
 import { StepLink } from "./StepLink";
@@ -33,65 +31,39 @@ export const AllEvents = () => (
 
 function Lists() {
   const { events } = use(load<EventsAnswer>("/events"));
-  const factions = useExtra<QuestsAnswer>("/quests")?.stories.map(({ faction }) => faction) ?? [];
-  const { params, adjust } = useAddress();
+  const factions = useExtra<QuestsAnswer>("/quests")?.stories.map(({ faction }) => faction);
+  const { params } = useAddress();
   usePlaceOfAddress(true);
-  const key = params.get("faction");
-  const faction = factions.find((one) => one.key === key);
-  const filters = { stays: params.has("stays"), takes: params.has("takes") };
-  const toggle = (name: "stays" | "takes") => adjust({ [name]: filters[name] ? null : "1" });
-
-  const found = events.filter((event) => fits(event, filters));
-  const never = key ? found.filter((event) => !canGet(event, { key })) : [];
+  const filters = filtersOf(params);
+  const faction = factions?.find(({ key }) => key === filters.faction);
+  const { possible, never } = chosenOf(events, filters);
   return (
-    <>
-      <Toolbar>
-        <Choice
-          label="Faction"
-          all="All factions"
-          options={factions.map(({ key, name }) => ({ value: key, name }))}
-          value={faction?.key ?? ""}
-          onChange={(faction) => adjust({ faction })}
-        />
-        <span className={styles.filters}>
-          <button aria-pressed={filters.stays} onClick={() => toggle("stays")}>
-            Gives something that stays
-          </button>
-          <button aria-pressed={filters.takes} onClick={() => toggle("takes")}>
-            Takes something
-          </button>
-        </span>
-        <small className={styles.count} aria-live="polite">
-          {countOf(found.length - never.length, events.length, "events")}
-        </small>
-      </Toolbar>
-      <section aria-labelledby={titleId} className={styles.lists}>
-        <h2 id={titleId} tabIndex={-1} className={styles.title}>
-          Events
-        </h2>
-        {groupsOfEvents(found.filter((event) => !never.includes(event))).map(({ moment, events }) => (
-          <section key={moment ?? "others"}>
-            <h3>
-              {moment ? capital(momentInWords({ moment })) : "On other occasions"} <small>{events.length}</small>
-            </h3>
-            <List events={events} faction={faction} sayMoment={!moment} />
-          </section>
-        ))}
-        {never.length > 0 && (
-          <KeptFold
-            id="never"
-            className={foldBox.fold}
-            title={
-              <>
-                <strong>Never for {faction ? `the ${faction.name}` : "this faction"}</strong> <small>{never.length}</small>
-              </>
-            }
-          >
-            <List events={never} sayMoment />
-          </KeptFold>
-        )}
-      </section>
-    </>
+    <section aria-labelledby={titleId} className={styles.lists}>
+      <h2 id={titleId} tabIndex={-1} className={styles.title}>
+        Events
+      </h2>
+      {groupsOfEvents(possible).map(({ moment, events }) => (
+        <section key={moment ?? "others"}>
+          <h3>
+            {moment ? capital(momentInWords({ moment })) : "On other occasions"} <small>{events.length}</small>
+          </h3>
+          <List events={events} faction={faction} sayMoment={!moment} />
+        </section>
+      ))}
+      {never.length > 0 && (
+        <KeptFold
+          id="never"
+          className={foldBox.fold}
+          title={
+            <>
+              <strong>Never for {faction ? `the ${faction.name}` : "this faction"}</strong> <small>{never.length}</small>
+            </>
+          }
+        >
+          <List events={never} sayMoment />
+        </KeptFold>
+      )}
+    </section>
   );
 }
 
@@ -107,44 +79,64 @@ function List({ events, faction, sayMoment }: ListProps) {
   const isPhone = useMedia(phone);
   return (
     <ul className={styles.events}>
-      {events.map((event) => {
-        const { ref, onlyFor, answers } = event;
-        return (
-          <li key={ref.key}>
-            <p className={styles.name}>
-              <StepLink stop={{ quest: ref }} id={ref.key} className={styles.link}>
-                {ref.name}
-              </StepLink>
-              {sayMoment && <small>{momentInWords(event)}</small>}
-              <small>{forWhom({ onlyFor, notFor: [] }, faction)}</small>
-            </p>
-            {isPhone ? <InShort answers={answers} /> : <Choices event={event} faction={faction} />}
-          </li>
-        );
-      })}
+      {events.map((event) => (
+        <EventItem key={event.ref.key} event={event} faction={faction} moment={sayMoment} isShort={isPhone} id={event.ref.key} />
+      ))}
     </ul>
   );
 }
 
-const Choices = ({ event, faction }: { event: EventRow; faction?: Ref }) => (
-  <ul className={styles.answers}>
-    {event.answers.map((answer, index) => (
-      <li key={index}>
-        <p>
-          <span className={styles.word}>{answer.word}</span>{" "}
-          <small>{[forWhom(answer, faction), answer.onlyIf.length > 0 && "not always offered"].filter(Boolean).join(" · ")}</small>
-        </p>
-        <CanGet value={faction ? isAmong([faction]) : (one) => canGet(event, one) && canGet(answer, one)}>
-          {lossesFirst(answer.gives.shown).map((outcome, index) => (
-            <p key={index}>
-              <OutcomeLine outcome={outcome} />
-            </p>
-          ))}
-        </CanGet>
-      </li>
-    ))}
-  </ul>
+interface EventItemProps {
+  event: EventRow;
+  faction?: Ref;
+  /** With what lets it come. */
+  moment?: boolean;
+  /** Only the words on the buttons, and the warnings. */
+  isShort?: boolean;
+  /** The place of the event on the page. */
+  id?: string;
+  /** What stands between its name and its answers. */
+  children?: ReactNode;
+}
+
+export const EventItem = ({ event, faction, moment, isShort, id, children }: EventItemProps) => (
+  <li>
+    <div className={styles.name}>
+      <StepLink stop={{ quest: event.ref }} id={id} className={styles.link}>
+        {event.ref.name}
+      </StepLink>
+      {moment && <small>{momentInWords(event)}</small>}
+      <small>{forWhom({ onlyFor: event.onlyFor, notFor: [] }, faction)}</small>
+    </div>
+    <div>
+      {children}
+      {isShort ? <InShort answers={event.answers} /> : <Choices event={event} faction={faction} />}
+    </div>
+  </li>
 );
+
+function Choices({ event, faction }: Pick<EventItemProps, "event" | "faction">) {
+  const isPhone = useMedia(phone);
+  return (
+    <ul className={styles.answers}>
+      {event.answers.map((answer, index) => (
+        <li key={index}>
+          <p>
+            <span className={styles.word}>{answer.word}</span>{" "}
+            <small>{[forWhom(answer, faction), answer.onlyIf.length > 0 && "not always offered"].filter(Boolean).join(" · ")}</small>
+          </p>
+          <CanGet value={faction ? isAmong([faction]) : (one) => canGet(event, one) && canGet(answer, one)}>
+            {lossesFirst(answer.gives.shown).map((outcome, index) => (
+              <p key={index}>
+                <OutcomeLine outcome={outcome} isPlain={isPhone} />
+              </p>
+            ))}
+          </CanGet>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** What nobody wants to find out by a press. A smaller yield for some turns is not among it, but what stops an army now is. */
 const warned: Outcome["sort"][] = ["amount", "councilorLost", "enemyArmy", "health", "notableLost", "population", "tileSterile", "unitDies"];

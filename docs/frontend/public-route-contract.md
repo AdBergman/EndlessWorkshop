@@ -24,6 +24,7 @@ routes, and hard `404`s from drifting into each other.
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |
 | `/quests` | SPA shell | The stories of all factions, and the quests that belong to none in three groups. `#{questKey}` is a place on it. |
 | `/quests?faction={factionKey}` | SPA shell | The story of a faction as a map, and its canonical address. `#chapter-{number}` and `#{questKey}` are places on it. |
+| `/quests?q={words}` | SPA shell | The quests and events with these words, from two letters on. With `view=events` the events stand first. `faction={factionKey}` hides nothing: those that it can get come first. Its canonical address is `/quests`. |
 | `/quests/{key}` | SPA shell | One quest: its answers with tasks and rewards, and where each leads. The canonical address of a quest. |
 | `/quests/{key}?mode=lore` | SPA shell | What is said in the quest and in all that follow it. The address goes along with what the reader opens. Other modes are the quest itself. |
 | `/quests?view=events` | SPA shell | All events, by what lets them come. `faction={factionKey}` puts away those that it never gets, `stays` and `takes` keep those that give something that stays or take something, and `#{eventKey}` is a place on it. |

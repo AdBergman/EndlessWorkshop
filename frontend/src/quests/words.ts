@@ -1,4 +1,4 @@
-import type { Outcome, QuestAmount, QuestPlace, QuestRow, QuestStop, QuestStoryAnswer, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
+import type { Outcome, QuestAmount, QuestAnswer, QuestGroup, QuestPlace, QuestRow, QuestStop, QuestStoryAnswer, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
 import type { Piece, Ref, Text } from "@/game/types";
 import { allOf } from "@/game/words";
 
@@ -68,6 +68,18 @@ export function conditionOf({ onlyIf }: Outcome): string | undefined {
   if (onlyIf.factions.length > 0) return `${onlyIf.not ? "Not for" : "Only for"} the ${allOf(onlyIf.factions.map(({ name }) => name))}`;
   return onlyIf.text && `If ${onlyIf.text}`;
 }
+
+const kinds: Partial<Record<QuestGroup, string>> = {
+  awakening: "Awakening Quest",
+  curiosity: "World Quest",
+  hero: "World Quest",
+  tutorial: "Tutorial",
+  village: "Pacification Quest",
+};
+
+/** What a quest outside a story is: "Pacification Quest · Marsh Choir". */
+export const kindInWords = (quest: Pick<QuestAnswer, "group" | "minorFaction"> | undefined) =>
+  [(quest?.group && kinds[quest.group]) ?? "Quest", quest?.minorFaction?.name].filter(Boolean).join(" · ");
 
 /** Who gets it: "Only for the Tahuks". Undefined: everybody. */
 export function forWhomInWords({ onlyFor, notFor }: Pick<TalkPage, "onlyFor" | "notFor">): string | undefined {

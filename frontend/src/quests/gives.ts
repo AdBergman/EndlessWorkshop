@@ -12,7 +12,7 @@ export const givesOf = ({ gives, tasks }: QuestAnswerOption): Given[] =>
   gives ? [gives] : tasks.map((task) => ({ ...(task.gives ?? { shown: [], notShown: [] }), tasks: [task] }));
 
 /** The same without those that bring the same. Whether the game shows it is no difference in what one gets. */
-function variantsOf(answer: QuestAnswerOption): Given[] {
+export function variantsOf(answer: QuestAnswerOption): Given[] {
   const sameFor = ({ shown, notShown }: Outcomes) => [...shown, ...notShown].map(inOneWord).sort().join();
   return Object.values(Object.groupBy(givesOf(answer), sameFor)).map((alike = []) => ({ ...alike[0], tasks: unlike(alike.flatMap(({ tasks }) => tasks ?? [])) }));
 }

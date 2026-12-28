@@ -20,21 +20,6 @@
   clip-path: inset(50%);
 }
 
-.filters {
-  display: flex;
-  gap: 9px;
-}
-
-.filters [aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #292822;
-  color: var(--gold);
-}
-
-.count {
-  margin-left: auto;
-}
-
 .events {
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -126,6 +111,14 @@
 
   .name {
     padding: 0;
+  }
+
+  .answers,
+  .answers:not(:has(:nth-child(3))) {
+    grid-auto-flow: row;
+    grid-template-columns: none;
+    gap: 8px;
+    margin-top: 5px;
   }
 
   .words {

@@ -45,16 +45,28 @@ export const canGet = ({ onlyFor, notFor }: Pick<EventRow, "onlyFor" | "notFor">
 export const forWhom = (one: Pick<EventRow, "onlyFor" | "notFor">, faction?: Pick<Ref, "key">) =>
   !faction || !canGet(one, faction) ? forWhomInWords(one) : undefined;
 
-/** What a reader can look for among the answers. */
 export interface EventFilters {
+  /** The key of who plays. */
+  faction?: string;
   /** Something that it gives stays. */
   stays: boolean;
   /** Something in it is a loss. */
   takes: boolean;
 }
 
-export const fits = ({ answers }: EventRow, { stays, takes }: EventFilters) =>
-  (!stays || answers.some(({ lasting }) => lasting)) && (!takes || answers.some(({ costs }) => costs));
+/** What stands in the address. */
+export const filtersOf = (params: URLSearchParams): EventFilters => ({
+  faction: params.get("faction") ?? undefined,
+  stays: params.has("stays"),
+  takes: params.has("takes"),
+});
+
+/** Those that fit, and apart from them those that the faction never gets. */
+export function chosenOf(events: EventRow[], { faction: key, stays, takes }: EventFilters): { possible: EventRow[]; never: EventRow[] } {
+  const fitting = events.filter(({ answers }) => (!stays || answers.some(({ lasting }) => lasting)) && (!takes || answers.some(({ costs }) => costs)));
+  const isPossible = (event: EventRow) => !key || canGet(event, { key });
+  return { possible: fitting.filter(isPossible), never: fitting.filter((event) => !isPossible(event)) };
+}
 
 /** "Can come at the start of a turn, from turn 30, if you have a councilor". */
 export const comesInWords = (event: Pick<EventAnswer, "moment" | "comes">) =>

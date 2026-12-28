@@ -39,22 +39,27 @@ export function Objective({ task, isAnswer }: { task?: QuestTask; isAnswer: bool
 
 /** Each task brings something else, and nobody can choose the task. So each stands before what it brings. */
 function DependingOnTask({ gives, nothing, isAnswer }: Pick<RowProps, "gives" | "nothing"> & { isAnswer: boolean }) {
-  const words = gives.flatMap(({ tasks = [] }) => tasks.map(taskInWords));
+  const all = gives.flatMap(({ tasks = [] }) => tasks);
+  const words = all.map(taskInWords);
+  // Nothing in the file tells them apart.
+  const areAlike = new Set(words).size === 1 && !all.some(caseInWords);
   const hasTwin = (task: QuestTask) => words.filter((other) => other === taskInWords(task)).length > 1;
   return (
     <>
-      <p className="muted">Depends on the task:</p>
+      <p className="muted">{areAlike ? "The game decides which:" : "Depends on the task:"}</p>
       <ol className={styles.different}>
         {gives.map((ofTask, index) => (
           <li key={index}>
-            <p className={styles.task}>
-              {ofTask.tasks?.map((task, index) => (
-                <Fragment key={index}>
-                  {index > 0 && " or "}
-                  {(hasTwin(task) && caseInWords(task)) || <Objective task={task} isAnswer={isAnswer} />}
-                </Fragment>
-              ))}
-            </p>
+            {!areAlike && (
+              <p className={styles.task}>
+                {ofTask.tasks?.map((task, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && " or "}
+                    {(hasTwin(task) && caseInWords(task)) || <Objective task={task} isAnswer={isAnswer} />}
+                  </Fragment>
+                ))}
+              </p>
+            )}
             <Given gives={ofTask} nothing={nothing} />
           </li>
         ))}
