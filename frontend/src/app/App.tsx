@@ -28,7 +28,9 @@ const QuestsPage = lazy(pages.quests);
 const ReportPage = lazy(pages.summary);
 const OldSummaryPage = lazy(pages.oldSummary);
 const ModsPage = lazy(pages.mods);
+const OldModsPage = lazy(pages.oldMods);
 const InfoPage = lazy(pages.info);
+const OldInfoPage = lazy(pages.oldInfo);
 const AdminImportPage = lazy(pages.adminImport);
 
 export default function App() {
@@ -61,9 +63,9 @@ export function AppRoutes() {
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={<Codex />} />
           <Route path="quests/:key?/*" element={page(<QuestsPage />, "quests", { writesItsHead: true })} />
-          <Route path="summary" element={<GameReport />} />
-          <Route path="mods" element={page(<ModsPage />, "mods")} />
-          <Route path="info" element={page(<InfoPage />, "info")} />
+          <Route path="summary" element={<OrOld now={<ReportPage />} old={<OldSummaryPage />} seoKey="summary" />} />
+          <Route path="mods" element={<OrOld now={<ModsPage />} old={<OldModsPage />} seoKey="mods" />} />
+          <Route path="info" element={<OrOld now={<InfoPage />} old={<OldInfoPage />} seoKey="info" />} />
           <Route path="admin/import" element={page(<AdminImportPage />)} />
           <Route path="*" element={<NoSuchPage />} />
         </Route>
@@ -77,10 +79,10 @@ function Start() {
   return <Navigate to={openingOf(firstSection, game)} replace />;
 }
 
-/** Until the owner has seen both, the old page is still there. No link leads to it. */
-function GameReport() {
+/** Until the owner has seen both, the old page is still there at "?old=1". No link leads to it. */
+function OrOld({ now, old, seoKey }: { now: ReactNode; old: ReactNode; seoKey: AppRouteSeoKey }) {
   const isOld = new URLSearchParams(useLocation().search).get("old") === "1";
-  return isOld ? page(<OldSummaryPage />, "summary", { part: "old" }) : page(<ReportPage />, "summary");
+  return isOld ? page(old, seoKey, { part: "old" }) : page(now, seoKey);
 }
 
 /** What the old Codex had, and the list that has it now. */
