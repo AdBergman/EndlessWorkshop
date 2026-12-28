@@ -14,7 +14,7 @@ import { planOf, readPlans } from "@/game/plan/keptPlans";
 import { usePlans } from "@/game/plan/usePlans";
 import type { SearchResult } from "@/game/sentences";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
-import type { Approval, InfoAnswer } from "@/game/types";
+import type { InfoAnswer } from "@/game/types";
 import { WithoutRow } from "@/game/WithoutRow";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
@@ -39,6 +39,7 @@ import { ResourceFilters } from "./ResourceFilters";
 import { ResourceInspector } from "./ResourceInspector";
 import { findResources } from "./resourceList";
 import { ResourcesTable } from "./ResourcesTable";
+import { useApproval } from "./useApproval";
 import { boosterInWords, tradingInWords } from "./words";
 import own from "./CitiesPage.module.css";
 
@@ -105,7 +106,7 @@ function Cities() {
   const technologies = useExtra<TechnologiesAnswer>(faction && isPlanning ? "/technologies" : undefined);
   const plans = usePlans(technologies ?? noTechnologies, faction);
   const plan = technologies && plans.open;
-  const approval = useExtra<Approval>(!view || view === "districts" ? "/approval" : undefined);
+  const approval = useApproval(!view || view === "districts");
 
   // A link names only the thing, so the list is found by it. An Extractor stands with what it digs up.
   const dug = resources.find(({ extractor }) => extractor && extractor.ref.key === openKey);
