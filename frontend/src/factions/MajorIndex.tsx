@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { addressOf } from "@/app/addresses";
+import { pages } from "@/app/pages";
 import { useAddress } from "@/app/useAddress";
 import { emblemOf } from "@/game/emblems";
 import type { FactionsAnswer, MajorFactionLine } from "@/game/factionTypes";
@@ -25,6 +26,8 @@ const nothingYet: MajorFactionLine[] = [];
 /** The factions that a player can choose. A press on one leads to its page. */
 export function MajorIndex({ tabs }: ViewProps) {
   const { params, adjust } = useAddress();
+  // Whoever sees this list goes to one of them next.
+  useEffect(() => void pages.faction(), []);
   const factions = useExtraOrFailure<FactionsAnswer>(path).answer?.major ?? nothingYet;
   const [{ faction }] = useMyGame();
   const sorting = sortingFrom(params.get("sort"));

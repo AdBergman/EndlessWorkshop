@@ -91,7 +91,7 @@ describe("the list of all factions", () => {
 
     await press(page().getByText("Turns light off."));
     expect(router.state.location.pathname).toBe("/factions/Faction_Reed");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Reed Folk");
+    expect(await screen.findByRole("heading", { level: 1, name: "Reed Folk" })).toBeInTheDocument();
   });
 
   it("has the faction of My game first", async () => {

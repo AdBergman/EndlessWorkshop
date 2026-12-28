@@ -72,6 +72,19 @@ vi.mock("@/factions/FactionsPage", async () => {
     };
 });
 
+vi.mock("@/factions/FactionPage", async () => {
+    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+
+    function MockFactionRoute() {
+        const location = useLocation();
+        return <main data-testid="route-faction">{`${location.pathname}${location.search}`}</main>;
+    }
+
+    return {
+        default: MockFactionRoute,
+    };
+});
+
 vi.mock("@/units/UnitsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -200,7 +213,7 @@ describe("the addresses of the site", () => {
     it.each([
         ["/", "route-units", "/units"],
         ["/factions", "route-factions"],
-        ["/factions/Faction_Reed", "route-factions"],
+        ["/factions/Faction_Reed", "route-faction"],
         ["/tech", "route-technologies"],
         ["/tech?open=Tech_Rope", "route-technologies"],
         ["/units?faction=kin&unitKey=Unit_Kin_Root", "route-units"],
@@ -214,9 +227,9 @@ describe("the addresses of the site", () => {
         ["/codex?category=heroes&entry=Hero_Ember", "route-heroes", "/heroes?open=Hero_Ember"],
         ["/codex?category=equipment", "route-heroes", "/heroes?view=equipment"],
         ["/codex?category=factions", "route-factions", "/factions"],
-        ["/codex?category=factions&entry=Faction_Reed", "route-factions", "/factions/Faction_Reed"],
+        ["/codex?category=factions&entry=Faction_Reed", "route-faction", "/factions/Faction_Reed"],
         ["/codex?category=minorFactions", "route-factions", "/factions?view=minor"],
-        ["/codex?category=minorfactions&entry=Minor_Bog", "route-factions", "/factions/Minor_Bog"],
+        ["/codex?category=minorfactions&entry=Minor_Bog", "route-faction", "/factions/Minor_Bog"],
         ["/codex?category=diplomatictreaties", "route-factions", "/factions?view=treaties"],
         ["/codex?category=diplomatictreaties&entry=Treaty_Bell", "route-factions", "/factions?view=treaties&open=Treaty_Bell"],
         ["/codex?category=traits", "route-contents", "/codex?kind=trait"],
