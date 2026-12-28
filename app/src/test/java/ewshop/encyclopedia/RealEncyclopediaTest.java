@@ -7,11 +7,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.atelier.GameFile;
 import ewshop.core.GameData;
+import ewshop.core.Kind;
 import ewshop.core.OldAddress;
 import ewshop.core.OldAddress.Lost;
 import ewshop.core.OldQuests;
+import ewshop.core.PageHead;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
+import ewshop.core.codex.Codex;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import java.nio.file.Files;
@@ -27,7 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.condition.EnabledIf;
 
-/** Every address of the old encyclopedia against Atelier's real file, on a developer's machine only: the file is private. It prints counts. */
+/** Every address of the old encyclopedia, and the pages behind them, against Atelier's real file, on a developer's machine only: the file is private. It prints counts. */
 @EnabledIf("theRealFileIsHere")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RealEncyclopediaTest {
@@ -37,6 +40,9 @@ class RealEncyclopediaTest {
 
     private GameData game;
     private Addresses addresses;
+    private Codex codex;
+    private ListPages lists;
+    private Encyclopedia encyclopedia;
     private Map<String, OldAddress> old;
 
     static boolean theRealFileIsHere() {
@@ -47,6 +53,9 @@ class RealEncyclopediaTest {
     void read() {
         game = GameFile.read(FILE);
         addresses = new Addresses(game);
+        codex = Codex.of(game);
+        lists = new ListPages(game, addresses);
+        encyclopedia = EncyclopediaTest.of(game, codex, addresses, lists);
         old = new TreeMap<>(OldAddress.all());
     }
 
@@ -104,6 +113,30 @@ class RealEncyclopediaTest {
             assertThat(withTheirOwn).as("the first level, or the quest that the old site showed").contains(shown);
             assertThat(addresses.of(thing)).isEqualTo(addresses.of(shown));
         });
+    }
+
+    /** For 1.0.258: what the page of the old site said, but for its "Spawn type" and "Vision Range", which the game file does not have. */
+    @Test
+    void theArcherHasItsNumbersItsUpkeepItsAbilitiesAndWhatItBecomes() {
+        String page = pageOf(new Ref(Kind.UNIT, "Unit_KinOfSheredyn_Archer", "Archer")).content().replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ");
+
+        assertThat(page).containsSubsequence("Unit · Kin of Sheredyn Archer", "Health 140 Damage 45–55 Defense 0 Critical None Range 3 Movement 3 Upkeep 10 Dust",
+                "Class Ranged", "Evolves into Bloodletter and Heavy Archer", "Ranged III", "Coordinated Attack I");
+    }
+
+    @Test
+    void noTwoPagesInTheSitemapLookTheSameInASearch() {
+        List<PageHead> found = Stream.of(Listing.values()).filter(Listing::isHere).flatMap(listing -> lists.thingsIn(listing).stream()).map(Thing::ref)
+                .filter(thing -> codex.find(thing.key()).filter(encyclopedia::hasItsOwnAddress).isPresent()).map(this::pageOf).toList();
+        long thin = found.stream().filter(page -> !page.listed()).count();
+        System.out.printf("pages with an address of their own: %d, too thin for a search %d%n", found.size(), thin);
+
+        assertThat(found).filteredOn(PageHead::listed).extracting(page -> page.title() + " | " + page.description().orElseThrow()).doesNotHaveDuplicates();
+        assertThat(thin).isLessThan(160);
+    }
+
+    private PageHead pageOf(Ref thing) {
+        return encyclopedia.pageOf(thing);
     }
 
     private Fate fateOf(String address) {

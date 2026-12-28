@@ -115,6 +115,30 @@ main section > p + ul {
   margin-top: 12px;
 }
 
+/* The numbers of a thing in small boxes, as many in a row as fit. */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+  line-height: 1.35;
+}
+
+.numbers > div {
+  padding: 7px 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.numbers dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.numbers dd {
+  font-size: 17px;
+}
+
 .under {
   padding-left: 14px;
 }
@@ -317,6 +341,18 @@ footer.site a {
   .says {
     margin-top: 16px;
     font-size: 17px;
+  }
+
+  .numbers {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .numbers > div {
+    padding: 5px 8px 6px;
+  }
+
+  .numbers dd {
+    font-size: 16px;
   }
 
   .way-in {

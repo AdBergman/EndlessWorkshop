@@ -38,15 +38,19 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
     private final Addresses addresses;
     private final Codex codex;
     private final GameData game;
+    private final AllFacts facts;
+    private final Namesakes namesakes;
     private final EntryPage entries;
     private final ListPages lists;
     private final MissingPages missing;
 
-    Encyclopedia(GameData game, Codex codex, Addresses addresses, ListPages lists, MissingPages missing) {
+    Encyclopedia(GameData game, Codex codex, Addresses addresses, AllFacts facts, ListPages lists, MissingPages missing) {
         this.addresses = addresses;
         this.codex = codex;
         this.game = game;
-        this.entries = new EntryPage(addresses, lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
+        this.facts = facts;
+        this.namesakes = new Namesakes(codex::find, addresses, facts);
+        this.entries = new EntryPage(addresses, facts, lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
         this.lists = lists;
         this.missing = missing;
     }
@@ -100,13 +104,19 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
     PageHead pageOf(Ref thing) {
         Entry entry = codex.find(thing.key()).orElseThrow();
         Html content = Html.all(entries.of(entry), Html.styled("p", "version", Html.text(SearchResult.version(game))));
-        SearchResult result = SearchResult.of(entry);
-        return new PageHead(result.title(), Optional.of(result.description()), Optional.of(addresses.of(thing)), isWorthFinding(entry), content.code());
+        SearchResult result = namesakes.resultOf(entry);
+        return new PageHead(result.title(), Optional.of(result.description()), Optional.of(addresses.of(namesakes.mainOf(entry))), isWorthFinding(entry),
+                content.code());
     }
 
     /** Neither what no player can meet or get, nor a page with hardly more than a name. */
     boolean isWorthFinding(Entry entry) {
-        return game.things().find(entry.ref().key()).filter(Thing::listed).isPresent() && !ThinPages.isThin(entry);
+        return game.things().find(entry.ref().key()).filter(Thing::listed).isPresent() && !ThinPages.isThin(entry, facts.of(entry));
+    }
+
+    /** Of two that say the same only one belongs into the sitemap. */
+    boolean hasItsOwnAddress(Entry entry) {
+        return namesakes.mainOf(entry).equals(entry.ref());
     }
 
     /** What to search for. Behind the name an address can have a key. */

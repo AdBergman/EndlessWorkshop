@@ -9,6 +9,7 @@ import ewshop.core.OldThings;
 import ewshop.core.PageHead;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
+import ewshop.core.quest.Quest;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,7 +38,8 @@ class ListPages {
 
     PageHead front() {
         List<Html> lists = Stream.of(Listing.values()).sorted((one, other) -> one.title.compareTo(other.title))
-                .map(listing -> Html.tag("li", Html.link(listing.address(), listing.title), countOf(listing))).toList();
+                .map(listing -> Html.tag("li", Html.link(listing.address(), listing.title), Html.text(" "),
+                        Html.tag("small", Html.text(String.valueOf(countOf(listing)))))).toList();
         Html content = Html.all(Html.tag("header", Html.styled("p", "kicker", Html.text(SearchResult.GAME)), Html.tag("h1", Html.text("Encyclopedia"))),
                 Html.styled("div", "says", Html.tag("p", Html.text("Everything in the game by its name. Each has a page that says what it does."))),
                 wayIn(Section.CODEX.address, Section.CODEX), Html.styled("ul", "names", Html.all(lists)));
@@ -46,9 +48,14 @@ class ListPages {
                 Optional.of(Addresses.ENCYCLOPEDIA), true, content.code());
     }
 
-    /** The site counts its own lists. */
-    private Html countOf(Listing listing) {
-        return listing.isHere() ? Html.all(Html.text(" "), Html.tag("small", Html.text("%d".formatted(thingsIn(listing).size())))) : Html.NOTHING;
+    /** Where the link leads to a list of the site, that one counts. */
+    private long countOf(Listing listing) {
+        return switch (listing) {
+            case FACTIONS_OF_PLAYERS -> game.majorFactions().size();
+            case MINOR_FACTIONS -> game.minorFactions().size();
+            case QUESTS_OF_THE_GAME -> game.quests().quests().stream().filter(Quest::reachable).count();
+            default -> thingsIn(listing).size();
+        };
     }
 
     PageHead of(Listing listing) {

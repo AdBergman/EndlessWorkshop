@@ -40,7 +40,7 @@ class EncyclopediaTest {
 
     static Encyclopedia of(GameData game, Codex codex, Addresses addresses, ListPages lists) {
         var search = new Search(game.things(), game.units().units(), game.quests(), game.codex());
-        return new Encyclopedia(game, codex, addresses, lists, new MissingPages(game, addresses, search));
+        return new Encyclopedia(game, codex, addresses, new AllFacts(game, addresses), lists, new MissingPages(game, addresses, search));
     }
 
     private static OldAddress lost(String name, Why why, @Nullable String goal) {
@@ -110,12 +110,13 @@ class EncyclopediaTest {
     }
 
     @Test
-    void theFrontHasAllListsAndTheirNumberUnlessTheSiteHasTheList() {
+    void theFrontHasAllListsAndTheirNumbersAlsoOfThoseOnTheSite() {
         PageHead front = pageOf(get("/encyclopedia"));
 
         assertThat(front.address()).contains("/encyclopedia");
         assertThat(front.content()).containsPattern("<a href=\"/encyclopedia/words\">Words</a> <small>\\d+</small>")
-                .contains("<li><a href=\"/quests\">Quests</a></li>", "<li><a href=\"/factions?view=minor\">Minor factions</a></li>");
+                .containsPattern("<li><a href=\"/quests\">Quests</a> <small>\\d+</small></li>")
+                .contains("<li><a href=\"/factions?view=minor\">Minor factions</a> <small>2</small></li>");
     }
 
     @ParameterizedTest

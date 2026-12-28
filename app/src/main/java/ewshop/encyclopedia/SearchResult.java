@@ -1,6 +1,5 @@
 package ewshop.encyclopedia;
 
-import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
@@ -19,10 +18,10 @@ record SearchResult(String title, String description) {
     private static final int MOST_LETTERS_OF_A_TITLE = 60;
     private static final int MOST_LETTERS_OF_A_DESCRIPTION = 155;
     /** Several factions have one of the same name. */
-    private static final Set<Kind> SHARE_NAMES = Set.of(Kind.IMPROVEMENT, Kind.TECHNOLOGY, Kind.TRAIT);
+    private static final Set<Kind> SHARE_NAMES = Set.of(Kind.FACTION_ACTION, Kind.IMPROVEMENT, Kind.TECHNOLOGY, Kind.TRAIT);
 
-    static SearchResult of(Entry entry) {
-        return new SearchResult(titleOf(entry), descriptionOf(entry));
+    static SearchResult of(Entry entry, Facts facts) {
+        return new SearchResult(titleOf(entry, facts), facts.description().isEmpty() ? descriptionOf(entry) : asManyAsFit(facts.description()));
     }
 
     /** "Endless Legend 2, version 1.0.258". */
@@ -34,14 +33,15 @@ record SearchResult(String title, String description) {
         return words + " | " + GAME;
     }
 
-    private static String titleOf(Entry entry) {
+    private static String titleOf(Entry entry, Facts facts) {
         String name = entry.ref().name();
         Kind kind = entry.ref().kind();
         if (kind == Kind.TERM) {
             return title(name + " explained");
         }
         String whose = entry.faction().filter(_ -> kind == Kind.UNIT || kind == Kind.HERO || hasANamesake(entry)).map(owner -> owner.name() + " ").orElse("");
-        String title = title(name + " · " + whose + (EntryPage.isASkillOfHeroes(entry) ? "Hero Skill" : KindNames.of(kind).one()));
+        String what = EntryPage.isASkillOfHeroes(entry) ? "Hero Skill" : facts.kind().orElse(KindNames.of(kind).one());
+        String title = title(name + " · " + whose + what);
         return kind == Kind.STATUS && title.length() > MOST_LETTERS_OF_A_TITLE ? title(name) : title;
     }
 
@@ -52,10 +52,10 @@ record SearchResult(String title, String description) {
 
     /** What it does, then who brings it or has it. The tale answers nothing, so it is not here. */
     private static String descriptionOf(Entry entry) {
-        String does = entry.effects().filter(_ -> entry.ref().kind() != Kind.TERM).map(SearchResult::sentences)
+        String does = entry.effects().filter(_ -> entry.ref().kind() != Kind.TERM).map(GameWords::sentences)
                 .or(() -> entry.text().map(GameWords::plain).map(text -> entry.ref().kind() == Kind.TERM ? firstSentence(text) : text)).orElse("");
         String kind = entry.status().map(status -> kindOf(status) + ": ").orElse("");
-        String says = does.isEmpty() ? nothingButItsKind(entry) : kind + withAStop(does);
+        String says = does.isEmpty() ? nothingButItsKind(entry) : kind + GameWords.withAStop(does);
         String withOthers = says + others(entry);
         return withOthers.length() <= MOST_LETTERS_OF_A_DESCRIPTION ? withOthers : cut(says);
     }
@@ -70,32 +70,43 @@ record SearchResult(String title, String description) {
     }
 
     private static String others(Entry entry) {
-        String bringing = someOf(entry, entry.broughtBy().stream().flatMap(List::stream).map(Cause::by));
-        String having = someOf(entry, entry.whoHas().stream().flatMap(List::stream));
-        return !bringing.isEmpty() ? " Brought by " + bringing + "." : having.isEmpty() ? "" : " Who has it: " + having + ".";
+        List<Ref> bringing = calledOtherwise(entry, entry.broughtBy().stream().flatMap(List::stream).map(Cause::by));
+        List<Ref> having = calledOtherwise(entry, entry.whoHas().stream().flatMap(List::stream));
+        return !bringing.isEmpty() ? " " + others(EntryWords.broughtBy(entry.ref().kind()), bringing)
+                : having.isEmpty() ? "" : " " + others("Who has it:", having);
     }
 
-    /** "one, two and 6 more", without a skill that is called like its ability. */
-    private static String someOf(Entry entry, Stream<Ref> things) {
-        List<String> names = things.map(Ref::name).distinct().filter(name -> !name.equals(entry.ref().name())).toList();
-        return names.size() <= 3 ? EntryWords.inOneSentence(names, "and")
-                : names.get(0) + ", " + names.get(1) + " and " + (names.size() - 2) + " more";
+    /** A skill has the name of its ability, and a trait often that of its technology. */
+    private static List<Ref> calledOtherwise(Entry entry, Stream<Ref> things) {
+        return things.filter(thing -> !thing.name().equals(entry.ref().name())).toList();
     }
 
-    private static String sentences(List<EffectLine> lines) {
-        var sentences = new StringBuilder();
-        for (EffectLine line : lines) {
-            sentences.append(sentences.isEmpty() ? "" : " ").append(withAStop(GameWords.plain(line)));
-        }
-        return sentences.toString();
+    /** "Brought by one, two and 6 more." */
+    static String others(String how, List<Ref> things) {
+        return how + " " + EntryWords.aFew(things.stream().map(Ref::name).distinct().toList()) + ".";
     }
 
-    private static String withAStop(String words) {
-        return words.isEmpty() || ".:!?…".indexOf(words.charAt(words.length() - 1)) >= 0 ? words : words + ".";
+    SearchResult beginningWith(String words) {
+        return new SearchResult(title, cut(words + " " + description));
     }
 
     static String firstSentence(String text) {
-        return text.split("(?<=[.!?…])\\s", 2)[0];
+        return sentencesOf(text).findFirst().orElse("");
+    }
+
+    static Stream<String> sentencesOf(String text) {
+        return Stream.of(text.split("(?<=[.!?…])\\s+"));
+    }
+
+    /** Whole sentences. Only the first is cut when it is too long. */
+    private static String asManyAsFit(List<String> sentences) {
+        String words = cut(sentences.getFirst());
+        for (String sentence : sentences.subList(1, sentences.size())) {
+            if (words.length() + 1 + sentence.length() <= MOST_LETTERS_OF_A_DESCRIPTION) {
+                words += " " + sentence;
+            }
+        }
+        return words;
     }
 
     /** At a word. */
