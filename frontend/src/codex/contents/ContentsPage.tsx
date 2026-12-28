@@ -32,6 +32,8 @@ export default function ContentsPage() {
 
   const elsewhere = isKind(kind) && listElsewhere(kind);
   if (elsewhere && !typed) return <Navigate to={elsewhere} replace />;
+  // Here was once a list of the traits for a faction of one's own.
+  if (params.has("own")) return <Navigate to="/factions?view=custom" replace />;
 
   // Without words the list of the Units is that of their own page. Whoever takes the words away wants other words first.
   const type = (q: string) => {
@@ -64,8 +66,6 @@ export default function ContentsPage() {
               opensFirst={question !== "" && entered === question}
               isAll={params.has("all")}
               onAll={() => adjust({ all: "1" })}
-              isForOwn={params.has("own")}
-              onForOwn={() => adjust({ own: params.has("own") ? null : "1" })}
             />
           </PlaceName>
         ) : (
