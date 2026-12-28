@@ -42,6 +42,8 @@ describe("a search", () => {
 
   it("finds all words in the names, also when different names have them", () => {
     expect(find("TRAP hills").found).toEqual(["Trapper Hills"]);
+    // Only where a word begins: "dust" is not in "Industry".
+    expect(find("rapper").found).toEqual([]);
     expect(find("hunter bow").foundIn).toEqual([]);
   });
 
