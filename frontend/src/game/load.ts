@@ -23,7 +23,11 @@ export function load<T>(path: string): Promise<T> {
     answer = ask(path);
     // A failed answer stays, or React would ask again without end. tryAgain() is the way out.
     answer.then(
-      (answer) => outcomes.set(path, { answer }),
+      (value) => {
+        outcomes.set(path, { answer: value });
+        // use() looks for these two. Without them it shows "Loading" even for what is already there.
+        Object.assign(answer!, { status: "fulfilled", value });
+      },
       (failure) => outcomes.set(path, { failure }),
     );
     answers.set(path, answer);
