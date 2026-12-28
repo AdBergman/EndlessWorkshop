@@ -33,6 +33,10 @@
   color: var(--text);
 }
 
+.end {
+  display: block;
+}
+
 /* All of the row leads to the quest. */
 .link::after {
   content: "";

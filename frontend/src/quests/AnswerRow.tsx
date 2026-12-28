@@ -13,10 +13,12 @@ interface AnswerRowProps {
   answer: QuestAnswerOption;
   /** The place of the step on the page. */
   id?: string;
+  /** Something comes after the step, at least for some. */
+  goesOn: boolean;
 }
 
 /** One answer of a step: the word on its button, what then has to be done, and what it brings. All of it leads to the quest. */
-export function AnswerRow({ step, answer: { word, tasks, gives }, id }: AnswerRowProps) {
+export function AnswerRow({ step, answer: { word, tasks, gives }, id, goesOn }: AnswerRowProps) {
   const others = tasks.length > 0 && otherTasksInWords(tasks);
   const link = (children: ReactNode) => (
     <StepLink stop={step} id={id} className={styles.link}>
@@ -29,6 +31,7 @@ export function AnswerRow({ step, answer: { word, tasks, gives }, id }: AnswerRo
       {word && <p className={styles.word}>{link(word)}</p>}
       <p className={styles.objective}>
         {word ? objective : link(objective)} {others && <small>{others}</small>}
+        {goesOn && tasks.length > 0 && tasks.every(({ last }) => last) && <small className={styles.end}>With this answer the story ends here.</small>}
       </p>
       <div className={styles.rewards}>{gives ? <Given gives={gives} /> : <DependingOnTask tasks={tasks} />}</div>
     </li>

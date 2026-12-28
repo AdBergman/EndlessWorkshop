@@ -108,6 +108,17 @@ describe("the map of a story", () => {
     expect(row(/Stand at the door$/)).toContain("Heron joins you");
   });
 
+  it("says where the story ends for some and goes on for others", async () => {
+    const [blow, hit] = reedFolk.steps[1].answers;
+    blow.tasks = [{ ...blow.tasks[0], last: true, leadsTo: undefined }];
+    hit.tasks = [hit.tasks[0], { ...hit.tasks[0], last: true, leadsTo: undefined }];
+    await openAt(map);
+
+    expect(row("Chapter 1, step 2, Blow it out")).toContain("With this answer the story ends here.");
+    expect(row("Chapter 1, step 2, Hit the drum")).toContain("or another task, the game decides (with one of them the story ends here)");
+    expect(row(/Stand at the door$/)).not.toContain("ends here");
+  });
+
   it("tells no sentence of the story", async () => {
     await openAt(map);
 

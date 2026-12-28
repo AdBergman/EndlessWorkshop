@@ -125,6 +125,16 @@
   list-style: none;
 }
 
+.own small a {
+  border-bottom: 1px solid #51626f;
+  color: inherit;
+}
+
+.own small a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 /* Where roads meet, and where they end. */
 .sign {
   position: relative;

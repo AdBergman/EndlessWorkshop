@@ -34,6 +34,7 @@ interface StepProps extends Omit<StoryMapProps, "steps" | "meets"> {
 function Step({ step, next, heads, meets }: StepProps) {
   const { quest, place, answers, roads, comes, canBeSkipped } = step;
   const head = heads.get(quest.key);
+  const goesOn = roads.length > 0 || !!next || meets;
   return (
     <li>
       {head && (
@@ -49,7 +50,7 @@ function Step({ step, next, heads, meets }: StepProps) {
         {canBeSkipped && <p>(this step comes only sometimes)</p>}
         <ul>
           {answers.map((answer, index) => (
-            <AnswerRow key={index} step={step} answer={answer} id={index === 0 ? quest.key : undefined} />
+            <AnswerRow key={index} step={step} answer={answer} id={index === 0 ? quest.key : undefined} goesOn={goesOn} />
           ))}
         </ul>
       </div>
@@ -65,7 +66,7 @@ function Step({ step, next, heads, meets }: StepProps) {
           {roads.length === 2 ? "Both" : `All ${roads.length}`} roads lead on to {inSentence(placeInWords(next.place))}.
         </p>
       )}
-      {roads.length === 0 && !next && !meets && <End step={step} />}
+      {!goesOn && <End step={step} />}
     </li>
   );
 }

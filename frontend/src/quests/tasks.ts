@@ -62,9 +62,11 @@ export function atOnceInWords({ onlyIf }: QuestTask, isAnswer: boolean): string 
 export function otherTasksInWords([first, ...others]: QuestTask[]): string {
   const highest = first.numbers.at(-1);
   const objective = textInWords(first.objective ?? []);
+  const isOther = others.some((task) => task.gives || task.last !== first.last || textInWords(task.objective ?? []) !== objective);
+  const canEnd = others.some(({ last }) => last !== first.last);
   return [
     highest && `or up to ${highest.number.toLocaleString("en")}`,
-    others.some((task) => task.gives || textInWords(task.objective ?? []) !== objective) && "or another task, the game decides",
+    isOther && `or another task, the game decides${canEnd ? " (with one of them the story ends here)" : ""}`,
   ]
     .filter(Boolean)
     .join(", ");
