@@ -5,12 +5,12 @@ import { HowToGetIt } from "@/game/HowToGetIt";
 import { unitClassIcon } from "@/game/icons";
 import { Lore } from "@/game/Lore";
 import { ThingLink } from "@/game/ThingLink";
-import type { Ref } from "@/game/types";
-import type { Ability, Unit, UnitClass } from "@/game/unitTypes";
+import type { Ability, Ref } from "@/game/types";
+import type { Unit, UnitClass } from "@/game/unitTypes";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { PathAndPrice } from "./PathAndPrice";
 import type { PathUnit } from "./paths";
-import { relatedTo } from "./unitList";
+import { abilitiesOf, relatedTo } from "./unitList";
 import { CombatValue, Critical, Upkeep } from "./values";
 import { damage, eraInWords, stepInWords } from "./words";
 import styles from "./UnitInspector.module.css";
@@ -34,7 +34,7 @@ interface UnitInspectorProps {
   onOpen: (unit: Ref) => void;
   /** Shows every unit that shares an ability or a way to get it. */
   onShowSharing: (ref: Ref) => void;
-  /** Only for a unit that has a place in the tree. */
+  /** Undefined while the tree is there already. */
   onShowTree?: () => void;
 }
 
@@ -48,7 +48,7 @@ export function UnitInspector(props: UnitInspectorProps) {
     />
   );
   const after = units.filter((other) => other.evolvesFrom?.key === unit.ref.key).map((other) => other.ref);
-  const abilities = unit.abilities.map((ref) => ({ ref, effects: [], ...props.abilities.get(ref.key) }));
+  const abilities = abilitiesOf(unit, props.abilities);
   const unitClass = classes.find((one) => one.ref.key === unit.unitClass.key);
 
   const getting = (

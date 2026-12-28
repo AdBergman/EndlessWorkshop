@@ -1,0 +1,161 @@
+.box {
+  max-height: 100%;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #101a25;
+  scrollbar-color: #405567 #111b26;
+}
+
+.box > small {
+  display: block;
+  padding: 10px 12px 0;
+  font-size: 13px;
+}
+
+.box h2 {
+  padding: 14px 12px 8px;
+  color: var(--name);
+  font: 600 16px/1.25 system-ui, sans-serif;
+}
+
+.box table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.box :is(th, td) {
+  height: 48px;
+  padding: 4px 9px;
+  border-bottom: 1px solid #23303e;
+  font-weight: 400;
+  text-align: left;
+}
+
+.box th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 38px;
+  background: var(--surface-head);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.box [aria-current] {
+  background: var(--surface-open);
+  box-shadow: inset 3px 0 var(--gold);
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form label {
+  display: flex;
+}
+
+.form img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: var(--gold-filter);
+}
+
+.form button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.form small {
+  display: block;
+  font-size: 12px;
+}
+
+.box .muted,
+.muted .form button {
+  color: var(--muted);
+}
+
+.form button:hover,
+.box [aria-current] .form button {
+  color: var(--gold);
+}
+
+@media (min-width: 851px) {
+  .box :is(th, td):not(:last-child) {
+    border-right: 1px solid #23303e;
+  }
+
+  .whole > span {
+    display: none;
+  }
+}
+
+/* On a phone each form is a line, moved to the right by its step. The page scrolls, not the table. */
+@media (max-width: 850px) {
+  .box {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .box :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  /* The lines show it by their place. A screen reader still hears it. */
+  .box thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .box td {
+    height: auto;
+    min-height: 48px;
+    padding: 6px 9px 6px calc(9px + 22px * var(--step));
+  }
+
+  .box .gap {
+    display: none;
+  }
+
+  .box .whole {
+    min-height: 0;
+    padding: 4px 9px 8px 74px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .form label {
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: -6px -8px -6px -12px;
+  }
+
+  .form button {
+    margin-block: -6px;
+    padding-block: 6px;
+    /* Not under a bar at the lower edge. */
+    scroll-margin-bottom: 75px;
+  }
+
+  .form input {
+    scroll-margin-bottom: 75px;
+  }
+}

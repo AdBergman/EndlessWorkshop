@@ -171,7 +171,7 @@ class SearchTest {
     @Test
     void aLineIsReadTogetherWithTheHeadingOverIt() {
         things.add(new Thing(new Ref(Kind.ABILITY, "Glow", "Glow"), true, Optional.empty(), Optional.empty(), List.of(
-                new EffectLine(text("When it burns:"), false), new EffectLine(text("Adds 3 Flames"), true), new EffectLine(text("+2 Copper"), false))));
+                line("When it burns:", false), line("Adds 3 Flames", true), line("+2 Copper", false))));
 
         assertThat(found("burns flames")).containsExactly("Glow: When it burns: Adds 3 Flames");
         assertThat(found("copper")).containsExactly("Glow: +2 Copper");
@@ -179,7 +179,7 @@ class SearchTest {
 
     @Test
     void aHeadingAloneIsNoLine() {
-        List<EffectLine> effects = List.of(new EffectLine(text("When it burns: "), false));
+        List<EffectLine> effects = List.of(line("When it burns: ", false));
         things.add(new Thing(new Ref(Kind.STATUS, "Glow", "Glow"), true, Optional.empty(), Optional.of(text("While it lasts:\nIt is warm.")), effects));
         things.add(new Thing(new Ref(Kind.STATUS, "Glimmer", "Glimmer"), true, Optional.empty(), Optional.empty(), effects));
 
@@ -234,11 +234,15 @@ class SearchTest {
     }
 
     private void add(Kind kind, String name, Optional<Ref> faction, String... lines) {
-        List<EffectLine> effects = List.of(lines).stream().map(line -> new EffectLine(text(line), false)).toList();
+        List<EffectLine> effects = List.of(lines).stream().map(line -> line(line, false)).toList();
         things.add(new Thing(new Ref(kind, "Key_" + things.size(), name), true, faction, Optional.empty(), effects));
     }
 
     private static List<Piece> text(String words) {
         return List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false));
+    }
+
+    private static EffectLine line(String words, boolean under) {
+        return new EffectLine(text(words), under, Optional.empty());
     }
 }

@@ -48,9 +48,10 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 
 **A page asks for what it shows.** Nothing is loaded for the whole site at the start.
 
-- **One complete list per tab** for units, heroes, technologies, cities and treaties, up to about 35 KB compressed. The
-  list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or a skill tree
-  that many rows share is sent once.
+- **One complete list per tab** for units, heroes, equipment, technologies, cities and treaties, up to about 35 KB
+  compressed. The list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or
+  a skill tree that many rows share is sent once. `/api/game/heroes` serves two tabs, Heroes and Skills;
+  `/api/game/equipment` is separate, because the two together are too large.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
@@ -60,6 +61,9 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 without a page of its own is a plain name.
 
 **Text arrives ready to print:** a list of pieces with text, icon, link and weight. No game markup reaches the browser.
+
+**Where the game's tooltip is wrong,** the line keeps the game's words in `text` and has the right amount in `really`. A line
+with a hole says the amount that stood there.
 
 **One field, one meaning:**
 
@@ -101,6 +105,8 @@ New pages are built beside the old ones, without stores, facades or a `features/
 | one folder per page (`units`, ...) | That page only. No page imports from another page |
 
 - A page reads its answer with `use(load<UnitsAnswer>("/units"))`. What a reader has chosen is in the address, so that every view can be shared.
+- A page searches in its own answer with `search` from `game/sentences.ts`: in names, and in what the game says in one sentence.
+  Only the search in the header asks the server.
 - Types that one page needs are in their own file in `game`; `types.ts` has what several pages share.
 - `game/answers/*.ts` is written by the backend's tests with `-Danswers.update=true`. Never edit or merge it by hand.
 - What a second page needs is moved to `game` or `parts` in the first commit of that page. It is moved as it is, not made more general.

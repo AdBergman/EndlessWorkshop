@@ -4,14 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { units as backendAnswer } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
+import { MyGameContext, useKeptGame } from "@/game/myGame";
 import type { Kind, Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import UnitsPage from "./UnitsPage";
 
 const ref = (kind: Kind, name: string, key = name): Ref => ({ kind, key, name });
 
-// The invented answer of the backend has no Necrophages. Only the keys of their two factions are real here: the page
-// knows them.
 const growers = ref("majorFaction", "Growers", "Faction_Necrophage");
 const pruners = ref("majorFaction", "Pruners", "Faction_AlternateNecrophage");
 
@@ -56,8 +55,15 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** As App has it. */
+const WithMyGame = () => (
+  <MyGameContext value={useKeptGame()}>
+    <UnitsPage />
+  </MyGameContext>
+);
+
 async function openAt(address: string) {
-  const router = createMemoryRouter([{ path: "/units", element: <UnitsPage /> }], { initialEntries: [address] });
+  const router = createMemoryRouter([{ path: "/units", element: <WithMyGame /> }], { initialEntries: [address] });
   // As the site itself: it builds everything twice while developing.
   await act(async () =>
     render(
@@ -85,6 +91,7 @@ const rowOf = (name: string) => {
   return within(row!).getAllByRole("cell").map(wordsOf);
 };
 const inspector = () => within(screen.getByRole("complementary", { name: "Unit inspector" }));
+const compared = () => within(screen.getByRole("dialog", { name: "Compare units" }));
 const shownUnits = () =>
   table()
     .getAllByRole("row")
@@ -116,6 +123,40 @@ describe("the units page", () => {
 
     await act(async () => userEvent.type(screen.getByLabelText(/Health/), "000"));
     expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+  });
+
+  it("finds a unit by what it does, shows the sentence, and narrows to what says it", async () => {
+    const router = await openAt("/units?q=range+everybody");
+    expect(shownUnits()).toEqual(["Compare Spark Lantern Guild"]);
+    await act(async () => userEvent.hover(button("Kindle (1)")));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("+1 Range on everybody");
+
+    await act(async () => userEvent.clear(screen.getByLabelText("Search units and abilities")));
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "dark seen"));
+    await click(button("Torchbearer (10)"));
+    expect(router.state.location.search).toBe("?q=dark+seen&class=Class_Torch");
+  });
+
+  it("looks outside the faction and the Era for what is not there, and says so", async () => {
+    const router = await openAt("/units?faction=Faction_Reed&era=3&q=kindle,+heron");
+    expect(shownUnits()).toEqual(["Compare Heron Reed Folk", "Compare Spark Lantern Guild"]);
+    expect(screen.getByRole("status")).toHaveTextContent("kindle: not in Reed Folk by Era 3, shown from all units");
+    // Now the rows differ in it.
+    expect(headings()).toContain("Faction");
+
+    // The other filters are strict.
+    await act(async () => router.navigate("/units?faction=Faction_Reed&tier=2&q=kindle"));
+    expect(shownUnits()).toEqual([]);
+  });
+
+  it("says how many more a search finds outside the filters, and shows them", async () => {
+    const router = await openAt("/units?faction=Faction_Reed&q=dark+seen");
+    expect(shownUnits()).toEqual(["Compare Heron Reed Folk"]);
+    await click(button("Show the 9 outside these filters"));
+    expect(router.state.location.search).toBe("?q=dark+seen");
+    expect(shownUnits()).toHaveLength(10);
+    await act(async () => router.navigate(-1));
+    expect(shownUnits()).toHaveLength(1);
   });
 
   it("shows what can be had by an Era, and says how many units have no fixed one", async () => {
@@ -258,7 +299,7 @@ describe("the units page", () => {
     expect(bar.getByRole("button", { name: "Compare" })).toBeDisabled();
     await click(screen.getByRole("checkbox", { name: "Compare Beacon Lantern Guild" }));
     await click(bar.getByRole("button", { name: "Compare" }));
-    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon");
+    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=3");
   });
 
   it("says on a phone when no more can be ticked", async () => {
@@ -333,6 +374,50 @@ describe("the units page", () => {
     expect(screen.getByText("+2")).toHaveAttribute("title", "Worse");
   });
 
+  it("shows what only one of them does, and what both do in one cell", async () => {
+    await openAt("/units?compare=Unit_Spark,Unit_Beacon");
+    const row = (title: string) => within(compared().getByRole("row", { name: new RegExp(`^${title}`) }));
+    // The class says what its abilities only repeat.
+    expect(row("Abilities they share").getAllByRole("cell").map(wordsOf)).toEqual(["Torchbearer"]);
+    expect(row("Only this unit").getAllByRole("cell").map(wordsOf)).toEqual(["Kindle+1 Range on everybody", "None"]);
+  });
+
+  it("does not say that only one unit has what two of three have", async () => {
+    await openAt("/units?compare=Unit_Spark,Unit_Beacon,Unit_Heron");
+    expect(compared().getByRole("rowheader", { name: "Not shared by all" })).toBeInTheDocument();
+  });
+
+  it("compares prices at one Era, which stands in the address", async () => {
+    // The beacon comes in Era 3, when its base form costs more than at the start.
+    const units = answer.units.map((unit) => (unit.ref.key === "Unit_Beacon" ? { ...unit, era: 3 } : unit));
+    answers.mockImplementation(() => Response.json({ ...answer, units }));
+    const router = await openAt("/units?compare=Unit_Heron,Unit_Beacon");
+    const prices = (title: string) =>
+      within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
+    // Without an Era in the address it is the first in which both can be had.
+    expect(compared().getByRole("button", { name: "3" })).toHaveAttribute("aria-pressed", "true");
+    expect(prices("Price")).toEqual(["150 Labour to recruit", "350 Copper · 5 Lamp Oil to specialize"]);
+    expect(prices("Whole path")).toEqual(["150 Labour", "170 Labour · 350 Copper · 5 Lamp Oil"]);
+
+    await click(compared().getByRole("button", { name: "1" }));
+    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=1");
+    expect(prices("Whole path")).toEqual(["150 Labour from Era 3", "170 Labour · 350 Copper · 5 Lamp Oil from Era 3"]);
+
+    await click(compared().getByRole("button", { name: "Close" }));
+    expect(router.state.location.search).toBe("");
+  });
+
+  it.each([
+    ["the filter", "/units?era=5", 5],
+    ["my game", "/units", 4],
+  ])("compares at the Era of %s", async (_, address, era) => {
+    localStorage.setItem("units.compared", '["Unit_Spark","Unit_Beacon"]');
+    localStorage.setItem("myGame", '{"era":4}');
+    const router = await openAt(address);
+    await click(button("Compare (2)"));
+    expect(new URLSearchParams(router.state.location.search).get("at")).toBe(`${era}`);
+  });
+
   it("keeps up to four units for a comparison, whatever the filters show", async () => {
     await openAt("/units");
     for (const name of ["Beacon", "Drifter", "Heron", "Seed"]) {
@@ -345,19 +430,71 @@ describe("the units page", () => {
     expect(screen.getByRole("dialog", { name: "Compare units" })).toHaveTextContent("Seed");
   });
 
-  it("shows the ways of both Necrophage factions", async () => {
+  /** Each row of a tree: its forms, and what the whole path costs. */
+  const treeOf = (faction: string) =>
+    within(screen.getByRole("table", { name: `Specialization Tree of ${faction}` }))
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => [...within(row).queryAllByRole("button").map((form) => form.textContent), wordsOf(row.lastElementChild!)]);
+
+  it("shows every unit once in the tree of its faction, with what each path costs", async () => {
     await openAt("/units?view=paths");
-    const paths = (faction: string) =>
-      within(screen.getByRole("table", { name: `Specialization Tree of ${faction}` }))
-        .getAllByRole("row")
-        .slice(1)
-        .map((row) => within(row).getAllByRole("button").map((stage) => stage.textContent));
-    expect(paths("Growers")).toEqual([
-      ["Seed", "Fern"],
-      ["Seed", "Moss"],
+    expect(screen.getAllByRole("table", { name: /^Specialization Tree/ }).map((tree) => tree.getAttribute("aria-label"))).toEqual(
+      ["Growers", "Lantern Guild", "Pruners", "Reed Folk", "units without a faction"].map((name) => `Specialization Tree of ${name}`),
+    );
+    const cost = "Whole path 700 Copper · 10 Lamp Oil";
+    expect(treeOf("Growers")).toEqual([
+      ["Seed", "Fern", cost],
+      // Moss comes from the same seed, whose cell reaches down to this row.
+      ["Moss", cost],
     ]);
-    await click(screen.getByRole("link", { name: "Pruners" }));
-    expect(paths("Pruners")).toEqual([["Twig", "Branch"]]);
+    expect(screen.getByRole("button", { name: "Seed" }).closest("td")).toHaveAttribute("rowspan", "2");
+    expect(treeOf("Lantern Guild")).toEqual([
+      ["Spark", "Beacon", "Lighthouse", "Whole path 100 Labour · 350 Copper · 5 Lamp Oil · 12 Moths"],
+    ]);
+  });
+
+  it("mutes the forms that do not pass the filters, and leaves out a tree without one that does", async () => {
+    await openAt("/units?view=paths&faction=major&era=1");
+    expect(screen.getByText("Muted: not by Era 1")).toBeInTheDocument();
+    // The lighthouse has no fixed Era, so it passes.
+    expect(screen.getByText("2 of 10 units, 1 with no fixed Era")).toBeInTheDocument();
+    expect(screen.getAllByRole("table", { name: /^Specialization Tree/ })).toHaveLength(1);
+    expect(treeOf("Lantern Guild")[0]).toContain("Beacon");
+
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "kindle"));
+    expect(screen.getByText("Muted: outside the filters")).toBeInTheDocument();
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "zzz"));
+    expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+  });
+
+  it("ticks and opens a form in the tree", async () => {
+    const router = await openAt("/units?view=paths");
+    await click(screen.getByRole("checkbox", { name: "Compare Seed Growers" }));
+    await click(screen.getByRole("checkbox", { name: "Compare Drifter" }));
+    expect(button("Compare (2)")).toBeEnabled();
+    await click(button("Heron"));
+    expect(inspector().getByRole("heading", { name: "Heron" })).toBeInTheDocument();
+    expect(router.state.location.search).toBe("?view=paths&open=Unit_Heron");
+    expect(inspector().queryByRole("button", { name: "See its tree" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["with the filters that show it", "/units?era=2&open=Unit_Beacon", "?era=2&open=Unit_Beacon&faction=Faction_Lantern&view=paths"],
+    ["without those that hide it", "/units?era=1&q=heron&open=Unit_Beacon", "?open=Unit_Beacon&faction=Faction_Lantern&view=paths"],
+    ["also without a faction", "/units?open=Unit_Drifter", "?open=Unit_Drifter&faction=none&view=paths"],
+  ])("leads from a unit to its tree, %s", async (_, from, to) => {
+    const router = await openAt(from);
+    await click(inspector().getByRole("button", { name: "See its tree" }));
+    expect(router.state.location.search).toBe(to);
+  });
+
+  it("leads to the tree on a phone, where the panel would cover it", async () => {
+    onPhone();
+    const router = await openAt("/units?open=Unit_Beacon");
+    await click(within(screen.getByRole("dialog")).getByRole("button", { name: "See its tree" }));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&view=paths");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("opens More for a step that an address asks for", async () => {

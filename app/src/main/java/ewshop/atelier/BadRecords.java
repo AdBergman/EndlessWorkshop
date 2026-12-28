@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,6 +45,13 @@ final class BadRecords {
         if (!leftOut.contains(what)) {
             leftOut.add(what);
             LOG.error(what);
+        }
+    }
+
+    /** For what a single record may lack. If none has it, Atelier has probably renamed it, and nothing else would tell. */
+    void reportIfNone(String what, Stream<?> found) {
+        if (found.findAny().isEmpty()) {
+            report("The game data file has no " + what + ". Has Atelier renamed it?");
         }
     }
 

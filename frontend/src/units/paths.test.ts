@@ -2,7 +2,7 @@ import { units as backendAnswer } from "@/game/answers/units";
 import { priceInWords } from "@/game/price";
 import type { Cost, Ref } from "@/game/types";
 import type { Unit } from "@/game/unitTypes";
-import { priceAt, priceEra, recruitingByEra, wholePrice, withPaths } from "./paths";
+import { firstEraOf, formsOf, priceAt, priceEra, recruitingByEra, treesOf, wholePrice, withPaths } from "./paths";
 
 const ref = (name: string): Ref => ({ kind: "unit", key: name, name });
 const price = (amount: number, currency: string, more: Partial<Cost> = {}): Cost => ({
@@ -53,6 +53,12 @@ describe("the path to a unit", () => {
     expect(priceEra(named([unit("Pilgrim", undefined, { costs: [recruiting(450, 1)] })], "Pilgrim"))).toBe(1);
   });
 
+  it("can be compared with others in the first Era in which all of them can be had", () => {
+    const [base, , last] = withPaths(litter);
+    const unknown = named([unit("Pilgrim", undefined, { era: undefined, costs: [recruiting(450, 3)] })], "Pilgrim");
+    expect([firstEraOf(base), firstEraOf(base, last), firstEraOf(base, unknown)]).toEqual([2, 5, 3]);
+  });
+
   it("never adds a price that looks like a leftover, or one that is a rule", () => {
     const doubtful = price(600, "Dust", { purpose: "recruit", notConfirmed: true });
     const rule: Cost = { purpose: "upgrade", rule: "40 + 10 × Posts", currency: price(0, "Stone").currency };
@@ -74,5 +80,38 @@ describe("the path to a unit", () => {
       [3, 4, "480 Labour"],
       [5, undefined, "1,229 Labour"],
     ]);
+  });
+});
+
+describe("the trees", () => {
+  const of = (kind: Ref["kind"], name: string) => ({ faction: { ...ref(name), kind } });
+  const [hills, woods, ants] = [of("majorFaction", "Hills"), of("majorFaction", "Woods"), of("minorFaction", "Ants")];
+  const units = withPaths([
+    unit("Digger", undefined, ants),
+    unit("Guard", undefined, woods),
+    unit("Clarion", "Herald", woods),
+    unit("Harrier", "Guard", woods),
+    unit("Herald", "Guard", woods),
+    unit("Protector", "Herald", woods),
+    unit("Champion", "Protector", woods),
+    unit("Giant", undefined, hills),
+    unit("Stray", undefined, { faction: undefined }),
+  ]);
+
+  it("have a row for each last form, and each form once, over the rows of its last forms", () => {
+    const [, tree] = treesOf(units);
+    expect(tree.rows.map(({ forms }) => forms.map(({ unit: { ref: form }, ends }) => `${form.name} ${ends}`))).toEqual([
+      ["Guard 3", "Harrier 1"],
+      ["Herald 2", "Clarion 1"],
+      ["Protector 1", "Champion 1"],
+    ]);
+    expect(tree.rows.map(({ last }) => last.ref.name)).toEqual(["Harrier", "Clarion", "Champion"]);
+    expect(tree.steps).toBe(4);
+  });
+
+  it("stand in the order of the factions, and hold every unit once", () => {
+    const trees = treesOf(units);
+    expect(trees.map(({ faction }) => faction?.name)).toEqual(["Hills", "Woods", "Ants", undefined]);
+    expect(trees.flatMap(formsOf)).toHaveLength(units.length);
   });
 });

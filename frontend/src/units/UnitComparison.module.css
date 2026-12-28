@@ -1,0 +1,35 @@
+.eras {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.eras span {
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+.eras button {
+  flex: 0 1 40px;
+  min-width: 0;
+  padding: 8px 0;
+  color: var(--text);
+}
+
+.eras [aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #292822;
+  color: var(--gold);
+}
+
+@media (min-width: 851px) {
+  .eras {
+    margin-top: 14px;
+  }
+
+  .eras span {
+    margin-right: 6px;
+  }
+}

@@ -6,7 +6,11 @@ import ewshop.core.Building;
 import ewshop.core.Completeness;
 import ewshop.core.District;
 import ewshop.core.EffectLine;
+import ewshop.core.Equipment;
 import ewshop.core.GameData;
+import ewshop.core.Heroes;
+import ewshop.core.Heroes.CouncilorEffect;
+import ewshop.core.HeroSkill.Active;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Technology;
@@ -122,14 +126,47 @@ class RealGameFileTest {
     }
 
     @Test
+    void theHeroesAreComplete() {
+        Heroes all = game.heroes();
+        System.out.printf("heroes: %d, with a faction %d, trees %d, skills %d, to use in a battle %d%n", all.heroes().size(),
+                all.heroes().stream().filter(hero -> hero.faction().isPresent()).count(), all.trees().size(), all.skills().size(),
+                all.skills().stream().filter(skill -> skill.active().isPresent()).count());
+
+        assertThat(all.heroes()).hasSameSizeAs(listed(Kind.HERO)).noneMatch(hero -> hero.sources().isEmpty() || hero.trees().isEmpty());
+        assertThat(all.attributes()).hasSize(4);
+        assertThat(all.skills()).noneMatch(skill -> skill.effects().isEmpty());
+        assertThat(all.hirePrices()).isNotNull();
+        assertThat(Stream.concat(all.councilorEffects().stream().map(CouncilorEffect::seat),
+                all.skills().stream().flatMap(skill -> skill.active().stream()).map(Active::use))).noneMatch(this::isRaw);
+    }
+
+    @Test
+    void theEquipmentIsComplete() {
+        Equipment all = game.equipment();
+        System.out.printf("items: %d, with a bonus %d, with neither bonus nor ability %d, with loot %d in %d places%n", all.items().size(),
+                all.items().stream().filter(item -> !item.bonus().isEmpty()).count(),
+                all.items().stream().filter(item -> item.bonus().isEmpty() && item.abilities().isEmpty()).count(),
+                all.items().stream().filter(item -> !item.loot().isEmpty()).count(), all.loot().size());
+
+        assertThat(all.items()).hasSameSizeAs(listed(Kind.EQUIPMENT)).noneMatch(item -> item.sources().isEmpty() && item.loot().isEmpty());
+        assertThat(all.loot()).noneMatch(place -> place.against().isEmpty() && place.names().isEmpty());
+        assertThat(all.loot().stream().flatMap(place -> place.names().stream())).noneMatch(this::isRaw);
+    }
+
+    private List<Thing> listed(Kind kind) {
+        return game.things().byKey().values().stream().filter(thing -> thing.listed() && thing.ref().kind() == kind).toList();
+    }
+
+    @Test
     void noPageShowsRawMarkup() {
         Collection<Thing> things = game.things().byKey().values();
         List<String> names = things.stream().map(thing -> thing.ref().name()).toList();
         List<String> texts = things.stream().flatMap(thing -> Stream.concat(thing.text().stream(), thing.effects().stream().map(EffectLine::text)))
                 .map(RealGameFileTest::words).toList();
-        System.out.println("shown: " + names.size() + " names and " + texts.size() + " texts and lines");
+        List<String> amounts = things.stream().flatMap(thing -> thing.effects().stream()).flatMap(line -> line.really().stream()).toList();
+        System.out.println("shown: " + names.size() + " names and " + texts.size() + " texts and lines, " + amounts.size() + " of them with another amount in play");
 
-        assertThat(Stream.concat(names.stream(), texts.stream()).filter(text -> isRaw(text) || INNER_NAME.matcher(text).find())).isEmpty();
+        assertThat(Stream.of(names, texts, amounts).flatMap(List::stream).filter(text -> isRaw(text) || INNER_NAME.matcher(text).find())).isEmpty();
     }
 
     /** Wider than what the site shows today: every line of text in the file, and every line that Atelier made. */

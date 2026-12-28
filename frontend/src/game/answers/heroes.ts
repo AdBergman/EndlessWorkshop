@@ -1,0 +1,577 @@
+import type { HeroesAnswer } from "../heroTypes";
+
+/** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
+export const heroes: HeroesAnswer = {
+  "heroes": [
+    {
+      "ref": {
+        "kind": "hero",
+        "key": "Hero_Ember",
+        "name": "Ember"
+      },
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Lantern",
+        "name": "Lantern Guild"
+      },
+      "heroClass": "Lamplighter",
+      "unitClass": {
+        "kind": "unitClass",
+        "key": "Class_Torch_Hero",
+        "name": "Torchbearer"
+      },
+      "start": {
+        "health": 120,
+        "damageMin": 10,
+        "damageMax": 14,
+        "defense": 0,
+        "criticalChance": 0.05,
+        "movement": 3,
+        "might": 4,
+        "determination": 5,
+        "intuition": 3,
+        "resilience": 2
+      },
+      "withGear": {
+        "health": 120,
+        "damageMin": 12,
+        "damageMax": 18,
+        "defense": 10,
+        "criticalChance": 0.05,
+        "movement": 3,
+        "might": 6,
+        "determination": 5,
+        "intuition": 3,
+        "resilience": 2
+      },
+      "perLevel": {
+        "health": 8,
+        "damage": 1
+      },
+      "range": 3,
+      "gear": [
+        {
+          "kind": "equipment",
+          "key": "Equipment_Snuffer",
+          "name": "Silver Snuffer"
+        }
+      ],
+      "traits": [
+        {
+          "kind": "trait",
+          "key": "HeroTrait_Drowsy",
+          "name": "Drowsy"
+        }
+      ],
+      "councilorEffect": {
+        "kind": "councilorEffect",
+        "key": "Council_Oil",
+        "name": "Oil for All"
+      },
+      "abilities": [
+        {
+          "kind": "ability",
+          "key": "Ability_Glare",
+          "name": "Blinding Glare"
+        },
+        {
+          "kind": "ability",
+          "key": "Ability_Glow",
+          "name": "Glow"
+        }
+      ],
+      "trees": [
+        {
+          "kind": "heroSkillTree",
+          "key": "Tree_Lantern",
+          "name": "Tree of Lanterns"
+        },
+        {
+          "kind": "heroSkillTree",
+          "key": "Tree_Net",
+          "name": "Tree of Nets"
+        }
+      ],
+      "sources": [
+        {
+          "way": "draw",
+          "sometimes": false,
+          "onlyFor": [ ]
+        },
+        {
+          "way": "market",
+          "sometimes": false,
+          "onlyFor": [ ]
+        },
+        {
+          "way": "startingArmy",
+          "from": {
+            "kind": "trait",
+            "key": "Trait_Lantern_Units",
+            "name": "First Lights"
+          },
+          "sometimes": false,
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            }
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "text": "Never sleeps."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "hero",
+        "key": "Hero_Pike",
+        "name": "Old Pike"
+      },
+      "heroClass": "Fisher",
+      "unitClass": {
+        "kind": "unitClass",
+        "key": "Class_Torch_Hero",
+        "name": "Torchbearer"
+      },
+      "start": {
+        "health": 90,
+        "damageMin": 7,
+        "damageMax": 21,
+        "defense": 5,
+        "criticalChance": 0.2,
+        "movement": 4,
+        "might": 4,
+        "determination": 4,
+        "intuition": 4,
+        "resilience": 4
+      },
+      "withGear": {
+        "health": 90,
+        "damageMin": 7,
+        "damageMax": 21,
+        "defense": 5,
+        "criticalChance": 0.2,
+        "movement": 4,
+        "might": 4,
+        "determination": 4,
+        "intuition": 4,
+        "resilience": 4
+      },
+      "perLevel": {
+        "health": 0,
+        "damage": 0
+      },
+      "range": 3,
+      "gear": [ ],
+      "traits": [ ],
+      "councilorEffect": {
+        "kind": "councilorEffect",
+        "key": "Council_Oil",
+        "name": "Oil for All"
+      },
+      "abilities": [
+        {
+          "kind": "ability",
+          "key": "Ability_Glow",
+          "name": "Glow"
+        }
+      ],
+      "trees": [
+        {
+          "kind": "heroSkillTree",
+          "key": "Tree_Net",
+          "name": "Tree of Nets"
+        }
+      ],
+      "sources": [
+        {
+          "way": "quest",
+          "from": {
+            "kind": "quest",
+            "key": "Quest_Dark",
+            "name": "Afraid of the Dark"
+          },
+          "sometimes": false,
+          "onlyFor": [ ]
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "name": "Fisher"
+    },
+    {
+      "name": "Lamplighter",
+      "text": [
+        {
+          "text": "Stands in front, so that others see."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "number": "might",
+      "ref": {
+        "kind": "ability",
+        "key": "UnitAbility_Hero_StrengthTrad",
+        "name": "Strength"
+      },
+      "text": [
+        {
+          "text": "Adds 2 lamps."
+        }
+      ]
+    },
+    {
+      "number": "determination",
+      "ref": {
+        "kind": "ability",
+        "key": "UnitAbility_Hero_DexterityTrad",
+        "name": "Patience"
+      },
+      "text": [
+        {
+          "text": "Improves everything a little."
+        }
+      ]
+    },
+    {
+      "number": "intuition",
+      "ref": {
+        "kind": "ability",
+        "key": "UnitAbility_Hero_IntellectTrad",
+        "name": "Wit"
+      },
+      "text": [
+        {
+          "text": "Gives 5% more stories."
+        }
+      ]
+    },
+    {
+      "number": "resilience",
+      "ref": {
+        "kind": "ability",
+        "key": "UnitAbility_Hero_ConstitutionTrad",
+        "name": "Warmth"
+      },
+      "text": [
+        {
+          "text": "Adds 8 blankets."
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "ref": {
+        "kind": "trait",
+        "key": "HeroTrait_Drowsy",
+        "name": "Drowsy"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+1 Warmth"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "councilorEffects": [
+    {
+      "ref": {
+        "kind": "councilorEffect",
+        "key": "Council_Oil",
+        "name": "Oil for All"
+      },
+      "seat": "Keeper of the Oil",
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+5 Warm Nights"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "abilities": [
+    {
+      "ref": {
+        "kind": "ability",
+        "key": "Ability_Glare",
+        "name": "Blinding Glare"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "When looked at:"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Takes 3 extra "
+            },
+            {
+              "text": " Copper per Patience\nTakes 1 extra ",
+              "icon": "ColoredCoin"
+            },
+            {
+              "text": " Copper per Wit",
+              "icon": "ColoredCoin"
+            }
+          ],
+          "under": true,
+          "really": "3 per Patience + 2 per Wit"
+        },
+        {
+          "text": [
+            {
+              "text": "Ignores hats"
+            }
+          ],
+          "under": true,
+          "really": "Hats help"
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "ability",
+        "key": "Ability_Glow",
+        "name": "Glow"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "When it burns:"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Adds 3 "
+            },
+            {
+              "text": " ",
+              "icon": "Flame"
+            },
+            {
+              "text": "Flames",
+              "link": {
+                "kind": "term",
+                "key": "BattleWick",
+                "name": "Wick"
+              }
+            }
+          ],
+          "under": true
+        },
+        {
+          "text": [
+            {
+              "text": "+2 "
+            },
+            {
+              "text": "Copper per Turn",
+              "icon": "ColoredCoin"
+            }
+          ]
+        }
+      ],
+      "ofClass": true
+    }
+  ],
+  "trees": [
+    {
+      "ref": {
+        "kind": "heroSkillTree",
+        "key": "Tree_Lantern",
+        "name": "Tree of Lanterns"
+      },
+      "type": "faction",
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Lantern",
+        "name": "Lantern Guild"
+      },
+      "levels": [
+        {
+          "level": 0,
+          "skills": [
+            {
+              "kind": "heroSkill",
+              "key": "Skill_Swing",
+              "name": "Lantern Swing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "heroSkillTree",
+        "key": "Tree_Net",
+        "name": "Tree of Nets"
+      },
+      "type": "class",
+      "heroClass": "Fisher",
+      "levels": [
+        {
+          "level": 0,
+          "skills": [
+            {
+              "kind": "heroSkill",
+              "key": "Skill_Hum",
+              "name": "Idle Hum"
+            },
+            {
+              "kind": "heroSkill",
+              "key": "Skill_Swing",
+              "name": "Lantern Swing"
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "skills": [
+            {
+              "kind": "heroSkill",
+              "key": "Skill_Wide_Swing",
+              "name": "Wide Swing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "ref": {
+        "kind": "heroSkill",
+        "key": "Skill_Hum",
+        "name": "Idle Hum"
+      },
+      "level": 0,
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+1 Range on everybody"
+            }
+          ]
+        }
+      ],
+      "needs": [ ],
+      "replacedBy": [ ]
+    },
+    {
+      "ref": {
+        "kind": "heroSkill",
+        "key": "Skill_Swing",
+        "name": "Lantern Swing"
+      },
+      "level": 0,
+      "active": {
+        "use": "Once in a battle",
+        "range": 0
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "When swinging:"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Gives Flames to everybody near: 2 per Patience + 1 per Wit"
+            }
+          ],
+          "under": true
+        },
+        {
+          "text": [
+            {
+              "text": "Works once per Night"
+            }
+          ],
+          "under": true
+        }
+      ],
+      "needs": [ ],
+      "replacedBy": [
+        {
+          "kind": "heroSkill",
+          "key": "Skill_Wide_Swing",
+          "name": "Wide Swing"
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "heroSkill",
+        "key": "Skill_Wide_Swing",
+        "name": "Wide Swing"
+      },
+      "level": 4,
+      "active": {
+        "use": "Twice in a battle"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "Reaches everybody"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Wakes everybody"
+            }
+          ]
+        }
+      ],
+      "needs": [
+        {
+          "kind": "heroSkill",
+          "key": "Skill_Swing",
+          "name": "Lantern Swing"
+        }
+      ],
+      "replacedBy": [ ]
+    }
+  ],
+  "hirePrices": [
+    [
+      10,
+      14,
+      18
+    ],
+    [
+      40,
+      44,
+      48
+    ]
+  ]
+};

@@ -2,13 +2,18 @@ import type { Source } from "./types";
 
 const wayWords: Record<Source["way"], string> = {
   ability: "Ability",
+  draw: "Hero draw",
   eraEffect: "Era effect",
   event: "Event",
   evolution: "Evolution",
   gauge: "Gauge",
+  heroGear: "Hero's equipment",
+  heroSkill: "Hero skill",
   improvement: "Improvement",
+  market: "Market",
   minorFaction: "Minor faction",
   population: "Population",
+  profile: "Profile",
   quest: "Quest",
   startingArmy: "Starting army",
   technology: "Technology",

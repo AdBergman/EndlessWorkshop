@@ -1,4 +1,4 @@
-import type { Cost } from "@/game/types";
+import type { Cost, Ref } from "@/game/types";
 import type { Unit } from "@/game/unitTypes";
 
 /** A unit with its earlier forms: its Era and its whole price depend on them. */
@@ -29,6 +29,9 @@ export const eraOf = (unit: Unit): number | undefined => (unit.fromTheStart ? 0 
 export function priceEra({ path: [base] }: PathUnit, wanted = 0): number {
   return Math.max(wanted, base.era ?? 1, base.costs.at(0)?.fromEra ?? 1);
 }
+
+/** The first Era in which all of these can be had. One without a fixed Era counts from its first price. */
+export const firstEraOf = (...units: PathUnit[]) => Math.max(...units.flatMap((unit) => [eraOf(unit) ?? 0, priceEra(unit)]));
 
 /** A base form is recruited, a later one is specialized. */
 export const isRecruited = (unit: Unit) => unit.costs.some((cost) => cost.purpose === "recruit");
@@ -69,3 +72,42 @@ export function recruitingByEra(unit: PathUnit): { from: number; to?: number; co
     }))
     .filter(({ from, to = from }) => from <= to);
 }
+
+/** All units of a faction, as rows of a table. */
+export interface FactionTree {
+  /** Absent: units that belong to none. */
+  faction?: Ref;
+  /** How many forms the longest path has. */
+  steps: number;
+  rows: TreeRow[];
+}
+
+/** A row for each last form. A form that several paths go through stands only in the first of their rows. */
+export interface TreeRow {
+  forms: { unit: PathUnit; /** Over how many rows it reaches. */ ends: number }[];
+  last: PathUnit;
+}
+
+/** A tree for each faction: the major ones by name, the minor ones, and what belongs to none. */
+export function treesOf(units: PathUnit[]): FactionTree[] {
+  const rowsFrom = (unit: PathUnit, before: TreeRow["forms"]): TreeRow[] => {
+    const form = { unit, ends: 1 };
+    const after = units.filter((other) => other.evolvesFrom?.key === unit.ref.key);
+    if (after.length === 0) return [{ forms: [...before, form], last: unit }];
+    const rows = after.flatMap((next, index) => rowsFrom(next, index === 0 ? [...before, form] : []));
+    form.ends = rows.length;
+    return rows;
+  };
+  const factions = [...new Map(units.map(({ faction }) => [faction?.key, faction])).values()];
+  const inOrder = factions
+    .filter((faction) => faction !== undefined)
+    .sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, "en"));
+  return [...inOrder, undefined].flatMap((faction) => {
+    const bases = units.filter((unit) => unit.path.length === 1 && unit.faction?.key === faction?.key);
+    const rows = bases.flatMap((unit) => rowsFrom(unit, []));
+    return rows.length > 0 ? { faction, steps: Math.max(...rows.map(({ last }) => last.path.length)), rows } : [];
+  });
+}
+
+/** Every unit of a tree once, in the order in which it is read. */
+export const formsOf = ({ rows }: FactionTree): PathUnit[] => rows.flatMap(({ forms }) => forms.map(({ unit }) => unit));

@@ -9,5 +9,5 @@ import java.util.Map;
  * @param noUseFor the yields that are worth nothing to a faction, by its key
  * @param leftOut the records and fields that could not be read, and why
  */
-public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities,
-                       Map<String, List<Yield.Kind>> noUseFor, List<String> leftOut) {}
+public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
+                       Equipment equipment, Map<String, List<Yield.Kind>> noUseFor, List<String> leftOut) {}
