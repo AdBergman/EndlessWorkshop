@@ -32,7 +32,8 @@ describe("the frame around every page", () => {
     ["/units?open=X", "Units"],
     ["/cities?view=districts", "Cities"],
     ["/quests/Some_Quest?mode=strategy", "Quests"],
-    ["/codex?category=heroes&entry=X", "Heroes"],
+    ["/heroes?view=skills", "Heroes"],
+    ["/codex?category=factions&entry=X", "Factions"],
     ["/codex?category=abilities", "Codex"],
     ["/codex", "Codex"],
   ])("marks where the reader is: %s", (address, section) => {

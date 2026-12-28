@@ -114,9 +114,9 @@ describe("the list of improvements", () => {
     await openAt("/cities");
     expect(lines()).toEqual([
       "Era 1",
-      "Soup Kitchen-1 Supper eaten · +2 Songs" +
-        "Reed Folk: +15% Soup in this City · +2 Copper on Reed Torch · +1 Night Honey on Empire · -15% Copper cost on Lamp Posts Districts" +
-        " instead of -1 Supper eaten · +2 Songs" +
+      "Soup Kitchen−1 Supper eaten · +2 Songs" +
+        "Reed Folk: +15% Soup in this City · +2 Copper on Reed Torch · +1 Night Honey on Empire · −15% Copper cost on Lamp Posts Districts" +
+        " instead of −1 Supper eaten · +2 Songs" +
         "80 LabourUnlocked by Rope",
       "With a Population",
       "Long PerchOne per Empire · Not for Reed Folk2 Drifters, once65 LabourUnlocked by Night Owls Population",
@@ -160,7 +160,7 @@ describe("Helps with", () => {
     expect(button("Dust")).toHaveAttribute("aria-pressed", "true");
     expect(lines().map((line) => line?.replace(/1,200.*|from 40.*|No price.*/, ""))).toEqual([
       "Era 1",
-      expect.stringMatching(/^Soup Kitchen\+2 Copper on Reed Torch · -15% Copper cost on Lamp Posts Districts · \+15% Soup/),
+      expect.stringMatching(/^Soup Kitchen\+2 Copper on Reed Torch · −15% Copper cost on Lamp Posts Districts · \+15% Soup/),
       "Era 2",
       "Wax Vault+9 dust · +1 food",
       "Moth Shrine+5 dust · +2 industry",
@@ -193,6 +193,7 @@ describe("Helps with", () => {
     await openAt(`/cities?faction=${lantern.key}&era=1&helps=dust`);
     expect(screen.getByText(/Nothing the Lantern Guild can have by Era 1 helps with Dust\./)).toBeInTheDocument();
     await click(button("Show later Eras"));
+    expect(screen.getByText(/ of \d+ improvements/)).toHaveFocus();
     expect(row("Wax Vault")).toContain("+9 dust");
   });
 });
@@ -215,7 +216,7 @@ describe("the list of Districts", () => {
     await openAt("/cities?view=districts");
     expect(row("Lamp Post")).toBe(
       "Lamp PostBeside a wickOne per Territory · Era 2 for the Lantern Guild · Not for Reed Folk" +
-        "+4 Copper per Level · +10 Night Honey stock capacity on Empire · -10% Labour cost on Soup Kitchen" +
+        "+4 Copper per Level · +10 Night Honey stock capacity on Empire · −10% Labour cost on Soup Kitchen" +
         "Neighbours: Each Bog +1 Food · Beside a Lamp Post −2 Food" +
         "from 40 Labour · Copper, by a rule+10 per Lamp Post, +3 per District" +
         "Unlocked by Rope, Ground Lens",
@@ -343,7 +344,7 @@ describe("the list of resources", () => {
       "Strategicpays for units, improvements and Districts",
       "Lamp Oil1 unit · 1 ExtractorNot known",
       `Luxury${backendAnswer.resourceRules.booster}`,
-      "Night Honey-1 Supper eaten · +2 SongsIts Extractor 25 Labour · 2 Lamp OilStarts at 50 Dust",
+      "Night Honey−1 Supper eaten · +2 SongsIts Extractor 25 Labour · 2 Lamp OilStarts at 50 Dust",
     ]);
     expect(count()).toBe("2 of 2 resources");
     expect(screen.getByText(/^You buy at 2 times the price\. You sell at 0\.25 times the price\./)).toBeInTheDocument();
@@ -472,7 +473,7 @@ describe("what goes with what", () => {
     expect(section("Goes with")).toBe("Reed Torch");
     await click(inspector().getByRole("button", { name: "Reed Torch" }));
     expect(section("Improvements for it")).toBe(
-      "Soup Kitchen +2 Copper on Reed Torch · -15% Copper cost on Lamp Posts Districts · Era 1Reed Barn +4 dust on Reed Torch · Era 2Reed Loft +8 dust on Reed Torch · Era 5",
+      "Soup Kitchen +2 Copper on Reed Torch · −15% Copper cost on Lamp Posts Districts · Era 1Reed Barn +4 dust on Reed Torch · Era 2Reed Loft +8 dust on Reed Torch · Era 5",
     );
     await click(inspector().getByRole("button", { name: "Reed Loft" }));
     expect(inspector().getByRole("heading", { name: "Reed Loft" })).toBeInTheDocument();

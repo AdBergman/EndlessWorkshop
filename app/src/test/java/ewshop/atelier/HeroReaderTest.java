@@ -145,6 +145,13 @@ class HeroReaderTest {
         assertThat(game.heroes().attributes()).hasSize(3);
     }
 
+    @Test
+    void whatAnAttributeRaisesIsReportedWhenItIsRenamed() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'perAttribute', 'renamed') WHERE field = 'heroStart'");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("an attribute raises");
+    }
+
     private void change(String key, String field, String old, String changed) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE key = ? AND field = ?", old, changed, key, field);
     }

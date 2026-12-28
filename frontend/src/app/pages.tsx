@@ -22,6 +22,10 @@ export const pages = {
     return import("@/cities/CitiesPage");
   },
   oldTech: () => old(import("@/components/Tech/TechContainer")),
+  heroes: () => {
+    void load("/heroes");
+    return import("@/heroes/HeroesPage");
+  },
   codex: () => old(import("@/pages/CodexPage")),
   quests: () => old(import("@/pages/QuestExplorerPage")),
   summary: () => old(import("@/components/GameSummary/GameSummaryPage")),

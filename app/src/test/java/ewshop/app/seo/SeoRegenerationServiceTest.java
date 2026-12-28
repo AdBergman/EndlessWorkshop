@@ -251,6 +251,7 @@ class SeoRegenerationServiceTest {
         assertThat(Files.readString(sitemapFile)).containsSubsequence(
                 "<loc>https://endlessworkshop.dev/tech</loc>",
                 "<loc>https://endlessworkshop.dev/units</loc>",
+                "<loc>https://endlessworkshop.dev/heroes</loc>",
                 "<loc>https://endlessworkshop.dev/codex</loc>",
                 "<loc>https://endlessworkshop.dev/quests</loc>",
                 "<loc>https://endlessworkshop.dev/summary</loc>",

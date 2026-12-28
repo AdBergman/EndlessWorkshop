@@ -97,7 +97,7 @@ function find<Thing>(
       const { ref, onlyFor, givesUnits, sources, effects } = building;
       const who = [ref.name, ...(onlyFor.length === 1 ? [onlyFor[0].name] : [])];
       const others = [...givesUnits.map(({ unit }) => unit.name), ...sources.map(({ from, name }) => from?.name ?? name ?? "")];
-      return { who, names: [...who, ...alsoNamed, ...others], does: [{ ref, effects: [...effects, ...alsoSays] }] };
+      return { name: ref.name, who, names: [...who, ...alsoNamed, ...others], does: [{ ref, effects: [...effects, ...alsoSays] }] };
     },
   );
 }

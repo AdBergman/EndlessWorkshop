@@ -81,21 +81,23 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('HeroDefinition_Lantern/Hero_Ember.json', '/OwnAbilityReferences/0/serializableElementName', 'UnitAbility/Ability_Glare.json'),
     ('HeroDefinition_World/Hero_Pike.json', '/Class/serializableElementName', 'HeroClassDefinition/HeroClass_Net.json'),
     ('HeroDefinition_World/Hero_Pike.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json');
-CREATE TEMP TABLE hero_stat (list TEXT, property TEXT, ember, ember_with_gear, ember_per_level, pike);
+CREATE TEMP TABLE hero_stat (list TEXT, property TEXT, ember, ember_with_gear, ember_per_level, pike, per_attribute TEXT);
 INSERT INTO hero_stat VALUES
-    ('stats', 'HealthPoints', 120, 120, 8, 90), ('stats', 'DamageMin', 10, 12, 1, 7), ('stats', 'DamageMax', 14, 18, 1, 21),
-    ('stats', 'DamageReductionFlat', 0, 10, 0, 5), ('stats', 'Focus', 0.05, 0.05, 0, 0.2), ('stats', 'LandSpeed', 3, 3, 0, 4),
-    ('attributes', 'Strength', 4, 6, 0, 4), ('attributes', 'Dexterity', 5, 5, 0, 4), ('attributes', 'Intellect', 3, 3, 0, 4),
-    ('attributes', 'Constitution', 2, 2, 0, 4);
+    ('stats', 'HealthPoints', 120, 120, 8, 90, '{"Constitution": 8}'), ('stats', 'DamageMin', 10, 12, 1, 7, '{"Strength": 1}'),
+    ('stats', 'DamageMax', 14, 18, 1, 21, '{"Strength": 2}'), ('stats', 'DamageReductionFlat', 0, 10, 0, 5, NULL),
+    ('stats', 'Focus', 0.05, 0.05, 0, 0.2, NULL), ('stats', 'LandSpeed', 3, 3, 0, 4, NULL),
+    ('attributes', 'Strength', 4, 6, 0, 4, NULL), ('attributes', 'Dexterity', 5, 5, 0, 4, NULL), ('attributes', 'Intellect', 3, 3, 0, 4, NULL),
+    ('attributes', 'Constitution', 2, 2, 0, 4, NULL);
 INSERT INTO derived_fields (path, field, value)
     SELECT 'HeroDefinition_Lantern/Hero_Ember.json', 'heroStart', json_object('level', 1, 'gear', json('["Equipment_Snuffer"]'),
-        'stats', (SELECT json_group_array(json_object('property', property, 'value', ember, 'withGear', ember_with_gear, 'perLevel', ember_per_level))
-            FROM hero_stat WHERE list = 'stats'),
-        'attributes', (SELECT json_group_array(json_object('property', property, 'value', ember, 'withGear', ember_with_gear, 'perLevel', 0))
-            FROM hero_stat WHERE list = 'attributes'))
+        'stats', (SELECT json_group_array(json_object('property', property, 'value', ember, 'withGear', ember_with_gear, 'perLevel', ember_per_level,
+                'perAttribute', json(per_attribute), 'parts', json('[]'))) FROM hero_stat WHERE list = 'stats'),
+        'attributes', (SELECT json_group_array(json_object('property', property, 'value', ember, 'withGear', ember_with_gear, 'perLevel', 0,
+                'parts', json('[{"kind": "trait", "from": "HeroTrait_Drowsy"}]'))) FROM hero_stat WHERE list = 'attributes'))
     UNION ALL SELECT 'HeroDefinition_World/Hero_Pike.json', 'heroStart', json_object('level', 1, 'gear', json('[]'),
-        'stats', (SELECT json_group_array(json_object('property', property, 'value', pike, 'withGear', pike, 'perLevel', 0)) FROM hero_stat WHERE list = 'stats'),
-        'attributes', (SELECT json_group_array(json_object('property', property, 'value', pike, 'withGear', pike, 'perLevel', 0))
+        'stats', (SELECT json_group_array(json_object('property', property, 'value', pike, 'withGear', pike, 'perLevel', 0,
+                'perAttribute', json(per_attribute), 'parts', json('[]'))) FROM hero_stat WHERE list = 'stats'),
+        'attributes', (SELECT json_group_array(json_object('property', property, 'value', pike, 'withGear', pike, 'perLevel', 0, 'parts', json('[]')))
             FROM hero_stat WHERE list = 'attributes'));
 INSERT INTO derived_fields (path, field, value)
     SELECT path, 'attackRange', '{"tiles": 3}' FROM hero_thing WHERE kind = 'hero'

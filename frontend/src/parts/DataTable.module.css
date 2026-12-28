@@ -67,7 +67,7 @@
 }
 
 /* Under the word, where it takes no room from the columns. */
-.box thead span {
+.box thead button > span {
   position: absolute;
   bottom: -1px;
   left: 50%;
@@ -83,6 +83,14 @@
 
 .box thead [aria-sort] button {
   color: var(--gold);
+}
+
+.box thead b {
+  font-weight: inherit;
+}
+
+.short {
+  display: none;
 }
 
 /* The heading of a group of rows. */
@@ -218,6 +226,19 @@
   .box :is(th, td) {
     --air: 4px;
   }
+
+  .short {
+    display: inline;
+  }
+
+  /* Only heard. */
+  .box thead .long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* The names keep off the edge of the box. A phone has its own edge. */
@@ -342,7 +363,7 @@
     padding-block: 0;
   }
 
-  .box thead span {
+  .box thead button > span {
     bottom: -3px;
     font-size: 9px;
   }

@@ -5,6 +5,7 @@ import type { Named } from "@/game/named";
 import { mostPlans, type Plan } from "@/game/plan/keptPlans";
 import { totalInWords } from "@/game/plan/planWords";
 import type { OpenPlan, Plans } from "@/game/plan/usePlans";
+import { countPlace } from "@/parts/thenToCount";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import styles from "./PlanHead.module.css";
@@ -62,7 +63,7 @@ export function PlanHead({ plans: { plans, open, choose }, factions, onFaction }
       )}
       <MyGameButton />
       {open && (
-        <span className={styles.total} title="List prices, at Normal speed, before discounts">
+        <span {...countPlace} className={styles.total} title="List prices, at Normal speed, before discounts">
           {totalInWords(open.total)}
         </span>
       )}

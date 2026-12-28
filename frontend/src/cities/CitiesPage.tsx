@@ -17,6 +17,7 @@ import { Banner } from "@/parts/Banner";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
+import { thenToCount } from "@/parts/thenToCount";
 import { usePanel } from "@/parts/usePanel";
 import { CityFilters } from "./CityFilters";
 import { asDistrictEntry, findDistricts, findImprovements, type Filters } from "./cityList";
@@ -208,7 +209,7 @@ function Empty({ filters: { q, faction, era, helps }, onLaterEras }: { filters: 
   return (
     <>
       Nothing {faction ? `the ${faction.name}` : "a City"} can have{era && ` by Era ${era}`} helps with {nameOfYield(helps)}.{" "}
-      {era && <button onClick={onLaterEras}>Show later Eras</button>}
+      {era && <button onClick={() => thenToCount(onLaterEras)}>Show later Eras</button>}
     </>
   );
 }

@@ -15,6 +15,7 @@ public final class SeoRoutes {
     public static final List<String> INDEXABLE_PUBLIC_ROUTE_PATHS = List.of(
             "/tech",
             "/units",
+            "/heroes",
             "/cities",
             "/codex",
             "/quests",

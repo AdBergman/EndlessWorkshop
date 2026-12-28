@@ -228,7 +228,11 @@ export const heroes: HeroesAnswer = {
         {
           "text": "Adds 2 lamps."
         }
-      ]
+      ],
+      "really": {
+        "of": "Damage",
+        "amount": "1 to the lowest and 2 to the highest per Strength"
+      }
     },
     {
       "number": "determination",
@@ -285,7 +289,8 @@ export const heroes: HeroesAnswer = {
             }
           ]
         }
-      ]
+      ],
+      "counted": true
     }
   ],
   "councilorEffects": [

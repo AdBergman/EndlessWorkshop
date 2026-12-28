@@ -1,0 +1,21 @@
+.classes {
+  display: flex;
+  gap: 5px;
+}
+
+.classes button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #292822;
+  color: var(--gold);
+}
+
+@media (max-width: 850px) {
+  .classes {
+    margin-bottom: 8px;
+  }
+
+  .classes button {
+    flex: 1;
+    padding-inline: 4px;
+  }
+}

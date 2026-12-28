@@ -2,7 +2,7 @@ import type { Source } from "./types";
 
 const wayWords: Record<Source["way"], string> = {
   ability: "Ability",
-  draw: "Hero draw",
+  draw: "Hero Draft",
   eraEffect: "Era effect",
   event: "Event",
   evolution: "Evolution",
@@ -10,7 +10,7 @@ const wayWords: Record<Source["way"], string> = {
   heroGear: "Hero's equipment",
   heroSkill: "Hero skill",
   improvement: "Improvement",
-  market: "Market",
+  market: "Mercenary",
   minorFaction: "Minor faction",
   population: "Population",
   profile: "Profile",
@@ -22,7 +22,7 @@ const wayWords: Record<Source["way"], string> = {
   worldHero: "World hero",
 };
 
-export const wayOf = (source: Source) => wayWords[source.way];
+export const wayOf = (source: Pick<Source, "way">) => wayWords[source.way];
 
 /** The ways to get a thing, the surest first. Without evolving a unit: what it evolves from tells that. */
 export function sourcesOf(thing: { sources: Source[]; fromTheStart?: boolean }): Source[] {

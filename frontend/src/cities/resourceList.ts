@@ -16,6 +16,7 @@ export function findResources(resources: Resource[], { q, helps }: Filters): Sea
     helping,
     () => true,
     ({ ref, booster, extractor, givenBy }) => ({
+      name: ref.name,
       who: [ref.name],
       names: [ref, ...(extractor ? [extractor.ref] : []), ...givenBy].map(({ name }) => name),
       does: [{ ref, effects: booster }],
