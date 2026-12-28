@@ -375,6 +375,18 @@ class FactionReaderTest {
         assertThat(major(GameFile.read(file), "Faction_Lantern").gauges()).singleElement().matches(gauge -> gauge.unit() == null);
     }
 
+    @Test
+    void theTextOfAStepCanHaveTheWordForWhatAGaugeCounts() {
+        TestGameFile.change(file, "UPDATE texts SET unfinished = 1 WHERE text_key = '%Jars'");
+        TestGameFile.change(file, "INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES"
+                + " ('EmpireFactionGaugeDefinition/Gauge_Oil.json', '/serializationData/SerializationNodes/3/Data',"
+                + " 'EmpireFactionGaugeUIMapper/Oil_1.json', NULL),"
+                + " ('EmpireFactionGaugeUIMapper/Oil_1.json', '/Description', NULL, '%Oil 1')");
+        TestGameFile.change(file, "INSERT INTO texts (text_key, text) VALUES ('%Oil 1', 'Reach {0} Barrels before the night is over.')");
+
+        assertThat(major(GameFile.read(file), "Faction_Lantern").gauges()).extracting(MajorFaction.Gauge::unit).containsExactly("Barrels");
+    }
+
     private void change(String key, String field, String old, String changed) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE key = ? AND field = ?", old, changed, key, field);
     }

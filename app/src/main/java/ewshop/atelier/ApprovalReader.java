@@ -19,6 +19,7 @@ import ewshop.core.Approval.GaugeStep;
 import ewshop.core.Approval.Loss;
 import ewshop.core.Approval.OfFaction;
 import ewshop.core.Approval.Overthrow;
+import ewshop.core.Approval.OwnPeople;
 import ewshop.core.Approval.Share;
 import ewshop.core.Approval.Step;
 import ewshop.core.Approval.Vocation;
@@ -79,6 +80,25 @@ final class ApprovalReader {
                 AND trait.from_path IN (SELECT to_path FROM edges WHERE from_category = 'FactionDefinition' AND proof = 'proven')
             """;
     private static final String VOCATIONS_OF_ALL_CITIES = "Settlements,PopulationCategories";
+    /** What the people that a faction begins with change where they work. */
+    private static final String OWN_PEOPLE = """
+            SELECT own.from_key AS faction, own.to_path AS people, work.to_path AS effect FROM edges own
+            JOIN edges work ON work.from_path = own.to_path AND work.proof = 'proven' AND work.json_pointer LIKE '/WorkerDescriptors/%'
+            WHERE own.from_category = 'FactionDefinition' AND own.proof = 'proven' AND own.json_pointer = '/Population/0/serializableElementName'
+            """;
+    private static final String WHERE_THEY_WORK = "PopulationCategory";
+
+    private static final String BY_WATER = """
+            SELECT DISTINCT trait.from_path AS trait, trait.to_path AS effect FROM edges trait
+            JOIN records effect ON effect.path = trait.to_path, json_each(effect.json, '$.Effects') part,
+                json_each(part.value, '$.Path.Validations') asked
+            WHERE trait.proof = 'proven' AND trait.json_pointer LIKE '/serializationData/%'
+                AND asked.value ->> '$.serializableElementName' = 'Tag_NearInlandWater'
+            """;
+    private static final String NEAR_WATER = "Tag_NearInlandWater";
+    private static final String TILES = "Settlements,Districts,Tile";
+    private static final Set<String> ALL_YIELDS = Set.of("FoodProduced", "IndustryProduced", "MoneyProduced", "ScienceProduced",
+            "InfluenceProduced", "ApprovalProduced");
 
     /** Every effect that changes the City Cap, and what has it. A gauge hangs on the affinity of a faction. */
     private static final String CITY_CAP = """
@@ -140,6 +160,8 @@ final class ApprovalReader {
 
     private record Trait(String trait, String effect) {}
 
+    private record Work(String faction, String people, String effect) {}
+
     /** @param at the step of the gauge */
     private record Giver(String path, String effect, @Nullable Integer era, @Nullable String affinity, @Nullable String gauge,
                          @Nullable Integer at) {}
@@ -169,7 +191,7 @@ final class ApprovalReader {
                 .toList();
         return new Approval(whole(numbers.added(EMPIRE, "BaseSettlementApproval")), all(OF_A_CITY, "steps of Approval", this::steps),
                 all(WITHOUT_ROOM, "Vocations", this::vocations), cityCap(deeds, majorFactions), losses(things, forATime), fromEvents(forATime),
-                overthrow(), majorFactions.stream().flatMap(ApprovalReader::fromTraits).toList());
+                overthrow(), majorFactions.stream().flatMap(ApprovalReader::fromTraits).toList(), noneByWater());
     }
 
     /** Some of them would look like all of them. */
@@ -206,14 +228,15 @@ final class ApprovalReader {
         Map<String, List<VocationRow>> rows = export.sql(VOCATIONS).query(VocationRow.class).stream()
                 .collect(groupingBy(VocationRow::path, LinkedHashMap::new, toList()));
         List<Trait> traits = export.sql(FOR_FACTIONS).query(Trait.class).list();
+        List<Work> people = export.sql(OWN_PEOPLE).query(Work.class).list();
         return rows.entrySet().stream().map(kind -> {
             List<VocationRow> effects = kind.getValue();
             List<Amount> each = effects.stream().flatMap(row -> numbers.changes(row.effect).stream())
                     .filter(change -> OF_A_PERSON.containsKey(change.property()))
                     .map(change -> amount(change, change.added().filter(_ -> change.onlyIf() == null))).toList();
             return new Vocation(texts.plain(effects.getFirst().title).orElseThrow(), kind.getKey().equals(WITHOUT_ROOM), each,
-                    factions.major().stream().map(faction -> new ForFaction(catalogue.withKey(faction), forFaction(faction, each, effects, traits)))
-                            .filter(one -> !one.each().equals(each)).toList());
+                    factions.major().stream().map(faction -> new ForFaction(catalogue.withKey(faction), forFaction(faction, each, effects, traits),
+                            ownPeople(faction, effects, people))).filter(one -> !one.each().equals(each) || one.own().isPresent()).toList());
         }).toList();
     }
 
@@ -223,10 +246,36 @@ final class ApprovalReader {
         each.forEach(one -> amounts.merge(one.of(), one.amount(), Integer::sum));
         traits.stream().filter(trait -> factions.withTrait(trait.trait).contains(faction))
                 .flatMap(trait -> numbers.changes(trait.effect).stream()).map(change -> change.on(VOCATIONS_OF_ALL_CITIES))
-                .filter(change -> change.onlyIf() == null || marks.stream().anyMatch(mark -> mark.effect.endsWith("/" + change.onlyIf() + ".json")))
-                .map(change -> amount(change, change.added())).forEach(one -> amounts.merge(one.of(), one.amount(), Integer::sum));
+                .filter(change -> isFor(change, marks)).map(change -> amount(change, change.added())).forEach(one -> amounts.merge(one.of(), one.amount(), Integer::sum));
         factions.noUseFor(faction).forEach(amounts::remove);
         return amounts.entrySet().stream().map(one -> new Amount(one.getKey(), one.getValue())).toList();
+    }
+
+    private Optional<OwnPeople> ownPeople(String faction, List<VocationRow> marks, List<Work> people) {
+        return people.stream().filter(one -> one.faction.equals(faction)).flatMap(one -> numbers.changes(one.effect).stream()
+                .filter(change -> change.property().equals("ApprovalProduced") && WHERE_THEY_WORK.equals(change.receivers()))
+                .filter(change -> isFor(change, marks))
+                .map(change -> new OwnPeople(catalogue.page(one.people),
+                        whole(change.on(WHERE_THEY_WORK).added().orElseThrow(() -> unknown(change)))))).findFirst();
+    }
+
+    /** @param marks what the game knows a Vocation by */
+    private static boolean isFor(Change change, List<VocationRow> marks) {
+        return change.onlyIf() == null || marks.stream().anyMatch(mark -> mark.effect.endsWith("/" + change.onlyIf() + ".json"));
+    }
+
+    private List<Ref> noneByWater() {
+        Set<String> with = export.sql(BY_WATER).query(Trait.class).stream().filter(trait -> numbers.changes(trait.effect).stream()
+                        .filter(change -> TILES.equals(change.receivers()) && NEAR_WATER.equals(change.onlyIf())).filter(ApprovalReader::takesAll)
+                        .map(Change::property).collect(toSet()).containsAll(ALL_YIELDS))
+                .flatMap(trait -> factions.withTrait(trait.trait).stream()).collect(toSet());
+        List<Ref> dry = factions.major().stream().filter(with::contains).map(catalogue::withKey).toList();
+        export.bad().reportIfNone("faction that gets nothing beside water", dry.stream());
+        return dry;
+    }
+
+    private static boolean takesAll(Change change) {
+        return change.on(TILES).share().filter(share -> share.compareTo(BigDecimal.ONE.negate()) == 0).isPresent();
     }
 
     private static Amount amount(Change change, Optional<BigDecimal> added) {

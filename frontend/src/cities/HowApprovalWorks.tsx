@@ -60,7 +60,10 @@ interface PartsProps extends Omit<HowApprovalWorksProps, "approval" | "isAskedFo
 }
 
 function Parts({ approval, improvements, districts, faction, onOpen, onWhatRaisesIt }: PartsProps) {
-  const { steps, vocations, cityCap, fromEvents, losses, overthrow } = approval;
+  const { steps, vocations, cityCap, fromEvents, losses, overthrow, noneByWater } = approval;
+  const ownPeople = vocations.flatMap(({ name, exceptions }) =>
+    exceptions.flatMap(({ faction: of, own }) => (own && (!faction || faction.key === of.key) ? [{ of, name, own }] : [])),
+  );
   const lossesOf = (kind: Kind) => losses.filter(({ by }) => by.kind === kind);
   const beside = districts.flatMap(({ building, adjacency }) =>
     adjacency.flatMap((one) => (one.of === "approval" && one.amount && one.amount < 0 ? [{ ...one, name: building.ref.name, amount: one.amount }] : [])),
@@ -83,6 +86,15 @@ function Parts({ approval, improvements, districts, faction, onOpen, onWhatRaise
         {growthInWords(vocations).map((words) => (
           <p key={words}>{words}</p>
         ))}
+        {ownPeople.map(({ of, name, own }) => (
+          <p key={of.key + name}>
+            {!faction && `For the ${of.name}: `}
+            {signed(own.approval)} more for each {own.people.name} among your {name}.
+          </p>
+        ))}
+        {(faction ? noneByWater.filter(({ key }) => key === faction.key) : noneByWater).map(({ key, name }) => (
+          <p key={key}>For the {name} a tile beside a River or Lake gives no Approval, nor any other yield.</p>
+        ))}
         {beside.map(({ name, beside: neighbours, amount }) => (
           <p key={name}>
             {name} beside {anyOf(neighbours.map((one) => one.name))}: {signed(amount)}.
@@ -99,7 +111,7 @@ function Parts({ approval, improvements, districts, faction, onOpen, onWhatRaise
           </p>
         ))}
         <p>War Fatigue and a lack of Dust: how much they take is Not known.</p>
-        <Example approval={approval} />
+        {!(faction && ownPeople.length > 0) && <Example approval={approval} />}
       </Part>
       <Part title="Too many Cities" isWide>
         <p>
@@ -265,11 +277,15 @@ function Moves({ vocations, faction }: { vocations: Vocation[]; faction?: Named 
 
 /** "+3 Approval and +2 Science, but −4 Food and −1 Dust". */
 function changeInWords(from: Vocation, to: Vocation, faction?: Named): string {
-  const givenIn = ({ each, exceptions }: Vocation) => exceptions.find((one) => one.faction.key === faction?.key)?.each ?? each;
+  const exceptionIn = ({ exceptions }: Vocation) => exceptions.find((one) => one.faction.key === faction?.key);
+  const givenIn = (vocation: Vocation) => exceptionIn(vocation)?.each ?? vocation.each;
+  const own = exceptionIn(from)?.own;
   const amountIn = (vocation: Vocation, kind: string) => givenIn(vocation).find(({ of }) => of === kind)?.amount ?? 0;
   const kinds = [...new Set(["approval" as const, ...[...givenIn(to), ...givenIn(from)].map(({ of }) => of)])];
   const changes = kinds.map((kind) => ({ kind, amount: amountIn(to, kind) - amountIn(from, kind) }));
-  const inWords = (some: typeof changes) => allOf(some.map(({ kind, amount }) => `${signed(amount)} ${nameOfYield(kind)}`));
+  const forOwn = (amount: number) => (own ? ` (${signed(amount - own.approval)} for each ${own.people.name})` : "");
+  const inWords = (some: typeof changes) =>
+    allOf(some.map(({ kind, amount }) => `${signed(amount)} ${nameOfYield(kind)}${kind === "approval" ? forOwn(amount) : ""}`));
   const losses = changes.filter(({ amount }) => amount < 0);
   return `${inWords(changes.filter(({ amount }) => amount > 0))}${losses.length > 0 ? `, but ${inWords(losses)}` : ""}`;
 }

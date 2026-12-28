@@ -88,7 +88,15 @@ export const approval: Approval = {
               "of": "dust",
               "amount": 2
             }
-          ]
+          ],
+          "own": {
+            "people": {
+              "kind": "population",
+              "key": "Population_Owls",
+              "name": "Night Owls"
+            },
+            "approval": -2
+          }
         }
       ]
     },
@@ -209,5 +217,12 @@ export const approval: Approval = {
     "gives": 45,
     "givesFor": 8
   },
-  "fromFactions": [ ]
+  "fromFactions": [ ],
+  "noneByWater": [
+    {
+      "kind": "majorFaction",
+      "key": "Faction_Reed",
+      "name": "Reed Folk"
+    }
+  ]
 };
