@@ -48,13 +48,17 @@ export function Research(props: ResearchProps) {
   const { isThere, technologies, priceLists, eras, factions, filters, result, plan, openKey, onOpen, layout } = props;
   const { q, field, faction, isOwn, question } = filters;
   const helps = question && nameOfYield(question.kind);
-  const { adjust, go } = useAddress();
+  const { adjust, go, place } = useAddress();
   const onPhone = useMedia(phone);
   const [game] = useMyGame();
   // Every faction starts with other ones, so it counts for a chosen one only.
   const mine = faction && game.technologies;
   // What is left of the list moves, so the reader stays at the Era that is at the top now.
   const filter = (changes: AddressChanges) => adjust(changes, placeOnTop());
+  // On a phone the filters stand far above the reader's Era. Whoever has chosen one goes on there.
+  const myPlace = place || (game.era ? `#${placeOfEra(game.era)}` : "");
+  const choose = (name: string, value: string | undefined) =>
+    adjust({ [name]: value }, placeOnTop() || (onPhone && value ? myPlace : ""));
   const rows = isThere ? result.found : [];
   // What only makes something cheaper stands last.
   const savers = question ? rows.filter((technology) => isSaver(whatHelps(technology, question))) : [];
@@ -118,7 +122,7 @@ export function Research(props: ResearchProps) {
               all="All factions"
               options={factions.map(({ key, name }) => ({ value: key, name }))}
               value={faction?.key ?? ""}
-              onChange={(key) => filter({ faction: key })}
+              onChange={(key) => choose("faction", key)}
             />
             <Choice
               label="Field"
@@ -127,7 +131,7 @@ export function Research(props: ResearchProps) {
                 .sort((a, b) => a.localeCompare(b, "en"))
                 .map((name) => ({ value: name, name }))}
               value={field}
-              onChange={(name) => filter({ field: name })}
+              onChange={(name) => choose("field", name)}
             />
           </>
         }
@@ -135,7 +139,7 @@ export function Research(props: ResearchProps) {
           <HelpsWithButtons
             kinds={yieldsToChoose.filter((kind) => !faction?.noUseFor.includes(kind))}
             chosen={question?.kind}
-            onChoose={(kind) => filter({ helps: kind })}
+            onChoose={(kind) => choose("helps", kind)}
           />
         }
         filters={[
