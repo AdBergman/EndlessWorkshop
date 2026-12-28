@@ -76,6 +76,7 @@ button.how[aria-expanded] {
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
+  font-size: 14px;
   line-height: 1.45;
 }
 

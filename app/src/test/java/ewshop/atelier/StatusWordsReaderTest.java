@@ -25,7 +25,8 @@ class StatusWordsReaderTest {
     /** Such as "+1 Defense for each other Defense", which stands beside the +10 Defense of whoever defends. */
     @Test
     void aRuleBesideAPlainAmountIsNotWrittenOut() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '\"rendered\", \"text\": \"+30%', '\"rule\", \"text\": \"+30%') WHERE path = ?",
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '\"rendered\", \"text\": \"+30%', '\"rule\", \"text\": \"+30%')"
+                + " WHERE path = ?",
                 EFFECT.formatted(""));
 
         assertThat(GameFile.read(file).statusWords()).containsEntry("Status_Dazzled", "-20% Flames");
@@ -42,7 +43,8 @@ class StatusWordsReaderTest {
 
     @Test
     void whoeverIsCertainlyHitWhereItHurtsIsTold() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Status_Dusted', 'Status_Dazzled') WHERE field = 'battleEffects'");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Status_Dusted', 'Status_Dazzled')"
+                + " WHERE field = 'battleEffects'");
 
         assertThat(GameFile.read(file).statusWords()).containsEntry("Status_Dazzled", "the next hit is a Critical Strike");
     }

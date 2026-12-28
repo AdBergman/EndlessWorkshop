@@ -194,8 +194,8 @@ final class ApprovalReader {
         Change change = numbers.changes(giver.effect).stream().filter(one -> one.property().equals(CAP)).findFirst().orElseThrow();
         Optional<Integer> most = change.atMost().map(ApprovalReader::whole);
         int amount = whole(always(change, one -> one.atMost().or(one::added)));
-        return Optional.of(new CapChange(Optional.of(amount).filter(_ -> most.isEmpty() && amount < WITHOUT_END), most, Optional.ofNullable(giver.era), deed,
-                texts.plain(giver.gauge), onlyFor.stream().sorted().map(catalogue::withKey).toList()));
+        Optional<Integer> adds = Optional.of(amount).filter(_ -> most.isEmpty() && amount < WITHOUT_END);
+        return Optional.of(new CapChange(adds, most, Optional.ofNullable(giver.era), deed, texts.plain(giver.gauge), onlyFor.stream().sorted().map(catalogue::withKey).toList()));
     }
 
     private static List<Loss> losses(Things things) {

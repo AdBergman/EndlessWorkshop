@@ -39,7 +39,8 @@ class StatusNamesTest {
     }
 
     private List<EffectLine> linesOf(String ability, String line) {
-        TestGameFile.change(file, "DELETE FROM derived_fields WHERE field = 'tooltipLines' AND path = (SELECT value ->> '$.mapper' FROM derived_fields"
+        TestGameFile.change(file, "DELETE FROM derived_fields WHERE field = 'tooltipLines'"
+                + " AND path = (SELECT value ->> '$.mapper' FROM derived_fields"
                 + " WHERE field = 'displayText' AND path = ?)", "UnitAbility/" + ability + ".json");
         TestGameFile.change(file, "INSERT INTO derived_fields (path, field, value) VALUES (?, 'tooltipLines', json_array(json_object("
                 + "'kind', 'mapperLine', 'key', 'said', 'state', 'rendered', 'text', ?)))", "UnitAbility/" + ability + ".json", line);

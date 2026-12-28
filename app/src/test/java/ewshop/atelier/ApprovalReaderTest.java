@@ -25,7 +25,8 @@ class ApprovalReaderTest {
     @Test
     void aStepSaysWhatItChangesInTheCityAndForTheEmpire() {
         assertThat(approval().steps()).containsExactly(
-                new Step("Grumpy", 0, 20, List.of(new Share(Yield.Kind.FOOD, -10), new Share(Yield.Kind.INDUSTRY, -10)), List.of(new Share(Yield.Kind.DUST, -5))),
+                new Step("Grumpy", 0, 20, List.of(new Share(Yield.Kind.FOOD, -10), new Share(Yield.Kind.INDUSTRY, -10)),
+                        List.of(new Share(Yield.Kind.DUST, -5))),
                 new Step("Yawning", 20, 70, List.of(), List.of()),
                 new Step("Humming", 70, 90, List.of(new Share(Yield.Kind.FOOD, 25), new Share(Yield.Kind.INDUSTRY, 25)),
                         List.of(new Share(Yield.Kind.DUST, 8), new Share(Yield.Kind.INFLUENCE, 8))));
@@ -55,9 +56,11 @@ class ApprovalReaderTest {
 
     @Test
     void theGamesOwnLinesSayWhatTakesSome() {
-        TestGameFile.change(file, "INSERT INTO tokens (token, print, word, forms) VALUES ('PublicOrderColored', 'word', 'Approval', '[\"Approval\"]')");
+        TestGameFile.change(file, "INSERT INTO tokens (token, print, word, forms)"
+                + " VALUES ('PublicOrderColored', 'word', 'Approval', '[\"Approval\"]')");
         TestGameFile.change(file, "UPDATE derived_fields SET value = json_array("
-                + "json('{\"kind\": \"propertyEffect\", \"key\": \"Joy\", \"state\": \"rendered\", \"text\": \"-3 [PublicOrderColored] Approval per Guest\"}'),"
+                + "json('{\"kind\": \"propertyEffect\", \"key\": \"Joy\", \"state\": \"rendered\","
+                + " \"text\": \"-3 [PublicOrderColored] Approval per Guest\"}'),"
                 + "json('{\"kind\": \"propertyEffect\", \"key\": \"Joy\", \"state\": \"rendered\", \"text\": \"+1 [PublicOrderColored] Approval\"}'))"
                 + " WHERE field = 'tooltipLines' AND path IN ('PopulationDefinition/Population_Toads.json', 'StatusDefinition/Status_Sulk.json')");
         Approval approval = approval();
@@ -71,7 +74,8 @@ class ApprovalReaderTest {
 
     /** Half of the steps would look like all of them. */
     @ParameterizedTest(name = "{0} becomes {1}")
-    @CsvSource({"FoodGain, NoiseGain, steps", "SciencePerPopulation, NoisePerPopulation, ", "'FoodGain\",\"ToTargetOperation\":4', 'FoodGain\",\"ToTargetOperation\":2', steps",
+    @CsvSource({"FoodGain, NoiseGain, steps", "SciencePerPopulation, NoisePerPopulation, ",
+            "'FoodGain\",\"ToTargetOperation\":4', 'FoodGain\",\"ToTargetOperation\":2', steps",
             "'[10,9,2', '[10,9,3', tooMany", "BaseSettlementApproval, BaseNoise, start"})
     void whatHasAnotherFormIsNotKnown(String old, String now, String lost) {
         TestGameFile.change(file, "UPDATE records SET json = replace(json, ?, ?)", old, now);
