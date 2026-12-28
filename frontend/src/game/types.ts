@@ -214,4 +214,23 @@ export interface Ability {
   effects: EffectLine[];
   /** Comes with the class of a unit, and says what the class says already, sometimes in other words. */
   ofClass?: true;
+  /** Absent: it always works. */
+  active?: Active;
+}
+
+/** How an ability or a skill is used in a battle. */
+export interface Active {
+  /** How often, in words: "Once in a battle". */
+  use: string;
+  /** In tiles, how far away it can be used. 0: where the hero or unit stands. Absent: as far as its own attack. */
+  range?: number;
+  /** How many tiles it hits at once, with the one it is used on. 1: only that one. Null: not known. */
+  tiles: number | null;
+  /** These tiles are the one it is used on and the six around it. With range 0: "around the Hero, up to 1 tile away". */
+  around?: true;
+  /**
+   * The attributes of a hero that raise its amounts. Empty: none; they can still grow with the level of the hero. Null: not known. The names
+   * for players are in the attributes of HeroesAnswer.
+   */
+  growsWith: ("might" | "determination" | "intuition" | "resilience")[] | null;
 }

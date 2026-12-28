@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.core.Active;
 import ewshop.core.Building;
 import ewshop.core.Completeness;
 import ewshop.core.District;
@@ -10,7 +11,6 @@ import ewshop.core.Equipment;
 import ewshop.core.GameData;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.CouncilorEffect;
-import ewshop.core.HeroSkill.Active;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Technology;

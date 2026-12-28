@@ -164,7 +164,16 @@ export const equipment: EquipmentAnswer = {
             "amount": "Hats help"
           }
         }
-      ]
+      ],
+      "active": {
+        "use": "Once in a battle",
+        "range": 2,
+        "tiles": 1,
+        "growsWith": [
+          "determination",
+          "intuition"
+        ]
+      }
     },
     {
       "ref": {

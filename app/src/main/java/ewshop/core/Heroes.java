@@ -25,6 +25,10 @@ public record Heroes(List<Hero> heroes, List<HeroClass> classes, List<Attribute>
 
     public record Trait(Ref ref, List<EffectLine> effects) {}
 
-    /** @param seat the seat in the Council that the hero must take for it, as the game calls it, such as Defense Councilor */
-    public record CouncilorEffect(Ref ref, String seat, List<EffectLine> effects) {}
+    /**
+     * @param seat   the kind of Councilor that it makes of a hero, by the seat of that name, such as Defense Councilor. It works in any seat
+     * @param yields what it gives, as numbers
+     * @param saves  what has to be paid in these yields is less with it
+     */
+    public record CouncilorEffect(Ref ref, String seat, List<Yield> yields, List<Yield.Kind> saves, List<EffectLine> effects) {}
 }

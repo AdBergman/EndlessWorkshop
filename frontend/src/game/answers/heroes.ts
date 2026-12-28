@@ -295,11 +295,50 @@ export const heroes: HeroesAnswer = {
         "name": "Oil for All"
       },
       "seat": "Keeper of the Oil",
+      "yields": [
+        {
+          "of": "dust",
+          "amount": 3,
+          "when": "on Lamp Post",
+          "districts": [
+            {
+              "kind": "district",
+              "key": "District_Post",
+              "name": "Lamp Post"
+            }
+          ]
+        }
+      ],
+      "saves": [
+        "food"
+      ],
       "effects": [
         {
           "text": [
             {
               "text": "+5 Warm Nights"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "+3 "
+            },
+            {
+              "text": " Copper on Lamp Post",
+              "icon": "DustColored"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "-10% "
+            },
+            {
+              "text": " Soup consumption",
+              "icon": "FoodColored"
             }
           ]
         }
@@ -352,7 +391,16 @@ export const heroes: HeroesAnswer = {
             "amount": "Hats help"
           }
         }
-      ]
+      ],
+      "active": {
+        "use": "Once in a battle",
+        "range": 2,
+        "tiles": 1,
+        "growsWith": [
+          "determination",
+          "intuition"
+        ]
+      }
     },
     {
       "ref": {
@@ -495,7 +543,10 @@ export const heroes: HeroesAnswer = {
       "level": 0,
       "active": {
         "use": "Once in a battle",
-        "range": 0
+        "range": 0,
+        "tiles": 7,
+        "around": true,
+        "growsWith": [ ]
       },
       "effects": [
         {
@@ -539,7 +590,9 @@ export const heroes: HeroesAnswer = {
       },
       "level": 4,
       "active": {
-        "use": "Twice in a battle"
+        "use": "Twice in a battle",
+        "tiles": 3,
+        "growsWith": [ ]
       },
       "effects": [
         {

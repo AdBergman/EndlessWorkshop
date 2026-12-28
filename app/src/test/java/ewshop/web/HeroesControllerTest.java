@@ -66,6 +66,14 @@ class HeroesControllerTest {
     }
 
     @Test
+    void whatACouncilorGivesAndSavesStandsAsNumbersToo() {
+        assertThat(all("$.councilorEffects[*].yields[*].of")).containsExactly("dust");
+        assertThat(JsonPath.<List<Integer>>read(json, "$.councilorEffects[*].yields[*].amount")).containsExactly(3);
+        assertThat(all("$.councilorEffects[*].yields[*].districts[*].name")).containsExactly("Lamp Post");
+        assertThat(all("$.councilorEffects[*].saves[*]")).containsExactly("food");
+    }
+
+    @Test
     void anAttributeIsExplainedInTheWordsOfTheGame() {
         assertThat(all("$.attributes[*].number")).containsExactly("might", "determination", "intuition", "resilience");
         assertThat(all("$.attributes[*].ref.name")).containsExactly("Strength", "Patience", "Wit", "Warmth");
@@ -88,9 +96,17 @@ class HeroesControllerTest {
 
     @Test
     void aSkillToUseSaysHowOftenAndHowFar() {
-        assertThat(one("skills", "Skill_Swing", "$.active")).isEqualTo(Map.of("use", "Once in a battle", "range", 0));
-        assertThat(one("skills", "Skill_Wide_Swing", "$.active")).isEqualTo(Map.of("use", "Twice in a battle"));
+        assertThat(one("skills", "Skill_Swing", "$.active")).isEqualTo(Map.of("use", "Once in a battle", "range", 0,
+                "tiles", 7, "around", true, "growsWith", List.of()));
+        assertThat(one("skills", "Skill_Wide_Swing", "$.active")).isEqualTo(Map.of("use", "Twice in a battle", "tiles", 3, "growsWith", List.of()));
         assertThat(skill("Skill_Hum")).doesNotContainKey("active");
+    }
+
+    @Test
+    void anAbilityToUseSaysTheSame() {
+        assertThat(one("abilities", "Ability_Glare", "$.active")).isEqualTo(Map.of("use", "Once in a battle", "range", 2,
+                "tiles", 1, "growsWith", List.of("determination", "intuition")));
+        assertThat(entry("abilities", "Ability_Glow")).doesNotContainKey("active");
     }
 
     @Test

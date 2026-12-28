@@ -1,5 +1,6 @@
 /** The answer for the tabs Heroes and Skills. The rules at the top of types.ts hold here too. */
-import type { Ability, EffectLine, Ref, Source, Text } from "./types";
+import type { Yield } from "./cityTypes";
+import type { Ability, Active, EffectLine, Ref, Source, Text, YieldKind } from "./types";
 
 /** GET /api/game/heroes: everything these two tabs show. What heroes share stands once; a hero names it by Ref. */
 export interface HeroesAnswer {
@@ -84,8 +85,12 @@ export interface HeroTrait {
 
 export interface CouncilorEffect {
   ref: Ref;
-  /** The seat in the Council that the hero must take for it, as players see it: "Defense Councilor". */
+  /** The kind of Councilor that it makes of a hero: "Defense Councilor". It has the name of a seat, but the effect works in any seat. */
   seat: string;
+  /** What it gives, as numbers, as for a building. The words are in effects. A line that takes something away is not here. */
+  yields: Yield[];
+  /** What has to be paid in these is less with it. A saving in points, such as "-5 Dust Upkeep", stands only in effects. */
+  saves: YieldKind[];
   effects: EffectLine[];
 }
 
@@ -107,12 +112,7 @@ export interface HeroSkill {
   /** The hero's level that opens it; the same in every tree. 0 is from the start. */
   level: number;
   /** Absent: it always works. */
-  active?: {
-    /** How often, in words: "Once in a battle". */
-    use: string;
-    /** In tiles. 0: where the hero stands. Absent: as far as the hero's own attack. */
-    range?: number;
-  };
+  active?: Active;
   effects: EffectLine[];
   /** The hero must have all of these first. */
   needs: Ref[];

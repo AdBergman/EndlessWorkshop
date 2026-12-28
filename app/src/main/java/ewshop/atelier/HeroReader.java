@@ -50,7 +50,7 @@ final class HeroReader {
             ORDER BY title
             """;
 
-    /** The game's inner word for a seat is not always the one that players see: its Development is the Economic Councilor. */
+    /** The kind of a Councilor has the name of a seat. The game's inner word for it is not always the one that players see: its Development is the Economic Councilor. */
     private static final String SEATS = """
             SELECT effect.key AS effect, seat.text AS seat FROM derived_fields effect
             JOIN texts seat ON seat.text_key = effect.value ->> '$.title' AND seat.ordinal = 0 AND seat.unfinished = 0
@@ -83,6 +83,8 @@ final class HeroReader {
     private final SourceReader sources;
     private final AbilityReader abilities;
     private final HeroSkillReader skills;
+    private final YieldReader yields;
+    private final DistrictIndex districts;
     private final BadRecords bad;
     private final List<Named> classes;
     private final Map<String, String> classNames;
@@ -94,17 +96,20 @@ final class HeroReader {
     private final Map<String, Map<String, String>> treeLinks;
     private final Map<String, HirePrices> hirePrices;
 
-    HeroReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, AbilityReader abilities) {
+    HeroReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, AbilityReader abilities,
+               ActiveReader actives, YieldReader yields, DistrictIndex districts) {
         export.needs("councilSeat");
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.sources = sources;
         this.abilities = abilities;
+        this.yields = yields;
+        this.districts = districts;
         bad = export.bad();
         classes = export.sql(CLASSES).query(Named.class).list();
         classNames = classes.stream().collect(toMap(Named::path, Named::title));
-        skills = new HeroSkillReader(export, catalogue, classNames);
+        skills = new HeroSkillReader(export, catalogue, classNames, actives);
         seats = export.sql(SEATS).query(Seat.class).stream().collect(toMap(Seat::effect, Seat::seat));
         parts = export.sql(PARTS).query(Part.class).stream().collect(groupingBy(Part::hero));
         bad.reportIfNone("trait of a hero", parts.values().stream().flatMap(List::stream).filter(part -> part.part.equals("Traits")));
@@ -211,6 +216,8 @@ final class HeroReader {
 
     private Optional<CouncilorEffect> councilorEffect(Thing effect) {
         String key = effect.ref().key();
-        return bad.leaveOutIfBad(key, "seat in the Council", () -> new CouncilorEffect(effect.ref(), seats.get(key), effect.effects()));
+        return bad.leaveOutIfBad(key, "seat in the Council", () -> new CouncilorEffect(effect.ref(), seats.get(key),
+                effect.effects().stream().flatMap(line -> yields.in(line, districts.namedIn(line)).stream()).toList(),
+                effect.effects().stream().flatMap(line -> yields.savedBy(line).stream()).distinct().toList(), effect.effects()));
     }
 }

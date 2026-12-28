@@ -2,10 +2,12 @@ package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.core.Active;
 import ewshop.core.GameData;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -63,6 +65,29 @@ class HeroReaderTest {
     }
 
     @Test
+    void anAbilityThatDoesNotSayHowItIsUsedIsLeftOutAndNeverCalledPermanent() {
+        change("Active_Glare", "skillUse", "\"words\"", "\"text\"");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Ability_Glare"));
+        assertThat(game.heroes().abilities()).extracting(ability -> ability.ref().name()).containsExactly("Glow");
+    }
+
+    @Test
+    void aSkillWithoutAShapeOrEffectsDoesNotSayWhatItHitsOrGrowsWith() {
+        TestGameFile.change(file, "DELETE FROM records WHERE path = 'AttackShape/Shape_Ring.json'");
+        TestGameFile.change(file, "DELETE FROM derived_fields WHERE key = 'Active_Swing' AND field = 'battleEffects'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.heroes().skills()).filteredOn(skill -> skill.ref().name().equals("Lantern Swing"))
+                .flatExtracting(skill -> skill.active().stream().toList())
+                .containsExactly(new Active("Once in a battle", Optional.of(0), null, false, null));
+        assertThat(game.leftOut()).isEmpty();
+    }
+
+    @Test
     void aTreeOfAnUnknownTypeIsLeftOut() {
         change("Skill_Swing", "heroSkill", "\"faction\"", "\"guild\"");
 
@@ -94,7 +119,8 @@ class HeroReaderTest {
     @CsvSource(delimiter = '|', value = {
             "/Traits/%               | trait of a hero",
             "/OwnAbilityReferences/% | ability of its own",
-            "%BattleSkillReference%  | hero skill that is used in a battle"})
+            "%BattleSkillReference%  | hero skill that is used in a battle",
+            "/SkillShapeReference/%  | tiles that a skill hits"})
     void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {
         TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ?", pointer);
 
