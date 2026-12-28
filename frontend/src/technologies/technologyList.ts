@@ -60,6 +60,7 @@ export const findTechnologies = (technologies: Technology[], { q, field, faction
   );
 
 const whatToRead = ({ ref, unlocks, gives, effects }: Technology): Searchable => ({
+  name: ref.name,
   names: [ref.name, ...unlocks.map(({ thing, name }) => thing?.name ?? name ?? ""), ...gives.map(({ thing }) => thing?.name ?? "")],
   // "Persuasion" is no answer to "dust per turn".
   who: [],

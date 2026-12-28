@@ -70,6 +70,7 @@ export function findSkills(skills: LearnedSkill[], own: HeroSkill[], question: s
     skills,
     ({ ref }) => keys.has(ref.key),
     ({ ref, effects, active, learners }) => ({
+      name: ref.name,
       who: [ref.name, learners],
       names: [ref.name, learners, active ? "Active" : ""],
       does: [{ ref, effects }],

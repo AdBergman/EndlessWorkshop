@@ -86,6 +86,7 @@ export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction
     (hero) => {
       const who = [hero.ref.name, hero.faction?.name, hero.heroClass, hero.councilor?.seat].filter((name) => name !== undefined);
       return {
+        name: hero.ref.name,
         who,
         // Only what the row shows. The names of traits and of what they give in the Council stand in the inspector.
         names: [...who, hero.unitClass.name, ...waysInWords(hero, faction)],

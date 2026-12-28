@@ -4,6 +4,8 @@ import type { EffectLine, Ref } from "./types";
 
 /** What a search reads of a thing. */
 export interface Searchable {
+  /** Its own name. */
+  name: string;
   /** Every name that leads to it. */
   names: string[];
   /** Those of the names that may also stand beside the words of a sentence: "tahuks against flying". */
@@ -43,11 +45,14 @@ export function search<Thing>(
   const parts = question.split(",").map((part) => part.trim()).filter(Boolean);
   if (parts.length === 0) return { found: things.filter(isInside), foundIn: [], onlyOutside: [], more: 0 };
 
+  const known = things.map(read);
+  const saysOf = parts.map((part) => {
+    // What only stands inside words, such as "sight" in "Keensight", is looked for when no word begins like it.
+    const isBegun = known.some((one) => foundBy(part, one, beginsIn));
+    return known.map((one) => (isBegun ? foundBy(part, one, beginsIn, true) : foundBy(part, one, standsIn)));
+  });
   const hits = things
-    .map((thing) => {
-      const known = read(thing);
-      return { thing, isIn: isInside(thing), byPart: parts.map((part) => foundBy(part, known)) };
-    })
+    .map((thing, index) => ({ thing, isIn: isInside(thing), byPart: saysOf.map((says) => says[index]) }))
     .filter(({ byPart }) => byPart.some(Boolean));
   const isOutside = parts.map((_, index) => !hits.some(({ isIn, byPart }) => isIn && byPart[index]));
   const shown = hits.filter(({ isIn, byPart }) => byPart.some((says, index) => says && (isIn || isOutside[index])));
@@ -76,24 +81,34 @@ const gameWords: Record<string, string> = { against: "attacking", vs: "attacking
 /**
  * What says that a thing is meant by a part of a question; empty when only its names do. Undefined: it is not meant.
  * All words stand in its names, or all of them in one sentence, except those that say who it is.
+ * @param has how a word of the question has to stand in a text
+ * @param alsoInName a word of four letters may also stand inside a word of its own name: "swarm" in "Great Sandswarm"
  */
-function foundBy(part: string, { names, who, does }: Searchable): Searchable["does"] | undefined {
+function foundBy(
+  part: string,
+  { name, names, who, does }: Searchable,
+  has: (text: string, word: string) => boolean,
+  alsoInName = false,
+): Searchable["does"] | undefined {
   const words = plain(part).split(/\s+/).filter(Boolean);
   const [allNames, itself] = [names, who].map((some) => plain(some.join(" ")));
-  const others = words.filter((word) => !hasWord(itself, word));
+  const others = words.filter((word) => !has(itself, word));
   const saysIt = (sentence: EffectLine[]) => {
     const text = plain(sentence.map(textOf).join(" "));
-    return others.every((word) => hasWord(text, word) || (gameWords[word] && hasWord(text, gameWords[word])));
+    return others.every((word) => has(text, word) || (gameWords[word] && has(text, gameWords[word])));
   };
   const says = does.flatMap(({ ref, effects }) => {
     const found = others.length > 0 ? sentencesOf(effects).filter(saysIt).flat() : [];
     return found.length > 0 ? { ref, effects: found } : [];
   });
-  return says.length > 0 || words.every((word) => hasWord(allNames, word)) ? says : undefined;
+  const isNamed = (word: string) => has(allNames, word) || (alsoInName && word.length >= 4 && standsIn(plain(name), word));
+  return says.length > 0 || words.every(isNamed) ? says : undefined;
 }
 
+const standsIn = (text: string, word: string) => text.includes(word);
+
 /** Whether a word of the text begins like this: "dust" is not in "Industry". */
-function hasWord(text: string, word: string): boolean {
+function beginsIn(text: string, word: string): boolean {
   let at = text.indexOf(word);
   while (at > 0 && letter.test(text[at - 1])) at = text.indexOf(word, at + 1);
   return at >= 0;

@@ -49,6 +49,7 @@ export function findUnits(
     const who = [unit.ref, unit.faction].flatMap((ref) => ref?.name ?? []);
     const others = [unit.unitClass, unit.evolvesFrom, ...relatedTo(unit)].flatMap((ref) => ref?.name ?? []);
     return {
+      name: unit.ref.name,
       who,
       names: [...who, ...others],
       does: [
