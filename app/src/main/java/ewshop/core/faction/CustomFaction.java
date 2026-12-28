@@ -23,8 +23,11 @@ import java.util.Optional;
 public record CustomFaction(int points, List<Affinity> affinities, List<Roster> rosters, List<BattleAffinity> battleAffinities,
                             Populations populations, Optional<List<Piece>> noQuests, List<Group> groups, List<Ref> forTheComputer) {
 
-    /** @param brings traits that come with it, and that nobody has to pay for */
-    public record Affinity(Ref faction, int points, Optional<List<Piece>> text, List<Ref> brings) {}
+    /**
+     * @param effects all that it does for the whole empire, as on the page of its faction
+     * @param brings  traits that come with it, and that nobody has to pay for
+     */
+    public record Affinity(Ref faction, int points, Optional<List<Piece>> text, List<EffectLine> effects, List<Ref> brings) {}
 
     /**
      * @param faction whose Units they are

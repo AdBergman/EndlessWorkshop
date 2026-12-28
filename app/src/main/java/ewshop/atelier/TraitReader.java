@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Reads what a trait of an empire does: one that a faction begins with, or one that a quest gives. */
@@ -45,6 +46,9 @@ final class TraitReader {
     private static final String SHOWN = "empire";
     /** The one where a player puts a faction together. */
     private static final String CHOSEN = "customFaction";
+
+    /** "+(5 + 5 × Holy Oculum level) Eternal Sunshine Duration": an action or a price of the faction says it in plain words. */
+    private static final Pattern A_SUM = Pattern.compile("\\+\\(");
 
     private static final Set<Kind> GIFTS = Set.of(Kind.TECHNOLOGY, Kind.UNIT, Kind.HERO, Kind.DISTRICT, Kind.IMPROVEMENT, Kind.EQUIPMENT);
 
@@ -116,6 +120,13 @@ final class TraitReader {
                 .map(status -> new Status(status, things.find(status.key()).orElseThrow().effects())).toList());
     }
 
+    /** The sentences of the game about it, then what it applies, then the rules that none of these says. */
+    List<EffectLine> whatAnAffinityDoes(String path) {
+        List<EffectLine> said = Stream.of(effects.saidOfTrait(path), effects.appliedByTrait(path)).flatMap(List::stream).toList();
+        return Stream.concat(said.stream(), effects.rulesOfTrait(path).stream()
+                .filter(rule -> !A_SUM.matcher(rule.words()).lookingAt() && !LineComparison.isSaid(rule, said))).toList();
+    }
+
     /**
      * The lines of a trait and the effects behind them mostly say the same, so one of them is enough. Only what no line says comes after them. Of a
      * hidden trait the game says nothing.
@@ -126,8 +137,8 @@ final class TraitReader {
         List<EffectLine> rules = effects.rulesOfTrait(path);
         if (isShown(path) || windows.containsKey(path) && windows.get(path).windows.contains(CHOSEN)) {
             return Stream.of(own.stream().map(line -> withItsPlace(line, applied)),
-                    applied.stream().filter(effect -> !LineComparison.isSaid(effect, false, own)),
-                    rules.stream().filter(rule -> !LineComparison.isSaid(rule, true, own))).flatMap(all -> all).toList();
+                    applied.stream().filter(effect -> !LineComparison.isSaid(effect, own)),
+                    rules.stream().filter(rule -> !LineComparison.isSaid(rule, own))).flatMap(all -> all).toList();
         }
         return Stream.of(own, applied, rules).flatMap(List::stream).map(EffectLine::hiddenByTheGame).toList();
     }

@@ -17,22 +17,25 @@ final class LineComparison {
     /** One with more than three letters. A shorter one, such as "of", stands everywhere. */
     private static final Pattern WORD = Pattern.compile("\\p{L}{4,}");
     private static final Pattern NUMBER = Pattern.compile("\\d+(?:\\.\\d+)?");
+    private static final Pattern ONE = Pattern.compile("(?i)\\bone\\b");
+    /** "Spawns a Sentinel" says "+1 Sentinel". But "Evolve a Camp into a City" does not say "at most 1 City". */
+    private static final Pattern ONE_OR_A = Pattern.compile("(?i)\\b(one|an?)\\b");
     /** Where it happens, or when. A line can say something else about the same place. */
     private static final Pattern PLACE = Pattern.compile("(?<=\\S) (?:on|per|if) .*");
-    /** For "-100% Food consumption" the game says that they do not consume Food. */
-    private static final Pattern NOTHING_IS_LEFT = Pattern.compile("^-100%.*|.*×0(?!\\.).*");
+    /** For "-100% Food consumption" the game says that they do not consume Food, and for "+1000 attachable Territory" that nothing limits them. */
+    private static final Pattern NONE_OR_ANY_NUMBER = Pattern.compile("^(-100%|\\+1000 ).*|.*×0(?!\\.).*");
 
     private LineComparison() {}
 
-    /** @param isRule the game has no words for this effect, so only an amount tells that a line is about the same */
-    static boolean isSaid(EffectLine effect, boolean isRule, List<EffectLine> lines) {
+    static boolean isSaid(EffectLine effect, List<EffectLine> lines) {
         String words = effect.words();
         Set<String> about = wordsOf(PLACE.matcher(words).replaceFirst(""));
         Set<String> numbers = found(NUMBER, words);
-        boolean isAnAmount = (isRule || effect.change().isPresent()) && !numbers.isEmpty() && !NOTHING_IS_LEFT.matcher(words).matches();
+        Pattern one = words.startsWith("+1 ") ? ONE_OR_A : ONE;
+        boolean isAnAmount = !numbers.isEmpty() && !NONE_OR_ANY_NUMBER.matcher(words).matches();
         return lines.stream().map(line -> line.words() + " " + line.really().map(Amount::amount).orElse("")).anyMatch(line -> line.contains(words)
                 || !Collections.disjoint(wordsOf(line), about.isEmpty() ? wordsOf(words) : about)
-                && !(isAnAmount && Collections.disjoint(found(NUMBER, line), numbers)));
+                && !(isAnAmount && Collections.disjoint(found(NUMBER, one.matcher(line).replaceAll("1")), numbers)));
     }
 
     /** "Corpses" and "Corpse" are the same. */

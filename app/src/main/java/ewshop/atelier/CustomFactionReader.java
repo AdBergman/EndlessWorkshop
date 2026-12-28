@@ -144,7 +144,7 @@ final class CustomFactionReader {
         return affinities.stream().map(row -> new Affinity(catalogue.withKey(row.faction), row.points,
                         // The game goes on with how to play the faction, which stands on its page.
                         Optional.ofNullable(row.text).flatMap(text -> text.lines().findFirst()).flatMap(texts::read),
-                        others(row.path, BRINGS).flatMap(trait -> catalogue.at(trait).stream()).toList()))
+                        traits.whatAnAffinityDoes(row.path), others(row.path, BRINGS).flatMap(trait -> catalogue.at(trait).stream()).toList()))
                 .sorted(comparing(Affinity::faction, Ref.BY_NAME)).toList();
     }
 
@@ -229,7 +229,7 @@ final class CustomFactionReader {
         return technologies.stream().filter(technology -> trait.gives().contains(technology.ref())).map(technology -> new Brings(
                         technology.unlocks().stream().flatMap(unlock -> unlock.thing().stream()).filter(thing -> trait.effects().stream()
                                 .noneMatch(line -> line.words().endsWith(": " + thing.name()))).toList(),
-                        technology.effects().stream().filter(effect -> !LineComparison.isSaid(effect, false, trait.effects())).toList()))
+                        technology.effects().stream().filter(effect -> !LineComparison.isSaid(effect, trait.effects())).toList()))
                 .filter(brings -> !brings.unlocks().isEmpty() || !brings.effects().isEmpty()).findFirst();
     }
 
