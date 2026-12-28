@@ -1,8 +1,6 @@
 package ewshop.encyclopedia;
 
 import static java.util.Comparator.naturalOrder;
-import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.GameData;
 import ewshop.core.Kind;
@@ -15,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -25,16 +22,10 @@ import org.springframework.web.util.UriComponentsBuilder;
 class Addresses {
     static final String ENCYCLOPEDIA = "/encyclopedia";
 
-    /** These have a whole page on the site, and none in the encyclopedia. The others are a row in a list there. */
-    private static final Set<Kind> WITH_A_PAGE_ON_THE_SITE = Set.of(Kind.MAJOR_FACTION, Kind.MINOR_FACTION, Kind.NARRATIVE_EVENT, Kind.QUEST);
-
     private static final String WHAT_A_FACTION_GIVES = "/factions/{key}#gets";
-    private static final Map<String, Set<Kind>> KINDS_IN_A_LIST = Stream.of(Kind.values()).collect(groupingBy(Addresses::listOf, toSet()));
 
     private final OldThings things;
     private final Map<String, OldAddress> old;
-    /** The kinds of the old encyclopedia, as they stand in an address. Each has a page with its list. */
-    private final Set<String> oldLists;
     /** What stands behind {@code /encyclopedia/}, by the key of the thing. */
     private final Map<String, String> kept = new HashMap<>();
     /** The key of his minor faction, by the two that an Elder has: one as a councilor and one as a hero. */
@@ -48,14 +39,13 @@ class Addresses {
     Addresses(GameData game, Map<String, OldAddress> old) {
         this.things = OldThings.of(game);
         this.old = old;
-        oldLists = old.keySet().stream().map(Addresses::listIn).collect(toSet());
         game.minorFactions().forEach(faction -> addItsElder(faction, game.oldHeroes()));
 
         List<String> addresses = old.keySet().stream().sorted(naturalOrder()).toList();
         addresses.forEach(address -> things.itself(old.get(address).key()).ifPresent(thing -> kept.putIfAbsent(thing.key(), address)));
         // What has the name and no old address of its own needs no new one either.
-        addresses.forEach(address -> thingAt(address).filter(thing -> nameIn(address).equals(OldThings.inAddress(thing.name())))
-                .ifPresent(thing -> kept.putIfAbsent(thing.key(), address)));
+        addresses.forEach(address -> thingAt(address).filter(thing -> Listing.of(thing.kind()).equals(Listing.of(listIn(address))))
+                .filter(thing -> nameIn(address).equals(OldThings.inAddress(thing.name()))).ifPresent(thing -> kept.putIfAbsent(thing.key(), address)));
     }
 
     /** The key of the hero is the end of the key of the councilor. */
@@ -96,19 +86,25 @@ class Addresses {
         });
     }
 
+    /** What the site shows of any thing. The Codex has an entry for whatever stands nowhere else. */
+    String onTheSiteOrInTheCodex(Ref thing) {
+        return onTheSite(thing).orElseGet(() -> address("/codex?entry={key}", thing.key()));
+    }
+
     /**
      * The one address that a search engine knows it by, for good. The key in it decides and the name is decoration, so another name or a
-     * namesake in the next version of the game breaks nothing.
+     * namesake in the next version of the game breaks nothing. What has no page in the encyclopedia stands on the site.
      */
     String of(Ref thing) {
         Ref today = things.find(thing.key()).orElse(thing);
-        boolean standsOnTheSite = WITH_A_PAGE_ON_THE_SITE.contains(today.kind())
-                || today.kind() == Kind.HERO && factionsOfElders.containsKey(today.key());
-        return standsOnTheSite ? onTheSite(today).orElseThrow() : ENCYCLOPEDIA + "/" + kept.getOrDefault(today.key(), madeFor(today));
+        boolean isAnElder = today.kind() == Kind.HERO && factionsOfElders.containsKey(today.key());
+        return Listing.of(today.kind()).filter(listing -> listing.isHere() && !isAnElder)
+                .map(listing -> ENCYCLOPEDIA + "/" + kept.getOrDefault(today.key(), madeFor(today, listing)))
+                .orElseGet(() -> onTheSiteOrInTheCodex(today));
     }
 
-    private static String madeFor(Ref thing) {
-        return String.join("/", listOf(thing.kind()), OldThings.inAddress(thing.name()), OldThings.inAddress(thing.key()));
+    private static String madeFor(Ref thing, Listing listing) {
+        return String.join("/", listing.word, OldThings.inAddress(thing.name()), OldThings.inAddress(thing.key()));
     }
 
     /**
@@ -123,8 +119,13 @@ class Addresses {
         }
         String atItsEnd = parts.length == 3 ? parts[2] : "";
         String key = old.containsKey(address) ? old.get(address).key() : atItsEnd;
-        return things.find(key).or(() -> things.named(parts[1], KINDS_IN_A_LIST.getOrDefault(parts[0], Set.of()), key))
-                .or(() -> whatItMeant(address).flatMap(meant -> things.find(meant.key())));
+        return things.find(key).or(() -> Optional.ofNullable(old.get(address)).flatMap(this::standsFor))
+                .or(() -> things.named(parts[1], Listing.of(parts[0]).map(list -> list.kinds).orElse(Set.of()), key))
+                .or(() -> whatItMeant(address).flatMap(this::standsFor));
+    }
+
+    private Optional<Ref> standsFor(OldAddress address) {
+        return things.find(address.key()).or(() -> address.today().flatMap(things::find));
     }
 
     /**
@@ -133,50 +134,6 @@ class Addresses {
      */
     Optional<OldAddress> whatItMeant(String address) {
         return Optional.ofNullable(old.get(address)).or(() -> Optional.ofNullable(old.get(address.replaceFirst("/[^/]*$", ""))));
-    }
-
-    boolean isAList(String list) {
-        return oldLists.contains(list);
-    }
-
-    /** The word for a kind in an address. The old encyclopedia had two or three kinds in one list sometimes. */
-    private static String listOf(Kind kind) {
-        return switch (kind) {
-            case ABILITY -> "abilities";
-            case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "actions";
-            case BATTLE_SKILL -> "battleskills";
-            case COST_MODIFIER, STATUS -> "bonuses";
-            case COUNCILOR_EFFECT -> "counciloreffects";
-            case DEED -> "deeds";
-            case DISTRICT -> "districts";
-            case EQUIPMENT -> "equipment";
-            case ERA_EFFECT -> "eraeffects";
-            case EXTRACTOR -> "extractors";
-            case HERO -> "heroes";
-            case HERO_SKILL -> "heroskills";
-            case HERO_SKILL_TREE -> "heroskilltrees";
-            case IMPROVEMENT -> "improvements";
-            case MAJOR_FACTION -> "factions";
-            case MINOR_FACTION -> "minorfactions";
-            case NARRATIVE_EVENT -> "events";
-            case NATURAL_WONDER -> "naturalwonders";
-            case NOTABLE -> "councilors";
-            case PARTNER_EFFECT -> "partnereffects";
-            case POINT_OF_INTEREST -> "pointsofinterest";
-            case POPULATION -> "populations";
-            case QUEST -> "quests";
-            case RESOURCE -> "resources";
-            case RESOURCE_DEPOSIT -> "resourcedeposits";
-            case TECHNOLOGY -> "tech";
-            case TERM -> "words";
-            case TERRAIN -> "terrains";
-            case TRAIT -> "traits";
-            case TREATY -> "diplomatictreaties";
-            case UNIT -> "units";
-            case UNIT_CLASS -> "unitclasses";
-            case VICTORY_CONDITION -> "victoryconditions";
-            case VICTORY_PATH -> "victorypaths";
-        };
     }
 
     static String listIn(String address) {

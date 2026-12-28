@@ -42,17 +42,18 @@ asks again, because the next version of the game can have another answer.
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
 | `/admin/import` | SPA shell | Forwards to `index.html`; API access is protected separately. |
-| `/encyclopedia`, `/encyclopedia/{kind}` | generated SEO | Forwards to the generated list when present, otherwise `404`. |
+| `/encyclopedia`, `/encyclopedia/{kind}` | page of the server | The front with all lists, and one list from A to Z. Written from the game data into `encyclopedia.html`, a page without a script. |
 | `/encyclopedia/factions`, `/encyclopedia/minorfactions`, `/encyclopedia/quests` | permanent redirect | `301` to `/factions`, `/factions?view=minor` and `/quests`, which have these lists. |
-| `/encyclopedia/{kind}/{name}`, `/encyclopedia/{kind}/{name}/{key}` | generated SEO | The one address of a thing for search engines. What had one on the old site keeps it, everything else gets the form with the key. Forwards to the generated page when present, otherwise `404`. |
+| `/encyclopedia/{kind}/{name}`, `/encyclopedia/{kind}/{name}/{key}` | page of the server | The one address of a thing for search engines, with what the Codex says about it and a button that opens it on the site. What had one on the old site keeps it, everything else gets the form with the key, also the words of the game below `/encyclopedia/words`. A page that says next to nothing, or is about something that nobody can get, has `noindex` and is not in the sitemap. |
 | The same, of a faction, a minor faction or a quest | permanent redirect | `301` to `/factions/{key}` or `/quests/{key}`: they have a page of their own on the site. An Elder as a hero leads to `/factions/{key}#gets`, a quest that nobody can reach to the one that the old site showed for it. |
-| The same, for another key or name of a thing | permanent redirect | `301` to its one address, in one step: a higher level leads to its District or Extractor, an old key to the thing that has its place now, and a name to the only thing of its kind that has it. Never to a list, and never to something that is only similar. |
-| The same, of what has no page any more | `410` | A page that says so, with the old name if the game had one and a search for it. The 2,491 addresses of the old sitemap are saved in `old-encyclopedia-addresses.properties`, with the name of the 45 that had a real one. |
-| Any other address below `/encyclopedia` | `404` | A page with a search for the name in the address. |
+| The same, for another key or name of a thing | permanent redirect | `301` to its one address, in one step: a higher level leads to its District or Extractor, an old key to the thing that has its place now, and a name to the only thing of its kind that has it. Never to a list, and never to something that is only similar. For 12 old addresses the saved list names today's key: `districts/camp` for example is now the word Camp. |
+| The same, of what has no page any more | `410` | A page that says why, with the old name if the game had one, and the best thing to read instead: a quest, a word or the list of its kind. The 2,491 addresses of the old sitemap are saved in `old-encyclopedia-addresses.properties`, with the name, the reason and the goal of the 33 that had a real one. |
+| Any other address below `/encyclopedia` | `404` | A page with a search for the name in the address, if that finds something. |
+| `/sitemap.xml` | page of the server | Every address that a search engine should show, written from the game data. Each answers `200`, and none leads on. |
 | `/abilities/{name}`, `/heroes/{name}`, `/tech/{name}`, `/units/{name}` | permanent redirect | The same as below `/encyclopedia`, at once: `301` to the last address, `410` or `404`. |
 | Any of these with `/` at its end | permanent redirect | `301` to the last address, also in one step. |
 | `/api/**` | backend API | Never captured by SPA or generated SEO forwarding. |
-| `/__generated-seo/encyclopedia/**` | static generated resource | Serves generated encyclopedia files only. |
+| `/__generated-seo/encyclopedia/**` | static generated resource | Files that the old generator has left. No page of the site leads there. |
 | `/__generated-seo/codex-missing-references-audit.*` | hard `404` | Audit artifacts are generated for admins/tooling, not public SEO resources. |
 
 Current tests:
@@ -61,8 +62,9 @@ Current tests:
 - Old links to a technology: `OldTechnologyLinksTest`.
 - Old links to what has left the Codex, `/codex?entry=`: `OldCodexLinksTest`.
 - Old links to a quest: `OldQuestLinksTest`.
-- Addresses of the encyclopedia, old and new: `OldEncyclopediaTest`, `AddressesTest` and `EncyclopediaOnTheSiteTest`; with the real file of the
-  game, on a developer's machine, `RealEncyclopediaTest`.
+- Addresses of the encyclopedia, old and new: `EncyclopediaTest`, `AddressesTest` and `EncyclopediaOnTheSiteTest`; with the real file of the
+  game, on a developer's machine, `RealEncyclopediaTest` and `RealEncyclopediaPagesTest`.
+- What stands on a page of the encyclopedia: `EntryPageTest`; its head: `HeadWriterTest`; the sitemap: `SitemapTest`.
 - Where a thing opens, the same on the server and in the browser: `AddressesTest` and `src/app/addresses.test.ts`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.

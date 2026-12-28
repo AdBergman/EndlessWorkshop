@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.atelier.GameFile;
 import ewshop.core.GameData;
 import ewshop.core.OldAddress;
+import ewshop.core.OldAddress.Lost;
 import ewshop.core.OldQuests;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
@@ -30,7 +31,7 @@ import org.junit.jupiter.api.condition.EnabledIf;
 @EnabledIf("theRealFileIsHere")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RealEncyclopediaTest {
-    private static final Path FILE = Path.of("../local-data/game-data.sqlite");
+    static final Path FILE = Path.of("../local-data/game-data.sqlite");
 
     private enum Fate { STAYS, LEADS_ON, GONE }
 
@@ -57,14 +58,17 @@ class RealEncyclopediaTest {
         System.out.println("old addresses " + byList);
 
         assertThat(old.keySet().stream().collect(groupingBy(this::fateOf, counting())))
-                .isEqualTo(Map.of(Fate.STAYS, 1711L, Fate.LEADS_ON, 449L, Fate.GONE, 331L));
+                .isEqualTo(Map.of(Fate.STAYS, 1711L, Fate.LEADS_ON, 461L, Fate.GONE, 319L));
     }
 
+    /** Also the goals that the list names by hand must still be there. */
     @Test
     void whatIsGoneHasItsNameUnlessTheOldSiteMadeItUp() {
-        Set<String> madeUp = Set.of("actions", "bonuses");
-        old.forEach((address, meant) -> assertThat(meant.lost().isPresent()).as(address)
-                .isEqualTo(fateOf(address) == Fate.GONE && !madeUp.contains(Addresses.listIn(address))));
+        Set<String> madeUp = Set.of("improvements/city-center-vi", "improvements/city-center-vii");
+        old.forEach((address, meant) -> assertThat(meant.lost().isPresent()).as(address).isEqualTo(fateOf(address) == Fate.GONE
+                && !madeUp.contains(address) && !address.startsWith("actions/") && !address.startsWith("bonuses/")));
+        assertThat(old.values().stream().flatMap(meant -> Stream.concat(meant.today().stream(), meant.lost().flatMap(Lost::goal).stream())))
+                .allMatch(goal -> addresses.find(goal).isPresent());
     }
 
     @Test
@@ -82,7 +86,6 @@ class RealEncyclopediaTest {
                 assertThat(factions).contains(today.substring("/factions/".length()).replace("#gets", ""));
             } else {
                 assertThat(fateOf(today.substring("/encyclopedia/".length()))).isEqualTo(Fate.STAYS);
-                assertThat(old).as("has a page before there is one for everything").containsKey(today.substring("/encyclopedia/".length()));
             }
         });
     }
@@ -94,7 +97,8 @@ class RealEncyclopediaTest {
         System.out.printf("things: %d, with an address of their own %d%n", things.size(), withTheirOwn.size());
 
         assertThat(withTheirOwn).extracting(addresses::of).doesNotHaveDuplicates()
-                .allMatch(address -> address.matches("/encyclopedia/[a-z]+(/[a-z0-9]+(-[a-z0-9]+)*){1,2}|/(factions|quests|quests/events)/\\w+(#gets)?"));
+                .allMatch(address -> address.matches("/encyclopedia/[a-z]+(/[a-z0-9]+(-[a-z0-9]+)*){1,2}"
+                        + "|/(factions|quests|quests/events)/\\w+(#gets)?|/codex\\?entry=[\\w%]+|/heroes\\?open=\\w+"));
         assertThat(things).filteredOn(thing -> !withTheirOwn.contains(thing)).allSatisfy(thing -> {
             Ref shown = addresses.find(thing.key()).orElseThrow();
             assertThat(withTheirOwn).as("the first level, or the quest that the old site showed").contains(shown);
