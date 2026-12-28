@@ -58,8 +58,8 @@ final class ResourceReader {
     private record Price(int first, int least, int base, String words) {
         /** The game's own formula, from the export's manual, while nobody has bought any. */
         BigDecimal at(int stock) {
-            BigDecimal price = BigDecimal.valueOf((base - 5) * 40L).divide(BigDecimal.valueOf(stock + 20L), 2, RoundingMode.HALF_UP).add(BigDecimal.TEN);
-            BigDecimal shortest = price.max(BigDecimal.valueOf(least)).stripTrailingZeros();
+            BigDecimal fallen = BigDecimal.valueOf((base - 5) * 40L).divide(BigDecimal.valueOf(stock + 20L), 2, RoundingMode.HALF_UP);
+            BigDecimal shortest = fallen.add(BigDecimal.TEN).max(BigDecimal.valueOf(least)).stripTrailingZeros();
             return shortest.scale() < 0 ? shortest.setScale(0) : shortest; // 50, and not 5E+1
         }
     }

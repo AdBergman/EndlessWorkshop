@@ -2,7 +2,6 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
-import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Cost.Growth;
@@ -127,6 +126,7 @@ final class GrowthReader {
     /** For a District whose price in a resource grows with each one like it. */
     Optional<Growth> ofItself(String path, int amount, Ref resource) {
         return ownPrices.getOrDefault(path, List.of()).stream().filter(change -> catalogue.at(change.resource).filter(resource::equals).isPresent())
-                .findFirst().map(change -> new Growth(amount, List.of(new Part(change.amount.intValueExact(), catalogue.at(path).orElseThrow().name(), true))));
+                .map(change -> new Part(change.amount.intValueExact(), catalogue.at(path).orElseThrow().name(), true))
+                .map(part -> new Growth(amount, List.of(part))).findFirst();
     }
 }

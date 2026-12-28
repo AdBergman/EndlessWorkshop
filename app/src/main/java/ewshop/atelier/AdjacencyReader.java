@@ -59,7 +59,8 @@ final class AdjacencyReader {
     }
 
     private boolean isForEach(String synergy) {
-        int tiles = Optional.ofNullable(limits.get(synergy)).orElseThrow(() -> new IllegalStateException("does not say how many neighbours count")).tiles;
+        int tiles = Optional.ofNullable(limits.get(synergy))
+                .orElseThrow(() -> new IllegalStateException("does not say how many neighbours count")).tiles;
         if (tiles != 1 && tiles != ALL_AROUND) {
             throw new IllegalStateException("counts at most " + tiles + " neighbours, and the site has no words for that");
         }

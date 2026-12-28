@@ -184,12 +184,14 @@ final class DistrictReader {
                 : Stream.of(levelWeight(path, weight.weight, List.of(), weight.sentence));
         List<String> open = factions.openTo(path);
         Stream<LevelWeight> byTrait = weight.byTrait.stream().filter(trait -> trait.factions.stream().anyMatch(open::contains))
-                .map(trait -> levelWeight(path, trait.weight, factions.onlyFor(trait.factions.stream().filter(open::contains).toList()), trait.sentence));
+                .map(trait -> levelWeight(path, trait.weight, factions.onlyFor(trait.factions.stream().filter(open::contains).toList()),
+                        trait.sentence));
         return Stream.concat(forAll, byTrait).toList();
     }
 
     private LevelWeight levelWeight(String path, int weight, List<Ref> onlyFor, @Nullable String sentence) {
-        return new LevelWeight(texts.plain(titles.get(path)).orElseThrow(), catalogue.listedAt(path), weight, onlyFor, texts.read(sentence).orElseThrow());
+        return new LevelWeight(texts.plain(titles.get(path)).orElseThrow(), catalogue.listedAt(path), weight, onlyFor,
+                texts.read(sentence).orElseThrow());
     }
 
     private District district(Catalogue.Entry entry) {
@@ -222,7 +224,10 @@ final class DistrictReader {
         return Arrays.stream(placement.getOrDefault(path, new Condition[0]));
     }
 
-    /** Who does not reach a level does not reach the next one either, whatever the file says about that one. And who may not reach it, may not reach the next. */
+    /**
+     * Who does not reach a level does not reach the next one either, whatever the file says about that one. And when a level is not sure
+     * for somebody, the next one is not either.
+     */
     private List<Level> levels(String path, List<Ref> onlyFor) {
         var levels = new ArrayList<Level>();
         List<String> who = onlyFor.isEmpty() ? factions.major() : onlyFor.stream().map(Ref::key).toList();
