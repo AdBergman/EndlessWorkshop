@@ -13,8 +13,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Together with the controller that serves the Codex, for both have the address /codex. */
-class OldCityLinksTest {
-    private final MockMvcTester site = MockMvcTester.of(new OldCityLinks(GameFile.read(TestGameFile.create())), new FrontendController(null));
+class OldCodexLinksTest {
+    private final MockMvcTester site = MockMvcTester.of(new OldCodexLinks(GameFile.read(TestGameFile.create())), new FrontendController(null));
 
     @ParameterizedTest
     @CsvSource({
@@ -43,6 +43,12 @@ class OldCityLinksTest {
             "Improvement_OldPerch,   /cities?open=Improvement_Perch"})
     void whatTheGameDroppedOpensTheOneThatHasItsName(String dropped, String today) {
         assertThat(site.get().uri(URI.create("/codex?entry=" + dropped))).hasStatus(302).hasHeader("Location", today);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Story_Reed_1", "Story_Reed_Old"})
+    void anOldLinkOpensItsQuestAlsoWhenNobodyCanReachIt(String quest) {
+        assertThat(site.get().uri(URI.create("/codex?category=quests&entry=" + quest))).hasStatus(302).hasHeader("Location", "/quests/" + quest);
     }
 
     @Test

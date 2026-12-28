@@ -3,6 +3,7 @@ package ewshop.encyclopedia;
 import ewshop.core.GameData;
 import ewshop.core.OldBuilding;
 import ewshop.core.OldBuildings;
+import ewshop.core.OldQuests;
 import ewshop.core.Ref;
 import java.util.Optional;
 import org.springframework.stereotype.Controller;
@@ -10,20 +11,23 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
 
-/** Sends old links to a District, an improvement or a resource on from the Codex to where it opens today. */
+/** Sends old links to what the Codex had once on to where it opens today: a District, an improvement, a resource or a quest. */
 @Controller
-class OldCityLinks {
+class OldCodexLinks {
     private final OldBuildings buildings;
+    private final OldQuests quests;
 
-    OldCityLinks(GameData game) {
+    OldCodexLinks(GameData game) {
         buildings = OldBuildings.of(game);
+        quests = OldQuests.of(game.quests().quests());
     }
 
     /** Not a permanent redirect: a browser would remember it, but the next version of the game can have another answer. */
     @GetMapping(path = {"/codex", "/codex/"}, params = "entry")
     String open(@RequestParam String entry) {
-        return buildings.find(entry).map(Ref::key).map(OldCityLinks::addressOf)
-                .or(() -> Optional.ofNullable(buildings.old().get(entry)).map(OldCityLinks::addressOf))
+        return buildings.find(entry).map(Ref::key).map(OldCodexLinks::addressOf)
+                .or(() -> Optional.ofNullable(buildings.old().get(entry)).map(OldCodexLinks::addressOf))
+                .or(() -> quests.find(entry).map(quest -> OldQuestLinks.addressOf(quest.key(), "")))
                 .map(address -> "redirect:" + address).orElse("forward:/codex.html");
     }
 

@@ -13,6 +13,7 @@ import ewshop.core.GameData;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.CouncilorEffect;
 import ewshop.core.Kind;
+import ewshop.core.OldQuests;
 import ewshop.core.OldTechnologies;
 import ewshop.core.Piece;
 import ewshop.core.Technology;
@@ -119,6 +120,18 @@ class RealGameFileTest {
                 .map(technology -> technology.ref().name()).contains((String) step.get("technologyDisplayName")));
         assertThat(game.technologies().technologies()).extracting(technology -> technology.ref().name())
                 .containsAll(OldTechnologies.namesOfDroppedKeys().values());
+    }
+
+    /** The file has both under the same name. */
+    @Test
+    void anOldQuestLeadsToOneThatAPlayerCanGet() {
+        var old = OldQuests.of(game.quests().quests());
+
+        assertThat(old.partners()).isNotEmpty().allSatisfy((key, partner) -> {
+            assertThat(old.quests().get(partner).reachable()).isTrue();
+            assertThat(old.find(key)).contains(old.quests().get(partner).ref());
+            assertThat(old.quests().get(key).ref().name()).isEqualTo(old.quests().get(partner).ref().name());
+        });
     }
 
     @Test

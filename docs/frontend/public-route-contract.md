@@ -23,8 +23,8 @@ routes, and hard `404`s from drifting into each other.
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |
 | `/quests` | SPA shell | Interactive Quest Explorer route. |
 | `/quests/{entryKey}` | SPA shell | Canonical shareable quest deep-link route; query params such as `mode` remain frontend-owned. |
-| `/quests/{entryKey}/...` | SPA shell | Quest Explorer owns nested Quest paths for copied branch/step URLs; the React app resolves the first segment as the selected quest. |
-| `/quests?quest={entryKey}` | SPA shell | Backwards-compatible quest deep-link input. |
+| `/quests/{entryKey}/...` | redirect | Copied branch/step URLs of the old page. Temporary redirect to `/quests/{entryKey}`; `mode=lore` stays. `/quests/events/{key}` is an event and stays. |
+| `/quests?quest={entryKey}` | redirect | Temporary redirect to `/quests/{entryKey}`; `mode=lore` stays. |
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
 | `/admin/import` | SPA shell | Forwards to `index.html`; API access is protected separately. |
@@ -44,7 +44,8 @@ Current tests:
 
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
 - Old links to a technology: `OldTechnologyLinksTest`.
-- Old links to a District, an improvement or a resource: `OldCityLinksTest`.
+- Old links to a District, an improvement, a resource or a quest in the Codex: `OldCodexLinksTest`.
+- Old links to a quest: `OldQuestLinksTest`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
 - SPA route metadata scope: `routeSeo.test.ts`.
