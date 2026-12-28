@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import { publicRouteSeo, titled } from "@/components/Seo/routeSeo";
 import { isKind } from "@/game/kinds";
 import { Banner } from "@/parts/Banner";
 import { SearchBox } from "@/parts/Toolbar";
@@ -80,5 +80,5 @@ export default function ContentsPage() {
 function Seo({ list, question }: { list?: CodexList; question: string }) {
   const { codex } = publicRouteSeo;
   const what = question ? `“${question}”` : list?.name;
-  return what ? <PageSeo {...codex} title={`${what} | ${codex.title}`} robots="noindex, follow" /> : <PageSeo {...codex} />;
+  return what ? <PageSeo {...codex} title={titled(`${what} · Codex`)} robots="noindex, follow" /> : <PageSeo {...codex} />;
 }

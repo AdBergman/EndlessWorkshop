@@ -73,7 +73,7 @@ describe("an entry of the Codex", () => {
     expect(screen.getByText(/It ends with the Battle Round/)).toHaveTextContent(
       "It ends with the Battle Round. It also ends at the end of the round, if it is not dark. Shaded makes immune.",
     );
-    await waitFor(() => expect(document.title).toBe("Dazzled | EL2 Codex Encyclopedia | Endless Workshop"));
+    await waitFor(() => expect(document.title).toBe("Dazzled · Status | Endless Legend 2"));
     expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashon the target and adjacent enemies, for the Battle RoundUnitsSpark");
     expect(under(/^What spreads it/)).toHaveTextContent("Only from a Unit that has it already.");
     expect(under(/^What takes it away/)).toHaveTextContent("Hand Mirrorfrom itself and adjacent friends");

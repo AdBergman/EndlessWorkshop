@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+    cutForSearch,
     INDEXABLE_PUBLIC_ROUTE_SEO,
     PUBLIC_ROUTE_SEO,
     SITE_URL,
+    viewSeo,
 } from "./routeSeo";
 
 const firstJsonLdNode = (route: (typeof INDEXABLE_PUBLIC_ROUTE_SEO)[number]) => {
@@ -71,6 +73,34 @@ describe("publicRouteSeo", () => {
                 String(firstJsonLdNode(route)?.url ?? "").startsWith(SITE_URL)
             )
         ).toBe(true);
+    });
+
+    it("names what a page is about first and the game last, as short as a search shows it", () => {
+        const all = [...INDEXABLE_PUBLIC_ROUTE_SEO, ...Object.values(viewSeo)];
+        for (const { title, description } of all) {
+            expect(title).toMatch(/^[^|]+ \| Endless Legend 2$/);
+            expect(title.length).toBeLessThanOrEqual(60);
+            expect(title).not.toMatch(/EL2|Reference|Explorer/);
+            expect(description.length).toBeLessThanOrEqual(155);
+        }
+        expect(new Set(all.map(({ title }) => title)).size).toBe(all.length);
+    });
+
+    it("cuts a description at a word", () => {
+        expect(cutForSearch("One, two and three", 20)).toBe("One, two and three");
+        expect(cutForSearch("One, two and three", 10)).toBe("One, two…");
+        expect(cutForSearch("One, two and three", 7)).toBe("One…");
+    });
+
+    it("writes the same words into the html files, for whoever reads them before the script", () => {
+        for (const { path, title, description } of INDEXABLE_PUBLIC_ROUTE_SEO) {
+            const page = new DOMParser().parseFromString(readStaticRouteHtml(path), "text/html");
+            const contentOf = (tag: string) => page.querySelector(tag)?.getAttribute("content");
+            expect(page.title).toBe(title);
+            for (const tag of ["og:title", "twitter:title"]) expect(contentOf(`[property="${tag}"], [name="${tag}"]`)).toBe(title);
+            for (const tag of ["description", "og:description", "twitter:description"]) expect(contentOf(`[property="${tag}"], [name="${tag}"]`)).toBe(description);
+            expect(page.querySelector("noscript")?.textContent).toBe("The tables and filters need JavaScript.");
+        }
     });
 
     it("keeps static public route files as empty React mount shells", () => {

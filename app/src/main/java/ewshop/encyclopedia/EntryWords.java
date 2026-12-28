@@ -19,6 +19,7 @@ import ewshop.core.codex.Status.End;
 import ewshop.core.codex.Status.On;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -195,6 +196,14 @@ final class EntryWords {
         return "It" + (also ? " also" : "") + " ends" + who + " " + end.when() + condition + ".";
     }
 
+    /** The same in front of names, for the results of a search. */
+    static String broughtBy(Kind kind) {
+        return switch (kind) {
+            case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "Opened by";
+            default -> "Brought by";
+        };
+    }
+
     static String whatBringsIt(Kind kind) {
         return switch (kind) {
             case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "What opens it";
@@ -226,6 +235,16 @@ final class EntryWords {
 
     static String turns(int turns) {
         return turns + (turns == 1 ? " turn" : " turns");
+    }
+
+    /** "one, two and 6 more". */
+    static String aFew(List<String> names) {
+        return names.size() <= FEW ? inOneSentence(names, "and") : names.get(0) + ", " + names.get(1) + " and " + (names.size() - 2) + " more";
+    }
+
+    /** "only for the Last Lords" becomes "Only for the Last Lords." */
+    static String sentence(String words) {
+        return words.isEmpty() ? words : words.substring(0, 1).toUpperCase(Locale.ROOT) + words.substring(1) + ".";
     }
 
     /** "one, two and three". */

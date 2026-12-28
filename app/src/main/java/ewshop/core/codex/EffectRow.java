@@ -4,6 +4,7 @@ import static java.util.Comparator.comparing;
 import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.summingInt;
+import static java.util.stream.Collectors.toCollection;
 
 import ewshop.core.CamelCase;
 import ewshop.core.EffectLine;
@@ -14,24 +15,29 @@ import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Origin;
+import ewshop.core.codex.Relation.Lasts;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /**
  * A row in the list of abilities and statuses. They stand in one list, because a player who sees an icon cannot know which of the two it is.
  *
  * @param negative     a status that is bad for whoever has it
+ * @param lasts        how long a status stays that a battle brings; more than one where that depends on what brings it
+ * @param endsEarlier  something in the battle can end it before that
  * @param text         what the game says about it
  * @param does         of an ability in a battle; one without any of these can still change numbers. A status has none of these words
  * @param who          how many have it or bring it, by the word for their kind. Who has an ability that brings a status counts too
  * @param setByTheGame a rule of the game brings this status, and no thing that a player can look up
  */
-public record EffectRow(Ref ref, Group group, boolean negative, Optional<Integer> turns, Optional<List<Piece>> text,
-                        Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never, Optional<Set<Does>> does,
+public record EffectRow(Ref ref, Group group, boolean negative, Optional<Integer> turns, Optional<Set<Lasts>> lasts,
+                        boolean endsEarlier, Optional<List<Piece>> text, Optional<List<EffectLine>> effects,
+                        Optional<List<EffectLine>> never, Optional<Set<Does>> does,
                         Optional<Map<String, Integer>> who, boolean setByTheGame, Optional<Origin> origin) {
 
     /** In the order of the list. */
@@ -83,8 +89,12 @@ public record EffectRow(Ref ref, Group group, boolean negative, Optional<Integer
         Map<String, Integer> who = Stream.concat(entry.whoHas().stream().flatMap(List::stream),
                         entry.broughtBy().stream().flatMap(List::stream).flatMap(EffectRow::everybodyIn)).distinct()
                 .collect(groupingBy(ref -> ref.kind().toString(), TreeMap::new, summingInt(_ -> 1)));
+        Set<Lasts> lasts = entry.broughtBy().stream().flatMap(List::stream).flatMap(cause -> cause.lasts().stream())
+                .collect(toCollection(TreeSet::new));
+        boolean endsEarlier = !lasts.isEmpty() && entry.status().flatMap(Status::ends).isPresent();
         return new EffectRow(entry.ref(), Group.of(entry), entry.status().filter(status -> !status.good()).isPresent(),
-                entry.status().flatMap(Status::turns), entry.text(), entry.effects(), entry.never(), Optional.of(does).filter(not(Set::isEmpty)),
+                entry.status().flatMap(Status::turns), Optional.of(lasts).filter(not(Set::isEmpty)), endsEarlier, entry.text(),
+                entry.effects(), entry.never(), Optional.of(does).filter(not(Set::isEmpty)),
                 Optional.of(who).filter(not(Map::isEmpty)), entry.status().filter(Status::setByTheGame).isPresent(), entry.origin());
     }
 

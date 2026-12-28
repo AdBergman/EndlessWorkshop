@@ -4,8 +4,8 @@ import { usePlaceOfAddress } from "@/app/place";
 import { PlaceLink } from "@/app/PlaceLink";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
-import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import { viewSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import { useAnswer } from "@/game/load";
 import type { WinningAnswer } from "@/game/winningTypes";
@@ -25,11 +25,7 @@ import styles from "./WinningPage.module.css";
 export default function WinningPage() {
   return (
     <main className="page">
-      <PageSeo
-        title={`Winning | ${publicRouteSeo.codex.title}`}
-        description="Every way to win a game of Endless Legend 2, the deeds, and what difficulty and game speed change."
-        path="/codex?view=winning"
-      />
+      <PageSeo {...viewSeo.winning} isThere={false} />
       <Banner subject="Codex" title="Winning" art={art} smallArt={smallArt} />
       <CodexTabs current="Winning" />
       <Answer of="ways to win">
@@ -62,6 +58,7 @@ function EveryWay() {
   ];
   return (
     <div className={styles.content}>
+      <PageIsThere />
       <nav aria-label="On this page" className={styles.jumps}>
         {parts.map(({ id, name, count }) => (
           <PlaceLink key={id} id={id}>

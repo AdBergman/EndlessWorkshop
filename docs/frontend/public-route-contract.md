@@ -23,6 +23,7 @@ asks again, because the next version of the game can have another answer.
 | `/codex` | SPA shell | Interactive codex route. `/codex?entry={entryKey}` is the codex deep-link contract. |
 | `/codex?view=contents` | SPA shell | The front of the new Codex, beside the old one. `q` is a search over everything, `kind` a kind of the game (as the answers write it, such as `trait`), both together the search in that kind. `kind` alone is its whole list; a kind with a page of its own leads there. `own=1` keeps the traits for a faction of one's own, `all=1` shows more than the first hundred hits. When the old Codex goes, all this moves to `/codex` without `view`. |
 | `/codex?view=words` | SPA shell | The words that the game explains, from A to Z, each with its first sentence. `q` is a search in their names and sentences, `#letter-{A}` a place. `/codex?view=contents&kind=term` leads here. |
+| `/codex?view=effects` | SPA shell | All abilities and statuses in groups. `show=icons` shows them as icons. `q` is a search in names and lines, `kind=ability` or `status`, `does` (such as `heal`, of abilities), `who` (a kind of the game that has or brings it) and `negative=1` are filters. `/codex?view=contents&kind=ability` and `kind=status` lead here. |
 | `/codex?view=winning` | SPA shell | Every way to win, the Deeds, the difficulties and the speeds, on a page of its own. Each thing has a place: `#path-{key}`, `#condition-{key}`, `#deed-{key}`, `#difficulty-{key}`, `#speed-{key}`, and the parts `#paths`, `#other-ways`, `#deeds`, `#difficulty`, `#speed`. A condition that the standard game does not use goes on to `/codex?view=entry&entry={key}`. `territories` and `empires` are the map that a reader has given. |
 | `/codex?view=entry&entry={key}` | SPA shell | The new entry of a thing, beside the old Codex, which keeps all its addresses. Every link of the site to a thing without a page of its own leads here. The page itself sends an old key on to what took its place, and a thing with a page of its own, such as a unit, to that page. The server sends nothing on from here. |
 | `/codex?entry={key}` of a District, an improvement, a resource or an Extractor, with or without `category` | old link | The server answers `302` to `/cities?open={key}`; for a higher level the key is that of the first one, and for what has no page any more that of the only one with its name. Without one it leads to `/cities?open={old key}`, where the page says that it leads to nothing and offers a search. The SPA sends links of the site itself, and the categories without an entry, to `/cities?open={old key}`; the page asks the server for today's key. |
@@ -59,6 +60,14 @@ asks again, because the next version of the game can have another answer.
 | `/__generated-seo/encyclopedia/**` | static generated resource | Files that the old generator has left. No page of the site leads there. |
 | `/__generated-seo/codex-missing-references-audit.*` | hard `404` | Audit artifacts are generated for admins/tooling, not public SEO resources. |
 
+Title, description and text of the pages that a script draws:
+
+- Every html file has the title and description of its section from `routeSeo.ts`.
+- For a faction, a quest, an event and the views `minor`, `treaties`, `events`, `words`, `effects` and `winning`, the server writes the head of that page into the
+  file, and beside `#root` a `#sent` with what the page is about, in words and links (`SitePages`, `SiteTexts`). A page takes `#sent` away
+  when it has as much to say itself: `PageSeo`, or `PageIsThere` where the page waits for its answer. A new page of this kind needs one of them.
+- What is open in a table names the tab (`TabTitle`). The address for search engines stays that of the page.
+
 Current tests:
 
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
@@ -68,6 +77,7 @@ Current tests:
 - Addresses of the encyclopedia, old and new: `EncyclopediaTest`, `AddressesTest` and `EncyclopediaOnTheSiteTest`; with the real file of the
   game, on a developer's machine, `RealEncyclopediaTest` and `RealEncyclopediaPagesTest`.
 - What stands on a page of the encyclopedia: `EntryPageTest`; its head: `HeadWriterTest`; the sitemap: `SitemapTest`.
+- What the server writes into the pages of the site: `SitePagesTest`; the titles of quests and events: `QuestHeadingsTest`.
 - Where a thing opens, the same on the server and in the browser: `AddressesTest` and `src/app/addresses.test.ts`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.

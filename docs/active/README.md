@@ -304,7 +304,7 @@ indexed by `docs/active/db-exporter-ewshop-handoff-ledger.md`.
   - Read when: validating production builds or release-like route checks.
   - Status: active checklist.
 
-- `docs/frontend/frontend-refactor-backlog.md`
+- `docs/archive/frontend-refactor-backlog.md`
   - Purpose: known frontend refactor backlog and review signals.
   - Read when: planning a bounded refactor.
   - Status: active backlog, not an instruction to refactor immediately.

@@ -1,6 +1,6 @@
 import { addressOf } from "@/app/addresses";
 import type { QuestPlace } from "@/game/questTypes";
-import { kindOf } from "@/game/statusWords";
+import { fromWhat, kindOf } from "@/game/statusWords";
 import type { Hit, Ref, SearchAnswer } from "@/game/types";
 import { sitePagesFor } from "./sitePages";
 
@@ -17,6 +17,7 @@ export interface Found {
   place?: QuestPlace;
   /** What a trait costs in a faction of one's own. */
   points?: number;
+  /** What it says, and of a status also what brings it. */
   line?: string;
 }
 
@@ -29,7 +30,7 @@ const found = (hit: Hit): Found => ({
   faction: hit.faction ?? hit.place?.faction,
   place: hit.place,
   points: hit.points,
-  line: hit.line,
+  line: [hit.line, hit.from && fromWhat(hit.from)].filter(Boolean).join(" · ") || undefined,
 });
 
 /** Whoever types "win" wants the page about it more than the first windmill. */

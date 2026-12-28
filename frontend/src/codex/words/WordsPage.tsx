@@ -5,8 +5,8 @@ import { usePlaceOfAddress } from "@/app/place";
 import { PlaceLink } from "@/app/PlaceLink";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName, useWhereFrom, type StepToThing } from "@/app/whereFrom";
-import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import { viewSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import type { WordsAnswer } from "@/game/codexTypes";
 import { GameText } from "@/game/GameText";
@@ -28,11 +28,7 @@ import styles from "./WordsPage.module.css";
 export default function WordsPage() {
   return (
     <main className="page">
-      <PageSeo
-        title={`Words | ${publicRouteSeo.codex.title}`}
-        description="Every word that Endless Legend 2 explains, from Action Token to Zones of Control, in the game's own sentences."
-        path="/codex?view=words"
-      />
+      <PageSeo {...viewSeo.words} isThere={false} />
       <Banner subject="Codex" title="Words" art={art} smallArt={smallArt} />
       <CodexTabs current="Words" />
       <Answer of="words">
@@ -58,6 +54,7 @@ function Dictionary() {
   if (!words) return <Loading of="words" />;
   return (
     <div className={styles.content} onKeyDown={intoNames}>
+      <PageIsThere />
       <div className={styles.tools}>
         <SearchBox label="Words, and what they mean" value={typed} onChange={(q) => adjust({ q }, "")} />
         {!found && (

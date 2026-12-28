@@ -2,9 +2,12 @@ package ewshop.web;
 
 import static java.util.stream.Collectors.toMap;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import ewshop.core.GameData;
+import ewshop.core.Heading;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.EventRow;
+import ewshop.core.quest.QuestHeadings;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,14 +22,17 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/game/events")
 class EventsController {
     private final EventsAnswer index;
-    private final Map<String, Event> events;
+    private final Map<String, EventAnswer> events;
 
     EventsController(GameData game) {
         index = new EventsAnswer(game.quests().events().stream().map(EventRow::of).toList());
-        events = game.quests().events().stream().collect(toMap(event -> event.ref().key(), event -> event));
+        var headings = new QuestHeadings(game.quests());
+        events = game.quests().events().stream().collect(toMap(event -> event.ref().key(), event -> new EventAnswer(event, headings.of(event))));
     }
 
     record EventsAnswer(List<EventRow> events) {}
+
+    record EventAnswer(@JsonUnwrapped Event event, Heading heading) {}
 
     /** All that a player can get, without the talk. */
     @GetMapping
@@ -35,7 +41,7 @@ class EventsController {
     }
 
     @GetMapping("/{key}")
-    Event event(@PathVariable String key) {
+    EventAnswer event(@PathVariable String key) {
         return Optional.ofNullable(events.get(key))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "The game data has no event with this key."));
     }
