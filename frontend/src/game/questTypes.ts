@@ -279,8 +279,13 @@ export interface TalkPage {
   onlyFor: Ref[];
   /** Those who play one of these do not see it. */
   notFor: Ref[];
-  /** The words stand after "if". */
-  onlyIf?: string;
+  /** Only when an empire in the same game plays this faction. `other`: the player's own does not count. Empty: in every game. */
+  onlyWith: { faction: Ref; other?: true }[];
+  /**
+   * What else must hold. The words stand after "only if", never after "if" alone: there can be more that the game does not name. Without them it
+   * waits for something of which nothing can be said, but not everybody sees it.
+   */
+  onlyIf?: { text?: string };
   /** The places, from 0, of other pages of the same talk. Of all these only one is seen. */
   insteadOf: number[];
 }

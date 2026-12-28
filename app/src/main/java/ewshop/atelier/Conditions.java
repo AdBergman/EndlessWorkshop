@@ -1,7 +1,5 @@
 package ewshop.atelier;
 
-import static java.util.stream.Collectors.joining;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -65,10 +63,10 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
                 .filter(condition -> !condition.type.equals(IN_THE_TUTORIAL) && !Boolean.TRUE.equals(condition.notChecked)).toList();
     }
 
-    /** All of them in one sentence, without a beginning. */
-    static Optional<String> words(@Nullable Conditions conditions) {
-        List<Condition> all = of(conditions);
-        return all.isEmpty() ? Optional.empty() : Optional.of(all.stream().map(Condition::plain).collect(joining(" and ")));
+    /** Those that a player understands in one sentence, without a beginning. Empty where the game gives none of them a name. */
+    static Optional<String> words(List<Condition> all) {
+        List<String> known = all.stream().filter(condition -> !condition.isAMark()).map(Condition::plain).toList();
+        return known.isEmpty() ? Optional.empty() : Optional.of(String.join(" and ", known));
     }
 
     /** A sentence without its beginning. Empty where it is about something without a name: it would say nothing. */

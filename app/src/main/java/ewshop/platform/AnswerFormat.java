@@ -21,6 +21,7 @@ import ewshop.core.quest.Amount;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Outcomes;
+import ewshop.core.quest.Page;
 import ewshop.core.quest.Place;
 import ewshop.core.quest.Quest;
 import ewshop.core.quest.QuestRow;
@@ -88,6 +89,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Event.Choice.class, OnlyWhenTrue.class)
                 .addMixIn(Outcome.class, OnlyWhenTrue.class)
                 .addMixIn(Outcome.OnlyIf.class, OnlyWhenTrue.class)
+                .addMixIn(Page.InTheSameGame.class, OnlyWhenTrue.class)
                 .addMixIn(Outcomes.class, WithoutUnsaid.class)
                 .addMixIn(Entry.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Cause.class, OnlyWhenTrue.class)
@@ -133,6 +135,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean notInTheStandardGame();
         @JsonInclude(Include.NON_DEFAULT) boolean notAlways();
         @JsonInclude(Include.NON_DEFAULT) boolean onlySpread();
+        @JsonInclude(Include.NON_DEFAULT) boolean other();
         @JsonInclude(Include.NON_DEFAULT) boolean inBattle();
         @JsonInclude(Include.NON_DEFAULT) boolean setByTheGame();
         @JsonInclude(Include.NON_DEFAULT) int more();

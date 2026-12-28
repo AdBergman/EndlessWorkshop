@@ -336,12 +336,24 @@ class QuestsControllerTest {
     @Test
     void aTalkSaysWhoSpeaksAndWhichPagesStandForEachOther() throws IOException {
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].text[*].text"))
-                .containsExactly("It gets dark.", "Is this …, or am I early?");
-        assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].by.role")).containsExactly("narrator", "person");
-        assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].onlyIf")).containsExactly("it rains");
+                .startsWith("It gets dark.", "Is this …, or am I early?");
+        assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[*].by.role")).containsExactly("narrator", "person", "narrator");
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].after[*].by.name")).containsExactly("Old Rushes");
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].after[0].onlyFor[*].name")).containsExactly("Reed Folk");
         assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].after[1].notFor[*].name")).containsExactly("Reed Folk");
         assertThat(this.<Integer>all("/Story_Reed_1", "$.talks[0].after[*].insteadOf[*]")).containsExactly(1, 0);
+    }
+
+    /** That somebody "was marked earlier" tells a player nothing, but not everybody sees the page. */
+    @Test
+    void aPageThatWaitsForSomethingWithoutANameSaysOnlyThatItWaits() throws IOException {
+        assertThat(this.<Object>all("/Story_Reed_1", "$.talks[0].before[*].onlyIf"))
+                .containsExactly(Map.of("text", "it rains"), Map.of());
+    }
+
+    @Test
+    void aPageCanWaitForWhatSomebodyElsePlays() throws IOException {
+        assertThat(this.<String>all("/Story_Reed_1", "$.talks[0].before[2].onlyWith[?(@.other)].faction.name")).containsExactly("Owl Court");
+        assertThat(this.<Object>all("/Story_Reed_1", "$.talks[0].before[0].onlyWith[*]")).isEmpty();
     }
 }

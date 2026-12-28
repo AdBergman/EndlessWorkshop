@@ -129,7 +129,11 @@ UPDATE derived_fields SET value = json_patch(value, '{
             {"key": "%Dusk", "side": "narrator", "kind": "text", "onlyIf": {"plain": "Only if nobody was here", "conditions": [
                 {"type": "mark", "plain": "nobody was here", "notChecked": true}]}},
             {"key": "%Hello", "side": "left", "kind": "text", "speaker": {"name": "%Neighbour"}, "onlyIf": {"plain": "Only if it rains", "conditions": [
-                {"type": "mark", "plain": "nobody was here", "notChecked": true}, {"type": "weather", "plain": "it rains"}]}},
+                {"type": "mark", "plain": "nobody was here", "notChecked": true}, {"type": "weather", "plain": "it rains"},
+                {"type": "mark", "plain": "the Hero the page needs was marked earlier with a mark the game does not name"}]}},
+            {"key": "%Knock", "side": "narrator", "kind": "text", "onlyWith": [{"faction": "Faction_Owl", "absent": false, "other": true}],
+                "onlyIf": {"plain": "Only if marked", "conditions": [
+                    {"type": "mark", "plain": "your empire was not marked earlier with a mark the game does not name", "absent": true}]}},
             {"key": "%Dusk Draft", "side": "narrator", "kind": "text"}],
         "End": [
             {"key": "%Dusk Draft", "side": "narrator", "kind": "text", "otherForms": [2, 3]},

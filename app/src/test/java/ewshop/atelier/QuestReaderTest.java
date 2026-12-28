@@ -59,7 +59,7 @@ class QuestReaderTest {
     @ValueSource(strings = {"opening", "chapter", "choice", "customFaction", "endings", "factions", "objective", "startDialog", "endDialog", "onlyIf",
             "picks", "sentence", "price", "plain", "field", "amount", "atRunTime", "never", "level", "on", "turns", "permanent", "armyOf", "oneOf",
             "openUnits", "when", "notice", "value", "share", "formula", "words", "nothing", "speaker", "name", "dependsOn", "onlyFor",
-            "otherForms", "wait", "fromStart", "raisedBy", "description", "dialog", "closedTo", "notChecked"})
+            "onlyWith", "otherForms", "wait", "fromStart", "raisedBy", "description", "dialog", "closedTo", "notChecked"})
     void aPartThatNoQuestHasAnyMoreIsReported(String part) {
         rename(part);
 
@@ -69,7 +69,7 @@ class QuestReaderTest {
     @ParameterizedTest
     @ValueSource(strings = {"choices", "windows", "buttons", "steps", "opens", "objectiveState", "completion", "weight", "hidden",
             "failureConditions", "rewards", "conditionalRewards", "hiddenRewards", "effect", "shown", "records", "conditions",
-            "absent", "side", "kind", "result", "traits", "trigger", "answers", "effects", "event", "again"})
+            "absent", "side", "kind", "result", "traits", "trigger", "answers", "effects", "event", "again", "other"})
     void aQuestWithoutAPartThatAllHaveIsLeftOut(String part) {
         rename(part);
 

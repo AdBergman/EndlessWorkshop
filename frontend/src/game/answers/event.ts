@@ -36,6 +36,7 @@ export const event: EventAnswer = {
       ],
       "onlyFor": [ ],
       "notFor": [ ],
+      "onlyWith": [ ],
       "insteadOf": [ ]
     }
   ],
@@ -149,6 +150,7 @@ export const event: EventAnswer = {
       ],
       "onlyFor": [ ],
       "notFor": [ ],
+      "onlyWith": [ ],
       "insteadOf": [ ]
     },
     {
@@ -162,6 +164,7 @@ export const event: EventAnswer = {
       ],
       "onlyFor": [ ],
       "notFor": [ ],
+      "onlyWith": [ ],
       "insteadOf": [ ]
     }
   ],
@@ -185,6 +188,7 @@ export const event: EventAnswer = {
         ],
         "onlyFor": [ ],
         "notFor": [ ],
+        "onlyWith": [ ],
         "insteadOf": [ ]
       }
     ],

@@ -1,9 +1,13 @@
 package ewshop.atelier;
 
+import ewshop.atelier.Conditions.Condition;
 import ewshop.atelier.TalkPage.OnlyFor;
+import ewshop.atelier.TalkPage.OnlyWith;
 import ewshop.core.EffectLine;
 import ewshop.core.Ref;
 import ewshop.core.quest.Page;
+import ewshop.core.quest.Page.InTheSameGame;
+import ewshop.core.quest.Page.OnlyIf;
 import ewshop.core.quest.Page.Role;
 import ewshop.core.quest.Page.Speaker;
 import java.util.List;
@@ -68,14 +72,23 @@ final class TalkReader {
     }
 
     private static boolean isForEverybody(Page page) {
-        return page.onlyFor().isEmpty() && page.notFor().isEmpty() && page.onlyIf().isEmpty();
+        return page.onlyFor().isEmpty() && page.notFor().isEmpty() && page.onlyWith().isEmpty() && page.onlyIf().isEmpty();
     }
 
     private Page page(TalkPage page, List<TalkPage> all, List<TalkPage> seen) {
         List<Integer> insteadOf = Stream.ofNullable(page.otherForms()).flatMap(List::stream)
                 .map(number -> seen.indexOf(all.get(number - 1))).filter(index -> index >= 0).toList();
+        List<Condition> conditions = Conditions.of(page.onlyIf());
         return new Page(speaker(page), texts.read(page.key()).orElseThrow(), factions(page, false), factions(page, true),
-                Conditions.words(page.onlyIf()), insteadOf);
+                Stream.ofNullable(page.onlyWith()).flatMap(List::stream).map(this::inTheSameGame).toList(),
+                conditions.isEmpty() ? Optional.empty() : Optional.of(new OnlyIf(Conditions.words(conditions))), insteadOf);
+    }
+
+    private InTheSameGame inTheSameGame(OnlyWith with) {
+        if (with.absent()) {
+            throw new IllegalStateException("has a page that waits for any faction but one, and the site has no words for that");
+        }
+        return new InTheSameGame(catalogue.withKey(with.faction()), with.other());
     }
 
     private Speaker speaker(TalkPage page) {
