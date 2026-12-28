@@ -1,20 +1,22 @@
 import { NotKnown } from "@/game/NotKnown";
 import { DataTable, type Column } from "@/parts/DataTable";
+import { Notes } from "@/parts/HowItWorks";
 import { beginOfEra } from "./empires";
 import { EmpireLabel } from "./EmpireLabel";
 import { Never } from "./Never";
-import type { NamedEmpire } from "./Overview";
-import styles from "./ReportPage.module.css";
+import type { EmpireRow } from "./empireColumns";
 
 /** The turn on which each empire came into each Era. The first one is there from the start. */
-export function Eras({ empires }: { empires: NamedEmpire[] }) {
+export function Eras({ empires: rows }: { empires: EmpireRow[] }) {
+  const scoreAtTheEnd = ({ turns }: EmpireRow) => turns.at(-1)?.score ?? -Infinity;
+  const empires = rows.toSorted((one, other) => scoreAtTheEnd(other) - scoreAtTheEnd(one) || 0);
   // Up to the last one that somebody reached.
   const last = Math.max(1, ...empires.map(({ lastEra, eraTurns }) => lastEra ?? eraTurns.findLastIndex((turn) => turn)));
   const eras = Array.from({ length: last - 1 }, (_, index) => index + 2);
-  const columns: Column<NamedEmpire>[] = [
+  const columns: Column<EmpireRow>[] = [
     { id: "empire", title: "Empire", cell: ({ name }) => <EmpireLabel empire={name} /> },
     ...eras.map(
-      (era): Column<NamedEmpire> => ({
+      (era): Column<EmpireRow> => ({
         id: `era-${era}`,
         title: `Era ${era}`,
         numeric: true,
@@ -30,10 +32,10 @@ export function Eras({ empires }: { empires: NamedEmpire[] }) {
         <p>Nobody came out of Era 1.</p>
       ) : (
         <>
-          <div className={styles.table}>
-            <DataTable label="The turn on which each Era began" columns={columns} rows={empires} rowKey={({ index }) => `${index}`} empty="" />
-          </div>
-          <small>The turn. – means never.</small>
+          <DataTable label="The turn on which each Era began" columns={columns} rows={empires} rowKey={({ index }) => `${index}`} empty="" />
+          <Notes>
+            <p>The turn. – means never.</p>
+          </Notes>
         </>
       )}
     </section>

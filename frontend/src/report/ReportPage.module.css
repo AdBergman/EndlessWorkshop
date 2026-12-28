@@ -1,59 +1,42 @@
-.main {
-  min-height: calc(100dvh - var(--header-height));
-  background: var(--ground);
-}
-
-.content,
-.without {
-  padding: 0 var(--pad) 30px;
-  font-size: var(--note-size);
-  line-height: 1.45;
-}
-
-.blocks h2,
-.without h2 {
-  margin: 24px 0 10px;
-  font-size: var(--part-size);
-}
+/* ---- without a report ---- */
 
 .without {
   max-width: 900px;
+  padding: 48px var(--pad) 0;
 }
 
-.without > p {
-  margin-top: 16px;
-}
-
-.without .lead {
+.lead {
+  margin: 14px 0 28px;
   color: var(--head);
-  font: 400 var(--name-size)/1.4 var(--serif);
+  font: 400 var(--part-size)/1.4 var(--serif);
 }
 
-.without ol {
-  padding-left: 20px;
+.stays {
+  margin-top: 14px;
+  color: var(--muted);
 }
 
-.without li {
-  margin-top: 6px;
+/* Under the words of the page, not at the edge of a table. */
+.without > :last-child {
+  padding-inline: 0;
 }
 
-.main code {
-  font: var(--note-size) ui-monospace, monospace;
+.without code {
+  font: 400 var(--note-size)/1.4 var(--mono);
   overflow-wrap: anywhere;
 }
 
-.main summary {
-  padding: 4px 0;
-  color: var(--orange);
-  cursor: pointer;
-}
+/* ---- choosing one, also in place of the one that is open ---- */
 
 .buttons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
-  margin-top: 18px;
+}
+
+.choosing {
+  padding: 8px 10px 16px;
 }
 
 .drop {
@@ -61,102 +44,46 @@
 }
 
 .problem {
-  margin-top: 12px;
-  color: var(--worse);
+  margin-top: 14px;
+}
+
+.problem summary {
+  color: var(--muted);
+  cursor: pointer;
 }
 
 .problem code {
   color: var(--muted);
+  font: 400 var(--note-size)/1.4 var(--mono);
 }
 
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 18px;
-  padding: 10px 0 4px;
-}
-
-/* A line of words that the keyboard comes to once: no ring around it. */
-.game:focus {
-  outline: 0;
-}
-
-.game strong {
-  color: var(--head);
-  font-weight: 600;
-}
-
-.another {
-  margin-left: auto;
-}
-
-.another[aria-expanded="true"] {
-  border-color: var(--orange);
-  background: var(--well);
-  color: var(--orange);
-}
-
-.head dl {
+.over {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 3px 12px;
+  place-items: center;
+  background: rgb(12 10 8 / 0.92);
+  color: var(--head);
+  font: 700 var(--title-size)/1.12 var(--serif);
+  /* Or it would take the file from the page and flicker. */
+  pointer-events: none;
 }
 
-.head dt {
+/* ---- the title line, and what is wrong with the file ---- */
+
+.match {
   color: var(--muted);
 }
 
-.head dd {
-  overflow-wrap: anywhere;
+.notice,
+.missing,
+.silent {
+  padding: 4px 10px 8px;
 }
 
-.played {
-  margin-top: 8px;
-}
-
-.version {
-  padding: 4px 0;
-  color: var(--worse);
-}
-
-.notThere {
-  padding: 4px 0;
-}
-
-.choosing {
-  margin: 4px 0 12px;
-  padding: 2px 14px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--raised);
-}
-
-.choosing .buttons {
-  margin-top: 12px;
-}
-
-.missing {
-  margin-top: 14px;
-}
-
-.failed {
-  margin: -6px 0 10px;
-  color: var(--muted);
-  font-size: var(--note-size);
-}
-
-/* The names have come before the choice does, so it is as wide as the longest. */
-.tab {
-  margin-top: 14px;
-}
-
-.tab select {
-  width: auto;
-  max-width: 100%;
-}
-
-.count {
+.notice,
+.silent {
   color: var(--muted);
 }
 
@@ -164,17 +91,84 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  margin-left: auto;
+  gap: 6px 14px;
+  padding: 8px 10px 14px;
 }
+
+/* ---- the empires on a turn ---- */
+
+/* An emblem, and the name with what there is to say about it. */
+.empireRow {
+  display: inline-grid;
+  grid-template-columns: 22px auto;
+  align-items: baseline;
+}
+
+.empireRow > :last-child {
+  grid-column: 2;
+}
+
+.empireRow small {
+  margin-left: 6px;
+}
+
+.empire {
+  white-space: nowrap;
+}
+
+.empire > span {
+  color: var(--muted);
+}
+
+/* ---- the lines over the turns ---- */
+
+.turns {
+  margin-top: 28px;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 0 10px 8px;
+}
+
+.byTurn {
+  grid-column: 1 / -1;
+}
+
+.byTurn > button {
+  margin-top: 10px;
+}
+
+/* ---- how it ended ---- */
+
+.blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 32px 48px;
+  margin-top: 28px;
+}
+
+.blocks h2 {
+  margin-bottom: 8px;
+  padding-left: 10px;
+}
+
+.blocks dl {
+  padding-left: 10px;
+}
+
+/* ---- technologies ---- */
 
 /* As the names that can be opened, for one that cannot. */
 .name {
   color: var(--head);
-  font-size: var(--text-size);
-  font-weight: 550;
+  font: 700 var(--name-size)/1.25 var(--serif);
 }
 
+/* The turn that was asked for. */
 .asked {
   background: none;
   color: var(--orange);
@@ -187,102 +181,14 @@
   gap: 12px;
 }
 
-.opens {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--head);
-  font-size: var(--text-size);
-  font-weight: 550;
-  text-align: left;
+/* ---- about the report ---- */
+
+.file {
+  overflow-wrap: anywhere;
 }
 
-.opens:hover,
-[aria-current] .opens {
-  color: var(--orange);
-}
-
-.states {
-  display: block;
-  color: var(--muted);
-  font-size: var(--note-size);
-  line-height: 14px;
-}
-
-.city h2 {
-  font-size: var(--part-size);
-}
-
-.growth {
-  margin-bottom: 6px;
-}
-
-.facts > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 3px 0;
-}
-
-.facts dt {
-  color: var(--muted);
-}
-
-.facts dd {
-  text-align: right;
-}
-
-.table {
-  margin-top: 14px;
-}
-
-/* No panel stands beside it, so it is as high as its rows. */
-.table > div {
-  min-height: 0;
-}
-
-.table :is(th, td):last-child {
-  padding-right: 13px;
-}
-
-.empire {
-  color: var(--head);
-  font-weight: 550;
-  white-space: nowrap;
-}
-
-.empire > span {
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.number small {
-  display: block;
-  font-size: var(--note-size);
-  line-height: 14px;
-}
-
-.blocks {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 0 36px;
-}
-
-.blocks p + p {
+.played {
   margin-top: 8px;
-}
-
-.over {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  border: 3px dashed var(--orange);
-  background: var(--raised);
-  font-size: var(--part-size);
-  /* Or it would take the file from the page and flicker. */
-  pointer-events: none;
 }
 
 @media (max-width: 1000px) {
@@ -292,45 +198,16 @@
 }
 
 @media (max-width: 850px) {
-  .table :is(th, td):last-child {
-    padding-right: 0;
-  }
-
-  .content,
   .without {
-    font-size: var(--note-size);
+    padding-top: 28px;
   }
 
-  .blocks h2,
-  .without h2 {
-    margin-top: 18px;
+  .lead {
     font-size: var(--name-size);
   }
 
-  .without > p {
-    margin-top: 12px;
-  }
-
-  .without .lead {
-    font-size: var(--name-size);
-  }
-
-  .tab {
-    margin-top: 10px;
-  }
-
-  /* So that the count goes to the next line before the search has no room for a name. */
-  .tab label {
-    min-width: 140px;
-  }
-
-  /* The button stands beside the count, and its sentence under both. */
-  .asPlan {
-    display: contents;
-  }
-
-  .asPlan small {
-    flex-basis: 100%;
+  .buttons button {
+    min-height: 44px;
   }
 
   /* Nobody drops a file on a phone. */
@@ -338,7 +215,7 @@
     display: none;
   }
 
-  .game {
-    flex-basis: 100%;
+  .empireRow small {
+    margin-left: 0;
   }
 }

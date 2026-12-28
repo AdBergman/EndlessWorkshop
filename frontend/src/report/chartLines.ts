@@ -1,6 +1,7 @@
 import { factionColor, looksAlike } from "@/game/factionColor";
 import { nameOfYield } from "@/game/helpsWith";
 import type { YieldKind } from "@/game/types";
+import { numberInWords } from "@/game/words";
 import type { ChartLine } from "@/parts/LineChart";
 import { inWords, type EmpireName } from "./empires";
 import type { Empire, Measure, Turn } from "./readReport";
@@ -60,4 +61,29 @@ export function linesOfAll(empires: Empire[], order: [number, EmpireName][], mea
 export const linesOfEconomy = (empire: Empire): ChartLine[] =>
   economy.map((kind) => ({ id: kind, name: nameOfYield(kind), color: yieldColors[kind], points: pointsOf(empire, kind) }));
 
+/** Who has the most on the last turn, since when, and who had it before. Undefined when nobody has more than the others. */
+export function leadOf(lines: ChartLine[]): { name: string; since: number; before?: string } | undefined {
+  const values = new Map<number, { name: string; y: number }[]>();
+  for (const { name, points } of lines) {
+    for (const { x, y } of points) {
+      if (y !== null) values.set(x, [...(values.get(x) ?? []), { name, y }]);
+    }
+  }
+  const firstOn = (turn: number) => {
+    const [first, second] = (values.get(turn) ?? []).toSorted((one, other) => other.y - one.y);
+    return first && first.y !== second?.y ? first.name : undefined;
+  };
+  const turns = [...values.keys()].sort((one, other) => one - other);
+  const name = turns.length > 0 ? firstOn(turns.at(-1)!) : undefined;
+  if (!name) return undefined;
+  const last = turns.findLastIndex((turn) => firstOn(turn) !== name);
+  return { name, since: turns[last + 1], before: last < 0 ? undefined : firstOn(turns[last]) };
+}
+
 export const isSilent = ({ points }: ChartLine) => points.every(({ y }) => y === null);
+
+export function valueInWords({ points }: ChartLine, turn: number): string {
+  const value = points.find(({ x }) => x === turn)?.y ?? null;
+  // Plus 0, or -0.3 would become "-0".
+  return value === null ? "not known" : numberInWords(Math.round(value) + 0);
+}
