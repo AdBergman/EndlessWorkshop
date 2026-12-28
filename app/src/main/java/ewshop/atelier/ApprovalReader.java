@@ -246,7 +246,8 @@ final class ApprovalReader {
         each.forEach(one -> amounts.merge(one.of(), one.amount(), Integer::sum));
         traits.stream().filter(trait -> factions.withTrait(trait.trait).contains(faction))
                 .flatMap(trait -> numbers.changes(trait.effect).stream()).map(change -> change.on(VOCATIONS_OF_ALL_CITIES))
-                .filter(change -> isFor(change, marks)).map(change -> amount(change, change.added())).forEach(one -> amounts.merge(one.of(), one.amount(), Integer::sum));
+                .filter(change -> isFor(change, marks)).map(change -> amount(change, change.added()))
+                .forEach(one -> amounts.merge(one.of(), one.amount(), Integer::sum));
         factions.noUseFor(faction).forEach(amounts::remove);
         return amounts.entrySet().stream().map(one -> new Amount(one.getKey(), one.getValue())).toList();
     }
