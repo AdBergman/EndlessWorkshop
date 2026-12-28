@@ -61,6 +61,7 @@ class OldTechnologiesTest {
     @Test
     void aKeyThatTheGameHasDroppedIsFoundByItsName() {
         assertThat(find("Reed", "Necrophage_Technology_10_v2")).contains("Tech_Markets");
+        assertThat(find("Reed", "Necrophage_Technology_10")).contains("Tech_Markets");
     }
 
     @Test

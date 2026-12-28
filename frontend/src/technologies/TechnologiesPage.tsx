@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
-import { Answer } from "@/game/Answer";
+import { Answer, Loading } from "@/game/Answer";
 import { placeOfEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import { DoneLine } from "@/game/plan/DoneLine";
 import { usePlans } from "@/game/plan/usePlans";
@@ -10,14 +12,14 @@ import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import art from "@/parts/art/technologies.webp";
 import smallArt from "@/parts/art/technologies-small.webp";
 import { Banner } from "@/parts/Banner";
-import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { usePanel } from "@/parts/usePanel";
 import { PlanView } from "./PlanView";
 import { Research } from "./Research";
+import { GamePlan, SavedPlan } from "./SharedPlanView";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
-import { TechnologyInspector } from "./TechnologyInspector";
+import { WithInspector } from "./WithInspector";
 
 export default function TechnologiesPage() {
   return (
@@ -35,51 +37,45 @@ const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras:
 function Technologies() {
   const answer = useAnswer<TechnologiesAnswer>("/technologies");
   const { params, place, addressWith, adjust } = useAddress();
+  const [game] = useMyGame();
   const known = answer ?? nothingYet;
   const technologies = inPageOrder(known.technologies);
   const factions = factionsOf(technologies);
-  const faction = factions.find((one) => one.key === params.get("faction"));
+
+  const link = params.get("share");
+  const order = params.get("order");
+  const isShared = Boolean(link || order);
+  // A shared plan is for a faction of its own. The two other views are then those of the reader.
+  const chosen = isShared ? game.faction?.key : params.get("faction");
+  const faction = factions.find(({ key }) => key === chosen);
+  const isPlan = !isShared && params.get("view") === "plan";
+
   const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction };
   const result = findTechnologies(technologies, filters);
   const rows = result.found;
-
   const plans = usePlans(known, faction);
   const plan = plans.open;
-  const isPlan = params.get("view") === "plan";
   const firstOfPlan = plan?.steps.find((step) => step.technology)?.technology;
   const ofPlace = rows.find((technology) => technology.era && `#${placeOfEra(technology.era)}` === place);
   const panel = usePanel(answer && technologies, isPlan ? firstOfPlan : (ofPlace ?? rows[0]));
   const { shown } = panel;
   const open = (technology: Named) => panel.open(technology.key);
+  const viewAt = (view: string | null) =>
+    addressWith(isShared ? { view, share: null, order: null, open: null, faction: faction?.key } : { view });
 
   const layout = (table: ReactNode) => (
-    <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
+    <WithInspector
+      panel={panel}
+      technologies={technologies}
+      factions={factions}
+      faction={faction}
+      plan={plan}
+      outsideFilters={!isPlan && shown && !rows.includes(shown)}
+    >
       {table}
-      {panel.isOpen && (
-        <Inspector
-          label="Technology inspector"
-          shownKey={shown?.ref.key ?? ""}
-          covering={panel.covering}
-          openButton={panel.openButton}
-          onBack={panel.onBack}
-          onClose={panel.onClose}
-        >
-          {shown && (
-            <TechnologyInspector
-              technology={shown}
-              technologies={technologies}
-              factions={factions}
-              faction={faction}
-              plan={plan}
-              outsideFilters={!isPlan && !rows.includes(shown)}
-              onOpen={open}
-            />
-          )}
-          {panel.isGone && <p>This technology is not in the current game data.</p>}
-        </Inspector>
-      )}
-    </div>
+    </WithInspector>
   );
+  const shared = { answer: known, factions, plans };
 
   return (
     <div className={styles.content}>
@@ -87,16 +83,32 @@ function Technologies() {
         <Tabs
           label="Views of the technologies"
           tabs={[
-            { name: "Research", address: addressWith({ view: null }), current: !isPlan },
+            { name: "Research", address: viewAt(null), current: !isPlan && !isShared },
             {
               name: plan?.total.technologies ? `Plan (${plan.total.technologies})` : "Plan",
-              address: addressWith({ view: "plan" }),
+              address: viewAt("plan"),
               current: isPlan,
             },
+            ...(isShared ? [{ name: link ? "Shared plan" : "Your game", address: addressWith({}), current: true }] : []),
           ]}
         />
       </div>
-      {isPlan ? (
+      {isShared && !answer ? (
+        <Loading of="plan" />
+      ) : link ? (
+        <Answer
+          key={link}
+          of="shared plan"
+          // The server knows no such link, or it is none at all.
+          failed={(_, { status }) => (status === 404 || status === 400 ? <NoSuchPlan research={viewAt(null)} /> : undefined)}
+        >
+          <SavedPlan uuid={link} {...shared} />
+        </Answer>
+      ) : order ? (
+        <Answer key={order} of="plan">
+          <GamePlan order={order} faction={params.get("faction") ?? ""} {...shared} />
+        </Answer>
+      ) : isPlan ? (
         <PlanView
           plans={plans}
           factions={factions}
@@ -121,5 +133,13 @@ function Technologies() {
       )}
       <DoneLine plans={plans} />
     </div>
+  );
+}
+
+function NoSuchPlan({ research }: { research: string }) {
+  return (
+    <p>
+      There is no plan with this link. <Link to={research}>Go to Research</Link>
+    </p>
   );
 }

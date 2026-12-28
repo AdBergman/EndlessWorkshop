@@ -6,7 +6,6 @@ import {
     parseDescriptionLine,
     renderDescriptionLine,
     stripDescriptionAst,
-    stripDescriptionTokens,
 } from "./descriptionLineRenderer";
 
 describe("descriptionLineRenderer", () => {
@@ -114,14 +113,13 @@ describe("descriptionLineRenderer", () => {
     });
 
     it("strips known and unknown bracket tokens from plain previews", () => {
-        expect(stripDescriptionTokens("[DustColored] Auric Coral [LuxuryResource01]")).toBe("Auric Coral");
+        expect(stripDescriptionAst(parseDescriptionLine("[DustColored] Auric Coral [LuxuryResource01]"))).toBe("Auric Coral");
     });
 
-    it("strips a parsed AST with the same whitespace normalization as the legacy helper", () => {
+    it("leaves one space where a token stood", () => {
         const ast = parseDescriptionLine("Gain [DustColored] Dust [LuxuryResource01].");
 
         expect(stripDescriptionAst(ast)).toBe("Gain Dust .");
-        expect(stripDescriptionAst(ast)).toBe(stripDescriptionTokens(ast.source));
     });
 
     it("extracts token matches from a parsed AST", () => {
@@ -139,7 +137,7 @@ describe("descriptionLineRenderer", () => {
             nodes: [{ type: "text", value: line, index: 0 }],
         });
         expect(extractBracketTokens(line)).toEqual([]);
-        expect(stripDescriptionTokens(line)).toBe(line);
+        expect(stripDescriptionAst(parseDescriptionLine(line))).toBe(line);
     });
 
     it("drops empty bracket tokens from extraction while preserving strip behavior", () => {

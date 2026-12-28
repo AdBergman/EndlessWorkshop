@@ -183,13 +183,4 @@ export const useTechStore = create<TechStore>((set, get) => ({
     },
 }));
 
-export const selectTechs = (state: TechStore) => state.techs;
 export const selectTechsByKey = (state: TechStore) => state.techsByKey;
-
-export const getTechsByKeys = (
-    techKeys: string[],
-    techsByKey: Record<string, Tech>
-): Tech[] =>
-    techKeys
-        .map((key) => techsByKey[normalizeTechKey(key)])
-        .filter((tech): tech is Tech => !!tech);

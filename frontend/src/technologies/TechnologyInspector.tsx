@@ -22,8 +22,8 @@ interface TechnologyInspectorProps {
   /** Of all factions. */
   technologies: Technology[];
   factions: Ref[];
-  faction?: Ref;
-  /** Undefined without a faction. */
+  faction?: Named;
+  /** The reader's own for the faction. */
   plan?: OpenPlan;
   /** Said when the technology is not in the table beside it. */
   outsideFilters: boolean;

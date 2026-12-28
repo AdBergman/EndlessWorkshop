@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiClient, type AdminLatestImport, type SeoRegenerationResult, type TechAdminDto } from "./apiClient";
+import { apiClient, type AdminLatestImport, type SeoRegenerationResult } from "./apiClient";
 
 function jsonResponse(payload: unknown, init: Partial<Response> = {}) {
     return {
@@ -53,7 +53,6 @@ describe("apiClient contract", () => {
         ["getCodexSummary", () => apiClient.getCodexSummary(), "/api/codex/summary"],
         ["getQuestExplorer", () => apiClient.getQuestExplorer(), "/api/quests/explorer"],
         ["getDataFreshness", () => apiClient.getDataFreshness(), "/api/data-freshness"],
-        ["getSavedBuild", () => apiClient.getSavedBuild("saved-build-id"), "/api/builds/saved-build-id"],
     ])("fetches %s from the expected read endpoint", async (_name, callClient, expectedUrl) => {
         const payload = [{ id: "payload" }];
         const fetchMock = stubFetch(jsonResponse(payload));
@@ -61,53 +60,6 @@ describe("apiClient contract", () => {
         await expect(callClient()).resolves.toBe(payload);
 
         expect(fetchMock).toHaveBeenCalledWith(expectedUrl, undefined);
-    });
-
-    it("creates saved builds with the expected POST contract", async () => {
-        const payload = {
-            uuid: "saved-build-id",
-            name: "Rush Build",
-            selectedFaction: "KIN",
-            techIds: ["Tech_A", "Tech_B"],
-            createdAt: "2026-06-05T00:00:00Z",
-        };
-        const fetchMock = stubFetch(jsonResponse(payload));
-
-        await expect(apiClient.createSavedBuild("Rush Build", "KIN", ["Tech_A", "Tech_B"]))
-            .resolves.toBe(payload);
-
-        expect(fetchMock).toHaveBeenCalledWith("/api/builds", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                name: "Rush Build",
-                selectedFaction: "KIN",
-                techIds: ["Tech_A", "Tech_B"],
-            }),
-        });
-    });
-
-    it("saves admin tech placements with the admin token header and no response body requirement", async () => {
-        const placements: TechAdminDto[] = [{
-            techKey: "Tech_Kin_Workshop",
-            name: "Kin Workshop",
-            era: 1,
-            type: "Industry",
-            coords: { xPct: 12, yPct: 34 },
-        }];
-        const fetchMock = stubFetch(noContentResponse());
-
-        await expect(apiClient.saveTechPlacementsAdmin(placements, "admin-token"))
-            .resolves.toBeUndefined();
-
-        expect(fetchMock).toHaveBeenCalledWith("/api/admin/techs/placements", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Admin-Token": "admin-token",
-            },
-            body: JSON.stringify(placements),
-        });
     });
 
     it("regenerates SEO pages with the admin token header", async () => {
@@ -168,7 +120,7 @@ describe("apiClient contract", () => {
         const response = noContentResponse();
         stubFetch(response);
 
-        await expect(apiClient.getSavedBuild("empty-result")).resolves.toBeUndefined();
+        await expect(apiClient.getUnits()).resolves.toBeUndefined();
 
         expect(response.json).not.toHaveBeenCalled();
     });

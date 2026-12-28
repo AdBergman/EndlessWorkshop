@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import TechProgressView from "@/components/GameSummary/views/TechProgressView";
@@ -64,8 +64,7 @@ const LocationProbe = () => {
     const location = useLocation();
     return (
         <div>
-            <div data-testid="route">{location.pathname}</div>
-            <div data-testid="nav-state">{JSON.stringify(location.state ?? null)}</div>
+            <div data-testid="route">{location.pathname + location.search}</div>
         </div>
     );
 };
@@ -130,7 +129,7 @@ describe("TechProgressView passive tech lookups", () => {
         expect(screen.getByText("Tech_Missing_From_Store")).toBeInTheDocument();
     });
 
-    it("keeps summary to tech tree navigation state based on report tech keys", async () => {
+    it("opens the order of a player as a plan", async () => {
         const user = userEvent.setup();
 
         render(
@@ -142,16 +141,10 @@ describe("TechProgressView passive tech lookups", () => {
             </MemoryRouter>
         );
 
-        await user.click(screen.getByRole("button", { name: "View in Tech Tree (Player)" }));
+        await user.click(screen.getByRole("button", { name: "Open as a plan (Player)" }));
 
-        await waitFor(() => {
-            expect(screen.getByTestId("route")).toHaveTextContent("/tech");
-        });
-
-        expect(screen.getByTestId("nav-state")).toHaveTextContent('"source":"gamesummary"');
-        expect(screen.getByTestId("nav-state")).toHaveTextContent(
-            '"techKeys":["Tech_Store_Label","Tech_Report_Label"]'
+        expect(await screen.findByTestId("route")).toHaveTextContent(
+            "/tech?faction=kin&order=Tech_Store_Label+Tech_Report_Label"
         );
-        expect(screen.getByTestId("nav-state")).toHaveTextContent('"focusTechKey":"Tech_Report_Label"');
     });
 });

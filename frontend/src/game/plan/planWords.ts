@@ -41,10 +41,13 @@ export function whereInPlan(plan: OpenPlan, technology: Named): string | undefin
   return step && (step.place ? `place ${step.place} in your plan` : "in your plan, but not counted");
 }
 
+/** An old plan can hold a word that we know nothing about. Then that is its name as well. */
+export const goneInWords = ({ key, name }: Named) => (name === key ? `Not found: ${name}` : `No longer in the game: ${name}`);
+
 export function warningInWords(warning: Warning, step: Step, factionName: string): string {
   switch (warning.kind) {
     case "gone":
-      return `No longer in the game: ${step.planned.name}`;
+      return goneInWords(step.planned);
     case "otherFaction":
       return `Not for the ${factionName}`;
     case "given":

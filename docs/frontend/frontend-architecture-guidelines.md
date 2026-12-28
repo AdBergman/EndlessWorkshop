@@ -26,15 +26,13 @@ This is guidance, not automated lint enforcement.
 ## Route Hydration
 
 - Data-backed routes must load the datasets they render on mount.
-- Do not rely on `GameDataProvider`, route chunk warming, or previous navigation as the only source of data.
+- Do not rely on route chunk warming or previous navigation as the only source of data.
 - Stores should dedupe loaded and in-flight API calls.
-- `GameDataProvider` may warm shared datasets and handle saved-build/share orchestration.
 - Direct links should win over default UI state when the URL clearly identifies an entity, such as a quest selecting its major faction.
 - Add a first-mount/direct-link test for routes that render backend data.
 
 ## State
 
-- Keep `GameDataProvider` orchestration-only.
 - Keep interactive/domain state store-native unless it is truly page-local.
 - Good page-local state: active tab, transient hover/focus, expanded panels, scroll-active segment, reader choices, debug toggles.
 - Do not duplicate lookup state in pages when a canonical store already owns it.
@@ -100,8 +98,8 @@ Prioritize by safety and payoff rather than size alone:
 ## Known High-Risk Areas
 
 - Quest Explorer: route/deep-link hydration, Strategy/Lore path state, progression derivation, debug panels, and large fixtures.
-- Tech: share hydration, selected-faction and selected-tech synchronization, image/background readiness.
-- App startup: `GameDataProvider`, route chunk warming, and first navigation timing.
+- Technologies: a reader's plans in the browser, two tabs at once, and saved builds of every age behind their links.
+- App startup: route chunk warming and first navigation timing.
 - Tooltips: timing, hover/focus behavior, and cross-route reuse.
 
 For Quest semantic work, use `docs/quest_explorer_canonical_semantics_v1.md` as the authority.
