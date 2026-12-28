@@ -18,6 +18,8 @@ import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { thenToCount } from "@/parts/thenToCount";
+import { Choice } from "@/parts/Toolbar";
+import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { CityFilters } from "./CityFilters";
 import { asDistrictEntry, findDistricts, findImprovements, type Filters } from "./cityList";
@@ -26,11 +28,15 @@ import { DistrictsTable } from "./DistrictsTable";
 import { ImprovementInspector } from "./ImprovementInspector";
 import { ImprovementsTable } from "./ImprovementsTable";
 import { LevelRule } from "./LevelRule";
+import { NeighbourFilters } from "./NeighbourFilters";
+import { NeighbourGrid, OneDistrict } from "./NeighbourGrid";
 import { ResourceFilters } from "./ResourceFilters";
 import { ResourceInspector } from "./ResourceInspector";
 import { findResources } from "./resourceList";
 import { ResourcesTable } from "./ResourcesTable";
+import { gridOf } from "./whatStandsBeside";
 import { WithoutRow } from "./WithoutRow";
+import { allOf } from "./words";
 import own from "./CitiesPage.module.css";
 
 export default function CitiesPage() {
@@ -47,7 +53,7 @@ export default function CitiesPage() {
 const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
 
 /** The lists beside the first one, as they stand in the address. */
-const views = ["districts", "resources"] as const;
+const views = ["districts", "neighbours", "resources"] as const;
 
 function Cities() {
   const answer = useAnswer<CitiesAnswer>("/cities");
@@ -57,11 +63,13 @@ function Cities() {
   const view = views.find((one) => one === params.get("view"));
 
   const faction = factions.find((one) => one.key === params.get("faction"));
+  // The grid is read as a whole, for what a player can build.
+  const isGrid = view === "neighbours";
   const filters: Filters = {
-    q: params.get("q") ?? "",
+    q: (!isGrid && params.get("q")) || "",
     faction,
     era: readEra(params.get("era")),
-    helps: yieldsToChoose.find((kind) => kind === params.get("helps") && !faction?.noUseFor.includes(kind)),
+    helps: yieldsToChoose.find((kind) => !isGrid && kind === params.get("helps") && !faction?.noUseFor.includes(kind)),
   };
   const canHave = ({ key }: Ref) => {
     const district = districts.find(({ building }) => building.ref.key === key);
@@ -71,6 +79,12 @@ function Cities() {
   const foundImprovements = findImprovements(improvements, filters, player);
   const foundDistricts = findDistricts(districts, filters, player);
   const foundResources = findResources(resources, filters);
+
+  // It has no room on a phone, which shows one District at a time.
+  const isOneByOne = useMedia(phone);
+  const grid = gridOf(foundDistricts.found, faction);
+  const one = foundDistricts.found.find(({ building }) => building.ref.key === params.get("district")) ?? grid.rows[0];
+  const untouched = foundDistricts.found.filter((district) => !grid.rows.includes(district));
 
   // Only they say what a technology costs at its place. Without them there is no plan here.
   const technologies = useExtra<TechnologiesAnswer>(faction && "/technologies");
@@ -111,13 +125,31 @@ function Cities() {
           tabs={[
             { name: "Improvements", address: addressWith({ view: null, open: null }), current: !view },
             { name: "Districts", address: addressWith({ view: "districts", open: null }), current: view === "districts" },
+            { name: "Neighbours", address: addressWith({ view: "neighbours", open: null }), current: isGrid },
             { name: "Resources", address: addressWith({ view: "resources", open: null }), current: view === "resources" },
           ]}
         />
       </div>
-      {view === "resources" ? (
+      {view === "resources" && (
         <ResourceFilters filters={filters} count={answer && `${foundResources.found.length} of ${resources.length} resources`} />
-      ) : (
+      )}
+      {isGrid && (
+        <NeighbourFilters
+          factions={factions}
+          filters={filters}
+          count={answer && (isOneByOne ? "" : `${grid.rows.length} of ${districts.length} Districts`)}
+        >
+          {isOneByOne && (
+            <Choice
+              label="What I build"
+              options={foundDistricts.found.map(({ building: { ref } }) => ({ value: ref.key, name: ref.name }))}
+              value={one?.building.ref.key ?? ""}
+              onChange={(key) => adjust({ district: key })}
+            />
+          )}
+        </NeighbourFilters>
+      )}
+      {(!view || view === "districts") && (
         <CityFilters
           factions={factions}
           filters={filters}
@@ -138,9 +170,20 @@ function Cities() {
           bought.
         </p>
       )}
+      {answer && isGrid && (
+        <p className={own.rule}>
+          {!isOneByOne && "A row says what a District gets from what stands beside it, a column what a District does to those around it. "}
+          <strong>each</strong>: every one of them counts. Without it one is enough, and a second changes nothing.
+          {!isOneByOne && untouched.length > 0 && ` No neighbour gives anything to ${allOf(untouched.map(({ building }) => building.ref.name))}.`}
+        </p>
+      )}
       {!view && filters.helps && <p className={own.rule}>Once in every City, unless it says One per Empire</p>}
       <div className={`${styles.workspace} ${own.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
         {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
+        {isGrid && !isOneByOne && <NeighbourGrid {...shared} grid={grid} />}
+        {isGrid && isOneByOne && (
+          <OneDistrict {...shared} district={one} sides={one ? grid.sidesOf(one) : []} />
+        )}
         {view === "resources" && <ResourcesTable {...shared} answer={answer} found={foundResources.found} />}
         {!view && (
           <ImprovementsTable

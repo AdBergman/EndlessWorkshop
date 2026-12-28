@@ -1,0 +1,22 @@
+.change {
+  color: var(--moss);
+}
+
+.loss {
+  color: var(--worse);
+}
+
+/* The choice of a District, in the line of the button for the filters. */
+.first {
+  flex: 1;
+}
+
+.first select {
+  min-width: 100%;
+}
+
+@media (min-width: 851px) {
+  .change {
+    padding-block: 5px;
+  }
+}

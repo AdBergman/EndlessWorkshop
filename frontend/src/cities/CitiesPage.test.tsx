@@ -488,6 +488,77 @@ describe("what goes with what", () => {
   });
 });
 
+describe("what stands beside a District", () => {
+  const grid = () => screen.getByRole("table", { name: /beside/ });
+  /** Every cell with something in it: "Attic | Lamp Post | +1 Dust". */
+  function cells() {
+    const [head, ...rows] = within(grid()).getAllByRole("row");
+    const titles = within(head).getAllByRole("columnheader").map(wordsOf);
+    return rows.flatMap((one) => {
+      const [name, ...values] = [...one.children].map(wordsOf);
+      return values.flatMap((value, index) => (value ? [[name, titles[index + 1], value].join(" | ")] : []));
+    });
+  }
+  const onPhone = () =>
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+
+  it("is one grid of gains and losses, and says where every one counts", async () => {
+    answer = besideAPost;
+    await openAt("/cities?view=neighbours");
+    expect(cells()).toEqual([
+      "Attic | Lamp Post or Reed Torch | +1 Dust",
+      "Lamp Post | Lamp Post or Reed Torch | −2 Food",
+      "Lamp Post | Bog | +1 Food each",
+      "Reed Torch | Pond or Deep Pond | +3 Food each",
+    ]);
+  });
+
+  it("has only what the chosen faction can build, by its own names", async () => {
+    answer = besideAPost;
+    await openAt("/cities?view=neighbours");
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), reed.name));
+    expect(cells()).toEqual(["Attic | Reed Torch | +1 Dust", "Reed Torch | Pond or Deep Pond | +3 Food each"]);
+    expect(count()).toBe("2 of 3 Districts");
+  });
+
+  it("names the Districts that no neighbour changes", async () => {
+    await openAt("/cities?view=neighbours");
+    expect(screen.getByText(/No neighbour gives anything to Attic\./)).toBeInTheDocument();
+  });
+
+  it("opens a District beside the grid", async () => {
+    answer = besideAPost;
+    const router = await openAt("/cities?view=neighbours");
+    button("Lamp Post").focus();
+    await act(async () => userEvent.keyboard("{Enter}"));
+    expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
+    expect(router.state.location.search).toBe(`?view=neighbours&open=${post.building.ref.key}`);
+    expect(cells()).toHaveLength(4);
+  });
+
+  it("shows one District at a time on a phone: what it gets, and what it gives", async () => {
+    answer = besideAPost;
+    onPhone();
+    const router = await openAt(`/cities?view=neighbours&faction=${lantern.key}`);
+    expect(cells()).toEqual(["Lamp Post | It gets | +1 Dust"]);
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "What I build" }), "Lamp Post"));
+    expect(cells()).toEqual([
+      "Attic | It gives | +1 Dust",
+      "Lamp Post | It gets | −2 Food",
+      "Lamp Post | It gives | −2 Food",
+      "Bog | It gets | +1 Food each",
+    ]);
+    expect(router.state.location.search).toBe(`?view=neighbours&faction=${lantern.key}&district=${post.building.ref.key}`);
+  });
+
+  it("shows the same District to somebody who gets the address", async () => {
+    onPhone();
+    await openAt(`/cities?view=neighbours&district=${attic.building.ref.key}`);
+    expect(screen.getByRole("combobox", { name: "What I build" })).toHaveDisplayValue("Attic");
+    expect(screen.getByText(/gets nothing from what stands beside it/)).toBeInTheDocument();
+  });
+});
+
 describe("the inspector", () => {
   it("is closed until a name is pressed", async () => {
     answer = more(shrine);

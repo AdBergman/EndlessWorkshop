@@ -80,7 +80,7 @@ export function neighboursOf(building: Building, { beside }: Adjacency, player: 
 }
 
 /** An empire has one of it, so it never stands beside another. */
-const isAlone = ({ limit }: Building) => limit === "onePerEmpire";
+export const isAlone = ({ limit }: Building) => limit === "onePerEmpire";
 
 /** Whether a faction can have one of the neighbours, and has a use for what it gives. */
 export const isOfUseToo = ({ of, beside }: Adjacency, player: Player) =>

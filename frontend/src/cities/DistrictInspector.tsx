@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import type { CitiesAnswer, District } from "@/game/cityTypes";
 import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
-import { amountAsText, nameOfYield } from "@/game/helpsWith";
+import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
@@ -10,6 +10,7 @@ import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
+import { Change } from "./Change";
 import { asDistrictEntry, type Player } from "./cityList";
 import { builderOf, givesTo, hasUsualPlace, improvementsFor, isOfUseToo, levelsOf, neighboursOf, perLevel, secondInWords } from "./districtRules";
 import { DistrictPrice } from "./DistrictPrice";
@@ -95,11 +96,7 @@ export function DistrictInspector(props: DistrictInspectorProps) {
                 <li key={index} className={isUseful ? undefined : "muted"}>
                   {link(to.building.ref)}{" "}
                   <span className={isUseful && (line.amount ?? 0) < 0 ? styles.loss : undefined}>
-                    {line.of && line.amount !== undefined ? (
-                      <GameText text={amountAsText(line.of, line.amount)} />
-                    ) : (
-                      <GameText text={line.text} />
-                    )}
+                    <Change line={line} />
                   </span>
                   <span className="muted"> · {line.each ? `each ${ref.name}` : secondInWords(line, ref.name)}</span>
                   {canHave ? !isUseful && noUse : ` · not for the ${faction?.name}`}

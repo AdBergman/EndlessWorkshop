@@ -28,6 +28,12 @@ export interface Filters {
   helps?: YieldKind;
 }
 
+/** What a phone says of the choices that it has put away. */
+export const factionAndEraInWords = ({ faction, era }: Filters) => [
+  { name: "faction", words: faction?.name },
+  { name: "era", words: era ? `By Era ${era}` : undefined },
+];
+
 /** For whom the lines are read. Without a faction every line counts. */
 export interface Player {
   faction?: MajorFaction;
