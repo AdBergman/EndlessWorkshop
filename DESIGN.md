@@ -76,7 +76,8 @@ better value is also said in words for a screen reader.
 ## Type
 
 Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
-others:** 40, 24, 18, 16 and 14 px. Text and table cells are 16; 14 is for column heads and notes. Lines of text are at most 75 characters long.
+others:** 40, 24, 18, 16 and 14 px. The title of a table page is 24, so that it fits on one line with its controls; 40 is for pages made for
+reading and for the two names in Compare. Text and table cells are 16; 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long.
 Text that is spoken in a quest stands upright, not in italics.
 
 ## Parts
@@ -100,7 +101,7 @@ These made an earlier version look generated, and it was thrown away for it.
 - Diamonds, dots or drawn symbols in place of the real emblems and icons; generic line icons.
 - Facts strung together with middle dots; arrows glued to links.
 - Rows of dropdowns and pills above a table.
-- Text below 14 px, or table text at 14 px.
+- Text below 14 px, or table text at 14 px other than the game's keys.
 
 ## Before a page is done
 
