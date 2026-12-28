@@ -39,7 +39,7 @@ enum Listing {
     TREATIES("diplomatictreaties", "Treaties", FACTIONS, "/factions?view=treaties", Kind.TREATY),
     UNITS_OF_THE_GAME("units", "Units", UNITS, Kind.UNIT),
     /** The only one that the old encyclopedia did not have. */
-    WORDS("words", "Words", CODEX, Kind.TERM);
+    WORDS("words", "Words", CODEX, "/codex?view=words", Kind.TERM);
 
     /** These have a whole page on the site, and so none here. The others are a row in a list there. */
     private static final Set<Listing> ON_THE_SITE = Set.of(FACTIONS_OF_PLAYERS, MINOR_FACTIONS, QUESTS_OF_THE_GAME);

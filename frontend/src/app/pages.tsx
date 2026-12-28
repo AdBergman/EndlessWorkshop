@@ -35,6 +35,10 @@ export const pages = {
     return import("@/codex/contents/ContentsPage");
   },
   entry: () => import("@/codex/entry/EntryPage"),
+  words: () => {
+    void load("/words");
+    return import("@/codex/words/WordsPage");
+  },
   winning: () => {
     void load("/winning");
     return import("@/codex/WinningPage");
