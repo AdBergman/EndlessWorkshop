@@ -5,14 +5,20 @@ import static java.util.stream.Collectors.joining;
 import ewshop.core.EffectLine;
 import ewshop.core.EffectLine.Amount;
 import ewshop.core.Piece;
+import ewshop.core.Ref;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Prints what the game says, with its links. Icons are left out: their words stand beside them. */
-record GameWords(Addresses addresses) {
+/**
+ * Prints what the game says, with its links. Icons are left out: their words stand beside them.
+ *
+ * @param drafts the game has a text about these, and marks it as not finished
+ */
+record GameWords(Addresses addresses, Set<Ref> drafts) {
     private static final Pattern ONLY_A_NAME = Pattern.compile("(?U)\\s*\\p{Lu}\\w+(?: \\p{Lu}\\w+)*\\s*");
 
     Html text(List<Piece> text) {
@@ -55,8 +61,12 @@ record GameWords(Addresses addresses) {
     }
 
     /** The same for one of several, where nothing would look like a mistake. */
-    Html whatItDoes(List<EffectLine> lines, List<EffectLine> never) {
-        return lines.isEmpty() && never.isEmpty() ? Html.styled("p", "muted", Html.text("The game says nothing about it.")) : effects(lines, never);
+    Html whatItDoes(Ref thing, List<EffectLine> lines, List<EffectLine> never) {
+        return lines.isEmpty() && never.isEmpty() ? nothingAbout(thing) : effects(lines, never);
+    }
+
+    Html nothingAbout(Ref thing) {
+        return Html.styled("p", "muted", Html.text(drafts.contains(thing) ? "Not known: the game's own text is a draft." : "The game says nothing about it."));
     }
 
     private Html line(EffectLine line) {

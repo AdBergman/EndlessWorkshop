@@ -30,7 +30,7 @@ class EntryPageTest {
     private final Codex codex = Codex.of(game);
     private final Addresses addresses = new Addresses(game, AddressesTest.oldAddresses());
     private final AllFacts facts = new AllFacts(game, addresses);
-    private final EntryPage pages = new EntryPage(addresses, facts, 321);
+    private final EntryPage pages = new EntryPage(addresses, facts, new GameWords(addresses, game.codex().drafts()), 321);
 
     private String page(String key) {
         return pages.of(entry(key)).code();
@@ -93,6 +93,8 @@ class EntryPageTest {
                 "What brings it Nothing in the game&#39;s files gives it. Either the game sets it itself, or it is not used.");
         assertThat(words("Ability_Lost")).contains("The game says nothing about it.",
                 "Who has it Not known. Something in the game&#39;s files names it, and they do not say how a player comes by it.");
+        assertThat(words("Status_Dazzled_2")).contains("Not known: the game&#39;s own text is a draft.").doesNotContain("40 lamps", "says nothing about it");
+        assertThat(words("Ability_Lost")).contains("Dazzled, badly on the target, until the Battle ends Not known: the game&#39;s own text is a draft.");
         assertThat(pages.of(entry("Status_Night_Shift").toBuilder().broughtBy(Optional.empty()).build()).code())
                 .contains("<h2>What brings it</h2><p>The game brings it by a rule of its own.</p>");
     }

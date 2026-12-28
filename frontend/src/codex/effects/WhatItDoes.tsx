@@ -1,5 +1,6 @@
 import type { EffectRow } from "@/game/codexTypes";
 import { EffectLines } from "@/game/GameText";
+import { SaysNothing } from "../SaysNothing";
 import { howLong, linesOf, whoInWords } from "./effectList";
 import styles from "./WhatItDoes.module.css";
 
@@ -18,7 +19,7 @@ export function UnderName({ row }: { row: EffectRow }) {
 
 export function WhatItDoes({ row }: { row: EffectRow }) {
   const lines = linesOf(row);
-  if (lines.length === 0 && !row.never) return <p className="muted">The game says nothing about it.</p>;
+  if (lines.length === 0 && !row.never) return <SaysNothing onlyADraft={row.onlyADraft} />;
   return <EffectLines effects={lines} never={row.never} />;
 }
 

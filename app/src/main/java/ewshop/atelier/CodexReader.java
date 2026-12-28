@@ -62,6 +62,13 @@ final class CodexReader {
                 AND record.json ->> '$.BaseFoodCost.RawValue' > 0 AND record.json ->> '$.BaseFoodCost.RawValue' % 1000 = 0
             """;
 
+    /** The game marks a text that is not finished with [TBD]. */
+    private static final String DRAFTS = """
+            SELECT shown.path FROM derived_fields shown
+            JOIN texts ON texts.text_key = shown.value ->> '$.description' AND texts.ordinal = 0 AND texts.unfinished = 1
+            WHERE shown.field = 'displayText'
+            """;
+
     /** For the kinds of effect that a player would look for. What an ability does with a status is told by its relations. */
     private static final Map<String, Does> KINDS = Map.of("damage", Does.DAMAGE, "trueDamage", Does.DAMAGE, "heal", Does.HEAL,
             "shield", Does.SHIELD, "push", Does.PUSH, "teleport", Does.TELEPORT, "summon", Does.SUMMON);
@@ -105,7 +112,11 @@ final class CodexReader {
                 council.read(),
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
                         .map(Catalogue.Entry::ref).collect(toSet()),
-                sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction);
+                sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction, drafts());
+    }
+
+    private Set<Ref> drafts() {
+        return export.sql(DRAFTS).query(String.class).stream().flatMap(path -> catalogue.at(path).stream()).collect(toSet());
     }
 
     private Map<Ref, Integer> numbers(String what, String sql) {

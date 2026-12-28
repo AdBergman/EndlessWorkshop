@@ -22,8 +22,9 @@ import java.util.Set;
  * @param vision               how far a unit sees, in tiles
  * @param baseFoodCost         what the first of a population costs a City. Not here for one that no Food makes
  * @param peopleOfNoFaction    the populations that no faction begins with or brings
+ * @param drafts               the game has a text about these, and marks it as not finished. Nobody can say whether it is true
  */
 public record Facts(Map<Ref, Status> statuses, List<Relation> relations, Set<Ref> named, Set<Ref> rulesOfBattle, Map<Ref, Active> actives,
                     Map<Ref, Set<Does>> does, Map<Ref, Integer> points, Map<Ref, Integer> eras, Map<Ref, CouncilPeople> council,
                     Set<Ref> notInTheStandardGame, Map<Ref, Ref> sameAction, Map<Ref, Integer> vision, Map<Ref, Integer> baseFoodCost,
-                    List<Population> peopleOfNoFaction) {}
+                    List<Population> peopleOfNoFaction, Set<Ref> drafts) {}

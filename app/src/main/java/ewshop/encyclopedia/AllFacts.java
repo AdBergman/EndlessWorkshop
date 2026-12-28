@@ -19,7 +19,7 @@ class AllFacts {
 
     AllFacts(GameData game, Addresses addresses) {
         var names = new Names(addresses);
-        var words = new GameWords(addresses);
+        var words = new GameWords(addresses, game.codex().drafts());
         var forWhom = new ForWhom(game.things().majorFactions());
         var ways = new Ways(names, forWhom);
 

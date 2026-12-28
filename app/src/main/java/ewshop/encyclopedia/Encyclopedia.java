@@ -50,7 +50,7 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
         this.game = game;
         this.facts = facts;
         this.namesakes = new Namesakes(codex::find, addresses, facts);
-        this.entries = new EntryPage(addresses, facts, lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
+        this.entries = new EntryPage(addresses, facts, new GameWords(addresses, game.codex().drafts()), lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
         this.lists = lists;
         this.missing = missing;
     }

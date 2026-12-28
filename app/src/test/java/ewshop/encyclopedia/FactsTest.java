@@ -28,7 +28,7 @@ class FactsTest {
     private final Codex codex = Codex.of(game);
     private final Addresses addresses = new Addresses(game, AddressesTest.oldAddresses());
     private final AllFacts facts = new AllFacts(game, addresses);
-    private final EntryPage pages = new EntryPage(addresses, facts, 321);
+    private final EntryPage pages = new EntryPage(addresses, facts, new GameWords(addresses, game.codex().drafts()), 321);
 
     private static Ref faction(String name) {
         return new Ref(Kind.MAJOR_FACTION, "Faction_" + name, name);

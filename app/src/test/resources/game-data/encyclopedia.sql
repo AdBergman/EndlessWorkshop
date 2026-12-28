@@ -10,3 +10,7 @@ INSERT INTO records (path, json) VALUES
     ('PopulationDefinition/Population_Wicks.json',  '{"BaseFoodCost": {"RawValue": 70000}}'),
     ('PopulationDefinition/Population_Owls.json',   '{"BaseFoodCost": {"RawValue": 80000}}'),
     ('PopulationDefinition/Population_Embers.json', '{"BaseFoodCost": {"RawValue": 0}}');
+
+-- The game has words about this one, and says itself that they are not finished.
+INSERT INTO texts (text_key, text, unfinished) VALUES
+    ('%UnitStatusDefinition_Battle/Status_Dazzled_2.json description', '[TBD] Sees 40 lamps where there is one.', 1);

@@ -102,6 +102,7 @@ final class EntryWriter {
         Optional<Status> status = Optional.ofNullable(facts.statuses().get(ref));
         return Entry.builder().ref(ref).faction(thing.faction())
                 .text(textOf(thing))
+                .onlyADraft(isOnlyADraft(thing))
                 .effects(some(withLinksToStatuses(thing)))
                 .never(thing.neverHappens())
                 .lore(thing.lore())
@@ -168,9 +169,9 @@ final class EntryWriter {
     }
 
     private Brought brought(Relation one) {
-        List<EffectLine> does = EXPLAINED_WHERE_NAMED.contains(one.of().kind())
-                ? things.find(one.of().key()).map(Thing::effects).orElse(List.of()) : List.of();
-        return new Brought(one.of(), some(does), some(one.reaches()), one.lasts(), one.way() == Way.SPREADS);
+        Optional<Thing> explained = things.find(one.of().key()).filter(thing -> EXPLAINED_WHERE_NAMED.contains(thing.ref().kind()));
+        List<EffectLine> does = explained.map(Thing::effects).orElse(List.of());
+        return new Brought(one.of(), some(does), explained.filter(this::isOnlyADraft).isPresent(), some(one.reaches()), one.lasts(), one.way() == Way.SPREADS);
     }
 
     private List<Same> sameName(Thing thing) {
@@ -187,9 +188,13 @@ final class EntryWriter {
         List<Relation> toIt = !says.isEmpty() || WITH_A_PAGE.contains(ref.kind()) ? List.of() : about.getOrDefault(ref, List.of());
         return Same.builder().ref(ref).faction(other.faction())
                 .on(status.map(Status::on)).inBattle(status.filter(Status::inBattle).isPresent())
-                .says(some(says)).saysNothingElse(says.isEmpty() && !lines.isEmpty())
+                .says(some(says)).saysNothingElse(says.isEmpty() && !lines.isEmpty()).onlyADraft(isOnlyADraft(other))
                 .whoHas(some(by(toIt, Way.HAS))).broughtBy(some(by(toIt, Way.GIVES)))
                 .origin(says.isEmpty() ? origin(ref, status, toIt) : Optional.empty()).build();
+    }
+
+    private boolean isOnlyADraft(Thing thing) {
+        return facts.drafts().contains(thing.ref()) && linesOf(thing).isEmpty() && thing.never().isEmpty();
     }
 
     private static List<EffectLine> linesOf(Thing thing) {

@@ -48,6 +48,7 @@ export const effects: EffectsAnswer = {
       "lasts": [
         "battle"
       ],
+      "onlyADraft": true,
       "who": {
         "ability": 1
       }

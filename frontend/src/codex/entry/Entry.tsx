@@ -5,6 +5,7 @@ import { EffectLines, GameText } from "@/game/GameText";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { oneOf } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
+import { SaysNothing } from "../SaysNothing";
 import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
@@ -68,7 +69,7 @@ function WhatItSays({ thing }: { thing: ThingAnswer }) {
         </p>
       )}
       {(effects.length > 0 || never) && <EffectLines effects={effects} never={never} />}
-      {isSilent && <p className="muted">The game says nothing about it.</p>}
+      {isSilent && <SaysNothing onlyADraft={thing.onlyADraft} />}
       {notInTheStandardGame && <p>The standard game leaves this way to win out: no player can win by it there.</p>}
       <HowItEnds thing={thing} />
     </div>

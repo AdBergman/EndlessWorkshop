@@ -52,9 +52,9 @@ class HeroFacts {
                 .below(Html.styled("p", "muted", Html.text("At level 1, wearing "), wearing, Html.text(".")))
                 .parts(List.of(
                         Parts.part("In the Council", 0, Parts.rows(councilor.stream()
-                                .map(effect -> Parts.row(link(effect.ref()), effect.seat(), words.whatItDoes(effect.effects(), List.of()))).toList())),
+                                .map(effect -> Parts.row(link(effect.ref()), effect.seat(), words.whatItDoes(effect.ref(), effect.effects(), List.of()))).toList())),
                         Parts.part("Traits", own.size(), Parts.rows(own.stream()
-                                .map(trait -> Parts.row(link(trait.ref()), "", words.whatItDoes(trait.effects(), List.of()))).toList())),
+                                .map(trait -> Parts.row(link(trait.ref()), "", words.whatItDoes(trait.ref(), trait.effects(), List.of()))).toList())),
                         abilities.part("Abilities", hero.abilities(), "Hero"),
                         Parts.part("How to get this Hero", 0, Parts.pairs(waysTo(hero)))))
                 .description(description(hero, councilor, own)).build();
