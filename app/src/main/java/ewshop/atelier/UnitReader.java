@@ -44,14 +44,14 @@ final class UnitReader {
     private final Map<String, String> parents = new HashMap<>();
     private final Evolution evolution = new Evolution(parents);
 
-    UnitReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources,
+    UnitReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, CostReader costs,
                AbilityReader abilities) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.sources = sources;
+        this.costs = costs;
         this.abilities = abilities;
-        costs = new CostReader(export, catalogue);
         bad = export.bad();
         stats = export.field("combatStats", Stat[].class);
         ranges = export.field("attackRange", AttackRange.class);

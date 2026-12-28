@@ -8,6 +8,9 @@ registries.
 
 ## Project Policy
 
+Since 2026-12-27 the rebuild goes to `main` without a PR, after its tests and a review. The rules for branches and PRs below are for
+Codex sessions.
+
 - Codex implementation work uses a dedicated `codex/*` task branch and a PR into
   `main` for review; after merge/closeout, the task branch should be deleted.
 - Before implementation edits, Codex should either confirm it is continuing the

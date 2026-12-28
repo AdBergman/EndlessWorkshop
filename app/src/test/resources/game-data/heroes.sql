@@ -105,7 +105,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('HeroTrait_Definition/HeroTrait_Stubborn.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Warmth", "state": "rendered", "text": "+1 Warmth"}]'),
     ('CouncilorEffectDefinitions/Council_Oil.json', 'tooltipLines', '[
-        {"kind": "propertyEffect", "key": "Oil", "state": "rendered", "text": "+5 Lamp Oil"}]'),
+        {"kind": "propertyEffect", "key": "Oil", "state": "rendered", "text": "+5 Warm Nights"}]'),
     ('CouncilorEffectDefinitions/Council_Oil.json', 'councilSeat', '{"seat": "Development", "title": "%SeatDevelopment"}'),
     ('RpnDefinition/Hire.json', 'hirePrice', '{"table": [{"hiredBefore": 0, "byLevel": [10, 14, 18]}, {"hiredBefore": 1, "byLevel": [40, 44, 48]}]}');
 INSERT INTO texts (text_key, text) VALUES ('%SeatDevelopment', 'Keeper of the Oil');

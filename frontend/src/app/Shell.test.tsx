@@ -9,6 +9,7 @@ function Address() {
     <>
       <output>{pathname + search}</output>
       <input aria-label="Name of a build" />
+      <input type="checkbox" aria-label="Compare" />
     </>
   );
 }
@@ -61,14 +62,20 @@ describe("the frame around every page", () => {
   });
 
   it("opens the search with a slash, but not while typing", async () => {
+    // jsdom has no dialogs yet.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
     openAt("/units");
     const name = screen.getByRole("textbox", { name: "Name of a build" });
     await userEvent.type(name, "a/b");
     expect(name).toHaveValue("a/b");
-    expect(screen.getByText("/units")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    await userEvent.click(document.body);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Compare" }));
     await userEvent.keyboard("/");
-    expect(screen.getByText("/codex")).toBeInTheDocument();
+    const box = screen.getByRole("combobox", { name: "Search all sections" });
+    expect(box).toHaveFocus();
+    expect(box).toHaveValue("");
   });
 });

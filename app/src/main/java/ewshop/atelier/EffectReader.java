@@ -1,13 +1,12 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.mapping;
-import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.EffectLine;
 import ewshop.core.Kind;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,14 +24,15 @@ final class EffectReader {
 
     /** Items keep their effects in the serialized part of the record; for other kinds that part holds what they open. */
     private static final String APPLIED = """
-            SELECT path, target FROM (
+            SELECT path, place, target FROM (
                 SELECT id, from_path AS path, from_category AS category, to_path AS target,
                        substr(json_pointer, 2, instr(substr(json_pointer, 2), '/') - 1) AS place
                 FROM edges WHERE proof = 'proven' AND to_path IS NOT NULL)
             WHERE place IN ('BoosterEffect', 'CostModifier', 'CostModifierOnSettlement', 'CostModifierReferences',
                             'CostModifiers', 'CouncilAppointmentCostModifiers', 'CouncilAppointmentDescriptors', 'Descriptor',
                             'DescriptorReferences', 'Descriptors', 'EffectDescritorReferences', 'ExploitationDescriptorReferences',
-                            'OwnDescriptorReferences', 'OwnSynergyReferences', 'SettlementWideSynergyReferences', 'WorkerDescriptors')
+                            'OwnDescriptorReferences', 'OwnSynergyReferences', 'SettlementWideSynergyReferences', 'VillageDescriptorReferences',
+                            'WorkerDescriptors')
                OR place = 'serializationData' AND category IN (SELECT category FROM derived_fields
                     WHERE field = 'recordKind' AND value ->> '$.kind' = 'equipment')
             ORDER BY path, id
@@ -40,7 +40,7 @@ final class EffectReader {
 
     /** What an ability does in battle. Its record also names what its conditions ask for, and effects that never happen in the game. */
     private static final String IN_BATTLE = """
-            SELECT ability.path, link.to_path AS target
+            SELECT ability.path, 'battleEffects' AS place, link.to_path AS target
             FROM derived_fields kind
             JOIN derived_fields ability ON ability.path = kind.path AND ability.field = 'battleEffects'
             JOIN json_each(ability.value, '$.groups') part
@@ -79,7 +79,9 @@ final class EffectReader {
     private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
 
-    private record Link(String path, String target) {}
+    private record Tooltip(String path, String target) {}
+
+    private record Applied(String path, String place, String target) {}
 
     private record Given(String path, @Nullable String text, @Nullable String target) {}
 
@@ -103,17 +105,17 @@ final class EffectReader {
     private final RichText texts;
     private final Map<String, Line[]> lines;
     private final Map<String, String> tooltips;
-    private final Map<String, List<String>> applied;
+    private final Map<String, List<Applied>> applied;
     private final Map<String, List<Given>> given;
 
     EffectReader(Export export, RichText texts) {
         export.needs("gives", "battleEffects");
         this.texts = texts;
         lines = export.field("tooltipLines", Line[].class);
-        tooltips = export.sql(TOOLTIPS).query(Link.class).stream().collect(toMap(Link::path, Link::target));
+        tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
         correctTheTooltips(export);
-        applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Link.class).list().stream())
-                .collect(groupingBy(Link::path, mapping(Link::target, toList())));
+        applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
+                .collect(groupingBy(Applied::path));
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
     }
 
@@ -136,8 +138,18 @@ final class EffectReader {
                 .filter(found -> !found.isEmpty()).findFirst().orElse(List.of());
     }
 
+    /** The records behind the effects of a thing, by the places where it names them. A page can show what its neighbours add by itself. */
+    List<String> applied(String path, String... places) {
+        return applied.getOrDefault(path, List.of()).stream().filter(one -> List.of(places).contains(one.place)).map(Applied::target).toList();
+    }
+
+    List<EffectLine> linesOf(Collection<String> effects) {
+        return EffectLine.withoutRepeats(effects.stream().flatMap(effect -> linesAt(effect, Set.of()).stream()).toList());
+    }
+
     private List<EffectLine> linesOfItsEffects(String path, Set<String> hidden) {
-        Stream<EffectLine> fromApplied = applied.getOrDefault(path, List.of()).stream().flatMap(effect -> linesAt(effect, hidden).stream());
+        Stream<EffectLine> fromApplied = applied.getOrDefault(path, List.of()).stream()
+                .flatMap(effect -> linesAt(effect.target, hidden).stream());
         Stream<EffectLine> fromGiven = given.getOrDefault(path, List.of()).stream()
                 .flatMap(gift -> (gift.text == null ? linesAt(gift.target, hidden) : split(gift.text)).stream());
         return EffectLine.withoutRepeats(Stream.concat(fromApplied, fromGiven).toList());

@@ -1,6 +1,6 @@
-# Backend architecture of the rebuild
+# Architecture of the rebuild
 
-Decided 2026-12-27. New backend code follows this page; the older backend guidelines describe the code it replaces.
+Decided 2026-12-27. New code follows this page, backend and frontend; the older guidelines describe the code it replaces.
 
 ## The idea
 
@@ -92,6 +92,26 @@ frontend tests use the same files.
 - The normal test is a request in, a real SQLite file, JSON out. The file is made from readable SQL with invented names.
 - Core rules get plain unit tests. No mocks of our own classes, no coverage target.
 - A local check runs all readers against the real export. It never runs on the public build server.
+
+## The new frontend
+
+New pages are built beside the old ones, without stores, facades or a `features/` folder.
+
+| Folder in `frontend/src` | What is in it |
+| --- | --- |
+| `app` | The frame around every page, the menu, which page has which address (`pages.tsx`, `sections.ts`), where a thing opens (`addresses.ts`) |
+| `game` | The answers of the server: asking for them (`load.ts`), their types, and how a text, a price, a faction or a link looks everywhere |
+| `parts` | What is not about the game: table, filter bar, inspector, tabs, comparison, hint |
+| one folder per page (`units`, ...) | That page only. No page imports from another page |
+
+- A page reads its answer with `use(load<UnitsAnswer>("/units"))`. What a reader has chosen is in the address, so that every view can be shared.
+- Types that one page needs are in their own file in `game`; `types.ts` has what several pages share.
+- `game/answers/*.ts` is written by the backend's tests with `-Danswers.update=true`. Never edit or merge it by hand.
+- What a second page needs is moved to `game` or `parts` in the first commit of that page. It is moved as it is, not made more general.
+
+**A new page is reachable only when all of these know it:** `FrontendController` (or a reload gives 404), `<name>.html` and its line in
+`vite.config.ts`, `pages.tsx`, `sections.ts`, `addresses.ts`, `routeSeo.ts`, `SeoRoutes` and
+[public-route-contract.md](../frontend/public-route-contract.md). Its old addresses lead to it.
 
 ## The two files
 

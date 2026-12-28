@@ -1,5 +1,7 @@
 package ewshop.core;
 
+import static java.util.stream.Collectors.joining;
+
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -40,6 +42,15 @@ public record EffectLine(List<Piece> text, boolean under, Optional<String> reall
 
     public EffectLine notUnder() {
         return new EffectLine(text, false, really);
+    }
+
+    /** Without icons, links and weight. */
+    public String words() {
+        return words(text);
+    }
+
+    public static String words(List<Piece> text) {
+        return text.stream().flatMap(piece -> piece.text().stream()).collect(joining()).replaceAll("\\s+", " ").strip();
     }
 
     private boolean endsWithColon() {

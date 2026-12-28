@@ -25,6 +25,8 @@ final class RichText {
     private static final Pattern BETWEEN_WORDS = Pattern.compile("[\\s\\-'’\\u00a0]+");
     private static final Pattern SPACES = Pattern.compile("[ \\u00a0]{2,}");
     private static final int WORDS_BEHIND_AN_ICON = 4;
+    /** "Farms Districts", but not "District Upkeep", and not "Districts" alone. */
+    private static final Pattern KIND_OF_DISTRICT = Pattern.compile("[\\s\\u00a0]*(\\p{Lu}[\\p{L}'’]*[\\s\\u00a0]+)+Districts?\\b");
 
     private final Map<String, Token> tokens;
     private final Map<String, Ref> linkable;
@@ -85,7 +87,7 @@ final class RichText {
     private int token(Matcher mark, String text, PieceWriter pieces) {
         Token token = tokens.get(mark.group("token"));
         switch (token.print()) {
-            case "word" -> pieces.icon(token.token(), isSaidBeside(token, text, mark) ? "" : token.word());
+            case "word" -> pieces.icon(token.token(), needsNoWord(token, text, mark) ? "" : token.word());
             case "asWritten" -> {
                 pieces.text("[");
                 return mark.start() + 1; // tags can stand between the brackets
@@ -95,9 +97,16 @@ final class RichText {
         return mark.end();
     }
 
-    /** "+2 [Damage] Damage" needs no second word: one of the four words behind the icon, or the one before it, says it already. */
-    private static boolean isSaidBeside(Token token, String text, Matcher mark) {
-        String[] behind = words(END_OF_PHRASE.split(withoutTags(text.substring(mark.end())), 2)[0]);
+    /**
+     * "+2 [Damage] Damage" needs no second word: one of the four words behind the icon, or the one before it, says it already. And before
+     * the name of a kind of District, as in "[Food] Farms Districts", an icon is only a picture.
+     */
+    private static boolean needsNoWord(Token token, String text, Matcher mark) {
+        String phrase = END_OF_PHRASE.split(withoutTags(text.substring(mark.end())), 2)[0];
+        if (KIND_OF_DISTRICT.matcher(phrase).lookingAt()) {
+            return true;
+        }
+        String[] behind = words(phrase);
         String[] before = words(withoutTags(text.substring(0, mark.start())));
         return Arrays.stream(behind).limit(WORDS_BEHIND_AN_ICON).anyMatch(token.forms()::contains)
                 || before.length > 0 && token.forms().contains(before[before.length - 1]);

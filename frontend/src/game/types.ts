@@ -54,6 +54,9 @@ export interface Ref {
   name: string;
 }
 
+/** What a City can give. */
+export type YieldKind = "approval" | "dust" | "food" | "fortification" | "industry" | "influence" | "science";
+
 /** Text ready to print, in pieces. Pieces follow each other without a space; "\n" is a line break. */
 export type Text = Piece[];
 
@@ -87,9 +90,14 @@ export interface InfoAnswer {
   /** How much of the game data could not be read. For the release, not for a page. */
   leftOut: number;
   /** The factions a player can choose, by name. */
-  majorFactions: Ref[];
+  majorFactions: MajorFaction[];
   /** How many Eras a game has. */
   eras: number;
+}
+
+export interface MajorFaction extends Ref {
+  /** What is worth nothing to it: Food for the Last Lords. */
+  noUseFor: YieldKind[];
 }
 
 /** GET /api/game/things/{key}/preview: a tooltip. */
@@ -103,6 +111,21 @@ export interface Preview {
   text?: Text;
   /** At most six. */
   effects: EffectLine[];
+}
+
+/** GET /api/game/search?q=: at most twenty things, the best first. */
+export interface SearchAnswer {
+  /** The question as it was typed. */
+  q: string;
+  hits: Hit[];
+}
+
+export interface Hit {
+  ref: Ref;
+  /** Known for the same kinds as in a Preview. */
+  faction?: Ref;
+  /** The words that match, or if the name matches, the first thing the game says about it. Absent: it says nothing. */
+  line?: string;
 }
 
 /** GET /api/game/units: everything the units page shows. */
@@ -165,12 +188,28 @@ export interface Combat {
 }
 
 export interface Cost {
-  /** recruit: the price of a first form. upgrade: the price of evolving a unit into it. */
-  purpose: "recruit" | "upgrade";
+  /** recruit: the price of a first form. upgrade: the price of evolving a unit into it. build: the price in a City. */
+  purpose: "recruit" | "upgrade" | "build";
   /** Absent when the price is a rule. */
   amount?: number;
   /** For a price that depends on what the player has built, in the game's words: "40 + 10 × Lamp Posts". No unit has one today. */
   rule?: string;
+  /**
+   * The parts of a price that grows: the next one costs from, and each amount once for every District it counts. Only the Districts of
+   * the same City count. So the first three cost from, from + a and from + 2a, where a is the sum of the amounts with itself.
+   * Absent: it does not grow, or its rule is of another form; then print rule. A highest price and what a trait changes are only in rule.
+   */
+  grows?: {
+    from: number;
+    /** Empty: nothing that is built raises it, only a trait changes it. Then print from alone, without "from". */
+    by: {
+      amount: number;
+      /** One of what is counted: "District", "Food District", "Altar". */
+      per: string;
+      /** The District with this price counts too. */
+      itself: boolean;
+    }[];
+  };
   /** A resource or a term, such as Industry or Dust. */
   currency: Ref;
   /**

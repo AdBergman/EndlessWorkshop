@@ -299,7 +299,7 @@ export const heroes: HeroesAnswer = {
         {
           "text": [
             {
-              "text": "+5 Lamp Oil"
+              "text": "+5 Warm Nights"
             }
           ]
         }

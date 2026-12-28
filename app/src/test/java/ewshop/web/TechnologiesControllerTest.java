@@ -58,7 +58,7 @@ class TechnologiesControllerTest {
         assertThat(JsonPath.<Object>read(json, "$.eras[*].brings[*].thing.name").toString()).isEqualTo("[\"Longer Evenings\",\"Heron\",\"Loud Nights\"]");
         assertThat(JsonPath.<List<Integer>>read(json, "$.eras[?(@.brings[0].thing.name == 'Longer Evenings')].era")).containsExactly(2);
         assertThat(JsonPath.<List<Object>>read(json, "$.eras[0].brings[0].onlyFor")).isEmpty();
-        assertThat(JsonPath.<List<String>>read(json, "$.eras[1].brings[*].onlyFor[*].name")).containsExactly("Reed Folk", "Reed Folk");
+        assertThat(JsonPath.<List<String>>read(json, "$.eras[1].brings[*].onlyFor[*].name")).containsExactly("Reed Folk", "Owl Court", "Reed Folk");
     }
 
     @Test

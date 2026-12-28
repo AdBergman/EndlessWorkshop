@@ -18,7 +18,6 @@ import {
     ALL_CODEX_KIND,
     entryMatchesQuery,
     filterCodexEntries,
-    getAutocompleteEntries,
     sortCodexEntries,
 } from "@/lib/codex/codexSearch";
 import {
@@ -838,15 +837,6 @@ export default function CodexPage() {
         [archiveFilteredEntries, rosterSort]
     );
 
-    const autocompleteEntries = useMemo(
-        () => (
-            isDistrictArchiveMode
-                ? filterCodexEntries(districtArchiveEntries, { query }).slice(0, 7)
-                : getAutocompleteEntries(entries, { query, kind: activeKind, limit: 7 })
-        ),
-        [activeKind, districtArchiveEntries, entries, isDistrictArchiveMode, query]
-    );
-
     const activeKindLabel = useMemo(
         () => filterOptions.find((option) => option.kind === activeKind)?.label ?? formatCodexKindLabel(activeKind),
         [activeKind, filterOptions]
@@ -1432,7 +1422,6 @@ export default function CodexPage() {
                     categoryShelfOptions={categoryShelfOptions}
                     enableCategoryShelf={!isOverviewState}
                     resultCount={filteredEntries.length}
-                    searchSuggestions={autocompleteEntries}
                     searchValue={query}
                     totalSearchCount={totalEntryCount}
                     useCompactHeader={useCompactHeader}
@@ -1444,10 +1433,6 @@ export default function CodexPage() {
                     }}
                     onSearchChange={setQuery}
                     onSelectCategory={selectKind}
-                    onSelectSearchSuggestion={(entry) => {
-                        setQuery(entry.displayName);
-                        selectEntry(entry);
-                    }}
                 />
 
                 <div

@@ -1,5 +1,8 @@
 # Frontend React Style Guide
 
+> **For the old code only.** New code follows [Architecture of the rebuild](../backend/rebuild-architecture.md); the code described here is deleted when the last old page is
+> replaced.
+
 Guidance for humans and AI agents working on the EWShop React/Vite frontend.
 This is guidance, not automated lint enforcement.
 
@@ -26,7 +29,6 @@ This is guidance, not automated lint enforcement.
 - Do not rely on `GameDataProvider`, route chunk warming, or previous navigation as the only source of data.
 - Stores should dedupe loaded and in-flight API calls.
 - `GameDataProvider` may warm shared datasets and handle saved-build/share orchestration.
-- `routeLoaders.ts` preloads lazy JS chunks only; it must not fetch backend data.
 - Direct links should win over default UI state when the URL clearly identifies an entity, such as a quest selecting its major faction.
 - Add a first-mount/direct-link test for routes that render backend data.
 

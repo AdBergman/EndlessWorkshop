@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import ewshop.core.Cities;
 import ewshop.core.Equipment;
 import ewshop.core.GameData;
 import ewshop.core.GameVersion;
@@ -44,15 +45,24 @@ public final class GameFile {
         var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
         var texts = new RichText(tokens, catalogue.byKey());
         var factions = new Factions(export, catalogue);
-        Things things = new ThingReader(catalogue, texts, factions, new EffectReader(export, texts), bad).read();
         var sources = new SourceReader(export, catalogue, texts, factions);
+        var effects = new EffectReader(export, texts);
+        Things things = new ThingReader(catalogue, texts, sources, effects, bad).read();
+        var growth = new GrowthReader(export, catalogue);
+        var costs = new CostReader(export, catalogue, growth);
         var abilities = new AbilityReader(export, catalogue);
-        Units units = new UnitReader(export, catalogue, texts, factions, sources, abilities).read(things);
+        Units units = new UnitReader(export, catalogue, texts, factions, sources, costs, abilities).read(things);
         Heroes heroes = new HeroReader(export, catalogue, texts, factions, sources, abilities).read(things);
         Equipment equipment = new EquipmentReader(export, catalogue, texts, sources, abilities).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
         Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources, eras).read(things);
-        return new GameData(version(export), things, units, technologies, heroes, equipment, bad.all());
+        var index = new DistrictIndex(export, catalogue, texts);
+        var yields = new YieldReader(tokens, catalogue.byKey());
+        var buildings = new BuildingReader(export, catalogue, texts, factions, sources, yields, costs, index);
+        var adjacency = new AdjacencyReader(export, effects, yields, index, factions);
+        var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency);
+        Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
+        return new GameData(version(export), things, units, technologies, cities, heroes, equipment, factions.noUseFor(), bad.all());
     }
 
     private static GameVersion version(Export export) {

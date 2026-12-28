@@ -71,7 +71,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "quest", "key": "Quest_Dark", "choice": "A", "drawn": {"steps": [2], "of": 3}, "factions": ["Faction_Reed"]},
         {"kind": "quest", "key": "Quest_Dark", "choice": "B", "drawn": {"steps": [2], "of": 3}, "factions": ["Faction_Reed"]},
         {"kind": "minorFaction", "key": "Minor_Marsh"},
-        {"kind": "trait", "key": "Trait_Bribe", "factions": ["Faction_Lantern", "Faction_Reed"]}], "hidden": []}');
+        {"kind": "trait", "key": "Trait_Bribe", "factions": ["Faction_Lantern", "Faction_Reed", "Faction_Owl"]}], "hidden": []}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitDefinition_Lantern/Unit_Spark.json',      'sources', '$.from[0].key', 'FactionTrait/Trait_Lantern_Units.json'),
     ('UnitDefinition_Lantern/Unit_Beacon.json',     'sources', '$.from[0].key', 'TechnologyDefinition/Tech_Lens.json'),
