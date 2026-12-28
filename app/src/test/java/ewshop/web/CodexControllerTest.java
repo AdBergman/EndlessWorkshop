@@ -79,6 +79,21 @@ class CodexControllerTest {
     }
 
     @Test
+    void aDepositLeadsToItsResourceAndItsExtractor() {
+        assertThat(names("Deposit_Honey", "$.brings[*].ref.key")).containsExactlyInAnyOrder("Resource_Honey", "Extractor_Honey");
+    }
+
+    /** The first text is for the owner of the City, the other one for everybody else. */
+    @Test
+    void theGameExplainsOneWordOnlyInAWindow() {
+        assertThat(thing("CityWindow_Fortification")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
+                {
+                  "ref": {"kind": "term", "key": "CityWindow_Fortification", "name": "Shutters"},
+                  "text": [{"text": "The Shutters of your City keep the moths out.\\nA closed one costs no Copper.\\nKnock before you open the Shutters of a City."}]
+                }""");
+    }
+
+    @Test
     void aNotableAndAnEffectSayWhatKindOfCouncilorTheyAre() {
         assertThat(thing("Council_Oil")).bodyJson().extractingPath("$.councilor").isEqualTo("Keeper of the Oil");
         assertThat(thing("Notable_Elder_Marsh")).bodyJson().extractingPath("$.councilor").isEqualTo("Keeper of the Oil");

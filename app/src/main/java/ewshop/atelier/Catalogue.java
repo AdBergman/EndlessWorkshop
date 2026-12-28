@@ -85,6 +85,16 @@ final class Catalogue {
               AND title.json_pointer = '/references/RefIds/0/data/Title' AND title.proof = 'proven'
             """;
 
+    /** The game explains this word only in the window of a City: once to its owner, and once to everybody else. */
+    private static final String FORTIFICATION = """
+            SELECT 'texts/' || title.text_key AS path, 'texts' AS category, 'CityWindow_Fortification' AS key, 'term' AS kind, title.text AS title, (
+                SELECT group_concat(text, char(10)) FROM (
+                    SELECT text FROM texts WHERE ordinal = 0 AND unfinished = 0
+                        AND text_key IN ('%CityWindow_Fortification_TooltipDescription', '%CityWindow_Fortification_TooltipOpponentDescription')
+                    ORDER BY text_key)) AS description, NULL AS lore, 1 AS listed
+            FROM texts title WHERE title.text_key = '%CityWindow_Fortification_TooltipTitle' AND title.ordinal = 0 AND title.unfinished = 0
+            """;
+
     /** The export calls it "other", because no City builds it. It has three records of it, and this is the one that an army builds. */
     private static final String HAVEN = "District_HeroDen";
 
@@ -102,7 +112,7 @@ final class Catalogue {
     Catalogue(Export export, RichText names) {
         export.needs("visibility", "displayText", "recordKind", "questFlow", "narrativeEvent", "eraEffect", "abilityParts", "sources",
                 "battleEffects", "councilorSources", "questStartReasons", "skillUse");
-        for (String sql : List.of(NAMED, TERMS)) {
+        for (String sql : List.of(NAMED, TERMS, FORTIFICATION)) {
             export.sql(sql).query(Named.class).stream().forEach(named -> kindOf(named).ifPresent(kind ->
                     names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name)))));
         }

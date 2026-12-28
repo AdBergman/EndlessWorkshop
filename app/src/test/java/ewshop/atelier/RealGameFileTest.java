@@ -386,6 +386,12 @@ class RealGameFileTest {
             assertThat(serfdom.neededBy().orElseThrow()).extracting(Ref::name).contains("Lord's Estate");
         });
 
+        assertThat(named(entries, "Fortification", Kind.TERM)).singleElement().satisfies(word ->
+                assertThat(word.text().map(EffectLine::words).orElseThrow()).contains("represents the defensive strength of its walls", "take damage equal to"));
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.RESOURCE_DEPOSIT).isNotEmpty().allSatisfy(deposit ->
+                assertThat(deposit.brings().orElseThrow()).extracting(one -> one.ref().kind()).containsExactlyInAnyOrder(Kind.RESOURCE, Kind.EXTRACTOR));
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.COUNCILOR_EFFECT).allMatch(one -> one.councilor().isPresent());
+
         List<EffectRow> effects = EffectRow.all(game, codex);
         System.out.printf("effects: %s%n", effects.stream().collect(Collectors.groupingBy(EffectRow::group, TreeMap::new, Collectors.counting())));
         assertThat(effects).extracting(EffectRow::group).contains(EffectRow.Group.values());

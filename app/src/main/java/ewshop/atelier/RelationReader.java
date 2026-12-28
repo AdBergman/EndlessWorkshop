@@ -113,6 +113,16 @@ final class RelationReader {
               AND status.to_path IN (SELECT path FROM derived_fields WHERE field = 'statusScope')
             """;
 
+    /** What lies there, and what digs it up. Other places of a map name a resource too, but only a deposit has a page. */
+    private static final String DEPOSITS = """
+            SELECT from_path AS by, to_path AS of FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND json_pointer LIKE '/ResourceDefinitionReference/%'
+            UNION ALL
+            SELECT to_path, from_path FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND from_category = 'ExtractorDefinition'
+              AND json_pointer LIKE '/PointOfInterestPrerequisite/%'
+            """;
+
     private static final List<String> HAS = List.of("/OwnAbilityReferences", "/AttackSkill", "/UnitClass", "/CouncilorEffect", "/PartnerEffect",
             "/TraitReferences", "/ProtectorateTraits", "/Traits", "/Population");
 
@@ -167,7 +177,7 @@ final class RelationReader {
         Stream<Relation> asks = traits.whatAsksForThem().flatMap(one -> relation(one.trait(), Way.NEEDS, one.thing()));
         Map<String, List<String>> factions = export.sql(PARTS_OF_FACTIONS).query(Link.class).stream()
                 .collect(groupingBy(Link::of, mapping(Link::by, toList())));
-        return Stream.of(has, items(), paths(), gives, gifts(factions), given(ACTIONS, "action that has to be unlocked", factions),
+        return Stream.of(has, items(), paths(), deposits(), gives, gifts(factions), given(ACTIONS, "action that has to be unlocked", factions),
                 given(OPINIONS_OF_FACTIONS, "opinion of a faction from the start", factions), afterAnEvent(), treaties, asks)
                 .flatMap(all -> all).distinct().toList();
     }
@@ -188,6 +198,12 @@ final class RelationReader {
         List<Relation> found = export.sql(TRAITS_OF_PATHS).query(Link.class).stream()
                 .flatMap(link -> relation(link.of, Way.GIVES, link.by)).toList();
         export.bad().reportIfNone("trait of a path to victory", found.stream());
+        return found.stream();
+    }
+
+    private Stream<Relation> deposits() {
+        List<Relation> found = export.sql(DEPOSITS).query(Link.class).stream().flatMap(link -> relation(link.of, Way.GIVES, link.by)).toList();
+        export.bad().reportIfNone("resource of a deposit", found.stream());
         return found.stream();
     }
 

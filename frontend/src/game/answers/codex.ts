@@ -96,6 +96,10 @@ export const codex: CodexAnswer = {
       "count": 2
     },
     {
+      "kind": "resourceDeposit",
+      "count": 1
+    },
+    {
       "kind": "status",
       "count": 10
     },
@@ -105,7 +109,7 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "term",
-      "count": 14
+      "count": 15
     },
     {
       "kind": "terrain",
