@@ -218,11 +218,13 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('ExtractorDefinition/Extractor_Honey.json', '/PointOfInterestPrerequisite/serializablePointOfInterestNames/0', 'DepositDefinition/Deposit_Honey.json'),
     ('DepositDefinition/Deposit_Honey.json', '/ResourceDefinitionReference/serializableElementName', 'ResourceDefinition/Resource_Honey.json');
 
--- Copies that the game has dropped. Two of them have the name of a District or a level that is still there, and one that of an improvement.
+-- Copies that the game has dropped. Their names are still there: of a District, of a level and of an improvement. The export has no kind for
+-- the higher Attic.
 CREATE TEMP TABLE dropped (path TEXT, kind TEXT, title TEXT);
 INSERT INTO dropped VALUES
     ('DistrictDefinition/District_OldPost.json',        'district',    'Lamp Post'),
     ('DistrictDefinition/District_OldTallPost.json',    'district',    'Tall Lamp Post'),
+    ('DistrictDefinition/District_Tier2_HeroDen.json',  'other',       'Attic'),
     ('ImprovementDefinition/Improvement_OldPerch.json', 'improvement', 'Long Perch');
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' title', title FROM dropped;
 INSERT INTO derived_fields (path, field, value) SELECT path, 'recordKind', json_object('kind', kind) FROM dropped;

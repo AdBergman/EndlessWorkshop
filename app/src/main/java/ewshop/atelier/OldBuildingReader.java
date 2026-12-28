@@ -8,9 +8,11 @@ import java.util.Map;
 
 /** Reads everything that was a building or a resource in the old Codex: also what no player gets, and every level by itself. */
 final class OldBuildingReader {
+    /** The higher Havens have no kind of their own, but stand among the Districts. */
     private static final String BUILDINGS = """
-            SELECT path, key, kind = 'district' AS is_district, title FROM names
-            WHERE kind IN ('district', 'extractor', 'improvement', 'resource') AND title IS NOT NULL
+            SELECT path, key, kind IN ('district', 'other') AS is_district, title FROM names
+            WHERE title IS NOT NULL AND (kind IN ('district', 'extractor', 'improvement', 'resource')
+                OR kind = 'other' AND category IN (SELECT category FROM names WHERE kind = 'district'))
             """;
 
     private record Row(String path, String key, boolean isDistrict, String title) {}

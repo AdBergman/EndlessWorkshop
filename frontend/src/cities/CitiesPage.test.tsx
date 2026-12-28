@@ -71,7 +71,7 @@ const more = (...improvements: Building[]): CitiesAnswer => ({
 });
 
 let answer: CitiesAnswer;
-/** What the page asks for besides, by address. Whatever is not here fails. */
+/** What the page asks for besides, by address. Whatever is not here is not found, and a number is how it fails. */
 let others: Record<string, unknown>;
 beforeEach(() => {
   forgetAll();
@@ -80,6 +80,7 @@ beforeEach(() => {
   others = { "/api/game/info": info };
   vi.stubGlobal("fetch", async (path: string) => {
     const wanted = path === "/api/game/cities" ? answer : others[path];
+    if (typeof wanted === "number") return new Response("", { status: wanted });
     return wanted ? Response.json(wanted) : new Response("", { status: 404 });
   });
 });
@@ -603,15 +604,41 @@ describe("the inspector", () => {
     expect(inspector().getByText("Era 1 · one in each City")).toBeInTheDocument();
   });
 
-  it("shows what is known of a thing that no list has, and says when the game has dropped it", async () => {
+  it("shows what is known of a thing that no list has", async () => {
     others["/api/game/things/Resource_Ash/preview"] = {
       ref: { kind: "resource", key: "Resource_Ash", name: "Ash" },
       text: [{ text: "Nobody trades it." }],
       effects: [],
     };
-    const router = await openAt("/cities?open=Resource_Ash");
+    await openAt("/cities?open=Resource_Ash");
     expect(inspector().getByText("Nobody trades it.")).toBeInTheDocument();
-    await act(() => router.navigate("/cities?open=Improvement_Bakery"));
-    expect(inspector().getByText("This is not in the current game data.")).toBeInTheDocument();
+  });
+
+  it("opens the first level for a link to a higher one, and keeps the rest of the address", async () => {
+    const soup = { kind: "improvement", key: "Improvement_Soup", name: "Soup Kitchen" };
+    others["/api/game/things/Improvement_BigSoup/preview"] = { ref: soup, page: soup, effects: [] };
+    const router = await openAt("/cities?faction=Faction_Reed&open=Improvement_BigSoup");
+    expect(router.state.location.search).toBe("?faction=Faction_Reed&open=Improvement_Soup");
+    expect(inspector().getByRole("heading", { level: 2, name: "Soup Kitchen" })).toBeInTheDocument();
+  });
+
+  it("offers a search where an old address leads to nothing", async () => {
+    const router = await openAt("/cities?open=Improvement_Bakery");
+    expect(inspector().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
+    const box = inspector().getByRole("searchbox", { name: "Name" });
+    expect(box).toHaveFocus();
+    await act(() => userEvent.type(box, "soup{Enter}"));
+    expect(router.state.location.search).toBe("?q=soup");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(button("Soup Kitchen")).toBeInTheDocument();
+  });
+
+  it("does not call a thing gone when its answer did not come", async () => {
+    others["/api/game/things/Improvement_Bakery/preview"] = 503;
+    await openAt("/cities?open=Improvement_Bakery");
+    expect(inspector().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
+    delete others["/api/game/things/Improvement_Bakery/preview"];
+    await click(inspector().getByRole("button", { name: "Try again" }));
+    expect(inspector().getByText(/leads to nothing today/)).toBeInTheDocument();
   });
 });

@@ -37,17 +37,18 @@ class OldCityLinksTest {
 
     @ParameterizedTest
     @CsvSource({
-            "District_OldPost,     /cities?view=districts&q=Lamp%20Post",
-            "District_OldTallPost, /cities?view=districts&q=Tall%20Lamp%20Post",
-            "Improvement_OldPerch, /cities?q=Long%20Perch"})
-    void whatTheGameDroppedIsSearchedForByAnExistingName(String dropped, String today) {
+            "District_OldPost,       /cities?open=District_Post",
+            "District_OldTallPost,   /cities?open=District_Post",
+            "District_Tier2_HeroDen, /cities?open=District_HeroDen",
+            "Improvement_OldPerch,   /cities?open=Improvement_Perch"})
+    void whatTheGameDroppedOpensTheOneThatHasItsName(String dropped, String today) {
         assertThat(site.get().uri(URI.create("/codex?entry=" + dropped))).hasStatus(302).hasHeader("Location", today);
     }
 
     @Test
     void thePageItselfSaysThatAnotherOneIsGone() {
         assertThat(site.get().uri(URI.create("/codex?entry=District_Hall")))
-                .hasStatus(302).hasHeader("Location", "/cities?view=districts&open=District_Hall");
+                .hasStatus(302).hasHeader("Location", "/cities?open=District_Hall&view=districts");
     }
 
     @ParameterizedTest

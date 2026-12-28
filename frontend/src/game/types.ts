@@ -110,6 +110,8 @@ export interface MajorFaction extends Ref {
 /** GET /api/game/things/{key}/preview: a tooltip. */
 export interface Preview {
   ref: Ref;
+  /** What opens in its place: for a higher level of a District, and for the key of an old link. Absent: it opens itself. */
+  page?: Ref;
   /**
    * Known for units, heroes, technologies, districts and improvements; there absent means none. Of any other kind we do not
    * know it yet, also where it has one.

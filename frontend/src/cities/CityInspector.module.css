@@ -16,6 +16,17 @@
   line-height: 1.5;
 }
 
+.gone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gone p {
+  flex-basis: 100%;
+  line-height: 1.5;
+}
+
 .difference {
   margin-top: 8px;
   color: var(--muted);
