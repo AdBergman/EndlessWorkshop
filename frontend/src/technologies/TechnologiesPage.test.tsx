@@ -80,8 +80,10 @@ describe("the technologies page", () => {
 
   it("keeps the filters in the address, and an Era that they empty as a heading", async () => {
     const router = await openAt("/tech");
-    expect(screen.getByText("Choose a faction to plan")).toBeInTheDocument();
+    // How many technologies somebody has says something only for a faction.
+    expect(screen.queryByLabelText(/^I have/)).not.toBeInTheDocument();
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Reed Folk"));
+    expect(screen.getByLabelText(/^I have/)).toBeInTheDocument();
     expect(shown()).toEqual(["Rope", "Endless Wick"]);
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Field"), "Company"));
     expect(shown()).toEqual(["Endless Wick"]);

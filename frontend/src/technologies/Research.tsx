@@ -46,7 +46,9 @@ export function Research(props: ResearchProps) {
   const { q, field, faction } = filters;
   const { adjust } = useAddress();
   const onPhone = useMedia(phone);
-  const [{ technologies: mine }] = useMyGame();
+  const [game] = useMyGame();
+  // Every faction starts with other ones, so it counts for a chosen one only.
+  const mine = faction && game.technologies;
   // What is left of the list moves, so the reader stays at the Era that is at the top now.
   const filter = (changes: AddressChanges) => adjust(changes, placeOnTop());
   const rows = result.found;
@@ -94,7 +96,7 @@ export function Research(props: ResearchProps) {
         search={
           <SearchBox
             label="Search technologies and what they open"
-            placeholder="Names and what they open: Bridge"
+            example="Names and what they open: Bridge"
             value={q}
             onChange={(typed) => filter({ q: typed })}
           />

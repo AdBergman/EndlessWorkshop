@@ -82,7 +82,7 @@ describe("adding to the plan", () => {
     expect(button("Rope, place 2 in the plan, remove")).toHaveAttribute("aria-pressed", "true");
     expect(said()).toContain("Rope is place 2 of 2 · 26 Science, 13 more");
     expect(screen.getByRole("link", { name: "Plan (2)" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "In this plan: 1 more until Era 3" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Plan: 1 more until Era 3" })).toBeInTheDocument();
 
     await click(button("Soap, place 1 in the plan, remove"));
     expect(keptNames()).toEqual(["Rope"]);
@@ -380,6 +380,14 @@ describe("the plans of a reader", () => {
       expect(keptNames()).toEqual(["Rope"]);
     },
   );
+});
+
+it("begins a plan for the faction that the reader plays", async () => {
+  localStorage.setItem("myGame", JSON.stringify({ faction: { key: lantern.key, name: lantern.name } }));
+  const router = await openAt("/tech");
+  await click(button(`Plan for the ${lantern.name}`));
+  expect(router.state.location.search).toBe(`?faction=${lantern.key}`);
+  expect(button("Add Rope to the plan")).toBeInTheDocument();
 });
 
 describe("how many technologies I have", () => {

@@ -34,7 +34,7 @@ export function CityFilters({ factions, filters, all, amount, result, found }: C
         search={
           <SearchBox
             label={`Search ${all} and what they do`}
-            placeholder="Names and what they do: Extractor"
+            example="Names and what they do: Extractor"
             value={q}
             onChange={(typed) => adjust({ q: typed })}
           />

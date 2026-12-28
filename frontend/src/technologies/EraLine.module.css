@@ -14,8 +14,12 @@
   gap: 8px;
 }
 
-.line nav a {
+.line nav a,
+.toPlan {
   padding: 5px 9px;
+}
+
+.line nav a {
   border: 1px solid var(--field-line);
   border-radius: 5px;
   background: var(--surface);
@@ -24,6 +28,11 @@
 .line nav a:hover {
   border-color: var(--gold);
   color: var(--gold);
+}
+
+/* The room of "Plan: 6 more until Era 2". */
+.coming {
+  width: 150px;
 }
 
 .amount input {
@@ -38,22 +47,14 @@
   display: none;
 }
 
-.line > small {
-  margin-left: auto;
-  font-size: 13px;
-}
-
 @media (max-width: 850px) {
   .line {
     row-gap: 5px;
     margin-bottom: 8px;
   }
 
-  .line nav a {
+  .line nav a,
+  .toPlan {
     padding: 8px 11px;
-  }
-
-  .line > small {
-    margin-left: 0;
   }
 }

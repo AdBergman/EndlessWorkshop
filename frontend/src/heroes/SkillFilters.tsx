@@ -48,7 +48,7 @@ export function SkillFilters({ heroes, classes, faction, heroClass, who, all, re
         search={
           <SearchBox
             label="Search skills and what they do"
-            placeholder="Names and what they do: Shield"
+            example="Names and what they do: Shield"
             value={params.get("q") ?? ""}
             // An open skill that comes back while somebody types would take the keyboard.
             onChange={(q) => adjust({ q, open: null })}

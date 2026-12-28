@@ -240,7 +240,7 @@ describe("the page of a faction", () => {
     await press(button("◆ Your faction"));
     expect(kept().faction.key).toBe("Faction_Reed");
     // It opens the place where the faction can be changed.
-    const panel = within(screen.getByRole("region", { name: "My game" }));
+    const panel = within(screen.getByRole("region", { name: "My faction" }));
     expect(await panel.findByRole("button", { name: "Reed Folk" })).toHaveAttribute("aria-pressed", "true");
   });
 });

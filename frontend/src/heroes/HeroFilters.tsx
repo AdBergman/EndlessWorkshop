@@ -31,7 +31,7 @@ export function HeroFilters({ answer, factions, result, own }: HeroFiltersProps)
     { name: "faction", label: "Faction", all: "All factions", options: factions.map(({ key, name }) => ({ value: key, name })) },
     { name: "class", label: "Class", all: "All classes", options: answer.classes.map(({ name }) => named(name)) },
     { name: "council", label: "Kind of Councilor", all: "Every kind of Councilor", options: kindsOfCouncilor(answer).map(named) },
-    { name: "way", label: "Way to get them", all: "Any way", options: ways.map((way) => ({ value: way, name: wayOf({ way }) })) },
+    { name: "way", label: "Way to get them", all: "Any way to get them", options: ways.map((way) => ({ value: way, name: wayOf({ way }) })) },
   ];
   const chosen = filters.map(({ name, options }) => ({ name, words: options.find((option) => option.value === value(name))?.name }));
   const shared = result?.found.flatMap(partsOf).find(({ key }) => key === value("with"))?.name;
@@ -41,7 +41,7 @@ export function HeroFilters({ answer, factions, result, own }: HeroFiltersProps)
         search={
           <SearchBox
             label="Search heroes and what they do"
-            placeholder="Names and what they do: mary, fen"
+            example="Names and what they do: mary, fen"
             value={value("q")}
             onChange={(q) => adjust({ q })}
           />

@@ -12,5 +12,5 @@ export function MyGameButton() {
   const mine = Object.entries(section?.startFilters?.(game) ?? {}).filter(([, wanted]) => wanted);
   if (mine.every(([name, wanted]) => params.get(name) === wanted)) return null;
   const goThere = () => adjust(Object.fromEntries(mine), section?.startPlace?.(game));
-  return <button onClick={() => thenToCount(goThere)}>My game</button>;
+  return <button onClick={() => thenToCount(goThere)}>My faction</button>;
 }

@@ -26,7 +26,7 @@ export function ResourceFilters({ filters: { q, faction, helps }, amount, result
         search={
           <SearchBox
             label="Search resources and what they do"
-            placeholder="Names and what they do: Health"
+            example="Names and what they do: Health"
             value={q}
             onChange={(typed) => adjust({ q: typed })}
           />

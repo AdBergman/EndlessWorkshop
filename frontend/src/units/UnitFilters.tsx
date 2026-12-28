@@ -47,7 +47,7 @@ export function UnitFilters({ units, result }: UnitFiltersProps) {
         search={
           <SearchBox
             label="Search units and abilities"
-            placeholder="Names and what they do: against flying"
+            example="Names and what they do: against flying"
             value={value("q")}
             onChange={(q) => adjust({ q })}
           />

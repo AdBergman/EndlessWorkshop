@@ -31,21 +31,21 @@ const lantern = { key: "Faction_Lantern", name: "Lantern Guild" };
 
 const press = (target: Element) => act(async () => userEvent.click(target));
 const header = () => within(screen.getByRole("banner"));
-const headerButton = () => header().getByRole("button", { name: /^My game/ });
-const panel = () => within(screen.getByRole("region", { name: "My game" }));
+const headerButton = () => header().getByRole("button", { name: /^My faction/ });
+const panel = () => within(screen.getByRole("region", { name: "My faction" }));
 const unitsLink = () => header().getByRole("link", { name: "Units" });
 
 describe("My game", () => {
   it("asks for nothing until it is opened, and changes the page at once, step by step", async () => {
     const router = await openAt("/units");
-    expect(headerButton()).toHaveTextContent("My game");
+    expect(headerButton()).toHaveTextContent("My faction");
     expect(answers).not.toHaveBeenCalledWith("/api/game/info");
 
     await press(headerButton());
     await press(panel().getByRole("button", { name: "Lantern Guild" }));
     await press(panel().getByRole("button", { name: "Era 1" }));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=1");
-    expect(headerButton()).toHaveAccessibleName("My game: Lantern Guild · Era 1");
+    expect(headerButton()).toHaveAccessibleName("My faction: Lantern Guild · Era 1");
     expect(headerButton()).toHaveTextContent("Lantern Guild · Era 1");
     expect(kept()).toEqual({ faction: lantern, era: 1 });
     expect(screen.getByText("2 of 5 units, 1 with no fixed Era")).toBeInTheDocument();
@@ -101,14 +101,23 @@ describe("My game", () => {
     expect(screen.getByText("5 units")).toBeInTheDocument();
   });
 
+  it("is where a plan begins for somebody who has not chosen yet", async () => {
+    answers.mockImplementation((path) => Response.json(path === "/api/game/info" ? info : technologies));
+    const router = await openAt("/tech");
+    await press(screen.getByRole("button", { name: "Choose a faction to plan" }));
+    await press(panel().getByRole("button", { name: "Lantern Guild" }));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern");
+    expect(screen.queryByRole("button", { name: "Choose a faction to plan" })).not.toBeInTheDocument();
+  });
+
   it("translates an old address as for everybody else, and offers the way back to My game", async () => {
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/units?faction=reed");
     expect(router.state.location.search).toBe("?faction=Faction_Reed");
     const main = within(screen.getByRole("main"));
-    await press(main.getByRole("button", { name: "My game" }));
+    await press(main.getByRole("button", { name: "My faction" }));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=2");
-    expect(main.queryByRole("button", { name: "My game" })).not.toBeInTheDocument();
+    expect(main.queryByRole("button", { name: "My faction" })).not.toBeInTheDocument();
     expect(main.getByText(/ of \d+ units/)).toHaveFocus();
   });
 
@@ -151,7 +160,7 @@ describe("My game", () => {
     expect(panel().getByRole("button", { name: "Lantern Guild" })).toHaveAttribute("aria-pressed", "true");
     // One Escape closes the panel, and not the inspector as well.
     await act(async () => userEvent.keyboard("{Escape}"));
-    expect(screen.queryByRole("region", { name: "My game" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "My faction" })).not.toBeInTheDocument();
     expect(headerButton()).toHaveFocus();
     expect(screen.getByRole("complementary", { name: "Unit inspector" })).toBeInTheDocument();
   });
@@ -195,10 +204,10 @@ describe("My game", () => {
     await openAt("/units");
     await press(headerButton());
     const words = "Links from others stay as they are. Kept in this browser only.";
-    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units, Heroes, Technologies and Cities open with these, and this page follows. ${words}`);
+    expect(screen.getByRole("region", { name: "My faction" })).toHaveTextContent(`Units, Heroes, Technologies and Cities open with these, and this page follows. ${words}`);
     await press(header().getByRole("link", { name: "Mods" }));
     await press(headerButton());
-    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units, Heroes, Technologies and Cities open with these. ${words}`);
+    expect(screen.getByRole("region", { name: "My faction" })).toHaveTextContent(`Units, Heroes, Technologies and Cities open with these. ${words}`);
   });
 
   it.each([
@@ -212,7 +221,7 @@ describe("My game", () => {
   ])("starts afresh from %s", async (text) => {
     localStorage.setItem("myGame", text);
     await openAt("/units");
-    expect(headerButton()).toHaveTextContent(/^My game$/);
+    expect(headerButton()).toHaveTextContent(/^My faction$/);
   });
 
   it("marks my Era in the prices of the other Eras", async () => {
