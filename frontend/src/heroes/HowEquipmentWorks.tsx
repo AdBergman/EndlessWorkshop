@@ -1,12 +1,12 @@
 import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import { GameText } from "@/game/GameText";
 import type { Text } from "@/game/types";
-import { HowItWorks, Part } from "./HowItWorks";
+import { Part } from "@/parts/HowItWorks";
 
 /** What is the same for all items, said once. */
 export function HowEquipmentWorks({ rules: { wearing, selling } }: Pick<EquipmentAnswer, "rules">) {
   return (
-    <HowItWorks title="How equipment works">
+    <>
       <Part title="Wearing it">
         <p>
           A Hero wears one weapon, one armor and one accessory, and carries one consumable, which is lost when used. A new item takes the
@@ -21,7 +21,7 @@ export function HowEquipmentWorks({ rules: { wearing, selling } }: Pick<Equipmen
       <Part title="Finding it">
         <p>A Curiosity, a Fortress or a battle gives one of many items. The game's data does not say how likely each is.</p>
       </Part>
-    </HowItWorks>
+    </>
   );
 }
 

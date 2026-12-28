@@ -1,6 +1,9 @@
 package ewshop.atelier;
 
 import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.Building.FactionEra;
@@ -48,8 +51,9 @@ final class SourceReader {
         }
     }
 
+    /** @param choice the answer that a quest needs, by its name from inside the game */
     private record Route(String kind, @Nullable Integer era, @Nullable String opens, @Nullable Integer step, @Nullable String when,
-                         @Nullable Object drawn, @Nullable Boolean oneOf, @Nullable String scenario, @Nullable List<String> factions,
+                         @Nullable String choice, @Nullable Object drawn, @Nullable Boolean oneOf, @Nullable String scenario, @Nullable List<String> factions,
                          @Nullable List<String> closedBy, @Nullable List<Found> foundIn) {
         /**
          * Some ways are only in a scenario, such as the tutorial, and some only for factions that players make. Without this, "for nobody" would
@@ -90,14 +94,16 @@ final class SourceReader {
 
     private final Catalogue catalogue;
     private final Factions factions;
+    private final QuestAnswers answers;
     private final Map<String, Sources> sources;
     private final Map<String, Map<String, String>> links;
     private final Map<String, String> names;
     private final Map<String, String> skills;
 
-    SourceReader(Export export, Catalogue catalogue, RichText texts, Factions factions) {
+    SourceReader(Export export, Catalogue catalogue, RichText texts, Factions factions, QuestAnswers answers) {
         this.catalogue = catalogue;
         this.factions = factions;
+        this.answers = answers;
         sources = export.field("sources", Sources.class);
         reportWhatIsGone(export.bad());
         links = export.links("sources");
@@ -112,6 +118,7 @@ final class SourceReader {
         List<Route> all = sources.values().stream().flatMap(found -> found.used().stream()).toList();
         bad.reportIfNone("way that is only for some factions", all.stream().filter(route -> route.factions != null));
         bad.reportIfNone("way that only some versions of a quest have", all.stream().filter(route -> route.drawn != null));
+        bad.reportIfNone("way that needs an answer in a quest", all.stream().filter(route -> route.choice != null));
         bad.reportIfNone("way that gives one of several things", all.stream().filter(route -> route.oneOf != null));
         bad.reportIfNone("unit in the army that a faction begins with", all.stream().filter(route -> "startingArmy".equals(route.when)));
     }
@@ -198,9 +205,17 @@ final class SourceReader {
     }
 
     private List<Source> ways(String path, List<Route> routes, String list) {
+        Map<String, String> places = links.getOrDefault(path, Map.of());
+        Map<String, List<String>> choices = IntStream.range(0, routes.size()).filter(index -> routes.get(index).choice != null).boxed()
+                .collect(groupingBy(index -> places.getOrDefault(list + "[" + index + "].key", ""), mapping(index -> routes.get(index).choice, toList())));
         return IntStream.range(0, routes.size()).filter(index -> routes.get(index).isForAFactionOfTheGame() && !routes.get(index).isLoot())
-                .mapToObj(index -> source(routes.get(index), list + "[" + index + "]", links.getOrDefault(path, Map.of())))
+                .mapToObj(index -> source(routes.get(index), list + "[" + index + "]", places, choices))
                 .filter(SourceReader::saysSomething).distinct().toList();
+    }
+
+    /** Empty where every answer brings it. Then two ways are one. */
+    private Optional<String> answer(@Nullable String quest, @Nullable String choice, Map<String, List<String>> choices) {
+        return choice == null || quest == null || answers.areAll(quest, choices.get(quest)) ? Optional.empty() : answers.words(quest, choice);
     }
 
     /** The export marks some heroes as internal, also when a quest gives them. They have no page, and the way would say nothing. */
@@ -221,14 +236,15 @@ final class SourceReader {
                         .mapToObj(index -> links.get(place + ".foundIn[" + index + "].key")).toList());
     }
 
-    private Source source(Route route, String place, Map<String, String> links) {
+    /** @param choices the answers that bring the thing, by the path of their quest */
+    private Source source(Route route, String place, Map<String, String> links, Map<String, List<String>> choices) {
         String named = links.get(place + ".key");
         boolean isSkill = route.kind.equals("ability") && skills.containsKey(named);
         String key = isSkill ? skills.get(named) : named;
         Optional<Ref> from = Stream.of(key, links.get(place + ".pathMapper")).flatMap(path -> catalogue.at(path).stream()).findFirst();
         return new Source(isSkill ? Way.HERO_SKILL : way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
                 Optional.ofNullable(route.opens).map(word -> Json.word(Opens.values(), word)),
-                era(route.era), Optional.ofNullable(route.step), route.drawn != null, route.oneOf != null && route.oneOf,
+                era(route.era), Optional.ofNullable(route.step), answer(named, route.choice, choices), route.drawn != null, route.oneOf != null && route.oneOf,
                 route.factions == null ? List.of() : factions.onlyFor(route.factions));
     }
 

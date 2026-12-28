@@ -3,43 +3,55 @@ import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import type { HeroesAnswer } from "@/game/heroTypes";
+import { LinesInRow } from "@/game/LinesInRow";
 import { useAnswer } from "@/game/load";
+import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ability } from "@/game/types";
 import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable } from "@/parts/DataTable";
+import { HowItWorks } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import page from "@/parts/TablePage.module.css";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
-import { majorFactions } from "./heroList";
 import styles from "./Heroes.module.css";
 import { HowEquipmentWorks } from "./HowEquipmentWorks";
 import { itemColumns } from "./itemColumns";
 import { ItemFilters } from "./ItemFilters";
 import { ItemInspector } from "./ItemInspector";
-import { findItems, groupsOfItems, itemsInPageOrder, knownItems, sharedBy, usualStart, type ItemGroup, type KnownItem } from "./itemList";
+import { findItems, groupsOfItems, itemsFor, itemsInPageOrder, noItemFilters, sharedBy, usualStart, type ItemGroup, type KnownItem } from "./itemList";
 import { itemTypes } from "./itemWords";
-import { LinesInRow } from "./LinesInRow";
 import { NotListed } from "./NotListed";
 import { plural } from "./words";
 
 const nothingYet: EquipmentAnswer = { items: [], abilities: [], loot: [], rules: { wearing: [], selling: [] } };
 
+interface EquipmentProps {
+  answer: HeroesAnswer;
+  /** False while the answer is on the way. */
+  isThere: boolean;
+  tabs: ListTab[];
+}
+
 /** Whom to give an item to, where to find it, and whether to sell it. */
-export function Equipment({ answer: { heroes, classes, attributes }, isThere }: { answer: HeroesAnswer; isThere: boolean }) {
+export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProps) {
+  const { heroes, classes, attributes } = heroesAnswer;
   const { params, adjust } = useAddress();
   const answer = useAnswer<EquipmentAnswer>("/equipment");
   const onPhone = useMedia(phone);
-  const { loot, rules, ...known } = answer ?? nothingYet;
-  const items = knownItems({ loot, rules, ...known });
+  const { loot, rules } = answer ?? nothingYet;
+  const { items, faction, result } = itemsFor(answer ?? nothingYet, heroesAnswer, params);
   const isReady = isThere && answer !== undefined;
 
-  const faction = majorFactions(heroes).find(({ key }) => key === params.get("faction"));
-  const result = findItems(items, params, { faction, attributes, loot });
   const panel = usePanel(isReady ? items : undefined, false);
   const { shown } = panel;
   const openKey = params.get("open");
+
+  const question = params.get("q") ?? "";
+  const isHidden = findItems(items, new URLSearchParams({ q: question }), { faction, attributes, loot }).found.length > 0;
+  // A faction hides nothing, so it stays.
+  const withoutFilters = () => adjust({ ...noItemFilters, q: question, faction: params.get("faction") });
 
   const shared = new Map(itemTypes.map((type) => [type, sharedBy(items, type)]));
   const sorting = sortingFrom(params.get("sort"));
@@ -69,10 +81,9 @@ export function Equipment({ answer: { heroes, classes, attributes }, isThere }: 
         all={items.filter(({ type }) => type !== "pet").length}
         result={isReady ? result : undefined}
       />
-      <div className={styles.about}>
-        <span>Items cannot be bought, and a sold one is gone.</span>
+      <HowItWorks sentence="Items cannot be bought, and a sold one is gone" title="How equipment works">
         {isReady && <HowEquipmentWorks rules={rules} />}
-      </div>
+      </HowItWorks>
       <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
         <DataTable
           label="Equipment"
@@ -99,7 +110,7 @@ export function Equipment({ answer: { heroes, classes, attributes }, isThere }: 
           sorting={sorting}
           onSort={sort}
           openKey={shown?.ref.key}
-          empty={isReady ? "No matches. Try fewer filters." : "Loading equipment"}
+          empty={isReady ? <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} /> : "Loading equipment"}
         />
         {panel.isOpen && (
           <Inspector

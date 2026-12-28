@@ -1,6 +1,6 @@
-import { RightLine } from "@/game/GameText";
-import { helpOf, isHelping } from "@/game/helpsWith";
-import type { EffectLine, YieldKind } from "@/game/types";
+import { RightLine } from "./GameText";
+import { helpOf, isHelping } from "./helpsWith";
+import type { EffectLine, YieldKind } from "./types";
 import styles from "./LinesInRow.module.css";
 
 interface LinesInRowProps {

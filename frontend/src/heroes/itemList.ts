@@ -1,11 +1,12 @@
 import type { AddressChanges } from "@/app/useAddress";
 import type { EquipmentAnswer, Item, LootPlace } from "@/game/equipmentTypes";
-import type { Hero, HeroAttribute } from "@/game/heroTypes";
+import type { Hero, HeroAttribute, HeroesAnswer } from "@/game/heroTypes";
 import { isFor } from "@/game/isFor";
 import { search, type SearchResult } from "@/game/sentences";
 import type { Ability, Ref, Source } from "@/game/types";
-import { bonusesOf, itemTypes, rarities, rarityOf, severalOf, typeOf, type ItemType } from "./itemWords";
+import { majorFactions } from "./heroList";
 import { whereInWords } from "./itemPlaces";
+import { bonusesOf, itemTypes, rarities, rarityOf, severalOf, typeOf, type ItemType } from "./itemWords";
 import { plural } from "./words";
 
 /** An item with what the answer says about its abilities elsewhere. */
@@ -73,6 +74,13 @@ export function findItems(
       };
     },
   );
+}
+
+/** The list of an address. */
+export function itemsFor(answer: EquipmentAnswer, { heroes, attributes }: Pick<HeroesAnswer, "heroes" | "attributes">, params: URLSearchParams) {
+  const items = knownItems(answer);
+  const faction = majorFactions(heroes).find(({ key }) => key === params.get("faction"));
+  return { items, faction, result: findItems(items, params, { faction, attributes, loot: answer.loot }) };
 }
 
 export interface ItemGroup {

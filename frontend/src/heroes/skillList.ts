@@ -78,6 +78,16 @@ export function findSkills(skills: LearnedSkill[], own: HeroSkill[], question: s
   );
 }
 
+/** The list of an address. */
+export function skillsFor({ heroes, classes, trees, skills }: HeroesAnswer, params: URLSearchParams) {
+  const faction = factionOptions(heroes).find(({ value }) => value === params.get("faction"));
+  const heroClass = classes.find(({ name }) => name === params.get("class"))?.name ?? "";
+  const learners = heroesOf(heroes, faction?.value ?? "", heroClass);
+  const all = withLearners(skills, trees);
+  const result = findSkills(all, skillsOf(learners, { trees, skills }), params.get("q") ?? "");
+  return { faction, heroClass, learners, all, result };
+}
+
 /**
  * An address that names only a skill, or only the tree of a faction or a class. A skill opens in its tree, and one that stands in several in
  * the list of all. The skills have no panel, so what no list has opens beside the heroes. Undefined when the address says all already.

@@ -105,6 +105,14 @@ export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction
   );
 }
 
+/** The list of an address. */
+export function heroesFor(answer: HeroesAnswer, params: URLSearchParams) {
+  const heroes = knownHeroes(answer);
+  const factions = majorFactions(heroes);
+  const faction = factions.find(({ key }) => key === params.get("faction"));
+  return { heroes, factions, faction, result: findHeroes(heroes, params, faction) };
+}
+
 /** What several heroes can share. */
 export const partsOf = (hero: KnownHero): Ref[] => [hero.councilorEffect, ...hero.traits, ...hero.gear];
 

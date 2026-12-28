@@ -696,7 +696,28 @@ export const majorFaction: MajorFactionAnswer = {
           }
         }
       ],
-      "effects": [ ]
+      "effects": [ ],
+      "requires": [ ],
+      "excludes": [ ],
+      "sources": [
+        {
+          "way": "quest",
+          "from": {
+            "kind": "quest",
+            "key": "Quest_Dark",
+            "name": "Afraid of the Dark"
+          },
+          "answer": "Light a candle",
+          "sometimes": false,
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Reed",
+              "name": "Reed Folk"
+            }
+          ]
+        }
+      ]
     }
   ],
   "buildings": [
@@ -706,6 +727,27 @@ export const majorFaction: MajorFactionAnswer = {
         "key": "District_Torch",
         "name": "Reed Torch"
       },
+      "costs": [
+        {
+          "purpose": "build",
+          "amount": 6,
+          "currency": {
+            "kind": "resource",
+            "key": "Resource_Moth",
+            "name": "Moths"
+          },
+          "grows": {
+            "from": 6,
+            "by": [
+              {
+                "amount": 3,
+                "per": "Reed Torch",
+                "itself": true
+              }
+            ]
+          }
+        }
+      ],
       "effects": [
         {
           "text": [
@@ -717,20 +759,27 @@ export const majorFaction: MajorFactionAnswer = {
               "icon": "FoodColored"
             }
           ]
-        },
+        }
+      ],
+      "givesUnits": [ ],
+      "sources": [
         {
-          "text": [
+          "way": "quest",
+          "from": {
+            "kind": "quest",
+            "key": "Quest_Dark",
+            "name": "Afraid of the Dark"
+          },
+          "sometimes": false,
+          "onlyFor": [
             {
-              "text": "+3 Moths cost on "
-            },
-            {
-              "text": "Reed Torch",
-              "bold": true
+              "kind": "majorFaction",
+              "key": "Faction_Reed",
+              "name": "Reed Folk"
             }
           ]
         }
-      ],
-      "givesUnits": [ ]
+      ]
     },
     {
       "ref": {
@@ -739,6 +788,7 @@ export const majorFaction: MajorFactionAnswer = {
         "name": "Soup Kitchen"
       },
       "era": 1,
+      "costs": [ ],
       "effects": [
         {
           "text": [
@@ -785,9 +835,11 @@ export const majorFaction: MajorFactionAnswer = {
           ]
         }
       ],
-      "givesUnits": [ ]
+      "givesUnits": [ ],
+      "sources": [ ]
     }
   ],
+  "sharedBuildings": [ ],
   "cannotHave": {
     "count": 1,
     "technologies": [ ],

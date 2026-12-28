@@ -1,6 +1,6 @@
 import type { Hero } from "@/game/heroTypes";
 import { sentencesOf } from "@/game/sentences";
-import { wayOf } from "@/game/sources";
+import { answerInWords, wayOf } from "@/game/sources";
 import type { Active, EffectLine, Ref, Source } from "@/game/types";
 
 /* What the rows, the inspector and the skill tree say in the same words. */
@@ -47,11 +47,12 @@ export function waysInWords(hero: Hero, faction: Ref | undefined): string[] {
 /** The quests of one faction together. For whom they are is said when the row does not say it already. */
 function questsInWords({ sources, faction: own }: Hero, faction: Ref | undefined): string[] {
   const quests = new Map<string, string[]>();
-  for (const { way, from, name, onlyFor } of sources) {
-    if (way !== "quest") continue;
+  for (const source of sources) {
+    const { from, name = from?.name ?? "no name known", onlyFor } = source;
+    if (source.way !== "quest") continue;
     const others = onlyFor.filter((one) => one.key !== own?.key && one.key !== faction?.key);
     const whose = others.length > 0 ? ` of the ${others.map((one) => one.name).join(", ")}` : "";
-    quests.set(whose, [...(quests.get(whose) ?? []), from?.name ?? name ?? "no name known"]);
+    quests.set(whose, [...(quests.get(whose) ?? []), source.answer ? `${name}, ${answerInWords(source)}` : name]);
   }
   return [...quests].map(([whose, names]) => `${names.length > 1 ? "Quests" : "Quest"}${whose}: ${names.join(", ")}`);
 }

@@ -1,0 +1,38 @@
+.heroes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  list-style: none;
+}
+
+.hero {
+  position: relative;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #101a25;
+}
+
+.hero:hover {
+  border-color: var(--gold);
+}
+
+.hero strong {
+  font-weight: inherit;
+}
+
+.heroes .hero strong a {
+  border: 0;
+}
+
+/* A press anywhere on it opens the hero, except on what brings the hero. */
+.hero span a {
+  position: relative;
+  z-index: 1;
+}
+
+.hero strong a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}

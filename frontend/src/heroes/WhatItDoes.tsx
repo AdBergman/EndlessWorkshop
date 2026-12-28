@@ -1,10 +1,10 @@
 import { AbilityName } from "@/game/AbilityName";
 import type { HeroAttribute } from "@/game/heroTypes";
+import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { Ability, Active } from "@/game/types";
 import type { KnownItem } from "./itemList";
 import type { Bonus } from "./itemWords";
-import { LinesInRow } from "./LinesInRow";
 import styles from "./WhatItDoes.module.css";
 
 interface WhatItDoesProps {

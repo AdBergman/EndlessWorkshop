@@ -1,33 +1,5 @@
-/* What holds for the whole table, and the rules, folded. */
-.about {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 18px;
-  margin-bottom: 12px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-/* Beside the sentence, where there is room. */
-.helps {
-  margin-left: auto;
-}
-
 .group {
   margin-right: 5px;
   color: var(--gold);
   font-weight: 600;
-}
-
-@media (max-width: 850px) {
-  .about {
-    margin-bottom: 8px;
-    font-size: 13px;
-  }
-
-  .helps {
-    flex-basis: 100%;
-    order: -1;
-  }
 }

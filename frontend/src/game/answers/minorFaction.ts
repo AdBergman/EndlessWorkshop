@@ -8,15 +8,24 @@ export const minorFaction: MinorFactionAnswer = {
     "name": "Marsh Choir"
   },
   "temper": {
-    "kind": "term",
-    "key": "GameMinorFactionPeaceful",
-    "name": "Gentle"
+    "ref": {
+      "kind": "term",
+      "key": "GameMinorFactionPeaceful",
+      "name": "Gentle"
+    },
+    "says": [
+      [
+        {
+          "text": "Opens the door."
+        }
+      ],
+      [
+        {
+          "text": "Brings a cup."
+        }
+      ]
+    ]
   },
-  "temperText": [
-    {
-      "text": "Opens the door."
-    }
-  ],
   "introduction": [
     {
       "text": "Nobody has heard them twice."
@@ -48,62 +57,60 @@ export const minorFaction: MinorFactionAnswer = {
       "key": "Elder_Marsh",
       "name": "Mother Midge"
     },
-    "councilEffects": [
-      {
-        "ref": {
-          "kind": "councilorEffect",
-          "key": "Council_Oil",
-          "name": "Oil for All"
-        },
-        "effects": [
-          {
-            "text": [
-              {
-                "text": "+5 Warm Nights"
-              }
-            ]
-          },
-          {
-            "text": [
-              {
-                "text": "+3 "
-              },
-              {
-                "text": " Copper on Reed Torch",
-                "icon": "DustColored"
-              }
-            ]
-          },
-          {
-            "text": [
-              {
-                "text": "-10% "
-              },
-              {
-                "text": " Soup consumption",
-                "icon": "FoodColored"
-              }
-            ]
-          }
-        ]
+    "asCouncilor": {
+      "ref": {
+        "kind": "councilorEffect",
+        "key": "Council_Oil",
+        "name": "Oil for All"
       },
-      {
-        "ref": {
-          "kind": "partnerEffect",
-          "key": "Partner_Hum",
-          "name": "Humming"
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+5 Warm Nights"
+            }
+          ]
         },
-        "effects": [
-          {
-            "text": [
-              {
-                "text": "+3 Songs"
-              }
-            ]
-          }
-        ]
-      }
-    ]
+        {
+          "text": [
+            {
+              "text": "+3 "
+            },
+            {
+              "text": " Copper on Reed Torch",
+              "icon": "DustColored"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "-10% "
+            },
+            {
+              "text": " Soup consumption",
+              "icon": "FoodColored"
+            }
+          ]
+        }
+      ]
+    },
+    "asPartner": {
+      "ref": {
+        "kind": "partnerEffect",
+        "key": "Partner_Hum",
+        "name": "Humming"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+3 Songs"
+            }
+          ]
+        }
+      ]
+    }
   },
   "joining": {
     "prices": [
@@ -251,6 +258,30 @@ export const minorFaction: MinorFactionAnswer = {
           },
           "amount": 2
         }
+      ],
+      "sources": [
+        {
+          "way": "population",
+          "from": {
+            "kind": "population",
+            "key": "Population_Owls",
+            "name": "Night Owls"
+          },
+          "step": 2,
+          "sometimes": false,
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            },
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Owl",
+              "name": "Owl Court"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -282,6 +313,7 @@ export const minorFaction: MinorFactionAnswer = {
         {
           "number": 1,
           "at": "2",
+          "exceptions": [ ],
           "opens": [ ],
           "effects": [
             {
@@ -296,6 +328,18 @@ export const minorFaction: MinorFactionAnswer = {
         {
           "number": 2,
           "at": "6",
+          "exceptions": [
+            {
+              "at": "5",
+              "factions": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Lantern",
+                  "name": "Lantern Guild"
+                }
+              ]
+            }
+          ],
           "opens": [
             {
               "kind": "improvement",

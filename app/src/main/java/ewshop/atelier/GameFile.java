@@ -47,7 +47,8 @@ public final class GameFile {
         var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
         var texts = new RichText(tokens, catalogue.byKey());
         var factions = new Factions(export, catalogue);
-        var sources = new SourceReader(export, catalogue, texts, factions);
+        var answers = new QuestAnswers(export, texts);
+        var sources = new SourceReader(export, catalogue, texts, factions, answers);
         var effects = new EffectReader(export, texts);
         var levels = new Levels(export);
         Things things = new ThingReader(export, catalogue, texts, sources, effects, levels).read();
@@ -67,7 +68,7 @@ public final class GameFile {
         var adjacency = new AdjacencyReader(export, effects, yields, index, factions);
         var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency);
         Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
-        var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs);
+        var factionReader = new FactionReader(export, catalogue, texts, factions, sources, answers, effects, costs);
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
                 factionReader.winningOver(), new TreatyReader(export, catalogue).read(things), factions.noUseFor(),

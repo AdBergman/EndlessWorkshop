@@ -84,6 +84,12 @@ class TechnologiesControllerTest {
     }
 
     @Test
+    void aQuestSaysWhichAnswerBringsATechnology() {
+        assertThat(names("Tech_Wick", "$.sources[*].answer")).containsExactly("Light a candle");
+        assertThat(names("Tech_Owl", "$.sources[*].answer")).isEmpty();
+    }
+
+    @Test
     void aWayThatIsOnlyForFactionsPlayersMakeIsLeftOut() {
         assertThat(names("Tech_Rope", "$.onlyFor[*].name")).isEmpty();
         assertThat(names("Tech_Rope", "$.sources[*].from.name")).containsExactly("Afraid of the Dark", "Born with Rope");

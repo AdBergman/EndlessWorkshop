@@ -155,15 +155,28 @@ describe("the equipment", () => {
     expect(shown()).toContain("Silver Snuffer");
   });
 
-  it("has a failure of its own, and the other tabs do without it", async () => {
+  it("leads to the tab that has what is searched, and out of filters that hide all", async () => {
+    const router = await openAt(`${tab}&q=pike`);
+    expect(screen.getByRole("link", { name: "Equipment (0)" })).toBeInTheDocument();
+    expect(screen.getByText('No item matches "pike".')).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: "1 hero does." }));
+    expect(button("Old Pike")).toBeInTheDocument();
+    await act(async () => router.navigate(`${tab}&faction=Faction_Lantern&rarity=rare&with=Splash`));
+    expect(screen.getByText("No item with these filters.")).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(router.state.location.search).toBe("?view=equipment&faction=Faction_Lantern");
+    expect(button("Tin Coat")).toBeInTheDocument();
+  });
+
+  it.each([tab, `${tab}&q=tin`])("has a failure of its own, and the other tabs do without it: %s", async (address) => {
     equipment = undefined;
-    await openAt(tab);
+    await openAt(address);
     expect(screen.getByRole("alert")).toHaveTextContent("The equipment could not be loaded.");
     equipment = inventedItems;
     await click(button("Try again"));
     expect(button("Tin Coat")).toBeInTheDocument();
-    await click(screen.getByRole("link", { name: "Heroes" }));
-    expect(button("Ember")).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: /^Heroes/ }));
+    expect(screen.getByRole("table", { name: "Heroes" })).toBeInTheDocument();
   });
 
   it("comes with the rules in the game's own words", async () => {

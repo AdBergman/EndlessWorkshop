@@ -1,9 +1,9 @@
 import { isHelping } from "@/game/helpsWith";
 import type { CouncilorEffect } from "@/game/heroTypes";
+import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { YieldKind } from "@/game/types";
 import styles from "./columns.module.css";
-import { LinesInRow } from "./LinesInRow";
 
 /** More lines of a Councilor than this are cut short, or one row would be as high as three. */
 const mostLines = 4;

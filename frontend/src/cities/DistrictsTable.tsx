@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { District } from "@/game/cityTypes";
+import { GrowingPrice } from "@/game/GrowingPrice";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
@@ -8,8 +9,7 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { BuildingName } from "./BuildingName";
 import { asDistrictEntry, inEras, inOrder, saversOf, type Entry, type Filters, type Player } from "./cityList";
 import { builderOf } from "./districtRules";
-import { GroupHeading } from "./GroupHeading";
-import { GrowingPrice } from "./GrowingPrice";
+import { GroupHeading } from "@/parts/GroupHeading";
 import { linesOf, neighbourLinesOf } from "./linesOfRow";
 import { RowLines, type RowLine } from "./RowLines";
 import { UnlockedBy } from "./UnlockedBy";

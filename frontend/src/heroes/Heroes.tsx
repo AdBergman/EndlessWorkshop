@@ -6,14 +6,16 @@ import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
+import { HowItWorks } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import page from "@/parts/TablePage.module.css";
 import { usePanel } from "@/parts/usePanel";
+import { NothingFound, type ListTab } from "@/game/NothingFound";
 import { heroColumns } from "./columns";
 import { HeroFilters } from "./HeroFilters";
 import { HeroInspector } from "./HeroInspector";
-import { findHeroes, groupsOf, helpsFrom, inPageOrder, knownHeroes, majorFactions, type HeroGroup, type KnownHero } from "./heroList";
+import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
 import { EveryClass } from "./EveryClass";
 import styles from "./Heroes.module.css";
 import { HowHeroesWork } from "./HowHeroesWork";
@@ -23,16 +25,14 @@ interface HeroesProps {
   answer: HeroesAnswer;
   /** False while the answer is on the way. */
   isThere: boolean;
+  tabs: ListTab[];
 }
 
 /** Whom to take: every hero, in groups by how the chosen faction gets them. */
-export function Heroes({ answer, isThere }: HeroesProps) {
+export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const { params, adjust } = useAddress();
-  const heroes = knownHeroes(answer);
-  const factions = majorFactions(heroes);
-  const faction = factions.find(({ key }) => key === params.get("faction"));
+  const { heroes, factions, faction, result } = heroesFor(answer, params);
   const helps = helpsFrom(params);
-  const result = findHeroes(heroes, params, faction);
   const panel = usePanel(isThere ? heroes : undefined, false);
   const { shown } = panel;
   const openKey = params.get("open");
@@ -51,13 +51,13 @@ export function Heroes({ answer, isThere }: HeroesProps) {
         result={isThere ? result : undefined}
         own={own && { name: own.title, amount: own.heroes.length }}
       />
-      <div className={styles.about}>
-        <span>Level 1 with the gear they come with, so that they compare.</span>
+      <HowItWorks
+        sentence="At level 1, with their own gear"
+        title="How Heroes work"
+        beside={<HelpsWithButtons kinds={yieldsToChoose} chosen={helps} onChoose={(kind) => adjust({ helps: kind })} />}
+      >
         {isThere && <HowHeroesWork {...answer} />}
-        <div className={styles.helps}>
-          <HelpsWithButtons kinds={yieldsToChoose} chosen={helps} onChoose={(kind) => adjust({ helps: kind })} />
-        </div>
-      </div>
+      </HowItWorks>
       <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
         <DataTable
           label="Heroes"
@@ -68,7 +68,7 @@ export function Heroes({ answer, isThere }: HeroesProps) {
           sorting={sorting}
           onSort={sort}
           openKey={shown?.ref.key}
-          empty={isThere ? <Nobody /> : "Loading heroes"}
+          empty={isThere ? <Nobody heroes={heroes} tabs={tabs} /> : "Loading heroes"}
         />
         {panel.isOpen && (
           <Inspector
@@ -121,10 +121,16 @@ function useMissing(): string | undefined {
   return on.length === 1 && (on[0] === "class" || on[0] === "council") ? (params.get(on[0]) ?? undefined) : undefined;
 }
 
-function Nobody(): ReactNode {
-  const { params } = useAddress();
+function Nobody({ heroes, tabs }: { heroes: KnownHero[]; tabs: ListTab[] }): ReactNode {
+  const { params, adjust } = useAddress();
   const [heroClass, council] = [params.get("class"), params.get("council")];
-  if (!heroClass || !council || ["q", "way", "helps", "with"].some((name) => params.get(name))) return "No matches. Try fewer filters.";
+  if (!heroClass || !council || ["q", "way", "helps", "with"].some((name) => params.get(name))) {
+    const q = params.get("q") ?? "";
+    const isHidden = findHeroes(heroes, new URLSearchParams({ q }), undefined).found.length > 0;
+    // A faction hides nobody, so it stays.
+    const withoutFilters = () => adjust({ ...noFilters, q, faction: params.get("faction") });
+    return <NothingFound one="hero" question={q} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} />;
+  }
   return (
     <>
       No {heroClass} is {/^[aeiou]/i.test(council) ? "an" : "a"} {council}. <EveryClass />

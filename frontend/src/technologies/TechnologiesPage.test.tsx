@@ -103,6 +103,22 @@ describe("the technologies page", () => {
     expect(shown()).toEqual(["Rope", "Ground Lens", "Twin Mirror"]);
   });
 
+  it("says once when nothing is found, and names a part of a search that finds nothing", async () => {
+    await openAt("/tech?q=mirror&field=Trade");
+    expect(lines()).toEqual([]);
+    expect(screen.getByText('No technology matches "mirror" with these filters.')).toBeInTheDocument();
+    await click(button("Without filters"));
+    expect(shown()).toEqual(["Twin Mirror"]);
+    await type(screen.getByLabelText(/^Search technologies/), ", zzz");
+    expect(shown()).toEqual(["Twin Mirror"]);
+    expect(screen.getByText("zzz").closest("p")).toHaveTextContent("zzz: nothing found here");
+  });
+
+  it("says which answer in a quest gives a technology", async () => {
+    await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
+    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for Reed Folk");
+  });
+
   it("opens the first technology of the Era in the address, and any other one from the table", async () => {
     const router = await openAt("/tech?faction=Faction_Lantern#era-2");
     expect(inspector().getByRole("heading", { level: 2 })).toHaveTextContent("Ground Lens");

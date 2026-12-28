@@ -6,6 +6,12 @@
   color: var(--worse);
 }
 
+.only {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+}
+
 /* The choice of a District, in the line of the button for the filters. */
 .first {
   flex: 1;

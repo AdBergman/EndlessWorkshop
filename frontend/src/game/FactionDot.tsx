@@ -14,6 +14,13 @@ const colors: Record<string, string> = {
 
 const otherColor = "#e4ae70";
 
-export function FactionDot({ faction }: { faction: { key: string } | undefined }) {
-  return <i className={styles.dot} style={{ background: colors[faction?.key ?? ""] ?? otherColor }} />;
+interface FactionDotProps {
+  faction: { key: string } | undefined;
+  /** What it means, where no words beside it say it: "Only Aspects". */
+  says?: string;
+}
+
+export function FactionDot({ faction, says }: FactionDotProps) {
+  const label = says ? { role: "img", "aria-label": says, title: says } : undefined;
+  return <i {...label} className={styles.dot} style={{ background: colors[faction?.key ?? ""] ?? otherColor }} />;
 }
