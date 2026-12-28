@@ -2,9 +2,10 @@ import type { Building } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
+import type { MajorFaction } from "@/game/types";
 import { InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
-import type { Player } from "./cityList";
+import { versionsOf, type Player } from "./cityList";
 import { Gives } from "./Gives";
 import { Difference } from "./Versions";
 import { WaysToUnlock } from "./WaysToUnlock";
@@ -13,6 +14,7 @@ import styles from "./CityInspector.module.css";
 interface ImprovementInspectorProps {
   improvement: Building;
   improvements: Building[];
+  factions: MajorFaction[];
   player: Player;
   /** Said when it is not in the table beside it. */
   outsideFilters: boolean;
@@ -20,13 +22,17 @@ interface ImprovementInspectorProps {
 }
 
 export function ImprovementInspector(props: ImprovementInspectorProps) {
-  const { improvement, improvements, player, outsideFilters, onOpen } = props;
+  const { improvement, improvements, factions, player, outsideFilters, onOpen } = props;
   const { ref, costs, lore } = improvement;
   const common = improvements.find((other) => other.ref.key === improvement.standsFor?.key);
   const versions = improvements.filter((other) => other.standsFor?.key === ref.key);
   return (
     <>
-      <BuildingHeading building={improvement} faction={player.faction}>
+      <BuildingHeading
+        entry={{ building: improvement, versions: versionsOf(improvement, improvements) }}
+        factions={factions}
+        faction={player.faction}
+      >
         <p>{costs.length > 0 ? <Costs costs={costs} /> : "No price"}</p>
       </BuildingHeading>
       {outsideFilters && <small>Outside the current filters</small>}

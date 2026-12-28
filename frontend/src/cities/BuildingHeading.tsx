@@ -1,20 +1,23 @@
 import type { ReactNode } from "react";
-import type { Building } from "@/game/cityTypes";
 import { FactionDot } from "@/game/FactionDot";
 import type { MajorFaction } from "@/game/types";
-import { whenAndHowMany } from "./words";
+import type { Entry } from "./cityList";
+import { notForInWords, whenAndHowMany } from "./words";
 import styles from "./CityInspector.module.css";
 
 interface BuildingHeadingProps {
-  building: Building;
+  entry: Entry;
+  factions: MajorFaction[];
   faction?: MajorFaction;
   /** The price. */
   children: ReactNode;
 }
 
 /** The name, whose it is, and since when. */
-export function BuildingHeading({ building, faction, children }: BuildingHeadingProps) {
+export function BuildingHeading({ entry, factions, faction, children }: BuildingHeadingProps) {
+  const { building, versions } = entry;
   const only = building.onlyFor.length === 1 ? building.onlyFor[0] : undefined;
+  const without = notForInWords(building, versions, factions, faction);
   return (
     <div className={styles.heading}>
       <h2>{building.ref.name}</h2>
@@ -25,8 +28,9 @@ export function BuildingHeading({ building, faction, children }: BuildingHeading
             Only {only.name} ·{" "}
           </>
         )}
-        {whenAndHowMany(building, faction)}
+        {whenAndHowMany(entry, faction)}
       </small>
+      {without && <small>{without}</small>}
       {children}
     </div>
   );

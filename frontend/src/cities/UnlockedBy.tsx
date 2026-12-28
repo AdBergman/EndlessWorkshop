@@ -3,6 +3,7 @@ import { wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction, Source } from "@/game/types";
 import { sourcesFor } from "./cityList";
+import { noWayInWords } from "./words";
 import styles from "./UnlockedBy.module.css";
 
 interface UnlockedByProps {
@@ -16,7 +17,7 @@ interface UnlockedByProps {
 export function UnlockedBy({ building, faction, builtBy }: UnlockedByProps) {
   if (builtBy) return <span className={`muted ${styles.builtBy}`}>{builtBy}</span>;
   const ways = sourcesFor(building, faction);
-  if (ways.length === 0) return <span className="muted">From the start</span>;
+  if (ways.length === 0) return <span className="muted">{noWayInWords(building, faction, "From the start")}</span>;
   // Several technologies can have one name, each for its own factions.
   const different = new Map(ways.map((source) => [`${source.way} ${source.from?.name ?? source.name}`, source]));
   return (

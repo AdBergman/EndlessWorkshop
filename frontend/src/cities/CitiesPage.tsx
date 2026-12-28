@@ -16,7 +16,7 @@ import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { usePanel } from "@/parts/usePanel";
 import { CityFilters } from "./CityFilters";
-import { findDistricts, findImprovements, type Filters } from "./cityList";
+import { asDistrictEntry, findDistricts, findImprovements, type Filters } from "./cityList";
 import { DistrictInspector } from "./DistrictInspector";
 import { DistrictsTable } from "./DistrictsTable";
 import { ImprovementInspector } from "./ImprovementInspector";
@@ -93,11 +93,16 @@ function Cities() {
         factions={factions}
         filters={filters}
         {...(isDistricts
-          ? { all: "Districts", amount: districts.length, result: answer && foundDistricts, found: listed }
-          : { all: "improvements", amount: improvements.length, result: answer && foundImprovements, found: foundImprovements.found })}
+          ? { all: "Districts", amount: districts.length, result: answer && foundDistricts, found: foundDistricts.found.map(asDistrictEntry) }
+          : {
+              all: "improvements",
+              amount: improvements.length,
+              result: answer && foundImprovements,
+              found: foundImprovements.found.map((building) => ({ building })),
+            })}
       />
       {answer && isDistricts && <LevelRule answer={answer} player={player} onOpen={open} />}
-      {filters.helps && !isDistricts && <p className={own.rule}>Each improvement once in every City</p>}
+      {filters.helps && !isDistricts && <p className={own.rule}>Once in every City, unless it says One per Empire</p>}
       <div className={`${styles.workspace} ${own.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
         {isDistricts ? (
           <DistrictsTable {...shared} found={foundDistricts.found} />
@@ -121,8 +126,11 @@ function Cities() {
           >
             {shown && !shownDistrict && (
               <ImprovementInspector
+                // Or the focus would stay on a button of the one before it.
+                key={shown.ref.key}
                 improvement={shown}
                 improvements={improvements}
+                factions={factions}
                 player={player}
                 outsideFilters={!listed.includes(shown)}
                 onOpen={open}
@@ -130,8 +138,10 @@ function Cities() {
             )}
             {answer && shownDistrict && (
               <DistrictInspector
+                key={shownDistrict.building.ref.key}
                 district={shownDistrict}
                 answer={answer}
+                factions={factions}
                 player={player}
                 outsideFilters={!listed.includes(shownDistrict.building)}
                 onOpen={open}

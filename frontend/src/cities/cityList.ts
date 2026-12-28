@@ -17,6 +17,9 @@ export interface Entry {
   district?: District;
 }
 
+/** A building as far as its Era goes. */
+export type Dated = Pick<Entry, "building" | "district">;
+
 export interface Filters {
   q: string;
   faction?: MajorFaction;
@@ -37,12 +40,26 @@ export function isOfUse({ faction, canHave }: Player, districts: Ref[], kinds: Y
   return !isWasted && (districts.length === 0 || districts.some(canHave));
 }
 
-/** The first Era for a faction. Undefined: it does not come with an Era. */
-export function eraOf({ era, eraByFaction, sources }: Building, faction?: Named): number | undefined {
+/** The first Era for a faction. For all of them, the one in which most can have it. Undefined: it does not come with an Era. */
+export function eraOf({ building, district }: Dated, faction?: Named): number | undefined {
+  const { era, eraByFaction, sources } = building;
   const own = eraByFaction.find((one) => one.faction.key === faction?.key)?.era;
   // What needs nothing is there from the start.
-  return own ?? era ?? (sources.length === 0 ? 1 : undefined);
+  const isFromTheStart = sources.length === 0 && !(district && isUnexplained(district));
+  return own ?? erasOf(building)[0]?.era ?? era ?? (isFromTheStart ? 1 : undefined);
 }
+
+/** The Eras in which factions can have it first, the most frequent one before the others. Empty: the same for all of them. */
+export function erasOf({ eraByFaction }: Building): { era: number; factions: Ref[] }[] {
+  return [...new Set(eraByFaction.map(({ era }) => era))]
+    .sort((a, b) => a - b)
+    .map((era) => ({ era, factions: eraByFaction.filter((one) => one.era === era).map(({ faction }) => faction) }))
+    .sort((a, b) => b.factions.length - a.factions.length);
+}
+
+/** No City builds it, and the game data does not say who does. */
+export const isUnexplained = ({ builtBy, building: { costs, sources } }: District): boolean =>
+  !builtBy && costs.length + sources.length === 0;
 
 /** The ways that are open for a faction. Whom each is for is left out where it says no more than the building does. */
 export function sourcesFor({ sources, onlyFor }: Building, faction?: MajorFaction): Source[] {
@@ -65,15 +82,15 @@ function find<Thing>(
   things: Thing[],
   { q, faction, era, helps }: Filters,
   player: Player,
-  read: (thing: Thing) => { building: Building; alsoNamed?: string[]; alsoSays?: EffectLine[] },
+  read: (thing: Thing) => Dated & { alsoNamed?: string[]; alsoSays?: EffectLine[] },
 ): SearchResult<Thing> {
   return search(
     q,
     things.filter((thing) => !helps || isHelping(read(thing).building, helps, player)),
     (thing) => {
-      const { building } = read(thing);
+      const known = read(thing);
       // Nobody can say when something without a fixed Era comes, so it stays.
-      return isFor(building, faction) && (!era || (eraOf(building, faction) ?? 0) <= era);
+      return isFor(known.building, faction) && (!era || (eraOf(known, faction) ?? 0) <= era);
     },
     (thing) => {
       const { building, alsoNamed = [], alsoSays = [] } = read(thing);
@@ -89,10 +106,11 @@ export const findImprovements = (improvements: Building[], filters: Filters, pla
   find(improvements, filters, player, (building) => ({ building }));
 
 export const findDistricts = (districts: District[], filters: Filters, player: Player) =>
-  find(districts, filters, player, ({ building, adjacency, placement, levels }) => ({
-    building,
-    alsoNamed: levels.flatMap(({ name }) => name ?? []),
-    alsoSays: [...adjacency, ...placement.flatMap(({ text, byGame }) => (text && byGame ? { text } : []))],
+  find(districts, filters, player, (district) => ({
+    building: district.building,
+    district,
+    alsoNamed: district.levels.flatMap(({ name }) => name ?? []),
+    alsoSays: [...district.adjacency, ...district.placement.flatMap(({ text, byGame }) => (text && byGame ? { text } : []))],
   }));
 
 /** The Resource Boosters that give a yield. */
@@ -107,13 +125,16 @@ export function findBoosters(resources: Resource[], { q, helps }: Filters): Reso
 }
 
 /** The version of a faction shares the row of the common one while both are in the list. */
-export function asEntries(buildings: Building[]): Entry[] {
-  const isVersionOf = (one: Building, common: Building) =>
-    one.standsFor?.key === common.ref.key && one.ref.name === common.ref.name;
-  return buildings
+export const asEntries = (buildings: Building[]): Entry[] =>
+  buildings
     .filter((one) => !buildings.some((common) => isVersionOf(one, common)))
-    .map((building) => ({ building, versions: buildings.filter((one) => isVersionOf(one, building)) }));
-}
+    .map((building) => ({ building, versions: versionsOf(building, buildings) }));
+
+const isVersionOf = (one: Building, common: Building) =>
+  one.standsFor?.key === common.ref.key && one.ref.name === common.ref.name;
+
+/** What single factions have in its place under the same name. */
+export const versionsOf = (building: Building, all: Building[]): Building[] => all.filter((one) => isVersionOf(one, building));
 
 export const asDistrictEntry = (district: District): Entry => ({ building: district.building, versions: [], district });
 
@@ -150,12 +171,11 @@ export interface EntryGroup {
 export function inEras(all: Entry[], filters: Filters, player: Player): EntryGroup[] {
   const { faction, era: byEra } = filters;
   const entries = all.filter((entry) => !isSaver(entry, filters, player));
-  const eraOfEntry = ({ building }: Entry) => eraOf(building, faction);
   const eras = Array.from({ length: erasToChoose }, (_, index) => {
     const era = byEra ? erasToChoose - index : index + 1;
-    return { id: placeOfEra(era), title: `Era ${era}`, entries: entries.filter((entry) => eraOfEntry(entry) === era) };
+    return { id: placeOfEra(era), title: `Era ${era}`, entries: entries.filter((entry) => eraOf(entry, faction) === era) };
   });
-  const withoutEra = entries.filter((entry) => eraOfEntry(entry) === undefined);
+  const withoutEra = entries.filter((entry) => eraOf(entry, faction) === undefined);
   return [
     ...eras,
     {

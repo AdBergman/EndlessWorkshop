@@ -2,7 +2,7 @@ import type { Adjacency, Building, District, DistrictLevel, LevelWeight } from "
 import { pictureOf } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Cost, MajorFaction, Ref, Text } from "@/game/types";
-import { isOfUse, type Player } from "./cityList";
+import { isOfUse, isUnexplained, type Player } from "./cityList";
 
 /* What the page works out about Districts. */
 
@@ -43,8 +43,8 @@ export const weightsFor = (weights: LevelWeight[], { faction, canHave }: Player)
   weights.filter((weight) => faction && isFor(weight, faction) && (!weight.district || canHave(weight.district)));
 
 /** Who builds a District that no City builds. Such a District has no price. */
-export const builderOf = ({ builtBy, building: { costs, sources } }: District): string | undefined =>
-  builtBy ?? (costs.length + sources.length === 0 ? "Not known: the game data does not say how it comes about" : undefined);
+export const builderOf = (district: District): string | undefined =>
+  isUnexplained(district) ? "Not known: the game data does not say how it comes about" : district.builtBy;
 
 const wordsOf = (text: Text) => text.map((piece) => piece.text ?? "").join("").replace(/\s+/g, " ").trim();
 
@@ -61,13 +61,24 @@ export function perLevel({ effects, yields }: Building) {
   return { amounts, others: effects.filter((line) => !isAmount(line)) };
 }
 
-const oneOf = new Intl.ListFormat("en-GB", { type: "disjunction" });
-
-/** "Works", or "Lake, Coastal Water or Ocean": what a faction can have of it. */
-export function neighboursInWords({ beside }: Adjacency, player: Player): string {
-  const possible = beside.filter(({ districts }) => isOfUse(player, districts, []));
-  return oneOf.format((possible.length > 0 ? possible : beside).map(({ name }) => name));
+export interface Neighbour {
+  name: string;
+  district?: Ref;
 }
+
+/** "Works", or "Lake", "Coastal Water" and "Ocean": what can stand beside a District. For a faction those that it can have, by their own names. */
+export function neighboursOf(building: Building, { beside }: Adjacency, player: Player): Neighbour[] {
+  const possible = beside.filter(({ districts }) => isOfUse(player, districts, []));
+  return (possible.length > 0 ? possible : beside).flatMap(({ name, districts }): Neighbour[] => {
+    // The one that the word names comes first.
+    const inOrder = districts.toSorted((a, b) => Number(b.name === name) - Number(a.name === name));
+    const own = player.faction ? inOrder.filter((one) => player.canHave(one) && !(isAlone(building) && one.key === building.ref.key)) : [];
+    return own.length > 0 ? own.map((district) => ({ name: district.name, district })) : [{ name, district: inOrder[0] }];
+  });
+}
+
+/** An empire has one of it, so it never stands beside another. */
+const isAlone = ({ limit }: Building) => limit === "onePerEmpire";
 
 /** Whether a faction can have one of the neighbours, and has a use for what it gives. */
 export const isOfUseToo = ({ of, beside }: Adjacency, player: Player) =>
@@ -78,12 +89,18 @@ export const secondInWords = ({ amount = 0 }: Adjacency, names: string) =>
   `A second ${names} ${amount < 0 ? "takes no more" : "adds nothing"}`;
 
 /** The lines of the others that name a District as their neighbour, turned round: what it gives to them. */
-export const givesTo = (district: Ref, districts: District[]): { to: District; line: Adjacency }[] =>
-  districts.flatMap((to) =>
-    to.adjacency
-      .filter(({ beside }) => beside.some((one) => one.districts.some((ref) => ref.key === district.key)))
-      .map((line) => ({ to, line })),
-  );
+export const givesTo = (building: Building, districts: District[]): { to: District; line: Adjacency }[] =>
+  districts
+    .filter((to) => canStandTogether(building, to.building))
+    .flatMap((to) =>
+      to.adjacency
+        .filter(({ beside }) => beside.some((one) => one.districts.some((ref) => ref.key === building.ref.key)))
+        .map((line) => ({ to, line })),
+    );
+
+/** Some faction can have both. */
+const canStandTogether = (one: Building, other: Building) =>
+  !(isAlone(one) && one === other) && (one.onlyFor.length === 0 || one.onlyFor.some((faction) => isFor(other, faction)));
 
 /** Whether its rules for a place, beside those that the game has words for, are those that most Districts have. */
 export function hasUsualPlace(district: District, districts: District[]): boolean {

@@ -42,6 +42,27 @@ const shrine = improvement("Moth Shrine", [gives(2, "industry"), gives(5, "dust"
 const vault = improvement("Wax Vault", [gives(9, "dust"), gives(1, "food")]);
 const arcade = improvement("Arcade", [gives(30, "dust", "per War")]);
 const reeds = improvement("Reed Barn", [gives(4, "dust", "on Reed Torch", [torch])]);
+const [attic, post, reedTorch] = backendAnswer.districts;
+/** The Attic, which everybody has, gets Dust beside a Lamp Post. The Reed Folk have a Reed Torch in its place. */
+const besideAPost: CitiesAnswer = {
+  ...backendAnswer,
+  districts: [
+    {
+      ...attic,
+      adjacency: [
+        {
+          text: [{ text: "+1 Dust" }],
+          of: "dust",
+          amount: 1,
+          each: false,
+          beside: [{ name: "Lamp Post", districts: [torch, post.building.ref] }],
+        },
+      ],
+    },
+    post,
+    reedTorch,
+  ],
+};
 const more = (...improvements: Building[]): CitiesAnswer => ({
   ...backendAnswer,
   improvements: [...backendAnswer.improvements, ...improvements],
@@ -115,6 +136,10 @@ describe("the list of improvements", () => {
     await openAt(`/cities?faction=${lantern.key}&q=honey`);
     expect(screen.getByRole("status")).toHaveTextContent("honey: not for the Lantern Guild, shown from all improvements");
     expect(row("Soup Kitchen")).toContain("Not for Lantern Guild");
+    // Its own faction needs nothing for it. That says nothing about the others.
+    expect(row("Soup Kitchen")).toMatch(/Not for the Lantern Guild$/);
+    await click(button("Soup Kitchen"));
+    expect(section("Unlocked by")).toBe("Not for the Lantern Guild");
   });
 });
 
@@ -180,7 +205,7 @@ describe("the list of Districts", () => {
   it("says in a row where a District can stand, what it gets from which neighbours, and what makes it dearer", async () => {
     await openAt("/cities?view=districts");
     expect(row("Lamp Post")).toBe(
-      "Lamp PostBeside a wickOne per Territory · Not for Reed Folk" +
+      "Lamp PostBeside a wickOne per Territory · Era 2 for the Lantern Guild · Not for Reed Folk" +
         "+4 Copper per Level · +10 Night Honey stock capacity on Empire · -10% Labour cost on Soup Kitchen" +
         "Neighbours: Each Bog +1 Food · Beside a Lamp Post −2 Food" +
         "from 40 Labour · Copper, by a rule+10 per Lamp Post, +3 per District" +
@@ -193,9 +218,19 @@ describe("the list of Districts", () => {
     expect(row("Attic")).toContain("No priceA Hero builds it out of boxes.");
   });
 
-  it("says once what a level needs, with what is different for the chosen faction", async () => {
+  it("shows a faction its own Era, and its own way to unlock", async () => {
     await openAt(`/cities?view=districts&faction=${lantern.key}`);
+    expect(lines().map((line) => line?.slice(0, 5))).toEqual(["Era 1", "Attic", "Era 2", "Lamp "]);
+    expect(row("Lamp Post")).toMatch(/Unlocked by Ground Lens$/);
+  });
+
+  it("says once what a level needs, with what is different for the chosen faction", async () => {
+    const [weight] = backendAnswer.levelWeights;
+    answer = { ...backendAnswer, levelWeights: [...backendAnswer.levelWeights, { ...weight, name: torch.name, district: torch }] };
+    await openAt("/cities?view=districts");
     const rule = () => wordsOf(screen.getByText(/^Level 2 with/).closest("p")!);
+    expect(rule()).toContain("Reed Torch does not count.");
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), lantern.name));
     expect(rule()).toBe(
       "Level 2 with 3 Districts beside it, level 3 with 5. Attic counts as 4. Lamp Post counts as 2. " +
         "Prices count the Districts of the same City, but no Attic, Reed Torch or Town Hall.",
@@ -239,25 +274,39 @@ describe("the inspector of a District", () => {
     expect(inspector().getByText(/^Level 2 with 3 Districts beside it · Tall Lamp Post/)).toBeInTheDocument();
   });
 
-  it("turns the lines of its neighbours round, and leads to them", async () => {
-    await openAt("/cities?open=District_Torch");
-    expect(section("Gives to its neighbours")).toBe("Lamp Post −2 Food · A second Reed Torch takes no more");
-    // It stands for the Lamp Post, and is its neighbour.
-    await click(inspector().getAllByRole("button", { name: "Lamp Post" })[1]);
-    expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
+  it("says when a level is not certain, and gives no second price where an empire has only one", async () => {
+    answer = { ...backendAnswer, districts: [attic, { ...post, building: { ...post.building, limit: "onePerEmpire" } }, reedTorch] };
+    await openAt(`/cities?open=District_Post&faction=${owl.key}`);
+    expect(inspector().getByText(/^Level 2 with 1 Reed Torch beside it.*: not certain, the game data does not say it$/)).toBeInTheDocument();
+    expect(inspector().getByText("+10 for each Lamp Post in the City")).toBeInTheDocument();
+    expect(inspector().queryByText(/2nd/)).not.toBeInTheDocument();
   });
 
-  it("leads from a neighbour's name to the one that the chosen faction has", async () => {
-    const [attic, post, ...rest] = backendAnswer.districts;
-    const beside = [{ name: "Lamp Post", districts: [torch, post.building.ref] }];
-    const besidePosts = { ...attic, adjacency: [{ text: [{ text: "+1 Copper" }], of: "dust" as const, amount: 1, each: false, beside }] };
-    answer = { ...backendAnswer, districts: [besidePosts, post, ...rest] };
+  it("turns the lines of its neighbours round, and leads to them", async () => {
+    answer = besideAPost;
+    await openAt("/cities?open=District_Torch");
+    // The Lamp Post names it too, but no faction has both.
+    expect(section("Gives to its neighbours")).toBe("Attic +1 Dust · A second Reed Torch adds nothing");
+    await click(inspector().getByRole("button", { name: "Attic" }));
+    expect(inspector().getByRole("heading", { name: "Attic" })).toBeInTheDocument();
+  });
+
+  it("says who cannot have it or its neighbours", async () => {
+    await openAt("/cities?open=District_Post");
+    expect(inspector().getByText("Not for Reed Folk")).toBeInTheDocument();
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), reed.name));
+    expect(section("Gives to its neighbours")).toMatch(/^Lamp Post −2 Food .*· not for the Reed Folk$/);
+  });
+
+  it("names the neighbour that the chosen faction has, and leads to it", async () => {
+    answer = besideAPost;
     const router = await openAt("/cities?open=District_HeroDen");
     await click(inspector().getByRole("button", { name: "Lamp Post" }));
     expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
 
     await act(() => router.navigate(`/cities?open=District_HeroDen&faction=${reed.key}`));
-    await click(inspector().getByRole("button", { name: "Lamp Post" }));
+    expect(section("Gains from its neighbours")).toBe("Beside a Reed Torch +1 Dust · A second Reed Torch adds nothing");
+    await click(inspector().getByRole("button", { name: "Reed Torch" }));
     expect(inspector().getByRole("heading", { name: "Reed Torch" })).toBeInTheDocument();
   });
 

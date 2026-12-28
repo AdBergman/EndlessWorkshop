@@ -1,5 +1,4 @@
 import { useAddress } from "@/app/useAddress";
-import type { Building } from "@/game/cityTypes";
 import { erasToChoose } from "@/game/eras";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { MyGameButton } from "@/game/MyGameButton";
@@ -8,7 +7,7 @@ import type { SearchResult } from "@/game/sentences";
 import type { MajorFaction } from "@/game/types";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox } from "@/parts/Toolbar";
-import { eraOf, type Filters } from "./cityList";
+import { eraOf, type Dated, type Filters } from "./cityList";
 import { HelpsWith } from "./HelpsWith";
 
 interface CityFiltersProps {
@@ -21,7 +20,7 @@ interface CityFiltersProps {
   /** What a search found. Undefined while the buildings are on the way. */
   result?: SearchResult<unknown>;
   /** The buildings that pass the filters. */
-  found: Building[];
+  found: Dated[];
 }
 
 /** Every filter stands in the address and nowhere else. */
@@ -89,7 +88,7 @@ export function CityFilters({ factions, filters, all, amount, result, found }: C
   );
 }
 
-function withoutEraInWords(found: Building[], { faction, era }: Filters): string {
-  const withoutEra = era ? found.filter((building) => eraOf(building, faction) === undefined).length : 0;
+function withoutEraInWords(found: Dated[], { faction, era }: Filters): string {
+  const withoutEra = era ? found.filter((one) => eraOf(one, faction) === undefined).length : 0;
   return withoutEra > 0 ? `, ${withoutEra} with no fixed Era` : "";
 }

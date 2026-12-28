@@ -1,11 +1,10 @@
 import { GameText } from "@/game/GameText";
-import { isFor } from "@/game/isFor";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { MajorFaction } from "@/game/types";
 import type { Entry } from "./cityList";
 import { isLevel2Doubtful, levelsOf } from "./districtRules";
-import { shortLimitOf } from "./words";
+import { notForInWords, otherErasInWords, shortLimitOf } from "./words";
 import styles from "./BuildingName.module.css";
 
 interface BuildingNameProps {
@@ -17,15 +16,17 @@ interface BuildingNameProps {
 
 /** The name, and under it what a player has to know before anything else. */
 export function BuildingName({ entry: { building, versions, district }, factions, faction, onOpen }: BuildingNameProps) {
-  const hasIt = (one: MajorFaction) => [building, ...versions].some((version) => isFor(version, one));
-  // The dot beside the name says it for a building of a single faction.
-  const without = (faction ? [faction] : building.onlyFor.length > 1 ? factions : []).filter((one) => !hasIt(one));
+  // It has no Era, so the row says at once where it comes from.
+  const [owner, ...otherOwners] = building.onlyFor;
+  const isOwnTrait = owner && otherOwners.length === 0 && building.sources.some(({ way }) => way === "trait");
   const notes = [
     shortLimitOf(building),
+    ...otherErasInWords(building, faction),
+    isOwnTrait && `From a trait of the ${owner.name}`,
     district && building.standsFor && `In place of ${building.standsFor.name}`,
     district && levelsOf(district, faction).length === 0 && "Stays at level 1",
     district && isLevel2Doubtful(district, faction) && "Level 2 not certain",
-    without.length > 0 && `Not for ${without.map((one) => one.name).join(", ")}`,
+    notForInWords(building, versions, factions, faction),
   ].filter(Boolean);
   return (
     <div className={styles.name}>

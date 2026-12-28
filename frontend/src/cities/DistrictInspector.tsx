@@ -5,32 +5,35 @@ import { amountAsText, nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
+import type { MajorFaction } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
-import type { Player } from "./cityList";
-import { builderOf, givesTo, hasUsualPlace, isOfUseToo, levelsOf, neighboursInWords, perLevel, secondInWords } from "./districtRules";
+import { asDistrictEntry, type Player } from "./cityList";
+import { builderOf, givesTo, hasUsualPlace, isOfUseToo, levelsOf, neighboursOf, perLevel, secondInWords } from "./districtRules";
 import { DistrictPrice } from "./DistrictPrice";
 import { FromNeighbour } from "./FromNeighbour";
 import { Gives } from "./Gives";
 import { LevelLine } from "./LevelLine";
 import { WaysToUnlock } from "./WaysToUnlock";
+import { oneOf } from "./words";
 import styles from "./CityInspector.module.css";
 
 interface DistrictInspectorProps {
   district: District;
   answer: CitiesAnswer;
+  factions: MajorFaction[];
   player: Player;
   /** Said when it is not in the table beside it. */
   outsideFilters: boolean;
   onOpen: (building: Named) => void;
 }
 
-export function DistrictInspector({ district, answer, player, outsideFilters, onOpen }: DistrictInspectorProps) {
+export function DistrictInspector({ district, answer, factions, player, outsideFilters, onOpen }: DistrictInspectorProps) {
   const { building, adjacency, placement } = district;
   const { districts, notInPrices } = answer;
   const { faction } = player;
   const { ref, standsFor, lore } = building;
-  const given = givesTo(ref, districts);
+  const given = givesTo(building, districts);
   const special = placement.filter((rule) => rule.byGame);
   const others = placement.filter((rule) => !rule.byGame);
   const versions = districts.filter((other) => other.building.standsFor?.key === ref.key);
@@ -44,7 +47,7 @@ export function DistrictInspector({ district, answer, player, outsideFilters, on
 
   return (
     <>
-      <BuildingHeading building={building} faction={faction}>
+      <BuildingHeading entry={asDistrictEntry(district)} factions={factions} faction={faction}>
         {standsFor && <small>In place of {link(standsFor)}</small>}
         {versions.map(({ building: version }) => (
           <small key={version.ref.key}>
@@ -64,10 +67,11 @@ export function DistrictInspector({ district, answer, player, outsideFilters, on
           <InspectorList>
             {adjacency.map((line, index) => {
               const isUseful = isOfUseToo(line, player);
+              const names = neighboursOf(building, line, player).map(({ name }) => name);
               return (
                 <li key={index} className={isUseful ? undefined : "muted"}>
-                  <FromNeighbour line={line} player={player} onOpen={onOpen} />
-                  {!line.each && <span className="muted"> · {secondInWords(line, neighboursInWords(line, player))}</span>}
+                  <FromNeighbour building={building} line={line} player={player} onOpen={onOpen} />
+                  {!line.each && <span className="muted"> · {secondInWords(line, oneOf.format(names))}</span>}
                   {!isUseful && noUse}
                 </li>
               );

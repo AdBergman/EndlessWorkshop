@@ -31,11 +31,11 @@ export function linesOf({ effects, givesUnits }: Building, player: Player, helps
 }
 
 /** What a District gets from what stands beside it. */
-export function neighbourLinesOf({ adjacency }: District, player: Player, helps?: YieldKind): RowLine[] {
+export function neighbourLinesOf({ building, adjacency }: District, player: Player, helps?: YieldKind): RowLine[] {
   return adjacency
     .filter((line) => isOfUseToo(line, player))
     .map((line) => ({
-      content: <FromNeighbour line={line} player={player} helps={helps} />,
+      content: <FromNeighbour building={building} line={line} player={player} helps={helps} />,
       rank: helps && line.of === helps && (line.amount ?? 0) > 0 ? ranks.gives : ranks.number,
     }));
 }
