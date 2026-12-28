@@ -82,9 +82,9 @@ export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction
       const who = [hero.ref, ...(hero.faction ? [hero.faction] : [])].map(({ name }) => name);
       return {
         who,
-        names: [...who, hero.unitClass.name, ...waysInWords(hero, faction), ...partsOf(hero).map(({ name }) => name)],
+        // Only what the row shows. The names of traits and of what they give in the Council stand in the inspector.
+        names: [...who, hero.unitClass.name, ...waysInWords(hero, faction)],
         kinds: [hero.heroClass, hero.councilor?.seat ?? ""].filter(Boolean),
-        // Only what the row shows: an attribute stands there as its number.
         does: [...(hero.councilor ? [hero.councilor] : []), ...hero.tellingTraits],
       };
     },

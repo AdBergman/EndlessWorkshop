@@ -59,7 +59,8 @@
 }
 
 .gear,
-.text {
+.text,
+.skills {
   font-size: 14px;
   line-height: 1.45;
 }
@@ -78,4 +79,27 @@
   margin-top: 6px;
   font-size: 12.5px;
   line-height: 1.4;
+}
+
+.skills + .skills {
+  margin-top: 6px;
+}
+
+.skills > span:first-child {
+  display: block;
+}
+
+.allSkills {
+  display: block;
+  margin-top: 10px;
+  padding: 7px 9px;
+  border: 1px solid var(--field-line);
+  border-radius: 5px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.allSkills:hover {
+  border-color: var(--gold);
+  color: var(--gold);
 }

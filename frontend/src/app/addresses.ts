@@ -32,7 +32,8 @@ export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=
 export function addressOf({ kind, key }: Ref): string | undefined {
   const safeKey = encodeURIComponent(key);
   if (kind === "unit") return `/units?open=${safeKey}`;
-  if (kind === "hero") return `/heroes?open=${safeKey}`;
+  // The page finds out which of the three it is, and shows a skill in its tree.
+  if (kind === "hero" || kind === "heroSkill" || kind === "heroSkillTree") return `/heroes?open=${safeKey}`;
   if (kind === "technology") return `/tech?open=${safeKey}`;
   if (kind === "quest") return `/quests/${safeKey}`;
   const category = codexCategories[kind];

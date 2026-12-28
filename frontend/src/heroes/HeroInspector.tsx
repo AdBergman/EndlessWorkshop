@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { AbilityName } from "@/game/AbilityName";
 import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { HeroesAnswer, HeroNumbers } from "@/game/heroTypes";
@@ -10,6 +12,8 @@ import type { Ability, Source } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { isOnHaven, type KnownHero } from "./heroList";
 import styles from "./HeroInspector.module.css";
+import { levelsOf, skillsAddress, skillsOf } from "./skillList";
+import { levelInWords } from "./words";
 
 interface HeroInspectorProps {
   hero: KnownHero;
@@ -42,6 +46,7 @@ export function HeroInspector({ hero, heroes, answer }: HeroInspectorProps) {
         </InspectorSection>
       )}
       <Traits hero={hero} {...answer} />
+      <Skills hero={hero} {...answer} />
       {/* Without the faction of the hero: a quest of its faction is not for the others, and that has to be said. */}
       <HowToGetIt thing={{ sources: hero.sources }} more={(source) => <MoreOfWay way={source.way} hero={hero} {...answer} />} />
       <Abilities title="Abilities" abilities={abilities.filter(({ ofClass }) => !ofClass)} />
@@ -144,6 +149,35 @@ function Traits({ hero, traits, rules }: { hero: KnownHero } & Pick<HeroesAnswer
         Attributes, Health and Damage above already count them.
         {own.some(isOnHaven) && rules.havenLevel !== null && ` A Hero needs level ${rules.havenLevel} to build a Haven.`}
       </small>
+    </InspectorSection>
+  );
+}
+
+/** By name. What they do shows on pointing at them, and for all of them at once on their own page. */
+function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer, "trees" | "skills">) {
+  const own = skillsOf([hero], { trees, skills });
+  if (own.length === 0) return null;
+  return (
+    <InspectorSection title="Skills">
+      {levelsOf(own).map((level) => (
+        <p key={level} className={styles.skills}>
+          <span className="muted">{levelInWords(level)}</span>
+          {own
+            .filter((skill) => skill.level === level)
+            .map(({ ref, effects }, index) => (
+              <span key={ref.key}>
+                {index > 0 && <span className="muted"> · </span>}
+                <AbilityName ability={ref} effects={effects}>
+                  <Link to={skillsAddress(hero, ref.key)}>{ref.name}</Link>
+                </AbilityName>
+              </span>
+            ))}
+        </p>
+      ))}
+      {/* On a phone the page may be scrolled down to this hero. The skills begin at their top. */}
+      <Link className={styles.allSkills} to={skillsAddress(hero)} onClick={() => window.scrollTo(0, 0)}>
+        What these {own.length} skills do
+      </Link>
     </InspectorSection>
   );
 }

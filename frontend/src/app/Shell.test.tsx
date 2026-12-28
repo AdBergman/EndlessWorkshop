@@ -31,7 +31,7 @@ describe("the frame around every page", () => {
   it.each([
     ["/units?open=X", "Units"],
     ["/quests/Some_Quest?mode=strategy", "Quests"],
-    ["/heroes?open=X", "Heroes"],
+    ["/heroes?view=skills", "Heroes"],
     ["/codex?category=factions&entry=X", "Factions"],
     ["/codex?category=abilities", "Codex"],
     ["/codex", "Codex"],

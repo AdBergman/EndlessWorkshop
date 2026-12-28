@@ -13,7 +13,6 @@ import { HeroInspector } from "./HeroInspector";
 import { findHeroes, groupsOf, inPageOrder, knownHeroes, majorFactions, type HeroGroup, type KnownHero } from "./heroList";
 import styles from "./Heroes.module.css";
 import { HowHeroesWork } from "./HowHeroesWork";
-import { plural } from "./words";
 
 interface HeroesProps {
   answer: HeroesAnswer;
@@ -118,7 +117,7 @@ function Nobody(): ReactNode {
   if (!heroClass || !council || ["q", "way", "with"].some((name) => params.get(name))) return "No matches. Try fewer filters.";
   return (
     <>
-      No {heroClass} among the {plural(council)}. <button onClick={() => adjust({ class: null })}>Show every class</button>
+      No {heroClass} is {/^[aeiou]/i.test(council) ? "an" : "a"} {council}. <button onClick={() => adjust({ class: null })}>Show every class</button>
     </>
   );
 }

@@ -1,13 +1,13 @@
 import type { Hero } from "@/game/heroTypes";
 import { wayOf } from "@/game/sources";
-import type { EffectLine, Ref, Source } from "@/game/types";
+import type { Active, EffectLine, Ref, Source } from "@/game/types";
 
 /* What the rows, the inspector and the skill tree say in the same words. */
 
 /** "7 heroes", "1 hero". */
 export const counted = (amount: number, one: string, many = `${one}s`) => `${amount.toLocaleString("en")} ${amount === 1 ? one : many}`;
 
-/** Several of a class or a kind: "Archers". */
+/** Several of a class: "Archers". */
 export const plural = (name: string) => `${name}s`;
 
 export const lineInWords = (line: EffectLine) => line.text.map((piece) => piece.text ?? "").join("").trim();
@@ -42,4 +42,18 @@ function questsInWords({ sources, faction: own }: Hero, faction: Ref | undefined
     quests.set(whose, [...(quests.get(whose) ?? []), from?.name ?? name ?? "no name known"]);
   }
   return [...quests].map(([whose, names]) => `${names.length > 1 ? "Quests" : "Quest"}${whose}: ${names.join(", ")}`);
+}
+
+/** "From level 4". 0 is from the start. */
+export const levelInWords = (level: number) => (level === 0 ? "From the start" : `From level ${level}`);
+
+/** "once in a battle · up to 3 tiles away". */
+export function activeInWords({ use, range, around }: Active): string {
+  return `${use.charAt(0).toLowerCase()}${use.slice(1)} · ${rangeInWords(range, around)}`;
+}
+
+function rangeInWords(range: number | undefined, around: true | undefined): string {
+  if (range === undefined) return "as far as its own attack";
+  if (range === 0) return around ? "around the Hero, up to 1 tile away" : "where the Hero stands";
+  return range === 1 ? "1 tile away" : `up to ${range} tiles away`;
 }

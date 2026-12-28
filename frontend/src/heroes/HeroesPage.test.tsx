@@ -128,7 +128,7 @@ describe("the heroes", () => {
     await choose("Kind of Councilor", "Seat Warmer");
     expect(shown()).toEqual(["Lantern Guild 1", "Wick", notListed]);
     await choose("Class", "Lamplighter");
-    expect(screen.getByText(/No Lamplighter among the Seat Warmers/)).toBeInTheDocument();
+    expect(screen.getByText(/No Lamplighter is a Seat Warmer\./)).toBeInTheDocument();
     await click(button("Show every class"));
     expect(shown()).toContain("Wick");
     await click(button("Reset"));

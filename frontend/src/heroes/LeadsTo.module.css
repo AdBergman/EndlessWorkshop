@@ -1,0 +1,20 @@
+.leads {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.leads button {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: var(--gold);
+  font-size: 13px;
+}
+
+.leads button:hover {
+  color: white;
+}
