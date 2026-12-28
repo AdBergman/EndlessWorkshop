@@ -136,7 +136,7 @@ export function groupsOf(heroes: KnownHero[], faction: Ref | undefined): HeroGro
 type Group = "own" | "everybody" | "population" | "others";
 
 /** The easiest way in which a faction gets a hero. */
-export function groupFor({ faction: own, sources, drawnWithPopulation }: Hero, faction: Ref): Group {
+function groupFor({ faction: own, sources, drawnWithPopulation }: Hero, faction: Ref): Group {
   // A quest can give a faction a hero of another one.
   const isOwn = own?.key === faction.key || sources.some(({ onlyFor }) => onlyFor.some(({ key }) => key === faction.key));
   if (isOwn) return "own";
