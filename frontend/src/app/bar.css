@@ -1,0 +1,211 @@
+/* The bar over every page, also over those that the server writes. As the old site had it: gear and wordmark, small dark buttons, and a thin
+   orange line under them. */
+.site-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--header-height);
+  padding: 6px var(--pad);
+  line-height: 1.25;
+}
+
+.site-bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--orange), var(--orange) 0%, transparent 200%);
+  opacity: 0.5;
+}
+
+/* Old pages lay some of their parts over everything up to 50. */
+.site-bar:has(~ .app) {
+  z-index: 51;
+}
+
+.site-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+
+.site-brand span {
+  background: linear-gradient(90deg, #e67328, #e65c1f, #eb8c4d);
+  background-clip: text;
+  color: transparent;
+  font: 400 var(--part-size)/1.25 Audiowide, var(--sans);
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+
+.site-sections {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 6px;
+}
+
+.site-sections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 33px;
+  padding: 0 9px;
+  border: 1px solid var(--button-line);
+  border-radius: 5px;
+  background: var(--button);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.site-sections a:hover {
+  border-color: var(--button-line-strong);
+  color: var(--head);
+}
+
+.site-sections a[aria-current] {
+  border-color: var(--here-line);
+  background: var(--here);
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.site-sections .more,
+.site-menu {
+  display: none;
+}
+
+/* It looks like a field, and opens the one that has room for what it finds. */
+.site-search {
+  display: flex;
+  align-items: center;
+  width: 150px;
+  padding: 0 10px;
+  color: var(--muted);
+}
+
+.site-search svg {
+  display: none;
+}
+
+/* Where the field has no room, a button with its sign stands there. */
+@media (max-width: 1399px) {
+  .site-search {
+    justify-content: center;
+    width: 36px;
+    padding: 0;
+  }
+
+  .site-search svg {
+    display: block;
+  }
+
+  .site-search span {
+    display: none;
+  }
+}
+
+@media (max-width: 1239px) {
+  .site-bar {
+    gap: 9px;
+  }
+
+  .site-brand span {
+    letter-spacing: 0;
+  }
+
+  .site-sections {
+    gap: 4px;
+  }
+
+  .site-sections a {
+    padding: 0 5px;
+  }
+}
+
+/* One button for the pages, and still one bar. */
+@media (max-width: 1100px) {
+  .site-brand {
+    margin-right: auto;
+  }
+
+  .site-search {
+    width: 41px;
+    height: 41px;
+  }
+
+  .site-menu {
+    display: block;
+    min-height: 41px;
+  }
+
+  .site-sections {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 7px);
+    right: var(--pad);
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: min(420px, calc(100% - 2 * var(--pad)));
+    padding: 8px;
+    border: 1px solid var(--button-line-strong);
+    border-radius: 6px;
+    background: var(--raised);
+    box-shadow: 0 16px 36px rgb(0 0 0 / 0.6);
+  }
+
+  .site-sections:is(.open, :popover-open) {
+    display: grid;
+  }
+
+  .site-sections a,
+  .site-sections .more {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-bar {
+    gap: 6px;
+  }
+
+  .site-brand {
+    gap: 6px;
+  }
+
+  /* In two lines. */
+  .site-brand span {
+    width: min-content;
+    font-size: var(--text-size);
+    line-height: 1.06;
+    letter-spacing: 0.02em;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 430px) {
+  .site-bar {
+    gap: 5px;
+    padding-inline: 12px;
+  }
+
+  .site-brand span {
+    font-size: var(--note-size);
+  }
+
+  .site-menu {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 359px) {
+  .site-brand span {
+    display: none;
+  }
+}

@@ -1,43 +1,47 @@
 /* Content that the server writes in words and links: a page of the encyclopedia, and what stands in a page of the site until a script has drawn
    it. Everything hangs on .written. The parts look like those of an entry of the Codex. */
 .written {
-  max-width: calc(900px + 2 * var(--pad));
-  padding: 34px var(--pad) 48px;
+  padding: 14px var(--pad) 48px;
 }
 
+/* The name, and beside it what it is. */
 .written > header {
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
 }
 
 .written h1 {
-  margin-top: 3px;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.written > header > .kicker {
+  order: 1;
+  font: 400 var(--text-size)/1.5 var(--sans);
+}
+
+.written > header > .muted {
+  order: 2;
+  width: 100%;
 }
 
 .written section {
-  margin-top: 34px;
+  max-width: 1040px;
+  margin-top: 36px;
 }
 
 .written h2 {
-  margin-bottom: 10px;
-  font-size: var(--part-size);
+  margin-bottom: 8px;
 }
 
 .written h2 small {
-  font: 400 var(--text-size) system-ui, sans-serif;
+  font: 400 var(--text-size) var(--sans);
 }
 
 /* The game breaks its lines. */
 .written :is(p, li, dd, span) {
   white-space: pre-line;
-}
-
-/* Names in a line of text are not told apart by their colour alone. */
-.written :is(section, .says, .kinds) a {
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 3px;
 }
 
 .written ul {
@@ -46,11 +50,9 @@
 
 /* What the game says is the first thing to read, so it is larger than what follows. */
 :where(.written) .says {
-  max-width: 780px;
-  margin-top: 22px;
-  color: var(--ink);
+  margin-top: 20px;
+  color: var(--head);
   font-size: var(--name-size);
-  line-height: 1.5;
 }
 
 :where(.written) .says > * + *,
@@ -62,33 +64,39 @@
   font-size: var(--text-size);
 }
 
+:where(.written) .says > *,
+.written section > p {
+  max-width: 75ch;
+}
+
 .written section > p + ul,
 .written :is(section, p, ul) + .kinds {
   margin-top: 12px;
 }
 
-/* The numbers of a thing in small boxes, as many in a row as fit. */
-:where(.written) .numbers {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 6px;
-  line-height: 1.35;
+/* The numbers of a thing, as a row of a table with its heads. */
+:where(.written) .says > .numbers {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 12px;
+  max-width: none;
+  font-size: var(--text-size);
 }
 
-:where(.written) .numbers > div {
-  padding: 7px 10px 8px;
-  border: 1px solid var(--rule);
-  border-radius: 5px;
-  background: var(--raised);
+:where(.written) .numbers > div > * {
+  padding-right: 28px;
 }
 
 :where(.written) .numbers dt {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
   color: var(--muted);
   font-size: var(--note-size);
 }
 
 :where(.written) .numbers dd {
-  font-size: var(--name-size);
+  max-width: 260px;
+  padding-top: 6px;
 }
 
 :where(.written) .under {
@@ -106,32 +114,38 @@
   color: var(--muted);
 }
 
+/* The first thing after the name: it leads to where this stands among the others. */
 :where(.written) .way-in {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-  margin-top: 24px;
+  gap: 8px 14px;
+  margin-top: 14px;
 }
 
 :where(.written) .button {
-  padding: 12px 18px;
-  border: 1px solid var(--rule);
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--button-line);
   border-radius: 5px;
-  background: var(--raised);
-  font-weight: 600;
-  text-align: center;
+  background: var(--button);
+  text-decoration: none;
+}
+
+:where(.written) .button:hover {
+  border-color: var(--button-line-strong);
+  color: var(--head);
 }
 
 :where(.written) .button:first-child {
   border-color: transparent;
   background: var(--orange);
   color: var(--on-orange);
+  font-weight: 600;
 }
 
 :where(.written) .button:first-child:hover {
-  background: var(--orange);
-  color: var(--on-orange);
+  background: var(--orange-soft);
 }
 
 /* A name or a kind at the left, and what belongs to it at the right. */
@@ -141,12 +155,8 @@
 
 :where(.written) .kinds > div {
   display: grid;
-  grid-template-columns: 176px minmax(0, 1fr);
-  gap: 0 16px;
-}
-
-:where(.written) .kinds.wide > div {
   grid-template-columns: 264px minmax(0, 1fr);
+  gap: 0 16px;
 }
 
 :where(.written) .kinds > div + div {
@@ -190,8 +200,13 @@
 
 :where(.written) summary {
   display: inline;
-  color: var(--orange);
+  text-decoration: underline 1px color-mix(in srgb, var(--orange) 65%, transparent);
+  text-underline-offset: 0.22em;
   cursor: pointer;
+}
+
+:where(.written) summary:hover {
+  color: var(--orange-soft);
 }
 
 :where(.written) details[open] summary::after {
@@ -199,8 +214,8 @@
 }
 
 :where(.written) .lore {
-  max-width: 700px;
-  margin-top: 34px;
+  max-width: 75ch;
+  margin-top: 36px;
   color: var(--muted);
   font: italic var(--name-size)/1.5 var(--serif);
 }
@@ -215,25 +230,36 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 26px;
+  margin-top: 20px;
 }
 
 :where(.written) .letters a {
-  min-width: 34px;
-  padding: 8px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
+  min-width: 33px;
+  padding: 3px 8px;
+  border: 1px solid var(--button-line);
+  border-radius: 5px;
+  background: var(--button);
   text-align: center;
+  text-decoration: none;
 }
 
+:where(.written) .letters a:hover {
+  border-color: var(--button-line-strong);
+  color: var(--head);
+}
+
+/* In as many columns as the window has room for. */
 :where(.written) .names {
   columns: 260px;
   column-gap: 32px;
-  line-height: 1.5;
+}
+
+.written section:has(> .names) {
+  max-width: none;
 }
 
 .written > .names {
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 :where(.written) .names li {
@@ -245,8 +271,7 @@
    header has its room, and nothing of the page is seen but what went wrong. */
 #root:empty:has(+ #sent) {
   height: var(--header-height);
-  border-bottom: 1px solid var(--rule);
-  background: var(--raised);
+  border-bottom: 1px solid var(--here-line);
 }
 
 #root:has(+ #sent) > :not(header, [role="alert"], :has([role="alert"])) {
@@ -265,45 +290,28 @@ noscript {
 }
 
 @media (max-width: 850px) {
-  .written {
-    padding-top: 20px;
-  }
-
-  .written > header {
-    padding-bottom: 14px;
-  }
-
   .written h1 {
-    font-size: var(--part-size);
-  }
-
-  :where(.written) .says {
-    margin-top: 16px;
-    font-size: var(--name-size);
-  }
-
-  :where(.written) .numbers {
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  }
-
-  :where(.written) .numbers > div {
-    padding: 5px 8px 6px;
-  }
-
-  :where(.written) .numbers dd {
-    font-size: var(--text-size);
-  }
-
-  :where(.written) .way-in {
-    margin-top: 18px;
-  }
-
-  :where(.written) .button {
-    width: 100%;
+    font-size: 30px;
   }
 
   .written section {
-    margin-top: 28px;
+    margin-top: 30px;
+  }
+
+  :where(.written) .button {
+    padding: 10px 14px;
+  }
+
+  :where(.written) .numbers > div > * {
+    padding-right: 22px;
+  }
+
+  :where(.written) :is(.letters a, .names li) {
+    padding-block: 9px;
+  }
+
+  :where(.written) .letters a {
+    min-width: 44px;
   }
 
   :where(.written) .kinds > div {
