@@ -42,10 +42,15 @@ export const pictures: Record<string, string> = {
 
 export const files = import.meta.glob<string>("./pictures/*.webp", { eager: true, query: "?url", import: "default" });
 
+/** By the key of its first form. */
+export function pictureOfLine(key: string): string | undefined {
+  const picture = pictures[key];
+  return picture && files[`./pictures/${picture}.webp`];
+}
+
 /** Every form of a line has the picture of the line, as long as its class stays the same: a larva can become a Behemoth. */
 export function pictureOf(unit: PathUnit): string | undefined {
   const isAnother = (form: PathUnit) => form.unitClass.key !== unit.unitClass.key;
   const line = unit.path.slice(unit.path.findLastIndex(isAnother) + 1);
-  const picture = pictures[line[0].ref.key];
-  return picture && files[`./pictures/${picture}.webp`];
+  return pictureOfLine(line[0].ref.key);
 }

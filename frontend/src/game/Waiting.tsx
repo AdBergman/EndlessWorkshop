@@ -1,5 +1,5 @@
-import { Answer, Loading } from "@/game/Answer";
-import { useAnswer } from "@/game/load";
+import { Answer, Loading } from "./Answer";
+import { useAnswer } from "./load";
 
 interface WaitingProps {
   path: string;

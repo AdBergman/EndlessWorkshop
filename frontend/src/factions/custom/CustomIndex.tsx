@@ -1,97 +1,121 @@
-import { use } from "react";
-import { titleOfRow } from "@/app/titles";
+import { useMemo } from "react";
 import { useAddress } from "@/app/useAddress";
 import { PageIsThere } from "@/components/Seo/PageSeo";
-import { TabTitle } from "@/components/Seo/TabTitle";
-import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
-import { load, useExtra } from "@/game/load";
+import type { CustomFactionAnswer } from "@/game/factionTypes";
+import { useExtraOrFailure } from "@/game/load";
+import { NothingFound } from "@/game/NothingFound";
 import { SearchNotes } from "@/game/SearchNotes";
-import { allOf } from "@/game/words";
-import { countOf } from "@/parts/countOf";
-import { thenToCount } from "@/parts/thenToCount";
-import { ListNote, NothingSays, SearchedList } from "../SearchedList";
-import { ChosenAffinity } from "./ChosenAffinity";
-import { OtherChoices } from "./OtherChoices";
-import { costOf, isShown, ownFactionOf } from "./ownFaction";
-import { LinkToRow, TraitTable } from "./TraitTable";
-import { findTraits, leftForTraits, rangeOf, traitsOf } from "./words";
-import { SumBar, YourFaction } from "./YourFaction";
+import { Waiting } from "@/game/Waiting";
+import { Filtered } from "@/parts/Filtered";
+import { Opened } from "@/parts/Opened";
+import { sortingFrom } from "@/parts/sorted";
+import { TakeAlong } from "@/parts/TakeAlong";
+import { SearchBox } from "@/parts/Toolbar";
+import { useOpened } from "@/parts/useOpened";
+import { views, type ViewProps } from "../views";
+import { HowItCounts } from "./HowItCounts";
+import { LinkToRow } from "./LinkToRow";
+import { costOf, ownFactionOf } from "./ownFaction";
+import { PartDetails } from "./PartDetails";
+import { findParts, groupsOf, isShown, takingOf } from "./partsForSale";
+import { PartTable, tableName } from "./PartTable";
+import { StartAs, YourFaction } from "./YourFaction";
 
-/** What a player can put a faction together from, and what each part costs. */
-export function CustomIndex() {
-  const answer = useExtra<CustomFactionAnswer>("/custom-faction");
-  const { params } = useAddress();
-  return (
-    <SearchedList
-      of="traits"
-      label="Search traits and what they do"
-      example="Names and what they do: Dust"
-      filter="show"
-      count={(question) => answer && countOf(shownOf(answer, params, findTraits(answer, question).found).length, traitsOf(answer).length, "traits")}
-    >
-      {(question, onReset) => <Custom question={question} onReset={onReset} />}
-    </SearchedList>
-  );
-}
+const path = "/custom-faction";
+const shows: Record<string, string> = { mine: "What you have", fitting: "What fits" };
+const noFilters = { q: null, group: null, show: null };
 
-/** Those that the filter of the address leaves. */
-function shownOf(answer: CustomFactionAnswer, params: URLSearchParams, found: TraitForSale[]): TraitForSale[] {
-  const own = ownFactionOf(answer, params);
-  const { left } = costOf(answer, own);
-  return found.filter((choice) => isShown(params.get("show"), choice, own, left));
-}
+/** What a player can put a faction together from, what each part costs, and what the own one comes to. */
+export function CustomIndex({ tabs }: ViewProps) {
+  const { params, adjust, go } = useAddress();
+  const { answer } = useExtraOrFailure<CustomFactionAnswer>(path);
+  const groups = useMemo(() => (answer ? groupsOf(answer) : []), [answer]);
+  const parts = useMemo(() => groups.flatMap((group) => group.parts), [groups]);
+  const opened = useOpened(answer && parts);
+  const { shown, gone } = opened;
 
-function Custom({ question, onReset }: { question: string; onReset: () => void }) {
-  const answer = use(load<CustomFactionAnswer>("/custom-faction"));
-  const { params } = useAddress();
-  const own = ownFactionOf(answer, params);
-  const { points, affinities, rosters, battleAffinities, forTheComputer } = answer;
-  const openKey = params.get("open");
-  const result = findTraits(answer, question);
-  const shown = shownOf(answer, params, result.found);
-  const traits = traitsOf(answer);
-  const refs = traits.map(({ trait }) => trait);
-  const opened = refs.find(({ ref }) => ref.key === openKey);
-  const ofTheComputer = forTheComputer.find(({ key }) => key === openKey);
-  const givingBack = traits.filter((one) => one.points < 0).map(({ trait }) => trait.ref.name);
-  const price = (parts: { points: number }[]) => rangeOf(parts.map((part) => part.points));
+  const [question, only, show] = [params.get("q") ?? "", params.get("group"), params.get("show")];
+  const own = answer ? ownFactionOf(answer, params) : { traits: [] };
+  const cost = answer && costOf(answer, own);
+  const result = findParts(groups, question);
+  /** What is left with another choice of the group, or without one. */
+  const leftIn = (group: string | null) => {
+    const { parts: those = parts } = groups.find(({ id }) => id === group) ?? {};
+    return result.found.map(({ part }) => part).filter((part) => those.includes(part) && (!cost || isShown(show, part, own, cost)));
+  };
+  const found = leftIn(only);
+  const ofTheComputer = answer?.forTheComputer.find(({ key }) => key === gone);
+  const hasFilters = !!only || !!show;
   return (
     <>
-      <PageIsThere />
-      {opened && <TabTitle title={titleOfRow(opened, refs)} />}
-      <SearchNotes result={result} inside="" all="traits" onShowMore={onReset} />
-      {openKey && !opened && (
-        <ListNote>
-          <strong>
-            {ofTheComputer ? `${ofTheComputer.name} says how the computer plays a faction.` : "The trait of this address is not in the game any more."}
-          </strong>{" "}
-          {ofTheComputer ? "These are the traits for a player." : "These are all of today."}
-        </ListNote>
+      <Filtered
+        title={!answer ? views.custom.name : found.length < parts.length ? `${found.length} of ${parts.length} parts` : `${parts.length} parts for ${answer.points} points`}
+        tabs={tabs}
+        inLine={answer && <StartAs answer={answer} own={own} />}
+        search={
+          <SearchBox
+            label="Search parts and what they do"
+            example="Names and what they do: Dust"
+            value={question}
+            onChange={(q) => adjust({ q })}
+          />
+        }
+        filters={[
+          {
+            name: "group",
+            title: "What it is",
+            options: groups.map(({ id, title }) => ({ value: id, name: title })),
+            count: (group) => leftIn(group).length,
+          },
+        ]}
+        others={[
+          { name: "show", words: show ? shows[show] : undefined },
+          { name: "q", words: question && `“${question}”` },
+        ]}
+        onReset={() => adjust(noFilters)}
+        whole={<TakeAlong name="custom-faction" table={tableName} />}
+      >
+        {answer && <PageIsThere />}
+        {answer && <SearchNotes result={result} inside="here" all="parts" onShowMore={() => go(noFilters)} />}
+        <LinkToRow parts={parts}>
+          <PartTable
+            answer={answer}
+            groups={groups}
+            shown={found}
+            own={own}
+            onTake={(part) => adjust(takingOf(part, own))}
+            sorting={sortingFrom(params.get("sort"))}
+            onSort={(sort) => adjust({ sort })}
+            openKey={shown?.ref.key}
+            onOpen={opened.open}
+            opened={
+              <Opened kind="Part" opened={opened} inPlaces={2}>
+                {shown && <PartDetails key={shown.ref.key} part={shown} own={own} />}
+                {gone && (
+                  <p>
+                    {ofTheComputer
+                      ? `${ofTheComputer.name} says how the computer plays a faction. These are the parts for a player.`
+                      : "The part of this address is not in the game any more. These are all of today."}
+                  </p>
+                )}
+              </Opened>
+            }
+            empty={
+              answer ? (
+                <NothingFound one="part" question={question} onWithoutFilters={hasFilters ? () => adjust({ group: null, show: null }) : undefined} />
+              ) : (
+                <Waiting path={path} of="parts" />
+              )
+            }
+          />
+        </LinkToRow>
+        {answer && <HowItCounts answer={answer} />}
+      </Filtered>
+      {answer && (
+        <LinkToRow parts={parts}>
+          <YourFaction answer={answer} own={own} />
+        </LinkToRow>
       )}
-      <ListNote>
-        <strong>
-          Custom faction: {points} points. An affinity costs {price(affinities)}, Units {price(rosters)}, a Battle Affinity{" "}
-          {price(battleAffinities)}.
-        </strong>{" "}
-        If the game counts them all, {leftForTraits(answer)} points are left for traits. Not yet seen in the game. A drawback costs points too.
-        {givingBack.length > 0 && ` Only ${allOf(givingBack)} gives points back.`}
-      </ListNote>
-      <OtherChoices answer={answer} />
-      <LinkToRow openKey={openKey} traits={refs.map(({ ref }) => ref)}>
-        <YourFaction answer={answer} own={own} />
-        {own.affinity && <ChosenAffinity affinity={own.affinity} traits={own.traits} answer={answer} />}
-        {result.found.length === 0 ? (
-          <NothingSays question={question} onReset={onReset} />
-        ) : shown.length === 0 ? (
-          <ListNote>
-            {params.get("show") === "mine" ? "No trait of yours is here." : "Nothing here fits, by our count."}{" "}
-            <button onClick={() => thenToCount(onReset)}>Show all</button>
-          </ListNote>
-        ) : (
-          <TraitTable answer={answer} found={shown} own={own} openKey={openKey} />
-        )}
-      </LinkToRow>
-      <SumBar answer={answer} own={own} />
     </>
   );
 }

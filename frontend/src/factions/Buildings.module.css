@@ -1,8 +1,0 @@
-.building + :is(.building, p) {
-  margin-top: 5px;
-}
-
-.building small {
-  display: block;
-  font-size: var(--note-size);
-}

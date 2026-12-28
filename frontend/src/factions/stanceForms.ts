@@ -1,6 +1,6 @@
 import type { ClergyView, FactionAction, Stance } from "@/game/factionTypes";
 import type { EffectLine, Text } from "@/game/types";
-import { numberInWords, textInWords } from "@/game/words";
+import { allOf, numberInWords, textInWords } from "@/game/words";
 
 export type Form = Stance["forms"][number];
 
@@ -54,11 +54,10 @@ export function growsWith(actions: FactionAction[]): string | undefined {
 
 /** The price for so many of what it grows with, after what the stance does to it. */
 export function priceFor({ costs }: FactionAction, count: number, times = 1): string {
-  return costs
-    .map(({ amount, currency, rises }) => {
-      const full = rises && !rises.times ? rises.by.reduce((sum, part) => sum + part.amount * count, rises.base) : Number(amount);
-      const price = Number.isNaN(full) ? `${amount}${times === 1 ? "" : `, × ${times}`}` : numberInWords(full * times);
-      return `${price} ${currency.name}`;
-    })
-    .join(" · ");
+  const prices = costs.map(({ amount, currency, rises }) => {
+    const full = rises && !rises.times ? rises.by.reduce((sum, part) => sum + part.amount * count, rises.base) : Number(amount);
+    const price = Number.isNaN(full) ? `${amount}${times === 1 ? "" : `, × ${times}`}` : numberInWords(full * times);
+    return `${price} ${currency.name}`;
+  });
+  return allOf(prices);
 }

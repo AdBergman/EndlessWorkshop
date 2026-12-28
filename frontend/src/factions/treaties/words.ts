@@ -84,14 +84,8 @@ export const changeInWords = ({ text, factions }: TreatyPriceChange) => (faction
 /** Whether a condition is about who the two empires are. */
 const isAboutFactions = ({ factions, mustNot, thing }: TreatyCondition) => factions.length > 0 && (mustNot || !thing);
 
-export interface Who {
-  words: string;
-  /** It names those who cannot. */
-  shutsOut: boolean;
-}
-
 /** Who can have it, and with whom: "Not with the Owl Court", "Only for the Reed Folk". */
-export function whoInWords({ conditions, eitherWay }: Pick<Treaty, "conditions" | "eitherWay">): Who[] {
+export function whoInWords({ conditions, eitherWay }: Pick<Treaty, "conditions" | "eitherWay">): string[] {
   const about = conditions.filter(isAboutFactions);
   const [shutOut, asked] = [true, false].map((mustNot) => about.filter((condition) => condition.mustNot === mustNot));
   const names = (some: TreatyCondition[], side?: TreatyCondition["side"]) =>
@@ -105,14 +99,13 @@ export function whoInWords({ conditions, eitherWay }: Pick<Treaty, "conditions" 
     const isNot = shutOut.map(({ factions }) =>
       asked.some((one) => keys(one.factions) === keys(factions)) ? "is not" : `is not ${oneOfTheFactions(factions)}`,
     );
-    return [{ words: `One of you ${[...is, ...isNot].join(", the other ")}`, shutsOut: false }];
+    return [`One of you ${[...is, ...isNot].join(", the other ")}`];
   }
   const [iAm, theyAre] = [names(asked, "proposer"), names(asked, "other")];
   if (iAm.length > 0 && mine.length + theyAre.length === 0 && keys(iAm) === keys(theirs)) {
-    return [{ words: `You are ${oneOfTheFactions(iAm)}, the other is not`, shutsOut: false }];
+    return [`You are ${oneOfTheFactions(iAm)}, the other is not`];
   }
-  const line = (words: string, factions: typeof mine): Who[] =>
-    factions.length > 0 ? [{ words: `${words} ${oneOfTheFactions(factions)}`, shutsOut: words.startsWith("Not") }] : [];
+  const line = (words: string, factions: typeof mine) => (factions.length > 0 ? [`${words} ${oneOfTheFactions(factions)}`] : []);
   return [
     ...(isForBoth ? line("Not with", mine) : [...line("Not for", mine), ...line("Not with", theirs)]),
     ...line("Only for", iAm),
@@ -260,7 +253,7 @@ export interface PriceLine {
 }
 
 /** What it costs to propose and to revoke a treaty, without what is said for all of them. */
-export function pricesInWords(treaty: Treaty, answer: Pick<TreatiesAnswer, "lowestOpinion" | "highestOpinion">, sharedChanges: string[] = []) {
+export function pricesInWords(treaty: Treaty, answer = { lowestOpinion: 0, highestOpinion: 0 }, sharedChanges: string[] = []) {
   const line = (label: string, price: TreatyPrice): PriceLine => {
     const ends = endsOfPrice(price, lowestOpinionFor(treaty, answer), answer.highestOpinion);
     const own = price.changes.filter(({ text }) => !sharedChanges.includes(text));
@@ -288,7 +281,7 @@ export function linesOf(treaty: Treaty, answer: TreatiesAnswer): string[] {
     ...(text ? [textInWords(text)] : []),
     ...notCertain,
     ...ends.map((other) => textInWords(endsInWords(other))),
-    ...whoInWords(treaty).map(({ words }) => words),
+    ...whoInWords(treaty),
     ...conditionLines(treaty).map(textInWords),
     ...opinionsInWords(opinions),
     ...(tribute ? [tributeInWords(tribute)] : []),

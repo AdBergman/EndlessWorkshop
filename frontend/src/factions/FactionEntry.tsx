@@ -9,6 +9,7 @@ import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { useAnswer } from "@/game/load";
 import type { Ref, Text } from "@/game/types";
 import { textInWords } from "@/game/words";
+import { ForModders } from "@/parts/Opened";
 import { FactionNav, type FactionNavProps } from "./FactionNav";
 import { PartOfPage } from "./Part";
 import type { Part } from "./parts";
@@ -19,16 +20,17 @@ interface FactionEntryProps<Faction> {
   line: { ref: Ref; summary: Text };
   /** Where its own answer comes from. */
   path: string;
-  navigation: Pick<FactionNavProps, "ways" | "groups">;
-  /** Its name, and what stands around it. The faction is not there while it is on the way. */
-  head: (faction?: Faction) => ReactNode;
+  /** The factions of the same kind. */
+  groups: FactionNavProps["groups"];
+  /** Its name, and what stands around it. */
+  head: ReactNode;
   partsOf: (faction: Faction) => Part[];
   /** The links that stay on the page. */
   linksOf?: (faction: Faction) => LinkTo;
 }
 
 /** Everything about one faction, on one page. What the list says about it stays there when the rest cannot be loaded. */
-export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
+export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryProps<Faction>) {
   const { path } = props;
   const { ref, summary } = props.line;
   return (
@@ -45,7 +47,7 @@ export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
         of={ref.name}
         failed={(tryAgain) => (
           <Entry {...props}>
-            <p role="alert">
+            <p role="alert" className={styles.failed}>
               Everything else about the {ref.name} could not be loaded. <button onClick={tryAgain}>Try again</button>
             </p>
           </Entry>
@@ -59,7 +61,7 @@ export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
   );
 }
 
-function LoadedEntry<Faction>(props: FactionEntryProps<Faction>) {
+function LoadedEntry<Faction extends { ref: Ref }>(props: FactionEntryProps<Faction>) {
   const faction = useAnswer<Faction>(props.path);
   usePlaceOfAddress(!!faction);
   return (
@@ -78,16 +80,22 @@ interface EntryProps<Faction> extends FactionEntryProps<Faction> {
   children: ReactNode;
 }
 
-function Entry<Faction>({ line, navigation, head, partsOf, linksOf, faction, children }: EntryProps<Faction>) {
+function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, linksOf, faction, children }: EntryProps<Faction>) {
   const parts = faction ? partsOf(faction) : [];
   const content = parts.map((part) => <PartOfPage key={part.id} part={part} />);
   return (
     <>
-      <FactionNav {...navigation} faction={line.ref} parts={parts.filter((part) => !part.isEmpty)} />
+      <FactionNav groups={groups} faction={line.ref} parts={parts} />
       <article>
-        {head(faction)}
+        {head}
         {faction && linksOf ? <LinkOnThisPage value={linksOf(faction)}>{content}</LinkOnThisPage> : content}
-        {!faction && children}
+        {faction ? (
+          <div className={styles.key}>
+            <ForModders thing={faction} />
+          </div>
+        ) : (
+          children
+        )}
       </article>
     </>
   );

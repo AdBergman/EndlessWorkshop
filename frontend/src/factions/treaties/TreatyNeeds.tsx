@@ -2,7 +2,6 @@ import type { Treaty, TreatyCondition } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { textInWords } from "@/game/words";
 import { conditionLines, neverInWords, whoInWords } from "./words";
-import styles from "./TreatyNeeds.module.css";
 
 interface TreatyNeedsProps {
   treaty: Treaty;
@@ -19,25 +18,23 @@ export function TreatyNeeds({ treaty, closed, isForOthers }: TreatyNeedsProps) {
     closed.includes(condition) || closed.some(({ factions }) => factions.length > 0 && keys(factions) === keys(condition.factions));
   const left = conditions.filter((condition) => !isSaid(condition));
   return (
-    <div className={styles.needs}>
+    <>
       {closed.length > 0 && (
-        <p className={styles.never}>
+        <p>
           <GameText text={neverInWords(treaty, closed[0])} />
         </p>
       )}
       {isForOthers && <p>Others can declare it to you</p>}
-      {whoInWords({ eitherWay, conditions: left }).map(({ words, shutsOut }) => (
-        <p key={words} className={shutsOut ? styles.shutsOut : undefined}>
-          {words}
-        </p>
+      {whoInWords({ eitherWay, conditions: left }).map((words) => (
+        <p key={words}>{words}</p>
       ))}
       {conditionLines(treaty, left).map((text) => (
         <p key={textInWords(text)}>
           <GameText text={text} />
         </p>
       ))}
-      {conditions.length === 0 && <p className="muted">Nothing</p>}
-    </div>
+      {conditions.length === 0 && <p className="muted">Needs nothing</p>}
+    </>
   );
 }
 

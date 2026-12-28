@@ -1,99 +1,125 @@
-import { Link } from "react-router-dom";
-import { addressOf } from "@/app/addresses";
+import type { ReactNode } from "react";
+import { emblemOf } from "@/game/emblems";
 import type { FactionsAnswer, MinorFactionLine } from "@/game/factionTypes";
-import { EffectLines, GameText } from "@/game/GameText";
+import { GameText } from "@/game/GameText";
+import { LinesInRow } from "@/game/LinesInRow";
+import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
+import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { Opened } from "../Buildings";
-import tables from "../table.module.css";
-import { AllEffects } from "../Traits";
+import { RowName } from "@/parts/RowName";
 import { isAmong, usualOf } from "../words";
 import { Needs } from "./Needs";
 import { neededFor, needsInWords } from "./words";
-import styles from "./MinorTable.module.css";
 
 interface MinorTableProps {
-  answer: FactionsAnswer;
+  /** Undefined while it is on the way. */
+  answer?: FactionsAnswer;
   found: MinorFactionLine[];
-  /** The one of the reader. */
-  faction?: { key: string };
+  openKey?: string;
+  onOpen: (key: string) => void;
+  /** The details of the open row. */
+  opened: ReactNode;
+  empty: ReactNode;
 }
 
 /** What each minor faction gives, those that attack nobody first. */
-export function MinorTable({ answer: { minor, tempers, major, winningOver, sameForAll }, found, faction }: MinorTableProps) {
+export function MinorTable({ answer, found, openKey, onOpen, opened, empty }: MinorTableProps) {
+  const [{ faction }] = useMyGame();
+  const groups = (answer?.tempers ?? []).map(({ ref: { key, name }, says }) => {
+    const rows = found.filter(({ temper }) => temper.key === key);
+    return { id: key, rows, heading: <GroupHeading title={name} amount={rows.length} note={<GameText text={says[0]} />} /> };
+  });
+  return (
+    <DataTable
+      label="Minor factions"
+      columns={columnsFor(onOpen, answer, faction)}
+      rows={found}
+      groups={groups.filter(({ rows }) => rows.length > 0)}
+      rowKey={({ ref }) => ref.key}
+      hasKeys
+      openKey={openKey}
+      opened={opened}
+      empty={empty}
+    />
+  );
+}
+
+/** @param faction the one of the reader, for whom some things are different */
+function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, faction?: { key: string }): Column<MinorFactionLine>[] {
+  const { minor = [], major = [], winningOver, sameForAll } = answer ?? {};
   const peoples = minor.flatMap(({ populations }) => populations);
-  const myMeal = winningOver.otherMeals.find((meal) => meal.faction.key === faction?.key);
+  const myMeal = winningOver?.otherMeals.find((meal) => meal.faction.key === faction?.key);
   const need = usualOf(peoples.flatMap((people) => needsInWords(people, myMeal) ?? []));
   const first = usualOf(peoples.flatMap(({ collection }) => collection.slice(0, 1)).map((step) => neededFor(step, faction)));
   const me = major.find(({ ref }) => ref.key === faction?.key)?.ref;
-  const isClosed = me && sameForAll.joining && !isAmong(sameForAll.joining.populationFor, me);
-  const ofPeople = isClosed ? styles.closed : undefined;
-  return (
-    <table className={`${tables.table} ${styles.table}`} aria-label="Minor factions">
-      <thead>
-        <tr>
-          <th scope="col">Minor faction</th>
-          <th scope="col">As your Protectorate</th>
-          <th scope="col">Each of its people</th>
-          <th scope="col">With {first} in your empire</th>
-          <th scope="col">Its units</th>
-        </tr>
-      </thead>
-      {tempers.map(({ ref: { key, name }, says, attacksFirst }) => {
-        const rows = found.filter(({ temper }) => temper.key === key);
-        if (rows.length === 0) return null;
-        return (
-          <tbody key={key}>
-            <tr className={tables.group}>
-              <th scope="rowgroup" colSpan={5}>
-                <GroupHeading
-                  title={<span className={attacksFirst ? styles.hostile : undefined}>{name}</span>}
-                  amount={rows.length}
-                  note={<GameText text={says[0]} />}
-                />
-              </th>
-            </tr>
-            {rows.map(({ ref, alliance, populations, buildings, units, unitClasses }) => (
-              <tr key={ref.key}>
-                <th scope="row">
-                  <strong>
-                    <Link to={addressOf(ref)}>{ref.name}</Link>
-                  </strong>
-                </th>
-                <td data-label="Protectorate">
-                  {alliance.map(({ effects }, index) => (
-                    <EffectLines key={index} effects={effects} />
-                  ))}
-                </td>
-                <td data-label="Each one" className={ofPeople}>
-                  {populations.map((people) => (
-                    <div key={people.ref.key}>
-                      {people.effects.length > 0 ? <AllEffects effects={people.effects} /> : <NotKnown />}
-                      {needsInWords(people, myMeal) !== need && <Needs people={people} other={myMeal} />}
-                    </div>
-                  ))}
-                </td>
-                <td data-label={`With ${first}`} className={ofPeople}>
-                  {populations.map(({ ref, collection: [step] }) =>
-                    step ? (
-                      <div key={ref.key} className={styles.building}>
-                        {neededFor(step, faction) !== first && `With ${neededFor(step, faction)}: `}
-                        {step.opens.length > 0 && <Opened things={step.opens} buildings={buildings} others={major.length} />}
-                        <AllEffects effects={step.effects} />
-                      </div>
-                    ) : null,
-                  )}
-                </td>
-                <td data-label="Units">
-                  {units.length > 0 && <ThingLink thing={units[0]} />}
-                  <small>{unitClasses.map(({ name }) => name).join(", ")}</small>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        );
-      })}
-    </table>
-  );
+  const isClosed = me && sameForAll?.joining && !isAmong(sameForAll.joining.populationFor, me);
+  // What the reader's faction cannot have stands back.
+  const ofPeople = isClosed ? "muted" : undefined;
+  return [
+    {
+      id: "name",
+      title: "Minor faction",
+      wraps: 200,
+      cell: ({ ref }) => <RowName name={ref.name} icon={emblemOf(ref)} onOpen={() => onOpen(ref.key)} />,
+    },
+    {
+      id: "protectorate",
+      title: "As your Protectorate",
+      wraps: 240,
+      place: "text",
+      cell: ({ alliance }) => alliance.map(({ effects }, index) => <LinesInRow key={index} effects={effects} />),
+    },
+    {
+      id: "people",
+      title: "Each of its people",
+      wraps: 200,
+      place: "text",
+      className: ofPeople,
+      cell: ({ populations }) =>
+        populations.map((people) => (
+          <div key={people.ref.key}>
+            {people.effects.length > 0 ? <LinesInRow effects={people.effects} /> : <NotKnown />}
+            {needsInWords(people, myMeal) !== need && <Needs people={people} other={myMeal} />}
+          </div>
+        )),
+    },
+    {
+      id: "step",
+      title: first === undefined ? "With enough of them" : `With ${first} in your empire`,
+      wraps: 240,
+      place: "text",
+      className: ofPeople,
+      cell: ({ populations, buildings }) =>
+        populations.map(({ ref, collection: [step] }) => {
+          if (!step) return null;
+          const needed = neededFor(step, faction);
+          return (
+            <div key={ref.key}>
+              {needed !== first && <div className="muted">With {needed}</div>}
+              {step.opens.map((thing) => (
+                <div key={thing.key}>
+                  Opens <ThingLink thing={thing} />
+                  <LinesInRow effects={buildings.find((building) => building.ref.key === thing.key)?.effects ?? []} />
+                </div>
+              ))}
+              <LinesInRow effects={step.effects} />
+            </div>
+          );
+        }),
+    },
+    {
+      id: "units",
+      title: "Its units",
+      wraps: 120,
+      place: "top",
+      cell: ({ units, unitClasses }) => (
+        <>
+          {units.length > 0 && <ThingLink thing={units[0]} />}
+          <div className="muted">{unitClasses.map(({ name }) => name).join(", ")}</div>
+        </>
+      ),
+    },
+  ];
 }

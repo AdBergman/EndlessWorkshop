@@ -68,11 +68,12 @@ describe("a list that was scrolled", () => {
     expect(moves).toHaveLength(1);
   });
 
-  it("stays where it is after Back to other filters, and when only something opens", async () => {
+  it("stays where it is after Back to other filters, and when only something opens or is taken", async () => {
     const { go } = await openAt("/list?q=a");
     await go("/list?q=b");
     scrollPast(300);
     await go("/list?q=b&open=Moss");
+    await go("/list?q=b&open=Moss&take=Moss", { replace: true });
     await go(-2);
     expect(moves).toEqual([]);
   });

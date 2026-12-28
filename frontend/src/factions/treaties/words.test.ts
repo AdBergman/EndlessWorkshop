@@ -89,7 +89,7 @@ describe("the price of a treaty", () => {
 });
 
 describe("who can have a treaty", () => {
-  const words = (eitherWay: boolean, ...conditions: TreatyCondition[]) => whoInWords({ conditions, eitherWay }).map((one) => one.words);
+  const words = (eitherWay: boolean, ...conditions: TreatyCondition[]) => whoInWords({ conditions, eitherWay });
 
   it("says it in one line, whichever way the file asks it", () => {
     expect(words(false, asks("proposer", true, owl), asks("other", true, owl))).toEqual(["Not with the Owl Court"]);
@@ -100,11 +100,6 @@ describe("who can have a treaty", () => {
     expect(words(true, asks("proposer", false, owl), asks("other", true, owl))).toEqual(["One of you is the Owl Court, the other is not"]);
     expect(words(true, asks("other", true, owl))).toEqual(["One of you is not the Owl Court"]);
     expect(words(false, asks("proposer", false))).toEqual([]);
-  });
-
-  it("marks those lines that shut somebody out", () => {
-    const conditions = [asks("proposer", true, owl), asks("other", false, reed)];
-    expect(whoInWords({ conditions, eitherWay: false }).map(({ shutsOut }) => shutsOut)).toEqual([true, false]);
   });
 });
 

@@ -3,10 +3,24 @@ import { search } from "@/game/sentences";
 import { isAmong } from "../words";
 import { linesOf } from "./words";
 
-/** Looks into all that the table says. */
-export function findTreaties(answer: TreatiesAnswer, question: string) {
+const needsWar = ({ notIn }: Treaty) => notIn.includes("Peace");
+
+/** By when one can use them and who decides. */
+export const whens = [
+  { value: "signed", title: "In peace, both sides sign", holds: (treaty: Treaty) => !needsWar(treaty) && treaty.signedByBoth },
+  { value: "declared", title: "In peace, you decide alone", holds: (treaty: Treaty) => !needsWar(treaty) && !treaty.signedByBoth },
+  { value: "war", title: "During a war", holds: needsWar },
+];
+
+/**
+ * Looks into all that the table and the opened rows say.
+ *
+ * @param when one of `whens`, where only those are wanted
+ */
+export function findTreaties(answer: TreatiesAnswer, question: string, when?: string | null) {
   const groups = groupsOf(answer.treaties);
-  return search(question, answer.treaties, () => true, (treaty) => {
+  const { holds = () => true } = whens.find(({ value }) => value === when) ?? {};
+  return search(question, answer.treaties, holds, (treaty) => {
     const { ref, conditions, instead, effects } = treaty;
     const asked = [...conditions, ...instead].flatMap(({ thing, factions, givenBy }) => [
       ...(thing ? [thing] : []),
@@ -34,16 +48,10 @@ export interface TreatyGroup {
   shared: string[];
 }
 
-const needsWar = ({ notIn }: Treaty) => notIn.includes("Peace");
-
 /** The treaties by when one can use them and who decides. */
 export function groupsOf(treaties: Treaty[]): TreatyGroup[] {
-  const isAlone = (treaty: Treaty) => !needsWar(treaty) && !treaty.signedByBoth;
-  return [
-    { title: "In peace, both sides sign", treaties: treaties.filter((treaty) => !needsWar(treaty) && treaty.signedByBoth) },
-    { title: "In peace, you decide alone", treaties: treaties.filter(isAlone) },
-    { title: "During a war", treaties: treaties.filter(needsWar) },
-  ]
+  return whens
+    .map(({ title, holds }) => ({ title, treaties: treaties.filter(holds) }))
     .filter((group) => group.treaties.length > 0)
     .map(({ title, treaties }) => {
       const isFreeToPropose = treaties.every(({ toPropose }) => toPropose.highest === 0);

@@ -1,55 +1,50 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { phone, useMedia } from "@/parts/useMedia";
 import type { Part } from "./parts";
 import styles from "./Part.module.css";
 
-export function PartOfPage({ part }: { part: Part }) {
-  const isPhone = useMedia(phone);
-  const more = part.more && <Link to={part.more.to}>{part.more.words} ›</Link>;
-  if (part.isFoldedOnPhone && isPhone) {
-    return (
-      <details className={styles.part}>
-        <summary>
-          <Heading part={part} />
-        </summary>
-        <p className={styles.more}>{more}</p>
-        {part.content}
-      </details>
-    );
-  }
-  return (
-    <section className={styles.part}>
-      {!part.hasOwnHeading && (
-        <header className={styles.head}>
-          <Heading part={part} />
-          {more}
-        </header>
-      )}
-      {part.content}
-      {part.own?.map((own) =>
-        own.isFolded ? (
-          <details key={own.id} className={styles.own}>
-            <summary>
-              <Heading part={own} isOwn />
-            </summary>
-            {own.content}
-          </details>
-        ) : (
-          <section key={own.id} className={styles.own}>
-            <Heading part={own} isOwn />
-            {own.content}
-          </section>
-        ),
-      )}
-    </section>
-  );
+export const PartOfPage = ({ part }: { part: Part }) => (
+  <Foldable part={part} className={styles.part}>
+    {part.content}
+    {part.own?.map((own) => (
+      <Foldable key={own.id} part={own} isOwn className={styles.own}>
+        {own.content}
+      </Foldable>
+    ))}
+  </Foldable>
+);
+
+interface FoldableProps {
+  part: Part;
+  /** It is a part of another. */
+  isOwn?: true;
+  className: string;
+  children: ReactNode;
 }
 
-export function Heading({ part: { id, title, count }, isOwn }: { part: Omit<Part, "content">; isOwn?: true }) {
+function Foldable({ part: { id, title, count, more, isFolded }, isOwn, className, children }: FoldableProps) {
+  const isPhone = useMedia(phone);
   const Level = isOwn ? "h3" : "h2";
-  return (
-    <Level id={id} tabIndex={-1} className={isOwn ? styles.ownHeading : styles.heading}>
-      {title} {count !== undefined && <span className="muted">{count}</span>}
+  const heading = (
+    <Level id={id} tabIndex={-1} className={styles.heading}>
+      {title} {count !== undefined && <span>{count}</span>}
     </Level>
+  );
+  const link = more && <Link to={more.to}>{more.words}</Link>;
+  return isFolded === true || (isFolded && isPhone) ? (
+    <details className={className}>
+      <summary>{heading}</summary>
+      {link}
+      {children}
+    </details>
+  ) : (
+    <section className={className}>
+      <header className={styles.head}>
+        {heading}
+        {link}
+      </header>
+      {children}
+    </section>
   );
 }

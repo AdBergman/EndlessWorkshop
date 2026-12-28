@@ -6,8 +6,8 @@ import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine } from "@/game/types";
 import { InStance, WhatFollows, Where } from "./StanceActions";
 import { changedActions, compared, isTheSame, type Difference, type Form } from "./stanceForms";
+import { Rows } from "./Rows";
 import { readCount } from "./words";
-import rows from "./rows.module.css";
 import styles from "./Stances.module.css";
 
 interface StancesProps {
@@ -26,30 +26,26 @@ export function Stances({ stances, actions, highestLevel }: StancesProps) {
   const later = stances.flatMap(({ name, forms: [first, ...others] }) => others.map((form) => ({ name, first, form })));
   return (
     <>
-      <dl className={rows.rows}>
-        {stances.map(({ name, forms: [first] }, index) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>
-              <HowItComes openedBy={first.openedBy} stance={name} />
-              {others.some(({ amounts }) => !!amounts[index]) && (
+      <Rows
+        rows={[
+          ...stances.map(({ name, forms: [first] }, index) => ({
+            title: name,
+            content: (
+              <>
                 <p>
-                  <Lines lines={others} of={index} />
+                  <HowItComes openedBy={first.openedBy} stance={name} />
                 </p>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {same.length > 0 && (
-        <p className={styles.same}>
-          The same in all of them: <Lines lines={same} of={0} />
-        </p>
-      )}
+                <Lines lines={others} of={index} />
+              </>
+            ),
+          })),
+          ...(same.length > 0 ? [{ title: "In all of them", content: <Lines lines={same} of={0} /> }] : []),
+        ]}
+      />
       {later.length > 0 && (
         <details className={styles.later}>
           <summary>
-            What a stance can become later in the story <span className="muted">{later.length}, only what changes</span>
+            What a stance can become later in the story <small>{later.length}, only what changes</small>
           </summary>
           <div className={styles.forms}>
             {later.map(({ name, first, form }, index) => (
@@ -63,16 +59,14 @@ export function Stances({ stances, actions, highestLevel }: StancesProps) {
 }
 
 /** The lines that one of the stances has. */
-function Lines({ lines, of: stance }: { lines: Difference[]; of: number }) {
-  return lines
+const Lines = ({ lines, of: stance }: { lines: Difference[]; of: number }) =>
+  lines
     .filter(({ amounts }) => !!amounts[stance])
-    .map(({ of, words, amounts }, index) => (
-      <Fragment key={words}>
-        {index > 0 && " · "}
+    .map(({ of, words, amounts }) => (
+      <p key={words}>
         {amounts[stance] !== "Yes" && amounts[stance]} <GameText text={of} />
-      </Fragment>
+      </p>
     ));
-}
 
 /** "comes by itself with New Dawn, or chosen in Forgotten Power, A Gamble": most answers have the name of the stance. */
 function HowItComes({ openedBy, stance }: { openedBy: Form["openedBy"]; stance: string }) {

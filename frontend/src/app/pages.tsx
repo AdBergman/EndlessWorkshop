@@ -9,6 +9,7 @@ type Page = { default: ComponentType };
  */
 export const pages = {
   factions: page(() => import("@/factions/FactionsPage"), "/factions"),
+  faction: page(() => import("@/factions/FactionPage"), "/factions"),
   units: page(() => import("@/units/UnitsPage"), "/units"),
   tech: page(() => import("@/technologies/TechnologiesPage"), "/technologies"),
   cities: page(() => import("@/cities/CitiesPage"), "/cities", "/info"),
