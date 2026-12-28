@@ -13,9 +13,11 @@ class FormulasTest {
     void whatHasTheSameFormulaStandsInOneSentence() {
         List<EffectLine> lines = List.of(share("Soup", "-"), share("Copper", "-"), line("+1 Song"), share("Oil", "+"));
 
-        assertThat(Formulas.asSentences(lines)).extracting(EffectLine::words).containsExactly(
+        assertThat(Formulas.asSentences(lines)).extracting(Formulas::words).containsExactly(
                 "Less Soup and Copper, the more of the Fields are muddy: with half of them muddy, 25% less", "+1 Song",
                 "More Oil, the more of the Fields are muddy: with half of them muddy, 25% more");
+        assertThat(Formulas.asSentences(lines).getFirst().text()).extracting(piece -> piece.text().orElse(""))
+                .startsWith("Less ", "\u00a0", "Soup", " and ", "\u00a0");
         assertThat(formulasIn(lines)).containsExactly("×(1 − muddy Field ÷ (the larger of 1 and 2 × Field))",
                 "×(1 + muddy Field ÷ (the larger of 1 and 2 × Field))");
     }
@@ -24,7 +26,7 @@ class FormulasTest {
     void aLossThatSomethingCanLessenSaysHowMuchItIsAtMost() {
         List<EffectLine> lines = List.of(line("-(5 - what lessens this loss) ", "Songs", " per Owl"));
 
-        assertThat(Formulas.asSentences(lines)).extracting(EffectLine::words)
+        assertThat(Formulas.asSentences(lines)).extracting(Formulas::words)
                 .containsExactly("Takes up to 5 Songs per Owl, and less where something lessens this loss");
         assertThat(formulasIn(lines)).containsExactly("−(5 − what lessens this loss) Songs per Owl");
     }

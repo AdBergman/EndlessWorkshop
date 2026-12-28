@@ -78,7 +78,10 @@ final class Formulas {
             String words = piece.text().orElse("");
             int end = words.indexOf(START);
             String before = SPACES.matcher(end < 0 ? words : words.substring(0, end)).replaceAll(" ").strip();
-            if (!before.isEmpty()) {
+            if (piece.icon().isPresent()) {
+                // As the game writes it, so that the icon does not stick to the word.
+                name.add(withText(piece, "\u00a0" + before));
+            } else if (!before.isEmpty()) {
                 name.add(withText(piece, before));
             }
             if (end >= 0) {
