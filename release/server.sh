@@ -18,6 +18,8 @@
 #   DATA=<the folder with game/ and site/>
 #   PORT=<where the proxy expects the site>
 #   OPTIONS=(<more options for the container, if it needs any>)
+
+# shellcheck disable=SC2329 # commands and ways back are functions that are started by their name
 set -euo pipefail
 
 site=ewshop-app
