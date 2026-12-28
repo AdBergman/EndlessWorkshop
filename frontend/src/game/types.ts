@@ -189,6 +189,8 @@ export interface Hit {
   ref: Ref;
   /** As in a Preview. */
   faction?: Ref;
+  /** Of a technology, an improvement or a District: the factions that can have it. Absent: all of them, or it is something else. */
+  onlyFor?: Ref[];
   /** What a trait costs in a faction of your own. A faction can have another trait with the same name, and that one has none. */
   points?: number;
   /** Of a quest that belongs to a story. The steps of a chapter have the same name, and only this tells them apart. */

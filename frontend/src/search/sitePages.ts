@@ -1,10 +1,12 @@
 /** A page of the site, or a part of one, that is no thing of the game. The server does not know it, so it is found here. */
 export interface SitePage {
   name: string;
-  /** The section of the site in which it is. */
-  section: "Cities" | "Codex" | "Factions" | "Units";
+  /** The section of the site in which it is. Absent: it stands beside them. */
+  section?: "Cities" | "Codex" | "Factions" | "Units";
   address: string;
   line: string;
+  /** What it shows can be had by one faction and not by another, and it can be asked for one. */
+  isForAFaction?: true;
 }
 
 /** Who asks for it types one of the `words`, and maybe some that stand beside them. */
@@ -66,6 +68,7 @@ const sitePages: (SitePage & Words)[] = [
     name: "How Approval works",
     section: "Cities",
     address: "/cities?helps=approval",
+    isForAFaction: true,
     line: "What raises and lowers it, what each level gives, and everything that helps with it",
     words: ["approval", "unhappy", "unhappiness", "happiness"],
     beside: ["work", "works", "level", "levels", "raise", "raises", "lower", "lowers", "more", "low", "high", "city", "cities"],
@@ -78,6 +81,30 @@ const sitePages: (SitePage & Words)[] = [
     line: "How damage, Defense and Retaliation are worked out",
     words: ["fight", "fights", "damage", "defense", "retaliate", "retaliation"],
     beside: ["work", "works", "unit", "units", "battle", "combat"],
+  },
+  {
+    name: "All icons",
+    section: "Codex",
+    address: "/codex?view=effects&show=icons",
+    line: "The abilities and statuses by their icons: what the one on your Unit means",
+    words: ["icon", "icons"],
+    beside: ["all", "list", "mean", "means", "unit", "units", "status", "statuses", "ability", "abilities"],
+  },
+  {
+    name: "Mods",
+    address: "/mods",
+    line: "Mods for the game to download, and how to install them",
+    words: ["mod", "mods", "modding"],
+    beside: ["install", "download", "pack", "essentials"],
+    questions: ["essentials pack"],
+  },
+  {
+    name: "Info",
+    address: "/info",
+    line: "About Endless Workshop, and where to reach its maker",
+    words: ["info", "information"],
+    beside: ["about", "site", "this", "endless", "workshop"],
+    questions: ["about this site", "about endless workshop", "endless workshop"],
   },
 ];
 

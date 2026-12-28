@@ -4,6 +4,7 @@ import { contentsAddress } from "@/app/addresses";
 import type { StepToThing } from "@/app/whereFrom";
 import { FactionDot } from "@/game/FactionDot";
 import { SiteUpdated } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
 import { useMarks } from "@/parts/useMarks";
 import { allFound, nameOfPlace, type Found } from "./found";
 import { ask, fewestLetters, useSearch } from "./useSearch";
@@ -12,6 +13,7 @@ import styles from "./SearchDialog.module.css";
 /** The search over all sections. The keyboard stays in the box; the arrows choose a row of the list under it. */
 export function SearchDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
+  const [{ faction: mine }] = useMyGame();
   const dialog = useRef<HTMLDialogElement>(null);
   const box = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -23,7 +25,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const question = typed.trim();
   const { answer, error, tryAgain } = useSearch(question);
   const isFirstOnItsWay = question.length >= fewestLetters && !answer;
-  const { rows, all } = answer ? allFound(answer) : { rows: [], all: 0 };
+  const { rows, all } = answer ? allFound(answer, mine) : { rows: [], all: 0 };
   const chosen = rows.findIndex(({ key }) => key === chosenKey);
   useMarks(list, answer?.q ?? "");
   const rowId = (row: number) => `${listId}-${row}`;
@@ -45,7 +47,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     ask(question).then(
       (best) => {
         const isStillTyped = dialog.current?.open && box.current?.value.trim() === question;
-        if (isStillTyped) open(allFound(best).rows[0], best.q);
+        if (isStillTyped) open(allFound(best, mine).rows[0], best.q);
       },
       () => undefined, // useSearch asked the same and shows it.
     );

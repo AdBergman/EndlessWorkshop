@@ -19,12 +19,20 @@ describe("the pages of the site that a search finds", () => {
     ["how do I make my own faction", ["Custom faction"]],
     ["retaliate", ["How a fight works"]],
     ["how does damage work", ["How a fight works"]],
+    ["mods", ["Mods"]],
+    ["install mods", ["Mods"]],
+    ["essentials pack", ["Mods"]],
+    ["info", ["Info"]],
+    ["about this site", ["Info"]],
+    ["icons", ["All icons"]],
+    ["what does the icon mean", ["All icons"]],
+    ["status icons", ["All icons"]],
   ])("%s", (question, names) => {
     expect(sitePagesFor(question).map(({ name }) => name)).toEqual(names);
   });
 
   // The last one is a page too, but the server knows it as a word of the game.
-  it.each(["wind", "sp", "movement speed", "how to", "game", "endless", "won't rest", "approval failure", "cities", "many", "faction", "my"])("not %s", (question) => {
+  it.each(["wind", "sp", "movement speed", "how to", "game", "endless", "won't rest", "approval failure", "cities", "many", "faction", "my", "pack", "status"])("not %s", (question) => {
     expect(sitePagesFor(question)).toEqual([]);
   });
 
