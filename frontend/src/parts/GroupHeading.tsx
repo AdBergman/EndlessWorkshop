@@ -14,7 +14,7 @@ interface GroupHeadingProps {
 export function GroupHeading({ title, amount, note, children }: GroupHeadingProps) {
   return (
     <div className={styles.heading}>
-      <strong>{title}</strong>
+      <strong className={styles.title}>{title}</strong>
       {amount !== undefined && <span> {amount}</span>}
       {note && <span className={styles.note}> {note}</span>}
       {children}

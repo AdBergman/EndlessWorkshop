@@ -1,32 +1,26 @@
-import { limitInWords, oneOf } from "@/game/buildings/words";
+import { oneOf } from "@/game/buildings/words";
 import type { Building, CitiesAnswer } from "@/game/cityTypes";
 import { nameOfYield } from "@/game/helpsWith";
 import { forWhom, theFactions } from "@/game/forWhom";
 import { isFor } from "@/game/isFor";
 import type { MajorFaction, Ref } from "@/game/types";
 import { capitalized } from "@/parts/capitalized";
-import { eraOf, erasOf, type Dated } from "./cityList";
+import { erasOf } from "./cityList";
 
 type Limit = NonNullable<Building["limit"]>;
 
-/** Under a name in the table. One in each City is what a reader expects of an improvement. */
-const shortLimits: Record<Limit, string | undefined> = {
-  onePerCity: undefined,
-  onePerEmpire: "One per Empire",
-  onePerSettlement: "One per City or camp",
-  onePerTerritory: "One per Territory",
-  onePerWorld: "One in the world",
+const placesOf: Record<Limit, string> = {
+  onePerCity: "City",
+  onePerEmpire: "Empire",
+  onePerSettlement: "City or camp",
+  onePerTerritory: "Territory",
+  onePerWorld: "World",
 };
 
-export const shortLimitOf = ({ limit }: Building) => limit && shortLimits[limit];
+/** "City", for "Once per City". Undefined: as many as the player likes. */
+export const oncePer = ({ limit }: Building) => limit && placesOf[limit];
 
 export const eraInWords = (era?: number) => (era ? `Era ${era}` : "No fixed Era");
-
-/** "Era 2 · Era 1 for the Kin of Sheredyn · one in each City". */
-export function whenAndHowMany(dated: Dated, faction?: MajorFaction): string {
-  const { building } = dated;
-  return [eraInWords(eraOf(dated, faction)), ...otherErasInWords(building, faction), limitInWords(building)].join(" · ");
-}
 
 const and = new Intl.ListFormat("en-GB");
 

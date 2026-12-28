@@ -9,7 +9,7 @@ interface InPlanProps {
 
 /** Where the technology that unlocks a building stands in the plan, or the button that adds it. */
 export function InPlan({ technology, plan }: InPlanProps) {
-  if (plan.isStarting(technology)) return <span className="muted"> · you start with it</span>;
+  if (plan.isStarting(technology)) return <div className="muted">You start with it</div>;
   const step = plan.stepOf(technology);
   return (
     <div className={styles.inPlan}>

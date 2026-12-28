@@ -74,6 +74,7 @@
 
 .match {
   color: var(--muted);
+  font-size: var(--note-size);
 }
 
 .notice,
@@ -99,11 +100,17 @@
 
 /* An emblem, and the name with what there is to say about it. */
 .empireRow {
-  display: inline-grid;
-  grid-template-columns: 22px auto;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: 18px auto;
+  gap: 9px;
+  align-items: start;
 }
 
+.empireRow > i {
+  margin: 3px 0 0;
+}
+
+/* One without an emblem stands under the names, too. */
 .empireRow > :last-child {
   grid-column: 2;
 }
@@ -134,6 +141,17 @@
   padding: 0 10px 8px;
 }
 
+/* The number that the lines are about can be another one. */
+.heading select {
+  min-height: 36px;
+  color: inherit;
+  font: inherit;
+}
+
+.turns > div:last-child {
+  padding-bottom: 0;
+}
+
 .byTurn {
   grid-column: 1 / -1;
 }
@@ -158,6 +176,10 @@
 
 .blocks dl {
   padding-left: 10px;
+}
+
+.blocks dd > small {
+  display: block;
 }
 
 /* ---- technologies ---- */

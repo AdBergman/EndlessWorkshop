@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { apart, roundBetween, valuesAtTheSide } from "./chartScale";
+import { keepsFocus } from "./keepsFocus";
 import styles from "./LineChart.module.css";
 
 export interface ChartLine {
@@ -77,14 +78,7 @@ export function LineChart(props: LineChartProps) {
   const inOrder = isNarrow ? byValue : named.toSorted((one, other) => one.place - other.place);
   const fade = (id: string, to: number) => (strong && strong !== id && shown.some((line) => line.id === strong) ? to : 1);
 
-  // A name that is pressed goes to another place, and the keyboard with it.
-  const pressed = useRef<string>(undefined);
-  useLayoutEffect(() => {
-    if (pressed.current && document.activeElement === document.body) whole.current?.querySelector<HTMLElement>(`[data-line="${pressed.current}"]`)?.focus();
-    pressed.current = undefined;
-  });
   const toggle = (id: string) => {
-    pressed.current = id;
     onStrong(undefined);
     onHide(hidden.includes(id) ? hidden.filter((one) => one !== id) : [...hidden, id]);
   };
@@ -159,7 +153,8 @@ export function LineChart(props: LineChartProps) {
             <button
               role="checkbox"
               aria-checked={true}
-              data-line={line.id}
+              // Pressed it goes to another place, and the keyboard with it.
+              ref={keepsFocus(`line ${line.id}`)}
               className={`${line.isThick ? styles.thick : ""} ${fade(line.id, 0) === 1 ? "" : styles.back}`}
               onClick={() => toggle(line.id)}
               onPointerEnter={() => onStrong(line.id)}
@@ -182,7 +177,7 @@ export function LineChart(props: LineChartProps) {
           <>
             <span>Taken away:</span>
             {taken.map((line) => (
-              <button key={line.id} role="checkbox" aria-checked={false} aria-label={`${line.name} ${words(line, at)}`} data-line={line.id} className="link" onClick={() => toggle(line.id)}>
+              <button key={line.id} role="checkbox" aria-checked={false} aria-label={`${line.name} ${words(line, at)}`} ref={keepsFocus(`line ${line.id}`)} className="link" onClick={() => toggle(line.id)}>
                 {line.name}
               </button>
             ))}

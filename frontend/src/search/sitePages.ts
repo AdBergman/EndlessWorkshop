@@ -67,7 +67,7 @@ const sitePages: (SitePage & Words)[] = [
   {
     name: "How Approval works",
     section: "Cities",
-    address: "/cities?helps=approval",
+    address: "/cities?view=approval",
     isForAFaction: true,
     line: "What raises and lowers it, what each level gives, and everything that helps with it",
     words: ["approval", "unhappy", "unhappiness", "happiness"],

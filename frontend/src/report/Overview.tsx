@@ -71,10 +71,10 @@ export function Overview({ report, names, you, frame }: TabProps) {
   );
 }
 
-/** "Necrophage and 7 other empires". */
+/** "Necrophage and 7 others". */
 function titleOf(names: Map<number, EmpireName>, you: number, amount: number): string {
   const mine = names.get(you);
   if (!mine) return amount === 1 ? "1 empire" : `${amount} empires`;
   const others = amount - 1;
-  return others > 0 ? `${mine.name} and ${others} other ${others === 1 ? "empire" : "empires"}` : mine.name;
+  return others > 0 ? `${mine.name} and ${others} ${others === 1 ? "other" : "others"}` : mine.name;
 }

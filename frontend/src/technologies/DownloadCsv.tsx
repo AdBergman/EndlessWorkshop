@@ -3,6 +3,7 @@ import { useAddress } from "@/app/useAddress";
 import type { WorkedOut } from "@/game/plan/plan";
 import type { MajorFaction } from "@/game/types";
 import { saveAs } from "@/parts/saveAs";
+import { SaveButton } from "@/parts/TakeAlong";
 import { readList, type PlanList } from "./planLists";
 
 interface DownloadCsvProps {
@@ -28,9 +29,7 @@ export function DownloadCsv({ plan, factions }: DownloadCsvProps) {
   };
   return (
     <span>
-      <button className="link" onClick={download}>
-        Save as CSV
-      </button>
+      <SaveButton onSave={download} />
       <span role="status">{failed === list && " The file could not be made, because its values could not be loaded."}</span>
     </span>
   );

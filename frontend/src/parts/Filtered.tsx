@@ -17,8 +17,8 @@ export interface Filter {
   /** The title of the page says it already: "24 units of the Tahuks". */
   isInTitle?: true;
   options: FilterOption[];
-  /** How much would be left with an option, together with the other filters. Asked only while the filters are open. */
-  count?: (value: string) => number;
+  /** How much would be left with an option, together with the other filters. Asked only while the filters are open. Undefined: not known. */
+  count?: (value: string) => number | undefined;
 }
 
 export interface FilterOption {

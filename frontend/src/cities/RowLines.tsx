@@ -1,41 +1,21 @@
-import type { RowLine } from "@/game/buildings/linesOf";
-import styles from "./RowLines.module.css";
-
-/** A row has room for so many lines. The details have all of them. */
-const mostLines = 3;
+import { ranks, type RowLine } from "@/game/buildings/linesOf";
 
 interface RowLinesProps {
-  /** Whose lines they are. */
-  name: string;
   lines: RowLine[];
+  /** Somebody asks what helps with a yield, so the other lines stand back. */
+  isAsked?: boolean;
   /** Instead of lines, when there are none. */
   nothing: string;
-  onOpen: () => void;
 }
 
-/** What helps first, then the lines with a number. */
-export function RowLines({ name, lines, nothing, onOpen }: RowLinesProps) {
+/** What a building gives, one fact a line. */
+export function RowLines({ lines, isAsked, nothing }: RowLinesProps) {
   if (lines.length === 0) return <span className="muted">{nothing}</span>;
-  const more = lines.length - mostLines;
-  return (
-    <div className={styles.lines}>
-      {lines
-        .toSorted((a, b) => a.rank - b.rank)
-        .slice(0, mostLines)
-        .map(({ content }, index) => (
-          <span key={index}>
-            {index > 0 && <span className="muted"> · </span>}
-            {content}
-          </span>
-        ))}
-      {more > 0 && (
-        <>
-          {" "}
-          <button aria-label={`and ${more} more of ${name}`} onClick={onOpen}>
-            and {more} more
-          </button>
-        </>
-      )}
+  // What was asked for is found at the top of every row.
+  const inOrder = isAsked ? lines.toSorted((a, b) => a.rank - b.rank) : lines;
+  return inOrder.map(({ content, rank }, index) => (
+    <div key={index} className={isAsked && rank > ranks.saves ? "muted" : undefined}>
+      {content}
     </div>
-  );
+  ));
 }

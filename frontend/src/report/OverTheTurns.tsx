@@ -51,13 +51,15 @@ export function OverTheTurns({ report: { empires }, names, you, measure, onMeasu
   return (
     <section ref={place} className={styles.turns}>
       <div className={styles.heading}>
-        <h2>{title} over the turns</h2>
-        <Choice
-          label="Show"
-          options={measures.map((one) => ({ value: one, name: titles[one] }))}
-          value={measure}
-          onChange={(next) => onMeasure(measures.find((one) => one === next)!)}
-        />
+        <h2>
+          <Choice
+            label="Lines of"
+            options={measures.map((one) => ({ value: one, name: titles[one] }))}
+            value={measure}
+            onChange={(next) => onMeasure(measures.find((one) => one === next)!)}
+          />{" "}
+          over the turns
+        </h2>
         {lead && (
           <p>
             {lead.name} {lead.since === turns.first ? "led on every turn" : `has led since turn ${lead.since}`}

@@ -53,6 +53,8 @@ export const sections: Section[] = [
     address: "/cities",
     prepare: pages.cities,
     startFilters: asFilters,
+    // Only its first list has something of theirs.
+    ofMinorFactions: { view: null, faction: "minor" },
   },
   {
     name: "Quests",

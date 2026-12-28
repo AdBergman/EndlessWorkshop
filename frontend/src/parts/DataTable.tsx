@@ -5,6 +5,7 @@ import { Hint } from "./Hint";
 import { Key } from "./Key";
 import { RowIsOpen } from "./RowButton";
 import { nextSort } from "./sorted";
+import { StandsAlone } from "./standsAlone";
 import { useHeldRow } from "./useHeldRow";
 import { useListPlace } from "./useListPlace";
 import { phone, useMedia } from "./useMedia";
@@ -58,7 +59,8 @@ export interface Sorting {
 export interface RowGroup<Row> {
   /** Also its place in an address, "#era-2". */
   id: string;
-  heading: ReactNode;
+  /** Without one its rows only stand before those of the other groups. */
+  heading?: ReactNode;
   /** A line of its own under the heading. It goes away with the rows, while the heading stays in view. */
   under?: ReactNode;
   rows: Row[];
@@ -156,7 +158,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       onKeyDown={walkNames}
       onClickCapture={({ target }) => hold(target as Element)}
     >
-      {!isInTable && opened && <div className={styles.outside}>{opened}</div>}
+      {!isInTable && opened && (
+        <div className={styles.outside}>
+          <StandsAlone value>{opened}</StandsAlone>
+        </div>
+      )}
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
         <thead role="rowgroup" className={hideTitles ? "heard" : undefined}>
           <tr role="row">
@@ -177,11 +183,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         {groups ? (
           groups.map(({ id, heading, under, rows }) => (
             <tbody key={id} role="rowgroup">
-              <tr role="row" className={styles.group}>
-                <th id={headingId(id)} role="rowheader" scope="rowgroup" colSpan={columns.length} tabIndex={-1}>
-                  {heading}
-                </th>
-              </tr>
+              {heading && (
+                <tr role="row" className={styles.group}>
+                  <th id={headingId(id)} role="rowheader" scope="rowgroup" colSpan={columns.length} tabIndex={-1}>
+                    {heading}
+                  </th>
+                </tr>
+              )}
               {under && (
                 <tr role="row" className={`${styles.group} ${styles.under}`}>
                   <td role="cell" colSpan={columns.length}>
