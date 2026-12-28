@@ -8,7 +8,7 @@ import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.MinorFaction.Price;
 import ewshop.core.faction.MinorFaction.Way;
-import ewshop.core.faction.TechnologyRow.ForOthers;
+import ewshop.core.faction.ForOthers;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -233,7 +233,6 @@ class FactionReaderTest {
             "gives             | AddUnitsToStartingArmy         | unit that a faction begins with",
             "gives             | `\"step\"`                     | step of a population",
             "gives             | `\"threshold\"`                | at",
-            "gives             | `\"rule\"`                   | how many of a people a step needs",
             "factionAction     | `\"project\"`                  | faction action that is a project",
             "factionAction     | `\"factionStates\"`            | factionStates",
             "powerEffects      | `\"councilEventChance\"`       | councilEventChance",
@@ -284,6 +283,7 @@ class FactionReaderTest {
     @ParameterizedTest(name = "{0} {1}")
     @CsvSource(delimiter = '|', value = {
             "gives             | .records[%       | step of a gauge that opens something",
+            "gives             | .formula         | step that needs fewer of a people for some factions",
             "factionAction     | .factionState    | stance of a faction",
             "powerEffects      | .action          | answer of the clergy to an action",
             "powerEffects      | .status          | names something without a page",
@@ -297,6 +297,16 @@ class FactionReaderTest {
         assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
     }
 
+    /** Here the number is raised, and the site knows only of lowered ones. */
+    @Test
+    void aStepWithARuleOfAnotherFormIsReportedAndKeepsItsWords() {
+        TestGameFile.change(file, "UPDATE records SET json = json_set(json, '$.RpnOperationStack[2]', 0) WHERE path LIKE '%/Few_6.json'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("does not understand how many of a people a step needs: 6 - shyness"));
+    }
+
     /** The Reed Folk have a Rope of their own. Another one belongs to both others, and a third only to the Owl Court. */
     @Test
     void aTechnologyWithTheNameOfAnotherSaysWhatMostOthersHave() {
@@ -306,6 +316,15 @@ class FactionReaderTest {
 
         assertThat(major(GameFile.read(file), "Faction_Reed").technologies()).filteredOn(own -> own.ref().name().equals("Lamp")).singleElement()
                 .satisfies(rope -> assertThat(rope.forOthers()).contains(new ForOthers(2, Optional.of(2), false)));
+    }
+
+    /** It opens the Soup Kitchen too, which is closed to the Reed Folk. */
+    @Test
+    void whatATechnologyOpensWithoutAPageIsNamed() {
+        rename("Tech_Rope", "Rope", "{\"Faction_Lantern\": false, \"Faction_Owl\": false, \"Faction_Reed\": true}");
+
+        assertThat(major(GameFile.read(file), "Faction_Reed").technologies()).filteredOn(own -> own.ref().name().equals("Rope")).singleElement()
+                .satisfies(rope -> assertThat(rope.opensToo()).containsExactly("Wax Works"));
     }
 
     private void rename(String key, String name, String factions) {

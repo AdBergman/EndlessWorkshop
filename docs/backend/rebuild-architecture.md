@@ -55,9 +55,11 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   `/api/game/treaties` has the rules and prices as whole sentences, because they depend on more than a number can say, and once
   more in parts.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
-  `/api/game/factions` is the small list to choose from, with the rules that hold for all minor factions;
+  `/api/game/factions` is the list to choose from, with the table of the minor factions and the rules that hold for all of them;
   `/api/game/factions/{key}` is the document. A faction's units,
-  technologies and buildings are short rows there, made from the same records as their own answers; at most 8 KB compressed.
+  technologies and buildings are short rows there, made from the same records as their own answers. At most 10 KB compressed
+  (the largest, the Tahuks, has 9): one page shows all of it, with what each building costs and does, so that a reader does not
+  have to open three others.
   `/api/game/quests` has the eight stories with their counts, and all quests that belong to none as rows.
   `/api/game/quests/{key}` is one quest with everything it says, brings and leads to, also one that no player can reach any more.
   `/api/game/quests/stories/{faction}` is the map of a story: its steps in order, the roads that part and meet again, and what

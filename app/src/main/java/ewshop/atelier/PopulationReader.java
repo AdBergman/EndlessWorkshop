@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.atelier.SourceReader.Giver;
+import ewshop.core.EffectLine;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Things;
@@ -37,6 +38,8 @@ final class PopulationReader {
                 AND change.value ->> '$.ToTargetOperation' = 0 AND json_array_length(change.value, '$.RpnOperationStack') = 0
                 AND change.value ->> '$.ConstantStack[0].RawValue' % 1000 = 0
             """;
+    /** A line that is only for one kind of work has its icon, which is named like its record. */
+    private static final String KINDS_OF_WORK = "SELECT key FROM records WHERE category = 'PopulationCategoryDefinition'";
     private static final String FOOD = "PopulationFoodConsumption";
     private static final String DUST = "PopulationMoneyConsumption";
 
@@ -57,6 +60,7 @@ final class PopulationReader {
     private final StepReader steps;
     private final BadRecords bad;
     private final Map<String, Map<String, Integer>> eats;
+    private final Set<String> kindsOfWork;
     /** The people that a faction begins with come first. */
     private final List<People> all;
 
@@ -69,6 +73,8 @@ final class PopulationReader {
                 .collect(groupingBy(Eats::population, toMap(Eats::property, Eats::amount, (first, _) -> first)));
         bad.reportIfNone("Food that a population eats", eats.values().stream().filter(one -> one.containsKey(FOOD)));
         bad.reportIfNone("Dust that a population costs", eats.values().stream().filter(one -> one.containsKey(DUST)));
+        kindsOfWork = Set.copyOf(export.sql(KINDS_OF_WORK).query(String.class).list());
+        bad.reportIfNone("kind of work for a population", kindsOfWork.stream());
         all = catalogue.listed(Kind.POPULATION).stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "population", () -> new People(entry, sources.givers(entry.path()))).stream())
                 .sorted(Comparator.comparing((People people) -> !people.isThereFromTheStart())
@@ -112,6 +118,12 @@ final class PopulationReader {
         var thing = things.find(people.entry.ref().key()).orElseThrow();
         Optional<Ref> trait = catalogue.listed(Kind.TRAIT).stream().map(Catalogue.Entry::ref)
                 .filter(ref -> ref.name().equals(thing.ref().name())).findFirst();
-        return new Population(thing.ref(), thing.text(), trait, eats, thing.effects(), collection.apply(people.entry.path()), madeBy);
+        return new Population(thing.ref(), thing.text(), trait, eats, thing.effects(), workOf(thing.effects()), collection.apply(people.entry.path()),
+                madeBy);
+    }
+
+    private List<String> workOf(List<EffectLine> effects) {
+        return effects.stream().flatMap(line -> line.text().stream()).filter(piece -> piece.icon().filter(kindsOfWork::contains).isPresent())
+                .flatMap(piece -> piece.text().stream()).map(String::strip).distinct().toList();
     }
 }

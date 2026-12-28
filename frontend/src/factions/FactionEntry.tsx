@@ -11,6 +11,7 @@ import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import { BigDot } from "./BigDot";
 import { FactionNav } from "./FactionNav";
+import { LinksOfPage } from "./LinksOfPage";
 import { PartOfPage } from "./Part";
 import { partsOf } from "./partsOf";
 import { titleId, usePlaceOfAddress } from "./place";
@@ -95,7 +96,15 @@ function Entry({ line: { ref, difficulty, archetype, variantOf, summary }, facti
         <p className={styles.summary}>
           <GameText text={summary} />
         </p>
-        {faction ? parts.map((part) => <PartOfPage key={part.id} part={part} />) : children}
+        {faction ? (
+          <LinksOfPage faction={faction}>
+            {parts.map((part) => (
+              <PartOfPage key={part.id} part={part} />
+            ))}
+          </LinksOfPage>
+        ) : (
+          children
+        )}
       </article>
     </>
   );

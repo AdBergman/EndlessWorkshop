@@ -64,7 +64,7 @@ final class EffectReader {
     private static final String GIVEN = """
             SELECT gives.path, list.value ->> '$.step' AS step,
                    coalesce(list.value ->> '$.threshold.value', list.value ->> '$.threshold.words') AS threshold,
-                   list.value ->> '$.threshold.rule' AS rule,
+                   rule.to_path AS rule,
                    effect.value ->> '$.effect' AS effect,
                    coalesce(texts.text, effect.value ->> '$.sentence', kind_text.text) AS text, link.to_path AS target
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
@@ -74,6 +74,8 @@ final class EffectReader {
             LEFT JOIN texts kind_text ON kind_text.text_key = kind.to_key AND kind_text.ordinal = 0 AND kind_text.unfinished = 0
             LEFT JOIN derived_links link ON link.path = gives.path AND link.field = 'gives'
                 AND link.place LIKE '$[' || list.key || '].effects[' || effect.key || '].records[%'
+            LEFT JOIN derived_links rule ON rule.path = gives.path AND rule.field = 'gives'
+                AND rule.place = '$[' || list.key || '].threshold.formula'
             WHERE gives.field = 'gives' AND effect.value ->> '$.shown' IS NOT 0
             ORDER BY gives.path, list.key, effect.key, link.place
             """;
@@ -127,7 +129,7 @@ final class EffectReader {
     /**
      * @param step      of a population or a gauge; null for what is given at once
      * @param threshold what has to be reached for the step: a number, or a rule in words
-     * @param rule      the same rule with the names from inside the game
+     * @param rule      the record with the same rule; null for a number that is always the same
      * @param effect    the export's name for what kind of gift it is
      * @param target    what is given, or the record that says what it does
      */

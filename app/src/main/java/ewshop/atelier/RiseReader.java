@@ -33,6 +33,7 @@ final class RiseReader {
     private static final Pattern ONE_LESS = Pattern.compile("(\\d+) × \\((.+) - 1\\)");
     private static final Pattern WITH_A_FACTOR = Pattern.compile("\\((.+)\\) × ([^()]+)");
     private static final Pattern PART = Pattern.compile("(\\d+) (?:×|per) (.+)");
+    private static final String ERA = "EraLevel";
     private static final String PLUS_OUTSIDE_BRACKETS = " \\+ (?![^(]*\\))";
 
     private record Added(String property, String population, int amount) {}
@@ -71,7 +72,8 @@ final class RiseReader {
             if (text.matches("\\d+")) {
                 base += Integer.parseInt(text);
             } else if (part.matches() && inputs(formula, part.group(2)).findAny().isPresent()) {
-                by.add(new Part(Integer.parseInt(part.group(1)), Optional.of(part.group(2))));
+                by.add(new Part(Integer.parseInt(part.group(1)), Optional.of(part.group(2)),
+                        inputs(formula, part.group(2)).anyMatch(input -> ERA.equals(input.property))));
                 base += Integer.parseInt(part.group(1)) * (part == oneMore ? 1 : part == oneLess ? -1 : 0);
             } else {
                 List<Part> populations = inputs(formula, text).flatMap(input -> added.stream().filter(one -> one.property.equals(input.property)))
