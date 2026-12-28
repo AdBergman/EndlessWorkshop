@@ -33,8 +33,7 @@ record GameWords(Addresses addresses, Set<Ref> drafts) {
             Piece piece = text.get(i);
             boolean besideAnother = i + 1 < text.size() && piece.icon().isPresent() && text.get(i + 1).icon().isPresent();
             Optional<String> name = piece.text().filter(words -> besideAnother && ONLY_A_NAME.matcher(words).matches());
-            apart.add(name.map(words -> new Piece(Optional.of(words.stripTrailing() + ", "), piece.icon(), piece.link(), piece.bold(), piece.italic()))
-                    .orElse(piece));
+            apart.add(name.map(words -> piece.withText(Optional.of(words.stripTrailing() + ", "))).orElse(piece));
         }
         return apart;
     }

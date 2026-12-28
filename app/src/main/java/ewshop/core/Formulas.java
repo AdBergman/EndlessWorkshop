@@ -100,7 +100,7 @@ final class Formulas {
     }
 
     static Piece withText(Piece piece, String text) {
-        return new Piece(Optional.of(text), piece.icon(), piece.link(), piece.bold(), piece.italic());
+        return piece.withText(Optional.of(text));
     }
 
     private static Piece plain(String text) {

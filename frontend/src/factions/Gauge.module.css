@@ -1,11 +1,4 @@
-.lead {
-  max-width: 860px;
-  margin-bottom: 9px;
-  color: #cfdae4;
-  line-height: 1.5;
-}
-
-.steps + .lead {
+.steps + p {
   margin-top: 9px;
 }
 

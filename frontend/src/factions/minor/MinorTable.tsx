@@ -45,7 +45,7 @@ export function MinorTable({ answer: { minor, tempers, major, winningOver, sameF
         if (rows.length === 0) return null;
         return (
           <tbody key={key}>
-            <tr className={styles.group}>
+            <tr className={tables.group}>
               <th scope="rowgroup" colSpan={5}>
                 <GroupHeading
                   title={<span className={attacksFirst ? styles.hostile : undefined}>{name}</span>}

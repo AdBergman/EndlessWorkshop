@@ -6,6 +6,7 @@ import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { Opened } from "./Buildings";
+import part from "./Part.module.css";
 import tables from "./table.module.css";
 import { fromScience, oneOfInWords, othersInWords, usualOf } from "./words";
 import { Ways } from "./Ways";
@@ -26,7 +27,7 @@ export function Research({ place, faction, others }: ResearchProps) {
   const buildings = notByResearch(faction);
   return (
     <>
-      <p className={styles.lead}>What only the {ref.name} have. Where other factions know a technology by the same name, it says so.</p>
+      <p className={part.lead}>What only the {ref.name} have. Where other factions know a technology by the same name, it says so.</p>
       <table className={`${tables.table} ${styles.table}`} aria-labelledby={place}>
         <thead>
           <tr>

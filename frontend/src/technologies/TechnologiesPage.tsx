@@ -18,7 +18,6 @@ import { Banner } from "@/parts/Banner";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { usePanel } from "@/parts/usePanel";
-import { PlanView } from "./PlanView";
 import { Research } from "./Research";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
 import { WithInspector } from "./WithInspector";
@@ -35,7 +34,8 @@ export default function TechnologiesPage() {
   );
 }
 
-// Loaded when somebody opens a link to a plan: most visitors never do.
+// Loaded when somebody opens the plan or a link to one: most come to look something up.
+const PlanView = lazy(async () => ({ default: (await import("./PlanView")).PlanView }));
 const SavedPlan = lazy(async () => ({ default: (await import("./SharedPlanView")).SavedPlan }));
 const GamePlan = lazy(async () => ({ default: (await import("./SharedPlanView")).GamePlan }));
 
@@ -135,15 +135,17 @@ function Technologies() {
           <GamePlan order={order} faction={params.get("faction") ?? ""} {...shared} />
         </Answer>
       ) : isPlan ? (
-        <PlanView
-          plans={plans}
-          cities={cities}
-          factions={factions}
-          onFaction={(key) => adjust({ faction: key, open: null })}
-          openKey={shown?.ref.key}
-          onOpen={open}
-          layout={layout}
-        />
+        <Answer of="plan">
+          <PlanView
+            plans={plans}
+            cities={cities}
+            factions={factions}
+            onFaction={(key) => adjust({ faction: key, open: null })}
+            openKey={shown?.ref.key}
+            onOpen={open}
+            layout={layout}
+          />
+        </Answer>
       ) : (
         <Research
           {...known}
