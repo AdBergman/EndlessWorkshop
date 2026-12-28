@@ -1,5 +1,8 @@
 # Backend Architecture And Testing Guidelines
 
+> **For the old code only.** New code follows [Architecture of the rebuild](rebuild-architecture.md); the code described here is deleted when the last old page is
+> replaced.
+
 Status: active backend source of truth for architecture, testing, and
 AI-agent implementation rules.
 Date: 2026-08-17
