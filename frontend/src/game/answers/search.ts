@@ -3,7 +3,7 @@ import type { SearchAnswer } from "../types";
 /** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
 export const search: SearchAnswer = {
   "q": "light",
-  "all": 13,
+  "all": 14,
   "kinds": [
     {
       "kind": "quest",
@@ -27,6 +27,10 @@ export const search: SearchAnswer = {
     },
     {
       "kind": "resource",
+      "count": 1
+    },
+    {
+      "kind": "status",
       "count": 1
     },
     {
@@ -206,6 +210,22 @@ export const search: SearchAnswer = {
         }
       ],
       "line": "Twice the light, half the lamp."
+    },
+    {
+      "ref": {
+        "kind": "status",
+        "key": "Status_Night_Shift",
+        "name": "Night Shift"
+      },
+      "on": "empire",
+      "line": "−0.5 Light for each Owl with a Lamp",
+      "from": [
+        {
+          "kind": "ability",
+          "count": 1,
+          "name": "Wide Hat"
+        }
+      ]
     },
     {
       "ref": {

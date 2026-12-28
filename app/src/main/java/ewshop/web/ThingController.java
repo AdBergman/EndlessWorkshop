@@ -10,6 +10,7 @@ import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.InTheFiles;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
@@ -57,6 +58,12 @@ class ThingController {
         Optional<Ref> page = pageOf(key);
         return things.find(key).or(() -> page.flatMap(today -> things.find(today.key()))).map(thing -> Preview.of(thing, page))
                 .orElseThrow(ThingController::isNotThere);
+    }
+
+    /** For somebody who makes mods. No page asks for it before he does. */
+    @GetMapping("/api/game/things/{key}/files")
+    InTheFiles inTheFiles(@PathVariable String key) {
+        return codex.inTheFiles(key).orElseThrow(ThingController::isNotThere);
     }
 
     private Optional<Ref> pageOf(String key) {

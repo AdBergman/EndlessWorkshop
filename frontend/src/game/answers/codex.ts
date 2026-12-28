@@ -5,7 +5,7 @@ export const codex: CodexAnswer = {
   "kinds": [
     {
       "kind": "ability",
-      "count": 16
+      "count": 18
     },
     {
       "kind": "action",

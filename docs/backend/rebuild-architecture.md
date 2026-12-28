@@ -74,13 +74,18 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   says so.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **The Codex** has one answer for everything with a key, `/api/game/things/{key}`: what it is and does, who has it, what gives it, needs
-  it and takes it away. Only a field that means such a relation counts; that something names another thing is none. Where nothing gives
-  an ability, a status or a change of a price, `origin` says whether the file is silent or names it without saying how a player gets it.
-  What brings a status can also say how long it stays: a quest gives for good what an ability gives for three turns. Things with a page
-  of their own have only their basics here. `/api/game/codex` is its front: how many rows the list of each kind has, wherever it
+  it and takes it away. Only a field that means such a relation counts; that something names another thing is none. `askedForBy` has
+  what is different when it is there: the conditions of effects, quests, events and treaties, each with its words. `notWith` has what
+  cannot be had or done with it. A mark that exactly one thing carries stands for that thing; one that many carry has no page. Where
+  nothing gives an ability, a status or a change of a price, `origin` says whether the file is silent or names it without saying how a
+  player gets it. What brings a status can also say how long it stays: a quest gives for good what an ability gives for three turns.
+  Things with a page of their own have only their basics here. `/api/game/codex` is its front: how many rows the list of each kind has, wherever it
   stands, and words to start with. A test holds every number against its list. `/api/game/words` has all words with their whole texts.
   `/api/game/effects` has all abilities and statuses in one list, because a player who sees an icon cannot know which of the two it is.
   The export knows a picture only by a number of the game's own, so the browser finds the icon by the key, as it does for unit classes.
+- **For who makes mods** there is `/api/game/things/{key}/files`, asked for only when somebody opens it: each number that the words for
+  a player say in another way (0.2 for 20%, the rule behind a price or a reward), with the names of the file, and of a thing with a page
+  of its own also `askedForBy` and `notWith`. It says nothing about what the page does not show, and it is not the raw record.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one. It says how many hits there are, in all and by kind, and sends the part that `from=` and `most=`
   ask for. With `kind=` and no question it is the list of a kind: whatever has no page of its own has its list there. What the file has

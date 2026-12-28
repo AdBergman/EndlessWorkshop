@@ -420,6 +420,19 @@ final class EffectReader {
         return applied.getOrDefault(path, List.of()).stream().filter(one -> List.of(places).contains(one.place)).map(Applied::target).toList();
     }
 
+    /** The same of every sort, with all that it gives. */
+    Stream<String> behind(String path) {
+        return Stream.of(applied.getOrDefault(path, List.of()).stream().map(Applied::target),
+                behindTraits.getOrDefault(path, List.of()).stream().map(Applied::target),
+                given(path).stream().flatMap(gift -> Stream.ofNullable(gift.target))).flatMap(all -> all).distinct();
+    }
+
+    /** The words for one change of an effect; empty when the site does not show them. */
+    Optional<String> wordsFor(String effect, int place) {
+        Line[] all = lines.getOrDefault(effect, new Line[0]);
+        return place < all.length && isShown(all[place]) ? Optional.ofNullable(all[place].text) : Optional.empty();
+    }
+
     /**
      * What an affinity or a trait applies, with a mark on what the game hides. It hides an effect mostly because the trait says the same in
      * other words, so this is only for what no line of the trait says. A hidden "+0 Dust" is left out: it waits for something that would
