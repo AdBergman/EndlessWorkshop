@@ -1,0 +1,131 @@
+import type { Fight, UnitsAnswer } from "@/game/unitTypes";
+import { signed } from "@/game/unitWords";
+import type { UnitBonus } from "@/game/winningTypes";
+import { Part } from "@/parts/HowItWorks";
+import type { PathUnit } from "./paths";
+import styles from "./HowAFightWorks.module.css";
+
+type HowAFightWorksProps = Pick<UnitsAnswer, "fight" | "criticalDamagePercent"> & { units: PathUnit[] };
+
+/** What everybody has to know. */
+export const fixedDefense = "Defense takes a fixed amount off every hit";
+
+/** What is the same for all units, said once. What the game's data does not say is said where a player would ask for it, and else left out. */
+export function HowAFightWorks({ fight, criticalDamagePercent, units }: HowAFightWorksProps) {
+  const { strikingBack, higherDamage, guardShield, retreatHealth, mostRounds, outlooks } = fight;
+  const bonus = commonBonus(fight);
+  return (
+    <>
+      <Part title="One hit">
+        <p>
+          A hit does between the lowest and the highest Damage of a Unit. Defense takes a fixed amount off{example(units)}. What is left when
+          Defense is as high as the Damage: Not known.
+        </p>
+        {bonus !== undefined && higherDamage !== null && (
+          <p>
+            Percents on Damage are added up: {signed(bonus)}% and {signed(higherDamage)}% are {signed(bonus + higherDamage)}%.
+          </p>
+        )}
+        {criticalDamagePercent !== null && <p>A Critical Strike does {criticalDamagePercent}% of the highest Damage.</p>}
+      </Part>
+      <Part title="Striking back">
+        <p>
+          A Unit attacked from the next tile strikes back
+          {strikingBack
+            ? ` ${strikingBack.times === 1 ? "once" : `${strikingBack.times} times`} in a Battle Round, with ${strikingBack.percent}% of its Damage.`
+            : ". How often, and with how much of its Damage: Not known."}{" "}
+          Nobody strikes back at a shot from afar, unless an ability says so.
+        </p>
+        <p>Who walks away from a close-combat enemy is hit for free.</p>
+      </Part>
+      {fight.classBonuses.length > 0 && (
+        <Part title={bonus !== undefined ? `Class against class, ${signed(bonus)}% Damage` : "Class against class"}>
+          <ul>
+            {fight.classBonuses.map(({ by, against, percent }) => (
+              <li key={by[0].key + against[0]?.key}>
+                {and.format(by.map(({ name }) => name))} against {against.length > 0 ? and.format(against.map(({ name }) => name)) : "Heroes"}
+                {bonus === undefined && `: ${signed(percent)}% Damage`}
+              </li>
+            ))}
+          </ul>
+        </Part>
+      )}
+      <Part title="Where a Unit stands">
+        <Ground {...fight} />
+      </Part>
+      <Part title="Before the fight">
+        {guardShield !== null && <p>An army that guards and is attacked: every Unit starts with {guardShield} Shield.</p>}
+        {retreatHealth !== null && (
+          <p>
+            A defender who retreats loses {retreatHealth}% of the highest Health of every Unit; an attacker who retreats only calls off the attack.
+          </p>
+        )}
+        {outlooks.length > 0 && <p>Before a battle the game itself calls it {or.format(outlooks)}.</p>}
+      </Part>
+      <Part title="How it ends">
+        <p>All enemies are dead, or your Unit ends a Battle Round on their Command Post.</p>
+        {mostRounds && <p>At most {mostRounds} Battle Rounds, says the game.</p>}
+      </Part>
+      <AgainstTheComputer computer={fight.computer} />
+      <p className={styles.proof}>Read from the game's data, not yet seen in play.</p>
+    </>
+  );
+}
+
+const and = new Intl.ListFormat("en-GB");
+const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
+
+/** The one number for all classes, or undefined when they differ. */
+function commonBonus({ classBonuses }: Fight): number | undefined {
+  const [first, ...others] = new Set(classBonuses.map(({ percent }) => percent));
+  return others.length === 0 ? first : undefined;
+}
+
+/** ": 60 Damage against Defense 10 leaves 50", with what is in the middle of all units. */
+function example(units: PathUnit[]): string {
+  const fighters = units.flatMap(({ combat }) => combat ?? []);
+  const middle = (amounts: number[]) => amounts.toSorted((a, b) => a - b)[Math.floor(amounts.length / 2)];
+  const [damage, defense] = [middle(fighters.map(({ damageMax }) => damageMax)), middle(fighters.map((combat) => combat.defense))];
+  return defense > 0 && damage > defense ? `: ${damage} Damage against Defense ${defense} leaves ${damage - defense}` : "";
+}
+
+function Ground(fight: Fight) {
+  const { surrounded, wounded } = fight;
+  const change = (where: string, amount: number | null | undefined, of: string) =>
+    amount != null && <li>{`${where}: ${signed(amount)}${of}`}</li>;
+  return (
+    <ul>
+      {change("Higher than its target", fight.higherDamage, "% Damage")}
+      {change("On a District, a Resource Deposit or a Village", fight.securedDefense, " Defense")}
+      {change("In a forest", fight.forestDefense, " Defense")}
+      {change("In a river, not on a bridge", fight.riverDefense, " Defense")}
+      {change(`${surrounded?.from} enemies beside it`, surrounded?.defense, "% Defense, and the same again for each further one")}
+      {change("A Ranged Unit with an enemy beside it", fight.besideEnemy, "% Damage")}
+      {change("Defending instead of attacking", fight.defendingDefense, " Defense until its next Round")}
+      {wounded && change("Wounded", wounded.damage, `% Damage at ${wounded.health}% of its Health, down to ${signed(wounded.most)}%`)}
+    </ul>
+  );
+}
+
+function AgainstTheComputer({ computer }: Pick<Fight, "computer">) {
+  const growing = computer.filter(({ theirUnits }) => theirUnits?.eachTidefall);
+  const easier = computer.filter(({ yourUnits }) => yourUnits).map(({ name }) => name);
+  if (growing.length === 0) return null;
+  return (
+    <Part title="Against the computer">
+      <p>Its Units grow with the difficulty and with every Tidefall:</p>
+      <ul>
+        {growing.map(({ name, theirUnits }) => (
+          <li key={name}>
+            {name}: {inWords(theirUnits!)}, then {inWords(theirUnits!.eachTidefall!)} each time
+          </li>
+        ))}
+      </ul>
+      {easier.length > 0 && <p>On {and.format(easier)} your Units are the stronger ones.</p>}
+    </Part>
+  );
+}
+
+/** "+3% Health and Damage", or "+5.5% Health and +2.8% Damage". */
+const inWords = ({ health, damage }: Pick<UnitBonus, "health" | "damage">) =>
+  health === damage ? `${signed(health)}% Health and Damage` : `${signed(health)}% Health and ${signed(damage)}% Damage`;

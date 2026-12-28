@@ -37,6 +37,7 @@
   min-height: 0;
   margin-top: 16px;
   overflow: auto;
+  container-type: inline-size;
 }
 
 .scroll table {
@@ -96,6 +97,17 @@
 .scroll .text > * {
   padding-block: 12px;
   vertical-align: top;
+}
+
+.scroll .whole {
+  padding: 0;
+}
+
+.whole > div {
+  position: sticky;
+  left: 0;
+  width: 100cqi;
+  padding: 12px 13px 0;
 }
 
 .better,

@@ -18,6 +18,12 @@ export interface SharedValue {
   shared: ReactNode;
 }
 
+/** What belongs to the values above it, as wide as the window: it stays where it is while the things are scrolled sideways. */
+export interface WholeRow {
+  title: string;
+  whole: ReactNode;
+}
+
 interface CompareProps<Thing> {
   title: string;
   /** The first is the one the others are measured against. */
@@ -26,7 +32,7 @@ interface CompareProps<Thing> {
   nameOf: (thing: Thing) => string;
   /** Stands under its name. */
   about: (thing: Thing) => ReactNode;
-  values: (ComparedValue<Thing> | SharedValue)[];
+  values: (ComparedValue<Thing> | SharedValue | WholeRow)[];
   onBaseline: (key: string) => void;
   onClose: () => void;
   /** What can be chosen for the whole comparison. */
@@ -67,25 +73,33 @@ export function Compare<Thing>(props: CompareProps<Thing>) {
             </tr>
           </thead>
           <tbody>
-            {values.map((value) => (
-              <tr key={value.title} className={"isText" in value ? styles.text : undefined}>
-                <th scope="row">{value.title}</th>
-                {"shared" in value ? (
-                  <td colSpan={things.length}>{value.shared}</td>
-                ) : (
-                  things.map((thing) => (
-                    <td key={keyOf(thing)}>
-                      {value.cell(thing)}
-                      <Difference
-                        from={value.amount?.(baseline)}
-                        to={value.amount?.(thing)}
-                        lessIsBetter={value.lessIsBetter}
-                      />
-                    </td>
-                  ))
-                )}
-              </tr>
-            ))}
+            {values.map((value) =>
+              "whole" in value ? (
+                <tr key={value.title}>
+                  <td colSpan={things.length + 1} className={styles.whole}>
+                    <div>{value.whole}</div>
+                  </td>
+                </tr>
+              ) : (
+                <tr key={value.title} className={"isText" in value ? styles.text : undefined}>
+                  <th scope="row">{value.title}</th>
+                  {"shared" in value ? (
+                    <td colSpan={things.length}>{value.shared}</td>
+                  ) : (
+                    things.map((thing) => (
+                      <td key={keyOf(thing)}>
+                        {value.cell(thing)}
+                        <Difference
+                          from={value.amount?.(baseline)}
+                          to={value.amount?.(thing)}
+                          lessIsBetter={value.lessIsBetter}
+                        />
+                      </td>
+                    ))
+                  )}
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
       </div>

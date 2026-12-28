@@ -5,6 +5,7 @@ import { EffectLines } from "@/game/GameText";
 import type { Hero, HeroAttribute } from "@/game/heroTypes";
 import { Lore } from "@/game/Lore";
 import type { Ref } from "@/game/types";
+import { WithStatusWords } from "@/game/WithStatusWords";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { fromPanel } from "@/parts/usePanel";
 import styles from "./HeroInspector.module.css";
@@ -30,7 +31,7 @@ export function ItemInspector({ item, items, heroes, attributes, loot, faction, 
   const { ref, heroClass, range, does, sale, onePerEmpire, text } = item;
   const bonuses = bonusesOf(item, attributes);
   return (
-    <>
+    <WithStatusWords lines={does.flatMap(({ effects }) => effects)}>
       <div className={styles.heading}>
         <div>
           <h2>{ref.name}</h2>
@@ -90,7 +91,7 @@ export function ItemInspector({ item, items, heroes, attributes, loot, faction, 
         {onePerEmpire && <p className={styles.skills}>An empire can have only one.</p>}
       </InspectorSection>
       <Lore text={text} />
-    </>
+    </WithStatusWords>
   );
 }
 

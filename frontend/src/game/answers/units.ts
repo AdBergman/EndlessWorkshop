@@ -553,5 +553,93 @@ export const units: UnitsAnswer = {
       "damagePercent": 20,
       "defense": 4
     }
-  ]
+  ],
+  "fight": {
+    "strikingBack": {
+      "times": 2,
+      "percent": 60
+    },
+    "classBonuses": [
+      {
+        "percent": 9,
+        "by": [
+          {
+            "kind": "unitClass",
+            "key": "Class_Torch",
+            "name": "Torchbearer"
+          }
+        ],
+        "against": [
+          {
+            "kind": "unitClass",
+            "key": "Class_Torch",
+            "name": "Torchbearer"
+          }
+        ]
+      },
+      {
+        "percent": 9,
+        "by": [
+          {
+            "kind": "unitClass",
+            "key": "Class_Torch",
+            "name": "Torchbearer"
+          }
+        ],
+        "against": [ ]
+      }
+    ],
+    "higherDamage": 12,
+    "securedDefense": 8,
+    "forestDefense": 3,
+    "riverDefense": -4,
+    "surrounded": {
+      "from": 4,
+      "defense": -20
+    },
+    "besideEnemy": -25,
+    "defendingDefense": 6,
+    "wounded": {
+      "health": 40,
+      "damage": -20,
+      "most": -40
+    },
+    "guardShield": 50,
+    "retreatHealth": 30,
+    "mostRounds": "seven",
+    "outlooks": [
+      "Cosy Evening",
+      "Long Night"
+    ],
+    "computer": [
+      {
+        "name": "Dozing",
+        "yourUnits": {
+          "damage": 25,
+          "health": 25,
+          "experience": 40
+        },
+        "theirUnits": {
+          "damage": -15,
+          "health": -15
+        }
+      },
+      {
+        "name": "Awake"
+      },
+      {
+        "name": "As an Owl",
+        "theirUnits": {
+          "damage": 4,
+          "health": 5,
+          "experience": 7,
+          "eachTidefall": {
+            "damage": 2,
+            "health": 6.5,
+            "experience": 9
+          }
+        }
+      }
+    ]
+  }
 };

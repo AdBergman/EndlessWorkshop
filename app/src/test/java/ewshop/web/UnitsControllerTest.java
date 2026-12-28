@@ -41,6 +41,14 @@ class UnitsControllerTest {
     }
 
     @Test
+    void theRulesOfAFightStandBesideTheUnits() {
+        assertThat(JsonPath.<Map<String, Object>>read(json, "$.fight.strikingBack")).isEqualTo(Map.of("times", 2, "percent", 60));
+        assertThat(JsonPath.<List<String>>read(json, "$.fight.classBonuses[*].against[*].name")).containsExactly("Torchbearer");
+        assertThat(JsonPath.<List<String>>read(json, "$.fight.computer[*].name")).containsExactly("Dozing", "Awake", "As an Owl");
+        assertThat(JsonPath.<Map<String, Object>>read(json, "$.fight.computer[1]")).doesNotContainKeys("yourUnits", "theirUnits");
+    }
+
+    @Test
     void aPriceNamesItsCurrencyAndTheEraFromWhichItHolds() {
         assertThat(costs("Unit_Spark")).containsExactly("recruit 100 Labour from Era 1", "recruit 170 Labour from Era 3");
         assertThat(costs("Unit_Heron")).containsExactly("recruit 150 Labour from Era 3", "recruit 240 Labour from Era 4");

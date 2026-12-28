@@ -100,6 +100,11 @@ class RealGameFileTest {
     }
 
     @Test
+    void theWordsBehindAStatusAreReadyToPrint() {
+        assertThat(game.statusWords().values()).hasSizeGreaterThan(50).noneMatch(RAW.asPredicate()).noneMatch(INNER_NAME.asPredicate());
+    }
+
+    @Test
     void theTechnologiesAreComplete() {
         List<Technology> technologies = game.technologies().technologies();
         System.out.printf("technologies: %d, with an Era %d, for everybody %d, unlocks %d, price lists %d%n", technologies.size(),

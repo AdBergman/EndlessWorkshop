@@ -8,6 +8,7 @@ import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Ref } from "@/game/types";
 import type { Unit, UnitClass, VeterancyLevel } from "@/game/unitTypes";
 import { damage, stepInWords } from "@/game/unitWords";
+import { WithStatusWords } from "@/game/WithStatusWords";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { ByVeterancy } from "./ByVeterancy";
 import { PathAndPrice } from "./PathAndPrice";
@@ -53,6 +54,7 @@ export function UnitInspector(props: UnitInspectorProps) {
   );
   const after = units.filter((other) => other.evolvesFrom?.key === unit.ref.key).map((other) => other.ref);
   const abilities = abilitiesOf(unit, props.abilities);
+  const own = abilities.filter((ability) => !ability.ofClass);
   const unitClass = classes.find((one) => one.ref.key === unit.unitClass.key);
 
   const getting = (
@@ -62,7 +64,7 @@ export function UnitInspector(props: UnitInspectorProps) {
     </>
   );
   return (
-    <>
+    <WithStatusWords lines={[...own, ...(unitClass ? [unitClass] : [])].flatMap(({ effects }) => effects)}>
       <UnitHeading unit={unit} />
       {outsideFilters && <small>Outside the current filters</small>}
       <Stats unit={unit} criticalDamagePercent={props.criticalDamagePercent} />
@@ -71,11 +73,11 @@ export function UnitInspector(props: UnitInspectorProps) {
       </button>
       {unit.combat && <ByVeterancy combat={unit.combat} levels={props.veterancy} />}
       {gettingFirst && getting}
-      <Abilities abilities={abilities.filter((ability) => !ability.ofClass)} sharing={sharing} />
+      <Abilities abilities={own} sharing={sharing} />
       {unitClass && <ClassEffects unitClass={unitClass} abilities={abilities.filter((ability) => ability.ofClass)} />}
       {!gettingFirst && getting}
       <Lore text={unit.lore} />
-    </>
+    </WithStatusWords>
   );
 }
 

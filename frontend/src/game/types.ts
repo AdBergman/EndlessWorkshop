@@ -268,3 +268,9 @@ export interface Active {
    */
   growsWith: ("might" | "determination" | "intuition" | "resilience")[] | null;
 }
+
+/**
+ * GET /api/game/statuses: by its key, what a status does to a unit, in so few words that they fit behind its name: "-50% Defense".
+ * A status that takes more to say is not there.
+ */
+export type StatusWords = Record<string, string>;

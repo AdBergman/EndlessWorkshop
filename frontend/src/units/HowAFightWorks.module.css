@@ -1,0 +1,5 @@
+/* Under all the parts. */
+.proof {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
