@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import type { Owner } from "@/game/codexTypes";
 import { allOfKind } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind, Ref } from "@/game/types";
@@ -7,7 +8,7 @@ import { aThingOf } from "./words";
 import styles from "./NamesByKind.module.css";
 
 export interface NamedThing {
-  ref: Ref;
+  ref: Owner;
   /** What has to be so. */
   note?: string;
 }
@@ -25,6 +26,8 @@ interface OneName {
   ref: Ref;
   keys: Set<string>;
   notes: Set<string>;
+  /** By their names. The name is empty for a thing that is no faction's own. */
+  factions: Map<string, Ref | undefined>;
 }
 
 /** Names as links, one line for each kind. */
@@ -37,7 +40,14 @@ export function NamesByKind({ things, most = 6, of }: NamesByKindProps) {
           <div key={kind}>
             <dt className={isSame ? "heard" : undefined}>{allOfKind(kind)}</dt>
             <dd className={isSame ? styles.same : undefined}>
-              {isSame ? <OneThing {...names[0]}>{aThingOf(kind)}</OneThing> : <InOneLine names={names} most={most} />}
+              {isSame ? (
+                <>
+                  <OneThing {...names[0]}>{aThingOf(kind)}</OneThing>
+                  <Whose {...names[0]} />
+                </>
+              ) : (
+                <InOneLine names={names} most={most} />
+              )}
             </dd>
           </div>
         );
@@ -59,8 +69,9 @@ function byName(things: NamedThing[]): OneName[] {
   const names = new Map<string, OneName>();
   for (const { ref, note } of things) {
     const id = `${ref.kind} ${ref.name}`;
-    const one = names.get(id) ?? { ref, keys: new Set(), notes: new Set() };
+    const one = names.get(id) ?? { ref, keys: new Set(), notes: new Set(), factions: new Map() };
     one.keys.add(ref.key);
+    one.factions.set(ref.faction?.name ?? "", ref.faction);
     if (note) one.notes.add(note);
     names.set(id, one);
   }
@@ -68,6 +79,23 @@ function byName(things: NamedThing[]): OneName[] {
 }
 
 const and = new Intl.ListFormat("en-GB");
+
+/** " · Severed Claws and Last Lords". Its name says nothing new, so whose it is stands there. */
+function Whose({ factions }: OneName) {
+  const own = [...factions.values()].filter((faction) => faction !== undefined);
+  if (own.length === 0) return null;
+  const words = [...own.map(({ name }) => name), ...(factions.has("") ? ["others"] : [])];
+  let next = 0;
+  return (
+    <>
+      {" · "}
+      {and.formatToParts(words).map(({ type, value }, index) => {
+        const faction = type === "element" ? own[next++] : undefined;
+        return <Fragment key={index}>{faction ? <ThingLink thing={faction} /> : value}</Fragment>;
+      })}
+    </>
+  );
+}
 
 function InOneLine({ names, most }: { names: OneName[]; most: number }) {
   const [isAll, setAll] = useState(false);

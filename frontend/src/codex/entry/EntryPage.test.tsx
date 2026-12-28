@@ -67,6 +67,28 @@ describe("an entry of the Codex", () => {
     expect(screen.getByText("The old Codex")).toBeInTheDocument();
   });
 
+  it("says whose skill it is where the skill has the name of its ability", async () => {
+    const skill = (key: string, faction?: string) => ({
+      kind: "heroSkill" as const,
+      key,
+      name: flash.ref.name,
+      faction: faction ? { kind: "majorFaction" as const, key: faction, name: faction } : undefined,
+    });
+    has({ ...flash, whoHas: [skill("Skill_1", "Lanterns"), skill("Skill_2", "Moths")] });
+    await openAt(entryOf(flash.ref));
+    expect(await screen.findByText("A Hero's skill")).toBeInTheDocument();
+    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) · Lanterns and Moths");
+  });
+
+  it("does not say that a skill is only of one faction where a class has it too", async () => {
+    const lanterns = { kind: "majorFaction", key: "Lanterns", name: "Lanterns" } as const;
+    const skill = { kind: "heroSkill", name: flash.ref.name } as const;
+    has({ ...flash, whoHas: [{ ...skill, key: "Skill_1" }, { ...skill, key: "Skill_2", faction: lanterns }] });
+    await openAt(entryOf(flash.ref));
+    expect(await screen.findByText("A Hero's skill")).toBeInTheDocument();
+    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) · Lanterns and others");
+  });
+
   it("says of a status what it does, how it ends, and what brings it to whom", async () => {
     await openAt(entryOf(thingStatus.ref));
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Dazzled");
