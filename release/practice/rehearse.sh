@@ -8,13 +8,14 @@ export PATH="$work/bin:$PATH" SERVER=practice
 address=http://127.0.0.1:18080
 image=10.77.0.3:5000/site
 DATA=/srv/practice
+home=/home/visitor-of-the-server
 
 on_server() { docker exec -i ewshop-practice-server "$@"; }
 neon() { docker exec -i ewshop-practice-neon psql -q -At -U postgres "$@"; }
 tell() { IMAGE="$image:${IMAGE_TAG:-new}" ../on-server.sh "$@" || echo "(ended with $?)"; }
-last_log() { on_server sh -c 'cat /home/*/ewshop-release/last.log'; }
+last_log() { on_server cat $home/ewshop-release/last.log; }
 until_said() { until last_log 2> /dev/null | grep -q "$1"; do sleep 0.1; done; }
-until_quiet() { until on_server sh -c 'flock -n /home/*/ewshop-release/lock true'; do sleep 0.5; done; }
+until_quiet() { until on_server flock -n $home/ewshop-release/lock true; do sleep 0.5; done; }
 
 # Runs the scene while somebody looks at the site, and says what is there afterwards.
 scene() {
@@ -61,7 +62,7 @@ old_site() {
 
 # Until EW-54 the new site needs an old database too. It gets an empty one of its own.
 settings() {
-  on_server sh -c 'cd /home/*/ && mkdir -p ewshop-release && cat > ewshop-release/settings && chown -R --reference=. ewshop-release' << END
+  on_server sh -c "cd $home && mkdir -p ewshop-release && cat > ewshop-release/settings && chown -R --reference=. ewshop-release" << END
 DATA=$DATA
 PORT=8080
 OPTIONS=(-e DB_HOST=10.77.0.2 -e DB_PORT=5432 -e DB_NAME=unused -e DB_USER=postgres -e DB_PASSWORD=invented -e SEO_OUTPUT_DIR=/tmp/seo)
