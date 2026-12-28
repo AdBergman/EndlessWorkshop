@@ -2,6 +2,7 @@ package ewshop.core;
 
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
+import ewshop.core.faction.WinningOver;
 import java.util.List;
 import java.util.Map;
 
@@ -12,5 +13,5 @@ import java.util.Map;
  * @param leftOut the records and fields that could not be read, and why
  */
 public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
-                       Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, List<Treaty> treaties,
-                       Map<String, List<Yield.Kind>> noUseFor, List<String> leftOut) {}
+                       Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
+                       List<Treaty> treaties, Map<String, List<Yield.Kind>> noUseFor, List<String> leftOut) {}

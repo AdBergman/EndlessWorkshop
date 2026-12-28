@@ -1,11 +1,23 @@
 /** The answers for the factions. The rules at the top of types.ts hold here too. */
 import type { Gift } from "./technologyTypes";
-import type { EffectLine, Ref, Text } from "./types";
+import type { Cost, EffectLine, Ref, Text } from "./types";
 
 /** GET /api/game/factions: enough to choose one. Both lists by name. */
 export interface FactionsAnswer {
   major: MajorFactionLine[];
   minor: MinorFactionLine[];
+  winningOver: WinningOver;
+}
+
+/** What holds for every minor faction, and so stands once. In all lists of factions here, an empty one means all of them. */
+export interface WinningOver {
+  /**
+   * A minor faction that joins takes one slot. `by` is a technology, a trait or a Deed; absent: these are there from the start. In the order
+   * of the game: from the start, by Era, and the Deed.
+   */
+  protectorateSlots: { amount: number; by?: Ref; era?: number; onlyFor: Ref[] }[];
+  /** What a City pays to rebuild a destroyed village, which wins it over too. Null: not known. */
+  rebuilding: { amount: string; currency: Ref; rises?: Rise } | null;
 }
 
 export interface MajorFactionLine {
@@ -96,11 +108,17 @@ export interface ExplainedRef {
 export interface FactionTrait extends ExplainedRef {
   effects: EffectLine[];
   gives: Ref[];
+  /** Those that its lines name, such as Hunted, with what they do. */
+  statuses: { ref: Ref; effects: EffectLine[] }[];
 }
 
 export interface Gauge {
   name: string;
   text?: Text;
+  /** Of what its steps count: "Territories". Null: the game data has no word for it. */
+  unit: string | null;
+  /** What the game says when a step is lost again. Absent: it says nothing. */
+  lost?: Text;
   steps: Step[];
 }
 
@@ -134,8 +152,13 @@ export interface ClergyView {
   action: Ref;
   /** The game's word for it: "Tolerated". */
   clergy: string;
-  /** What the cities of the empire get for doing it. Without turns it does not end. Some have no effects, and only the text says what they do. */
-  then: { status: Ref; turns?: number; text?: Text; effects: EffectLine[] }[];
+  /** What this stance does to the price of the action: 0.5 is half of it. Absent: it leaves the price alone. */
+  priceTimes?: number;
+  /**
+   * What follows for doing it. `settlements` are all cities and camps of the empire that did it. Without turns it does not end. Some have no
+   * effects, and only the text says what they do.
+   */
+  then: { status: Ref; on: "settlements"; turns?: number; text?: Text; effects: EffectLine[] }[];
   /** How often an event in the Council follows, as a fraction: 0.5 is 50%. Absent: never. */
   councilEventChance?: number;
 }
@@ -143,15 +166,35 @@ export interface ClergyView {
 export interface FactionAction {
   ref: Ref;
   text: Text;
-  /** All of them are paid. The amount is a number, or the rule for it in words. */
-  costs: { amount: string; currency: Ref }[];
+  /**
+   * All of them are paid. The amount is a number, or the rule for it in words. `rises` is that rule in numbers. Absent: the price stays the
+   * same, or its rule is of another form.
+   */
+  costs: { amount: string; currency: Ref; rises?: Rise }[];
   /** Turns until it can be used again, as a number or as a rule. Absent: it needs none. */
   cooldown?: string;
+}
+
+/**
+ * A price that rises evenly: `base`, and each part once for everything that it counts. It never gets higher than `most`. `times` names what the
+ * sum is multiplied by. It is 1 as long as nothing changes it.
+ */
+export interface Rise {
+  base: number;
+  by: {
+    amount: number;
+    /** What is counted: "Holy Oculum level". Absent: the sentence of the price says it. */
+    per?: string;
+  }[];
+  most?: number;
+  times?: string;
 }
 
 export interface PriceRule {
   /** A whole sentence with the thing, the amount and the currency. */
   text: string;
+  /** The numbers of that sentence, for a price that is higher each time. Its base is the price while there is none of what it counts. */
+  rises?: Rise;
   /**
    * What this faction can have that makes it higher or lower. A `share` of -0.25 is 25% less; `add` is added to the amount in the sentence.
    * The amount is null when it is not one number: then it is not known.
@@ -186,6 +229,11 @@ export interface TechnologyRow {
   opens: Ref[];
   gives: Gift[];
   effects: EffectLine[];
+  /**
+   * Another technology of the same name, for other factions: how many have it, and in which Era. `same`: it opens, gives and does the same.
+   * Where there are two, this is the one that more of them have. Absent: nobody else has this name.
+   */
+  forOthers?: { factions: number; era?: number; same: boolean };
 }
 
 export interface BuildingRow {
@@ -200,6 +248,10 @@ export interface BuildingRow {
 export interface Population {
   ref: Ref;
   text?: Text;
+  /** The trait of the same name, which says what they are about. It stands on the page of the same faction. */
+  explainedBy?: Ref;
+  /** What each one takes every turn in a city of its own faction: Food, or Dust where the people do not eat. Null: not known. */
+  eats: { amount: number; of: Ref } | null;
   /** Of each one in a city. */
   effects: EffectLine[];
   /** What the empire gets for having so many of them. */
@@ -231,6 +283,8 @@ export interface MinorFactionAnswer {
   ref: Ref;
   /** Peaceful or Hostile, as a word of the glossary. */
   temper: Ref;
+  /** What the game says about that word. */
+  temperText: Text;
   introduction: Text;
   alliance: Alliance[];
   /** Its Elder, and what he or she does as a councilor and as a partner. */
@@ -238,8 +292,8 @@ export interface MinorFactionAnswer {
   joining: Joining;
   units: UnitRow[];
   heroes: HeroRow[];
-  /** What its people open with one of their steps. */
-  buildings: BuildingRow[];
+  /** What its people open with one of their steps. All of the costs are paid. */
+  buildings: (BuildingRow & { costs: Cost[] })[];
   populations: Population[];
   quests: Ref[];
 }
@@ -249,19 +303,65 @@ export interface TreatiesAnswer {
   treaties: Treaty[];
 }
 
-/** "You" is the empire that proposes it. The rules and the price are whole sentences, ready to print. */
+/**
+ * "You" is the empire that proposes it. The rules and the price are whole sentences, ready to print, and once more in parts: `toPropose` and
+ * `toCancel` for `price`, `conditions` for `onlyIf`, `notIn` for `notWhile`.
+ */
 export interface Treaty {
   ref: Ref;
   text?: Text;
+  /** The other empire has to agree. Otherwise it is a declaration. */
+  signedByBoth: boolean;
+  /** Turns until it ends by itself. Absent: it does not. */
+  turns?: number;
   /** What it costs to propose and to cancel. */
   price: string;
+  toPropose: TreatyPrice;
+  /** Absent: nobody can cancel it. */
+  toCancel?: TreatyPrice;
   /** What must hold first. */
   onlyIf?: string;
+  conditions: TreatyCondition[];
+  /** Any one of them lets you do without the conditions. */
+  instead: TreatyCondition[];
+  /** What the conditions ask of the two empires can also be the other way round. */
+  eitherWay: boolean;
   /** The relations between the two empires that forbid it. */
   notWhile?: string;
+  notIn: string[];
   /** The treaty that it takes the place of. */
   ends?: string;
-  effects: EffectLine[];
+  /** Null: the game data has them the wrong way round, so only the text says what it does. */
+  effects: EffectLine[] | null;
+}
+
+/**
+ * In Influence: `base`, and `perOpinion` for each point of your public opinion about the other empire, which goes from -100 to 100. `lowest` and
+ * `highest` are the two ends of that. None of these is the last word where there are `changes`.
+ */
+export interface TreatyPrice {
+  base: number;
+  perOpinion: number;
+  lowest: number;
+  highest: number;
+  /** After all changes it is never higher. */
+  most?: number;
+  /** What is not in the numbers yet, in whole phrases: "twice as much at night". */
+  changes: string[];
+}
+
+export interface TreatyCondition {
+  /** "you have researched Lamp Lighting" */
+  text: string;
+  side: "proposer" | "other" | "both";
+  /** What it asks for, where that has a page. */
+  thing?: Ref;
+  /** It is about not having it. */
+  mustNot: boolean;
+  /** The factions that begin with it. */
+  factions: Ref[];
+  /** What gives it to others, and to whom. */
+  givenBy: { ref: Ref; era?: number; factions: Ref[] }[];
 }
 
 /** What it gives to the empire it joins. Its two traits do the same, and only one of them can be had today: they are one entry. */
@@ -279,6 +379,10 @@ export interface Joining {
     currency: Ref;
     /** Paid every turn, not once. */
     eachTurn: boolean;
+    /** The same rule in numbers. Absent: it is of another form. */
+    rises?: Rise;
+    /** Each by itself: `times` 0.75 is 25% less, 0 is free. An empty `onlyFor` means all factions. What a hero does for his army is not here. */
+    changedBy: { times: number; by: Ref; era?: number; onlyFor: Ref[] }[];
   }[];
   /** In whose cities its people can live. That is not who can win it over. */
   populationFor: Ref[];

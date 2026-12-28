@@ -14,8 +14,8 @@ import java.util.Set;
  *
  * @param text         what the game's tooltip says
  * @param under        it belongs under the line before it, such as "When it burns:"
- * @param really       only where the tooltip is wrong: the whole amount by the game's rules. The text then holds everything that the tooltip
- *                     says about this amount, also when it needs several lines for it
+ * @param really       only where the tooltip is wrong or leaves the amount open: the whole amount by the game's rules. The text then holds
+ *                     everything that the tooltip says about this amount, also when it needs several lines for it
  * @param notInTooltip the game applies this effect and hides it from the player
  */
 public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip) {
@@ -84,7 +84,8 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         return text.stream().flatMap(piece -> piece.text().stream()).collect(joining()).replaceAll("\\s+", " ").strip();
     }
 
+    /** One with an amount of its own says something without the lines behind it. */
     private boolean endsWithColon() {
-        return text.getLast().text().orElse("").endsWith(":");
+        return really.isEmpty() && text.getLast().text().orElse("").endsWith(":");
     }
 }

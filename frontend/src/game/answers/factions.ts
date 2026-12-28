@@ -118,5 +118,81 @@ export const factions: FactionsAnswer = {
       "units": 0,
       "heroes": 0
     }
-  ]
+  ],
+  "winningOver": {
+    "protectorateSlots": [
+      {
+        "amount": 1,
+        "onlyFor": [
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          },
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Reed",
+            "name": "Reed Folk"
+          }
+        ]
+      },
+      {
+        "amount": 2,
+        "by": {
+          "kind": "trait",
+          "key": "Trait_Reed_Flattery",
+          "name": "Sweet Talk"
+        },
+        "onlyFor": [
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Reed",
+            "name": "Reed Folk"
+          }
+        ]
+      },
+      {
+        "amount": 1,
+        "by": {
+          "kind": "technology",
+          "key": "Tech_Mirror",
+          "name": "Twin Mirror"
+        },
+        "era": 3,
+        "onlyFor": [
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          }
+        ]
+      },
+      {
+        "amount": 1,
+        "by": {
+          "kind": "deed",
+          "key": "Deed_First",
+          "name": "First Light"
+        },
+        "onlyFor": [ ]
+      }
+    ],
+    "rebuilding": {
+      "amount": "50 per Moon",
+      "currency": {
+        "kind": "term",
+        "key": "GameIndustry",
+        "name": "Labour"
+      },
+      "rises": {
+        "base": 0,
+        "by": [
+          {
+            "amount": 50,
+            "per": "Moon"
+          }
+        ]
+      }
+    }
+  }
 };

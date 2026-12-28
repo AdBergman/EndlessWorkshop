@@ -74,7 +74,7 @@ class RealGameFileTest {
         System.out.println("things with a page " + countByKind(game.things().byKey().values()));
         System.out.println("of these listed " + countByKind(game.things().byKey().values().stream().filter(Thing::listed).toList()));
 
-        assertThat(game.leftOut()).allSatisfy(what -> assertThat(what).contains("a trait that the game shows"));
+        assertThat(game.leftOut()).isEmpty();
         assertThat(game.noUseFor().values()).anyMatch(yields -> !yields.isEmpty());
     }
 
@@ -184,8 +184,10 @@ class RealGameFileTest {
         System.out.printf("treaties: %d, with a condition %d, closed in a relation %d, that end another %d, with effects %d%n", treaties.size(),
                 treaties.stream().filter(one -> one.onlyIf().isPresent()).count(),
                 treaties.stream().filter(one -> one.notWhile().isPresent()).count(),
-                treaties.stream().filter(one -> one.ends().isPresent()).count(), treaties.stream().filter(one -> !one.effects().isEmpty()).count());
+                treaties.stream().filter(one -> one.ends().isPresent()).count(),
+                treaties.stream().filter(one -> one.effects() != null && !one.effects().isEmpty()).count());
 
+        assertThat(treaties).filteredOn(one -> one.effects() == null).extracting(one -> one.ref().name()).containsExactly("Coral Siphon");
         assertThat(treaties).hasSameSizeAs(listed(Kind.TREATY)).noneMatch(one -> one.text().isEmpty());
         assertThat(treaties.stream().flatMap(one -> Stream.of(Optional.of(one.price()), one.onlyIf(), one.notWhile(), one.ends()))
                 .flatMap(Optional::stream)).noneMatch(this::isRaw);

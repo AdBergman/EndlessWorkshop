@@ -145,7 +145,7 @@ final class Factions {
         return major.stream().collect(toMap(faction -> faction, this::noUseFor));
     }
 
-    private List<Yield.Kind> noUseFor(String faction) {
+    List<Yield.Kind> noUseFor(String faction) {
         Set<String> numbers = hidden.entrySet().stream().filter(trait -> withTrait(trait.getKey()).contains(faction))
                 .flatMap(trait -> trait.getValue().stream()).collect(toSet());
         return YIELDS.keySet().stream().sorted()

@@ -64,7 +64,8 @@ class FactionsControllerTest {
     /** "Moody" is for the computer, and no window shows it. None shows "Moss Beds" either, but that one does something. */
     @Test
     void theTraitsStandInTheOrderOfTheGame() throws IOException {
-        assertThat(all(REED, "$.traits[*].ref.name")).containsExactly("Born with Rope", "Dark Nights", "Moss Beds", "Whispers");
+        assertThat(all(REED, "$.traits[*].ref.name"))
+                .containsExactly("Born with Rope", "Dark Nights", "Moss Beds", "Whispers", "Cold Feet", "Late Supper");
         assertThat(all(REED, "$.traits[0].gives[*].name")).containsExactly("Rope");
         assertThat(all(REED, "$.playedByTheComputer[*].ref.name")).containsExactly("Moody");
         assertThat(all(REED, "$.playedByTheComputer[*].text[*].text")).containsExactly("Never says why.");
@@ -96,6 +97,38 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.gauges[*].name")).isEmpty();
     }
 
+    @Test
+    void aGaugeSaysWhatItCountsAndThatAStepCanBeLost() throws IOException {
+        assertThat(all(LANTERN, "$.gauges[*].unit")).containsExactly("Jars");
+        assertThat(all(LANTERN, "$.gauges[*].lost[*].text")).containsExactly("Somebody spilled it.");
+    }
+
+    /** The tooltip of Cold Feet has another amount of Moss than its effect, and says nothing about the Damp. */
+    @Test
+    void aTraitWithAWrongAmountSaysTheRightOne() throws IOException {
+        String feet = "$.traits[?(@.ref.name == 'Cold Feet')]";
+
+        assertThat(all(REED, feet + ".effects[*].text[0].text")).containsExactly("Applies Sulking to everybody", "- 2 Songs", "15 Moss per ");
+        assertThat(all(REED, feet + ".effects[*].really.amount")).containsExactly("+10 Moss per Boot on Beds, +5 Damp per Boot on Beds");
+        assertThat(JsonPath.<Map<String, Object>>read(json(REED), "$.traits[4].effects[1]")).doesNotContainKey("really");
+    }
+
+    /** The line behind it has a hole in the game. */
+    @Test
+    void aHeadingWithAnAmountOfItsOwnStays() throws IOException {
+        String supper = "$.traits[?(@.ref.name == 'Late Supper')]";
+
+        assertThat(all(REED, supper + ".effects[*].text[*].text")).containsExactly("After a late Supper:");
+        assertThat(all(REED, supper + ".effects[*].really.of")).containsExactly("Say");
+        assertThat(all(REED, supper + ".effects[*].really.amount")).containsExactly("4 per Course");
+    }
+
+    @Test
+    void aTraitExplainsTheStatusThatItNames() throws IOException {
+        assertThat(all(REED, "$.traits[*].statuses[*].ref.name")).containsExactly("Sulking");
+        assertThat(all(REED, "$.traits[*].statuses[*].effects[*].text[0].text")).containsExactly("-1 Songs");
+    }
+
     /** Hush and Wave hang on a state that a trait of the Reed Folk sets. Nothing gives the Medal, so no faction has it. */
     @Test
     void anActionBelongsToTheFactionThatIsGivenIt() throws IOException {
@@ -112,6 +145,23 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.actions[0].costs[*].amount")).containsExactly("12 + 2 × Moths");
         assertThat(all(REED, "$.actions[0].costs[*].currency.name")).containsExactly("Ideas");
         assertThat(all(REED, "$.actions[*].cooldown")).isEmpty();
+    }
+
+    /** Wave always costs the same, and what the Lamps of the Signal Fire are, the file does not say. */
+    @Test
+    void aPriceThatRisesHasItsParts() throws IOException {
+        assertThat(this.<Integer>all(REED, "$.actions[*].costs[*].rises.base")).containsExactly(12);
+        assertThat(this.<Integer>all(REED, "$.actions[*].costs[*].rises.by[*].amount")).containsExactly(2);
+        assertThat(all(REED, "$.actions[*].costs[*].rises.by[*].per")).containsExactly("Moths");
+        assertThat(all(LANTERN, "$.actions[*].costs[*].rises.by")).isEmpty();
+    }
+
+    /** What a stance does to the price of a building is only one of its lines. */
+    @Test
+    void aStanceSaysWhatItDoesToThePriceOfAnAction() throws IOException {
+        assertThat(this.<Double>all(REED, "$.stances[0].forms[0].actions[?(@.action.name == 'Hush')].priceTimes")).containsExactly(0.5);
+        assertThat(all(REED, "$.stances[0].forms[0].actions[?(@.action.name == 'Wave')].priceTimes")).isEmpty();
+        assertThat(all(REED, "$.stances[0].forms[1].actions[*].priceTimes")).isEmpty();
     }
 
     /** The story leads to Hushed before it leads to Loud. A third form of Hushed can never come, and neither can an old copy of a quest. */
@@ -134,7 +184,7 @@ class FactionsControllerTest {
         assertThat(this.<Boolean>all(REED, "$.stances[0].forms[1].openedBy[*].sometimes")).containsExactly(true);
     }
 
-    /** A rule without a number is left out. */
+    /** A rule without a number is left out, and so is "+0 Dew on Beds" that the game hides. */
     @Test
     void theAffinitySaysWhatItDoesAndWhatTheGameHides() throws IOException {
         assertThat(all(REED, "$.affinityEffects[*].text[*].text")).containsExactly("+2 Songs at Dusk", "+1 Damp if it rains");
@@ -167,6 +217,7 @@ class FactionsControllerTest {
         assertThat(all(REED, form + ".actions[*].clergy")).containsExactly("Applauded", "Shrugged At");
         assertThat(all(REED, form + ".actions[*].then[*].status.name")).containsExactly("Sulking");
         assertThat(this.<Integer>all(REED, form + ".actions[*].then[*].turns")).containsExactly(4);
+        assertThat(all(REED, form + ".actions[*].then[*].on")).containsExactly("settlements");
         assertThat(all(REED, form + ".actions[*].then[*].text[*].text")).containsExactly("It passes.");
         assertThat(all(REED, form + ".actions[*].then[*].effects[*].text[0].text")).containsExactly("-1 Songs");
         assertThat(this.<Double>all(REED, form + ".actions[*].councilEventChance")).containsExactly(0.25);
@@ -174,14 +225,24 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.stances[1].forms[0].actions[*].clergy")).containsExactly("Frowned Upon", "Applauded");
     }
 
-    /** The Ground Lens would lower it too, but the Reed Folk cannot have it. */
+    /** The Ground Lens would lower it too, but the Reed Folk cannot have it. "2 more for each one after the first": without any it is 1. */
     @Test
     void aPriceThatOnlyOneFactionPaysNamesWhatChangesItAndByHowMuch() throws IOException {
-        assertThat(all(REED, "$.prices[*].text")).containsExactly("A Reed Torch costs 3 Copper to blow out.");
+        assertThat(all(REED, "$.prices[*].text"))
+                .containsExactly("A Reed Torch costs 3 Copper to blow out, and 2 more for each one after the first, but never more than 9.");
+        assertThat(this.<Integer>all(REED, "$.prices[*].rises.base")).containsExactly(1);
+        assertThat(this.<Integer>all(REED, "$.prices[*].rises.by[*].amount")).containsExactly(2);
+        assertThat(this.<Integer>all(REED, "$.prices[*].rises.most")).containsExactly(9);
         assertThat(all(REED, "$.prices[0].changedBy[*].by.name")).containsExactly("Sulking");
         assertThat(all(REED, "$.prices[0].changedBy[*].how")).containsExactly("share");
         assertThat(this.<Double>all(REED, "$.prices[0].changedBy[*].amount")).containsExactly(-0.5);
-        assertThat(all(LANTERN, "$.prices[*].text")).isEmpty();
+        assertThat(all(OWL, "$.prices[*].text")).isEmpty();
+    }
+
+    /** Its price stands with those that everybody pays, but only the Lantern Guild has a technology for it. */
+    @Test
+    void whoCanForceATreatyPaysForIt() throws IOException {
+        assertThat(all(LANTERN, "$.prices[*].text")).containsExactly("To hold the pen for somebody costs 30 Influence.");
     }
 
     /** The Handshake names two factions, and the Glare is a word of battles. The Verdict speaks of several Owl Courts. */
@@ -240,6 +301,9 @@ class FactionsControllerTest {
         assertThat(all(LANTERN, "$.populations[0].text[*].text")).containsExactly("Thin, and never cold.");
         assertThat(all(LANTERN, "$.populations[0].collection[*].at")).containsExactly("3 - shyness");
         assertThat(all(LANTERN, "$.populations[*].madeBy[*].name")).containsExactly("Signal Fire");
+        assertThat(this.<Integer>all(LANTERN, "$.populations[*].eats.amount")).containsExactly(4);
+        assertThat(all(LANTERN, "$.populations[*].eats.of.name")).containsExactly("Soup");
+        assertThat(all(LANTERN, "$.populations[*].explainedBy.key")).containsExactly("Trait_Lantern_Embers");
         assertThat(all(REED, "$.populations[*].ref.name")).isEmpty();
         assertThat(all(OWL, "$.populations[*].ref.name")).isEmpty();
     }
@@ -258,7 +322,7 @@ class FactionsControllerTest {
     @Test
     void aVersionSaysWhatIsDifferentOnBothSides() throws IOException {
         assertThat(all(REED, "$.versions[*].faction.name")).containsExactly("Owl Court");
-        assertThat(all(REED, "$.versions[*].onlyHere[*].name")).containsExactly("Dark Nights", "Whispers");
+        assertThat(all(REED, "$.versions[*].onlyHere[*].name")).containsExactly("Dark Nights", "Whispers", "Cold Feet", "Late Supper");
         assertThat(all(REED, "$.versions[*].onlyThere[*].name")).containsExactly("Stare");
         assertThat(this.<Boolean>all(REED, "$.versions[*].isTheOriginal")).containsExactly(false);
         assertThat(this.<Boolean>all(OWL, "$.versions[*].isTheOriginal")).containsExactly(true);
@@ -282,15 +346,53 @@ class FactionsControllerTest {
     @Test
     void aMinorFactionSaysWhatItCostsAndWhereItsPeopleCanLive() throws IOException {
         assertThat(all(MARSH, "$.joining.prices[*].way")).containsExactly("assimilation", "bribe");
-        assertThat(all(MARSH, "$.joining.prices[*].amount")).containsExactly("20 per choir", "30 × songs");
+        assertThat(all(MARSH, "$.joining.prices[*].amount"))
+                .containsExactly("20 per choir", "(40 + 30 × (Moon - 1) + 10 × songs sung) × mood");
         assertThat(all(MARSH, "$.joining.prices[*].currency.name")).containsExactly("Say", "Copper");
         assertThat(this.<Boolean>all(MARSH, "$.joining.prices[*].eachTurn")).containsExactly(false, false);
         assertThat(all(MARSH, "$.joining.populationFor[*].name")).containsExactly("Lantern Guild", "Owl Court");
         assertThat(all(MARSH, "$.joining.closedBy[*].name")).containsExactly("Whispers");
     }
 
+    /** The first choir is free. Only an answer in a quest gives the Reed Folk their Sweet Talk. */
+    @Test
+    void thePriceOfAMinorFactionStandsInNumbersWithWhatChangesIt() throws IOException {
+        assertThat(this.<Integer>all(MARSH, "$.joining.prices[*].rises.base")).containsExactly(0, 10);
+        assertThat(this.<Integer>all(MARSH, "$.joining.prices[*].rises.by[*].amount")).containsExactly(20, 30, 10);
+        assertThat(all(MARSH, "$.joining.prices[*].rises.by[*].per")).containsExactly("choir", "Moon", "songs sung");
+        assertThat(all(MARSH, "$.joining.prices[*].rises.times")).containsExactly("mood");
+        assertThat(all(MARSH, "$.joining.prices[0].changedBy[*].by.name")).containsExactly("Embers");
+        assertThat(this.<Number>all(MARSH, "$.joining.prices[*].changedBy[*].times")).containsExactly(0, 0.75, 0.75);
+        assertThat(all(MARSH, "$.joining.prices[1].changedBy[*].by.name")).containsExactly("Sweet Talk", "Twin Mirror");
+        assertThat(this.<Integer>all(MARSH, "$.joining.prices[1].changedBy[*].era")).containsExactly(3);
+        assertThat(all(MARSH, "$.joining.prices[1].changedBy[*].onlyFor[*].name")).containsExactly("Reed Folk", "Lantern Guild");
+    }
+
+    /** The trait of the Owl Court takes the seat away that everybody else begins with. Anything Goes is for no faction of the game. */
+    @Test
+    void whatHoldsForEveryMinorFactionStandsOnce() throws IOException {
+        String slots = "$.winningOver.protectorateSlots";
+        assertThat(this.<Map<String, Object>>all("", slots + "[0:1]")).singleElement().satisfies(first -> assertThat(first)
+                .containsEntry("amount", 1).doesNotContainKeys("by", "era"));
+        assertThat(all("", slots + "[0].onlyFor[*].name")).containsExactly("Lantern Guild", "Reed Folk");
+        assertThat(all("", slots + "[*].by.name")).containsExactly("Sweet Talk", "Twin Mirror", "First Light");
+        assertThat(this.<Integer>all("", slots + "[*].amount")).containsExactly(1, 2, 1, 1);
+        assertThat(this.<Integer>all("", slots + "[*].era")).containsExactly(3);
+        assertThat(all("", slots + "[3].onlyFor[*].name")).isEmpty();
+        assertThat(JsonPath.<Map<String, Object>>read(json(""), "$.winningOver.rebuilding")).containsEntry("amount", "50 per Moon");
+        assertThat(this.<Integer>all("", "$.winningOver.rebuilding.rises.by[*].amount")).containsExactly(50);
+    }
+
+    @Test
+    void whatTheGameSaysAboutATemperStandsBesideIt() throws IOException {
+        assertThat(all(MARSH, "$.temperText[*].text")).containsExactly("Opens the door.");
+    }
+
     @Test
     void thePeopleOfAMinorFactionBringItsBuilding() throws IOException {
+        assertThat(this.<Integer>all(MARSH, "$.populations[*].eats.amount")).containsExactly(8);
+        assertThat(this.<Integer>all(MARSH, "$.buildings[*].costs[*].amount")).containsExactly(65);
+        assertThat(all(MARSH, "$.buildings[*].costs[*].currency.key")).containsExactly("GameIndustry");
         assertThat(all(MARSH, "$.populations[*].ref.name")).containsExactly("Night Owls");
         assertThat(all(MARSH, "$.populations[0].collection[*].opens[*].name")).containsExactly("Long Perch");
         assertThat(all(MARSH, "$.buildings[*].ref.name")).containsExactly("Long Perch");
