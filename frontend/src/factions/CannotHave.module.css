@@ -11,10 +11,6 @@
 }
 
 .box summary h2 {
-  display: inline;
-  margin: 0;
-  padding: 0;
-  border: 0;
   font: 600 14.5px/1.5 system-ui, sans-serif;
 }
 

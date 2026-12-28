@@ -1,0 +1,29 @@
+.heroes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  list-style: none;
+}
+
+.hero {
+  position: relative;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #101a25;
+}
+
+.hero:hover {
+  border-color: var(--gold);
+}
+
+.heroes .hero a {
+  border: 0;
+}
+
+/* A press anywhere on it opens the hero. */
+.heroes .hero a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}

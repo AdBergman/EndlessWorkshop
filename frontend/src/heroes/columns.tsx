@@ -1,12 +1,12 @@
 import { FactionDot } from "@/game/FactionDot";
 import type { HeroAttribute, HeroesAnswer } from "@/game/heroTypes";
 import { heroClassIcon } from "@/game/icons";
+import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { placeFirst, usualAttribute, type KnownHero } from "./heroList";
 import { InCouncil } from "./InCouncil";
-import { LinesInRow } from "./LinesInRow";
 import { waysInWords } from "./words";
 import styles from "./columns.module.css";
 
