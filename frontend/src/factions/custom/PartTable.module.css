@@ -30,6 +30,12 @@
   cursor: not-allowed;
 }
 
+/* The emblem stays beside a name of two lines. */
+.named {
+  display: flex;
+  gap: 10px;
+}
+
 .part small {
   display: block;
 }

@@ -135,7 +135,10 @@ function Name({ part, own, onTake, onOpen, children }: NameProps) {
         />
       </label>
       <div>
-        {part.affinity && <Emblem faction={part.ref} />} <RowButton onClick={onOpen}>{part.ref.name}</RowButton>
+        <div className={styles.named}>
+          {part.affinity && <Emblem faction={part.ref} />}
+          <RowButton onClick={onOpen}>{part.ref.name}</RowButton>
+        </div>
         {children && <small>{children}</small>}
       </div>
     </div>
