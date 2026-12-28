@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
  * the rest stands on their own pages.
  *
  * @param affinity            its name, such as Coral Chorus
+ * @param affinityEffects     what the affinity does for the whole empire. Many of these effects the game hides
  * @param archetype           how it is meant to be played, in a word of the game such as Diplomats
  * @param howItPlays          the cards of the game that introduce it
  * @param traits              those that the game shows in the window of the empire
@@ -29,10 +30,10 @@ import org.jspecify.annotations.Nullable;
  */
 @Builder
 public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List<Piece> summary, List<Piece> lore, String affinity,
-                           String difficulty, String archetype, List<Piece> archetypeText, String leader, List<Card> howItPlays,
-                           List<Trait> traits, List<Ref> startsWith, List<Explained> playedByTheComputer, List<Gauge> gauges,
-                           Optional<Card> beforeTheStances, List<Stance> stances, List<FactionAction> actions, List<PriceRule> prices,
-                           List<Explained> terms, List<Seat> ownSeats, List<UnitRow> units, List<HeroRow> heroes,
+                           List<EffectLine> affinityEffects, String difficulty, String archetype, List<Piece> archetypeText, String leader,
+                           List<Card> howItPlays, List<Trait> traits, List<Ref> startsWith, List<Explained> playedByTheComputer,
+                           List<Gauge> gauges, Optional<Card> beforeTheStances, List<Stance> stances, List<FactionAction> actions,
+                           List<PriceRule> prices, List<Explained> terms, List<Seat> ownSeats, List<UnitRow> units, List<HeroRow> heroes,
                            List<TechnologyRow> technologies, List<BuildingRow> buildings, CannotHave cannotHave, List<Population> populations,
                            Story story, List<Version> versions) {
 

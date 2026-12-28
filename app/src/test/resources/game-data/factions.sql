@@ -11,6 +11,7 @@ INSERT INTO faction_thing VALUES
     ('FactionTrait/Trait_Reed_Whisper.json',             'trait',         'Whispers',         'They hear everything.'),
     ('FactionTrait/Trait_Reed_Dark.json',                'trait',         'Dark Nights',      NULL),
     ('FactionTrait/Trait_Reed_Moody.json',               'trait',         'Moody',            'Never says why.'),
+    ('FactionTrait/Trait_Reed_Moss.json',                'trait',         'Moss Beds',        NULL),
     ('FactionTrait/Trait_Owl_Stare.json',                'trait',         'Stare',            'Nobody looks away first.'),
     ('ProtectorateTrait/Trait_Choir_1.json',             'trait',         'Evensong',         NULL),
     ('ProtectorateTrait/Trait_Choir_2.json',             'trait',         'Evensong',         NULL),
@@ -38,6 +39,41 @@ INSERT INTO derived_fields (path, field, value)
     SELECT path, 'recordKind', json_object('kind', kind) FROM faction_thing
     UNION ALL SELECT path, 'visibility', '{"visibility": "public"}' FROM faction_thing
     UNION ALL SELECT path, 'displayText', json_object('title', '%' || path || ' title', 'description', '%' || path || ' description') FROM faction_thing;
+
+-- Effects that the game applies and hides. Stare has only a sentence, and Moss Beds stands in no window. What Whispers hides, its lines say in other
+-- words. The affinity of the Reed Folk shows one effect and hides one, and it has a rule without a number.
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('FactionDefinition/Faction_Reed.json', '/TraitReferences/4/serializableElementName', 'FactionTrait/Trait_Reed_Moss.json'),
+    ('FactionTrait/Trait_Owl_Stare.json',    '/serializationData/SerializationNodes/9/Data',  'Descriptor/Effect_Glare.json'),
+    ('FactionTrait/Trait_Reed_Moss.json',    '/serializationData/SerializationNodes/9/Data',  'Descriptor/Effect_Moss.json'),
+    ('FactionTrait/Trait_Reed_Whisper.json', '/serializationData/SerializationNodes/9/Data',  'Descriptor/Effect_Moss.json'),
+    ('FactionAffinity/Affinity_Reed.json',   '/serializationData/SerializationNodes/9/Data',  'Descriptor/Effect_Dusk.json'),
+    ('FactionAffinity/Affinity_Reed.json',   '/serializationData/SerializationNodes/19/Data', 'Descriptor/Effect_Damp.json');
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('Descriptor/Effect_Glare.json', 'tooltipLines', '[{"kind": "propertyEffect", "key": "Glare", "state": "rendered", "text": "+1 Glare on Perches"}]'),
+    ('Descriptor/Effect_Moss.json',  'tooltipLines', '[{"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+3 Moss on Beds"}]'),
+    ('Descriptor/Effect_Dusk.json',  'tooltipLines', '[{"kind": "propertyEffect", "key": "Dusk", "state": "rendered", "text": "+2 Songs at Dusk"}]'),
+    ('Descriptor/Effect_Damp.json',  'tooltipLines', '[{"kind": "propertyEffect", "key": "Damp", "state": "rendered", "text": "+1 Damp if it rains"},
+        {"kind": "propertyEffect", "key": "Damp", "state": "rule", "text": "Damp at most the Rain"}]'),
+    ('FactionTrait/Trait_Owl_Stare.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
+        {"effect": "SimulationEventEffect_ApplyDescriptor", "shown": false, "records": [{"key": "Effect_Glare"}]}]}]'),
+    ('FactionAffinity/Affinity_Reed.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
+        {"effect": "SimulationEventEffect_ApplyDescriptor", "shown": true, "records": [{"key": "Effect_Dusk"}]}]}]');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('FactionTrait/Trait_Owl_Stare.json',  'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Glare.json'),
+    ('FactionAffinity/Affinity_Reed.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Dusk.json');
+
+-- Nobody can be a guest yet: every faction begins with a trait that forbids it. A bribe is forbidden only to the Owl Court.
+INSERT INTO edges (from_path, json_pointer, to_path)
+    SELECT 'FactionDefinition/' || column1 || '.json', '/TraitReferences/20/serializableElementName', 'FactionTrait/Trait_No_Guests.json'
+        FROM (VALUES ('Faction_Lantern'), ('Faction_Reed'), ('Faction_Owl'));
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('FactionDefinition/Faction_Owl.json', '/TraitReferences/21/serializableElementName', 'FactionTrait/Trait_Owl_Proud.json');
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('FactionTrait/Trait_No_Guests.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
+        {"effect": "SimulationEventEffect_ProhibitAction", "names": [{"field": "ActionType", "name": "Cohabitation"}]}]}]'),
+    ('FactionTrait/Trait_Owl_Proud.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
+        {"effect": "SimulationEventEffect_ProhibitAction", "names": [{"field": "ActionType", "name": "Bribe"}]}]}]');
 
 -- What the game says about its peoples is no description.
 INSERT INTO texts (text_key, text) VALUES ('%Wicks lore', 'Thin, and never cold.');
@@ -294,8 +330,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+4 Songs"}]'),
     ('ProtectorateTrait/Trait_Choir_2.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+4 Songs"}]'),
-    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '{"words": "Won over, it sings one of its songs. As a guest it sings both.",
-        "traits": ["Trait_Choir_1", "Trait_Choir_2"], "prices": [
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '{"traits": ["Trait_Choir_1", "Trait_Choir_2"], "prices": [
         {"for": "assimilation", "resource": "Influence", "eachTurn": false, "amount": null, "words": "20 per choir"},
         {"for": "cohabitation", "resource": "Influence", "eachTurn": true, "amount": 3},
         {"for": "bribe", "resource": "Dust", "eachTurn": false, "words": "30 × songs"}]}');

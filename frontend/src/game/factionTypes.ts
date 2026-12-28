@@ -43,6 +43,8 @@ export interface MajorFactionAnswer {
   summary: Text;
   lore: Text;
   affinity: string;
+  /** What the affinity does for the whole empire, beside the traits. */
+  affinityEffects: EffectLine[];
   difficulty: string;
   /** One word for how it is meant to be played, and what the game says about it. */
   archetype: string;
@@ -50,7 +52,10 @@ export interface MajorFactionAnswer {
   leader: string;
   /** The cards of the game's own introduction. */
   howItPlays: { title: string; text: Text }[];
-  /** Those that the game shows in the window of the empire. */
+  /**
+   * Those that the game shows in the window of the empire, and those that it does not show there although they change something: all lines of
+   * such a trait are `notInTooltip`.
+   */
   traits: FactionTrait[];
   /** The army of the first turn. The same unit can stand here twice. */
   startsWith: Ref[];
@@ -227,8 +232,6 @@ export interface MinorFactionAnswer {
   /** Peaceful or Hostile, as a word of the glossary. */
   temper: Ref;
   introduction: Text;
-  /** When the empire it joins gets one of its traits and when both: a sentence, ready to print. */
-  allianceRule: string;
   alliance: Alliance[];
   /** Its Elder, and what he or she does as a councilor and as a partner. */
   elder: { ref: Ref; councilEffects: { ref: Ref; effects: EffectLine[] }[] };
@@ -261,7 +264,7 @@ export interface Treaty {
   effects: EffectLine[];
 }
 
-/** What a trait for the empire it joins does. Two traits that do the same are one entry; what they come to together is not known. */
+/** What it gives to the empire it joins. Its two traits do the same, and only one of them can be had today: they are one entry. */
 export interface Alliance {
   /** More than one only where the same effect has several names. */
   traits: Ref[];

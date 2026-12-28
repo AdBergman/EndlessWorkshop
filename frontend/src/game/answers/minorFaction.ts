@@ -17,7 +17,6 @@ export const minorFaction: MinorFactionAnswer = {
       "text": "Nobody has heard them twice."
     }
   ],
-  "allianceRule": "Won over, it sings one of its songs. As a guest it sings both.",
   "alliance": [
     {
       "traits": [
@@ -90,16 +89,6 @@ export const minorFaction: MinorFactionAnswer = {
           "name": "Say"
         },
         "eachTurn": false
-      },
-      {
-        "way": "cohabitation",
-        "amount": "3",
-        "currency": {
-          "kind": "term",
-          "key": "GameInfluence",
-          "name": "Say"
-        },
-        "eachTurn": true
       },
       {
         "way": "bribe",

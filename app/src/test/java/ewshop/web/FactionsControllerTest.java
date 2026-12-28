@@ -61,10 +61,10 @@ class FactionsControllerTest {
         assertThat(all(LANTERN, "$.summary[*].link.name")).containsExactly("Copper");
     }
 
-    /** The game writes the traits as a list; "Moody" is for the computer, and no window shows it. */
+    /** "Moody" is for the computer, and no window shows it. None shows "Moss Beds" either, but that one does something. */
     @Test
-    void theTraitsAreThoseOfTheEmpireWindowInTheOrderOfTheGame() throws IOException {
-        assertThat(all(REED, "$.traits[*].ref.name")).containsExactly("Born with Rope", "Dark Nights", "Whispers");
+    void theTraitsStandInTheOrderOfTheGame() throws IOException {
+        assertThat(all(REED, "$.traits[*].ref.name")).containsExactly("Born with Rope", "Dark Nights", "Moss Beds", "Whispers");
         assertThat(all(REED, "$.traits[0].gives[*].name")).containsExactly("Rope");
         assertThat(all(REED, "$.playedByTheComputer[*].ref.name")).containsExactly("Moody");
         assertThat(all(REED, "$.playedByTheComputer[*].text[*].text")).containsExactly("Never says why.");
@@ -74,9 +74,9 @@ class FactionsControllerTest {
     /** "Adds an effect to Soup Kitchen:" has nothing behind it, so that nobody sees it. */
     @Test
     void whatFollowsAHeadingBelongsUnderIt() throws IOException {
-        assertThat(all(REED, "$.traits[2].effects[*].text[0].text")).containsExactly("+2 Ears", "Adds an effect to ", "+1 Whisper per Moth");
-        assertThat(this.<Boolean>all(REED, "$.traits[2].effects[*].under")).containsExactly(true);
-        assertThat(JsonPath.<Boolean>read(json(REED), "$.traits[2].effects[2].under")).isTrue();
+        assertThat(all(REED, "$.traits[3].effects[*].text[0].text")).containsExactly("+2 Ears", "Adds an effect to ", "+1 Whisper per Moth");
+        assertThat(this.<Boolean>all(REED, "$.traits[3].effects[*].under")).containsExactly(true);
+        assertThat(JsonPath.<Boolean>read(json(REED), "$.traits[3].effects[2].under")).isTrue();
     }
 
     @Test
@@ -132,6 +132,23 @@ class FactionsControllerTest {
         assertThat(this.<Boolean>all(REED, "$.stances[0].forms[0].openedBy[*].sometimes")).containsExactly(false, false);
         assertThat(all(REED, "$.stances[0].forms[1].openedBy[*].answer")).containsExactly("Sit in the dark");
         assertThat(this.<Boolean>all(REED, "$.stances[0].forms[1].openedBy[*].sometimes")).containsExactly(true);
+    }
+
+    /** A rule without a number is left out. */
+    @Test
+    void theAffinitySaysWhatItDoesAndWhatTheGameHides() throws IOException {
+        assertThat(all(REED, "$.affinityEffects[*].text[*].text")).containsExactly("+2 Songs at Dusk", "+1 Damp if it rains");
+        assertThat(all(REED, "$.affinityEffects[?(@.notInTooltip == true)].text[*].text")).containsExactly("+1 Damp if it rains");
+    }
+
+    /** What stands behind Whispers is on its own lines in other words. Moss Beds is in no window of the game. */
+    @Test
+    void aTraitSaysItsHiddenEffectsOnlyWhereItsLinesDoNot() throws IOException {
+        assertThat(all(REED, "$.traits[?(@.ref.name == 'Whispers')].effects[?(@.notInTooltip == true)]")).isEmpty();
+        assertThat(all(REED, "$.traits[?(@.ref.name == 'Moss Beds')].effects[?(@.notInTooltip == true)].text[*].text"))
+                .containsExactly("+3 Moss on Beds");
+        assertThat(all(OWL, "$.traits[?(@.ref.name == 'Stare')].effects[?(@.notInTooltip == true)].text[*].text"))
+                .containsExactly("+1 Glare on Perches");
     }
 
     @Test
@@ -248,24 +265,26 @@ class FactionsControllerTest {
         assertThat(all(LANTERN, "$.versions[*].faction.name")).isEmpty();
     }
 
-    /** Its two traits have the same name and do the same: a player sees it once, and the rule for when it gives one or both. */
+    /** Its two traits have the same name and do the same: a player sees it once. */
     @Test
     void whatAMinorFactionGivesToItsAllyStandsOnce() throws IOException {
         assertThat(all(MARSH, "$.alliance[*].traits[*].key")).containsExactly("Trait_Choir_1");
         assertThat(all(MARSH, "$.alliance[*].effects[*].text[0].text")).containsExactly("+4 Songs");
-        assertThat(JsonPath.<String>read(json(MARSH), "$.allianceRule")).isEqualTo("Won over, it sings one of its songs. As a guest it sings both.");
         assertThat(JsonPath.<String>read(json(MARSH), "$.elder.ref.name")).isEqualTo("Mother Midge");
         assertThat(all(MARSH, "$.elder.councilEffects[*].ref.name")).containsExactly("Oil for All", "Humming");
         assertThat(all(MARSH, "$.elder.councilEffects[*].effects[*].text[0].text")).containsExactly("+5 Warm Nights", "+3 Songs");
     }
 
-    /** An event brings its people to the Reed Folk, too, but that does not let them live there with the whole Choir. */
+    /**
+     * Every faction is forbidden to have it as a guest, so nothing says what that costs. An event brings its people to the Reed Folk, too, but
+     * that does not let them live there with the whole Choir.
+     */
     @Test
     void aMinorFactionSaysWhatItCostsAndWhereItsPeopleCanLive() throws IOException {
-        assertThat(all(MARSH, "$.joining.prices[*].way")).containsExactly("assimilation", "cohabitation", "bribe");
-        assertThat(all(MARSH, "$.joining.prices[*].amount")).containsExactly("20 per choir", "3", "30 × songs");
-        assertThat(all(MARSH, "$.joining.prices[*].currency.name")).containsExactly("Say", "Say", "Copper");
-        assertThat(this.<Boolean>all(MARSH, "$.joining.prices[*].eachTurn")).containsExactly(false, true, false);
+        assertThat(all(MARSH, "$.joining.prices[*].way")).containsExactly("assimilation", "bribe");
+        assertThat(all(MARSH, "$.joining.prices[*].amount")).containsExactly("20 per choir", "30 × songs");
+        assertThat(all(MARSH, "$.joining.prices[*].currency.name")).containsExactly("Say", "Copper");
+        assertThat(this.<Boolean>all(MARSH, "$.joining.prices[*].eachTurn")).containsExactly(false, false);
         assertThat(all(MARSH, "$.joining.populationFor[*].name")).containsExactly("Lantern Guild", "Owl Court");
         assertThat(all(MARSH, "$.joining.closedBy[*].name")).containsExactly("Whispers");
     }

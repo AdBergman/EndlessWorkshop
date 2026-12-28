@@ -24,7 +24,7 @@ final class FactionReader {
         major = new MajorFactionReader(export, catalogue, texts, factions, effects, names,
                 new FactionSystemReader(export, catalogue, texts, sources, names, steps), actions,
                 new StanceReader(export, catalogue, names, effects, actions, stories), populations, stories);
-        minor = new MinorFactionReader(export, catalogue, texts, costs, populations, stories);
+        minor = new MinorFactionReader(export, catalogue, texts, factions, costs, populations, stories);
     }
 
     List<MajorFaction> major(Things things, Units units, Heroes heroes, Technologies technologies, Cities cities) {

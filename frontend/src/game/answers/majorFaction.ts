@@ -24,6 +24,23 @@ export const majorFaction: MajorFactionAnswer = {
     }
   ],
   "affinity": "Quiet Side",
+  "affinityEffects": [
+    {
+      "text": [
+        {
+          "text": "+2 Songs at Dusk"
+        }
+      ]
+    },
+    {
+      "text": [
+        {
+          "text": "+1 Damp if it rains"
+        }
+      ],
+      "notInTooltip": true
+    }
+  ],
   "difficulty": "Hard",
   "archetype": "Neighbours",
   "archetypeText": [
@@ -79,6 +96,24 @@ export const majorFaction: MajorFactionAnswer = {
               "text": "Lamps are a matter of opinion"
             }
           ]
+        }
+      ],
+      "gives": [ ]
+    },
+    {
+      "ref": {
+        "kind": "trait",
+        "key": "Trait_Reed_Moss",
+        "name": "Moss Beds"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+3 Moss on Beds"
+            }
+          ],
+          "notInTooltip": true
         }
       ],
       "gives": [ ]

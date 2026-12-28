@@ -81,6 +81,8 @@ export interface EffectLine {
    * text small below it: "The game's tooltip says …". The text then holds all lines of the tooltip about this amount.
    */
   really?: string;
+  /** The game applies this effect and hides it from the player. So far only in the answer for a faction. */
+  notInTooltip?: true;
 }
 
 /** GET /api/game/info: what is true for the whole game. */

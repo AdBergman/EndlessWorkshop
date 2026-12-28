@@ -10,15 +10,14 @@ import lombok.Builder;
 /**
  * A faction that players meet in villages and can win over.
  *
- * @param temper       the game's word for how it meets strangers: Peaceful or Hostile
- * @param allianceRule when the empire it joins gets one of its traits and when both, in a sentence
- * @param alliance     what these traits do. Two that do the same are one entry here
- * @param elder        its Elder, with what he or she does as a councilor and as a partner
+ * @param temper   the game's word for how it meets strangers: Peaceful or Hostile
+ * @param alliance what it gives to the empire it joins. Its two traits do the same, and only one of them can be had today: one entry
+ * @param elder    its Elder, with what he or she does as a councilor and as a partner
  */
 @Builder
-public record MinorFaction(Ref ref, Ref temper, List<Piece> introduction, String allianceRule, List<Alliance> alliance, Elder elder,
-                           Joining joining, List<UnitRow> units, List<HeroRow> heroes, List<BuildingRow> buildings,
-                           List<Population> populations, List<Ref> quests) {
+public record MinorFaction(Ref ref, Ref temper, List<Piece> introduction, List<Alliance> alliance, Elder elder, Joining joining,
+                           List<UnitRow> units, List<HeroRow> heroes, List<BuildingRow> buildings, List<Population> populations,
+                           List<Ref> quests) {
 
     /** @param traits more than one only where the same effect has several names */
     public record Alliance(List<Ref> traits, List<EffectLine> effects) {}
@@ -28,6 +27,7 @@ public record MinorFaction(Ref ref, Ref temper, List<Piece> introduction, String
     public record CouncilEffect(Ref ref, List<EffectLine> effects) {}
 
     /**
+     * @param prices        of the ways that a player has today. What the game forbids to every faction is not here
      * @param populationFor the factions in whose Cities its people can live. That is not who can win it over
      * @param closedBy      the traits that keep its people out
      */

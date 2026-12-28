@@ -64,11 +64,11 @@ final class MinorFactionReader {
     private record TermPrice(@JsonProperty("for") String way, String resource, boolean eachTurn, @Nullable String words,
                              @Nullable BigDecimal amount) {}
 
-    /** @param words when it gives one of its traits, and when both */
-    private record Terms(String words, List<String> traits, List<TermPrice> prices) {}
+    private record Terms(List<String> traits, List<TermPrice> prices) {}
 
     private final Catalogue catalogue;
     private final RichText texts;
+    private final Factions factions;
     private final CostReader costs;
     private final PopulationReader populations;
     private final StoryReader stories;
@@ -78,9 +78,11 @@ final class MinorFactionReader {
     private final Map<String, Terms> terms;
     private final Map<String, Map<String, String>> termLinks;
 
-    MinorFactionReader(Export export, Catalogue catalogue, RichText texts, CostReader costs, PopulationReader populations, StoryReader stories) {
+    MinorFactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, CostReader costs, PopulationReader populations,
+                       StoryReader stories) {
         this.catalogue = catalogue;
         this.texts = texts;
+        this.factions = factions;
         this.costs = costs;
         this.populations = populations;
         this.stories = stories;
@@ -118,7 +120,6 @@ final class MinorFactionReader {
                 .ref(faction)
                 .temper(catalogue.withKey(temper.getFirst()))
                 .introduction(texts.read(entry.lore()).orElseThrow(() -> new IllegalStateException("has no introduction")))
-                .allianceRule(terms.get(path).words)
                 .alliance(alliance(path, things))
                 .elder(elder(path, things))
                 .joining(joining(path, faction))
@@ -130,7 +131,7 @@ final class MinorFactionReader {
                 .build();
     }
 
-    /** Most have two traits with the same effect. They are one entry; the file does not say what the effect comes to when an empire has both. */
+    /** The two traits of a minor faction do the same, and only one of them can be had today: that is one entry. */
     private List<Alliance> alliance(String path, Things things) {
         List<Ref> traits = catalogue.pages(termLinks.get(path), "$.traits[%d]", terms.get(path).traits.size());
         if (traits.isEmpty()) {
@@ -157,7 +158,7 @@ final class MinorFactionReader {
 
     private Joining joining(String path, Ref faction) {
         List<Giver> ways = populations.waysFrom(faction);
-        return new Joining(terms.get(path).prices.stream().map(this::price).toList(),
+        return new Joining(terms.get(path).prices.stream().filter(price -> !factions.isForbiddenToAll(price.way)).map(this::price).toList(),
                 ways.stream().flatMap(way -> way.factions().stream()).distinct().map(catalogue::withKey).sorted(Ref.BY_NAME).toList(),
                 ways.stream().flatMap(way -> way.closedBy().stream()).distinct().toList());
     }

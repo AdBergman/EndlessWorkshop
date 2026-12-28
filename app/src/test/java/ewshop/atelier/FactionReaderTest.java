@@ -6,6 +6,8 @@ import ewshop.core.GameData;
 import ewshop.core.Ref;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
+import ewshop.core.faction.MinorFaction.Price;
+import ewshop.core.faction.MinorFaction.Way;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -68,10 +70,22 @@ class FactionReaderTest {
         assertThat(game.majorFactions()).hasSize(3);
     }
 
+    /** As soon as one faction can do it, its price is worth knowing. */
+    @Test
+    void anActionThatIsNoLongerForbiddenToAllComesBack() {
+        TestGameFile.change(file, "DELETE FROM edges WHERE to_path = 'FactionTrait/Trait_No_Guests.json' AND from_key = 'Faction_Reed'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.minorFactions().getFirst().joining().prices()).extracting(Price::way)
+                .containsExactly(Way.ASSIMILATION, Way.COHABITATION, Way.BRIBE);
+    }
+
     /** Its name stays: a player sees it in the game, and the page can say that what it does is not known. */
     @Test
     void aTraitThatSaysNothingIsReported() {
         TestGameFile.change(file, "DELETE FROM texts WHERE text_key = '%FactionTrait/Trait_Owl_Stare.json description'");
+        TestGameFile.change(file, "DELETE FROM edges WHERE to_path = 'Descriptor/Effect_Glare.json'");
 
         GameData game = GameFile.read(file);
 
@@ -159,7 +173,7 @@ class FactionReaderTest {
     @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
             "SET value = replace(value, 'bribe', 'flatter') WHERE key = 'Minor_Marsh'                | does not know the word flatter",
-            "SET value = replace(value, '`amount`: 3', '`amount`: null') WHERE key = 'Minor_Marsh'   | has a price without an amount",
+            "SET value = replace(value, '`30 × songs`', 'null') WHERE key = 'Minor_Marsh'            | has a price without an amount",
             "SET value = json_remove(value, '$.from[1].factions') WHERE key = 'Population_Owls'      | does not say for whom $.from[1] is",
             "SET field = 'gone' WHERE field = 'sources' AND key = 'Population_Owls'                  | does not say how to get it",
             "SET value = json_set(value, '$.traits', json('[]')) WHERE key = 'Minor_Marsh'           | does not say what it gives to an ally"})
@@ -183,6 +197,7 @@ class FactionReaderTest {
             "/FactionCharacteristics/%               | has no cards",
             "/Descriptors/%                          | effect of a stance",
             "/CostModifiers/%                        | price that a stance changes",
+            "/serializationData/%                    | effect of the affinity of a faction",
             "/MinorEmpireDescriptors/%               | is not either peaceful or hostile",
             "/PartnerEffect/%                        | has no Elder"})
     void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {
@@ -222,7 +237,8 @@ class FactionReaderTest {
             "questFlow         | `\"buttons\"`                  | answer that leads to a stance",
             "questFlow         | `\"never\"`                    | way to a stance that can never come",
             "powerEffects      | `\"turns\"`                    | status that ends after some turns",
-            "minorFactionTerms | `\"words\": \"Won`            | words"})
+            "gives             | `\"shown\"`                    | gift that the game hides",
+            "gives             | `\"ActionType\"`               | action that a trait forbids"})
     void aRenamedPartOfAFieldIsReported(String field, String part, String reported) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?", part, renamed(part), field);
 

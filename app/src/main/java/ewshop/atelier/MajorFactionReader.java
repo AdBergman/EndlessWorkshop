@@ -13,6 +13,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Technologies;
 import ewshop.core.Technology;
+import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Units;
 import ewshop.core.faction.BuildingRow;
@@ -127,7 +128,8 @@ final class MajorFactionReader {
     /** Not every faction has all of this. If none has it, the file says it in a new way. */
     private void reportWhatNoneHas(List<MajorFaction> read) {
         List<Trait> traits = read.stream().flatMap(faction -> faction.traits().stream()).toList();
-        bad.reportIfNone("trait that a faction shows", traits.stream());
+        bad.reportIfNone("trait that a faction shows", read.stream().flatMap(faction -> shownOf(faction.ref())));
+        bad.reportIfNone("effect of the affinity of a faction", read.stream().flatMap(faction -> faction.affinityEffects().stream()));
         bad.reportIfNone("trait of a faction that gives something", traits.stream().flatMap(trait -> trait.gives().stream()));
         bad.reportIfNone("unit that a faction begins with", read.stream().flatMap(faction -> faction.startsWith().stream()));
         bad.reportIfNone("character for the computer", read.stream().flatMap(faction -> faction.playedByTheComputer().stream()));
@@ -176,12 +178,13 @@ final class MajorFactionReader {
                 .summary(text(head, "/Description"))
                 .lore(text(head, "/Lore"))
                 .affinity(plain(head, "/AffinityTitle"))
+                .affinityEffects(effects.appliedByTrait(traits.getFirst()))
                 .difficulty(plain(head, "/Difficulty"))
                 .archetype(plain(head, "/Archetype"))
                 .archetypeText(text(head, "/ArchetypeDescription"))
                 .leader(leaderOf(traits))
                 .howItPlays(cards(head))
-                .traits(shownOf(faction).flatMap(path -> bad.leaveOutIfBad(path, "trait", () -> trait(path, things)).stream()).toList())
+                .traits(sayingSomething(traits).flatMap(path -> bad.leaveOutIfBad(path, "trait", () -> trait(path, things)).stream()).toList())
                 .startsWith(armyOf(traits))
                 .playedByTheComputer(traits.stream().filter(characters::contains)
                         .flatMap(path -> bad.leaveOutIfBad(path, "character for the computer", () -> explained(path, things)).stream()).toList())
@@ -226,7 +229,16 @@ final class MajorFactionReader {
     }
 
     private Stream<String> shownOf(Ref faction) {
-        return factions.traitsOf(faction.key()).stream().filter(trait -> windows.containsKey(trait) && windows.get(trait).windows.contains(SHOWN));
+        return factions.traitsOf(faction.key()).stream().filter(this::isShown);
+    }
+
+    private boolean isShown(String trait) {
+        return windows.containsKey(trait) && windows.get(trait).windows.contains(SHOWN);
+    }
+
+    /** Those that the game shows, and those that it does not show although they change something. The first of all is the affinity. */
+    private Stream<String> sayingSomething(List<String> traits) {
+        return traits.stream().skip(1).filter(trait -> isShown(trait) || !effects.appliedByTrait(trait).isEmpty());
     }
 
     private Explained explained(String path, Things things) {
@@ -238,11 +250,22 @@ final class MajorFactionReader {
         Ref trait = catalogue.page(path);
         List<Ref> gives = effects.given(path).stream().flatMap(gift -> catalogue.at(gift.target()).stream())
                 .filter(gift -> GIFTS.contains(gift.kind())).distinct().toList();
-        var thing = things.find(trait.key()).orElseThrow();
-        if (thing.text().isEmpty() && thing.effects().isEmpty() && gives.isEmpty()) {
+        Thing thing = things.find(trait.key()).orElseThrow();
+        List<EffectLine> does = whatItDoes(path, thing);
+        if (thing.text().isEmpty() && does.isEmpty() && gives.isEmpty()) {
             bad.report(path + " is a trait that the game shows, and the file does not say what it does.");
         }
-        return new Trait(trait, thing.text(), EffectLine.underTheirHeadings(thing.effects()), gives);
+        return new Trait(trait, thing.text(), does, gives);
+    }
+
+    /** The lines of a trait and the effects behind them say the same, so one of them is enough. Of a hidden trait the game says neither. */
+    private List<EffectLine> whatItDoes(String path, Thing trait) {
+        List<EffectLine> own = EffectLine.underTheirHeadings(trait.effects());
+        List<EffectLine> applied = effects.appliedByTrait(path);
+        if (isShown(path)) {
+            return own.isEmpty() ? applied : own;
+        }
+        return Stream.concat(own.stream(), applied.stream()).map(EffectLine::hiddenByTheGame).toList();
     }
 
     private List<Ref> armyOf(List<String> traits) {

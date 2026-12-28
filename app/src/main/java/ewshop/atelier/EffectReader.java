@@ -2,15 +2,19 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.EffectLine;
 import ewshop.core.Kind;
+import ewshop.core.Piece;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -71,6 +75,19 @@ final class EffectReader {
             ORDER BY gives.path, list.key, effect.key, link.place
             """;
 
+    /** What the affinity and the traits of a faction apply to its empire. */
+    private static final String APPLIED_BY_TRAITS = """
+            SELECT from_path AS path, 'serializationData' AS place, to_path AS target FROM edges
+            WHERE proof = 'proven' AND json_pointer LIKE '/serializationData/%' AND from_path IN (
+                SELECT to_path FROM edges WHERE from_category = 'FactionDefinition' AND proof = 'proven')
+            ORDER BY id
+            """;
+
+    private static final String HIDDEN_GIFTS = """
+            SELECT gives.path FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
+            WHERE gives.field = 'gives' AND effect.value ->> '$.shown' = 0
+            """;
+
     /** The game sorts units by these, with numbers up to a million. It does not hide them; the site does. */
     private static final Set<String> WHO_LEADS_AN_ARMY = Set.of("LandLeaderPriority", "NavalLeaderPriority", "LeaderPriority");
 
@@ -115,6 +132,7 @@ final class EffectReader {
     private final Map<String, Line[]> lines;
     private final Map<String, String> tooltips;
     private final Map<String, List<Applied>> applied;
+    private final Map<String, List<Applied>> appliedByTraits;
     private final Map<String, List<Given>> given;
 
     EffectReader(Export export, RichText texts) {
@@ -125,6 +143,8 @@ final class EffectReader {
         correctTheTooltips(export);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
                 .collect(groupingBy(Applied::path));
+        appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
+        export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
     }
 
@@ -153,6 +173,19 @@ final class EffectReader {
         return applied.getOrDefault(path, List.of()).stream().filter(one -> List.of(places).contains(one.place)).map(Applied::target).toList();
     }
 
+    /**
+     * What an affinity or a trait applies, with a mark on what the game hides. It hides an effect mostly because the trait says the same in
+     * other words, so this is only for one that has no lines of its own. A rule without a number is left out.
+     */
+    List<EffectLine> appliedByTrait(String path) {
+        Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
+        var said = new HashSet<List<Piece>>();
+        return appliedByTraits.getOrDefault(path, List.of()).stream()
+                .flatMap(effect -> linesAt(effect.target, line -> line.state.equals("rendered")).stream()
+                        .map(line -> shown.contains(effect.target) ? line : line.hiddenByTheGame()))
+                .filter(line -> said.add(line.text())).toList();
+    }
+
     List<EffectLine> linesOf(Collection<String> effects) {
         return EffectLine.withoutRepeats(effects.stream().flatMap(effect -> linesAt(effect, Set.of()).stream()).toList());
     }
@@ -179,9 +212,13 @@ final class EffectReader {
     }
 
     private List<EffectLine> linesAt(@Nullable String path, Set<String> hidden) {
+        return linesAt(path, line -> !hidden.contains(line.key));
+    }
+
+    private List<EffectLine> linesAt(@Nullable String path, Predicate<Line> wanted) {
         var shown = new ArrayList<EffectLine>();
         for (Line line : lines.getOrDefault(path, new Line[0])) {
-            if (isShown(line) && !hidden.contains(line.key)) {
+            if (isShown(line) && wanted.test(line)) {
                 List<EffectLine> written = line.really != null
                         ? effectLine(line.text, Optional.of(line.really)).stream().toList()
                         : split(line.words != null ? line.words : line.text);

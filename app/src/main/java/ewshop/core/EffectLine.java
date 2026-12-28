@@ -12,12 +12,17 @@ import java.util.Set;
 /**
  * One line of what a thing does.
  *
- * @param text   what the game's tooltip says
- * @param under  it belongs under the line before it, such as "When it burns:"
- * @param really only where the tooltip is wrong: the whole amount by the game's rules, such as "8 per Determination + 4 per Might". The text
- *               then holds everything that the tooltip says about this amount, also when it needs several lines for it
+ * @param text         what the game's tooltip says
+ * @param under        it belongs under the line before it, such as "When it burns:"
+ * @param really       only where the tooltip is wrong: the whole amount by the game's rules, such as "8 per Determination + 4 per Might". The
+ *                     text then holds everything that the tooltip says about this amount, also when it needs several lines for it
+ * @param notInTooltip the game applies this effect and hides it from the player
  */
-public record EffectLine(List<Piece> text, boolean under, Optional<String> really) {
+public record EffectLine(List<Piece> text, boolean under, Optional<String> really, boolean notInTooltip) {
+
+    public EffectLine(List<Piece> text, boolean under, Optional<String> really) {
+        this(text, under, really, false);
+    }
 
     /** For lines that were cut off: a heading says nothing without what stood under it. */
     public static List<EffectLine> withoutHeadingAtTheEnd(List<EffectLine> lines) {
@@ -37,7 +42,7 @@ public record EffectLine(List<Piece> text, boolean under, Optional<String> reall
         boolean under = false;
         for (EffectLine line : withoutHeadingAtTheEnd(lines)) {
             boolean isHeading = line.endsWithColon();
-            nested.add(new EffectLine(line.text, line.under || under && !isHeading, line.really));
+            nested.add(new EffectLine(line.text, line.under || under && !isHeading, line.really, line.notInTooltip));
             under = under || isHeading;
         }
         return nested;
@@ -57,7 +62,11 @@ public record EffectLine(List<Piece> text, boolean under, Optional<String> reall
     }
 
     public EffectLine notUnder() {
-        return new EffectLine(text, false, really);
+        return new EffectLine(text, false, really, notInTooltip);
+    }
+
+    public EffectLine hiddenByTheGame() {
+        return new EffectLine(text, under, really, true);
     }
 
     /** Without icons, links and weight. */
