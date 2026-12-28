@@ -15,20 +15,25 @@ interface SearchNotesProps {
   onNarrow?: (ref: Ref) => void;
 }
 
-/** Under the filters: what a search found outside them, and where the game says it. */
+/** Under the filters: what a search found outside them, what it did not find, and where the game says it. */
 export function SearchNotes({ result, inside, all, onShowMore, onNarrow }: SearchNotesProps) {
-  const { onlyOutside, more, foundIn } = result;
+  const { onlyOutside, notFound, more, foundIn } = result;
   const places = onNarrow && foundIn.length > 0 && (
     <p>
       Found in: <Places places={foundIn.slice(0, 6)} onNarrow={onNarrow} />
     </p>
   );
-  if (onlyOutside.length === 0 && more === 0 && !places) return null;
+  if (onlyOutside.length + notFound.length + more === 0 && !places) return null;
   return (
     <div className={styles.notes}>
       {onlyOutside.length > 0 && (
         <p role="status">
           <strong>{onlyOutside.join(", ")}</strong>: not {inside}, shown from all {all}
+        </p>
+      )}
+      {notFound.length > 0 && (
+        <p role="status">
+          <strong>{notFound.join(", ")}</strong>: nothing found here
         </p>
       )}
       {places}

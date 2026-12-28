@@ -28,6 +28,8 @@ export interface SearchResult<Thing> {
   foundIn: FoundIn[];
   /** The parts of the question that find nothing inside the filters. What they find outside is among the found. */
   onlyOutside: string[];
+  /** The parts that find nothing at all, while others do. */
+  notFound: string[];
   /** So many more would be found without the filters. */
   more: number;
 }
@@ -43,7 +45,7 @@ export function search<Thing>(
   read: (thing: Thing) => Searchable,
 ): SearchResult<Thing> {
   const parts = question.split(",").map((part) => part.trim()).filter(Boolean);
-  if (parts.length === 0) return { found: things.filter(isInside), foundIn: [], onlyOutside: [], more: 0 };
+  if (parts.length === 0) return { found: things.filter(isInside), foundIn: [], onlyOutside: [], notFound: [], more: 0 };
 
   const known = things.map(read);
   const saysOf = parts.map((part) => {
@@ -55,6 +57,7 @@ export function search<Thing>(
     .map((thing, index) => ({ thing, isIn: isInside(thing), byPart: saysOf.map((says) => says[index]) }))
     .filter(({ byPart }) => byPart.some(Boolean));
   const isOutside = parts.map((_, index) => !hits.some(({ isIn, byPart }) => isIn && byPart[index]));
+  const isFound = parts.map((_, index) => hits.some(({ byPart }) => byPart[index]));
   const shown = hits.filter(({ isIn, byPart }) => byPart.some((says, index) => says && (isIn || isOutside[index])));
 
   const foundIn = new Map<string, { ref: Ref; lines: EffectLine[]; things: Set<Thing> }>();
@@ -70,7 +73,8 @@ export function search<Thing>(
     foundIn: [...foundIn.values()]
       .map(({ ref, lines, things }) => ({ ref, lines, count: things.size }))
       .sort((a, b) => b.count - a.count),
-    onlyOutside: parts.filter((_, index) => isOutside[index] && hits.some(({ byPart }) => byPart[index])),
+    onlyOutside: parts.filter((_, index) => isOutside[index] && isFound[index]),
+    notFound: hits.length > 0 ? parts.filter((_, index) => !isFound[index]) : [],
     more: hits.length - shown.length,
   };
 }

@@ -1,15 +1,3 @@
-.about {
-  margin-bottom: 12px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.about strong {
-  color: var(--text);
-  font-weight: 550;
-}
-
 /* They stay under the header, so that the next level is always one press away. */
 .levels {
   position: sticky;

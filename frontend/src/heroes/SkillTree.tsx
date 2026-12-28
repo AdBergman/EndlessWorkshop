@@ -3,10 +3,9 @@ import type { Ref } from "@/game/types";
 import { walkNames } from "@/parts/walkNames";
 import { bringIntoView } from "./bringIntoView";
 import { LeadsTo } from "./LeadsTo";
-import { LevelHeading } from "./LevelHeading";
 import { levelsOf, placeOfLevel, type LearnedSkill } from "./skillList";
 import styles from "./SkillTree.module.css";
-import { activeInWords } from "./words";
+import { activeInWords, levelInWords } from "./words";
 
 interface SkillTreeProps {
   /** What passes the search, of one class of one faction. */
@@ -25,9 +24,7 @@ export function SkillTree({ skills, all, openKey, onJump }: SkillTreeProps) {
     <div className={styles.tree} onKeyDown={walkNames}>
       {levels.map(({ level, parts }) => (
         <section key={level} id={placeOfLevel(level)} tabIndex={-1} className={styles.level} aria-labelledby={`${placeOfLevel(level)}-name`}>
-          <h2 id={`${placeOfLevel(level)}-name`}>
-            <LevelHeading level={level} />
-          </h2>
+          <h2 id={`${placeOfLevel(level)}-name`}>{levelInWords(level)}</h2>
           {parts.map(({ title, skills }) => (
             <div key={title} className={styles.part}>
               <h3>{title}</h3>

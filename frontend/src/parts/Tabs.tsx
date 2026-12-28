@@ -5,6 +5,8 @@ export interface Tab {
   name: string;
   address: string;
   current: boolean;
+  /** How much a search finds there. Undefined while nobody searches. */
+  found?: number;
 }
 
 export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
@@ -13,6 +15,12 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
       {tabs.map((tab) => (
         <Link key={tab.name} to={tab.address} aria-current={tab.current ? "page" : undefined}>
           {tab.name}
+          {tab.found !== undefined && (
+            <>
+              {" "}
+              <small>({tab.found})</small>
+            </>
+          )}
         </Link>
       ))}
     </nav>

@@ -3,14 +3,15 @@ import { changed, useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { useAnswer } from "@/game/load";
+import type { ListTab } from "@/game/NothingFound";
 import art from "@/parts/art/heroes.webp";
 import smallArt from "@/parts/art/heroes-small.webp";
 import { Banner } from "@/parts/Banner";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
-import { majorFactions } from "./heroList";
+import { heroesFor, majorFactions } from "./heroList";
 import { Heroes } from "./Heroes";
-import { fromLink } from "./skillList";
+import { fromLink, skillsFor } from "./skillList";
 import { Skills } from "./Skills";
 
 export default function HeroesPage() {
@@ -48,20 +49,24 @@ function OpenTab() {
 
   const isSkills = params.get("view") === "skills";
   // Heroes come to a faction that somebody plays. Skills are also those of minor factions and of no faction.
-  const [faction, heroClass] = [params.get("faction"), params.get("class")];
+  const [faction, heroClass, q] = [params.get("faction"), params.get("class"), params.get("q")];
   const played = isSkills && !majorFactions(heroes).some(({ key }) => key === faction) ? null : faction;
+  const lists = [
+    { name: "Heroes", one: "hero", many: "heroes", current: !isSkills, listFor: heroesFor, filters: { faction: played, class: heroClass, q } },
+    { name: "Skills", one: "skill", many: "skills", current: isSkills, listFor: skillsFor, filters: { view: "skills", faction, class: heroClass, q } },
+  ];
+  const tabs = lists.map(({ listFor, filters, ...tab }): ListTab => {
+    const address = changed("/heroes", filters);
+    const { result } = listFor(known, new URLSearchParams(address.split("?")[1]));
+    return { ...tab, address, found: answer && q ? result.found.length : undefined };
+  });
+  const shared = { answer: known, isThere: answer !== undefined, tabs };
   return (
     <div className={styles.content}>
       <div className={styles.head}>
-        <Tabs
-          label="Views of the heroes"
-          tabs={[
-            { name: "Heroes", address: changed("/heroes", { faction: played, class: heroClass }), current: !isSkills },
-            { name: "Skills", address: changed("/heroes", { view: "skills", faction, class: heroClass }), current: isSkills },
-          ]}
-        />
+        <Tabs label="Views of the heroes" tabs={tabs} />
       </div>
-      {isSkills ? <Skills answer={known} isThere={answer !== undefined} /> : <Heroes answer={known} isThere={answer !== undefined} />}
+      {isSkills ? <Skills {...shared} /> : <Heroes {...shared} />}
     </div>
   );
 }
