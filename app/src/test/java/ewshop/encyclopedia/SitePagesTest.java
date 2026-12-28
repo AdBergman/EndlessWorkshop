@@ -86,6 +86,11 @@ class SitePagesTest {
                 "\"" + head.description().orElseThrow() + "\"");
     }
 
+    @Test
+    void thePageAboutWinningSaysThatNoneIsByInfluence() {
+        assertThat(at("/codex?view=winning").content()).contains("There is no victory by Influence: none of these ways to win asks for it.");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"/factions", "/factions?view=else", "/quests", "/codex", "/codex?entry=Unit_Heron", "/units", "/quests/events", "/quests/events/",
             "/quests/events/Event_Storm/more"})

@@ -68,7 +68,12 @@ export const thingStatus: ThingAnswer = {
         {
           "kind": "unit",
           "key": "Unit_Spark",
-          "name": "Spark"
+          "name": "Spark",
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          }
         }
       ]
     }
@@ -88,7 +93,12 @@ export const thingStatus: ThingAnswer = {
         {
           "kind": "unit",
           "key": "Unit_Spark",
-          "name": "Spark"
+          "name": "Spark",
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          }
         }
       ]
     }

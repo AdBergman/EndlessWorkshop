@@ -11,6 +11,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Status;
 import ewshop.testing.TestGameFile;
 import java.util.List;
@@ -111,7 +112,7 @@ class EntryPageTest {
 
     private static Entry.Cause cause(Ref by, Optional<String> answer, int turns, boolean forGood, List<Ref> who) {
         return new Entry.Cause(by, answer, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(turns), forGood, false,
-                Optional.of(who).filter(all -> !all.isEmpty()), Optional.empty(), false);
+                Optional.of(who.stream().map(one -> Owner.of(one, Optional.empty())).toList()).filter(all -> !all.isEmpty()), Optional.empty(), false);
     }
 
     /** On the page, and in what a search shows. */
@@ -119,6 +120,7 @@ class EntryPageTest {
     void whoHasAnEffectInTheCouncilWithoutAPageIsSaid() {
         assertThat(words("Council_Oil")).contains("can have it from Era 1 on, but only in an empire with their affinity.",
                 "A random Notable can have it from Era 3 on.", "The Slipperer has it, a Hero from the quest Afraid of the Dark (answer “Light a candle”).");
+        assertThat(words("Council_Oil")).contains("Kind of Councilor: Keeper of the Oil");
         assertThat(page("Council_Oil")).contains("<h2>Who has it <small>5</small></h2>",
                 "<p>A random Notable of the <a href=\"/factions/Faction_Owl\">Owl Court</a> can have it");
 
@@ -177,6 +179,17 @@ class EntryPageTest {
     }
 
     @Test
+    void whatOnlyTheTextPromisesStandsApartFromWhatTheRulesRuleOut() {
+        List<EffectLine> never = List.of(new EffectLine(text("Can pull again"), false, Optional.empty()),
+                new EffectLine(text("When pulling:"), false, Optional.empty()).ofNoEffect(),
+                new EffectLine(text("Applies Knotted"), true, Optional.empty()).ofNoEffect());
+
+        assertThat(pages.of(rope().never(Optional.of(never)).build()).code()).contains(
+                "By the game&#39;s rules this never happens:<ul><li>Can pull again</li></ul>",
+                "The game&#39;s text says “When pulling: Applies Knotted”; its data has no such effect.");
+    }
+
+    @Test
     void namesThatTheGameTellsApartOnlyByTheirIconsGetACommaBetweenThem() {
         Stream<Piece> yields = Stream.of("\u00a0Bread ", "\u00a0Warm Soup ", "\u00a0Songs per Lamp")
                 .map(words -> new Piece(Optional.of(words), Optional.of("Icon"), Optional.empty(), false, false));
@@ -187,11 +200,21 @@ class EntryPageTest {
 
     @Test
     void thingsOfOneNameStandOnceAndALongListOpensWithAPress() {
-        var names = IntStream.rangeClosed(1, 9).mapToObj(i -> new Ref(Kind.UNIT, "Unit_" + i, "Moth " + Math.max(i, 2))).toList();
+        var names = IntStream.rangeClosed(1, 9).mapToObj(i -> new Owner(Kind.UNIT, "Unit_" + i, "Moth " + Math.max(i, 2), Optional.empty())).toList();
 
         assertThat(pages.of(rope().ref(new Ref(Kind.ABILITY, "Ability_Rope", "Rope")).whoHas(Optional.of(names)).build()).code())
                 .contains("<h2>Who has it <small>9</small></h2>", ">Moth 2</a><span class=\"muted\"> (2)</span>, ",
                         ">Moth 7</a> and <details><summary>2 more</summary> <a href=\"/encyclopedia/units/moth-8/unit-8\">Moth 8</a> and <a ");
+    }
+
+    /** The names of Units mostly say it. */
+    @Test
+    void aSkillAndATraitOfTheSameNameSayWhoseTheyAre() {
+        Optional<Ref> reeds = Optional.of(new Ref(Kind.MAJOR_FACTION, "Faction_Reed", "Reed Folk"));
+        List<Owner> who = Stream.of(Kind.HERO_SKILL, Kind.TRAIT, Kind.UNIT).map(kind -> new Owner(kind, "Rope_" + kind, "Rope", reeds)).toList();
+
+        assertThat(TAGS.matcher(pages.of(rope().ref(new Ref(Kind.ABILITY, "Ability_Rope", "Rope")).whoHas(Optional.of(who)).build()).code()).replaceAll(""))
+                .contains("A Hero&#39;s skill (Reed Folk)", "A Trait (Reed Folk)", "A Unit").doesNotContain("A Unit (");
     }
 
     @ParameterizedTest

@@ -112,6 +112,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean italic();
         @JsonInclude(Include.NON_DEFAULT) boolean under();
         @JsonInclude(Include.NON_DEFAULT) boolean notInTooltip();
+        @JsonInclude(Include.NON_DEFAULT) boolean noSuchEffect();
         @JsonInclude(Include.NON_DEFAULT) boolean leftOpen();
         @JsonInclude(Include.NON_DEFAULT) boolean ofClass();
         @JsonInclude(Include.NON_DEFAULT) boolean around();
@@ -147,6 +148,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean other();
         @JsonInclude(Include.NON_DEFAULT) boolean inBattle();
         @JsonInclude(Include.NON_DEFAULT) boolean setByTheGame();
+        @JsonInclude(Include.NON_DEFAULT) boolean fromMonsoons();
         @JsonInclude(Include.NON_DEFAULT) int more();
         @JsonInclude(Include.NON_DEFAULT) int moreLines();
     }

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.core.Completeness;
 import ewshop.core.EffectLine;
 import ewshop.core.GameData;
+import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.testing.TestGameFile;
 import org.junit.jupiter.api.BeforeAll;
@@ -29,6 +30,20 @@ class ThingReaderTest {
         assertThat(game.things().byKey().values()).filteredOn(thing -> !thing.listed()).extracting(thing -> thing.ref().key())
                 .containsExactlyInAnyOrder("Hero_Nobody", "Ability_Upkeep", "Ability_Kindle_Part", "Story_Reed_Old", "Skill_Lost", "Tutorial_Reed",
                         "Rule_Mute", "Treaty_SharedVictory");
+    }
+
+    /** The lines of a Unit are for what is special about it, and the class has a line of its own there. */
+    @Test
+    void whatAClassGivesIsListedThoughNoUnitPrintsIt() {
+        var file = TestGameFile.create();
+        TestGameFile.change(file, """
+                INSERT INTO edges (from_path, json_pointer, to_path)
+                VALUES ('UnitClass_BaseClass/Class_Torch.json', '/OwnAbilityReferences/0/serializableElementName', 'UnitAbility/Ability_Upkeep.json')""");
+        GameData changed = GameFile.read(file);
+
+        assertThat(changed.things().find("Ability_Upkeep").orElseThrow().listed()).isTrue();
+        assertThat(changed.units().units()).isNotEmpty().allSatisfy(unit ->
+                assertThat(unit.abilities()).extracting(Ref::key).contains("Ability_Glow").doesNotContain("Ability_Upkeep"));
     }
 
     @Test

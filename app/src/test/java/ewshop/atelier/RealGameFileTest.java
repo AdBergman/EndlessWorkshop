@@ -34,6 +34,8 @@ import ewshop.core.codex.Does;
 import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Origin;
+import ewshop.core.codex.Relation.Reach;
+import ewshop.core.codex.Owner;
 import ewshop.core.faction.FactionAction;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
@@ -309,6 +311,20 @@ class RealGameFileTest {
         assertThat(people.stream().flatMap(one -> one.heroes().stream())).isNotEmpty().doesNotHaveDuplicates();
     }
 
+    /** What the site says of these is written in its words, so it has to stay true: of the last ones the game's text names only the enemies. */
+    @Test
+    void anAbilityThatReachesOthersInAnotherWaySaysSoItself() {
+        assertThat(textsReaching(Reach.ENEMIES_BESIDE_DEFENDER)).isNotEmpty()
+                .allSatisfy(text -> assertThat(text).contains("When attacking:", "When defending:", "to adjacent enemy Units"));
+        assertThat(textsReaching(Reach.BESIDE_NEW_TILE)).isNotEmpty()
+                .allSatisfy(text -> assertThat(text).contains("on an empty Tile:", "Teleports to", "to adjacent enemy Units").doesNotContain("friendly"));
+    }
+
+    private List<String> textsReaching(Reach reach) {
+        return game.codex().relations().stream().filter(one -> one.reaches().contains(reach)).map(one -> game.things().find(one.by().key()).orElseThrow())
+                .map(thing -> thing.effects().stream().map(line -> words(line.text())).collect(Collectors.joining("\n"))).toList();
+    }
+
     @Test
     void theEquipmentIsComplete() {
         Equipment all = game.equipment();
@@ -382,9 +398,15 @@ class RealGameFileTest {
             assertThat(slowed.spreadBy().orElseThrow()).extracting(cause -> cause.by().name()).containsExactly("Fear of God");
         });
         assertThat(named(entries, "Serfdom", Kind.TRAIT)).filteredOn(one -> one.points().isEmpty()).singleElement().satisfies(serfdom -> {
-            assertThat(serfdom.whoHas().orElseThrow()).extracting(Ref::name).contains("Last Lords");
+            assertThat(serfdom.whoHas().orElseThrow()).extracting(Owner::name).contains("Last Lords");
             assertThat(serfdom.neededBy().orElseThrow()).extracting(Ref::name).contains("Lord's Estate");
         });
+
+        assertThat(named(entries, "Fortification", Kind.TERM)).singleElement().satisfies(word ->
+                assertThat(word.text().map(EffectLine::words).orElseThrow()).contains("represents the defensive strength of its walls", "take damage equal to"));
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.RESOURCE_DEPOSIT).isNotEmpty().allSatisfy(deposit ->
+                assertThat(deposit.brings().orElseThrow()).extracting(one -> one.ref().kind()).containsExactlyInAnyOrder(Kind.RESOURCE, Kind.EXTRACTOR));
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.COUNCILOR_EFFECT).allMatch(one -> one.councilor().isPresent());
 
         List<EffectRow> effects = EffectRow.all(game, codex);
         System.out.printf("effects: %s%n", effects.stream().collect(Collectors.groupingBy(EffectRow::group, TreeMap::new, Collectors.counting())));

@@ -87,7 +87,7 @@ public record EffectRow(Ref ref, Group group, boolean negative, Optional<Integer
     }
 
     private static EffectRow of(Entry entry, Set<Does> does) {
-        Map<String, Integer> who = Stream.concat(entry.whoHas().stream().flatMap(List::stream),
+        Map<String, Integer> who = Stream.concat(entry.whoHas().stream().flatMap(List::stream).map(Owner::ref),
                         entry.broughtBy().stream().flatMap(List::stream).flatMap(EffectRow::everybodyIn)).distinct()
                 .collect(groupingBy(ref -> ref.kind().toString(), TreeMap::new, summingInt(_ -> 1)));
         Set<Lasts> lasts = entry.broughtBy().stream().flatMap(List::stream).flatMap(cause -> cause.lasts().stream())
@@ -100,6 +100,6 @@ public record EffectRow(Ref ref, Group group, boolean negative, Optional<Integer
     }
 
     private static Stream<Ref> everybodyIn(Cause cause) {
-        return Stream.concat(Stream.of(cause.by()), cause.who().stream().flatMap(List::stream));
+        return Stream.concat(Stream.of(cause.by()), cause.who().stream().flatMap(List::stream).map(Owner::ref));
     }
 }

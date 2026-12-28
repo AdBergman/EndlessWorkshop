@@ -118,6 +118,7 @@ export const whatBringsIt = (kind: ListKind) => bringing[kind] ?? "What brings i
 export function whatItBrings(kind: ListKind, brings: Brought[]): string {
   if (kind === "notable") return "In your Council";
   if (kind === "population" || kind === "eraEffect") return "What it opens";
+  if (kind === "resourceDeposit") return "What you get from it";
   if (brings.every(({ ref }) => ref.kind === "status")) return brings.length === 1 ? "The status it brings" : "The statuses it brings";
   return "What it brings";
 }
