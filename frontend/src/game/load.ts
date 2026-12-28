@@ -1,4 +1,4 @@
-import { useCallback, useReducer, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useReducer, useSyncExternalStore } from "react";
 
 /**
  * Every answer under /api/game is asked for once and kept until the page is reloaded: game data does not change while
@@ -78,6 +78,10 @@ export function useExtraOrRetry<T>(path: string | undefined): { answer?: T; tryA
     [path],
   );
   const outcome = useSyncExternalStore(tellWhenDone, () => (path ? outcomes.get(path) : undefined));
+  // "Try again" elsewhere on the page forgets every failure, and this one has to be asked for again too.
+  useEffect(() => {
+    if (path && !outcome) load(path).then(redraw, redraw);
+  }, [path, outcome]);
   if (!path || !outcome) return {};
   if ("answer" in outcome) return { answer: outcome.answer as T };
   return {

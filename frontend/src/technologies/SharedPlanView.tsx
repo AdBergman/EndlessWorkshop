@@ -15,8 +15,11 @@ import type { MajorFaction } from "@/game/types";
 import { Toolbar } from "@/parts/Toolbar";
 import { usePanel } from "@/parts/usePanel";
 import { useLinks } from "./links";
+import { OpenedTable } from "./OpenedTable";
 import { planChoice } from "./PlanHead";
+import { readList } from "./planLists";
 import { PlanTable } from "./PlanTable";
+import { PlanTabs } from "./PlanTabs";
 import { Discounts } from "./PlanView";
 import { forFaction, ofBuild, ofGame, type SharedPlan } from "./sharedPlan";
 import styles from "./SharedPlanView.module.css";
@@ -45,7 +48,8 @@ export function GamePlan({ order, faction, ...rest }: SharedPlanViewProps & { or
 
 /** A plan from outside, to read. A reader can keep it, or take it over for the faction that he plays. */
 export function SharedPlanView({ shared, answer, cities, factions, plans }: SharedPlanViewProps & { shared: SharedPlan }) {
-  const { go } = useAddress();
+  const { go, params } = useAddress();
+  const list = readList(params);
   const [{ faction: mine }] = useMyGame();
   const { remember } = useLinks();
   const { title, keptName, faction, factionWord, technologies: planned, doubles, saved } = shared;
@@ -59,7 +63,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
 
   const open = (kept: Plan | undefined) => {
     if (!kept) return;
-    flushSync(() => go({ share: null, order: null, open: null, view: "plan", faction: kept.faction.key }));
+    flushSync(() => go({ share: null, order: null, open: null, list: null, view: "plan", faction: kept.faction.key }));
     document.querySelector<HTMLElement>(`#${planChoice} select`)?.focus();
   };
   const keep = (whose: Named) => {
@@ -106,8 +110,11 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
         )}
         {plan && <Discounts steps={plan.steps} />}
       </p>
+      {plan && <PlanTabs plan={plan} list={list} />}
       <WithInspector panel={panel} technologies={technologies} cities={cities} factions={factions} faction={faction}>
-        {plan ? (
+        {plan && list !== "order" ? (
+          <OpenedTable list={list} plan={plan} cities={cities} factions={factions} openKey={openKey} onOpen={onOpen} />
+        ) : plan ? (
           <PlanTable name={title} plan={plan} factions={factions} openKey={openKey} onOpen={onOpen} />
         ) : (
           <ol className={styles.names}>

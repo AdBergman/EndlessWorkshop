@@ -71,7 +71,7 @@ function Technologies() {
   const { shown } = panel;
   const open = (technology: Named) => panel.open(technology.key);
   const viewAt = (view: string | null) =>
-    addressWith(isShared ? { view, share: null, order: null, open: null, faction: faction?.key } : { view });
+    addressWith({ view, list: null, ...(isShared && { share: null, order: null, open: null, faction: faction?.key }) });
 
   const layout = (table: ReactNode) => (
     <WithInspector
@@ -128,6 +128,7 @@ function Technologies() {
       ) : isPlan ? (
         <PlanView
           plans={plans}
+          cities={cities}
           factions={factions}
           onFaction={(key) => adjust({ faction: key, open: null })}
           openKey={shown?.ref.key}

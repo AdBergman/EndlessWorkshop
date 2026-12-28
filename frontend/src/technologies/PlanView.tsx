@@ -1,15 +1,22 @@
 import { useState, type ReactNode } from "react";
+import { useAddress } from "@/app/useAddress";
+import type { CitiesAnswer } from "@/game/cityTypes";
 import type { Named } from "@/game/named";
 import type { Step } from "@/game/plan/plan";
 import type { Plans } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
+import { OpenedTable } from "./OpenedTable";
 import { PlanHead } from "./PlanHead";
+import { readList } from "./planLists";
 import { PlanTable } from "./PlanTable";
+import { PlanTabs } from "./PlanTabs";
 import styles from "./PlanView.module.css";
 
 interface PlanViewProps {
   plans: Plans;
+  /** Undefined while they are on the way, and when they could not be loaded. */
+  cities?: CitiesAnswer;
   /** All that can have a plan. */
   factions: MajorFaction[];
   onFaction: (key: string) => void;
@@ -19,15 +26,17 @@ interface PlanViewProps {
   layout: (table: ReactNode) => ReactNode;
 }
 
-/** The order in which a faction shall research, with what it costs and what is wrong with it. */
-export function PlanView({ plans, factions, onFaction, openKey, onOpen, layout }: PlanViewProps) {
+/** The order in which a faction shall research, with what it costs and what is wrong with it, and what it opens. */
+export function PlanView({ plans, cities, factions, onFaction, openKey, onOpen, layout }: PlanViewProps) {
   const onPhone = useMedia(phone);
   const [isChanging, setChanging] = useState(false);
+  const list = readList(useAddress().params);
   const { open } = plans;
   return (
     <>
       <PlanHead plans={plans} factions={factions} onFaction={onFaction} />
-      {open && open.steps.length > 0 && (
+      {open && <PlanTabs plan={open} list={list} />}
+      {open && open.steps.length > 0 && list === "order" && (
         <div className={styles.tools}>
           {onPhone && (
             <button aria-pressed={isChanging} onClick={() => setChanging(!isChanging)}>
@@ -41,16 +50,20 @@ export function PlanView({ plans, factions, onFaction, openKey, onOpen, layout }
       )}
       {open &&
         layout(
-          <PlanTable
-            key={open.plan.id}
-            name={open.plan.name}
-            plan={open}
-            factions={factions}
-            open={open}
-            openKey={openKey}
-            onOpen={onOpen}
-            isChanging={isChanging}
-          />,
+          list === "order" ? (
+            <PlanTable
+              key={open.plan.id}
+              name={open.plan.name}
+              plan={open}
+              factions={factions}
+              open={open}
+              openKey={openKey}
+              onOpen={onOpen}
+              isChanging={isChanging}
+            />
+          ) : (
+            <OpenedTable list={list} plan={open} cities={cities} factions={factions} openKey={openKey} onOpen={onOpen} />
+          ),
         )}
     </>
   );

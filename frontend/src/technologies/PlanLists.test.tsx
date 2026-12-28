@@ -1,0 +1,131 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { build } from "@/game/answers/build";
+import { cities } from "@/game/answers/cities";
+import { info } from "@/game/answers/info";
+import { technologies as backendAnswer } from "@/game/answers/technologies";
+import { units } from "@/game/answers/units";
+import { forgetAll } from "@/game/load";
+import type { Technology } from "@/game/technologyTypes";
+import TechnologiesPage from "./TechnologiesPage";
+
+const lantern = { key: "Faction_Lantern", name: "Lantern Guild" };
+const rope = backendAnswer.technologies.find(({ ref }) => ref.name === "Rope")!;
+const lens = backendAnswer.technologies.find(({ ref }) => ref.name === "Ground Lens")!;
+const post = cities.districts.find(({ building }) => building.ref.key === "District_Post")!.building.ref;
+
+const technology = (name: string, parts: Partial<Technology>): Technology => ({
+  ...rope,
+  ref: { ...rope.ref, key: name, name },
+  unlocks: [],
+  effects: [],
+  gives: [],
+  sources: [],
+  ...parts,
+});
+const opens = (thing: typeof post): Partial<Technology> => ({ unlocks: [{ opens: "build", thing }] });
+const answer = {
+  ...backendAnswer,
+  technologies: [
+    ...backendAnswer.technologies.filter((one) => one !== rope),
+    { ...rope, sources: [] },
+    technology("Posts", { ...opens(post), sources: [{ way: "trait", sometimes: false, onlyFor: [] }] }),
+    technology("Posts again", opens(post)),
+    technology("Öl, “fine”", { effects: [{ text: [{ text: "+3 " }, { icon: "DustColored", text: " Copper" }] }], gives: [{ dust: "7" }] }),
+    technology("Others' perch", { ...opens({ ...post, key: "District_Torch", name: "Reed Torch" }), onlyFor: [info.majorFactions[2]] }),
+  ],
+};
+const planned = ["Öl, “fine”", rope.ref.key, "Posts again", lens.ref.key, "Others' perch", "=1+1"];
+
+let answers: Record<string, unknown>;
+
+beforeEach(() => {
+  forgetAll();
+  answers = {
+    "/api/game/technologies": answer,
+    "/api/game/cities": cities,
+    "/api/game/info": info,
+    "/api/game/units": units,
+    "/api/builds/old": { ...build, faction: { kind: "majorFaction", ...lantern }, technologies: [{ stored: rope.ref.key, technology: rope.ref }] },
+  };
+  const technologies = planned.map((key) => ({ key, name: key }));
+  localStorage.setItem("plans", JSON.stringify([{ id: 1, name: "Mine", faction: lantern, technologies }]));
+  vi.stubGlobal("fetch", async (path: string) => (path in answers ? Response.json(answers[path]) : new Response(null, { status: 503 })));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+async function openAt(address: string) {
+  const router = createMemoryRouter([{ path: "/tech", element: <TechnologiesPage /> }], { initialEntries: [address] });
+  await act(async () => render(<RouterProvider router={router} />));
+  return router;
+}
+
+const plan = `/tech?view=plan&faction=${lantern.key}`;
+const click = (element: Element) => act(async () => userEvent.click(element));
+const wordsOf = (element: Element) => element.textContent?.replace(/\s+/g, " ");
+const tabs = () => within(screen.getByRole("navigation", { name: "Lists of the plan" })).getAllByRole("link");
+const rows = () =>
+  within(screen.getByRole("table"))
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => [...row.children].map(wordsOf));
+
+describe("What a plan gives", () => {
+  it("counts each thing once, and nothing that the faction cannot have", async () => {
+    const router = await openAt(plan);
+    expect(tabs().map(wordsOf)).toEqual(["Order", "Improvements (1)", "Districts (1)", "Units (1)"]);
+    await click(tabs()[2]);
+    expect(router.state.location.search).toContain("list=districts");
+    // The first technology that opens it stands there, and that is the one that the faction begins with.
+    expect(rows()).toEqual([
+      [
+        "Lamp Post",
+        "1",
+        "Postsyou start with it",
+        expect.stringMatching(/^\+4 Copper per Level.*Each Bog \+1 Food/),
+        "one in each Territory",
+        expect.stringMatching(/^from 40 Labour/),
+      ],
+    ]);
+    await click(tabs()[1]);
+    expect(rows()).toEqual([["Soup Kitchen", "1", "Rope", "−1 Supper eaten+2 Songs", "one in each City", "80 Labour"]]);
+    await click(screen.getByRole("button", { name: "Rope" }));
+    expect(screen.getByRole("complementary", { name: "Technology inspector" })).toHaveTextContent("Rope");
+  });
+
+  it("has the names of the units while their values are missing", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { "/api/game/units": later, ...others } = answers;
+    answers = others;
+    await openAt(`${plan}&list=units`);
+    expect(screen.getByText(/What the units can do could not be loaded/)).toBeInTheDocument();
+    expect(rows()[0].slice(0, 3)).toEqual(["Beacon", "2", "Ground Lens"]);
+
+    answers = { ...others, "/api/game/units": later };
+    await click(screen.getAllByRole("button", { name: "Try again" })[0]);
+    expect(screen.queryByText(/What the units can do could not be loaded/)).not.toBeInTheDocument();
+    expect(rows()[0].join(" ")).toMatch(/^Beacon 2 Ground Lens .*\d–\d/);
+  });
+
+  it("asks for the buildings again too, when only the units were tried again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const all = answers;
+    answers = { "/api/game/technologies": answer, "/api/game/info": info };
+    await openAt(`${plan}&list=units`);
+    answers = all;
+    await click(within(screen.getByText(/What the units can do could not be loaded/)).getByRole("button"));
+    await click(tabs()[1]);
+    expect(rows()[0]).toContain("80 Labour");
+  });
+
+  it("is there for a shared plan too", async () => {
+    await openAt("/tech?share=old&list=improvements");
+    expect(rows().map(([name]) => name)).toEqual(["Soup Kitchen"]);
+  });
+});
