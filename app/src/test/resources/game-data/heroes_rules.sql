@@ -17,8 +17,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"effect": "SimulationEventEffect_DrawHeroes", "amount": {"value": 2}, "level": {"value": 8}, "records": []}]}]'),
     ('DeedDefinition/Deed_First.json', 'targetText', '{"text": "Be the first to light 12 Beacons."}'),
     ('EmpireDescriptor/Empire.json', 'basePrices', '[
-        {"price": "healing", "currency": "Dust", "numbers": {"base": 3}},
-        {"price": "councilReassignment", "currency": "Dust", "numbers": {"base": 15, "perEarlier": 25}}]'),
+        {"price": "healing", "currency": "Dust", "words": "To heal costs 3 Dust.", "numbers": {"base": 3}},
+        {"price": "councilReassignment", "currency": "Dust", "words": "A change costs 15 Dust, and then more.", "numbers": {"base": 15, "perEarlier": 25}}]'),
     ('CouncilSeatDefinition/Seat_Oil.json', 'displayText', '{"title": "%SeatOfOil"}'),
     ('CouncilSeatDefinition/Seat_Oil.json', 'seatAccess', '{"words": "It opens once 2 Monsoons have started.", "onlyWith": null, "factions": null,
         "opens": [{"type": "property", "property": "CityCount", "atLeast": 1}, {"type": "property", "property": "MonsoonCount", "atLeast": 2}]}'),

@@ -2,6 +2,7 @@ package ewshop.core;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,6 +12,11 @@ import org.jspecify.annotations.Nullable;
  */
 public record Cities(List<District> districts, List<NamedDistrict> notInPrices, List<LevelWeight> levelWeights, List<Building> improvements,
                      List<Resource> resources, ResourceRules resourceRules) {
+
+    /** Districts and improvements. */
+    public List<Building> buildings() {
+        return Stream.concat(districts.stream().map(District::building), improvements.stream()).toList();
+    }
 
     /** @param district empty for one that has no page, such as the City Hall */
     public record NamedDistrict(String name, Optional<Ref> district) {}

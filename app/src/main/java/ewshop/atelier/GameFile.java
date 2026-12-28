@@ -42,6 +42,7 @@ public final class GameFile {
     private static GameData read(JdbcClient database) {
         var bad = new BadRecords();
         var export = new Export(database, bad);
+        export.hideWhatIsNoJson();
         Map<String, Token> tokens = Token.read(export);
         var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
         var texts = new RichText(tokens, catalogue.byKey());
@@ -65,7 +66,10 @@ public final class GameFile {
         var adjacency = new AdjacencyReader(export, effects, yields, index, factions);
         var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency);
         Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
-        return new GameData(version(export), things, units, technologies, cities, heroes, equipment, factions.noUseFor(), bad.all());
+        var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs);
+        return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
+                factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
+                new TreatyReader(export, catalogue).read(things), factions.noUseFor(), bad.all());
     }
 
     private static GameVersion version(Export export) {

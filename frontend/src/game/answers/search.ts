@@ -18,10 +18,18 @@ export const search: SearchAnswer = {
     },
     {
       "ref": {
+        "kind": "quest",
+        "key": "Story_Reed_1",
+        "name": "Lights Out"
+      }
+    },
+    {
+      "ref": {
         "kind": "trait",
         "key": "Trait_Lantern_Units",
         "name": "First Lights"
-      }
+      },
+      "line": "Two of them are up already"
     },
     {
       "ref": {

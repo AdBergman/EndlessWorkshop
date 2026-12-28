@@ -52,7 +52,10 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   compressed. The list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or
   a skill tree that many rows share is sent once. `/api/game/heroes` serves two tabs, Heroes and Skills;
   `/api/game/equipment` is separate, because the two together are too large.
+  `/api/game/treaties` has the rules and prices as whole sentences: they depend on more than a number can say.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
+  `/api/game/factions` is the small list to choose from, `/api/game/factions/{key}` the document. A faction's units,
+  technologies and buildings are short rows there, made from the same records as their own answers; at most 8 KB compressed.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one.
