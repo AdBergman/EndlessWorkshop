@@ -15,9 +15,11 @@ import org.jspecify.annotations.Nullable;
  * @param fromEvents   some answers in events take it from a City or from all of them, for a time
  * @param overthrow    what comes when the average of all Cities stays at the lowest step
  * @param fromFactions what raises it because of a trait
+ * @param noneByWater  the factions for which a tile beside a River or a Lake gives none, nor any other yield
  */
 public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation> vocations, CityCap cityCap, List<Loss> losses,
-                       List<ForATime> fromEvents, @Nullable Overthrow overthrow, List<OfFaction> fromFactions) {
+                       List<ForATime> fromEvents, @Nullable Overthrow overthrow, List<OfFaction> fromFactions,
+                       List<Ref> noneByWater) {
 
     /**
      * @param from     the lowest Approval that belongs to it
@@ -37,7 +39,11 @@ public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation>
      */
     public record Vocation(String name, boolean whenFull, List<Amount> each, List<ForFaction> exceptions) {}
 
-    public record ForFaction(Ref faction, List<Amount> each) {}
+    /** @param own what each of its own people gives there on top of that */
+    public record ForFaction(Ref faction, List<Amount> each, Optional<OwnPeople> own) {}
+
+    /** @param approval below 0 when they take some */
+    public record OwnPeople(Ref people, int approval) {}
 
     public record Amount(Yield.Kind of, int amount) {}
 

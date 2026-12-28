@@ -5,6 +5,7 @@ INSERT INTO records (path, json)
         json_object('TargetProperty', column2, 'ToTargetOperation', column3, 'RpnOperationStack', json(column4), 'ConstantStack', json(column5))))))
     FROM (VALUES
     ('UnitDescriptor/UnitDescriptor_UnitPrototype_Unit.json', 'BattleRetreatDamage', 0, '[]', '[{"RawValue": 300}]'),
+    ('EmpireTypeDescriptors/Tag_Empire_Minor.json', 'BattleAttritionDamage', 0, '[]', '[{"RawValue": 900}]'),
     ('BattleAbility_Descriptor/BattleAbility_Descriptor_ElevationBonus.json', 'DamageBonusModifier', 0, '[]', '[{"RawValue": 120}]'),
     ('BattleAbilityDefinition_Terrain_Descriptor/UnitAbility_Terrain_SecuredPosition_Descriptor.json', 'DamageReductionFlat', 0, '[]', '[{"RawValue": 8000}]'),
     ('BattleAbilityDefinition_Terrain_Descriptor/UnitAbility_Terrain_Forest_Descriptor.json', 'DamageReductionFlat', 0, '[]', '[{"RawValue": 3000}]'),

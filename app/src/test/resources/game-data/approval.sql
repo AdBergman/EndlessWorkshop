@@ -37,6 +37,9 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('FactionTrait/Trait_Lantern_Shoes.json',    '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/One_City_Less.json'),
     ('FactionTrait/Trait_Anybody.json',          '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/One_City_Less.json'),
     ('FactionAffinity/Affinity_Owl.json',        '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/Sells_Bread.json'),
+    ('FactionTrait/Trait_Reed_Whisper.json',     '/serializationData/SerializationNodes/9/Data', 'FactionTraitDescriptor/Wet_Feet.json'),
+    ('FactionDefinition/Faction_Owl.json',       '/Population/0/serializableElementName', 'PopulationDefinition/Population_Owls.json'),
+    ('PopulationDefinition/Population_Owls.json', '/WorkerDescriptors/0/serializableElementName', 'PopulationDescriptor/Awake_At_Night.json'),
     ('GameSpeedDefinition/GameSpeed_Normal.json', '/RevolutionReference/serializableElementName', 'RevolutionDefinition/Pillow_Fight.json'),
     ('RevolutionDefinition/Pillow_Fight.json',   '/RevolutionEffectDescriptor/serializableElementName', 'RevolutionDescriptorCollection/Feathers.json'),
     ('RevolutionDefinition/Pillow_Fight.json',   '/PostRevolutionDescriptor/serializableElementName', 'RevolutionDescriptorCollection/Good_Night.json');
@@ -85,6 +88,15 @@ INSERT INTO records (path, json) VALUES
     ('FactionTraitDescriptor/Sells_Bread.json', '{"Effects": [
         {"Path": {"PropertyToFollow": ["Settlements", "PopulationCategories"], "Validations": [{"serializableElementName": "Any_Work"}]}, "PropertyEffects": [
             {"TargetProperty": "MoneyPerPopulation", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 2000}]}]}]}');
+-- Owls do not like to bake, and the Reed Folk gets nothing from a tile beside water.
+INSERT INTO records (path, json) VALUES ('PopulationDescriptor/Awake_At_Night.json', '{"Effects": [
+    {"Path": {"PropertyToFollow": ["PopulationCategory"], "Validations": [{"serializableElementName": "Any_Work"}]}, "PropertyEffects": [
+        {"TargetProperty": "ApprovalProduced", "ToTargetOperation": 1, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 2000}]}]}]}');
+INSERT INTO records (path, json) SELECT 'FactionTraitDescriptor/Wet_Feet.json', json_object('Effects', json_array(json_object(
+    'Path', json('{"PropertyToFollow": ["Settlements", "Districts", "Tile"], "Validations": [{"serializableElementName": "Tag_NearInlandWater"}]}'),
+    'PropertyEffects', json_group_array(json_object('TargetProperty', column1 || 'Produced', 'ToTargetOperation', 4, 'RpnOperationStack', json('[]'),
+        'ConstantStack', json('[{"RawValue": -1000}]'))))))
+    FROM (VALUES ('Food'), ('Industry'), ('Money'), ('Science'), ('Influence'), ('Approval'));
 UPDATE records SET json = json_insert(json, '$.Effects[#]', json('{"Path": {"PropertyToFollow": ["Cities"], "Validations": []}, "PropertyEffects": [
     {"TargetProperty": "TerritoryCap", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 1000}]}]}'))
     WHERE path = 'FactionTraitDescriptor/One_City_Less.json';

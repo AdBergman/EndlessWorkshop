@@ -135,7 +135,10 @@ class RealGameFileTest {
         assertThat(approval.losses().stream().filter(loss -> loss.lines().isEmpty())).as("Corruption").hasSize(1);
         assertThat(approval.overthrow()).isNotNull();
         assertThat(approval.fromFactions()).isNotEmpty();
-        assertThat(approval.vocations()).flatExtracting(Vocation::exceptions).isNotEmpty();
+        assertThat(approval.vocations()).flatExtracting(Vocation::exceptions).anyMatch(one -> one.own().isPresent());
+        assertThat(approval.noneByWater()).isNotEmpty();
+        assertThat(approval.cityCap().changes()).flatExtracting(change -> change.gauge().stream().toList())
+                .allMatch(gauge -> gauge.unit().isPresent());
         assertThat(approval.cityCap().changes()).anyMatch(change -> change.territories().isPresent()).anyMatch(change -> change.gauge().isPresent())
                 .anyMatch(change -> change.deed().isPresent());
     }
@@ -186,7 +189,9 @@ class RealGameFileTest {
             "%NestedTooltipGameplay_GameRebellion_Description           | rebel Armies are regularly formed, consuming Population",
             "%RevolutionEmpireNotificationDataDescription               | ejected from their seats and all Decrees have been revoked",
             "%NestedTooltipGameplay_GameEmpireApproval_Unstable_Description | Council seats locked",
-            "%NestedTooltipGameplay_GameWar_Description                 | the more War Fatigue they suffer"})
+            "%NestedTooltipGameplay_GameWar_Description                 | the more War Fatigue they suffer",
+            "%Effect_Sandshaper_HateWater_Override                      | production near River or Lake Tiles",
+            "%NestedTooltipBattle_BattleAttackOfOpportunity_Description | moves away from the Zone of Control"})
     void aTextThatAPageRepeatsIsStillThere(String key, String words) {
         assertThat(export.sql("SELECT text FROM texts WHERE text_key = ? AND ordinal = 0").param(key).query(String.class).single()
                 .replaceAll("<[^>]*>|\\[\\w+] ", "")).contains(words);

@@ -335,6 +335,8 @@ export interface Approval {
   overthrow: Overthrow | null;
   /** What raises it because of a trait. */
   fromFactions: { faction: Ref; trait: Ref; lines: EffectLine[] }[];
+  /** For these a tile beside a River or a Lake gives none, nor any other yield. */
+  noneByWater: Ref[];
 }
 
 /** Without a line, how much it takes is not one number. */
@@ -377,7 +379,14 @@ export interface Vocation {
   /** What everybody there gives, below 0 what they take. */
   each: YieldAmount[];
   /** The factions for which it is something else. */
-  exceptions: { faction: Ref; each: YieldAmount[] }[];
+  exceptions: VocationForFaction[];
+}
+
+export interface VocationForFaction {
+  faction: Ref;
+  each: YieldAmount[];
+  /** What each of its own people gives there on top of that, below 0 what they take. */
+  own?: { people: Ref; approval: number };
 }
 
 export interface YieldAmount {

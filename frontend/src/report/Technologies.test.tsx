@@ -1,0 +1,180 @@
+import { act, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { inventedReport } from "./inventedReport";
+import { choose, openPage, rowsOf, server, startServer, theFile } from "./openReport";
+
+const { techOrder, allStats } = inventedReport;
+
+beforeEach(startServer);
+
+afterEach(() => vi.unstubAllGlobals());
+
+const ofOne = () => screen.findByRole("table", { name: "Technologies by turn" });
+const ofAll = () => screen.findByRole("table", { name: "Technologies of all empires" });
+const whose = (name: string) => userEvent.selectOptions(screen.getByLabelText("Whose technologies"), name);
+const search = async (words: string) => {
+  await userEvent.clear(screen.getByLabelText(/^Names/));
+  if (words) await userEvent.type(screen.getByLabelText(/^Names/), words);
+};
+const inspector = () => screen.getByRole("complementary", { name: "Technology inspector" });
+
+async function open(changes: object = {}) {
+  const router = openPage("/summary?view=technologies");
+  await choose(theFile(changes));
+  return router;
+}
+
+describe("the technologies of one empire", () => {
+  it("are first yours, by turn, in the Eras of this game, with our names and what they open", async () => {
+    await open();
+    expect(rowsOf(await ofOne())).toEqual([
+      ["Era 1 1"],
+      ["1", "RopeIn the report: Knotlore", expect.stringContaining("Soup Kitchen")],
+      ["Era 2, from turn 3 1"],
+      ["3", "Ground LensIn the report: Glasslore", expect.stringContaining("Beacon")],
+      ["Not in today's game 1"],
+      ["3", "Technology_Zyxmill", ""],
+    ]);
+    expect(screen.getByText("3 technologies")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Technology_Zyxmill" })).not.toBeInTheDocument();
+  });
+
+  it("have the version that the faction has today for one that is gone by its key", async () => {
+    await open();
+    await ofOne();
+    await whose("Reed Folk 2");
+    expect(rowsOf(await ofOne()).map((cells) => cells.slice(0, 2))).toEqual([
+      ["Era 1 1"],
+      ["1", "RopeIn the report: Knotlore"],
+      ["Era 3, from turn 4 1"],
+      ["4", "Endless WickIn the report: Lamplore"],
+    ]);
+  });
+
+  it("have no Eras where the report does not say when they began", async () => {
+    const [first, ...others] = allStats.empires;
+    await open({ allStats: { ...allStats, empires: [{ ...first, firstTurnPerEra: [1, 1, 0, 5] }, ...others] } });
+    expect(rowsOf(await ofOne())[0]).toEqual(["In the order of the game 2"]);
+  });
+
+  it("are found by both names, and by a turn", async () => {
+    await open();
+    await ofOne();
+    const found = async () => rowsOf(await ofOne()).filter(({ length }) => length > 1).map(([turn, name]) => `${turn} ${name.split("In the")[0]}`);
+    await search("glass");
+    expect(await found()).toEqual(["3 Ground Lens"]);
+    await search("ground");
+    expect(await found()).toEqual(["3 Ground Lens"]);
+    await search("3");
+    expect(await found()).toEqual(["3 Ground Lens", "3 Technology_Zyxmill"]);
+    await search("3 lens");
+    expect(await found()).toEqual(["3 Ground Lens"]);
+    await search("7");
+    expect(screen.getByText('No technology matches "7".')).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /as a plan/ })).not.toBeInTheDocument();
+  });
+
+  it("open as a plan with what the search leaves, in the order of the game", async () => {
+    const router = await open();
+    await ofOne();
+    await search("3");
+    await userEvent.click(screen.getByRole("button", { name: "Open these 2 as a plan" }));
+    const { pathname, search: query } = router.state.location;
+    expect([pathname, Object.fromEntries(new URLSearchParams(query))]).toEqual([
+      "/tech",
+      { faction: "Faction_Lantern", order: "Technology_Zyxmill Tech_Lens" },
+    ]);
+    await act(() => router.navigate(-1));
+    expect(await screen.findByLabelText(/^Names/)).toHaveValue("3");
+  });
+
+  it("stand there in the words of the report when ours do not come, and with ours after Try again", async () => {
+    server.blocked = ["/technologies/dropped"];
+    await open();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Our names, and what the technologies open, could not be loaded.");
+    expect(rowsOf(await ofOne())).toEqual([["Era 1 1"], ["1", "Knotlore"], ["Era 2, from turn 3 2"], ["3", "Technology_Zyxmill"], ["3", "Glasslore"]]);
+    server.blocked = [];
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("button", { name: "Rope" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
+describe("the technologies of all empires", () => {
+  it("are one row each with the turn of every empire, and none is left out", async () => {
+    await open();
+    await ofOne();
+    await whose("All empires");
+    const table = await ofAll();
+    expect(within(table).getAllByRole("columnheader").map((title) => title.textContent.trim())).toEqual([
+      "Technology ↑",
+      "First ↑",
+      "Lantern Guild (you) ↑",
+      "Reed Folk 2 ↑",
+      "Lantern Guild ↑",
+    ]);
+    expect(rowsOf(table)).toEqual([
+      ["In today's game 3"],
+      ["RopeIn the report: Knotlore", "1", "1", "1", "2"],
+      ["Ground LensIn the report: Glasslore", "3", "3", "–never", "–never"],
+      ["Endless WickIn the report: Lamplore", "4", "–never", "4", "–never"],
+      ["Not in today's game 1"],
+      ["Technology_Zyxmill", "3", "3", "–never", "–never"],
+    ]);
+    // Nothing of one is known, and that is not the same as nothing.
+    expect(screen.getByText("The report does not say what they researched: Reed Folk 1.")).toBeInTheDocument();
+
+    await userEvent.click(within(table).getByRole("button", { name: "Reed Folk 2" }));
+    expect(rowsOf(await ofAll()).slice(1, 4).map(([name]) => name.split("In")[0])).toEqual(["Rope", "Endless Wick", "Ground Lens"]);
+    await search("4");
+    expect(rowsOf(await ofAll()).map(([name]) => name.split("In")[0])).toEqual(["Endless Wick"]);
+    expect(within(await ofAll()).getByText("4", { selector: "mark" })).toBeInTheDocument();
+  });
+
+  it("have every turn when an empire has one twice", async () => {
+    await open({ techOrder: { entries: [...techOrder.entries, { ...techOrder.entries[1], turn: 5 }] } });
+    await ofOne();
+    await whose("All empires");
+    expect(rowsOf(await ofAll())[1]).toEqual(["RopeIn the report: Knotlore", "1", "1, 5", "1", "2"]);
+  });
+
+  it("say in the panel who had it when, and Back closes it", async () => {
+    const router = await open();
+    await ofOne();
+    await userEvent.click(screen.getByRole("button", { name: "Rope" }));
+    const section = within(inspector()).getByRole("heading", { name: "In this game" }).closest("section")!;
+    expect(within(section).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Lantern Guild (you)turn 1",
+      "Reed Folk 2turn 1",
+      "Lantern Guildturn 2",
+    ]);
+    expect(router.state.location.search).toBe("?view=technologies");
+    await act(() => router.navigate(-1));
+    expect(screen.queryByRole("complementary", { name: "Technology inspector" })).not.toBeInTheDocument();
+  });
+
+  it("forget what was open and chosen when another report comes", async () => {
+    await open();
+    await ofOne();
+    await whose("Reed Folk 2");
+    await search("rope");
+    await userEvent.click(screen.getByRole("button", { name: "Load another file" }));
+    await choose(theFile({ gameId: "Second" }));
+    await screen.findByText("3 technologies");
+    expect(screen.getByLabelText("Whose technologies")).toHaveDisplayValue("Lantern Guild (you)");
+    expect(screen.getByLabelText(/^Names/)).toHaveValue("");
+  });
+
+  it("have names for empires of which there are no numbers", async () => {
+    await open({ allStats: undefined });
+    await ofOne();
+    await whose("All empires");
+    expect(within(await ofAll()).getAllByRole("columnheader").map((title) => title.textContent.trim())).toEqual([
+      "Technology ↑",
+      "First ↑",
+      "Empire 1 (you) ↑",
+      "Empire 3 ↑",
+      "Empire 4 ↑",
+    ]);
+  });
+});
