@@ -1,4 +1,4 @@
-import type { Cost, EffectLine, Ref, Source, Text } from "./types";
+import type { Cost, EffectLine, Ref, Source, Text, YieldKind } from "./types";
 
 /** GET /api/game/cities: everything the page of Districts, improvements and resources shows. */
 export interface CitiesAnswer {
@@ -38,7 +38,9 @@ export interface Building {
   costs: Cost[];
   /** What it gives, as numbers, to filter and sort by; for a District with what its neighbours add. The words are in effects. */
   yields: Yield[];
-  effects: EffectLine[];
+  /** What has to be paid in these is less with it, such as Food for "-25% Food consumption". */
+  saves: YieldKind[];
+  effects: BuildingLine[];
   /** Units that come with it, once. */
   givesUnits: { unit: Ref; amount: number }[];
   /** Each way lets a City build it. Empty: nothing has to be researched, found or won. */
@@ -46,13 +48,25 @@ export interface Building {
   lore?: Text;
 }
 
+export interface BuildingLine extends EffectLine {
+  /**
+   * The Districts that the line names. A faction that can have none of them (see onlyFor of each) gets nothing from the line.
+   * Empty: it names none with a page.
+   */
+  districts: Ref[];
+}
+
 /** One line of effects or adjacency. A line that takes something away is not here. */
 export interface Yield {
-  of: "approval" | "dust" | "food" | "fortification" | "industry" | "influence" | "science";
+  of: YieldKind;
   /** Absent: the line gives a share, such as +15%, or a formula. */
   amount?: number;
   /** What it depends on, in the words of the line: "for each adjacent River". Absent: the building always gives it. */
   when?: string;
+  /** Written only when true: it gives the amount for each level that it has itself. */
+  perLevel?: true;
+  /** The same as in the line of effects; for a neighbour, the Districts that it can be. */
+  districts: Ref[];
 }
 
 /** At its first level. */
@@ -61,12 +75,33 @@ export interface District {
   /** Who builds it, in a sentence. Only for one that no City builds. */
   builtBy?: string;
   /** What its neighbours add. */
-  adjacency: EffectLine[];
+  adjacency: Adjacency[];
   /** What each one that stands in the City does to the price of the next one there. */
   priceChanges: EffectLine[];
   /** Where it can stand; all of these hold. text null: there is a rule, but no words for it. */
-  placement: { text: Text | null }[];
+  placement: {
+    text: Text | null;
+    /** Written only when true: the words are the game's own. The others are Atelier's. */
+    byGame?: true;
+  }[];
   levels: DistrictLevel[];
+}
+
+/** What one kind of neighbour adds. */
+export interface Adjacency {
+  text: Text;
+  of?: YieldKind;
+  /** Below 0 for a loss. */
+  amount?: number;
+  /** Every neighbour of this kind counts. false: one is enough, and a second one adds nothing. */
+  each: boolean;
+  /** What the neighbour is; any of these. */
+  beside: {
+    /** For several Districts the name of the most common one: "Works" for the Works and the Sand Fabrik. */
+    name: string;
+    /** Empty: it is no District, such as a River, or a District of any kind. A faction that can have none of them gets nothing. */
+    districts: Ref[];
+  }[];
 }
 
 export interface DistrictLevel {

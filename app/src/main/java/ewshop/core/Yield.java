@@ -1,5 +1,6 @@
 package ewshop.core;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -7,8 +8,10 @@ import java.util.Optional;
  *
  * @param amount empty when the line gives a share or a formula
  * @param when   what it depends on, in the words of the line, such as "for each adjacent River". Empty when the building always gives it
+ * @param perLevel  it gives the amount for each level that it has itself
+ * @param districts the Districts that the line names. A faction that can have none of them gets nothing from it
  */
-public record Yield(Kind of, Optional<Integer> amount, Optional<String> when) {
+public record Yield(Kind of, Optional<Integer> amount, Optional<String> when, boolean perLevel, List<Ref> districts) {
 
     public enum Kind {
         APPROVAL,

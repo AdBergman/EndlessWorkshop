@@ -8,6 +8,7 @@ import static java.util.stream.Collectors.toSet;
 import ewshop.core.Building;
 import ewshop.core.Building.Army;
 import ewshop.core.Building.Limit;
+import ewshop.core.Building.Line;
 import ewshop.core.Cost.Purpose;
 import ewshop.core.EffectLine;
 import ewshop.core.Ref;
@@ -61,18 +62,20 @@ final class BuildingReader {
     private final SourceReader sources;
     private final YieldReader yields;
     private final CostReader costs;
+    private final DistrictIndex districts;
     private final Map<String, Uniqueness> limits;
     private final Map<String, List<ArmyRow>> armies;
     private final Map<String, Set<String>> marks;
 
     BuildingReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, YieldReader yields,
-                   CostReader costs) {
+                   CostReader costs, DistrictIndex districts) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.sources = sources;
         this.yields = yields;
         this.costs = costs;
+        this.districts = districts;
         limits = export.field("uniqueness", Uniqueness.class);
         armies = export.sql(ARMIES).query(ArmyRow.class).stream().collect(groupingBy(ArmyRow::building));
         marks = export.sql(MARKS).query(Mark.class).stream().collect(groupingBy(Mark::building, mapping(Mark::mark, toSet())));
@@ -94,8 +97,9 @@ final class BuildingReader {
                 .standsFor(onlyFor.size() == 1 ? standsFor(path, onlyFor.getFirst()) : Optional.empty())
                 .limit(Optional.ofNullable(limits.get(path)).map(limit -> limit(limit.value)))
                 .costs(costs.of(path, Purpose.BUILD, 0))
-                .yields(yields.in(Stream.concat(effects.stream(), neighbours.stream()).toList()))
-                .effects(effects)
+                .yields(Stream.concat(effects.stream(), neighbours.stream()).flatMap(line -> yields.in(line, districts.namedIn(line)).stream()).toList())
+                .saves(effects.stream().flatMap(line -> yields.savedBy(line).stream()).distinct().toList())
+                .effects(effects.stream().map(line -> new Line(line.text(), line.under(), districts.namedIn(line))).toList())
                 .givesUnits(armies(path))
                 .sources(available.ways())
                 .lore(texts.read(entry.lore()))

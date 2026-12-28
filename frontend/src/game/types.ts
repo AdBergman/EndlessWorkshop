@@ -54,6 +54,9 @@ export interface Ref {
   name: string;
 }
 
+/** What a City can give. */
+export type YieldKind = "approval" | "dust" | "food" | "fortification" | "industry" | "influence" | "science";
+
 /** Text ready to print, in pieces. Pieces follow each other without a space; "\n" is a line break. */
 export type Text = Piece[];
 

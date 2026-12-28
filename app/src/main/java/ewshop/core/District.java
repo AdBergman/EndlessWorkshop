@@ -12,11 +12,28 @@ import org.jspecify.annotations.Nullable;
  * @param priceChanges what one that stands in the City does to the price of the next one there
  * @param placement    where it can stand; all of these hold
  */
-public record District(Building building, Optional<String> builtBy, List<EffectLine> adjacency, List<EffectLine> priceChanges,
+public record District(Building building, Optional<String> builtBy, List<Adjacency> adjacency, List<EffectLine> priceChanges,
                        List<Rule> placement, List<Level> levels) {
 
-    /** @param text null when the file has the rule, but no words for it */
-    public record Rule(@Nullable List<Piece> text) {}
+    /**
+     * @param of     empty for something else than a yield
+     * @param amount below 0 for a loss
+     * @param each   every neighbour of this kind counts. Otherwise a second one adds nothing
+     * @param beside what the neighbour is; any of these
+     */
+    public record Adjacency(List<Piece> text, Optional<Yield.Kind> of, Optional<Integer> amount, boolean each, List<Beside> beside) {}
+
+    /**
+     * @param name      for several Districts the most common one
+     * @param districts empty for what is no District, such as a River, and for a District of any kind
+     */
+    public record Beside(String name, List<Ref> districts) {}
+
+    /**
+     * @param text   null when the file has the rule, but no words for it
+     * @param byGame the words are the game's own
+     */
+    public record Rule(@Nullable List<Piece> text, boolean byGame) {}
 
     /**
      * @param number 2 or 3

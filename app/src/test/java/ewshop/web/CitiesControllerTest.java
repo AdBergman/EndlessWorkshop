@@ -126,8 +126,37 @@ class CitiesControllerTest {
     void aYieldHasItsNumberAndWhatItDependsOn() {
         assertThat(names("District_Post", "$.building.yields[*].of")).containsExactly("dust", "food");
         assertThat(names("District_Post", "$.building.yields[*].amount")).containsExactly(4, 1);
-        assertThat(names("District_Post", "$.building.yields[*].when")).containsExactly("for each adjacent Bog");
-        assertThat(improvement("Improvement_Reed_Soup", "$.yields[*].amount")).isEmpty();
+        assertThat(names("District_Post", "$.building.yields[*].when")).containsExactly("per Level", "for each adjacent Bog");
+        assertThat(names("District_Post", "$.building.yields[?(@.perLevel)].of")).containsExactly("dust");
+        assertThat(improvement("Improvement_Reed_Soup", "$.yields[*].of")).containsExactly("food", "dust");
+        assertThat(improvement("Improvement_Reed_Soup", "$.yields[*].amount")).containsExactly(2);
+    }
+
+    @Test
+    void aNeighbourSaysHowMuchHowOftenAndWhichDistrictsItCanBe() {
+        assertThat(names("District_Post", "$.adjacency[*].of")).containsExactly("food", "food");
+        assertThat(names("District_Post", "$.adjacency[*].amount")).containsExactly(1, -2);
+        assertThat(names("District_Post", "$.adjacency[*].each")).containsExactly(true, false);
+        assertThat(names("District_Post", "$.adjacency[0].beside[*].name")).containsExactly("Bog");
+        assertThat(names("District_Post", "$.adjacency[0].beside[*].districts[*]")).isEmpty();
+        assertThat(names("District_Post", "$.adjacency[1].beside[*].name")).containsExactly("Lamp Post");
+        assertThat(names("District_Post", "$.adjacency[1].beside[*].districts[*].name")).containsExactly("Lamp Post", "Reed Torch");
+        assertThat(names("District_Torch", "$.adjacency[0].beside[*].name")).containsExactly("Pond", "Deep Pond");
+    }
+
+    @Test
+    void aLineSaysWhichDistrictsItNames() {
+        assertThat(improvement("Improvement_Reed_Soup", "$.effects[0].districts[*]")).isEmpty();
+        assertThat(improvement("Improvement_Reed_Soup", "$.effects[1].districts[*].name")).containsExactly("Reed Torch");
+        assertThat(improvement("Improvement_Reed_Soup", "$.effects[2].districts[*].name")).containsExactly("Lamp Post", "Reed Torch");
+        assertThat(improvement("Improvement_Reed_Soup", "$.yields[?(@.of == 'dust')].districts[*].name")).containsExactly("Reed Torch");
+        assertThat(improvement("Improvement_Reed_Soup", "$.saves[*]")).containsExactly("dust");
+    }
+
+    @Test
+    void aConditionSaysWhenItsWordsAreTheGamesOwn() {
+        assertThat(names("District_Post", "$.placement[*].text[0].text")).containsExactly("Beside a ", "Not in a Bog.");
+        assertThat(names("District_Post", "$.placement[?(@.byGame)].text[1].text")).containsExactly("wick");
     }
 
     @Test

@@ -17,9 +17,11 @@ export const cities: CitiesAnswer = {
           {
             "of": "dust",
             "amount": 2,
-            "when": "per Moth"
+            "when": "per Moth",
+            "districts": [ ]
           }
         ],
+        "saves": [ ],
         "effects": [
           {
             "text": [
@@ -30,7 +32,8 @@ export const cities: CitiesAnswer = {
                 "text": " Copper per Moth",
                 "icon": "DustColored"
               }
-            ]
+            ],
+            "districts": [ ]
           }
         ],
         "givesUnits": [ ],
@@ -127,14 +130,19 @@ export const cities: CitiesAnswer = {
         "yields": [
           {
             "of": "dust",
-            "amount": 4
+            "amount": 4,
+            "when": "per Level",
+            "perLevel": true,
+            "districts": [ ]
           },
           {
             "of": "food",
             "amount": 1,
-            "when": "for each adjacent Bog"
+            "when": "for each adjacent Bog",
+            "districts": [ ]
           }
         ],
+        "saves": [ ],
         "effects": [
           {
             "text": [
@@ -142,17 +150,27 @@ export const cities: CitiesAnswer = {
                 "text": "+4 "
               },
               {
-                "text": " Copper",
+                "text": " Copper per ",
                 "icon": "DustColored"
+              },
+              {
+                "text": "Level",
+                "link": {
+                  "kind": "term",
+                  "key": "GameDistrictLevel",
+                  "name": "Level"
+                }
               }
-            ]
+            ],
+            "districts": [ ]
           },
           {
             "text": [
               {
                 "text": "-10% Labour cost on Soup Kitchen"
               }
-            ]
+            ],
+            "districts": [ ]
           }
         ],
         "givesUnits": [ ],
@@ -208,6 +226,50 @@ export const cities: CitiesAnswer = {
               "text": " Soup for each adjacent Bog",
               "icon": "FoodColored"
             }
+          ],
+          "of": "food",
+          "amount": 1,
+          "each": true,
+          "beside": [
+            {
+              "name": "Bog",
+              "districts": [ ]
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "-2 "
+            },
+            {
+              "text": " Soup if adjacent to ",
+              "icon": "FoodColored"
+            },
+            {
+              "text": " Lamp Posts Districts",
+              "icon": "Flame"
+            }
+          ],
+          "of": "food",
+          "amount": -2,
+          "each": false,
+          "beside": [
+            {
+              "name": "Lamp Post",
+              "districts": [
+                {
+                  "kind": "district",
+                  "key": "District_Post",
+                  "name": "Lamp Post"
+                },
+                {
+                  "kind": "district",
+                  "key": "District_Torch",
+                  "name": "Reed Torch"
+                }
+              ]
+            }
           ]
         }
       ],
@@ -226,7 +288,8 @@ export const cities: CitiesAnswer = {
                 "name": "Wick"
               }
             }
-          ]
+          ],
+          "byGame": true
         },
         {
           "text": [
@@ -376,7 +439,15 @@ export const cities: CitiesAnswer = {
             }
           }
         ],
-        "yields": [ ],
+        "yields": [
+          {
+            "of": "food",
+            "amount": 3,
+            "when": "for each adjacent Pond or Deep Pond",
+            "districts": [ ]
+          }
+        ],
+        "saves": [ ],
         "effects": [ ],
         "givesUnits": [ ],
         "sources": [
@@ -398,7 +469,32 @@ export const cities: CitiesAnswer = {
           }
         ]
       },
-      "adjacency": [ ],
+      "adjacency": [
+        {
+          "text": [
+            {
+              "text": "+3 "
+            },
+            {
+              "text": " Soup for each adjacent Pond or Deep Pond",
+              "icon": "FoodColored"
+            }
+          ],
+          "of": "food",
+          "amount": 3,
+          "each": true,
+          "beside": [
+            {
+              "name": "Pond",
+              "districts": [ ]
+            },
+            {
+              "name": "Deep Pond",
+              "districts": [ ]
+            }
+          ]
+        }
+      ],
       "priceChanges": [
         {
           "text": [
@@ -535,6 +631,7 @@ export const cities: CitiesAnswer = {
         }
       ],
       "yields": [ ],
+      "saves": [ ],
       "effects": [ ],
       "givesUnits": [
         {
@@ -595,8 +692,24 @@ export const cities: CitiesAnswer = {
       "yields": [
         {
           "of": "food",
-          "when": "in this City"
+          "when": "in this City",
+          "districts": [ ]
+        },
+        {
+          "of": "dust",
+          "amount": 2,
+          "when": "on Reed Torch",
+          "districts": [
+            {
+              "kind": "district",
+              "key": "District_Torch",
+              "name": "Reed Torch"
+            }
+          ]
         }
+      ],
+      "saves": [
+        "dust"
       ],
       "effects": [
         {
@@ -607,6 +720,52 @@ export const cities: CitiesAnswer = {
             {
               "text": " Soup in this City",
               "icon": "FoodColored"
+            }
+          ],
+          "districts": [ ]
+        },
+        {
+          "text": [
+            {
+              "text": "+2 "
+            },
+            {
+              "text": " Copper on Reed Torch",
+              "icon": "DustColored"
+            }
+          ],
+          "districts": [
+            {
+              "kind": "district",
+              "key": "District_Torch",
+              "name": "Reed Torch"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "-15% "
+            },
+            {
+              "text": " Copper cost on ",
+              "icon": "DustColored"
+            },
+            {
+              "text": " Lamp Posts Districts",
+              "icon": "Flame"
+            }
+          ],
+          "districts": [
+            {
+              "kind": "district",
+              "key": "District_Post",
+              "name": "Lamp Post"
+            },
+            {
+              "kind": "district",
+              "key": "District_Torch",
+              "name": "Reed Torch"
             }
           ]
         }
@@ -647,20 +806,23 @@ export const cities: CitiesAnswer = {
         }
       ],
       "yields": [ ],
+      "saves": [ ],
       "effects": [
         {
           "text": [
             {
               "text": "-1 Supper eaten"
             }
-          ]
+          ],
+          "districts": [ ]
         },
         {
           "text": [
             {
               "text": "+2 Songs"
             }
-          ]
+          ],
+          "districts": [ ]
         }
       ],
       "givesUnits": [ ],

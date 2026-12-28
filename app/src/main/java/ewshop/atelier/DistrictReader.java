@@ -16,7 +16,6 @@ import ewshop.core.District.Level;
 import ewshop.core.District.Neighbours;
 import ewshop.core.District.Rule;
 import ewshop.core.EffectLine;
-import ewshop.core.Kind;
 import ewshop.core.Ref;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -114,8 +113,9 @@ final class DistrictReader {
     private final EffectReader effects;
     private final BuildingReader buildings;
     private final GrowthReader growth;
+    private final DistrictIndex index;
+    private final AdjacencyReader adjacency;
     private final BadRecords bad;
-    private final Set<String> higherLevels;
     private final Map<String, List<Step>> steps;
     private final Map<String, Set<String>> ownPrices;
     private final Map<String, Condition[]> placement;
@@ -124,7 +124,7 @@ final class DistrictReader {
     private final Map<String, String> titles;
 
     DistrictReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects, BuildingReader buildings,
-                   GrowthReader growth) {
+                   GrowthReader growth, DistrictIndex index, AdjacencyReader adjacency) {
         export.needs("priceChanges", "levelUp");
         this.catalogue = catalogue;
         this.texts = texts;
@@ -132,8 +132,9 @@ final class DistrictReader {
         this.effects = effects;
         this.buildings = buildings;
         this.growth = growth;
+        this.index = index;
+        this.adjacency = adjacency;
         bad = export.bad();
-        higherLevels = export.links("levelUp").values().stream().flatMap(links -> Stream.ofNullable(links.get("$.next"))).collect(toSet());
         steps = export.sql(STEPS).query(Step.class).stream().collect(groupingBy(Step::path));
         ownPrices = export.sql(RAISES_ITS_OWN_PRICE).query(PriceChange.class).stream()
                 .collect(groupingBy(PriceChange::path, mapping(PriceChange::modifier, toSet())));
@@ -144,7 +145,7 @@ final class DistrictReader {
     }
 
     List<District> read() {
-        List<District> districts = firstLevels().flatMap(entry -> bad.leaveOutIfBad(entry.path(), "district", () -> district(entry)).stream())
+        List<District> districts = index.all().stream().flatMap(entry -> bad.leaveOutIfBad(entry.path(), "district", () -> district(entry)).stream())
                 .sorted(comparing(district -> district.building().ref(), Ref.BY_NAME)).toList();
         if (districts.stream().allMatch(district -> district.levels().isEmpty())) {
             bad.report("No District has a second level, so the site cannot read them any more.");
@@ -155,14 +156,9 @@ final class DistrictReader {
         return districts;
     }
 
-    private Stream<Catalogue.Entry> firstLevels() {
-        return catalogue.all().stream()
-                .filter(entry -> entry.listed() && entry.ref().kind() == Kind.DISTRICT && !higherLevels.contains(entry.path()));
-    }
-
     /** The Districts with a page, and of those without one the ones that the page names because of their level weight. */
     List<NamedDistrict> notInPrices() {
-        Stream<NamedDistrict> withPage = firstLevels().filter(entry -> !growth.countsAsBuilt(entry.path()))
+        Stream<NamedDistrict> withPage = index.all().stream().filter(entry -> !growth.countsAsBuilt(entry.path()))
                 .map(entry -> new NamedDistrict(entry.ref().name(), Optional.of(entry.ref())));
         Stream<NamedDistrict> withoutPage = weights.keySet().stream()
                 .filter(path -> catalogue.listedAt(path).isEmpty() && !growth.countsAsBuilt(path) && !levelWeights(path).isEmpty())
@@ -176,7 +172,7 @@ final class DistrictReader {
 
     /** One whose name is not finished is a leftover. */
     private List<LevelWeight> levelWeights(String path) {
-        if (higherLevels.contains(path) || texts.plain(titles.get(path)).isEmpty()) {
+        if (index.isHigherLevel(path) || texts.plain(titles.get(path)).isEmpty()) {
             return List.of();
         }
         return bad.leaveOutIfBad(path, "level weight", () -> levelWeights(path, weights.get(path))).orElse(List.of());
@@ -204,7 +200,7 @@ final class DistrictReader {
         if (conditions(path).anyMatch(Condition::isBuiltNowhere)) {
             building = building.toBuilder().costs(List.of()).build(); // the game puts it there, and nobody pays the price in the file
         }
-        return new District(building, Optional.ofNullable(gates.get(path)).map(Gate::words), neighbours, effects.linesOf(ownPrice),
+        return new District(building, Optional.ofNullable(gates.get(path)).map(Gate::words), adjacency.of(path), effects.linesOf(ownPrice),
                 placement(path), levels(path, building.onlyFor()));
     }
 
@@ -219,7 +215,7 @@ final class DistrictReader {
     /** The game asks nothing under the rule "none", unless there are words for it. */
     private List<Rule> placement(String path) {
         return conditions(path).filter(one -> !one.rule.equals("none") || one.text() != null)
-                .map(one -> new Rule(texts.read(one.text()).orElse(null))).toList();
+                .map(one -> new Rule(texts.read(one.text()).orElse(null), one.sentence != null)).toList();
     }
 
     private Stream<Condition> conditions(String path) {

@@ -80,23 +80,29 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('DistrictDefinition/District_Torch.json', 'priceChanges', '$[0].modifier', 'CostModifierDefinition/Modifier_Torch.json'),
     ('DistrictDefinition/District_Torch.json', 'priceChanges', '$[0].resources[0]', 'ExoticResourcesDefinition/Resource_Moth.json');
 
+-- Both are Lamp Posts Districts for a line: by the tag, whose text stands under its key.
+INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
+    ('DistrictDefinition/District_Post.json',    '/OwnDescriptorReferences/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post.json', 'Tag_Post'),
+    ('DistrictDefinition/District_Torch.json',   '/OwnDescriptorReferences/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post.json', 'Tag_Post');
+INSERT INTO texts (text_key, text) VALUES ('%Tag_Post', '[Flame] Lamp Posts Districts');
+
 -- The effects. The second level of the Lamp Post gives the same once more, in the same words.
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
-    ('DistrictDefinition/District_Post.json',    '/OwnDescriptorReferences/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post.json'),
     ('DistrictDefinition/District_Post.json',    '/OwnDescriptorReferences/1/serializableElementName', 'Descriptor/Effect_Post.json'),
     ('DistrictDefinition/District_Post.json',    '/OwnSynergyReferences/0/serializableElementName',    'SynergyDefinition/Synergy_Bog.json'),
+    ('DistrictDefinition/District_Post.json',    '/OwnSynergyReferences/1/serializableElementName',    'SynergyDefinition/Synergy_Glare.json'),
+    ('DistrictDefinition/District_Torch.json',   '/OwnSynergyReferences/0/serializableElementName',    'SynergyDefinition/Synergy_Water.json'),
     ('DistrictDefinition/District_Post.json',    '/CostModifierOnSettlement/0/serializableElementName', 'CostModifierDefinition/Modifier_Soup.json'),
     ('DistrictDefinition/District_Post_2.json',  '/OwnDescriptorReferences/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post_2.json'),
     ('DistrictDefinition/District_Post_2.json',  '/OwnDescriptorReferences/1/serializableElementName', 'Descriptor/Effect_Post_2.json'),
     ('DistrictDefinition/District_Post_3.json',  '/OwnDescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Post_3.json'),
     ('DistrictDefinition/District_HeroDen.json', '/VillageDescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Attic.json'),
-    ('DistrictDefinition/District_Torch.json',   '/OwnDescriptorReferences/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post.json'),
     ('DistrictDefinition/District_Torch.json',   '/OwnDescriptorReferences/1/serializableElementName', 'DistrictTagDescriptors/Tag_Torch.json'),
     ('DistrictDefinition/District_Torch.json',   '/CostModifierOnSettlement/0/serializableElementName', 'CostModifierDefinition/Modifier_Torch.json'),
     ('ExtractorDefinition/Extractor_Honey.json', '/OwnDescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Press.json');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('Descriptor/Effect_Post.json', 'tooltipLines', '[
-        {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+4 [DustColored] Copper"},
+        {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+4 [DustColored] Copper per <a=GameDistrictLevel>Level</a>"},
         {"kind": "propertyEffect", "key": "MoneyNet", "state": "rendered", "text": "-10% Labour cost on Soup Kitchen"}]'),
     ('Descriptor/Effect_Post_2.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+4 [DustColored] Copper"}]'),
@@ -108,8 +114,21 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('SynergyDefinition/Synergy_Bog.json', 'tooltipLines', '[
         {"kind": "synergyCondition", "key": "%10", "state": "rendered", "text": "for each adjacent Bog"},
         {"kind": "synergyEffect", "key": "FoodPerValidTile", "state": "rendered", "text": "+1 [FoodColored] Soup for each adjacent Bog"}]'),
+    ('SynergyDefinition/Synergy_Bog.json', 'synergyConditions', '{"neighbour": {"kind": "PointOfInterest", "rule": "AnyBog", "names": []}}'),
+    ('SynergyDefinition/Synergy_Bog.json', 'maxStack', '{"tiles": 6}'),
+    ('SynergyDefinition/Synergy_Glare.json', 'tooltipLines', '[
+        {"kind": "synergyEffect", "key": "FoodPerValidTile", "state": "rendered", "text": "-2 [FoodColored] Soup if adjacent to [Flame] Lamp Posts Districts"}]'),
+    ('SynergyDefinition/Synergy_Glare.json', 'synergyConditions', '{"neighbour": {"kind": "District", "rule": null, "names": ["Tag_Post"]}}'),
+    ('SynergyDefinition/Synergy_Glare.json', 'maxStack', '{"tiles": 1}'),
+    ('SynergyDefinition/Synergy_Water.json', 'tooltipLines', '[
+        {"kind": "synergyEffect", "key": "FoodPerValidTile", "state": "rendered", "text": "+3 [FoodColored] Soup for each adjacent Pond or Deep Pond"}]'),
+    ('SynergyDefinition/Synergy_Water.json', 'synergyConditions', '{"neighbour": {"kind": "Terrain", "rule": "Authorized", "names": ["Pond", "PondDeep"]}}'),
+    ('SynergyDefinition/Synergy_Water.json', 'maxStack', '{"tiles": 6}'),
     ('Descriptor/Effect_Press.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "HoneyProduced", "state": "rendered", "text": "+1 Night Honey per Level"}]');
+
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('SynergyDefinition/Synergy_Glare.json', 'synergyConditions', '$.neighbour.names[0]', 'DistrictTagDescriptors/Tag_Post.json');
 
 -- The levels of the Lamp Post. The Owl Court needs a Reed Torch beside it for the second, but the second does not say that they can have it,
 -- so that the third is not sure for them either, though it is open to them. Nobody gets the fourth. The third has no name. What it tells
@@ -178,7 +197,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ImprovementDefinition/Improvement_Reed_Soup.json', 'factionGate', '{"factions": {"Faction_Lantern": false, "Faction_Reed": true, "Faction_Owl": false}}'),
     ('ImprovementDefinition/Improvement_Reed_Soup.json', 'sources', '{"era": 1, "eras": {"Faction_Reed": 1}, "from": [], "hidden": []}'),
     ('ImprovementDefinition/Improvement_Reed_Soup.json', 'tooltipLines', '[
-        {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "+15% [FoodColored] Soup in this City"}]');
+        {"kind": "propertyEffect", "key": "FoodProduced", "state": "rendered", "text": "+15% [FoodColored] Soup in this City"},
+        {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+2 [DustColored] Copper on Reed Torch"},
+        {"kind": "costModifier", "key": "%9", "state": "rendered", "text": "-15% [DustColored] Copper cost on [Flame] Lamp Posts Districts"}]');
 
 -- The resources. Lamp Oil has a booster in the file that no player can use, and no price. No market has Moths.
 INSERT INTO derived_fields (path, field, value) VALUES

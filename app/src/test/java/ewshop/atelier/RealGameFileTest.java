@@ -12,6 +12,7 @@ import ewshop.core.Piece;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Unit;
+import ewshop.core.Yield;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -105,6 +106,10 @@ class RealGameFileTest {
                 .filter(thing -> thing.listed() && thing.ref().kind() == Kind.IMPROVEMENT).toList());
         assertThat(districts).isNotEmpty().allMatch(one -> one.levels().size() < 3);
         assertThat(game.cities().resources()).isNotEmpty().noneMatch(resource -> resource.marketPrice() == null);
+        assertThat(districts.stream().flatMap(one -> one.adjacency().stream())).isNotEmpty()
+                .allMatch(one -> one.of().isPresent() && one.amount().isPresent());
+        assertThat(districts.stream().flatMap(one -> one.building().yields().stream())).anyMatch(Yield::perLevel).anyMatch(one -> !one.districts().isEmpty());
+        assertThat(districts.stream().flatMap(one -> one.building().costs().stream()).flatMap(cost -> cost.grows().stream())).hasSizeGreaterThan(20);
         assertThat(districts.stream().flatMap(RealGameFileTest::onlyOnThePage).map(RealGameFileTest::words).filter(this::isRaw)).isEmpty();
     }
 

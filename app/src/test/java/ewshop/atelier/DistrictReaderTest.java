@@ -36,6 +36,13 @@ class DistrictReaderTest {
         assertThat(game.cities().districts()).extracting(District::building).extracting(building -> building.ref().name()).doesNotContain("Lamp Post");
     }
 
+    /** Between one neighbour and all of them the site has no words, and it must not call it one of the two. */
+    @Test
+    void aLimitOnNeighboursThatTheSiteDoesNotKnowIsReported() {
+        assertThat(readAfter("UPDATE derived_fields SET value = '{\"tiles\": 3}' WHERE key = 'Synergy_Bog' AND field = 'maxStack'").leftOut())
+                .first().asString().contains("District_Post.json", "at most 3 neighbours");
+    }
+
     private GameData readAfter(String change) {
         JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + file)).sql(change).update();
         return GameFile.read(file);
