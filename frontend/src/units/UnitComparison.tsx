@@ -1,16 +1,75 @@
+import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
-import { readEra } from "@/game/eras";
-import { Compare, type ComparedValue } from "@/parts/Compare";
-import type { PathUnit } from "./paths";
-import { CombatValue, Critical, Price, Upkeep } from "./values";
+import { Costs } from "@/game/Costs";
+import { erasToChoose, readEra } from "@/game/eras";
+import { FactionDot } from "@/game/FactionDot";
+import { EffectLines } from "@/game/GameText";
+import { NotKnown } from "@/game/NotKnown";
+import type { Ability } from "@/game/types";
+import type { UnitClass } from "@/game/unitTypes";
+import { Compare, type ComparedValue, type SharedValue } from "@/parts/Compare";
+import { InspectorList } from "@/parts/Inspector";
+import { firstEraOf, wholePrice, type PathUnit } from "./paths";
+import { abilitiesOf } from "./unitList";
+import { AbilityNames, CombatValue, Critical, Price } from "./values";
 import { damage, eraInWords, stepInWords } from "./words";
+import styles from "./UnitComparison.module.css";
 
-const none = <span className="muted">—</span>;
+interface UnitComparisonProps {
+  units: PathUnit[];
+  classes: UnitClass[];
+  abilities: Map<string, Ability>;
+  /** See UnitsAnswer. */
+  criticalDamagePercent: number | null;
+}
 
-const values = (era: number | undefined, criticalDamagePercent: number | null): ComparedValue<PathUnit>[] => [
-  { title: "Faction", cell: (unit) => unit.faction?.name ?? none },
-  { title: "Class", cell: (unit) => unit.unitClass.name },
-  { title: "Step", cell: (unit) => stepInWords(unit.tier) },
+/** The comparison is open when the address names the units, so it can be shared and Back closes it. */
+export function UnitComparison({ units, ...known }: UnitComparisonProps) {
+  const { params, go, adjust } = useAddress();
+  const keys = params.get("compare")?.split(",") ?? [];
+  const compared = keys.flatMap((key) => units.find((unit) => unit.ref.key === key) ?? []);
+  if (compared.length < 2) return null;
+  // Never the Era of the reader's own game: a link shows the same to everyone.
+  const era = readEra(params.get("at")) ?? firstEraOf(...compared);
+  return (
+    <Compare
+      title="Compare units"
+      things={compared}
+      keyOf={(unit) => unit.ref.key}
+      nameOf={(unit) => unit.ref.name}
+      about={(unit) => (
+        <>
+          {unit.faction && (
+            <>
+              <FactionDot faction={unit.faction} />
+              {unit.faction.name}
+              <br />
+            </>
+          )}
+          {unit.unitClass.name}
+          <br />
+          {stepInWords(unit.tier)}
+        </>
+      )}
+      values={[...fight(known.criticalDamagePercent), ...whatTheyDo(compared, known), ...getting(era)]}
+      onBaseline={(key) => adjust({ compare: [key, ...keys.filter((other) => other !== key)].join(",") })}
+      onClose={() => go({ compare: null, at: null })}
+    >
+      <div role="group" aria-label="Prices in Era" className={styles.eras}>
+        <span aria-hidden="true">Prices in Era</span>
+        {Array.from({ length: erasToChoose }, (_, index) => index + 1).map((one) => (
+          <button key={one} aria-pressed={one === era} onClick={() => adjust({ at: `${one}` })}>
+            {one}
+          </button>
+        ))}
+      </div>
+    </Compare>
+  );
+}
+
+const none = <span className="muted">None</span>;
+
+const fight = (criticalDamagePercent: number | null): ComparedValue<PathUnit>[] => [
   {
     title: "Health",
     cell: (unit) => <CombatValue unit={unit} of={(combat) => combat.health} />,
@@ -32,28 +91,64 @@ const values = (era: number | undefined, criticalDamagePercent: number | null): 
     cell: (unit) => <CombatValue unit={unit} of={(combat) => combat.movement} />,
     amount: (unit) => unit.combat?.movement,
   },
-  { title: "Era", cell: eraInWords },
-  { title: "Price", cell: (unit) => <Price unit={unit} era={era} /> },
-  { title: "Upkeep", cell: (unit) => <Upkeep unit={unit} />, amount: (unit) => unit.upkeep, lessIsBetter: true },
-  { title: "Specializes from", cell: (unit) => unit.evolvesFrom?.name ?? none },
-  { title: "Abilities", cell: (unit) => unit.abilities.map((ability) => ability.name).join(" · ") || none },
 ];
 
-/** The comparison is open when the address names the units, so it can be shared and Back closes it. */
-export function UnitComparison({ units, criticalDamagePercent }: { units: PathUnit[]; criticalDamagePercent: number | null }) {
-  const { params, go, adjust } = useAddress();
-  const keys = params.get("compare")?.split(",") ?? [];
-  const compared = keys.flatMap((key) => units.find((unit) => unit.ref.key === key) ?? []);
-  if (compared.length < 2) return null;
-  return (
-    <Compare
-      title="Compare units"
-      things={compared}
-      keyOf={(unit) => unit.ref.key}
-      nameOf={(unit) => unit.ref.name}
-      values={values(readEra(params.get("era")), criticalDamagePercent)}
-      onBaseline={(key) => adjust({ compare: [key, ...keys.filter((other) => other !== key)].join(",") })}
-      onClose={() => go({ compare: null })}
-    />
-  );
+/** What all of them do, and what the others do not. The class stands for the abilities that only repeat it. */
+function whatTheyDo(
+  compared: PathUnit[],
+  { classes, abilities }: Pick<UnitComparisonProps, "classes" | "abilities">,
+): (ComparedValue<PathUnit> | SharedValue)[] {
+  const doneBy = (unit: PathUnit): Ability[] => [
+    ...abilitiesOf(unit, abilities).filter((ability) => !ability.ofClass),
+    ...classes.filter((one) => one.ref.key === unit.unitClass.key),
+  ];
+  const isShared = ({ ref }: Ability) => compared.every((unit) => doneBy(unit).some((other) => other.ref.key === ref.key));
+  const shared = doneBy(compared[0]).filter(isShared);
+  return [
+    { title: "Abilities they share", shared: shared.length > 0 ? <AbilityNames abilities={shared} /> : none },
+    {
+      // Of three units, two can have the same.
+      title: compared.length === 2 ? "Only this unit" : "Not shared by all",
+      isText: true,
+      cell: (unit) => {
+        const own = doneBy(unit).filter((ability) => !isShared(ability));
+        if (own.length === 0) return none;
+        return (
+          <InspectorList>
+            {own.map(({ ref, effects }) => (
+              <li key={ref.key}>
+                <strong>{ref.name}</strong>
+                <EffectLines effects={effects} />
+              </li>
+            ))}
+          </InspectorList>
+        );
+      },
+    },
+  ];
 }
+
+const getting = (chosenEra: number): ComparedValue<PathUnit>[] => {
+  /** What it costs in the chosen Era, or for a unit that comes later, in the first Era in which it can be had. */
+  const inEra = (price: (unit: PathUnit, era: number) => ReactNode) => (unit: PathUnit) => {
+    const era = Math.max(chosenEra, firstEraOf(unit));
+    return (
+      <>
+        {price(unit, era)}
+        {era > chosenEra && <small> from Era {era}</small>}
+      </>
+    );
+  };
+  return [
+    { title: "Era", cell: eraInWords },
+    { title: "Price, last step", cell: inEra((unit, era) => <Price unit={unit} era={era} />) },
+    { title: "Whole path", cell: inEra((unit, era) => <Costs costs={wholePrice(unit.path, era)} />) },
+    {
+      title: "Upkeep each turn",
+      cell: (unit) => (unit.upkeep === null ? <NotKnown /> : `${unit.upkeep} Dust`),
+      amount: (unit) => unit.upkeep,
+      lessIsBetter: true,
+    },
+    { title: "Specializes from", cell: (unit) => unit.evolvesFrom?.name ?? none },
+  ];
+};

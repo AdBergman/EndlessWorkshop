@@ -9,6 +9,12 @@
   color: inherit;
 }
 
+/* Only the table scrolls, so that the names stay above it. */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 .dialog::backdrop {
   background: #020811bf;
 }
@@ -22,10 +28,13 @@
 }
 
 .close {
-  float: right;
+  position: absolute;
+  top: 24px;
+  right: 24px;
 }
 
 .scroll {
+  min-height: 0;
   margin-top: 16px;
   overflow: auto;
 }
@@ -42,22 +51,51 @@
   height: 48px;
   padding: 6px 13px;
   border-bottom: 1px solid #23303e;
-  text-align: right;
+  background: #111e2a;
+  text-align: left;
 }
 
-.scroll thead :is(th, td) {
-  height: 42px;
-  background: var(--surface-head);
-}
-
-.scroll tbody tr:nth-child(even) {
+.scroll tbody tr:nth-child(even) > * {
   background: #0e1721;
 }
 
+.scroll thead :is(th, td) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-head);
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.scroll thead button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.scroll thead button:hover {
+  color: var(--gold);
+}
+
+.scroll thead small {
+  display: block;
+  font-size: 13px;
+}
+
 .scroll th[scope="row"] {
+  width: 125px;
   color: var(--muted);
   font-weight: 400;
-  text-align: left;
+}
+
+.scroll .text > * {
+  padding-block: 12px;
+  vertical-align: top;
 }
 
 .better,
@@ -71,26 +109,58 @@
   color: var(--worse);
 }
 
+/* On a phone as wide as the window. What is compared stays in view while the others are scrolled. */
 @media (max-width: 850px) {
   .dialog {
-    padding: 14px;
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    margin-bottom: 0;
+    padding: 12px;
+  }
+
+  .dialog h2 {
+    margin: 2px 0 8px;
+    font-size: 24px;
+  }
+
+  .dialog p {
+    display: none;
+  }
+
+  .close {
+    top: 9px;
+    right: 12px;
+    padding: 8px 12px;
+  }
+
+  .scroll {
+    margin-top: 8px;
   }
 
   .scroll :is(th, td) {
-    padding: 6px 8px;
-  }
-}
-
-@media (max-width: 600px) {
-  /* What is compared stays in view while the others are scrolled. */
-  .scroll :is(th, td) {
-    min-width: 100px;
+    height: 40px;
+    padding: 4px 8px;
   }
 
   .scroll :is(th[scope="row"], thead td) {
     position: sticky;
     left: 0;
-    min-width: 84px;
-    background: #15222e;
+    width: 76px;
+    min-width: 76px;
+    padding-inline: 0 6px;
+    font-size: 12px;
+  }
+
+  .scroll thead td {
+    z-index: 2;
+  }
+
+  .scroll thead small {
+    font-size: 12px;
+  }
+
+  .scroll .text > * {
+    padding-block: 9px;
   }
 }

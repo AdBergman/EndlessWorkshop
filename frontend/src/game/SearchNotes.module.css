@@ -1,0 +1,35 @@
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.notes strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.notes button {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+}
+
+.notes button:hover {
+  color: white;
+}
+
+@media (max-width: 850px) {
+  .notes {
+    padding-bottom: 8px;
+  }
+
+  .notes button {
+    padding-block: 5px;
+  }
+}
