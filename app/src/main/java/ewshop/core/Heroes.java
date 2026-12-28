@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  */
 public record Heroes(List<Hero> heroes, List<HeroClass> classes, List<Attribute> attributes, List<Trait> traits,
                      List<CouncilorEffect> councilorEffects, List<Ability> abilities, List<SkillTree> trees, List<HeroSkill> skills,
-                     @Nullable List<List<Integer>> hirePrices) {
+                     @Nullable List<List<Integer>> hirePrices, HeroRules rules) {
 
     public record HeroClass(String name, Optional<List<Piece>> text) {}
 

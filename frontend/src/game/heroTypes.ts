@@ -21,6 +21,55 @@ export interface HeroesAnswer {
    * the game the prices go on rising after the last row and the last level; we do not know them.
    */
   hirePrices: number[][] | null;
+  rules: HeroRules;
+}
+
+/** Each is null when it is not known. */
+export interface HeroRules {
+  /** Everything that offers a choice of heroes. The player takes one of them. Technologies first, by Era. */
+  drafts: Draft[] | null;
+  /** Heroes on the market. A price without the upkeep says too little: print both. */
+  mercenaries: {
+    /** The District that opens the market. */
+    needs: Ref | null;
+    /** The level of new ones by the Tidefall that brings them. One that another empire dismissed can have a higher level. */
+    level: Rise | null;
+    /** Dust each turn that such a hero costs more than another, by the level of the hero. */
+    upkeep: Rise | null;
+  };
+  /** Of the Council. The effect of a Councilor belongs to a kind of Councilor and works in any seat. */
+  seats: Seat[] | null;
+  /** Dust for a change in the Council after the first turn of a Monsoon, by how often the player paid for one. In that turn it is free. */
+  seatChange: Rise | null;
+  /** The level that a hero needs to build a Haven. */
+  havenLevel: number | null;
+}
+
+/** It begins with first and rises by more each time: first + more × (n - 1). */
+export interface Rise {
+  first: number;
+  more: number;
+}
+
+export interface Draft {
+  /** The technology or the deed that starts it. */
+  by: Ref;
+  /** Of the technology. */
+  era?: number;
+  /** What to do for the deed: "Be the first to …". */
+  text?: Text;
+  /** amount: how many there are to choose from. */
+  heroes: { amount: number; fromLevel: number; toLevel: number };
+}
+
+export interface Seat {
+  name: string;
+  /** How many Monsoons must have started. Absent: it does not wait for one, see words. */
+  monsoons?: number;
+  /** Empty: every faction can have it. */
+  onlyFor: Ref[];
+  /** Who has it and what opens it, in a sentence. */
+  words: string;
 }
 
 export interface Hero {
@@ -49,6 +98,8 @@ export interface Hero {
   trees: Ref[];
   /** Every way to get the hero. */
   sources: Source[];
+  /** A Hero Draft offers it only to its own faction, and to an empire where Population of that faction lives. Absent: to all, or never (see sources). */
+  drawnWithPopulation?: true;
   lore?: Text;
 }
 

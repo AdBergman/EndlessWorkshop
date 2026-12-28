@@ -7,6 +7,7 @@ import static java.util.stream.Collectors.toSet;
 import ewshop.core.Hero;
 import ewshop.core.Hero.Growth;
 import ewshop.core.Hero.Numbers;
+import ewshop.core.HeroRules;
 import ewshop.core.HeroSkill;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.Attribute;
@@ -15,6 +16,8 @@ import ewshop.core.Heroes.HeroClass;
 import ewshop.core.Heroes.Trait;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.Source;
+import ewshop.core.Source.Way;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import java.math.BigDecimal;
@@ -120,7 +123,7 @@ final class HeroReader {
         hirePrices = export.field("hirePrice", HirePrices.class);
     }
 
-    Heroes read(Things things) {
+    Heroes read(Things things, HeroRules rules) {
         List<Hero> heroes = catalogue.listed(Kind.HERO).stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "hero", () -> hero(entry)).stream())
                 .sorted(Comparator.comparing(Hero::ref, Ref.BY_NAME)).toList();
@@ -134,15 +137,17 @@ final class HeroReader {
                 things.behind(heroes.stream().map(Hero::councilorEffect)).stream().flatMap(one -> councilorEffect(one).stream()).toList(),
                 abilities.explain(heroes.stream().flatMap(hero -> hero.abilities().stream()), things),
                 skills.trees(used, learned), learned,
-                hirePrices.values().stream().findFirst().map(prices -> prices.table.stream().map(Row::byLevel).toList()).orElse(null));
+                hirePrices.values().stream().findFirst().map(prices -> prices.table.stream().map(Row::byLevel).toList()).orElse(null), rules);
     }
 
     private Hero hero(Catalogue.Entry entry) {
         String path = entry.path();
         Start start = starts.get(path);
+        Optional<Ref> faction = factions.ownerOf(path);
+        List<Source> ways = sources.of(path).ways();
         return Hero.builder()
                 .ref(entry.ref())
-                .faction(factions.ownerOf(path))
+                .faction(faction)
                 .heroClass(classNames.get(parts(path, "Class").getFirst()))
                 .unitClass(abilities.classOf(path))
                 .start(numbers(start, Stat::value))
@@ -154,9 +159,18 @@ final class HeroReader {
                 .councilorEffect(catalogue.page(parts(path, "CouncilorEffect").getFirst()))
                 .abilities(abilities.of(path))
                 .trees(catalogue.pages(treeLinks.get(path), "$[%d].tree", trees.get(path).length))
-                .sources(sources.of(path).ways())
+                .sources(ways)
+                .drawnWithPopulation(isDrawnWithPopulation(faction, ways))
                 .lore(texts.read(entry.lore()))
                 .build();
+    }
+
+    /**
+     * A Hero Draft offers every hero of a minor faction to everybody. One of a major faction it offers to that faction, and to an empire in
+     * which Population of the faction lives. The game's code has this rule, and no record in the file.
+     */
+    private static boolean isDrawnWithPopulation(Optional<Ref> faction, List<Source> ways) {
+        return faction.filter(one -> one.kind() == Kind.MAJOR_FACTION).isPresent() && ways.stream().anyMatch(source -> source.way() == Way.DRAW);
     }
 
     private List<String> parts(String path, String wanted) {

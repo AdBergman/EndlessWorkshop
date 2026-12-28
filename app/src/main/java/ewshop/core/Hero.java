@@ -16,11 +16,12 @@ import lombok.Builder;
  * @param range     with its weapon, in tiles
  * @param gear      what it wears when it comes
  * @param trees     where it can learn its skills
+ * @param drawnWithPopulation a Hero Draft offers it only to its own faction, and where Population of that faction lives
  */
 @Builder
 public record Hero(Ref ref, Optional<Ref> faction, String heroClass, Ref unitClass, Numbers start, Numbers withGear, Growth perLevel, int range,
                    List<Ref> gear, List<Ref> traits, Ref councilorEffect, List<Ref> abilities, List<Ref> trees, List<Source> sources,
-                   Optional<List<Piece>> lore) {
+                   boolean drawnWithPopulation, Optional<List<Piece>> lore) {
 
     /** @param criticalChance a fraction: 0.05 is 5% */
     @Builder

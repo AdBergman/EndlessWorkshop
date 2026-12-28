@@ -120,6 +120,7 @@ export const heroes: HeroesAnswer = {
           ]
         }
       ],
+      "drawnWithPopulation": true,
       "lore": [
         {
           "text": "Never sleeps."
@@ -631,5 +632,78 @@ export const heroes: HeroesAnswer = {
       44,
       48
     ]
-  ]
+  ],
+  "rules": {
+    "drafts": [
+      {
+        "by": {
+          "kind": "technology",
+          "key": "Tech_Mirror",
+          "name": "Twin Mirror"
+        },
+        "era": 3,
+        "heroes": {
+          "amount": 5,
+          "fromLevel": 2,
+          "toLevel": 4
+        }
+      },
+      {
+        "by": {
+          "kind": "deed",
+          "key": "Deed_First",
+          "name": "First Light"
+        },
+        "text": [
+          {
+            "text": "Be the first to light 12 Beacons."
+          }
+        ],
+        "heroes": {
+          "amount": 2,
+          "fromLevel": 8,
+          "toLevel": 8
+        }
+      }
+    ],
+    "mercenaries": {
+      "needs": {
+        "kind": "district",
+        "key": "District_Post",
+        "name": "Lamp Post"
+      },
+      "level": {
+        "first": 2,
+        "more": 3
+      },
+      "upkeep": {
+        "first": 10,
+        "more": 4
+      }
+    },
+    "seats": [
+      {
+        "name": "Seat of the Oil",
+        "monsoons": 2,
+        "onlyFor": [ ],
+        "words": "It opens once 2 Monsoons have started."
+      },
+      {
+        "name": "Seat of Dreams",
+        "onlyFor": [
+          {
+            "kind": "majorFaction",
+            "key": "Faction_Owl",
+            "name": "Owl Court"
+          }
+        ],
+        "words": "Only the Owl Court can have this seat."
+      }
+    ],
+    "seatChange": {
+      "first": 15,
+      "more": 25
+    },
+    "havenLevel": 7
+  }
 };

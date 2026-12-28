@@ -137,6 +137,33 @@ class HeroesControllerTest {
         assertThat(JsonPath.<List<List<Integer>>>read(json, "$.hirePrices")).containsExactly(List.of(10, 14, 18), List.of(40, 44, 48));
     }
 
+    @Test
+    void theRulesNameEverythingThatStartsAHeroDraft() {
+        assertThat(all("$.rules.drafts[*].by.name")).containsExactly("Twin Mirror", "First Light");
+        assertThat(JsonPath.<List<Object>>read(json, "$.rules.drafts[*].heroes")).containsExactly(
+                Map.of("amount", 5, "fromLevel", 2, "toLevel", 4), Map.of("amount", 2, "fromLevel", 8, "toLevel", 8));
+        assertThat(all("$.rules.drafts[*].text[*].text")).containsExactly("Be the first to light 12 Beacons.");
+        assertThat(one("heroes", "Hero_Ember", "$.drawnWithPopulation")).isEqualTo(true);
+        assertThat(entry("heroes", "Hero_Pike")).doesNotContainKey("drawnWithPopulation");
+    }
+
+    @Test
+    void theRulesSayWhatAHeroFromTheMarketNeedsAndCosts() {
+        assertThat(JsonPath.<String>read(json, "$.rules.mercenaries.needs.name")).isEqualTo("Lamp Post");
+        assertThat(JsonPath.<Object>read(json, "$.rules.mercenaries.level")).isEqualTo(Map.of("first", 2, "more", 3));
+        assertThat(JsonPath.<Object>read(json, "$.rules.mercenaries.upkeep")).isEqualTo(Map.of("first", 10, "more", 4));
+        assertThat(JsonPath.<Integer>read(json, "$.rules.havenLevel")).isEqualTo(7);
+    }
+
+    @Test
+    void theRulesSayWhoHasASeatInTheCouncilAndWhatOpensIt() {
+        assertThat(all("$.rules.seats[*].name")).containsExactly("Seat of the Oil", "Seat of Dreams");
+        assertThat(JsonPath.<List<Integer>>read(json, "$.rules.seats[*].monsoons")).containsExactly(2);
+        assertThat(all("$.rules.seats[1].onlyFor[*].key")).containsExactly("Faction_Owl");
+        assertThat(all("$.rules.seats[*].words")).containsExactly("It opens once 2 Monsoons have started.", "Only the Owl Court can have this seat.");
+        assertThat(JsonPath.<Object>read(json, "$.rules.seatChange")).isEqualTo(Map.of("first", 15, "more", 25));
+    }
+
     private List<String> all(String path) {
         return JsonPath.read(json, path);
     }
