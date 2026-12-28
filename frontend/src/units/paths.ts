@@ -30,6 +30,9 @@ export function priceEra({ path: [base] }: PathUnit, wanted = 0): number {
   return Math.max(wanted, base.era ?? 1, base.costs.at(0)?.fromEra ?? 1);
 }
 
+/** The first Era in which all of these can be had. One without a fixed Era counts from its first price. */
+export const firstEraOf = (...units: PathUnit[]) => Math.max(...units.flatMap((unit) => [eraOf(unit) ?? 0, priceEra(unit)]));
+
 /** A base form is recruited, a later one is specialized. */
 export const isRecruited = (unit: Unit) => unit.costs.some((cost) => cost.purpose === "recruit");
 

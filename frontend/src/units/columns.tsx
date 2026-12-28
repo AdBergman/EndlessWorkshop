@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { AbilityName } from "@/game/AbilityName";
 import { FactionDot } from "@/game/FactionDot";
 import { unitClassIcon } from "@/game/icons";
 import { sourceInWords, sourcesOf } from "@/game/sources";
@@ -7,7 +6,8 @@ import type { Ability, Ref } from "@/game/types";
 import type { Combat, Unit } from "@/game/unitTypes";
 import { NameCell, type Column } from "@/parts/DataTable";
 import { eraOf, type PathUnit } from "./paths";
-import { Critical, Price, ShortEra } from "./values";
+import { abilitiesOf } from "./unitList";
+import { AbilityNames, Critical, Price, ShortEra } from "./values";
 import { damage } from "./words";
 
 export type RosterTab = "combat" | "recruitment" | "abilities";
@@ -149,15 +149,7 @@ const abilities = (known: Map<string, Ability>): Column<PathUnit>[] => [
     wraps: 200,
     place: "value",
     share: 6,
-    cell: (unit) =>
-      unit.abilities
-        .filter((ability) => !known.get(ability.key)?.ofClass)
-        .map((ability, index) => (
-          <span key={ability.key}>
-            {index > 0 && " · "}
-            <AbilityName ability={ability} effects={known.get(ability.key)?.effects ?? []} />
-          </span>
-        )),
+    cell: (unit) => <AbilityNames abilities={abilitiesOf(unit, known).filter((ability) => !ability.ofClass)} />,
   },
   damageColumn,
   move,

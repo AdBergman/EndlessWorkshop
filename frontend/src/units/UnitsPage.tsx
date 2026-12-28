@@ -4,6 +4,7 @@ import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import { readEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import art from "@/parts/art/units.webp";
@@ -21,7 +22,7 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { unitColumns, type RosterTab } from "./columns";
 import { EvolutionPaths } from "./EvolutionPaths";
-import { withPaths } from "./paths";
+import { firstEraOf, withPaths } from "./paths";
 import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
 import { UnitInspector } from "./UnitInspector";
@@ -59,6 +60,7 @@ function Units({ compact, setCompact }: UnitsProps) {
   const units = useMemo(() => withPaths(known.units), [known.units]);
   const { params, addressWith, go, adjust } = useAddress();
   const onPhone = useMedia(phone);
+  const [{ era: myEra }] = useMyGame();
   const [pickedKeys, changePicked] = useKept("units.compared", readKeys);
 
   const tab = tabs.find((one) => one.id === params.get("view")) ?? tabs[0];
@@ -86,7 +88,10 @@ function Units({ compact, setCompact }: UnitsProps) {
   const panel = usePanel(answer && units, firstShown);
   const { shown } = panel;
 
-  const compare = () => go({ compare: picked.join(",") });
+  const compare = () => {
+    const at = era ?? myEra ?? firstEraOf(...units.filter((unit) => picked.includes(unit.ref.key)));
+    go({ compare: picked.join(","), at: `${at}` });
+  };
   const showSharing = (ref: Ref) =>
     go({
       ...noFilters,
@@ -208,7 +213,12 @@ function Units({ compact, setCompact }: UnitsProps) {
           onClear={() => changePicked(() => [])}
         />
       )}
-      <UnitComparison units={units} criticalDamagePercent={criticalDamagePercent} />
+      <UnitComparison
+        units={units}
+        classes={classes}
+        abilities={abilitiesByKey}
+        criticalDamagePercent={criticalDamagePercent}
+      />
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { AbilityName } from "@/game/AbilityName";
 import { Costs } from "@/game/Costs";
 import { NotKnown } from "@/game/NotKnown";
+import type { Ability } from "@/game/types";
 import type { Combat, Unit } from "@/game/unitTypes";
 import { isRecruited, priceAt, priceEra, type PathUnit } from "./paths";
 import styles from "./values.module.css";
@@ -42,4 +44,14 @@ export function Price({ unit, era }: { unit: PathUnit; era?: number }) {
   const costs = priceAt(unit, priceEra(unit, era));
   if (costs.length === 0) return null;
   return <Costs costs={costs} purpose={isRecruited(unit) ? "to recruit" : "to specialize"} />;
+}
+
+/** Abilities in one line. What each does shows on pointing at it. */
+export function AbilityNames({ abilities }: { abilities: Ability[] }) {
+  return abilities.map(({ ref, effects }, index) => (
+    <span key={ref.key}>
+      {index > 0 && " · "}
+      <AbilityName ability={ref} effects={effects} />
+    </span>
+  ));
 }

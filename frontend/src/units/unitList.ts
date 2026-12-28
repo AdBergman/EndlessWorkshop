@@ -1,7 +1,7 @@
 import type { AddressChanges } from "@/app/useAddress";
 import { readEra } from "@/game/eras";
 import { isCalled, plain } from "@/game/oldNames";
-import type { Ref } from "@/game/types";
+import type { Ability, Ref } from "@/game/types";
 import type { Unit } from "@/game/unitTypes";
 import { eraOf } from "./paths";
 
@@ -45,6 +45,10 @@ function isOf(faction: Ref | undefined, wanted: string): boolean {
   if (!faction) return wanted === noFaction;
   return wanted === faction.key || wanted === (faction.kind === "majorFaction" ? allMajor : allMinor);
 }
+
+/** Its abilities with what they do. */
+export const abilitiesOf = (unit: Unit, known: Map<string, Ability>): Ability[] =>
+  unit.abilities.map((ref) => known.get(ref.key) ?? { ref, effects: [] });
 
 /** Everything two units can share: their abilities and what gives them. */
 export function relatedTo(unit: Unit): Ref[] {

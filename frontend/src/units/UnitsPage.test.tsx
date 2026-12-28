@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { units as backendAnswer } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
+import { MyGameContext, useKeptGame } from "@/game/myGame";
 import type { Kind, Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import UnitsPage from "./UnitsPage";
@@ -56,8 +57,15 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** As App has it. */
+const WithMyGame = () => (
+  <MyGameContext value={useKeptGame()}>
+    <UnitsPage />
+  </MyGameContext>
+);
+
 async function openAt(address: string) {
-  const router = createMemoryRouter([{ path: "/units", element: <UnitsPage /> }], { initialEntries: [address] });
+  const router = createMemoryRouter([{ path: "/units", element: <WithMyGame /> }], { initialEntries: [address] });
   // As the site itself: it builds everything twice while developing.
   await act(async () =>
     render(
@@ -85,6 +93,7 @@ const rowOf = (name: string) => {
   return within(row!).getAllByRole("cell").map(wordsOf);
 };
 const inspector = () => within(screen.getByRole("complementary", { name: "Unit inspector" }));
+const compared = () => within(screen.getByRole("dialog", { name: "Compare units" }));
 const shownUnits = () =>
   table()
     .getAllByRole("row")
@@ -258,7 +267,7 @@ describe("the units page", () => {
     expect(bar.getByRole("button", { name: "Compare" })).toBeDisabled();
     await click(screen.getByRole("checkbox", { name: "Compare Beacon Lantern Guild" }));
     await click(bar.getByRole("button", { name: "Compare" }));
-    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon");
+    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=3");
   });
 
   it("says on a phone when no more can be ticked", async () => {
@@ -331,6 +340,47 @@ describe("the units page", () => {
     await openAt("/units?compare=Unit_Spark,Unit_Heron");
     expect(screen.getByText("+13")).toHaveAttribute("title", "Better");
     expect(screen.getByText("+2")).toHaveAttribute("title", "Worse");
+  });
+
+  it("shows what only one of them does, and what both do in one cell", async () => {
+    await openAt("/units?compare=Unit_Spark,Unit_Beacon");
+    const row = (title: string) => within(compared().getByRole("row", { name: new RegExp(`^${title}`) }));
+    // The class says what its abilities only repeat.
+    expect(row("Abilities they share").getAllByRole("cell").map(wordsOf)).toEqual(["Torchbearer"]);
+    expect(row("Only this unit").getAllByRole("cell").map(wordsOf)).toEqual(["Kindle+1 Range on everybody", "None"]);
+  });
+
+  it("does not say that only one unit has what two of three have", async () => {
+    await openAt("/units?compare=Unit_Spark,Unit_Beacon,Unit_Heron");
+    expect(compared().getByRole("rowheader", { name: "Not shared by all" })).toBeInTheDocument();
+  });
+
+  it("compares prices at one Era, which stands in the address", async () => {
+    const router = await openAt("/units?compare=Unit_Heron,Unit_Beacon");
+    const prices = (title: string) =>
+      within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
+    // Without an Era in the address it is the first in which both can be had.
+    expect(compared().getByRole("button", { name: "3" })).toHaveAttribute("aria-pressed", "true");
+    expect(prices("Price")).toEqual(["150 Labour to recruit", "350 Copper · 5 Lamp Oil to specialize"]);
+    expect(prices("Whole path")).toEqual(["150 Labour", "170 Labour · 350 Copper · 5 Lamp Oil"]);
+
+    await click(compared().getByRole("button", { name: "1" }));
+    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=1");
+    expect(prices("Whole path")).toEqual(["150 Labour from Era 3", "100 Labour · 350 Copper · 5 Lamp Oil from Era 2"]);
+
+    await click(compared().getByRole("button", { name: "Close" }));
+    expect(router.state.location.search).toBe("");
+  });
+
+  it.each([
+    ["the filter", "/units?era=5", 5],
+    ["my game", "/units", 4],
+  ])("compares at the Era of %s", async (_, address, era) => {
+    localStorage.setItem("units.compared", '["Unit_Spark","Unit_Beacon"]');
+    localStorage.setItem("myGame", '{"era":4}');
+    const router = await openAt(address);
+    await click(button("Compare (2)"));
+    expect(new URLSearchParams(router.state.location.search).get("at")).toBe(`${era}`);
   });
 
   it("keeps up to four units for a comparison, whatever the filters show", async () => {

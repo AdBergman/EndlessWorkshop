@@ -4,10 +4,18 @@ import styles from "./Compare.module.css";
 export interface ComparedValue<Thing> {
   title: string;
   cell: (thing: Thing) => ReactNode;
+  /** Words of several lines. They begin at the top of their row. */
+  isText?: true;
   /** For a value whose difference from the first thing says something. Null: not known. */
   amount?: (thing: Thing) => number | null | undefined;
   /** For a value that a player wants low, such as a price. */
   lessIsBetter?: true;
+}
+
+/** What is the same for all of them, in one cell. */
+export interface SharedValue {
+  title: string;
+  shared: ReactNode;
 }
 
 interface CompareProps<Thing> {
@@ -16,12 +24,17 @@ interface CompareProps<Thing> {
   things: Thing[];
   keyOf: (thing: Thing) => string;
   nameOf: (thing: Thing) => string;
-  values: ComparedValue<Thing>[];
+  /** Stands under its name. */
+  about: (thing: Thing) => ReactNode;
+  values: (ComparedValue<Thing> | SharedValue)[];
   onBaseline: (key: string) => void;
   onClose: () => void;
+  /** What can be chosen for the whole comparison. */
+  children?: ReactNode;
 }
 
-export function Compare<Thing>({ title, things, keyOf, nameOf, values, onBaseline, onClose }: CompareProps<Thing>) {
+export function Compare<Thing>(props: CompareProps<Thing>) {
+  const { title, things, keyOf, nameOf, about, values, onBaseline, onClose, children } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const baseline = things[0];
 
@@ -36,6 +49,7 @@ export function Compare<Thing>({ title, things, keyOf, nameOf, values, onBaselin
       </button>
       <h2>{title}</h2>
       <p>Differences from {nameOf(baseline)} appear beside each value. Choose a name to change the baseline.</p>
+      {children}
       <div className={styles.scroll}>
         <table>
           <thead>
@@ -43,28 +57,33 @@ export function Compare<Thing>({ title, things, keyOf, nameOf, values, onBaselin
               <td />
               {things.map((thing) => (
                 <th key={keyOf(thing)} scope="col">
-                  <button className="quiet" onClick={() => onBaseline(keyOf(thing))}>
+                  <button onClick={() => onBaseline(keyOf(thing))}>
                     {thing === baseline && "◆ "}
                     {nameOf(thing)}
                   </button>
+                  <small>{about(thing)}</small>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {values.map((value) => (
-              <tr key={value.title}>
+              <tr key={value.title} className={"isText" in value ? styles.text : undefined}>
                 <th scope="row">{value.title}</th>
-                {things.map((thing) => (
-                  <td key={keyOf(thing)}>
-                    {value.cell(thing)}
-                    <Difference
-                      from={value.amount?.(baseline)}
-                      to={value.amount?.(thing)}
-                      lessIsBetter={value.lessIsBetter}
-                    />
-                  </td>
-                ))}
+                {"shared" in value ? (
+                  <td colSpan={things.length}>{value.shared}</td>
+                ) : (
+                  things.map((thing) => (
+                    <td key={keyOf(thing)}>
+                      {value.cell(thing)}
+                      <Difference
+                        from={value.amount?.(baseline)}
+                        to={value.amount?.(thing)}
+                        lessIsBetter={value.lessIsBetter}
+                      />
+                    </td>
+                  ))
+                )}
               </tr>
             ))}
           </tbody>
