@@ -63,9 +63,11 @@ undo() {
   if [ -e undo ]; then
     say "Not finished. The way back begins."
     docker logs --tail 2000 "$site" >&2
+    patient=yes
     # shellcheck source=/dev/null
-    (set -e; patient=yes; . ./undo)
+    (set -e; . ./undo)
     local failed=$?
+    patient=
     if [ "$failed" = 0 ]; then
       rm undo
       say "The way back is done. Visitors see the $(kind "$site") site."

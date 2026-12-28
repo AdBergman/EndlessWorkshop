@@ -180,7 +180,9 @@ broken() {
   IMAGE_TAG=$1 tell switch
 }
 does_not_start() { broken stops "exit 1"; }
+# shellcheck disable=SC2016 # for the shell in the container
 page_is_wrong() { broken pages 'exec java $JAVA_OPTS -jar app.jar --springdoc.api-docs.enabled=true'; }
+# shellcheck disable=SC2016 # for the shell in the container
 too_little_memory() { broken small 'exec java $JAVA_OPTS -Xmx48m -Xms48m -jar app.jar'; }
 
 # The kernel may not end the program that takes the memory, so it has to end one of ours.
