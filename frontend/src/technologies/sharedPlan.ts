@@ -1,6 +1,6 @@
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
-import type { BuildAnswer, Technology } from "@/game/technologyTypes";
+import type { BuildAnswer, DroppedTechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import { withoutDoubles } from "./keptPlans";
 import { startingOf } from "./technologyList";
 
@@ -39,10 +39,18 @@ export function ofBuild(build: BuildAnswer, technologies: Technology[]): SharedP
   };
 }
 
-/** @param order the keys, with a space between them */
-export function ofGame(order: string, factionKey: string, factions: Named[], technologies: Technology[]): SharedPlan {
+/**
+ * @param order the keys, with a space between them
+ * @param dropped the names for the keys that are gone
+ */
+export function ofGame(
+  order: string,
+  factionKey: string,
+  { factions, technologies, dropped }: { factions: Named[]; technologies: Technology[]; dropped: DroppedTechnologiesAnswer },
+): SharedPlan {
   const faction = factions.find(({ key }) => key === factionKey);
-  const nameOf = (key: string) => technologies.find(({ ref }) => ref.key === key)?.ref ?? { key, name: key };
+  const oldNames = new Map(Object.entries(dropped));
+  const nameOf = (key: string) => technologies.find(({ ref }) => ref.key === key)?.ref ?? { key, name: oldNames.get(key) ?? key };
   return {
     title: "From your game",
     keptName: faction && `${faction.name} game`,
@@ -56,7 +64,7 @@ export function ofGame(order: string, factionKey: string, factions: Named[], tec
  * What a faction has in place of a technology: the same one, or one of its own with the same name. A new version of the game
  * can give a faction its own, and what was saved before is still the one for all.
  */
-function versionFor(faction: Named, { key, name }: Named, technologies: Technology[]): Technology | undefined {
+function versionFor(faction: Named | undefined, { key, name }: Named, technologies: Technology[]): Technology | undefined {
   const own = technologies.filter((technology) => isFor(technology, faction));
   return own.find(({ ref }) => ref.key === key) ?? own.find(({ ref }) => ref.name === name);
 }
@@ -64,7 +72,9 @@ function versionFor(faction: Named, { key, name }: Named, technologies: Technolo
 const named = ({ key, name }: Named): Named => ({ key, name });
 
 function inOrder(saved: Named[], faction: Named | undefined, technologies: Technology[]): Pick<SharedPlan, "technologies" | "doubles"> {
-  const all = saved.map((one) => named((faction && versionFor(faction, one, technologies)?.ref) ?? one));
+  // What only others have is not gone: the plan says for whom it is not.
+  const today = (one: Named) => versionFor(faction, one, technologies) ?? versionFor(undefined, one, technologies);
+  const all = saved.map((one) => named(today(one)?.ref ?? one));
   const isDouble = ({ key }: Named, index: number) => all.findIndex((other) => other.key === key) < index;
   return { technologies: withoutDoubles(all), doubles: withoutDoubles(all.filter(isDouble)) };
 }

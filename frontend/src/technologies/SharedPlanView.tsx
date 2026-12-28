@@ -5,7 +5,7 @@ import { load } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
-import type { BuildAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
+import type { BuildAnswer, DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import { Toolbar } from "@/parts/Toolbar";
 import { usePanel } from "@/parts/usePanel";
@@ -16,7 +16,7 @@ import { planChoice } from "./PlanHead";
 import { PlanTable } from "./PlanTable";
 import { goneInWords, totalInWords } from "./planWords";
 import { Discounts } from "./PlanView";
-import { forFaction, ofBuild, type SharedPlan } from "./sharedPlan";
+import { forFaction, ofBuild, ofGame, type SharedPlan } from "./sharedPlan";
 import styles from "./SharedPlanView.module.css";
 import type { Plans } from "./usePlans";
 import { WithInspector } from "./WithInspector";
@@ -32,6 +32,13 @@ interface SharedPlanViewProps {
 export function SavedPlan({ uuid, ...rest }: SharedPlanViewProps & { uuid: string }) {
   const build = use(load<BuildAnswer>(`/builds/${encodeURIComponent(uuid)}`));
   return <SharedPlanView shared={ofBuild(build, rest.answer.technologies)} {...rest} />;
+}
+
+/** What a player has researched in a game, as its report has it. */
+export function GamePlan({ order, faction, ...rest }: SharedPlanViewProps & { order: string; faction: string }) {
+  const dropped = use(load<DroppedTechnologiesAnswer>("/technologies/dropped"));
+  const { factions, answer } = rest;
+  return <SharedPlanView shared={ofGame(order, faction, { factions, dropped, technologies: answer.technologies })} {...rest} />;
 }
 
 /** A plan from outside, to read. A reader can keep it, or take it over for the faction that he plays. */

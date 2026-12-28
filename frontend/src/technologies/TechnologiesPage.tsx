@@ -16,8 +16,7 @@ import { usePanel } from "@/parts/usePanel";
 import { DoneLine } from "./DoneLine";
 import { PlanView } from "./PlanView";
 import { Research } from "./Research";
-import { ofGame } from "./sharedPlan";
-import { SavedPlan, SharedPlanView } from "./SharedPlanView";
+import { GamePlan, SavedPlan } from "./SharedPlanView";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
 import { usePlans } from "./usePlans";
 import { WithInspector } from "./WithInspector";
@@ -106,7 +105,9 @@ function Technologies() {
           <SavedPlan uuid={link} {...shared} />
         </Answer>
       ) : order ? (
-        <SharedPlanView shared={ofGame(order, params.get("faction") ?? "", factions, technologies)} {...shared} />
+        <Answer key={order} of="plan">
+          <GamePlan order={order} faction={params.get("faction") ?? ""} {...shared} />
+        </Answer>
       ) : isPlan ? (
         <PlanView
           plans={plans}

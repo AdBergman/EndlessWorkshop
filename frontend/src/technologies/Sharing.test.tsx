@@ -6,6 +6,7 @@ import { technologies as answer } from "@/game/answers/technologies";
 import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import { MyGameContext, useKeptGame } from "@/game/myGame";
+import type { BuildAnswer } from "@/game/technologyTypes";
 import TechnologiesPage from "./TechnologiesPage";
 
 const lantern = { key: "Faction_Lantern", name: "Lantern Guild" };
@@ -15,12 +16,14 @@ const mine = { id: 1, name: "Mine", faction: lantern, technologies: [{ key: "Tec
 /** What was saved on the server, and how it answers to the next one. */
 let saved: unknown[];
 let answerToSave: () => Promise<Response>;
+let shared: BuildAnswer;
 const copied = vi.fn<(items: { text: Promise<Blob> }[]) => Promise<void>>();
 
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
   saved = [];
+  shared = build;
   answerToSave = async () => Response.json({ uuid: `uuid-${saved.length}` });
   vi.stubGlobal("fetch", async (address: string, options?: RequestInit) => {
     if (options?.method === "POST") {
@@ -29,7 +32,9 @@ beforeEach(() => {
     }
     if (address === "/api/game/technologies") return Response.json(answer);
     if (address === "/api/game/units") return Response.json(units);
-    if (address === "/api/builds/old") return Response.json(build);
+    if (address === "/api/game/technologies/dropped") return Response.json({});
+    if (address === "/api/builds/old") return Response.json(shared);
+    if (address === "/api/builds/none") return Response.json({ detail: "Invalid UUID string: none" }, { status: 400 });
     return Response.json({ detail: "There is no saved build with this link." }, { status: 404 });
   });
   vi.stubGlobal(
@@ -153,6 +158,11 @@ describe("a shared plan", () => {
     expect(router.state.location.search).toBe(`?view=plan&faction=${lantern.key}`);
     expect(plans().map(({ name }) => name)).toEqual(["Bright", "Mine"]);
     expect(plans()[1]).toEqual(mine);
+    await click("Undo");
+    expect(plans()).toEqual([mine]);
+
+    await act(async () => router.navigate("/tech?share=old"));
+    await click("Keep it");
     expect(screen.getByText("Not found: Candle Making")).toBeInTheDocument();
     await click("Copy link");
     expect(await lastCopied()).toMatch(/share=5a1f0c1e-0000-4000-8000-000000000001$/);
@@ -184,9 +194,27 @@ describe("a shared plan", () => {
     expect(plans()[0].name).toBe("Lantern Guild game");
   });
 
-  it("is not there behind an unknown link", async () => {
+  it("is not kept when there are 50 plans", async () => {
+    const all = Array.from({ length: 50 }, (_, index) => ({ ...mine, id: index + 1, name: `Plan ${index + 1}` }));
+    keep("plans", all);
+    await openAt("/tech?share=old");
+    await click("Keep it");
+    expect(said()).toContain("There are 50 plans. Delete one first.");
+    expect(plans()).toEqual(all);
+  });
+
+  it("names its technologies when the game has no such faction", async () => {
+    shared = { ...build, selectedFaction: "Millers", faction: undefined };
+    await openAt("/tech?share=old");
+    expect(screen.getByRole("heading", { name: "A shared plan: Bright · Millers" })).toBeInTheDocument();
+    expect(screen.getByText("The game has no faction “Millers” today, so there are no prices.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ground Lens" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Keep it" })).not.toBeInTheDocument();
+  });
+
+  it.each(["other", "none"])("is not there behind the link %s", async (link) => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const router = await openAt("/tech?share=other");
+    const router = await openAt(`/tech?share=${link}`);
     expect(screen.getByText(/^There is no plan with this link/)).toBeInTheDocument();
     await act(async () => userEvent.click(screen.getByRole("link", { name: "Go to Research" })));
     expect(router.state.location.search).toBe("");

@@ -93,8 +93,6 @@ export interface BuildAnswer {
   name: string;
   /** As it was saved: a key, or a word that the site used before. Read faction instead. */
   selectedFaction: string;
-  /** As they were saved. Read technologies instead. */
-  techIds: string[];
   /** UTC, without a zone: "2025-11-03T20:15:00". */
   createdAt: string;
   /** Absent: the game has no such faction. */
@@ -110,6 +108,7 @@ export interface BuildStep {
   technology?: Ref;
   /** What it was called, when the game no longer has it and a key was saved. Without it, stored is all we know. */
   oldName?: string;
-  /** The faction of the build can have it. False without a technology. */
-  forThisFaction: boolean;
 }
+
+/** GET /api/game/technologies/dropped: the names of technologies by the keys that are gone. The report of an old game has them. */
+export type DroppedTechnologiesAnswer = Record<string, string>;
