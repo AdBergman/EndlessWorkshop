@@ -275,7 +275,7 @@ describe("the units page", () => {
   it("shows a picture of the opened unit where there is one, and nothing in its place where there is none", async () => {
     const archers = ["Unit_KinOfSheredyn_Archer", "Unit_UnitedEmpire_Archer"].map((key) => ({ ...grown("Archer", growers), ref: ref("unit", "Archer", key) }));
     answers.mockImplementation(() => Response.json({ ...answer, units: archers }));
-    const picture = () => screen.getByRole("main").querySelector("[src*='/units/pictures/']");
+    const picture = () => screen.getByRole("main").querySelector("img[width='300']");
     await openAt("/units?open=Unit_KinOfSheredyn_Archer");
     expect(picture()?.getAttribute("src")).toContain("kin_ranged");
     expect(picture()?.closest("aside")).toBe(screen.getByRole("complementary", { name: "Unit inspector" }));
@@ -701,6 +701,9 @@ describe("the units page", () => {
 
     await click(numberOf("Veterancy level", 0));
     expect(router.state.location.search).toBe("?compare=Unit_Spark%2CUnit_Beacon%2CUnit_Lighthouse&at=1");
+    await click(numberOf("Veterancy level", 1));
+    await click(compared().getByRole("button", { name: "Close" }));
+    expect(router.state.location.search).toBe("");
   });
 
   it("has no switch for the level when nothing is known of it, and none that an address has made up", async () => {
