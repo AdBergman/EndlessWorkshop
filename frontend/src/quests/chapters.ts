@@ -1,5 +1,6 @@
 import type { Outcome, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
+import { givesOf } from "./gives";
 import { inOneWord } from "./words";
 
 /** What stands over the first step of a chapter on the map. */
@@ -62,10 +63,13 @@ const withRoads = (steps: QuestStep[]): QuestStep[] => steps.flatMap((step) => [
  */
 export function lastRewards(road: QuestRoad, others: QuestRoad[]): Outcome[] {
   const ofRoad = ({ steps }: QuestRoad) =>
-    endsOf(steps).flatMap(({ answers }) => answers.flatMap(({ gives, tasks }) => (gives ? gives.shown : tasks.flatMap(({ gives }) => gives?.shown ?? []))));
+    endsOf(steps)
+      .flatMap(({ answers }) => answers.flatMap(givesOf))
+      // When it comes makes no difference here.
+      .flatMap(({ shown }) => shown.map((outcome) => ({ ...outcome, atStart: undefined })));
   if (endsOf(road.steps).every(({ quest }) => quest.key === road.steps[0].quest.key)) return [];
   const elsewhere = new Set(others.flatMap((other) => ofRoad(other).map(inOneWord)));
-  const own = new Map(ofRoad(road).map((outcome) => [inOneWord(outcome), { ...outcome, atStart: undefined }]));
+  const own = new Map(ofRoad(road).map((outcome) => [inOneWord(outcome), outcome]));
   return [...own].filter(([words]) => !elsewhere.has(words)).map(([, outcome]) => outcome);
 }
 

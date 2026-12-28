@@ -125,12 +125,12 @@
   list-style: none;
 }
 
-.own small a {
+:is(.step > p, .own) small a {
   border-bottom: 1px solid #51626f;
   color: inherit;
 }
 
-.own small a:hover {
+:is(.step > p, .own) small a:hover {
   border-color: var(--gold);
   color: var(--gold);
 }

@@ -9,7 +9,7 @@ import type { Outcome, QuestAmount } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind, Ref } from "@/game/types";
 import { allOf, turns } from "@/game/words";
-import { amountInWords, numberOf, valueInEra } from "./words";
+import { amountInWords, conditionOf, numberOf, valueInEra } from "./words";
 import styles from "./Outcomes.module.css";
 
 /** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
@@ -188,6 +188,17 @@ export function OutcomeLine({ outcome, faction, nameOf = (thing) => <ThingLink t
           {part}
         </small>
       ))}
+    </>
+  );
+}
+
+/** The same where nothing else says when it comes. */
+export function OutcomeWithCondition({ outcome }: Pick<OutcomeLineProps, "outcome">) {
+  const condition = conditionOf(outcome);
+  return (
+    <>
+      {condition && <small>{condition}: </small>}
+      <OutcomeLine outcome={outcome} />
     </>
   );
 }

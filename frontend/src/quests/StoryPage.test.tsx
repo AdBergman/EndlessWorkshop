@@ -108,6 +108,41 @@ describe("the map of a story", () => {
     expect(row(/Stand at the door$/)).toContain("Heron joins you");
   });
 
+  it("says once what every answer and every task brings, and in the rows only what differs", async () => {
+    const [blow, hit] = reedFolk.steps[1].answers;
+    const [heron, oil] = reedFolk.steps[2].roads[0].steps[0].answers[0].tasks.map(({ gives }) => gives!.shown[0]);
+    const moth = { ...heron, things: [], names: ["A Moth"] };
+    blow.gives = { shown: [heron, oil], notShown: [moth] };
+    hit.gives = undefined;
+    hit.tasks = [
+      { ...hit.tasks[0], gives: { shown: [oil, heron, oil], notShown: [moth] } },
+      { ...hit.tasks[0], gives: { shown: [heron, { ...oil, atStart: true }], notShown: [moth] } },
+    ];
+    await openAt(map);
+
+    const always = page().getByText(/^Whatever you do:/);
+    expect(wordsOf(always)).toMatch(/^Whatever you do: Heron joins you.* · The game does not show this: A Moth joins you/);
+    expect(always).not.toHaveTextContent("Lamp Oil");
+    expect(page().getAllByText(/A Moth/)).toHaveLength(1);
+    expect(row("Chapter 1, step 2, Blow it out")).toContain("Lamp Oil");
+    expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/Depends on the task:.*Lamp Oil.*Lamp Oil.*Lamp Oil.*as soon as the quest begins/);
+  });
+
+  it("says where an answer brings nothing besides, and nothing at all where none does", async () => {
+    const [blow, hit] = reedFolk.steps[1].answers;
+    const [heron, oil] = reedFolk.steps[2].roads[0].steps[0].answers[0].tasks.map(({ gives }) => gives!.shown[0]);
+    blow.gives = { shown: [heron, oil], notShown: [] };
+    hit.gives = { shown: [heron], notShown: [] };
+    const [open, bolt] = reedFolk.steps[2].answers;
+    open.gives = bolt.gives = { shown: [heron], notShown: [] };
+    await openAt(map);
+
+    expect(row("Chapter 1, step 2, Blow it out")).not.toContain("Nothing more");
+    expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/Nothing more$/);
+    expect(row("Chapter 3, step 1, Open the door")).not.toMatch(/Nothing more|No reward/);
+    expect(road("After Bolt the door").getByText("No reward")).toBeInTheDocument();
+  });
+
   it("says where the story ends for some and goes on for others", async () => {
     const [blow, hit] = reedFolk.steps[1].answers;
     blow.tasks = [{ ...blow.tasks[0], last: true, leadsTo: undefined }];

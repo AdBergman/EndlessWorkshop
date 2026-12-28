@@ -69,8 +69,8 @@ export function conditionOf({ onlyIf }: Outcome): string | undefined {
   return `If ${onlyIf.text}`;
 }
 
-/** The same for two outcomes that bring the same, whenever it comes. */
-export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, atStart: undefined, onlyIf: conditionOf(outcome) });
+/** The same for two outcomes that bring the same. */
+export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, onlyIf: conditionOf(outcome) });
 
 /** Losses first: nobody should find them after the answer. */
 export const lossesFirst = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => Number(b.gain === false) - Number(a.gain === false));

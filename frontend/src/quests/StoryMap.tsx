@@ -1,10 +1,11 @@
-import type { QuestRoad, QuestStep } from "@/game/questTypes";
+import type { Outcomes, QuestRoad, QuestStep } from "@/game/questTypes";
 import { AnswerRow } from "./AnswerRow";
 import { ChapterMark } from "./ChapterMark";
 import { lastRewards, type ChapterHead } from "./chapters";
-import { OutcomeLine } from "./Outcomes";
+import { alikeInAll, isEmpty } from "./gives";
+import { OutcomeWithCondition } from "./Outcomes";
 import { StepLink } from "./StepLink";
-import { anyOf, inSentence, placeInWords, sameOfAll, stopInWords, waitInWords } from "./words";
+import { anyOf, inSentence, lossesFirst, placeInWords, sameOfAll, stopInWords, waitInWords } from "./words";
 import styles from "./StoryMap.module.css";
 
 interface StoryMapProps {
@@ -35,6 +36,8 @@ function Step({ step, next, heads, meets }: StepProps) {
   const { quest, place, answers, roads, comes, canBeSkipped } = step;
   const head = heads.get(quest.key);
   const goesOn = roads.length > 0 || !!next || meets;
+  const { always, besides } = alikeInAll(answers);
+  const nothing = isEmpty(always) ? "No reward" : besides.flat().every(isEmpty) ? undefined : "Nothing more";
   return (
     <li>
       {head && (
@@ -48,9 +51,18 @@ function Step({ step, next, heads, meets }: StepProps) {
         </span>
         {comes && <p>{waitInWords(comes)}.</p>}
         {canBeSkipped && <p>(this step comes only sometimes)</p>}
+        {!isEmpty(always) && <Always gives={always} />}
         <ul>
           {answers.map((answer, index) => (
-            <AnswerRow key={index} step={step} answer={answer} id={index === 0 ? quest.key : undefined} goesOn={goesOn} />
+            <AnswerRow
+              key={index}
+              step={step}
+              answer={answer}
+              gives={besides[index]}
+              nothing={nothing}
+              id={index === 0 ? quest.key : undefined}
+              goesOn={goesOn}
+            />
           ))}
         </ul>
       </div>
@@ -70,6 +82,27 @@ function Step({ step, next, heads, meets }: StepProps) {
     </li>
   );
 }
+
+/** What no answer and no task changes, said once. */
+const Always = ({ gives: { shown, notShown } }: { gives: Outcomes }) => (
+  <p>
+    Whatever you do: <InOneLine outcomes={shown} />
+    {notShown.length > 0 && (
+      <>
+        {shown.length > 0 && " · "}
+        The game does not show this: <InOneLine outcomes={notShown} />
+      </>
+    )}
+  </p>
+);
+
+const InOneLine = ({ outcomes }: { outcomes: Outcomes["shown"] }) =>
+  lossesFirst(outcomes).map((outcome, index) => (
+    <span key={index}>
+      {index > 0 && " · "}
+      <OutcomeWithCondition outcome={outcome} />
+    </span>
+  ));
 
 interface RoadProps extends Omit<StoryMapProps, "steps"> {
   road: QuestRoad;
@@ -91,7 +124,7 @@ function Road({ road, others, heads, meets }: RoadProps) {
           <ul>
             {own.map((outcome, index) => (
               <li key={index}>
-                <OutcomeLine outcome={outcome} />
+                <OutcomeWithCondition outcome={outcome} />
               </li>
             ))}
           </ul>
