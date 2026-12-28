@@ -54,13 +54,15 @@ interface PartProps {
   title: string;
   /** Only its title is there at first: not every reader wants it. */
   isFolded?: boolean;
+  /** Many short sentences: two columns wide, where there are two. */
+  isWide?: boolean;
   children: ReactNode;
 }
 
-export function Part({ title, isFolded, children }: PartProps) {
+export function Part({ title, isFolded, isWide, children }: PartProps) {
   const heading = <h2 className="kicker">{title}</h2>;
   return (
-    <section>
+    <section className={isWide ? styles.wide : undefined}>
       {isFolded ? (
         <details>
           <summary>{heading}</summary>

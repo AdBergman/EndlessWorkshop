@@ -546,8 +546,17 @@ describe("the units page", () => {
     expect(part("Before the fight")).toContain("begins the battle, and each of its Units has 50 Shield.");
     expect(part("How it ends")).toContain("the Units of the loser also lose 35% of their highest Health.");
     expect(part("How it ends")).toContain("At most seven Battle Rounds, says the game's text");
-    expect(part("Against the computer")).toContain("As an Owl: +5% Health and +4% Damage, then +6.5% Health and +2% Damage each time");
+    expect(part("Against the computer")).toContain("As an Owl+5% Health and +4% Damage+6.5% Health and +2% Damage");
     expect(part("Against the computer")).toContain("On Dozing your Units are the stronger ones.");
+  });
+
+  it("does not scroll past the text about a fight to the unit that the panel shows", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    onTestFinished(() => void Reflect.deleteProperty(Element.prototype, "scrollIntoView"));
+    await openAt("/units?explain=fight");
+    expect(shownUnits()).toHaveLength(10);
+    expect(scroll).not.toHaveBeenCalled();
   });
 
   it("opens the text about a fight for whoever is sent there, and leads from it to who is good against a class", async () => {

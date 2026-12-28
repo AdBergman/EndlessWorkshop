@@ -54,13 +54,14 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
         <Part title={bonus !== undefined ? `Class against class, ${signed(bonus)}% Damage` : "Class against class"}>
           <ul className={styles.list}>
             {fight.classBonuses.map(({ by, against, percent }) => {
-              const word = commonName(against);
+              const word = commonName(against) ?? "Heroes";
+              const others = namesOf(against).filter((name) => name !== word);
               return (
-                <li key={by[0].key + word}>
-                  <button className={styles.link} onClick={() => onAgainst(word?.toLowerCase() ?? "hero")}>
-                    Against {word ? allOf([word, ...namesOf(against).filter((name) => name !== word)]) : "Heroes"}
+                <li key={word}>
+                  <button className={styles.link} onClick={() => onAgainst(against.length > 0 ? word.toLowerCase() : "hero")}>
+                    Against {word}
                   </button>
-                  : {allOf(namesOf(by))}
+                  {allOf([word, ...others]).slice(word.length)}: {allOf(namesOf(by))}
                   {bonus === undefined && `, ${signed(percent)}% Damage`}
                 </li>
               );
@@ -139,11 +140,11 @@ function Ground(fight: Fight) {
   return (
     <ul className={styles.list}>
       {change("Higher than its target", fight.higherDamage, "% Damage")}
-      {change("On a District, a Resource Deposit or a Village", fight.securedDefense, " Defense")}
+      {change("On a District, a Deposit or a Village", fight.securedDefense, " Defense")}
       {change("In a forest", fight.forestDefense, ` Defense${fight.securedDefense === null ? "" : `, not on top of that ${signed(fight.securedDefense)}`}`)}
       {change("In a river, not on a bridge", fight.riverDefense, " Defense")}
       {change(`${surrounded?.from} enemies beside it`, surrounded?.defense, "% Defense, and the same again for each further one")}
-      {change("A Ranged Unit with an enemy beside it", fight.besideEnemy?.damage, "% Damage")}
+      {change("Ranged, with an enemy beside it", fight.besideEnemy?.damage, "% Damage")}
       {change("Defending instead of attacking", fight.defendingDefense, " Defense until its next Round. In Round 1 the side that moves second has it already")}
       {wounded && change("Wounded", wounded.damage, `% Damage at ${wounded.health}% of its Health, down to ${signed(wounded.most)}%`)}
       <li>Whether a forest blocks shots: Not known</li>
@@ -158,14 +159,24 @@ function AgainstTheComputer({ computer }: Pick<Fight, "computer">) {
   if (growing.length === 0) return null;
   return (
     <Part title="Against the computer" isFolded={onPhone}>
-      <p>Its Units grow with the difficulty and with every Tidefall:</p>
-      <ul className={styles.list}>
-        {growing.map(({ name, theirUnits }) => (
-          <li key={name}>
-            {name}: {inWords(theirUnits!)}, then {inWords(theirUnits!.eachTidefall!)} each time
-          </li>
-        ))}
-      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Difficulty</th>
+            <th scope="col">Its Units</th>
+            <th scope="col">More with every Tidefall</th>
+          </tr>
+        </thead>
+        <tbody>
+          {growing.map(({ name, theirUnits }) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>{inWords(theirUnits!)}</td>
+              <td>{inWords(theirUnits!.eachTidefall!)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       {easier.length > 0 && <p>On {allOf(easier)} your Units are the stronger ones.</p>}
     </Part>
   );

@@ -5,13 +5,10 @@
 }
 
 .link {
-  display: inline;
   padding: 0;
   border: 0;
   background: none;
   color: var(--gold);
-  text-align: left;
-  text-indent: 0;
 }
 
 .link:hover {

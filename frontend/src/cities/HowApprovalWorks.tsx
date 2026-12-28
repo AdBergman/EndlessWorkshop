@@ -101,7 +101,7 @@ function Parts({ approval, improvements, districts, faction, onOpen, onWhatRaise
         <p>War Fatigue and a lack of Dust: how much they take is Not known.</p>
         <Example approval={approval} />
       </Part>
-      <Part title="Too many Cities">
+      <Part title="Too many Cities" isWide>
         <p>
           {cityCap.first !== null && cityCap.further !== null
             ? `The first above your City Cap costs ${cityCap.first} in every City and Camp, each further one ${cityCap.further} more. Occupied Cities count too.`
@@ -111,7 +111,7 @@ function Parts({ approval, improvements, districts, faction, onOpen, onWhatRaise
       </Part>
       <Part title="If it stays low">
         <p>
-          In a City at {steps[0]?.name ?? "the lowest step"} rebel Armies appear regularly and use up Population, says the game's text. After how many
+          In a City that is {steps[0]?.name ?? "at the lowest step"} rebel Armies appear regularly and use up Population, says the game's text. After how many
           turns: Not known.
         </p>
         {overthrow && (
@@ -149,7 +149,7 @@ function WhatMatters({ steps }: { steps: ApprovalStep[] }) {
 function Steps({ steps }: { steps: ApprovalStep[] }) {
   return (
     <Part title="What it gives">
-      <table className={styles.steps}>
+      <table>
         <thead>
           <tr>
             <th scope="col">Approval</th>
