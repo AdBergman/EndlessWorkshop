@@ -20,6 +20,8 @@ interface HitsProps {
   /** Empty for a whole list. */
   question: string;
   list?: CodexList;
+  /** Somebody has pressed Enter after these words. */
+  opensFirst: boolean;
   /** Also those after the first hundred. */
   isAll: boolean;
   onAll: () => void;
@@ -29,7 +31,7 @@ interface HitsProps {
 }
 
 /** What a search finds, the best first, or the whole list of a kind by name. */
-export function Hits({ question, list, isAll, onAll, isForOwn, onForOwn }: HitsProps) {
+export function Hits({ question, list, opensFirst, isAll, onAll, isForOwn, onForOwn }: HitsProps) {
   const isTraits = list?.kinds[0] === "trait";
   const isFiltered = isTraits && isForOwn;
   const { answer: whole, path, hasFailed, isOld } = useHits({ question, kinds: list?.kinds, isAll: isAll || isFiltered });
@@ -37,12 +39,15 @@ export function Hits({ question, list, isAll, onAll, isForOwn, onForOwn }: HitsP
   const rows = useRef<HTMLUListElement>(null);
   const showAll = useShowAll(rows, answer?.hits.length ?? 0, onAll);
   useStartOfList();
+  useEffect(() => {
+    if (opensFirst && !isOld) rows.current?.querySelector<HTMLElement>(names)?.click();
+  }, [opensFirst, isOld]);
   return (
     <div className={styles.page}>
       <KindNav question={question} list={list} answer={whole} />
       <section aria-labelledby={titleId}>
         <h2 id={titleId} tabIndex={-1}>
-          <Title question={question} list={list} count={answer?.all} />
+          <Title question={answer?.q || question} list={list} count={answer?.all} />
         </h2>
         {isTraits && (
           <button aria-pressed={isForOwn} onClick={onForOwn}>

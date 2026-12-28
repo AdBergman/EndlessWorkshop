@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { contentsAddress } from "@/app/addresses";
 import { useAddress } from "@/app/useAddress";
@@ -28,18 +28,30 @@ export default function ContentsPage() {
   const kind = params.get("kind");
   const list = isKind(kind) ? listOfKind(kind) : undefined;
   const question = typed.trim().length < fewestLetters ? "" : typed.trim();
+  /** The words after which somebody has pressed Enter. Their first hit can still be on its way. */
+  const [entered, setEntered] = useState<string>();
 
   const elsewhere = isKind(kind) && listElsewhere(kind);
   if (elsewhere && !typed) return <Navigate to={elsewhere} replace />;
 
   // Without words the list of the Units is that of their own page. Whoever takes the words away wants other words first.
-  const type = (q: string) => adjust({ q, all: null, kind: elsewhere && !q ? null : kind });
+  const type = (q: string) => {
+    setEntered(undefined);
+    adjust({ q, all: null, kind: elsewhere && !q ? null : kind });
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    if (event.key === "Enter") setEntered(question);
+    if (event.key !== "ArrowDown") return;
+    event.preventDefault();
+    event.currentTarget.querySelector<HTMLElement>(names)?.focus();
+  };
   return (
     <main className={`page ${styles.page}`}>
       <Seo list={list} question={question} />
       <Banner subject="Encyclopedia" title="Codex" art={art} smallArt={smallArt} />
       <CodexTabs current="Contents" />
-      <div className={styles.content} onKeyDown={fromBoxToHits}>
+      <div className={styles.content} onKeyDown={onKeyDown}>
         <SearchBox
           label={list ? `Search in ${list.name}` : "Search the Codex"}
           example={list ? `Search in ${list.name}` : "Any name of the game, or what a thing does"}
@@ -53,6 +65,7 @@ export default function ContentsPage() {
             <Hits
               question={question}
               list={list}
+              opensFirst={question !== "" && entered === question}
               isAll={params.has("all")}
               onAll={() => adjust({ all: "1" })}
               isForOwn={params.has("own")}
@@ -67,19 +80,9 @@ export default function ContentsPage() {
   );
 }
 
-/** A list has a title of its own. What somebody has searched for is no page for a search engine. */
+/** Search engines get the lists when the old Codex goes, at the addresses that stay. What somebody has searched for is no page for them. */
 function Seo({ list, question }: { list?: CodexList; question: string }) {
   const { codex } = publicRouteSeo;
-  if (question) return <PageSeo {...codex} title={`“${question}” | ${codex.title}`} robots="noindex, follow" />;
-  return list ? <PageSeo {...codex} title={`${list.name} | ${codex.title}`} path={contentsAddress({ kind: list.kinds[0] })} /> : <PageSeo {...codex} />;
-}
-
-/** From the box down to the first name. Enter opens it, if it is the answer to what stands in the box. */
-function fromBoxToHits(event: KeyboardEvent<HTMLElement>) {
-  if (!(event.target instanceof HTMLInputElement) || (event.key !== "ArrowDown" && event.key !== "Enter")) return;
-  const first = event.currentTarget.querySelector<HTMLElement>(names);
-  if (!first) return;
-  event.preventDefault();
-  if (event.key === "ArrowDown") first.focus();
-  else if (!first.closest("[aria-busy=true]")) first.click();
+  const what = question ? `“${question}”` : list?.name;
+  return what ? <PageSeo {...codex} title={`${what} | ${codex.title}`} robots="noindex, follow" /> : <PageSeo {...codex} />;
 }

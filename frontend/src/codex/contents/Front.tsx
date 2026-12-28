@@ -72,7 +72,7 @@ function Row({ row: { name, short = name, address, icon }, count }: { row: Conte
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d={icon} />
         </svg>
-        <span>{onPhone ? short : name}</span>
+        <span>{onPhone ? short : name}</span>{" "}
         {count && <strong>{count}</strong>}
       </Link>
     </li>
