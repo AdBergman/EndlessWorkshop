@@ -1,0 +1,61 @@
+.lead {
+  max-width: 860px;
+  margin-bottom: 12px;
+  color: #cfdae4;
+  line-height: 1.5;
+}
+
+.name {
+  color: #f3e0bb;
+  font-weight: 600;
+}
+
+.units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 44px;
+  list-style: none;
+}
+
+.units li {
+  position: relative;
+}
+
+.units li strong a {
+  border: 0;
+  color: var(--name);
+}
+
+.units li strong a:hover {
+  color: var(--gold);
+}
+
+.units small {
+  display: block;
+  font-size: 13px;
+}
+
+/* What the one before it can become. */
+.units .next::before {
+  position: absolute;
+  top: 9px;
+  left: -28px;
+  color: var(--muted);
+  content: "→";
+}
+
+@media (max-width: 850px) {
+  .units {
+    display: block;
+  }
+
+  .units li + li {
+    margin-top: 5px;
+    padding-left: 20px;
+  }
+
+  .units .next::before {
+    top: 0;
+    left: 0;
+  }
+}

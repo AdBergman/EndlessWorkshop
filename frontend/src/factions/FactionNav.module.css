@@ -54,6 +54,10 @@
   color: var(--muted);
 }
 
+.group {
+  margin: 10px 0 4px 8px;
+}
+
 .ways a:first-child {
   flex-basis: 100%;
   color: var(--gold);

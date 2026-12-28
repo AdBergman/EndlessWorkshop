@@ -105,14 +105,11 @@ describe("the list of all factions", () => {
     ]);
   });
 
-  it("also stands at an address that no faction has, and sends a minor faction to its page", async () => {
+  it("also stands at an address that no faction has", async () => {
     await openAt("/factions/Faction_Nobody");
     expect(screen.getByRole("alert")).toHaveTextContent("No faction has this address");
     expect(groups()).toHaveLength(2);
     expect(answers).toHaveBeenCalledTimes(1);
-
-    const router = await openAt("/factions/Minor_Marsh");
-    expect(router.state.location.pathname + router.state.location.search).toBe("/codex?category=minorfactions&entry=Minor_Marsh");
   });
 });
 

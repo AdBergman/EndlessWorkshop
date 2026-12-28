@@ -1,37 +1,35 @@
 import type { ReactNode } from "react";
-import { openPopup } from "@/app/usePopup";
+import { addressOf } from "@/app/addresses";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
-import { addressOf } from "@/app/addresses";
 import { Answer, Loading } from "@/game/Answer";
-import type { MajorFactionAnswer, MajorFactionLine } from "@/game/factionTypes";
-import { GameText } from "@/game/GameText";
+import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { useAnswer } from "@/game/load";
-import { useMyGame } from "@/game/myGame";
-import type { Ref } from "@/game/types";
-import { BigDot } from "./BigDot";
-import { FactionNav } from "./FactionNav";
-import { LinksOfPage } from "./LinksOfPage";
+import type { Ref, Text } from "@/game/types";
+import { FactionNav, type FactionNavProps } from "./FactionNav";
 import { PartOfPage } from "./Part";
-import { partsOf } from "./partsOf";
-import { titleId, usePlaceOfAddress } from "./place";
+import type { Part } from "./parts";
+import { usePlaceOfAddress } from "./place";
 import { textInWords } from "./words";
 import styles from "./FactionEntry.module.css";
 
-interface KnownProps {
+interface FactionEntryProps<Faction> {
   /** What the list of all factions says about it. It is there first. */
-  line: MajorFactionLine;
-  factions: MajorFactionLine[];
-}
-
-interface FactionEntryProps extends KnownProps {
+  line: { ref: Ref; summary: Text };
   /** Where its own answer comes from. */
   path: string;
+  navigation: Pick<FactionNavProps, "ways" | "groups">;
+  /** Its name, and what stands around it. The faction is not there while it is on the way. */
+  head: (faction?: Faction) => ReactNode;
+  partsOf: (faction: Faction) => Part[];
+  /** The links that stay on the page. */
+  linksOf?: (faction: Faction) => LinkTo;
 }
 
 /** Everything about one faction, on one page. What the list says about it stays there when the rest cannot be loaded. */
-export function FactionEntry({ path, ...known }: FactionEntryProps) {
-  const { ref, summary } = known.line;
+export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
+  const { path } = props;
+  const { ref, summary } = props.line;
   return (
     <main className={`page ${styles.entry}`}>
       {/* The server writes the same ones into the page that it sends: FactionHead.java. */}
@@ -44,85 +42,46 @@ export function FactionEntry({ path, ...known }: FactionEntryProps) {
         key={path}
         of={ref.name}
         failed={(tryAgain) => (
-          <Entry {...known}>
+          <Entry {...props}>
             <p role="alert">
               Everything else about the {ref.name} could not be loaded. <button onClick={tryAgain}>Try again</button>
             </p>
           </Entry>
         )}
       >
-        <LoadedEntry path={path} {...known} />
+        <LoadedEntry {...props} />
       </Answer>
     </main>
   );
 }
 
-function LoadedEntry({ path, ...known }: FactionEntryProps) {
-  const faction = useAnswer<MajorFactionAnswer>(path);
+function LoadedEntry<Faction>(props: FactionEntryProps<Faction>) {
+  const faction = useAnswer<Faction>(props.path);
   usePlaceOfAddress(!!faction);
   return (
-    <Entry {...known} faction={faction}>
-      <Loading of={known.line.ref.name} />
+    <Entry {...props} faction={faction}>
+      <Loading of={props.line.ref.name} />
     </Entry>
   );
 }
 
-interface EntryProps extends KnownProps {
-  faction?: MajorFactionAnswer;
+interface EntryProps<Faction> extends FactionEntryProps<Faction> {
+  faction?: Faction;
   /** What stands there without the faction. */
   children: ReactNode;
 }
 
-function Entry({ line: { ref, difficulty, archetype, variantOf, summary }, factions, faction, children }: EntryProps) {
-  const parts = faction ? partsOf(faction, factions.length - 1) : [];
+function Entry<Faction>({ line, navigation, head, partsOf, linksOf, faction, children }: EntryProps<Faction>) {
+  const parts = faction ? partsOf(faction) : [];
+  const content = parts.map((part) => <PartOfPage key={part.id} part={part} />);
   return (
     <>
-      <FactionNav faction={ref} factions={factions} parts={parts.filter((part) => !part.isEmpty)} />
+      <FactionNav {...navigation} faction={line.ref} parts={parts.filter((part) => !part.isEmpty)} />
       <article>
-        <header className={styles.head}>
-          <BigDot faction={ref} />
-          <div>
-            <p className="kicker">
-              {difficulty} · {archetype}
-              {variantOf && ` · A version of the ${variantOf.name}`}
-            </p>
-            <h1 id={titleId} tabIndex={-1}>
-              {ref.name}
-            </h1>
-            <p className={styles.quote}>{faction && `“${faction.quote}”`}</p>
-          </div>
-          <Play faction={ref} />
-        </header>
-        <p className={styles.summary}>
-          <GameText text={summary} />
-        </p>
-        {faction ? (
-          <LinksOfPage faction={faction}>
-            {parts.map((part) => (
-              <PartOfPage key={part.id} part={part} />
-            ))}
-          </LinksOfPage>
-        ) : (
-          children
-        )}
+        {head(faction)}
+        {faction && linksOf ? <LinkOnThisPage value={linksOf(faction)}>{content}</LinkOnThisPage> : content}
+        {!faction && children}
       </article>
     </>
-  );
-}
-
-/** Sets the faction of My game, and leaves the Era alone. A second press does not take it back, it shows where that is done. */
-function Play({ faction: { key, name } }: { faction: Ref }) {
-  const [{ faction }, keep] = useMyGame();
-  if (faction?.key === key) {
-    return (
-      <button className={`${styles.play} ${styles.mine}`} onClick={() => openPopup("my-game")}>
-        ◆ Your faction
-      </button>
-    );
-  }
-  return (
-    <button className={styles.play} onClick={() => keep((before) => ({ ...before, faction: { key, name } }))}>
-      I play the {name}
-    </button>
   );
 }

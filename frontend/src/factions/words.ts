@@ -1,4 +1,4 @@
-import type { ActionNumber, FactionAction, FactionTrait, ForOthers, MajorFactionLine, TechnologyRow } from "@/game/factionTypes";
+import type { ActionNumber, FactionAction, FactionTrait, ForOthers, MajorFactionLine, Population, TechnologyRow } from "@/game/factionTypes";
 import type { EffectLine, Ref, Source, Text } from "@/game/types";
 
 /** From the easiest to the hardest. No answer says the order; a word that is not here comes last. */
@@ -25,10 +25,22 @@ const and = new Intl.ListFormat("en-GB");
 export const allOf = (words: string[]) => and.format(words);
 
 /** What most of them are. Of two that are as many, the first. */
-export function usualOf(numbers: number[]): number | undefined {
-  const howMany = (number: number) => numbers.filter((other) => other === number).length;
-  return numbers.toSorted((a, b) => howMany(b) - howMany(a)).at(0);
+export function usualOf<Value extends string | number | null>(values: Value[]): Value | undefined {
+  const howMany = (value: Value) => values.filter((other) => other === value).length;
+  return values.toSorted((a, b) => howMany(b) - howMany(a)).at(0);
 }
+
+export const bonusesStay = "A bonus you have reached stays, even if you fall below the number later.";
+
+/** "“on Artisans” and “on Scribes”: only while it works as one." */
+export function workInWords(peoples: Population[]): string | undefined {
+  const work = [...new Set(peoples.flatMap((people) => people.work))].map((name) => `“on\u00a0${name}”`);
+  return work.length > 0 ? `${allOf(work)}: only while it works as one.` : undefined;
+}
+
+/** "4 Food each turn". Null: not known. */
+export const mealOf = ({ eats }: Population) => eats && `${eats.amount} ${eats.of.name} each turn`;
+export const eatsInWords = (people: Population) => (people.eats ? `Eats ${mealOf(people)}` : "What it eats is not known");
 
 /** The price of a technology rises with every one that is known. */
 export const fromScience = (price: number) => `from ${price.toLocaleString("en")} Science`;
