@@ -1,6 +1,6 @@
 import type { FactionAction } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
-import { actionPrice, turns } from "./words";
+import { actionNumber, actionPrice, turns } from "./words";
 import styles from "./Actions.module.css";
 
 /** Actions whose price does not hang on a stance. */
@@ -32,14 +32,23 @@ export function Actions({ actions }: { actions: FactionAction[] }) {
   );
 }
 
-/** The name and the game's text, the first cell of a row. */
-export function ActionHead({ action: { ref, text }, note }: { action: FactionAction; note?: string }) {
+interface ActionHeadProps {
+  action: FactionAction;
+  note?: string;
+  /** What a reader has chosen so many of. */
+  counted?: string;
+  count?: number;
+}
+
+/** The name, the game's text and the numbers that it leaves out, the first cell of a row. */
+export function ActionHead({ action: { ref, text, numbers }, note, counted, count }: ActionHeadProps) {
   return (
     <th scope="row">
       <strong>{ref.name}</strong>
       <p>
         <GameText text={text} />
       </p>
+      {numbers.length > 0 && <p>{numbers.map((number) => actionNumber(number, counted, count)).join(" · ")}</p>}
       {note && <small>{note}</small>}
     </th>
   );

@@ -12,7 +12,16 @@ export default function FactionsPage() {
   const { key } = useParams();
   if (!key) return <FactionIndex />;
   return (
-    <Answer of="factions">
+    <Answer
+      of="factions"
+      failed={(tryAgain) => (
+        <FactionIndex>
+          <p role="alert">
+            The factions could not be loaded. <button onClick={tryAgain}>Try again</button>
+          </p>
+        </FactionIndex>
+      )}
+    >
       <OneFaction factionKey={key} />
     </Answer>
   );

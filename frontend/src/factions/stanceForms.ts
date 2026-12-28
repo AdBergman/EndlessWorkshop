@@ -1,6 +1,6 @@
 import type { ClergyView, FactionAction, Stance } from "@/game/factionTypes";
-import type { EffectLine, Ref, Text } from "@/game/types";
-import { numberInWords, lineInWords, textInWords } from "./words";
+import type { EffectLine, Text } from "@/game/types";
+import { numberInWords, textInWords } from "./words";
 
 export type Form = Stance["forms"][number];
 
@@ -20,45 +20,30 @@ function amountOf({ text }: EffectLine): Amount {
   return { amount: amount?.replace("-", "−"), of, words: textInWords(of) };
 }
 
-/** "-50% on … cost" says once more what the price of the action already says. */
-const isPriceLine = (line: EffectLine, { actions }: Form) =>
-  actions.some(({ action, priceTimes }) => {
-    const [, percent] = /^([+-]\d+)% /.exec(lineInWords(line)) ?? [];
-    return priceTimes !== undefined && Number(percent) === Math.round((priceTimes - 1) * 100) && lineInWords(line).includes(action.name);
-  });
-
-const linesOf = (form: Form) => form.effects.filter((line) => !isPriceLine(line, form));
-
-/** What an action gives in this stance. */
-export const gainsOf = (form: Form, action: Ref) => linesOf(form).filter((line) => lineInWords(line).includes(action.name));
-
 export interface Difference {
   of: Text;
   words: string;
-  /** For each form. Undefined: it does not have this line. */
+  /** For each list. Undefined: it does not have this line. */
   amounts: (string | undefined)[];
 }
 
-/** All lines of some forms, each once, with what they are in each form. */
-export function compared(forms: Form[]): Difference[] {
-  const lines = forms.map((form) => linesOf(form).map(amountOf));
+/** The lines of some lists, each once, with what they are in each list. */
+export function compared(lists: EffectLine[][]): Difference[] {
+  const lines = lists.map((effects) => effects.map(amountOf));
   const words = [...new Set(lines.flat().map((line) => line.words))];
   return words.map((one) => {
-    const found = lines.map((ofForm) => ofForm.find((line) => line.words === one));
+    const found = lines.map((list) => list.find((line) => line.words === one));
     return { of: found.find((line) => !!line)?.of ?? [], words: one, amounts: found.map((line) => line && (line.amount ?? "Yes")) };
   });
 }
 
 export const isTheSame = ({ amounts }: Difference) => amounts.every((amount) => amount === amounts[0]);
 
-/** The actions that a later form of a stance changes. Often that is only what follows, and neither the price nor what the clergy says. */
-export function changedActions(first: Form, later: Form): { view: ClergyView; isOnlyWhatFollows: boolean }[] {
-  return later.actions.flatMap((view) => {
-    const before = first.actions.find(({ action }) => action.key === view.action.key);
-    if (JSON.stringify(before) === JSON.stringify(view)) return [];
-    return [{ view, isOnlyWhatFollows: !!before && before.clergy === view.clergy && before.priceTimes === view.priceTimes }];
-  });
-}
+/** The actions that are not as they were in the first form of a stance. */
+export const changedActions = (first: Form, later: Form): { before?: ClergyView; view: ClergyView }[] =>
+  later.actions
+    .map((view) => ({ view, before: first.actions.find(({ action }) => action.key === view.action.key) }))
+    .filter(({ view, before }) => JSON.stringify(view) !== JSON.stringify(before));
 
 /** What the prices of all these actions grow with: "Holy Oculum level". Undefined where they do not agree. */
 export function growsWith(actions: FactionAction[]): string | undefined {

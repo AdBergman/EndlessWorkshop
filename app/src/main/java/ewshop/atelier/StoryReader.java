@@ -1,18 +1,23 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Ref;
 import ewshop.core.faction.Stance;
 import ewshop.core.faction.Story;
 import ewshop.core.faction.Story.Chapter;
 import ewshop.core.faction.Story.Start;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
@@ -42,6 +47,11 @@ final class StoryReader {
             WHERE state.field = 'questFlow' AND state.to_category = 'EmpireFactionStateDefinition'
             """;
 
+    /** From one quest to the next, by the choices or by how a step ends. */
+    private static final String LEADS_TO = """
+            SELECT DISTINCT path AS quest, to_path AS next FROM derived_links WHERE field = 'questFlow' AND place LIKE '$.choices[%].next'
+            """;
+
     /**
      * @param line     of quests that follow each other
      * @param scenario it belongs to something like the tutorial
@@ -54,6 +64,8 @@ final class StoryReader {
     private record Flow(Tale story, @Nullable Place chapter) {}
 
     private record Starting(@Nullable Boolean onlyAfterFailure) {}
+
+    private record Way(String quest, String next) {}
 
     /** @param choice offered, or hidden where the game goes on without asking */
     private record Turn(String choice, int turn) {}
@@ -94,6 +106,8 @@ final class StoryReader {
     private final Map<String, Begin> begins;
     private final Map<String, Map<String, String>> beginLinks;
     private final Map<String, List<StateRow>> byState;
+    /** The paths of the quests that one leads to. */
+    private final Map<String, Set<String>> next;
 
     StoryReader(Export export, Catalogue catalogue, RichText texts, NamesWithoutPage names) {
         this.texts = texts;
@@ -105,6 +119,7 @@ final class StoryReader {
         begins = export.field("questStarts", Begin.class);
         beginLinks = export.links("questStarts");
         byState = export.sql(STATES).query(StateRow.class).stream().filter(row -> quests.containsKey(row.quest)).collect(groupingBy(StateRow::state));
+        next = export.sql(LEADS_TO).query(Way.class).stream().collect(groupingBy(Way::quest, mapping(Way::next, toSet())));
         List<StateRow> ways = byState.values().stream().flatMap(List::stream).toList();
         bad.reportIfNone("answer that leads to a stance", ways.stream().filter(way -> way.words != null));
         bad.reportIfNone("way to a stance that can never come", ways.stream().filter(StateRow::never));
@@ -134,7 +149,28 @@ final class StoryReader {
     private List<Chapter> chapters(String line) {
         return quests.values().stream().filter(quest -> line.equals(quest.flow.story.line)).filter(this::hasAChapter).sorted(Quest.IN_ORDER)
                 .collect(groupingBy(quest -> quest.chapter().number, TreeMap::new, toList())).entrySet().stream()
-                .map(chapter -> new Chapter(chapter.getKey(), onePerName(chapter.getValue()))).toList();
+                .map(chapter -> new Chapter(chapter.getKey(), stepsOf(chapter.getValue()))).toList();
+    }
+
+    /** A chapter can have several branches. One that another leads to comes after it, and of those that nothing here leads to only one comes. */
+    private List<List<Ref>> stepsOf(List<Quest> chapter) {
+        Map<String, List<Quest>> branches = chapter.stream().collect(groupingBy(quest -> quest.chapter().chapter, LinkedHashMap::new, toList()));
+        var steps = new ArrayList<List<Ref>>();
+        while (!branches.isEmpty()) {
+            List<List<Quest>> now = branches.values().stream()
+                    .filter(branch -> branches.values().stream().noneMatch(other -> other != branch && leadsTo(other, branch))).toList();
+            if (now.isEmpty()) {
+                throw new IllegalStateException("has a chapter that leads back to itself: " + branches.keySet());
+            }
+            steps.add(onePerName(now.stream().flatMap(List::stream).toList()));
+            branches.values().removeAll(now);
+        }
+        return steps;
+    }
+
+    private boolean leadsTo(List<Quest> from, List<Quest> to) {
+        return from.stream().flatMap(quest -> next.getOrDefault(quest.path, Set.of()).stream())
+                .anyMatch(path -> to.stream().anyMatch(quest -> quest.path.equals(path)));
     }
 
     private boolean hasAChapter(Quest quest) {

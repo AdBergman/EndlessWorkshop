@@ -6,6 +6,7 @@ import static java.util.stream.Collectors.toSet;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ewshop.atelier.EffectReader.Given;
 import ewshop.core.Piece;
+import ewshop.core.Ref;
 import ewshop.core.Things;
 import ewshop.core.faction.FactionAction;
 import ewshop.core.faction.FactionAction.Price;
@@ -66,6 +67,7 @@ final class FactionActionReader {
     private final EffectReader effects;
     private final CostReader costs;
     private final RiseReader rises;
+    private final ActionNumberReader numbers;
     private final BadRecords bad;
     private final Map<String, Definition> definitions;
     private final Map<String, Map<String, String>> links;
@@ -79,6 +81,7 @@ final class FactionActionReader {
         this.effects = effects;
         this.costs = costs;
         this.rises = rises;
+        numbers = new ActionNumberReader(export, texts);
         bad = export.bad();
         definitions = export.field("factionAction", Definition.class);
         links = export.links("factionAction");
@@ -103,6 +106,10 @@ final class FactionActionReader {
         return pathsOf(givers).filter(action -> definitions.get(action).project != null && projectTexts.containsKey(action)).findFirst()
                 .flatMap(action -> projectTexts.get(action).lines().filter(line -> line.contains(WHAT_IS_PAID)).findFirst()
                         .flatMap(line -> texts.read(line.replace(WHAT_IS_PAID, costs.currency(definitions.get(action).project.resource).name()))));
+    }
+
+    Optional<Integer> highestLevel(Ref faction, List<String> givers) {
+        return numbers.highestLevel(faction, pathsOf(givers).toList());
     }
 
     private Stream<String> pathsOf(List<String> givers) {
@@ -144,7 +151,7 @@ final class FactionActionReader {
                 .flatMap(all -> all).toList();
         List<Piece> text = things.find(ref.key()).orElseThrow().text()
                 .orElseThrow(() -> new IllegalStateException("does not say what it does"));
-        return new FactionAction(ref, text, prices, Optional.ofNullable(action.cooldown).map(Amount::text));
+        return new FactionAction(ref, text, prices, Optional.ofNullable(action.cooldown).map(Amount::text), numbers.of(path));
     }
 
     private Price price(String path, String place, Amount amount, String currency) {

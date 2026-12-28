@@ -14,6 +14,8 @@ vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> 
 /** What the server says about one faction. */
 const answers = vi.fn<(key: string) => Response | Promise<Response>>();
 let reedFolk: MajorFactionAnswer;
+/** What it says about all of them. */
+const list = vi.fn<() => Response>();
 /** The place a reader has scrolled to. */
 let reached: string | undefined;
 
@@ -28,11 +30,12 @@ beforeEach(() => {
     return { top: isPassed ? 0 : 500 } as DOMRect;
   });
   reedFolk = structuredClone(majorFaction);
+  list.mockReset().mockImplementation(() => Response.json(factions));
   answers.mockReset().mockImplementation((key) => Response.json({ ...reedFolk, ref: { ...reedFolk.ref, key } }));
   vi.stubGlobal("fetch", async (address: string) => {
     const path = address.replace("/api/game", "");
     if (path === "/info") return Response.json(info);
-    return path === "/factions" ? Response.json(factions) : answers(path.replace("/factions/", ""));
+    return path === "/factions" ? list() : answers(path.replace("/factions/", ""));
   });
 });
 
@@ -126,13 +129,29 @@ describe("the page of a faction", () => {
     expect(page().getByText("“Must you?”")).toBeInTheDocument();
   });
 
-  it("can be asked for again when it could not be loaded", async () => {
+  it("keeps what is known when the rest could not be loaded, with the way to the others", async () => {
     answers.mockResolvedValueOnce(new Response(null, { status: 500 }));
-    const router = createMemoryRouter([{ path: "*", element: <AppRoutes /> }], { initialEntries: ["/factions/Faction_Reed"] });
-    await act(async () => render(<RouterProvider router={router} />));
-    expect(await screen.findByRole("alert")).toHaveTextContent("The factions could not be loaded.");
+    await openAt("/factions/Faction_Reed");
+    expect(page().getByRole("alert")).toHaveTextContent("Everything else about the Reed Folk could not be loaded.");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Reed Folk");
+    expect(page().getByText("Turns light off.")).toBeInTheDocument();
+
+    await press(others().getByRole("link", { name: "Owl Court" }));
+    expect(page().queryByRole("alert")).not.toBeInTheDocument();
+    expect(page().getByRole("heading", { name: "How it plays" })).toBeInTheDocument();
+    await press(others().getByRole("link", { name: "Reed Folk" }));
     await press(button("Try again"));
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Reed Folk");
+    expect(page().queryByRole("alert")).not.toBeInTheDocument();
+    expect(page().getByRole("heading", { name: "How it plays" })).toBeInTheDocument();
+  });
+
+  it("comes back when the list of all factions could not be loaded at first", async () => {
+    list.mockReturnValueOnce(new Response(null, { status: 500 }));
+    await openAt("/factions/Faction_Reed");
+    expect(page().getByRole("alert")).toHaveTextContent("The factions could not be loaded.");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Factions");
+    await press(button("Try again"));
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Reed Folk");
   });
 
   it("lists its parts, and goes to one with the keyboard", async () => {
@@ -164,8 +183,23 @@ describe("the page of a faction", () => {
     await press(others().getByRole("link", { name: "Lantern Guild" }));
     expect(router.state.location.pathname + router.state.location.hash).toBe("/factions/Faction_Lantern#traits");
     expect(await screen.findByRole("heading", { name: "Traits 5" })).toHaveFocus();
-    await act(async () => router.navigate(-1));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Owl Court");
+  });
+
+  it("begins at the top, and leaves the place to the browser when a reader goes back", async () => {
+    const router = await openAt("/factions/Faction_Reed");
+    const read = document.documentElement;
+    read.scrollTop = 700;
+    await press(others().getByRole("link", { name: "Owl Court" }));
+    expect(read.scrollTop).toBe(0);
+
+    // The browser scrolls to where the reader has been.
+    await act(async () => {
+      await router.navigate(-1);
+      read.scrollTop = 700;
+    });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Reed Folk");
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveFocus();
+    expect(read.scrollTop).toBe(700);
   });
 
   it("has the two lists as buttons on a phone, and closes them again", async () => {
@@ -237,7 +271,7 @@ describe("what a faction is", () => {
   it("cannot have some things, and says so when it can have everything", async () => {
     await openAt("/factions/Faction_Reed");
     expect(part("Cannot have")).toContain("Cannot have 1 of the technologies and buildings that most factions have: Lamp Post");
-    expect(part("Cannot have")).toContain("the 1 improvements that peoples open stay closed");
+    expect(part("Cannot have")).toContain("Also closed to them: what other peoples open, 1 in number.");
 
     reedFolk.cannotHave = { count: 0, technologies: [], buildings: [], openedByPeoples: [] };
     await press(others().getByRole("link", { name: "Lantern Guild" }));
@@ -247,10 +281,19 @@ describe("what a faction is", () => {
 
   it("has a story, a way to be played by the computer, and lore", async () => {
     await openAt("/factions/Faction_Reed");
-    expect(part("Story")).toBe("Story 1 Lights Out2 Hush Now or Bang the DrumBeside it A Lost SlipperWhere a chapter has several quests, your choices decide which one comes.");
+    expect(part("Story")).toBe(
+      "Story 1 Lights Out2 Bang the Drum or Hush Now3 Three Knocks, then Somebody Is There or Nobody Is There" +
+        "Beside it A Lost SlipperWhere a chapter has one quest or another, your choices decide which one comes.",
+    );
     expect(page().getAllByRole("link", { name: "Lights Out" }).at(-1)).toHaveAttribute("href", expect.stringMatching(/^\/quests\//));
     expect(beside("Moody")).toBe("Never says why.");
-    expect(part("Lore")).toContain("Leader: Old Rushes");
+    expect(part("Lore")).toBe("Lore Folk with big ears.It began with a lamp.Leader: Old Rushes");
+  });
+
+  it("does not say the same twice in its lore", async () => {
+    reedFolk.lore = reedFolk.introduction;
+    await openAt("/factions/Faction_Reed");
+    expect(part("Lore")).toBe("Lore Folk with big ears.Leader: Old Rushes");
   });
 });
 
@@ -266,6 +309,7 @@ describe("the systems of a faction", () => {
     text: [{ text: `Does the ${name}.` }],
     costs,
     cooldown,
+    numbers: [],
   });
 
   it("shows what each step of a gauge opens, with its price, and the actions in that order", async () => {
@@ -273,6 +317,10 @@ describe("the systems of a faction", () => {
     const chant = action("Chant", [
       { amount: "5 + 1000 × Choirs", currency: influence, rises: { base: 1005, by: [{ amount: 1000, per: "Choir" }], most: 9000 } },
     ]);
+    chant.numbers = [
+      { unit: "damage", amount: { base: 150, by: [] } },
+      { unit: "range", amount: { base: 1, by: [{ amount: 1, per: "Voice" }] } },
+    ];
     reedFolk.stances = [];
     reedFolk.actions = [chant, bow];
     reedFolk.gauges = [
@@ -290,8 +338,13 @@ describe("the systems of a faction", () => {
     expect(part("Quiet")).toContain("2 PillowsOpens Bow (free, again after 3 turns)+1 Yawn");
     expect(part("Quiet")).toContain("1,000 PillowsOpens Chant (1,005 Influence, +1,000 for each Choir, at most 9,000), Owl");
     expect(part("Quiet")).toContain("A step can be lost again: Somebody laughed.");
-    expect(page().getAllByRole("rowheader").map(wordsOf)).toEqual(["BowDoes the Bow.", "ChantDoes the Chant."]);
+    expect(page().getAllByRole("rowheader").map(wordsOf)).toEqual([
+      "BowDoes the Bow.",
+      "ChantDoes the Chant.150 Damage · Range 1, +1 for each Voice",
+    ]);
     expect(cells("Bow")).toEqual(["Free", "3 turns"]);
+    expect(page().getAllByText("Turns are for Normal speed.")).toHaveLength(1);
+    expect(page().getByRole("link", { name: "Chant" })).toHaveAttribute("href", "/factions/Faction_Reed#actions");
     expect(cells("Chant")).toEqual(["1,005 Influence, +1,000 for each Choir, at most 9,000", "No wait"]);
   });
 
@@ -306,10 +359,12 @@ describe("the systems of a faction", () => {
     const router = await openAt("/factions/Faction_Reed");
     // 12 and 2 for the first of the Moths, and this stance halves it.
     expect(cells("Hush")).toEqual([
-      "7 IdeasApplaudedIn all your Cities and Camps, for 4 turns:Sulking: −1 Songs25% chance of an event in the Council",
+      "7 IdeasApplaudedIn that City:+3 Naps on Village+4 Dreams on Village" +
+        "In all your Cities and Camps, for 4 turns:Sulking: −1 Songs25% chance of an event in the Council",
       "Frowned UponYou cannot use it",
     ]);
-    expect(cells("Wave")).toEqual(["20 CopperShrugged AtNothing follows", "20 CopperApplaudedNothing follows"]);
+    expect(cells("Wave")).toEqual(["20 CopperShrugged At+2 Hands", "20 CopperApplauded"]);
+    expect(page().getByRole("rowheader", { name: /^Hush/ })).toHaveTextContent("Length of a Hush: 10 turns · Chance that somebody snores: 80%");
     expect(page().getByText(/Before the first stance/)).toHaveTextContent("Nobody may do anything yet.");
     expect(page().getByText("Sulking:").closest("p")).toHaveTextContent("Sulking: It passes.");
     expect(page().getByText("All Ideas of an evening go into it.")).toBeVisible();
@@ -318,11 +373,45 @@ describe("the systems of a faction", () => {
     expect(router.state.location.search).toBe("?level=2");
     expect(cells("Hush")[0]).toContain("8 Ideas");
     expect(cells("Wave")[0]).toContain("20 Copper");
+    expect(page().getByRole("rowheader", { name: /^Hush/ })).toHaveTextContent("Length of a Hush: 15 turns · Chance that somebody snores: 60%");
 
     // What a status does stands once, below the table. The way there leaves the level alone.
     await press(within(page().getByRole("row", { name: /^Hush / })).getByRole("link", { name: "Sulking" }));
     expect(page().getByText("Sulking:").closest("p")).toHaveFocus();
     expect(cells("Hush")[0]).toContain("8 Ideas");
+  });
+
+  it("goes as high as the faction can get, and keeps the keyboard at the button of the last step", async () => {
+    const router = await openAt("/factions/Faction_Reed?level=99");
+    const level = within(page().getByRole("group", { name: "Moths" }));
+    expect(level.getByRole("status")).toHaveTextContent(/^2$/);
+    expect(cells("Hush")[0]).toContain("8 Ideas");
+    const [less, more] = level.getAllByRole("button");
+    expect(more).toHaveAttribute("aria-disabled", "true");
+    await press(more);
+    expect(router.state.location.search).toBe("?level=99");
+
+    await press(less);
+    expect(level.getByRole("status")).toHaveTextContent(/^1$/);
+    expect(less).toHaveAttribute("aria-disabled", "true");
+    expect(less).toHaveFocus();
+    await press(less);
+    expect(level.getByRole("status")).toHaveTextContent(/^1$/);
+  });
+
+  it("puts together what lasts equally long after an action", async () => {
+    const [hush] = reedFolk.stances[0].forms[0].actions;
+    const status = (name: string, turns?: number) => ({
+      status: { kind: "status", key: name, name } as const,
+      on: "settlements" as const,
+      turns,
+      effects: [],
+    });
+    hush.then = [status("Dizzy", 4), status("Hoarse"), status("Sleepy", 1), status("Yawning", 4)];
+    await openAt("/factions/Faction_Reed");
+    expect(cells("Hush")[0]).toContain(
+      "In all your Cities and Camps, for 4 turns:DizzyYawningIn all your Cities and Camps:HoarseIn all your Cities and Camps, for 1 turn:Sleepy",
+    );
   });
 
   it("says that a plain amount of what a City makes comes every turn", async () => {
@@ -349,7 +438,7 @@ describe("the systems of a faction", () => {
   it("puts the stances side by side, and says how each comes about and what it can become", async () => {
     const [hushed, loud] = reedFolk.stances;
     const line = (text: string) => ({ text: [{ text }] });
-    hushed.forms[0].effects = [line("+1 Lamp Cap"), line("-10% Labour cost"), line("+2 Yawns"), line("-50% on Hush Empire Project cost")];
+    hushed.forms[0].effects = [line("+1 Lamp Cap"), line("-10% Labour cost"), line("+2 Yawns")];
     loud.forms[0].effects = [line("+3 Lamp Cap"), line("+2 Yawns")];
     loud.forms[0].openedBy.unshift({ quest: { kind: "quest", key: "Quest_First", name: "First Light" }, sometimes: false });
     hushed.forms[1].effects = [line("+4 Lamp Cap"), line("+2 Yawns")];
@@ -361,22 +450,37 @@ describe("the systems of a faction", () => {
       "comes by itself with First Light“Hit the drum” in Lights Out",
     ]);
     expect(page().getByText(/The same in all of them/)).toHaveTextContent("+2 Yawns");
-    // The price of the action has it already.
-    expect(page().queryByText(/Empire Project cost/)).not.toBeInTheDocument();
 
     const later = page().getByText("What a stance can become later in the story").closest("details");
     expect(wordsOf(later)).toContain("Hushed, sometimes after “Sit in the dark” in Hush Now+4 instead of +1: Lamp CapNo longer: −10% Labour cost");
     // Its price is no longer halved, so all of it stands here.
     expect(wordsOf(later)).toContain("Hush14 IdeasApplaudedIn all your Cities and Camps, for 2 turns:Sulking: −1 Songs");
-    expect(wordsOf(later)).not.toContain("Wave");
+    // This one keeps its price, so only what changes stands here.
+    expect(wordsOf(later)).toContain("WaveNo longer: +2 Hands");
+  });
+
+  it("says of an action in a later form only what changes", async () => {
+    const [first, later] = reedFolk.stances[0].forms;
+    const [hush, wave] = structuredClone(first.actions);
+    hush.gives[0].text = [{ text: "+5 Naps on Village" }];
+    hush.then = [];
+    later.actions = [hush, wave];
+    await openAt("/factions/Faction_Reed");
+    const changed = page().getByRole("heading", { level: 5, name: "Hush" }).parentElement;
+    expect(wordsOf(changed)).toBe("HushIn that City:+5 instead of +3: Naps on Village25% chance of an event in the CouncilNo longer: Sulking");
+    expect(page().queryByRole("heading", { level: 5, name: "Wave" })).not.toBeInTheDocument();
   });
 
   it("has prices, a seat and words of its own", async () => {
     reedFolk.ownSeats = [{ name: "Reed Seat", text: "Only the Reed Folk can have it." }];
     reedFolk.prices[0].changedBy.push({ by: { kind: "technology", key: "Tech_Rope", name: "Rope Trick" }, how: "other", amount: null });
+    const commandment = { kind: "term", key: "GameHolyCommandment", name: "Commandment" } as const;
+    reedFolk.terms.push({ ref: commandment, text: [{ text: "Comes with an Era." }] });
     await openAt("/factions/Faction_Reed#words");
     expect(part("Prices of its own")).toContain("Changed by Sulking (a status, −50%), Rope Trick (a technology, by how much is not known).");
     expect(beside("Reed Seat")).toBe("Only the Reed Folk can have it.");
+    // The game says something untrue about this one.
+    expect(part("Its own words")).not.toContain("Commandment");
     // The place in the address opens what is folded.
     const words = page().getByRole("heading", { name: /^Its own words/ });
     expect(words).toHaveFocus();

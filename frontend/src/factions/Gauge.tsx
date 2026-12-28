@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import type { ExplainedRef, FactionAction, Gauge } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
+import { PlaceLink } from "./PlaceLink";
 import { AllEffects } from "./Traits";
 import { numberInWords, actionPrice, actionWait } from "./words";
 import styles from "./Gauge.module.css";
@@ -38,13 +39,16 @@ export function GaugeSteps({ gauge: { name, text, unit, lost, steps }, actions, 
               {opens.length > 0 && (
                 <p>
                   Opens{" "}
-                  {opens.map((thing, index) => (
-                    <Fragment key={thing.key}>
-                      {index > 0 && ", "}
-                      <ThingLink thing={thing} />
-                      <Price action={actions.find(({ ref }) => ref.key === thing.key)} />
-                    </Fragment>
-                  ))}
+                  {opens.map((thing, index) => {
+                    const action = actions.find(({ ref }) => ref.key === thing.key);
+                    return (
+                      <Fragment key={thing.key}>
+                        {index > 0 && ", "}
+                        {action ? <PlaceLink id="actions">{thing.name}</PlaceLink> : <ThingLink thing={thing} />}
+                        {action && <Price action={action} />}
+                      </Fragment>
+                    );
+                  })}
                 </p>
               )}
               <AllEffects effects={effects} />
@@ -61,7 +65,6 @@ export function GaugeSteps({ gauge: { name, text, unit, lost, steps }, actions, 
   );
 }
 
-function Price({ action }: { action: FactionAction | undefined }) {
-  if (!action) return null;
+function Price({ action }: { action: FactionAction }) {
   return <span className="muted"> ({[actionPrice(action).replace("Free", "free"), actionWait(action)].filter(Boolean).join(", ")})</span>;
 }

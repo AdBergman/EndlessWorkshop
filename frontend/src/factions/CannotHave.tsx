@@ -31,7 +31,7 @@ export function CannotHave({ heading, cannotHave }: CannotHaveProps) {
         <Heading part={heading} /> of the technologies and buildings that most factions have: {names.slice(0, named).join(", ")}
         {names.length > named && ` and ${names.length - named} more`}
         {openedByPeoples.length > 0 && (
-          <small>No other people lives in their City, so the {openedByPeoples.length} improvements that peoples open stay closed.</small>
+          <small>Also closed to them: what other peoples open, {openedByPeoples.length} in number.</small>
         )}
       </summary>
       <dl className={rows.rows}>

@@ -1,4 +1,4 @@
-import type { FactionAction, FactionTrait, MajorFactionLine } from "@/game/factionTypes";
+import type { ActionNumber, FactionAction, FactionTrait, MajorFactionLine } from "@/game/factionTypes";
 import type { EffectLine, Text } from "@/game/types";
 
 /** From the easiest to the hardest. No answer says the order; a word that is not here comes last. */
@@ -40,8 +40,21 @@ export function actionPrice({ costs }: FactionAction): string {
 
 export const actionWait = ({ cooldown }: FactionAction) => (cooldown ? `again after ${turns(cooldown)}` : undefined);
 
-/** A number of something from the address. 1 for anything that is not one. */
-export function readCount(text: string | null): number {
+/**
+ * "150 Damage", "Range 1, +1 for each level of the Wish", or "Eternal Sunshine Duration: 10 turns".
+ *
+ * @param counted what a reader has chosen so many of. It is worked out, and any other part stands as a rule
+ */
+export function actionNumber({ unit, name, amount: { base, by } }: ActionNumber, counted?: string, count = 1): string {
+  const isChosen = ({ per }: { per?: string }) => per !== undefined && per === counted;
+  const amount = by.filter(isChosen).reduce((sum, part) => sum + part.amount * count, base);
+  const words = { damage: `${amount} Damage`, range: `Range ${amount}`, turns: turns(amount), percent: `${amount}%` }[unit];
+  const rules = by.filter((part) => !isChosen(part)).map((part) => `, ${part.amount < 0 ? "−" : "+"}${Math.abs(part.amount)} for each ${part.per}`);
+  return [name && `${name}: `, words, ...rules].join("");
+}
+
+/** A number of something from the address, never more than there can be. 1 for anything that is not one. */
+export function readCount(text: string | null, most = 99): number {
   const count = Number(text);
-  return Number.isInteger(count) && count > 0 && count < 100 ? count : 1;
+  return Number.isInteger(count) && count > 0 ? Math.min(count, most) : 1;
 }

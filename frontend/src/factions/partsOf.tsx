@@ -13,7 +13,7 @@ import { isTechnologyFromTheStart } from "./words";
 
 /** What the page of a faction shows, in its order. What a faction does not have is not here. */
 export function partsOf(faction: MajorFactionAnswer): Part[] {
-  const { howItPlays, cannotHave, playedByTheComputer } = faction;
+  const { howItPlays, cannotHave, playedByTheComputer, actions } = faction;
   const traits = faction.traits.filter((trait) => !isTechnologyFromTheStart(trait));
   const systems = systemsOf(faction);
   const closed = { id: "cannot-have", title: "Cannot have", count: cannotHave.count };
@@ -27,7 +27,7 @@ export function partsOf(faction: MajorFactionAnswer): Part[] {
       isEmpty: cannotHave.count + cannotHave.openedByPeoples.length === 0,
     },
     { id: "traits", title: "Traits", count: traits.length, content: <Traits traits={traits} /> },
-    ...(systems.length > 0 ? [{ id: "systems", title: "Its own systems", content: null, own: systems }] : []),
+    ...(systems.length > 0 ? [{ id: "systems", title: "Its own systems", content: actions.length > 0 && <small>Turns are for Normal speed.</small>, own: systems }] : []),
     { id: "story", title: "Story", content: <StoryOf story={faction.story} /> },
     { id: "computer", title: "When the computer plays it", content: <Explained things={playedByTheComputer} /> },
     { id: "lore", title: "Lore", content: <Lore faction={faction} /> },
@@ -39,7 +39,7 @@ const outdatedWord = "GameHolyCommandment";
 
 /** What it has and others do not, except its units, heroes, technologies and buildings. */
 function systemsOf(faction: MajorFactionAnswer): Part[] {
-  const { affinity, affinityEffects, gauges, stances, prices, ownSeats } = faction;
+  const { affinity, affinityEffects, gauges, stances, prices, ownSeats, highestLevel } = faction;
   const opened = gauges.flatMap(({ steps }) => steps.flatMap(({ opens }) => opens.map(({ key }) => key)));
   const actions = faction.actions.toSorted((a, b) => opened.indexOf(a.ref.key) - opened.indexOf(b.ref.key));
   const words = faction.terms.filter(({ ref }) => ref.key !== outdatedWord);
@@ -57,7 +57,7 @@ function systemsOf(faction: MajorFactionAnswer): Part[] {
       count: actions.length,
       content: stances.length > 0 ? <StanceActions faction={faction} actions={actions} /> : <Actions actions={actions} />,
     },
-    stances.length > 0 && { id: "stances", title: "Stances", count: stances.length, content: <Stances stances={stances} actions={actions} /> },
+    stances.length > 0 && { id: "stances", title: "Stances", count: stances.length, content: <Stances stances={stances} actions={actions} highestLevel={highestLevel} /> },
     prices.length > 0 && { id: "prices", title: "Prices of its own", count: prices.length, content: <OwnPrices prices={prices} /> },
     ownSeats.length > 0 && { id: "seat", title: "A Council seat of its own", content: <OwnSeats seats={ownSeats} /> },
     words.length > 0 && { id: "words", title: "Its own words", count: words.length, content: <OwnWords words={words} />, isFolded: true },

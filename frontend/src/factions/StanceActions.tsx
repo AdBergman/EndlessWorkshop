@@ -5,7 +5,7 @@ import type { EffectLine, Ref } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
 import { ActionHead } from "./Actions";
 import { PlaceLink } from "./PlaceLink";
-import { gainsOf, growsWith, priceFor, type Form } from "./stanceForms";
+import { growsWith, priceFor } from "./stanceForms";
 import { lineInWords, readCount, turns } from "./words";
 import table from "./Actions.module.css";
 import styles from "./StanceActions.module.css";
@@ -19,10 +19,11 @@ interface StanceActionsProps {
 }
 
 /** Actions that cost and do something else in each stance. */
-export function StanceActions({ faction: { stances, terms, howProjectsArePaid, beforeTheStances }, actions }: StanceActionsProps) {
+export function StanceActions({ faction, actions }: StanceActionsProps) {
+  const { stances, terms, howProjectsArePaid, beforeTheStances, highestLevel } = faction;
   const { params, adjust } = useAddress();
   const isPhone = useMedia(phone);
-  const count = readCount(params.get("level"));
+  const count = readCount(params.get("level"), highestLevel);
   const counted = growsWith(actions);
   const chosen = stances.find(({ name }) => name === params.get("stance")) ?? stances[0];
   const shown = isPhone ? [chosen] : stances;
@@ -49,13 +50,13 @@ export function StanceActions({ faction: { stances, terms, howProjectsArePaid, b
         {counted && (
           <div role="group" aria-label={counted} className={styles.count}>
             {counted}
-            <button aria-label="One less" disabled={count === 1} onClick={() => adjust({ level: count > 2 ? `${count - 1}` : null })}>
+            <Step name="One less" isEnd={count === 1} onPress={() => adjust({ level: count > 2 ? `${count - 1}` : null })}>
               −
-            </button>
+            </Step>
             <output>{count}</output>
-            <button aria-label="One more" onClick={() => adjust({ level: `${count + 1}` })}>
+            <Step name="One more" isEnd={count === highestLevel} onPress={() => adjust({ level: `${count + 1}` })}>
               +
-            </button>
+            </Step>
           </div>
         )}
         {isPhone && (
@@ -82,10 +83,15 @@ export function StanceActions({ faction: { stances, terms, howProjectsArePaid, b
         <tbody>
           {actions.map((action) => (
             <tr key={action.ref.key}>
-              <ActionHead action={action} note={action.costs.map(({ amount, currency }) => `${amount} ${currency.name}, before the stance`).join(" · ")} />
+              <ActionHead
+                action={action}
+                note={action.costs.map(({ amount, currency }) => `${amount} ${currency.name}, before the stance`).join(" · ")}
+                counted={counted}
+                count={count}
+              />
               {shown.map(({ name, forms: [form] }) => {
                 const view = form.actions.find((one) => one.action.key === action.ref.key);
-                return <td key={name}>{view && <InStance form={form} view={view} action={action} count={count} />}</td>;
+                return <td key={name}>{view && <InStance view={view} action={action} count={count} />}</td>;
               })}
             </tr>
           ))}
@@ -96,8 +102,26 @@ export function StanceActions({ faction: { stances, terms, howProjectsArePaid, b
   );
 }
 
+interface StepProps {
+  name: string;
+  /** There is no further one. The button stays where the keyboard is, and does nothing. */
+  isEnd: boolean;
+  onPress: () => void;
+  children: string;
+}
+
+const Step = ({ name, isEnd, onPress, children }: StepProps) => (
+  <button aria-label={name} aria-disabled={isEnd} onClick={() => !isEnd && onPress()}>
+    {children}
+  </button>
+);
+
+const places = { settlement: "In that City:", observatory: "On that Observatory:", population: "On those Populations:" };
+
+/** Where something holds that an action gives. */
+export const Where = ({ view: { where } }: { view: ClergyView }) => where && <p>{places[where]}</p>;
+
 interface InStanceProps {
-  form: Form;
   view: ClergyView;
   action: FactionAction;
   /** How many there are of what the price grows with. */
@@ -105,8 +129,8 @@ interface InStanceProps {
 }
 
 /** One action in one stance. */
-export function InStance({ form, view, action, count }: InStanceProps) {
-  const { clergy, forbidden, priceTimes } = view;
+export function InStance({ view, action, count }: InStanceProps) {
+  const { clergy, forbidden, priceTimes, gives } = view;
   if (forbidden) {
     return (
       <div className={styles.view}>
@@ -119,7 +143,8 @@ export function InStance({ form, view, action, count }: InStanceProps) {
     <div className={styles.view}>
       <strong>{priceFor(action, count, priceTimes)}</strong>
       <strong>{clergy}</strong>
-      <EffectLines effects={gainsOf(form, action.ref)} />
+      <Where view={view} />
+      <EffectLines effects={gives} />
       <WhatFollows view={view} />
     </div>
   );
@@ -152,7 +177,6 @@ export function WhatFollows({ view: { then, councilEventChance } }: { view: Cler
         </div>
       ))}
       {councilEventChance !== undefined && <p>{councilEventChance * 100}% chance of an event in the Council</p>}
-      {then.length === 0 && councilEventChance === undefined && <p>Nothing follows</p>}
     </div>
   );
 }

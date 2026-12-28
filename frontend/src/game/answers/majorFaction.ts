@@ -28,6 +28,13 @@ export const majorFaction: MajorFactionAnswer = {
     {
       "text": [
         {
+          "text": "The Reed Folk cannot shout."
+        }
+      ]
+    },
+    {
+      "text": [
+        {
           "text": "+2 Songs at Dusk"
         }
       ]
@@ -305,6 +312,20 @@ export const majorFaction: MajorFactionAnswer = {
             {
               "text": [
                 {
+                  "text": "+1 Yawns on Beds"
+                }
+              ]
+            },
+            {
+              "text": [
+                {
+                  "text": "+2 Yawns where nobody hushes"
+                }
+              ]
+            },
+            {
+              "text": [
+                {
                   "text": "-10% Labour cost on "
                 },
                 {
@@ -324,6 +345,23 @@ export const majorFaction: MajorFactionAnswer = {
               "clergy": "Applauded",
               "forbidden": false,
               "priceTimes": 0.5,
+              "where": "settlement",
+              "gives": [
+                {
+                  "text": [
+                    {
+                      "text": "+3 Naps on Village"
+                    }
+                  ]
+                },
+                {
+                  "text": [
+                    {
+                      "text": "+4 Dreams on Village"
+                    }
+                  ]
+                }
+              ],
               "then": [
                 {
                   "status": {
@@ -359,6 +397,15 @@ export const majorFaction: MajorFactionAnswer = {
               },
               "clergy": "Shrugged At",
               "forbidden": false,
+              "gives": [
+                {
+                  "text": [
+                    {
+                      "text": "+2 Hands"
+                    }
+                  ]
+                }
+              ],
               "then": [ ]
             }
           ]
@@ -385,6 +432,7 @@ export const majorFaction: MajorFactionAnswer = {
               },
               "clergy": "Applauded",
               "forbidden": false,
+              "gives": [ ],
               "then": [
                 {
                   "status": {
@@ -419,6 +467,7 @@ export const majorFaction: MajorFactionAnswer = {
               },
               "clergy": "Shrugged At",
               "forbidden": false,
+              "gives": [ ],
               "then": [ ]
             }
           ]
@@ -450,6 +499,7 @@ export const majorFaction: MajorFactionAnswer = {
               },
               "clergy": "Frowned Upon",
               "forbidden": true,
+              "gives": [ ],
               "then": [ ]
             },
             {
@@ -460,6 +510,7 @@ export const majorFaction: MajorFactionAnswer = {
               },
               "clergy": "Applauded",
               "forbidden": false,
+              "gives": [ ],
               "then": [ ]
             }
           ]
@@ -497,6 +548,34 @@ export const majorFaction: MajorFactionAnswer = {
             ]
           }
         }
+      ],
+      "numbers": [
+        {
+          "unit": "turns",
+          "name": "Length of a Hush",
+          "amount": {
+            "base": 5,
+            "by": [
+              {
+                "amount": 5,
+                "per": "Moths"
+              }
+            ]
+          }
+        },
+        {
+          "unit": "percent",
+          "name": "Chance that somebody snores",
+          "amount": {
+            "base": 100,
+            "by": [
+              {
+                "amount": -20,
+                "per": "Moths"
+              }
+            ]
+          }
+        }
       ]
     },
     {
@@ -519,7 +598,8 @@ export const majorFaction: MajorFactionAnswer = {
             "name": "Copper"
           }
         }
-      ]
+      ],
+      "numbers": [ ]
     }
   ],
   "howProjectsArePaid": [
@@ -527,6 +607,7 @@ export const majorFaction: MajorFactionAnswer = {
       "text": "All Ideas of an evening go into it."
     }
   ],
+  "highestLevel": 2,
   "prices": [
     {
       "text": "A Reed Torch costs 3 Copper to blow out, and 2 more for each one after the first, but never more than 9.",
@@ -735,27 +816,55 @@ export const majorFaction: MajorFactionAnswer = {
     "chapters": [
       {
         "number": 1,
-        "quests": [
-          {
-            "kind": "quest",
-            "key": "Story_Reed_1",
-            "name": "Lights Out"
-          }
+        "steps": [
+          [
+            {
+              "kind": "quest",
+              "key": "Story_Reed_1",
+              "name": "Lights Out"
+            }
+          ]
         ]
       },
       {
         "number": 2,
-        "quests": [
-          {
-            "kind": "quest",
-            "key": "Story_Reed_2_Quiet",
-            "name": "Hush Now"
-          },
-          {
-            "kind": "quest",
-            "key": "Story_Reed_2_Loud",
-            "name": "Bang the Drum"
-          }
+        "steps": [
+          [
+            {
+              "kind": "quest",
+              "key": "Story_Reed_2_Loud",
+              "name": "Bang the Drum"
+            },
+            {
+              "kind": "quest",
+              "key": "Story_Reed_2_Quiet",
+              "name": "Hush Now"
+            }
+          ]
+        ]
+      },
+      {
+        "number": 3,
+        "steps": [
+          [
+            {
+              "kind": "quest",
+              "key": "Story_Reed_3",
+              "name": "Three Knocks"
+            }
+          ],
+          [
+            {
+              "kind": "quest",
+              "key": "Story_Reed_3_Open",
+              "name": "Somebody Is There"
+            },
+            {
+              "kind": "quest",
+              "key": "Story_Reed_3_Shut",
+              "name": "Nobody Is There"
+            }
+          ]
         ]
       }
     ],

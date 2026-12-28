@@ -1,6 +1,8 @@
+import { Fragment } from "react";
 import type { ExplainedRef, MajorFactionAnswer, Story } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { Names } from "./Names";
+import { textInWords } from "./words";
 import styles from "./FactionTexts.module.css";
 import rows from "./rows.module.css";
 
@@ -38,9 +40,15 @@ export function StoryOf({ story: { chapters, sideQuests } }: { story: Story }) {
   return (
     <>
       <ol className={styles.story}>
-        {chapters.map(({ number, quests }) => (
+        {chapters.map(({ number, steps }) => (
           <li key={number}>
-            <strong>{number}</strong> <Names things={quests} between=" or " />
+            <strong>{number}</strong>{" "}
+            {steps.map((quests, index) => (
+              <Fragment key={index}>
+                {index > 0 && ", then "}
+                <Names things={quests} between=" or " />
+              </Fragment>
+            ))}
           </li>
         ))}
         {sideQuests.length > 0 && (
@@ -49,8 +57,8 @@ export function StoryOf({ story: { chapters, sideQuests } }: { story: Story }) {
           </li>
         )}
       </ol>
-      {chapters.some(({ quests }) => quests.length > 1) && (
-        <small>Where a chapter has several quests, your choices decide which one comes.</small>
+      {chapters.some(({ steps }) => steps.some((quests) => quests.length > 1)) && (
+        <small>Where a chapter has one quest or another, your choices decide which one comes.</small>
       )}
     </>
   );
@@ -62,9 +70,12 @@ export function Lore({ faction: { leader, introduction, lore } }: { faction: Maj
       <p>
         <GameText text={introduction} />
       </p>
-      <p>
-        <GameText text={lore} />
-      </p>
+      {/* The game has the same text in both places for one of the factions. */}
+      {textInWords(lore) !== textInWords(introduction) && (
+        <p>
+          <GameText text={lore} />
+        </p>
+      )}
       <small>Leader: {leader}</small>
     </div>
   );

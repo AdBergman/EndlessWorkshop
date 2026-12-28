@@ -1,6 +1,8 @@
-import { use } from "react";
+import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
+import PageSeo from "@/components/Seo/PageSeo";
+import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import type { FactionsAnswer, MajorFactionLine } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
@@ -16,11 +18,18 @@ import { usePlaceOfAddress } from "./place";
 import { byDifficulty } from "./words";
 import styles from "./FactionIndex.module.css";
 
+interface FactionIndexProps {
+  notice?: string;
+  /** What stands there instead of the factions. */
+  children?: ReactNode;
+}
+
 /** All factions that a player can choose, on one screen. */
-export function FactionIndex({ notice }: { notice?: string }) {
+export function FactionIndex({ notice, children }: FactionIndexProps) {
   usePlaceOfAddress(true);
   return (
     <main className="page">
+      <PageSeo {...publicRouteSeo.factions} />
       <Banner subject="Empires" title="Factions" art={art} smallArt={smallArt} low />
       <div className={styles.content}>
         <Tabs
@@ -28,9 +37,11 @@ export function FactionIndex({ notice }: { notice?: string }) {
           tabs={[{ name: "Major factions", address: "/factions", current: true }, ...otherViews.map((view) => ({ ...view, current: false }))]}
         />
         {notice && <p role="alert">{notice}</p>}
-        <Answer of="factions">
-          <Factions />
-        </Answer>
+        {children ?? (
+          <Answer of="factions">
+            <Factions />
+          </Answer>
+        )}
       </div>
     </main>
   );

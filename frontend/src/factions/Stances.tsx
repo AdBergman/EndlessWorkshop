@@ -1,17 +1,26 @@
 import { Fragment } from "react";
-import type { FactionAction, Stance } from "@/game/factionTypes";
+import type { ClergyView, FactionAction, Stance } from "@/game/factionTypes";
 import { useAddress } from "@/app/useAddress";
 import { GameText } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
-import { InStance, WhatFollows } from "./StanceActions";
+import type { EffectLine } from "@/game/types";
+import { InStance, WhatFollows, Where } from "./StanceActions";
 import { changedActions, compared, isTheSame, type Form } from "./stanceForms";
 import { readCount } from "./words";
 import table from "./Actions.module.css";
 import styles from "./Stances.module.css";
 
-/** What differs between the stances, side by side. What they do to the prices of the actions stands with those. */
-export function Stances({ stances, actions }: { stances: Stance[]; actions: FactionAction[] }) {
-  const lines = compared(stances.map(({ forms: [first] }) => first));
+interface StancesProps {
+  stances: Stance[];
+  actions: FactionAction[];
+  /** Of what the prices of the actions grow with. */
+  highestLevel?: number;
+}
+
+/** What differs between the stances, side by side. What only an action brings about stands with that action. */
+export function Stances({ stances, actions, highestLevel }: StancesProps) {
+  const count = readCount(useAddress().params.get("level"), highestLevel);
+  const lines = compared(stances.map(({ forms: [first] }) => first.effects));
   const same = lines.filter(isTheSame);
   const later = stances.flatMap(({ name, forms: [first, ...others] }) => others.map((form) => ({ name, first, form })));
   return (
@@ -72,7 +81,7 @@ export function Stances({ stances, actions }: { stances: Stance[]; actions: Fact
           </summary>
           <div className={styles.forms}>
             {later.map(({ name, first, form }, index) => (
-              <Later key={index} stance={name} first={first} form={form} actions={actions} />
+              <Later key={index} stance={name} first={first} form={form} actions={actions} count={count} />
             ))}
           </div>
         </details>
@@ -100,10 +109,16 @@ function Opening({ opening: { quest, answer, sometimes }, stance }: { opening: F
   );
 }
 
+interface LaterProps {
+  stance: string;
+  first: Form;
+  form: Form;
+  actions: FactionAction[];
+  count: number;
+}
+
 /** A later form of a stance: only what is not as it was at first. */
-function Later({ stance, first, form, actions }: { stance: string; first: Form; form: Form; actions: FactionAction[] }) {
-  const { params } = useAddress();
-  const lines = compared([first, form]).filter((line) => !isTheSame(line));
+function Later({ stance, first, form, actions, count }: LaterProps) {
   return (
     <div>
       <h4>
@@ -115,8 +130,46 @@ function Later({ stance, first, form, actions }: { stance: string; first: Form; 
           </Fragment>
         ))}
       </h4>
-      <ul>
-        {lines.map(({ of, words, amounts: [before, now] }) => (
+      <Changes from={first.effects} to={form.effects} />
+      {changedActions(first, form).map(({ before, view }) => {
+        const action = actions.find(({ ref }) => ref.key === view.action.key);
+        const isAllNew = before?.clergy !== view.clergy || before.priceTimes !== view.priceTimes;
+        return (
+          <div key={view.action.key} className={styles.action}>
+            <h5>{view.action.name}</h5>
+            {before && !isAllNew && <ChangedAction before={before} view={view} />}
+            {action && isAllNew && <InStance view={view} action={action} count={count} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** What an action gives now and what follows it, where the price and the clergy are as before. */
+function ChangedAction({ before, view }: { before: ClergyView; view: ClergyView }) {
+  const isNew = (part: (one: ClergyView) => unknown) => JSON.stringify(part(view)) !== JSON.stringify(part(before));
+  const gone = before.then.filter(({ status }) => !view.then.some((one) => one.status.key === status.key));
+  return (
+    <>
+      {isNew(({ gives }) => gives) && (
+        <>
+          <Where view={view} />
+          <Changes from={before.gives} to={view.gives} />
+        </>
+      )}
+      {isNew(({ then, councilEventChance }) => [then, councilEventChance]) && <WhatFollows view={view} />}
+      {gone.length > 0 && <p>No longer: {gone.map(({ status }) => status.name).join(", ")}</p>}
+    </>
+  );
+}
+
+function Changes({ from, to }: { from: EffectLine[]; to: EffectLine[] }) {
+  return (
+    <ul>
+      {compared([from, to])
+        .filter((line) => !isTheSame(line))
+        .map(({ of, words, amounts: [before, now] }) => (
           <li key={words}>
             {now ? (
               <>
@@ -128,20 +181,6 @@ function Later({ stance, first, form, actions }: { stance: string; first: Form; 
             <GameText text={of} />
           </li>
         ))}
-      </ul>
-      {changedActions(first, form).map(({ view, isOnlyWhatFollows }) => {
-        const action = actions.find(({ ref }) => ref.key === view.action.key);
-        return (
-          <div key={view.action.key} className={styles.action}>
-            <h5>{view.action.name}</h5>
-            {isOnlyWhatFollows || !action ? (
-              <WhatFollows view={view} />
-            ) : (
-              <InStance form={form} view={view} action={action} count={readCount(params.get("level"))} />
-            )}
-          </div>
-        );
-      })}
-    </div>
+    </ul>
   );
 }

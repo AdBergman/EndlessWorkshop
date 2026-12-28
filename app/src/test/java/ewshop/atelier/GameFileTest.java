@@ -153,6 +153,17 @@ class GameFileTest {
         assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("LootMount", "Tech_Mirror");
     }
 
+    /** Which line belongs to an action is known by its place. If one is missing, all of them could be wrong. */
+    @Test
+    void anEffectWithTooFewLinesDoesNotStopTheStart() {
+        change("UPDATE derived_fields SET value = json_remove(value, '$[0]') WHERE key = 'Effect_Hush_Quiet' AND field = 'tooltipLines'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Effect_Hush_Quiet", "more or fewer lines");
+        assertThat(game.majorFactions()).hasSize(3);
+    }
+
     @Test
     void aBrokenAbilityDoesNotStopTheStart() {
         change("UPDATE derived_fields SET value = '{}' WHERE path = 'UnitAbility/Ability_Kindle.json' AND field = 'tooltipLines'");

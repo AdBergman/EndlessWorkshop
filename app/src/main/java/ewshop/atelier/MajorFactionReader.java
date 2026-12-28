@@ -210,7 +210,7 @@ final class MajorFactionReader {
                 .summary(text(head, "/Description"))
                 .lore(text(head, "/Lore"))
                 .affinity(plain(head, "/AffinityTitle"))
-                .affinityEffects(effects.appliedByTrait(traits.getFirst()))
+                .affinityEffects(Stream.of(effects.saidOfTrait(traits.getFirst()), effects.appliedByTrait(traits.getFirst())).flatMap(List::stream).toList())
                 .difficulty(plain(head, "/Difficulty"))
                 .archetype(plain(head, "/Archetype"))
                 .archetypeText(text(head, "/ArchetypeDescription"))
@@ -224,6 +224,7 @@ final class MajorFactionReader {
                 .beforeTheStances(stances.before(givers))
                 .stances(stances.of(givers, things))
                 .actions(actions.of(givers, things))
+                .highestLevel(actions.highestLevel(faction, givers))
                 .howProjectsArePaid(actions.howProjectsArePaid(givers))
                 .prices(systems.pricesOf(faction, traits))
                 .terms(systems.termsOf(faction, things.majorFactions()))
@@ -307,7 +308,7 @@ final class MajorFactionReader {
     /** Where every effect behind a line has another number than the line, the line is wrong. Then all effects that no line names belong to it. */
     private static EffectLine putRight(EffectLine line, List<EffectLine> own, List<EffectLine> applied) {
         List<EffectLine> sameWords = applied.stream().filter(effect -> isAbout(line, effect, NUMBERS)).toList();
-        if (sameWords.isEmpty() || sameWords.stream().anyMatch(effect -> isAbout(line, effect, SIGN))) {
+        if (line.really().isPresent() || sameWords.isEmpty() || sameWords.stream().anyMatch(effect -> isAbout(line, effect, SIGN))) {
             return line;
         }
         String amount = applied.stream().filter(effect -> own.stream().noneMatch(said -> isAbout(said, effect, SIGN)))

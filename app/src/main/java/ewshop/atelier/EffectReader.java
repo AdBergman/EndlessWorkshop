@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
+import java.util.function.BiPredicate;
+import java.util.function.IntPredicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -161,6 +162,7 @@ final class EffectReader {
         tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
         correctTheTooltips(export);
         export.sql(GIVEN_AT_AN_EVENT).query(AtAnEvent.class).stream().forEach(this::sayTheAmount);
+        new TraitLineReader(export, texts).wholeAmounts().forEach(this::sayTheWholeAmounts);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
                 .collect(groupingBy(Applied::path));
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
@@ -188,6 +190,14 @@ final class EffectReader {
         }
     }
 
+    private void sayTheWholeAmounts(String tooltip, Map<Integer, String> amounts) {
+        lines.computeIfPresent(tooltip, (_, said) -> {
+            Line[] right = said.clone();
+            amounts.forEach((number, amount) -> right[number] = said[number].saying(said[number].text, new Amount(Optional.empty(), amount)));
+            return right;
+        });
+    }
+
     /** @return nothing for a hero: the lines there are the numbers that a sum starts from, not what the hero has or does */
     List<EffectLine> of(String path, Kind kind) {
         if (kind == Kind.HERO || path.equals(TURNED_ROUND)) {
@@ -212,13 +222,27 @@ final class EffectReader {
         Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
         var said = new HashSet<List<Piece>>();
         return appliedByTraits.getOrDefault(path, List.of()).stream()
-                .flatMap(effect -> linesAt(effect.target, line -> line.state.equals("rendered")).stream()
+                .flatMap(effect -> linesAt(effect.target, (_, line) -> line.state.equals("rendered")).stream()
                         .map(line -> shown.contains(effect.target) ? line : line.hiddenByTheGame()))
                 .filter(line -> said.add(line.text()) && !(line.notInTooltip() && NOTHING.matcher(line.words()).lookingAt())).toList();
     }
 
     List<EffectLine> linesOf(Collection<String> effects) {
         return EffectLine.withoutRepeats(effects.stream().flatMap(effect -> linesAt(effect, Set.of()).stream()).toList());
+    }
+
+    /** The sentences of the game about what a trait gives. They say what no line for an effect says, such as that Food cannot be used. */
+    List<EffectLine> saidOfTrait(String path) {
+        return EffectLine.withoutRepeats(given(path).stream().flatMap(gift -> split(gift.text).stream()).toList());
+    }
+
+    /**
+     * Some of the lines of an effect. The file has one for each change that the effect makes, in the same order.
+     *
+     * @param wanted the place of the change, from 0
+     */
+    List<EffectLine> linesOf(String effect, IntPredicate wanted) {
+        return linesAt(effect, (place, _) -> wanted.test(place));
     }
 
     /** Everything that a thing gives, in the order of the game. */
@@ -243,13 +267,16 @@ final class EffectReader {
     }
 
     private List<EffectLine> linesAt(@Nullable String path, Set<String> hidden) {
-        return linesAt(path, line -> !hidden.contains(line.key));
+        return linesAt(path, (_, line) -> !hidden.contains(line.key));
     }
 
-    private List<EffectLine> linesAt(@Nullable String path, Predicate<Line> wanted) {
+    /** @param wanted takes the place of a line, too */
+    private List<EffectLine> linesAt(@Nullable String path, BiPredicate<Integer, Line> wanted) {
         var shown = new ArrayList<EffectLine>();
-        for (Line line : lines.getOrDefault(path, new Line[0])) {
-            if (isShown(line) && wanted.test(line)) {
+        Line[] all = lines.getOrDefault(path, new Line[0]);
+        for (int place = 0; place < all.length; place++) {
+            Line line = all[place];
+            if (isShown(line) && wanted.test(place, line)) {
                 List<EffectLine> written = line.really != null
                         ? effectLine(line.text, Optional.of(line.really)).stream().toList()
                         : split(line.words != null ? line.words : line.text);

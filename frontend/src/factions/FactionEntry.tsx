@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { openPopup } from "@/app/usePopup";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { addressOf } from "@/app/addresses";
-import { Loading } from "@/game/Answer";
+import { Answer, Loading } from "@/game/Answer";
 import type { MajorFactionAnswer, MajorFactionLine } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { useAnswer } from "@/game/load";
@@ -16,27 +17,65 @@ import { titleId, usePlaceOfAddress } from "./place";
 import { textInWords } from "./words";
 import styles from "./FactionEntry.module.css";
 
-interface FactionEntryProps {
+interface KnownProps {
   /** What the list of all factions says about it. It is there first. */
   line: MajorFactionLine;
-  /** Where its own answer comes from. */
-  path: string;
   factions: MajorFactionLine[];
 }
 
-/** Everything about one faction, on one page. */
-export function FactionEntry({ line, path, factions }: FactionEntryProps) {
-  const faction = useAnswer<MajorFactionAnswer>(path);
-  const parts = faction ? partsOf(faction) : [];
-  usePlaceOfAddress(!!faction);
-  const { ref, difficulty, archetype, variantOf, summary } = line;
+interface FactionEntryProps extends KnownProps {
+  /** Where its own answer comes from. */
+  path: string;
+}
+
+/** Everything about one faction, on one page. What the list says about it stays there when the rest cannot be loaded. */
+export function FactionEntry({ path, ...known }: FactionEntryProps) {
+  const { ref, summary } = known.line;
   return (
     <main className={`page ${styles.entry}`}>
+      {/* The server writes the same ones into the page that it sends: FactionHead.java. */}
       <PageSeo
         title={`${ref.name} | ${publicRouteSeo.factions.title}`}
-        description={textInWords(summary).replaceAll("\n", " ")}
+        description={textInWords(summary).replace(/\s+/g, " ")}
         path={addressOf(ref) ?? ""}
       />
+      <Answer
+        key={path}
+        of={ref.name}
+        failed={(tryAgain) => (
+          <Entry {...known}>
+            <p role="alert">
+              Everything else about the {ref.name} could not be loaded. <button onClick={tryAgain}>Try again</button>
+            </p>
+          </Entry>
+        )}
+      >
+        <LoadedEntry path={path} {...known} />
+      </Answer>
+    </main>
+  );
+}
+
+function LoadedEntry({ path, ...known }: FactionEntryProps) {
+  const faction = useAnswer<MajorFactionAnswer>(path);
+  usePlaceOfAddress(!!faction);
+  return (
+    <Entry {...known} faction={faction}>
+      <Loading of={known.line.ref.name} />
+    </Entry>
+  );
+}
+
+interface EntryProps extends KnownProps {
+  faction?: MajorFactionAnswer;
+  /** What stands there without the faction. */
+  children: ReactNode;
+}
+
+function Entry({ line: { ref, difficulty, archetype, variantOf, summary }, factions, faction, children }: EntryProps) {
+  const parts = faction ? partsOf(faction) : [];
+  return (
+    <>
       <FactionNav faction={ref} factions={factions} parts={parts.filter((part) => !part.isEmpty)} />
       <article>
         <header className={styles.head}>
@@ -56,9 +95,9 @@ export function FactionEntry({ line, path, factions }: FactionEntryProps) {
         <p className={styles.summary}>
           <GameText text={summary} />
         </p>
-        {faction ? parts.map((part) => <PartOfPage key={part.id} part={part} />) : <Loading of={ref.name} />}
+        {faction ? parts.map((part) => <PartOfPage key={part.id} part={part} />) : children}
       </article>
-    </main>
+    </>
   );
 }
 

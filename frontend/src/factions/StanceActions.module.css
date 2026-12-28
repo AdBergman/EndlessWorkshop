@@ -65,6 +65,13 @@
   padding: 7px 10px;
 }
 
+.count [aria-disabled="true"] {
+  border-color: var(--field-line);
+  color: inherit;
+  opacity: 0.55;
+  cursor: default;
+}
+
 .count output {
   min-width: 1.3em;
   font-weight: 600;
