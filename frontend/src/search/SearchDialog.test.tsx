@@ -64,6 +64,18 @@ describe("the search over all sections", () => {
     expect(third).toHaveTextContent("Lights OutReed FolkChapter 4, step 2, only after a failureBlow / DrumQuest");
   });
 
+  it("tells two statuses of the same name apart", async () => {
+    const immobile = (key: string, more: Partial<Hit>): Hit => ({ ref: { kind: "status", key, name: "Immobile" }, ...more });
+    openSearch();
+    await type("immobile");
+    await isAsked("immobile");
+    await answer("immobile", immobile("A", { on: "army" }), immobile("B", { on: "unit", inBattle: true }));
+
+    const [onTheMap, inBattle] = screen.getAllByRole("option");
+    expect(onTheMap).toHaveTextContent("ImmobileStatus of an army");
+    expect(inBattle).toHaveTextContent("ImmobileStatus in battle");
+  });
+
   it("shows what was found with its kind, its faction and the words that match", async () => {
     openSearch();
     await type("light");

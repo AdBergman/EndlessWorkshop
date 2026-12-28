@@ -1,5 +1,6 @@
 package ewshop.core.search;
 
+import static java.util.stream.Collectors.toMap;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.atelier.GameFile;
@@ -11,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.UnaryOperator;
@@ -76,6 +78,31 @@ class RealSearchTest {
 
         assertThat(found).extracting(Ref::key).containsAll(onThePage);
         assertThat(found).filteredOn(ref -> !onThePage.contains(ref.key())).isEmpty();
+    }
+
+    /**
+     * The front of the Codex and the search lead to the same lists. The page of the Cities has no row for two resources of a single faction, and the
+     * search shows two things that look the same once.
+     */
+    @Test
+    void theFrontSaysAsManyAsTheSearchHas() {
+        Map<String, Integer> front = Contents.of(game, search).kinds().stream().collect(toMap(Search.Count::kind, Search.Count::count));
+        Map<String, Integer> found = front.keySet().stream().collect(toMap(kind -> kind, kind -> search.find("", Set.of(kind), 0, 0).all()));
+
+        assertThat(front.remove("resource")).isEqualTo(found.remove("resource") - 2);
+        for (String withTwins : List.of("ability", "status")) {
+            assertThat(front.remove(withTwins)).isBetween(found.get(withTwins), found.remove(withTwins) + 4);
+        }
+        assertThat(front).isEqualTo(found);
+    }
+
+    /** Whatever a player types, a name that is there stands before what only has the letters somewhere. */
+    @ParameterizedTest
+    @CsvSource({"slowd,slowed", "blindd,blinded", "terran,terrain", "imobile,immobile", "how do I get rid of immobile,immobile",
+            "who can build an observatory,observatory"})
+    void aSlipOrAQuestionFindsTheName(String typed, String name) {
+        assertThat(find(typed)).filteredOn(hit -> hit.ref().name().toLowerCase(Locale.ROOT).startsWith(name)).isNotEmpty()
+                .first().satisfies(hit -> assertThat(find(typed).indexOf(hit)).isLessThan(3));
     }
 
     /** The number that is said, the numbers by kind and the hits that are sent, for questions with few and with many hits. */

@@ -6,6 +6,8 @@ INSERT INTO codex_thing VALUES
     ('UnitAbility/Ability_Hat.json',                       'ability',          'Wide Hat',     NULL),
     ('UnitAbility/Ability_Lost.json',                      'ability',          'Lost Trick',   NULL),
     ('BattleAbility/Rule_Fog.json',                        'ability',          'Fog',          NULL),
+    ('BattleAbility/Rule_Mute.json',                       'ability',          'Mute',         NULL),
+    ('PublicOpinionStatusDefinition/Grudge.json',          'status',           'Grudge',   NULL),
     ('ActiveSkillDefinition/Attack_Poke.json',             'battleSkill',      'Poke',         NULL),
     ('UnitStatusDefinition_Battle/Status_Dazzled.json',    'status',           'Dazzled',      NULL),
     ('UnitStatusDefinition_Battle/Status_Dazzled_2.json',  'status',           'Dazzled, badly', NULL),
@@ -24,6 +26,7 @@ INSERT INTO derived_fields (path, field, value)
     UNION ALL SELECT path, 'displayText', json_object('title', '%' || path || ' title', 'description', '%' || path || ' description') FROM codex_thing;
 INSERT INTO records (path, asset_type) VALUES
     ('BattleAbility/Rule_Fog.json',       'Game.Simulation.BattleAbilityDefinition, Game, Version=0.0.0.0'),
+    ('BattleAbility/Rule_Mute.json',      'Game.Simulation.BattleAbilityDefinition, Game, Version=0.0.0.0'),
     ('UnitAbility/Ability_Flash.json',    'Game.Simulation.UnitAbilityDefinition, Game, Version=0.0.0.0');
 
 -- The Flash dazzles its target and everybody beside it. Whoever it hits again passes that on. What stands behind "never" does not count, and
@@ -60,6 +63,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "effects": [
             {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]},
             {"kind": "trueDamage", "receivers": {"code": 1}}, {"kind": "summon", "receivers": {"code": 1}}]}]}'),
+    ('BattleAbility/Rule_Mute.json',    'battleEffects', '{"groups": [
+        {"event": {"plain": "when attacking"}, "never": true, "effects": [{"kind": "push", "receivers": {"code": 1}}]},
+        {"event": {"plain": "when attacking"}, "effects": [{"kind": "push", "never": true, "receivers": {"code": 1}}]}]}'),
     ('BattleAbility/Part_Common.json',  'battleEffects', '{"groups": [
         {"event": {"plain": "at the end of the round"}, "mainTarget": {"code": 1},
          "onlyIf": {"conditions": [{"plain": "this Unit is dazzled"}, {"plain": "it is not dark", "not": true}]}, "effects": [
@@ -91,6 +97,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('UnitStatusDefinition_Battle/Status_Dazzled_2.json', 'statusPolarity', '{"polarity": "Malus"}'),
     ('StatusDefinition/Status_Rumour.json',               'statusPolarity', '{"polarity": "Malus"}'),
     ('StatusDefinition/Status_Rumour.json',               'statusScope',    '{"receiver": "DiplomaticAmbassy"}'),
+    ('PublicOpinionStatusDefinition/Grudge.json',         'statusScope',    '{"receiver": "DiplomaticAmbassy"}'),
     ('StatusDefinition/Status_Night_Shift.json',          'statusScope',    '{"receiver": "MajorEmpire"}'),
     ('StatusDefinition/Status_Night_Shift.json',          'statusDuration', '{"turns": 5, "mode": "finite"}'),
     ('FactionTrait/Trait_Anybody.json',                   'traitWindows',   '{"windows": ["customFaction"]}'),
@@ -109,7 +116,8 @@ INSERT OR IGNORE INTO derived_fields (path, field, value)
 -- Who has it, what brings it, and what brings it when something happens. A Hero without a page has the Lost Trick.
 INSERT INTO records (path, json) VALUES ('UnitAbilityEventDefinition/Event_Dusk.json', '{"serializationData": {"SerializationNodes": [
     {"Data": "Game.SimulationEventEffect_RemoveStatus, Game"}, {"Data": "Status_Broth"},
-    {"Data": "Game.SimulationEventEffect_ApplyStatusOnArmyUnits, Game"}, {"Data": "Status_Wide_Awake"}]}}');
+    {"Data": "Game.SimulationEventEffect_ApplyStatusOnArmyUnits, Game"}, {"Data": "Status_Wide_Awake"}, {"Name": "Duration", "Data": "3"},
+    {"Data": "Game.SimulationEventEffect_ApplyStatusOnArmyUnits, Game"}, {"Data": "Status_Night_Shift"}, {"Name": "Duration", "Data": "-1"}]}}');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('UnitDefinition_Lantern/Unit_Spark.json',      '/OwnAbilityReferences/7/serializableElementName', 'UnitAbility/Ability_Flash.json'),
     ('UnitDefinition_Common/Unit_Drifter.json',     '/OwnAbilityReferences/7/serializableElementName', 'UnitAbility/Ability_Mirror.json'),
@@ -128,6 +136,9 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('UnitAbility/Ability_Hat.json',                '/UnitAbilityEvents/0/serializableElementName', 'UnitAbilityEventDefinition/Event_Dusk.json'),
     ('UnitAbilityEventDefinition/Event_Dusk.json',  '/serializationData/SerializationNodes/1/Data', 'StatusDefinition/Status_Broth.json'),
     ('UnitAbilityEventDefinition/Event_Dusk.json',  '/serializationData/SerializationNodes/3/Data', 'StatusDefinition/Status_Wide_Awake.json'),
+    ('UnitAbilityEventDefinition/Event_Dusk.json',  '/serializationData/SerializationNodes/6/Data', 'StatusDefinition/Status_Night_Shift.json'),
+    ('FactionAffinity/Affinity_Reed.json',          '/serializationData/SerializationNodes/29/Data', 'PublicOpinionStatusDefinition/Grudge.json'),
+    ('EmpireActionDefinition/Act_Medal.json',       '/PopulationToAddDefinition/serializableElementName', 'PopulationDefinition/Population_Toads.json'),
     ('UnitStatusDefinition_Battle/Status_Dazzled.json',   '/InhibitedByStatus/0/serializableElementName', 'UnitStatusDefinition_Battle/Status_Dazzled.json'),
     ('UnitStatusDefinition_Battle/Status_Dazzled.json',   '/InhibitedByStatus/1/serializableElementName', 'UnitStatusDefinition_Battle/Status_Dazzled_2.json'),
     ('UnitStatusDefinition_Battle/Status_Dazzled.json',   '/InhibitedByStatus/2/serializableElementName', 'UnitStatusDefinition_Battle/Status_Shaded.json'),

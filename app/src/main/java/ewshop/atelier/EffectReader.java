@@ -112,6 +112,8 @@ final class EffectReader {
     private static final Set<String> WHAT_A_POPULATION_EATS = Set.of("PopulationFoodConsumption", "PopulationMoneyConsumption");
     /** "Level at most highest level" keeps one number of the game below another and names no amount. "Defense at most 0" does. */
     private static final Pattern ONE_NUMBER_AGAINST_ANOTHER = Pattern.compile(" at (most|least) [^\\d(-]");
+    /** "+(((-0.25) × (the larger of 0 and Number of adjacent enemy Units - 2)) × 100)% Defense" is a sum of the game and no sentence. */
+    private static final String A_WHOLE_SUM = "+(((";
     /** It stands over the lines of a status, and says nothing there. */
     private static final Pattern WHILE_IT_IS_ACTIVE = Pattern.compile("When this (Positive |Negative )?Status is active:");
     private static final String UNDER_THE_LINE_BEFORE = "[DoubleArrow]";
@@ -381,7 +383,9 @@ final class EffectReader {
     /** A line of game setup can differ from what happens in play. The condition of a synergy stands in its effect as well. */
     private static boolean isShown(Line line) {
         boolean ready = line.words != null || line.state.equals("rendered") || line.state.equals("rule");
-        boolean saysNothing = line.state.equals("rule") && line.text != null && ONE_NUMBER_AGAINST_ANOTHER.matcher(line.text).find();
+        String rule = Optional.ofNullable(line.words).orElse(line.text);
+        boolean saysNothing = line.state.equals("rule") && rule != null
+                && (ONE_NUMBER_AGAINST_ANOTHER.matcher(rule).find() || rule.startsWith(A_WHOLE_SUM));
         return ready && !saysNothing && line.shownIn == null && !line.kind.equals("synergyCondition") && !WHO_LEADS_AN_ARMY.contains(line.key);
     }
 

@@ -1,4 +1,4 @@
-import type { Active, EffectLine, Kind, ListKind, Ref, Text } from "./types";
+import type { Active, EffectLine, Kind, ListKind, Ref, StatusOn, Text } from "./types";
 
 /**
  * GET /api/game/things/{key}: what the Codex says about one thing. Every key answers that has a page or stands in a list; an old key answers
@@ -53,7 +53,7 @@ export interface ThingAnswer {
 }
 
 export interface StatusFacts {
-  on: "army" | "empire" | "haven" | "hero" | "observatory" | "population" | "publicOpinion" | "settlement" | "territory" | "unit";
+  on: StatusOn;
   inBattle?: true;
   /** For whoever has it, as a whole. It gives the word and the colour of the icon, never the colour of a line: some have lines of both sorts. */
   good: boolean;
@@ -75,7 +75,10 @@ export interface StatusEnd {
   when: string;
   /** All of this must hold, in words. */
   onlyIf: string[];
-  /** Who loses it. With "itself", "this Unit" in the words is the one that has the status, otherwise the one that acts. */
+  /**
+   * Who loses it. With "itself", "this Unit" in the words is the one that has the status. With anything else it is the one that acts, so with
+   * "target" it is the attacker: Marked, Illuminated and Terrorized end like that.
+   */
   on: Reach;
 }
 
@@ -104,10 +107,13 @@ export interface Cause {
   reaches?: Reach[];
   /** In a battle: "for this Battle Round", or "until the Battle ends or something takes it away". */
   lasts?: "round" | "battle";
+  /** What comes from here stays so long, whatever the status itself says. Without this and `forGood`, the status itself says it. */
   turns?: number;
+  /** What comes from here stays until something takes it away, also where the status itself says turns. */
+  forGood?: true;
   /** It can also not come: by chance, or because more must hold. */
   notAlways?: true;
-  /** Who has the ability that brings it. */
+  /** Who has the ability or the trait that brings it. */
   who?: Ref[];
 }
 

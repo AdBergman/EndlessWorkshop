@@ -8,6 +8,7 @@ import ewshop.core.codex.Relation;
 import ewshop.core.codex.Relation.Way;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,7 +20,8 @@ class CodexReaderTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/AttackSkill/", "/UnitClass/", "/CouncilorEffect/", "/PartnerEffect/", "/TraitReferences/", "/ProtectorateTraits/",
-            "/Population/", "/RelatedStatuses/", "/ObservatoryStatusToApply/", "/CityStatus/", "/ForcedToHomelessPopulationStatus/",
+            "/Population/", "/PopulationToAddDefinition/", "/RelatedStatuses/",
+            "/ObservatoryStatusToApply/", "/CityStatus/", "/ForcedToHomelessPopulationStatus/",
             "/OtherAcceptedTreatyStatus/", "/OtherCancelledTreatyStatus/", "/InhibitedByStatus/"})
     void aRenamedLinkIsReported(String field) {
         TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ? || '%'", field);
@@ -51,7 +53,9 @@ class CodexReaderTest {
             "UPDATE derived_fields SET field = 'x' WHERE field = 'victoryCondition'          | victoryCondition",
             "UPDATE derived_links SET place = 'x' WHERE field = 'victoryPath'                | trait of a path to victory",
             "DELETE FROM edges WHERE from_category IN ('MonsoonThemeDefinitions', 'PublicOpinionEffectEventDefinition') | status that the game sets by itself",
-            "DELETE FROM edges WHERE from_category = 'UnitAbilityEventDefinition'            | status that an ability brings when something happens"})
+            "DELETE FROM edges WHERE from_category = 'UnitAbilityEventDefinition'            | status that an ability brings when something happens",
+            "UPDATE edges SET json_pointer = 'x' WHERE from_category = 'ActionTypeUIMappers' | action that has to be unlocked",
+            "UPDATE edges SET proof = 'x' WHERE to_category = 'PublicOpinionStatusDefinition' | opinion of a faction from the start"})
     void somethingThatIsGoneFromTheFileIsReported(String change, String reported) {
         TestGameFile.change(file, change);
 
@@ -89,6 +93,19 @@ class CodexReaderTest {
 
         assertThat(givers(game, "Wide Awake")).contains("Wide Hat");
         assertThat(givers(game, "Broth")).doesNotContain("Wide Hat");
+    }
+
+    /** The event says turns of its own for one status, and leaves them to the other one. */
+    @Test
+    void theTurnsOfAStatusCanComeFromTheEventThatBringsIt() {
+        GameData game = GameFile.read(file);
+
+        assertThat(turns(game, "Wide Awake", "Wide Hat")).containsExactly(Optional.of(3));
+        assertThat(turns(game, "Night Shift", "Wide Hat")).containsExactly(Optional.empty());
+    }
+
+    private static Stream<Optional<Integer>> turns(GameData game, String status, String giver) {
+        return game.codex().relations().stream().filter(one -> one.of().name().equals(status) && one.by().name().equals(giver)).map(Relation::turns);
     }
 
     private static Stream<String> givers(GameData game, String status) {

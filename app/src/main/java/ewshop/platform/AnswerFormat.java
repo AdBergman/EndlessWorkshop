@@ -28,6 +28,7 @@ import ewshop.core.quest.Quest;
 import ewshop.core.quest.QuestRow;
 import ewshop.core.quest.QuestStory.Step;
 import ewshop.core.quest.Task;
+import ewshop.core.search.Search;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
@@ -92,6 +93,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Outcome.OnlyIf.class, OnlyWhenTrue.class)
                 .addMixIn(Page.InTheSameGame.class, OnlyWhenTrue.class)
                 .addMixIn(Outcomes.class, WithoutUnsaid.class)
+                .addMixIn(Search.Hit.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Cause.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Brought.class, OnlyWhenTrue.class)

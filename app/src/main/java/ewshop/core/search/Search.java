@@ -4,6 +4,7 @@ import static java.util.Comparator.comparing;
 import static java.util.Comparator.reverseOrder;
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toSet;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
 import ewshop.core.Kind;
@@ -39,9 +40,11 @@ public final class Search {
     /**
      * @param points what a trait costs in a faction that the player puts together. A faction can have a trait of the same name
      * @param place  of a quest in the story of its faction. The steps of a chapter have the same name
+     * @param on     who can have the status. Two can have the same name, one for an army and one for a unit in a battle
      * @param line   the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing
      */
-    public record Hit(Ref ref, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<String> line) {}
+    public record Hit(Ref ref, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<Status.On> on, boolean inBattle,
+                      Optional<String> line) {}
 
     /**
      * @param all   how many there are
@@ -53,9 +56,11 @@ public final class Search {
     /** @param kind the word for the list: the kind, or {@link #PUBLIC_OPINION} */
     public record Count(String kind, int count) {}
 
-    private record Look(String name, Kind kind, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<String> line) {
+    /** What a reader sees of a hit. */
+    private record Look(String name, Kind kind, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<Status.On> on,
+                        boolean inBattle, Optional<String> line) {
         static Look of(Hit hit) {
-            return new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.points, hit.place, hit.line);
+            return new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.points, hit.place, hit.on, hit.inBattle, hit.line);
         }
     }
 
@@ -74,8 +79,8 @@ public final class Search {
         List<Entry> all = Entry.of(things.byKey().values().stream().filter(Thing::listed).toList(), units, quests);
         Set<String> toldAbout = all.stream().filter(entry -> !entry.lines().isEmpty()).map(entry -> entry.ref().name()).collect(toUnmodifiableSet());
         entries = all.stream().sorted(comparing((Entry entry) -> entry.lines().isEmpty() && toldAbout.contains(entry.ref().name()))
-                .thenComparing(entry -> placeOf(entry.ref().kind())).thenComparing(entry -> entry.ref().name().length())
-                .thenComparing(entry -> entry.ref().name()).thenComparing(entry -> entry.ref().key())).toList();
+                .thenComparing(entry -> codex.rulesOfBattle().contains(entry.ref())).thenComparing(entry -> placeOf(entry.ref().kind()))
+                .thenComparing(entry -> Leveled.of(entry.ref().name())).thenComparing(entry -> entry.ref().key())).toList();
         knownWords = entries.stream().flatMap(entry -> Stream.concat(Stream.of(entry.about()), entry.lines().stream().map(Entry.Line::words)))
                 .flatMap(words -> words.each().stream()).collect(toUnmodifiableSet());
     }
@@ -93,12 +98,26 @@ public final class Search {
      * @param most  how many he wants now
      */
     public Found find(String typed, Set<String> kinds, int from, int most) {
-        List<Hit> all = typed.isBlank() && !kinds.isEmpty() ? distinct(byName()) : distinct(Question.ask(typed, knownWords, this::matches));
+        List<Hit> all = typed.isBlank() && !kinds.isEmpty() ? distinct(byName()) : distinct(search(typed));
         List<Hit> wanted = all.stream().filter(hit -> kinds.isEmpty() || kinds.contains(listOf(hit.ref))).toList();
         List<Count> counts = all.stream().collect(groupingBy(hit -> listOf(hit.ref), counting())).entrySet().stream()
                 .map(kind -> new Count(kind.getKey(), kind.getValue().intValue()))
                 .sorted(comparing(Count::count, reverseOrder()).thenComparing(Count::kind)).toList();
         return new Found(wanted.size(), counts, wanted.stream().skip(from).limit(most).toList());
+    }
+
+    /**
+     * "slowd" is inside of "Slow Destruction", and yet somebody means Slowed. So where no name has what was typed, and it is no word of the game,
+     * the names that it may be with a slip come first.
+     */
+    private List<Match> search(String typed) {
+        List<Match> found = Question.ask(typed, knownWords, this::matches);
+        if (found.isEmpty() || found.getFirst().fit().isGood() || knownWords.containsAll(Words.of(typed).each())) {
+            return found;
+        }
+        List<Match> nearly = Question.askForgivingSlips(typed, knownWords, this::matches).stream().filter(match -> match.fit().isGood()).toList();
+        Set<Entry> there = nearly.stream().map(Match::entry).collect(toSet());
+        return Stream.concat(nearly.stream(), found.stream().filter(match -> !there.contains(match.entry()))).toList();
     }
 
     private String listOf(Ref thing) {
@@ -129,6 +148,8 @@ public final class Search {
 
     private Hit hit(Match match) {
         Entry entry = match.entry();
-        return new Hit(entry.ref(), entry.faction(), Optional.ofNullable(points.get(entry.ref())), entry.place(), match.line().map(Entry.Line::text));
+        Optional<Status> status = Optional.ofNullable(statuses.get(entry.ref()));
+        return new Hit(entry.ref(), entry.faction(), Optional.ofNullable(points.get(entry.ref())), entry.place(), status.map(Status::on),
+                status.filter(Status::inBattle).isPresent(), match.line().map(Entry.Line::text));
     }
 }

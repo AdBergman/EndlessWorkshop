@@ -6,6 +6,7 @@ import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.EffectLine;
+import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
@@ -32,9 +33,28 @@ import java.util.stream.Stream;
 record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, Words about, List<Line> lines) {
     private static final Pattern END_OF_SENTENCE = Pattern.compile("(?<=[.!?])\\s+|\\n+");
     private static final Pattern SPACES = Pattern.compile("[\\s\\u00a0]+");
+    /** The game's texts have a hyphen there, and every page prints the real sign. */
+    private static final Pattern MINUS = Pattern.compile("(?<=^|\\s)-(?=\\d)");
+    /** For a word of the game, whose first sentence often only says that it exists. */
+    private static final int MOST_LETTERS = 300;
     private static final Pattern NUMBER = Pattern.compile("\\d+(\\.\\d+)?");
     /** "+7 Oil" can stand on every unit. Such a line is a value; it does not say what is special about one of them. */
     private static final int THINGS_WITH_A_VALUE = 100;
+
+    /** What a hit shows when its name is what was typed. */
+    Optional<Line> firstWords() {
+        if (ref.kind() != Kind.TERM || lines.isEmpty()) {
+            return lines.stream().findFirst();
+        }
+        String said = lines.getFirst().text;
+        for (Line line : lines.subList(1, lines.size())) {
+            if (said.length() + line.text.length() >= MOST_LETTERS) {
+                break;
+            }
+            said += " " + line.text;
+        }
+        return Optional.of(new Line(said, Words.of(said)));
+    }
 
     /** An effect or a sentence, as it is shown and as it is compared. */
     record Line(String text, Words words) {}
@@ -87,7 +107,7 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
     }
 
     private static String withSingleSpaces(String text) {
-        return SPACES.matcher(text).replaceAll(" ").strip();
+        return MINUS.matcher(SPACES.matcher(text).replaceAll(" ").strip()).replaceAll("−");
     }
 
     /** A line under "When it burns:" says little without it, so the two are one text. */

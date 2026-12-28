@@ -85,7 +85,7 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "publicOpinion",
-      "count": 1
+      "count": 2
     },
     {
       "kind": "quest",

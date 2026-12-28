@@ -16,12 +16,13 @@ import lombok.Builder;
  * @param when      of a treaty; empty for everything else
  * @param reaches   who gets a status in a battle
  * @param lasts     how long a status stays that a battle brings
- * @param turns     how long it stays otherwise
+ * @param turns     how long it stays otherwise; empty where the status itself says it
+ * @param forGood   it stays until something takes it away, whatever the status itself says
  * @param notAlways it can also not come: by chance, or because more must hold
  */
 @Builder(toBuilder = true)
 public record Relation(Ref of, Way way, Ref by, Optional<String> answer, Optional<String> stance, Optional<When> when, List<Reach> reaches,
-                       Optional<Lasts> lasts, Optional<Integer> turns, boolean notAlways) {
+                       Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways) {
 
     public enum Way {
         HAS,
