@@ -61,7 +61,8 @@ export const sections: Section[] = [
   {
     name: "Quests",
     address: "/quests",
-    prepare: pages.quests,
+    // The list of all is still the old page.
+    prepare: pages.oldQuests,
     icon: "M6 3h14v4h-3v12a2 2 0 0 1-2 2H4v-4h3V5a2 2 0 0 1 2-2M10 9h4m-4 4h3m-6 4h6v2a2 2 0 0 0 2 2",
   },
   {

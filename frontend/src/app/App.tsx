@@ -1,5 +1,5 @@
 import { lazy, useEffect, type ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -17,6 +17,7 @@ const TechnologiesPage = lazy(pages.tech);
 const CitiesPage = lazy(pages.cities);
 const CodexPage = lazy(pages.codex);
 const QuestsPage = lazy(pages.quests);
+const OldQuestsPage = lazy(pages.oldQuests);
 const SummaryPage = lazy(pages.summary);
 const ModsPage = lazy(pages.mods);
 const InfoPage = lazy(pages.info);
@@ -51,7 +52,7 @@ export function AppRoutes() {
           <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={<Codex />} />
-          <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
+          <Route path="quests/:key?/*" element={<Quests />} />
           <Route path="summary" element={page(<SummaryPage />, "summary")} />
           <Route path="mods" element={page(<ModsPage />, "mods")} />
           <Route path="info" element={page(<InfoPage />, "info")} />
@@ -84,11 +85,24 @@ function Codex() {
   return <Navigate to={changed("/cities", { view: list, open: params.get("entry") })} replace />;
 }
 
-/** @param writesItsHead the page has several addresses, and each of them its own title */
-function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false } = {}) {
+/**
+ * One quest has a new page. The list of all, the dialogue and every other address that the old page has made still open the
+ * old one.
+ */
+function Quests() {
+  const { key } = useParams();
+  const params = new URLSearchParams(useLocation().search);
+  const isNew = key && !params.has("mode");
+  return isNew ? page(<QuestsPage />, "quests", { writesItsHead: true }) : page(<OldQuestsPage />, "quests", { key: "oldQuests" });
+}
+
+/**
+ * @param writesItsHead the page has several addresses, and each of them its own title
+ * @param key gives every page its own place for waiting and failing
+ */
+function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false, key = seoKey ?? "admin" } = {}) {
   return (
-    // The key gives every page its own place for waiting and failing.
-    <Answer key={seoKey ?? "admin"} of="page">
+    <Answer key={key} of="page">
       {seoKey && !writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
     </Answer>

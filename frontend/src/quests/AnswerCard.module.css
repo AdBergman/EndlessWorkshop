@@ -1,0 +1,179 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 20px 14px;
+  container-type: inline-size;
+  border: 1px solid #5c5236;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #51cdbd1f, transparent 55%), #09181b;
+  box-shadow: inset 0 1px 0 #ffffff08;
+}
+
+.card h2 {
+  margin-bottom: -4px;
+  font-size: 26px;
+}
+
+/* A label with the thin line that this page has always had. */
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+
+.card h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #d0a24a70, transparent);
+}
+
+.card a {
+  border-bottom: 1px solid #51626f;
+  color: inherit;
+}
+
+.card a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.card ul {
+  list-style: none;
+}
+
+.objective {
+  color: #fdfaf0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.story {
+  margin-top: 3px;
+  color: #c0cdd6;
+  font: italic 15.5px/1.4 var(--serif);
+}
+
+.note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.note strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.says {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 400;
+}
+
+.several > li {
+  padding-block: 11px;
+  border-top: 1px solid #2c4146;
+}
+
+.several > li:last-child {
+  padding-bottom: 0;
+}
+
+.several .objective,
+.later .objective {
+  font-size: 16.5px;
+}
+
+/* A task that has its own rewards: they stand beside it as soon as there is room. */
+.withRewards {
+  display: grid;
+  gap: 10px 26px;
+}
+
+.withRewards > * {
+  min-width: 0;
+}
+
+.later {
+  padding-top: 11px;
+  border-top: 1px solid #2c4146;
+}
+
+.when {
+  font-size: 14px;
+}
+
+.when summary {
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.when li {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.when strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.card footer {
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid #2c4146;
+}
+
+.next {
+  margin-top: 6px;
+  color: var(--text);
+}
+
+footer .next:first-child {
+  margin-top: 0;
+}
+
+.next :global(.kicker) {
+  margin-right: 8px;
+}
+
+.card .next a {
+  border: 0;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.card .next a:hover {
+  color: white;
+}
+
+@container (min-width: 700px) {
+  .withRewards {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 850px) {
+  .card {
+    gap: 9px;
+    padding: 10px 14px 11px;
+  }
+
+  .card h2 {
+    font-size: 22px;
+  }
+
+  .card h3 {
+    margin-bottom: 2px;
+  }
+
+  .objective {
+    font-size: 17px;
+  }
+}

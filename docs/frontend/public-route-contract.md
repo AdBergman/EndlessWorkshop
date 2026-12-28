@@ -21,10 +21,11 @@ routes, and hard `404`s from drifting into each other.
 | `/codex` | SPA shell | Interactive codex route. `/codex?entry={entryKey}` is the codex deep-link contract. |
 | `/codex?entry={key}` of a District, an improvement, a resource or an Extractor, with or without `category` | old link | The server answers `302` to `/cities?open={key}`; for a higher level the key is that of the first one, and for what has no page any more that of the only one with its name. Without one it leads to `/cities?open={old key}`, where the page says that it leads to nothing and offers a search. The SPA sends links of the site itself, and the categories without an entry, to `/cities?open={old key}`; the page asks the server for today's key. |
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |
-| `/quests` | SPA shell | Interactive Quest Explorer route. |
-| `/quests/{entryKey}` | SPA shell | Canonical shareable quest deep-link route; query params such as `mode` remain frontend-owned. |
-| `/quests/{entryKey}/...` | SPA shell | Quest Explorer owns nested Quest paths for copied branch/step URLs; the React app resolves the first segment as the selected quest. |
-| `/quests?quest={entryKey}` | SPA shell | Backwards-compatible quest deep-link input. |
+| `/quests` | SPA shell | The list of all quests, until it is rebuilt the old Quest Explorer. |
+| `/quests/{key}` | SPA shell | One quest: its answers with tasks and rewards, and where each leads. The canonical address of a quest. |
+| `/quests/{key}?mode={mode}` | SPA shell | The old Quest Explorer, which still has the dialogue (`lore`). |
+| `/quests/{key}/...` | SPA shell | Copied addresses of a branch or a step. Only the key counts. |
+| `/quests?quest={key}` | SPA shell | Backwards-compatible quest deep-link input, read by the old Quest Explorer. |
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
 | `/admin/import` | SPA shell | Forwards to `index.html`; API access is protected separately. |

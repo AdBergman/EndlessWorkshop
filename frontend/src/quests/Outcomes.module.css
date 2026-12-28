@@ -1,0 +1,35 @@
+.what,
+.gain,
+.loss {
+  font-weight: 600;
+}
+
+.gain {
+  color: var(--moss);
+}
+
+.loss {
+  color: var(--worse);
+}
+
+/* The colour of a gain or a loss counts here, and the line below says that it leads somewhere. */
+:is(.what, .gain, .loss) a {
+  border-bottom: 1px solid #51626f;
+  color: inherit;
+}
+
+.what a:hover,
+.gain a:hover,
+.loss a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.all {
+  display: block;
+  margin-top: 2px;
+}
+
+.all strong {
+  color: var(--text);
+}

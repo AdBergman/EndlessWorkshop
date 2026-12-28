@@ -1,0 +1,67 @@
+import type { Outcome, Outcomes } from "@/game/questTypes";
+import { ThingLink } from "@/game/ThingLink";
+import type { Ref } from "@/game/types";
+import { KeptFold } from "./KeptFold";
+import { AllValues, OutcomeLine } from "./Outcomes";
+import { conditionOf, lossesFirst } from "./words";
+import styles from "./Rewards.module.css";
+
+interface RewardsProps {
+  gives: Outcomes;
+  /** Whose story it is. */
+  faction?: Ref;
+  /** Every task of the quest pacifies, and the page says it once. */
+  pacifies: boolean;
+}
+
+/** What an answer or one of its tasks brings, and apart from it what the game does not show. */
+export function Rewards({ gives: { shown, notShown }, faction, pacifies }: RewardsProps) {
+  const others = shown.filter(({ sort }) => !(pacifies && sort === "pacification"));
+  return (
+    <div className={styles.rewards}>
+      <h3 className="kicker">{pacifies ? "Rewards, besides the Pacification" : "Rewards"}</h3>
+      {others.length > 0 ? <OutcomeList outcomes={others} faction={faction} /> : <p className="muted">{pacifies ? "None" : "No reward"}</p>}
+      {notShown.length > 0 && (
+        <>
+          <p className={styles.notShown}>The game does not show this:</p>
+          <OutcomeList outcomes={notShown} faction={faction} />
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Those with the same condition stand together under it. */
+function OutcomeList({ outcomes, faction }: { outcomes: Outcome[]; faction?: Ref }) {
+  const sorted = lossesFirst(outcomes);
+  return [...new Set(sorted.map(conditionOf))].map((condition = "") => (
+    <div key={condition}>
+      {condition && <p className={styles.condition}>{condition}:</p>}
+      <ul>
+        {sorted
+          .filter((outcome) => (conditionOf(outcome) ?? "") === condition)
+          .map((outcome, index) => (
+            <li key={index}>
+              <OutcomeLine outcome={outcome} faction={faction} />
+              {outcome.oneOf && <OneOf things={outcome.things} />}
+              <AllValues amount={outcome.amount ?? outcome.level} />
+            </li>
+          ))}
+      </ul>
+    </div>
+  ));
+}
+
+function OneOf({ things }: { things: Ref[] }) {
+  return (
+    <KeptFold id={things.map(({ key }) => key).join()} title="Which ones" className={styles.oneOf}>
+      <ul>
+        {things.map((thing) => (
+          <li key={thing.key}>
+            <ThingLink thing={thing} />
+          </li>
+        ))}
+      </ul>
+    </KeptFold>
+  );
+}

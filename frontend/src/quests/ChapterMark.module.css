@@ -1,0 +1,38 @@
+.mark {
+  --side: 26px;
+
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--side) * 1.42);
+  height: calc(var(--side) * 1.42);
+  color: var(--gold);
+  font: 700 15px var(--serif);
+}
+
+.mark::before,
+.mark::after {
+  content: "";
+  position: absolute;
+  width: var(--side);
+  height: var(--side);
+  rotate: 45deg;
+  border: 1px solid #a98a4e;
+}
+
+/* The one that is open. */
+.mark::before {
+  background: var(--mark, transparent);
+}
+
+.mark::after {
+  width: calc(var(--side) * 0.66);
+  height: calc(var(--side) * 0.66);
+  rotate: 0deg;
+  border-color: #6b5a37;
+}
+
+.mark span {
+  z-index: 1;
+}

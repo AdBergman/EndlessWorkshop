@@ -1,0 +1,82 @@
+import type { Outcome, QuestAmount, QuestPlace, QuestStop, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
+import type { Piece, Text } from "@/game/types";
+import { allOf } from "@/game/words";
+
+const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
+/** "Trust or Sanction". */
+export const anyOf = (words: string[]) => or.format(words);
+
+/** The road that a step stands on: "after Trust". Empty as long as there is only one. */
+export const roadInWords = ({ after, afterFailure }: QuestPlace) =>
+  [...(afterFailure ? ["after a failure"] : []), ...(after.length > 0 ? [`after ${anyOf(after)}`] : [])].join(", ");
+
+/** "Chapter 3, step 2, after Trust". Several steps of a story have the same name, so that alone would not do. */
+export const placeInWords = (place: QuestPlace) =>
+  [`Chapter ${place.chapter}`, `step ${place.step}`, roadInWords(place)].filter(Boolean).join(", ");
+
+/** Where something leads, seen from the place `here`. A step with the same numbers as this one has another name. */
+export function stopInWords({ quest, place }: QuestStop, here?: QuestPlace): string {
+  const isAlike = place?.chapter === here?.chapter && place?.step === here?.step && place?.afterFailure === here?.afterFailure;
+  return place && !isAlike ? placeInWords(place) : quest.name;
+}
+
+/** "chapter 5, step 1", for the middle of a sentence. */
+export const inSentence = (words: string) => words.replace(/^Chapter /, "chapter ");
+
+/** "Comes from turn 10, if at least 1 Tidefall has come". */
+export const waitInWords = ({ fromTurn, onlyIf }: QuestWait) =>
+  `Comes ${[fromTurn && `from turn ${fromTurn}`, onlyIf.length > 0 && `if ${allOf(onlyIf)}`].filter(Boolean).join(", ")}`;
+
+const plain = (number: number) => `${number < 0 ? "−" : ""}${Math.abs(number).toLocaleString("en")}`;
+/** With a sign, for what is given or taken. */
+export const signed = (number: number) => `${number < 0 ? "" : "+"}${plain(number)}`;
+
+/** How much it is in this Era. Undefined where the Era changes nothing, or is not known. */
+export function valueInEra({ by }: QuestAmount, era: number | undefined): number | undefined {
+  if (by?.count !== "era" || !era) return undefined;
+  return by.values[by.lastHolds ? Math.min(era - by.from, by.values.length - 1) : era - by.from];
+}
+
+/** "+150" for this Era. Without an Era all that it can be: "+75 to 950". */
+export function amountInWords(amount: QuestAmount, era: number | undefined, write = signed): string {
+  const { value = valueInEra(amount, era), percent, by, rule } = amount;
+  if (value !== undefined) return `${write(value)}${percent ? "%" : ""}`;
+  return by ? `${write(by.values[0])} to ${plain(by.values[by.values.length - 1])}` : `(${rule})`;
+}
+
+/** The same without a sign, for a price or a level. */
+export const numberOf = (amount: QuestAmount, era: number | undefined) => amountInWords(amount, era, plain);
+
+/** The words of a text without what they lead to, for a place that is a link itself. */
+export const withoutLinks = (text: Text): Text => text.map(({ link, ...piece }): Piece => ({ ...piece, text: piece.text ?? link?.name }));
+
+/** The one thing that all of them have in common, or undefined. */
+export function sameOfAll<T>(tasks: QuestTask[], of: (task: QuestTask) => T): T | undefined {
+  const [first, ...others] = tasks.map(of);
+  return others.every((other) => other === first) ? first : undefined;
+}
+
+/** What has to hold for it, before the outcomes that it is about. Undefined: it always comes. */
+export function conditionOf({ onlyIf }: Outcome): string | undefined {
+  // Who has it already gets something else instead, and that one says so.
+  if (!onlyIf || onlyIf.had === false) return undefined;
+  if (onlyIf.had) return "If you already have it";
+  if (onlyIf.factions.length > 0) return `${onlyIf.not ? "Not for" : "Only for"} the ${allOf(onlyIf.factions.map(({ name }) => name))}`;
+  return `If ${onlyIf.text}`;
+}
+
+/** Losses first: nobody should find them after the answer. */
+export const lossesFirst = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => Number(b.gain === false) - Number(a.gain === false));
+
+const speakers: Partial<Record<TalkPage["by"]["role"], string>> = {
+  councilor: "Your councilor",
+  hero: "Your Hero",
+  leader: "Your leader",
+  minorFaction: "The minor faction",
+  notable: "Your Notable",
+  otherLeader: "Another leader",
+  startingHero: "Your Hero",
+};
+
+/** Who says it. Undefined for the narrator. */
+export const speakerInWords = ({ by: { role, name } }: TalkPage) => name ?? speakers[role];

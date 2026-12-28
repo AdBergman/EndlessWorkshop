@@ -1,0 +1,210 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { addressOf } from "@/app/addresses";
+import { GameText } from "@/game/GameText";
+import { iconOfThing } from "@/game/icons";
+import { LinesInRow } from "@/game/LinesInRow";
+import { useMyGame } from "@/game/myGame";
+import type { Outcome, QuestAmount } from "@/game/questTypes";
+import { ThingLink } from "@/game/ThingLink";
+import type { Kind, Ref } from "@/game/types";
+import { turns } from "@/game/words";
+import { amountInWords, numberOf, valueInEra } from "./words";
+import styles from "./Outcomes.module.css";
+
+/** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
+interface Told {
+  what: ReactNode;
+  small?: ReactNode[];
+}
+
+const kindsOpened: Partial<Record<Kind, string>> = {
+  district: "District, can be built",
+  factionAction: "Action, can be used",
+  improvement: "Improvement, can be built",
+};
+
+/**
+ * The words for an outcome. Undefined for a sort that no quest has, and that has no words yet: it is left out, or its key
+ * would stand on the screen.
+ */
+function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) => ReactNode): Told | undefined {
+  const { sort, things, names, amount, level, where, does, text } = outcome;
+  const name = things.length > 0 ? nameOf(things[0]) : names.at(0);
+  const lines = does.length > 0 ? <LinesInRow effects={does} /> : text && <GameText text={text} />;
+  /** What it does stands before its name: a name alone tells nothing. */
+  const withLines = (...small: ReactNode[]): Told => (lines ? { what: lines, small: [name, ...small] } : { what: name, small });
+  const much = amount && amountInWords(amount, era);
+
+  switch (sort) {
+    case "amount":
+      return {
+        what: (
+          <>
+            <GameText text={[{ icon: iconOfThing(things[0]) }]} /> {much} {name}
+          </>
+        ),
+        small: [amount && inThisEra(amount, era), where],
+      };
+    case "population":
+      return {
+        what: (
+          <>
+            {much} {name} Population
+          </>
+        ),
+        small: [!name && "which one: Not known", where],
+      };
+    case "status":
+      return withLines(moodOf(outcome), lasts(outcome), where);
+    case "statusEnds":
+    case "unitAbilityEnds":
+      return { what: <>{name ?? "A status"} ends</>, small: [where, lines && <>no more {lines}</>] };
+    case "trait":
+      return withLines("Trait, for good", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
+    case "empireEffect":
+    case "priceChange":
+      return { what: lines, small: [where] };
+    case "equipment":
+      return outcome.oneOf ? { what: `One of ${things.length} pieces of equipment` } : withLines("Equipment");
+    case "technology":
+      return withLines("Technology");
+    case "unlock":
+      // The lines of a Unit are its Health and Damage. They stand on its own page.
+      return things[0]?.kind === "unit" ? { what: name, small: ["can be built"] } : withLines(kindsOpened[things[0]?.kind]);
+    case "councilSeat":
+      return { what: name, small: ["opens in the Council"] };
+    case "stance":
+      return { what: <>Your stance becomes {name}</> };
+    case "leader":
+      return { what: <>{name} leads your empire</> };
+    case "army": {
+      const many = amount?.value ?? 1;
+      const units = unitsOf(outcome, nameOf);
+      const isOne = many === 1 && things.length + (outcome.more ?? 0) <= 1;
+      return {
+        what: many > 1 ? <>{many} armies join you, each with {units}</> : <>{units} {isOne ? "joins" : "join"} you</>,
+        small: [level && levelInWords(level, era), where && `at ${where}`],
+      };
+    }
+    case "enemyArmy":
+      return { what: <>An enemy army appears: {unitsOf(outcome, nameOf)}</>, small: [level && levelInWords(level, era), where && `at ${where}`] };
+    case "unitJoins":
+      return { what: "1 Unit joins", small: [where] };
+    case "unitAbility":
+      return withLines(where ? `for ${where} Units` : "for all your Units");
+    case "heroJoins":
+      return { what: <>{name ?? where ?? "A Hero"} joins you</>, small: ["Hero", level && levelInWords(level, era)] };
+    case "heroLevel":
+      return { what: `${much} Hero level`, small: ["with its Hero Point", where ?? "all your Heroes"] };
+    case "heroTrait":
+      return withLines("Trait of a Hero", where);
+    case "experience":
+      return { what: `${much} Experience`, small: [where] };
+    case "notableJoins":
+      return { what: lines ? <>In the Council: {lines}</> : name, small: [lines && name, "Notable"] };
+    case "notableLost":
+      return { what: <>Lost for good: {name ?? where} as a Notable</> };
+    case "pacification":
+      return { what: `Pacifies ${where}` };
+    case "vision":
+      return { what: `You see ${where}` };
+    default:
+      console.warn(`No words for the outcome "${sort}"`);
+      return undefined;
+  }
+}
+
+/** A status that is good or bad only as a whole says which. Its lines alone would not. */
+function moodOf({ gain, mixed }: Outcome): string | undefined {
+  if (mixed) return gain ? "a gain on the whole" : "a loss on the whole";
+  return gain === false ? "a loss" : undefined;
+}
+
+const lasts = ({ turns: amount, forGood }: Outcome) => (amount ? turns(amount) : forGood && "for good");
+
+const inThisEra = (amount: QuestAmount, era: number | undefined) => valueInEra(amount, era) !== undefined && `in Era\u00a0${era}`;
+
+const levelInWords = (level: QuestAmount, era: number | undefined) =>
+  [`level ${numberOf(level, era)}`, inThisEra(level, era)].filter(Boolean).join(" ");
+
+/** "Chosen, 2 × Feeder and 1 Unit that the game picks". */
+function unitsOf({ things, names, more }: Outcome, nameOf: (thing: Ref) => ReactNode): ReactNode {
+  const kinds = [...new Map(things.map((unit) => [unit.key, unit])).values()];
+  const parts: ReactNode[] = [
+    ...names,
+    ...kinds.map((unit) => {
+      const many = things.filter(({ key }) => key === unit.key).length;
+      return many > 1 ? <>{many} × {nameOf(unit)}</> : nameOf(unit);
+    }),
+    ...(more ? [`${more} ${more === 1 ? "Unit" : "Units"} that the game picks`] : []),
+  ];
+  return parts.map((part, index) => (
+    <span key={index}>
+      {index > 0 && ", "}
+      {part}
+    </span>
+  ));
+}
+
+interface OutcomeLineProps {
+  outcome: Outcome;
+  /** Whose story it is: its page has what a stance changes. */
+  faction?: Ref;
+  nameOf?: (thing: Ref) => ReactNode;
+}
+
+/** One thing that an answer brings, in a line. A loss has its minus or its word, and not only a colour. */
+export function OutcomeLine({ outcome, faction, nameOf = (thing) => <ThingLink thing={thing} /> }: OutcomeLineProps) {
+  const [{ era }] = useMyGame();
+  const told = tell(outcome, era, nameOf);
+  if (!told) return null;
+  const { sort, things, gain, mixed, opens, moreLines, atStart } = outcome;
+  const small = [
+    ...(told.small ?? []),
+    opens.length > 0 && <>opens {allNames(opens, nameOf)}</>,
+    atStart && "as soon as the quest begins",
+    moreLines && things[0]?.kind !== "unit" && `and ${moreLines} more`,
+    sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>{"What\u00a0it\u00a0changes\u00a0›"}</Link>,
+  ].filter(Boolean);
+  return (
+    <>
+      <span className={mixed || gain === undefined ? styles.what : gain ? styles.gain : styles.loss}>{told.what}</span>
+      {small.map((part, index) => (
+        <small key={index}>
+          {index > 0 && " · "}
+          {index === 0 && " "}
+          {part}
+        </small>
+      ))}
+    </>
+  );
+}
+
+const allNames = (things: Ref[], nameOf: (thing: Ref) => ReactNode) =>
+  things.map((thing, index) => (
+    <span key={thing.key}>
+      {index > 0 && ", "}
+      {nameOf(thing)}
+    </span>
+  ));
+
+/** All that an amount can be: "Era 1 to 6: 75 · 150 · 275". */
+export function AllValues({ amount }: { amount?: QuestAmount }) {
+  const [{ era }] = useMyGame();
+  const by = amount?.by;
+  if (!by) return null;
+  const last = by.from + by.values.length - 1;
+  const isNow = (index: number) => by.count === "era" && by.values[index] === valueInEra({ by }, era);
+  return (
+    <small className={styles.all}>
+      {by.count === "era" ? `Era ${by.from} to ${last}: ` : `After ${by.from} to ${last} Tidefalls: `}
+      {by.values.map((value, index) => (
+        <span key={index}>
+          {index > 0 && " · "}
+          {isNow(index) ? <strong>{value.toLocaleString("en")}</strong> : value.toLocaleString("en")}
+        </span>
+      ))}
+    </small>
+  );
+}
