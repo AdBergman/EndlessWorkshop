@@ -48,18 +48,21 @@ final class FactionActionReader {
     private final Catalogue catalogue;
     private final EffectReader effects;
     private final CostReader costs;
+    private final RiseReader rises;
     private final BadRecords bad;
     private final Map<String, Definition> definitions;
+    private final Map<String, Map<String, String>> links;
     /** By the path of the action. */
     private final Map<String, List<InState>> states = new TreeMap<>();
 
-    FactionActionReader(Export export, Catalogue catalogue, EffectReader effects, CostReader costs) {
+    FactionActionReader(Export export, Catalogue catalogue, EffectReader effects, CostReader costs, RiseReader rises) {
         this.catalogue = catalogue;
         this.effects = effects;
         this.costs = costs;
+        this.rises = rises;
         bad = export.bad();
         definitions = export.field("factionAction", Definition.class);
-        Map<String, Map<String, String>> links = export.links("factionAction");
+        links = export.links("factionAction");
         definitions.forEach((path, action) -> bad.leaveOutIfBad(path, "states of a faction action",
                 () -> inStates(path, action.factionStates, links.getOrDefault(path, Map.of()))).ifPresent(found -> states.put(path, found)));
         bad.reportIfNone("faction action that is a project", definitions.values().stream().filter(one -> one.project != null));
@@ -105,15 +108,17 @@ final class FactionActionReader {
         }
         var ref = catalogue.page(path);
         List<Price> prices = Stream.of(
-                Stream.ofNullable(action.money).map(amount -> price(amount, "Dust")),
-                Stream.ofNullable(action.influence).map(amount -> price(amount, "Influence")),
-                Stream.ofNullable(action.project).map(project -> price(project.amount, project.resource))).flatMap(all -> all).toList();
+                Stream.ofNullable(action.money).map(amount -> price(path, "$.money", amount, "Dust")),
+                Stream.ofNullable(action.influence).map(amount -> price(path, "$.influence", amount, "Influence")),
+                Stream.ofNullable(action.project).map(project -> price(path, "$.project.amount", project.amount, project.resource)))
+                .flatMap(all -> all).toList();
         List<Piece> text = things.find(ref.key()).orElseThrow().text()
                 .orElseThrow(() -> new IllegalStateException("does not say what it does"));
         return new FactionAction(ref, text, prices, Optional.ofNullable(action.cooldown).map(Amount::text));
     }
 
-    private Price price(Amount amount, String currency) {
-        return new Price(amount.text(), costs.currency(currency));
+    private Price price(String path, String place, Amount amount, String currency) {
+        String formula = links.getOrDefault(path, Map.of()).get(place + ".formula");
+        return new Price(amount.text(), costs.currency(currency), rises.of(formula, amount.text()));
     }
 }

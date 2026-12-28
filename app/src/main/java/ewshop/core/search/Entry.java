@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 /**
  * Something that can be found.
  *
+ * @param ref   where it leads. A higher level of a District leads to that District, under its own name
  * @param about its name, kind and faction, and the class of a unit, so that "lantern infantry" finds the infantry of the Lantern Guild
  */
 record Entry(Ref ref, Optional<Ref> faction, Words name, Words about, List<Line> lines) {
@@ -42,9 +43,10 @@ record Entry(Ref ref, Optional<Ref> faction, Words name, Words about, List<Line>
     }
 
     private static Entry of(Thing thing, String unitClass, Stream<String> texts) {
-        Ref ref = thing.ref();
-        String about = String.join(" ", ref.name(), ref.kind().name().replace('_', ' '), thing.faction().map(Ref::name).orElse(""), unitClass);
-        return new Entry(ref, thing.faction(), Words.of(ref.name()), Words.of(about), texts.map(text -> new Line(text, Words.of(text))).toList());
+        String name = thing.ref().name();
+        Ref ref = thing.levelOf().map(district -> new Ref(district.kind(), district.key(), name)).orElse(thing.ref());
+        String about = String.join(" ", name, ref.kind().name().replace('_', ' '), thing.faction().map(Ref::name).orElse(""), unitClass);
+        return new Entry(ref, thing.faction(), Words.of(name), Words.of(about), texts.map(text -> new Line(text, Words.of(text))).toList());
     }
 
     private static String withoutNumbers(String text) {

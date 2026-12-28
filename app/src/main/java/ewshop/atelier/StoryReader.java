@@ -157,6 +157,11 @@ final class StoryReader {
         return starting.containsKey(quest) && Boolean.TRUE.equals(starting.get(quest).onlyAfterFailure);
     }
 
+    /** The keys of the factions that can get this quest. */
+    List<String> factionsOf(String quest) {
+        return Optional.ofNullable(quests.get(quest)).map(found -> found.flow.story.factions).orElse(List.of());
+    }
+
     List<Ref> questsOf(Ref minorFaction) {
         return onePerName(quests.values().stream().filter(quest -> minorFaction.key().equals(quest.flow.story.minorFaction)).toList());
     }

@@ -170,6 +170,12 @@ final class DistrictReader {
         return weights.keySet().stream().flatMap(path -> levelWeights(path).stream()).sorted(comparing(LevelWeight::name)).toList();
     }
 
+    /** Whatever counts has a weight. Without any weight in the file nobody knows. */
+    List<Ref> notForLevels() {
+        return weights.isEmpty() ? List.of()
+                : index.all().stream().filter(entry -> !weights.containsKey(entry.path())).map(Catalogue.Entry::ref).sorted(Ref.BY_NAME).toList();
+    }
+
     /** One whose name is not finished is a leftover. */
     private List<LevelWeight> levelWeights(String path) {
         if (index.isHigherLevel(path) || texts.plain(titles.get(path)).isEmpty()) {

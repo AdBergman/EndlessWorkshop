@@ -12,6 +12,11 @@ export const minorFaction: MinorFactionAnswer = {
     "key": "GameMinorFactionPeaceful",
     "name": "Gentle"
   },
+  "temperText": [
+    {
+      "text": "Opens the door."
+    }
+  ],
   "introduction": [
     {
       "text": "Nobody has heard them twice."
@@ -110,17 +115,90 @@ export const minorFaction: MinorFactionAnswer = {
           "key": "GameInfluence",
           "name": "Say"
         },
-        "eachTurn": false
+        "eachTurn": false,
+        "rises": {
+          "base": 0,
+          "by": [
+            {
+              "amount": 20,
+              "per": "choir"
+            }
+          ]
+        },
+        "changedBy": [
+          {
+            "times": 0,
+            "by": {
+              "kind": "trait",
+              "key": "Trait_Lantern_Embers",
+              "name": "Embers"
+            },
+            "onlyFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Lantern",
+                "name": "Lantern Guild"
+              }
+            ]
+          }
+        ]
       },
       {
         "way": "bribe",
-        "amount": "30 × songs",
+        "amount": "(40 + 30 × (Moon - 1) + 10 × songs sung) × mood",
         "currency": {
           "kind": "term",
           "key": "GameDust",
           "name": "Copper"
         },
-        "eachTurn": false
+        "eachTurn": false,
+        "rises": {
+          "base": 10,
+          "by": [
+            {
+              "amount": 30,
+              "per": "Moon"
+            },
+            {
+              "amount": 10,
+              "per": "songs sung"
+            }
+          ],
+          "times": "mood"
+        },
+        "changedBy": [
+          {
+            "times": 0.75,
+            "by": {
+              "kind": "trait",
+              "key": "Trait_Reed_Flattery",
+              "name": "Sweet Talk"
+            },
+            "onlyFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Reed",
+                "name": "Reed Folk"
+              }
+            ]
+          },
+          {
+            "times": 0.75,
+            "by": {
+              "kind": "technology",
+              "key": "Tech_Mirror",
+              "name": "Twin Mirror"
+            },
+            "era": 3,
+            "onlyFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Lantern",
+                "name": "Lantern Guild"
+              }
+            ]
+          }
+        ]
       }
     ],
     "populationFor": [
@@ -152,6 +230,17 @@ export const minorFaction: MinorFactionAnswer = {
         "key": "Improvement_Perch",
         "name": "Long Perch"
       },
+      "costs": [
+        {
+          "purpose": "build",
+          "amount": 65,
+          "currency": {
+            "kind": "term",
+            "key": "GameIndustry",
+            "name": "Labour"
+          }
+        }
+      ],
       "effects": [ ],
       "givesUnits": [
         {
@@ -171,6 +260,14 @@ export const minorFaction: MinorFactionAnswer = {
         "kind": "population",
         "key": "Population_Owls",
         "name": "Night Owls"
+      },
+      "eats": {
+        "amount": 8,
+        "of": {
+          "kind": "term",
+          "key": "GameFood",
+          "name": "Soup"
+        }
       },
       "effects": [
         {

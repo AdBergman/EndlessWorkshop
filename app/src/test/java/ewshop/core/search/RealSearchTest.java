@@ -4,12 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.atelier.GameFile;
 import ewshop.core.GameData;
+import ewshop.core.Kind;
+import ewshop.core.Ref;
 import ewshop.core.Thing;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeAll;
@@ -60,6 +63,17 @@ class RealSearchTest {
         assertThat(whole).isEqualTo(100);
         assertThat(fiveLetters).isGreaterThan(80);
         assertThat(withASlip).isGreaterThan(90);
+    }
+
+    @Test
+    void theCitiesPageHasEveryDistrictAndImprovementThatIsFound() {
+        List<String> onThePage = game.cities().buildings().stream().map(building -> building.ref().key()).toList();
+        var kinds = Set.of(Kind.DISTRICT, Kind.IMPROVEMENT);
+        List<Ref> found = game.things().byKey().values().stream().filter(thing -> thing.listed() && kinds.contains(thing.ref().kind()))
+                .flatMap(thing -> search.find(thing.ref().name()).stream()).map(Search.Hit::ref).filter(ref -> kinds.contains(ref.kind())).distinct().toList();
+
+        assertThat(found).extracting(Ref::key).containsAll(onThePage);
+        assertThat(found).filteredOn(ref -> !onThePage.contains(ref.key())).isEmpty();
     }
 
     private static double percentFound(List<String> names, UnaryOperator<String> typing) {

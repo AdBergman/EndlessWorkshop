@@ -157,7 +157,6 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"weight": 2, "sentence": "Counts as 2 things.", "factions": ["Faction_Lantern", "Faction_Reed"]}]}'),
     ('DistrictDefinition/District_Post_2.json', 'levelUpWeight', '{"weight": 1, "sentence": null, "byTrait": [
         {"weight": 2, "sentence": "Counts as 2 things.", "factions": ["Faction_Lantern", "Faction_Reed"]}]}'),
-    ('DistrictDefinition/District_Torch.json', 'levelUpWeight', '{"weight": 1, "sentence": null, "byTrait": []}'),
     ('DistrictDefinition/District_Hall.json', 'recordKind', '{"kind": "district"}'),
     ('DistrictDefinition/District_Hall.json', 'visibility', '{"visibility": "internal"}'),
     ('DistrictDefinition/District_Hall.json', 'displayText', '{"title": "%District_Hall"}'),

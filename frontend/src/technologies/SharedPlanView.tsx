@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { useAddress } from "@/app/useAddress";
 import { load } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
+import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { BuildAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
@@ -10,7 +11,6 @@ import { Toolbar } from "@/parts/Toolbar";
 import { usePanel } from "@/parts/usePanel";
 import type { Plan } from "./keptPlans";
 import { useLinks } from "./links";
-import { NameAndDot } from "./NameAndDot";
 import { rulesOf, workOut } from "./plan";
 import { planChoice } from "./PlanHead";
 import { PlanTable } from "./PlanTable";
@@ -100,7 +100,7 @@ export function SharedPlanView({ shared, answer, factions, plans }: SharedPlanVi
           <ol className={styles.names}>
             {planned.map((one) => {
               const technology = technologyOf(one);
-              return <li key={one.key}>{technology ? <NameAndDot technology={technology} dot onOpen={onOpen} /> : goneInWords(one)}</li>;
+              return <li key={one.key}>{technology ? <NameAndDot thing={technology} dot onOpen={onOpen} /> : goneInWords(one)}</li>;
             })}
           </ol>
         )}

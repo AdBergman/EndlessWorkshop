@@ -13,6 +13,7 @@ routes, and hard `404`s from drifting into each other.
 | `/tech?order={keys}` | SPA shell | Opens the order of a game report in the same way: technology keys with a space between them, for the faction key in `faction`. |
 | `/tech?faction={word}&tech={key or name}` | old link | The server answers `302` to `/tech?faction={key}&open={key}`, or to `/tech?faction={key}&q={name}` when the game has no such technology. A faction can be its key or an old word such as `kin`, a name can have `_` or `-` for a space. Links with `share`, and `/tech` without `tech`, are not redirected. |
 | `/units` | SPA shell | Forwards to `units.html`; `open={unitKey}` opens a unit, and `view`, `compare`, the filters and `sort` stay frontend-owned. The old `faction` with `unitKey`, and `unit={name}`, lead to that unit. |
+| `/cities` | SPA shell | Forwards to `cities.html`; `open={districtKey or improvementKey}` opens one of them, whichever list it is in, and `view=districts`, `faction`, `era`, `helps` and `q` stay frontend-owned. Resources and Extractors still open in `/codex`. |
 | `/summary` | SPA shell | Forwards to `summary.html`. |
 | `/codex` | SPA shell | Interactive codex route. `/codex?entry={entryKey}` is the codex deep-link contract. |
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |

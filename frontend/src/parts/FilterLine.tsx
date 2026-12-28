@@ -16,6 +16,8 @@ interface FilterLineProps {
   search: ReactNode;
   /** The filters that are needed every time. */
   choices: ReactNode;
+  /** One that is in view on a phone too, in a line of its own. */
+  always?: ReactNode;
   /** The others, folded behind one button. */
   more?: ReactNode;
   /** How many of the others are on. */
@@ -33,7 +35,7 @@ interface FilterLineProps {
 
 /** The filters above a table: in one line, or on a phone folded behind one button, with a chip for each that is on. */
 export function FilterLine(props: FilterLineProps) {
-  const { search, choices, more, moreOn = 0, onClearMore, filters, onRemove, onReset, count, children } = props;
+  const { search, choices, always, more, moreOn = 0, onClearMore, filters, onRemove, onReset, count, children } = props;
   const onPhone = useMedia(phone);
   // A phone starts with all of them folded: its chips say what is on.
   const [isOpen, setOpen] = useState(moreOn > 0 && !onPhone);
@@ -70,6 +72,7 @@ export function FilterLine(props: FilterLineProps) {
             {reset}
           </div>
         )}
+        {always}
         <Chips chips={chips}>
           {children}
           {found}
@@ -82,6 +85,7 @@ export function FilterLine(props: FilterLineProps) {
       <Toolbar>
         {search}
         {choices}
+        {always && <div className={styles.always}>{always}</div>}
         {more && (
           <button aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
             More {moreOn > 0 ? `(${moreOn})` : isOpen ? "−" : "+"}

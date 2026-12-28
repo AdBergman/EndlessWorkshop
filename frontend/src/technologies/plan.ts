@@ -1,6 +1,7 @@
+import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import type { EraStart, TechnologiesAnswer, Technology } from "@/game/technologyTypes";
-import { isFor, startingOf } from "./technologyList";
+import { startingOf } from "./technologyList";
 
 /* The rules of a plan: what a technology costs at its place, when an Era opens, what is missing, the cheapest order. */
 

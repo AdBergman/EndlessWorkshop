@@ -12,7 +12,12 @@ INSERT INTO faction_thing VALUES
     ('FactionTrait/Trait_Reed_Dark.json',                'trait',         'Dark Nights',      NULL),
     ('FactionTrait/Trait_Reed_Moody.json',               'trait',         'Moody',            'Never says why.'),
     ('FactionTrait/Trait_Reed_Moss.json',                'trait',         'Moss Beds',        NULL),
+    ('FactionTrait/Trait_Reed_Feet.json',                'trait',         'Cold Feet',        NULL),
+    ('FactionTrait/Trait_Reed_Supper.json',              'trait',         'Late Supper',      NULL),
     ('FactionTrait/Trait_Owl_Stare.json',                'trait',         'Stare',            'Nobody looks away first.'),
+    ('FactionTrait/Trait_Lantern_Embers.json',           'trait',         'Embers',           'They glow for whoever is near.'),
+    ('FactionTrait/Trait_Reed_Flattery.json',            'trait',         'Sweet Talk',       NULL),
+    ('FactionTrait/Trait_Anybody.json',                  'trait',         'Anything Goes',    'Only for factions that players make.'),
     ('ProtectorateTrait/Trait_Choir_1.json',             'trait',         'Evensong',         NULL),
     ('ProtectorateTrait/Trait_Choir_2.json',             'trait',         'Evensong',         NULL),
     ('ElderCourtesanDefinition/Elder_Marsh.json',        'notable',       'Mother Midge',     NULL),
@@ -52,7 +57,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('Descriptor/Effect_Moss.json',  'tooltipLines', '[{"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+3 Moss on Beds"}]'),
     ('Descriptor/Effect_Dusk.json',  'tooltipLines', '[{"kind": "propertyEffect", "key": "Dusk", "state": "rendered", "text": "+2 Songs at Dusk"}]'),
     ('Descriptor/Effect_Damp.json',  'tooltipLines', '[{"kind": "propertyEffect", "key": "Damp", "state": "rendered", "text": "+1 Damp if it rains"},
-        {"kind": "propertyEffect", "key": "Damp", "state": "rule", "text": "Damp at most the Rain"}]'),
+        {"kind": "propertyEffect", "key": "Damp", "state": "rule", "text": "Damp at most the Rain"},
+        {"kind": "propertyEffect", "key": "Dew", "state": "rendered", "text": "+0 Dew on Beds"}]'),
     ('FactionTrait/Trait_Owl_Stare.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
         {"effect": "SimulationEventEffect_ApplyDescriptor", "shown": false, "records": [{"key": "Effect_Glare"}]}]}]'),
     ('FactionAffinity/Affinity_Reed.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
@@ -60,6 +66,34 @@ INSERT INTO derived_fields (path, field, value) VALUES
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('FactionTrait/Trait_Owl_Stare.json',  'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Glare.json'),
     ('FactionAffinity/Affinity_Reed.json', 'gives', '$[0].effects[0].records[0].key', 'Descriptor/Effect_Dusk.json');
+
+-- Two traits whose tooltips are wrong. Cold Feet names Sulking, and it has another amount of Moss than its effect; what else the effect does, it
+-- does not say at all. Late Supper has a line with a hole, and the amount stands on what it waits for.
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('FactionDefinition/Faction_Reed.json', '/TraitReferences/11/serializableElementName', 'FactionTrait/Trait_Reed_Feet.json'),
+    ('FactionDefinition/Faction_Reed.json', '/TraitReferences/12/serializableElementName', 'FactionTrait/Trait_Reed_Supper.json'),
+    ('FactionTrait/Trait_Reed_Feet.json',   '/serializationData/SerializationNodes/9/Data', 'Descriptor/Effect_Feet.json'),
+    ('FactionTrait/Trait_Reed_Supper.json', '/serializationData/SerializationNodes/9/Data', 'SimulationEventEffectsDefinition/Event_Supper.json'),
+    ('FactionTraitUIMappers/Trait_Reed_Feet.json', '/LocalizationLines/0/Parameters/0/UIMapperReference/serializableElementName',
+        'StatusUIMappers/Status_Sulk.json');
+UPDATE derived_fields SET value = json_set(value, '$.mapper', 'FactionTraitUIMappers/' || key || '.json')
+    WHERE field = 'displayText' AND key IN ('Trait_Reed_Feet', 'Trait_Reed_Supper');
+UPDATE derived_fields SET value = json_set(value, '$.mapper', 'StatusUIMappers/Status_Sulk.json') WHERE field = 'displayText' AND key = 'Status_Sulk';
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('FactionTrait/Trait_Reed_Feet.json',   'traitWindows', '{"windows": ["empire"]}'),
+    ('FactionTrait/Trait_Reed_Supper.json', 'traitWindows', '{"windows": ["empire"]}'),
+    ('FactionTraitUIMappers/Trait_Reed_Feet.json', 'tooltipLines', '[
+        {"kind": "mapperLine", "key": "%40", "state": "rendered", "text": "Applies Sulking to everybody"},
+        {"kind": "mapperLine", "key": "%41", "state": "rendered", "text": "- 2 Songs"},
+        {"kind": "mapperLine", "key": "%42", "state": "rendered", "text": "15 Moss per <b>Boot</b>"}]'),
+    ('Descriptor/Effect_Feet.json', 'tooltipLines', '[{"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "-2 Songs on Beds"},
+        {"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+10 Moss per Boot on Beds"},
+        {"kind": "propertyEffect", "key": "Damp", "state": "rendered", "text": "+5 Damp per Boot on Beds"}]'),
+    ('FactionTraitUIMappers/Trait_Reed_Supper.json', 'tooltipLines', '[
+        {"kind": "mapperLine", "key": "%43", "state": "rendered", "text": "After a late Supper:"},
+        {"kind": "mapperLine", "key": "%44", "state": "unrendered", "text": "+4 Say per Course {0}"}]'),
+    ('SimulationEventEffectsDefinition/Event_Supper.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
+        {"effect": "SimulationEventEffect_AddOrRemoveInfluence", "kind": "Say", "shown": true, "amount": {"words": "4 per Course"}, "records": []}]}]');
 
 -- Nobody can be a guest yet: every faction begins with a trait that forbids it. A bribe is forbidden only to the Owl Court.
 INSERT INTO edges (from_path, json_pointer, to_path)
@@ -140,6 +174,14 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
 INSERT INTO texts (text_key, text) VALUES
     ('%StartingArmy', 'Two of them are up already'), ('%BeginsWithRope', 'Knows how to tie a knot'), ('%NotDecided', 'Lamps are a matter of opinion');
 
+-- The gauge counts jars of oil.
+INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
+    ('EmpireFactionGaugeDefinition/Gauge_Oil.json', '/SerializableGaugePropertyOverride', 'PropertyMapperCollection/JarCount.json', 'JarCount'),
+    ('PropertyMapperCollection/JarCount.json', '/Localization', NULL, '%Jars'),
+    ('EmpireFactionGaugeDefinition/Gauge_Oil.json', '/SerializableNotificationLossUIMapperName', 'EmpireFactionGaugeUIMapper/Oil_Spilled.json', NULL),
+    ('EmpireFactionGaugeUIMapper/Oil_Spilled.json', '/Description', NULL, '%Spilled');
+INSERT INTO texts (text_key, text) VALUES ('%Jars', '<b>Jars</b>'), ('%Spilled', 'Somebody spilled it.');
+
 -- The steps of the gauge stand here in the wrong order. The threshold of a population is a rule and not a number.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('EmpireFactionGaugeDefinition/Gauge_Oil.json', 'gives', '[
@@ -186,7 +228,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('EmpireActionDefinition/Act_Signal.json', 'factionAction', '{"money": {"value": 60, "words": null}, "influence": {"rule": "5 * Lamps", "words": "5 × Lamps"},
         "resources": [], "cooldown": {"value": 3}, "project": null, "factionStates": []}'),
     ('EmpireActionDefinition/Act_Hush.json', 'factionAction', '{"money": null, "influence": null, "resources": [], "cooldown": null,
-        "project": {"resource": "Science", "amount": {"words": "12 + 2 × Moths"}}, "factionStates": [
+        "project": {"resource": "Science", "amount": {"formula": "Rule_Hush", "words": "12 + 2 × Moths"}}, "factionStates": [
             {"factionState": "State_Start", "state": "Tolerated"}, {"factionState": "State_Quiet", "state": "Encouraged"},
             {"factionState": "State_Quiet_2", "state": "Encouraged"}, {"factionState": "State_Loud", "state": "Forbidden"},
             {"factionState": "State_Quiet_3", "state": "Encouraged"}]}'),
@@ -198,9 +240,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "project": null, "factionStates": []}'),
     ('EmpireFactionStateDefinition/State_Start.json', 'powerEffects', '[]'),
     ('EmpireFactionStateDefinition/State_Quiet.json', 'powerEffects', '[
-        {"action": "Act_Hush", "statuses": [{"status": "Status_Sulk", "turns": 4}], "councilEventChance": 0.25}]'),
+        {"action": "Act_Hush", "statuses": [{"status": "Status_Sulk", "on": "settlements", "turns": 4}], "councilEventChance": 0.25}]'),
     ('EmpireFactionStateDefinition/State_Quiet_2.json', 'powerEffects', '[
-        {"action": "Act_Hush", "statuses": [{"status": "Status_Sulk", "turns": 2}], "councilEventChance": 0}]'),
+        {"action": "Act_Hush", "statuses": [{"status": "Status_Sulk", "on": "settlements", "turns": 2}], "councilEventChance": 0}]'),
     ('EmpireFactionStateDefinition/State_Quiet_3.json', 'powerEffects', '[]'),
     ('EmpireFactionStateDefinition/State_Loud.json', 'powerEffects', '[{"action": "Act_Wave", "statuses": [], "councilEventChance": 0}]'),
     ('StatusDefinition/Status_Sulk.json', 'tooltipLines', '[
@@ -217,7 +259,21 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('EmpireFactionStateDefinition/State_Loud.json',    'powerEffects', '$[0].action', 'EmpireActionDefinition/Act_Wave.json');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('EmpireFactionStateDefinition/State_Quiet.json', '/Descriptors/0/serializableElementName', 'Descriptor/Effect_Evening.json'),
-    ('EmpireFactionStateDefinition/State_Quiet.json', '/CostModifiers/0/serializableElementName', 'CostModifierDefinition/Modifier_Soup.json');
+    ('EmpireFactionStateDefinition/State_Quiet.json', '/CostModifiers/0/serializableElementName', 'CostModifierDefinition/Modifier_Soup.json'),
+    ('EmpireFactionStateDefinition/State_Quiet.json', '/CostModifiers/1/serializableElementName', 'CostModifierDefinition/Modifier_Hush.json'),
+    ('PopulationDefinition/Population_Wicks.json', '/WorkerDescriptors/0/serializableElementName', 'Descriptor/Effect_Wicks.json');
+-- Hush is half as dear while everybody is hushed. Its price rises with the moths; every one of the Wicks adds something to another price.
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('CostModifierDefinition/Modifier_Soup.json', 'costModifier', '{"costType": "Production", "operation": "multiply", "value": 0.9,
+        "target": {"type": "ConstructibleName", "names": ["Improvement_Soup"]}}'),
+    ('CostModifierDefinition/Modifier_Hush.json', 'costModifier', '{"costType": "EmpireProject", "operation": "multiply", "value": 0.5,
+        "target": {"type": "EmpireActionType", "names": ["Act_Hush"]}}'),
+    ('RpnDefinition/Rule_Hush.json', 'ruleForm', '{"inputs": [{"property": "MothCount", "word": "<b>Moths</b>"},
+        {"property": "WickCost", "word": "cost of a <b>Wick</b>"}, {"property": "SongCount", "atelierWord": "songs of the Choir"}]}');
+INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Wicks.json', '{"Effects": [{"Path": {"Validations": []}, "PropertyEffects": [
+    {"TargetProperty": "WickCost", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 7000}]}]}]}');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('EmpireActionDefinition/Act_Hush.json', 'factionAction', '$.project.amount.formula', 'RpnDefinition/Rule_Hush.json');
 INSERT INTO edges (from_path, json_pointer, to_key) VALUES
     ('EmpireActionStateUIMappers/EmpireActionStateTolerated.json',  '/RawTitle', '%OpinionTolerated'),
     ('EmpireActionStateUIMappers/EmpireActionStateEncouraged.json', '/RawTitle', '%OpinionEncouraged'),
@@ -283,7 +339,8 @@ INSERT INTO derived_links (path, field, place, to_path)
 -- What a Reed Torch costs is a price that only the Reed Folk pay. Of what could change it, one is never in the game, one has a name for nobody,
 -- and one is a technology that only the Lantern Guild can have.
 INSERT INTO derived_fields (path, field, value) VALUES
-    ('Descriptor/Tag_Reed.json', 'basePrices', '[{"price": "torch", "words": "A Reed Torch costs 3 Copper to blow out.",
+    ('Descriptor/Tag_Reed.json', 'basePrices', '[{"price": "torch", "words": "A Reed Torch costs 3 Copper to blow out, and 2 more for each one after the first, but never more than 9.",
+        "numbers": {"base": 3, "perFurther": 2, "most": 9},
         "givenBy": [{"kind": "trait", "key": "Trait_Reed_Dark"}], "changedBy": [
             {"inUse": true, "type": "share", "value": -0.5, "givenBy": [{"key": "Status_Sulk", "internal": false}, {"key": "Status_Inner", "internal": true}]},
             {"inUse": false, "type": "add", "value": 2, "givenBy": [{"key": "Tech_Wick", "internal": false}]},
@@ -299,6 +356,7 @@ CREATE TEMP TABLE word (path TEXT, title TEXT, description TEXT);
 INSERT INTO word VALUES
     ('StaticDataTooltipDefinition_Game/GameInfluence.json',            'Say',         NULL),
     ('StaticDataTooltipDefinition_Game/GameScience.json',              'Ideas',       NULL),
+    ('StaticDataTooltipDefinition_Game/GameFood.json',                 'Soup',        NULL),
     ('StaticDataTooltipDefinition_Game/GameMinorFactionPeaceful.json', 'Gentle',    'Opens the door.'),
     ('StaticDataTooltipDefinition_Game/GameMinorFactionHostile.json',  'Grumpy',     'Does not.'),
     ('StaticDataTooltipDefinition_Game/GameWhisper.json',              'Murmur',     'The Reed Folk talk like this near a <a=BattleWick>wick</a>.'),
@@ -329,7 +387,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '{"traits": ["Trait_Choir_1", "Trait_Choir_2"], "prices": [
         {"for": "assimilation", "resource": "Influence", "eachTurn": false, "amount": null, "words": "20 per choir"},
         {"for": "cohabitation", "resource": "Influence", "eachTurn": true, "amount": 3},
-        {"for": "bribe", "resource": "Dust", "eachTurn": false, "words": "30 × songs"}]}');
+        {"for": "bribe", "resource": "Dust", "eachTurn": false, "words": "(40 + 30 × (Moon - 1) + 10 × songs sung) × mood"}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.traits[0]', 'ProtectorateTrait/Trait_Choir_1.json'),
-    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.traits[1]', 'ProtectorateTrait/Trait_Choir_2.json');
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.traits[1]', 'ProtectorateTrait/Trait_Choir_2.json'),
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.prices[0].key', 'RpnDefinition/Rule_Choir.json'),
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.prices[2].key', 'RpnDefinition/Rule_Flatter.json');

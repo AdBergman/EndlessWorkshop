@@ -44,6 +44,9 @@ export function MyGame() {
   );
 }
 
+/** "Units, Technologies and Cities". */
+const inWords = new Intl.ListFormat("en-GB");
+
 function Choices() {
   const info = useAnswer<InfoAnswer>("/info");
   const [game, keep] = useMyGame();
@@ -91,7 +94,7 @@ function Choices() {
         ))}
       </Choice>
       <small>
-        {pages.join(", ")} {pages.length > 1 ? "open" : "opens"} with these{changePage && ", and this page follows"}. Links from
+        {inWords.format(pages)} {pages.length > 1 ? "open" : "opens"} with these{changePage && ", and this page follows"}. Links from
         others stay as they are. Kept in this browser only.
       </small>
       <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined, technologies: undefined })}>

@@ -1,7 +1,8 @@
+import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import type { BuildAnswer, Technology } from "@/game/technologyTypes";
 import { withoutDoubles } from "./keptPlans";
-import { isFor, startingOf } from "./technologyList";
+import { startingOf } from "./technologyList";
 
 /** An order of research from outside: a saved build, or what a player has researched in a game. It is read, and can be kept. */
 export interface SharedPlan {

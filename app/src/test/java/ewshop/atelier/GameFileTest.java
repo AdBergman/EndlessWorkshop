@@ -163,6 +163,16 @@ class GameFileTest {
         assertThat(unitsOf(game)).contains("Spark");
     }
 
+    @Test
+    void anExtractorWithoutAPriceDoesNotStopTheStart() {
+        change("UPDATE derived_fields SET value = '{}' WHERE path = 'ExtractorDefinition/Extractor_Honey.json' AND field = 'productionCost'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Extractor_Honey", "price of an extractor"));
+        assertThat(game.cities().resources()).isNotEmpty();
+    }
+
     /** The file can say that for an evolution that is known from the start, although its first form comes from a victory path. */
     @Test
     void anEvolvedUnitIsThereFromTheStartOnlyIfItsFirstFormIs() {
