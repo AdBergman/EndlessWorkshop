@@ -1,0 +1,212 @@
+package ewshop.atelier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ewshop.core.GameData;
+import ewshop.core.Ref;
+import ewshop.core.faction.MajorFaction;
+import ewshop.core.faction.MinorFaction;
+import ewshop.testing.TestGameFile;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/** What happens with factions that cannot be read, and with a file that says something in a new way. */
+class FactionReaderTest {
+    private final Path file = TestGameFile.create();
+
+    /** A page without its introduction would look finished. */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"/Quote", "/LobbyIntroduction", "/Description", "/Lore", "/AffinityTitle", "/Difficulty", "/Archetype", "/ArchetypeDescription",
+            "/FactionCharacteristics/0/Description"})
+    void aFactionWithoutOneOfItsTextsIsLeftOut(String place) {
+        TestGameFile.change(file, "UPDATE texts SET unfinished = 1 WHERE text_key = ?", "%FactionUIMapper/Faction_Lantern.json" + place);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Faction_Lantern", "has no text at " + place));
+        assertThat(game.majorFactions()).extracting(faction -> faction.ref().name()).containsExactly("Owl Court", "Reed Folk");
+        assertThat(game.minorFactions()).hasSize(1);
+    }
+
+    @ParameterizedTest(name = "{3}")
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "Act_Signal   | factionAction | `\"value\": 60`                 | has a price without an amount",
+            "Act_Signal   | factionAction | `\"value\": 3`                  | has a price without an amount",
+            "Act_Hush     | factionAction | `\"resource\": \"Science\"`     | resource",
+            "State_Quiet  | powerEffects  | `\"turns\": 4`                  | turns"})
+    void aPartThatCannotBeReadIsLeftOutAndNotTheWholeFaction(String key, String field, String old, String reported) {
+        change(key, field, old, "\"other\": \"x\"");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains(key, reported));
+        assertThat(game.majorFactions()).hasSize(3);
+    }
+
+    @Test
+    void anActionThatCostsAResourceIsLeftOutUntilTheSiteCanSayIt() {
+        change("Act_Signal", "factionAction", "\"resources\": []", "\"resources\": [{\"resource\": \"Resource_Oil\"}]");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Act_Signal", "costs a resource"));
+        assertThat(major(game, "Faction_Lantern").actions()).isEmpty();
+    }
+
+    @Test
+    void anOpinionWithoutAWordOfTheGameIsNotInvented() {
+        change("Act_Hush", "factionAction", "Encouraged", "Adored");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("State_Quiet", "has an opinion without a word: Adored"));
+        assertThat(major(game, "Faction_Reed").stances()).extracting(stance -> stance.name()).containsExactly("Loud");
+    }
+
+    @Test
+    void aStanceThatNoQuestLeadsToIsLeftOut() {
+        TestGameFile.change(file, "DELETE FROM derived_links WHERE to_path LIKE '%State_Quiet_2.json' AND field = 'questFlow'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("State_Quiet_2", "no quest leads to");
+        assertThat(major(game, "Faction_Reed").stances()).allMatch(stance -> stance.forms().size() == 1);
+    }
+
+    @Test
+    void aTechnologyThatIsClosedToOneFactionIsCountedToo() {
+        change("Tech_Rope", "factionGate", "\"Faction_Reed\": true", "\"Faction_Reed\": false");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(major(game, "Faction_Reed").cannotHave().technologies()).extracting(Ref::name).containsExactly("Rope");
+        assertThat(major(game, "Faction_Reed").cannotHave().count()).isEqualTo(2);
+        assertThat(major(game, "Faction_Owl").cannotHave().count()).isZero();
+    }
+
+    @Test
+    void twoTraitsForAnAllyThatDoDifferentThingsStayTwo() {
+        change("Trait_Choir_2", "tooltipLines", "+4 Songs", "+5 Songs");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(minor(game).alliance()).hasSize(2).allSatisfy(alliance -> assertThat(alliance.traits()).hasSize(1));
+    }
+
+    @Test
+    void theSameEffectUnderTwoNamesKeepsBothNames() {
+        TestGameFile.change(file, "UPDATE texts SET text = 'Matins' WHERE text_key = '%ProtectorateTrait/Trait_Choir_2.json title'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(minor(game).alliance()).singleElement()
+                .satisfies(alliance -> assertThat(alliance.traits()).extracting(Ref::name).containsExactly("Evensong", "Matins"));
+    }
+
+    @ParameterizedTest(name = "{2}")
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "`\"for\": \"bribe\"`        | `\"for\": \"flatter\"`  | does not know the word flatter",
+            "`\"amount\": 3`             | `\"amount\": null`      | has a price without an amount",
+            "`\"resource\": \"Dust\"`    | `\"resource\": \"Oil\"` | does not know: Oil"})
+    void aMinorFactionWithAPriceThatTheSiteCannotSayIsLeftOut(String old, String changed, String reported) {
+        change("Minor_Marsh", "minorFactionTerms", old, changed);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Minor_Marsh", reported));
+        assertThat(game.minorFactions()).isEmpty();
+        assertThat(game.majorFactions()).hasSize(3);
+    }
+
+    /** These are parts of the records themselves, not fields that Atelier wrote. */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', value = {
+            "/LeaderDefinition/%                     | names something without a name",
+            "/ChildAlternateFactionReference/%       | version of a faction",
+            "/TraitReferences/%                      | trait that a faction shows",
+            "/FactionCharacteristics/%               | has no cards",
+            "%/0/serializableElementName             | effect of a stance",
+            "/MinorEmpireDescriptors/%               | neither peaceful nor hostile",
+            "/Faction/%                              | has no Elder",
+            "/PartnerEffect/%                        | has no Elder"})
+    void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {
+        TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ?", pointer);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    /** A gauge is known by the kind of record it is. */
+    @Test
+    void gaugesUnderANewNameAreReported() {
+        TestGameFile.change(file, "UPDATE edges SET to_path = replace(to_path, 'EmpireFactionGauge', 'Meter')");
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("gauge of a faction"));
+    }
+
+    @ParameterizedTest(name = "{0} {1}")
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "traitWindows      | `\"empire\"`                  | trait that a faction shows",
+            "gives             | AddUnitsToStartingArmy         | unit that a faction begins with",
+            "gives             | `\"step\"`                     | step of a population",
+            "gives             | `\"threshold\"`                | at",
+            "factionAction     | `\"money\"`                    | faction action that costs Dust",
+            "factionAction     | `\"influence\"`                | faction action that costs Influence",
+            "factionAction     | `\"project\"`                  | faction action that is a project",
+            "factionAction     | `\"cooldown\"`                 | faction action that needs a rest",
+            "factionAction     | `\"factionStates\"`            | factionStates",
+            "powerEffects      | `\"statuses\"`                 | statuses",
+            "powerEffects      | `\"councilEventChance\"`       | councilEventChance",
+            "basePrices        | `\"givenBy\"`                  | price that only one faction pays",
+            "basePrices        | `\"changedBy\"`                | change of a price that only one faction pays",
+            "seatAccess        | `\"factions\"`                 | seat in the Council for one faction",
+            "sources           | `\"kind\": \"action\"`         | population that an action or a District makes",
+            "sources           | `\"closedBy\"`                 | trait that keeps a minor faction out",
+            "questFlow         | `\"line\"`                     | has a story without a line of quests",
+            "questFlow         | `\"number\"`                   | number",
+            "questFlow         | `\"scenario\"`                 | tutorial or another scenario",
+            "questFlow         | `\"minorFaction\"`             | quest of a minor faction",
+            "questStartReasons | `\"onlyAfterFailure\"`         | quest that only comes after a failure",
+            "questStarts       | `\"offered\"`                  | turn on which a story begins",
+            "minorFactionTerms | `\"traits\"`                   | traits",
+            "minorFactionTerms | `\"eachTurn\"`                 | eachTurn"})
+    void aRenamedPartOfAFieldIsReported(String field, String part, String reported) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?", part, renamed(part), field);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    private static String renamed(String part) {
+        return part.endsWith("\"") ? part.substring(0, part.length() - 1) + "Renamed\"" : part + "Renamed";
+    }
+
+    @ParameterizedTest(name = "{0} {1}")
+    @CsvSource(delimiter = '|', value = {
+            "gives             | .records[%       | step of a gauge that opens something",
+            "factionAction     | .factionState    | stance of a faction",
+            "powerEffects      | .action          | answer of the clergy to an action",
+            "powerEffects      | .status          | names something without a page",
+            "basePrices        | .givenBy[%       | price that only one faction pays",
+            "questStarts       | $.quest          | has a story without a line of quests",
+            "questStarts       | .speed           | names something without a name",
+            "sources           | .key             | population of a minor faction",
+            "minorFactionTerms | $.traits[%       | names something without a page"})
+    void aRenamedPlaceOfALinkIsReported(String field, String place, String reported) {
+        TestGameFile.change(file, "UPDATE derived_links SET place = 'renamed' || place WHERE field = ? AND place LIKE '%' || ?", field, place);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    private void change(String key, String field, String old, String changed) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE key = ? AND field = ?", old, changed, key, field);
+    }
+
+    private static MajorFaction major(GameData game, String key) {
+        return game.majorFactions().stream().filter(faction -> faction.ref().key().equals(key)).findFirst().orElseThrow();
+    }
+
+    private static MinorFaction minor(GameData game) {
+        return game.minorFactions().getFirst();
+    }
+}

@@ -2,6 +2,7 @@ package ewshop.core;
 
 import static java.util.stream.Collectors.joining;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -25,6 +26,21 @@ public record EffectLine(List<Piece> text, boolean under, Optional<String> reall
             count--;
         }
         return lines.subList(0, count);
+    }
+
+    /**
+     * The game prints "Adds an effect to City Hall:" and the lines that belong to it as equal lines. What follows a line that ends with a colon
+     * belongs under it, until the next one. A heading with nothing behind it says nothing.
+     */
+    public static List<EffectLine> underTheirHeadings(List<EffectLine> lines) {
+        var nested = new ArrayList<EffectLine>();
+        boolean under = false;
+        for (EffectLine line : withoutHeadingAtTheEnd(lines)) {
+            boolean isHeading = line.endsWithColon();
+            nested.add(new EffectLine(line.text, line.under || under && !isHeading, line.really));
+            under = under || isHeading;
+        }
+        return nested;
     }
 
     /** The same line says something new under another heading: a trait can give the same to a City Hall and to a Ministry. */

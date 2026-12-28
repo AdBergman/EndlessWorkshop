@@ -76,7 +76,7 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitDefinition_Lantern/Unit_Spark.json',      'sources', '$.from[0].key', 'FactionTrait/Trait_Lantern_Units.json'),
     ('UnitDefinition_Lantern/Unit_Beacon.json',     'sources', '$.from[0].key', 'TechnologyDefinition/Tech_Lens.json'),
     ('UnitDefinition_Lantern/Unit_Beacon.json',     'sources', '$.from[1].key', 'UnitDefinition_Lantern/Unit_Spark.json'),
-    ('UnitDefinition_Lantern/Unit_Lighthouse.json', 'sources', '$.from[0].key', 'GaugeDefinition/Gauge_Oil.json'),
+    ('UnitDefinition_Lantern/Unit_Lighthouse.json', 'sources', '$.from[0].key', 'EmpireFactionGaugeDefinition/Gauge_Oil.json'),
     ('UnitDefinition_Reed/Unit_Heron.json',         'sources', '$.from[0].key', 'EraEffectDefinition/Era_Heron.json'),
     ('UnitDefinition_Common/Unit_Drifter.json',     'sources', '$.from[0].key', 'QuestDefinition/Quest_Dark.json'),
     ('UnitDefinition_Common/Unit_Drifter.json',     'sources', '$.from[1].key', 'QuestDefinition/Quest_Dark.json'),

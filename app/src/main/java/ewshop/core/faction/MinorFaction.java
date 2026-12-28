@@ -1,0 +1,53 @@
+package ewshop.core.faction;
+
+import ewshop.core.EffectLine;
+import ewshop.core.Piece;
+import ewshop.core.Ref;
+import java.util.List;
+import java.util.Locale;
+import lombok.Builder;
+
+/**
+ * A faction that players meet in villages and can win over.
+ *
+ * @param temper   the game's word for how it meets strangers: Peaceful or Hostile
+ * @param alliance what it gives to the empire it joins. The game has two traits for it. Two that do the same are one entry here
+ * @param elder    its Elder, with what he or she does as a councilor and as a partner
+ */
+@Builder
+public record MinorFaction(Ref ref, Ref temper, List<Piece> introduction, List<Alliance> alliance, Elder elder, Joining joining,
+                           List<UnitRow> units, List<HeroRow> heroes, List<BuildingRow> buildings, List<Population> populations,
+                           List<Ref> quests) {
+
+    /** @param traits more than one only where the same effect has several names */
+    public record Alliance(List<Ref> traits, List<EffectLine> effects) {}
+
+    public record Elder(Ref ref, List<CouncilEffect> councilEffects) {}
+
+    public record CouncilEffect(Ref ref, List<EffectLine> effects) {}
+
+    /**
+     * @param populationFor the factions in whose Cities its people can live. That is not who can win it over
+     * @param closedBy      the traits that keep its people out
+     */
+    public record Joining(List<Price> prices, List<Ref> populationFor, List<Ref> closedBy) {}
+
+    /**
+     * @param amount   a number, or the rule for it in words
+     * @param eachTurn it is paid every turn, not once
+     */
+    public record Price(Way way, String amount, Ref currency, boolean eachTurn) {}
+
+    /** The three ways that the game has a price for. */
+    public enum Way {
+        ASSIMILATION,
+        BRIBE,
+        COHABITATION;
+
+        /** The word for it in answers. */
+        @Override
+        public String toString() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+}

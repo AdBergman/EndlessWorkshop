@@ -35,11 +35,12 @@ final class Factions {
             WHERE gate.field = 'factionGate' AND faction.value
             """;
 
-    /** What a faction begins with. Its affinity counts as a trait. */
+    /** What a faction begins with. Its affinity counts as a trait, and comes first. */
     private static final String TRAITS = """
             SELECT to_path AS path, from_key AS faction FROM edges
             WHERE from_category = 'FactionDefinition' AND proof = 'proven' AND to_path IS NOT NULL
               AND (json_pointer LIKE '/TraitReferences/%' OR json_pointer LIKE '/FactionAffinityReference/%')
+            ORDER BY json_pointer LIKE '/TraitReferences/%', CAST(substr(json_pointer, length('/TraitReferences/') + 1) AS INTEGER)
             """;
 
     /** The gate says null for every faction when only a quest or something like it gives the thing. */
@@ -71,6 +72,7 @@ final class Factions {
     private final Map<String, List<String>> owners;
     private final Map<String, List<String>> openTo;
     private final Map<String, List<String>> withTrait;
+    private final Map<String, List<String>> traits;
     private final Map<String, Set<String>> hidden;
     private final Set<String> given;
     private final Catalogue catalogue;
@@ -78,9 +80,11 @@ final class Factions {
 
     Factions(Export export, Catalogue catalogue) {
         export.needs("factionAffinity", "factionGate");
-        this.owners = factionsByPath(export, OWNERS);
-        this.openTo = factionsByPath(export, OPEN_TO);
-        this.withTrait = factionsByPath(export, TRAITS);
+        this.owners = factionsByPath(rows(export, OWNERS));
+        this.openTo = factionsByPath(rows(export, OPEN_TO));
+        List<Owner> begins = rows(export, TRAITS);
+        this.withTrait = factionsByPath(begins);
+        this.traits = begins.stream().collect(groupingBy(Owner::faction, mapping(Owner::path, toList())));
         if (withTrait.isEmpty()) {
             export.bad().report("The game data file does not say with which traits a faction begins.");
         }
@@ -91,8 +95,12 @@ final class Factions {
                 .map(Ref::key).sorted().toList();
     }
 
-    private static Map<String, List<String>> factionsByPath(Export export, String sql) {
-        return export.sql(sql).query(Owner.class).stream().collect(groupingBy(Owner::path, mapping(Owner::faction, toList())));
+    private static List<Owner> rows(Export export, String sql) {
+        return export.sql(sql).query(Owner.class).list();
+    }
+
+    private static Map<String, List<String>> factionsByPath(List<Owner> rows) {
+        return rows.stream().collect(groupingBy(Owner::path, mapping(Owner::faction, toList())));
     }
 
     /** The keys of the factions that a player can choose. */
@@ -103,6 +111,11 @@ final class Factions {
     /** The keys of the factions that begin with this trait. */
     List<String> withTrait(String path) {
         return withTrait.getOrDefault(path, List.of());
+    }
+
+    /** The paths of its affinity and then of its traits, in the order of the game. */
+    List<String> traitsOf(String faction) {
+        return traits.getOrDefault(faction, List.of());
     }
 
     /** The yields that are worth nothing to a faction, by its key: the game hides both what is produced of them and what comes in. */

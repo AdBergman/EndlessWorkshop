@@ -52,11 +52,14 @@ final class EffectReader {
             """;
 
     /**
-     * What a thing gives once it is had. A step of a population or a gauge is left out: it needs its threshold beside it. For some gifts of
-     * a technology, such as a choice of Heroes, the game has one sentence for the whole kind. Its record is named after the effect.
+     * What a thing gives: at once, or at a step of a population or a gauge. For some gifts of a technology, such as a choice of Heroes, the
+     * game has one sentence for the whole kind. Its record is named after the effect.
      */
     private static final String GIVEN = """
-            SELECT gives.path, coalesce(texts.text, effect.value ->> '$.sentence', kind_text.text) AS text, link.to_path AS target
+            SELECT gives.path, list.value ->> '$.step' AS step,
+                   coalesce(list.value ->> '$.threshold.value', list.value ->> '$.threshold.words') AS threshold,
+                   effect.value ->> '$.effect' AS effect,
+                   coalesce(texts.text, effect.value ->> '$.sentence', kind_text.text) AS text, link.to_path AS target
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
             LEFT JOIN texts ON texts.text_key = effect.value ->> '$.textKey' AND texts.ordinal = 0 AND texts.unfinished = 0
             LEFT JOIN edges kind ON gives.category LIKE 'TechnologyDefinition%' AND kind.from_category = 'TechnologyUnlockUIMappers'
@@ -64,7 +67,7 @@ final class EffectReader {
             LEFT JOIN texts kind_text ON kind_text.text_key = kind.to_key AND kind_text.ordinal = 0 AND kind_text.unfinished = 0
             LEFT JOIN derived_links link ON link.path = gives.path AND link.field = 'gives'
                 AND link.place LIKE '$[' || list.key || '].effects[' || effect.key || '].records[%'
-            WHERE gives.field = 'gives' AND list.value ->> '$.step' IS NULL AND effect.value ->> '$.shown' IS NOT 0
+            WHERE gives.field = 'gives' AND effect.value ->> '$.shown' IS NOT 0
             ORDER BY gives.path, list.key, effect.key, link.place
             """;
 
@@ -83,7 +86,13 @@ final class EffectReader {
 
     private record Applied(String path, String place, String target) {}
 
-    private record Given(String path, @Nullable String text, @Nullable String target) {}
+    /**
+     * @param step      of a population or a gauge; null for what is given at once
+     * @param threshold what has to be reached for the step: a number, or a rule in words
+     * @param effect    the export's name for what kind of gift it is
+     * @param target    what is given, or the record that says what it does
+     */
+    record Given(String path, @Nullable Integer step, @Nullable String threshold, String effect, @Nullable String text, @Nullable String target) {}
 
     /**
      * @param words  what Atelier writes instead of the text
@@ -147,11 +156,24 @@ final class EffectReader {
         return EffectLine.withoutRepeats(effects.stream().flatMap(effect -> linesAt(effect, Set.of()).stream()).toList());
     }
 
+    /** Everything that a thing gives, in the order of the game. */
+    List<Given> given(String path) {
+        return given.getOrDefault(path, List.of());
+    }
+
+    List<EffectLine> linesOf(Given gift) {
+        return linesOf(gift, Set.of());
+    }
+
+    private List<EffectLine> linesOf(Given gift, Set<String> hidden) {
+        return gift.text == null ? linesAt(gift.target, hidden) : split(gift.text);
+    }
+
+    /** A step is left out: it needs its threshold beside it. */
     private List<EffectLine> linesOfItsEffects(String path, Set<String> hidden) {
         Stream<EffectLine> fromApplied = applied.getOrDefault(path, List.of()).stream()
                 .flatMap(effect -> linesAt(effect.target, hidden).stream());
-        Stream<EffectLine> fromGiven = given.getOrDefault(path, List.of()).stream()
-                .flatMap(gift -> (gift.text == null ? linesAt(gift.target, hidden) : split(gift.text)).stream());
+        Stream<EffectLine> fromGiven = given(path).stream().filter(gift -> gift.step == null).flatMap(gift -> linesOf(gift, hidden).stream());
         return EffectLine.withoutRepeats(Stream.concat(fromApplied, fromGiven).toList());
     }
 

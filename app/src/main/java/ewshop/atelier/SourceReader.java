@@ -50,7 +50,8 @@ final class SourceReader {
     }
 
     private record Route(String kind, @Nullable Integer era, @Nullable String opens, @Nullable Integer step, @Nullable String when,
-                         @Nullable Object drawn, @Nullable List<String> factions, @Nullable List<Found> foundIn) {
+                         @Nullable Object drawn, @Nullable List<String> factions, @Nullable List<String> closedBy,
+                         @Nullable List<Found> foundIn) {
         boolean isLoot() {
             return kind.equals("lootTable");
         }
@@ -63,6 +64,19 @@ final class SourceReader {
      * @param givers the paths of the factions whose armies leave it, or of the Fortresses
      */
     record LootTable(String path, List<String> where, List<String> givers) {}
+
+    /**
+     * What gives a population. The export has ways for it that nothing else has.
+     *
+     * @param kind     in the words of the export
+     * @param factions the keys of those it works for
+     * @param closedBy the traits that take it away from the others
+     */
+    record Giver(String kind, Optional<Ref> thing, List<String> factions, List<Ref> closedBy) {
+        boolean isThing(Ref other) {
+            return thing.equals(Optional.of(other));
+        }
+    }
 
     /** @param era the first Era; empty from the start, and for what does not come with an Era */
     record Availability(boolean fromTheStart, Optional<Integer> era, List<Source> ways) {}
@@ -131,10 +145,30 @@ final class SourceReader {
         return factions.isGiven(path) ? reachedBy(path) : List.of();
     }
 
-    /** The factions that one of its ways works for. A way that names no faction works for all of them. */
-    private List<String> reachedBy(String path) {
+    /** The factions that one of its ways works for. */
+    List<String> reachedBy(String path) {
         return Stream.ofNullable(sources.get(path)).flatMap(found -> found.used().stream())
-                .flatMap(route -> (route.factions == null ? factions.major() : route.factions).stream()).distinct().toList();
+                .flatMap(route -> worksFor(route).stream()).distinct().toList();
+    }
+
+    /** A way that names no faction works for all of them. */
+    private List<String> worksFor(Route route) {
+        return route.factions == null ? factions.major() : route.factions;
+    }
+
+    List<Giver> givers(String path) {
+        if (!sources.containsKey(path)) {
+            return List.of();
+        }
+        List<Route> routes = sources.get(path).used();
+        String list = sources.get(path).usedList();
+        return IntStream.range(0, routes.size())
+                .mapToObj(index -> giver(routes.get(index), list + "[" + index + "]", links.getOrDefault(path, Map.of()))).toList();
+    }
+
+    private Giver giver(Route route, String place, Map<String, String> links) {
+        List<Ref> closedBy = route.closedBy == null ? List.of() : catalogue.pages(links, place + ".closedBy[%d]", route.closedBy.size());
+        return new Giver(route.kind, catalogue.at(links.get(place + ".key")), worksFor(route), closedBy);
     }
 
     private List<Source> ways(String path, List<Route> routes, String list) {

@@ -18,6 +18,8 @@ final class CostReader {
     private static final Map<String, String> PAID_AT_ONCE = Map.of(
             "MoneyInstantCostDefinition", "GameDust",
             "InfluenceInstantCostDefinition", "GameInfluence");
+    /** For what the export gives with a word for the currency. */
+    private static final Map<String, String> CURRENCIES = Map.of("Dust", "GameDust", "Influence", "GameInfluence", "Science", "GameScience");
 
     private record EraPrices(List<EraPrice> prices) {}
 
@@ -52,6 +54,12 @@ final class CostReader {
         instant = export.field("instantCosts", Instant[].class);
         resources = export.field("resourceCosts", Resource[].class);
         resourceLinks = export.links("resourceCosts");
+    }
+
+    /** @param word the export's word for what is paid, such as Influence */
+    Ref currency(String word) {
+        return Optional.ofNullable(CURRENCIES.get(word)).map(catalogue::withKey)
+                .orElseThrow(() -> new IllegalStateException("is paid with something that the site does not know: " + word));
     }
 
     /** @param firstEra the Era in which the thing can first be had, or 0 */

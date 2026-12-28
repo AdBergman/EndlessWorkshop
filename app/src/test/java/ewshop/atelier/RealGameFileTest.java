@@ -17,6 +17,9 @@ import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Unit;
 import ewshop.core.Yield;
+import ewshop.core.faction.FactionAction;
+import ewshop.core.faction.MajorFaction;
+import ewshop.core.faction.MinorFaction;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -25,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -151,6 +155,41 @@ class RealGameFileTest {
         assertThat(all.items()).hasSameSizeAs(listed(Kind.EQUIPMENT)).noneMatch(item -> item.sources().isEmpty() && item.loot().isEmpty());
         assertThat(all.loot()).noneMatch(place -> place.against().isEmpty() && place.names().isEmpty());
         assertThat(all.loot().stream().flatMap(place -> place.names().stream())).noneMatch(this::isRaw);
+    }
+
+    /** Every faction has something of its own in each of these lists, and none of its texts shows the inside of the game. */
+    @Test
+    void theFactionsAreComplete() {
+        List<MajorFaction> major = game.majorFactions();
+        List<MinorFaction> minor = game.minorFactions();
+        System.out.printf("factions: %d and %d minor, traits %d, gauge steps %d, stances %d, actions %d, prices %d, words %d, cannot have %d%n",
+                major.size(), minor.size(), sum(major, one -> one.traits().size()),
+                sum(major, one -> one.gauges().stream().mapToInt(gauge -> gauge.steps().size()).sum()), sum(major, one -> one.stances().size()),
+                sum(major, one -> one.actions().size()), sum(major, one -> one.prices().size()), sum(major, one -> one.terms().size()),
+                sum(major, one -> one.cannotHave().count()));
+
+        assertThat(major).hasSameSizeAs(listed(Kind.MAJOR_FACTION)).noneMatch(one -> one.traits().isEmpty() || one.units().isEmpty()
+                || one.heroes().isEmpty() || one.technologies().isEmpty() || one.buildings().isEmpty() || one.populations().isEmpty()
+                || one.startsWith().isEmpty() || one.playedByTheComputer().isEmpty() || one.story().starts().isEmpty());
+        assertThat(minor).hasSameSizeAs(listed(Kind.MINOR_FACTION)).noneMatch(one -> one.alliance().isEmpty() || one.units().isEmpty()
+                || one.buildings().isEmpty() || one.populations().isEmpty() || one.quests().isEmpty() || one.joining().populationFor().isEmpty());
+        assertThat(major.stream().flatMap(RealGameFileTest::onlyOnThePage)).noneMatch(this::isRaw);
+        assertThat(minor.stream().flatMap(one -> one.joining().prices().stream()).map(MinorFaction.Price::amount)).noneMatch(this::isRaw);
+    }
+
+    private static int sum(List<MajorFaction> factions, ToIntFunction<MajorFaction> count) {
+        return factions.stream().mapToInt(count).sum();
+    }
+
+    /** What a faction says that no other page does. */
+    private static Stream<String> onlyOnThePage(MajorFaction faction) {
+        Stream<List<Piece>> texts = Stream.concat(
+                Stream.of(faction.introduction(), faction.summary(), faction.lore(), faction.archetypeText()),
+                faction.howItPlays().stream().map(MajorFaction.Card::text));
+        Stream<String> names = Stream.of(faction.quote(), faction.affinity(), faction.difficulty(), faction.archetype(), faction.leader());
+        return Stream.of(texts.map(RealGameFileTest::words), names, faction.prices().stream().map(MajorFaction.PriceRule::text),
+                faction.ownSeats().stream().map(MajorFaction.Seat::text), faction.gauges().stream().map(MajorFaction.Gauge::name),
+                faction.actions().stream().flatMap(action -> action.costs().stream()).map(FactionAction.Price::amount)).flatMap(all -> all);
     }
 
     private List<Thing> listed(Kind kind) {
