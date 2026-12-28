@@ -201,6 +201,7 @@
   }
 
   .box .wraps {
+    min-width: var(--wraps);
     white-space: normal;
   }
 

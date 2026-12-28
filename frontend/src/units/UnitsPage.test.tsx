@@ -440,9 +440,12 @@ describe("the units page", () => {
     localStorage.setItem("units.compared", JSON.stringify(["Unit_Beacon", "Unit_Drifter", "Unit_Heron", 7, "Seed"]));
     await openAt("/units");
     const bar = within(screen.getByRole("region", { name: "Comparison" }));
-    expect(bar.getByText("4 ticked, the most")).toBeInTheDocument();
+    expect(bar.getByText("4 is the most, so the other boxes are grey")).toBeInTheDocument();
     await click(screen.getByRole("checkbox", { name: /^Compare Heron/ }));
     expect(bar.getByText("3 ticked:")).toBeInTheDocument();
+    await click(screen.getByRole("checkbox", { name: /^Compare Heron/ }));
+    await click(bar.getByRole("button", { name: "Begin anew" }));
+    expect(screen.queryByRole("checkbox", { checked: true })).not.toBeInTheDocument();
   });
 
   it("does not break on what the browser has kept", async () => {
@@ -620,6 +623,8 @@ describe("the units page", () => {
       await click(screen.getByRole("checkbox", { name: new RegExp(`^Compare ${name}`) }));
     }
     expect(screen.getByRole("checkbox", { name: "Compare Fern Growers" })).toBeDisabled();
+    expect(screen.getByText("4 is the most, so the other boxes are grey.")).toBeInTheDocument();
+    expect(button("Begin anew")).toBeInTheDocument();
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Pruners"));
     await click(button("Remove Heron from comparison"));
     await click(button("Compare (3)"));

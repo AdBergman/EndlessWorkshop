@@ -119,13 +119,4 @@
     display: inline;
     margin-left: 4px;
   }
-
-  /* The line above says it once. For a screen reader it stays. */
-  .health {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }

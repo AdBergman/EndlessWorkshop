@@ -167,6 +167,15 @@ describe("the skills of several classes", () => {
 });
 
 describe("a link", () => {
+  it("from a hero to the skills goes to the top only after the step, or Back would find the list at its top", async () => {
+    const router = await openAt("/heroes?open=Wick");
+    const seen: string[] = [];
+    vi.spyOn(window, "scrollTo").mockImplementation(() => void seen.push(addressOf(router)));
+    await click(screen.getByRole("link", { name: /^What these \d+ skills do$/ }));
+    await vi.waitFor(() => expect(seen).toEqual([`${tree}&hero=Wick`]));
+    vi.restoreAllMocks();
+  });
+
   it.each([
     ["to a skill", "/heroes?open=Skill_Spark", "/heroes?open=Skill_Spark&view=skills&faction=Faction_Lantern&class=Fisher"],
     ["to a skill of several trees", "/heroes?open=Skill_Swing", "/heroes?open=Skill_Swing&view=skills"],

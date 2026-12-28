@@ -31,7 +31,7 @@ export function Research({ place, faction, others }: ResearchProps) {
         <thead>
           <tr>
             <th scope="col">
-              <span className={styles.unseen}>Era</span>
+              <span className="heard">Era</span>
             </th>
             <th scope="col">Technology</th>
             <th scope="col">It gives</th>
