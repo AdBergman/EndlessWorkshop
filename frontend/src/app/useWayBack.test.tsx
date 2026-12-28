@@ -26,6 +26,9 @@ function List() {
             <summary>More</summary>
             <Link to="/thing">Heron</Link>
           </details>
+          <aside data-testid="side" style={{ overflowY: "auto" }}>
+            <Link to="/thing">Sentinel</Link>
+          </aside>
           <button>Nothing</button>
           <select aria-label="Go to" value="" onChange={({ target }) => navigate(target.value)}>
             <option value="">Nowhere</option>
@@ -92,6 +95,18 @@ describe("the keyboard after Back", () => {
     await goBack();
     await waitFor(() => expect(screen.getByText("Heron")).toHaveFocus());
     expect(screen.getByTestId("fold")).toHaveAttribute("open");
+  });
+
+  it("is in view in a list that scrolls by itself", async () => {
+    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return this.textContent === "Sentinel" && this.localName === "a" ? new DOMRect(0, 900, 80, 20) : new DOMRect(0, 0, 200, 500);
+    });
+    render(<Site />);
+    await leaveBy(screen.getByText("Sentinel"));
+    await goBack();
+    await waitFor(() => expect(screen.getByText("Sentinel")).toHaveFocus());
+    expect(screen.getByTestId("side").scrollTop).toBe(660);
+    rect.mockRestore();
   });
 
   it("is at a list to choose from", async () => {

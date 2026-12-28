@@ -60,9 +60,10 @@ function lookFor(pressed: Pressed): () => void {
     if (!target) return;
     const fold = target.closest("details:not([open])");
     fold?.setAttribute("open", "");
-    // The browser and the lists find their old place by themselves. A panel and a fold do not.
+    // The browser and the tables find their old place by themselves. A fold, a panel and a list at the side do not.
     target.focus({ preventScroll: true });
-    if (fold || target.closest("[data-inspector]")) target.scrollIntoView?.({ block: "nearest" });
+    if (fold) target.scrollIntoView?.({ block: "nearest" });
+    showInItsBox(target);
     timer ??= window.setTimeout(stop, calm);
   };
   const changes = new MutationObserver(look);
@@ -77,6 +78,15 @@ function lookFor(pressed: Pressed): () => void {
   acts.forEach((act) => window.addEventListener(act, stop, true));
   look();
   return stop;
+}
+
+/** Where something around it scrolls by itself. The window stays where it is. */
+function showInItsBox(target: HTMLElement): void {
+  let box = target.parentElement;
+  while (box && !["auto", "scroll"].includes(getComputedStyle(box).overflowY)) box = box.parentElement;
+  if (!box || box === document.body) return;
+  const [its, seen] = [target.getBoundingClientRect(), box.getBoundingClientRect()];
+  if (its.top < seen.top || its.bottom > seen.bottom) box.scrollTop += its.top - seen.top - (seen.height - its.height) / 2;
 }
 
 /** Nobody has the keyboard, or something that only a script brings it to. */
