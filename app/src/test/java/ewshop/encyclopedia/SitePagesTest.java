@@ -71,7 +71,8 @@ class SitePagesTest {
 
     @ParameterizedTest
     @CsvSource({"/factions?view=minor,/factions.html,Minor factions", "/factions?view=treaties,/factions.html,Treaties", "/quests?view=events,/quests.html,Events",
-            "/codex?view=words,/codex.html,Words", "/codex?view=winning,/codex.html,Winning"})
+            "/codex?view=words,/codex.html,Words", "/codex?view=effects,/codex.html,Abilities and statuses",
+            "/codex?view=winning,/codex.html,Winning"})
     void aListHasItsNamesAndTheWordsOfTheBrowser(String address, String file, String name) throws IOException {
         PageHead head = at(address);
 

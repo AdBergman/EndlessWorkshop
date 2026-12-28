@@ -1,0 +1,74 @@
+.content {
+  padding: 0 var(--pad) 60px;
+}
+
+/* Over the columns of Rows. */
+.titles {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 190px;
+  gap: 24px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: var(--surface-head);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.group + .group {
+  margin-top: 9px;
+}
+
+.group h2 {
+  font: inherit;
+}
+
+.group h2 button {
+  display: block;
+  width: 100%;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-head);
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  scroll-margin-top: calc(var(--header-height) + 10px);
+}
+
+.group h2 button:hover {
+  background: var(--surface-hover);
+}
+
+.group h2 button::before {
+  display: inline-block;
+  width: 18px;
+  font-size: 13px;
+  content: "▸";
+}
+
+.group h2 button[aria-expanded="true"]::before {
+  content: "▾";
+}
+
+.group h2 small {
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+@media (max-width: 850px) {
+  .content {
+    padding-bottom: 30px;
+  }
+
+  .titles {
+    display: none;
+  }
+
+  .group h2 button {
+    min-height: 44px;
+    padding-inline: 11px;
+  }
+}

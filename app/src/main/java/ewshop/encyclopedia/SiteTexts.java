@@ -1,6 +1,8 @@
 package ewshop.encyclopedia;
 
+import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toList;
 
 import ewshop.core.GameData;
 import ewshop.core.Piece;
@@ -8,17 +10,20 @@ import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Winning.Condition;
 import ewshop.core.Winning.Path;
+import ewshop.core.codex.Codex;
+import ewshop.core.codex.EffectRow.Group;
+import ewshop.core.codex.EffectRow;
 import ewshop.core.faction.BuildingRow;
 import ewshop.core.faction.HeroRow;
-import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MajorFaction.Trait;
+import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.Population;
 import ewshop.core.faction.TechnologyRow;
 import ewshop.core.faction.UnitRow;
 import ewshop.core.quest.Answer;
-import ewshop.core.quest.Event;
 import ewshop.core.quest.Event.Choice;
+import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Outcomes;
 import ewshop.core.quest.Place;
@@ -28,17 +33,19 @@ import ewshop.core.quest.Stop;
 import ewshop.core.quest.Task;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
  * What the pages of the site that a script draws are about, in words and links. It stands there until the script has drawn the page, and for
  * those whose browser or search engine runs none. It names things and leaves the numbers to the page, which explains them.
  */
-record SiteTexts(GameData game, Addresses addresses, Names names, GameWords words) {
+record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, GameWords words) {
 
-    SiteTexts(GameData game, Addresses addresses) {
-        this(game, addresses, new Names(addresses), new GameWords(addresses));
+    SiteTexts(GameData game, Codex codex, Addresses addresses) {
+        this(game, codex, addresses, new Names(addresses), new GameWords(addresses));
     }
 
     private static Html head(Html kicker, String name) {
@@ -167,6 +174,26 @@ record SiteTexts(GameData game, Addresses addresses, Names names, GameWords word
         return Html.all(head(Html.link(Section.CODEX.address, "Codex"), "Words"), Parts.part("From A to Z", all.size(), Parts.rows(all.stream()
                 .map(word -> Parts.row(link(word.ref()), "", word.text().map(GameWords::plain).map(SearchResult::firstSentence).map(Html::text)
                         .orElse(Html.NOTHING))).toList())));
+    }
+
+    Html abilitiesAndStatuses() {
+        Map<Group, List<EffectRow>> groups = EffectRow.all(game, codex).stream().collect(groupingBy(EffectRow::group, TreeMap::new, toList()));
+        return Html.all(head(Html.link(Section.CODEX.address, "Codex"), "Abilities and statuses"), Html.all(groups.entrySet().stream()
+                .map(group -> Parts.part(titleOf(group.getKey()), group.getValue().size(), Html.styled("ul", "names",
+                        Html.all(group.getValue().stream().map(row -> Html.tag("li", link(row.ref()))).toList())))).toList()));
+    }
+
+    /** The same as in lists.ts. */
+    private static String titleOf(Group group) {
+        return switch (group) {
+            case BATTLE_STATUS -> "Statuses in battle";
+            case UNIT_STATUS -> "Statuses of a Unit on the map";
+            case ACTIVE_SKILL -> "Active Skills";
+            case PASSIVE_SKILL -> "Passive Skills";
+            case RULE_OF_BATTLE -> "Rules of battle";
+            case SETTLEMENT_STATUS -> "Statuses of a City or Camp";
+            case OTHER_STATUS -> "Other statuses";
+        };
     }
 
     Html winning() {

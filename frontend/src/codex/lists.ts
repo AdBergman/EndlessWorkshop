@@ -22,7 +22,8 @@ export interface RowOfList {
 
 const listOf = (name: string, ...kinds: ListKind[]): CodexList => ({ name, path: `/search?kind=${kinds.join(",")}&most=500`, kinds });
 
-const groupNames: Record<EffectGroup, string> = {
+/** What a player calls the groups of abilities and statuses. */
+export const groupNames: Record<EffectGroup, string> = {
   battleStatus: "Statuses in battle",
   unitStatus: "Statuses of a Unit on the map",
   activeSkill: "Active Skills",

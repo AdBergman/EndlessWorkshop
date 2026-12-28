@@ -1,0 +1,118 @@
+.rows {
+  border: 1px solid var(--line);
+  border-top: 0;
+  background: var(--surface);
+  list-style: none;
+}
+
+.rows > li {
+  /* For the link of the name, which lies over the whole row. */
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 232px minmax(0, 1fr) 190px;
+  column-gap: 14px;
+  padding: 9px 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.rows > li:hover {
+  background: var(--surface-hover);
+}
+
+.icon {
+  --icon-size: 24px;
+
+  display: flex;
+  height: 24px;
+}
+
+.name {
+  color: var(--name);
+  font-weight: 600;
+  scroll-margin-block: calc(var(--header-height) + 20px) 20px;
+}
+
+.name::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.name:focus-visible {
+  outline: 0;
+}
+
+.name:focus-visible::after {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+/* In line with the head of the table, whose columns have more room between them. */
+.does {
+  padding-inline: 10px;
+}
+
+/* Links in the lines of the game, above that of the row. */
+.does a {
+  position: relative;
+  border-bottom: 1px solid #51626f;
+  color: inherit;
+}
+
+.does a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.who {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.who span {
+  display: block;
+}
+
+.who b {
+  display: none;
+}
+
+.who strong {
+  color: var(--text);
+}
+
+@media (max-width: 850px) {
+  .rows > li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 11px;
+    padding: 9px 11px;
+  }
+
+  .does,
+  .who {
+    grid-column: 2;
+    padding-inline: 0;
+  }
+
+  .does {
+    margin-top: 3px;
+  }
+
+  .who {
+    margin-top: 3px;
+    font-size: 13.5px;
+  }
+
+  .who :is(span, b) {
+    display: inline;
+  }
+
+  .who span + span::before {
+    content: " · ";
+  }
+}

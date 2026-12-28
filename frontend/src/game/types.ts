@@ -200,6 +200,8 @@ export interface Hit {
    * its buttons: "Hunt Down / Ensnare". Absent: it says nothing.
    */
   line?: string;
+  /** What brings the status, by kind, the most first. A single one has its name. Absent: the file does not say. */
+  from?: { kind: Kind; count: number; name?: string }[];
 }
 
 export interface Cost {
