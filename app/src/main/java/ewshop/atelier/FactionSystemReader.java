@@ -11,7 +11,6 @@ import ewshop.core.faction.MajorFaction.Gauge;
 import ewshop.core.faction.MajorFaction.How;
 import ewshop.core.faction.MajorFaction.PriceChange;
 import ewshop.core.faction.MajorFaction.PriceRule;
-import ewshop.core.faction.MajorFaction.Seat;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
@@ -23,7 +22,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
-/** Reads what the game has for one faction alone: its gauge, its prices, its words and its seat in the Council. */
+/** Reads what the game has for one faction alone: its gauge, its prices and its words. */
 final class FactionSystemReader {
     private static final String GAUGES = """
             SELECT from_path AS affinity, to_path AS gauge FROM edges
@@ -34,8 +33,6 @@ final class FactionSystemReader {
     private static final String GENERAL_TERMS = "SELECT DISTINCT from_path FROM edges WHERE from_category = 'StaticDataTooltipDefinition_Game'";
 
     private record GaugeOf(String affinity, String gauge) {}
-
-    private record SeatAccess(String words, @Nullable List<String> factions) {}
 
     /** @param internal it has a name, but not for players */
     private record Changer(boolean internal) {}
@@ -54,7 +51,6 @@ final class FactionSystemReader {
     private final Map<String, List<GaugeOf>> gauges;
     private final Map<String, BasePrice[]> prices;
     private final Map<String, Map<String, String>> priceLinks;
-    private final Map<String, SeatAccess> seats;
     private final List<Explained> terms;
 
     FactionSystemReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, NamesWithoutPage names, StepReader steps) {
@@ -67,7 +63,6 @@ final class FactionSystemReader {
         gauges = export.sql(GAUGES).query(GaugeOf.class).stream().collect(groupingBy(GaugeOf::affinity));
         prices = export.field("basePrices", BasePrice[].class);
         priceLinks = export.links("basePrices");
-        seats = export.field("seatAccess", SeatAccess.class);
         Set<String> general = Set.copyOf(export.sql(GENERAL_TERMS).query(String.class).list());
         terms = catalogue.listed(Kind.TERM).stream().filter(entry -> general.contains(entry.path()))
                 .map(entry -> new Explained(entry.ref(), texts.read(entry.description()))).filter(term -> term.text().isPresent())
@@ -118,13 +113,6 @@ final class FactionSystemReader {
         return IntStream.range(0, change.givenBy.size()).filter(giver -> !change.givenBy.get(giver).internal)
                 .mapToObj(giver -> links.get(place + ".givenBy[" + giver + "].key")).filter(path -> sources.canBeHadBy(faction, path))
                 .flatMap(path -> catalogue.at(path).stream()).map(by -> new PriceChange(by, Json.word(How.values(), change.type), change.value));
-    }
-
-    List<Seat> seatsOf(Ref faction) {
-        return seats.entrySet().stream().filter(seat -> List.of(faction.key()).equals(seat.getValue().factions))
-                .flatMap(seat -> bad.leaveOutIfBad(seat.getKey(), "seat in the Council",
-                        () -> new Seat(names.name(seat.getKey()), seat.getValue().words)).stream())
-                .sorted(Comparator.comparing(Seat::name)).toList();
     }
 
     /** The words that the game explains with this faction and with no other. */

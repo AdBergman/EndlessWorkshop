@@ -57,6 +57,28 @@ export const minorFaction: MinorFactionAnswer = {
                 "text": "+5 Warm Nights"
               }
             ]
+          },
+          {
+            "text": [
+              {
+                "text": "+3 "
+              },
+              {
+                "text": " Copper on Reed Torch",
+                "icon": "DustColored"
+              }
+            ]
+          },
+          {
+            "text": [
+              {
+                "text": "-10% "
+              },
+              {
+                "text": " Soup consumption",
+                "icon": "FoodColored"
+              }
+            ]
           }
         ]
       },

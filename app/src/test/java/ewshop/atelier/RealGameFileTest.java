@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.core.Active;
 import ewshop.core.Building;
 import ewshop.core.Completeness;
 import ewshop.core.District;
@@ -10,7 +11,6 @@ import ewshop.core.Equipment;
 import ewshop.core.GameData;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.CouncilorEffect;
-import ewshop.core.HeroSkill.Active;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Technology;
@@ -216,7 +216,8 @@ class RealGameFileTest {
         List<String> names = things.stream().map(thing -> thing.ref().name()).toList();
         List<String> texts = things.stream().flatMap(thing -> Stream.concat(thing.text().stream(), thing.effects().stream().map(EffectLine::text)))
                 .map(RealGameFileTest::words).toList();
-        List<String> amounts = things.stream().flatMap(thing -> thing.effects().stream()).flatMap(line -> line.really().stream()).toList();
+        List<String> amounts = things.stream().flatMap(thing -> thing.effects().stream()).flatMap(line -> line.really().stream())
+                .flatMap(really -> Stream.concat(really.of().stream(), Stream.of(really.amount()))).toList();
         System.out.println("shown: " + names.size() + " names and " + texts.size() + " texts and lines, " + amounts.size() + " of them with another amount in play");
 
         assertThat(Stream.of(names, texts, amounts).flatMap(List::stream).filter(text -> isRaw(text) || INNER_NAME.matcher(text).find())).isEmpty();

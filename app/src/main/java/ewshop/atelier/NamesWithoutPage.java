@@ -8,12 +8,12 @@ import java.util.Map;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
-/** What a page names and the site has no page for: the gauge and the leader of a faction, a seat in the Council, a game speed. */
+/** What a page names and the site has no page for: the gauge and the leader of a faction, a game speed. */
 final class NamesWithoutPage {
     private static final String NAMES = """
             SELECT path, title, description FROM names
             WHERE visibility = 'public' AND title IS NOT NULL
-              AND category IN ('LeaderDefinition', 'EmpireFactionGaugeDefinition', 'CouncilSeatDefinition', 'GameSpeedDefinition',
+              AND category IN ('LeaderDefinition', 'EmpireFactionGaugeDefinition', 'GameSpeedDefinition',
                                'EmpireFactionStateDefinition')
             """;
 

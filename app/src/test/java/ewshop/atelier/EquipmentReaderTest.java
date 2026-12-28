@@ -99,6 +99,26 @@ class EquipmentReaderTest {
         assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains(reported);
     }
 
+    @Test
+    void aWeaponThatNoClassCanWearIsLeftOutAndNeverForEverybody() {
+        TestGameFile.change(file, "DELETE FROM edges WHERE to_key = 'EquipmentType_Bow'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Equipment_Rod", "who wears it");
+        assertThat(itemsOf(game)).doesNotContain("Rod").hasSize(2);
+    }
+
+    @Test
+    void whenNoClassSaysAnyMoreWhatItCanWearTheItemsStayAndThatIsReported() {
+        TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE '/Available%'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("type of equipment that a class of heroes can wear");
+        assertThat(itemsOf(game)).hasSize(3);
+    }
+
     private void change(String key, String field, String old, String changed) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE key = ? AND field = ?", old, changed, key, field);
     }

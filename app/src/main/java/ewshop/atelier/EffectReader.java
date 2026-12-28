@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.EffectLine;
+import ewshop.core.EffectLine.Amount;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import java.util.ArrayList;
@@ -116,9 +117,9 @@ final class EffectReader {
      * @param really not in the file: the right amount, where the text has a wrong one
      */
     record Line(String kind, String key, String state, @Nullable String text, @Nullable String words, @Nullable String shownIn,
-                @Nullable String really) {
+                @Nullable Amount really) {
 
-        Line saying(String text, String really) {
+        Line saying(String text, Amount really) {
             return new Line(kind, key, state, text, null, shownIn, really);
         }
 
@@ -153,8 +154,9 @@ final class EffectReader {
         Map<String, TooltipAmounts> amounts = export.field("tooltipAmounts", TooltipAmounts.class);
         export.bad().reportIfNone("words for a hole in a tooltip, with whom they reach", amounts.values().stream()
                 .flatMap(one -> Stream.ofNullable(one.holes()).flatMap(List::stream)).filter(hole -> hole.canBeSaid() && hole.to() != null));
+        var nouns = new AmountNouns(export);
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
-                export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> found.correct(lines.get(tooltip)))
+                export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> nouns.name(ability, found.correct(lines.get(tooltip))))
                         .ifPresent(right -> lines.put(tooltip, right))));
     }
 
@@ -254,7 +256,7 @@ final class EffectReader {
                 .flatMap(line -> effectLine(line, Optional.empty()).stream()).toList();
     }
 
-    private Optional<EffectLine> effectLine(String text, Optional<String> really) {
+    private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
         return texts.read(text).map(pieces -> new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really));
     }
 }

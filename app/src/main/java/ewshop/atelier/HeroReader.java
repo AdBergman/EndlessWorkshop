@@ -7,6 +7,7 @@ import static java.util.stream.Collectors.toSet;
 import ewshop.core.Hero;
 import ewshop.core.Hero.Growth;
 import ewshop.core.Hero.Numbers;
+import ewshop.core.HeroRules;
 import ewshop.core.HeroSkill;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.Attribute;
@@ -15,6 +16,7 @@ import ewshop.core.Heroes.HeroClass;
 import ewshop.core.Heroes.Trait;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.Source;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import java.math.BigDecimal;
@@ -50,7 +52,10 @@ final class HeroReader {
             ORDER BY title
             """;
 
-    /** The game's inner word for a seat is not always the one that players see: its Development is the Economic Councilor. */
+    /**
+     * The kind of a Councilor has the name of a seat. The game's inner word for it is not always the one that players see: its Development is
+     * the Economic Councilor.
+     */
     private static final String SEATS = """
             SELECT effect.key AS effect, seat.text AS seat FROM derived_fields effect
             JOIN texts seat ON seat.text_key = effect.value ->> '$.title' AND seat.ordinal = 0 AND seat.unfinished = 0
@@ -83,6 +88,8 @@ final class HeroReader {
     private final SourceReader sources;
     private final AbilityReader abilities;
     private final HeroSkillReader skills;
+    private final YieldReader yields;
+    private final DistrictIndex districts;
     private final BadRecords bad;
     private final List<Named> classes;
     private final Map<String, String> classNames;
@@ -94,17 +101,20 @@ final class HeroReader {
     private final Map<String, Map<String, String>> treeLinks;
     private final Map<String, HirePrices> hirePrices;
 
-    HeroReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, AbilityReader abilities) {
+    HeroReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, AbilityReader abilities,
+               ActiveReader actives, YieldReader yields, DistrictIndex districts) {
         export.needs("councilSeat");
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.sources = sources;
         this.abilities = abilities;
+        this.yields = yields;
+        this.districts = districts;
         bad = export.bad();
         classes = export.sql(CLASSES).query(Named.class).list();
         classNames = classes.stream().collect(toMap(Named::path, Named::title));
-        skills = new HeroSkillReader(export, catalogue, classNames);
+        skills = new HeroSkillReader(export, catalogue, classNames, actives);
         seats = export.sql(SEATS).query(Seat.class).stream().collect(toMap(Seat::effect, Seat::seat));
         parts = export.sql(PARTS).query(Part.class).stream().collect(groupingBy(Part::hero));
         bad.reportIfNone("trait of a hero", parts.values().stream().flatMap(List::stream).filter(part -> part.part.equals("Traits")));
@@ -115,7 +125,7 @@ final class HeroReader {
         hirePrices = export.field("hirePrice", HirePrices.class);
     }
 
-    Heroes read(Things things) {
+    Heroes read(Things things, HeroRules rules) {
         List<Hero> heroes = catalogue.listed(Kind.HERO).stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "hero", () -> hero(entry)).stream())
                 .sorted(Comparator.comparing(Hero::ref, Ref.BY_NAME)).toList();
@@ -129,15 +139,17 @@ final class HeroReader {
                 things.behind(heroes.stream().map(Hero::councilorEffect)).stream().flatMap(one -> councilorEffect(one).stream()).toList(),
                 abilities.explain(heroes.stream().flatMap(hero -> hero.abilities().stream()), things),
                 skills.trees(used, learned), learned,
-                hirePrices.values().stream().findFirst().map(prices -> prices.table.stream().map(Row::byLevel).toList()).orElse(null));
+                hirePrices.values().stream().findFirst().map(prices -> prices.table.stream().map(Row::byLevel).toList()).orElse(null), rules);
     }
 
     private Hero hero(Catalogue.Entry entry) {
         String path = entry.path();
         Start start = starts.get(path);
+        Optional<Ref> faction = factions.ownerOf(path);
+        List<Source> ways = sources.of(path).ways();
         return Hero.builder()
                 .ref(entry.ref())
-                .faction(factions.ownerOf(path))
+                .faction(faction)
                 .heroClass(classNames.get(parts(path, "Class").getFirst()))
                 .unitClass(abilities.classOf(path))
                 .start(numbers(start, Stat::value))
@@ -149,7 +161,8 @@ final class HeroReader {
                 .councilorEffect(catalogue.page(parts(path, "CouncilorEffect").getFirst()))
                 .abilities(abilities.of(path))
                 .trees(catalogue.pages(treeLinks.get(path), "$[%d].tree", trees.get(path).length))
-                .sources(sources.of(path).ways())
+                .sources(ways)
+                .drawnWithPopulation(Hero.isDrawnWithPopulation(faction, ways))
                 .lore(texts.read(entry.lore()))
                 .build();
     }
@@ -211,6 +224,8 @@ final class HeroReader {
 
     private Optional<CouncilorEffect> councilorEffect(Thing effect) {
         String key = effect.ref().key();
-        return bad.leaveOutIfBad(key, "seat in the Council", () -> new CouncilorEffect(effect.ref(), seats.get(key), effect.effects()));
+        return bad.leaveOutIfBad(key, "seat in the Council", () -> new CouncilorEffect(effect.ref(), seats.get(key),
+                effect.effects().stream().flatMap(line -> yields.in(line, districts.namedIn(line)).stream()).toList(),
+                effect.effects().stream().flatMap(line -> yields.savedBy(line).stream()).distinct().toList(), effect.effects()));
     }
 }

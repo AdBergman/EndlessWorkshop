@@ -24,6 +24,7 @@ import ewshop.core.faction.MajorFaction.Card;
 import ewshop.core.faction.MajorFaction.Explained;
 import ewshop.core.faction.MajorFaction.Gauge;
 import ewshop.core.faction.MajorFaction.PriceRule;
+import ewshop.core.faction.MajorFaction.Seat;
 import ewshop.core.faction.MajorFaction.Trait;
 import ewshop.core.faction.MajorFaction.Version;
 import ewshop.core.faction.Population;
@@ -134,7 +135,6 @@ final class MajorFactionReader {
         bad.reportIfNone("unit that a faction begins with", read.stream().flatMap(faction -> faction.startsWith().stream()));
         bad.reportIfNone("character for the computer", read.stream().flatMap(faction -> faction.playedByTheComputer().stream()));
         bad.reportIfNone("word that belongs to one faction", read.stream().flatMap(faction -> faction.terms().stream()));
-        bad.reportIfNone("seat in the Council for one faction", read.stream().flatMap(faction -> faction.ownSeats().stream()));
         bad.reportIfNone("version of a faction", read.stream().flatMap(faction -> faction.versions().stream()));
         bad.reportIfNone("action of a faction", read.stream().flatMap(faction -> faction.actions().stream()));
 
@@ -194,7 +194,8 @@ final class MajorFactionReader {
                 .actions(actions.of(givers, things))
                 .prices(systems.pricesOf(faction, traits))
                 .terms(systems.termsOf(faction, things.majorFactions()))
-                .ownSeats(systems.seatsOf(faction))
+                .ownSeats(Stream.ofNullable(heroes.rules().seats()).flatMap(List::stream).filter(seat -> seat.onlyFor().equals(List.of(faction)))
+                        .map(seat -> new Seat(seat.name(), seat.words())).toList())
                 .units(UnitRow.of(faction, units.units()))
                 .heroes(HeroRow.of(faction, heroes.heroes()))
                 .technologies(ownTechnologies)

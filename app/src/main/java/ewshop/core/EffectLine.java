@@ -14,13 +14,19 @@ import java.util.Set;
  *
  * @param text         what the game's tooltip says
  * @param under        it belongs under the line before it, such as "When it burns:"
- * @param really       only where the tooltip is wrong: the whole amount by the game's rules, such as "8 per Determination + 4 per Might". The
- *                     text then holds everything that the tooltip says about this amount, also when it needs several lines for it
+ * @param really       only where the tooltip is wrong: the whole amount by the game's rules. The text then holds everything that the tooltip
+ *                     says about this amount, also when it needs several lines for it
  * @param notInTooltip the game applies this effect and hides it from the player
  */
-public record EffectLine(List<Piece> text, boolean under, Optional<String> really, boolean notInTooltip) {
+public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip) {
 
-    public EffectLine(List<Piece> text, boolean under, Optional<String> really) {
+    /**
+     * @param of     what it is an amount of, such as Shield. Empty for a whole sentence, "Defense reduces the damage"
+     * @param amount with its unit, such as "8 per Determination + 4 per Might" or "3% per Intuition"
+     */
+    public record Amount(Optional<String> of, String amount) {}
+
+    public EffectLine(List<Piece> text, boolean under, Optional<Amount> really) {
         this(text, under, really, false);
     }
 

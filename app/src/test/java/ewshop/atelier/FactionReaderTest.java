@@ -59,7 +59,6 @@ class FactionReaderTest {
             "UPDATE derived_fields SET value = json_set(value, '$.chapter', NULL) "
                     + "WHERE field = 'questFlow' AND key = 'Story_Reed_2_Loud' | Story_Reed_2_Loud",
             "UPDATE derived_fields SET value = '[{}]' WHERE field = 'basePrices' AND key = 'Tag_Reed' | Tag_Reed",
-            "DELETE FROM texts WHERE text_key = '%CouncilSeatDefinition/Seat_Lamp.json title' | Seat_Lamp",
             "DELETE FROM texts WHERE text_key = '%FactionTrait/Trait_Owl_Stare.json title' | Trait_Owl_Stare"})
     void aDamagedRecordTakesOnlyItselfAway(String sql, String reported) {
         TestGameFile.change(file, sql);
@@ -226,7 +225,6 @@ class FactionReaderTest {
             "basePrices        | `\"givenBy\"`                  | price that only one faction pays",
             "basePrices        | `\"changedBy\"`                | change of a price that only one faction pays",
             "basePrices        | `\"value\"`                    | change of a price that only one faction pays",
-            "seatAccess        | `\"factions\"`                 | seat in the Council for one faction",
             "sources           | `\"kind\": \"action\"`         | population that an action or a District makes",
             "sources           | `\"closedBy\"`                 | trait that keeps a minor faction out",
             "questFlow         | `\"line\"`                     | has a story without a line of quests",

@@ -3,9 +3,11 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Ability;
+import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Things;
 import java.util.List;
@@ -34,15 +36,21 @@ final class AbilityReader {
     private final Map<String, Map<String, String>> classLinks;
     private final Map<String, List<String>> own;
     private final Map<String, AttackRange> ranges;
+    private final ActiveReader actives;
+    private final Map<Ref, String> paths;
+    private final BadRecords bad;
 
-    AbilityReader(Export export, Catalogue catalogue) {
+    AbilityReader(Export export, Catalogue catalogue, ActiveReader actives) {
         this.catalogue = catalogue;
+        this.actives = actives;
+        bad = export.bad();
         classes = export.field("classAbilities", ClassAbilities.class);
         classLinks = export.links("classAbilities");
         own = export.sql(OWN_ABILITIES).query(OwnAbility.class).stream()
                 .collect(groupingBy(OwnAbility::unit, mapping(OwnAbility::ability, toList())));
-        export.bad().reportIfNone("ability of its own for a unit", own.values().stream());
+        bad.reportIfNone("ability of its own for a unit", own.values().stream());
         ranges = export.field("attackRange", AttackRange.class);
+        paths = catalogue.listed(Kind.ABILITY).stream().collect(toMap(Catalogue.Entry::ref, Catalogue.Entry::path, (first, _) -> first));
     }
 
     Ref classOf(String path) {
@@ -69,6 +77,7 @@ final class AbilityReader {
     /** What these abilities do, each once. */
     List<Ability> explain(Stream<Ref> abilities, Things things) {
         Set<Ref> ofClasses = classes.keySet().stream().flatMap(this::ofClass).collect(toSet());
-        return things.behind(abilities).stream().map(one -> new Ability(one.ref(), one.effects(), ofClasses.contains(one.ref()))).toList();
+        return things.behind(abilities).stream().flatMap(one -> bad.leaveOutIfBad(one.ref().key(), "ability", () ->
+                new Ability(one.ref(), one.effects(), ofClasses.contains(one.ref()), actives.of(paths.get(one.ref())))).stream()).toList();
     }
 }

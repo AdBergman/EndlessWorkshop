@@ -195,8 +195,8 @@ class FactionsControllerTest {
 
     @Test
     void aSeatThatEveryoneHasIsNotItsOwn() throws IOException {
-        assertThat(all(LANTERN, "$.ownSeats[*].name")).containsExactly("Seat of the Lamp");
-        assertThat(all(LANTERN, "$.ownSeats[*].text")).containsExactly("Only the Lantern Guild can have this seat.");
+        assertThat(all(OWL, "$.ownSeats[*].name")).containsExactly("Seat of Dreams");
+        assertThat(all(OWL, "$.ownSeats[*].text")).containsExactly("Only the Owl Court can have this seat.");
         assertThat(all(REED, "$.ownSeats[*].name")).isEmpty();
     }
 
@@ -272,7 +272,7 @@ class FactionsControllerTest {
         assertThat(all(MARSH, "$.alliance[*].effects[*].text[0].text")).containsExactly("+4 Songs");
         assertThat(JsonPath.<String>read(json(MARSH), "$.elder.ref.name")).isEqualTo("Mother Midge");
         assertThat(all(MARSH, "$.elder.councilEffects[*].ref.name")).containsExactly("Oil for All", "Humming");
-        assertThat(all(MARSH, "$.elder.councilEffects[*].effects[*].text[0].text")).containsExactly("+5 Warm Nights", "+3 Songs");
+        assertThat(all(MARSH, "$.elder.councilEffects[*].effects[*].text[0].text")).containsExactly("+5 Warm Nights", "+3 ", "-10% ", "+3 Songs");
     }
 
     /**

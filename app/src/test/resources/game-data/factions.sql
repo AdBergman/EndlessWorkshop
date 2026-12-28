@@ -17,8 +17,6 @@ INSERT INTO faction_thing VALUES
     ('ProtectorateTrait/Trait_Choir_2.json',             'trait',         'Evensong',         NULL),
     ('ElderCourtesanDefinition/Elder_Marsh.json',        'notable',       'Mother Midge',     NULL),
     ('PartnerEffectDefinition/Partner_Hum.json',         'partnerEffect', 'Humming',          NULL),
-    ('CouncilSeatDefinition/Seat_Lamp.json',             'other',         'Seat of the Lamp', NULL),
-    ('CouncilSeatDefinition/Seat_Table.json',            'other',         'Seat at the Table', NULL),
     ('PopulationDefinition/Population_Wicks.json',       'population',    'Wicks',            NULL),
     ('PopulationDefinition/Population_Embers.json',      'population',    'Embers',           NULL),
     ('EmpireActionDefinition/Act_Signal.json',           'factionAction', 'Signal Fire',      'Calls somebody in.'),
@@ -289,9 +287,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "givenBy": [{"kind": "trait", "key": "Trait_Reed_Dark"}], "changedBy": [
             {"inUse": true, "type": "share", "value": -0.5, "givenBy": [{"key": "Status_Sulk", "internal": false}, {"key": "Status_Inner", "internal": true}]},
             {"inUse": false, "type": "add", "value": 2, "givenBy": [{"key": "Tech_Wick", "internal": false}]},
-            {"inUse": true, "type": "add", "value": -1, "givenBy": [{"key": "Tech_Lens", "internal": false}]}]}]'),
-    ('CouncilSeatDefinition/Seat_Lamp.json', 'seatAccess', '{"words": "Only the Lantern Guild can have this seat.", "factions": ["Faction_Lantern"]}'),
-    ('CouncilSeatDefinition/Seat_Table.json', 'seatAccess', '{"words": "Everybody sits here.", "factions": null}');
+            {"inUse": true, "type": "add", "value": -1, "givenBy": [{"key": "Tech_Lens", "internal": false}]}]}]');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('Descriptor/Tag_Reed.json', 'basePrices', '$[0].givenBy[0].key', 'FactionTrait/Trait_Reed_Dark.json'),
     ('Descriptor/Tag_Reed.json', 'basePrices', '$[0].changedBy[0].givenBy[0].key', 'StatusDefinition/Status_Sulk.json'),
