@@ -140,7 +140,7 @@ function Units() {
               <input type="checkbox" checked={compact} onChange={() => changeCompact(() => !compact)} /> Compact
             </label>
             <button className="main-action" disabled={picked.length < 2} onClick={compare}>
-              Compare ({picked.length})
+              {picked.length < 2 ? `Compare: tick 2 to ${mostCompared}` : `Compare (${picked.length})`}
             </button>
           </div>
         )}
@@ -219,7 +219,6 @@ function Units() {
           </Inspector>
         )}
       </div>
-      {!onPhone && <small>Select up to four units to compare. Open a name for details.</small>}
       {onPhone && (
         <PickedBar
           count={picked.length}

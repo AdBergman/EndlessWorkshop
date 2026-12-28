@@ -3,6 +3,7 @@ import { useAddress } from "@/app/useAddress";
 import { FactionDot } from "@/game/FactionDot";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
+import { HowItWorks } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import page from "@/parts/TablePage.module.css";
@@ -44,10 +45,9 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
         result={isThere ? result : undefined}
         own={own && { name: own.title, amount: own.heroes.length }}
       />
-      <div className={styles.about}>
-        <span>Level 1 with the gear they come with, so that they compare.</span>
+      <HowItWorks sentence="At level 1, with their own gear" title="How Heroes work">
         {isThere && <HowHeroesWork {...answer} />}
-      </div>
+      </HowItWorks>
       <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
         <DataTable
           label="Heroes"

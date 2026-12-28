@@ -275,15 +275,15 @@ describe("the list of Districts", () => {
     const [weight] = backendAnswer.levelWeights;
     answer = { ...backendAnswer, levelWeights: [...backendAnswer.levelWeights, { ...weight, name: torch.name, district: torch }] };
     await openAt("/cities?view=districts");
-    const rule = () => wordsOf(screen.getByText(/^Level 2 with/).closest("p")!);
+    const rule = () => wordsOf(screen.getByRole("button", { name: "How Districts work" }).parentElement!);
     expect(rule()).toContain("Reed Torch does not count.");
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), lantern.name));
     expect(rule()).toBe(
-      "Level 2 with 3 Districts beside it, level 3 with 5. Attic counts as 4. Lamp Post counts as 2. " +
-        "Prices count the Districts of the same City, but no Attic, Reed Torch or Town Hall.",
+      "Level 2 with 3 Districts beside it, level 3 with 5How Districts workLevelsAttic counts as 4.Lamp Post counts as 2." +
+        "PricesPrices count the Districts of the same City, but no Attic, Reed Torch or Town Hall.",
     );
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), owl.name));
-    expect(rule()).toContain("Level 2 with 1 Reed Torch beside it, level 3 with 5. Reed Torch: no fixed Era, 6 Moths.");
+    expect(rule()).toContain("Level 2 with 1 Reed Torch beside it, level 3 with 5How Districts workLevelsReed Torch: no fixed Era, 6 Moths.");
     expect(row("Lamp Post")).toContain("Level 2 not certain");
   });
 
@@ -393,10 +393,12 @@ describe("the list of resources", () => {
     expect(lines()).toEqual([
       "Strategicpays for units, improvements and Districts",
       "Lamp Oil1 unit · 1 ExtractorNot known",
-      `Luxury${backendAnswer.resourceRules.booster} Its price changes with the game speed.`,
+      "Luxury",
       "Night Honey−1 Supper eaten · +2 SongsIts Extractor 25 Labour · 2 Lamp OilStarts at 50 Dust",
     ]);
     expect(count()).toBe("2 of 2 resources");
+    await click(button("How resources work"));
+    expect(screen.getByText(`${backendAnswer.resourceRules.booster} Its price changes with the game speed.`)).toBeVisible();
   });
 
   it("says once what a player pays and gets on the market", async () => {

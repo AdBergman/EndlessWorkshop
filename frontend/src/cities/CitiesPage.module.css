@@ -1,10 +1,3 @@
-/* What holds for every row, said once above the table. */
-.rule {
-  margin-bottom: 10px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .manyColumns {
   --column-air: 8px;
 }

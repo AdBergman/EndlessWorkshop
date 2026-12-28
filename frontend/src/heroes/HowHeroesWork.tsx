@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { Draft, HeroesAnswer, HeroRules, Seat } from "@/game/heroTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Text } from "@/game/types";
+import { Part } from "@/parts/HowItWorks";
 import { counted, lineInWords } from "./words";
-import styles from "./HowHeroesWork.module.css";
 
 type Rules = Pick<HeroesAnswer, "rules" | "hirePrices" | "attributes">;
 
@@ -12,57 +11,45 @@ type Rules = Pick<HeroesAnswer, "rules" | "hirePrices" | "attributes">;
 export function HowHeroesWork({ rules, hirePrices, attributes }: Rules) {
   const { drafts, mercenaries, seats, seatChange, havenLevel } = rules;
   return (
-    <details className={styles.how}>
-      <summary>How Heroes work</summary>
-      <div className={styles.parts}>
-        {drafts && (
-          <Part title="Hero Draft">
-            <p>You take one of the Heroes that are offered:</p>
-            <ul>
-              {drafts.map((draft) => (
-                <DraftLine key={draft.by.key} draft={draft} />
-              ))}
-            </ul>
-            <p>They are Heroes of your faction, of minor factions, and of a major one whose Population lives in your empire.</p>
-          </Part>
-        )}
-        <Mercenaries {...mercenaries} prices={hirePrices} />
-        <Part title="Council">
-          <p>A Hero in the Council stays on the map.</p>
-          {seats && <Seats seats={seats} />}
-          <p>
-            Changes are free when a Monsoon starts
-            {seatChange && `; otherwise ${dust(seatChange.first)}, and ${seatChange.more} more each time`}.
-          </p>
-        </Part>
-        <Part title="Attributes">
+    <>
+      {drafts && (
+        <Part title="Hero Draft">
+          <p>You take one of the Heroes that are offered:</p>
           <ul>
-            {attributes.map(({ ref, text = [], really }) => {
-              const own = ownLinesOf(text, attributes.map((other) => other.text ?? []));
-              return (
-                <li key={ref.key}>
-                  <strong>{ref.name}</strong> {really ? <EffectLines effects={[{ text: own, really }]} /> : <GameText text={own} />}
-                </li>
-              );
-            })}
+            {drafts.map((draft) => (
+              <DraftLine key={draft.by.key} draft={draft} />
+            ))}
           </ul>
-          {havenLevel !== null && <p>A Hero needs level {havenLevel} to build a Haven.</p>}
+          <p>They are Heroes of your faction, of minor factions, and of a major one whose Population lives in your empire.</p>
         </Part>
-      </div>
-    </details>
+      )}
+      <Mercenaries {...mercenaries} prices={hirePrices} />
+      <Part title="Council">
+        <p>A Hero in the Council stays on the map.</p>
+        {seats && <Seats seats={seats} />}
+        <p>
+          Changes are free when a Monsoon starts
+          {seatChange && `; otherwise ${dust(seatChange.first)}, and ${seatChange.more} more each time`}.
+        </p>
+      </Part>
+      <Part title="Attributes">
+        <ul>
+          {attributes.map(({ ref, text = [], really }) => {
+            const own = ownLinesOf(text, attributes.map((other) => other.text ?? []));
+            return (
+              <li key={ref.key}>
+                <strong>{ref.name}</strong> {really ? <EffectLines effects={[{ text: own, really }]} /> : <GameText text={own} />}
+              </li>
+            );
+          })}
+        </ul>
+        {havenLevel !== null && <p>A Hero needs level {havenLevel} to build a Haven.</p>}
+      </Part>
+    </>
   );
 }
 
 const dust = (amount: number) => `${amount.toLocaleString("en")} Dust`;
-
-function Part({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section>
-      <h2 className="kicker">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 function DraftLine({ draft: { by, era, text, heroes } }: { draft: Draft }) {
   const { amount, fromLevel, toLevel } = heroes;

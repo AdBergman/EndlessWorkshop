@@ -4,6 +4,7 @@ import { useAddress } from "@/app/useAddress";
 import { erasToChoose, placeOfEra } from "@/game/eras";
 import { nextEra } from "@/game/plan/plan";
 import type { OpenPlan } from "@/game/plan/usePlans";
+import { Fold, Part } from "@/parts/HowItWorks";
 import { showPlace } from "./eraPlace";
 import { MyAmount } from "./MyAmount";
 import styles from "./EraLine.module.css";
@@ -43,7 +44,11 @@ export function EraLine({ isThere, eras, plan, filters }: EraLineProps) {
       </nav>
       <MyAmount eras={eras} />
       {isThere && (plan ? <Link to={addressWith({ view: "plan" })}>{planInWords(plan)}</Link> : <span>Choose a faction to plan</span>)}
-      <small>List prices, at Normal speed, before discounts</small>
+      <Fold title="How research works">
+        <Part title="Prices">
+          <p>List prices, at Normal speed, before discounts. They rise with each technology that you have.</p>
+        </Part>
+      </Fold>
     </div>
   );
 }

@@ -5,18 +5,19 @@ import type { HeroesAnswer } from "@/game/heroTypes";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ref } from "@/game/types";
 import { DataTable } from "@/parts/DataTable";
+import { GroupHeading } from "@/parts/GroupHeading";
+import { HowItWorks } from "@/parts/HowItWorks";
 import page from "@/parts/TablePage.module.css";
 import { phone, useMedia } from "@/parts/useMedia";
 import { AboutSkills } from "./AboutSkills";
 import { bringIntoView } from "./bringIntoView";
 import { EveryClass } from "./EveryClass";
-import { LevelHeading } from "./LevelHeading";
+import { HowSkillsWork } from "./HowSkillsWork";
 import { skillColumns } from "./skillColumns";
 import { SkillFilters } from "./SkillFilters";
 import { levelsOf, noFaction, placeOfLevel, skillsFor } from "./skillList";
-import styles from "./Skills.module.css";
 import { SkillTree } from "./SkillTree";
-import { plural } from "./words";
+import { levelInWords, plural } from "./words";
 
 interface SkillsProps {
   answer: HeroesAnswer;
@@ -31,6 +32,9 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
   const { params, go } = useAddress();
   const { faction, heroClass, learners, all, result } = skillsFor(answer, params);
   const who = whoInWords(faction, heroClass);
+  const ofClass = classes.find(({ name }) => name === heroClass);
+  // What a tree still needs.
+  const missing = [!faction && "a faction", !heroClass && "a class"].filter(Boolean).join(" and ");
   const onPhone = useMedia(phone);
 
   const { found, onlyOutside } = result;
@@ -57,7 +61,7 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
         groups={levels.map((level) => ({
           id: placeOfLevel(level),
           rows: found.filter((skill) => skill.level === level),
-          heading: <LevelHeading level={level} />,
+          heading: <GroupHeading title={levelInWords(level)} />,
         }))}
         rowKey={(skill) => skill.ref.key}
         openKey={openKey}
@@ -83,17 +87,20 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
       />
       {isTree ? (
         <div className={page.long}>
-          <AboutSkills {...answer} learners={learners} hero={learners.find(({ ref }) => ref.key === params.get("hero"))} levels={levels} />
+          <AboutSkills
+            attributes={answer.attributes}
+            heroClass={ofClass}
+            learners={learners}
+            hero={learners.find(({ ref }) => ref.key === params.get("hero"))}
+            levels={levels}
+          />
           <SkillTree skills={found} all={all} openKey={openKey} onJump={jumpTo} />
         </div>
       ) : (
         <>
-          {!(faction && heroClass) && (
-            <p className={styles.about}>
-              All that {who} can learn. Choose {[!faction && "a faction", !heroClass && "a class"].filter(Boolean).join(" and ")} to see
-              its tree.
-            </p>
-          )}
+          <HowItWorks sentence={missing && `Choose ${missing} to see its tree`} title="How skills work">
+            <HowSkillsWork heroClass={ofClass} />
+          </HowItWorks>
           {table(!isThere ? "Loading skills" : question ? <NothingFound one="skill" question={question} tabs={tabs} /> : nobody)}
         </>
       )}

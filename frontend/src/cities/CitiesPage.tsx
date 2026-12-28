@@ -18,6 +18,7 @@ import type { InfoAnswer, Ref } from "@/game/types";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
 import { Banner } from "@/parts/Banner";
+import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
@@ -43,7 +44,7 @@ import { findResources } from "./resourceList";
 import { ResourcesTable } from "./ResourcesTable";
 import { gridOf } from "./whatStandsBeside";
 import { WithoutRow } from "./WithoutRow";
-import { allOf, tradingInWords } from "./words";
+import { allOf, boosterInWords, tradingInWords } from "./words";
 import own from "./CitiesPage.module.css";
 
 export default function CitiesPage() {
@@ -136,6 +137,12 @@ function Cities() {
     tabFor("Resources", "resource", "resources", "resources", foundResources),
   ];
 
+  const boosterRule = answer && boosterInWords(answer.resourceRules);
+  const aboutBoosters = boosterRule && (
+    <Part title="Resource Boosters">
+      <p>{boosterRule}</p>
+    </Part>
+  );
   const shared = {
     factions,
     filters,
@@ -186,18 +193,38 @@ function Cities() {
       )}
       {answer && view === "districts" && <LevelRule answer={answer} player={player} onOpen={open} />}
       {answer && view === "resources" && (
-        <p className={own.rule}>
-          {tradingInWords(answer.resourceRules)} The price falls as the stock grows and rises with each one bought.
-        </p>
+        <HowItWorks sentence={tradingInWords(answer.resourceRules)} title="How resources work">
+          <Part title="Marketplace">
+            <p>The price falls as the stock grows and rises with each one bought.</p>
+          </Part>
+          {aboutBoosters}
+        </HowItWorks>
       )}
       {answer && isGrid && (
-        <p className={own.rule}>
-          {!isOneByOne && "A row says what a District gets from what stands beside it, a column what a District does to those around it. "}
-          <strong>each</strong>: every one of them counts. Without it one is enough, and a second changes nothing.
-          {!isOneByOne && untouched.length > 0 && ` No neighbour gives anything to ${allOf(untouched.map(({ building }) => building.ref.name))}.`}
-        </p>
+        <HowItWorks
+          sentence={
+            <>
+              <strong>each</strong>: every one of them counts
+            </>
+          }
+          title="How neighbours work"
+        >
+          <Part title="What counts">
+            <p>Without "each" one is enough, and a second changes nothing.</p>
+            {!isOneByOne && <p>A row says what a District gets from what stands beside it, a column what a District does to those around it.</p>}
+          </Part>
+          {!isOneByOne && untouched.length > 0 && (
+            <Part title="Not in the table">
+              <p>No neighbour gives anything to {allOf(untouched.map(({ building }) => building.ref.name))}.</p>
+            </Part>
+          )}
+        </HowItWorks>
       )}
-      {!view && filters.helps && <p className={own.rule}>Once in every City, unless it says One per Empire</p>}
+      {answer && !view && filters.helps && (
+        <HowItWorks sentence="Once in every City, unless it says One per Empire" title="How Boosters work">
+          {foundResources.found.length > 0 && aboutBoosters}
+        </HowItWorks>
+      )}
       <div className={`${styles.workspace} ${own.workspace} ${isGrid ? own.manyColumns : ""} ${panel.isOpen ? styles.withPanel : ""}`}>
         {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
         {isGrid && !isOneByOne && (

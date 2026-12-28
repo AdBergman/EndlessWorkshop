@@ -179,7 +179,10 @@ describe("the heroes", () => {
 
   it("come with the rules that hold for all, and never a price without the Upkeep", async () => {
     await openAt("/heroes");
-    const rules = wordsOf(screen.getByText("How Heroes work").closest("details")!);
+    expect(screen.queryByText("Mercenaries")).not.toBeVisible();
+    await click(button("How Heroes work"));
+    expect(screen.getByText("Mercenaries")).toBeVisible();
+    const rules = wordsOf(document.getElementById(button("How Heroes work").getAttribute("aria-controls")!)!);
     expect(rules).toContain("Twin Mirror (Era 3): 5 Heroes, level 2–4");
     expect(rules).toContain("First Light: 2 Heroes, level 8. Be the first to light 12 Beacons.");
     expect(rules).toContain(

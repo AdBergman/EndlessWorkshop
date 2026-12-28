@@ -434,7 +434,7 @@ describe("the units page", () => {
     localStorage.setItem("units.compared", '{"a":1}');
     localStorage.setItem("units.compact", '"no"');
     await openAt("/units");
-    expect(button("Compare (0)")).toBeDisabled();
+    expect(button("Compare: tick 2 to 4")).toBeDisabled();
     expect(screen.getByRole("checkbox", { name: "Compact" })).not.toBeChecked();
   });
 
