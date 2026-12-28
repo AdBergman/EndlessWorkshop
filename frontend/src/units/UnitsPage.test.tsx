@@ -714,6 +714,7 @@ describe("the units page", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("The units could not be loaded.");
     await click(button("Try again"));
     expect(shownUnits()).toHaveLength(10);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
   it("asks for a preview when somebody rests on a link", async () => {

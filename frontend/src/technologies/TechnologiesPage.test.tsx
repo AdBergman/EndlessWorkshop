@@ -145,6 +145,7 @@ describe("the technologies page", () => {
     expect(section("Specialize into")).toBe("BeaconWhat they gain could not be loaded. Try again");
     answers.mockImplementation(() => Response.json(units));
     await click(inspector().getByRole("button", { name: "Try again" }));
+    expect(inspector().getByRole("heading", { name: "Specialize into" })).toHaveFocus();
     expect(section("Specialize into")).toMatch(/^Beacon from Spark · 350 Copper · 5 Lamp Oil\+31 Health/);
   });
 

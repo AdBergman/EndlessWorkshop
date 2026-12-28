@@ -30,6 +30,8 @@
 }
 
 .banner h1 {
+  /* No wider than its word, for the ring around it. */
+  align-self: start;
   margin: 6px 0 9px;
 }
 
