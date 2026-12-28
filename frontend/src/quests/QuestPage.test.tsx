@@ -22,7 +22,8 @@ const stepsOf = (steps: QuestStep[]): QuestStep[] => steps.flatMap((step) => [st
 function fromStory(key: string): QuestAnswer | undefined {
   const step = stepsOf([...questStory.steps, ...questStory.afterFailure.flatMap(({ steps }) => steps)]).find((step) => step.quest.key === key);
   const row = quests.others.find(({ ref }) => ref.key === key);
-  const rest = { reachable: true, question: [], opening: [], talks: [] };
+  const heading = { title: `${key} | Endless Legend 2`, description: "" };
+  const rest = { heading, reachable: true, question: [], opening: [], talks: [] };
   if (step) return { ...rest, ref: step.quest, group: "story", place: step.place, factions: [questStory.faction], endsWhen: [], answers: step.answers };
   return row && { ...rest, ...row };
 }
@@ -124,7 +125,7 @@ describe("a quest with a choice", () => {
 
     await press(within(answer("Hit the drum")).getByRole("link", { name: /^Chapter 2/ }));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Bang the Drum");
-    expect(document.title).toContain("Bang the Drum · Reed Folk, Chapter 2, step 1, after Hit the drum");
+    expect(document.title).toBe(questWithATask.heading.title);
 
     await act(async () => router.navigate(-1));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");

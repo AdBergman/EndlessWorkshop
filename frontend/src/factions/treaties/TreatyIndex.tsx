@@ -1,5 +1,8 @@
 import { use } from "react";
+import { titleOfRow } from "@/app/titles";
 import { useAddress } from "@/app/useAddress";
+import { PageIsThere } from "@/components/Seo/PageSeo";
+import { TabTitle } from "@/components/Seo/TabTitle";
 import type { TreatiesAnswer } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { load, useExtra } from "@/game/load";
@@ -37,8 +40,11 @@ function Treaties({ question, onReset }: { question: string; onReset: () => void
   const never = treaties.filter((treaty) => whyNever(treaty, mine).length > 0);
   const { changes, most, paidIn } = sharedByPrices(treaties);
   const cheaper = discountsInWords(discounts, treaties);
+  const opened = treaties.find(({ ref }) => ref.key === openKey);
   return (
     <>
+      <PageIsThere />
+      {opened && <TabTitle title={titleOfRow(opened, treaties)} />}
       <SearchNotes result={result} inside="" all="treaties" onShowMore={onReset} />
       {openKey && !treaties.some(({ ref }) => ref.key === openKey) && (
         <ListNote>

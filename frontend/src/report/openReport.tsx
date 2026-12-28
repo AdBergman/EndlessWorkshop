@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import PageSeo from "@/components/Seo/PageSeo";
+import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { cities } from "@/game/answers/cities";
 import { info } from "@/game/answers/info";
 import { technologies } from "@/game/answers/technologies";
@@ -55,7 +57,16 @@ export const theFile = (changes: object = {}) => fileWith(JSON.stringify({ ...in
 export function openPage(address = "/summary") {
   const router = createMemoryRouter(
     [
-      { path: "summary", element: <ReportPage /> },
+      {
+        path: "summary",
+        // As in the frame of the site, which writes the title.
+        element: (
+          <>
+            <PageSeo {...publicRouteSeo.summary} />
+            <ReportPage />
+          </>
+        ),
+      },
       { path: "*", element: <p>Another page</p> },
     ],
     { initialEntries: [address] },

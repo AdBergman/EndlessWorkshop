@@ -1,5 +1,6 @@
-import { oneOf } from "./kinds";
+import { allOfKind, oneOf } from "./kinds";
 import type { Hit, StatusOn } from "./types";
+import { allOf } from "./words";
 
 const places: Record<Exclude<StatusOn, "publicOpinion" | "unit">, string> = {
   army: "on an Army",
@@ -25,3 +26,7 @@ export function kindOf({ ref, on, inBattle }: Pick<Hit, "ref" | "on" | "inBattle
   if (on === "publicOpinion") return oneOf(on);
   return on ? `${oneOf(ref.kind)} ${onWhat({ on, inBattle })}` : oneOf(ref.kind);
 }
+
+/** "From 14 Events and the Quest A Note of Discord". */
+export const fromWhat = (from: NonNullable<Hit["from"]>): string =>
+  `From ${allOf(from.map(({ kind, count, name }) => (name ? `the ${oneOf(kind)} ${name}` : `${count} ${allOfKind(kind)}`)))}`;

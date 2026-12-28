@@ -2,6 +2,8 @@ import { act, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import PageSeo from "@/components/Seo/PageSeo";
+import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { statusWords } from "@/game/answers/statusWords";
 import { units as backendAnswer } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
@@ -69,7 +71,7 @@ const WithMyGame = () => (
 );
 
 async function openAt(address: string) {
-  const router = createMemoryRouter([{ path: "/units", element: <WithMyGame /> }], { initialEntries: [address] });
+  const router = createMemoryRouter([{ path: "/units", element: <><PageSeo {...publicRouteSeo.units} /><WithMyGame /></> }], { initialEntries: [address] });
   // As the site itself: it builds everything twice while developing.
   await act(async () =>
     render(
@@ -251,7 +253,9 @@ describe("the units page", () => {
 
   it("opens a unit, follows its evolution, and comes back", async () => {
     const router = await openAt("/units");
+    expect(document.title).toBe("Units, stats and upgrades | Endless Legend 2");
     await click(table().getByRole("button", { name: "Spark" }));
+    expect(document.title).toMatch(/^Spark · .*Unit \| Endless Legend 2$/);
     expect(router.state.location.search).toBe("?open=Unit_Spark");
     expect(inspector().getByRole("heading", { name: "Spark" })).toBeInTheDocument();
     // Its price is the one of Era 1. The later one is in the list of the other Eras.
@@ -264,7 +268,6 @@ describe("the units page", () => {
     expect(inspector().getByText(/lets you specialize into it/)).toBeInTheDocument();
     await click(inspector().getByRole("button", { name: "← Back" }));
     expect(inspector().getByRole("heading", { name: "Spark" })).toBeInTheDocument();
-
   });
 
   it("shows what a unit gains with each level of veterancy, and nothing where its fight is not known", async () => {

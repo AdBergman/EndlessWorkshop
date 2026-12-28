@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { PlaceName } from "@/app/whereFrom";
+import { TabTitle } from "@/components/Seo/TabTitle";
 import { enterInspector } from "./enterInspector";
 import styles from "./Inspector.module.css";
 import { isTyping } from "./isTyping";
@@ -17,6 +18,7 @@ export function Inspector({ kind, panel, children }: InspectorProps) {
   return (
     panel.isOpen && (
       <OpenInspector kind={kind} {...panel}>
+        {panel.title && <TabTitle title={panel.title} />}
         <PlaceName value={panel.shown?.ref.name}>{children}</PlaceName>
       </OpenInspector>
     )

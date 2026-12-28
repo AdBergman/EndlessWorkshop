@@ -57,6 +57,12 @@ export interface Ref {
   name: string;
 }
 
+/** What the page of a quest or an event is called in a tab and in a search. The server writes the same into the page that it sends. */
+export interface Heading {
+  title: string;
+  description: string;
+}
+
 /** Where the server says that a thing opens. Null for a kind that opens in the Codex. */
 export type Openings = { thing: Ref; address: string | null }[];
 
@@ -194,6 +200,8 @@ export interface Hit {
    * its buttons: "Hunt Down / Ensnare". Absent: it says nothing.
    */
   line?: string;
+  /** What brings the status, by kind, the most first. A single one has its name. Absent: the file does not say. */
+  from?: { kind: Kind; count: number; name?: string }[];
 }
 
 export interface Cost {

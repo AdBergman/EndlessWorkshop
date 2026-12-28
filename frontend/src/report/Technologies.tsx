@@ -8,7 +8,7 @@ import type { DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/techn
 import { Inspector } from "@/parts/Inspector";
 import page from "@/parts/TablePage.module.css";
 import { Choice, SearchBox, Toolbar } from "@/parts/Toolbar";
-import { usePanel } from "@/parts/usePanel";
+import { usePanelAt } from "@/parts/usePanel";
 import { TechnologyInspector } from "@/technologies/TechnologyInspector";
 import { inWords, type EmpireName } from "./empires";
 import { InThisGame } from "./InThisGame";
@@ -33,7 +33,7 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
   const step = useStep();
   const { params, adjust } = step;
   const navigate = useNavigate();
-  const panel = usePanel(know?.technologies, false, step);
+  const panel = usePanelAt(step, know?.technologies, false);
   const { shown } = panel;
   // What the buildings do that a technology opens. The panel stands without it.
   const cities = useExtra<CitiesAnswer>(shown && "/cities");

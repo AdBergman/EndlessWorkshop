@@ -30,11 +30,22 @@ class HeadWriterTest {
                 .doesNotContain("ld+json");
     }
 
+    /** React takes away what stands in the place of the page before the page is there, so the text stands beside it. */
+    @ParameterizedTest
+    @ValueSource(strings = {"factions.html", "quests.html", "codex.html"})
+    void whatAScriptDrawsHasTheTextBesideItsPlace(String file) throws IOException {
+        var head = new PageHead("Rope | Game", Optional.empty(), Optional.empty(), true, "<h1>Rope: $1</h1>");
+
+        assertThat(HeadWriter.write(head, theFile(file)))
+                .containsOnlyOnce("<div id=\"root\"></div>\n<div id=\"sent\" class=\"page written\"><h1>Rope: $1</h1></div>");
+        assertThat(theFile(file)).doesNotContain("id=\"sent\"");
+    }
+
     @Test
     void aPageThatNobodyShouldFindHasNoAddress() throws IOException {
         var head = new PageHead("Page gone", Optional.empty(), Optional.empty(), false, "<h1>Cost: $1 \\ 2</h1>");
 
-        assertThat(HeadWriter.write(head, theFile("encyclopedia.html"))).contains("name=\"robots\" content=\"noindex\"", "<main><h1>Cost: $1 \\ 2</h1></main>")
+        assertThat(HeadWriter.write(head, theFile("encyclopedia.html"))).contains("name=\"robots\" content=\"noindex\"", "<main class=\"written\"><h1>Cost: $1 \\ 2</h1></main>")
                 .doesNotContain("canonical", "og:url", "\"description\"");
     }
 }

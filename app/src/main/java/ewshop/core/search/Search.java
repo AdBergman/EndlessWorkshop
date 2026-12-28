@@ -5,13 +5,17 @@ import static java.util.Comparator.reverseOrder;
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableMap;
 import static java.util.stream.Collectors.toUnmodifiableSet;
 
+import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Unit;
+import ewshop.core.codex.Codex;
 import ewshop.core.codex.Facts;
 import ewshop.core.codex.Status;
 import ewshop.core.quest.Place;
@@ -22,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
@@ -42,9 +47,13 @@ public final class Search {
      * @param place  of a quest in the story of its faction. The steps of a chapter have the same name
      * @param on     who can have the status. Two can have the same name, one for an army and one for a unit in a battle
      * @param line   the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing
+     * @param from   what brings the status, by kind, the most first; empty when the file does not say
      */
     public record Hit(Ref ref, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<Status.On> on, boolean inBattle,
-                      Optional<String> line) {}
+                      Optional<String> line, Optional<List<From>> from) {}
+
+    /** @param name only where it is a single one */
+    public record From(Kind kind, int count, Optional<String> name) {}
 
     /**
      * @param all   how many there are
@@ -71,18 +80,32 @@ public final class Search {
     private final Map<Ref, Integer> points;
     private final Map<Ref, Ref> sameAction;
     private final Map<Ref, Status> statuses;
+    private final Map<Ref, List<From>> causes;
 
-    public Search(Things things, List<Unit> units, Quests quests, Facts codex) {
+    public static Search of(GameData game, Codex codex) {
+        return new Search(game.things(), game.units().units(), game.technologies().technologies(), game.quests(), game.codex(), codex::broughtBy);
+    }
+
+    /** @param broughtBy what gives a status */
+    Search(Things things, List<Unit> units, List<Technology> technologies, Quests quests, Facts codex, Function<Ref, List<Ref>> broughtBy) {
         points = codex.points();
         sameAction = codex.sameAction();
         statuses = codex.statuses();
-        List<Entry> all = Entry.of(things.byKey().values().stream().filter(Thing::listed).toList(), units, quests);
+        causes = statuses.keySet().stream().collect(toUnmodifiableMap(Function.identity(), status -> byKind(broughtBy.apply(status))));
+        List<Entry> all = Entry.of(things.byKey().values().stream().filter(Thing::listed).toList(), units, technologies, quests);
         Set<String> toldAbout = all.stream().filter(entry -> !entry.lines().isEmpty()).map(entry -> entry.ref().name()).collect(toUnmodifiableSet());
         entries = all.stream().sorted(comparing((Entry entry) -> entry.lines().isEmpty() && toldAbout.contains(entry.ref().name()))
                 .thenComparing(entry -> codex.rulesOfBattle().contains(entry.ref())).thenComparing(entry -> placeOf(entry.ref().kind()))
-                .thenComparing(entry -> Leveled.of(entry.ref().name())).thenComparing(entry -> entry.ref().key())).toList();
+                .thenComparing(entry -> Leveled.of(entry.ref().name())).thenComparing(entry -> causes.getOrDefault(entry.ref(), List.of()).isEmpty())
+                .thenComparing(entry -> entry.ref().key())).toList();
         knownWords = entries.stream().flatMap(entry -> Stream.concat(Stream.of(entry.about()), entry.lines().stream().map(Entry.Line::words)))
                 .flatMap(words -> words.each().stream()).collect(toUnmodifiableSet());
+    }
+
+    private static List<From> byKind(List<Ref> things) {
+        return things.stream().collect(groupingBy(Ref::kind)).entrySet().stream()
+                .map(one -> new From(one.getKey(), one.getValue().size(), Optional.of(one.getValue().getFirst().name()).filter(_ -> one.getValue().size() == 1)))
+                .sorted(comparing(From::count, reverseOrder()).thenComparing(From::kind)).toList();
     }
 
     private static int placeOf(Kind kind) {
@@ -150,6 +173,7 @@ public final class Search {
         Entry entry = match.entry();
         Optional<Status> status = Optional.ofNullable(statuses.get(entry.ref()));
         return new Hit(entry.ref(), entry.faction(), Optional.ofNullable(points.get(entry.ref())), entry.place(), status.map(Status::on),
-                status.filter(Status::inBattle).isPresent(), match.line().map(Entry.Line::text));
+                status.filter(Status::inBattle).isPresent(), match.line().map(Entry.Line::text),
+                Optional.ofNullable(causes.get(entry.ref())).filter(from -> !from.isEmpty()));
     }
 }

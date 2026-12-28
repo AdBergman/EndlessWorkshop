@@ -1,6 +1,9 @@
 # Current Action Priorities
 
-Current as of 2026-06-23.
+Current as of 2026-06-23, and only for the old site, which is still live from the branch `live`.
+
+**Since 2026-12-27 `main` is being rebuilt** with a new look and new pages, so "avoid broad visual rewrites" below does not hold there. How the
+rebuild is made: `docs/backend/rebuild-architecture.md`.
 
 This list reflects the current product focus:
 

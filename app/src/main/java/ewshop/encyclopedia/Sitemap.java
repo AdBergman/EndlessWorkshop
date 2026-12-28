@@ -32,7 +32,7 @@ import org.springframework.web.util.HtmlUtils;
 class Sitemap implements RouterFunction<ServerResponse> {
     private static final List<String> PAGES = List.of("/factions", "/factions?view=minor", "/factions?view=treaties", "/units", "/heroes", "/tech",
             "/cities", "/quests", "/quests?view=events", "/codex", "/codex?view=words",
-            "/codex?view=winning", "/summary", "/mods", "/info");
+            "/codex?view=effects", "/codex?view=winning", "/summary", "/mods", "/info");
 
     private final GameData game;
     private final Codex codex;
@@ -67,7 +67,7 @@ class Sitemap implements RouterFunction<ServerResponse> {
                 .flatMap(refs -> refs);
         List<Listing> here = Stream.of(Listing.values()).filter(Listing::isHere).toList();
         Stream<Ref> withAPageHere = here.stream().flatMap(listing -> lists.thingsIn(listing).stream()).map(Thing::ref)
-                .filter(thing -> codex.find(thing.key()).filter(encyclopedia::isWorthFinding).isPresent());
+                .filter(thing -> codex.find(thing.key()).filter(entry -> encyclopedia.isWorthFinding(entry) && encyclopedia.hasItsOwnAddress(entry)).isPresent());
         return Stream.of(PAGES.stream(), withAPageOnTheSite.map(addresses::of), Stream.of(Addresses.ENCYCLOPEDIA), here.stream().map(Listing::address),
                 withAPageHere.map(addresses::of)).flatMap(all -> all).distinct();
     }

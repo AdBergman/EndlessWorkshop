@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { titleOf } from "@/app/titles";
 import { useAddress } from "@/app/useAddress";
+import { TabTitle } from "@/components/Seo/TabTitle";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ref } from "@/game/types";
@@ -44,6 +46,7 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
 
   const question = params.get("q") ?? "";
   const openKey = params.get("open") ?? undefined;
+  const opened = skills.find(({ ref }) => ref.key === openKey);
   /** To another skill, also to one that the search hides. */
   const jumpTo = ({ key }: Ref) => {
     const isHidden = !found.some(({ ref }) => ref.key === key);
@@ -75,6 +78,7 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
   );
   return (
     <>
+      {opened && <TabTitle title={titleOf(opened)} />}
       <SkillFilters
         heroes={heroes}
         classes={classes}

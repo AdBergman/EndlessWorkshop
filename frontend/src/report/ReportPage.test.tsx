@@ -21,6 +21,10 @@ describe("the file of a player", () => {
     const addresses: string[] = [];
     // Not the state of a step: that never leaves the window.
     router.subscribe(({ location }) => addresses.push(location.pathname + location.search + location.hash));
+    // The browser keeps the name of a tab in its history.
+    const titles = new Set<string>();
+    const watcher = new MutationObserver(() => titles.add(document.title));
+    watcher.observe(document.head, { childList: true, subtree: true, characterData: true });
     await choose(theFile());
 
     // Everything on the page is pointed at, opened and changed.
@@ -51,6 +55,7 @@ describe("the file of a player", () => {
     await userEvent.click(screen.getByRole("button", { name: "Empire" }));
     await restOn(screen.getAllByRole("link", { name: "Lantern Guild 1" })[0]);
 
+    watcher.disconnect();
     const words = wordsIn(inventedReport);
     expect(words).toEqual(expect.arrayContaining(["Oddhaven", "TurnLimit", "Technology_Zyxmill", "Tech_Rope", "Knotlore", "EL2_Zyxgame", "Faction_Reed", "Murderous", "mine.json"]));
     // Only whole lists are asked for, whatever is in the file. The address has the tab and the order of the overview.
@@ -59,7 +64,7 @@ describe("the file of a player", () => {
     expect(new Set(addresses)).toEqual(
       new Set(["", "?sort=-territories", ...["technologies", "over-time", "cities"].map((view) => `?sort=-territories&view=${view}`)].map((query) => `/summary${query}`)),
     );
-    const outside = [...server.sent, ...addresses, document.title, ...Object.values({ ...localStorage })].join("\n").toLowerCase();
+    const outside = [...server.sent, ...addresses, document.title, ...titles, ...Object.values({ ...localStorage })].join("\n").toLowerCase();
     expect(words.filter((word) => outside.includes(word.toLowerCase()))).toEqual([]);
     expect(send).not.toHaveBeenCalled();
     expect(beacon).not.toHaveBeenCalled();

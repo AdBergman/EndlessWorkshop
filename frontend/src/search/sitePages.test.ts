@@ -12,6 +12,8 @@ describe("the pages of the site that a search finds", () => {
     ["how does approval work", ["How Approval works"]],
     ["unhappy", ["How Approval works"]],
     ["too many cities", ["How Approval works"]],
+    ["retaliate", ["How a fight works"]],
+    ["how does damage work", ["How a fight works"]],
   ])("%s", (question, names) => {
     expect(sitePagesFor(question).map(({ name }) => name)).toEqual(names);
   });

@@ -8,7 +8,7 @@ import { sorted, sortingFrom } from "@/parts/sorted";
 import page from "@/parts/TablePage.module.css";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
-import { usePanel } from "@/parts/usePanel";
+import { usePanelAt } from "@/parts/usePanel";
 import type { City } from "./city";
 import { CityInspector } from "./CityInspector";
 import { approvalInWords, ofRoom, statesOf } from "./cityWords";
@@ -25,7 +25,7 @@ export function Cities({ report, names, you, factions }: TabProps) {
   const { params, adjust } = step;
   const onPhone = useMedia(phone);
   const cities = report.cities.map((city): Row => ({ ...city, of: names.get(city.empire)!, ref: { key: city.id, name: city.name ?? "City" } }));
-  const panel = usePanel(cities, false, step);
+  const panel = usePanelAt(step, cities, false);
   const { shown } = panel;
 
   const empires = inOrder(names, you).filter(([index]) => cities.some(({ empire }) => empire === index));
