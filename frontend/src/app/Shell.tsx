@@ -6,6 +6,7 @@ import { useIsKept } from "@/parts/useKept";
 import { SearchDialog } from "@/search/SearchDialog";
 import { MyGame } from "./MyGame";
 import { morePages, openingOf, sectionAt, sections } from "./sections";
+import { usePlaceOfWindow } from "./usePlaceOfWindow";
 import { closePopup, usePopup } from "./usePopup";
 import styles from "./Shell.module.css";
 
@@ -13,6 +14,7 @@ import styles from "./Shell.module.css";
 export function Shell() {
   const isKept = useIsKept();
   const hasMoved = useStartOfPage();
+  usePlaceOfWindow();
   return (
     <>
       <Header />
