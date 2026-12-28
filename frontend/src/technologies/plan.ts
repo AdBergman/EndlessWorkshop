@@ -129,6 +129,20 @@ export function totalOf(steps: Step[]): Total {
   };
 }
 
+/** A plan with everything that follows from its order. */
+export interface WorkedOut extends PlanRules {
+  steps: Step[];
+  total: Total;
+  /** How many technologies a player has after it. */
+  has: number;
+}
+
+export function workOut(planned: Named[], rules: PlanRules): WorkedOut {
+  const steps = stepsOf(planned, rules);
+  const total = totalOf(steps);
+  return { ...rules, steps, total, has: rules.starting.length + total.technologies };
+}
+
 /** Puts a technology before another one, or at the end. It moves if it is in the plan already. */
 export function putBefore(planned: Named[], { key, name }: Named, before?: string): Named[] {
   const others = planned.filter((one) => one.key !== key);

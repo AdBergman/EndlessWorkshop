@@ -129,11 +129,9 @@ export default function TechProgressView() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filterText]);
 
-    const handleViewInTechTree = () => {
+    const openAsPlan = () => {
         const targetEmpireIndex = mode === "empire" ? selectedEmpire : 0;
-
-        const em = empireMeta.find((x) => x.idx === targetEmpireIndex);
-        const factionKeyHint = em?.factionKey ?? null;
+        const faction = empireMeta.find((x) => x.idx === targetEmpireIndex)?.factionKey;
 
         const techKeys: string[] = [];
         for (const t of filteredTurns) {
@@ -143,26 +141,16 @@ export default function TechProgressView() {
             }
         }
 
-        const focusTechKey = techKeys.length > 0 ? techKeys[techKeys.length - 1] : null;
-
-        navigate("/tech", {
-            state: {
-                source: "gamesummary",
-                mode,
-                empireIndex: targetEmpireIndex,
-                factionKeyHint,
-                techKeys,
-                focusTechKey,
-            },
-        });
+        // The order stands in the address, so it is still there after a reload.
+        navigate(`/tech?${new URLSearchParams({ ...(faction && { faction }), order: techKeys.join(" ") })}`);
     };
 
     const viewButtonLabel = useMemo(() => {
         if (mode === "empire") {
             const em = empireMeta.find((x) => x.idx === selectedEmpire);
-            return `View in Tech Tree (${em?.labelShort ?? `E${selectedEmpire}`})`;
+            return `Open as a plan (${em?.labelShort ?? `E${selectedEmpire}`})`;
         }
-        return "View in Tech Tree (Player)";
+        return "Open as a plan (Player)";
     }, [mode, selectedEmpire, empireMeta]);
 
     const viewButtonDisabled = useMemo(() => {
@@ -209,7 +197,7 @@ export default function TechProgressView() {
                 </div>
 
                 <div className="gs-row" style={{ gap: 10 }}>
-                    <button className="gs-btn" onClick={handleViewInTechTree} disabled={viewButtonDisabled}>
+                    <button className="gs-btn" onClick={openAsPlan} disabled={viewButtonDisabled}>
                         {viewButtonLabel}
                     </button>
                 </div>

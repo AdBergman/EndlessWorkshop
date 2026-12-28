@@ -1,5 +1,5 @@
 import { apiClient } from "@/api/apiClient";
-import { getTechsByKeys, useTechStore } from "@/stores/techStore";
+import { useTechStore } from "@/stores/techStore";
 import type { Tech } from "@/types/dataTypes";
 
 vi.mock("@/api/apiClient", () => ({
@@ -70,26 +70,6 @@ describe("useTechStore", () => {
         expect(state.techs).toHaveLength(0);
         expect(state.getTechByKey("Missing_Tech")).toBeUndefined();
         expect(state.getTechByKey(" ")).toBeUndefined();
-    });
-
-    it("derives tech records from key lists without owning selection state", async () => {
-        mockedApiClient.getTechs.mockResolvedValue([
-            tech({
-                techKey: "Tech_First",
-                name: "First Tech",
-            }),
-            tech({
-                techKey: "Tech_Second",
-                name: "Second Tech",
-            }),
-        ]);
-
-        await useTechStore.getState().loadTechs();
-
-        expect(
-            getTechsByKeys(["Tech_Second", "Missing_Tech", " Tech_First "], useTechStore.getState().techsByKey)
-                .map((resolvedTech) => resolvedTech.name)
-        ).toEqual(["Second Tech", "First Tech"]);
     });
 
     it("keeps duplicate tech keys unique and exposes duplicate diagnostics", async () => {

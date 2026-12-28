@@ -247,5 +247,3 @@ export const useDistrictStore = create<DistrictStore>((set, get) => ({
         return get().districtsByKey[normalizedKey];
     },
 }));
-
-export const selectDistrictsByKey = (state: DistrictStore) => state.districtsByKey;

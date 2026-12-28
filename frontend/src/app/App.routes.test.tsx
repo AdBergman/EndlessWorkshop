@@ -6,19 +6,6 @@ vi.mock("@/components/Seo/PageSeo", () => ({
     default: () => null,
 }));
 
-vi.mock("@/components/Tech/TechContainer", async () => {
-    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
-
-    function MockTechRoute() {
-        const location = useLocation();
-        return <main data-testid="route-tech">{`${location.pathname}${location.search}`}</main>;
-    }
-
-    return {
-        default: MockTechRoute,
-    };
-});
-
 vi.mock("@/technologies/TechnologiesPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -177,9 +164,6 @@ describe("the addresses of the site", () => {
         ["/factions/Faction_Reed", "route-factions"],
         ["/tech", "route-technologies"],
         ["/tech?open=Tech_Rope", "route-technologies"],
-        // The old page still knows these.
-        ["/tech?faction=kin&tech=Rope", "route-tech"],
-        ["/tech?view=old", "route-tech"],
         ["/units?faction=kin&unitKey=Unit_Kin_Root", "route-units"],
         ["/heroes?open=Hero_Ember", "route-heroes"],
         ["/cities?open=District_Works", "route-cities"],
@@ -191,8 +175,8 @@ describe("the addresses of the site", () => {
         ["/mods", "route-mods"],
         ["/info", "route-info"],
         ["/admin/import?admin=1", "route-admin-import"],
-        ["/?share=b1", "route-tech", "/tech?share=b1"],
-        ["/units?share=b1", "route-tech", "/tech?share=b1"],
+        ["/?share=b1", "route-technologies", "/tech?share=b1"],
+        ["/units?share=b1", "route-technologies", "/tech?share=b1"],
     ])("opens the right page for %s", async (initialEntry, testId, expectedEntry = initialEntry) => {
         renderRoute(initialEntry);
 

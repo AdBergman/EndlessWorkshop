@@ -34,16 +34,3 @@ export function factionInfoForKey(value: string, label?: string): FactionInfo {
         minorName: null,
     };
 }
-
-export function factionMatchesSelection(value: string | null | undefined, selection: FactionInfo): boolean {
-    const token = factionIdentityToken(value);
-    if (!token) return false;
-    const candidates = selection.factionKey ? [selection.factionKey] : [selection.enumFaction, selection.uiLabel];
-    return candidates
-        .some((candidate) => factionIdentityToken(candidate) === token);
-}
-
-export function factionRouteValue(selection: FactionInfo): string {
-    const value = selection.factionKey ?? selection.enumFaction ?? selection.uiLabel;
-    return legacyFaction(value)?.label.toLowerCase() ?? value;
-}

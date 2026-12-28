@@ -1,0 +1,25 @@
+/* Under the line of buttons. */
+.news {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  order: 2;
+  flex-basis: 100%;
+  color: var(--gold);
+  font-size: 14px;
+}
+
+/* It takes no room until it says something, but a screen reader must know it before. */
+.news:empty {
+  position: absolute;
+}
+
+.news button {
+  padding: 4px 11px;
+}
+
+.news input {
+  flex: 1;
+  max-width: 560px;
+}

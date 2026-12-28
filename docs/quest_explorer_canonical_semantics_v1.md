@@ -629,8 +629,7 @@ Phase 4 - API/DTO migration, not now:
 Do not touch yet:
 
 - Backend exporter/schema/API in this documentation pass.
-- Share hydration, route/deep-link hydration, startup lifecycle ordering,
-  tooltip timing, or GameDataProvider orchestration.
+- Route/deep-link hydration, startup lifecycle ordering, or tooltip timing.
 - Importer, DB, or Flyway layers unless an explicit DTO migration is scheduled.
 - Debug/raw hidden row tooling.
 - Strategy/Lore selected state separation.

@@ -288,14 +288,6 @@ export interface Skills {
     heroSkillDefaults: HeroSkillDefault[];
 }
 
-export const ERA_THRESHOLDS: Record<number, number> = {
-    1: 0,
-    2: 8,
-    3: 16,
-    4: 24,
-    5: 32,
-    6: 40,
-};
 
 export enum Faction {
     KIN = "KIN",

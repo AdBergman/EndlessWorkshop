@@ -20,11 +20,6 @@ export type EntityRef<K extends EntityKind = EntityKind> = {
     key: string;
 };
 
-export type RawEntityRef = {
-    kind?: unknown;
-    key?: unknown;
-};
-
 export type CodexIdentity = {
     exportKind: string;
     entryKey: string;
@@ -61,18 +56,6 @@ function decodePart(value: string): string | null {
 
 export function isEntityKind(value: unknown): value is EntityKind {
     return typeof value === "string" && ENTITY_KIND_SET.has(value);
-}
-
-export function normalizeEntityRef(ref: RawEntityRef | null | undefined): EntityRef | null {
-    if (!ref || !isEntityKind(ref.kind)) return null;
-
-    const key = cleanKey(ref.key);
-    if (!key) return null;
-
-    return {
-        kind: ref.kind,
-        key,
-    };
 }
 
 export function entityRefId(ref: EntityRef): string {
