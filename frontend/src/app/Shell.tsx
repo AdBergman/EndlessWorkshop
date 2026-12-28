@@ -102,12 +102,14 @@ export function Header() {
   );
 }
 
+const textFields = "input:not([type=checkbox], [type=radio]), select, textarea, [contenteditable]";
+
 function SearchButton() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-      if ((event.target as Element).closest?.("input, select, textarea, [contenteditable]")) return;
+      if ((event.target as Element).closest?.(textFields)) return;
       if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
       setOpen(true);

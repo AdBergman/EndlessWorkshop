@@ -136,6 +136,17 @@ describe("the search over all sections", () => {
     expect(screen.getByRole("option", { selected: true })).toHaveTextContent("Moss");
   });
 
+  it("says that it searches when the first answer takes long", async () => {
+    openSearch();
+    await type("moss");
+    await isAsked("moss");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(await screen.findByText("Searching…")).toBeInTheDocument();
+
+    await answer("moss", unit("Moss"));
+    expect(screen.queryByText("Searching…")).not.toBeInTheDocument();
+  });
+
   it("says when nothing is found, and tries again after a failure", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const address = openSearch();

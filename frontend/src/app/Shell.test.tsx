@@ -9,6 +9,7 @@ function Address() {
     <>
       <output>{pathname + search}</output>
       <input aria-label="Name of a build" />
+      <input type="checkbox" aria-label="Compare" />
     </>
   );
 }
@@ -71,7 +72,7 @@ describe("the frame around every page", () => {
     expect(name).toHaveValue("a/b");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    await userEvent.click(document.body);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Compare" }));
     await userEvent.keyboard("/");
     const box = screen.getByRole("combobox", { name: "Search all sections" });
     expect(box).toHaveFocus();

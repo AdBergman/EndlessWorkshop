@@ -19,6 +19,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
   const question = typed.trim();
   const { answer, error, tryAgain } = useSearch(question);
+  const isFirstOnItsWay = question.length >= fewestLetters && !answer;
   const hits = answer?.hits ?? [];
   const chosen = hits.findIndex((hit) => hit.ref.key === chosenKey);
   const rowId = (row: number) => `${listId}-${row}`;
@@ -96,7 +97,8 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
         onKeyDown={onKey}
       />
       <p role="status" className={styles.status}>
-        {error ? <Failed error={error} /> : answer && (hits.length > 0 ? <Keys /> : `Nothing found for “${answer.q}”.`)}
+        {error ? <Failed error={error} /> : isFirstOnItsWay && <Searching />}
+        {answer && (hits.length > 0 ? <Keys /> : `Nothing found for “${answer.q}”.`)}
       </p>
       {hits.length > 0 && (
         <div id={listId} role="listbox" aria-label="Found" aria-busy={answer?.q !== question} className={styles.list}>
@@ -144,6 +146,16 @@ function Row({ id, hit, chosen, onOpen }: { id: string; hit: Hit; chosen: boolea
       {content}
     </Link>
   );
+}
+
+/** On a fast line nobody sees it. */
+function Searching() {
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsSlow(true), 300);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return isSlow && "Searching…";
 }
 
 function Keys() {

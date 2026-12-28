@@ -25,6 +25,11 @@
   right: 24px;
 }
 
+/* The close button stands beside it. */
+.dialog h2 {
+  padding-right: 48px;
+}
+
 .box {
   width: 100%;
   margin: 16px 0 10px;
@@ -35,6 +40,7 @@
 .status {
   color: var(--muted);
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .list {
