@@ -65,13 +65,14 @@ final class BuildingReader {
     private final Map<String, List<ArmyRow>> armies;
     private final Map<String, Set<String>> marks;
 
-    BuildingReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, YieldReader yields) {
+    BuildingReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, YieldReader yields,
+                   CostReader costs) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.sources = sources;
         this.yields = yields;
-        costs = new CostReader(export, catalogue);
+        this.costs = costs;
         limits = export.field("uniqueness", Uniqueness.class);
         armies = export.sql(ARMIES).query(ArmyRow.class).stream().collect(groupingBy(ArmyRow::building));
         marks = export.sql(MARKS).query(Mark.class).stream().collect(groupingBy(Mark::building, mapping(Mark::mark, toSet())));

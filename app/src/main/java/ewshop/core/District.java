@@ -26,6 +26,9 @@ public record District(Building building, Optional<String> builtBy, List<EffectL
      */
     public record Level(int number, @Nullable String name, List<Neighbours> needs, List<EffectLine> adds) {}
 
-    /** @param of the District that counts; empty means any */
-    public record Neighbours(int amount, Optional<Ref> of, List<Ref> onlyFor) {}
+    /**
+     * @param of           the District that counts; empty means any
+     * @param notConfirmed the District says what it needs, but the next level does not say that these factions can have it
+     */
+    public record Neighbours(int amount, Optional<Ref> of, List<Ref> onlyFor, boolean notConfirmed) {}
 }

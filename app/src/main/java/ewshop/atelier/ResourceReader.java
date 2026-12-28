@@ -58,11 +58,11 @@ final class ResourceReader {
     private final Map<String, Catalogue.Entry> extractors;
     private final Map<String, String> rules;
 
-    ResourceReader(Export export, Catalogue catalogue) {
+    ResourceReader(Export export, Catalogue catalogue, CostReader costs) {
         export.needs("basePrices");
         this.catalogue = catalogue;
         bad = export.bad();
-        costs = new CostReader(export, catalogue);
+        this.costs = costs;
         resources = export.field("resource", Row.class);
         prices = export.field("marketPrice", Price.class);
         Map<String, Catalogue.Entry> listed = catalogue.all().stream().filter(Catalogue.Entry::listed)

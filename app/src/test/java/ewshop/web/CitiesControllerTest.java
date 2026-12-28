@@ -30,7 +30,7 @@ class CitiesControllerTest {
 
     @Test
     void theFrontendHasThisAnswer() throws IOException {
-        AnswerFile.isUpToDate("cities", "CitiesAnswer", json);
+        AnswerFile.isUpToDate("cities", "CitiesAnswer", "cityTypes", json);
     }
 
     @Test
@@ -39,19 +39,40 @@ class CitiesControllerTest {
     }
 
     @Test
-    void whoNeverReachesALevelIsNotNamedThere() {
+    void whoNeverHasTheDistrictOrTheLevelIsNotNamedThere() {
         assertThat(names("District_Post", "$.levels[*].number")).containsExactly(2, 3);
         assertThat(names("District_Post", "$.levels[0].needs[*].amount")).containsExactly(3, 1);
         assertThat(names("District_Post", "$.levels[0].needs[0].onlyFor[*].name")).containsExactly("Lantern Guild");
         assertThat(names("District_Post", "$.levels[0].needs[1].onlyFor[*].name")).containsExactly("Owl Court");
         assertThat(names("District_Post", "$.levels[0].needs[1].of.name")).containsExactly("Reed Torch");
-        assertThat(names("District_Post", "$.levels[1].needs[*].onlyFor[*].name")).containsExactly("Lantern Guild");
+    }
+
+    @Test
+    void aLevelThatDoesNotSayWhoCanHaveItIsNotConfirmedAndTheNextOneNeither() {
+        assertThat(names("District_Post", "$.levels[0].needs[?(@.notConfirmed)].onlyFor[*].name")).containsExactly("Owl Court");
+        assertThat(names("District_Post", "$.levels[1].needs[?(@.notConfirmed)].onlyFor[*].name")).containsExactly("Owl Court");
+        assertThat(names("District_Post", "$.levels[1].needs[?(!@.notConfirmed)].onlyFor[*].name")).containsExactly("Lantern Guild");
+    }
+
+    @Test
+    void whatCountsAsMoreThanOneNeighbourSaysForWhom() {
+        assertThat(JsonPath.<List<String>>read(json, "$.levelWeights[*].name")).containsExactly("Attic", "Lamp Post", "Town Hall");
+        assertThat(JsonPath.<List<Integer>>read(json, "$.levelWeights[*].weight")).containsExactly(4, 2, 2);
+        assertThat(JsonPath.<List<String>>read(json, "$.levelWeights[*].onlyFor[*].name")).containsExactly("Lantern Guild", "Owl Court");
+        assertThat(JsonPath.<List<String>>read(json, "$.levelWeights[*].district.name")).containsExactly("Attic", "Lamp Post");
+    }
+
+    @Test
+    void whatNoCityBuildsHasNoPrice() {
+        assertThat(names("District_HeroDen", "$.building.costs[*]")).isEmpty();
+        assertThat(names("District_HeroDen", "$.building.yields[*].when")).containsExactly("per Moth");
     }
 
     @Test
     void aLevelRepeatsALineWhenItGivesTheSameOnceMore() {
         assertThat(names("District_Post", "$.levels[0].adds[*].text[0].text")).containsExactly("+4 ");
         assertThat(names("District_Post", "$.levels[1].name")).containsExactly((Object) null);
+        assertThat(names("District_Post", "$.levels[1].adds[*].text[0].text")).containsExactly("+2 ");
     }
 
     @Test

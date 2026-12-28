@@ -30,7 +30,8 @@ final class EffectReader {
             WHERE place IN ('BoosterEffect', 'CostModifier', 'CostModifierOnSettlement', 'CostModifierReferences',
                             'CostModifiers', 'CouncilAppointmentCostModifiers', 'CouncilAppointmentDescriptors', 'Descriptor',
                             'DescriptorReferences', 'Descriptors', 'EffectDescritorReferences', 'ExploitationDescriptorReferences',
-                            'OwnDescriptorReferences', 'OwnSynergyReferences', 'SettlementWideSynergyReferences', 'WorkerDescriptors')
+                            'OwnDescriptorReferences', 'OwnSynergyReferences', 'SettlementWideSynergyReferences', 'VillageDescriptorReferences',
+                            'WorkerDescriptors')
                OR place = 'serializationData' AND category IN (SELECT category FROM derived_fields
                     WHERE field = 'recordKind' AND value ->> '$.kind' = 'equipment')
             ORDER BY path, id

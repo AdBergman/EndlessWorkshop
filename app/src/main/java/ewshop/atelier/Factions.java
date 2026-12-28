@@ -101,8 +101,11 @@ final class Factions {
         return given.contains(path);
     }
 
-    /** What is for all major factions is for everybody, and then the list is empty. */
+    /** What is for all major factions is for everybody, and then the list is empty. So what is for nobody has no list at all. */
     List<Ref> onlyFor(List<String> factions) {
+        if (factions.isEmpty()) {
+            throw new IllegalStateException("does not say who can have it");
+        }
         return factions.size() == major.size() ? List.of() : factions.stream().map(catalogue::withKey).toList();
     }
 }

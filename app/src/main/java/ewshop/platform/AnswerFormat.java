@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import ewshop.core.Ability;
 import ewshop.core.Cost;
+import ewshop.core.District.Neighbours;
 import ewshop.core.EffectLine;
 import ewshop.core.Piece;
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,7 +48,8 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Piece.class, OnlyWhenTrue.class)
                 .addMixIn(EffectLine.class, OnlyWhenTrue.class)
                 .addMixIn(Ability.class, OnlyWhenTrue.class)
-                .addMixIn(Cost.class, OnlyWhenTrue.class);
+                .addMixIn(Cost.class, OnlyWhenTrue.class)
+                .addMixIn(Neighbours.class, OnlyWhenTrue.class);
     }
 
     /** For what is seldom true. Texts are most of an answer, and few pieces are bold. */

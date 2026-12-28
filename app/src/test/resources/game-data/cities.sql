@@ -7,6 +7,7 @@
 INSERT INTO derived_fields (path, field, value) VALUES
     ('DistrictDefinition/District_Post.json',         'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false, "Faction_Owl": true}}'),
     ('DistrictDefinition/District_Post_2.json',       'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false, "Faction_Owl": null}}'),
+    ('DistrictDefinition/District_Post_3.json',       'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false, "Faction_Owl": true}}'),
     ('DistrictDefinition/District_Torch.json',        'factionGate', '{"factions": {"Faction_Lantern": null, "Faction_Reed": null, "Faction_Owl": null}}'),
     ('DistrictDefinition/District_HeroDen.json',      'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": true, "Faction_Owl": true},
         "words": "A Hero builds it out of boxes."}'),
@@ -39,6 +40,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('DistrictDefinition/District_Post.json', 'instantCosts',
         '[{"field": "MoneyInstantCostDefinition", "constant": -1, "words": "Copper: 5 × Moths"}]'),
     ('DistrictDefinition/District_Torch.json', 'productionCost', '{"type": "Production", "value": -1}'),
+    ('DistrictDefinition/District_HeroDen.json', 'productionCost', '{"type": "Production", "words": "99"}'),
     ('DistrictDefinition/District_Torch.json', 'resourceCosts', '[{"resource": "Resource_Moth", "amount": 6.0}]'),
     ('ImprovementDefinition/Improvement_Soup.json', 'productionCost', '{"type": "Production", "words": "80"}'),
     ('ImprovementDefinition/Improvement_Perch.json', 'productionCost', '{"type": "Production", "words": "65"}'),
@@ -71,6 +73,8 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('DistrictDefinition/District_Post.json',    '/CostModifierOnSettlement/0/serializableElementName', 'CostModifierDefinition/Modifier_Soup.json'),
     ('DistrictDefinition/District_Post_2.json',  '/OwnDescriptorReferences/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post_2.json'),
     ('DistrictDefinition/District_Post_2.json',  '/OwnDescriptorReferences/1/serializableElementName', 'Descriptor/Effect_Post_2.json'),
+    ('DistrictDefinition/District_Post_3.json',  '/OwnDescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Post_3.json'),
+    ('DistrictDefinition/District_HeroDen.json', '/VillageDescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Attic.json'),
     ('DistrictDefinition/District_Torch.json',   '/OwnDescriptorReferences/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post.json'),
     ('DistrictDefinition/District_Torch.json',   '/OwnDescriptorReferences/1/serializableElementName', 'DistrictTagDescriptors/Tag_Torch.json'),
     ('DistrictDefinition/District_Torch.json',   '/CostModifierOnSettlement/0/serializableElementName', 'CostModifierDefinition/Modifier_Torch.json'),
@@ -81,32 +85,65 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "MoneyNet", "state": "rendered", "text": "-10% Labour cost on Soup Kitchen"}]'),
     ('Descriptor/Effect_Post_2.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+4 [DustColored] Copper"}]'),
+    ('Descriptor/Effect_Post_3.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "MoneyNet", "state": "rendered", "text": "<a=GameDistrictLevel>Level up</a> beside 4 things"},
+        {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+2 [DustColored] Copper per <a=GameDistrictLevel>Level</a>"}]'),
+    ('Descriptor/Effect_Attic.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+2 [DustColored] Copper per Moth"}]'),
     ('SynergyDefinition/Synergy_Bog.json', 'tooltipLines', '[
         {"kind": "synergyCondition", "key": "%10", "state": "rendered", "text": "for each adjacent Bog"},
         {"kind": "synergyEffect", "key": "FoodPerValidTile", "state": "rendered", "text": "+1 [FoodColored] Soup for each adjacent Bog"}]'),
     ('Descriptor/Effect_Press.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "HoneyProduced", "state": "rendered", "text": "+1 Night Honey per Level"}]');
 
--- The levels of the Lamp Post. The Owl Court needs a Reed Torch beside it for the second, and never gets the third. Nobody gets the
--- fourth. The third has no name, and the gate of the second is closed to the Reed Folk, though the first level says what they would need.
+-- The levels of the Lamp Post. The Owl Court needs a Reed Torch beside it for the second, but the second does not say that they can have it,
+-- so that the third is not sure for them either, though it is open to them. Nobody gets the fourth. The third has no name. What it tells
+-- about levelling up is nothing that it gives. The first level says what the Reed Folk would need, but they never have a Lamp Post.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('DistrictDefinition/District_Post.json', 'levelUp', '{"next": "District_Post_2", "possible": true,
         "entries": [{"amount": 1, "neighbour": "District_Torch"}, {"amount": 3, "neighbour": null}],
         "factions": {"Faction_Lantern": 1, "Faction_Reed": 1, "Faction_Owl": 0}}'),
     ('DistrictDefinition/District_Post_2.json', 'levelUp', '{"next": "District_Post_3", "possible": true,
-        "entries": [{"amount": 5, "neighbour": null}], "factions": {"Faction_Lantern": 0, "Faction_Reed": 0, "Faction_Owl": null}}'),
+        "entries": [{"amount": 5, "neighbour": null}], "factions": {"Faction_Lantern": 0, "Faction_Reed": 0, "Faction_Owl": 0}}'),
     ('DistrictDefinition/District_Post_3.json', 'levelUp', '{"next": "District_Post_4", "possible": true,
-        "entries": [{"amount": 7, "neighbour": null}], "factions": {"Faction_Lantern": null, "Faction_Reed": 0, "Faction_Owl": 0}}');
+        "entries": [{"amount": 7, "neighbour": null}], "factions": {"Faction_Lantern": null, "Faction_Reed": 0, "Faction_Owl": null}}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('DistrictDefinition/District_Post.json',   'levelUp', '$.next', 'DistrictDefinition/District_Post_2.json'),
     ('DistrictDefinition/District_Post.json',   'levelUp', '$.entries[0].neighbour', 'DistrictDefinition/District_Torch.json'),
     ('DistrictDefinition/District_Post_2.json', 'levelUp', '$.next', 'DistrictDefinition/District_Post_3.json'),
     ('DistrictDefinition/District_Post_3.json', 'levelUp', '$.next', 'DistrictDefinition/District_Post_4.json');
 
--- Where the Lamp Post stands: in the game's words, in Atelier's, by a rule without words, and by one that asks nothing.
+-- What counts as more than one neighbour: the Attic for everybody, the Lamp Post for the Lantern Guild (the Reed Folk have the trait, but no
+-- Lamp Post), and the Town Hall, which has no page, for the Owl Court. The Old Hall is a leftover without a finished name.
 INSERT INTO derived_fields (path, field, value) VALUES
+    ('DistrictDefinition/District_HeroDen.json', 'levelUpWeight',
+        '{"weight": 4, "sentence": "This <a=BattleWick>thing</a> counts as 4 things.", "byTrait": []}'),
+    ('DistrictDefinition/District_Post.json', 'levelUpWeight', '{"weight": 1, "sentence": null, "byTrait": [
+        {"weight": 2, "sentence": "Counts as 2 things.", "factions": ["Faction_Lantern", "Faction_Reed"]}]}'),
+    ('DistrictDefinition/District_Post_2.json', 'levelUpWeight', '{"weight": 1, "sentence": null, "byTrait": [
+        {"weight": 2, "sentence": "Counts as 2 things.", "factions": ["Faction_Lantern", "Faction_Reed"]}]}'),
+    ('DistrictDefinition/District_Torch.json', 'levelUpWeight', '{"weight": 1, "sentence": null, "byTrait": []}'),
+    ('DistrictDefinition/District_Hall.json', 'recordKind', '{"kind": "district"}'),
+    ('DistrictDefinition/District_Hall.json', 'visibility', '{"visibility": "internal"}'),
+    ('DistrictDefinition/District_Hall.json', 'displayText', '{"title": "%District_Hall"}'),
+    ('DistrictDefinition/District_Hall.json', 'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": true, "Faction_Owl": true}}'),
+    ('DistrictDefinition/District_Hall.json', 'levelUpWeight', '{"weight": 1, "sentence": null, "byTrait": [
+        {"weight": 2, "sentence": "Counts as 2 things.", "factions": ["Faction_Owl"]}]}'),
+    ('DistrictDefinition/District_OldHall.json', 'recordKind', '{"kind": "district"}'),
+    ('DistrictDefinition/District_OldHall.json', 'visibility', '{"visibility": "internal"}'),
+    ('DistrictDefinition/District_OldHall.json', 'displayText', '{"title": "%District_OldHall"}'),
+    ('DistrictDefinition/District_OldHall.json', 'levelUpWeight', '{"weight": 9, "sentence": "Counts as 9 things.", "byTrait": []}');
+INSERT INTO edges (from_path, json_pointer, to_key) VALUES
+    ('StaticDataTooltipDefinition_Game/GameDistrictLevel.json', '/references/RefIds/0/data/Title', '%LevelTermTitle');
+INSERT INTO texts (text_key, text) VALUES ('%LevelTermTitle', 'Level'), ('%District_Hall', 'Town Hall'), ('%District_OldHall', '[TBD] Old Hall');
+
+-- Where the Lamp Post stands: in the game's words, in Atelier's, by a rule without words, and by one that asks nothing. Nobody builds the
+-- Attic from a City, so that nobody pays its price.
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('DistrictDefinition/District_HeroDen.json', 'placement', '[
+        {"condition": "settlement", "values": [], "rule": "allowed", "sentence": null, "words": "Not built from a city."}]'),
     ('DistrictDefinition/District_Post.json', 'placement', '[
-        {"rule": "required", "sentence": "Beside a <a=BattleWick>wick</a>", "words": null},
+        {"condition": "settlement", "values": ["City"], "rule": "required", "sentence": "Beside a <a=BattleWick>wick</a>", "words": null},
         {"rule": "forbidden", "sentence": null, "words": "Not in a Bog."},
         {"rule": "required", "sentence": null, "words": null},
         {"rule": "none", "sentence": null, "words": null}]');

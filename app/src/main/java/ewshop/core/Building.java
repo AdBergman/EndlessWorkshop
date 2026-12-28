@@ -14,7 +14,7 @@ import lombok.Builder;
  * @param limit        empty means as many as the player likes
  * @param sources      each way lets a City build it; none means that nothing has to be researched, found or won
  */
-@Builder
+@Builder(toBuilder = true)
 public record Building(Ref ref, Optional<Integer> era, List<FactionEra> eraByFaction, List<Ref> onlyFor, Optional<Ref> standsFor,
                        Optional<Limit> limit, List<Cost> costs, List<Yield> yields, List<EffectLine> effects, List<Army> givesUnits,
                        List<Source> sources, Optional<List<Piece>> lore) {

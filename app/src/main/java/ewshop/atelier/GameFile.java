@@ -46,12 +46,13 @@ public final class GameFile {
         var sources = new SourceReader(export, catalogue, texts, factions);
         var effects = new EffectReader(export, texts);
         Things things = new ThingReader(catalogue, texts, sources, effects, bad).read();
-        Units units = new UnitReader(export, catalogue, texts, factions, sources).read(things);
+        var costs = new CostReader(export, catalogue);
+        Units units = new UnitReader(export, catalogue, texts, factions, sources, costs).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
         Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources, eras).read(things);
-        var buildings = new BuildingReader(export, catalogue, texts, factions, sources, new YieldReader(tokens));
+        var buildings = new BuildingReader(export, catalogue, texts, factions, sources, new YieldReader(tokens), costs);
         var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings);
-        Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue)).read(things, units);
+        Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
         return new GameData(version(export), things, units, technologies, cities, bad.all());
     }
 

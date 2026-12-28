@@ -78,7 +78,7 @@ final class SourceReader {
 
     /** Who can have it; an empty list means everybody. */
     List<Ref> onlyFor(String path) {
-        return listed(factionsOf(path));
+        return factions.onlyFor(factionsOf(path));
     }
 
     /**
@@ -88,20 +88,13 @@ final class SourceReader {
     List<Ref> buildersOf(String path) {
         boolean isLocked = sources.containsKey(path) && !sources.get(path).used().isEmpty();
         List<String> reached = reachedBy(path);
-        return listed(factionsOf(path).stream().filter(faction -> !isLocked || reached.contains(faction)).toList());
+        return factions.onlyFor(factionsOf(path).stream().filter(faction -> !isLocked || reached.contains(faction)).toList());
     }
 
     /** The faction it belongs to: its own, or the only one that is given it. */
     Optional<Ref> ownerOf(String path) {
         List<String> takers = takersOf(path);
         return takers.size() == 1 ? factions.onlyFor(takers).stream().findFirst() : factions.ownerOf(path);
-    }
-
-    private List<Ref> listed(List<String> those) {
-        if (those.isEmpty()) {
-            throw new IllegalStateException("does not say who can have it");
-        }
-        return factions.onlyFor(those);
     }
 
     private List<String> factionsOf(String path) {

@@ -1,4 +1,4 @@
-import type { CitiesAnswer } from "../types";
+import type { CitiesAnswer } from "../cityTypes";
 
 /** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
 export const cities: CitiesAnswer = {
@@ -13,15 +13,41 @@ export const cities: CitiesAnswer = {
         "eraByFaction": [ ],
         "onlyFor": [ ],
         "costs": [ ],
-        "yields": [ ],
-        "effects": [ ],
+        "yields": [
+          {
+            "of": "dust",
+            "amount": 2,
+            "when": "per Moth"
+          }
+        ],
+        "effects": [
+          {
+            "text": [
+              {
+                "text": "+2 "
+              },
+              {
+                "text": " Copper per Moth",
+                "icon": "DustColored"
+              }
+            ]
+          }
+        ],
         "givesUnits": [ ],
         "sources": [ ]
       },
       "builtBy": "A Hero builds it out of boxes.",
       "adjacency": [ ],
       "priceChanges": [ ],
-      "placement": [ ],
+      "placement": [
+        {
+          "text": [
+            {
+              "text": "Not built from a city."
+            }
+          ]
+        }
+      ],
       "levels": [ ]
     },
     {
@@ -226,7 +252,8 @@ export const cities: CitiesAnswer = {
                   "key": "Faction_Owl",
                   "name": "Owl Court"
                 }
-              ]
+              ],
+              "notConfirmed": true
             }
           ],
           "adds": [
@@ -256,9 +283,40 @@ export const cities: CitiesAnswer = {
                   "name": "Lantern Guild"
                 }
               ]
+            },
+            {
+              "amount": 5,
+              "onlyFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Owl",
+                  "name": "Owl Court"
+                }
+              ],
+              "notConfirmed": true
             }
           ],
-          "adds": [ ]
+          "adds": [
+            {
+              "text": [
+                {
+                  "text": "+2 "
+                },
+                {
+                  "text": " Copper per ",
+                  "icon": "DustColored"
+                },
+                {
+                  "text": "Level",
+                  "link": {
+                    "kind": "term",
+                    "key": "GameDistrictLevel",
+                    "name": "Level"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -331,6 +389,71 @@ export const cities: CitiesAnswer = {
       ],
       "placement": [ ],
       "levels": [ ]
+    }
+  ],
+  "levelWeights": [
+    {
+      "name": "Attic",
+      "district": {
+        "kind": "district",
+        "key": "District_HeroDen",
+        "name": "Attic"
+      },
+      "weight": 4,
+      "onlyFor": [ ],
+      "text": [
+        {
+          "text": "This "
+        },
+        {
+          "text": "thing",
+          "link": {
+            "kind": "term",
+            "key": "BattleWick",
+            "name": "Wick"
+          }
+        },
+        {
+          "text": " counts as 4 things."
+        }
+      ]
+    },
+    {
+      "name": "Lamp Post",
+      "district": {
+        "kind": "district",
+        "key": "District_Post",
+        "name": "Lamp Post"
+      },
+      "weight": 2,
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        }
+      ],
+      "text": [
+        {
+          "text": "Counts as 2 things."
+        }
+      ]
+    },
+    {
+      "name": "Town Hall",
+      "weight": 2,
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Owl",
+          "name": "Owl Court"
+        }
+      ],
+      "text": [
+        {
+          "text": "Counts as 2 things."
+        }
+      ]
     }
   ],
   "improvements": [
