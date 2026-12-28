@@ -74,10 +74,6 @@
   box-shadow: inset 3px 0 var(--gold);
 }
 
-.row[aria-disabled="true"] {
-  cursor: default;
-}
-
 .name {
   display: flex;
   flex-wrap: wrap;

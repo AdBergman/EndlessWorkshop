@@ -17,7 +17,8 @@ import java.util.Optional;
  *                     everything that the tooltip says about this amount, also when it needs several lines for it. {@link Amount#leftOpen}
  *                     tells the two apart
  * @param notInTooltip the game applies this effect and hides it from the player
- * @param change       what it does to the yields of an empire. Empty when it is about something else
+ * @param change       what it does to the yields of an empire. Empty when it is about something else, and {@link How#TAKES} of
+ *                     nothing where it takes what is no yield, such as a Friend
  */
 public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip, Optional<Change> change) {
 

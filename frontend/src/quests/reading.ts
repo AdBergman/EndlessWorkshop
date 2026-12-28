@@ -29,7 +29,7 @@ export interface Line {
  * change in a game.
  */
 export function withAdvisor(pages: TalkPage[], all: TalkPage[], as: string): TalkPage[] {
-  const isAdvisor = ({ by }: TalkPage) => by.role === "otherLeader";
+  const isAdvisor = ({ by }: TalkPage) => by.role === "advisor";
   const by = all.find((page) => isAdvisor(page) && page.by.name && page.onlyFor.some(({ key }) => key === as))?.by;
   return by ? pages.map((page) => (isAdvisor(page) ? { ...page, by } : page)) : pages;
 }

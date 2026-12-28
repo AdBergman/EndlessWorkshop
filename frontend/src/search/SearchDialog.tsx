@@ -4,7 +4,7 @@ import { addressOf } from "@/app/addresses";
 import { FactionDot } from "@/game/FactionDot";
 import { SiteUpdated } from "@/game/load";
 import type { QuestPlace } from "@/game/questTypes";
-import type { Hit, Kind, Ref, SearchAnswer } from "@/game/types";
+import type { Hit, Kind, Ref, SearchAnswer, StatusOn } from "@/game/types";
 import { sitePagesFor } from "./sitePages";
 import { ask, fewestLetters, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
@@ -13,8 +13,7 @@ import styles from "./SearchDialog.module.css";
 interface Found {
   key: string;
   name: string;
-  /** Absent: it has no page yet. */
-  address?: string;
+  address: string;
   /** What it is: "Unit". */
   kind: string;
   faction?: Ref;
@@ -28,14 +27,14 @@ const allFound = ({ q, hits }: SearchAnswer): Found[] => [
   ...hits.map(found),
 ];
 
-const found = ({ ref, faction, place, line }: Hit): Found => ({
-  key: ref.key,
-  name: ref.name,
-  address: addressOf(ref),
-  kind: nameOf(ref.kind),
-  faction: faction ?? place?.faction,
-  place,
-  line,
+const found = (hit: Hit): Found => ({
+  key: hit.ref.key,
+  name: hit.ref.name,
+  address: addressOf(hit.ref),
+  kind: kindOf(hit),
+  faction: hit.faction ?? hit.place?.faction,
+  place: hit.place,
+  line: hit.line,
 });
 
 /** The search over all sections. The keyboard stays in the box; the arrows choose a row of the list under it. */
@@ -63,8 +62,6 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
   const open = (one: Found | undefined) => {
     if (!one) return;
-    // The row says that it has no page yet.
-    if (!one.address) return setChosenKey(one.key);
     dialog.current?.close();
     navigate(one.address);
   };
@@ -143,9 +140,10 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
 function Row({ id, found, chosen, onOpen }: { id: string; found: Found; chosen: boolean; onOpen: () => void }) {
   const { name, address, kind, faction, place, line } = found;
-  const option = { id, role: "option", "aria-selected": chosen, className: styles.row };
-  const content = (
-    <>
+  // With Ctrl or Cmd the page opens in another tab, and the list stays for the next one.
+  const onClick = (event: MouseEvent) => event.ctrlKey || event.metaKey || onOpen();
+  return (
+    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={address} tabIndex={-1} onClick={onClick}>
       <span className={styles.name}>
         <strong>{name}</strong>
         {faction && (
@@ -157,24 +155,7 @@ function Row({ id, found, chosen, onOpen }: { id: string; found: Found; chosen: 
         {place && <small>{nameOfPlace(place)}</small>}
       </span>
       {line && <small className={styles.line}>{line}</small>}
-      <span className={styles.kind}>
-        {kind}
-        {!address && <small>No page yet</small>}
-      </span>
-    </>
-  );
-  if (!address) {
-    return (
-      <div {...option} aria-disabled="true">
-        {content}
-      </div>
-    );
-  }
-  // With Ctrl or Cmd the page opens in another tab, and the list stays for the next one.
-  const onClick = (event: MouseEvent) => event.ctrlKey || event.metaKey || onOpen();
-  return (
-    <Link {...option} to={address} tabIndex={-1} onClick={onClick}>
-      {content}
+      <span className={styles.kind}>{kind}</span>
     </Link>
   );
 }
@@ -206,6 +187,24 @@ function Failed({ error }: { error: unknown }) {
 function nameOfPlace({ chapter, step, after, afterFailure }: QuestPlace): string {
   const road = after.length > 0 ? ` after ${after.join(" or ")}` : "";
   return `Chapter ${chapter}, step ${step}${road}${afterFailure ? ", only after a failure" : ""}`;
+}
+
+const statusOn: Record<StatusOn, string> = {
+  army: "Status of an army",
+  empire: "Status of an empire",
+  haven: "Status of a Haven",
+  hero: "Status of a Hero",
+  observatory: "Status of an Observatory",
+  population: "Status of a Population",
+  publicOpinion: "Public Opinion",
+  settlement: "Status of a City or Camp",
+  territory: "Status of a Territory",
+  unit: "Status of a Unit",
+};
+
+/** Two statuses can have the same name, and only this tells them apart. */
+function kindOf({ ref, on, inBattle }: Hit): string {
+  return inBattle ? "Status in battle" : on ? statusOn[on] : nameOf(ref.kind);
 }
 
 /** "majorFaction" is a Major faction. */

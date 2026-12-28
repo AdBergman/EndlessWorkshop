@@ -35,10 +35,10 @@ public record Page(Speaker by, List<Piece> text, List<Ref> onlyFor, List<Ref> no
 
     public enum Role {
         NARRATOR,
-        /** The player's own. */
+        /** The one whom the player plays. */
         LEADER,
-        /** The leader of another empire. */
-        OTHER_LEADER,
+        /** Speaks to the player for the own faction. */
+        ADVISOR,
         MINOR_FACTION,
         HERO,
         STARTING_HERO,

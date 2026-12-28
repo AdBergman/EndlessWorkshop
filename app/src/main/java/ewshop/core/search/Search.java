@@ -1,19 +1,27 @@
 package ewshop.core.search;
 
 import static java.util.Comparator.comparing;
+import static java.util.Comparator.reverseOrder;
+import static java.util.stream.Collectors.counting;
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Unit;
+import ewshop.core.codex.Facts;
+import ewshop.core.codex.Status;
 import ewshop.core.quest.Place;
 import ewshop.core.quest.Quests;
+import ewshop.core.search.Match.Fit;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -21,35 +29,60 @@ import java.util.stream.Stream;
  * thousandths of a second.
  */
 public final class Search {
-    private static final int MOST_HITS = 20;
+    /** For the file they are statuses: what empires think of each other, and why. A player who looks for a status does not mean them. */
+    public static final String PUBLIC_OPINION = "publicOpinion";
 
     /** Of equally good hits these kinds come first, in this order. */
     private static final List<Kind> FIRST = List.of(Kind.MAJOR_FACTION, Kind.MINOR_FACTION, Kind.TERM, Kind.UNIT, Kind.TECHNOLOGY, Kind.HERO,
-            Kind.DISTRICT, Kind.IMPROVEMENT, Kind.RESOURCE, Kind.POPULATION, Kind.TREATY, Kind.TRAIT, Kind.QUEST, Kind.HERO_SKILL,
-            Kind.EQUIPMENT, Kind.ABILITY);
-
-    /** Of equally good hits these come last, because they cannot be opened yet: the frontend's addresses.ts has none for them. */
-    static final Set<Kind> WITHOUT_A_PAGE = Set.of(Kind.BATTLE_SKILL, Kind.ERA_EFFECT, Kind.NOTABLE,
-            Kind.POINT_OF_INTEREST, Kind.RESOURCE_DEPOSIT, Kind.TERM, Kind.TERRAIN, Kind.UNIT_CLASS);
+            Kind.DISTRICT, Kind.IMPROVEMENT, Kind.RESOURCE, Kind.POPULATION, Kind.TREATY, Kind.FACTION_ACTION, Kind.ACTION, Kind.TRAIT, Kind.QUEST,
+            Kind.HERO_SKILL, Kind.EQUIPMENT, Kind.ABILITY);
 
     /**
-     * @param place of a quest in the story of its faction. The steps of a chapter have the same name
-     * @param line  the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing
+     * @param points what a trait costs in a faction that the player puts together. A faction can have a trait of the same name
+     * @param place  of a quest in the story of its faction. The steps of a chapter have the same name
+     * @param on     who can have the status. Two can have the same name, one for an army and one for a unit in a battle
+     * @param line   the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing
      */
-    public record Hit(Ref ref, Optional<Ref> faction, Optional<Place> place, Optional<String> line) {}
+    public record Hit(Ref ref, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<Status.On> on, boolean inBattle,
+                      Optional<String> line) {}
 
-    private record Look(String name, Kind kind, Optional<Ref> faction, Optional<Place> place, Optional<String> line) {}
+    /**
+     * @param all   how many there are
+     * @param kinds how many in each list, the most first, also of those that were not asked for
+     * @param hits  the part that was asked for
+     */
+    public record Found(int all, List<Count> kinds, List<Hit> hits) {}
+
+    /** @param kind the word for the list: the kind, or {@link #PUBLIC_OPINION} */
+    public record Count(String kind, int count) {}
+
+    /** What a reader sees of a hit. */
+    private record Look(String name, Kind kind, Optional<Ref> faction, Optional<Integer> points, Optional<Place> place, Optional<Status.On> on,
+                        boolean inBattle, Optional<String> line) {
+        static Look of(Hit hit) {
+            return new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.points, hit.place, hit.on, hit.inBattle, hit.line);
+        }
+    }
+
+    private record Action(String name, Ref standsForAll) {}
 
     private final List<Entry> entries;
     private final Set<String> knownWords;
+    private final Map<Ref, Integer> points;
+    private final Map<Ref, Ref> sameAction;
+    private final Map<Ref, Status> statuses;
 
-    public Search(Things things, List<Unit> units, Quests quests) {
-        entries = Entry.of(things.byKey().values().stream().filter(Thing::listed).toList(), units, quests).stream()
-                .sorted(comparing((Entry entry) -> WITHOUT_A_PAGE.contains(entry.ref().kind())).thenComparing(entry -> placeOf(entry.ref().kind()))
-                        .thenComparing(entry -> entry.ref().name().length()).thenComparing(entry -> entry.ref().name())
-                        .thenComparing(entry -> entry.ref().key())).toList();
+    public Search(Things things, List<Unit> units, Quests quests, Facts codex) {
+        points = codex.points();
+        sameAction = codex.sameAction();
+        statuses = codex.statuses();
+        List<Entry> all = Entry.of(things.byKey().values().stream().filter(Thing::listed).toList(), units, quests);
+        Set<String> toldAbout = all.stream().filter(entry -> !entry.lines().isEmpty()).map(entry -> entry.ref().name()).collect(toUnmodifiableSet());
+        entries = all.stream().sorted(comparing((Entry entry) -> entry.lines().isEmpty() && toldAbout.contains(entry.ref().name()))
+                .thenComparing(entry -> codex.rulesOfBattle().contains(entry.ref())).thenComparing(entry -> placeOf(entry.ref().kind()))
+                .thenComparing(entry -> Leveled.of(entry.ref().name())).thenComparing(entry -> entry.ref().key())).toList();
         knownWords = entries.stream().flatMap(entry -> Stream.concat(Stream.of(entry.about()), entry.lines().stream().map(Entry.Line::words)))
-                .flatMap(words -> words.each().stream()).collect(Collectors.toUnmodifiableSet());
+                .flatMap(words -> words.each().stream()).collect(toUnmodifiableSet());
     }
 
     private static int placeOf(Kind kind) {
@@ -58,20 +91,65 @@ public final class Search {
     }
 
     /**
-     * @return the best first. Of things that would look the same in a list only one: many villages give the same quest. And
-     *         only one that leads to a District, not one more for each of its levels
+     * The best first. Without a question these are all things of the kinds, by name.
+     *
+     * @param kinds the words for the lists; none means all
+     * @param from  how many hits the reader has already
+     * @param most  how many he wants now
      */
-    public List<Hit> find(String typed) {
-        List<Match> matches = Question.ask(typed, knownWords, this::matches);
-        var seen = new HashSet<Look>();
-        var keys = new HashSet<String>();
-        return matches.stream()
-                .map(match -> new Hit(match.entry().ref(), match.entry().faction(), match.entry().place(), match.line().map(Entry.Line::text)))
-                .filter(hit -> seen.add(new Look(hit.ref.name(), hit.ref.kind(), hit.faction, hit.place, hit.line)))
-                .filter(hit -> keys.add(hit.ref.key())).limit(MOST_HITS).toList();
+    public Found find(String typed, Set<String> kinds, int from, int most) {
+        List<Hit> all = typed.isBlank() && !kinds.isEmpty() ? distinct(byName()) : distinct(search(typed));
+        List<Hit> wanted = all.stream().filter(hit -> kinds.isEmpty() || kinds.contains(listOf(hit.ref))).toList();
+        List<Count> counts = all.stream().collect(groupingBy(hit -> listOf(hit.ref), counting())).entrySet().stream()
+                .map(kind -> new Count(kind.getKey(), kind.getValue().intValue()))
+                .sorted(comparing(Count::count, reverseOrder()).thenComparing(Count::kind)).toList();
+        return new Found(wanted.size(), counts, wanted.stream().skip(from).limit(most).toList());
+    }
+
+    /**
+     * "slowd" is inside of "Slow Destruction", and yet somebody means Slowed. So where no name has what was typed, and it is no word of the game,
+     * the names that it may be with a slip come first.
+     */
+    private List<Match> search(String typed) {
+        List<Match> found = Question.ask(typed, knownWords, this::matches);
+        if (found.isEmpty() || found.getFirst().fit().isGood() || knownWords.containsAll(Words.of(typed).each())) {
+            return found;
+        }
+        List<Match> nearly = Question.askForgivingSlips(typed, knownWords, this::matches).stream().filter(match -> match.fit().isGood()).toList();
+        Set<Entry> there = nearly.stream().map(Match::entry).collect(toSet());
+        return Stream.concat(nearly.stream(), found.stream().filter(match -> !there.contains(match.entry()))).toList();
+    }
+
+    private String listOf(Ref thing) {
+        boolean isAnOpinion = Optional.ofNullable(statuses.get(thing)).filter(status -> status.on() == Status.On.PUBLIC_OPINION).isPresent();
+        return isAnOpinion ? PUBLIC_OPINION : thing.kind().toString();
     }
 
     private List<Match> matches(Question question) {
         return entries.stream().flatMap(entry -> question.match(entry).stream()).sorted(Match.BEST_FIRST).toList();
+    }
+
+    private List<Match> byName() {
+        return entries.stream().map(entry -> Match.of(entry, Fit.WHOLE_NAME))
+                .sorted(comparing(match -> match.entry().ref().name(), String.CASE_INSENSITIVE_ORDER)).toList();
+    }
+
+    /**
+     * Of things that would look the same in a list only one: many villages give the same quest. And only one that leads to a District, not one
+     * more for each of its levels, and one for each action of the player.
+     */
+    private List<Hit> distinct(List<Match> matches) {
+        var looks = new HashSet<Look>();
+        var keys = new HashSet<String>();
+        var actions = new HashSet<Action>();
+        return matches.stream().map(this::hit).filter(hit -> looks.add(Look.of(hit))).filter(hit -> keys.add(hit.ref.key()))
+                .filter(hit -> !sameAction.containsKey(hit.ref) || actions.add(new Action(hit.ref.name(), sameAction.get(hit.ref)))).toList();
+    }
+
+    private Hit hit(Match match) {
+        Entry entry = match.entry();
+        Optional<Status> status = Optional.ofNullable(statuses.get(entry.ref()));
+        return new Hit(entry.ref(), entry.faction(), Optional.ofNullable(points.get(entry.ref())), entry.place(), status.map(Status::on),
+                status.filter(Status::inBattle).isPresent(), match.line().map(Entry.Line::text));
     }
 }

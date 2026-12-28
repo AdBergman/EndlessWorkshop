@@ -28,7 +28,7 @@ final class TalkReader {
     /** A shorter sentence needs the one before it, so that somebody finds his own window again. */
     private static final int WORDS_OF_A_QUESTION = 8;
 
-    private static final Map<String, Role> ROLES = Map.of("leader", Role.LEADER, "faction", Role.OTHER_LEADER, "minorFaction", Role.MINOR_FACTION,
+    private static final Map<String, Role> ROLES = Map.of("leader", Role.LEADER, "faction", Role.ADVISOR, "minorFaction", Role.MINOR_FACTION,
             "hero", Role.HERO, "startingHero", Role.STARTING_HERO, "notable", Role.NOTABLE, "councilor", Role.COUNCILOR);
 
     private final Catalogue catalogue;

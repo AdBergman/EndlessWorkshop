@@ -252,7 +252,7 @@ describe("the dialogue of an event", () => {
   });
 
   it("names the advisor of the faction it is read as, if the answer has the name", async () => {
-    const by: TalkPage["by"] = { role: "otherLeader" };
+    const by: TalkPage["by"] = { role: "advisor" };
     one = {
       ...storm,
       notFor: [],
