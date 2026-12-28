@@ -180,7 +180,10 @@ export interface Outcome {
   more?: number;
   /** The factions to which it is worth nothing: Food for the Last Lords. */
   noUseFor?: Ref[];
-  /** Whom or what it reaches, in words. Absent: the whole empire. */
+  /**
+   * Whom or what it reaches, in words. Absent: the whole empire. An army only appears there: `army` is the player's own also when this is
+   * "the empire the quest picks".
+   */
   where?: string;
   turns?: number;
   /** It never ends. */
@@ -207,7 +210,7 @@ export interface Outcome {
 /** The text stands after "if". */
 export interface OutcomeCondition {
   text: string;
-  /** The same condition as factions: only they or, with `not`, all others. Empty: it is about something else. */
+  /** The same condition as factions: only they or, with `not`, all others. Empty: it is about something else or about more, so print the text. */
   factions: Ref[];
   not?: true;
   /** It asks for something that this very answer gives: true: "If you already have it", false: "If you do not have it yet". */

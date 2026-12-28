@@ -249,10 +249,10 @@ final class OutcomeReader {
         return IntStream.range(0, event.answers().size()).boxed().flatMap(index -> {
             EventFlow.Choice answer = event.answers().get(index);
             String place = "$.answers[" + index + "]";
-            String conditions = Stream.of(event.trigger().onlyIf(), event.trigger().picks(), answer.onlyIf())
-                    .flatMap(some -> Conditions.of(some).stream()).filter(condition -> !condition.isAMark()).map(Condition::plain)
-                    .collect(joining(" and "));
-            var onlyIf = conditions.isEmpty() ? null : new Effect.OnlyIf(conditions, whomHePlays(answer.onlyIf(), place, links));
+            List<String> conditions = Stream.of(event.trigger().onlyIf(), event.trigger().picks(), answer.onlyIf())
+                    .flatMap(some -> Conditions.of(some).stream()).filter(condition -> !condition.isAMark()).map(Condition::plain).toList();
+            var onlyIf = conditions.isEmpty() ? null : new Effect.OnlyIf(String.join(" and ", conditions),
+                    conditions.size() == 1 ? whomHePlays(answer.onlyIf(), place, links) : List.of());
             return Found.in(answer.effects().stream().map(effect -> effect.hiddenAnd(onlyIf)).toList(), place + ".effects", links).stream();
         });
     }
@@ -474,10 +474,9 @@ final class OutcomeReader {
     }
 
     private OnlyIf onlyIf(Effect.OnlyIf condition, Set<String> given) {
-        List<Effect.NeededTrait> needed = condition.traits();
-        boolean ofThisAnswer = needed.size() == 1 && given.contains(needed.getFirst().trait());
-        List<Ref> played = needed.stream().flatMap(trait -> trait.factions().stream()).map(catalogue::withKey).toList();
-        return new OnlyIf(Conditions.words(condition.plain()), needed.stream().anyMatch(trait -> !trait.has()), played,
-                ofThisAnswer ? Optional.of(needed.getFirst().has()) : Optional.empty());
+        Optional<Effect.NeededTrait> all = condition.traits().size() == 1 ? Optional.of(condition.traits().getFirst()) : Optional.empty();
+        return new OnlyIf(Conditions.words(condition.plain()), all.filter(trait -> !trait.has()).isPresent(),
+                all.stream().flatMap(trait -> trait.factions().stream()).map(catalogue::withKey).toList(),
+                all.filter(trait -> given.contains(trait.trait())).map(Effect.NeededTrait::has));
     }
 }

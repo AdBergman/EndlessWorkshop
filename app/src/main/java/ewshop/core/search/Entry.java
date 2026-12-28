@@ -46,8 +46,8 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         Map<String, String> buttons = buttons(quests);
         Map<String, Long> thingsWith = things.stream().flatMap(thing -> texts(thing).map(Entry::withoutNumbers).distinct())
                 .collect(groupingBy(Function.identity(), counting()));
-        return things.stream().map(thing -> of(thing, Optional.ofNullable(places.get(thing.ref().key())), classes.getOrDefault(thing.ref().key(), ""),
-                Stream.concat(Stream.ofNullable(buttons.get(thing.ref().key())),
+        return things.stream().map(thing -> of(thing, Optional.ofNullable(places.get(thing.ref().key())),
+                classes.getOrDefault(thing.ref().key(), ""), Stream.concat(Stream.ofNullable(buttons.get(thing.ref().key())),
                         texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE)))).toList();
     }
 

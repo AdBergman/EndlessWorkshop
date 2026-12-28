@@ -257,10 +257,16 @@ class QuestsControllerTest {
         assertThat(this.<Integer>one("/Quest_Marsh_1", GIVES + ".notShown[0].amount.value")).isEqualTo(7);
         assertThat(this.<Integer>one("/Quest_Marsh_1", GIVES + ".notShown[1].amount.value")).isEqualTo(50);
         assertThat(this.<Boolean>one("/Quest_Marsh_1", GIVES + ".notShown[1].amount.percent")).isTrue();
-        assertThat(this.<String>all("/Quest_Marsh_1", GIVES + ".notShown[*].onlyIf.factions[*].name")).containsExactly("Reed Folk", "Reed Folk");
-        assertThat(this.<Boolean>all("/Quest_Marsh_1", GIVES + ".notShown[*].onlyIf.not")).containsExactly(true);
         assertThat(this.<String>one("/Quest_Marsh_1", GIVES + ".notShown[0].onlyIf.text"))
                 .isEqualTo("somebody listens and your faction has the affinity of the Reed Folk");
+    }
+
+    /** "Only for the Reed Folk" would say too much where somebody has to listen as well. */
+    @Test
+    void aConditionNamesTheFactionsOnlyWhenItIsAboutNothingElse() throws IOException {
+        assertThat(this.<Integer>all("/Quest_Marsh_1", GIVES + ".notShown[?(@.onlyIf.factions[0])].amount.value")).containsExactly(3);
+        assertThat(this.<Boolean>all("/Quest_Marsh_1", GIVES + ".notShown[*].onlyIf.not")).containsExactly(true);
+        assertThat(this.<String>one("/Quest_Marsh_1", GIVES + ".notShown[2].onlyIf.factions[0].name")).isEqualTo("Reed Folk");
     }
 
     /** An unfinished page is left out, and the numbers of the others still fit. */

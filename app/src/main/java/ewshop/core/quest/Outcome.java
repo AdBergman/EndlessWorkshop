@@ -17,7 +17,7 @@ import lombok.Builder;
  * @param level    of a Hero who joins, or of those who come with an army
  * @param more     units of the army that the game picks itself
  * @param noUseFor the factions to which it is worth nothing, such as Food for who never eats; empty for nearly everything
- * @param where    whom or what it reaches, in words; empty for the whole empire
+ * @param where    whom or what it reaches, in words; empty for the whole empire. An army only appears there: the sort says whose it is
  * @param turns    until it ends
  * @param forGood  it never ends
  * @param gain     true for a gain, false for a loss; empty where the file does not tell
@@ -38,7 +38,8 @@ public record Outcome(Sort sort, List<Ref> things, List<String> names, boolean o
                       Optional<OnlyIf> onlyIf, boolean atStart) {
 
     /**
-     * @param factions the same condition as factions: only they, or, with {@code not}, all others
+     * @param factions the same condition as factions: only they, or, with {@code not}, all others. Empty when it is about something else, or
+     *                 about more than that
      * @param had      it asks for something that this very answer gives: true when the empire must have it already, false when it must not
      */
     public record OnlyIf(String text, boolean not, List<Ref> factions, Optional<Boolean> had) {}

@@ -245,7 +245,9 @@ UPDATE derived_fields SET value = json_patch(value, '{
         {"result": "failed", "plain": "Somebody sings a wrong note"}, {"result": "cancelled", "plain": "The marsh dries up"}]},
     "choices": [{"steps": [{"rewards": [{"effect": "SimulationEventEffect_PacifyMinorFaction", "on": {"plain": "the choir that asks"}}],
         "hiddenRewards": [{"effect": "SimulationEventEffect_TriggerNarrativeEventConsequence", "shown": false,
-            "records": [{"field": "NarrativeEventDefinition", "key": "Event_Echo"}]}]}]}]}')
+            "records": [{"field": "NarrativeEventDefinition", "key": "Event_Echo"}]},
+            {"effect": "SimulationEventEffect_TriggerNarrativeEventConsequence", "shown": false,
+            "records": [{"field": "NarrativeEventDefinition", "key": "Event_Hum"}]}]}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Quest_Marsh_1.json';
 
 -- The events. The first two open a window; the game answers the others itself, although one of them has a name.
@@ -295,7 +297,11 @@ INSERT INTO derived_fields (path, field, value) VALUES
                 "effects": [{"effect": "SimulationEventEffect_AddOrRemoveMoney", "amount": {"value": 7}}]},
             {"onlyIf": {"plain": "Only if your faction does not have the affinity of the Reed Folk", "conditions": [
                 {"type": "affinity", "plain": "your faction does not have the affinity of the Reed Folk", "absent": true, "records": ["Affinity_Reed"]}]},
-                "effects": [{"effect": "SimulationEventEffect_AddOrRemoveMoney", "amount": {"value": 0.5, "share": true}}]}]}');
+                "effects": [{"effect": "SimulationEventEffect_AddOrRemoveMoney", "amount": {"value": 0.5, "share": true}}]}]}'),
+    ('NarrativeEvent/Event_Hum.json', 'narrativeEvent', '{"answers": [
+        {"onlyIf": {"plain": "Only if your faction does not have the affinity of the Reed Folk", "conditions": [
+            {"type": "affinity", "plain": "your faction does not have the affinity of the Reed Folk", "absent": true, "records": ["Affinity_Reed"]}]},
+            "effects": [{"effect": "SimulationEventEffect_AddOrRemoveInfluence", "amount": {"value": 3}}]}]}');
 
 -- What an object in one of these lists has not said, and what a quest or an event itself has not said.
 CREATE TEMP TABLE usual (list TEXT, name TEXT, value TEXT);

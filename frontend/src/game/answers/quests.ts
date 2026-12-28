@@ -297,13 +297,7 @@ export const quests: QuestsAnswer = {
                 "opens": [ ],
                 "onlyIf": {
                   "text": "somebody listens and your faction has the affinity of the Reed Folk",
-                  "factions": [
-                    {
-                      "kind": "majorFaction",
-                      "key": "Faction_Reed",
-                      "name": "Reed Folk"
-                    }
-                  ]
+                  "factions": [ ]
                 }
               },
               {
@@ -325,6 +319,27 @@ export const quests: QuestsAnswer = {
                 "opens": [ ],
                 "onlyIf": {
                   "text": "somebody listens and your faction does not have the affinity of the Reed Folk",
+                  "factions": [ ]
+                }
+              },
+              {
+                "sort": "amount",
+                "things": [
+                  {
+                    "kind": "term",
+                    "key": "GameInfluence",
+                    "name": "Say"
+                  }
+                ],
+                "names": [ ],
+                "amount": {
+                  "value": 3
+                },
+                "gain": true,
+                "does": [ ],
+                "opens": [ ],
+                "onlyIf": {
+                  "text": "your faction does not have the affinity of the Reed Folk",
                   "not": true,
                   "factions": [
                     {
