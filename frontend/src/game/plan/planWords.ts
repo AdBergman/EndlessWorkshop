@@ -3,7 +3,7 @@ import { totalOf, type Step, type Total, type Warning } from "./plan";
 import type { OpenPlan } from "./usePlans";
 import { science } from "./words";
 
-const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
+export const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
 
 export function totalInWords({ technologies: amount, science: sum, withoutPrice, short }: Total): string {
   const parts = [
