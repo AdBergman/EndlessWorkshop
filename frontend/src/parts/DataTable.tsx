@@ -52,10 +52,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const width = useWidth(box);
   const columns = props.columns.filter(({ leavesBelow = 0 }) => width >= leavesBelow);
 
-  // Somebody who follows a link to a row finds it in view.
+  // Somebody who follows a link to a row finds it in view, also when the rows come late. After that only the reader scrolls.
+  const hasRows = rows.length > 0;
+  const hadRows = useRef(false);
   useEffect(() => {
+    if (!hasRows || hadRows.current) return;
+    hadRows.current = true;
     openRow.current?.scrollIntoView?.({ block: "nearest" });
-  }, []);
+  }, [hasRows]);
 
   const allShares = columns.reduce((sum, column) => sum + shareOf(column), 0);
   // The roles are written out because a table that is laid out as blocks loses its own.

@@ -387,6 +387,29 @@ describe("the units page", () => {
     expect(screen.getByText("1 of 10 units")).toBeInTheDocument();
   });
 
+  it("brings the row of a link into view when the units come, and never again", async () => {
+    const scrolled: string[] = [];
+    // jsdom has no layout, so it cannot scroll.
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(within(this as HTMLElement).getByRole("checkbox").getAttribute("aria-label") ?? "");
+    };
+    onTestFinished(() => void Reflect.deleteProperty(Element.prototype, "scrollIntoView"));
+    let arrive = (_: Response) => {};
+    answers.mockImplementation(() => new Promise((resolve) => (arrive = resolve)));
+    await openAt("/units?open=Unit_Lighthouse");
+    expect(scrolled).toEqual([]);
+    await act(async () => arrive(Response.json(answer)));
+    expect(scrolled).toEqual(["Compare Lighthouse Lantern Guild"]);
+
+    // The rows go and come back, and another one is opened: the table stays where the reader has it.
+    const search = screen.getByLabelText("Search units and abilities");
+    await act(async () => userEvent.type(search, "zzz"));
+    expect(shownUnits()).toEqual([]);
+    await act(async () => userEvent.clear(search));
+    await click(button("Heron"));
+    expect(scrolled).toHaveLength(1);
+  });
+
   it("tries again after a failure", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     answers.mockImplementationOnce(() => new Response(null, { status: 503 }));
