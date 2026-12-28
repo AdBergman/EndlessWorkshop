@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.jayway.jsonpath.JsonPath;
 import ewshop.core.Active;
 import ewshop.core.Building;
 import ewshop.core.Completeness;
@@ -12,6 +13,7 @@ import ewshop.core.GameData;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.CouncilorEffect;
 import ewshop.core.Kind;
+import ewshop.core.OldTechnologies;
 import ewshop.core.Piece;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
@@ -21,6 +23,7 @@ import ewshop.core.Yield;
 import ewshop.core.faction.FactionAction;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -101,6 +104,21 @@ class RealGameFileTest {
                 .filter(thing -> thing.listed() && thing.ref().kind() == Kind.TECHNOLOGY).toList());
         assertThat(technologies).noneMatch(technology ->
                 technology.unlocks().isEmpty() && technology.gives().isEmpty() && technology.effects().isEmpty());
+    }
+
+    /** The example of the game summary: eight orders of research from February 2026, with many keys that are gone since. */
+    @Test
+    void theOrdersOfAnOldGameOpenWhole() throws IOException {
+        var report = JsonPath.parse(Path.of("../frontend/public/EL2_EndGame_20260221_090536.json").toFile());
+        List<String> factions = report.read("$.allStats.empires[*].factionKey");
+        List<Map<String, Object>> steps = report.read("$.techOrder.entries[*]");
+        var technologies = OldTechnologies.of(game);
+
+        assertThat(steps).isNotEmpty().allSatisfy(step -> assertThat(
+                technologies.find(factions.get((int) step.get("empireIndex")), (String) step.get("technologyDefinitionName")))
+                .map(technology -> technology.ref().name()).contains((String) step.get("technologyDisplayName")));
+        assertThat(game.technologies().technologies()).extracting(technology -> technology.ref().name())
+                .containsAll(OldTechnologies.namesOfDroppedKeys().values());
     }
 
     @Test

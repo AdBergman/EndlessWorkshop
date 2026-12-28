@@ -8,27 +8,26 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A saved build with what its words mean in today's game. The first five parts are as they were saved; the old page reads only those.
+ * A saved build with what its words mean in today's game. Its name, its faction and the day are as they were saved.
  *
  * @param faction      empty when the game has no such faction
- * @param technologies one for each of {@code techIds}, in the same order
+ * @param technologies in the order in which they were saved
  */
-record OpenedBuild(UUID uuid, String name, String selectedFaction, List<String> techIds, LocalDateTime createdAt,
-                   Optional<Ref> faction, List<Step> technologies) {
+record OpenedBuild(UUID uuid, String name, String selectedFaction, LocalDateTime createdAt, Optional<Ref> faction, List<Step> technologies) {
 
     /**
-     * @param technology     empty when the game no longer has it, and when several have the saved name today, but none for this faction
-     * @param oldName        what a technology was called that the game no longer has, if a key was saved and we know its name
-     * @param forThisFaction the faction of the build can have it. False without a technology
+     * @param stored     the key or the name that was saved
+     * @param technology empty when the game no longer has it, and when several have the saved name today, but none for this faction
+     * @param oldName    without a technology: what it was called, if a key was saved and we know its name
      */
-    record Step(String stored, Optional<Ref> technology, Optional<String> oldName, boolean forThisFaction) {}
+    record Step(String stored, Optional<Ref> technology, Optional<String> oldName) {}
 
     static OpenedBuild of(SavedBuild build, OldTechnologies game) {
         Optional<Ref> faction = game.faction(build.selectedFaction());
         String key = faction.map(Ref::key).orElse(build.selectedFaction());
         List<Step> steps = build.techIds().stream().map(stored -> game.find(key, stored)
-                .map(technology -> new Step(stored, Optional.of(technology.ref()), Optional.empty(), technology.isFor(key)))
-                .orElseGet(() -> new Step(stored, Optional.empty(), OldTechnologies.nameOfDroppedKey(stored), false))).toList();
-        return new OpenedBuild(build.uuid(), build.name(), build.selectedFaction(), build.techIds(), build.createdAt(), faction, steps);
+                .map(technology -> new Step(stored, Optional.of(technology.ref()), Optional.empty()))
+                .orElseGet(() -> new Step(stored, Optional.empty(), OldTechnologies.nameOfDroppedKey(stored)))).toList();
+        return new OpenedBuild(build.uuid(), build.name(), build.selectedFaction(), build.createdAt(), faction, steps);
     }
 }

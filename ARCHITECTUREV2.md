@@ -106,18 +106,13 @@ Important folders:
 - `src/lib`: shared pure helpers and cross-feature foundations
 - `src/components`: UI components
 - `src/pages`: route-level orchestration
-- `src/context`: app-shell orchestration only
 
-`GameDataProvider` is orchestration-only. It coordinates startup loading, saved
-build/share behavior, and app-level gates. Domain collections and interactive
-state should live in stores.
+Domain collections and interactive state should live in stores.
 
 High-risk frontend areas:
-- share hydration
 - route/deep-link hydration
 - startup lifecycle ordering
 - tooltip timing
-- `GameDataProvider` and `App` orchestration
 
 Change these only with focused tests and a narrow migration plan.
 

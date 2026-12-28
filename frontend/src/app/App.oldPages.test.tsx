@@ -9,7 +9,6 @@ import { useDistrictStore } from "@/stores/districtStore";
 import { useFactionSelectionStore } from "@/stores/factionSelectionStore";
 import { useImprovementStore } from "@/stores/improvementStore";
 import { useQuestStore } from "@/stores/questStore";
-import { useTechPlannerStore } from "@/stores/techPlannerStore";
 import { useTechStore } from "@/stores/techStore";
 import type { CodexEntry } from "@/types/dataTypes";
 
@@ -25,8 +24,6 @@ vi.mock("@/api/apiClient", () => ({
         getCodexSummary: vi.fn(),
         getQuestExplorer: vi.fn(),
         getDataFreshness: vi.fn(),
-        getSavedBuild: vi.fn(),
-        createSavedBuild: vi.fn(),
     },
 }));
 
@@ -48,7 +45,6 @@ describe("App route data hydration", () => {
         useDistrictStore.getState().reset();
         useImprovementStore.getState().reset();
         useQuestStore.getState().reset();
-        useTechPlannerStore.getState().reset();
         useTechStore.getState().reset();
         useFactionSelectionStore.getState().reset();
 
@@ -62,8 +58,6 @@ describe("App route data hydration", () => {
         mockedApiClient.getCodexSummary.mockReset();
         mockedApiClient.getQuestExplorer.mockReset();
         mockedApiClient.getDataFreshness.mockReset();
-        mockedApiClient.getSavedBuild.mockReset();
-        mockedApiClient.createSavedBuild.mockReset();
 
         mockedApiClient.getDistricts.mockResolvedValue([]);
         mockedApiClient.getImprovements.mockResolvedValue([]);

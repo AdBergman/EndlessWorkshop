@@ -1,7 +1,9 @@
 package ewshop.web;
 
 import ewshop.core.GameData;
+import ewshop.core.OldTechnologies;
 import ewshop.core.Technologies;
+import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,5 +19,11 @@ class TechnologiesController {
     @GetMapping("/api/game/technologies")
     Technologies technologies() {
         return technologies;
+    }
+
+    /** The names of technologies by the keys that are gone. The report of an old game still has them. */
+    @GetMapping("/api/game/technologies/dropped")
+    Map<String, String> dropped() {
+        return OldTechnologies.namesOfDroppedKeys();
     }
 }

@@ -21,7 +21,6 @@ export const pages = {
     void load("/info");
     return import("@/cities/CitiesPage");
   },
-  oldTech: () => old(import("@/components/Tech/TechContainer")),
   heroes: () => {
     void load("/heroes");
     return import("@/heroes/HeroesPage");

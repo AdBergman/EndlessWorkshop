@@ -1,3 +1,4 @@
+import type { Named } from "@/game/named";
 import { totalOf, type Step, type Total, type Warning } from "./plan";
 import { science } from "./words";
 
@@ -32,10 +33,13 @@ export function repairInWords(before: Step[], after: Step[]): string {
   return repairs.length > 0 ? `, and now ${repairs.join(" and ")}` : "";
 }
 
+/** An old plan can hold a word that we know nothing about. Then that is its name as well. */
+export const goneInWords = ({ key, name }: Named) => (name === key ? `Not found: ${name}` : `No longer in the game: ${name}`);
+
 export function warningInWords(warning: Warning, step: Step, factionName: string): string {
   switch (warning.kind) {
     case "gone":
-      return `No longer in the game: ${step.planned.name}`;
+      return goneInWords(step.planned);
     case "otherFaction":
       return `Not for the ${factionName}`;
     case "given":

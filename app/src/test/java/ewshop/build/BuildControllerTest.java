@@ -44,10 +44,9 @@ class BuildControllerTest {
         assertThat(saved).hasStatusOk();
         String uuid = JsonPath.read(saved.getResponse().getContentAsString(), "$.uuid");
         assertThat(site.get().uri("/api/builds/{uuid}", uuid)).hasStatusOk().bodyJson()
-                .isLenientlyEqualTo(saved.getResponse().getContentAsString())
                 .hasPathSatisfying("$.name", name -> name.assertThat().isEqualTo("Rush"))
                 .hasPathSatisfying("$.selectedFaction", faction -> faction.assertThat().isEqualTo("Faction_Test"))
-                .hasPathSatisfying("$.techIds", keys -> keys.assertThat().asArray().containsExactly("Tech_C", "Tech_A", "Tech_B", "Tech_A"));
+                .hasPathSatisfying("$.technologies[*].stored", keys -> keys.assertThat().asArray().containsExactly("Tech_C", "Tech_A", "Tech_B", "Tech_A"));
     }
 
     /** Of the five steps, one is another faction's, and two are gone from the game. */
@@ -61,7 +60,6 @@ class BuildControllerTest {
         assertThat(JsonPath.<String>read(json, "$.faction.name")).isEqualTo("Lantern Guild");
         assertThat(JsonPath.<List<String>>read(json, "$.technologies[*].stored")).isEqualTo(stored);
         assertThat(JsonPath.<List<String>>read(json, "$.technologies[*].technology.key")).containsExactly("Tech_Lens", "Tech_Rope", "Tech_Wick");
-        assertThat(JsonPath.<List<Boolean>>read(json, "$.technologies[*].forThisFaction")).containsExactly(true, true, false, false, false);
         assertThat(JsonPath.<List<String>>read(json, "$.technologies[3:].oldName")).containsExactly("Keystones");
         AnswerFile.isUpToDate("build", "BuildAnswer", "technologyTypes", json);
     }
