@@ -320,8 +320,7 @@ describe("the list of Districts", () => {
     const [weight] = backendAnswer.levelWeights;
     answer = { ...backendAnswer, levelWeights: [...backendAnswer.levelWeights, { ...weight, name: torch.name, district: torch }] };
     await openAt("/cities?view=districts");
-    await click(button("How Districts work"));
-    const rule = () => wordsOf(button("How Districts work").parentElement!);
+    const rule = () => wordsOf(screen.getByRole("button", { name: "How Districts work" }).parentElement!);
     expect(rule()).toContain("Reed Torch does not count.");
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), lantern.name));
     expect(rule()).toBe(
@@ -734,7 +733,6 @@ describe("what stands beside a District", () => {
 
   it("names the Districts that no neighbour changes", async () => {
     await openAt("/cities?view=neighbours");
-    await click(button("How neighbours work"));
     expect(screen.getByText(/No neighbour gives anything to Attic\./)).toBeInTheDocument();
   });
 
@@ -883,9 +881,6 @@ describe("how Approval works", () => {
     "For the Lantern Guild Oil Level at 4 Jars ends the City Cap.";
   const fold = () => button("How Approval works");
   const part = (title: string) => wordsOf(screen.getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
-
-  // The page loads it when it is opened. No test waits for that.
-  beforeAll(() => import("./ApprovalParts"));
 
   beforeEach(() => {
     others["/api/game/approval"] = all;

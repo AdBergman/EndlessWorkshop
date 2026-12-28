@@ -239,7 +239,7 @@ describe("the heroes", () => {
 
   it("come with the rules that hold for all, and never a price without the Upkeep", async () => {
     await openAt("/heroes");
-    expect(screen.queryByText("Mercenaries")).not.toBeInTheDocument();
+    expect(screen.queryByText("Mercenaries")).not.toBeVisible();
     await click(button("How Heroes work"));
     expect(screen.getByText("Mercenaries")).toBeVisible();
     const rules = wordsOf(document.getElementById(button("How Heroes work").getAttribute("aria-controls")!)!);
@@ -263,7 +263,6 @@ describe("the heroes", () => {
   it("say no price for a level when not every level costs the same more", async () => {
     vi.stubGlobal("fetch", async () => Response.json({ ...invented, hirePrices: [[10, 14, 20]] }));
     await openAt("/heroes");
-    await click(button("How Heroes work"));
     expect(screen.getByText(/Dust if you have hired none/)).toHaveTextContent("10 Dust if you have hired none, before discounts. Upkeep");
   });
 });
