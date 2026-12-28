@@ -20,8 +20,29 @@
 
 @media (max-width: 850px) {
   .heading {
-    padding-block: 3px;
+    flex-wrap: nowrap;
+    padding-block: 1px;
+    font-size: 13px;
   }
+
+  .heading:has(.brings) {
+    flex-wrap: wrap;
+  }
+
+  /* Beside the number of the Era, in as many lines as it needs. */
+  .heading > span {
+    flex: 1 1 60%;
+  }
+
+  .heading > button {
+    padding-block: 8px;
+  }
+}
+
+.heading > button {
+  margin-left: auto;
+  padding: 0 8px;
+  color: var(--gold);
 }
 
 .brings summary {

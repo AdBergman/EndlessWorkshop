@@ -38,7 +38,7 @@ const wordsOf = (element: Element) => element.textContent?.replaceAll("\u00a0", 
 const nameIn = (name: string) => within(table()).getByRole("button", { name });
 /** Every line of the table as a reader sees it: headings, and the technologies under them. */
 const lines = () => within(table()).getAllByRole("row").slice(1).map(wordsOf);
-const shown = () => [...table().querySelectorAll("tr:has(td)")].map((row) => row.querySelector("button")?.textContent);
+const shown = () => [...table().querySelectorAll("tr:has(td)")].map((row) => row.querySelector("[data-opens]")?.textContent);
 const inspector = () => within(screen.getByRole("complementary", { name: "Technology inspector" }));
 const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
@@ -46,22 +46,22 @@ describe("the technologies page", () => {
   it("has the Eras under each other, each with what its technologies share", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(lines()).toEqual([
-      "Era 1from 13 Science, rises with each",
-      expect.stringMatching(/^RopeTrade/),
+      "Era 1from 13 Science, rises with eachAdd all",
+      expect.stringMatching(/^✓RopeTrade/),
       expect.stringMatching(/^Era 2opens once you have 2 technologies, your starting ones included · from 44 Science, rises with each/),
-      expect.stringMatching(/^Ground Lens/),
+      expect.stringMatching(/^\+Ground Lens/),
       expect.stringMatching(/^Era 3opens once you have 3 technologies/),
-      expect.stringMatching(/^Twin Mirror/),
+      expect.stringMatching(/^\+Twin Mirror/),
       ...[4, 5, 6].map((era) => `Era ${era}nothing here with these filters`),
       "From quests",
-      expect.stringMatching(/^Talking to Owls/),
+      expect.stringMatching(/^\+Talking to Owls/),
     ]);
     expect(screen.getByText("4 technologies")).toBeInTheDocument();
   });
 
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {
     await openAt("/tech?faction=Faction_Lantern");
-    const row = (name: string) => wordsOf(nameIn(name).closest("tr")!);
+    const row = (name: string) => wordsOf(nameIn(name).closest("tr")!)?.replace(/^[✓+]/, "");
     expect(row("Rope")).toBe("RopeTradeBuild Soup Kitchen · Order: Dim the Lamps · Converter: Wax Works");
     expect(row("Twin Mirror")).toBe(
       "Twin MirrorPrerequisite: RopeExclusive with Ground LensShutters" +
@@ -109,7 +109,7 @@ describe("the technologies page", () => {
     await click(nameIn("Twin Mirror"));
     // The place stays, so Back does not move the table.
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern&open=Tech_Mirror#era-2");
-    expect(section("Prerequisite")).toBe("Rope · Era 1");
+    expect(section("Prerequisite")).toBe("Rope · Era 1 · you start with it");
     expect(section("Exclusive with")).toMatch(/^Ground Lens · Era 2Specialize into Beacon · Lets a Spark/);
     expect(section("Gives")).toBe("Strangers offer to carry the lampChoose 1 of 5 Heroes, level 2 to 4Gives Silver Snuffer");
 

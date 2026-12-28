@@ -1,0 +1,224 @@
+import { useState } from "react";
+import { flushSync } from "react-dom";
+import { Link } from "react-router-dom";
+import { closePopup } from "@/app/usePopup";
+import { useAddress } from "@/app/useAddress";
+import type { Named } from "@/game/named";
+import { DataTable, type Column } from "@/parts/DataTable";
+import { phone, useMedia } from "@/parts/useMedia";
+import { AddHere } from "./AddHere";
+import { NameAndDot } from "./columns";
+import columnStyles from "./columns.module.css";
+import { OpensAndGives } from "./OpensAndGives";
+import { eraAt, type Step } from "./plan";
+import styles from "./PlanTable.module.css";
+import { warningInWords } from "./planWords";
+import { PlaceField } from "./PlaceField";
+import type { OpenPlan } from "./usePlans";
+
+const nothingPlanned = "nothing-planned";
+
+interface PlanTableProps {
+  open: OpenPlan;
+  /** The technology in the inspector. */
+  openKey?: string;
+  onOpen: (technology: Named) => void;
+  /** On a phone, which has no room to read and to change at the same time. */
+  isChanging: boolean;
+}
+
+/** Moves the keyboard to the first of these that is there and can be used. */
+function focusOn(...ids: string[]) {
+  const all = ids.map((id) => document.getElementById(id));
+  all.find((element) => element && !(element as HTMLButtonElement).disabled)?.focus();
+}
+
+/** The order of research. Whoever moves something with the keyboard stays at the same button of the same technology. */
+export function PlanTable({ open, openKey, onOpen, isChanging }: PlanTableProps) {
+  const { addressWith } = useAddress();
+  const onPhone = useMedia(phone);
+  const [addBefore, setAddBefore] = useState<Named>();
+  const { steps, starting } = open;
+  const canChange = !onPhone || isChanging;
+
+  const act = (action: () => void, ...focus: string[]) => {
+    flushSync(action);
+    focusOn(...focus);
+  };
+  const idOf = (part: string, step: Step | undefined) => `${part}-${step?.planned.key}`;
+  /** In front of the one at that index now, or after it when it comes from above. */
+  const moveTo = (step: Step, index: number, ...focus: string[]) => {
+    const isDown = index > steps.indexOf(step);
+    act(() => open.put(step.planned, steps[isDown ? index + 1 : index]?.planned.key), ...focus);
+  };
+  const remove = (step: Step) => {
+    const index = steps.indexOf(step);
+    act(() => open.remove(step.planned), idOf("remove", steps[index + 1]), idOf("remove", steps[index - 1]), nothingPlanned);
+  };
+
+  const place: Column<Step> = {
+    id: "name",
+    title: "Technology",
+    cell: (step) => {
+      const { planned, technology, place, price } = step;
+      return (
+        <div className={`${styles.first} ${canChange ? styles.changing : ""}`}>
+          {canChange && steps.indexOf(step) > 0 && (
+            <button
+              className={styles.addHere}
+              aria-label={`Add a technology before ${planned.name}`}
+              title="Add here"
+              onClick={() => {
+                closePopup();
+                setAddBefore(planned);
+              }}
+            >
+              +
+            </button>
+          )}
+          {canChange && place ? (
+            <PlaceField
+              id={idOf("place", step)}
+              name={planned.name}
+              place={place}
+              last={open.total.technologies}
+              onMove={(to) => moveTo(step, steps.findIndex((other) => other.place === to), idOf("place", step))}
+            />
+          ) : (
+            <span className={styles.place}>{place ?? "–"}</span>
+          )}
+          <div>
+            {technology ? <NameAndDot technology={technology} dot onOpen={onOpen} /> : <span className="muted">{planned.name}</span>}
+            {onPhone && canChange && <small>{price === undefined ? priceUnknown(step) : `${amount(price)} Science`}</small>}
+          </div>
+        </div>
+      );
+    },
+  };
+  const gives: Column<Step> = {
+    id: "gives",
+    title: "Opens and gives",
+    wraps: 240,
+    place: "text",
+    cell: (step) => (
+      <div className={styles.text}>
+        <Warnings step={step} open={open} />
+        {step.technology && (!onPhone || !canChange) && (
+          <div className={`${columnStyles.gives} ${styles.gives}`}>
+            <OpensAndGives technology={step.technology} />
+          </div>
+        )}
+      </div>
+    ),
+  };
+  const price: Column<Step> = {
+    id: "price",
+    title: "Price in Science",
+    numeric: true,
+    place: "top",
+    cell: (step) => (step.price === undefined ? <span className="muted">{priceUnknown(step)}</span> : amount(step.price)),
+  };
+  const sum: Column<Step> = {
+    id: "sum",
+    title: "Science up to here",
+    numeric: true,
+    cell: (step) => step.place && <span className={styles.sum}>{amount(step.sum)}</span>,
+  };
+  const buttons: Column<Step> = {
+    id: "buttons",
+    title: "Change",
+    place: "top",
+    cell: (step) => {
+      const { planned } = step;
+      const index = steps.indexOf(step);
+      const [up, down] = [idOf("up", step), idOf("down", step)];
+      return (
+        <span className={styles.buttons}>
+          <button id={up} aria-label={`Move ${planned.name} up`} disabled={index === 0} onClick={() => moveTo(step, index - 1, up, down)}>
+            ↑
+          </button>
+          <button
+            id={down}
+            aria-label={`Move ${planned.name} down`}
+            disabled={index === steps.length - 1}
+            onClick={() => moveTo(step, index + 1, down, up)}
+          >
+            ↓
+          </button>
+          <button id={idOf("remove", step)} aria-label={`Remove ${planned.name}`} onClick={() => remove(step)}>
+            ✕
+          </button>
+        </span>
+      );
+    },
+  };
+
+  const groups = Array.from({ length: eraAt(open.has, open.eras) }, (_, index) => index + 1).map((era) => ({
+    id: `plan-era-${era}`,
+    heading: (
+      <div className={styles.heading}>
+        <strong>{era === 1 ? "Era 1" : `Era ${era} begins`}</strong>
+        {era === 1 && starting.length > 0 && <Starting technologies={starting.map(({ ref }) => ref)} onOpen={onOpen} />}
+      </div>
+    ),
+    rows: steps.filter((step) => step.openEra === era),
+  }));
+
+  return (
+    <>
+      <DataTable
+        label={open.plan.name}
+        hideTitles
+        columns={!onPhone ? [place, gives, price, sum, buttons] : isChanging ? [place, buttons, gives] : [place, price, gives]}
+        rows={steps}
+        groups={groups}
+        rowKey={(step) => step.planned.key}
+        openKey={openKey}
+        empty={
+          <span id={nothingPlanned} tabIndex={-1}>
+            Nothing planned yet. Add technologies with + on <Link to={addressWith({ view: null })}>Research</Link>.
+          </span>
+        }
+      />
+      {addBefore && (
+        <AddHere
+          open={open}
+          before={addBefore}
+          onChoose={(technology) => act(() => open.put(technology, addBefore.key), `name-${technology.key}`)}
+          onClose={() => setAddBefore(undefined)}
+        />
+      )}
+    </>
+  );
+}
+
+const amount = (science: number) => science.toLocaleString("en");
+const priceUnknown = (step: Step) => (step.place ? "not known" : "not counted");
+
+function Starting({ technologies, onOpen }: { technologies: Named[]; onOpen: PlanTableProps["onOpen"] }) {
+  return (
+    <span>
+      You start with{" "}
+      {technologies.map((technology, index) => (
+        <span key={technology.key}>
+          {index > 0 && (index === technologies.length - 1 ? " and " : ", ")}
+          <button onClick={() => onOpen(technology)}>{technology.name}</button>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** They never stop anything, but most can be put right with one press. */
+function Warnings({ step, open }: { step: Step; open: OpenPlan }) {
+  const { planned, warnings } = step;
+  return warnings.map((warning) => (
+    <div key={warning.kind === "needs" ? warning.other.key : warning.kind} className={styles.warning}>
+      {warningInWords(warning, step, open.faction.name)}
+      {warning.kind === "needs" && (
+        <button onClick={() => open.put(warning.other, planned.key)}>{warning.isLater ? "Move it before" : "Add it before"}</button>
+      )}
+      {warning.kind === "exclusive" && <button onClick={() => open.remove(warning.other)}>Remove {warning.other.name}</button>}
+    </div>
+  ));
+}

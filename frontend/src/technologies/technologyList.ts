@@ -1,3 +1,4 @@
+import type { Named } from "@/game/named";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref, Text } from "@/game/types";
 
@@ -11,18 +12,16 @@ export function inPageOrder(technologies: Technology[]): Technology[] {
   );
 }
 
-type Faction = Pick<Ref, "key">;
-
 /** Something without factions of its own is for all of them. */
-const includes = (onlyFor: Ref[], faction: Faction) =>
+const includes = (onlyFor: Ref[], faction: Pick<Named, "key">) =>
   onlyFor.length === 0 || onlyFor.some((other) => other.key === faction.key);
 
 /** Without a faction everything is. */
-export const isFor = (technology: Technology, faction: Faction | undefined) =>
+export const isFor = (technology: Technology, faction: Pick<Named, "key"> | undefined) =>
   !faction || includes(technology.onlyFor, faction);
 
 /** Every faction begins with some technologies: one of its traits gives them. They cost nothing, and they count. */
-export const startingOf = (technologies: Technology[], faction: Faction) =>
+export const startingOf = (technologies: Technology[], faction: Pick<Named, "key">) =>
   technologies.filter(
     (technology) =>
       isFor(technology, faction) &&
@@ -53,7 +52,7 @@ export function usualPrice(technologies: Technology[], era: number): number | un
 export interface Filters {
   q: string;
   field: string;
-  faction?: Ref;
+  faction?: Named;
 }
 
 export interface Found {

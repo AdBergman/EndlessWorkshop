@@ -1,26 +1,23 @@
-import { useAddress, type AddressChanges } from "@/app/useAddress";
+import type { ReactNode } from "react";
+import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
-import { erasToChoose, placeOfEra } from "@/game/eras";
+import { placeOfEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
-import { MyGameButton } from "@/game/MyGameButton";
+import type { Named } from "@/game/named";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import art from "@/parts/art/technologies.webp";
 import smallArt from "@/parts/art/technologies-small.webp";
 import { Banner } from "@/parts/Banner";
-import { DataTable } from "@/parts/DataTable";
-import { FilterLine } from "@/parts/FilterLine";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
-import { Choice, SearchBox } from "@/parts/Toolbar";
 import { usePanel } from "@/parts/usePanel";
-import { technologyColumns } from "./columns";
-import { EraHeading } from "./EraHeading";
-import { EraLine } from "./EraLine";
-import { placeOnTop } from "./eraPlace";
-import { factionsOf, inPageOrder, isFor, matching, startingOf, usualPrice } from "./technologyList";
+import { DoneLine } from "./DoneLine";
+import { PlanView } from "./PlanView";
+import { Research } from "./Research";
+import { factionsOf, inPageOrder, matching } from "./technologyList";
 import { TechnologyInspector } from "./TechnologyInspector";
-import ownStyles from "./TechnologiesPage.module.css";
+import { usePlans } from "./usePlans";
 
 export default function TechnologiesPage() {
   return (
@@ -34,7 +31,6 @@ export default function TechnologiesPage() {
 }
 
 const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
-const eras = Array.from({ length: erasToChoose }, (_, index) => index + 1);
 
 function Technologies() {
   const answer = useAnswer<TechnologiesAnswer>("/technologies");
@@ -43,37 +39,47 @@ function Technologies() {
   const technologies = inPageOrder(known.technologies);
   const factions = factionsOf(technologies);
   const faction = factions.find((one) => one.key === params.get("faction"));
-  const [q, field] = [params.get("q") ?? "", params.get("field") ?? ""];
-  const found = matching(technologies, { q, field, faction });
+  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction };
+  const found = matching(technologies, filters);
   const rows = found.technologies;
 
+  const plans = usePlans(known, faction);
+  const plan = plans.open;
+  const isPlan = params.get("view") === "plan";
+  const firstOfPlan = plan?.steps.find((step) => step.technology)?.technology;
   const ofPlace = rows.find((technology) => technology.era && `#${placeOfEra(technology.era)}` === place);
-  const panel = usePanel(answer && technologies, ofPlace ?? rows[0]);
+  const panel = usePanel(answer && technologies, isPlan ? firstOfPlan : (ofPlace ?? rows[0]));
   const { shown } = panel;
+  const open = (technology: Named) => panel.open(technology.key);
 
-  // What is left of the list moves, so the reader stays at the Era that is at the top now.
-  const filter = (changes: AddressChanges) => adjust(changes, placeOnTop());
-
-  const ofFaction = technologies.filter((technology) => isFor(technology, faction));
-  const usualPrices = new Map(eras.map((era) => [era, usualPrice(ofFaction, era)]));
-  const groups = eras.map((era) => {
-    const some = rows.filter((technology) => technology.era === era);
-    return {
-      id: placeOfEra(era),
-      rows: some,
-      heading: (
-        <EraHeading
-          era={era}
-          start={known.eras.find((one) => one.era === era)}
-          faction={faction}
-          startingOnes={faction && startingOf(technologies, faction).length}
-          price={usualPrices.get(era)}
-          isEmpty={some.length === 0}
-        />
-      ),
-    };
-  });
-  const fromQuests = rows.filter((technology) => !technology.era);
+  const layout = (table: ReactNode) => (
+    <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
+      {table}
+      {panel.isOpen && (
+        <Inspector
+          label="Technology inspector"
+          shownKey={shown?.ref.key ?? ""}
+          covering={panel.covering}
+          openButton={panel.openButton}
+          onBack={panel.onBack}
+          onClose={panel.onClose}
+        >
+          {shown && (
+            <TechnologyInspector
+              technology={shown}
+              technologies={technologies}
+              factions={factions}
+              faction={faction}
+              plan={plan}
+              outsideFilters={!isPlan && !rows.includes(shown)}
+              onOpen={open}
+            />
+          )}
+          {panel.isGone && <p>This technology is not in the current game data.</p>}
+        </Inspector>
+      )}
+    </div>
+  );
 
   return (
     <div className={styles.content}>
@@ -81,102 +87,39 @@ function Technologies() {
         <Tabs
           label="Views of the technologies"
           tabs={[
-            { name: "Research", address: addressWith({ view: null }), current: true },
-            { name: "Plan", address: "/tech?view=old", current: false },
+            { name: "Research", address: addressWith({ view: null }), current: !isPlan },
+            {
+              name: plan?.total.technologies ? `Plan (${plan.total.technologies})` : "Plan",
+              address: addressWith({ view: "plan" }),
+              current: isPlan,
+            },
           ]}
         />
       </div>
-      <FilterLine
-        search={
-          <SearchBox
-            label="Search technologies and what they open"
-            placeholder="Names and what they open: Bridge"
-            value={q}
-            onChange={(typed) => filter({ q: typed })}
-          />
-        }
-        choices={
-          <>
-            <Choice
-              label="Faction"
-              all="All factions"
-              options={factions.map(({ key, name }) => ({ value: key, name }))}
-              value={faction?.key ?? ""}
-              onChange={(key) => filter({ faction: key })}
-            />
-            <Choice
-              label="Field"
-              all="All fields"
-              options={[...new Set(technologies.map((technology) => technology.field))]
-                .sort((a, b) => a.localeCompare(b, "en"))
-                .map((name) => ({ value: name, name }))}
-              value={field}
-              onChange={(name) => filter({ field: name })}
-            />
-          </>
-        }
-        filters={[
-          { name: "faction", words: faction?.name },
-          { name: "field", words: field },
-        ]}
-        onRemove={(name) => filter({ [name]: null })}
-        onReset={() => filter({ q: null, faction: null, field: null })}
-        count={answer && `${rows.length} ${rows.length === 1 ? "technology" : "technologies"}`}
-      >
-        <MyGameButton />
-      </FilterLine>
-      <EraLine isThere={answer !== undefined} hasFaction={faction !== undefined} filters={[faction?.key, field, q].join()} />
-      {faction && (found.fromOthers.length > 0 || found.moreOfOthers > 0) && (
-        <p className={ownStyles.note} role="status">
-          {found.fromOthers.map((part) => `${part}: not for ${faction.name}, shown from all factions. `)}
-          {found.moreOfOthers > 0 && (
-            <>
-              {found.moreOfOthers} more for other factions:{" "}
-              <button className="quiet" onClick={() => filter({ faction: null })}>
-                show
-              </button>
-            </>
-          )}
-        </p>
-      )}
-      <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
-        <DataTable
-          label="Technologies"
-          hideTitles
-          columns={technologyColumns({ factions, faction, usualPrices, onOpen: (technology) => panel.open(technology.key) })}
-          rows={rows}
-          groups={answer && [...groups, ...(fromQuests.length > 0 ? [{ id: "from-quests", heading: <FromQuests />, rows: fromQuests }] : [])]}
-          rowKey={(technology) => technology.ref.key}
+      {isPlan ? (
+        <PlanView
+          plans={plans}
+          factions={factions}
+          onFaction={(key) => adjust({ faction: key, open: null })}
           openKey={shown?.ref.key}
-          empty={answer ? "No matches. Try fewer filters." : "Loading technologies"}
+          onOpen={open}
+          layout={layout}
         />
-        {panel.isOpen && (
-          <Inspector
-            label="Technology inspector"
-            shownKey={shown?.ref.key ?? ""}
-            covering={panel.covering}
-            openButton={panel.openButton}
-            onBack={panel.onBack}
-            onClose={panel.onClose}
-          >
-            {shown && (
-              <TechnologyInspector
-                technology={shown}
-                technologies={technologies}
-                factions={factions}
-                faction={faction}
-                outsideFilters={!rows.includes(shown)}
-                onOpen={(technology) => panel.open(technology.key)}
-              />
-            )}
-            {panel.isGone && <p>This technology is not in the current game data.</p>}
-          </Inspector>
-        )}
-      </div>
+      ) : (
+        <Research
+          {...known}
+          technologies={technologies}
+          isThere={answer !== undefined}
+          factions={factions}
+          filters={filters}
+          found={found}
+          plan={plan}
+          openKey={shown?.ref.key}
+          onOpen={open}
+          layout={layout}
+        />
+      )}
+      <DoneLine plans={plans} />
     </div>
   );
-}
-
-function FromQuests() {
-  return <strong className="kicker">From quests</strong>;
 }

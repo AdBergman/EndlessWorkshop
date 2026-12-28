@@ -2,6 +2,7 @@ import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
 import { HowToGetIt } from "@/game/HowToGetIt";
 import { Lore } from "@/game/Lore";
+import type { Named } from "@/game/named";
 import type { Technology } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
@@ -9,7 +10,8 @@ import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { GiftName, OpensAndGives } from "./OpensAndGives";
 import { forWhom, isFor } from "./technologyList";
 import { UnitGains } from "./UnitGains";
-import { kindsOfUnlock, mostUnits, questInWords, specializing } from "./words";
+import type { OpenPlan } from "./usePlans";
+import { kindsOfUnlock, mostUnits, questInWords, science, specializing } from "./words";
 import styles from "./TechnologyInspector.module.css";
 
 interface TechnologyInspectorProps {
@@ -18,20 +20,29 @@ interface TechnologyInspectorProps {
   technologies: Technology[];
   factions: Ref[];
   faction?: Ref;
+  /** Undefined without a faction. */
+  plan?: OpenPlan;
   /** Said when the technology is not in the table beside it. */
   outsideFilters: boolean;
-  onOpen: (technology: Ref) => void;
+  onOpen: (technology: Named) => void;
 }
 
 export function TechnologyInspector(props: TechnologyInspectorProps) {
-  const { technology, technologies, factions, faction, outsideFilters, onOpen } = props;
+  const { technology, technologies, factions, faction, plan, outsideFilters, onOpen } = props;
   const { ref, era, unlocks, requires, excludes, sources, lore } = technology;
   const neededBy = technologies.filter(
     (other) => isFor(other, faction) && other.requires.some((required) => required.key === ref.key),
   );
   const isLong = unlocks.length > mostUnits;
   const gives = <Gives technology={technology} />;
-  const others = (title: string, some: Ref[], inFull?: true) =>
+  const whereInPlan = (other: Ref) => {
+    if (!plan) return undefined;
+    if (plan.isStarting(other)) return "you start with it";
+    const step = plan.stepOf(other);
+    if (!step) return "not in your plan";
+    return step.place ? `place ${step.place} in your plan` : "in your plan, but not counted";
+  };
+  const others = (title: string, some: Ref[], { inFull, saysWhere }: { inFull?: true; saysWhere?: true } = {}) =>
     some.length > 0 && (
       <InspectorSection title={title}>
         <InspectorList>
@@ -40,6 +51,7 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
               key={other.key}
               name={other}
               technology={technologies.find((one) => one.ref.key === other.key)}
+              where={saysWhere && whereInPlan(other)}
               inFull={inFull}
               onOpen={onOpen}
             />
@@ -51,10 +63,11 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
   return (
     <>
       <Heading technology={technology} factions={factions} />
+      {plan && isFor(technology, plan.faction) && <InPlan technology={ref} plan={plan} />}
       {outsideFilters && <small>Outside the current filters</small>}
-      {others("Prerequisite", requires)}
+      {others("Prerequisite", requires, { saysWhere: true })}
       {/* With all it opens and gives, so that both can be read here. */}
-      {others("Exclusive with", excludes, true)}
+      {others("Exclusive with", excludes, { inFull: true })}
       {/* The sentence of the game says who the many are. */}
       {isLong && gives}
       {kindsOfUnlock.map(({ title, isOne }) => {
@@ -118,21 +131,41 @@ function Heading({ technology, factions }: { technology: Technology; factions: R
   );
 }
 
+function InPlan({ technology, plan }: { technology: Ref; plan: OpenPlan }) {
+  if (plan.isStarting(technology)) return <p className={styles.inPlan}>You start with it.</p>;
+  const step = plan.stepOf(technology);
+  return (
+    <div className={styles.inPlan}>
+      {step?.place && (
+        <p>
+          Place {step.place}: {step.price === undefined ? "price not known" : science(step.price)}
+        </p>
+      )}
+      {step && !step.place && <p>In the plan, but not counted.</p>}
+      <button onClick={() => (step ? plan.remove(technology) : plan.put(technology))}>
+        {step ? "Remove from plan" : "+ Add to plan"}
+      </button>
+    </div>
+  );
+}
+
 interface OtherTechnologyProps {
   name: Ref;
   /** Undefined when the game file names one that it does not have. */
   technology?: Technology;
+  /** Its place in the plan, in words. */
+  where?: string;
   inFull?: true;
-  onOpen: (technology: Ref) => void;
+  onOpen: (technology: Named) => void;
 }
 
-function OtherTechnology({ name, technology, inFull, onOpen }: OtherTechnologyProps) {
+function OtherTechnology({ name, technology, where, inFull, onOpen }: OtherTechnologyProps) {
   return (
     <li>
       <button className={styles.name} onClick={() => onOpen(name)}>
         {name.name}
       </button>
-      {technology?.era && <span className="muted"> · Era {technology.era}</span>}
+      <span className="muted">{[technology?.era && `Era ${technology.era}`, where].filter(Boolean).map((words) => ` · ${words}`)}</span>
       {inFull && technology && (
         <div>
           <OpensAndGives technology={technology} />

@@ -12,6 +12,16 @@
   margin-bottom: 10px;
 }
 
+.inPlan p {
+  margin-bottom: 8px;
+}
+
+.inPlan button {
+  width: 100%;
+  margin-bottom: 12px;
+  padding-block: 7px;
+}
+
 .name {
   padding: 0;
   border: 0;

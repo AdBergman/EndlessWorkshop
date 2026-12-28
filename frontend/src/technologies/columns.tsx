@@ -1,22 +1,27 @@
 import { FactionDot } from "@/game/FactionDot";
+import type { Named } from "@/game/named";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { OpensAndGives } from "./OpensAndGives";
-import { forWhom } from "./technologyList";
+import { PlanButton } from "./PlanButton";
+import { forWhom, isFor } from "./technologyList";
+import type { OpenPlan } from "./usePlans";
 import { science } from "./words";
 import styles from "./columns.module.css";
 
 interface ColumnNeeds {
   factions: Ref[];
   /** Undefined: technologies of all factions. */
-  faction?: Ref;
+  faction?: Named;
+  /** Undefined without a faction. */
+  plan?: OpenPlan;
   /** What the Era of a technology costs at least, when it is not the same. */
   usualPrices: Map<number, number | undefined>;
-  onOpen: (technology: Ref) => void;
+  onOpen: (technology: Named) => void;
 }
 
-export function technologyColumns({ factions, faction, usualPrices, onOpen }: ColumnNeeds): Column<Technology>[] {
+export function technologyColumns({ factions, faction, plan, usualPrices, onOpen }: ColumnNeeds): Column<Technology>[] {
   const forFaction: Column<Technology> = {
     id: "faction",
     title: "Faction",
@@ -40,6 +45,7 @@ export function technologyColumns({ factions, faction, usualPrices, onOpen }: Co
       title: "Technology",
       cell: (technology) => (
         <div className={styles.first}>
+          {plan && (isFor(technology, plan.faction) ? <PlanButton technology={technology} plan={plan} /> : <i className={styles.noButton} />)}
           <div>
             <NameAndDot technology={technology} dot={faction !== undefined} onOpen={onOpen} />
             <Conditions technology={technology} usualPrice={usualPrices.get(technology.era ?? 0)} />
@@ -55,8 +61,10 @@ export function technologyColumns({ factions, faction, usualPrices, onOpen }: Co
       wraps: 240,
       place: "text",
       cell: (technology) => (
-        <div className={styles.gives}>
-          <OpensAndGives technology={technology} />
+        <div className={plan && styles.besideButton}>
+          <div className={styles.gives}>
+            <OpensAndGives technology={technology} />
+          </div>
         </div>
       ),
     },
@@ -67,14 +75,14 @@ interface NameAndDotProps {
   technology: Technology;
   /** Shows the colour of a faction that alone has it. */
   dot: boolean;
-  onOpen: (technology: Ref) => void;
+  onOpen: (technology: Named) => void;
 }
 
 export function NameAndDot({ technology, dot, onOpen }: NameAndDotProps) {
   const only = dot && technology.onlyFor.length === 1 ? technology.onlyFor[0] : undefined;
   return (
     <span className={styles.name}>
-      <button onClick={() => onOpen(technology.ref)}>{technology.ref.name}</button>
+      <button id={`name-${technology.ref.key}`} data-opens onClick={() => onOpen(technology.ref)}>{technology.ref.name}</button>
       {only && (
         <span role="img" aria-label={`Only ${only.name}`} title={`Only ${only.name}`}>
           <FactionDot faction={only} />

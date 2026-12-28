@@ -94,7 +94,7 @@ function Choices() {
         {pages.join(", ")} {pages.length > 1 ? "open" : "opens"} with these{changePage && ", and this page follows"}. Links from
         others stay as they are. Kept in this browser only.
       </small>
-      <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined })}>
+      <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined, technologies: undefined })}>
         Clear
       </button>
     </>

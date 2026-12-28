@@ -4,6 +4,11 @@
   gap: 14px;
 }
 
+.noButton {
+  flex: none;
+  width: 34px;
+}
+
 .name {
   display: flex;
   align-items: center;
@@ -70,6 +75,15 @@ tr[aria-current] .name button {
   /* A line of its own would say it. */
   .all {
     display: none;
+  }
+
+  .first {
+    gap: 10px;
+  }
+
+  /* Under the name, also where a button stands before it. */
+  .besideButton {
+    padding-left: 44px;
   }
 
   .gives {

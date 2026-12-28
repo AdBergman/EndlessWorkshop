@@ -1,0 +1,184 @@
+import type { Technology } from "@/game/technologyTypes";
+import type { Ref } from "@/game/types";
+import { cheapestOrder, eraAt, nextEra, priceAt, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd } from "./plan";
+
+const refOf = (name: string, kind: Ref["kind"] = "technology"): Ref => ({ kind, key: `Key_${name}`, name });
+const [moles, herons] = [refOf("Moles", "majorFaction"), refOf("Herons", "majorFaction")];
+
+const lists = [
+  [5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+  [20, 22, 25, 30, 36, 43, 51, 60, 70, 81],
+  [50, 60, 72, 86, 103, 124, 149, 179, 215, 258],
+];
+
+/** A technology of an Era, which has the price list and the lowest price of that Era. */
+const inEra = (era: 1 | 2 | 3, name: string, more: Partial<Technology> = {}): Technology => ({
+  ref: refOf(name),
+  era,
+  field: "Digging",
+  onlyFor: [],
+  priceList: era - 1,
+  lowestPrice: [6, 30, 124][era - 1],
+  unlocks: [],
+  gives: [],
+  effects: [],
+  requires: [],
+  excludes: [],
+  sources: [],
+  ...more,
+});
+
+const all = [
+  inEra(1, "Shovel", { sources: [{ way: "trait", sometimes: false, onlyFor: [] }] }),
+  inEra(1, "Bucket"),
+  inEra(1, "Rope"),
+  inEra(1, "Ladder"),
+  inEra(2, "Lamp"),
+  inEra(2, "Cart", { requires: [refOf("Shovel")] }),
+  inEra(2, "Rails", { excludes: [refOf("Canal")] }),
+  inEra(2, "Canal", { excludes: [refOf("Rails")] }),
+  inEra(3, "Engine", { requires: [refOf("Cart")] }),
+  inEra(3, "Wings", { onlyFor: [herons] }),
+  inEra(1, "Riddle", { era: undefined, priceList: undefined, lowestPrice: undefined }),
+];
+const eras = [
+  { era: 2, technologies: 3, brings: [] },
+  { era: 3, technologies: 5, brings: [] },
+];
+/** The Moles begin with the Shovel. */
+const rules = rulesOf({ technologies: all, priceLists: lists, eras }, moles);
+
+const plan = (...names: string[]) => names.map((name) => refOf(name));
+const namesOf = (planned: { name: string }[]) => planned.map(({ name }) => name);
+const stepOf = (name: string, ...names: string[]) => stepsOf(plan(...names), rules).find((step) => step.planned.name === name)!;
+const scienceOf = (...names: string[]) => totalOf(stepsOf(plan(...names), rules)).science;
+
+describe("the price at a place", () => {
+  it("rises with each technology, and the starting ones count", () => {
+    expect(stepsOf(plan("Bucket", "Rope", "Ladder"), rules).map(({ place, price, sum }) => [place, price, sum])).toEqual([
+      [1, 6, 6],
+      [2, 7, 13],
+      [3, 8, 21],
+    ]);
+  });
+
+  it("is never below the price at which the Era of the technology opens", () => {
+    expect(stepOf("Engine", "Engine").price).toBe(124);
+    expect(priceAt(inEra(3, "Engine"), 6, lists)).toBe(149);
+  });
+
+  it("is not known when the game file does not say it, and the total says so", () => {
+    expect(priceAt(inEra(1, "Rope", { priceList: undefined }), 1, lists)).toBeUndefined();
+    expect(priceAt(inEra(1, "Rope"), 99, lists)).toBeUndefined();
+    const unknown = rulesOf({ technologies: [inEra(1, "Rope", { priceList: undefined })], priceLists: lists, eras }, moles);
+    expect(totalOf(stepsOf(plan("Rope"), unknown))).toMatchObject({ technologies: 1, science: 0, withoutPrice: 1 });
+  });
+});
+
+describe("the Eras of a plan", () => {
+  it("open when there are enough technologies", () => {
+    expect([1, 2, 3, 4, 5, 9].map((has) => eraAt(has, eras))).toEqual([1, 1, 2, 2, 3, 3]);
+    expect(stepsOf(plan("Bucket", "Rope", "Ladder", "Lamp", "Cart"), rules).map((step) => step.openEra)).toEqual([1, 1, 2, 2, 3]);
+  });
+
+  it("say how many technologies are missing for the next one", () => {
+    expect(nextEra(1, eras)).toEqual({ era: 2, missing: 2 });
+    expect(nextEra(3, eras)).toEqual({ era: 3, missing: 2 });
+    expect(nextEra(5, eras)).toBeUndefined();
+  });
+});
+
+describe("what is wrong in a plan", () => {
+  it("names what a technology needs, and an Era that is not open, and still counts it", () => {
+    const step = stepOf("Engine", "Bucket", "Engine", "Cart");
+    expect(step.warnings).toEqual([
+      { kind: "needs", other: refOf("Cart"), isLater: true },
+      { kind: "early", era: 3, opensAt: 5, has: 2 },
+    ]);
+    expect(step.place).toBe(2);
+    expect(stepOf("Engine", "Engine").warnings[0]).toMatchObject({ kind: "needs", isLater: false });
+  });
+
+  it("knows that a faction begins with what is needed", () => {
+    expect(stepOf("Cart", "Bucket", "Rope", "Cart").warnings).toEqual([]);
+  });
+
+  it("counts only the first of two that exclude each other", () => {
+    const steps = stepsOf(plan("Bucket", "Rope", "Rails", "Canal", "Lamp"), rules);
+    expect(steps[3].warnings).toEqual([{ kind: "exclusive", other: refOf("Rails"), place: 3 }]);
+    expect([steps[3].place, steps[3].price]).toEqual([undefined, undefined]);
+    expect(steps[4].place).toBe(4);
+    expect(totalOf(steps)).toMatchObject({ technologies: 4, science: scienceOf("Bucket", "Rope", "Rails", "Lamp") });
+  });
+
+  it("does not count what a quest gives, what is gone, and what only others have", () => {
+    const steps = stepsOf(plan("Riddle", "Abacus", "Wings", "Bucket"), rules);
+    expect(steps.map((step) => [step.place, step.warnings[0]?.kind])).toEqual([
+      [undefined, "given"],
+      [undefined, "gone"],
+      [undefined, "otherFaction"],
+      [1, undefined],
+    ]);
+  });
+
+  it("leaves out what the faction begins with, if an old plan has it", () => {
+    expect(stepsOf(plan("Shovel", "Bucket"), rules)).toHaveLength(1);
+  });
+
+  it("puts the Era that is furthest away into the total", () => {
+    expect(totalOf(stepsOf(plan("Lamp", "Engine"), rules)).short).toEqual({ era: 3, missing: 3 });
+    expect(totalOf(stepsOf(plan("Bucket", "Rope", "Lamp"), rules)).short).toBeUndefined();
+  });
+});
+
+describe("the cheapest order", () => {
+  const cheapest = (...names: string[]) => namesOf(cheapestOrder(plan(...names), rules));
+
+  it("takes the highest Era that is open at each place, and keeps the reader's order in an Era", () => {
+    expect(cheapest("Rope", "Bucket", "Ladder", "Lamp", "Cart")).toEqual(["Rope", "Bucket", "Lamp", "Cart", "Ladder"]);
+    expect(scienceOf("Rope", "Bucket", "Lamp", "Cart", "Ladder")).toBeLessThan(scienceOf("Rope", "Bucket", "Ladder", "Lamp", "Cart"));
+  });
+
+  it("puts what a technology needs before it", () => {
+    expect(cheapest("Rope", "Bucket", "Ladder", "Lamp", "Engine", "Cart")).toEqual(["Rope", "Bucket", "Lamp", "Cart", "Engine", "Ladder"]);
+  });
+
+  it("takes the lowest Era first when nothing is open yet", () => {
+    expect(cheapest("Engine", "Lamp", "Cart")).toEqual(["Lamp", "Cart", "Engine"]);
+  });
+
+  it("puts the second of a pair to the end, and leaves what has no Era where it is", () => {
+    expect(cheapest("Riddle", "Rope", "Rails", "Canal", "Bucket", "Abacus")).toEqual(["Riddle", "Rope", "Bucket", "Rails", "Abacus", "Canal"]);
+  });
+
+  it("changes nothing the second time", () => {
+    const once = cheapestOrder(plan("Ladder", "Rope", "Bucket", "Engine", "Lamp", "Cart", "Rails"), rules);
+    expect(cheapestOrder(once, rules)).toEqual(once);
+  });
+});
+
+describe("the list of a plan", () => {
+  it("is sorted by Era without mixing up the reader's order", () => {
+    expect(namesOf(sortedByEra(plan("Riddle", "Lamp", "Rope", "Cart", "Bucket", "Abacus"), rules))).toEqual(
+      ["Rope", "Bucket", "Lamp", "Cart", "Riddle", "Abacus"],
+    );
+  });
+
+  it("takes a technology before another one or at the end, and has it only once", () => {
+    const planned = plan("Rope", "Bucket", "Lamp");
+    expect(namesOf(putBefore(planned, refOf("Cart"), "Key_Bucket"))).toEqual(["Rope", "Cart", "Bucket", "Lamp"]);
+    expect(namesOf(putBefore(planned, refOf("Rope")))).toEqual(["Bucket", "Lamp", "Rope"]);
+    expect(namesOf(putBefore(planned, refOf("Lamp"), "Key_Rope"))).toEqual(["Lamp", "Rope", "Bucket"]);
+    // Another tab has removed the one it should stand before.
+    expect(namesOf(putBefore(planned, refOf("Cart"), "Key_Gone"))).toEqual(["Rope", "Bucket", "Lamp", "Cart"]);
+  });
+
+  it("gets all of a group but both of a pair, what is there and what the faction begins with", () => {
+    const group = all.filter((technology) => ["Shovel", "Lamp", "Rope", "Rails", "Canal"].includes(technology.ref.name));
+    const { added, leftOut } = whatToAdd(group, plan("Rope"), rules);
+    expect(namesOf(added.map(({ ref }) => ref))).toEqual(["Lamp"]);
+    expect(leftOut.map(namesOf)).toEqual([["Canal", "Rails"]]);
+    // One of the two is chosen already, so the other stays out.
+    expect(whatToAdd(group, plan("Rails"), rules).leftOut.map(namesOf)).toEqual([["Canal", "Rails"]]);
+  });
+});

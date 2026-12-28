@@ -26,6 +26,18 @@
   color: var(--gold);
 }
 
+.amount input {
+  width: 48px;
+  margin-inline: 6px;
+  padding: 5px 4px;
+  text-align: center;
+  appearance: textfield;
+}
+
+.amount input::-webkit-inner-spin-button {
+  display: none;
+}
+
 .line > small {
   margin-left: auto;
   font-size: 13px;
@@ -33,6 +45,7 @@
 
 @media (max-width: 850px) {
   .line {
+    row-gap: 5px;
     margin-bottom: 8px;
   }
 

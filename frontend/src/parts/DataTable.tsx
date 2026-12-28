@@ -238,7 +238,9 @@ export function NameCell({ name, of = "", icon, iconName = "", picked, onPick, o
         />
       </label>
       {icon && <img src={icon} alt={iconName} title={iconName} />}
-      <button onClick={onOpen}>{name}</button>
+      <button data-opens onClick={onOpen}>
+        {name}
+      </button>
     </div>
   );
 }
