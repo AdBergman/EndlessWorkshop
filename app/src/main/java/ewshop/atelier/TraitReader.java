@@ -51,7 +51,7 @@ final class TraitReader {
 
     private record NamedStatus(String trait, String status) {}
 
-    private record Opened(String trait, String thing) {}
+    record Opened(String trait, String thing) {}
 
     private record Windows(List<String> windows) {}
 
@@ -69,6 +69,10 @@ final class TraitReader {
         opened = export.sql(OPENED).query(Opened.class).stream()
                 .collect(groupingBy(Opened::trait, mapping(Opened::thing, toList())));
         export.bad().reportIfNone("thing that asks for a trait", opened.values().stream());
+    }
+
+    Stream<Opened> whatAsksForThem() {
+        return opened.entrySet().stream().flatMap(trait -> trait.getValue().stream().map(thing -> new Opened(trait.getKey(), thing)));
     }
 
     boolean isShown(String trait) {

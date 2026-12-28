@@ -88,6 +88,7 @@ export const questSearch: QuestSearchAnswer = {
                         "name": "Owl Court"
                       }
                     ],
+                    "gain": true,
                     "does": [
                       {
                         "text": [

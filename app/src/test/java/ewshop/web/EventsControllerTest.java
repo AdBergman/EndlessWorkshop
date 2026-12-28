@@ -7,6 +7,7 @@ import ewshop.testing.AnswerFile;
 import ewshop.testing.SiteTest;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -63,6 +64,7 @@ class EventsControllerTest {
     @Test
     void whatElseMustHoldStandsInWords() throws IOException {
         assertThat(this.<Integer>one(STORM, "$.comes.fromTurn")).isEqualTo(20);
+        assertThat(this.<Map<String, Integer>>one(STORM, "$.comes.afterAnother")).isEqualTo(Map.of("least", 0, "most", 9));
         assertThat(this.<String>all(STORM, "$.comes.onlyIf[*]")).containsExactly("you have a councilor with an Oil effect");
     }
 

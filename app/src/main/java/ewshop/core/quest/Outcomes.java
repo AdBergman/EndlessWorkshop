@@ -11,15 +11,17 @@ import java.util.function.UnaryOperator;
  *
  * @param shown    what the game's window shows
  * @param notShown what happens as well, and the game does not show it
+ * @param unsaid   happens too, but nothing can be said of it that the answer does not say already: a trait that only opens what another outcome
+ *                 brings. Not for the page of the quest, only for the entry of that trait
  */
-public record Outcomes(List<Outcome> shown, List<Outcome> notShown) {
+public record Outcomes(List<Outcome> shown, List<Outcome> notShown, List<Outcome> unsaid) {
     /** What the empire keeps. What it can spend, such as Dust, is none of these, and neither is what ends after some turns. */
     private static final Set<Sort> LASTING = EnumSet.of(Sort.TRAIT, Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK, Sort.COUNCIL_SEAT,
             Sort.PACIFICATION, Sort.ARMY, Sort.UNIT_JOINS, Sort.UNIT_ABILITY, Sort.HERO_JOINS, Sort.HERO_LEVEL, Sort.HERO_TRAIT, Sort.EXPERIENCE,
             Sort.NOTABLE_JOINS, Sort.POPULATION, Sort.SETTLEMENT);
 
     public Outcomes map(UnaryOperator<Outcome> change) {
-        return new Outcomes(shown.stream().map(change).toList(), notShown.stream().map(change).toList());
+        return new Outcomes(shown.stream().map(change).toList(), notShown.stream().map(change).toList(), unsaid.stream().map(change).toList());
     }
 
     public boolean giveSomethingThatStays() {

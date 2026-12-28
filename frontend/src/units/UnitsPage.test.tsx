@@ -516,7 +516,7 @@ describe("the units page", () => {
     const row = (title: string) => within(compared().getByRole("row", { name: new RegExp(`^${title}`) }));
     // The class says what its abilities only repeat.
     expect(row("Abilities they share").getAllByRole("cell").map(wordsOf)).toEqual(["Torchbearer"]);
-    expect(row("Only this unit").getAllByRole("cell").map(wordsOf)).toEqual(["Kindle+1 Range on everybody", "None"]);
+    expect(row("Only this unit").getAllByRole("cell").map(wordsOf)).toEqual(["Kindle+1 Range on everybodySudden Flash", "None"]);
   });
 
   it("does not say that only one unit has what two of three have", async () => {

@@ -144,6 +144,11 @@ export const units: UnitsAnswer = {
       "abilities": [
         {
           "kind": "ability",
+          "key": "Ability_Mirror",
+          "name": "Hand Mirror"
+        },
+        {
+          "kind": "ability",
           "key": "Ability_Glow",
           "name": "Glow"
         }
@@ -390,6 +395,11 @@ export const units: UnitsAnswer = {
         },
         {
           "kind": "ability",
+          "key": "Ability_Flash",
+          "name": "Sudden Flash"
+        },
+        {
+          "kind": "ability",
           "key": "Ability_Glow",
           "name": "Glow"
         }
@@ -497,6 +507,14 @@ export const units: UnitsAnswer = {
     {
       "ref": {
         "kind": "ability",
+        "key": "Ability_Mirror",
+        "name": "Hand Mirror"
+      },
+      "effects": [ ]
+    },
+    {
+      "ref": {
+        "kind": "ability",
         "key": "Ability_Kindle",
         "name": "Kindle"
       },
@@ -509,6 +527,14 @@ export const units: UnitsAnswer = {
           ]
         }
       ]
+    },
+    {
+      "ref": {
+        "kind": "ability",
+        "key": "Ability_Flash",
+        "name": "Sudden Flash"
+      },
+      "effects": [ ]
     }
   ],
   "criticalDamagePercent": 140,

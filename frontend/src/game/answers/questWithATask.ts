@@ -189,6 +189,13 @@ export const questWithATask: QuestAnswer = {
                     "text": "+1 Yawns"
                   }
                 ]
+              },
+              {
+                "text": [
+                  {
+                    "text": "-1 Beds"
+                  }
+                ]
               }
             ],
             "moreLines": 1,

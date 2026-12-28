@@ -11,7 +11,9 @@ import ewshop.core.quest.Event.Choice;
 import ewshop.core.quest.Event.Moment;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Outcomes;
+import ewshop.core.quest.Quest.AfterAnother;
 import ewshop.core.quest.Quest.Wait;
+import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -89,7 +91,12 @@ final class EventReader {
 
     private static Optional<Wait> waitOf(EventFlow.@Nullable Pause pause, List<String> onlyIf) {
         Optional<Integer> fromTurn = Optional.ofNullable(pause).map(EventFlow.Pause::fromStart).filter(turn -> turn > 1);
-        return fromTurn.isEmpty() && onlyIf.isEmpty() ? Optional.empty() : Optional.of(new Wait(fromTurn, onlyIf));
+        IntSummaryStatistics turns = Optional.ofNullable(pause).map(EventFlow.Pause::after).stream().flatMap(List::stream)
+                .mapToInt(EventFlow.After::turns).summaryStatistics();
+        Optional<AfterAnother> afterAnother = turns.getCount() == 0 || turns.getMax() == 0 ? Optional.empty()
+                : Optional.of(new AfterAnother(turns.getMin(), turns.getMax()));
+        return fromTurn.isEmpty() && afterAnother.isEmpty() && onlyIf.isEmpty() ? Optional.empty()
+                : Optional.of(new Wait(fromTurn, Optional.empty(), afterAnother, onlyIf));
     }
 
     private Choice choice(String path, int index, EventFlow.Choice answer, List<Condition> asked, Moment moment) {

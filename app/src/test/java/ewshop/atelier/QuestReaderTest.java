@@ -2,7 +2,9 @@ package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.core.EffectLine;
 import ewshop.core.GameData;
+import ewshop.core.Ref;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Quest;
 import ewshop.core.quest.Task;
@@ -59,7 +61,7 @@ class QuestReaderTest {
     @ValueSource(strings = {"opening", "chapter", "choice", "customFaction", "endings", "factions", "objective", "startDialog", "endDialog", "onlyIf",
             "picks", "sentence", "price", "plain", "field", "amount", "atRunTime", "never", "level", "on", "turns", "permanent", "armyOf", "oneOf",
             "openUnits", "when", "notice", "value", "share", "formula", "words", "nothing", "speaker", "name", "dependsOn", "onlyFor",
-            "otherForms", "wait", "fromStart", "raisedBy", "description", "dialog", "closedTo", "notChecked"})
+            "onlyWith", "otherForms", "wait", "fromStart", "after", "raisedBy", "description", "dialog", "closedTo", "notChecked"})
     void aPartThatNoQuestHasAnyMoreIsReported(String part) {
         rename(part);
 
@@ -69,7 +71,7 @@ class QuestReaderTest {
     @ParameterizedTest
     @ValueSource(strings = {"choices", "windows", "buttons", "steps", "opens", "objectiveState", "completion", "weight", "hidden",
             "failureConditions", "rewards", "conditionalRewards", "hiddenRewards", "effect", "shown", "records", "conditions",
-            "absent", "side", "kind", "result", "traits", "trigger", "answers", "effects", "event", "again"})
+            "absent", "side", "kind", "result", "traits", "trigger", "answers", "effects", "event", "again", "other", "category"})
     void aQuestWithoutAPartThatAllHaveIsLeftOut(String part) {
         rename(part);
 
@@ -208,5 +210,81 @@ class QuestReaderTest {
 
         assertThat(tasks(game, "Story_Reed_2_Loud").getFirst().ifItFails()).isEmpty();
         assertThat(quest(game, "Side_Reed_Again")).isEmpty();
+    }
+
+    private void askForAnAffinity(String condition, String affinity) {
+        TestGameFile.change(file, """
+                UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[0].picks', json(?))
+                    WHERE field = 'questFlow' AND key = 'Quest_Marsh_2'
+                """, "{\"plain\": \"Only if so\", \"conditions\": [" + condition + "]}");
+        TestGameFile.change(file, """
+                INSERT INTO derived_links (path, field, place, to_path)
+                    VALUES ('QuestDefinition/Quest_Marsh_2.json', 'questFlow', '$.choices[0].steps[0].picks.conditions[0].records[0]', ?)
+                """, "FactionAffinity/" + affinity + ".json");
+    }
+
+    /** A faction of the player's own can have any affinity that is not ruled out. */
+    @Test
+    void whomEveryTaskRulesOutDoesNotGetTheQuest() {
+        askForAnAffinity("""
+                {"type": "empireAffinity", "absent": true, "records": ["Affinity_Owl"],
+                    "plain": "the faction of your empire does not have the affinity of the Owl Court"}""", "Affinity_Owl");
+
+        Quest quest = quest(GameFile.read(file), "Quest_Marsh_2").orElseThrow();
+
+        assertThat(quest.factions()).extracting(Ref::key).containsExactlyInAnyOrder("Faction_Lantern", "Faction_Reed");
+        assertThat(quest.customFaction()).isTrue();
+    }
+
+    @Test
+    void whatIsAskedOfAnotherEmpireRulesNobodyOut() {
+        askForAnAffinity("""
+                {"type": "empireAffinity", "absent": true, "records": ["Affinity_Owl"],
+                    "plain": "the faction of the empire the quest picks does not have the affinity of the Owl Court"}""", "Affinity_Owl");
+
+        assertThat(quest(GameFile.read(file), "Quest_Marsh_2").orElseThrow().factions()).isNull();
+    }
+
+    @Test
+    void anEmpireThatTheQuestPicksIsToldByWhatItHas() {
+        change("Story_Reed_2_Loud", "the Hero the quest picks is Old Pike", "the empire the quest picks has the Marsh Choir as a Protectorate");
+        change("Story_Reed_2_Loud", "the Hero the quest picks", "the empire the quest picks");
+
+        assertThat(outcomes(GameFile.read(file), "Story_Reed_2_Loud").findFirst().orElseThrow().where())
+                .contains("the empire that has the Marsh Choir as a Protectorate");
+    }
+
+    /** What the game picks by itself, nobody can look for. That the outcome may not come has to be said all the same. */
+    @Test
+    void aConditionBetweenTwoPicksHasNoWords() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'somebody listens', ?) WHERE field = 'narrativeEvent'",
+                "the settlement of yours the event picked is at most 9 tiles from the territory the event picked");
+
+        List<Optional<String>> words = outcomes(GameFile.read(file), "Quest_Marsh_1").flatMap(outcome -> outcome.onlyIf().stream())
+                .map(Outcome.OnlyIf::text).toList();
+
+        assertThat(words).contains(Optional.of("your faction has the affinity of the Reed Folk")).allSatisfy(text ->
+                assertThat(text.orElse("")).doesNotContain("picked"));
+    }
+
+    /** Only a loss, although the Notable is a gift. */
+    @Test
+    void aNotableWhoOnlyTakesIsNoGain() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = ? WHERE field = 'tooltipLines' AND path LIKE '%Council_Candle%'",
+                "[{\"kind\": \"propertyEffect\", \"key\": \"Eats\", \"state\": \"rendered\", \"text\": \"+50% Soup consumption\"}]");
+
+        assertThat(outcomes(GameFile.read(file), "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS))
+                .singleElement().satisfies(outcome -> assertThat(outcome.gain()).contains(false));
+    }
+
+    /** "Songs at most Echo" keeps one number of the game below another, and "at most 3" is a rule for the player. */
+    @Test
+    void aRuleBetweenTwoNumbersOfTheGameIsNoLine() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = ? WHERE field = 'tooltipLines' AND path LIKE '%Council_Candle%'", """
+                [{"kind": "propertyEffect", "key": "Songs", "state": "rule", "text": "Songs at most Echo"},
+                 {"kind": "propertyEffect", "key": "Naps", "state": "rule", "text": "Naps at most 3"}]""");
+
+        assertThat(outcomes(GameFile.read(file), "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS))
+                .singleElement().satisfies(outcome -> assertThat(outcome.does()).extracting(EffectLine::words).containsExactly("Naps at most 3"));
     }
 }

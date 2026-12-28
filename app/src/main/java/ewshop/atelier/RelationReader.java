@@ -1,0 +1,196 @@
+package ewshop.atelier;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
+
+import ewshop.core.Kind;
+import ewshop.core.Ref;
+import ewshop.core.codex.Relation;
+import ewshop.core.codex.Relation.Way;
+import ewshop.core.codex.Relation.When;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Reads who has a thing, what gives it and what asks for it. Every field here means one of the three. That a record names another one is not
+ * enough: it can also forbid it, or only show it.
+ */
+final class RelationReader {
+    /** A path to victory, and what it gives who follows it: from the start, and later. */
+    private static final String TRAITS_OF_PATHS = """
+            SELECT path AS by, to_path AS of FROM derived_links
+            WHERE field = 'victoryPath' AND (place LIKE '$.traits[%' OR place LIKE '$.keyBeatTraits[%')
+            ORDER BY path, place DESC
+            """;
+
+    /**
+     * What some record names in a place that could give it. That a thing is asked for, is weaker than another or stands in a text, does not say
+     * that anybody gets it.
+     */
+    private static final String NAMED = """
+            SELECT DISTINCT to_path FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND from_path <> to_path AND from_category NOT LIKE 'StaticDataTooltipDefinition%'
+              AND json_pointer NOT LIKE '/InhibitedByStatus/%' AND json_pointer NOT LIKE '/CancelOnApplyStatus/%'
+              AND json_pointer NOT LIKE '/DisabledLowerAbilities/%' AND json_pointer NOT LIKE '/ForbiddenFactionTrait/%'
+              AND json_pointer NOT LIKE '/%Prerequisite%'
+            """;
+
+    private static final String LINKS = """
+            SELECT from_path AS by, to_path AS of FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND json_pointer LIKE :field || '/%'
+            ORDER BY id
+            """;
+
+    /** An item names the abilities that it gives in a list without a field. */
+    private static final String ABILITIES_OF_ITEMS = """
+            SELECT item.from_path AS by, item.to_path AS of
+            FROM edges item JOIN derived_fields kind ON kind.path = item.from_path AND kind.field = 'recordKind'
+            WHERE kind.value ->> '$.kind' = 'equipment' AND item.to_category LIKE 'UnitAbility%' AND item.proof = 'proven'
+              AND item.json_pointer LIKE '/serializationData/%'
+            ORDER BY item.id
+            """;
+
+    private static final String GIFTS = """
+            SELECT gives.path AS by, link.to_path AS of, effect.value ->> '$.effect' AS effect
+            FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
+            JOIN derived_links link ON link.path = gives.path AND link.field = 'gives'
+                AND link.place LIKE '$[' || list.key || '].effects[' || effect.key || '].records[%'
+            WHERE gives.field = 'gives'
+            ORDER BY gives.path, list.key, effect.key, link.place
+            """;
+
+    /** Some traits of a faction have no page, and what they give belongs to the faction. */
+    private static final String TRAITS_OF_FACTIONS = """
+            SELECT from_path AS by, to_path AS of FROM edges
+            WHERE proof = 'proven' AND from_category = 'FactionDefinition' AND json_pointer LIKE '/TraitReferences/%'
+            """;
+
+    /**
+     * An ability or a trait can wait for something to happen, and only the record of that says which status comes then. The effect stands in the
+     * same list, before the status.
+     */
+    private static final String STATUSES_OF_EVENTS = """
+            SELECT holder.from_path AS by, status.to_path AS of, (
+                SELECT node.value ->> '$.Data' FROM records event, json_each(event.json, '$.serializationData.SerializationNodes') node
+                WHERE event.path = status.from_path AND node.value ->> '$.Data' LIKE '%.SimulationEventEffect%'
+                    AND node.key < CAST(substr(status.json_pointer, length('/serializationData/SerializationNodes/') + 1) AS INTEGER)
+                ORDER BY node.key DESC LIMIT 1) AS effect
+            FROM edges status JOIN edges holder ON holder.to_path = status.from_path
+            WHERE status.proof = 'proven' AND holder.proof = 'proven' AND status.json_pointer LIKE '/serializationData/SerializationNodes/%'
+              AND (status.from_category LIKE 'UnitAbility%Event%' OR status.from_category = 'EmpireEffectEventDefinition')
+              AND status.to_path IN (SELECT path FROM derived_fields WHERE field = 'statusScope')
+            """;
+
+    private static final List<String> HAS = List.of("/OwnAbilityReferences", "/AttackSkill", "/UnitClass", "/CouncilorEffect", "/PartnerEffect",
+            "/TraitReferences", "/ProtectorateTraits", "/Traits", "/Population");
+
+    /** What an action of a faction leaves on somebody. */
+    private static final List<String> GIVES = List.of("/RelatedStatuses", "/ObservatoryStatusToApply", "/CityStatus",
+            "/ForcedToHomelessPopulationStatus");
+    private static final Map<String, When> TREATIES = Map.of("/OtherAcceptedTreatyStatus", When.SIGNED,
+            "/OtherCancelledTreatyStatus", When.CANCELLED);
+
+    private static final Set<Kind> HELD = EnumSet.of(Kind.ABILITY, Kind.TRAIT);
+    private static final String EFFECT = "SimulationEventEffect_";
+
+    /** Whether somebody gets what the effect names. Units and items have a page that says where they come from. */
+    private static final Map<String, Boolean> IS_A_GIFT = Map.ofEntries(
+            Map.entry("AddEmpirePermanentFactionTrait", true), Map.entry("AddEmpireRelationStatus", false),
+            Map.entry("AddEmpireUnitAbility", true), Map.entry("AddHeroTrait", true), Map.entry("AddOrRemoveAmbassyStatus", false),
+            Map.entry("AddUnitsToStartingArmy", true), Map.entry("ApplyCostModifier", true), Map.entry("ApplyMinorRelationDescriptor", false),
+            Map.entry("ApplyUnitAbilityOnHero", true), Map.entry("GiveCourtesan", true), Map.entry("LootEquipment", false),
+            Map.entry("ProhibitConstructibles", false), Map.entry("SimulationEventEffectNarrativeSpawner_SpawnArmy", false),
+            Map.entry("UnlockConstructible", true), Map.entry("UnlockEmpireAction", true), Map.entry("UnlockTechnology", true));
+
+    private static final String APPLIES_A_STATUS = "ApplyStatus";
+
+    private record Link(String by, String of) {}
+
+    /** @param effect the game's name for what happens with it */
+    private record Gift(String by, String of, @Nullable String effect) {}
+
+    private final Export export;
+    private final Catalogue catalogue;
+    private final TraitReader traits;
+
+    RelationReader(Export export, Catalogue catalogue, TraitReader traits) {
+        this.export = export;
+        this.catalogue = catalogue;
+        this.traits = traits;
+    }
+
+    List<Relation> read() {
+        Stream<Relation> has = HAS.stream().flatMap(field -> links(field, Way.HAS));
+        Stream<Relation> gives = GIVES.stream().flatMap(field -> links(field, Way.GIVES));
+        Stream<Relation> treaties = TREATIES.entrySet().stream().flatMap(field -> links(field.getKey(), Way.GIVES)
+                .map(one -> one.toBuilder().when(Optional.of(field.getValue())).build()));
+        Stream<Relation> asks = traits.whatAsksForThem().flatMap(one -> relation(one.trait(), Way.NEEDS, one.thing()));
+        return Stream.of(has, items(), paths(), gives, gifts(), afterAnEvent(), treaties, asks).flatMap(all -> all).distinct().toList();
+    }
+
+    private Stream<Relation> links(String field, Way way) {
+        List<Relation> found = export.sql(LINKS).param("field", field).query(Link.class).stream()
+                .flatMap(link -> relation(link.of, way, link.by)).toList();
+        export.bad().reportIfNone("link in the field " + field, found.stream());
+        return found.stream();
+    }
+
+    /** Every thing that something names, whether or not a player can get that. */
+    Set<Ref> named() {
+        return export.sql(NAMED).query(String.class).stream().flatMap(path -> catalogue.at(path).stream()).collect(toSet());
+    }
+
+    private Stream<Relation> paths() {
+        List<Relation> found = export.sql(TRAITS_OF_PATHS).query(Link.class).stream()
+                .flatMap(link -> relation(link.of, Way.GIVES, link.by)).toList();
+        export.bad().reportIfNone("trait of a path to victory", found.stream());
+        return found.stream();
+    }
+
+    private Stream<Relation> items() {
+        List<Relation> found = export.sql(ABILITIES_OF_ITEMS).query(Link.class).stream()
+                .flatMap(link -> relation(link.of, Way.HAS, link.by)).toList();
+        export.bad().reportIfNone("ability of an item", found.stream());
+        return found.stream();
+    }
+
+    /** An ability or a trait that something gives is one that it has. */
+    private Stream<Relation> gifts() {
+        Map<String, List<String>> factions = export.sql(TRAITS_OF_FACTIONS).query(Link.class).stream()
+                .collect(groupingBy(Link::of, mapping(Link::by, toList())));
+        List<Relation> found = export.sql(GIFTS).query(Gift.class).stream().flatMap(gift -> catalogue.at(gift.of).stream()
+                .flatMap(of -> whoGives(gift, factions).filter(_ -> isAGift(gift))
+                        .flatMap(by -> relation(gift.of, HELD.contains(of.kind()) ? Way.HAS : Way.GIVES, by)))).toList();
+        export.bad().reportIfNone("gift with a page", found.stream());
+        return found.stream();
+    }
+
+    private Stream<String> whoGives(Gift gift, Map<String, List<String>> factions) {
+        return catalogue.at(gift.by).isPresent() ? Stream.of(gift.by).filter(by -> catalogue.listedAt(by).isPresent())
+                : factions.getOrDefault(gift.by, List.of()).stream();
+    }
+
+    private boolean isAGift(Gift gift) {
+        return export.bad().leaveOutIfBad(gift.by, "gift", () -> Json.word(IS_A_GIFT, gift.effect.replace(EFFECT, ""))).orElse(false);
+    }
+
+    private Stream<Relation> afterAnEvent() {
+        List<Relation> found = export.sql(STATUSES_OF_EVENTS).query(Gift.class).stream()
+                .filter(link -> link.effect != null && link.effect.contains(EFFECT + APPLIES_A_STATUS))
+                .flatMap(link -> relation(link.of, Way.GIVES, link.by)).toList();
+        export.bad().reportIfNone("status that an ability brings when something happens", found.stream());
+        return found.stream();
+    }
+
+    /** Only between two things that a player can meet. An ability that the lists leave out can still be one that a class of units has. */
+    private Stream<Relation> relation(String of, Way way, String by) {
+        return catalogue.at(of).stream().flatMap(thing -> catalogue.listedAt(by).stream().map(other -> Relation.of(thing, way, other)));
+    }
+}

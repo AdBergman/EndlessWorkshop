@@ -25,7 +25,7 @@ record Effect(String effect, Boolean shown, @Nullable Amount amount, @Nullable A
     /** @param nothing the game finds nothing that it could reach, and leaves it out */
     record Target(String plain, @Nullable Boolean nothing) {}
 
-    record OnlyIf(String plain, List<NeededTrait> traits) {}
+    record OnlyIf(@Nullable String plain, List<NeededTrait> traits) {}
 
     /** @param factions that begin with it */
     record NeededTrait(String trait, Boolean has, List<String> factions) {}
