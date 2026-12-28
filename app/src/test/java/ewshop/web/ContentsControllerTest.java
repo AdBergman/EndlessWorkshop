@@ -38,6 +38,7 @@ class ContentsControllerTest {
         AnswerFile.isUpToDate("codex", "CodexAnswer", "codexTypes", json("/codex"));
         AnswerFile.isUpToDate("words", "WordsAnswer", "codexTypes", json("/words"));
         AnswerFile.isUpToDate("effects", "EffectsAnswer", "codexTypes", json("/effects"));
+        AnswerFile.isUpToDate("traits", "KindAnswer", "codexTypes", json("/codex/rows?kind=trait"));
     }
 
     /** The Reed Folk's own Soup Kitchen shares the row of the common one. */
@@ -67,6 +68,7 @@ class ContentsControllerTest {
         for (Map.Entry<String, Integer> kind : counts().entrySet()) {
             if (!onOtherPages.contains(kind.getKey())) {
                 assertThat(JsonPath.<Integer>read(json("/search?kind=" + kind.getKey()), "$.all")).as(kind.getKey()).isEqualTo(kind.getValue());
+                assertThat(JsonPath.<List<Object>>read(json("/codex/rows?kind=" + kind.getKey()), "$.rows")).as(kind.getKey()).hasSize(kind.getValue());
             }
         }
     }
@@ -90,6 +92,14 @@ class ContentsControllerTest {
         assertThat(this.<List<String>>ofEffect("Ability_Mirror", "does")).containsExactly(List.of("push", "teleport", "takesStatusAway"));
         assertThat(this.<List<String>>ofEffect("Ability_Hat", "does")).containsExactly(List.of("givesStatus"));
         assertThat(this.<List<String>>ofEffect("Status_Dazzled", "does")).isEmpty();
+    }
+
+    /** An Elder does nothing himself: he brings an effect in the Council. */
+    @Test
+    void aRowSaysWhatAThingDoesOrBringsAndWhereItComesFrom() throws IOException {
+        String notables = json("/codex/rows?kind=notable");
+        assertThat(JsonPath.<List<String>>read(notables, "$.rows[?(@.ref.key=='Notable_Elder_Marsh')].brings[*].kind")).contains("councilorEffect");
+        assertThat(JsonPath.<List<String>>read(json("/codex/rows?kind=trait"), "$.rows[?(@.ref.key=='Trait_Rope')].from[*].name")).contains("Lantern Guild");
     }
 
     /** The Flash brings it, and the Spark has the Flash. */
