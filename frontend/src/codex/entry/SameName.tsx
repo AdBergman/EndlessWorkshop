@@ -10,9 +10,9 @@ import styles from "./SameName.module.css";
 
 /** Other things that are called the same, each with what is different about it. */
 export function SameName({ thing }: { thing: ThingAnswer }) {
-  const { ref, sameName = [], whoHas = [], brings = [], neededBy = [] } = thing;
-  // An ability is often called like the skill that has it, and that one stands above already.
-  const said = [...whoHas, ...neededBy, ...brings.map(({ ref }) => ref)].map(({ key }) => key);
+  const { ref, sameName = [], whoHas = [], broughtBy = [], brings = [], neededBy = [] } = thing;
+  // An ability is often called like the skill that has it or the status that it brings, and that one stands above already.
+  const said = [...whoHas, ...neededBy, ...broughtBy.map(({ by }) => by), ...brings.map(({ ref }) => ref)].map(({ key }) => key);
   // The file has many actions twice, word for word. A second one that looks the same tells a reader nothing.
   const isTwin = (other: Other) => other.saysNothingElse && isAction(ref.kind) && isAction(other.ref.kind);
   const others = sameName.filter((other) => !said.includes(other.ref.key) && !isTwin(other));

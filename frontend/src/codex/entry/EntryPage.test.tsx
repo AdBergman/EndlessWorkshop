@@ -108,7 +108,9 @@ describe("an entry of the Codex", () => {
     const other = (key: string, kind: Ref["kind"] = "ability"): Ref => ({ kind, key, name: flash.ref.name });
     has({
       ...flash,
+      whoHas: [other("D", "heroSkill")],
       sameName: [
+        { ref: other("D", "heroSkill"), saysNothingElse: true },
         { ref: other("A"), says: [{ text: [{ text: "Nobody blinks." }] }] },
         { ref: other("B"), saysNothingElse: true, whoHas: [{ kind: "hero", key: "Hero_Ember", name: "Ember" }] },
         { ref: other("C", "status"), on: "unit", inBattle: true, origin: "nothing" },
