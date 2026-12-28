@@ -9,6 +9,7 @@ import { info } from "@/game/answers/info";
 import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
 import { forgetAll } from "@/game/load";
 import type { Ref } from "@/game/types";
+import "./CustomIndex"; // the page loads it when the tab is opened, and no test waits for that
 
 let answer: CustomFactionAnswer;
 const scrolled = vi.fn<(element: Element) => void>();
@@ -41,7 +42,7 @@ async function openAt(address: string) {
       </StrictMode>,
     ),
   );
-  await screen.findByRole("heading", { level: 1 });
+  await screen.findByRole("searchbox");
   await act(async () => undefined);
   return router;
 }
@@ -193,7 +194,9 @@ describe("what else a player chooses", () => {
     ]);
     expect(cells("Owl Court")[1]).toContain("15 points. Brings Stare, so you cannot buy Borrowed Stare.");
     expect(page().getByRole("link", { name: "Stare" })).toBeInTheDocument();
-    expect(cells("Reed Folk")[1]).toBe("10 points. Its only Units: Bird Crew");
+    expect(cells("Reed Folk")[1]).toBe(
+      "10 points. The Reed Folk cannot shout.+2 Songs at DuskThe game does not show this:+1 Damp if it rainsIts only Units: Bird Crew",
+    );
     expect(cells("Reed Folk")[2]).toBe("Bird Crew, 10 pointsOnly with the affinity of the Reed Folk");
     expect(page().getByRole("link", { name: "Bird Crew" })).toHaveAttribute("href", "/units?faction=Faction_Reed");
   });

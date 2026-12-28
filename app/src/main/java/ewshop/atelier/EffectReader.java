@@ -91,10 +91,18 @@ final class EffectReader {
             ORDER BY id
             """;
 
-    /** The effects of every trait, also of one that only players choose for a faction of their own. */
+    /**
+     * The effects of every trait, also of one that only players choose for a faction of their own. Such a trait can stand for one of a faction
+     * of the game. Then it only gives that one, and does what that one does.
+     */
     private static final String BEHIND_A_TRAIT = """
-            SELECT from_path AS path, 'serializationData' AS place, to_path AS target FROM edges
-            WHERE proof = 'proven' AND to_path IS NOT NULL AND from_category LIKE 'FactionTrait%' AND json_pointer LIKE '/serializationData/%'
+            WITH own AS (
+                SELECT id, from_path AS path, to_path AS target FROM edges
+                WHERE proof = 'proven' AND to_path IS NOT NULL AND from_category LIKE 'FactionTrait%' AND json_pointer LIKE '/serializationData/%')
+            SELECT path, 'serializationData' AS place, target FROM (
+                SELECT id, path, target FROM own
+                UNION SELECT own.id, link.path, own.target FROM derived_links link JOIN own ON own.path = link.to_path
+                    WHERE link.field = 'gives' AND link.path LIKE 'FactionTrait%')
             ORDER BY path, id
             """;
 
@@ -136,6 +144,8 @@ final class EffectReader {
     private static final Pattern ONE_NUMBER_AGAINST_ANOTHER = Pattern.compile(" at (most|least) [^\\d(-]");
     /** "+(((-0.25) × (the larger of 0 and Number of adjacent enemy Units - 2)) × 100)% Defense" is a sum of the game and no sentence. */
     private static final String A_WHOLE_SUM = "+(((";
+    /** "-1 Dust per Dust consumption on City": what is eaten is gone. */
+    private static final Pattern WHAT_IS_EATEN = Pattern.compile("^-1 (.+) per \\1 consumption");
     /** It stands over the lines of a status, and says nothing there. */
     private static final Pattern WHILE_IT_IS_ACTIVE = Pattern.compile("When this (Positive |Negative )?Status is active:");
     private static final String UNDER_THE_LINE_BEFORE = "[DoubleArrow]";
@@ -153,6 +163,8 @@ final class EffectReader {
     private static final Pattern OUTSIDE_BATTLE = Pattern.compile("( on| if)? Outside of battle\\b");
     /** "+2 Influence on Districts at least level 2". */
     private static final Pattern AT_LEAST_LEVEL = Pattern.compile("\\bat least level (\\d+)");
+    /** "×(1 + (the larger of 0 and Chosen above the cap)) Dust Upkeep on Chosen": each of them adds the whole Upkeep once more. */
+    private static final Pattern ONCE_MORE_FOR_EACH = Pattern.compile("^×\\(1 \\+ \\(the larger of 0 and ([^()]+)\\)\\) (.+)");
 
     private record Tooltip(String path, String target) {}
 
@@ -497,7 +509,7 @@ final class EffectReader {
         boolean ready = line.words != null || line.state.equals("rendered") || line.state.equals("rule");
         String rule = Optional.ofNullable(line.words).orElse(line.text);
         boolean saysNothing = line.state.equals("rule") && rule != null
-                && (ONE_NUMBER_AGAINST_ANOTHER.matcher(rule).find() || rule.startsWith(A_WHOLE_SUM));
+                && (ONE_NUMBER_AGAINST_ANOTHER.matcher(rule).find() || rule.startsWith(A_WHOLE_SUM) || WHAT_IS_EATEN.matcher(rule).find());
         return ready && !saysNothing && line.shownIn == null && !line.kind.equals("synergyCondition") && !WHO_LEADS_AN_ARMY.contains(line.key)
                 && !line.key.equals(ABOUT_THE_COMPUTER);
     }
@@ -513,6 +525,7 @@ final class EffectReader {
 
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
         String words = AT_LEAST_LEVEL.matcher(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).replaceAll("of level $1 or higher");
+        words = ONCE_MORE_FOR_EACH.matcher(words).replaceFirst("+100% $2 for each $1");
         return texts.read(words).map(pieces ->
                 new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, yields.change(pieces)));
     }

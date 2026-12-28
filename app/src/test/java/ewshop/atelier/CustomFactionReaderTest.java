@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.core.EffectLine;
 import ewshop.core.Ref;
 import ewshop.core.faction.CustomFaction.Choice;
 import ewshop.core.faction.CustomFaction.ShutOut;
@@ -31,6 +32,29 @@ class CustomFactionReaderTest {
 
         assertThat(trait("No Lamps").closes()).filteredOn(one -> one.thing().name().equals("Lamp Post")).singleElement()
                 .satisfies(one -> assertThat(one.onlyFor()).extracting(Ref::name).containsExactly("Owl Court"));
+    }
+
+    @Test
+    void aTraitThatStandsForOneOfTheGameDoesTheSame() {
+        assertThat(trait("Borrowed Stare").trait().effects()).extracting(EffectLine::words).contains("+1 Glare on Perches");
+    }
+
+    /** A sum is no sentence, and what a line says already is left out. */
+    @Test
+    void anAffinitySaysItsRulesInWords() {
+        TestGameFile.change(file, """
+                UPDATE derived_fields SET value = json_array(
+                    json_object('kind', 'propertyEffect', 'key', 'Song', 'state', 'rule', 'text', 'Songs at Dusk at most 2'),
+                    json_object('kind', 'propertyEffect', 'key', 'Raft', 'state', 'rule', 'text', 'Rafts at most 1'),
+                    json_object('kind', 'propertyEffect', 'key', 'Count', 'state', 'rule', 'text', '+(Rafts - 1) Rafts above the cap'),
+                    json_object('kind', 'propertyEffect', 'key', 'Moss', 'state', 'rule', 'text', '-1 Moss per Moss consumption on Beds'),
+                    json_object('kind', 'propertyEffect', 'key', 'Rope', 'state', 'unrendered',
+                        'words', '×(1 + (the larger of 0 and Raft above the cap)) Rope on Rafts'))
+                WHERE field = 'tooltipLines' AND path = 'Descriptor/Effect_Damp.json'""");
+
+        assertThat(GameFile.read(file).customFaction().affinities()).filteredOn(one -> one.faction().name().equals("Reed Folk")).singleElement()
+                .satisfies(one -> assertThat(one.effects()).extracting(EffectLine::words).containsExactly(
+                        "The Reed Folk cannot shout.", "+2 Songs at Dusk", "Rafts at most 1", "+100% Rope on Rafts for each Raft above the cap"));
     }
 
     private void makeItOnlyForOwls(String key) {

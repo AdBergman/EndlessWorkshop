@@ -20,6 +20,7 @@ export const customFaction: CustomFactionAnswer = {
           "icon": "Flame"
         }
       ],
+      "effects": [ ],
       "brings": [ ]
     },
     {
@@ -29,6 +30,7 @@ export const customFaction: CustomFactionAnswer = {
         "name": "Owl Court"
       },
       "points": 15,
+      "effects": [ ],
       "brings": [
         {
           "kind": "trait",
@@ -44,6 +46,30 @@ export const customFaction: CustomFactionAnswer = {
         "name": "Reed Folk"
       },
       "points": 10,
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "The Reed Folk cannot shout."
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "+2 Songs at Dusk"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "+1 Damp if it rains"
+            }
+          ],
+          "notInTooltip": true
+        }
+      ],
       "brings": [ ]
     }
   ],
@@ -444,7 +470,15 @@ export const customFaction: CustomFactionAnswer = {
                 "text": "It has to go back."
               }
             ],
-            "effects": [ ],
+            "effects": [
+              {
+                "text": [
+                  {
+                    "text": "+1 Glare on Perches"
+                  }
+                ]
+              }
+            ],
             "gives": [ ],
             "statuses": [ ]
           },
