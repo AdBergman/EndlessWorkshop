@@ -2,7 +2,7 @@ import { theFactions } from "@/game/forWhom";
 import type { Speed, WinningAnswer } from "@/game/winningTypes";
 import { Heading } from "./Heading";
 import { SideBySide, type Row } from "./SideBySide";
-import { capital, ordinal, tidefallsOf, turnsInWords } from "./winning";
+import { capital, ordinal, tidefallsOf, turnsInWords, wholeTurns } from "./winning";
 import styles from "./WinningPage.module.css";
 
 const and = new Intl.ListFormat("en-GB");
@@ -17,10 +17,17 @@ export function Speeds({ winning: { speeds, maps, turnsToHold, fixedPrices } }: 
     cell: ({ tidefalls }) => turnsInWords(turns, tidefalls),
   }));
   const rows: Row<Speed>[] = [
-    { name: "Last turn", cell: ({ lastTurn }) => lastTurn },
+    {
+      name: "Last turn",
+      cell: ({ lastTurn, describedTurn }) => (
+        <>
+          {lastTurn} {describedTurn && <small>The game's own text says {describedTurn}</small>}
+        </>
+      ),
+    },
     { name: "Most prices", cell: ({ prices }) => (prices === 1 ? "As usual" : `× ${prices}`) },
     ...tidefalls,
-    ...(turnsToHold ? [{ name: "Turns to hold what a path asks for", cell: ({ hold }: Speed) => turnsToHold * hold }] : []),
+    ...(turnsToHold ? [{ name: "Turns to hold what a path asks for", cell: ({ hold }: Speed) => wholeTurns(turnsToHold * hold) }] : []),
     { name: "Turns without a Capital until an empire is out", cell: ({ turnsWithoutCapital }) => turnsWithoutCapital },
     { name: "Turns without Dust until it is out", cell: ({ turnsWithoutDust }) => turnsWithoutDust },
   ];

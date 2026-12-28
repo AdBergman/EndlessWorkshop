@@ -1,4 +1,5 @@
 /** The answer for Winning. The rules at the top of types.ts hold here too. */
+import type { JoiningPrice } from "./factionTypes";
 import type { Gift } from "./technologyTypes";
 import type { EffectLine, Ref, Text } from "./types";
 
@@ -43,6 +44,17 @@ export interface VictoryPath {
   conditions: Condition[];
   /** Only as long as the empire follows the path. `opens` is what can be built with it. */
   gives: { ref: Ref; effects: EffectLine[]; opens: Ref[] }[];
+  /** More traits that stand for the path. Somebody gets one with the right answer in a quest, and it stays. */
+  fromQuests: QuestTrait[];
+}
+
+export interface QuestTrait {
+  trait: Ref;
+  quest: Ref;
+  /** Who can get the quest. Null: it comes to whoever plays. */
+  factions: Ref[] | null;
+  /** A faction that the player puts together can get it, too. */
+  customFaction: boolean;
 }
 
 export interface Condition {
@@ -55,8 +67,16 @@ export interface Condition {
   technologies: Ref[];
   /** What has to be built. The price is for all of them, and null when the price of one is not a single number. */
   monument?: { building: Ref; count: number; price: { amount: number; currency: Ref }[] | null };
-  /** The factions that cannot win villages in one of the two ways. */
-  pacifying?: { cannotParley: Ref[]; cannotBribe: Ref[] };
+  /** When it asks for Villages. */
+  pacifying?: {
+    /** The factions to which this way is shut. */
+    cannotParley: Ref[];
+    cannotBribe: Ref[];
+    /** Whoever has destroyed a Village can rebuild it, which pacifies it too. No faction is shut out of that. */
+    rebuilding: boolean;
+    /** What only one faction can have. */
+    cheaper: { way: "bribe" | "rebuilding"; change: JoiningPrice["changedBy"][number] }[];
+  };
 }
 
 /** √ Territories of the map × (share ÷ (plus + √ major empires) + always). How the game rounds it is not known, so always print "about". */
@@ -144,6 +164,8 @@ export interface Speed {
   key: string;
   name: string;
   lastTurn: number;
+  /** The last turn in the game's own text, where that says another one. */
+  describedTurn?: number;
   /** Most prices. */
   prices: number;
   /** The turn of each Tidefall. */

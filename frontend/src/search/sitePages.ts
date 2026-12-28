@@ -31,7 +31,7 @@ const sitePages: (SitePage & Words)[] = [
   {
     name: "Difficulty",
     address: `${winning}#difficulty`,
-    line: "What the computer players may do, and what they get more",
+    line: "What the computer players may do, and their bonuses",
     words: ["difficulty", "difficulties"],
     beside: ["ai", "computer", "player", "players", "level", "levels", "bonus", "bonuses"],
   },

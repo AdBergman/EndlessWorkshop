@@ -1,9 +1,15 @@
 package ewshop.core;
 
+import ewshop.core.faction.MinorFaction.Way;
+import ewshop.core.faction.WinningOver.Change;
+import ewshop.core.quest.Answer;
+import ewshop.core.quest.Quest;
+import ewshop.core.quest.Quests;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import lombok.Builder;
 import org.jspecify.annotations.Nullable;
 
@@ -17,6 +23,7 @@ import org.jspecify.annotations.Nullable;
  * @param maps          the usual one first
  * @param fixedPrices   some prices that are the same at every speed
  */
+@Builder(toBuilder = true)
 public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHold, List<Path> paths, List<OtherWay> otherWays,
                       Optional<Ref> sharedVictory, List<MapType> maps, List<Deed> deeds, List<Difficulty> difficulties, List<Speed> speeds,
                       List<FixedPrice> fixedPrices) {
@@ -31,7 +38,33 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
      */
     public record Reckoning(String event, int tidefall, List<EffectLine> onYourPath, List<EffectLine> onAnother) {}
 
-    public record Path(Ref ref, Optional<List<Piece>> text, List<Condition> conditions, List<Trait> gives) {}
+    /** The same with the traits that a quest can add. */
+    public Winning with(Quests quests) {
+        List<Quest> reachable = quests.quests().stream().filter(Quest::reachable).toList();
+        return toBuilder().paths(paths.stream().map(path -> path.with(reachable)).toList()).build();
+    }
+
+    /**
+     * @param gives      to whoever follows the path
+     * @param fromQuests more traits that stand for the path, for whoever gives the right answer in a quest
+     */
+    public record Path(Ref ref, Optional<List<Piece>> text, List<Condition> conditions, List<Trait> gives, List<QuestTrait> fromQuests) {
+        private Path with(List<Quest> quests) {
+            return new Path(ref, text, conditions, gives, quests.stream().flatMap(quest -> traitsOf(quest)
+                    .map(trait -> new QuestTrait(trait, quest.ref(), quest.factions(), quest.customFaction()))).toList());
+        }
+
+        private Stream<Ref> traitsOf(Quest quest) {
+            return quest.answers().stream().flatMap(Answer::everything).filter(outcome -> outcome.counts().filter(ref::equals).isPresent())
+                    .flatMap(outcome -> outcome.things().stream()).distinct();
+        }
+    }
+
+    /**
+     * @param factions      that can get the quest; null when it comes to whoever plays
+     * @param customFaction a faction that the player puts together can get it, too
+     */
+    public record QuestTrait(Ref trait, Ref quest, @Nullable List<Ref> factions, boolean customFaction) {}
 
     /** @param opens what can be built with it */
     public record Trait(Ref ref, List<EffectLine> effects, List<Ref> opens) {}
@@ -60,8 +93,14 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
 
     public record Payment(int amount, Ref currency) {}
 
-    /** The factions that cannot win villages in one of the two ways. */
-    public record Pacifying(List<Ref> cannotParley, List<Ref> cannotBribe) {}
+    /**
+     * @param cannotParley the factions to which this way is shut
+     * @param rebuilding   whoever has destroyed a village can rebuild it, which pacifies it too. No faction is shut out of that
+     * @param cheaper      what only one faction can have
+     */
+    public record Pacifying(List<Ref> cannotParley, List<Ref> cannotBribe, boolean rebuilding, List<Cheaper> cheaper) {}
+
+    public record Cheaper(Way way, Change change) {}
 
     /**
      * It has no page of its own.
@@ -152,6 +191,7 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
     /**
      * What another speed multiplies, and what it sets.
      *
+     * @param describedTurn   the last turn in the game's own text, where that says another one
      * @param prices          most of them
      * @param tidefalls       the turn of each
      * @param hold            the turns for which a path's goals have to be held
@@ -160,8 +200,8 @@ public record Winning(@Nullable Reckoning reckoning, @Nullable Integer turnsToHo
      * @param turnsWithoutDust the same for one that has no Dust and still loses some
      */
     @Builder
-    public record Speed(String key, String name, int lastTurn, BigDecimal prices, BigDecimal tidefalls, BigDecimal hold, BigDecimal statuses,
-                        int turnsWithoutCapital, int turnsWithoutDust) {}
+    public record Speed(String key, String name, int lastTurn, Optional<Integer> describedTurn, BigDecimal prices, BigDecimal tidefalls,
+                        BigDecimal hold, BigDecimal statuses, int turnsWithoutCapital, int turnsWithoutDust) {}
 
     /**
      * @param words    a sentence that says how much it is

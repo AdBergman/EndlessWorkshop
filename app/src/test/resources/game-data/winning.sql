@@ -38,7 +38,7 @@ UPDATE derived_fields SET value = json_replace(value, '$.parameters[0].amount.ru
     WHERE path = 'VictoryGoalUIMappers/Goal_Choirs.json' AND field = 'targetText';
 INSERT INTO derived_fields (path, field, value) VALUES
     ('DeedDefinition/Deed_Second.json', 'targetText', '{"text": "Be the first to stay awake for 5 Nights.", "parameters": [{"amount": {"value": 5}}]}'),
-    ('DeedDefinition/Deed_Second.json', 'tooltipLines', '[{"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+1 Songs"}]'),
+    ('DeedDefinition/Deed_Second.json', 'tooltipLines', '[{"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+1 Songs on Outside of battle"}]'),
     ('VictoryGoalUIMappers/Goal_Lenses.json', 'victoryCondition', '{"condition": "AllResearchesDone", "path": "Bright", "turnsToHold": {"rule": "8 per Game Speed"}}'),
     ('VictoryGoalUIMappers/Goal_Choirs.json', 'victoryCondition', '{"condition": "PacifiedVillages", "path": "Bright", "turnsToHold": {"rule": "8 per Game Speed"}}'),
     ('VictoryGoalUIMappers/Goal_Torches.json', 'victoryCondition', '{"condition": "WondersBuilt", "path": "Late", "turnsToHold": {"rule": "8 per Game Speed"}}'),
@@ -124,7 +124,7 @@ INSERT INTO derived_fields (path, field, value) SELECT 'ConstructibleCostModifie
 INSERT INTO derived_links (path, field, place, to_path) SELECT 'GameDifficultyDefinition/Difficulty_Owl.json', 'difficulty', '$.bonuses[' || number || '].record',
     'ConstructibleCostModifierDefinition/' || key || '.json' FROM cheaper;
 INSERT INTO derived_fields (path, field, value)
-    SELECT 'GameSpeedDefinition/Speed_' || column1 || '.json', 'gameSpeed', json_object('choice', column2, 'lastTurn', column3, 'changes', json_array(
+    SELECT 'GameSpeedDefinition/Speed_' || column1 || '.json', 'gameSpeed', json_object('choice', column2, 'lastTurn', column3, 'describedTurns', column9, 'changes', json_array(
         json_object('field', 'ProductionCostMultiplier', 'factor', column4), json_object('field', 'MoneyInstantCostMultiplier', 'factor', column4),
         json_object('field', 'InfluenceInstantCostMultiplier', 'factor', column4), json_object('field', 'CadaversInstantCostMultiplier', 'factor', column4),
         json_object('field', 'LuxuryCostMultiplier', 'factor', column4), json_object('field', 'StrategicCostMultiplier', 'factor', column4),
@@ -132,4 +132,5 @@ INSERT INTO derived_fields (path, field, value)
         json_object('field', 'RecessTurnMultiplier', 'factor', column5), json_object('field', 'DefaultGameSpeedMultiplier', 'factor', column6),
         json_object('field', 'StatusDurationMultiplier', 'factor', 1), json_object('field', 'EliminationCountdownDurationForNoMoreAssets', 'turns', column7),
         json_object('field', 'EliminationCountdownDurationForBankruptcy', 'turns', column8)))
-    FROM (VALUES ('Blink', 'hidden', 9, 0.1, 0.1, 0.1, 1, 1), ('Night', 'offered', 180, 1.5, 2, 1.25, 12, 14), ('Nap', 'offered', 90, 1, 1, 1, 6, 7));
+    FROM (VALUES ('Blink', 'hidden', 9, 0.1, 0.1, 0.1, 1, 1, 9), ('Night', 'offered', 180, 1.5, 2, 1.25, 12, 14, 200),
+        ('Nap', 'offered', 90, 1, 1, 1, 6, 7, 90));

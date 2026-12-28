@@ -115,6 +115,74 @@ export const winning: WinningAnswer = {
                 "key": "Faction_Owl",
                 "name": "Owl Court"
               }
+            ],
+            "rebuilding": true,
+            "cheaper": [
+              {
+                "way": "bribe",
+                "change": {
+                  "times": 0.75,
+                  "by": {
+                    "kind": "trait",
+                    "key": "Trait_Reed_Flattery",
+                    "name": "Sweet Talk"
+                  },
+                  "quest": {
+                    "kind": "quest",
+                    "key": "Side_Reed_1",
+                    "name": "A Lost Slipper"
+                  },
+                  "onlyFor": [
+                    {
+                      "kind": "majorFaction",
+                      "key": "Faction_Reed",
+                      "name": "Reed Folk"
+                    }
+                  ]
+                }
+              },
+              {
+                "way": "bribe",
+                "change": {
+                  "times": 0.75,
+                  "by": {
+                    "kind": "technology",
+                    "key": "Tech_Mirror",
+                    "name": "Twin Mirror"
+                  },
+                  "era": 3,
+                  "onlyFor": [
+                    {
+                      "kind": "majorFaction",
+                      "key": "Faction_Lantern",
+                      "name": "Lantern Guild"
+                    }
+                  ]
+                }
+              },
+              {
+                "way": "rebuilding",
+                "change": {
+                  "times": 0,
+                  "by": {
+                    "kind": "trait",
+                    "key": "Trait_Reed_Flattery",
+                    "name": "Sweet Talk"
+                  },
+                  "quest": {
+                    "kind": "quest",
+                    "key": "Side_Reed_1",
+                    "name": "A Lost Slipper"
+                  },
+                  "onlyFor": [
+                    {
+                      "kind": "majorFaction",
+                      "key": "Faction_Reed",
+                      "name": "Reed Folk"
+                    }
+                  ]
+                }
+              }
             ]
           }
         }
@@ -136,6 +204,28 @@ export const winning: WinningAnswer = {
             }
           ],
           "opens": [ ]
+        }
+      ],
+      "fromQuests": [
+        {
+          "trait": {
+            "kind": "trait",
+            "key": "Trait_Lantern_Shoes",
+            "name": "New Shoes"
+          },
+          "quest": {
+            "kind": "quest",
+            "key": "Story_Lantern",
+            "name": "A Long Evening"
+          },
+          "factions": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            }
+          ],
+          "customFaction": false
         }
       ]
     },
@@ -207,7 +297,8 @@ export const winning: WinningAnswer = {
             }
           ]
         }
-      ]
+      ],
+      "fromQuests": [ ]
     }
   ],
   "otherWays": [
@@ -314,7 +405,7 @@ export const winning: WinningAnswer = {
         {
           "text": [
             {
-              "text": "+1 Songs"
+              "text": "+1 Songs outside battle"
             }
           ]
         }
@@ -473,6 +564,7 @@ export const winning: WinningAnswer = {
       "key": "Speed_Night",
       "name": "Night",
       "lastTurn": 180,
+      "describedTurn": 200,
       "prices": 1.5,
       "tidefalls": 2,
       "hold": 1.25,

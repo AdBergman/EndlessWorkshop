@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { PlaceLink } from "@/app/PlaceLink";
 import { useAddress } from "@/app/useAddress";
 import { EffectLines, GameText, RightLine } from "@/game/GameText";
@@ -5,7 +6,7 @@ import { Names } from "@/game/Names";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine, Ref } from "@/game/types";
-import type { VictoryPath, WinningAnswer } from "@/game/winningTypes";
+import type { QuestTrait, VictoryPath, WinningAnswer } from "@/game/winningTypes";
 import { Condition } from "./Condition";
 import { Heading } from "./Heading";
 import { mapOf, type GameMap } from "./gameMap";
@@ -29,6 +30,8 @@ export function Paths({ winning }: { winning: WinningAnswer }) {
         <dd>
           Do what the path asks for, and hold it for {turnsToHold ? `${turnsToHold} turns` : <NotKnown />} at Normal speed.{" "}
           <PlaceLink id="speed">Other speeds</PlaceLink>
+          <br />
+          The game's texts disagree whether a path wants all of it or only one thing. The window where you choose says all, so plan for both.
         </dd>
         <dt>Another path</dt>
         <dd>
@@ -71,7 +74,7 @@ const InOneLine = ({ lines }: { lines: EffectLine[] }) =>
     </span>
   ));
 
-function Path({ path: { ref, text, conditions, gives }, map }: { path: VictoryPath; map: GameMap }) {
+function Path({ path: { ref, text, conditions, gives, fromQuests }, map }: { path: VictoryPath; map: GameMap }) {
   return (
     <article className={styles.card}>
       <h3 id={`path-${ref.key}`} tabIndex={-1}>
@@ -83,7 +86,6 @@ function Path({ path: { ref, text, conditions, gives }, map }: { path: VictoryPa
         </p>
       )}
       <p className="kicker">The path asks for:</p>
-      <small>The game's texts disagree whether one is enough. Plan for both.</small>
       {conditions.map((condition) => (
         <Condition key={condition.ref.key} condition={condition} map={map} />
       ))}
@@ -95,9 +97,34 @@ function Path({ path: { ref, text, conditions, gives }, map }: { path: VictoryPa
           {opens.length > 0 && <Opens things={opens} />}
         </div>
       ))}
+      <FromQuests traits={fromQuests} />
     </article>
   );
 }
+
+/** One line for each group of factions that can get the same quests. */
+function FromQuests({ traits }: { traits: QuestTrait[] }) {
+  const whose = [...new Set(traits.map(factionsOf))];
+  return whose.map((who) => (
+    <small key={who} className={styles.fromQuests}>
+      Quests{who && ` of ${who}`} can add:{" "}
+      {traits
+        .filter((one) => factionsOf(one) === who)
+        .map(({ trait, quest }, index) => (
+          <Fragment key={trait.key}>
+            {index > 0 && ", "}
+            <ThingLink thing={trait} /> (<ThingLink thing={quest} />)
+          </Fragment>
+        ))}
+    </small>
+  ));
+}
+
+const and = new Intl.ListFormat("en-GB");
+
+/** "the Order of Zelevas and factions of your own". Empty: whoever plays. */
+const factionsOf = ({ factions, customFaction }: QuestTrait) =>
+  factions ? and.format([...factions.map(({ name }) => `the ${name}`), ...(customFaction ? ["factions of your own"] : [])]) : "";
 
 const kinds: Partial<Record<Ref["kind"], string>> = { district: "District", unit: "Unit" };
 

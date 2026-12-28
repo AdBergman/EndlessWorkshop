@@ -4,6 +4,7 @@ import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { Condition as PathCondition } from "@/game/winningTypes";
 import type { GameMap } from "./gameMap";
+import { Pacifying } from "./Pacifying";
 import { amountOnMap } from "./winning";
 import styles from "./Paths.module.css";
 
@@ -31,7 +32,7 @@ export function Condition({ condition, map }: { condition: PathCondition; map: G
         </small>
       )}
       {monument && <Price {...monument} />}
-      {pacifying && <CannotPacify {...pacifying} />}
+      {pacifying && <Pacifying {...pacifying} />}
     </section>
   );
 }
@@ -58,21 +59,3 @@ function Price({ count, price }: NonNullable<PathCondition["monument"]>) {
     </small>
   );
 }
-
-function CannotPacify({ cannotParley, cannotBribe }: NonNullable<PathCondition["pacifying"]>) {
-  const keysOf = (factions: typeof cannotParley) => factions.map(({ key }) => key).join();
-  if (keysOf(cannotParley) === keysOf(cannotBribe)) return <Cannot factions={cannotParley} what="Parley or Bribe" />;
-  return (
-    <>
-      <Cannot factions={cannotParley} what="Parley" />
-      <Cannot factions={cannotBribe} what="Bribe" />
-    </>
-  );
-}
-
-const Cannot = ({ factions, what }: { factions: PathCondition["technologies"]; what: string }) =>
-  factions.length > 0 && (
-    <small>
-      <Names things={factions} /> cannot {what}
-    </small>
-  );

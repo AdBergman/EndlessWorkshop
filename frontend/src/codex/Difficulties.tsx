@@ -13,6 +13,7 @@ const limit = (more?: number) => {
 };
 
 const firstRows: Row<Difficulty>[] = [
+  { name: "In the game's words", cell: ({ text }) => text && <small><GameText text={text} /></small> },
   { name: "Peace with you", cell: ({ peace }) => (!peace ? nothing("None") : peace.untilTurn ? `Until turn ${peace.untilTurn}` : "The whole game") },
   {
     name: "May plan a war",
@@ -20,7 +21,7 @@ const firstRows: Row<Difficulty>[] = [
   },
   { name: "Technologies", cell: ({ technologies }) => limit(technologies) },
   { name: "Territories", cell: ({ territories }) => limit(territories) },
-  { name: "Armies it wants", cell: ({ armies }) => (armies === 1 ? "As usual" : `× ${armies}`) },
+  { name: "Armies it aims for", cell: ({ armies }) => (armies === 1 ? "As usual" : percent(Math.round(100 * (armies - 1)))) },
   { name: "Sees armies out of sight", cell: ({ seesAll }) => (seesAll ? "Yes" : nothing("No")) },
 ];
 
@@ -49,7 +50,6 @@ const lastRows: Row<Difficulty>[] = [
   },
   { name: "Its Units", cell: ({ theirUnits }) => (theirUnits ? <Bonus {...theirUnits} /> : nothing("As usual")) },
   { name: "Your Units", cell: ({ yourUnits }) => (yourUnits ? <Bonus {...yourUnits} /> : nothing("As usual")) },
-  { name: "In the game's words", cell: ({ text }) => text && <small><GameText text={text} /></small> },
 ];
 
 const less = (part?: number) => (part ? percent(-part) : nothing("As usual"));

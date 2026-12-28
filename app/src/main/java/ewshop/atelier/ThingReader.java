@@ -39,10 +39,10 @@ final class ThingReader {
                 effects.of(entry.path(), entry.ref().kind()), effects.never(entry.path()));
     }
 
-    /** What a deed or a victory asks for has a hole in the game's text, and the export has filled it. */
+    /** What a deed or a victory asks for has a hole in the game's text. The export has filled it where the number is the same in every game. */
     private Optional<List<Piece>> textOf(Catalogue.Entry entry) {
         return texts.read(entry.description())
-                .or(() -> Optional.ofNullable(targets.get(entry.path())).flatMap(target -> texts.read(target.text())))
+                .or(() -> Optional.ofNullable(targets.get(entry.path())).flatMap(target -> texts.read(target.inWords())))
                 .or(() -> texts.read(entry.lore()));
     }
 

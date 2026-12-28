@@ -75,6 +75,12 @@ class RealWinningTest {
     }
 
     @Test
+    void threeQuestsCanAddATraitForEachPath() {
+        assertThat(winning.paths()).allSatisfy(path -> assertThat(path.fromQuests()).hasSize(3)
+                .allMatch(trait -> trait.customFaction() && trait.factions() != null && trait.factions().size() == 2));
+    }
+
+    @Test
     void somePricesAreTheSameAtEverySpeed() {
         assertThat(winning.fixedPrices()).hasSize(14).filteredOn(price -> price.factions().isEmpty()).hasSize(6);
     }

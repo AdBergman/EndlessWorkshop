@@ -11,6 +11,7 @@ import ewshop.core.Technologies.EraStart;
 import ewshop.core.Things;
 import ewshop.core.Units;
 import ewshop.core.Winning;
+import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.WinningOver;
 import ewshop.core.quest.Quests;
 import java.nio.file.Files;
@@ -78,7 +79,8 @@ public final class GameFile {
         var stories = new StoryReader(export, flows, names);
         var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs, traits, names, stories);
         WinningOver winningOver = factionReader.winningOver(heroes);
-        Winning winning = new WinningReader(export, catalogue, factions, texts, effects).read(things, cities, rules, winningOver);
+        Winning winning = new WinningReader(export, catalogue, factions, texts, effects)
+                .read(things, cities, rules, winningOver, factionReader.changesOf(Way.BRIBE));
         Map<String, EventFlow> events = export.field("narrativeEvent", EventFlow.class);
         bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
         var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
@@ -88,8 +90,8 @@ public final class GameFile {
                 things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
-                winningOver, new TreatyReader(export, catalogue, factions, effects).read(things), winning, quests, factions.noUseFor(),
-                new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
+                winningOver, new TreatyReader(export, catalogue, factions, effects).read(things), winning.with(quests), quests,
+                factions.noUseFor(), new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
     }
 
     private static GameVersion version(Export export) {

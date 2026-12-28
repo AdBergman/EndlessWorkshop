@@ -22,7 +22,8 @@ final class Catalogue {
     /**
      * A page: public, with a finished name, not from an archive and really used by the game. Listed: a player can also meet it or get it.
      * A quest has its own title in questFlow; what has no questFlow is only a chapter of one. Every quest with a name has a page, so that old
-     * links open. An event has one if it can come and opens a window; the game answers the others itself.
+     * links open. An event has one if it can come and opens a window; the game answers the others itself. Nobody can win by a victory
+     * condition that the standard game does not use.
      */
     private static final String NAMED = """
             WITH named AS (
@@ -42,7 +43,9 @@ final class Catalogue {
                     WHEN 'councilorSources' THEN mark.value ->> '$.state' = 'notFound'
                     WHEN 'questStartReasons' THEN mark.value ->> '$.reachable' = 'no'
                     WHEN 'skillUse' THEN mark.value ->> '$.usesPerBattle' IS NULL AND json_array_length(mark.value, '$.attackOf') = 0
-                    END) AS listed
+                    END)
+                AND (kind <> 'victoryCondition' OR EXISTS (
+                    SELECT 1 FROM derived_fields used WHERE used.path = named.path AND used.field = 'victoryCondition')) AS listed
             FROM named
             JOIN derived_fields shown ON shown.path = named.path AND shown.field = 'displayText'
             LEFT JOIN texts lore ON lore.text_key = shown.value ->> '$.lore' AND lore.ordinal = 0 AND lore.unfinished = 0

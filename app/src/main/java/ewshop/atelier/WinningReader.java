@@ -13,6 +13,7 @@ import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Winning;
 import ewshop.core.Winning.ByMap;
+import ewshop.core.Winning.Cheaper;
 import ewshop.core.Winning.Condition;
 import ewshop.core.Winning.Monument;
 import ewshop.core.Winning.OtherWay;
@@ -21,7 +22,9 @@ import ewshop.core.Winning.Path;
 import ewshop.core.Winning.Payment;
 import ewshop.core.Winning.Rule;
 import ewshop.core.Winning.Trait;
+import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.WinningOver;
+import ewshop.core.faction.WinningOver.Change;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.List;
@@ -62,7 +65,6 @@ final class WinningReader {
             × \\((?<share>[\\d.]+) ÷ \\((?<plus>[\\d.]+) \\+ \\(MajorEmpiresCount \\^ 0\\.5\\)\\)\\)\\) \
             \\+ \\(\\(MapTerritoriesCount \\^ 0\\.5\\) × \\((?<always>[\\d.]+) ÷ (?<by>[\\d.]+)\\)\\)""");
     private static final Pattern HOLD = Pattern.compile("(\\d+) per Game Speed");
-    private static final String HOLE = "{0}";
     private static final String TECHNOLOGIES = "AllResearchesDone";
     private static final String BUILDINGS = "WondersBuilt";
     private static final String VILLAGES = "PacifiedVillages";
@@ -101,13 +103,14 @@ final class WinningReader {
         whatCounts = export.sql(WHAT_COUNTS).query(String.class).stream().flatMap(path -> catalogue.at(path).stream()).sorted(Ref.BY_NAME).toList();
     }
 
-    Winning read(Things things, Cities cities, HeroRules heroes, WinningOver winningOver) {
+    Winning read(Things things, Cities cities, HeroRules heroes, WinningOver winningOver, List<Change> bribes) {
         var tidefalls = new TidefallReader(export, catalogue, texts);
         var speeds = new SpeedReader(export, catalogue, factions, texts);
         Optional<Ref> shared = Optional.ofNullable(catalogue.byKey().get(SHARED_VICTORY));
         bad.reportIfNone("treaty for a shared victory", shared.stream());
-        return new Winning(tidefalls.reckoning(things), turnsToHold(), paths(things, cities, winningOver), otherWays(), shared, tidefalls.maps(),
-                tidefalls.deeds(things, heroes, winningOver), new DifficultyReader(export, texts).read(), speeds.speeds(),
+        return new Winning(tidefalls.reckoning(things), turnsToHold(), paths(things, cities, pacifying(winningOver, bribes)),
+                otherWays(), shared, tidefalls.maps(), tidefalls.deeds(things, heroes, winningOver),
+                new DifficultyReader(export, texts).read(), speeds.speeds(),
                 speeds.fixedPrices());
     }
 
@@ -120,15 +123,24 @@ final class WinningReader {
         return turns.stream().findFirst().orElse(null);
     }
 
-    private List<Path> paths(Things things, Cities cities, WinningOver winningOver) {
+    private List<Path> paths(Things things, Cities cities, Pacifying pacifying) {
         Map<String, PathTraits> traits = export.field("victoryPath", PathTraits.class);
         Map<String, Map<String, String>> links = export.links("victoryPath");
         return traits.keySet().stream().sorted().flatMap(path -> bad.leaveOutIfBad(path, "victory path", () -> {
             Thing thing = things.find(catalogue.page(path).key()).orElseThrow();
-            return new Path(thing.ref(), thing.text(), conditions(path, things, cities, winningOver),
+            return new Path(thing.ref(), thing.text(), conditions(path, things, cities, pacifying),
                     IntStream.range(0, traits.get(path).traits.size())
-                            .mapToObj(index -> trait(links.get(path).get("$.traits[" + index + "]"), things)).toList());
+                            .mapToObj(index -> trait(links.get(path).get("$.traits[" + index + "]"), things)).toList(), List.of());
         }).stream()).toList();
+    }
+
+    /** What several factions can have stands on the page of the minor factions. */
+    private static Pacifying pacifying(WinningOver winningOver, List<Change> bribes) {
+        Stream<Cheaper> rebuilding = Stream.ofNullable(winningOver.rebuilding()).flatMap(price -> price.changedBy().stream())
+                .map(change -> new Cheaper(MinorFaction.Way.REBUILDING, change));
+        List<Cheaper> cheaper = Stream.concat(bribes.stream().map(change -> new Cheaper(MinorFaction.Way.BRIBE, change)), rebuilding)
+                .filter(one -> one.change().onlyFor().size() == 1 && one.change().times().compareTo(BigDecimal.ONE) < 0).toList();
+        return new Pacifying(winningOver.cannotParley(), winningOver.cannotBribe(), winningOver.rebuilding() != null, cheaper);
     }
 
     private Trait trait(String path, Things things) {
@@ -141,18 +153,18 @@ final class WinningReader {
         return new Trait(trait.ref(), trait.effects(), opens);
     }
 
-    private List<Condition> conditions(String victoryPath, Things things, Cities cities, WinningOver winningOver) {
+    private List<Condition> conditions(String victoryPath, Things things, Cities cities, Pacifying pacifying) {
         return ways.keySet().stream().filter(path -> victoryPath.equals(wayLinks.getOrDefault(path, Map.of()).get("$.pathMapper")))
-                .flatMap(path -> bad.leaveOutIfBad(path, "victory condition", () -> condition(path, things, cities, winningOver)).stream())
+                .flatMap(path -> bad.leaveOutIfBad(path, "victory condition", () -> condition(path, things, cities, pacifying)).stream())
                 .sorted(comparing(Condition::ref, Ref.BY_NAME)).toList();
     }
 
-    private Condition condition(String path, Things things, Cities cities, WinningOver winningOver) {
+    private Condition condition(String path, Things things, Cities cities, Pacifying pacifying) {
         Ref ref = catalogue.page(path);
         String kind = ways.get(path).condition;
         Optional<TargetText> target = Optional.ofNullable(targets.get(path));
-        Optional<ByMap> byMap = target.filter(asks -> asks.text().contains(HOLE)).map(this::byMap);
-        @Nullable List<Piece> text = byMap.isPresent() ? texts.read(target.orElseThrow().text().split(Pattern.quote(HOLE))[0]).orElseThrow()
+        Optional<ByMap> byMap = target.filter(TargetText::isOpen).map(this::byMap);
+        @Nullable List<Piece> text = byMap.isPresent() ? texts.read(target.orElseThrow().beforeTheNumber()).orElseThrow()
                 : things.find(ref.key()).orElseThrow().text().orElse(null);
         if (text == null) {
             bad.report(path + " is a victory condition, and the file does not say what it asks for.");
@@ -160,7 +172,7 @@ final class WinningReader {
         return new Condition(ref, text, byMap,
                 kind.equals(TECHNOLOGIES) ? whatCounts.stream().filter(counts -> counts.kind() == Kind.TECHNOLOGY).toList() : List.of(),
                 kind.equals(BUILDINGS) ? Optional.of(monument(target.orElseThrow(), cities)) : Optional.empty(),
-                kind.equals(VILLAGES) ? Optional.of(new Pacifying(winningOver.cannotParley(), winningOver.cannotBribe())) : Optional.empty());
+                kind.equals(VILLAGES) ? Optional.of(pacifying) : Optional.empty());
     }
 
     private ByMap byMap(TargetText target) {
@@ -170,7 +182,7 @@ final class WinningReader {
         }
         return new ByMap(rule.matches() ? new Rule(new BigDecimal(rule.group("share")), new BigDecimal(rule.group("plus")),
                 new BigDecimal(rule.group("always")).divide(new BigDecimal(rule.group("by")), MathContext.DECIMAL32)) : null,
-                texts.read(target.text().split(Pattern.quote(HOLE))[1]).orElseThrow());
+                texts.read(target.behindTheNumber()).orElseThrow());
     }
 
     private Monument monument(TargetText target, Cities cities) {

@@ -81,6 +81,11 @@
     padding-bottom: 30px;
   }
 
+  /* The name of its path stays above it. */
+  .content h4[id^="condition-"] {
+    scroll-margin-top: calc(var(--header-height) + 48px);
+  }
+
   .jumps {
     gap: 0 14px;
     font-size: 14.5px;

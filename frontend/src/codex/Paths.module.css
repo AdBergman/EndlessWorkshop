@@ -42,6 +42,11 @@
   margin-top: 10px;
 }
 
+.condition small + small,
+.fromQuests {
+  margin-top: 3px;
+}
+
 .condition h4 {
   color: var(--muted);
   font: 400 14px/1.4 system-ui, sans-serif;
@@ -103,5 +108,14 @@
 
   .card {
     padding: 13px 16px 15px;
+  }
+
+  /* Whoever is led to a goal in the middle of a card sees whose it is. */
+  .card h3 {
+    position: sticky;
+    top: var(--header-height);
+    margin-inline: -16px;
+    padding: 4px 16px;
+    background: #0c2329;
   }
 }

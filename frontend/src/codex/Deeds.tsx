@@ -5,6 +5,7 @@ import type { Deed } from "@/game/winningTypes";
 import { Heading } from "./Heading";
 import { capital, deedsByTidefall, ordinal } from "./winning";
 import styles from "./Deeds.module.css";
+import page from "./WinningPage.module.css";
 
 export function Deeds({ deeds }: { deeds: Deed[] }) {
   return (
@@ -41,6 +42,12 @@ export function Deeds({ deeds }: { deeds: Deed[] }) {
           </tbody>
         ))}
       </table>
+      <div className={page.notes}>
+        <p>A gift on a Unit, a City or a Works is for every one of the empire. Movement Points are for all its Units.</p>
+        <p>
+          Whether a deed counts before its Tidefall, or still after it: <NotKnown />
+        </p>
+      </div>
     </section>
   );
 }

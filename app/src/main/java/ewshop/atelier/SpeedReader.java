@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -36,7 +37,7 @@ final class SpeedReader {
     /** One of the two. */
     private record Change(String field, @Nullable BigDecimal factor, @Nullable Integer turns) {}
 
-    private record SpeedRules(String choice, Integer lastTurn, List<Change> changes) {
+    private record SpeedRules(String choice, Integer lastTurn, @Nullable Integer describedTurns, List<Change> changes) {
         boolean isOffered() {
             return choice.equals("offered");
         }
@@ -88,6 +89,7 @@ final class SpeedReader {
                 .key(named.key)
                 .name(texts.plain(named.name).orElseThrow())
                 .lastTurn(rules.lastTurn)
+                .describedTurn(Optional.ofNullable(rules.describedTurns).filter(turn -> !turn.equals(rules.lastTurn)))
                 .prices(OneNumber.of(PRICES.stream().map(rules::factor)).orElseThrow())
                 .tidefalls(rules.factor("RecessTurnMultiplier"))
                 .hold(rules.factor("DefaultGameSpeedMultiplier"))

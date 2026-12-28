@@ -20,6 +20,9 @@ export function turnsInWords({ from, to }: Turns, factor = 1): string {
   return `${isWhole ? "" : "about "}${start}${end > start ? ` to ${end}` : ""}`;
 }
 
+/** "7 or 8" for 7.5: how the game rounds is not known. */
+export const wholeTurns = (turns: number) => (Number.isInteger(turns) ? `${turns}` : `${Math.floor(turns)} or ${Math.ceil(turns)}`);
+
 export interface TidefallTurns extends Turns {
   /** 1 for the first. */
   tidefall: number;

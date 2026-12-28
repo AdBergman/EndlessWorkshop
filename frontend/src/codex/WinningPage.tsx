@@ -2,6 +2,8 @@ import { Navigate } from "react-router-dom";
 import { usePlaceOfAddress } from "@/app/place";
 import { PlaceLink } from "@/app/PlaceLink";
 import { useAddress } from "@/app/useAddress";
+import PageSeo from "@/components/Seo/PageSeo";
+import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import { useAnswer } from "@/game/load";
 import type { WinningAnswer } from "@/game/winningTypes";
@@ -20,6 +22,11 @@ import styles from "./WinningPage.module.css";
 export default function WinningPage() {
   return (
     <main className="page">
+      <PageSeo
+        title={`Winning | ${publicRouteSeo.codex.title}`}
+        description="Every way to win a game of Endless Legend 2, the deeds, and what difficulty and game speed change."
+        path="/codex?view=winning"
+      />
       <Banner subject="Codex" title="Winning" art={art} smallArt={smallArt} />
       <Answer of="ways to win">
         <EveryWay />

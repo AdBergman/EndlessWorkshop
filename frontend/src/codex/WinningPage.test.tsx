@@ -64,6 +64,19 @@ describe("Winning", () => {
     expect(under("Outlast")).toHaveTextContent("The path givesTorches for AllOpens the District Reed Torch");
   });
 
+  it("says for whom a goal is harder or easier, and what quests can add", async () => {
+    await openAt(page);
+    expect(document.title).toMatch(/^Winning \|/);
+    const goal = under("Good Company");
+    expect(goal).toHaveTextContent("Every faction can destroy a Village and rebuild it");
+    expect(goal).toHaveTextContent(
+      "Reed Folk: Bribe for 25% less with Sweet Talk from the Quest A Lost Slipper; rebuild for free with Sweet Talk from the Quest A Lost Slipper",
+    );
+    expect(goal).toHaveTextContent("Lantern Guild: Bribe for 25% less with Twin Mirror");
+    expect(under("Outshine")).toHaveTextContent("Quests of the Lantern Guild can add: New Shoes (A Long Evening)");
+    expect(under("Outlast")).not.toHaveTextContent("can add");
+  });
+
   it("works out a goal for the map of the reader, and keeps it in the address", async () => {
     const address = await openAt(page);
     const goal = () => within(under("Good Company")).getByRole("status").textContent;
@@ -104,7 +117,7 @@ describe("Winning", () => {
       "First Tidefall",
       "First Lightlight 12 Beacons.+1 Protectorate slot, 2 Heroes of level 8 to choose from",
       "Second Tidefall",
-      "Second Windstay awake for 5 Nights.+1 Songs",
+      "Second Windstay awake for 5 Nights.+1 Songs outside battle",
     ]);
   });
 
@@ -115,7 +128,7 @@ describe("Winning", () => {
     expect(row("May plan a war")).toEqual(["Never", "From turn 20", "From the start"]);
     expect(row("Technologies")).toEqual(["No more than you", "No limit", "No limit"]);
     expect(row("Territories")).toEqual(["No more than you", "3 more than you", "No limit"]);
-    expect(row("Armies it wants")).toEqual(["× 0.4", "As usual", "× 1.25"]);
+    expect(row("Armies it aims for")).toEqual(["−60%", "As usual", "+25%"]);
     expect(row("Industry and Dust of its Cities in Era 1 / 3 / 6")).toEqual(["As usual", "As usual", "+20 / +80 / +640%"]);
     expect(row("Influence of its Cities")).toEqual(["−30%", "As usual", "+40 / +160 / +1280%"]);
     expect(row("Pays less Industry")).toEqual(["As usual", "As usual", "−20%"]);
@@ -132,6 +145,7 @@ describe("Winning", () => {
   it("compares the speeds", async () => {
     await openAt(page);
     const row = (name: string) => cells("Game speeds", name);
+    expect(row("Last turn")).toEqual(["90 ", "180 The game's own text says 200"]);
     expect(row("Most prices")).toEqual(["As usual", "× 1.5"]);
     expect(screen.getByText("These 5 prices are the same at every speed")).toBeInTheDocument();
     expect(screen.getByText(/^Only the Reed Folk:/)).toHaveTextContent("A Reed Torch costs 3 Copper to blow out");

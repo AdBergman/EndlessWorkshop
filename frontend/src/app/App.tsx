@@ -96,7 +96,7 @@ const kindsOfFactions = new Map<string, Kind>([
  */
 function Codex() {
   const params = new URLSearchParams(useLocation().search);
-  if (params.get("view") === "winning") return page(<WinningPage />, "codex", { part: "winning" });
+  if (params.get("view") === "winning") return page(<WinningPage />, "codex", { part: "winning", writesItsHead: true });
   const category = params.get("category")?.toLowerCase() ?? "";
   const list = listsOfToday.get(category);
   if (!list) return page(<CodexPage />, "codex");

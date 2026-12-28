@@ -49,6 +49,21 @@ class WinningControllerTest {
     }
 
     @Test
+    void aConditionNamesWhatOnlyOneFactionHasForIt() {
+        assertThat(this.<List<String>>read("$.paths[0].conditions[1].pacifying.cheaper[*].change.by.name"))
+                .containsExactly("Sweet Talk", "Twin Mirror", "Sweet Talk");
+        assertThat(this.<List<String>>read("$.paths[0].conditions[1].pacifying.cheaper[*].way")).containsExactly("bribe", "bribe", "rebuilding");
+    }
+
+    @Test
+    void aQuestCanAddATraitForAPath() {
+        assertThat(this.<Map<String, Object>>read("$.paths[0].fromQuests[0]")).containsEntry("customFaction", false);
+        assertThat(this.<List<String>>read("$.paths[0].fromQuests[*]['trait', 'quest'].name")).containsExactly("New Shoes", "A Long Evening");
+        assertThat(this.<List<String>>read("$.paths[0].fromQuests[0].factions[*].name")).containsExactly("Lantern Guild");
+        assertThat(this.<List<Object>>read("$.paths[1].fromQuests")).isEmpty();
+    }
+
+    @Test
     void aNumberThatDependsOnTheMapIsARuleBetweenTheWords() {
         assertThat(this.<Map<String, Object>>read("$.paths[0].conditions[1].byMap.rule")).isEqualTo(Map.of("share", 6, "plus", 1, "always", 0.75));
         assertThat(this.<List<String>>read("$.paths[0].conditions[1].text[*].text")).containsExactly("Sing with");
@@ -83,6 +98,7 @@ class WinningControllerTest {
         assertThat(this.<Map<String, Object>>read("$.deeds[0]")).containsEntry("protectorateSlots", 1)
                 .containsEntry("heroes", Map.of("amount", 2, "fromLevel", 8, "toLevel", 8)).containsEntry("effects", List.of());
         assertThat(this.<List<String>>read("$.deeds[1].text[*].text")).containsExactly("Be the first to stay awake for 5 Nights.");
+        assertThat(this.<List<String>>read("$.deeds[1].effects[*].text[*].text")).containsExactly("+1 Songs outside battle");
         assertThat(this.<Map<String, Object>>read("$.deeds[1]")).doesNotContainKeys("protectorateSlots", "heroes");
     }
 
@@ -126,8 +142,9 @@ class WinningControllerTest {
     @Test
     void onlyTheSpeedsThatCanBeChosenAreThere() {
         assertThat(this.<List<String>>read("$.speeds[*].name")).containsExactly("Nap", "Night");
+        assertThat(this.<Map<String, Object>>read("$.speeds[0]")).as("its text says the same").doesNotContainKey("describedTurn");
         assertThat(this.<Map<String, Object>>read("$.speeds[1]"))
-                .containsEntry("lastTurn", 180).containsEntry("prices", 1.5).containsEntry("tidefalls", 2)
+                .containsEntry("lastTurn", 180).containsEntry("describedTurn", 200).containsEntry("prices", 1.5).containsEntry("tidefalls", 2)
                 .containsEntry("hold", 1.25).containsEntry("turnsWithoutCapital", 12).containsEntry("turnsWithoutDust", 14);
     }
 

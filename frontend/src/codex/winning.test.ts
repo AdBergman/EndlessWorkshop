@@ -1,4 +1,4 @@
-import { amountOnMap, tidefallsOf, turnsInWords, turnsOfTidefall } from "./winning";
+import { amountOnMap, tidefallsOf, turnsInWords, turnsOfTidefall, wholeTurns } from "./winning";
 
 describe("how much a path asks for", () => {
   // The rules of Stature and Supremacy in the real game, for the map that the page begins with.
@@ -21,6 +21,10 @@ describe("the turns of a Tidefall", () => {
     [{ from: 100, to: 100 }, 1.1, "110"],
   ])("%o at a speed of %d", (turns, factor, words) => {
     expect(turnsInWords(turns, factor)).toBe(words);
+  });
+
+  it("are whole ones to hold something", () => {
+    expect([10, 7.5].map(wholeTurns)).toEqual(["10", "7 or 8"]);
   });
 
   const maps = [
