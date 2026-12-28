@@ -84,8 +84,8 @@ export function otherTasksInWords([first, ...others]: QuestTask[]): string {
     .join(", ");
 }
 
-/** "800 · 1,000 · 1,500", for a task with a higher number for those who have more. How long one has to hold stands there where that differs. */
+/** "800 / 1,000 / 1,500", for a task with a higher number for those who have more. How long one has to hold stands there where that differs. */
 export const ladderInWords = ({ numbers }: QuestTask) =>
   numbers
     .map(({ number, turns = 0 }) => `${number.toLocaleString("en")}${turns === (numbers[0].turns ?? 0) ? "" : ` (for ${turns} ${turns === 1 ? "turn" : "turns"})`}`)
-    .join(" · ");
+    .join(" / ");

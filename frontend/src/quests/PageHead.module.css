@@ -1,0 +1,94 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 24px;
+  padding-top: 18px;
+}
+
+.head h1 {
+  overflow-wrap: break-word;
+}
+
+.head h1:focus {
+  outline: 0;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 2px 20px;
+  color: var(--muted);
+}
+
+/* The line under a name does not begin under its emblem. */
+.facts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.facts:empty {
+  display: none;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 1;
+  grid-column: 2;
+  gap: 6px 16px;
+  align-self: center;
+}
+
+/* As it is said in the game, with the speaker in front. */
+.said {
+  max-width: var(--column);
+  margin-top: 20px;
+  font: var(--name-size)/1.55 var(--serif);
+}
+
+.said + .said {
+  margin-top: 6px;
+}
+
+.said cite {
+  margin-right: 4px;
+  color: var(--head);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.said small {
+  font-family: var(--sans);
+}
+
+/* Where the list is not beside the page, the way to it stays in view. */
+@media (max-width: 1000px) {
+  .head {
+    display: contents;
+  }
+
+  .head h1 {
+    padding-top: 14px;
+  }
+
+  .facts {
+    margin-top: 6px;
+  }
+
+  .buttons {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    justify-content: space-between;
+    padding-block: 8px;
+    background: var(--ground);
+  }
+}
+
+@media (max-width: 850px) {
+  .head h1 {
+    font-size: var(--part-size);
+  }
+}

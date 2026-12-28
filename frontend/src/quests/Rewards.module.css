@@ -1,44 +1,22 @@
-.rewards li {
-  position: relative;
-  padding-left: 17px;
+.rewards ul {
+  list-style: none;
 }
 
-.rewards li + li {
+.rewards li + li,
+.rewards > div + div {
   margin-top: 6px;
-}
-
-/* The small diamond that has always stood before a reward. */
-.rewards li::before {
-  content: "";
-  position: absolute;
-  top: 0.5em;
-  left: 1px;
-  width: 6px;
-  height: 6px;
-  rotate: 45deg;
-  border: 1px solid var(--rule);
 }
 
 .condition,
 .notShown {
   color: var(--muted);
-  font-size: var(--note-size);
-}
-
-.condition:not(:first-child),
-.rewards > div + div .condition {
-  margin-top: 7px;
 }
 
 .notShown {
-  margin-top: 9px;
-}
-
-.oneOf {
-  font-size: var(--note-size);
+  margin-top: 10px;
 }
 
 .oneOf summary {
-  color: var(--orange);
+  width: fit-content;
   cursor: pointer;
 }
