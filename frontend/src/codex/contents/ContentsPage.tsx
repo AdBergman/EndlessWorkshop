@@ -1,6 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
 import { Navigate } from "react-router-dom";
-import { contentsAddress } from "@/app/addresses";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
