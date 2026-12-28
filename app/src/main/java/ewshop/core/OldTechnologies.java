@@ -1,11 +1,18 @@
 package ewshop.core;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Finds the technology that a saved build or an old link means. They hold a key, or a name if they are from before February 2026. Several
@@ -14,15 +21,8 @@ import java.util.regex.Pattern;
  * @param factions those that a player can choose
  */
 public record OldTechnologies(List<Technology> technologies, List<Ref> factions) {
-    /** The keys that the game has dropped since June 2026, all of them of the Necrophages, and the names they had. The names live on. */
-    private static final Map<String, String> NAMES_OF_DROPPED_KEYS = Map.of(
-            "Necrophage_Technology_03_v2", "Fencing",
-            "Necrophage_Technology_04_v2", "Workshop",
-            "Necrophage_Technology_05_v2", "Currency",
-            "Necrophage_Technology_06_v2", "Scientific Charter",
-            "Necrophage_Technology_07_v2", "Voice of the Masses",
-            "Necrophage_Technology_09_v2", "Keystones",
-            "Necrophage_Technology_10_v2", "Markets");
+    /** The keys that the game has dropped, or that only this site had, and the names they had. */
+    private static final Map<String, String> NAMES_OF_DROPPED_KEYS = readNamesOfDroppedKeys();
 
     /** What builds and links called a faction until June 2026, before they held its key, and what the site understood as well. */
     private static final Map<String, String> OLD_WORDS_FOR_FACTIONS = Map.of(
@@ -49,9 +49,23 @@ public record OldTechnologies(List<Technology> technologies, List<Ref> factions)
         return factions.stream().filter(faction -> Set.of(wanted, "faction" + wanted).contains(letters(faction.key()))).findFirst();
     }
 
-    /** The name of a technology whose key the game has dropped. Empty for every other key, and for a name. */
+    private static Map<String, String> readNamesOfDroppedKeys() {
+        var names = new Properties();
+        try (var file = new InputStreamReader(OldTechnologies.class.getResourceAsStream("names-of-dropped-keys.properties"), UTF_8)) {
+            names.load(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return names.stringPropertyNames().stream().collect(Collectors.toUnmodifiableMap(key -> key, names::getProperty));
+    }
+
+    /** The name of a technology whose key is gone. Empty for every other key, and for a name. */
     public static Optional<String> nameOfDroppedKey(String key) {
         return Optional.ofNullable(NAMES_OF_DROPPED_KEYS.get(key));
+    }
+
+    public static Map<String, String> namesOfDroppedKeys() {
+        return NAMES_OF_DROPPED_KEYS;
     }
 
     /**

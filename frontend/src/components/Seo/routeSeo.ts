@@ -43,15 +43,15 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
     },
     tech: {
         path: "/tech",
-        title: "EL2 Tech Tree Planner | Endless Workshop",
+        title: "EL2 Technologies | Endless Workshop",
         description:
-            "Explore the Endless Legend 2 technology tree, view unlocks, and plan research paths with the EWShop interactive tech planner.",
+            "Look up every Endless Legend 2 technology by Era, with what it opens, gives and costs. Plan your order of research with prices, and share it with a link.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
             "@type": "WebPage",
-            name: "EL2 Tech Tree Planner",
-            description: "Interactive Endless Legend 2 technology tree planner and reference.",
+            name: "EL2 Technologies",
+            description: "Endless Legend 2 technologies by Era, with what they open, give and cost, and plans for the order of research.",
             url: `${SITE_URL}/tech`,
         },
     },

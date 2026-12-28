@@ -13,7 +13,6 @@ const UnitsPage = lazy(pages.units);
 const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
 const CitiesPage = lazy(pages.cities);
-const OldTechPage = lazy(pages.oldTech);
 const CodexPage = lazy(pages.codex);
 const QuestsPage = lazy(pages.quests);
 const SummaryPage = lazy(pages.summary);
@@ -44,7 +43,7 @@ export function AppRoutes() {
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<Start />} />
-          <Route path="tech" element={<Technologies />} />
+          <Route path="tech" element={page(<TechnologiesPage />, "tech")} />
           <Route path="units" element={page(<UnitsPage />, "units")} />
           <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
@@ -66,22 +65,10 @@ function Start() {
   return <Navigate to={openingOf(firstSection, game)} replace />;
 }
 
-/** The old page still opens saved builds, old links to a technology and the order of a game report. */
-function Technologies() {
-  const { search, state } = useLocation();
-  const params = new URLSearchParams(search);
-  const isOld =
-    params.has("share") ||
-    params.has("tech") ||
-    params.get("view") === "old" ||
-    (state as { source?: string } | null)?.source === "gamesummary";
-  return isOld ? page(<OldTechPage />, "tech", "oldTech") : page(<TechnologiesPage />, "tech");
-}
-
-function page(content: ReactNode, seoKey?: AppRouteSeoKey, key: string | undefined = seoKey) {
+function page(content: ReactNode, seoKey?: AppRouteSeoKey) {
   return (
     // The key gives every page its own place for waiting and failing.
-    <Answer key={key ?? "admin"} of="page">
+    <Answer key={seoKey ?? "admin"} of="page">
       {seoKey && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
     </Answer>

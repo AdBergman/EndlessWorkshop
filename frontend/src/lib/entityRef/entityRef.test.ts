@@ -4,7 +4,6 @@ import {
     codexEntityRef,
     entityRefId,
     isEntityKind,
-    normalizeEntityRef,
     parseCodexEntityKey,
     parseCodexEntityRef,
     parseEntityRefId,
@@ -12,26 +11,10 @@ import {
 } from "./entityRef";
 
 describe("entityRef", () => {
-    it("normalizes supported entity refs without changing key casing", () => {
-        expect(normalizeEntityRef({ kind: "tech", key: " Tech_A " })).toEqual({
-            kind: "tech",
-            key: "Tech_A",
-        });
-
-        expect(normalizeEntityRef({ kind: "unit", key: "Unit_Necro_Larva" })).toEqual({
-            kind: "unit",
-            key: "Unit_Necro_Larva",
-        });
-    });
-
-    it("rejects invalid kinds and blank keys", () => {
+    it("rejects invalid kinds", () => {
         expect(isEntityKind("tech")).toBe(true);
         expect(isEntityKind("abilities")).toBe(false);
         expect(isEntityKind("")).toBe(false);
-
-        expect(normalizeEntityRef({ kind: "abilities", key: "Ability_A" })).toBeNull();
-        expect(normalizeEntityRef({ kind: "ability", key: "   " })).toBeNull();
-        expect(normalizeEntityRef(null)).toBeNull();
     });
 
     it("creates stable IDs and round-trips encoded keys", () => {

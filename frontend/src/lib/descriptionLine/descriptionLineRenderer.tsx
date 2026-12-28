@@ -172,10 +172,6 @@ export function getTokenStyle(
     };
 }
 
-export function stripDescriptionTokens(line: string): string {
-    return stripDescriptionAst(parseDescriptionLine(line));
-}
-
 export function renderDescriptionAst(
     ast: DescriptionLineAst,
     options: RenderTokenizedTextOptions = {}

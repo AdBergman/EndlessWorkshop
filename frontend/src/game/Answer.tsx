@@ -7,9 +7,9 @@ interface AnswerProps {
   of: string;
   /**
    * Shown instead of "Try again", where a reader has no use for it. The next one who needs the answer asks again. As a
-   * function: what stays of use without the answer, with a way to try again.
+   * function: what stays of use without the answer, with a way to try again. Undefined from it is as without it.
    */
-  failed?: ReactNode | ((tryAgain: () => void) => ReactNode);
+  failed?: ReactNode | ((tryAgain: () => void, error: LoadFailed) => ReactNode);
   children: ReactNode;
 }
 
@@ -58,8 +58,7 @@ class Failure extends Component<FailureProps, { error: Error | null }> {
     if (!error) return this.props.children;
     if (error instanceof LoadFailed) {
       const { of, failed, tryAgain } = this.props;
-      if (typeof failed === "function") return failed(tryAgain);
-      return failed ?? (
+      return (typeof failed === "function" ? failed(tryAgain, error) : failed) ?? (
         <p className={styles.failed} role="alert">
           The {of} could not be loaded. <button onClick={tryAgain}>Try again</button>
         </p>

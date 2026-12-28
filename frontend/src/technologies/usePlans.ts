@@ -2,8 +2,8 @@ import { useState } from "react";
 import type { Named } from "@/game/named";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import { useKept } from "@/parts/useKept";
-import { newPlan, planOf, readPlans, type Plan } from "./keptPlans";
-import { cheapestOrder, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd, type Step } from "./plan";
+import { isSameOrder, mostPlans, newPlan, planOf, readPlans, type NewPlan, type Plan } from "./keptPlans";
+import { cheapestOrder, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd, workOut, type Step } from "./plan";
 import { changeInWords, repairInWords } from "./planWords";
 import { science } from "./words";
 
@@ -17,8 +17,16 @@ interface Done {
   offersCheapest?: true;
 }
 
+const idOf = ({ before, after }: Done) => (after ?? before)?.id;
+
+/** Nobody has changed the plan since then, here or in another tab. */
+const isStill = (done: Done, plans: Plan[]) => JSON.stringify(plans.find(({ id }) => id === idOf(done))) === JSON.stringify(done.after);
+
 export type Plans = ReturnType<typeof usePlans>;
 export type OpenPlan = NonNullable<Plans["open"]>;
+
+/** For the reader who wants one more. */
+export const noRoom = `There are ${mostPlans} plans. Delete one first.`;
 
 /** The plans in this browser, and the one that is open for the faction. Every change is kept at once. */
 export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined) {
@@ -30,12 +38,50 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
     keep((kept) => [...kept.filter(({ id }) => id === chosen.id), ...kept.filter(({ id }) => id !== chosen.id)]);
     setDone(undefined);
   };
-  if (!faction) return { plans, choose };
+
+  const isOfFaction = ({ before, after }: Done) => [undefined, faction?.key].includes((after ?? before)?.faction.key);
+  const last = done && isOfFaction(done) && isStill(done, plans) ? done : undefined;
+  /** Without a change of the plan, so the way back stays. */
+  const sayOnly = (words: string) => setDone({ canUndo: false, ...last, words, offersCheapest: undefined });
+
+  /**
+   * Adds a plan from somewhere else to those of the reader, and opens it. One with the same order is not added again.
+   * @param more what else is to say about it
+   * @return undefined when there is no room for it
+   */
+  const add = (one: NewPlan, more?: string): Plan | undefined => {
+    let plan: Plan | undefined;
+    let isNew = false;
+    keep((kept) => {
+      plan = kept.find((other) => isSameOrder(one, other));
+      isNew = !plan && kept.length < mostPlans;
+      if (isNew) plan = { ...newPlan(kept, one.faction, one.name), technologies: one.technologies };
+      return plan ? [plan, ...kept.filter((other) => other !== plan)] : kept;
+    });
+    if (!plan) {
+      sayOnly(noRoom);
+      return undefined;
+    }
+    const words = isNew ? `${plan.name} is now one of your plans.` : `You have this plan already: ${plan.name}.`;
+    setDone({ words: [words, more].filter(Boolean).join(" "), after: plan, canUndo: isNew });
+    return plan;
+  };
+
+  const always = {
+    plans,
+    choose,
+    add,
+    /** It is said until the next action. */
+    done: last,
+    /** The way back stays, for the keyboard. */
+    forget: () => sayOnly(""),
+  };
+  if (!faction) return { ...always, open: undefined, undo: () => undefined };
 
   const rules = rulesOf(answer, faction);
   const plan = planOf(plans, faction) ?? newPlan(plans, faction);
-  const steps = stepsOf(plan.technologies, rules);
-  const total = totalOf(steps);
+  const workedOut = workOut(plan.technologies, rules);
+  const { steps } = workedOut;
 
   /** Changes the plan on top of what another tab has made of it. Undefined removes it. */
   const change = (next: (before: Plan) => Plan | undefined, say: (after: Step[], before: Step[]) => string, offersCheapest?: true) => {
@@ -55,26 +101,12 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
   const costs = (after: Step[], before: Step[]) => changeInWords(totalOf(before), totalOf(after));
   const find = (some: Step[], { key }: Named) => some.find(({ planned }) => planned.key === key);
 
-  /** Nobody has changed the plan since then, here or in another tab. */
-  const isStill = ({ before, after }: Done, plans: Plan[]) =>
-    JSON.stringify(plans.find(({ id }) => id === (after ?? before)?.id)) === JSON.stringify(after);
-
-  const isOfFaction = ({ before, after }: Done) => [undefined, faction.key].includes((after ?? before)?.faction.key);
-  const last = done && isOfFaction(done) && isStill(done, plans) ? done : undefined;
-  /** Without a change of the plan, so the way back stays. */
-  const sayOnly = (words: string) => setDone({ canUndo: false, ...last, words, offersCheapest: undefined });
-
   return {
-    plans,
-    choose,
+    ...always,
     open: {
-      ...rules,
+      ...workedOut,
       plan,
       isKept: plans.includes(plan),
-      steps,
-      total,
-      /** How many technologies a player has after it. */
-      has: rules.starting.length + total.technologies,
       stepOf: (technology: Named) => find(steps, technology),
       isStarting: (technology: Named) => rules.starting.some(({ ref }) => ref.key === technology.key),
 
@@ -139,18 +171,14 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
         setDone(undefined);
       },
     },
-    /** It is said until the next action. */
-    done: last,
     undo: () => {
       if (!done) return;
       const { before, after } = done;
       keep((kept) =>
-        isStill(done, kept) ? [...(before ? [before] : []), ...kept.filter(({ id }) => id !== (after ?? before)?.id)] : kept,
+        isStill(done, kept) ? [...(before ? [before] : []), ...kept.filter(({ id }) => id !== idOf(done))] : kept,
       );
       const { science: sum } = totalOf(stepsOf(before?.technologies ?? [], rules));
       setDone({ words: `Undone · ${science(sum)}`, before: after ?? before, after: before, canUndo: false });
     },
-    /** The way back stays, for the keyboard. */
-    forget: () => sayOnly(""),
   };
 }

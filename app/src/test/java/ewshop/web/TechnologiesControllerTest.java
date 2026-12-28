@@ -90,6 +90,12 @@ class TechnologiesControllerTest {
         assertThat(names("Tech_Rope", "$.sources[*].onlyFor[*].name")).containsExactly("Reed Folk");
     }
 
+    @Test
+    void aKeyThatIsGoneHasTheNameThatItHad() {
+        assertThat(site.get().uri("/api/game/technologies/dropped")).hasStatusOk().bodyJson()
+                .extractingPath("$.Technology_Diplomacy_00").isEqualTo("Diplomat's Manse");
+    }
+
     private Map<String, Object> technology(String key) {
         return JsonPath.<List<Map<String, Object>>>read(json, "$.technologies[?(@.ref.key == '" + key + "')]").getFirst();
     }
