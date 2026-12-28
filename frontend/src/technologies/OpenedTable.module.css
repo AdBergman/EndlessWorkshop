@@ -1,33 +1,21 @@
-.technology {
-  padding: 0;
-  border: 0;
-  background: none;
+/* Whose list it is. The technology that opens it is a fact beside it. */
+.thing a {
   color: var(--head);
-  text-align: left;
+  font: 700 var(--name-size)/1.25 var(--serif);
 }
 
-.technology:hover {
-  color: var(--orange);
+td .technology.technology {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline 1px color-mix(in srgb, var(--orange) 65%, transparent);
+  text-underline-offset: 0.22em;
 }
 
 .of {
   display: block;
-  font-size: var(--note-size);
-}
-
-.gives {
-  margin-block: 8px;
-  line-height: 19px;
-}
-
-/* The table scrolls inside it, also under the words of a failure. */
-.units {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  max-height: 100%;
 }
 
 .failed {
-  margin-bottom: 12px;
+  padding: 4px 10px 10px;
 }

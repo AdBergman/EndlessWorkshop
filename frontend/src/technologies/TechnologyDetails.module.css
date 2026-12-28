@@ -1,41 +1,57 @@
-.heading h2 {
-  font-size: var(--part-size);
+.look {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  justify-items: start;
 }
 
-.heading small {
-  display: block;
-  margin: 3px 0 10px;
-  font-size: var(--note-size);
+/* As wide as its place: a picture has no width of its own. */
+.look > :global(*:has(> i)) {
+  justify-self: stretch;
 }
 
-.heading p {
-  margin-bottom: 10px;
+.lore {
+  max-width: 75ch;
+  font: italic 400 var(--text-size)/1.5 var(--serif);
 }
 
 .inPlan p {
-  margin-bottom: 8px;
+  margin-top: 6px;
 }
 
-.inPlan button {
-  width: 100%;
-  margin-bottom: 12px;
-  padding-block: 7px;
+.unlocks {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  list-style: none;
 }
 
-.name {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--orange);
-  text-align: left;
+.unlocks > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.name:hover {
-  color: white;
+.unlocks > li:has(> i) {
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
 }
 
-.gift {
-  line-height: 1.5;
+.unlocks .sign {
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+}
+
+.unlocks h3 {
+  display: inline;
+}
+
+.unlocks h3 + small {
+  margin-left: 8px;
+}
+
+.instead {
+  padding: 2px 0 8px;
 }
 
 .folded summary {
@@ -45,5 +61,19 @@
 }
 
 .folded summary:hover {
-  color: var(--orange);
+  color: var(--orange-soft);
+}
+
+.folded ul {
+  display: grid;
+  gap: 14px;
+  padding-top: 8px;
+  list-style: none;
+}
+
+/* The row above has it, and the words need the room. */
+@container list (max-width: 640px) {
+  .look > :global(*:has(> i)) {
+    display: none;
+  }
 }

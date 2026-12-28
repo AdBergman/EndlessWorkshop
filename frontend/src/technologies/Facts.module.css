@@ -1,0 +1,34 @@
+/* One fact a line. The names stand under each other, also those without an icon. */
+.fact {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 9px;
+}
+
+.fact + .fact {
+  margin-top: 3px;
+}
+
+.fact > i {
+  width: 22px;
+  height: 22px;
+}
+
+.fact > div {
+  grid-column: 2;
+}
+
+.kind {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: var(--note-size);
+}
+
+.science {
+  position: relative;
+  white-space: nowrap;
+}
+
+.science i {
+  margin-right: 0;
+}

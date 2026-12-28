@@ -1,15 +1,20 @@
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
 .extras {
   display: flex;
   flex: 1;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 24px;
+  margin-left: 12px;
 }
 
 .extras > button {
   margin-left: auto;
-  padding: 0 8px;
-  color: var(--orange);
+  color: var(--muted);
 }
 
 .brings summary {
@@ -17,25 +22,23 @@
 }
 
 .brings summary:hover {
-  color: var(--orange);
+  color: var(--orange-soft);
 }
 
-.brings[open] {
+.brings ul {
+  padding-bottom: 8px;
   color: var(--ink);
+  list-style: none;
 }
 
-.brings[open] summary {
-  color: var(--muted);
-}
-
-/* High enough for a finger. */
 @media (max-width: 850px) {
-  .extras {
-    font-size: var(--note-size);
+  .facts {
+    gap: 0 12px;
   }
 
+  /* High enough for a finger. */
   .extras :is(summary, button) {
-    min-height: 36px;
+    min-height: 41px;
     padding-block: 9px;
   }
 }

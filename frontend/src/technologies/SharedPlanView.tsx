@@ -1,4 +1,4 @@
-import { use } from "react";
+import { use, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useAddress } from "@/app/useAddress";
 import type { CitiesAnswer } from "@/game/cityTypes";
@@ -8,24 +8,23 @@ import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { Plan } from "@/game/plan/keptPlans";
 import { beforeTheirEra, rulesOf, workOut, type WorkedOut } from "@/game/plan/plan";
-import { goneInWords, totalInWords } from "@/game/plan/planWords";
+import { goneInWords } from "@/game/plan/planWords";
 import type { Plans } from "@/game/plan/usePlans";
 import type { BuildAnswer, DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
 import { allOf } from "@/game/words";
-import { Toolbar } from "@/parts/Toolbar";
+import type { Tab } from "@/parts/Tabs";
 import { useOpened } from "@/parts/useOpened";
 import { useLinks } from "./links";
-import { DownloadCsv } from "./DownloadCsv";
+import { goToMyPlans } from "./MyPlans";
 import { OpenedTable } from "./OpenedTable";
 import { OpenedTechnology } from "./OpenedTechnology";
-import { planChoice } from "./PlanHead";
+import { PlanFrame } from "./PlanFrame";
 import { readList } from "./planLists";
 import { PlanTable } from "./PlanTable";
-import { PlanTabs } from "./PlanTabs";
-import { Discounts } from "./PlanView";
 import { forFaction, ofBuild, ofGame, type SharedPlan } from "./sharedPlan";
 import styles from "./SharedPlanView.module.css";
+import type { TechnologyDetailsProps } from "./TechnologyDetails";
 
 interface SharedPlanViewProps {
   answer: TechnologiesAnswer;
@@ -33,6 +32,9 @@ interface SharedPlanViewProps {
   factions: MajorFaction[];
   /** Those of the reader. Nothing changes them but the two buttons here. */
   plans: Plans;
+  tabs: { label: string; tabs: Tab[] };
+  /** What could not be loaded. */
+  notice: ReactNode;
 }
 
 /** The plan behind a link. The answer for an unknown link goes to the Answer around it. */
@@ -49,7 +51,7 @@ export function GamePlan({ order, faction, ...rest }: SharedPlanViewProps & { or
 }
 
 /** A plan from outside, to read. A reader can keep it, or take it over for the faction that he plays. */
-export function SharedPlanView({ shared, answer, cities, factions, plans }: SharedPlanViewProps & { shared: SharedPlan }) {
+export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, notice }: SharedPlanViewProps & { shared: SharedPlan }) {
   const { go, params } = useAddress();
   const list = readList(params);
   const [{ faction: mine }] = useMyGame();
@@ -61,12 +63,14 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
   const opened = useOpened(technologies);
   const onOpen = ({ key }: Named) => opened.open(key);
   const openKey = opened.shown?.ref.key;
-  const details = <OpenedTechnology opened={opened} technologies={technologies} cities={cities} factions={factions} faction={faction} />;
+  const details = (said: TechnologyDetailsProps["said"]) => (
+    <OpenedTechnology opened={opened} technologies={technologies} cities={cities} factions={factions} faction={faction} said={said} />
+  );
 
   const open = (kept: Plan | undefined) => {
     if (!kept) return;
     flushSync(() => go({ share: null, order: null, open: null, list: null, view: "plan", faction: kept.faction.key }));
-    document.querySelector<HTMLElement>(`#${planChoice} select`)?.focus();
+    goToMyPlans();
   };
   const keep = (whose: Named) => {
     const kept = plans.add({ name: keptName, faction: whose, technologies: planned });
@@ -87,41 +91,52 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
     open(plans.add({ name: keptName, faction: whose, technologies: taken }, said.filter(Boolean).join(" ")));
   };
 
+  const isEmpty = planned.length === 0;
+  const total = plan && (isPlayed ? { ...plan, total: { ...plan.total, short: undefined } } : plan);
   return (
-    <>
-      <Toolbar>
-        <h2 className={styles.title}>
-          {[title, faction?.name ?? factionWord].filter(Boolean).join(" · ")}
-        </h2>
-        {faction && planned.length > 0 && (
-          <button className="main-action" onClick={() => keep(faction)}>
-            Keep it
-          </button>
-        )}
-        {mine && mine.key !== faction?.key && planned.length > 0 && <button onClick={() => copyFor(mine)}>Copy for my faction</button>}
-        {plan && <span className={styles.total}>{totalInWords(isPlayed ? { ...plan.total, short: undefined } : plan.total)}</span>}
-        {plan && <DownloadCsv plan={plan} factions={factions} />}
-      </Toolbar>
-      <p className={styles.about}>
-        {saved && <small>Made on {saved.day}.</small>}
-        {doubles.length > 0 && <small>It holds this more than once: {names(doubles)}. Here it stands once.</small>}
-        {!faction && (
-          <small>
-            {factionWord ? `The game has no faction “${factionWord}” today` : "It does not say for which faction it is"}, so there are no
-            prices.
-          </small>
-        )}
-        {plan && isPlayed && <Early plan={plan} />}
-        {plan && <Discounts steps={plan.steps} />}
-      </p>
-      {plan && <PlanTabs plan={plan} list={list} />}
-      {plan && list !== "order" ? (
-        <OpenedTable list={list} plan={plan} cities={cities} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
-      ) : plan ? (
-        <PlanTable name={title} plan={plan} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
+    <PlanFrame
+      title={headingOf(shared)}
+      tabs={tabs}
+      plan={total}
+      list={list}
+      factions={factions}
+      actions={
+        <>
+          {faction && !isEmpty && (
+            <button className="main-action" onClick={() => keep(faction)}>
+              Keep it
+            </button>
+          )}
+          {mine && mine.key !== faction?.key && !isEmpty && <button onClick={() => copyFor(mine)}>Copy for my faction</button>}
+        </>
+      }
+      about={
+        <>
+          {saved && <span className="muted">Made on {saved.day}.</span>}
+          {!faction && (
+            <span>
+              {factionWord ? `The game has no faction “${factionWord}” today` : "It does not say for which faction it is"}, so there are no prices.
+            </span>
+          )}
+        </>
+      }
+      notes={
+        (doubles.length > 0 || isPlayed) && (
+          <>
+            {doubles.length > 0 && <p>It holds this more than once: {names(doubles)}. Here it stands once.</p>}
+            {plan && isPlayed && <Early plan={plan} />}
+          </>
+        )
+      }
+    >
+      {notice}
+      {total && list !== "order" ? (
+        <OpenedTable list={list} plan={total} cities={cities} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
+      ) : total ? (
+        <PlanTable name={title} plan={total} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
       ) : (
         <>
-          {details}
+          {details(undefined)}
           <ol className={styles.names}>
             {planned.map((one) => {
               const technology = technologyOf(one);
@@ -130,17 +145,23 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
           </ol>
         </>
       )}
-    </>
+    </PlanFrame>
   );
+}
+
+/** "A shared plan: Bright, for the Lantern Guild". */
+function headingOf({ title, faction, factionWord, isPlayed }: SharedPlan): string {
+  if (!faction) return factionWord ? `${title}, for “${factionWord}”` : title;
+  return `${title}, ${isPlayed ? "as" : "for"} the ${faction.name}`;
 }
 
 /** "Matriarch's Glory came before Era 4." Why it did is not in the report. */
 function Early({ plan }: { plan: WorkedOut }) {
   const byEra = Map.groupBy(beforeTheirEra(plan.steps, plan), ({ era }) => era);
   return [...byEra].map(([era, some]) => (
-    <small key={era}>
+    <p key={era}>
       {allOf(some.map(({ technology }) => technology.name))} came before Era {era}.
-    </small>
+    </p>
   ));
 }
 

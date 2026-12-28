@@ -1,149 +1,110 @@
 .first {
   display: flex;
-  align-items: center;
-  gap: 30px;
+  align-items: flex-start;
+  gap: 26px;
 }
 
 .first small {
   display: block;
-  font-size: var(--note-size);
+}
+
+.first:not(.changing) {
+  gap: 14px;
+}
+
+.place {
+  flex: none;
+  width: 24px;
+  color: var(--muted);
+  text-align: right;
 }
 
 /* As wide as the field that others have there. */
-.place {
-  flex: none;
+.changing .place {
   width: 40px;
-  color: var(--muted);
   text-align: center;
 }
 
 /* On the line between two rows, and between the place and the name. */
 .first .addHere {
   position: absolute;
+  z-index: 1;
   top: -11px;
-  left: calc(var(--air) + 51px);
+  left: 53px;
   display: grid;
   place-items: center;
   width: 20px;
   height: 20px;
+  min-height: 0;
   padding: 0;
   border-radius: 50%;
+  background: var(--well);
   color: var(--muted);
   font-size: var(--note-size);
   line-height: 1;
 }
 
 .first .addHere:hover {
-  color: var(--orange);
+  color: var(--orange-soft);
 }
 
-.starting button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--head);
-}
-
-.starting button:hover {
-  color: var(--orange);
-}
-
-.gives {
-  -webkit-line-clamp: 2;
+/* The first of an Era is not on the words above it. */
+tr:nth-child(2) .first .addHere {
+  top: 0;
 }
 
 .warning {
-  padding-top: 4px;
-  color: var(--orange);
-  line-height: 20px;
+  font-weight: 600;
+}
+
+.warning + div:not(.warning) {
+  margin-top: 3px;
 }
 
 .warning button {
-  margin-left: 8px;
-  padding: 0 8px;
-}
-
-@media (min-width: 851px) {
-  .first {
-    padding-left: 6px;
-  }
-
-  /* The first of an Era is not on the words above it. */
-  tr:nth-child(2) .first .addHere {
-    top: 0;
-  }
-
-  /* As far as what the technology opens and gives, which has a line less then. */
-  .warning {
-    margin-left: 9px;
-  }
-
-  .warning ~ .gives {
-    -webkit-line-clamp: 1;
-  }
-
-  /* Two numbers side by side need more air than a number and words. */
-  .sum {
-    padding-left: 10px;
-  }
+  display: block;
+  font-weight: 400;
 }
 
 .buttons {
   display: flex;
-  gap: 5px;
 }
 
+/* Quiet until somebody wants them. */
 .buttons button {
   width: 32px;
-  height: 32px;
+  min-height: 30px;
+  margin-block: -3px;
   padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.buttons button:hover:not(:disabled) {
+  border-color: var(--button-line-strong);
+  color: var(--orange-soft);
+}
+
+.buttons button:disabled {
+  opacity: 0.35;
 }
 
 @media (max-width: 850px) {
   .first {
     position: relative;
-    gap: 9px;
-  }
-
-  .changing {
-    gap: 26px;
-  }
-
-  .first:not(.changing) .place {
-    width: 24px;
   }
 
   .first .addHere {
-    top: -19px;
+    top: -21px;
     left: 41px;
     width: 24px;
     height: 24px;
   }
 
-  /* The first of an Era is not on the words above it. */
-  tr:nth-child(2) .first .addHere {
-    top: 0;
-  }
-
-  /* Under the name. */
-  .text {
-    padding-left: 33px;
-  }
-
   .buttons button {
-    width: 40px;
-    height: 40px;
-  }
-
-  .gives {
-    -webkit-line-clamp: 1;
-  }
-
-  .warning {
-    padding-top: 2px;
-  }
-
-  .warning button {
-    padding-block: 4px;
+    width: 41px;
+    min-height: 41px;
+    border-color: var(--button-line);
   }
 }

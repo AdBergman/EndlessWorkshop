@@ -15,12 +15,19 @@ interface OpenedBuildingProps {
 /** What a City may build now: the price, how many, and all that it gives. Until that is loaded, the name alone. */
 export function OpenedBuilding({ thing, cities, player }: OpenedBuildingProps) {
   const { building, district } = findBuilding(thing.key, cities);
-  if (!building) return <ThingLink thing={thing} />;
   return (
     <>
-      <ThingLink thing={thing} />
-      <span className="muted"> · {priceOf(building)} · {limitInWords(building)}</span>
-      <BuildingLines building={building} district={district} player={player} />
+      <h3>
+        <ThingLink thing={thing} />
+      </h3>{" "}
+      {building && (
+        <>
+          <small>
+            {priceOf(building)}, {limitInWords(building)}
+          </small>
+          <BuildingLines building={building} district={district} player={player} />
+        </>
+      )}
     </>
   );
 }

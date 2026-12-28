@@ -117,14 +117,14 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
           (after, before) => {
             const step = find(after, technology);
             const place = step?.place ? `place ${step.place} of ${totalOf(after).technologies}` : "in the plan, but not counted";
-            // "Keystones is now place 3 of 12 · 2,199 Science, 14 less"
-            return `${technology.name} is ${find(before, technology) ? "now " : ""}${place} · ${costs(after, before)}`;
+            // "Keystones is now place 3 of 12: 2,199 Science, 14 less"
+            return `${technology.name} is ${find(before, technology) ? "now " : ""}${place}: ${costs(after, before)}`;
           },
         ),
       remove: (technology: Named) =>
         reorder(
           (before) => before.filter(({ key }) => key !== technology.key),
-          (after, before) => `${technology.name} is out of the plan · ${costs(after, before)}`,
+          (after, before) => `${technology.name} is out of the plan: ${costs(after, before)}`,
         ),
       addAll: (group: Technology[]) => {
         const { added, leftOut } = whatToAdd(group, plan.technologies, rules);
@@ -178,7 +178,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
         isStill(done, kept) ? [...(before ? [before] : []), ...kept.filter(({ id }) => id !== idOf(done))] : kept,
       );
       const { science: sum } = totalOf(stepsOf(before?.technologies ?? [], rules));
-      setDone({ words: `Undone · ${science(sum)}`, before: after ?? before, after: before, canUndo: false });
+      setDone({ words: `Undone: ${science(sum)}`, before: after ?? before, after: before, canUndo: false });
     },
   };
 }

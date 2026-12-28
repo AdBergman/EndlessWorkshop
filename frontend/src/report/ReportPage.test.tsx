@@ -59,7 +59,7 @@ describe("the file of a player", () => {
     const words = wordsIn(inventedReport);
     expect(words).toEqual(expect.arrayContaining(["Oddhaven", "TurnLimit", "Technology_Zyxmill", "Tech_Rope", "Knotlore", "EL2_Zyxgame", "Faction_Reed", "Murderous", "mine.json"]));
     // Only whole lists are asked for, whatever is in the file. The address has the tab and the order of the overview.
-    const lists = ["info", "winning", "technologies", "technologies/dropped", "cities"].map((list) => `/api/game/${list} ""`);
+    const lists = ["info", "winning", "technologies", "technologies/dropped", "cities", "units"].map((list) => `/api/game/${list} ""`);
     expect(new Set(server.sent)).toEqual(new Set(lists));
     expect(new Set(addresses)).toEqual(
       new Set(["", "?sort=-territories", ...["technologies", "over-time", "cities"].map((view) => `?sort=-territories&view=${view}`)].map((query) => `/summary${query}`)),
