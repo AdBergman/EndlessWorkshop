@@ -84,8 +84,10 @@ export interface Piece {
 
 /** One line of what a thing does. */
 export interface EffectLine {
-  /** What the game's tooltip says. */
+  /** What the game's tooltip says, or a sentence that means the same as its formula. */
   text: Text;
+  /** What the game counts with, where the text is a sentence in its place: "The game counts: …". */
+  formula?: string;
   /** Belongs under the line before it, such as "When it burns:". */
   under?: true;
   /**

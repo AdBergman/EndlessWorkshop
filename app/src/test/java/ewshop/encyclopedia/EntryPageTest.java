@@ -31,7 +31,8 @@ class EntryPageTest {
     private final Codex codex = Codex.of(game);
     private final Addresses addresses = new Addresses(game, AddressesTest.oldAddresses());
     private final AllFacts facts = new AllFacts(game, addresses);
-    private final EntryPage pages = new EntryPage(addresses, facts, new GameWords(addresses, game.codex().drafts()), 321);
+    private final EntryPage pages = new EntryPage(addresses, facts, game.codex().statuses(),
+            new GameWords(addresses, game.codex().drafts()), 321);
 
     private String page(String key) {
         return pages.of(entry(key)).code();
@@ -66,11 +67,11 @@ class EntryPageTest {
     @Test
     void theAnswerStandsFirstThenTheWayInThenTheOthers() {
         assertThat(words("Status_Dazzled")).startsWith("Negative status · on a Unit, in battle Dazzled While dazzled: −2 Range"
-                        + " It ends with the Battle Round. It also ends at the end of the round, if it is not dark. Shaded makes immune."
+                        + " It ends with the Battle Round. Shaded makes immune."
                         + " Open in the Codex Search every word, ability and status")
-                .containsSubsequence("What brings it Sudden Flash on the target and adjacent enemies, for the Battle Round Units Spark",
-                        "What spreads it Only from a Unit that has it already. Sudden Flash on the target&#39;s friends beside it",
-                        "What takes it away Hand Mirror from itself and adjacent friends Units Drifter",
+                .containsSubsequence("What brings it Sudden Flash when attacking: on the target; when defending: on enemy Units beside it, for the Battle Round Units Spark",
+                        "What spreads it Only from a Unit that has it already. Sudden Flash on enemy Units beside the target",
+                        "What takes it away Hand Mirror from itself and friendly Units beside it Units Drifter",
                         "Together with others No effect while the Unit has Dazzled, badly");
         assertThat(page("Status_Dazzled")).startsWith("<header><p class=\"kicker\"><a href=\"/encyclopedia/bonuses\">Negative status · on a Unit, in battle</a></p>"
                 + "<h1>Dazzled</h1></header><div class=\"says\">").contains("<a href=\"/encyclopedia/units/spark/unit-spark\">Spark</a>");
@@ -96,7 +97,10 @@ class EntryPageTest {
                 "Who has it Not known. Something in the game&#39;s files names it, and they do not say how a player comes by it.");
         assertThat(words("Status_Dazzled_2")).contains("Not known: the game&#39;s own text is a draft.").doesNotContain("40 lamps", "says nothing about it");
         assertThat(words("Ability_Lost")).contains("Dazzled, badly on the target, until the Battle ends Not known: the game&#39;s own text is a draft.");
-        assertThat(pages.of(entry("Status_Night_Shift").toBuilder().broughtBy(Optional.empty()).build()).code())
+        Entry shift = entry("Status_Night_Shift").toBuilder().broughtBy(Optional.empty()).build();
+        assertThat(pages.of(shift).code()).contains("<h2>What brings it</h2><p>Some Monsoons give it to the armies of Minor Factions.</p>");
+        var byARule = new Status(Status.On.EMPIRE, false, true, Optional.empty(), false, Optional.empty(), true, false, Optional.empty(), Optional.empty());
+        assertThat(pages.of(shift.toBuilder().status(Optional.of(byARule)).build()).code())
                 .contains("<h2>What brings it</h2><p>The game brings it by a rule of its own.</p>");
     }
 

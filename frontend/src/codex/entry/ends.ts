@@ -1,6 +1,5 @@
 import type { Cause, StatusEnd, StatusFacts, ThingAnswer } from "@/game/codexTypes";
-import type { EffectLine } from "@/game/types";
-import { anyOf, textInWords } from "@/game/words";
+import { anyOf } from "@/game/words";
 
 const ownTurn = "it is the turn of this Unit's empire";
 
@@ -53,17 +52,4 @@ function endOfBattle(causes: Cause[], ends: StatusEnd[]): string | undefined {
   if (forBattle.length <= Math.min(3, forRound.length)) return `It ends with the Battle Round (${anyOf(forBattle)}: with the Battle)${earlier}.`;
   if (forRound.length <= 3) return `It ends with the Battle (${anyOf(forRound)}: with the Battle Round)${earlier}.`;
   return "It ends with the Battle Round or with the Battle: that depends on what brings it.";
-}
-
-/**
- * "When Battle Round ends: Removes Cumbersome", where the rules of the game take it away at another time: that only the game's text says.
- *
- * @returns the lines without it, and the words of it
- */
-export function withoutAWrongEnd(lines: EffectLine[], name: string, { ends = [] }: Pick<StatusFacts, "ends"> = {}): [EffectLine[], string?] {
-  const at = lines.findIndex(
-    ({ text }, index) => textInWords(text) === "When Battle Round ends:" && lines[index + 1] && textInWords(lines[index + 1].text) === `Removes ${name}`,
-  );
-  if (at < 0 || ends.length === 0 || ends.some(({ when }) => when === "at the end of the round")) return [lines];
-  return [lines.toSpliced(at, 2), `When Battle Round ends: Removes ${name}`];
 }

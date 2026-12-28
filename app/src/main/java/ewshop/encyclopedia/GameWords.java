@@ -53,8 +53,9 @@ record GameWords(Addresses addresses, Set<Ref> drafts) {
 
     /** What a thing does, line by line, and what its tooltip only promises. */
     Html effects(List<EffectLine> lines, List<EffectLine> never) {
-        Html does = lines.isEmpty() ? Html.NOTHING : Html.tag("ul", Formulas.asSentences(lines).stream().map(this::line).toList());
-        Html counts = Html.all(Formulas.in(lines).stream().map(formula -> Html.styled("p", "note", Html.text("The game counts: " + formula))).toList());
+        Html does = lines.isEmpty() ? Html.NOTHING : Html.tag("ul", lines.stream().map(this::line).toList());
+        Html counts = Html.all(lines.stream().flatMap(line -> line.formula().stream()).distinct()
+                .map(formula -> Html.styled("p", "note", Html.text("The game counts: " + formula))).toList());
         Html ownRules = lines.stream().noneMatch(line -> line.really().isPresent()) ? Html.NOTHING
                 : Html.styled("p", "note", Html.text("This amount comes from the game's own rules; not yet seen in play."));
         List<EffectLine> impossible = never.stream().filter(line -> !line.noSuchEffect()).toList();

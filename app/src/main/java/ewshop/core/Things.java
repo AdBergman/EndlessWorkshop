@@ -2,6 +2,7 @@ package ewshop.core;
 
 import static java.util.stream.Collectors.toUnmodifiableMap;
 
+import ewshop.core.codex.Status;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,6 +26,10 @@ public record Things(Map<String, Thing> byKey) {
     /** They keep their page, so that old links open, and are left out of lists and the search. */
     Things withoutInLists(Set<Ref> outOfReach) {
         return of(byKey.values().stream().map(thing -> outOfReach.contains(thing.ref()) ? thing.withListed(false) : thing).toList());
+    }
+
+    Things inPlainWords(Map<Ref, Status> statuses) {
+        return of(byKey.values().stream().map(thing -> PlainLines.of(thing, Optional.ofNullable(statuses.get(thing.ref())))).toList());
     }
 
     /** The factions a player can choose, by name. */

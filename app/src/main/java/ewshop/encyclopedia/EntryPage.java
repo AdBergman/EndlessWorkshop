@@ -21,6 +21,7 @@ import ewshop.encyclopedia.EntryWords.Sentence;
 import ewshop.encyclopedia.Names.Named;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -40,14 +41,16 @@ class EntryPage {
 
     private final Addresses addresses;
     private final AllFacts facts;
+    private final Map<Ref, Status> statuses;
     private final GameWords words;
     private final Names names;
     private final int units;
 
     /** @param units how many a player can get */
-    EntryPage(Addresses addresses, AllFacts facts, GameWords words, int units) {
+    EntryPage(Addresses addresses, AllFacts facts, Map<Ref, Status> statuses, GameWords words, int units) {
         this.addresses = addresses;
         this.facts = facts;
+        this.statuses = statuses;
         this.words = words;
         this.names = new Names(addresses);
         this.units = units;
@@ -95,7 +98,7 @@ class EntryPage {
     }
 
     private Html howItEnds(Status status, List<Cause> broughtBy) {
-        Html ends = Html.text(String.join(" ", EntryWords.howItEnds(status, broughtBy)));
+        Html ends = Html.text(String.join(" ", Endings.of(status, broughtBy)));
         List<Html> immune = status.immuneWith().orElse(List.of()).stream()
                 .map(other -> Html.all(Html.text(" "), Html.link(addresses.of(other), other.name()), Html.text(" makes immune."))).toList();
         return ends.isEmpty() && immune.isEmpty() ? Html.NOTHING : Html.styled("p", "ends", ends, Html.all(immune));
@@ -163,6 +166,9 @@ class EntryPage {
         if (entry.broughtBy().isPresent()) {
             return part(title, entry.broughtBy().get().size(), causes(entry.broughtBy().get(), entry.status(), "on"));
         }
+        if (entry.status().filter(Status::fromMonsoons).isPresent()) {
+            return part(title, 0, Html.tag("p", Html.text("Some Monsoons give it to the armies of Minor Factions.")));
+        }
         if (entry.status().filter(Status::setByTheGame).isPresent()) {
             return part(title, 0, Html.tag("p", Html.text("The game brings it by a rule of its own.")));
         }
@@ -172,7 +178,7 @@ class EntryPage {
 
     private Html whatSpreadsIt(Entry entry) {
         return entry.spreadBy().map(causes -> part("What spreads it", causes.size(),
-                Html.styled("p", "muted", Html.text("Only from a Unit that has it already.")), causes(causes, Optional.empty(), "on"))).orElse(Html.NOTHING);
+                Html.styled("p", "muted", Html.text("Only from a Unit that has it already.")), causes(causes, entry.status(), "on"))).orElse(Html.NOTHING);
     }
 
     private Html whatTakesItAway(Entry entry) {
@@ -183,7 +189,7 @@ class EntryPage {
     /** An ability has a row of its own with everybody who has it. Of the others the names are enough. */
     private Html causes(List<Cause> causes, Optional<Status> status, String on) {
         List<Html> ofAbilities = causes.stream().filter(EntryPage::isAnAbility).sorted(comparing(EntryPage::rank))
-                .map(cause -> row(Html.link(addresses.of(cause.by()), cause.by().name()), EntryWords.howItComes(on, cause), whoHas(cause))).toList();
+                .map(cause -> row(Html.link(addresses.of(cause.by()), cause.by().name()), EntryWords.howItComes(on, cause, status), whoHas(cause))).toList();
         List<Cause> others = causes.stream().filter(not(EntryPage::isAnAbility)).toList();
         boolean answers = others.stream().anyMatch(cause -> cause.answer().isPresent());
         return Html.all(rows(ofAbilities),
@@ -219,18 +225,25 @@ class EntryPage {
         List<Ref> others = own.stream().map(Brought::ref).filter(ref -> !EXPLAINED_HERE.contains(ref.kind())).toList();
         Html brings = own.isEmpty() ? Html.NOTHING : part(EntryWords.whatItBrings(kind, own), kind == Kind.NOTABLE ? 0 : own.size(),
                 rows(explained), others.isEmpty() ? Html.NOTHING : names.byKind(Named.all(others), entry.ref().name(), Names.MOST));
-        Html spreads = spread.isEmpty() ? Html.NOTHING : part("What it spreads", spread.size(),
-                Html.styled("p", "muted", Html.text("To " + EntryWords.whomItReaches(spread.getFirst().reaches().orElse(List.of()))
-                        + ", if the target has it already.")),
+        return Html.all(brings, spread.isEmpty() ? Html.NOTHING : whatItSpreads(spread));
+    }
+
+    private Html whatItSpreads(List<Brought> spread) {
+        Brought first = spread.getFirst();
+        String whom = EntryWords.whomItReaches(first.reaches().orElse(List.of()), EntryWords.isBad(statusOf(first)));
+        return part("What it spreads", spread.size(), Html.styled("p", "muted", Html.text("To " + whom + ", if the target has it already.")),
                 Html.tag("div", names.inOneLine(spread.stream().map(Brought::ref).toList())));
-        return Html.all(brings, spreads);
     }
 
     private Html brought(Brought one, Kind by) {
         String seat = by != Kind.NOTABLE ? "" : one.ref().kind() == Kind.COUNCILOR_EFFECT ? "As a councilor"
                 : one.ref().kind() == Kind.PARTNER_EFFECT ? "As a companion" : "";
         Html does = words.whatItDoes(one.ref(), one.effects().orElse(List.of()), List.of());
-        return row(Html.link(addresses.of(one.ref()), one.ref().name()), seat.isEmpty() ? EntryWords.howItComes(one) : seat, does);
+        return row(Html.link(addresses.of(one.ref()), one.ref().name()), seat.isEmpty() ? EntryWords.howItComes(one, statusOf(one)) : seat, does);
+    }
+
+    private Optional<Status> statusOf(Brought one) {
+        return Optional.ofNullable(statuses.get(one.ref()));
     }
 
     private Html whatNeedsIt(Entry entry) {

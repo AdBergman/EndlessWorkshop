@@ -91,15 +91,15 @@ function hitsOf(params: URLSearchParams): Search | undefined {
   const path = searchPath(asked);
   if (!asked.question || !path) return undefined;
   return searching<SearchAnswer>(path, (answer) => {
-    const rows = allFound(answer).map(({ key, name, address, thing, kind, faction }) => ({
+    const { rows, all } = allFound(answer, !!asked.list);
+    const beside = rows.map(({ key, name, address, thing, kind, faction }) => ({
       key,
       name,
       address,
       thing,
       kind: [kind, faction?.name, otherSection(address)].filter(Boolean).join(" · "),
     }));
-    // The pages of the site come on top of what the server counts.
-    return { rows, all: answer.all + rows.length - answer.hits.length };
+    return { rows: beside, all };
   });
 }
 

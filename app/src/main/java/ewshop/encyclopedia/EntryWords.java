@@ -19,16 +19,17 @@ import ewshop.core.codex.Relation.Lasts;
 import ewshop.core.codex.Relation.Reach;
 import ewshop.core.codex.Relation.When;
 import ewshop.core.codex.Status;
-import ewshop.core.codex.Status.End;
 import ewshop.core.codex.Status.On;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-/** The words around what the game says about a thing. The entry of the Codex has the same: {@code frontend/src/codex/entry/words.ts}. */
+/**
+ * The words around what the game says about a thing. The entry of the Codex has the same: {@code frontend/src/codex/entry/words.ts}. Whom something
+ * reaches is tested on both sides with the cases of {@code sameWords.json} beside it.
+ */
 final class EntryWords {
     private static final int FEW = 3;
 
@@ -113,35 +114,64 @@ final class EntryWords {
         };
     }
 
-    private static String reach(Reach reach) {
-        return switch (reach) {
+    /**
+     * "the target and enemy Units beside the attacker".
+     *
+     * @param isBad of the status that it is about. The game counts from the side of the target: its allies are the enemies of whoever puts a bad
+     *              status on it, and with a good one they are his own Units
+     */
+    static String whomItReaches(List<Reach> reaches, boolean isBad) {
+        String its = isBad ? "enemy Units" : "friendly Units";
+        String others = isBad ? "friendly Units" : "enemy Units";
+        // Behind "the target", "beside it" would be beside the target.
+        String besideIt = reaches.contains(Reach.TARGET) ? " beside the attacker" : " beside it";
+        return inOneSentence(reaches.stream().map(reach -> switch (reach) {
             case ITSELF -> "itself";
-            case ALLIES -> "all friends";
-            case ENEMIES -> "all enemies";
-            case ALLIES_BESIDE_IT -> "adjacent friends";
-            case ENEMIES_BESIDE_IT, ENEMIES_BESIDE_DEFENDER -> "adjacent enemies";
+            case ALLIES -> "all friendly Units";
+            case ENEMIES -> "all enemy Units";
+            case ALLIES_BESIDE_IT -> "friendly Units" + besideIt;
+            case ENEMIES_BESIDE_IT -> "enemy Units" + besideIt;
             case ATTACKER -> "the attacker";
             case TARGET -> "the target";
-            case ALLIES_OF_TARGET -> "all friends of the target";
-            case ENEMIES_OF_TARGET -> "all enemies of the target";
-            case ALLIES_BESIDE_TARGET -> "the target's friends beside it";
-            case ENEMIES_BESIDE_TARGET -> "the target's enemies beside it";
-            case BESIDE_NEW_TILE -> "all Units beside the empty Tile it teleports to";
-        };
+            case ALLIES_OF_TARGET -> "all " + its;
+            case ENEMIES_OF_TARGET -> "all " + others;
+            case ALLIES_BESIDE_TARGET -> its + " beside the target";
+            case ENEMIES_BESIDE_TARGET -> others + " beside the target";
+            case ENEMIES_BESIDE_DEFENDER -> "enemy Units beside it";
+            // A test with the real game file watches that its text is still this one.
+            case BESIDE_NEW_TILE -> "all Units beside the empty Tile it teleports to (the game's text says: only enemy Units)";
+        }).toList(), "and");
     }
 
-    static String whomItReaches(List<Reach> reaches) {
-        return inOneSentence(reaches.stream().map(EntryWords::reach).toList(), "and");
+    /** "when attacking: on the target; when defending: on enemy Units beside it". */
+    static String onWhom(String on, List<Reach> reaches, boolean isBad) {
+        List<Reach> attacking = reaches.stream().filter(reach -> reach != Reach.ENEMIES_BESIDE_DEFENDER).toList();
+        return attacking.size() == reaches.size() ? on + " " + whomItReaches(reaches, isBad)
+                : "when attacking: " + on + " " + whomItReaches(attacking, isBad)
+                        + "; when defending: " + on + " " + whomItReaches(List.of(Reach.ENEMIES_BESIDE_DEFENDER), isBad);
     }
 
-    /** Beside the ability that brings a status: "on the target, for the Battle Round". */
-    static String howItComes(String on, Cause cause) {
-        return withCommas(cause.reaches().map(reaches -> on + " " + whomItReaches(reaches)), cause.lasts().map(EntryWords::lasting),
+    /**
+     * Beside the ability that brings a status: "on the target, for the Battle Round". How long is left out where the rules of the status say it.
+     *
+     * @param on "from" for what takes the status away. Whoever takes a bad one away does it for a friend
+     */
+    static String howItComes(String on, Cause cause, Optional<Status> status) {
+        boolean isAgainst = status.filter(it -> it.good() == on.equals("from")).isPresent();
+        return withCommas(cause.reaches().map(reaches -> onWhom(on, reaches, isAgainst)),
+                cause.lasts().filter(_ -> status.flatMap(Endings::byRule).isEmpty()).map(EntryWords::lasting),
                 Optional.of("not always").filter(_ -> cause.notAlways()));
     }
 
-    static String howItComes(Brought brought) {
-        return withCommas(brought.reaches().map(reaches -> "on " + whomItReaches(reaches)), brought.lasts().map(EntryWords::lasting));
+    /** The same beside the status, on the page of the ability. */
+    static String howItComes(Brought brought, Optional<Status> status) {
+        String atMost = status.flatMap(Status::ends).isPresent() ? "at most " : "";
+        return withCommas(brought.reaches().map(reaches -> onWhom("on", reaches, isBad(status))),
+                brought.lasts().map(lasts -> atMost + lasting(lasts)));
+    }
+
+    static boolean isBad(Optional<Status> status) {
+        return status.filter(not(Status::good)).isPresent();
     }
 
     private static String lasting(Lasts lasts) {
@@ -159,46 +189,6 @@ final class EntryWords {
                 cause.turns().filter(turns -> !status.flatMap(Status::turns).equals(Optional.of(turns))).map(EntryWords::turns),
                 Optional.of("until something takes it away").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
                 Optional.of("not always").filter(_ -> cause.notAlways()));
-    }
-
-    /** When a status ends, from what brings it and from its own rules. */
-    static List<String> howItEnds(Status status, List<Cause> broughtBy) {
-        Optional<String> usual = status.inBattle() ? endOfBattle(broughtBy)
-                : Optional.of("It stays until something takes it away.").filter(_ -> status.forGood());
-        List<End> ends = status.ends().orElse(List.of());
-        List<String> said = Stream.concat(usual.stream(), ends.stream().map(end -> end(end, usual.isPresent()))).toList();
-        boolean known = !said.isEmpty() || status.turns().isPresent() || broughtBy.stream().anyMatch(cause -> cause.forGood() || cause.turns().isPresent());
-        return known ? said : List.of("How long it stays: Not known.");
-    }
-
-    /** Where a few of the causes differ from the others, their names are said. */
-    private static Optional<String> endOfBattle(List<Cause> causes) {
-        List<String> forRound = names(causes, cause -> cause.lasts().equals(Optional.of(Lasts.ROUND)));
-        List<String> forBattle = names(causes, cause -> cause.lasts().equals(Optional.of(Lasts.BATTLE)));
-        if (forRound.isEmpty() && forBattle.isEmpty()) {
-            return Optional.empty();
-        }
-        if (forBattle.isEmpty()) {
-            return Optional.of("It ends with the Battle Round.");
-        }
-        if (forRound.isEmpty()) {
-            return Optional.of("It stays until the Battle ends or something takes it away.");
-        }
-        if (forBattle.size() <= Math.min(FEW, forRound.size())) {
-            return Optional.of("It ends with the Battle Round (" + inOneSentence(forBattle, "or") + ": with the Battle).");
-        }
-        return Optional.of(forRound.size() <= FEW ? "It ends with the Battle (" + inOneSentence(forRound, "or") + ": with the Battle Round)."
-                : "It ends with the Battle Round or with the Battle: that depends on what brings it.");
-    }
-
-    private static List<String> names(List<Cause> causes, Predicate<Cause> which) {
-        return causes.stream().filter(which).map(Cause::by).map(Ref::name).distinct().toList();
-    }
-
-    private static String end(End end, boolean also) {
-        String condition = end.onlyIf().isEmpty() ? "" : ", if " + inOneSentence(end.onlyIf(), "and");
-        String who = end.on() == Reach.ITSELF ? "" : " for " + reach(end.on());
-        return "It" + (also ? " also" : "") + " ends" + who + " " + end.when() + condition + ".";
     }
 
     /** The same in front of names, for the results of a search. */

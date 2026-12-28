@@ -55,7 +55,8 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
                 .filter(thing -> addresses.find(thing.key()).filter(thing::equals).isPresent() && addresses.of(thing).startsWith(ENCYCLOPEDIA))
                 .flatMap(thing -> codex.find(thing.key()).stream())
                 .filter(entry -> isWorthFinding(entry) && hasItsOwnAddress(entry)));
-        this.entries = new EntryPage(addresses, facts, new GameWords(addresses, game.codex().drafts()), lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
+        this.entries = new EntryPage(addresses, facts, game.codex().statuses(), new GameWords(addresses, game.codex().drafts()),
+                lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
         this.lists = lists;
         this.missing = missing;
     }
