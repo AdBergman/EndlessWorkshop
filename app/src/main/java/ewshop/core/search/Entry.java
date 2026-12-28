@@ -125,12 +125,12 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         return new Entry(ref, ofFaction, place, Words.of(ref.name()), Words.of(about), facts.map(Line::of), texts.map(Line::of).toList());
     }
 
-    /** "Level 3 of Lantern Works · +2 Copper". */
+    /** "Level 3 of Lantern Works; +2 Copper". */
     private static String factsOf(Level level, Ref first) {
         return inOneLine(Stream.concat(Stream.of("Level " + level.number() + " of " + first.name()), effects(level.adds()).stream()));
     }
 
-    /** "Infantry · Era 4 · Shield Mastery I, Defensive Aura II". */
+    /** "Infantry; Era 4; Shield Mastery I, Defensive Aura II". */
     private static String factsOf(Unit unit) {
         List<String> ofItsClass = List.of(unit.unitClass().name().split(" "));
         String abilities = unit.abilities().stream().map(Ref::name).filter(ability -> !ofItsClass.contains(ability)).distinct().collect(joining(", "));
@@ -138,7 +138,7 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         return inOneLine(Stream.of(unit.unitClass().name(), era, abilities));
     }
 
-    /** "Unlocks Lighthouse, Harbour · Gives 3 Heroes to choose from · +2 Copper on Harbour". Empty when it only has a tale. */
+    /** "Unlocks Lighthouse, Harbour; Gives 3 Heroes to choose from; +2 Copper on Harbour". Empty when it only has a tale. */
     private static String factsOf(Technology technology) {
         String unlocks = technology.unlocks().stream().flatMap(unlock -> unlock.thing().map(Ref::name).or(unlock::name).stream()).distinct()
                 .collect(joining(", "));
@@ -153,7 +153,7 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
     }
 
     private static String inOneLine(Stream<String> facts) {
-        return facts.filter(fact -> !fact.isEmpty()).collect(joining(" · "));
+        return facts.filter(fact -> !fact.isEmpty()).collect(joining("; "));
     }
 
     private static String withoutNumbers(String text) {

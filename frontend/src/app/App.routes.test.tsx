@@ -137,6 +137,18 @@ vi.mock("@/codex/contents/ContentsPage", async () => {
     };
 });
 
+vi.mock("@/codex/entry/EntryPage", async () => {
+    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+    function MockEntryRoute() {
+        const location = useLocation();
+        return <main data-testid="route-entry">{`${location.pathname}${location.search}`}</main>;
+    }
+
+    return {
+        default: MockEntryRoute,
+    };
+});
+
 vi.mock("@/pages/ModsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -194,7 +206,7 @@ describe("the addresses of the site", () => {
         ["/units?faction=kin&unitKey=Unit_Kin_Root", "route-units"],
         ["/heroes?open=Hero_Ember", "route-heroes"],
         ["/cities?open=District_Works", "route-cities"],
-        ["/codex?entry=District_MarketSquare", "route-codex"],
+        ["/codex?old=1", "route-codex"],
         // What has a page of its own is no longer in the Codex.
         ["/codex?category=districts&entry=District_Works", "route-cities", "/cities?view=districts&open=District_Works"],
         ["/codex?category=improvements", "route-cities", "/cities"],
@@ -207,9 +219,12 @@ describe("the addresses of the site", () => {
         ["/codex?category=minorfactions&entry=Minor_Bog", "route-factions", "/factions/Minor_Bog"],
         ["/codex?category=diplomatictreaties", "route-factions", "/factions?view=treaties"],
         ["/codex?category=diplomatictreaties&entry=Treaty_Bell", "route-factions", "/factions?view=treaties&open=Treaty_Bell"],
-        ["/codex?category=traits&entry=Trait_A", "route-codex"],
-        ["/codex", "route-codex"],
-        ["/codex?view=contents", "route-contents"],
+        ["/codex?category=traits", "route-contents", "/codex?kind=trait"],
+        ["/codex?category=statuses&entry=Status_A", "route-entry", "/codex?view=entry&entry=Status_A"],
+        ["/codex?entry=Trait_A", "route-entry", "/codex?view=entry&entry=Trait_A"],
+        ["/codex?category=units&entry=Unit_A", "route-units", "/units?open=Unit_A"],
+        ["/codex", "route-contents"],
+        ["/codex?view=contents&q=x", "route-contents"],
         ["/quests/Quest_A", "route-quests"],
         ["/codex?category=quests", "route-quests", "/quests"],
         ["/codex?category=quests&entry=Quest_A", "route-quests", "/quests/Quest_A"],
@@ -231,10 +246,10 @@ describe("the addresses of the site", () => {
         renderRoute("/info");
         const header = within(screen.getByRole("navigation", { name: "Main navigation" }));
         await act(async () => userEvent.click(header.getByRole("link", { name: "Codex" })));
-        expect(await screen.findByTestId("route-contents")).toHaveTextContent("/codex?view=contents");
+        expect(await screen.findByTestId("route-contents")).toHaveTextContent("/codex");
         expect(header.getByRole("link", { name: "Codex" })).toHaveAttribute("aria-current", "page");
 
         renderRoute("/nothing-here");
-        expect(screen.getByRole("link", { name: "Open the Codex" })).toHaveAttribute("href", "/codex?view=contents");
+        expect(screen.getByRole("link", { name: "Open the Codex" })).toHaveAttribute("href", "/codex");
     });
 });

@@ -1,0 +1,127 @@
+import { useMemo, useRef, type ComponentProps, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { useAddress } from "@/app/useAddress";
+import type { KindAnswer, KindRow } from "@/game/codexTypes";
+import { allOfKind, oneOf } from "@/game/kinds";
+import { useExtraOrFailure } from "@/game/load";
+import { NothingFound } from "@/game/NothingFound";
+import type { Ref } from "@/game/types";
+import { WithoutRow } from "@/game/WithoutRow";
+import { DataTable } from "@/parts/DataTable";
+import { GroupHeading } from "@/parts/GroupHeading";
+import { Notes } from "@/parts/HowItWorks";
+import { Opened } from "@/parts/Opened";
+import { sorted, sortingFrom } from "@/parts/sorted";
+import { TakeAlong } from "@/parts/TakeAlong";
+import { useMarks } from "@/parts/useMarks";
+import { useOpened } from "@/parts/useOpened";
+import { CodexFrame } from "../CodexFrame";
+import { EntryInRow } from "../entry/EntryInRow";
+import type { CodexList } from "../lists";
+import { Waiting } from "../Waiting";
+import { kindColumns } from "./kindColumns";
+import { kindFilters, noKindFilters, passesAll } from "./kindFilters";
+import type { SearchHits } from "./useHits";
+import { useOpensFirst } from "./useOpensFirst";
+import styles from "./Hits.module.css";
+
+interface KindListProps {
+  frame: Pick<ComponentProps<typeof CodexFrame>, "title" | "nav" | "box">;
+  list: CodexList;
+  question: string;
+  hits: SearchHits;
+  opensFirst: boolean;
+}
+
+const nothingYet: KindRow[] = [];
+/** So many names the row has at most of what a thing brings: KindRow.java. */
+const mostBrought = 3;
+
+/** All of a kind that has no page of its own, such as the traits: what each does and where it comes from, and the rest under its row. */
+export function KindList({ frame, list, question, hits, opensFirst }: KindListProps) {
+  const { params, adjust } = useAddress();
+  const { answer } = useExtraOrFailure<KindAnswer>(list.path);
+  const rows = answer?.rows ?? nothingYet;
+  const table = useRef<HTMLDivElement>(null);
+  const found = useMemo(() => (question && hits.answer ? inOrderOf(hits.answer.hits, rows) : rows), [question, hits.answer, rows]);
+  const byKey = new Set(question ? hits.answer?.hits.flatMap((hit) => (hit.byKey ? hit.ref.key : [])) : []);
+  const opened = useOpened(answer && rows);
+  const { shown, gone } = opened;
+  const isWaiting = question !== "" && hits.isOld;
+  useOpensFirst(table, opensFirst && !isWaiting && !!answer);
+  useMarks(table, question);
+
+  const columns = kindColumns({ rows, onOpen: ({ ref }) => opened.open(ref.key), byKey });
+  const sorting = sortingFrom(params.get("sort"));
+  const left = sorted(found.filter((row) => passesAll(row, params)), columns, sorting);
+  // The rows know their kinds. "Reasons of public opinion" are statuses, and all of one list.
+  const kinds = list.kinds.length > 1 ? list.kinds.filter((kind) => rows.some(({ ref }) => ref.kind === kind)) : [];
+  const groups = kinds
+    .map((kind) => ({ kind, rows: left.filter(({ ref }) => ref.kind === kind) }))
+    .filter((group) => group.rows.length > 0)
+    .map(({ kind, rows }) => ({ id: kind, heading: <GroupHeading title={allOfKind(kind)} amount={rows.length} />, rows }));
+
+  const empty = (): ReactNode => {
+    if (!answer) return <Waiting path={list.path} of={frame.title.toLowerCase()} />;
+    if (hits.hasFailed && hits.path) return <Waiting path={hits.path} of="search" />;
+    if (isWaiting) return "Searching";
+    const isHidden = found.length > 0;
+    return <NothingFound one={oneOf(list.kinds[0]).toLowerCase()} question={question} onWithoutFilters={isHidden ? () => adjust(noKindFilters) : undefined} />;
+  };
+  const shownRows = hits.hasFailed ? nothingYet : left;
+  return (
+    <CodexFrame
+      {...frame}
+      count={answer && (shownRows.length < rows.length ? `${shownRows.length} of ${rows.length}` : `${rows.length}`)}
+      filters={kindFilters(rows, found, params)}
+      onReset={() => adjust(noKindFilters)}
+      whole={<TakeAlong name={frame.title.toLowerCase().replace(/\W+/g, "-")} table={frame.title} />}
+    >
+      <div ref={table} aria-busy={isWaiting} className={styles.hits}>
+        <DataTable
+          label={frame.title}
+          columns={columns}
+          rows={shownRows}
+          groups={groups.length > 1 && !hits.hasFailed ? groups : undefined}
+          rowKey={({ ref }) => ref.key}
+          hasKeys
+          sorting={sorting}
+          onSort={(sort) => adjust({ sort })}
+          openKey={shown?.ref.key}
+          opened={
+            <Opened kind={shown ? oneOf(shown.ref.kind) : "Entry"} opened={opened} inPlaces={2}>
+              {shown && (
+                <EntryInRow
+                  key={shown.ref.key}
+                  thing={shown.ref}
+                  list={question ? `“${question}”` : frame.title}
+                  above={left.includes(shown) ? { names: namesIn(shown), saysLines: true } : undefined}
+                />
+              )}
+              {gone && <WithoutRow key={gone} thing={gone} />}
+            </Opened>
+          }
+          empty={empty()}
+        />
+        {rows.some(({ points }) => points !== undefined) && (
+          <Notes>
+            <p>
+              Points are what a trait costs in <Link to="/factions?view=custom">a faction of your own</Link>. One below zero gives you points.
+            </p>
+          </Notes>
+        )}
+      </div>
+    </CodexFrame>
+  );
+}
+
+/** With "and 12 more" the row has not named them all, and then the details name every one. */
+function namesIn({ faction, from = [], more, brings = [] }: KindRow): Ref[] {
+  return [...(faction ? [faction] : []), ...(more ? [] : from), ...(brings.length < mostBrought ? brings : [])];
+}
+
+/** The server knows which words mean which thing, and what fits best. */
+function inOrderOf(hits: { ref: { key: string } }[], rows: KindRow[]): KindRow[] {
+  const places = new Map(hits.map(({ ref }, index) => [ref.key, index]));
+  return rows.filter(({ ref }) => places.has(ref.key)).toSorted((a, b) => places.get(a.ref.key)! - places.get(b.ref.key)!);
+}

@@ -1,6 +1,7 @@
 import { addressOf } from "@/app/addresses";
 import { changed } from "@/app/useAddress";
 import { isFor } from "@/game/isFor";
+import { kindIcon } from "@/game/kindIcons";
 import type { Named } from "@/game/named";
 import type { QuestPlace } from "@/game/questTypes";
 import { fromWhat, kindOf } from "@/game/statusWords";
@@ -14,14 +15,20 @@ export interface Found {
   address: string;
   /** What it is: "Unit". */
   kind: string;
+  /** The game's picture of its kind. A page has none. */
+  icon?: string;
   /** Not of a page. */
   thing?: Ref;
   faction?: Ref;
   place?: QuestPlace;
   /** What a trait costs in a faction of one's own. */
   points?: number;
-  /** What it says, and of a status also what brings it. */
+  /** What it says. */
   line?: string;
+  /** What brings a status. */
+  from?: string;
+  /** Not its name or its words were found, but the key that the game has for it. */
+  byKey?: true;
 }
 
 /** Whoever plays a faction comes to the list of that faction, but only when the hit stands in it. */
@@ -52,11 +59,14 @@ const found = (hit: Hit, mine?: Named): Found => ({
   name: hit.ref.name,
   address: mine && standsInListOf(mine, hit) ? withFaction(addressOf(hit.ref), mine) : addressOf(hit.ref),
   kind: kindOf(hit),
+  icon: kindIcon(hit.on === "publicOpinion" ? hit.on : hit.ref.kind),
   thing: hit.ref,
   faction: hit.faction ?? hit.place?.faction,
   place: hit.place,
   points: hit.points,
-  line: [hit.line, hit.from && fromWhat(hit.from)].filter(Boolean).join(" · ") || undefined,
+  line: hit.line,
+  from: hit.from && fromWhat(hit.from),
+  byKey: hit.byKey,
 });
 
 /** The pages of the site among what is found. The server does not know them, so its numbers are without them. */
@@ -66,7 +76,7 @@ export function pagesFound({ q, hits }: SearchAnswer, mine?: Named): Found[] {
     key: address,
     name,
     address: mine && isForAFaction ? withFaction(address, mine) : address,
-    kind: section ? `Page · ${section}` : "Page",
+    kind: section ? `Page in ${section}` : "Page",
     line,
   }));
 }

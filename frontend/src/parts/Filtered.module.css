@@ -57,17 +57,27 @@
 }
 
 .filters {
+  display: grid;
+  gap: 18px;
+}
+
+.side,
+.board > .filters {
   position: sticky;
   top: 0;
-  display: grid;
   flex: 0 0 240px;
-  gap: 18px;
   max-height: 100dvh;
   padding: 8px 4px 24px 0;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--rule) transparent;
   scrollbar-width: thin;
+}
+
+.side > .filters {
+  margin-bottom: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .filters h2 {
@@ -142,7 +152,7 @@
 }
 
 /* In a small window, from its left edge. */
-.over {
+.board > .over {
   position: fixed;
   align-content: start;
   width: min(320px, 88vw);
@@ -151,6 +161,7 @@
   max-height: none;
   margin: 0;
   padding: 14px 12px 24px;
+  overflow: auto;
   border: 0;
   background: var(--raised);
   color: inherit;

@@ -74,7 +74,7 @@ describe("App route data hydration", () => {
     }
 
     it("still opens the old Codex at its address, with its summary and not as a permanent empty result", async () => {
-        renderAt("/codex");
+        renderAt("/codex?old=1");
 
         expect(await screen.findByRole("heading", { name: "Encyclopedia" })).toBeInTheDocument();
         expect((await screen.findAllByRole("button", { name: /wonders 1/i })).length).toBeGreaterThan(0);
@@ -84,7 +84,7 @@ describe("App route data hydration", () => {
 
     it("hydrates direct Codex category routes before validating category availability", async () => {
         render(
-            <MemoryRouter initialEntries={["/codex?category=naturalwonders"]}>
+            <MemoryRouter initialEntries={["/codex?old=1&category=naturalwonders"]}>
                 <AppRoutes />
             </MemoryRouter>
         );

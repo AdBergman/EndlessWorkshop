@@ -14,13 +14,10 @@ const termsOnWinning = ["GameVictorySupremacy", "GameVictoryScore"];
 /** All the units that a technology opens. */
 export const unitsOpenedBy = (technology: Ref) => `/units?with=${encodeURIComponent(technology.key)}`;
 
-/**
- * The way into the new Codex: its contents, the list of a kind, or what a search finds. It stands beside the old one, which has "/codex"
- * until it goes.
- */
-export const contentsAddress = ({ q, kind }: { q?: string; kind?: ListKind } = {}) => changed("/codex?view=contents", { kind, q });
+/** The way into the Codex: its contents, the list of a kind, or what a search finds. */
+export const contentsAddress = ({ q, kind }: { q?: string; kind?: ListKind } = {}) => changed("/codex", { kind, q });
 
-/** The new entry of a thing. It stands beside the old Codex, whose own addresses are "/codex?entry=" and "/codex?category=". */
+/** The entry of a thing. The addresses of the old Codex, "/codex?entry=" and "/codex?category=", lead to it. */
 export const entryAddress = ({ key }: Pick<Ref, "key">) => `/codex?view=entry&entry=${encodeURIComponent(key)}`;
 
 /** Where a thing opens. The only place that knows. What has no page of its own has an entry in the Codex. */

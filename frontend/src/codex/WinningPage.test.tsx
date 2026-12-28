@@ -9,8 +9,6 @@ import type { ThingAnswer } from "@/game/codexTypes";
 import { forgetAll } from "@/game/load";
 import type { WinningAnswer } from "@/game/winningTypes";
 
-vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> }));
-
 const answer = vi.fn<() => Response>();
 /** A copy for a test to change. */
 let winning: WinningAnswer;
@@ -20,7 +18,8 @@ beforeEach(() => {
   localStorage.clear();
   winning = structuredClone(backendAnswer);
   answer.mockReset().mockImplementation(() => Response.json(winning));
-  vi.stubGlobal("fetch", async () => answer());
+  // The kinds at the left come without their numbers here.
+  vi.stubGlobal("fetch", async (address: string) => (address === "/api/game/codex" ? new Response(null, { status: 500 }) : answer()));
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -50,12 +49,6 @@ const cells = (table: string, row: string) =>
     .map((cell) => cell.textContent);
 
 describe("Winning", () => {
-  it("is only one address of the Codex, and the rest stays the old page", async () => {
-    await openAt("/codex");
-    expect(screen.getByText("The old Codex")).toBeInTheDocument();
-    expect(answer).not.toHaveBeenCalled();
-  });
-
   it("says what each goal asks for, and what helps to plan for it", async () => {
     await openAt(page);
     expect(await screen.findByRole("heading", { name: "Two paths, from the Owls Ask on" })).toBeInTheDocument();

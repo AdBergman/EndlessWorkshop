@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { contentsAddress } from "@/app/addresses";
 import type { CustomFactionAnswer } from "@/game/factionTypes";
 import { Emblem } from "@/game/Emblem";
 import { GameText } from "@/game/GameText";
@@ -71,7 +72,7 @@ export function OtherChoices({ answer }: { answer: CustomFactionAnswer }) {
       </Part>
       <Part title="Population and Leader">
         <p>
-          You choose one of {populations.count} <Link to="/codex?view=contents&kind=population">Populations</Link>
+          You choose one of {populations.count} <Link to={contentsAddress({ kind: "population" })}>Populations</Link>
           {populations.points === 0 ? ", and none costs a point." : `, for up to ${populations.points} points.`} You also choose a Leader.
         </p>
       </Part>

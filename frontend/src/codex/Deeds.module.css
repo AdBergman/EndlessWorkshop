@@ -1,40 +1,40 @@
 .table {
   width: 100%;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
   border-spacing: 0;
   table-layout: fixed;
-  background: var(--raised);
+  line-height: 1.45;
 }
 
 .table :is(th, td) {
-  padding: 8px 14px;
+  padding: 10px 14px 10px 0;
   font-weight: 400;
   text-align: left;
   vertical-align: top;
 }
 
 .table thead th {
-  background: var(--raised);
   color: var(--muted);
+  font-size: var(--note-size);
 }
 
 .table thead th:first-child {
-  width: 20%;
+  width: 22%;
 }
 
 .table tbody > tr > * {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
 }
 
 .table tbody th {
   color: var(--head);
-  font-weight: 600;
+  font: 700 var(--name-size)/1.25 var(--serif);
 }
 
 .table .group th {
-  background: var(--well);
-  color: var(--orange);
+  padding-top: 18px;
+  border-top-color: var(--rule);
+  color: var(--muted);
+  font: 400 var(--text-size)/1.45 var(--sans);
 }
 
 @media (max-width: 850px) {
@@ -48,35 +48,18 @@
     display: none;
   }
 
-  .table {
-    margin-inline: calc(var(--pad) * -1);
-    border-inline: 0;
-    border-radius: 0;
-  }
-
   .table tbody tr {
-    padding: 9px var(--pad);
-    border-top: 1px solid var(--rule);
+    padding: 10px 0;
+    border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
   }
 
-  .table tbody tr.group {
-    background: var(--well);
-  }
-
-  .table tbody > tr > * {
+  .table tbody > tr > *,
+  .table .group th {
     padding: 0;
     border: 0;
   }
 
-  .table .group th {
-    background: none;
-  }
-
   .table td:nth-child(2)::before {
     content: "Be the first to ";
-  }
-
-  .table td:last-child {
-    color: var(--head);
   }
 }

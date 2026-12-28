@@ -1,0 +1,55 @@
+.nav ul {
+  list-style: none;
+}
+
+.nav ul + ul {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+
+.nav li > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 3px 10px;
+  border-radius: 5px;
+  line-height: 1.25;
+}
+
+.nav li > a > i {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+.nav li > a > small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav li > a:hover {
+  background: var(--raised);
+}
+
+.nav li > a[aria-current] {
+  background: var(--here);
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.nav li > a[aria-current] :is(i, small) {
+  color: inherit;
+}
+
+.nav li > a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A finger needs more. */
+@media (max-width: 1000px) {
+  .nav li > a {
+    min-height: 42px;
+  }
+}

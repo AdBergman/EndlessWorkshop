@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider, type Location } from "react-router-
 import { AppRoutes } from "@/app/App";
 import { effects } from "@/game/answers/effects";
 import { words } from "@/game/answers/words";
-import type { ThingAnswer } from "@/game/codexTypes";
+import type { KindAnswer, ThingAnswer } from "@/game/codexTypes";
 import { forgetAll } from "@/game/load";
 import type { Hit, Kind, SearchAnswer } from "@/game/types";
 
@@ -20,10 +20,10 @@ beforeEach(() => {
     const { pathname, searchParams } = new URL(address, "http://localhost");
     if (pathname === "/api/game/effects") return Response.json(effects);
     if (pathname === "/api/game/words") return Response.json(words);
+    if (pathname === "/api/game/codex/rows") return Response.json({ rows: [lamp, hit("trait", "Zeal")].map(({ ref }) => ({ ref })) } satisfies KindAnswer);
     if (pathname === "/api/game/search") {
       const q = searchParams.get("q") ?? "";
-      const hits = q ? [lamp, wick, moth] : [lamp, hit("trait", "Zeal")];
-      return Response.json({ q, all: q ? 40 : 2, kinds: [], hits } satisfies SearchAnswer);
+      return Response.json({ q, all: 40, kinds: [], hits: [lamp, wick, moth] } satisfies SearchAnswer);
     }
     const key = decodeURIComponent(pathname.split("/").at(-1)!);
     const { ref } = [lamp, wick].find((one) => one.ref.key === key) ?? hit("trait", key);
@@ -48,11 +48,11 @@ const title = () => screen.findByRole("heading", { level: 1 });
 
 describe("what stands beside an entry", () => {
   it("is what was found, to be read one after the other, with the way back to the search", async () => {
-    const { router } = await openAt("/codex?view=contents&q=light");
+    const { router } = await openAt("/codex?q=light");
     await userEvent.click(await screen.findByRole("link", { name: /^Lamp/ }));
 
     const list = await beside("The best 3 of 40");
-    expect(namesIn(list)).toEqual(["LampTrait", "WickAction", "MothUnit · in Units ›"]);
+    expect(namesIn(list)).toEqual(["LampTrait", "WickAction", "MothUnit, in Units"]);
     expect(await title()).toHaveFocus();
 
     hereIn(list).focus();
@@ -62,12 +62,12 @@ describe("what stands beside an entry", () => {
     expect(hereIn(list)).toHaveTextContent("Wick");
     expect(hereIn(list)).toHaveFocus();
 
-    await userEvent.click(screen.getByRole("link", { name: "← “light”" }));
-    await waitFor(() => expect(router.state.location.search).toBe("?view=contents&q=light"));
+    await userEvent.click(screen.getByRole("link", { name: "Back to “light”" }));
+    await waitFor(() => expect(router.state.location.search).toBe("?q=light"));
   });
 
   it("is still that after a reload", async () => {
-    const { router, unmount } = await openAt("/codex?view=contents&q=light");
+    const { router, unmount } = await openAt("/codex?q=light");
     await userEvent.click(await screen.findByRole("link", { name: /^Lamp/ }));
     await beside("The best 3 of 40");
     unmount();
@@ -78,22 +78,23 @@ describe("what stands beside an entry", () => {
   });
 
   it("is the list of its kind for whoever follows a link in a text", async () => {
-    await openAt("/codex?view=contents&q=light");
+    await openAt("/codex?q=light");
     await userEvent.click(await screen.findByRole("link", { name: /^Lamp/ }));
     await userEvent.click(await screen.findByRole("link", { name: "Zeal" }));
     expect(namesIn(await beside("Traits"))).toEqual(["Lamp", "Zeal"]);
-    expect(screen.getByRole("link", { name: "← Lamp" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to Lamp" })).toBeInTheDocument();
   });
 
   it.each([
-    ["effects&q=dazzled", /^Dazzled$/, "← “dazzled”"],
-    ["effects&negative=1", /^Dazzled$/, "← Abilities and statuses"],
-    ["words&q=copper", /^Copper$/, "← “copper”"],
+    ["effects&q=dazzled", "Dazzled", "Back to “dazzled”"],
+    ["effects&negative=1", "Dazzled", "Back to Abilities and statuses"],
+    ["words&q=copper", "Copper", "Back to “copper”"],
   ])("is also what was found on %s", async (address, name, back) => {
     await openAt(`/codex?view=${address}`);
-    await userEvent.click((await screen.findAllByRole("link", { name }))[0]);
+    await userEvent.click(await screen.findByRole("button", { name }));
+    await userEvent.click(await screen.findByRole("link", { name: `The page of ${name}` }));
     const list = await beside(await screen.findByText(/^\d+ found$/).then(({ textContent }) => textContent!));
-    expect(hereIn(list)).toHaveTextContent(name.source.slice(1, -1));
+    expect(hereIn(list)).toHaveTextContent(name);
     expect(screen.getByRole("link", { name: back })).toBeInTheDocument();
   });
 });
