@@ -15,7 +15,7 @@ export function People({ faction }: { faction: MajorFactionAnswer }) {
   return (
     <>
       <p className={styles.lead}>
-        A bonus you have reached stays, even if you fall below the number later.
+        The numbers count your whole empire. A bonus you have reached stays, even if you fall below the number later.
         {work.length > 0 && ` ${allOf(work.map((words) => `“${words}”`))}: only while it works as one.`}
       </p>
       <div className={styles.peoples}>

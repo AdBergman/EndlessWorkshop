@@ -361,7 +361,7 @@ describe("what only one faction has", () => {
     reedFolk.traits[0].text = [{ text: "Comes and goes." }];
     await openAt("/factions/Faction_Reed");
     // Only what each one brings hangs on its work.
-    expect(part("Population")).toContain("even if you fall below the number later. “on Singers”: only while it works as one.");
+    expect(part("Population")).toContain("The numbers count your whole empire. A bonus you have reached stays, even if you fall below the number later. “on Singers”: only while it works as one.");
     expect(part("Reeds")).toBe(
       "Reeds" +
         "Each one+1 Song on Singers+2 SoupEats 4 Soup each turn" +
