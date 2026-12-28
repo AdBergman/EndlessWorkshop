@@ -5,6 +5,7 @@ import { unitClassIcon } from "@/game/icons";
 import type { Ref } from "@/game/types";
 import { stepInWords } from "@/game/unitWords";
 import { TableBox } from "@/parts/TableBox";
+import { phone, useMedia } from "@/parts/useMedia";
 import { eraOf, formsOf, priceAt, priceEra, wholePrice, type FactionTree, type PathUnit } from "./paths";
 import { ShortEra } from "./values";
 import styles from "./SpecializationTree.module.css";
@@ -29,6 +30,7 @@ export function SpecializationTree(props: SpecializationTreeProps) {
   const muted = trees.flatMap(formsOf).filter(isMuted);
   const isTooLate = (unit: PathUnit) => era !== undefined && (eraOf(unit) ?? 0) > era;
   const box = useRef<HTMLDivElement>(null);
+  const onPhone = useMedia(phone);
 
   return (
     <TableBox box={box} className={styles.box} openKey={openKey}>
@@ -41,7 +43,8 @@ export function SpecializationTree(props: SpecializationTreeProps) {
           </h2>
           {/* The roles are written out because a table that is laid out as blocks loses its own. */}
           <table role="table" aria-label={`Specialization Tree of ${faction?.name ?? "units without a faction"}`}>
-            <thead role="rowgroup">
+            {/* On a phone the lines show the step by their place. */}
+            <thead role="rowgroup" className={onPhone ? "heard" : undefined}>
               <tr role="row">
                 {Array.from({ length: steps }, (_, step) => (
                   <th key={step} role="columnheader">

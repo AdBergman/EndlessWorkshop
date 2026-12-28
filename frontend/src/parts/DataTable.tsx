@@ -81,6 +81,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const rowOf = (row: Row) => {
     const key = rowKey(row);
     const isOpen = key === openKey;
+    const cells = cellsOf(columns, row);
+    // On a phone such a row says all of its values in one line of words.
+    const isOneLine = onPhone && cells.some(({ column, span }) => column.place === "value" && span > 1);
     return (
       <tr
         key={key}
@@ -88,12 +91,12 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         aria-current={isOpen || undefined}
         className={isOpen ? styles.open : pickedKeys.includes(key) ? styles.picked : undefined}
       >
-        {cellsOf(columns, row).map(({ column, unknown, span }, index) => (
+        {cells.map(({ column, unknown, span }, index) => (
           <Cell
             key={column.id}
             first={index === 0}
             colSpan={span}
-            className={classOf(column, index === 0, unknown !== undefined, span)}
+            className={`${classOf(column, index === 0, unknown !== undefined, span)} ${isOneLine && unknown && span === 1 ? "heard" : ""}`}
             style={styleOf(column)}
             data-title={column.title}
           >
@@ -109,10 +112,19 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   return (
     <TableBox box={box} className={`${styles.box} ${compact ? styles.compact : ""}`} openKey={openKey} columnsWidth={width} isMeasured={width !== undefined}>
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
-        <thead role="rowgroup" className={hideTitles ? styles.heard : undefined}>
+        <thead role="rowgroup" className={hideTitles ? "heard" : undefined}>
           <tr role="row">
             {columns.map((column, index) => (
-              <Heading key={column.id} first={index === 0} column={column} sorting={sorting} onSort={onSort} />
+              <Heading
+                key={column.id}
+                first={index === 0}
+                column={column}
+                // Or the head of a phone would take more lines than a row. The words say themselves what they are.
+                isOnlyHeard={onPhone && column.place === "text"}
+                isShort={column.short !== undefined && width !== undefined && width <= 1000}
+                sorting={sorting}
+                onSort={onSort}
+              />
             ))}
           </tr>
         </thead>
@@ -206,19 +218,21 @@ export function Cell({ first, colSpan, ...rest }: CellProps) {
 interface HeadingProps<Row> {
   first: boolean;
   column: Column<Row>;
+  isOnlyHeard: boolean;
+  /** Only its short title is seen. */
+  isShort: boolean;
   sorting?: Sorting;
   onSort?: (sort: string) => void;
 }
 
-function Heading<Row>({ first, column, sorting, onSort }: HeadingProps<Row>) {
-  const place = { role: "columnheader", className: classOf(column, first), style: styleOf(column) };
+function Heading<Row>({ first, column, isOnlyHeard, isShort, sorting, onSort }: HeadingProps<Row>) {
+  const className = `${classOf(column, first)} ${isOnlyHeard ? "heard" : ""}`;
+  const place = { role: "columnheader", className, style: styleOf(column) };
   const { title, short, hint } = column;
-  const words = short ? (
+  const words = isShort ? (
     <>
-      <b className={styles.long}>{title}</b>
-      <b className={styles.short} aria-hidden="true">
-        {short}
-      </b>
+      <b className="heard">{title}</b>
+      <b aria-hidden="true">{short}</b>
     </>
   ) : (
     title
