@@ -132,19 +132,100 @@
   margin-top: 12px;
 }
 
-.note,
 .missing {
   margin-top: 14px;
 }
 
-/* Above a tab that is not rebuilt yet. */
-.content:has(.note) {
-  padding-bottom: 0;
-}
-
-.note {
+.failed {
+  margin: -6px 0 10px;
   color: var(--muted);
   font-size: 14px;
+}
+
+/* The names have come before the choice does, so it is as wide as the longest. */
+.tab {
+  margin-top: 14px;
+}
+
+.tab select {
+  width: auto;
+  max-width: 100%;
+}
+
+.count {
+  color: var(--muted);
+}
+
+.asPlan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-left: auto;
+}
+
+/* As the names that can be opened, for one that cannot. */
+.name {
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.asked {
+  background: none;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.when {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.opens {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.opens:hover,
+[aria-current] .opens {
+  color: var(--gold);
+}
+
+.states {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.city h2 {
+  font-size: 24px;
+}
+
+.growth {
+  margin-bottom: 6px;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  text-align: right;
 }
 
 .table {
@@ -228,6 +309,24 @@
 
   .without .lead {
     font-size: 17px;
+  }
+
+  .tab {
+    margin-top: 10px;
+  }
+
+  /* So that the count goes to the next line before the search has no room for a name. */
+  .tab label {
+    min-width: 140px;
+  }
+
+  /* The button stands beside the count, and its sentence under both. */
+  .asPlan {
+    display: contents;
+  }
+
+  .asPlan small {
+    flex-basis: 100%;
   }
 
   /* Nobody drops a file on a phone. */

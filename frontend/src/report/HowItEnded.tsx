@@ -1,15 +1,15 @@
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { Loading } from "@/game/Answer";
+import { useExtraOrFailure } from "@/game/load";
 import { NotKnown } from "@/game/NotKnown";
 import type { WinningAnswer } from "@/game/winningTypes";
 import type { Report } from "./readReport";
-import { useNames } from "./useNames";
 
 /** By what the game was won, and what else could have won it. The names are ours where we have one, and lead to Winning. */
 export function HowItEnded({ report: { wonBy, waysToWin } }: { report: Report }) {
-  const { answer, isComing } = useNames<WinningAnswer>("/winning");
-  if (isComing) return <Loading of="ways to win" />;
+  const { answer, hasFailed } = useExtraOrFailure<WinningAnswer>("/winning");
+  if (!answer && !hasFailed) return <Loading of="ways to win" />;
   return (
     <section>
       <h2>How it ended</h2>

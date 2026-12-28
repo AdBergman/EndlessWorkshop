@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { FileReading } from "./useReading";
 import styles from "./ReportPage.module.css";
 
@@ -7,7 +7,7 @@ export function Choosing({ reading: { problem, isExampleComing, openFile, openEx
   const input = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   // Whoever dropped the file goes on here, too.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (problem) button.current?.focus();
   }, [problem]);
   return (

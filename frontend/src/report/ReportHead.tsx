@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { NotKnown } from "@/game/NotKnown";
 import { turns } from "@/game/words";
 import { Fold, Part } from "@/parts/HowItWorks";
@@ -23,7 +23,7 @@ export function ReportHead({ loaded, names, isNew, isChoosing, onChoose }: Repor
   const { fileName, report, you } = loaded;
   const { version, writtenAt, gameId, difficulty, mapSize, speed, lastTurn, missing } = report;
   const line = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isNew) line.current?.focus({ preventScroll: true });
   }, [isNew]);
   const mine = names.get(you);
@@ -33,7 +33,7 @@ export function ReportHead({ loaded, names, isNew, isChoosing, onChoose }: Repor
     mapSize && `${mapSize} map`,
     speed && `${speed} speed`,
     // Without the numbers of the empires there is nothing else to tell two reports apart.
-    names.size === 0 && (writtenAt ? `Game of ${writtenAt.toLocaleDateString("en-GB", { dateStyle: "long" })}` : fileName),
+    report.empires.length === 0 && (writtenAt ? `Game of ${writtenAt.toLocaleDateString("en-GB", { dateStyle: "long" })}` : fileName),
   ].filter(Boolean);
   return (
     <>

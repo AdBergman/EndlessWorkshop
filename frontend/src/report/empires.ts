@@ -1,5 +1,5 @@
 import type { Ref } from "@/game/types";
-import type { Empire, Measure } from "./readReport";
+import type { Empire, Measure, Report } from "./readReport";
 
 export interface EmpireName {
   /** Undefined when the game has no such faction today, or the report does not say it. */
@@ -9,11 +9,22 @@ export interface EmpireName {
   isYou: boolean;
 }
 
-/** Our name of its faction. A number tells those apart that play the same one, without yours: it is known by "(you)". */
-export function nameEmpires(empires: Empire[], factions: Ref[], you: number): Map<number, EmpireName> {
-  const all = empires.map(({ index, factionKey, factionName }) => {
+/**
+ * Our name of its faction. A number tells those apart that play the same one, without yours: it is known by "(you)". Whoever only stands in
+ * another part of the report has a name too.
+ */
+export function nameEmpires(
+  { empires, researched, cities }: Pick<Report, "empires" | "researched" | "cities">,
+  factions: Ref[],
+  you: number,
+): Map<number, EmpireName> {
+  const others = [...new Set([...researched, ...cities].map(({ empire }) => empire))]
+    .filter((index) => !empires.some((empire) => empire.index === index))
+    .sort((one, other) => one - other);
+  const everybody = [...empires, ...others.map((index) => ({ index, factionKey: null, factionName: null }))];
+  const all = everybody.map(({ index, factionKey, factionName }) => {
     const faction = factions.find(({ key }) => key === factionKey);
-    return { index, faction, name: faction?.name ?? factionName ?? factionKey ?? "Empire", isYou: index === you };
+    return { index, faction, name: faction?.name ?? factionName ?? factionKey ?? `Empire ${index + 1}`, isYou: index === you };
   });
   return new Map(
     all.map(({ index, faction, name, isYou }) => {

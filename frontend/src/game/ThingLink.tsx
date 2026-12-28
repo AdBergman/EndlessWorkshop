@@ -8,6 +8,7 @@ import { EffectLines, GameText } from "./GameText";
 import { LinkOnThisPage } from "./LinkOnThisPage";
 import { load } from "./load";
 import type { Preview, Ref } from "./types";
+import { WithoutPreviews } from "./WithoutPreviews";
 
 /** The name of a thing, with a preview, as a link to where it opens. */
 export function ThingLink({ thing, children = thing.name }: { thing: Ref; children?: ReactNode }) {
@@ -17,7 +18,8 @@ export function ThingLink({ thing, children = thing.name }: { thing: Ref; childr
       {children}
     </Link>
   );
-  return <Hint content={<ThingPreview thing={thing} />}>{use(LinkOnThisPage)(thing, children) ?? usual}</Hint>;
+  const link = use(LinkOnThisPage)(thing, children) ?? usual;
+  return use(WithoutPreviews) ? link : <Hint content={<ThingPreview thing={thing} />}>{link}</Hint>;
 }
 
 function ThingPreview({ thing }: { thing: Ref }) {
