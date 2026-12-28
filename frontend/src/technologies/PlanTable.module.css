@@ -37,25 +37,14 @@
   color: var(--gold);
 }
 
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  white-space: normal;
-}
-
-.heading strong {
-  color: var(--gold);
-}
-
-.heading button {
+.starting button {
   padding: 0;
   border: 0;
   background: none;
   color: var(--name);
 }
 
-.heading button:hover {
+.starting button:hover {
   color: var(--gold);
 }
 
@@ -75,9 +64,13 @@
 }
 
 @media (min-width: 851px) {
-  .first,
-  .heading {
+  .first {
     padding-left: 6px;
+  }
+
+  /* The first of an Era is not on the words above it. */
+  tr:nth-child(2) .first .addHere {
+    top: 0;
   }
 
   /* As far as what the technology opens and gives, which has a line less then. */
@@ -129,7 +122,7 @@
 
   /* The first of an Era is not on the words above it. */
   tr:nth-child(2) .first .addHere {
-    top: -8px;
+    top: 0;
   }
 
   /* Under the name. */

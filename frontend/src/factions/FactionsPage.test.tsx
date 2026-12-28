@@ -153,6 +153,7 @@ describe("the page of a faction", () => {
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Factions");
     await press(button("Try again"));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Reed Folk");
+    expect(page().getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
   it("has its own title, description and address for the search engines, and each of them once", async () => {
@@ -241,7 +242,7 @@ describe("the page of a faction", () => {
     await press(button("◆ Your faction"));
     expect(kept().faction.key).toBe("Faction_Reed");
     // It opens the place where the faction can be changed.
-    const panel = within(screen.getByRole("region", { name: "My game" }));
+    const panel = within(screen.getByRole("region", { name: "My faction" }));
     expect(await panel.findByRole("button", { name: "Reed Folk" })).toHaveAttribute("aria-pressed", "true");
   });
 });

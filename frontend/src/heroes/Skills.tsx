@@ -58,11 +58,10 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
         hideTitles={onPhone}
         columns={skillColumns({ all, first: found.find(({ level }) => level === levels[0]), onJump: jumpTo })}
         rows={found}
-        groups={levels.map((level) => ({
-          id: placeOfLevel(level),
-          rows: found.filter((skill) => skill.level === level),
-          heading: <GroupHeading title={levelInWords(level)} />,
-        }))}
+        groups={levels.map((level) => {
+          const rows = found.filter((skill) => skill.level === level);
+          return { id: placeOfLevel(level), rows, heading: <GroupHeading title={levelInWords(level)} amount={rows.length} /> };
+        })}
         rowKey={(skill) => skill.ref.key}
         openKey={openKey}
         empty={empty}
