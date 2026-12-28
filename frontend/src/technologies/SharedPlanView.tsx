@@ -61,8 +61,12 @@ export function SharedPlanView({ shared, answer, factions, plans }: SharedPlanVi
   };
   const copyFor = (whose: Named) => {
     const { technologies: taken, cannotHave, given } = forFaction(planned, whose, technologies);
+    const isGone = ({ key }: Named) => !technologies.some(({ ref }) => ref.key === key);
+    const notForIt = cannotHave.filter((one) => !isGone(one));
     const said = [
-      cannotHave.length > 0 ? `Not for the ${whose.name}, so left out: ${names(cannotHave)}.` : "Nothing had to be left out.",
+      cannotHave.length === 0 && "Nothing had to be left out.",
+      notForIt.length > 0 && `Not for the ${whose.name}, so left out: ${names(notForIt)}.`,
+      ...cannotHave.filter(isGone).map((one) => `${goneInWords(one)}.`),
       given.length > 0 && `You start with ${names(given)}.`,
     ];
     open(plans.add({ name: keptName, faction: whose, technologies: taken }, said.filter(Boolean).join(" ")));

@@ -170,7 +170,9 @@ describe("a shared plan", () => {
     await click("Copy for my faction");
     expect(plans()[0]).toMatchObject({ name: "Bright", faction: reed });
     expect(plans()[0].technologies.map(({ name }) => name)).toEqual(["Endless Wick"]);
-    expect(said()).toContain("Not for the Reed Folk, so left out: Ground Lens, Keystones, Candle Making. You start with Rope.");
+    expect(said()).toContain(
+      "Not for the Reed Folk, so left out: Ground Lens. No longer in the game: Keystones. Not found: Candle Making. You start with Rope.",
+    );
     expect(JSON.parse(localStorage.getItem("myGame")!)).toEqual({ faction: reed });
   });
 
