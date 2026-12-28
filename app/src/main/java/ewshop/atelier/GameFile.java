@@ -53,7 +53,7 @@ public final class GameFile {
         var flows = new QuestFlows(export, catalogue, spoken);
         var sources = new SourceReader(export, catalogue, texts, factions, flows);
         var yields = new YieldReader(tokens, catalogue.byKey());
-        var effects = new EffectReader(export, texts, yields);
+        var effects = new EffectReader(export, catalogue, texts, yields);
         var levels = new Levels(export);
         Things things = new ThingReader(export, catalogue, texts, sources, effects, levels).read();
         var growth = new GrowthReader(export, catalogue);
@@ -84,7 +84,7 @@ public final class GameFile {
                 things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
-                factionReader.winningOver(heroes), new TreatyReader(export, catalogue).read(things), quests, factions.noUseFor(),
+                factionReader.winningOver(heroes), new TreatyReader(export, catalogue, factions, effects).read(things), quests, factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all());
     }
 

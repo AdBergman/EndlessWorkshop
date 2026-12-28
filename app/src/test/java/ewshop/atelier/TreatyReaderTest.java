@@ -6,7 +6,6 @@ import ewshop.core.GameData;
 import ewshop.core.Treaty;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -18,23 +17,24 @@ class TreatyReaderTest {
     /** Without its words a rule would look like no rule at all. */
     @ParameterizedTest(name = "{1} of {0}")
     @CsvSource({
-            "treatyPrice, words, Treaty_Polite_Nod",
-            "treatyPrice, use, Treaty_Polite_Nod",
-            "treatyPrice, canCancel, Treaty_Cold_Porridge",
+            "treatyPrice, use, Declaration_Compliment",
+            "treatyPrice, canCancel, Declaration_UnjustifiedWar",
             "treatyPrice, cancel, Treaty_Lamp_Loan",
-            "treatyPrice, base, Treaty_Polite_Nod",
-            "treatyPrice, perOpinion, Treaty_Polite_Nod",
-            "treatyPrice, lowest, Treaty_Polite_Nod",
-            "treatyPrice, highest, Treaty_Polite_Nod",
-            "treatyPrice, changes, Treaty_Polite_Nod",
+            "treatyPrice, base, Declaration_Compliment",
+            "treatyPrice, perOpinion, Declaration_Compliment",
+            "treatyPrice, lowest, Declaration_Compliment",
+            "treatyPrice, highest, Declaration_Compliment",
+            "treatyPrice, changes, Declaration_Compliment",
             "treatyPrice, plain, Treaty_Lamp_Loan",
             "treatyTerms, plain, Treaty_Lamp_Loan",
             "treatyTerms, side, Treaty_Lamp_Loan",
             "treatyTerms, absent, Treaty_Lamp_Loan",
-            "treatyTerms, orElse, Treaty_Polite_Nod",
-            "treatyTerms, eitherWay, Treaty_Polite_Nod",
-            "treatyTerms, endsWords, Treaty_Cold_Porridge",
-            "forbiddenRelations, relations, Treaty_Polite_Nod"})
+            "treatyTerms, orElse, Declaration_Compliment",
+            "treatyTerms, eitherWay, Declaration_Compliment",
+            "treatyTerms, ends, Declaration_UnjustifiedWar",
+            "treatyTerms, type, Treaty_Loud_Bell",
+            "treatyPrice, type, Treaty_Loud_Bell",
+            "forbiddenRelations, relations, Declaration_Compliment"})
     void aRenamedPartIsReported(String field, String part, String leftOut) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?",
                 "\"" + part + "\"", "\"" + part + "Renamed\"", field);
@@ -42,7 +42,7 @@ class TreatyReaderTest {
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains(leftOut));
-        assertThat(game.treaties()).noneMatch(treaty -> treaty.ref().key().equals(leftOut));
+        assertThat(game.treaties().all()).noneMatch(treaty -> treaty.ref().key().equals(leftOut));
     }
 
     /** A treaty can lack these, so only a file in which none has them says that something is wrong. */
@@ -51,7 +51,8 @@ class TreatyReaderTest {
             "treatyPrice, most, highest price of a treaty",
             "treatyTerms, factions, a treaty",
             "treatyTerms, givenBy, way to get what a treaty asks for",
-            "treatyTerms, era, Era in which one gets what a treaty asks for"})
+            "treatyTerms, era, Era in which one gets what a treaty asks for",
+            "treatyTerms, warScore, war score that a treaty asks for"})
     void aPartThatNoTreatyHasIsReported(String field, String part, String reported) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?",
                 "\"" + part + "\"", "\"" + part + "Renamed\"", field);
@@ -66,42 +67,95 @@ class TreatyReaderTest {
         assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("thing that a treaty asks for"));
     }
 
+    /** Without its number a row would say that such a war can be free. */
     @ParameterizedTest
-    @ValueSource(strings = {"IsBilateral", "IsTemporary", "Duration"})
+    @CsvSource({"RangeMin, 90", "RangeMax, null", "RangeMaxType, 0"})
+    void aTreatyThatAsksForAnOpinionWithoutAnEndIsLeftOut(String part, String value) {
+        TestGameFile.change(file, "UPDATE records SET json = json_set(json, '$.' || ?, json(?)) WHERE path LIKE '%/Opinion_Frosty.json'", part, value);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Treaty_Loud_Bell"));
+        assertThat(game.treaties().all()).noneMatch(treaty -> treaty.ref().name().equals("Loud Bell"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"TargetDiplomaticState, treaty that brings a truce", "TruceDuration, treaty that brings a truce"})
+    void aTruceWithoutItsLengthIsReported(String part, String reported) {
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, ?, 'Renamed')", part);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    @Test
+    void aRenamedPlaceOfTheTraitInAPriceIsReported() {
+        TestGameFile.change(file, "UPDATE derived_links SET place = replace(place, 'records', 'things') WHERE field = 'treatyPrice'");
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("faction that pays another price for a treaty"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"IsBilateral", "IsTemporary", "IsInstant", "Duration"})
     void aTreatyThatDoesNotSayHowLongItLastsIsLeftOut(String fact) {
         TestGameFile.change(file, "UPDATE records SET json = replace(json, ?, 'Renamed')", fact);
 
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Treaty_Lamp_Loan"));
-        assertThat(game.treaties()).noneMatch(treaty -> treaty.ref().name().equals("Lamp Loan"));
+        assertThat(game.treaties().all()).noneMatch(treaty -> treaty.ref().name().equals("Lamp Loan"));
     }
 
-    /** The one treaty whose lines say the opposite of its text. Neither its page nor a tooltip shows them. */
+    /** The file calls the empire that a list of effects is for the initiator, also in the list for the other one. */
     @Test
-    void theLinesOfCoralSiphonAreNotKnown() {
-        for (String table : List.of("derived_fields", "derived_links", "records")) {
-            TestGameFile.change(file, "UPDATE " + table + " SET path = ? WHERE path = 'TreatyDefinition/Treaty_Lamp_Loan.json'",
-                    EffectReader.TURNED_ROUND);
-        }
-        TestGameFile.change(file, "UPDATE edges SET from_path = ? WHERE from_path = 'TreatyDefinition/Treaty_Lamp_Loan.json'",
-                EffectReader.TURNED_ROUND);
+    void aTreatyAboutCoralSaysWhoGainsAndWhoLoses() {
+        Treaty bell = loudBell();
 
-        GameData game = GameFile.read(file);
+        assertThat(bell.effects().getFirst().really().orElseThrow().amount())
+                .isEqualTo("+1.5 Dust for you and −3 Influence for the other empire per Coral that the non-Aspect empire exploits");
+        assertThat(bell.effects().getFirst().words()).isEqualTo("+1.5 Loud Bell per Coral");
+        assertThat(bell.effects().getLast().words()).isEqualTo("+50% for the one who has the trait Sweet Talk");
+    }
 
-        assertThat(game.leftOut()).isEmpty();
-        Treaty siphon = game.treaties().stream().filter(treaty -> treaty.ref().name().equals("Lamp Loan")).findFirst().orElseThrow();
-        assertThat(siphon.effects()).isNull();
-        assertThat(game.things().find(siphon.ref().key()).orElseThrow().effects()).isEmpty();
+    @Test
+    void theSameForBothIsSaidOnce() {
+        TestGameFile.change(file, "UPDATE derived_links SET to_path = ? WHERE to_path = ?", "TreatyDescriptorDefinition/Effect_Echo.json",
+                "TreatyDescriptorDefinition/Effect_Headache.json");
+
+        assertThat(loudBell().effects().getFirst().really().orElseThrow().amount())
+                .isEqualTo("+1.5 Dust for each of you per Coral that the non-Aspect empire exploits");
+    }
+
+    private Treaty loudBell() {
+        return GameFile.read(file).treaties().all().stream().filter(treaty -> treaty.ref().name().equals("Loud Bell")).findFirst().orElseThrow();
+    }
+
+    @ParameterizedTest(name = "{1} in {0}")
+    @CsvSource({
+            "records, CoralExploitedByNonAspectCount, treaty that brings something for Coral",
+            "records, EchoModifier, trait that raises what a treaty brings",
+            "edges, TreatyStatus/, treaty that changes public opinion (theirs)",
+            "records, SimulationEvent_, treaty that changes public opinion (others)",
+            "derived_fields, surrender, price of a surrender",
+            "derived_fields, diplomatic, discount on treaties"})
+    void whatNoTreatyHasIsReported(String table, String part, String reported) {
+        String column = switch (table) {
+            case "records" -> "json";
+            case "edges" -> "json_pointer";
+            default -> "value";
+        };
+        String where = part.equals("EchoModifier") ? " WHERE path LIKE 'FactionTrait%'" : "";
+        TestGameFile.change(file, "UPDATE " + table + " SET " + column + " = replace(" + column + ", ?, 'Renamed')" + where, part);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
     }
 
     @Test
     void aDamagedTreatyTakesOnlyItselfAway() {
-        TestGameFile.change(file, "DELETE FROM derived_fields WHERE field = 'treatyPrice' AND path LIKE '%Treaty_Polite_Nod.json'");
+        TestGameFile.change(file, "DELETE FROM derived_fields WHERE field = 'treatyPrice' AND path LIKE '%Declaration_Compliment.json'");
 
         GameData game = GameFile.read(file);
 
-        assertThat(game.leftOut()).singleElement().asString().contains("Treaty_Polite_Nod");
-        assertThat(game.treaties()).extracting(treaty -> treaty.ref().name()).containsExactly("Cold Porridge", "Lamp Loan");
+        assertThat(game.leftOut()).singleElement().asString().contains("Declaration_Compliment");
+        assertThat(game.treaties().all()).extracting(treaty -> treaty.ref().name()).containsExactly("Cold Porridge", "Lamp Loan", "Loud Bell");
     }
 }
