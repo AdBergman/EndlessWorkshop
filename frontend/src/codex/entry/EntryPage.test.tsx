@@ -115,6 +115,7 @@ describe("an entry of the Codex", () => {
         { ref: other("A"), says: [{ text: [{ text: "Nobody blinks." }] }] },
         { ref: other("B"), saysNothingElse: true, whoHas: [{ kind: "hero", key: "Hero_Ember", name: "Ember" }] },
         { ref: other("C", "status"), on: "unit", inBattle: true, origin: "nothing" },
+        { ref: other("E"), onlyADraft: true },
       ],
     });
     await openAt(entryOf(flash.ref));
@@ -122,7 +123,8 @@ describe("an entry of the Codex", () => {
     expect(under(/^The same name/)).toHaveTextContent(
       "AbilityNobody blinks." +
         "AbilityThe game says the same about it.Who has it: Ember" +
-        "Status on a Unit, in battleThe game says nothing about it.Nothing in the game's files gives it.",
+        "Status on a Unit, in battleThe game says nothing about it.Nothing in the game's files gives it." +
+        "AbilityNot known: the game's own text is a draft.",
     );
   });
 
@@ -132,6 +134,13 @@ describe("an entry of the Codex", () => {
     expect(await screen.findByText("Status · on an Empire · 3 turns")).toBeInTheDocument();
     expect(screen.getByText("The game says nothing about it.")).toBeInTheDocument();
     expect(under(/^What brings it/)).toHaveTextContent("Nothing in the game's files gives it.");
+  });
+
+  it("does not say that the game is silent where it has a draft", async () => {
+    has({ ref: thingStatus.ref, onlyADraft: true, brings: [{ ref: flash.ref, onlyADraft: true }] });
+    await openAt(entryOf(thingStatus.ref));
+    expect(await screen.findAllByText("Not known: the game's own text is a draft.")).toHaveLength(2);
+    expect(screen.queryByText("The game says nothing about it.")).not.toBeInTheDocument();
   });
 
   it("says a name once, says how many have it, and brings the rest with a press", async () => {

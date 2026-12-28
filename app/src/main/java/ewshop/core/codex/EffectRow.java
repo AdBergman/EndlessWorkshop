@@ -31,12 +31,13 @@ import java.util.stream.Stream;
  * @param lasts        how long a status stays that a battle brings; more than one where that depends on what brings it
  * @param endsEarlier  something in the battle can end it before that
  * @param text         what the game says about it
+ * @param onlyADraft   all that the game has about it is a text that it marks as not finished
  * @param does         of an ability in a battle; one without any of these can still change numbers. A status has none of these words
  * @param who          how many have it or bring it, by the word for their kind. Who has an ability that brings a status counts too
  * @param setByTheGame a rule of the game brings this status, and no thing that a player can look up
  */
 public record EffectRow(Ref ref, Group group, boolean negative, Optional<Integer> turns, Optional<Set<Lasts>> lasts,
-                        boolean endsEarlier, Optional<List<Piece>> text, Optional<List<EffectLine>> effects,
+                        boolean endsEarlier, Optional<List<Piece>> text, boolean onlyADraft, Optional<List<EffectLine>> effects,
                         Optional<List<EffectLine>> never, Optional<Set<Does>> does,
                         Optional<Map<String, Integer>> who, boolean setByTheGame, Optional<Origin> origin) {
 
@@ -93,7 +94,7 @@ public record EffectRow(Ref ref, Group group, boolean negative, Optional<Integer
                 .collect(toCollection(TreeSet::new));
         boolean endsEarlier = !lasts.isEmpty() && entry.status().flatMap(Status::ends).isPresent();
         return new EffectRow(entry.ref(), Group.of(entry), entry.status().filter(status -> !status.good()).isPresent(),
-                entry.status().flatMap(Status::turns), Optional.of(lasts).filter(not(Set::isEmpty)), endsEarlier, entry.text(),
+                entry.status().flatMap(Status::turns), Optional.of(lasts).filter(not(Set::isEmpty)), endsEarlier, entry.text(), entry.onlyADraft(),
                 entry.effects(), entry.never(), Optional.of(does).filter(not(Set::isEmpty)),
                 Optional.of(who).filter(not(Map::isEmpty)), entry.status().filter(Status::setByTheGame).isPresent(), entry.origin());
     }

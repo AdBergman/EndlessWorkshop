@@ -58,7 +58,9 @@ class CodexReaderTest {
             "DELETE FROM edges WHERE from_category IN ('MonsoonThemeDefinitions', 'PublicOpinionEffectEventDefinition') | status that the game sets by itself",
             "DELETE FROM edges WHERE from_category = 'UnitAbilityEventDefinition'            | status that an ability brings when something happens",
             "UPDATE edges SET json_pointer = 'x' WHERE from_category = 'ActionTypeUIMappers' | action that has to be unlocked",
-            "UPDATE edges SET proof = 'x' WHERE to_category = 'PublicOpinionStatusDefinition' | opinion of a faction from the start"})
+            "UPDATE edges SET proof = 'x' WHERE to_category = 'PublicOpinionStatusDefinition' | opinion of a faction from the start",
+            "UPDATE records SET json = replace(json, 'VisionRange', 'Sight')                 | Vision Range of a unit",
+            "UPDATE records SET json = replace(json, 'BaseFoodCost', 'Price')                | Food that a population costs"})
     void somethingThatIsGoneFromTheFileIsReported(String change, String reported) {
         TestGameFile.change(file, change);
 

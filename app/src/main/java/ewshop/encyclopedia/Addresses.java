@@ -103,6 +103,11 @@ class Addresses {
                 .orElseGet(() -> onTheSiteOrInTheCodex(today));
     }
 
+    /** "/encyclopedia/abilities/swarm". The others of the name have their key behind it. */
+    boolean isWithoutAKey(Ref thing) {
+        return of(thing).startsWith(ENCYCLOPEDIA + "/") && of(thing).split("/").length == 4;
+    }
+
     private static String madeFor(Ref thing, Listing listing) {
         return String.join("/", listing.word, OldThings.inAddress(thing.name()), OldThings.inAddress(thing.key()));
     }

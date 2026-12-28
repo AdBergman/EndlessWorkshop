@@ -17,13 +17,16 @@ import java.util.stream.Stream;
 
 /** What the page Units says about a unit, with its words: {@code frontend/src/units/}. */
 class UnitFacts {
+    private final Map<Ref, Integer> vision;
     private final Names names;
     private final Ways ways;
     private final AbilityRows abilities;
     /** What a unit can become, by its key. */
     private final Map<String, List<Ref>> next;
 
-    UnitFacts(Units units, Names names, Ways ways, GameWords words) {
+    /** @param vision how far a unit sees */
+    UnitFacts(Units units, Map<Ref, Integer> vision, Names names, Ways ways, GameWords words) {
+        this.vision = vision;
         this.names = names;
         this.ways = ways;
         this.abilities = AbilityRows.of(names.addresses(), words, units.abilities());
@@ -43,7 +46,7 @@ class UnitFacts {
                 .description(description(unit, after)).build();
     }
 
-    private static List<Fact> numbers(Unit unit) {
+    private List<Fact> numbers(Unit unit) {
         var numbers = new ArrayList<Fact>();
         Combat combat = unit.combat();
         if (combat != null) {
@@ -56,6 +59,7 @@ class UnitFacts {
         if (combat != null) {
             numbers.add(new Fact("Movement", String.valueOf(combat.movement())));
         }
+        Optional.ofNullable(vision.get(unit.ref())).ifPresent(tiles -> numbers.add(new Fact("Vision Range", String.valueOf(tiles))));
         numbers.addAll(List.of(new Fact("Upkeep", unit.upkeep() == null ? "Not known" : unit.upkeep() + " Dust"),
                 new Fact("Era", unit.fromTheStart() ? "From the start" : unit.era().map(String::valueOf).orElse("No fixed Era")),
                 new Fact("Class", unit.unitClass().name())));

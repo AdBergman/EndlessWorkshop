@@ -11,6 +11,8 @@ export interface ThingAnswer {
   faction?: Ref;
   /** What the game says about it. */
   text?: Text;
+  /** All that the game has about it is a text that it marks as not finished. */
+  onlyADraft?: true;
   effects?: EffectLine[];
   /** Lines of its tooltip that never happen by the rules of the game. */
   never?: EffectLine[];
@@ -143,13 +145,15 @@ export interface Brought {
   ref: Ref;
   /** Only where nothing else says it: of statuses, abilities, traits and what somebody does in the Council. */
   effects?: EffectLine[];
+  /** As in the entry of it. */
+  onlyADraft?: true;
   reaches?: Reach[];
   lasts?: "round" | "battle";
   /** It brings a status only to more units, from one that has it already. */
   onlySpread?: true;
 }
 
-/** What tells the other thing from this one. Neither `says` nor `saysNothingElse`: the game has no words about it. */
+/** What tells the other thing from this one. Neither `says` nor `saysNothingElse` nor `onlyADraft`: the game has no words about it. */
 export interface SameName {
   ref: Ref;
   faction?: Ref;
@@ -160,6 +164,8 @@ export interface SameName {
   says?: EffectLine[];
   /** All that the game says about the other one it also says about this one. */
   saysNothingElse?: true;
+  /** As in the entry of it. */
+  onlyADraft?: true;
   /** From here on only without `says`: then who has the other one, or what brings it, tells the two apart. */
   whoHas?: Ref[];
   broughtBy?: Ref[];
@@ -199,8 +205,9 @@ export interface EffectRow {
   lasts?: ("round" | "battle")[];
   /** Something in the battle can end it before that. Its entry says what. */
   endsEarlier?: true;
-  /** All that the game says. Without text, effects and never, the game says nothing about it. */
+  /** All that the game says. Without text, onlyADraft, effects and never, the game says nothing about it. */
   text?: Text;
+  onlyADraft?: true;
   effects?: EffectLine[];
   /** Lines of its tooltip that never happen by the rules of the game. */
   never?: EffectLine[];

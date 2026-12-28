@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.GameData;
 import ewshop.core.Heading;
+import ewshop.core.OldQuests;
 import ewshop.core.PageHead;
 import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
@@ -12,6 +13,7 @@ import ewshop.core.faction.MinorFaction;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Quest;
 import ewshop.core.quest.QuestHeadings;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -31,7 +33,7 @@ import org.springframework.web.servlet.function.ServerResponse;
  */
 @Component
 class SitePages implements RouterFunction<ServerResponse> {
-    private static final Pattern ONE_THING = Pattern.compile("/(factions|quests|quests/events)/(\\w+)/?");
+    private static final String EVENTS_ADDRESS = "/quests?view=events";
     /** The same words as in {@code routeSeo.ts}. */
     static final Heading MINOR_FACTIONS = Heading.of("Minor factions and what they give",
             "Every minor faction of Endless Legend 2: how it meets you, what it gives to the empire it joins, and what winning it over costs.");
@@ -49,6 +51,23 @@ class SitePages implements RouterFunction<ServerResponse> {
             "Every way to win a game of Endless Legend 2, the deeds, and what difficulty and game speed change.");
 
     /** @param file the html file of the section */
+    /** What has a page of its own. An old address of a quest has more behind the key. */
+    private enum Listed {
+        FACTION("/factions/([^/]+)/?", "factions", "/factions"),
+        EVENT("/quests/events/([^/]+)(?:/.*)?", "quests", EVENTS_ADDRESS),
+        QUEST("/quests/(?!events/?$)([^/]+)(?:/.*)?", "quests", "/quests");
+
+        final Pattern address;
+        final String file;
+        final String all;
+
+        Listed(String address, String file, String all) {
+            this.address = Pattern.compile(address);
+            this.file = file;
+            this.all = all;
+        }
+    }
+
     private record Page(String file, Heading heading, String address, boolean listed, Html text) {}
 
     private final Addresses addresses;
@@ -58,6 +77,7 @@ class SitePages implements RouterFunction<ServerResponse> {
     private final Map<String, MinorFaction> minorFactions;
     private final Map<String, Quest> quests;
     private final Map<String, Event> events;
+    private final OldQuests oldQuests;
 
     SitePages(GameData game, Codex codex, Addresses addresses) {
         this.addresses = addresses;
@@ -66,6 +86,7 @@ class SitePages implements RouterFunction<ServerResponse> {
         majorFactions = game.majorFactions().stream().collect(toMap(faction -> faction.ref().key(), faction -> faction));
         minorFactions = game.minorFactions().stream().collect(toMap(faction -> faction.ref().key(), faction -> faction));
         quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest -> quest));
+        oldQuests = OldQuests.of(game.quests().quests());
         events = game.quests().events().stream().collect(toMap(event -> event.ref().key(), event -> event));
     }
 
@@ -75,18 +96,41 @@ class SitePages implements RouterFunction<ServerResponse> {
         if (!Encyclopedia.isReading(request)) {
             return Optional.empty();
         }
-        Matcher address = ONE_THING.matcher(request.path());
-        Optional<Supplier<Page>> page = address.matches() ? oneThing(address.group(1), address.group(2)) : aList(request);
-        return page.map(found -> asked -> send(asked, found.get()));
+        for (Listed list : Listed.values()) {
+            Matcher address = list.address.matcher(request.path());
+            if (address.matches()) {
+                return atOneThing(request.path(), list, address.group(1));
+            }
+        }
+        return aList(request).map(found -> asked -> send(asked, found.get()));
     }
 
-    private Optional<Supplier<Page>> oneThing(String list, String key) {
+    private Optional<HandlerFunction<ServerResponse>> atOneThing(String address, Listed list, String key) {
+        Optional<Supplier<Page>> page = oneThing(list, key);
+        // Another quest can stand for one of old.
+        if (page.isEmpty() && !(list == Listed.QUEST && oldQuests.find(key).isPresent())) {
+            return Optional.of(asked -> nothingHere(asked, list));
+        }
+        boolean endsWithItsKey = address.replaceFirst("/$", "").endsWith("/" + key);
+        return page.filter(_ -> endsWithItsKey).map(found -> asked -> send(asked, found.get()));
+    }
+
+    private Optional<Supplier<Page>> oneThing(Listed list, String key) {
         return switch (list) {
-            case "factions" -> Optional.ofNullable(majorFactions.get(key)).<Supplier<Page>>map(faction -> () -> pageOf(faction))
+            case FACTION -> Optional.ofNullable(majorFactions.get(key)).<Supplier<Page>>map(faction -> () -> pageOf(faction))
                     .or(() -> Optional.ofNullable(minorFactions.get(key)).map(faction -> () -> pageOf(faction)));
-            case "quests" -> Optional.ofNullable(quests.get(key)).map(quest -> () -> pageOf(quest));
-            default -> Optional.ofNullable(events.get(key)).map(event -> () -> pageOf(event));
+            case QUEST -> Optional.ofNullable(quests.get(key)).map(quest -> () -> pageOf(quest));
+            case EVENT -> Optional.ofNullable(events.get(key)).map(event -> () -> pageOf(event));
         };
+    }
+
+    /** The page says the same itself: {@code NotHere.tsx}. */
+    private static ServerResponse nothingHere(ServerRequest request, Listed list) {
+        String thing = list.name().toLowerCase(Locale.ROOT);
+        Html words = Html.all(Html.tag("header", Html.tag("h1", Html.text("No " + thing + " has this address"))),
+                Html.styled("p", "way-in", Html.button(list.all, "All " + thing + "s")));
+        var head = new PageHead(Heading.titled("No such " + thing), Optional.empty(), Optional.empty(), false, words.code());
+        return Encyclopedia.send(request, HttpStatus.NOT_FOUND, head, list.file);
     }
 
     private Optional<Supplier<Page>> aList(ServerRequest request) {
@@ -96,7 +140,7 @@ class SitePages implements RouterFunction<ServerResponse> {
             case "/factions?view=minor" -> Optional.of(() -> new Page("factions", MINOR_FACTIONS, view, true, texts.minorFactions()));
             case "/factions?view=treaties" -> Optional.of(() -> new Page("factions", TREATIES, view, true, texts.treaties()));
             case "/factions?view=custom" -> Optional.of(() -> new Page("factions", CUSTOM_FACTION, view, true, texts.customFaction()));
-            case "/quests?view=events" -> Optional.<Supplier<Page>>of(() -> new Page("quests", EVENTS, view, true, texts.events())).filter(_ -> !namesAnOldQuest);
+            case EVENTS_ADDRESS -> Optional.<Supplier<Page>>of(() -> new Page("quests", EVENTS, view, true, texts.events())).filter(_ -> !namesAnOldQuest);
             case "/codex?view=words" -> Optional.of(() -> new Page("codex", WORDS, view, true, texts.wordsOfTheGame()));
             case "/codex?view=effects" -> Optional.of(() -> new Page("codex", EFFECTS, view, true, texts.abilitiesAndStatuses()));
             case "/codex?view=winning" -> Optional.of(() -> new Page("codex", WINNING, view, true, texts.winning()));

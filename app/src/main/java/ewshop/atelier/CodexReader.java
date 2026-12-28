@@ -14,6 +14,7 @@ import ewshop.core.codex.Does;
 import ewshop.core.codex.Facts;
 import ewshop.core.codex.Relation;
 import ewshop.core.codex.Relation.Way;
+import ewshop.core.faction.Population;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,32 @@ final class CodexReader {
             FROM parts JOIN derived_fields does ON does.path = parts.part AND does.field = 'battleEffects',
                  json_each(does.value, '$.groups') one, json_each(one.value, '$.effects') effect
             WHERE one.value ->> '$.never' IS NULL AND effect.value ->> '$.never' IS NULL
+            """;
+
+    /** Every unit has it from its class. What an ability adds stands with the ability. */
+    private static final String VISION = """
+            SELECT class.path, sum(change.value ->> '$.ConstantStack[0].RawValue') / 1000 AS number
+            FROM derived_links class
+            JOIN edges has ON has.from_path = class.to_path AND has.json_pointer LIKE '/DescriptorReferences/%' AND has.proof = 'proven'
+            JOIN records effect ON effect.path = has.to_path, json_each(effect.json, '$.Effects') part, json_each(part.value, '$.PropertyEffects') change
+            WHERE class.field = 'classAbilities' AND class.place LIKE '$.abilities[%'
+                AND change.value ->> '$.TargetProperty' = 'VisionRange' AND change.value ->> '$.ToTargetOperation' = 0
+                AND json_array_length(change.value, '$.RpnOperationStack') = 0 AND change.value ->> '$.ConstantStack[0].RawValue' % 1000 = 0
+            GROUP BY class.path
+            """;
+
+    private static final String BASE_FOOD_COST = """
+            SELECT kind.path, record.json ->> '$.BaseFoodCost.RawValue' / 1000 AS number
+            FROM derived_fields kind JOIN records record ON record.path = kind.path
+            WHERE kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'population'
+                AND record.json ->> '$.BaseFoodCost.RawValue' > 0 AND record.json ->> '$.BaseFoodCost.RawValue' % 1000 = 0
+            """;
+
+    /** The game marks a text that is not finished with [TBD]. */
+    private static final String DRAFTS = """
+            SELECT shown.path FROM derived_fields shown
+            JOIN texts ON texts.text_key = shown.value ->> '$.description' AND texts.ordinal = 0 AND texts.unfinished = 1
+            WHERE shown.field = 'displayText'
             """;
 
     /** For the kinds of effect that a player would look for. What an ability does with a status is told by its relations. */
@@ -70,7 +97,8 @@ final class CodexReader {
         this.council = council;
     }
 
-    Facts read() {
+    /** @param peopleOfNoFaction what the reader of the factions has left over */
+    Facts read(List<Population> peopleOfNoFaction) {
         var battle = new BattleStatusReader(export, catalogue);
         List<Numbered> points = export.sql(POINTS).query(Numbered.class).list();
         export.bad().reportIfNone("price of a trait", points.stream());
@@ -84,7 +112,17 @@ final class CodexReader {
                 council.read(),
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
                         .map(Catalogue.Entry::ref).collect(toSet()),
-                sameActions());
+                sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction, drafts());
+    }
+
+    private Set<Ref> drafts() {
+        return export.sql(DRAFTS).query(String.class).stream().flatMap(path -> catalogue.at(path).stream()).collect(toSet());
+    }
+
+    private Map<Ref, Integer> numbers(String what, String sql) {
+        List<Numbered> numbers = export.sql(sql).query(Numbered.class).list();
+        export.bad().reportIfNone(what, numbers.stream());
+        return byRef(numbers.stream());
     }
 
     private Map<Ref, Ref> sameActions() {

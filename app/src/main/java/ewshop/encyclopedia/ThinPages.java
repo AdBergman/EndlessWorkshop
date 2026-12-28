@@ -6,14 +6,28 @@ import ewshop.core.codex.Entry;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** A page with a name and at most one line, and without a link to another thing. It answers, but no search should lead to it. */
+/**
+ * A page with a name and at most one line, and without a link to another thing. It answers, but no search should lead to it. One line is enough
+ * where it is a sentence, "Allows you to merge several Cities.", for that is what somebody asks who has read the name in the game.
+ */
 final class ThinPages {
+    private static final int FEWEST_WORDS = 4;
+    /** "+5 Defense", "Loses 20% Health": without its unit or its City the amount says nothing. */
+    private static final Pattern AN_AMOUNT = Pattern.compile("^(?:\\P{L}|\\p{L}+ [^\\p{L}(“\"]).*");
+
     private ThinPages() {}
 
     static boolean isThin(Entry entry, Facts facts) {
-        return linesOf(entry) + facts.numbers().size() <= 1 && facts.parts().stream().allMatch(Html::isEmpty) && !namesAnotherThing(entry);
+        return linesOf(entry) + facts.numbers().size() <= 1 && facts.parts().stream().allMatch(Html::isEmpty) && !namesAnotherThing(entry)
+                && !saysASentence(entry);
+    }
+
+    private static boolean saysASentence(Entry entry) {
+        return Stream.concat(entry.text().map(GameWords::plain).stream(), entry.effects().stream().flatMap(List::stream).map(GameWords::plain))
+                .anyMatch(words -> words.split(" ").length >= FEWEST_WORDS && !AN_AMOUNT.matcher(words).matches());
     }
 
     private static long linesOf(Entry entry) {

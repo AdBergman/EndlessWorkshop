@@ -108,6 +108,9 @@ describe("the list of all factions", () => {
   it("also stands at an address that no faction has", async () => {
     await openAt("/factions/Faction_Nobody");
     expect(screen.getByRole("alert")).toHaveTextContent("No faction has this address");
+    expect(document.title).toBe("No such faction | Endless Legend 2");
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
     expect(groups()).toHaveLength(2);
     expect(answers).toHaveBeenCalledTimes(1);
   });

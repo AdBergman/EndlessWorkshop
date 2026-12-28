@@ -82,14 +82,19 @@ final class EffectReader {
             ORDER BY gives.path, list.key, effect.key, link.place
             """;
 
-    /** What the affinity and the traits of a faction apply to its empire, also of a faction that a player puts together. */
+    /** What the affinity and the traits of a faction apply to its empire. */
     private static final String APPLIED_BY_TRAITS = """
             SELECT from_path AS path, 'serializationData' AS place, to_path AS target FROM edges
             WHERE proof = 'proven' AND json_pointer LIKE '/serializationData/%' AND from_path IN (
-                SELECT to_path FROM edges WHERE from_category = 'FactionDefinition' AND proof = 'proven'
-                UNION SELECT shown.path FROM derived_fields shown, json_each(shown.value, '$.windows') window
-                    WHERE shown.field = 'traitWindows' AND window.value = 'customFaction')
+                SELECT to_path FROM edges WHERE from_category = 'FactionDefinition' AND proof = 'proven')
             ORDER BY id
+            """;
+
+    /** The effects of every trait, also of one that only players choose for a faction of their own. */
+    private static final String BEHIND_A_TRAIT = """
+            SELECT from_path AS path, 'serializationData' AS place, to_path AS target FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND from_category LIKE 'FactionTrait%' AND json_pointer LIKE '/serializationData/%'
+            ORDER BY path, id
             """;
 
     /** What an event gives that a trait waits for, such as Influence for a battle that was won. */
@@ -138,6 +143,7 @@ final class EffectReader {
     private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
     private static final Pattern ONE_NUMBER = Pattern.compile("\\d+(\\.\\d+)?( per [^+]+)?");
+    private static final String WRITTEN_BY_HAND = "mapperLine";
     private static final Pattern NOTHING = Pattern.compile("[+-]0%? ");
     /** "+1 Movement Points on Outside of battle". In its own lines the game says "Movement Points outside battle". */
     private static final Pattern OUTSIDE_BATTLE = Pattern.compile("( on| if)? Outside of battle\\b");
@@ -199,6 +205,7 @@ final class EffectReader {
     private final Map<String, String> tooltips;
     private final Map<String, List<Applied>> applied;
     private final Map<String, List<Applied>> appliedByTraits;
+    private final Map<String, List<Applied>> behindTraits;
     private final Map<String, List<Given>> given;
     private final CoralIncome coral;
 
@@ -220,6 +227,9 @@ final class EffectReader {
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
         export.sql(OPENS_A_SEAT).query(Seat.class).stream().filter(seat -> seat.rest != null).forEach(this::sayWhenItOpens);
         coral = new CoralIncome(export, texts);
+        applied.forEach(this::correctByItsEffects);
+        behindTraits = export.sql(BEHIND_A_TRAIT).query(Applied.class).stream().collect(groupingBy(Applied::path));
+        behindTraits.forEach(this::correctByItsEffects);
     }
 
     /** The amounts stand on the ability. A hero skill has the tooltip of the ability it gives. */
@@ -231,6 +241,45 @@ final class EffectReader {
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
                 export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> nouns.name(ability, found.correct(lines.get(tooltip))))
                         .ifPresent(right -> lines.put(tooltip, right))));
+    }
+
+    /**
+     * Where every effect behind a line has another amount than the line, the line is wrong. Then all effects that no line names belong to it.
+     * And where the only effect that no line names has the same amount for something else, the line counts the wrong things. Atelier compares only the tooltips of abilities, so the site does the same for a status and a trait.
+     */
+    private void correctByItsEffects(String path, List<Applied> behind) {
+        lines.computeIfPresent(tooltips.getOrDefault(path, ""), (_, tooltip) -> {
+            List<String> effects = behind.stream().flatMap(effect -> shownBy(effect.target).stream()).map(EffectLine::words).distinct().toList();
+            List<String> said = Stream.of(tooltip).filter(EffectReader::isShown).flatMap(line -> split(line.text).stream()).map(EffectLine::words).toList();
+            List<String> notSaid = effects.stream().filter(effect -> !isSaid(effect, said)).toList();
+            return Stream.of(tooltip).map(line -> isWrong(line, effects) || countsTheWrongThings(line, notSaid)
+                    ? line.saying(line.text, new Amount(Optional.empty(), String.join(", ", notSaid))) : line).toArray(Line[]::new);
+        });
+    }
+
+    private static boolean canBeWrong(Line line) {
+        return line.kind.equals(WRITTEN_BY_HAND) && isShown(line) && line.words == null && line.really == null;
+    }
+
+    /** "+50 Science per Empires known", and the effect counts Declarations. */
+    private boolean countsTheWrongThings(Line line, List<String> notSaid) {
+        return canBeWrong(line) && notSaid.size() == 1 && split(line.text).stream().flatMap(own -> StatedAmount.in(own.words()).stream())
+                .anyMatch(own -> StatedAmount.in(notSaid.getFirst()).filter(own::countsOtherThingsThan).isPresent());
+    }
+
+    private boolean isWrong(Line line, List<String> effects) {
+        if (!canBeWrong(line)) {
+            return false;
+        }
+        return split(line.text).stream().flatMap(own -> StatedAmount.in(own.words()).stream()).anyMatch(own -> {
+            List<StatedAmount> aboutIt = effects.stream().flatMap(effect -> StatedAmount.in(effect).stream()).filter(own::isAbout).toList();
+            return !aboutIt.isEmpty() && aboutIt.stream().noneMatch(own::isTheSameAs);
+        });
+    }
+
+    private static boolean isSaid(String effect, List<String> tooltip) {
+        return StatedAmount.in(effect).filter(does -> tooltip.stream().flatMap(line -> StatedAmount.in(line).stream()).anyMatch(own -> own.isTheSameAs(does)))
+                .isPresent();
     }
 
     /** Its tooltip can also be about what the ability changes all the time. */
@@ -271,6 +320,10 @@ final class EffectReader {
             return List.of();
         }
         List<EffectLine> found = firstLines(path, kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of());
+        if (found.isEmpty() && kind == Kind.TRAIT && !appliedByTraits.containsKey(path)) {
+            // No faction names "Communal Habitations", for every empire gets that trait. It says in plain words what the District does.
+            return EffectLine.withoutRepeats(behindTraits.getOrDefault(path, List.of()).stream().flatMap(effect -> shownBy(effect.target).stream()).toList());
+        }
         if (kind != Kind.TREATY) {
             return found;
         }
@@ -337,7 +390,7 @@ final class EffectReader {
     List<EffectLine> appliedByTrait(String path) {
         Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
         var said = new HashSet<List<Piece>>();
-        return appliedByTraits.getOrDefault(path, List.of()).stream()
+        return appliedByTraits.getOrDefault(path, behindTraits.getOrDefault(path, List.of())).stream()
                 .flatMap(effect -> shownBy(effect.target).stream()
                         .map(line -> shown.contains(effect.target) ? line : line.hiddenByTheGame()))
                 .filter(line -> said.add(line.text()) && !(line.notInTooltip() && NOTHING.matcher(line.words()).lookingAt())).toList();

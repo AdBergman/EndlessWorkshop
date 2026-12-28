@@ -2,6 +2,7 @@ import type { Brought, ThingAnswer } from "@/game/codexTypes";
 import { EffectLines } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind } from "@/game/types";
+import { SaysNothing } from "../SaysNothing";
 import { NamesByKind, NamesInLine } from "./NamesByKind";
 import { Part } from "./Part";
 import { howItComes, whatItBrings, whomItReaches } from "./words";
@@ -40,7 +41,7 @@ export function Brings({ thing: { ref, brings = [] } }: { thing: ThingAnswer }) 
   );
 }
 
-function Row({ ref: thing, effects, seat, ...how }: Brought & { seat?: string }) {
+function Row({ ref: thing, effects, onlyADraft, seat, ...how }: Brought & { seat?: string }) {
   return (
     <li>
       <div>
@@ -48,7 +49,7 @@ function Row({ ref: thing, effects, seat, ...how }: Brought & { seat?: string })
         <ThingLink thing={thing} />
         <small>{howItComes(how)}</small>
       </div>
-      {effects ? <EffectLines effects={effects} /> : <p className="muted">The game says nothing about it.</p>}
+      {effects ? <EffectLines effects={effects} /> : <SaysNothing onlyADraft={onlyADraft} />}
     </li>
   );
 }

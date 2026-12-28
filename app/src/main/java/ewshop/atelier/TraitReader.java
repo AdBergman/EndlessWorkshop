@@ -2,12 +2,10 @@ package ewshop.atelier;
 
 import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 
 import ewshop.core.EffectLine;
-import ewshop.core.EffectLine.Amount;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
@@ -18,8 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Reads what a trait of an empire does: one that a faction begins with, or one that a quest gives. */
@@ -49,10 +45,6 @@ final class TraitReader {
     private static final String SHOWN = "empire";
     /** The one where a player puts a faction together. */
     private static final String CHOSEN = "customFaction";
-    private static final Pattern NUMBERS = Pattern.compile("^[+-] ?|\\d+(\\.\\d+)?");
-    private static final Pattern SIGN = Pattern.compile("^[+-] ?");
-    /** "+50 Science per Empires known". */
-    private static final Pattern PER = Pattern.compile("(.* per ).+");
 
     private static final Set<Kind> GIFTS = Set.of(Kind.TECHNOLOGY, Kind.UNIT, Kind.HERO, Kind.DISTRICT, Kind.IMPROVEMENT, Kind.EQUIPMENT);
 
@@ -129,7 +121,7 @@ final class TraitReader {
         List<EffectLine> own = EffectLine.underTheirHeadings(trait.effects());
         List<EffectLine> applied = effects.appliedByTrait(path);
         if (isShown(path) || windows.containsKey(path) && windows.get(path).windows.contains(CHOSEN)) {
-            return own.isEmpty() ? applied : own.stream().map(line -> withItsPlace(putRight(line, own, applied), applied)).toList();
+            return own.isEmpty() ? applied : own.stream().map(line -> withItsPlace(line, applied)).toList();
         }
         return Stream.concat(own.stream(), applied.stream()).map(EffectLine::hiddenByTheGame).toList();
     }
@@ -140,33 +132,5 @@ final class TraitReader {
         return line.under() || line.really().isPresent() ? line
                 : applied.stream().filter(effect -> effect.words().startsWith(start)).findFirst()
                         .map(effect -> line.saying(effect.text())).orElse(line);
-    }
-
-    /**
-     * Where every effect behind a line has another number than the line, the line is wrong. Then all effects that no line names belong to it.
-     * And where the only effect that no line names has the same amount for something else, the line counts the wrong things.
-     */
-    private static EffectLine putRight(EffectLine line, List<EffectLine> own, List<EffectLine> applied) {
-        Matcher counts = PER.matcher(line.words());
-        if (counts.matches() && applied.stream().noneMatch(effect -> isAbout(line, effect, SIGN))) {
-            List<EffectLine> others = applied.stream().filter(effect -> effect.words().startsWith(counts.group(1)))
-                    .filter(effect -> own.stream().noneMatch(said -> isAbout(said, effect, SIGN))).toList();
-            if (others.size() == 1) {
-                return line.really(new Amount(Optional.empty(), others.getFirst().words()));
-            }
-        }
-        List<EffectLine> sameWords = applied.stream().filter(effect -> isAbout(line, effect, NUMBERS)).toList();
-        if (line.really().isPresent() || sameWords.isEmpty() || sameWords.stream().anyMatch(effect -> isAbout(line, effect, SIGN))) {
-            return line;
-        }
-        String amount = applied.stream().filter(effect -> own.stream().noneMatch(said -> isAbout(said, effect, SIGN)))
-                .map(EffectLine::words).collect(joining(", "));
-        return line.really(new Amount(Optional.empty(), amount));
-    }
-
-    /** A line of a tooltip leaves out where the effect happens when the heading above has said it. */
-    private static boolean isAbout(EffectLine line, EffectLine effect, Pattern without) {
-        String words = without.matcher(line.words()).replaceAll("");
-        return !words.isBlank() && without.matcher(effect.words()).replaceAll("").startsWith(words);
     }
 }

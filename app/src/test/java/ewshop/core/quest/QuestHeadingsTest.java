@@ -27,7 +27,11 @@ class QuestHeadingsTest {
     }
 
     private static Quest step(String key, String name, int step, String... after) {
-        return quest(key, name).group(Optional.of(Group.STORY)).place(Optional.of(new Place(REED, 2, step, List.of(after), false))).build();
+        return ofTheStory(key, name, step, after).build();
+    }
+
+    private static Quest.QuestBuilder ofTheStory(String key, String name, int step, String... after) {
+        return quest(key, name).group(Optional.of(Group.STORY)).place(Optional.of(new Place(REED, 2, step, List.of(after), false)));
     }
 
     private static Quest awakening(String key, String next) {
@@ -107,6 +111,22 @@ class QuestHeadingsTest {
         assertThat(description(answer(null, "Dig\nhere"))).isEqualTo("Objective: Dig here. What it gives and leads to.");
         assertThat(description(answer(null, "Dig", "Fish", "Dig"))).isEqualTo("One of 2 objectives: Dig; Fish. What it gives and leads to.");
         assertThat(description(answer(null, (String) null))).isEqualTo("Quest: what it asks for, gives and leads to.");
+    }
+
+    @Test
+    void questsThatAskForTheSameSayWhereTheyStand() {
+        Quest first = ofTheStory("A", "Rope", 1).answers(List.of(answer(null, "Dig"))).build();
+        Quest second = ofTheStory("B", "Rope", 2).answers(List.of(answer(null, "Dig"))).build();
+        Quest world = quest("C", "Net").group(Optional.of(Group.CURIOSITY)).answers(List.of(answer(null, "Dig"))).build();
+        Quest another = quest("D", "Knot").group(Optional.of(Group.HERO)).answers(List.of(answer(null, "Dig"))).build();
+        Quest alone = quest("E", "Bell").answers(List.of(answer(null, "Ring"))).build();
+        var headings = new QuestHeadings(new Quests(List.of(first, second, world, another, alone), List.of(), List.of()));
+
+        assertThat(Stream.of(first, second, world, another, alone).map(headings::of).map(Heading::description)).containsExactly(
+                "Reed Folk, chapter 2, step 1. Objective: Dig. What it gives and leads to.",
+                "Reed Folk, chapter 2, step 2. Objective: Dig. What it gives and leads to.",
+                "Net, World Quest. Objective: Dig. What it gives and leads to.", "Knot, World Quest. Objective: Dig. What it gives and leads to.",
+                "Objective: Ring. What it gives and leads to.");
     }
 
     @Test

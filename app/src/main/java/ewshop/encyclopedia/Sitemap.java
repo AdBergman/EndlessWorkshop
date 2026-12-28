@@ -11,13 +11,18 @@ import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Quest;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.util.DigestUtils;
+import org.springframework.util.function.SingletonSupplier;
 import org.springframework.web.servlet.function.HandlerFunction;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerRequest;
@@ -25,7 +30,7 @@ import org.springframework.web.servlet.function.ServerResponse;
 import org.springframework.web.util.HtmlUtils;
 
 /**
- * Every address that a search engine should know, written when it is asked for. There are no dates in it: the game file has none, and a search
+ * Every address that a search engine should know, written when it is first asked for: that takes a second. There are no dates in it: the game file has none, and a search
  * engine that finds one wrong date believes none of them.
  */
 @Component
@@ -40,6 +45,9 @@ class Sitemap implements RouterFunction<ServerResponse> {
     private final Addresses addresses;
     private final Encyclopedia encyclopedia;
     private final ListPages lists;
+    private final Supplier<Written> written = SingletonSupplier.of(this::write);
+
+    private record Written(String xml, String etag) {}
 
     Sitemap(GameData game, Codex codex, Addresses addresses, Encyclopedia encyclopedia, ListPages lists) {
         this.game = game;
@@ -52,8 +60,20 @@ class Sitemap implements RouterFunction<ServerResponse> {
     @Override
     public Optional<HandlerFunction<ServerResponse>> route(ServerRequest request) {
         boolean isAsked = request.path().equals("/sitemap.xml") && (request.method() == HttpMethod.GET || request.method() == HttpMethod.HEAD);
-        return isAsked ? Optional.of(_ -> ServerResponse.ok().contentType(MediaType.APPLICATION_XML).cacheControl(CacheControl.noCache()).body(xml()))
-                : Optional.empty();
+        return isAsked ? Optional.of(this::answer) : Optional.empty();
+    }
+
+    private ServerResponse answer(ServerRequest request) {
+        Written sitemap = written.get();
+        boolean isKnown = request.checkNotModified(sitemap.etag).isPresent();
+        var response = ServerResponse.status(isKnown ? HttpStatus.NOT_MODIFIED : HttpStatus.OK).eTag(sitemap.etag).cacheControl(CacheControl.noCache());
+        return isKnown ? response.build() : response.contentType(MediaType.APPLICATION_XML).body(sitemap.xml);
+    }
+
+    private Written write() {
+        String xml = xml();
+        // A strong one would keep the server from sending it compressed.
+        return new Written(xml, "W/\"" + DigestUtils.md5DigestAsHex(xml.getBytes(StandardCharsets.UTF_8)) + "\"");
     }
 
     private String xml() {
