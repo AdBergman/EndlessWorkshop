@@ -33,19 +33,22 @@ interface OpenedTableProps {
 export function OpenedTable({ list, ...props }: OpenedTableProps) {
   if (list !== "units") return <Buildings list={list} {...props} />;
   return (
-    <Answer
-      of="units"
-      failed={(tryAgain) => (
-        <div>
-          <p role="alert" className={styles.failed}>
-            What the units can do could not be loaded. <button onClick={tryAgain}>Try again</button>
-          </p>
-          <Units {...props} />
-        </div>
-      )}
-    >
-      <UnitsWithValues {...props} />
-    </Answer>
+    // Whoever tries again goes on in here or above it, and not in the inspector beside it.
+    <div className={styles.units}>
+      <Answer
+        of="units"
+        failed={(tryAgain) => (
+          <>
+            <p role="alert" className={styles.failed}>
+              What the units can do could not be loaded. <button onClick={tryAgain}>Try again</button>
+            </p>
+            <Units {...props} />
+          </>
+        )}
+      >
+        <UnitsWithValues {...props} />
+      </Answer>
+    </div>
   );
 }
 

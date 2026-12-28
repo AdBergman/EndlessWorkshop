@@ -20,6 +20,14 @@
   line-height: 19px;
 }
 
+/* The table scrolls inside it, also under the words of a failure. */
+.units {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+
 .failed {
   margin-bottom: 12px;
 }
