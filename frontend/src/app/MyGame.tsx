@@ -54,12 +54,15 @@ function Choices() {
   useEffect(() => {
     if (!faction || !info) return;
     const known = info.majorFactions.find((one) => one.key === faction.key);
-    if (known?.name !== faction.name) keep({ era, faction: known && { key: known.key, name: known.name } });
-  }, [info, faction, era, keep]);
+    if (known?.name === faction.name) return;
+    const right = known && { key: known.key, name: known.name };
+    keep((before) => (before.faction?.key === faction.key ? { ...before, faction: right } : before));
+  }, [info, faction, keep]);
 
-  const choose = (next: Game) => {
-    keep(next);
-    changePage(game, next);
+  /** Only the half that was pressed: the other may have changed in another tab. */
+  const choose = (change: Game) => {
+    keep((before) => ({ ...before, ...change }));
+    changePage?.(game, { ...game, ...change });
   };
   const pages = sections.filter((section) => section.startFilters).map((section) => section.name);
   return (
@@ -68,7 +71,7 @@ function Choices() {
         {info?.majorFactions.map(({ key, name }) => {
           const isMine = key === faction?.key;
           return (
-            <button key={key} aria-pressed={isMine} onClick={() => choose({ era, faction: isMine ? undefined : { key, name } })}>
+            <button key={key} aria-pressed={isMine} onClick={() => choose({ faction: isMine ? undefined : { key, name } })}>
               <FactionDot faction={{ key }} />
               {name}
             </button>
@@ -81,17 +84,17 @@ function Choices() {
             key={one}
             aria-label={`Era ${one}`}
             aria-pressed={one === era}
-            onClick={() => choose({ faction, era: one === era ? undefined : one })}
+            onClick={() => choose({ era: one === era ? undefined : one })}
           >
             {one}
           </button>
         ))}
       </Choice>
       <small>
-        {pages.join(", ")} {pages.length > 1 ? "open" : "opens"} with these. Filters on a page and links from others stay as
-        they are. Kept in this browser only.
+        {pages.join(", ")} {pages.length > 1 ? "open" : "opens"} with these{changePage && ", and this page follows"}. Links from
+        others stay as they are. Kept in this browser only.
       </small>
-      <button className="quiet" onClick={() => choose({})}>
+      <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined })}>
         Clear
       </button>
     </>
@@ -109,13 +112,14 @@ function Choice({ title, className, children }: { title: string; className: stri
   );
 }
 
-/** A page that opens with My game changes with it. That is a new step, so Back undoes it. */
+/** A page that opens with My game changes with it. That is a new step, so Back undoes it. Undefined on the other pages. */
 function useFiltersOfPage() {
   const section = sectionAt(useLocation());
   const { params, go } = useAddress();
+  const filtersOf = section?.startFilters;
+  if (!filtersOf) return undefined;
   return (before: Game, after: Game) => {
-    if (!section?.startFilters) return;
-    const [old, chosen] = [section.startFilters(before), section.startFilters(after)];
+    const [old, chosen] = [filtersOf(before), filtersOf(after)];
     const changes: AddressChanges = {};
     for (const name of Object.keys(chosen)) {
       if (chosen[name] === old[name] || chosen[name] === params.get(name)) continue;

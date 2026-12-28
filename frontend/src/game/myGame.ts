@@ -11,7 +11,7 @@ export interface MyGame {
   era?: number;
 }
 
-type KeptGame = [MyGame, (game: MyGame) => void];
+type KeptGame = [MyGame, (change: (before: MyGame) => MyGame) => void];
 
 /** The one that App keeps. Without it nothing is chosen. */
 export const MyGameContext = createContext<KeptGame>([{}, () => undefined]);
@@ -19,11 +19,13 @@ export const MyGameContext = createContext<KeptGame>([{}, () => undefined]);
 /** My game filters nothing by itself. It writes filters into links, so what a reader sees always stands in the address. */
 export const useMyGame = () => use(MyGameContext);
 
-export function useKeptGame(): KeptGame {
-  const [kept, keep] = useKept<MyGame | null>("myGame", null);
-  // It may be older than this page, or have been changed by hand.
-  const { faction, era } = kept ?? {};
-  return [{ faction: faction?.key && faction.name ? faction : undefined, era: readEra(`${era}`) }, keep];
+export const useKeptGame = (): KeptGame => useKept("myGame", readGame);
+
+function readGame(kept: unknown): MyGame {
+  const { faction, era } = (kept ?? {}) as Partial<Record<keyof MyGame, unknown>>;
+  const { key, name } = (faction ?? {}) as Partial<Record<keyof Ref, unknown>>;
+  const isFaction = typeof key === "string" && typeof name === "string" && key !== "" && name !== "";
+  return { faction: isFaction ? { key, name } : undefined, era: typeof era === "number" ? readEra(`${era}`) : undefined };
 }
 
 /** My game as filters of a page: `?faction=…&era=…`. */

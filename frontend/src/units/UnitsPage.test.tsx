@@ -261,6 +261,24 @@ describe("the units page", () => {
     expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon");
   });
 
+  it("says on a phone when no more can be ticked", async () => {
+    onPhone();
+    localStorage.setItem("units.compared", JSON.stringify(["Unit_Beacon", "Unit_Drifter", "Unit_Heron", 7, "Seed"]));
+    await openAt("/units");
+    const bar = within(screen.getByRole("region", { name: "Comparison" }));
+    expect(bar.getByText("4 ticked, the most")).toBeInTheDocument();
+    await click(screen.getByRole("checkbox", { name: /^Compare Heron/ }));
+    expect(bar.getByText("3 ticked:")).toBeInTheDocument();
+  });
+
+  it("does not break on what the browser has kept", async () => {
+    localStorage.setItem("units.compared", '{"a":1}');
+    localStorage.setItem("units.compact", '"no"');
+    await openAt("/units");
+    expect(button("Compare (0)")).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Compact" })).not.toBeChecked();
+  });
+
   it("tells what the class does, once, and a price that is a rule", async () => {
     const [torchbearers] = backendAnswer.classes;
     const lamps = grown("Lamp", growers);
@@ -358,6 +376,8 @@ describe("the units page", () => {
     ["/units?faction=faction_alternatenecrophage&tier=1", "?faction=Faction_AlternateNecrophage&tier=1"],
     ["/units?faction=Faction_Reed&tier=0", "?faction=Faction_Reed&tier=0"],
     ["/units?faction=millers", ""],
+    ["/units?era=7&faction=reed", "?faction=Faction_Reed"],
+    ["/units?era=02", ""],
   ])("still understands the old address %s", async (old, now) => {
     const sprouts = [grown("Sprout", growers), { ...grown("Sprout", pruners), ref: ref("unit", "Sprout", "Sprout_2") }];
     answers.mockImplementation(() => Response.json({ ...answer, units: [...answer.units, ...sprouts] }));

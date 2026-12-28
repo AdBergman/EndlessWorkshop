@@ -138,10 +138,48 @@ describe("My game", () => {
     expect(headerButton()).toHaveTextContent(/^Era 2$/);
   });
 
-  it.each([["null"], ["[]"], ['{"faction":"Kin","era":"soon"}'], ["{"]])("starts afresh from %s", async (text) => {
+  it("follows what another tab chooses, without moving the page", async () => {
+    keepGame({ era: 1 });
+    const router = await openAt("/units?era=1");
+    keepGame({ faction: lantern, era: 2 });
+    act(() => void window.dispatchEvent(new StorageEvent("storage", { key: "myGame" })));
+    expect(headerButton()).toHaveTextContent("Lantern Guild · Era 2");
+    expect(unitsLink()).toHaveAttribute("href", "/units?faction=Faction_Lantern&era=2");
+    expect(router.state.location.search).toBe("?era=1");
+  });
+
+  it("keeps the half that another tab chose while this one slept", async () => {
+    await openAt("/units");
+    await press(headerButton());
+    // No event: a browser does not send it to a page that it has put to sleep.
+    keepGame({ faction: lantern });
+    await press(panel().getByRole("button", { name: "Era 2" }));
+    expect(kept()).toEqual({ faction: lantern, era: 2 });
+    expect(headerButton()).toHaveTextContent("Lantern Guild · Era 2");
+  });
+
+  it("says that the page follows only where it does", async () => {
+    await openAt("/units");
+    await press(headerButton());
+    const words = "Links from others stay as they are. Kept in this browser only.";
+    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units opens with these, and this page follows. ${words}`);
+    await press(header().getByRole("link", { name: "Mods" }));
+    await press(headerButton());
+    expect(screen.getByRole("region", { name: "My game" })).toHaveTextContent(`Units opens with these. ${words}`);
+  });
+
+  it.each([
+    ["null"],
+    ["[]"],
+    ["7"],
+    ['{"faction":"Kin","era":"soon"}'],
+    ['{"faction":{"key":"Faction_Lantern","name":{"en":"Lantern Guild"}},"era":99}'],
+    ['{"faction":{"key":7,"name":"Lantern Guild"},"era":[2]}'],
+    ["{"],
+  ])("starts afresh from %s", async (text) => {
     localStorage.setItem("myGame", text);
     await openAt("/units");
-    expect(headerButton()).toHaveTextContent("My game");
+    expect(headerButton()).toHaveTextContent(/^My game$/);
   });
 
   it("marks my Era in the prices of the other Eras", async () => {

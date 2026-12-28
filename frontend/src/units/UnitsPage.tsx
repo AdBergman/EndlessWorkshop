@@ -29,13 +29,18 @@ import { fromOldAddress, matchingUnits, noFilters, pathFactions } from "./unitLi
 
 const mostCompared = 4;
 
+/* How this page reads what the browser has kept. */
+const isTrue = (kept: unknown) => kept === true;
+const readKeys = (kept: unknown) =>
+  Array.isArray(kept) ? kept.filter((key) => typeof key === "string").slice(0, mostCompared) : [];
+
 export default function UnitsPage() {
-  const [compact, setCompact] = useKept("units.compact", false);
+  const [compact, changeCompact] = useKept("units.compact", isTrue);
   return (
     <main className={`page ${styles.page}`}>
       <Banner subject="Military" title="Unit archive" art={art} smallArt={smallArt} low={compact} />
       <Answer of="units">
-        <Units compact={compact} setCompact={setCompact} />
+        <Units compact={compact} setCompact={(next) => changeCompact(() => next)} />
       </Answer>
     </main>
   );
@@ -54,18 +59,20 @@ function Units({ compact, setCompact }: UnitsProps) {
   const units = useMemo(() => withPaths(known.units), [known.units]);
   const { params, addressWith, go, adjust } = useAddress();
   const onPhone = useMedia(phone);
-  const [pickedKeys, setPickedKeys] = useKept<string[]>("units.compared", []);
+  const [pickedKeys, changePicked] = useKept("units.compared", readKeys);
 
   const tab = tabs.find((one) => one.id === params.get("view")) ?? tabs[0];
   const sorting = sortingFrom(params.get("sort"));
   const pathFaction = pathFactions(units).find((faction) => faction.key === params.get("of")) ?? pathFactions(units)[0];
   const abilitiesByKey = new Map(abilities.map((ability) => [ability.ref.key, ability]));
-  const picked = pickedKeys.filter((key) => units.some((unit) => unit.ref.key === key));
+  const isKnown = (key: string) => units.some((unit) => unit.ref.key === key);
+  const picked = pickedKeys.filter(isKnown);
 
   const onPick = (unit: Unit) => {
     const { key } = unit.ref;
-    if (picked.includes(key)) return () => setPickedKeys(picked.filter((other) => other !== key));
-    return picked.length < mostCompared ? () => setPickedKeys([...picked, key]) : undefined;
+    const others = (keys: string[]) => keys.filter((other) => other !== key && isKnown(other));
+    if (picked.includes(key)) return () => changePicked(others);
+    return picked.length < mostCompared ? () => changePicked((keys) => [...others(keys), key].slice(-mostCompared)) : undefined;
   };
   const onOpen = (unit: Ref) => panel.open(unit.key);
 
@@ -93,7 +100,8 @@ function Units({ compact, setCompact }: UnitsProps) {
     adjust({ sort: down ? `-${column}` : column });
   };
 
-  const translated = answer && fromOldAddress(params, units);
+  const noSuchEra = params.has("era") && !era ? { era: null } : undefined;
+  const translated = noSuchEra ?? (answer && fromOldAddress(params, units));
   if (translated) return <Navigate to={addressWith(translated)} replace />;
 
   return (
@@ -128,7 +136,7 @@ function Units({ compact, setCompact }: UnitsProps) {
         <Chosen
           units={units.filter((unit) => picked.includes(unit.ref.key))}
           onRemove={(unit) => onPick(unit)?.()}
-          onClear={() => setPickedKeys([])}
+          onClear={() => changePicked(() => [])}
         />
       )}
       <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
@@ -192,7 +200,14 @@ function Units({ compact, setCompact }: UnitsProps) {
         )}
       </div>
       {!onPhone && <small>Select up to four units to compare. Open a name for details.</small>}
-      {onPhone && <PickedBar count={picked.length} onCompare={compare} onClear={() => setPickedKeys([])} />}
+      {onPhone && (
+        <PickedBar
+          count={picked.length}
+          isFull={picked.length === mostCompared}
+          onCompare={compare}
+          onClear={() => changePicked(() => [])}
+        />
+      )}
       <UnitComparison units={units} criticalDamagePercent={criticalDamagePercent} />
     </div>
   );
