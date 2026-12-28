@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => {
                     main: resolve(__dirname, 'index.html'),
                     tech: resolve(__dirname, 'tech.html'),
                     units: resolve(__dirname, 'units.html'),
+                    heroes: resolve(__dirname, 'heroes.html'),
                     summary: resolve(__dirname, 'summary.html'),
                     codex: resolve(__dirname, 'codex.html'),
                     quests: resolve(__dirname, 'quests.html'),

@@ -26,6 +26,7 @@ describe("publicRouteSeo", () => {
             "/",
             "/tech",
             "/units",
+            "/heroes",
             "/codex",
             "/quests",
             "/summary",
@@ -51,6 +52,7 @@ describe("publicRouteSeo", () => {
         expect(indexablePaths).toEqual([
             "/tech",
             "/units",
+            "/heroes",
             "/codex",
             "/quests",
             "/summary",

@@ -14,7 +14,7 @@ import { Chips } from "@/parts/Chips";
 import { DataTable } from "@/parts/DataTable";
 import { Inspector } from "@/parts/Inspector";
 import { PickedBar } from "@/parts/PickedBar";
-import { sorted } from "@/parts/sorted";
+import { sorted, sortingFrom } from "@/parts/sorted";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { useKept } from "@/parts/useKept";
@@ -234,12 +234,6 @@ const tabs: { id: RosterTab | "paths"; name: string; short: string }[] = [
   { id: "abilities", name: "Abilities", short: "Abilities" },
   { id: "paths", name: "Specialization Tree", short: "Tree" },
 ];
-
-/** `health` is upwards, `-health` is downwards. */
-function sortingFrom(value: string | null) {
-  if (!value) return undefined;
-  return value.startsWith("-") ? { column: value.slice(1), down: true } : { column: value, down: false };
-}
 
 interface ChosenProps {
   units: Unit[];

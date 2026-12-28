@@ -10,6 +10,7 @@ import { Shell } from "./Shell";
 import "./theme.css";
 
 const UnitsPage = lazy(pages.units);
+const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
 const OldTechPage = lazy(pages.oldTech);
 const CodexPage = lazy(pages.codex);
@@ -44,6 +45,7 @@ export function AppRoutes() {
           <Route index element={<Start />} />
           <Route path="tech" element={<Technologies />} />
           <Route path="units" element={page(<UnitsPage />, "units")} />
+          <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
           <Route path="codex" element={page(<CodexPage />, "codex")} />
           <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
           <Route path="summary" element={page(<SummaryPage />, "summary")} />

@@ -1,0 +1,188 @@
+import type { ReactNode } from "react";
+import { FactionDot } from "@/game/FactionDot";
+import { EffectLines, GameText } from "@/game/GameText";
+import type { HeroesAnswer, HeroNumbers } from "@/game/heroTypes";
+import { HowToGetIt } from "@/game/HowToGetIt";
+import { heroClassIcon } from "@/game/icons";
+import { Lore } from "@/game/Lore";
+import { ThingLink } from "@/game/ThingLink";
+import type { Ability, Source } from "@/game/types";
+import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { isOnHaven, type KnownHero } from "./heroList";
+import styles from "./HeroInspector.module.css";
+
+interface HeroInspectorProps {
+  hero: KnownHero;
+  heroes: KnownHero[];
+  answer: HeroesAnswer;
+}
+
+export function HeroInspector({ hero, heroes, answer }: HeroInspectorProps) {
+  const { councilor } = hero;
+  const text = answer.classes.find(({ name }) => name === hero.heroClass)?.text;
+  const abilities = hero.abilities.flatMap(({ key }) => answer.abilities.find(({ ref }) => ref.key === key) ?? []);
+  return (
+    <>
+      <Heading hero={hero} />
+      <Numbers hero={hero} heroes={heroes} attributes={answer.attributes} />
+      {text && (
+        <p className={styles.text}>
+          The game says: <GameText text={text} />
+        </p>
+      )}
+      {councilor && (
+        <InspectorSection title="In the Council">
+          <InspectorList>
+            <li>
+              <strong>{councilor.ref.name}</strong> <span className="muted">{councilor.seat}</span>
+              <EffectLines effects={councilor.effects} />
+            </li>
+          </InspectorList>
+          <small className={styles.note}>On Districts, Cities or Units: for each one.</small>
+        </InspectorSection>
+      )}
+      <Traits hero={hero} {...answer} />
+      {/* Without the faction of the hero: a quest of its faction is not for the others, and that has to be said. */}
+      <HowToGetIt thing={{ sources: hero.sources }} more={(source) => <MoreOfWay way={source.way} hero={hero} {...answer} />} />
+      <Abilities title="Abilities" abilities={abilities.filter(({ ofClass }) => !ofClass)} />
+      <Abilities title={`Every ${hero.unitClass.name} unit`} abilities={abilities.filter(({ ofClass }) => ofClass)} />
+      <Lore text={hero.lore} />
+    </>
+  );
+}
+
+function Heading({ hero: { ref, faction, heroClass, unitClass } }: { hero: KnownHero }) {
+  const icon = heroClassIcon(heroClass);
+  return (
+    <div className={styles.heading}>
+      {icon && <img src={icon} alt="" />}
+      <div>
+        <h2>{ref.name}</h2>
+        <small>
+          {faction ? (
+            <>
+              <FactionDot faction={faction} />
+              <ThingLink thing={faction} />
+            </>
+          ) : (
+            "Of no faction"
+          )}{" "}
+          · {heroClass} · {unitClass.name}
+        </small>
+      </div>
+    </div>
+  );
+}
+
+const range = (from: number, to: number) => `${from}–${to}`;
+const percent = (chance: number) => `${Number((chance * 100).toFixed(1))}%`;
+
+function Numbers({ hero, heroes, attributes }: Pick<HeroInspectorProps, "hero" | "heroes"> & Pick<HeroesAnswer, "attributes">) {
+  const { start, withGear, perLevel, gear } = hero;
+  const number = (title: string, of: (numbers: HeroNumbers) => ReactNode, aLevel = 0) => (
+    <div key={title}>
+      <dt>{title}</dt>
+      <dd>
+        {of(withGear)}
+        {aLevel > 0 && <small>+{aLevel} a level</small>}
+        {of(start) !== of(withGear) && <small>{of(start)} without gear</small>}
+      </dd>
+    </div>
+  );
+  const damage = ({ damageMin, damageMax }: HeroNumbers) => range(damageMin, damageMax);
+  const others = heroes.filter((other) => other !== hero).map((other) => other.start);
+  const lowest = Math.min(...others.map(({ damageMin }) => damageMin));
+  return (
+    <>
+      <dl className={styles.numbers}>
+        {number("Health", ({ health }) => health, perLevel.health)}
+        {number("Damage", damage, perLevel.damage)}
+        {number("Defense", ({ defense }) => defense)}
+        {number("Critical", ({ criticalChance }) => percent(criticalChance))}
+        <div>
+          <dt>Range</dt>
+          <dd>{hero.range}</dd>
+        </div>
+        {number("Move", ({ movement }) => movement)}
+      </dl>
+      <dl className={`${styles.numbers} ${styles.attributes}`}>
+        {attributes.map((attribute) => number(attribute.ref.name, (numbers) => numbers[attribute.number]))}
+      </dl>
+      <p className={styles.gear}>
+        Level 1, {gear.length === 0 && "wearing nothing"}
+        {gear.map((item, index) => (
+          <span key={item.key}>
+            {index === 0 ? "wearing " : ", "}
+            <ThingLink thing={item} />
+          </span>
+        ))}
+      </p>
+      {start.damageMax < lowest && (
+        <small className={styles.note}>
+          Without gear the Damage is {damage(start)} in the game's file, every other Hero's{" "}
+          {range(lowest, Math.max(...others.map(({ damageMax }) => damageMax)))}. Not yet seen in play.
+        </small>
+      )}
+    </>
+  );
+}
+
+function Traits({ hero, traits, rules }: { hero: KnownHero } & Pick<HeroesAnswer, "traits" | "rules">) {
+  const own = hero.traits.flatMap(({ key }) => traits.find(({ ref }) => ref.key === key) ?? []);
+  if (own.length === 0) return null;
+  return (
+    <InspectorSection title="Traits">
+      <InspectorList>
+        {own.map(({ ref, effects }) => (
+          <li key={ref.key}>
+            <strong>{ref.name}</strong>
+            <EffectLines effects={effects} />
+          </li>
+        ))}
+      </InspectorList>
+      <small className={styles.note}>
+        Attributes, Health and Damage above already count them.
+        {own.some(isOnHaven) && rules.havenLevel !== null && ` A Hero needs level ${rules.havenLevel} to build a Haven.`}
+      </small>
+    </InspectorSection>
+  );
+}
+
+/** A price never stands without the Upkeep, and a Hero Draft not without the condition: a link shows this without the table. */
+function MoreOfWay({ way, hero, hirePrices, rules }: { way: Source["way"]; hero: KnownHero } & Pick<HeroesAnswer, "hirePrices" | "rules">) {
+  if (way === "draw") {
+    return (
+      <span className="muted">
+        {" · "}
+        {hero.drawnWithPopulation ? `for the ${hero.faction?.name}, and where their Population lives` : "for every faction"}
+      </span>
+    );
+  }
+  if (way !== "market") return null;
+  const price = hirePrices?.at(0)?.at(0);
+  const { upkeep } = rules.mercenaries;
+  return (
+    <span className="muted">
+      {" · "}
+      {price === undefined ? "price not known" : `${price.toLocaleString("en")} Dust at level 1 if you have hired none`}, and{" "}
+      {upkeep ? `${upkeep.first} Dust more Upkeep each turn` : "a higher Upkeep that is not known"}
+    </span>
+  );
+}
+
+function Abilities({ title, abilities }: { title: string; abilities: Ability[] }) {
+  if (abilities.length === 0) return null;
+  return (
+    <InspectorSection title={title}>
+      <InspectorList>
+        {abilities.map(({ ref, effects, ofClass }) => (
+          <li key={ref.key}>
+            {/* The title says the name of the class already. */}
+            {!ofClass && <strong>{ref.name}</strong>}
+            <EffectLines effects={effects} />
+          </li>
+        ))}
+      </InspectorList>
+    </InspectorSection>
+  );
+}

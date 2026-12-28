@@ -11,7 +11,6 @@ const codexCategories: Partial<Record<Kind, string>> = {
   equipment: "equipment",
   extractor: "extractors",
   factionAction: "actions",
-  hero: "heroes",
   improvement: "improvements",
   majorFaction: "factions",
   minorFaction: "minorfactions",
@@ -33,6 +32,7 @@ export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=
 export function addressOf({ kind, key }: Ref): string | undefined {
   const safeKey = encodeURIComponent(key);
   if (kind === "unit") return `/units?open=${safeKey}`;
+  if (kind === "hero") return `/heroes?open=${safeKey}`;
   if (kind === "technology") return `/tech?open=${safeKey}`;
   if (kind === "quest") return `/quests/${safeKey}`;
   const category = codexCategories[kind];

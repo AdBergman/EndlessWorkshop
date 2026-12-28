@@ -73,7 +73,7 @@ describe("the technologies page", () => {
 
   it("says what an Era brings for the chosen faction", async () => {
     await openAt("/tech?faction=Faction_Reed");
-    expect(wordsOf(screen.getByText("Era 3 brings").closest("details")!)).toBe("Era 3 bringsHeron · -1 Supper eaten · +2 Songs");
+    expect(wordsOf(screen.getByText("Era 3 brings").closest("details")!)).toBe("Era 3 bringsHeron · −1 Supper eaten · +2 Songs");
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Lantern Guild"));
     expect(screen.queryByText("Era 3 brings")).not.toBeInTheDocument();
   });

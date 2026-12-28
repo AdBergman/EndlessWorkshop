@@ -9,10 +9,12 @@ interface HowToGetItProps {
   thing: { faction?: Ref; sources: Source[] };
   /** What stands behind each way, such as how many others come from it. */
   sharing?: (from: Ref) => ReactNode;
+  /** What else to say of a way, such as its price. */
+  more?: (source: Source) => ReactNode;
 }
 
 /** The section of the inspector with every way to get a thing. */
-export function HowToGetIt({ title = "How to get it", thing, sharing }: HowToGetItProps) {
+export function HowToGetIt({ title = "How to get it", thing, sharing, more }: HowToGetItProps) {
   const sources = sourcesOf(thing);
   if (sources.length === 0) return null;
   return (
@@ -22,6 +24,7 @@ export function HowToGetIt({ title = "How to get it", thing, sharing }: HowToGet
           <li key={index}>
             <SourceLine source={source} faction={thing.faction} />
             {source.from && sharing?.(source.from)}
+            {more?.(source)}
           </li>
         ))}
       </InspectorList>

@@ -31,7 +31,8 @@ describe("the frame around every page", () => {
   it.each([
     ["/units?open=X", "Units"],
     ["/quests/Some_Quest?mode=strategy", "Quests"],
-    ["/codex?category=heroes&entry=X", "Heroes"],
+    ["/heroes?open=X", "Heroes"],
+    ["/codex?category=factions&entry=X", "Factions"],
     ["/codex?category=abilities", "Codex"],
     ["/codex", "Codex"],
   ])("marks where the reader is: %s", (address, section) => {

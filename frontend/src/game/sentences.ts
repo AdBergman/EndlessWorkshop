@@ -8,6 +8,8 @@ export interface Searchable {
   names: string[];
   /** Those of the names that may also stand beside the words of a sentence: "tahuks against flying". */
   who: string[];
+  /** What kind of thing it is. Only the beginning of these is looked at: "fen" is no Defender. */
+  kinds?: string[];
   /** What it does, and what says so: its class, or one of its abilities. */
   does: { ref: Ref; effects: EffectLine[] }[];
 }
@@ -77,7 +79,7 @@ const gameWords: Record<string, string> = { against: "attacking", vs: "attacking
  * What says that a thing is meant by a part of a question; empty when only its names do. Undefined: it is not meant.
  * All words stand in its names, or all of them in one sentence, except those that say who it is.
  */
-function foundBy(part: string, { names, who, does }: Searchable): Searchable["does"] | undefined {
+function foundBy(part: string, { names, who, kinds = [], does }: Searchable): Searchable["does"] | undefined {
   const words = part.toLowerCase().split(/\s+/);
   const [allNames, itself] = [names, who].map((some) => some.join(" ").toLowerCase());
   const others = words.filter((word) => !itself.includes(word));
@@ -89,7 +91,8 @@ function foundBy(part: string, { names, who, does }: Searchable): Searchable["do
     const found = others.length > 0 ? sentencesOf(effects).filter(saysIt).flat() : [];
     return found.length > 0 ? { ref, effects: found } : [];
   });
-  return says.length > 0 || words.every((word) => allNames.includes(word)) ? says : undefined;
+  const isNamed = (word: string) => allNames.includes(word) || kinds.some((kind) => kind.toLowerCase().startsWith(word));
+  return says.length > 0 || words.every(isNamed) ? says : undefined;
 }
 
 /** A sentence is a condition with the lines under it: "When attacking a Flying Unit:", "Adds 10% Damage". */
@@ -102,4 +105,6 @@ export function sentencesOf(effects: EffectLine[]): EffectLine[][] {
   return sentences;
 }
 
-const textOf = (line: EffectLine) => line.text.map((piece) => piece.text ?? "").join("");
+/** With the right amount, which the page prints before a wrong one. */
+const textOf = ({ text, really }: EffectLine) =>
+  [text.map((piece) => piece.text ?? "").join(""), really?.of, really?.amount].filter(Boolean).join(" ");

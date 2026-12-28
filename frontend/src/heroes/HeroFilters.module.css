@@ -1,0 +1,9 @@
+/* Each stands in the line of filters by itself. */
+.choices {
+  display: contents;
+}
+
+/* "Every kind of Councilor" is longer than what other filters begin with. */
+.choices select:nth-child(3) {
+  min-width: 200px;
+}
