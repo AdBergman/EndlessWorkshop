@@ -2,12 +2,12 @@ import { useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { MyGameButton } from "@/game/MyGameButton";
 import type { Named } from "@/game/named";
+import { mostPlans, type Plan } from "@/game/plan/keptPlans";
+import { totalInWords } from "@/game/plan/planWords";
+import type { OpenPlan, Plans } from "@/game/plan/usePlans";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
-import { mostPlans, type Plan } from "./keptPlans";
 import styles from "./PlanHead.module.css";
-import { totalInWords } from "./planWords";
-import type { OpenPlan, Plans } from "./usePlans";
 
 interface PlanHeadProps {
   plans: Plans;

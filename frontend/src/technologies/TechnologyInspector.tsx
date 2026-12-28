@@ -4,6 +4,8 @@ import { HowToGetIt } from "@/game/HowToGetIt";
 import { isFor } from "@/game/isFor";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
+import { science } from "@/game/plan/words";
 import type { Technology } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
@@ -11,8 +13,7 @@ import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { GiftName, OpensAndGives } from "./OpensAndGives";
 import { forWhom } from "./technologyList";
 import { UnitGains } from "./UnitGains";
-import type { OpenPlan } from "./usePlans";
-import { kindsOfUnlock, mostUnits, questInWords, science, specializing } from "./words";
+import { kindsOfUnlock, mostUnits, questInWords, specializing } from "./words";
 import styles from "./TechnologyInspector.module.css";
 
 interface TechnologyInspectorProps {

@@ -1,7 +1,7 @@
+import { science } from "@/game/plan/words";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import styles from "./columns.module.css";
-import { science } from "./words";
 
 /** What stands in the way of a technology, seen without opening it. */
 export function Conditions({ technology, usualPrice }: { technology: Technology; usualPrice: number | undefined }) {

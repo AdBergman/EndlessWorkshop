@@ -1,7 +1,7 @@
 import { readAmount, useMyGame } from "@/game/myGame";
+import { nextEra } from "@/game/plan/plan";
 import type { EraStart } from "@/game/technologyTypes";
 import { TypedInput } from "@/parts/Toolbar";
-import { nextEra } from "./plan";
 import styles from "./EraLine.module.css";
 
 /** How many technologies the reader has by now. Kept with My game, and used on this page only. */

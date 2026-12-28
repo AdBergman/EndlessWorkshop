@@ -1,7 +1,8 @@
 import { technologies as backendAnswer } from "@/game/answers/technologies";
+import { startingOf } from "@/game/plan/plan";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
-import { factionsOf, findTechnologies, forWhom, inPageOrder, startingOf, usualPrice } from "./technologyList";
+import { factionsOf, findTechnologies, forWhom, inPageOrder, usualPrice } from "./technologyList";
 
 const all = inPageOrder(backendAnswer.technologies);
 const named = (name: string) => all.find((technology) => technology.ref.name === name)!;

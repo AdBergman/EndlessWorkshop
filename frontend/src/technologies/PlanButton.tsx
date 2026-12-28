@@ -1,5 +1,5 @@
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
-import type { OpenPlan } from "./usePlans";
 import styles from "./PlanButton.module.css";
 
 /** Puts a technology into the plan and takes it out again. In the plan it shows the place. */

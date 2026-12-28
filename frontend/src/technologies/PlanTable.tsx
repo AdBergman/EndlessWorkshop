@@ -5,16 +5,16 @@ import { closePopup } from "@/app/usePopup";
 import { useAddress } from "@/app/useAddress";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
+import { eraAt, type Step } from "@/game/plan/plan";
+import { warningInWords } from "@/game/plan/planWords";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
 import { AddHere } from "./AddHere";
 import columnStyles from "./columns.module.css";
 import { OpensAndGives } from "./OpensAndGives";
-import { eraAt, type Step } from "./plan";
 import styles from "./PlanTable.module.css";
-import { warningInWords } from "./planWords";
 import { PlaceField } from "./PlaceField";
-import type { OpenPlan } from "./usePlans";
 
 const nothingPlanned = "nothing-planned";
 
