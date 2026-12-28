@@ -60,7 +60,7 @@ final class StatusNames {
         }
         Pattern names = Pattern.compile(statuses.keySet().stream().sorted(Comparator.comparing(String::length).reversed()).map(Pattern::quote)
                 .collect(joining("|", "(?<!\\w)(?:", ")(?!\\w)")));
-        return lines.stream().map(line -> line.saying(line.text().stream().flatMap(piece -> linkedIn(piece, names, statuses).stream()).toList()))
+        return lines.stream().map(line -> line.withText(line.text().stream().flatMap(piece -> linkedIn(piece, names, statuses).stream()).toList()))
                 .toList();
     }
 

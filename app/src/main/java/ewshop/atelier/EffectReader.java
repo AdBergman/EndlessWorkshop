@@ -547,6 +547,6 @@ final class EffectReader {
         words = AT_THIS_RATE.matcher(words)
                 .replaceFirst(rate -> Matcher.quoteReplacement(rate.group(2) + ": " + rate.group(1).replace(' ', '\u00a0')));
         return texts.read(words).map(pieces ->
-                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, false, yields.change(pieces)));
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really).withChange(yields.change(pieces)));
     }
 }

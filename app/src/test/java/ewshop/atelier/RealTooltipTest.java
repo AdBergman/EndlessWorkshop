@@ -63,12 +63,14 @@ class RealTooltipTest {
     /**
      * The text promises a status, and no effect adds it. Triumphant Roar has one in the file that the ability does not name. Not here is what
      * nobody has, such as Confusing Strike. An amount in words, "reduced by half", and any other promise than a status is not compared.
+     * The rules of Cumbersome end it at another time.
      */
     private static final String[] WITHOUT_AN_EFFECT = {
             "ability Power Thrust I: Applies Slowed I", "ability Power Thrust II: Applies Slowed I", "ability Power Thrust III: Applies Slowed I",
             "ability Ruination Punch: Applies Slowed I to targeted Units",
             "ability Triumphant Roar: When eliminating a Unit: Applies Berserker to adjacent friendly Units",
-            "heroSkill Triumphant Roar: When eliminating a Unit: Applies Berserker to adjacent friendly Units"};
+            "heroSkill Triumphant Roar: When eliminating a Unit: Applies Berserker to adjacent friendly Units",
+            "status Cumbersome: When Battle Round ends: Removes Cumbersome"};
 
     /** Every number in a tooltip that a person wrote, beside every line that Atelier made of the effects of the same record. */
     private static final String BOTH = """
@@ -134,6 +136,15 @@ class RealTooltipTest {
                         .map(EffectLine::words).collect(Collectors.joining(" "))).collect(toCollection(TreeSet::new));
 
         assertThat(promised).containsExactly(WITHOUT_AN_EFFECT);
+    }
+
+    /** The game's words around such a formula can change, and then nobody would notice that players see it again. */
+    @Test
+    void everyFormulaThatHasASentenceIsOne() {
+        List<EffectLine> lines = game.things().byKey().values().stream().flatMap(thing -> thing.effects().stream()).toList();
+
+        assertThat(lines).extracting(EffectLine::words).noneMatch(words -> words.contains("the larger of 1 and") || words.contains("what lessens this loss"));
+        assertThat(lines).anyMatch(line -> line.formula().isPresent()).anyMatch(line -> line.words().startsWith("Whoever hits this Unit recovers"));
     }
 
     private static Set<String> namesOf(Stream<Thing> things) {

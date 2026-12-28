@@ -6,11 +6,10 @@ import { yieldsToChoose } from "@/game/helpsWith";
 import { oneOf } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
 import { SaysNothing } from "../SaysNothing";
-import { formulasIn, plainLines } from "../plainLines";
 import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
-import { howItEnds, withoutAWrongEnd } from "./ends";
+import { howItEnds } from "./ends";
 import { NamesByKind } from "./NamesByKind";
 import { WhatEnoughOfThemBring, WhatTheyNeed } from "./OfAPopulation";
 import { Part } from "./Part";
@@ -60,9 +59,8 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
 }
 
 function WhatItSays({ thing }: { thing: ThingAnswer }) {
-  const { text, never, active, whoHas, lore, notInTheStandardGame } = thing;
-  const [lines, wrongEnd] = withoutAWrongEnd(thing.effects ?? [], thing.ref.name, thing.status);
-  const effects = plainLines(lines, thing.status?.good === false);
+  const { text, effects = [], never, active, whoHas, lore, notInTheStandardGame } = thing;
+  const formulas = new Set(effects.flatMap(({ formula }) => formula ?? []));
   // A few have the same words twice, as a text and as lines.
   const isTwice = text && saysTheSame(text, effects);
   const isSilent = !text && effects.length === 0 && !never && !lore && !notInTheStandardGame;
@@ -76,12 +74,11 @@ function WhatItSays({ thing }: { thing: ThingAnswer }) {
         </p>
       )}
       {(effects.length > 0 || never) && <EffectLines effects={effects} never={never} />}
-      {formulasIn(thing.effects ?? []).map((formula) => (
+      {[...formulas].map((formula) => (
         <small key={formula} className={styles.formula}>
           The game counts: {formula}
         </small>
       ))}
-      {wrongEnd && <small className={styles.formula}>The game's text says: {wrongEnd}</small>}
       {isSilent && <SaysNothing onlyADraft={thing.onlyADraft} />}
       {notInTheStandardGame && <p>The standard game leaves this way to win out: no player can win by it there.</p>}
       {thing.people && <WhatTheyNeed people={thing.people} />}

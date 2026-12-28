@@ -103,7 +103,7 @@ public final class GameFile {
                 new StatusWordsReader(export, catalogue, effects).read(),
                 new ApprovalReader(export, catalogue, texts, factions, yields).read(things, quests, winning.deeds(), majorFactions),
                 factions.noUseFor(),
-                new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all()).withOwnersAndReach();
+                new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all()).withOwnersAndReach().inPlainWords();
     }
 
     private static GameVersion version(Export export) {
