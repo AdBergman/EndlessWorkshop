@@ -77,7 +77,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
       <ItemFilters
         heroes={heroes}
         classes={classes}
-        all={items.filter(({ type }) => type !== "pet").length}
+        items={items}
         result={isReady ? result : undefined}
       />
       <HowItWorks sentence="Items cannot be bought, and a sold one is gone" title="How equipment works">

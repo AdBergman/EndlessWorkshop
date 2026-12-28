@@ -197,6 +197,25 @@ describe("the heroes", () => {
     expect(screen.getByRole("rowheader", { name: "Wide Swing" })).toBeInTheDocument();
   });
 
+  it("are counted on their tab with every filter, as in the list", async () => {
+    await openAt("/heroes?q=amber&helps=science");
+    expect(shown()).not.toContain("Amber");
+    expect(screen.getByRole("link", { name: "Heroes (0)" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /hero does|heroes do/ })).not.toBeInTheDocument();
+    await click(button("Science"));
+    expect(screen.getByRole("link", { name: "Heroes (1)" })).toBeInTheDocument();
+  });
+
+  it("say what they have in common also when the search finds none of them", async () => {
+    await openAt("/heroes");
+    await type(box(), "copper");
+    await click(button(/^Oil for All/));
+    await act(async () => userEvent.clear(box()));
+    await type(box(), "wick");
+    expect(shown()).not.toContain("Wick");
+    expect(button("Remove the filter Oil for All")).toBeInTheDocument();
+  });
+
   it("keep the faction and the words when the filters go", async () => {
     const router = await openAt("/heroes?faction=Faction_Lantern&way=quest&q=amber");
     await click(button("Without filters"));
