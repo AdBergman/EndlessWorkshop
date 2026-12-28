@@ -59,6 +59,8 @@ class RealCustomFactionTest {
             "Dust Healing: Health Regeneration ×0 on every Unit in the empire's armies",
             "Inhospitable: -(8 × (level of the District - 1)) Food Required for Population Growth on Communal Habitation Districts",
             "Inhospitable: -8 Food Required for Population Growth on Communal Habitation Districts",
+            "Insectoid Society: +(1 ÷ 3) Any Population granted as a reward will be converted to Corpses at this rate.",
+            "Insectoid Society: +(1 ÷ 3) Any Population granted as a reward will be converted to Dust at this rate.",
             "Martial Builders: +25 District Fortification per District Level on District", "Military Drills: +100% Dust Upkeep on Unit",
             "Military Drills: -50% Specialization Cost on Unit", "Military Expenditures: +100% Industry cost on Farms Districts",
             "Military Expenditures: -50% Industry cost on Military Districts", "Queen's City: +(level of the District - 1) Corpses on City Hall",
@@ -128,6 +130,8 @@ class RealCustomFactionTest {
         assertThat(lines("Cleansing Fire")).contains("+20 Influence per Era");
         assertThat(lines("Council Clergy Seat")).noneMatch(line -> line.contains("Quest")).anyMatch(line -> line.contains("once you have"));
         assertThat(lines("Emotional Intelligence")).anyMatch(line -> line.contains("Declarations"));
+        assertThat(lines("Insectoid Society")).filteredOn(line -> line.endsWith("at this rate: 1 ÷ 3")).hasSize(2);
+        assertThat(lines("Riders of the Citadel")).noneMatch(line -> line.startsWith("+1"));
         // It stands for the trait that the Last Lords begin with, and only gives that one.
         assertThat(lines("Serfdom")).hasSize(4).anyMatch(line -> line.startsWith("+20 ") && line.contains("Rebellion"))
                 .anyMatch(line -> line.startsWith("+50 ")).anyMatch(line -> line.startsWith("+5 "));

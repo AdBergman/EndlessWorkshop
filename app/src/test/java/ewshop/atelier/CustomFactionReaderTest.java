@@ -48,13 +48,14 @@ class CustomFactionReaderTest {
                     json_object('kind', 'propertyEffect', 'key', 'Raft', 'state', 'rule', 'text', 'Rafts at most 1'),
                     json_object('kind', 'propertyEffect', 'key', 'Count', 'state', 'rule', 'text', '+(Rafts - 1) Rafts above the cap'),
                     json_object('kind', 'propertyEffect', 'key', 'Moss', 'state', 'rule', 'text', '-1 Moss per Moss consumption on Beds'),
+                    json_object('kind', 'propertyEffect', 'key', 'Reed', 'state', 'rendered', 'text', '+(1 ÷ 3) All Reeds become Paper at this rate.'),
                     json_object('kind', 'propertyEffect', 'key', 'Rope', 'state', 'unrendered',
                         'words', '×(1 + (the larger of 0 and Raft above the cap)) Rope on Rafts'))
                 WHERE field = 'tooltipLines' AND path = 'Descriptor/Effect_Damp.json'""");
 
         assertThat(GameFile.read(file).customFaction().affinities()).filteredOn(one -> one.faction().name().equals("Reed Folk")).singleElement()
                 .satisfies(one -> assertThat(one.effects()).extracting(EffectLine::words).containsExactly(
-                        "The Reed Folk cannot shout.", "+2 Songs at Dusk", "Rafts at most 1", "+100% Rope on Rafts for each Raft above the cap"));
+                        "The Reed Folk cannot shout.", "+2 Songs at Dusk", "All Reeds become Paper at this rate: 1 ÷ 3", "Rafts at most 1", "+100% Rope on Rafts for each Raft above the cap"));
     }
 
     private void makeItOnlyForOwls(String key) {

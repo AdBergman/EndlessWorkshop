@@ -166,6 +166,9 @@ final class EffectReader {
     /** "×(1 + (the larger of 0 and Chosen above the cap)) Dust Upkeep on Chosen": each of them adds the whole Upkeep once more. */
     private static final Pattern ONCE_MORE_FOR_EACH = Pattern.compile("^×\\(1 \\+ \\(the larger of 0 and ([^()]+)\\)\\) (.+)");
 
+    /** "+(1 ÷ 3) Any Population granted as a reward will be converted to Corpses at this rate." The game's sentence expects the rate beside it. */
+    private static final Pattern AT_THIS_RATE = Pattern.compile("^\\+\\(([^()]+)\\) (.+ at this rate)\\.$");
+
     private record Tooltip(String path, String target) {}
 
     private record Applied(String path, String place, String target) {}
@@ -526,6 +529,7 @@ final class EffectReader {
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
         String words = AT_LEAST_LEVEL.matcher(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).replaceAll("of level $1 or higher");
         words = ONCE_MORE_FOR_EACH.matcher(words).replaceFirst("+100% $2 for each $1");
+        words = AT_THIS_RATE.matcher(words).replaceFirst("$2: $1");
         return texts.read(words).map(pieces ->
                 new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, yields.change(pieces)));
     }

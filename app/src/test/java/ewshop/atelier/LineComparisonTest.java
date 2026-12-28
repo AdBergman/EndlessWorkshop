@@ -14,7 +14,7 @@ class LineComparisonTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
             +2 Songs on Dancers            | +2 Songs on Dancers
-            +1 Loud Frog on Ponds          | One Frog jumps out when the Pond is built.
+            +1 Loud Frog on Ponds          | A Frog jumps out when the Pond is built.
             Removes the limit of Dancers   | Any number of Dancers can come.
             """)
     void anEffectIsSaidByALineAboutTheSame(String effect, String line) {
@@ -38,6 +38,7 @@ class LineComparisonTest {
             Lamp limit at most 1      | Removes the limit of Dancers in the Lamp | false
             Lamp limit at most 1      | Only 1 Lamp                              | true
             Lamp limit at most 1      | They can only have one Lamp              | true
+            Lamp limit at most 1      | Makes a Lamp out of a Dancer             | false
             """)
     void anAmountHasToBeThere(String effect, String line, boolean isSaid) {
         assertThat(LineComparison.isSaid(line(effect), List.of(line(line)))).isEqualTo(isSaid);
