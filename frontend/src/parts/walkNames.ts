@@ -16,3 +16,10 @@ export function walkNames(event: KeyboardEvent<HTMLElement>) {
   (next?.closest("th, td, article") ?? next)?.scrollIntoView?.({ block: "nearest" });
   next?.focus({ preventScroll: true });
 }
+
+/** Down from a field above them to the first name. For the element around both. */
+export function intoNames(event: KeyboardEvent<HTMLElement>) {
+  if (event.key !== "ArrowDown" || !(event.target instanceof HTMLInputElement)) return;
+  event.preventDefault();
+  event.currentTarget.querySelector<HTMLElement>(names)?.focus();
+}

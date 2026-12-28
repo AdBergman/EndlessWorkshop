@@ -1,21 +1,6 @@
 import type { Kind, ListKind, Ref } from "@/game/types";
 import { changed } from "./useAddress";
 
-/** Kinds that still open in the old Codex, with the name of their category there. */
-const codexCategories: Partial<Record<Kind, string>> = {
-  ability: "abilities",
-  action: "actions",
-  constructionAction: "actions",
-  costModifier: "modifiers",
-  councilorEffect: "counciloreffects",
-  factionAction: "actions",
-  naturalWonder: "naturalwonders",
-  partnerEffect: "partnereffects",
-  population: "populations",
-  status: "statuses",
-  trait: "traits",
-};
-
 /** Kinds with a place on the page Winning. The place of "Bringer of Peace" is "deed-" and its key. */
 const placesOnWinning: Partial<Record<Kind, string>> = {
   deed: "deed",
@@ -54,12 +39,5 @@ export function addressOf({ kind, key }: Ref): string {
   if (termsOnWinning.includes(key)) return "/codex?view=winning#other-ways";
   const place = placesOnWinning[kind];
   if (place) return `/codex?view=winning#${place}-${safeKey}`;
-  const category = codexCategories[kind];
-  return category ? `/codex?category=${category}&entry=${safeKey}` : entryAddress({ key });
+  return entryAddress({ key });
 }
-
-/** From the new Codex an entry leads to the new ones. Everywhere else these links still lead to the old ones. */
-export const addressInCodex = (thing: Ref) => (isInCodex(thing.kind) ? entryAddress(thing) : addressOf(thing));
-
-/** Whether the Codex is the place for such a thing. The others open on a page of their own. */
-export const isInCodex = (kind: Kind) => kind in codexCategories || addressOf({ kind, key: "", name: "" }) === entryAddress({ key: "" });

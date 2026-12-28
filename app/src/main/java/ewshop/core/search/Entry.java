@@ -29,8 +29,9 @@ import java.util.stream.Stream;
  * @param ref   where it leads. A higher level of a District leads to that District, under its own name
  * @param place of a quest, in the story of its faction
  * @param about its name, kind and faction, and the class of a unit, so that "lantern infantry" finds the infantry of the Lantern Guild
+ * @param facts of a unit, whose lines only tell a tale about it
  */
-record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, Words about, List<Line> lines) {
+record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, Words about, Optional<Line> facts, List<Line> lines) {
     private static final Pattern END_OF_SENTENCE = Pattern.compile("(?<=[.!?])\\s+|\\n+");
     private static final Pattern SPACES = Pattern.compile("[\\s\\u00a0]+");
     /** The game's texts have a hyphen there, and every page prints the real sign. */
@@ -43,6 +44,9 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
 
     /** What a hit shows when its name is what was typed. */
     Optional<Line> firstWords() {
+        if (facts.isPresent()) {
+            return facts;
+        }
         if (ref.kind() != Kind.TERM || lines.isEmpty()) {
             return lines.stream().findFirst();
         }
@@ -53,21 +57,32 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
             }
             said += " " + line.text;
         }
-        return Optional.of(new Line(said, Words.of(said)));
+        return Optional.of(Line.of(said));
+    }
+
+    /** "Retaliation" for whoever types "retaliate": a player asks with the verb, and the game explains the noun. */
+    boolean isNounOf(String verb) {
+        String noun = String.join(" ", name.each());
+        String stem = verb.replaceFirst("e$", "");
+        return ref.kind() == Kind.TERM && (noun.equals(stem + "ion") || noun.equals(stem + "ation"));
     }
 
     /** An effect or a sentence, as it is shown and as it is compared. */
-    record Line(String text, Words words) {}
+    record Line(String text, Words words) {
+        static Line of(String text) {
+            return new Line(text, Words.of(text));
+        }
+    }
 
     static List<Entry> of(List<Thing> things, List<Unit> units, Quests quests) {
-        Map<String, String> classes = units.stream().collect(toMap(unit -> unit.ref().key(), unit -> unit.unitClass().name()));
+        Map<String, Unit> unitsByKey = units.stream().collect(toMap(unit -> unit.ref().key(), Function.identity()));
         Map<String, Place> places = quests.quests().stream().filter(quest -> quest.place().isPresent())
                 .collect(toMap(quest -> quest.ref().key(), quest -> quest.place().orElseThrow()));
         Map<String, String> buttons = buttons(quests);
         Map<String, Long> thingsWith = things.stream().flatMap(thing -> texts(thing).map(Entry::withoutNumbers).distinct())
                 .collect(groupingBy(Function.identity(), counting()));
         return things.stream().map(thing -> of(thing, Optional.ofNullable(places.get(thing.ref().key())),
-                classes.getOrDefault(thing.ref().key(), ""), Stream.concat(Stream.ofNullable(buttons.get(thing.ref().key())),
+                Optional.ofNullable(unitsByKey.get(thing.ref().key())), Stream.concat(Stream.ofNullable(buttons.get(thing.ref().key())),
                         texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE)))).toList();
     }
 
@@ -84,12 +99,21 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         return words.distinct().collect(joining(" / "));
     }
 
-    private static Entry of(Thing thing, Optional<Place> place, String unitClass, Stream<String> texts) {
+    private static Entry of(Thing thing, Optional<Place> place, Optional<Unit> unit, Stream<String> texts) {
         String name = thing.ref().name();
         Ref ref = thing.levelOf().map(district -> new Ref(district.kind(), district.key(), name)).orElse(thing.ref());
         String faction = thing.faction().or(() -> place.map(Place::faction)).map(Ref::name).orElse("");
-        String about = String.join(" ", name, ref.kind().name().replace('_', ' '), faction, unitClass);
-        return new Entry(ref, thing.faction(), place, Words.of(name), Words.of(about), texts.map(text -> new Line(text, Words.of(text))).toList());
+        String about = String.join(" ", name, ref.kind().name().replace('_', ' '), faction, unit.map(one -> one.unitClass().name()).orElse(""));
+        return new Entry(ref, thing.faction(), place, Words.of(name), Words.of(about), unit.map(Entry::facts).map(Line::of),
+                texts.map(Line::of).toList());
+    }
+
+    /** "Infantry · Era 4 · Shield Mastery I, Defensive Aura II". */
+    private static String facts(Unit unit) {
+        List<String> ofItsClass = List.of(unit.unitClass().name().split(" "));
+        String abilities = unit.abilities().stream().map(Ref::name).filter(ability -> !ofItsClass.contains(ability)).distinct().collect(joining(", "));
+        String era = unit.fromTheStart() ? "From the start" : unit.era().map(number -> "Era " + number).orElse("");
+        return Stream.of(unit.unitClass().name(), era, abilities).filter(fact -> !fact.isEmpty()).collect(joining(" · "));
     }
 
     private static String withoutNumbers(String text) {

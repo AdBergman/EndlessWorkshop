@@ -44,6 +44,11 @@ final class RuleNumbers {
             return this.operation == operation.code;
         }
 
+        /** The same for one of its receivers, when these are the ones. */
+        Change on(String receivers) {
+            return receivers.equals(this.receivers) ? new Change(property, operation, steps, thousandths, null, onlyIf) : this;
+        }
+
         List<BigDecimal> numbers() {
             return Stream.ofNullable(thousandths).flatMap(all -> Stream.of(all.split(","))).map(one -> new BigDecimal(one).movePointLeft(3)).toList();
         }

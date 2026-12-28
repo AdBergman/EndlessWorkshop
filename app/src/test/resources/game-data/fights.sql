@@ -45,6 +45,15 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"event": {"names": ["RoundEnd"], "plain": "at the end of the round"}, "mainTarget": {"code": 1}, "onlyIf": {"conditions": [
             {"type": "BattleCondition_HasStatus", "not": false, "target": {"code": 1}, "status": "Status_Shaded"}]},
          "effects": [{"kind": "trueDamage", "receivers": {"code": 1}, "amount": {"base": 0.05, "terms": [], "ofMaxHealth": true}}]}]}'),
+    ('BattleAbilityDefinition_Class/Torch_Run.json', 'battleEffects', '{"groups": [
+        {"event": {"names": ["TileArrival"], "plain": "when the unit arrives on a tile"}, "mainTarget": {"code": 1}, "onlyIf": {"conditions": [
+            {"type": "BattleCondition_CompareProperty", "not": false, "leftTarget": {"code": 1}, "propertyName": "TileCount", "value": 4,
+             "comparison": "greaterOrEqual"}]}, "effects": [{"kind": "addStatus", "receivers": {"code": 1}, "records": []}]},
+        {"event": {"names": ["PreAttack"], "plain": "before the hit"}, "mainTarget": {"code": 3},
+         "effects": [{"kind": "setRetaliation", "receivers": {"code": 1}, "number": 0}]}]}'),
+    ('BattleAbilityDefinition_CommonRules/BattleAbility_OpportunityAttack.json', 'battleEffects', '{"groups": [
+        {"event": {"names": ["TileDeparture"], "plain": "when a unit leaves a tile"}, "mainTarget": {"code": 3}, "onlyIf": {"conditions": [
+            {"type": "BattleCondition_HasUnitTag", "not": true, "target": {"code": 3}, "unitTag": 8}]}, "effects": []}]}'),
     ('BattleAbilityDefinition_CommonRules/Rule_Dust.json', 'battleEffects', '{"groups": [
         {"event": {"names": ["PreAttack"], "plain": "before the hit"}, "mainTarget": {"code": 1}, "onlyIf": {"conditions": [
             {"type": "BattleCondition_HasStatus", "not": false, "target": {"code": 3}, "status": "Status_Dusted"}]},
@@ -53,11 +62,16 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "DamageBonusModifier", "state": "rendered", "text": "-20% [Flame] Flames"},
         {"kind": "propertyEffect", "key": "NumberOfNegativeStatus", "state": "hidden", "text": "+1"},
         {"kind": "propertyEffect", "key": "Focus", "state": "rendered", "text": "+30% Critical"}]');
+-- Nobody hits it when it walks away.
+INSERT INTO records (path, json) VALUES ('UnitAbility/Ability_Glow.json', '{"TagAsAbility": 8}');
 INSERT INTO derived_links (path, field, place, to_path)
     SELECT column1, 'classAbilities', '$.abilities[' || column2 || '].from', 'UnitClass_BaseClass/Class_Torch.json' FROM (VALUES
     ('UnitDefinition_Lantern/Unit_Spark.json', 0), ('UnitDefinition_Lantern/Unit_Spark.json', 1), ('UnitDefinition_Reed/Unit_Heron.json', 0));
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitAbility/Ability_Glow.json',   'abilityEffects', '$.parts[0].key', 'BattleAbilityDefinition_Class/Torch_Against_Torch.json'),
+    ('UnitAbility/Ability_Glow.json',   'abilityEffects', '$.parts[1].key', 'BattleAbilityDefinition_Class/Torch_Run.json'),
+    ('UnitAbility/Ability_Glow.json',   'abilityEffects', '$.parts[2].key', 'BattleAbilityDefinition_CommonRules/Rule_Crowded.json'),
+    ('BattleAbilityDefinition_CommonRules/Rule_Crowded.json', 'battleEffects', '$.groups[0].effects[0].records[0].key', 'UnitStatusDefinition_Battle/Status_Unit_BreakRangedDamage.json'),
     ('UnitAbility/Ability_Upkeep.json', 'abilityEffects', '$.parts[0].key', 'BattleAbilityDefinition_Class/Torch_Against_Hero.json'),
     ('BattleAbilityDefinition_Class/Torch_Against_Torch.json', 'battleEffects', '$.groups[0].onlyIf.conditions[0].descriptor', 'UnitAbility_Class_Descriptor/Tag_Torch.json'),
     ('BattleAbilityDefinition_Class/Torch_Against_Torch.json', 'battleEffects', '$.groups[0].effects[0].records[0].key', 'BattleAbility_Class_Descriptor/Torch_Against_Torch.json'),
@@ -70,5 +84,6 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('UnitStatusDefinition_Battle/Status_Dazzled_2.json', '/Descriptor/serializableElementName', 'UnitStatusDescriptor_Battle/Effect_Dazzled_2.json');
 INSERT INTO texts (text_key, text) VALUES
     ('%NestedTooltipGameplay_GameBattle_Description', 'A quarrel about lamps. It takes up to seven Battle Rounds.'),
+    ('%BattleVictoryTypeAttritionDescription', 'Somebody sits in the lamp post. All Units of the losing Army are damaged for 35% of their max Health.'),
     ('%BattleTendancyAdvantageousTitle', 'Cosy Evening'),
     ('%BattleTendancyMortalTitle', 'Long Night');

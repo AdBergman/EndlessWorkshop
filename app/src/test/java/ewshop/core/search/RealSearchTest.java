@@ -82,7 +82,7 @@ class RealSearchTest {
 
     /**
      * The front of the Codex and the search lead to the same lists. The page of the Cities has no row for two resources of a single faction, and
-     * shows four improvements of single factions with the common one. The search shows two things that look the same once.
+     * shows four improvements of single factions with the common one.
      */
     @Test
     void theFrontSaysAsManyAsTheSearchHas() {
@@ -91,9 +91,6 @@ class RealSearchTest {
 
         assertThat(front.remove("resource")).isEqualTo(found.remove("resource") - 2);
         assertThat(front.remove("improvement")).isEqualTo(found.remove("improvement") - 4);
-        for (String withTwins : List.of("ability", "status")) {
-            assertThat(front.remove(withTwins)).isBetween(found.get(withTwins), found.remove(withTwins) + 4);
-        }
         assertThat(front).isEqualTo(found);
     }
 

@@ -23,6 +23,10 @@ export interface UnitsAnswer {
 export interface Fight {
   /** So many times in a round of a battle, with so much of its Damage. */
   strikingBack: { times: number; percent: number } | null;
+  /** Who has moved so many tiles is not struck back at. */
+  charge: { tiles: number; by: Ref[] } | null;
+  /** Classes that nobody hits for free when they walk away. */
+  slippingAway: Ref[];
   /** More Damage for a hit on another class. A class that is made of two has the bonuses of both. */
   classBonuses: ClassBonus[];
   /** Damage for whoever stands higher than its target. */
@@ -34,8 +38,8 @@ export interface Fight {
   riverDefense: number | null;
   /** So many enemies beside a unit take this Defense away, and each further one again. */
   surrounded: { from: number; defense: number } | null;
-  /** Damage of a ranged unit with an enemy beside it. */
-  besideEnemy: number | null;
+  /** Damage of a ranged unit with an enemy beside it, and the classes that are ranged. */
+  besideEnemy: { damage: number; classes: Ref[] } | null;
   /** For a unit that defends itself instead of attacking. */
   defendingDefense: number | null;
   /** With so much Health left it loses this Damage, and at the end the most. */
@@ -44,6 +48,8 @@ export interface Fight {
   guardShield: number | null;
   /** What every unit of a defender loses that retreats, of its highest Health. */
   retreatHealth: number | null;
+  /** The same for every unit of an army that has lost its Command Post. */
+  commandPostHealth: number | null;
   /** The word of the game: "five". */
   mostRounds: string | null;
   /** What the game calls a battle before it begins, the best one first. */
