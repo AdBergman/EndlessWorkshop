@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import ewshop.core.Cities;
 import ewshop.core.Equipment;
+import ewshop.core.Fight;
 import ewshop.core.GameData;
 import ewshop.core.GameVersion;
 import ewshop.core.HeroRules;
@@ -11,6 +12,7 @@ import ewshop.core.Technologies.EraStart;
 import ewshop.core.Things;
 import ewshop.core.Units;
 import ewshop.core.Winning;
+import ewshop.core.Winning.Difficulty;
 import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.WinningOver;
 import ewshop.core.quest.Quests;
@@ -63,7 +65,9 @@ public final class GameFile {
         var costs = new CostReader(export, catalogue, growth);
         var actives = new ActiveReader(export);
         var abilities = new AbilityReader(export, catalogue, actives);
-        Units units = new UnitReader(export, catalogue, texts, factions, sources, costs, abilities).read(things);
+        List<Difficulty> difficulties = new DifficultyReader(export, texts).read();
+        Fight fight = new FightReader(export, catalogue, texts).read(difficulties);
+        Units units = new UnitReader(export, catalogue, texts, factions, sources, costs, abilities).read(things, fight);
         var index = new DistrictIndex(export, catalogue, texts, levels);
         Equipment equipment = new EquipmentReader(export, catalogue, texts, sources, abilities).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
@@ -80,7 +84,7 @@ public final class GameFile {
         var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs, traits, names, stories);
         WinningOver winningOver = factionReader.winningOver(heroes);
         Winning winning = new WinningReader(export, catalogue, factions, texts, effects)
-                .read(things, cities, rules, winningOver, factionReader.changesOf(Way.BRIBE));
+                .read(things, cities, rules, winningOver, factionReader.changesOf(Way.BRIBE), difficulties);
         Map<String, EventFlow> events = export.field("narrativeEvent", EventFlow.class);
         bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
         var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
@@ -91,7 +95,8 @@ public final class GameFile {
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
                 winningOver, new TreatyReader(export, catalogue, factions, effects).read(things), winning.with(quests), quests,
-                new CodexReader(export, catalogue, actives, traits).read(), factions.noUseFor(),
+                new CodexReader(export, catalogue, actives, traits).read(), new StatusWordsReader(export, catalogue, effects).read(),
+                new ApprovalReader(export, catalogue, texts, factions, yields).read(things, quests), factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all()).withOwnersAndReach();
     }
 

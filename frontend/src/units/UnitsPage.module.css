@@ -1,0 +1,12 @@
+/* Beside the fold that says the rest, at the end of the line with the tabs. */
+.sentence {
+  margin-left: auto;
+  font-size: 14px;
+}
+
+@media (max-width: 850px) {
+  .sentence {
+    margin-left: 0;
+    font-size: 13px;
+  }
+}

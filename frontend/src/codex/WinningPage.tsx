@@ -12,6 +12,7 @@ import type { WinningAnswer } from "@/game/winningTypes";
 import art from "@/parts/art/codex.webp";
 import smallArt from "@/parts/art/codex-small.webp";
 import { Banner } from "@/parts/Banner";
+import { CodexTabs } from "./CodexTabs";
 import { Deeds } from "./Deeds";
 import { Difficulties } from "./Difficulties";
 import { OtherWays } from "./OtherWays";
@@ -20,7 +21,7 @@ import { Speeds } from "./Speeds";
 import { capital, inWords } from "./winning";
 import styles from "./WinningPage.module.css";
 
-/** Every way to win, and what is chosen before a game. The first part of the new Codex; the others still open in the old one. */
+/** Every way to win, and what is chosen before a game. */
 export default function WinningPage() {
   return (
     <main className="page">
@@ -30,6 +31,7 @@ export default function WinningPage() {
         path="/codex?view=winning"
       />
       <Banner subject="Codex" title="Winning" art={art} smallArt={smallArt} />
+      <CodexTabs current="Winning" />
       <Answer of="ways to win">
         <PlaceName value="Winning">
           <EveryWay />

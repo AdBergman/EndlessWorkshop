@@ -1,6 +1,8 @@
 /** A page of the site, or a part of one, that is no thing of the game. The server does not know it, so it is found here. */
 export interface SitePage {
   name: string;
+  /** The section of the site in which it is. */
+  section: "Cities" | "Codex";
   address: string;
   line: string;
 }
@@ -16,6 +18,7 @@ const winning = "/codex?view=winning";
 const sitePages: (SitePage & Words)[] = [
   {
     name: "Winning",
+    section: "Codex",
     address: winning,
     line: "Every way to win a game, and what each of them asks for",
     words: ["win", "wins", "winning", "won", "victory", "victories"],
@@ -23,6 +26,7 @@ const sitePages: (SitePage & Words)[] = [
   },
   {
     name: "The paths to victory",
+    section: "Codex",
     address: `${winning}#paths`,
     line: "What each of them asks for and gives, and the Day of Reckoning, on which you choose one",
     words: ["path", "paths", "reckoning"],
@@ -30,6 +34,7 @@ const sitePages: (SitePage & Words)[] = [
   },
   {
     name: "Difficulty",
+    section: "Codex",
     address: `${winning}#difficulty`,
     line: "What the computer players may do, and their bonuses",
     words: ["difficulty", "difficulties"],
@@ -37,10 +42,19 @@ const sitePages: (SitePage & Words)[] = [
   },
   {
     name: "Game speed",
+    section: "Codex",
     address: `${winning}#speed`,
     line: "The turns, the Tidefalls and the prices at each speed",
     words: ["speed", "speeds"],
     beside: ["fast", "slow", "normal", "endless"],
+  },
+  {
+    name: "How Approval works",
+    section: "Cities",
+    address: "/cities?helps=approval",
+    line: "What raises and lowers it, what each level gives, and everything that helps with it",
+    words: ["approval"],
+    beside: ["work", "works", "level", "levels", "raise", "raises", "lower", "lowers", "more", "low", "high", "city", "cities"],
   },
 ];
 

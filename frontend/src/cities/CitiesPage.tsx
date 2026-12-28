@@ -14,7 +14,7 @@ import { planOf, readPlans } from "@/game/plan/keptPlans";
 import { usePlans } from "@/game/plan/usePlans";
 import type { SearchResult } from "@/game/sentences";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
-import type { InfoAnswer } from "@/game/types";
+import type { Approval, InfoAnswer } from "@/game/types";
 import { WithoutRow } from "@/game/WithoutRow";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
@@ -34,6 +34,7 @@ import { asDistrictEntry, asEntries, findDistricts, findImprovements, type Filte
 import { DistrictInspector } from "./DistrictInspector";
 import { levelsForOthers } from "./districtRules";
 import { DistrictsTable } from "./DistrictsTable";
+import { HowApprovalWorks } from "./HowApprovalWorks";
 import { ImprovementInspector } from "./ImprovementInspector";
 import { ImprovementsTable } from "./ImprovementsTable";
 import { LevelRule } from "./LevelRule";
@@ -114,6 +115,7 @@ function Cities() {
   const technologies = useExtra<TechnologiesAnswer>(faction && isPlanning ? "/technologies" : undefined);
   const plans = usePlans(technologies ?? noTechnologies, faction);
   const plan = technologies && plans.open;
+  const approval = useExtra<Approval>(!view || view === "districts" ? "/approval" : undefined);
 
   // A link names only the thing, so the list is found by it. An Extractor stands with what it digs up.
   const dug = resources.find(({ extractor }) => extractor && extractor.ref.key === openKey);
@@ -191,8 +193,24 @@ function Cities() {
               })}
         />
       )}
-      {view === "districts" &&
-        (answer ? <LevelRule answer={answer} player={player} onOpen={open} /> : <HowItWorks title="How Districts work" />)}
+      {(!view || view === "districts") && (
+        <div className={own.rules}>
+          {view && (answer ? <LevelRule answer={answer} player={player} onOpen={open} /> : <HowItWorks title="How Districts work" />)}
+          {!view && filters.helps && (
+            <HowItWorks sentence="Once in every City, unless it says One per Empire" title="How Boosters work">
+              {foundResources.found.length > 0 && aboutBoosters}
+            </HowItWorks>
+          )}
+          <HowApprovalWorks
+            approval={answer && approval}
+            improvements={improvements}
+            districts={districts}
+            faction={faction}
+            isAskedFor={filters.helps === "approval"}
+            onOpen={open}
+          />
+        </div>
+      )}
       {view === "resources" && (
         <HowItWorks sentence={answer ? tradingInWords(answer.resourceRules) : <span className={own.coming} />} title="How resources work">
           <Part title="Marketplace">
@@ -219,11 +237,6 @@ function Cities() {
               <p>No neighbour gives anything to {allOf(untouched.map(({ building }) => building.ref.name))}.</p>
             </Part>
           )}
-        </HowItWorks>
-      )}
-      {!view && filters.helps && (
-        <HowItWorks sentence="Once in every City, unless it says One per Empire" title="How Boosters work">
-          {foundResources.found.length > 0 && aboutBoosters}
         </HowItWorks>
       )}
       <div className={`${styles.workspace} ${isGrid ? own.manyColumns : ""} ${panel.isOpen ? styles.withPanel : ""}`}>
