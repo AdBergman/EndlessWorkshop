@@ -6,11 +6,12 @@ import type { FactionTrait, FactionVersion, MajorFactionAnswer } from "@/game/fa
 import { LinkOnThisPage } from "@/game/LinkOnThisPage";
 import { load } from "@/game/load";
 import { Names } from "@/game/Names";
+import { allOf, numberInWords } from "@/game/words";
 import { DifferentUnits } from "./DifferentUnits";
 import { linksOf } from "./linksOf";
 import { WhatItDoes } from "./Traits";
 import tables from "./table.module.css";
-import { allOf, isTechnologyFromTheStart, numberInWords } from "./words";
+import { isTechnologyFromTheStart } from "./words";
 import styles from "./Difference.module.css";
 
 interface DifferenceProps {

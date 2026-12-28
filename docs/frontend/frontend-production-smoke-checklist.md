@@ -22,8 +22,10 @@ Use the configured API target for the environment being checked.
 - `/units?view=paths`
 - `/codex`
 - `/quests`
-- `/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01?mode=strategy`
-- `/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01/Branch_Pious/step-2?mode=strategy`
+- `/quests?faction=Faction_KinOfSheredyn`
+- `/quests?view=events`
+- `/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01`
+- `/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01/Branch_Pious/step-2?mode=strategy`, which leads to the one before
 - `/summary`
 - `/info`
 

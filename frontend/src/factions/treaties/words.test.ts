@@ -1,7 +1,7 @@
 import { treaties } from "@/game/answers/treaties";
 import type { Treaty, TreatyCondition, TreatyPrice } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
-import { textInWords } from "../words";
+import { textInWords } from "@/game/words";
 import {
   alsoIn,
   closedInWords,

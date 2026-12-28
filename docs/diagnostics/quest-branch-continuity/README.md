@@ -15,7 +15,7 @@ Use this package for historical evidence only:
 
 Current semantic authority lives in:
 
-1. `../../quest_explorer_canonical_semantics_v1.md`
+1. `quest_explorer_canonical_semantics_v1.md` (in the git history until 2026-12-28)
 2. `../../quest-explorer/README.md`
 
 Do not treat the counts, labels, or exporter request in this folder as current

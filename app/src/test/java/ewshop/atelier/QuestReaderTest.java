@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Ref;
+import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Quest;
 import ewshop.core.quest.Task;
@@ -285,6 +286,25 @@ class QuestReaderTest {
 
         assertThat(outcomes(GameFile.read(file), "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS))
                 .singleElement().satisfies(outcome -> assertThat(outcome.gain()).contains(false));
+    }
+
+    /** The tooltip of the trait only praises. */
+    @Test
+    void whatATraitTakesFromAHeroForGoodIsALossToo() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE key = 'Event_Storm'",
+                "\"SimulationEventEffect_LootEquipment\"", "\"SimulationEventEffect_ApplyLoneWolfOnHero\"");
+        TestGameFile.change(file, "UPDATE derived_links SET to_path = ? WHERE path LIKE '%/Event_Storm.json' AND place = ?",
+                "HeroTrait_Definition/HeroTrait_Drowsy.json", "$.answers[0].effects[0].records[0].key");
+
+        Event.Choice answer = GameFile.read(file).quests().events().stream().filter(event -> event.ref().key().equals("Event_Storm"))
+                .findFirst().orElseThrow().answers().getFirst();
+
+        assertThat(answer.costs()).isTrue();
+        assertThat(answer.gives().shown()).singleElement().satisfies(outcome -> {
+            assertThat(outcome.mixed()).isTrue();
+            assertThat(outcome.does()).extracting(EffectLine::words)
+                    .containsExactly("+1 Warmth", "This Hero is Drowsy and cannot have a Pillow.");
+        });
     }
 
     /** "Songs at most Echo" keeps one number of the game below another, and "at most 3" is a rule for the player. */

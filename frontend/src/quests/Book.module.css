@@ -1,0 +1,76 @@
+.book {
+  max-width: 700px;
+  margin-top: 18px;
+}
+
+.part {
+  scroll-margin-top: calc(var(--place-top) + 20px);
+}
+
+.part + .part {
+  margin-top: 34px;
+}
+
+/* A thin line, as over the parts of a card. */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.head a {
+  flex: none;
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.head a:hover {
+  text-decoration: underline;
+}
+
+.part h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 27px;
+}
+
+.about {
+  margin: 8px 0 16px;
+  color: #cbd6df;
+  font-size: 15px;
+}
+
+.objective {
+  margin: 20px 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.objective:focus {
+  outline: 0;
+}
+
+.objective > :first-child {
+  margin-right: 8px;
+}
+
+.objective small {
+  color: var(--muted);
+}
+
+.end {
+  margin-top: 24px;
+  color: var(--muted);
+}
+
+@media (max-width: 850px) {
+  .part h2 {
+    font-size: 24px;
+  }
+}

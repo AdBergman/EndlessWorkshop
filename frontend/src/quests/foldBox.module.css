@@ -1,0 +1,20 @@
+/* A line that opens. One without anything in it has the same look. */
+.fold {
+  margin-top: 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.fold summary,
+p.fold {
+  padding: 13px 15px;
+  background: var(--surface);
+}
+
+.fold summary {
+  cursor: pointer;
+}
+
+.fold summary:hover {
+  background: var(--surface-hover);
+}

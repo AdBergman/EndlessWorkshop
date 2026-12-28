@@ -3,7 +3,6 @@ import ActionArchiveRail from "@/components/Codex/ActionArchiveRail";
 import AbilityArchiveRail from "@/components/Codex/AbilityArchiveRail";
 import CodexResultList from "@/components/Codex/CodexResultList";
 import PopulationArchiveRail from "@/components/Codex/PopulationArchiveRail";
-import QuestArchiveRail from "@/components/Codex/QuestArchiveRail";
 import StatusArchiveRail from "@/components/Codex/StatusArchiveRail";
 import TechArchiveRail from "@/components/Codex/TechArchiveRail";
 import TraitArchiveRail from "@/components/Codex/TraitArchiveRail";
@@ -29,10 +28,6 @@ import type {
     PopulationArchiveFilterValue,
     PopulationTypeFilterOption,
 } from "@/lib/codex/codexPopulationArchiveFilters";
-import type {
-    QuestArchiveFilterValue,
-    QuestCategoryFilterGroup,
-} from "@/lib/codex/codexQuestArchiveFilters";
 import type { CodexListItem } from "@/lib/codex/codexPresentation";
 import { ALL_CODEX_KIND } from "@/lib/codex/codexSearch";
 
@@ -55,7 +50,6 @@ type Props = {
     isAbilityCatalogMode: boolean;
     isActionArchiveMode: boolean;
     isPopulationArchiveMode: boolean;
-    isQuestArchiveMode: boolean;
     isStatusArchiveMode: boolean;
     isTechArchiveMode: boolean;
     isTraitArchiveMode: boolean;
@@ -63,9 +57,6 @@ type Props = {
     isVisible: boolean;
     loading: boolean;
     selectedEntryKey: string | null;
-    questCategoryFilter: QuestArchiveFilterValue | null;
-    questCategoryGroups: readonly QuestCategoryFilterGroup[];
-    questTotalCount: number;
     statusScopeFilter: string | null;
     statusScopeOptions: readonly StatusScopeFilterOption[];
     techFilterGroups: readonly TechArchiveFilterGroup[];
@@ -77,7 +68,6 @@ type Props = {
     onClearFactFilters: () => void;
     onClearUnitFilters: () => void;
     onClearPopulationType: () => void;
-    onClearQuestCategory: () => void;
     onClearStatusScope: () => void;
     onClearTechFilters: () => void;
     onClearTraitType: () => void;
@@ -85,7 +75,6 @@ type Props = {
     onToggleActionType: (type: ActionArchiveType) => void;
     onToggleUnitFilter: (filterKey: UnitArchiveFilterKey, value: string) => void;
     onTogglePopulationType: (type: PopulationArchiveFilterValue) => void;
-    onToggleQuestCategory: (category: QuestArchiveFilterValue) => void;
     onToggleStatusScope: (scope: string) => void;
     onToggleTechFilter: (filterKey: TechArchiveFilterKey, value: string) => void;
     onToggleTraitType: (type: TraitArchiveType) => void;
@@ -112,7 +101,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         isAbilityCatalogMode,
         isActionArchiveMode,
         isPopulationArchiveMode,
-        isQuestArchiveMode,
         isStatusArchiveMode,
         isTechArchiveMode,
         isTraitArchiveMode,
@@ -120,9 +108,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         isVisible,
         loading,
         selectedEntryKey,
-        questCategoryFilter,
-        questCategoryGroups,
-        questTotalCount,
         statusScopeFilter,
         statusScopeOptions,
         techFilterGroups,
@@ -134,7 +119,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         onClearFactFilters,
         onClearUnitFilters,
         onClearPopulationType,
-        onClearQuestCategory,
         onClearStatusScope,
         onClearTechFilters,
         onClearTraitType,
@@ -142,7 +126,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         onToggleActionType,
         onToggleUnitFilter,
         onTogglePopulationType,
-        onToggleQuestCategory,
         onToggleStatusScope,
         onToggleTechFilter,
         onToggleTraitType,
@@ -154,7 +137,7 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
 
     if (!isVisible) return null;
 
-    const isCatalog = isActionArchiveMode || isAbilityCatalogMode || isStatusArchiveMode || isTechArchiveMode || isTraitArchiveMode || isPopulationArchiveMode || isQuestArchiveMode || isUnitArchiveMode;
+    const isCatalog = isActionArchiveMode || isAbilityCatalogMode || isStatusArchiveMode || isTechArchiveMode || isTraitArchiveMode || isPopulationArchiveMode || isUnitArchiveMode;
 
     return (
         <aside
@@ -170,8 +153,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                         ? "Unit archive filters"
                     : isPopulationArchiveMode
                         ? "Population archive filters"
-                    : isQuestArchiveMode
-                        ? "Quest archive filters"
                     : isStatusArchiveMode
                         ? "Status archive filters"
                     : isTechArchiveMode
@@ -223,16 +204,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                     filterOptions={filterOptions}
                     onClearFilters={onClearFactFilters}
                     onToggleFilter={onToggleFactFilter}
-                />
-            ) : null}
-
-            {isQuestArchiveMode ? (
-                <QuestArchiveRail
-                    activeCategory={questCategoryFilter}
-                    groups={questCategoryGroups}
-                    totalCount={questTotalCount}
-                    onClearCategory={onClearQuestCategory}
-                    onToggleCategory={onToggleQuestCategory}
                 />
             ) : null}
 

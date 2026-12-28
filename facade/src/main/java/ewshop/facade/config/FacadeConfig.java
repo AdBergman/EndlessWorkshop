@@ -106,11 +106,6 @@ public class FacadeConfig {
     }
 
     @Bean
-    public QuestExplorerFacade questExplorerFacade(QuestExplorerReadService questExplorerReadService) {
-        return new QuestExplorerFacadeImpl(questExplorerReadService);
-    }
-
-    @Bean
     public ImportHistoryFacade importHistoryFacade(ImportHistoryRepository importHistoryRepository) {
         return new ImportHistoryFacadeImpl(importHistoryRepository);
     }
@@ -127,9 +122,8 @@ public class FacadeConfig {
 
     @Bean
     public QuestExplorerImportAdminFacade questExplorerImportAdminFacade(
-            QuestExplorerImportService questExplorerImportService,
-            QuestExplorerReadService questExplorerReadService
+            QuestExplorerImportService questExplorerImportService
     ) {
-        return new QuestExplorerImportAdminFacadeImpl(questExplorerImportService, questExplorerReadService);
+        return new QuestExplorerImportAdminFacadeImpl(questExplorerImportService);
     }
 }

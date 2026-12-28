@@ -204,10 +204,10 @@ describe("My game", () => {
     await openAt("/units");
     await press(headerButton());
     const words = "Links from others stay as they are. Kept in this browser only.";
-    expect(screen.getByRole("region", { name: "My faction" })).toHaveTextContent(`Units, Technologies and Cities open with these, Heroes with the faction, and this page follows. ${words}`);
+    expect(screen.getByRole("region", { name: "My faction" })).toHaveTextContent(`Units, Technologies and Cities open with these, Heroes and Quests with the faction, and this page follows. ${words}`);
     await press(header().getByRole("link", { name: "Mods" }));
     await press(headerButton());
-    expect(screen.getByRole("region", { name: "My faction" })).toHaveTextContent(`Units, Technologies and Cities open with these, Heroes with the faction. ${words}`);
+    expect(screen.getByRole("region", { name: "My faction" })).toHaveTextContent(`Units, Technologies and Cities open with these, Heroes and Quests with the faction. ${words}`);
   });
 
   it.each([

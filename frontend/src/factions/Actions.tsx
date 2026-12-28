@@ -1,6 +1,7 @@
 import type { FactionAction } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
-import { actionNumber, actionPrice, turns } from "./words";
+import { actionPrice, turns } from "@/game/words";
+import { actionNumber } from "./words";
 import styles from "./Actions.module.css";
 
 /** Actions whose price does not hang on a stance. */

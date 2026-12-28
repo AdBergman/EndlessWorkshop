@@ -1,42 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import {
-    codexIdentityHref,
-    getCanonicalCodexIdentityRoute,
-} from "@/lib/codex/codexRoute";
+import { getCanonicalCodexIdentityRoute } from "@/lib/codex/codexRoute";
 
 describe("Codex canonical identity routing", () => {
-    it("uses category plus the stable key for visible public entries", () => {
-        expect(codexIdentityHref({
-            entryKey: "Population_Minor_Ametrine",
-            routeKind: " populations ",
-        })).toBe("/codex?category=populations&entry=Population_Minor_Ametrine");
-    });
-
-    it("uses the same canonical route for hidden public entries", () => {
-        expect(codexIdentityHref({
-            entryKey: "ActionCostModifier_RaiseRuin_Decrease_00",
-            routeKind: "Modifiers",
-        })).toBe(
-            "/codex?category=modifiers&entry=ActionCostModifier_RaiseRuin_Decrease_00"
-        );
-        expect(codexIdentityHref({
-            entryKey: "FactionQuest_LastLord_Chapter01_Step01",
-            routeKind: "quests",
-        })).toBe(
-            "/codex?category=quests&entry=FactionQuest_LastLord_Chapter01_Step01"
-        );
-        expect(codexIdentityHref({
-            entryKey: "Extractor_Luxury01_Tier2",
-            routeKind: "extractors",
-        })).toBe(
-            "/codex?category=extractors&entry=Extractor_Luxury01_Tier2"
-        );
+    it("uses category plus the stable key, also for entries that no list shows", () => {
+        expect(getCanonicalCodexIdentityRoute({ entryKey: "Population_Minor_Ametrine", routeKind: " populations " }))
+            .toEqual({ category: "populations", entry: "Population_Minor_Ametrine" });
+        expect(getCanonicalCodexIdentityRoute({ entryKey: "ActionCostModifier_RaiseRuin_Decrease_00", routeKind: "Modifiers" }))
+            .toEqual({ category: "modifiers", entry: "ActionCostModifier_RaiseRuin_Decrease_00" });
     });
 
     it("rejects incomplete route identities instead of inventing a route", () => {
-        expect(getCanonicalCodexIdentityRoute({ entryKey: "Modifier_A", routeKind: " " }))
-            .toBeNull();
-        expect(codexIdentityHref({ entryKey: "", routeKind: "modifiers" })).toBe("/codex");
+        expect(getCanonicalCodexIdentityRoute({ entryKey: "Modifier_A", routeKind: " " })).toBeNull();
+        expect(getCanonicalCodexIdentityRoute({ entryKey: "", routeKind: "modifiers" })).toBeNull();
     });
 });
