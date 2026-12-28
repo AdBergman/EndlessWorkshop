@@ -15,7 +15,7 @@ export const useFactions = (things: { onlyFor: Ref[] }[]): Ref[] | undefined =>
   useExtra<InfoAnswer>(things.some(({ onlyFor }) => onlyFor.length > 1) ? "/info" : undefined)?.majorFactions;
 
 /** Who cannot have something that most can have. Empty: only a few have it, or all of them, or nobody knows yet who there is. */
-function exceptionsOf(onlyFor: Ref[], all: Ref[] = []): Ref[] {
+export function exceptionsOf(onlyFor: Ref[], all: Ref[] = []): Ref[] {
   const others = all.filter((faction) => !isFor({ onlyFor }, faction));
   return others.length < onlyFor.length ? others : [];
 }

@@ -26,11 +26,17 @@ routes, and hard `404`s from drifting into each other.
 | `/codex?entry={key}` of a minor faction, with or without `category=minorfactions` | old link | The same, to `/factions/{key}`; `category=minorfactions` alone leads to `/factions?view=minor`. |
 | `/codex?entry={key}` of a treaty or a declaration, with or without `category=diplomatictreaties` | old link | The server answers `302` to `/factions?view=treaties&open={key}`, and the page scrolls to its row. The SPA sends links of the site itself there too, and `category=diplomatictreaties` alone to `/factions?view=treaties`. For a key that is gone the page says so above the whole list. |
 | `/codex?entry={key}` of an Elder of a minor faction, as a hero or as a councilor, with or without `category` | old link | The server answers `302` to `/factions/{key of the minor faction}#gets`, where he stands with what the faction brings. |
+| `/codex?entry={key}` of a quest, with or without `category=quests` | old link | The server answers `302` to `/quests/{key}`. For a quest that no player can reach the key is that of the one that the old page showed for it. The SPA sends links of the site itself there too, and `category=quests` alone to `/quests`. |
 | `/codex/{entryKey}` | hard `404` | Not a public route; crawlable codex/entity pages live under `/encyclopedia/...`. |
-| `/quests` | SPA shell | Interactive Quest Explorer route. |
-| `/quests/{entryKey}` | SPA shell | Canonical shareable quest deep-link route; query params such as `mode` remain frontend-owned. |
-| `/quests/{entryKey}/...` | redirect | Copied branch/step URLs of the old page. Temporary redirect to `/quests/{entryKey}`; `mode=lore` stays. `/quests/events/{key}` is an event and stays. |
-| `/quests?quest={entryKey}` | redirect | Temporary redirect to `/quests/{entryKey}`; `mode=lore` stays. |
+| `/quests` | SPA shell | The stories of all factions, and the quests that belong to none in three groups. `#{questKey}` is a place on it. |
+| `/quests?faction={factionKey}` | SPA shell | The story of a faction as a map, and its canonical address. `#chapter-{number}` and `#{questKey}` are places on it. |
+| `/quests?q={words}` | SPA shell | The quests and events with these words, from two letters on. With `view=events` the events stand first. `faction={factionKey}` hides nothing: those that it can get come first. Its canonical address is `/quests`. |
+| `/quests/{key}` | SPA shell | One quest: its answers with tasks and rewards, and where each leads. The canonical address of a quest. |
+| `/quests/{key}?mode=lore` | SPA shell | What is said in the quest and in all that follow it. The address goes along with what the reader opens. Other modes are the quest itself. |
+| `/quests?view=events` | SPA shell | All events, by what lets them come. `faction={factionKey}` puts away those that it never gets, `stays` and `takes` keep those that give something that stays or take something, and `#{eventKey}` is a place on it. |
+| `/quests/events/{key}` | SPA shell | One event: what its answers do and when it can come. Its canonical address, also with `mode=lore`, which shows what is said in it. `/quests/events` leads to the list. |
+| `/quests/{key}/...` | redirect | Copied branch/step URLs of the old page. Temporary redirect to `/quests/{key}`; `mode=lore` stays. `/quests/events/{key}` is an event and stays. |
+| `/quests?quest={key}` | redirect | Temporary redirect to `/quests/{key}`; `mode=lore` stays. |
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
 | `/admin/import` | SPA shell | Forwards to `index.html`; API access is protected separately. |

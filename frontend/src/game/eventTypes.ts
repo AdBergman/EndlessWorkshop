@@ -52,7 +52,7 @@ export interface EventChoice {
   gives: Outcomes;
   /** It gives something that stays. Dust and other things to spend do not count, and neither does what ends after some turns. */
   lasting?: true;
-  /** Something in it is a loss: one of the shown outcomes has `gain: false`. An army that comes for a fight counts. */
+  /** Something in it is a loss: one of the shown outcomes has `gain: false` or is `mixed`. An army that comes for a fight counts. */
   costs?: true;
 }
 

@@ -1,13 +1,11 @@
 import { useCodexStore } from "@/stores/codexStore";
-import { useQuestStore } from "@/stores/questStore";
 import { useTechStore } from "@/stores/techStore";
 import { useUnitStore } from "@/stores/unitStore";
 
 export type AdminImportModuleId =
     | "units"
     | "techs"
-    | "codex"
-    | "quests";
+    | "codex";
 
 export type AdminImportRefreshResult =
     | { ok: true }
@@ -32,9 +30,6 @@ export async function refreshStoresAfterAdminImport(
                     useCodexStore.getState().loadEntries({ force: true }),
                     useCodexStore.getState().loadIdentities({ force: true }),
                 ]);
-                break;
-            case "quests":
-                await useQuestStore.getState().refreshQuestExplorer();
                 break;
             default:
                 break;

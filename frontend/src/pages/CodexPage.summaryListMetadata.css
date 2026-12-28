@@ -12,7 +12,6 @@
 .codex-summaryList__item--statusArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--unitArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--populationArchive .codex-summaryList__titleLine,
-.codex-summaryList__item--questArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--techArchive .codex-summaryList__titleLine,
 .codex-summaryList__item--victoryConditionArchive .codex-summaryList__titleLine {
     width: 100%;
@@ -379,16 +378,9 @@
     gap: 4px;
 }
 
-.codex-summaryList__questSignals {
-    display: grid;
-    max-width: 84ch;
-    gap: 4px;
-}
-
 .codex-summaryList__statusEffectLine,
 .codex-summaryList__unitStatLine,
 .codex-summaryList__populationEffectLine,
-.codex-summaryList__questSignal,
 .codex-summaryList__techEffectLine,
 .codex-summaryList__statusFallback {
     display: block;

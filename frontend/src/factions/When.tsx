@@ -1,7 +1,7 @@
 import { PlaceLink } from "@/app/PlaceLink";
 import type { MajorFactionAnswer, UnitRow } from "@/game/factionTypes";
+import { numberInWords } from "@/game/words";
 import { gaugePlace } from "./parts";
-import { numberInWords } from "./words";
 
 interface WhenProps {
   unit: UnitRow;
