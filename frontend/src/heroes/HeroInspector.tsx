@@ -8,26 +8,31 @@ import { HowToGetIt } from "@/game/HowToGetIt";
 import { heroClassIcon } from "@/game/icons";
 import { Lore } from "@/game/Lore";
 import { ThingLink } from "@/game/ThingLink";
-import type { Ability, Source } from "@/game/types";
+import type { Source } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
-import { isOnHaven, type KnownHero } from "./heroList";
+import { isForEachOne, isOnHaven, type KnownHero } from "./heroList";
 import styles from "./HeroInspector.module.css";
 import { levelsOf, skillsAddress, skillsOf } from "./skillList";
-import { levelInWords } from "./words";
+import { levelInWords, withoutRepeats } from "./words";
 
 interface HeroInspectorProps {
   hero: KnownHero;
   heroes: KnownHero[];
   answer: HeroesAnswer;
+  /** The table does not show it. */
+  outsideFilters: boolean;
 }
 
-export function HeroInspector({ hero, heroes, answer }: HeroInspectorProps) {
+export function HeroInspector({ hero, heroes, answer, outsideFilters }: HeroInspectorProps) {
   const { councilor } = hero;
   const text = answer.classes.find(({ name }) => name === hero.heroClass)?.text;
   const abilities = hero.abilities.flatMap(({ key }) => answer.abilities.find(({ ref }) => ref.key === key) ?? []);
+  const own = abilities.filter(({ ofClass }) => !ofClass);
+  const ofClass = withoutRepeats(abilities.filter((ability) => ability.ofClass).flatMap(({ effects }) => effects));
   return (
     <>
       <Heading hero={hero} />
+      {outsideFilters && <small>Outside the current filters</small>}
       <Numbers hero={hero} heroes={heroes} attributes={answer.attributes} />
       {text && (
         <p className={styles.text}>
@@ -42,15 +47,30 @@ export function HeroInspector({ hero, heroes, answer }: HeroInspectorProps) {
               <EffectLines effects={councilor.effects} />
             </li>
           </InspectorList>
-          <small className={styles.note}>On Districts, Cities or Units: for each one.</small>
+          {isForEachOne(councilor) && <small className={styles.note}>On Districts, Cities or Units: for each one.</small>}
         </InspectorSection>
       )}
       <Traits hero={hero} {...answer} />
       <Skills hero={hero} {...answer} />
       {/* Without the faction of the hero: a quest of its faction is not for the others, and that has to be said. */}
       <HowToGetIt thing={{ sources: hero.sources }} more={(source) => <MoreOfWay way={source.way} hero={hero} {...answer} />} />
-      <Abilities title="Abilities" abilities={abilities.filter(({ ofClass }) => !ofClass)} />
-      <Abilities title={`Every ${hero.unitClass.name} unit`} abilities={abilities.filter(({ ofClass }) => ofClass)} />
+      {own.length > 0 && (
+        <InspectorSection title="Abilities">
+          <InspectorList>
+            {own.map(({ ref, effects }) => (
+              <li key={ref.key}>
+                <strong>{ref.name}</strong>
+                <EffectLines effects={effects} />
+              </li>
+            ))}
+          </InspectorList>
+        </InspectorSection>
+      )}
+      {ofClass.length > 0 && (
+        <InspectorSection title={`Every ${hero.unitClass.name} unit`}>
+          <EffectLines effects={ofClass} />
+        </InspectorSection>
+      )}
       <Lore text={hero.lore} />
     </>
   );
@@ -135,6 +155,7 @@ function Numbers({ hero, heroes, attributes }: Pick<HeroInspectorProps, "hero" |
 function Traits({ hero, traits, rules }: { hero: KnownHero } & Pick<HeroesAnswer, "traits" | "rules">) {
   const own = hero.traits.flatMap(({ key }) => traits.find(({ ref }) => ref.key === key) ?? []);
   if (own.length === 0) return null;
+  const counted = own.filter((trait) => trait.counted);
   return (
     <InspectorSection title="Traits">
       <InspectorList>
@@ -145,10 +166,15 @@ function Traits({ hero, traits, rules }: { hero: KnownHero } & Pick<HeroesAnswer
           </li>
         ))}
       </InspectorList>
-      <small className={styles.note}>
-        Attributes, Health and Damage above already count them.
-        {own.some(isOnHaven) && rules.havenLevel !== null && ` A Hero needs level ${rules.havenLevel} to build a Haven.`}
-      </small>
+      {counted.length > 0 && (
+        <small className={styles.note}>
+          Attributes, Health and Damage above already count{" "}
+          {counted.length === own.length ? "them" : counted.map(({ ref }) => ref.name).join(" and ")}.
+        </small>
+      )}
+      {own.some(isOnHaven) && rules.havenLevel !== null && (
+        <small className={styles.note}>A Hero needs level {rules.havenLevel} to build a Haven.</small>
+      )}
     </InspectorSection>
   );
 }
@@ -201,22 +227,5 @@ function MoreOfWay({ way, hero, hirePrices, rules }: { way: Source["way"]; hero:
       {price === undefined ? "price not known" : `${price.toLocaleString("en")} Dust at level 1 if you have hired none`}, and{" "}
       {upkeep ? `${upkeep.first} Dust more Upkeep each turn` : "a higher Upkeep that is not known"}
     </span>
-  );
-}
-
-function Abilities({ title, abilities }: { title: string; abilities: Ability[] }) {
-  if (abilities.length === 0) return null;
-  return (
-    <InspectorSection title={title}>
-      <InspectorList>
-        {abilities.map(({ ref, effects, ofClass }) => (
-          <li key={ref.key}>
-            {/* The title says the name of the class already. */}
-            {!ofClass && <strong>{ref.name}</strong>}
-            <EffectLines effects={effects} />
-          </li>
-        ))}
-      </InspectorList>
-    </InspectorSection>
   );
 }

@@ -11,6 +11,7 @@ import { heroColumns } from "./columns";
 import { HeroFilters } from "./HeroFilters";
 import { HeroInspector } from "./HeroInspector";
 import { findHeroes, groupsOf, inPageOrder, knownHeroes, majorFactions, type HeroGroup, type KnownHero } from "./heroList";
+import { EveryClass } from "./EveryClass";
 import styles from "./Heroes.module.css";
 import { HowHeroesWork } from "./HowHeroesWork";
 
@@ -69,7 +70,7 @@ export function Heroes({ answer, isThere }: HeroesProps) {
             onBack={panel.onBack}
             onClose={panel.onClose}
           >
-            {shown && <HeroInspector hero={shown} heroes={heroes} answer={answer} />}
+            {shown && <HeroInspector hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
             {panel.isGone && <p>This hero is not in the current game data.</p>}
           </Inspector>
         )}
@@ -112,12 +113,12 @@ function useMissing(): string | undefined {
 }
 
 function Nobody(): ReactNode {
-  const { params, adjust } = useAddress();
+  const { params } = useAddress();
   const [heroClass, council] = [params.get("class"), params.get("council")];
   if (!heroClass || !council || ["q", "way", "with"].some((name) => params.get(name))) return "No matches. Try fewer filters.";
   return (
     <>
-      No {heroClass} is {/^[aeiou]/i.test(council) ? "an" : "a"} {council}. <button onClick={() => adjust({ class: null })}>Show every class</button>
+      No {heroClass} is {/^[aeiou]/i.test(council) ? "an" : "a"} {council}. <EveryClass />
     </>
   );
 }

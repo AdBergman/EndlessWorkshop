@@ -92,9 +92,12 @@ describe("the heroes", () => {
     expect(heroClass).toBe("FisherTorchbearer");
     // A long list is cut short, and a loss has a real minus.
     expect(council).toBe("Seat Warmer +1 Pillow · +2 Blankets and 3 more");
-    expect(traits).toBe("Haven: +2 Copper per Hero Level");
+    // The Haven stands first, also when another trait does so in the game's data.
+    expect(traits).toBe("Haven: +2 Copper per Hero Level · +10% Stories on Hero");
     expect([might, determination, intuition]).toEqual(["6", "4", "2"]);
-    expect(within(button("Wick").closest("tr")!).getByText("6").tagName).toBe("STRONG");
+    // Bold is more than most heroes have, and what most have is only a number.
+    const cells = within(button("Wick").closest("tr")!);
+    expect([cells.getByText("6"), cells.getAllByText("4")[0], cells.getByText("2")].map((one) => one.tagName)).toEqual(["STRONG", "TD", "SPAN"]);
     // What an attribute gets from a trait stands in its number.
     expect(rowOf("Ember").cells[2]).toBe("");
   });
@@ -130,6 +133,7 @@ describe("the heroes", () => {
     await choose("Class", "Lamplighter");
     expect(screen.getByText(/No Lamplighter is a Seat Warmer\./)).toBeInTheDocument();
     await click(button("Show every class"));
+    expect(box()).toHaveFocus();
     expect(shown()).toContain("Wick");
     await click(button("Reset"));
     await choose("Way to get them", "Quest");
@@ -170,6 +174,13 @@ describe("the heroes", () => {
         "This amount comes from the game's own rules; not yet seen in play.",
     );
     expect(rules).toContain("Warmth Adds 8 blankets.");
+    expect(rules).toContain("A Hero needs level 7 to build a Haven.");
+  });
+
+  it("say no price for a level when not every level costs the same more", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ ...invented, hirePrices: [[10, 14, 20]] }));
+    await openAt("/heroes");
+    expect(screen.getByText(/Dust if you have hired none/)).toHaveTextContent("10 Dust if you have hired none, before discounts. Upkeep");
   });
 });
 
@@ -198,6 +209,26 @@ describe("the inspector of a hero", () => {
       "5",
     ]);
     expect(inspector().getByText(/^Level 1/)).toHaveTextContent("Level 1, wearing Silver Snuffer");
+  });
+
+  it("says when the game's file has far less Damage than for every other hero", async () => {
+    await openAt("/heroes?open=Rush");
+    expect(inspector().getByText(/^Without gear/)).toHaveTextContent(
+      "Without gear the Damage is 2–5 in the game's file, every other Hero's 7–21. Not yet seen in play.",
+    );
+    await click(button("Ember"));
+    expect(inspector().queryByText(/^Without gear/)).not.toBeInTheDocument();
+  });
+
+  it("says of its traits only what is true for them", async () => {
+    await openAt("/heroes?open=Hero_Ember&class=Fisher");
+    expect(inspector().getByText("Outside the current filters")).toBeInTheDocument();
+    expect(section("Traits")).toBe("Drowsy+1 WarmthAttributes, Health and Damage above already count them.");
+    await click(button("Wick"));
+    expect(inspector().queryByText("Outside the current filters")).not.toBeInTheDocument();
+    expect(section("Traits")).toBe(
+      "Reader+10% Stories on HeroWarm Home+2 Copper per Hero Level on HavenA Hero needs level 7 to build a Haven.",
+    );
   });
 
   it("says the price with the Upkeep, and for whom a way is", async () => {

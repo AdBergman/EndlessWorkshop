@@ -42,6 +42,11 @@ export function placeFirst(line: EffectLine): EffectLine {
   return { ...line, text: [{ text: "Haven: " }, ...line.text.slice(0, -1), { ...end, text: end.text?.replace(onHaven, "") }] };
 }
 
+const onEachOne = / on .*\b(Districts|Cities|Units)\b| on .*\b(District|City|Unit)$/;
+/** It gives something on every District, or on every one of a kind, on every City or on every Unit. */
+export const isForEachOne = ({ effects, yields }: CouncilorEffect) =>
+  effects.some((line) => onEachOne.test(lineInWords(line))) || yields.some(({ districts }) => districts.length > 0);
+
 /** "Economic Councilor" and the others, in the order in which their seats open. Of two at the same time, the one with more heroes. */
 export function kindsOfCouncilor({ councilorEffects, heroes, rules }: Pick<HeroesAnswer, "councilorEffects" | "heroes" | "rules">): string[] {
   // A kind and a seat share their first word.
