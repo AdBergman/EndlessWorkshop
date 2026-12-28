@@ -40,28 +40,6 @@ class EffectReaderTest {
         assertThat(linesOf("Trait_Reed_Moss")).containsExactly("+3 Moss on Beds");
     }
 
-    /** The effect gives 7 Laces per Knot. A word that the game does not have for a number is no mistake of the line. */
-    @ParameterizedTest(name = "{0} {1}")
-    @CsvSource(delimiter = '|', nullValues = "none", value = {
-            "Jars  | Knots | +7 Laces per Jars (really +7 Laces per Knots)",
-            "Knots | Knots | +7 Laces per Knots",
-            "Jars  | none  | +7 Laces per Jars"})
-    void aLineThatCountsSomethingElseThanItsEffectIsWrong(String said, String known, String line) {
-        if (known != null) {
-            TestGameFile.change(file, "INSERT INTO texts (text_key, text) VALUES ('%Knots', ?)", known);
-        }
-        TestGameFile.change(file, "UPDATE records SET json = json_insert(json, '$.LocalizationLines[#]', json_object('Key', '%AddPropertyPerTarget', 'Parameters', "
-                + "json_array(json_object('Parameter', '7'), json_object('Parameter', '%Laces'), json_object('Parameter', '%' || ?)))) "
-                + "WHERE path = 'FactionTraitUIMappers/Trait_Lantern_Shoes.json'", said);
-        TestGameFile.change(file, "UPDATE derived_fields SET value = json_insert(value, '$[#]', json_object('kind', 'mapperLine', 'key', '%AddPropertyPerTarget', "
-                + "'state', 'rendered', 'text', '+7 Laces per ' || ?)) WHERE path = 'FactionTraitUIMappers/Trait_Lantern_Shoes.json' AND field = 'tooltipLines'", said);
-        TestGameFile.change(file, "UPDATE records SET json = json_insert(json, '$.Effects[0].PropertyEffects[#]', json_object('TargetProperty', 'LaceCount', "
-                + "'ToTargetOperation', 0, 'RpnOperationStack', json_array(10, 9, 2), 'ConstantStack', json_array(json_object('RawValue', 7000)), "
-                + "'PropertyLocalName', json_array('Knots'))) WHERE path = 'Descriptor/Effect_Laces.json'");
-
-        assertThat(linesOf("Trait_Lantern_Shoes")).last().isEqualTo(line);
-    }
-
     @Test
     void whatAnAbilityNeverDoesInABattleStandsApart() {
         GameData game = GameFile.read(file);

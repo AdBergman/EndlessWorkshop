@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { inventedReport } from "./inventedReport";
-import { choose, fileWith, goTo, openPage, restOn, rowsOf, scoreVictory, server, startServer, theFile } from "./openReport";
+import { choose, fileWith, goTo, onAPhone, openPage, restOn, rowsOf, scoreVictory, server, startServer, theFile } from "./openReport";
 
 const { allStats } = inventedReport;
 
@@ -169,6 +169,26 @@ describe("the file of a player", () => {
     await choose(theFile({ version: "1.2" }));
     expect(await screen.findByText("This report is version 1.2. This page knows 1.0, so something may be missing.")).toBeInTheDocument();
     expect(rowsOf(await overview())).toHaveLength(4);
+    expect(screen.queryByText(/^Not in this report/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [{ game: { difficulty: "Murderous" } }, "Not in this report: the size of the map and the speed."],
+    [{ game: null, empires: [null, ...allStats.empires.slice(1)], maxTurn: 5 }, "Not in this report: the numbers of 1 of 4 empires, the difficulty, the size of the map and the speed."],
+  ])("says above every tab what is not in it", async (changes, words) => {
+    openPage();
+    await choose(theFile({ allStats: { ...allStats, ...changes } }));
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    await goTo("Cities");
+    expect(screen.getByText(words)).toBeInTheDocument();
+  });
+
+  it("says in one line that much is missing, and all of it in the fold", async () => {
+    openPage();
+    await choose(theFile({ allStats: { ...allStats, game: null }, techOrder: null, cityBreakdown: null }));
+    expect(await screen.findByText("Not in this report: the difficulty, the size of the map, the speed and 2 more.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "About this report" }));
+    expect(screen.getByText("the difficulty, the size of the map, the speed, the technologies, the Cities")).toBeInTheDocument();
   });
 });
 
@@ -188,6 +208,27 @@ describe("the overview", () => {
     expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk 2", "Lantern Guild (you)", "Lantern Guild", "Reed Folk 1"]);
     await userEvent.click(screen.getByRole("button", { name: "Era" }));
     expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk 1", "Lantern Guild", "Lantern Guild (you)", "Reed Folk 2"]);
+  });
+
+  it("says on which turn it was where an empire's turns stop before the game does", async () => {
+    const empires = allStats.empires.map((empire) => (empire.empireIndex === 2 ? { ...empire, perTurn: empire.perTurn.slice(0, 4) } : empire));
+    openPage();
+    await choose(theFile({ allStats: { ...allStats, empires } }));
+    const on = "on\u00a0turn\u00a03";
+    expect(rowsOf(await overview()).slice(0, 2)).toEqual([
+      ["Reed Folk 2", `3,000 Top score${on}`, "3 since turn 4", `4 ${on}`, `1 ${on}`, `2 ${on}`, `7 ${on}`, `3 ${on}`],
+      ["Lantern Guild (you)", "1,500", "3 since turn 5", "6", "2", "4", "14", "6"],
+    ]);
+  });
+
+  it("says that on a phone, too", async () => {
+    onAPhone();
+    const empires = allStats.empires.map((empire) => (empire.empireIndex === 2 ? { ...empire, perTurn: empire.perTurn.slice(0, 4) } : empire));
+    openPage();
+    await choose(theFile({ allStats: { ...allStats, empires } }));
+    const [first, second] = rowsOf(await overview());
+    expect(first.at(-1)).toBe("Technologies 4 · Territories 2 · Population 7 · Units 3 · on turn 3".replaceAll(" ", "\u00a0").replaceAll("·\u00a0", "· "));
+    expect(second.at(-1)).toMatch(/Units\u00a06$/);
   });
 
   it("says when each Era began, and how the game ended", async () => {

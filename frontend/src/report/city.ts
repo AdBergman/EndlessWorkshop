@@ -1,4 +1,4 @@
-import { countIn, indexIn, numberIn, wordIn, type Values } from "./values";
+import { amountIn, countIn, indexIn, numberIn, wordIn, type Values } from "./values";
 
 /** A City at the end of the game. Null: the file does not say. */
 export interface City {
@@ -41,7 +41,7 @@ const tooManyTurns = 20_000;
 export function cityIn(values: Values, index: number): City | undefined {
   const empire = indexIn(values.empireIndex);
   if (empire === null) return undefined;
-  const growsIn = numberIn(values.turnBeforeGrowth);
+  const growsIn = amountIn(values.turnBeforeGrowth);
   // The newer mod lists the militia of each Territory. An empty list means that it could not read any, and then it writes 0 as their number.
   const couldNotCount = Array.isArray(values.territoryDefense) && values.territoryDefense.length === 0;
   return {

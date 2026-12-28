@@ -2,7 +2,7 @@
 export interface SitePage {
   name: string;
   /** The section of the site in which it is. */
-  section: "Cities" | "Codex" | "Units";
+  section: "Cities" | "Codex" | "Factions" | "Units";
   address: string;
   line: string;
 }
@@ -49,6 +49,15 @@ const sitePages: (SitePage & Words)[] = [
     line: "The turns, the Tidefalls and the prices at each speed",
     words: ["speed", "speeds"],
     beside: ["fast", "slow", "normal", "endless"],
+  },
+  {
+    name: "Custom faction",
+    section: "Factions",
+    address: "/factions?view=custom",
+    line: "Every trait for a faction of your own: what it does, what it costs and what it cannot go with",
+    words: ["custom", "trait", "traits"],
+    beside: ["faction", "factions", "own", "my", "your", "make", "create", "build", "points"],
+    questions: ["own faction", "my own faction", "make my own faction"],
   },
   {
     name: "How Approval works",

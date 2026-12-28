@@ -155,7 +155,15 @@ function ByTurn({ title, lines, turns, words }: ByTurnProps) {
       (line): Column<number> => ({ id: line.id, title: line.name, numeric: true, wraps: 72, cell: (turn) => <Value words={words(line, turn)} /> }),
     ),
     ...(onPhone
-      ? [{ id: "all", title: "Values", place: "text", cell: (turn) => lines.map((line) => `${line.name}\u00a0${words(line, turn)}`).join(" · ") } satisfies Column<number>]
+      ? [
+          {
+            id: "all",
+            title: "Values",
+            place: "text",
+            // Spaces that do not break: a line that begins with "2 112,171" says nothing.
+            cell: (turn) => lines.map((line) => `${line.name}: ${words(line, turn)}`.replaceAll(" ", "\u00a0")).join("\u00a0· "),
+          } satisfies Column<number>,
+        ]
       : []),
   ];
   return (
