@@ -148,8 +148,8 @@ describe("the addresses of the site", () => {
         ["/mods", "route-mods"],
         ["/info", "route-info"],
         ["/admin/import?admin=1", "route-admin-import"],
-        ["/?share=b1", "route-tech", "/tech?share=b1"],
-        ["/units?share=b1", "route-tech", "/tech?share=b1"],
+        ["/?share=b1", "route-technologies", "/tech?share=b1"],
+        ["/units?share=b1", "route-technologies", "/tech?share=b1"],
     ])("opens the right page for %s", async (initialEntry, testId, expectedEntry = initialEntry) => {
         renderRoute(initialEntry);
 

@@ -62,15 +62,10 @@ function Start() {
   return <Navigate to={openingOf(firstSection, game)} replace />;
 }
 
-/** The old page still opens saved builds, old links to a technology and the order of a game report. */
+/** The old page still opens old links to a technology. */
 function Technologies() {
-  const { search, state } = useLocation();
-  const params = new URLSearchParams(search);
-  const isOld =
-    params.has("share") ||
-    params.has("tech") ||
-    params.get("view") === "old" ||
-    (state as { source?: string } | null)?.source === "gamesummary";
+  const params = new URLSearchParams(useLocation().search);
+  const isOld = params.has("tech") || params.get("view") === "old";
   return isOld ? page(<OldTechPage />, "tech", "oldTech") : page(<TechnologiesPage />, "tech");
 }
 

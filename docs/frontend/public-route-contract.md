@@ -8,7 +8,9 @@ routes, and hard `404`s from drifting into each other.
 | Route | Owner | Behavior |
 | --- | --- | --- |
 | `/` | SPA shell | Forwards to `index.html`. |
-| `/tech` | SPA shell | Forwards to `tech.html`; `open={technologyKey}` opens a technology, `#era-{1..6}` is an Era on the page, and `view=plan`, `faction`, `field` and `q` stay frontend-owned. A reader's plans are kept in the browser, not in the address. With `share`, `tech` or `view=old` the old page answers, until the new one can do the same. |
+| `/tech` | SPA shell | Forwards to `tech.html`; `open={technologyKey}` opens a technology, `#era-{1..6}` is an Era on the page, and `view=plan`, `faction`, `field` and `q` stay frontend-owned. A reader's plans are kept in the browser, not in the address. With `tech` or `view=old` the old page answers, until the new one can do the same. |
+| `/tech?share={uuid}` | SPA shell | Opens a saved build, to read and to keep. On any other address `share` leads here. Links are never taken back: old and new builds both open. |
+| `/tech?order={keys}` | SPA shell | Opens the order of a game report in the same way: technology keys with a space between them, for the faction key in `faction`. |
 | `/tech?faction={word}&tech={key or name}` | old link | Still read by the SPA. With the new page (`ewshop.old-technology-links: true`) the server answers `302` to `/tech?faction={key}&open={key}`, or to `/tech?faction={key}&q={name}` when the game has no such technology. A faction can be its key or an old word such as `kin`, a name can have `_` or `-` for a space. Links with `share`, and `/tech` without `tech`, are not redirected. |
 | `/units` | SPA shell | Forwards to `units.html`; `open={unitKey}` opens a unit, and `view`, `compare`, the filters and `sort` stay frontend-owned. The old `faction` with `unitKey`, and `unit={name}`, lead to that unit. |
 | `/summary` | SPA shell | Forwards to `summary.html`. |
