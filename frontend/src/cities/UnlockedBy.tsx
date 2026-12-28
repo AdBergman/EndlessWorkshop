@@ -1,4 +1,6 @@
 import type { Building } from "@/game/cityTypes";
+import { whereInPlan } from "@/game/plan/planWords";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import { wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction, Source } from "@/game/types";
@@ -9,12 +11,14 @@ import styles from "./UnlockedBy.module.css";
 interface UnlockedByProps {
   building: Building;
   faction?: MajorFaction;
+  /** Undefined without a faction, and while its technologies are not known. */
+  plan?: OpenPlan;
   /** Who builds it, when no City does. */
   builtBy?: string;
 }
 
 /** What a player needs before a City can build it, in a few words. */
-export function UnlockedBy({ building, faction, builtBy }: UnlockedByProps) {
+export function UnlockedBy({ building, faction, plan, builtBy }: UnlockedByProps) {
   if (builtBy) return <span className={`muted ${styles.builtBy}`}>{builtBy}</span>;
   const ways = sourcesFor(building, faction);
   if (ways.length === 0) return <span className="muted">{noWayInWords(building, faction, "From the start")}</span>;
@@ -26,17 +30,20 @@ export function UnlockedBy({ building, faction, builtBy }: UnlockedByProps) {
       {[...different.values()].map((source, index) => (
         <span key={index}>
           {index > 0 && ", "}
-          <Way source={source} />
+          <Way source={source} plan={plan} />
         </span>
       ))}
     </div>
   );
 }
 
-/** "Dustlytics", "Ametrine Population", "Quest The Ultimatum". */
-function Way({ source }: { source: Source }) {
+/** "Dustlytics · place 8 in your plan", "Ametrine Population", "Quest The Ultimatum". */
+function Way({ source, plan }: { source: Source; plan?: OpenPlan }) {
   const name = source.from ? <ThingLink thing={source.from} /> : source.name;
-  if (source.way === "technology") return name;
+  if (source.way === "technology") {
+    const where = plan && source.from && whereInPlan(plan, source.from);
+    return <>{name}{where && <span className="muted"> · {where}</span>}</>;
+  }
   const way = <span className="muted">{wayOf(source)}</span>;
   return source.way === "population" ? <>{name} {way}</> : <>{way} {name}</>;
 }

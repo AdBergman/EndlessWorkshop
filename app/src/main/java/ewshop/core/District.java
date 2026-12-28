@@ -26,8 +26,9 @@ public record District(Building building, Optional<String> builtBy, List<Adjacen
     /**
      * @param name      for several Districts the most common one
      * @param districts empty for what is no District, such as a River, and for a District of any kind
+     * @param fromLevel the level from which these Districts count. Empty: from the first one on
      */
-    public record Beside(String name, List<Ref> districts) {}
+    public record Beside(String name, List<Ref> districts, Optional<Integer> fromLevel) {}
 
     /**
      * @param text   null when the file has the rule, but no words for it

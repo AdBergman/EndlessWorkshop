@@ -1,5 +1,6 @@
 package ewshop.core;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -29,6 +30,12 @@ public record Cities(List<District> districts, List<NamedDistrict> notInPrices, 
      */
     public record LevelWeight(String name, Optional<Ref> district, int weight, List<Ref> onlyFor, List<Piece> text) {}
 
-    /** In words. Only a resource that has a booster can be used for one. */
-    public record ResourceRules(@Nullable String buying, @Nullable String selling, @Nullable String booster) {}
+    /**
+     * @param buying  a buyer pays the market's price so many times
+     * @param selling a seller gets it so many times
+     * @param booster in words; only a resource that has a booster can be used for one
+     * @param boosterFollowsSpeed the price of a booster is another one at another speed of the game
+     */
+    public record ResourceRules(@Nullable BigDecimal buying, @Nullable BigDecimal selling, @Nullable String booster,
+                                boolean boosterFollowsSpeed) {}
 }

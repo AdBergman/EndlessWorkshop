@@ -146,7 +146,11 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('DistrictDefinition/District_Post.json',   'levelUp', '$.next', 'DistrictDefinition/District_Post_2.json'),
     ('DistrictDefinition/District_Post.json',   'levelUp', '$.entries[0].neighbour', 'DistrictDefinition/District_Torch.json'),
     ('DistrictDefinition/District_Post_2.json', 'levelUp', '$.next', 'DistrictDefinition/District_Post_3.json'),
-    ('DistrictDefinition/District_Post_3.json', 'levelUp', '$.next', 'DistrictDefinition/District_Post_4.json');
+    ('DistrictDefinition/District_Post_3.json', 'levelUp', '$.next', 'DistrictDefinition/District_Post_4.json'),
+    ('DistrictDefinition/District_Post.json',   'inheritedEffects', '$.inherited[0].descriptors[0]', 'DistrictTagDescriptors/Tag_Lit.json'),
+    ('DistrictDefinition/District_Post_2.json', 'inheritedEffects', '$.inherited[0].descriptors[0]', 'DistrictTagDescriptors/Tag_Lit.json'),
+    ('DistrictDefinition/District_Post_2.json', 'inheritedEffects', '$.inherited[1].descriptors[0]', 'DistrictTagDescriptors/Tag_Tall.json'),
+    ('DistrictDefinition/District_Post_3.json', 'inheritedEffects', '$.inherited[1].descriptors[0]', 'DistrictTagDescriptors/Tag_Taller.json');
 
 -- What counts as more than one neighbour: the Attic for everybody, the Lamp Post for the Lantern Guild (the Reed Folk have the trait, but no
 -- Lamp Post), and the Town Hall, which has no page, for the Owl Court. The Old Hall is a leftover without a finished name.
@@ -210,10 +214,23 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ResourceDefinition/Resource_Honey.json', 'marketPrice', '{"first": 50, "least": 22, "base": 25, "words": "Its price starts at 50 Copper and rises by 2 for each one bought."}'),
     ('Descriptor/Tag_Empire.json', 'basePrices', '[
         {"price": "ferry", "words": "A ferry costs 3 Copper."},
-        {"price": "marketBuying", "words": "You buy at 2 times the price."},
-        {"price": "marketSelling", "words": "You sell at 0.25 times the price."},
-        {"price": "resourceBooster", "words": "A booster costs 4 of its resource and lasts 6 Turns."}]');
+        {"price": "marketBuying", "words": "You buy at 2 times the price.", "numbers": {"times": 2, "least": 1}},
+        {"price": "marketSelling", "words": "You sell at 0.25 times the price.", "numbers": {"times": 0.25, "most": 1}},
+        {"price": "resourceBooster", "words": "A booster costs 4 of its resource and lasts 6 Turns.", "gameSpeed": "HoneyCost"}]');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('ResourceDefinition/Resource_Honey.json', '/BoosterEffect/serializableElementName', 'Descriptor/Effect_Supper.json'),
     ('ExtractorDefinition/Extractor_Honey.json', '/PointOfInterestPrerequisite/serializablePointOfInterestNames/0', 'DepositDefinition/Deposit_Honey.json'),
     ('DepositDefinition/Deposit_Honey.json', '/ResourceDefinitionReference/serializableElementName', 'ResourceDefinition/Resource_Honey.json');
+
+-- Copies that the game has dropped. Their names are still there: of a District, of a level and of an improvement. The export has no kind for
+-- the higher Attic.
+CREATE TEMP TABLE dropped (path TEXT, kind TEXT, title TEXT);
+INSERT INTO dropped VALUES
+    ('DistrictDefinition/District_OldPost.json',        'district',    'Lamp Post'),
+    ('DistrictDefinition/District_OldTallPost.json',    'district',    'Tall Lamp Post'),
+    ('DistrictDefinition/District_Tier2_HeroDen.json',  'other',       'Attic'),
+    ('ImprovementDefinition/Improvement_OldPerch.json', 'improvement', 'Long Perch');
+INSERT INTO texts (text_key, text) SELECT '%' || path || ' title', title FROM dropped;
+INSERT INTO derived_fields (path, field, value) SELECT path, 'recordKind', json_object('kind', kind) FROM dropped;
+INSERT INTO derived_fields (path, field, value) SELECT path, 'visibility', '{"visibility": "internal"}' FROM dropped;
+INSERT INTO derived_fields (path, field, value) SELECT path, 'displayText', json_object('title', '%' || path || ' title') FROM dropped;

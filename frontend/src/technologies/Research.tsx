@@ -5,6 +5,8 @@ import { isFor } from "@/game/isFor";
 import { MyGameButton } from "@/game/MyGameButton";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
+import { eraAt, priceAt, startingOf } from "@/game/plan/plan";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
@@ -16,9 +18,7 @@ import { technologyColumns } from "./columns";
 import { EraHeading } from "./EraHeading";
 import { EraLine } from "./EraLine";
 import { placeOnTop } from "./eraPlace";
-import { eraAt, priceAt } from "./plan";
-import { startingOf, usualPrice, type Filters } from "./technologyList";
-import type { OpenPlan } from "./usePlans";
+import { usualPrice, type Filters } from "./technologyList";
 
 const allEras = Array.from({ length: erasToChoose }, (_, index) => index + 1);
 

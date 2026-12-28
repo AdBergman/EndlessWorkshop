@@ -5,20 +5,20 @@ import { load } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
+import type { Plan } from "@/game/plan/keptPlans";
+import { rulesOf, workOut } from "@/game/plan/plan";
+import { goneInWords, totalInWords } from "@/game/plan/planWords";
+import type { Plans } from "@/game/plan/usePlans";
 import type { BuildAnswer, DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import { Toolbar } from "@/parts/Toolbar";
 import { usePanel } from "@/parts/usePanel";
-import type { Plan } from "./keptPlans";
 import { useLinks } from "./links";
-import { rulesOf, workOut } from "./plan";
 import { planChoice } from "./PlanHead";
 import { PlanTable } from "./PlanTable";
-import { goneInWords, totalInWords } from "./planWords";
 import { Discounts } from "./PlanView";
 import { forFaction, ofBuild, ofGame, type SharedPlan } from "./sharedPlan";
 import styles from "./SharedPlanView.module.css";
-import type { Plans } from "./usePlans";
 import { WithInspector } from "./WithInspector";
 
 interface SharedPlanViewProps {

@@ -139,18 +139,13 @@ Current rules:
 - Diplomacy uses compact Diplomacy Archive mode: Treaty Category rail
   (`All`, `War`, `Defense`, `Discovery`, `Society`, `Declarations`, `Economy`)
   plus treaty rows with quiet Category/Bilateral/Duration metadata.
-- Districts use compact District Archive mode: District Focus rail (`All`,
-  City, Food, Industry, Dust, Science, Influence, Military, Resource, Bridge,
-  Population, Trade, Foundation, Wonder, Anomaly) plus content-first rows from
-  exported Effect lines and compact exact `Extracts:` resource links.
+- Districts, improvements, resources and their Extractors are no Codex categories
+  any more: they have the page `/cities`, and their old addresses lead there. In
+  the Codex they stay in the search and as links.
 - Heroes use compact Hero Archive mode: Class/Faction rail plus stat-grid rows,
   Faction/Class metadata, exact faction icon identity where safely resolvable,
   and compact exact granted ability links where references resolve. Repeated
   generic Hero title icons were removed as visual noise.
-- Improvements use compact Improvement Archive mode: Improvement Focus rail
-  (`All`, City, Food, Industry, Dust, Science, Influence, Approval, Military,
-  Resource, Bridge, Population, Trade) plus content-first rows from exported
-  Effect lines.
 - Quests are hidden from top-level Codex browsing because repeated titles are
   not safe identity and Codex should not recreate Quest Explorer. Quest Codex
   records remain searchable/direct-linkable, and `/codex?category=quests` still
@@ -169,8 +164,6 @@ Current rules:
 - `EW-CODEX-UI-004A` is implemented in commit `92e94047`: Partner Effects and
   Councilor Effects overview routes use centered full-width reference overview
   layout.
-- Resources full-width shallow overview, resource icons, and resource ordering
-  landed in commit `5bf7253d`.
 - Traits use a compact Trait Archive mode: Type rail (`All`, `Faction`,
   `Protectorate`) plus reference-style rows; selected Trait entries and
   search-active Traits stay split-layout.
@@ -181,8 +174,6 @@ Current rules:
   prerequisite links from the existing rich Tech store when exact public Codex
   Tech targets resolve; archive rows and `/tech` remain unchanged. Do not expand
   rich Tech enrichment without using the decision template.
-- Extractors are hidden support/reference targets as of commit `0ab94ec9`;
-  they remain searchable, linkable, and direct-routable where exact refs exist.
 - Future full-width shallow categories must be added deliberately to the
   explicit frontend allow-list.
 - Final snapshot Codex compatibility follow-up is tracked in

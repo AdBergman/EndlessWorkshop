@@ -53,28 +53,28 @@ describe("CodexPage route state", () => {
         );
 
         const kindIndex = await screen.findByLabelText("Codex category index");
-        await user.click(within(kindIndex).getByRole("button", { name: /districts 2/i }));
+        await user.click(within(kindIndex).getByRole("button", { name: /wonders 2/i }));
 
         await waitFor(() => {
-            expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=districts");
+            expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=naturalwonders");
         });
-        expect(screen.getByRole("heading", { name: "All Districts" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "All Wonders" })).toBeInTheDocument();
 
-        const summaryList = screen.getByLabelText("Districts overview");
-        await user.click(within(summaryList).getByRole("button", { name: /market square/i }));
+        const summaryList = screen.getByLabelText("Wonders overview");
+        await user.click(within(summaryList).getByRole("button", { name: /sunken arch/i }));
 
         await waitFor(() => {
             expect(screen.getByTestId("location-probe")).toHaveTextContent(
-                "/codex?category=districts&entry=District_MarketSquare"
+                "/codex?category=naturalwonders&entry=NaturalWonder_SunkenArch"
             );
         });
-        expect(screen.getByRole("heading", { name: "Market Square" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Sunken Arch" })).toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Back" }));
         await waitFor(() => {
-            expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=districts");
+            expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=naturalwonders");
         });
-        expect(screen.getByRole("heading", { name: "All Districts" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "All Wonders" })).toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Back" }));
         await waitFor(() => {
@@ -107,18 +107,18 @@ describe("CodexPage route state", () => {
         );
 
         await user.click(within(getLandingCategoryIndex()).getByRole("button", {
-            name: /districts 2/i,
+            name: /wonders 2/i,
         }));
-        await user.type(screen.getByRole("combobox", { name: /search the encyclopedia/i }), "market");
+        await user.type(screen.getByRole("combobox", { name: /search the encyclopedia/i }), "arch");
 
         await waitFor(() => {
             expect(
                 within(getCategoryToolbar()).getByRole("button", {
-                    name: /districts/i,
+                    name: /wonders/i,
                 })
             ).toHaveAttribute("aria-pressed", "true");
         });
-        expect(screen.getByRole("combobox", { name: /search the encyclopedia/i })).toHaveValue("market");
+        expect(screen.getByRole("combobox", { name: /search the encyclopedia/i })).toHaveValue("arch");
         expect(screen.getByTestId("location-probe")).not.toHaveTextContent(/^\/codex$/);
 
         await user.click(screen.getByRole("link", { name: "Codex" }));
@@ -130,7 +130,7 @@ describe("CodexPage route state", () => {
         expect(`${window.location.pathname}${window.location.search}`).toBe("/codex");
         expect(screen.getByRole("combobox", { name: /search the encyclopedia/i })).toHaveValue("");
         expect(screen.queryByRole("toolbar", { name: /filter codex by category/i })).not.toBeInTheDocument();
-        expect(screen.queryByRole("heading", { name: "All Districts" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: "All Wonders" })).not.toBeInTheDocument();
     });
 
 
@@ -156,16 +156,16 @@ describe("CodexPage route state", () => {
 
         const input = await screen.findByRole("combobox", { name: /search the encyclopedia/i });
         await user.click(input);
-        await user.type(input, "blo");
+        await user.type(input, "dun");
 
         const results = screen.getByLabelText("Codex results");
-        expect(within(results).getByRole("button", { name: /bloom harbor/i })).toBeInTheDocument();
-        expect(input).toHaveValue("blo");
+        expect(within(results).getByRole("button", { name: /singing dunes/i })).toBeInTheDocument();
+        expect(input).toHaveValue("dun");
         expect(input).toHaveFocus();
 
-        await user.type(input, "om");
+        await user.type(input, "es");
 
-        expect(input).toHaveValue("bloom");
+        expect(input).toHaveValue("dunes");
         expect(input).toHaveFocus();
     });
 
@@ -173,14 +173,14 @@ describe("CodexPage route state", () => {
 
     it("keeps valid deep links working", async () => {
         render(
-            <MemoryRouter initialEntries={["/codex?entry=District_MarketSquare"]}>
+            <MemoryRouter initialEntries={["/codex?entry=NaturalWonder_SunkenArch"]}>
                 <Routes>
                     <Route path="/codex" element={<CodexPage />} />
                 </Routes>
             </MemoryRouter>
         );
 
-        expect(await screen.findByRole("heading", { name: "Market Square" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Sunken Arch" })).toBeInTheDocument();
     });
 
 
@@ -195,14 +195,14 @@ describe("CodexPage route state", () => {
         );
 
         expect(await screen.findByRole("heading", { name: "Encyclopedia Index" })).toBeInTheDocument();
-        expect(screen.queryByRole("heading", { name: "Market Square" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: "Sunken Arch" })).not.toBeInTheDocument();
     });
 
 
 
     it("renders tokenized labels in detail panes and related links without leaking bracket text", async () => {
         const { container } = render(
-            <MemoryRouter initialEntries={["/codex?entry=District_MarketSquare"]}>
+            <MemoryRouter initialEntries={["/codex?entry=NaturalWonder_SunkenArch"]}>
                 <Routes>
                     <Route path="/codex" element={<CodexPage />} />
                 </Routes>

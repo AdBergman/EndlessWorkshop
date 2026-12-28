@@ -1,5 +1,5 @@
+import type { Plan } from "@/game/plan/keptPlans";
 import { useKept } from "@/parts/useKept";
-import type { Plan } from "./keptPlans";
 
 /** The link to a plan as it was then: later changes need a new one. */
 interface PlanLink {

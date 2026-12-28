@@ -6,6 +6,7 @@ import ewshop.testing.SiteTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -63,6 +64,23 @@ class ThingControllerTest {
     @Test
     void whatEveryHeroHasSaysNothingAboutThisOne() {
         assertThat(preview("Hero_Nobody")).bodyJson().extractingPath("$.effects").asArray().isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "District_Post_2,        District_Post_2, District_Post",
+            "District_Post_4,        District_Post_4, District_Post",
+            "District_OldPost,       District_Post,   District_Post",
+            "District_Tier2_HeroDen, District_HeroDen, District_HeroDen"})
+    void aHigherLevelAndAnOldKeyNameThePageThatOpensInTheirPlace(String key, String shown, String page) {
+        assertThat(preview(key)).hasStatusOk().bodyJson().extractingPath("$.ref.key").isEqualTo(shown);
+        assertThat(preview(key)).bodyJson().extractingPath("$.page.key").isEqualTo(page);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"District_Post", "Improvement_Soup", "Extractor_Honey", "Unit_Spark"})
+    void whatHasAPageOpensItself(String key) {
+        assertThat(preview(key)).hasStatusOk().bodyJson().doesNotHavePath("$.page");
     }
 
     @Test

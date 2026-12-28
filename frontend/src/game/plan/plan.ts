@@ -1,9 +1,16 @@
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import type { EraStart, TechnologiesAnswer, Technology } from "@/game/technologyTypes";
-import { startingOf } from "./technologyList";
 
 /* The rules of a plan: what a technology costs at its place, when an Era opens, what is missing, the cheapest order. */
+
+/** Every faction begins with some technologies: one of its traits gives them. They cost nothing, and they count. */
+export const startingOf = (technologies: Technology[], faction: Pick<Named, "key">) =>
+  technologies.filter(
+    (technology) =>
+      isFor(technology, faction) &&
+      technology.sources.some((source) => source.way === "trait" && isFor(source, faction)),
+  );
 
 /** What they are worked out from. */
 export interface PlanRules extends Pick<TechnologiesAnswer, "priceLists" | "eras"> {

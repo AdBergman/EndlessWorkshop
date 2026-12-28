@@ -6,6 +6,8 @@ import { placeOfEra } from "@/game/eras";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
+import { DoneLine } from "@/game/plan/DoneLine";
+import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import art from "@/parts/art/technologies.webp";
 import smallArt from "@/parts/art/technologies-small.webp";
@@ -13,12 +15,10 @@ import { Banner } from "@/parts/Banner";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { usePanel } from "@/parts/usePanel";
-import { DoneLine } from "./DoneLine";
 import { PlanView } from "./PlanView";
 import { Research } from "./Research";
 import { GamePlan, SavedPlan } from "./SharedPlanView";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
-import { usePlans } from "./usePlans";
 import { WithInspector } from "./WithInspector";
 
 export default function TechnologiesPage() {

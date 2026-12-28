@@ -2,6 +2,7 @@ import { FactionDot } from "@/game/FactionDot";
 import { isFor } from "@/game/isFor";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
@@ -9,7 +10,6 @@ import { OpensAndGives } from "./OpensAndGives";
 import { Conditions } from "./Conditions";
 import { PlanButton } from "./PlanButton";
 import { forWhom } from "./technologyList";
-import type { OpenPlan } from "./usePlans";
 import styles from "./columns.module.css";
 
 interface ColumnNeeds {

@@ -1,13 +1,13 @@
 import { useAddress } from "@/app/useAddress";
-import { erasToChoose } from "@/game/eras";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import type { MajorFaction } from "@/game/types";
 import { FilterLine } from "@/parts/FilterLine";
-import { Choice, SearchBox } from "@/parts/Toolbar";
-import { eraOf, type Dated, type Filters } from "./cityList";
+import { SearchBox } from "@/parts/Toolbar";
+import { eraOf, factionAndEraInWords, type Dated, type Filters } from "./cityList";
+import { FactionAndEra } from "./FactionAndEra";
 import { HelpsWith } from "./HelpsWith";
 
 interface CityFiltersProps {
@@ -38,27 +38,7 @@ export function CityFilters({ factions, filters, all, amount, result, found }: C
             onChange={(typed) => adjust({ q: typed })}
           />
         }
-        choices={
-          <>
-            <Choice
-              label="Faction"
-              all="All factions"
-              options={factions.map(({ key, name }) => ({ value: key, name }))}
-              value={faction?.key ?? ""}
-              onChange={(key) => adjust({ faction: key })}
-            />
-            <Choice
-              label="Era"
-              all="All Eras"
-              options={Array.from({ length: erasToChoose }, (_, index) => ({
-                value: `${index + 1}`,
-                name: `By Era ${index + 1}`,
-              }))}
-              value={era ? `${era}` : ""}
-              onChange={(chosen) => adjust({ era: chosen })}
-            />
-          </>
-        }
+        choices={<FactionAndEra factions={factions} filters={filters} />}
         always={
           <HelpsWith
             kinds={yieldsToChoose.filter((kind) => !faction?.noUseFor.includes(kind))}
@@ -66,10 +46,7 @@ export function CityFilters({ factions, filters, all, amount, result, found }: C
             onChoose={(kind) => adjust({ helps: kind })}
           />
         }
-        filters={[
-          { name: "faction", words: faction?.name },
-          { name: "era", words: era ? `By Era ${era}` : undefined },
-        ]}
+        filters={factionAndEraInWords(filters)}
         onRemove={(name) => adjust({ [name]: null })}
         onReset={() => adjust({ q: null, faction: null, era: null, helps: null })}
         count={result && `${found.length} of ${amount} ${all}${withoutEraInWords(found, filters)}`}
