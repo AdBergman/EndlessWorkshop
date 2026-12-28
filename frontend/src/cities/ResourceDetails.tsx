@@ -1,3 +1,4 @@
+import { use } from "react";
 import type { Player } from "@/game/buildings/forPlayer";
 import { Gives } from "@/game/buildings/Gives";
 import type { CitiesAnswer, Resource } from "@/game/cityTypes";
@@ -6,6 +7,7 @@ import { EffectLines, GameText } from "@/game/GameText";
 import type { Named } from "@/game/named";
 import { ThingLink } from "@/game/ThingLink";
 import { Drawing, Facts, ForModders, NameAlone, OpenedList, OpenedSection } from "@/parts/Opened";
+import { StandsAlone } from "@/parts/standsAlone";
 import { iconOfResource } from "./look";
 import { PaysFor } from "./PaysFor";
 import { boosterOf } from "./resourceList";
@@ -24,6 +26,7 @@ interface ResourceDetailsProps {
 export function ResourceDetails({ resource, answer, player, outsideFilters, onOpen }: ResourceDetailsProps) {
   const { ref, group, text, marketPrice, booster, extractor, givenBy, usedBy } = resource;
   const { improvements, districts, resourceRules } = answer;
+  const isAlone = use(StandsAlone);
   const buildings = [...improvements, ...districts.map(({ building }) => building)];
   return (
     <>
@@ -32,7 +35,7 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
       <div className={styles.sections}>
         {booster.length > 0 && (
           <OpenedSection title="As a Resource Booster">
-            <Gives building={{ ...boosterOf(resource), onlyFor: [] }} player={player} />
+            {isAlone && <Gives building={{ ...boosterOf(resource), onlyFor: [] }} player={player} />}
             {boosterInWords(resourceRules) && <p>{boosterInWords(resourceRules)}</p>}
           </OpenedSection>
         )}

@@ -1,6 +1,289 @@
-.switches {
+/* A page of its own over the list, not a box. */
+.dialog {
+  --label: 120px;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--ground);
+  color: inherit;
+}
+
+/* The way out stays in view. */
+.head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 32px;
-  margin-top: 8px;
+  align-items: center;
+  gap: 6px 32px;
+  padding: 14px var(--pad) 8px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--ground);
+}
+
+.close {
+  order: 1;
+  margin-left: auto;
+}
+
+.content {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 24px var(--pad) 48px;
+}
+
+.content > section {
+  margin-top: 48px;
+}
+
+.content h3 {
+  font-size: var(--part-size);
+}
+
+.content h4 {
+  margin-bottom: 8px;
+  color: var(--head);
+  font: 700 var(--name-size)/1.25 var(--serif);
+}
+
+.content h5 {
+  color: var(--head);
+  font: 700 var(--text-size)/1.4 var(--serif);
+}
+
+.content table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.content tbody :is(th, td) {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.content tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.content tbody th {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.content td {
+  font-size: var(--part-size);
+  line-height: 1.25;
+}
+
+.content td strong {
+  color: var(--orange);
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.notes {
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: var(--note-size);
+  line-height: 1.4;
+}
+
+.content > .notes + button,
+.duel + button {
+  margin-top: 16px;
+}
+
+/* ---- two ---- */
+
+.duel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 48px;
+}
+
+.duel td {
+  width: 38%;
+}
+
+/* Both numbers stand at the picture they belong to. */
+.duel td:last-child .value {
+  flex-direction: row-reverse;
+}
+
+.duel .side h3 {
+  font-size: var(--title-size);
+}
+
+/* Or a name under a picture stands lower than one without. */
+.side img {
+  display: block;
+}
+
+.side h3 {
+  margin-top: 16px;
+}
+
+.side p {
+  color: var(--muted);
+  font-size: var(--text-size);
+  font-weight: 400;
+}
+
+.side h3 button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.side h3 button:hover {
+  color: var(--orange-soft);
+}
+
+.forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin: 12px 0 0 -8px;
+  list-style: none;
+}
+
+.forms button {
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font-weight: 400;
+}
+
+.forms button:hover {
+  background: var(--well);
+}
+
+.forms button[aria-pressed="true"] {
+  color: var(--orange);
+  font-weight: 600;
+}
+
+/* ---- three or four ---- */
+
+.several {
+  overflow-x: auto;
+}
+
+/* Lower than for two, so that all numbers are in the first view. */
+.several .side > :first-child {
+  aspect-ratio: 16 / 9;
+}
+
+.several table {
+  table-layout: fixed;
+  min-width: calc(var(--label) + var(--many) * 170px);
+}
+
+.several thead td {
+  width: var(--label);
+}
+
+.several thead th {
+  padding: 0 24px 16px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.several tbody th {
+  text-align: left;
+}
+
+/* ---- what they do and cost ---- */
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  margin-bottom: 16px;
+}
+
+.shared {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(var(--many), minmax(0, 1fr));
+  /* Under the units of the table. */
+  padding-left: var(--label);
+}
+
+.columns > section {
+  padding-right: 24px;
+}
+
+/* Two units have half of the page each. */
+.pair .columns {
+  gap: 72px;
+  padding-left: 0;
+}
+
+@media (max-width: 1240px) {
+  .duel {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 850px) {
+  .dialog {
+    --label: 96px;
+  }
+
+  .close {
+    order: 0;
+  }
+
+  .content {
+    padding-top: 16px;
+  }
+
+  .duel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .middle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .duel .side h3 {
+    font-size: var(--part-size);
+  }
+
+  .columns,
+  .pair .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-left: 0;
+  }
+
+  /* What a number is stays in view while the units are scrolled. */
+  .several :is(tbody th, thead td) {
+    position: sticky;
+    left: 0;
+    background: var(--ground);
+  }
 }

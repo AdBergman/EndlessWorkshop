@@ -490,28 +490,37 @@ describe("the units page", () => {
 
   it("compares with the first unit, or with the one that is chosen", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon,Unit_Lighthouse");
-    const health = () => screen.getByRole("row", { name: /^Health/ });
-    expect(health()).toHaveTextContent("Health3162+31Not known");
+    const health = () => within(screen.getByRole("row", { name: /^Health/ })).getAllByRole("cell").map(wordsOf);
+    expect(health()).toEqual(["31", "62 better +31", "Not known"]);
 
     await click(within(screen.getByRole("dialog")).getByRole("button", { name: "Beacon" }));
-    expect(health()).toHaveTextContent("Health6231−31Not known");
+    expect(health()).toEqual(["62 better ", "31−31", "Not known"]);
 
     await click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("calls more health better and more upkeep worse", async () => {
+  it("puts the numbers between two units, and says which is better: more health, but less upkeep", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Heron");
-    expect(screen.getByText("+13")).toHaveAttribute("title", "Better");
-    expect(screen.getByText("+2")).toHaveAttribute("title", "Worse");
+    const row = (title: string) =>
+      Array.from(compared().getByRole("rowheader", { name: title }).closest("tr")!.children, (cell) => wordsOf(cell as HTMLElement).trim());
+    expect(row("Health")).toEqual(["31", "Health", "44 better +13"]);
+    expect(row("Upkeep")).toEqual(["1 better −2", "Upkeep", "3"]);
   });
 
-  it("shows what only one of them does, and what both do in one cell", async () => {
+  it("puts another form of the same line in the place of a unit", async () => {
+    const router = await openAt("/units?compare=Unit_Heron,Unit_Spark");
+    await click(within(compared().getByRole("list", { name: "Forms of the Spark" })).getByRole("button", { name: "Beacon" }));
+    expect(new URLSearchParams(router.state.location.search).get("compare")).toBe("Unit_Heron,Unit_Beacon");
+  });
+
+  it("shows what only one of them does, and once what both do", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon");
-    const row = (title: string) => within(compared().getByRole("row", { name: new RegExp(`^${title}`) }));
+    const part = (title: string) => wordsOf(compared().getByRole("heading", { name: title }).closest("section")!);
     // The class says what its abilities only repeat.
-    expect(row("Abilities they share").getAllByRole("cell").map(wordsOf)).toEqual(["Torchbearer"]);
-    expect(row("Only this unit").getAllByRole("cell").map(wordsOf)).toEqual(["Kindle+1 Range on everybodySudden Flash", "None"]);
+    expect(part("What they can do")).toContain("Both: Torchbearer");
+    expect(part("Only the Spark")).toBe("Only the SparkKindle+1 Range on everybodySudden Flash");
+    expect(part("Only the Beacon")).toBe("Only the BeaconNothing");
   });
 
   it("says under the table how a fight works, with the numbers of the game", async () => {
@@ -622,7 +631,8 @@ describe("the units page", () => {
 
   it("does not say that only one unit has what two of three have", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon,Unit_Heron");
-    expect(compared().getByRole("rowheader", { name: "Not shared by all" })).toBeInTheDocument();
+    expect(compared().getByRole("heading", { name: "What they can do" })).toBeInTheDocument();
+    expect(compared().queryByRole("heading", { name: /^Only/ })).not.toBeInTheDocument();
   });
 
   it("compares prices at one Era, which stands in the address", async () => {
@@ -630,11 +640,10 @@ describe("the units page", () => {
     const units = answer.units.map((unit) => (unit.ref.key === "Unit_Beacon" ? { ...unit, era: 3 } : unit));
     answers.mockImplementation(() => Response.json({ ...answer, units }));
     const router = await openAt("/units?compare=Unit_Heron,Unit_Beacon");
-    const prices = (title: string) =>
-      within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
+    const prices = (title: string) => compared().getAllByText(title).map((term) => wordsOf(term.nextElementSibling as HTMLElement));
     // Without an Era in the address it is the first in which both can be had.
     expect(numberOf("Prices in Era", 3)).toHaveAttribute("aria-pressed", "true");
-    expect(prices("Price")).toEqual(["150 Labour to recruit", "350 Copper and 5 Lamp Oil to specialize"]);
+    expect(prices("Last step")).toEqual(["150 Labour to recruit", "350 Copper and 5 Lamp Oil to specialize"]);
     expect(prices("Whole path")).toEqual(["150 Labour", "170 Labour, 350 Copper and 5 Lamp Oil"]);
 
     await click(numberOf("Prices in Era", 1));
@@ -648,10 +657,10 @@ describe("the units page", () => {
   it("compares all units at the level of veterancy that the table has", async () => {
     const router = await openAt("/units?veterancy=2&compare=Unit_Spark,Unit_Beacon,Unit_Lighthouse&at=1");
     const values = (title: string) => within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
-    expect(values("Health")).toEqual(["38.75", "77.5+38.75", "Not known"]);
+    expect(values("Health")).toEqual(["38.75", "77.5 better +38.75", "Not known"]);
     expect(compared().getByText(/How the game rounds is not in its files/)).toBeInTheDocument();
     await click(numberOf("Veterancy", 0));
-    expect(values("Health")).toEqual(["31", "62+31", "Not known"]);
+    expect(values("Health")).toEqual(["31", "62 better +31", "Not known"]);
     expect(router.state.location.search).toBe("?compare=Unit_Spark%2CUnit_Beacon%2CUnit_Lighthouse&at=1");
     await click(numberOf("Veterancy", 1));
     await click(compared().getByRole("button", { name: "Close" }));
@@ -666,7 +675,7 @@ describe("the units page", () => {
     answers.mockImplementation(() => Response.json({ ...answer, veterancy: null }));
     await openAt("/units?compare=Unit_Spark,Unit_Beacon&veterancy=2");
     expect(compared().queryByRole("group", { name: "Veterancy" })).not.toBeInTheDocument();
-    expect(compared().getByRole("row", { name: /^Health/ })).toHaveTextContent("Health3162+31");
+    expect(compared().getByRole("rowheader", { name: "Health" }).closest("tr")).toHaveTextContent("31 Health62 better +31");
   });
 
   it.each([

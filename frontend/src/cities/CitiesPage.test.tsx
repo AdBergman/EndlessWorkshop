@@ -502,7 +502,9 @@ describe("the details of a resource", () => {
   it("is found by a link that names only its Extractor, and leads on to who else makes it", async () => {
     const router = await openAt("/cities?open=Extractor_Honey");
     expect(router.state.location.search).toBe("?open=Resource_Honey&view=resources");
-    expect(section("As a Resource Booster")).toContain("+2 Songs");
+    // What it gives stands in the row above, and here only what is so for every booster.
+    expect(cell("Night Honey", "Gives as a Booster")).toContain("+2 Songs");
+    expect(section("As a Resource Booster")).not.toContain("+2 Songs");
     expect(section("Who makes it")).toContain("Honey Press for 25 Labour and 2 Lamp Oil+1 Night Honey per Level");
     expect(fact("Its price")).toBe("50 Dust at 0 in stock30 Dust at 20 in stock22 Dust at 60 in stock");
     expect(fact("Marketplace")).toBe(backendAnswer.resources[1].marketPrice!.rule);
