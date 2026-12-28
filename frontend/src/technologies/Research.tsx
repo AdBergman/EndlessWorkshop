@@ -8,18 +8,20 @@ import { MyGameButton } from "@/game/MyGameButton";
 import { NothingFound } from "@/game/NothingFound";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
-import { eraAt, priceAt, startingOf } from "@/game/plan/plan";
+import { eraAt, priceAt } from "@/game/plan/plan";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
-import { DataTable } from "@/parts/DataTable";
+import { countOf } from "@/parts/countOf";
+import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { FilterLine } from "@/parts/FilterLine";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Choice, SearchBox } from "@/parts/Toolbar";
+import { phone, useMedia } from "@/parts/useMedia";
 import { technologyColumns } from "./columns";
-import { EraHeading } from "./EraHeading";
+import { EraExtras, EraHeading } from "./EraHeading";
 import { EraLine } from "./EraLine";
 import { placeOnTop } from "./eraPlace";
 import { findTechnologies, usualPrice, type Filters } from "./technologyList";
@@ -47,7 +49,10 @@ export function Research(props: ResearchProps) {
   const { q, field, faction, question } = filters;
   const helps = question && nameOfYield(question.kind);
   const { adjust } = useAddress();
-  const [{ technologies: mine }] = useMyGame();
+  const onPhone = useMedia(phone);
+  const [game] = useMyGame();
+  // Every faction starts with other ones, so it counts for a chosen one only.
+  const mine = faction && game.technologies;
   // What is left of the list moves, so the reader stays at the Era that is at the top now.
   const filter = (changes: AddressChanges) => adjust(changes, placeOnTop());
   const rows = isThere ? result.found : [];
@@ -58,36 +63,42 @@ export function Research(props: ResearchProps) {
 
   const ofFaction = technologies.filter((technology) => isFor(technology, faction));
   const usualPrices = new Map(allEras.map((era) => [era, usualPrice(ofFaction, era)]));
-  const startingOnes = faction && startingOf(technologies, faction).length;
-  const groups = allEras.map((era) => {
+  const groups = allEras.map((era): RowGroup<Technology> => {
+    const start = eras.find((one) => one.era === era);
     const some = others.filter((technology) => technology.era === era);
     const ofEra = ofFaction.filter((technology) => technology.era === era);
     // Most of an Era have the same price.
     const usual = ofEra.find((technology) => technology.lowestPrice === usualPrices.get(era));
     const isOpen = mine !== undefined && era <= eraAt(mine, eras);
+    const brings = start && faction ? start.brings.filter((one) => isFor(one, faction)) : [];
+    const addAll = plan && some.length > 0 ? () => plan.addAll(some.filter((technology) => isFor(technology, faction))) : undefined;
+    const extras = (brings.length > 0 || addAll) && <EraExtras era={era} brings={brings} onAddAll={addAll} />;
     return {
       id: placeOfEra(era),
       rows: some,
       heading: (
         <EraHeading
           era={era}
-          start={eras.find((one) => one.era === era)}
-          faction={faction}
-          startingOnes={startingOnes}
+          amount={some.length}
+          start={start}
           price={usualPrices.get(era)}
           nextPrice={isOpen && usual ? priceAt(usual, mine, priceLists) : undefined}
-          nothing={some.length > 0 ? undefined : helps ? `nothing here helps with ${helps}` : "nothing here with these filters"}
           planned={plan && ofEra.filter(({ ref }) => plan.stepOf(ref)).length}
-          onAddAll={plan && (() => plan.addAll(some.filter((technology) => isFor(technology, faction))))}
-        />
+        >
+          {!onPhone && extras}
+        </EraHeading>
       ),
+      // There the heading has room for one line only.
+      under: onPhone && extras,
     };
   });
   const fromQuests = others.filter((technology) => !technology.era);
   if (fromQuests.length > 0) {
-    groups.push({ id: "from-quests", rows: fromQuests, heading: <strong className="kicker">From quests</strong> });
+    groups.push({ id: "from-quests", rows: fromQuests, heading: <GroupHeading title="From quests" amount={fromQuests.length} /> });
   }
-  if (savers.length > 0) groups.push({ id: "saves", rows: savers, heading: <GroupHeading title={`Saves ${helps}`} /> });
+  if (savers.length > 0) {
+    groups.push({ id: "saves", rows: savers, heading: <GroupHeading title={`Saves ${helps}`} amount={savers.length} /> });
+  }
 
   return (
     <>
@@ -95,7 +106,7 @@ export function Research(props: ResearchProps) {
         search={
           <SearchBox
             label="Search technologies and what they open"
-            placeholder="Names and what they open: Bridge"
+            example="Names and what they open: Bridge"
             value={q}
             onChange={(typed) => filter({ q: typed })}
           />
@@ -133,7 +144,7 @@ export function Research(props: ResearchProps) {
         ]}
         onRemove={(name) => filter({ [name]: null })}
         onReset={() => filter({ q: null, faction: null, field: null, helps: null })}
-        count={isThere ? `${rows.length} ${rows.length === 1 ? "technology" : "technologies"}` : undefined}
+        count={isThere ? countOf(rows.length, technologies.length, "technologies") : undefined}
       >
         <MyGameButton />
       </FilterLine>

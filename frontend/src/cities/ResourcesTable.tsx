@@ -70,14 +70,13 @@ export function ResourcesTable({ answer, found, player, openKey, onOpen, empty }
     },
   ];
   const groups = [
-    { id: "strategic", title: "Strategic", note: "pays for units, improvements and Districts" },
+    { id: "strategic", title: "Strategic", note: "for units, improvements and Districts" },
     { id: "luxury", title: "Luxury" },
   ]
-    .map(({ id, ...heading }) => ({
-      id,
-      heading: <GroupHeading {...heading} />,
-      rows: found.filter((resource) => resource.group === id),
-    }))
+    .map(({ id, ...heading }) => {
+      const rows = found.filter((resource) => resource.group === id);
+      return { id, heading: <GroupHeading {...heading} amount={rows.length} />, rows };
+    })
     .filter((group) => group.rows.length > 0);
 
   return (

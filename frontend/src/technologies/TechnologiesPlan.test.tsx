@@ -386,6 +386,14 @@ describe("the plans of a reader", () => {
   );
 });
 
+it("begins a plan for the faction that the reader plays", async () => {
+  localStorage.setItem("myGame", JSON.stringify({ faction: { key: lantern.key, name: lantern.name } }));
+  const router = await openAt("/tech");
+  await click(button(`Plan for the ${lantern.name}`));
+  expect(router.state.location.search).toBe(`?faction=${lantern.key}`);
+  expect(button("Add Rope to the plan")).toBeInTheDocument();
+});
+
 describe("how many technologies I have", () => {
   const amount = () => screen.getByRole("spinbutton", { name: /^I have/ });
 
@@ -396,11 +404,11 @@ describe("how many technologies I have", () => {
     const heading = (era: number) => screen.getByRole("rowheader", { name: new RegExp(`^Era ${era}`) });
     expect(heading(1)).toHaveTextContent("your next one: 17 Science");
     expect(heading(2)).toHaveTextContent("your next one: 44 Science");
-    expect(heading(3)).toHaveTextContent("opens once you have 3 technologies");
+    expect(heading(3)).toHaveTextContent("opens after 3 technologies");
     expect(screen.getByText(/1 more until Era 3$/, { selector: "span" })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("myGame")!)).toEqual({ technologies: 2 });
     await act(async () => userEvent.clear(amount()));
-    expect(heading(1)).toHaveTextContent("from 13 Science, rises with each");
+    expect(heading(1)).toHaveTextContent("from 13 Science");
   });
 
   it.each(["-3", "0", "1.5", "4000", '"11"', "{}"])("does not believe %s", async (number) => {

@@ -55,6 +55,58 @@ describe("an answer of the game data", () => {
     expect(screen.getByText("Ferris")).toBeInTheDocument();
   });
 
+  it("leads whoever tried again to its heading, or to the button when it failed again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    fetchMock.mockImplementation(async () => answer({}, { status: 500 }));
+    await act(async () =>
+      render(
+        <>
+          <button>Menu</button>
+          <main>
+            <Answer of="names">
+              <div>
+                <h2>Names</h2>
+                <Names path="/names" />
+              </div>
+            </Answer>
+          </main>
+        </>,
+      ),
+    );
+    const tryAgain = () => screen.getByRole("button", { name: "Try again" });
+    // It takes the keyboard from nobody who did not ask.
+    expect(document.body).toHaveFocus();
+    await act(async () => userEvent.click(tryAgain()));
+    expect(tryAgain()).toHaveFocus();
+
+    fetchMock.mockImplementation(async () => answer({ names: ["Ferris"] }));
+    await act(async () => userEvent.click(tryAgain()));
+    expect(screen.getByRole("heading", { name: "Names" })).toHaveFocus();
+  });
+
+  it("leaves whoever went on while it was on the way where they are", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    fetchMock.mockResolvedValueOnce(answer({}, { status: 500 }));
+    await act(async () =>
+      render(
+        <>
+          <button>Menu</button>
+          <Answer of="names">
+            <h2>Names</h2>
+            <Names path="/names" />
+          </Answer>
+        </>,
+      ),
+    );
+    let come = (_: Response) => {};
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (come = resolve)));
+    await act(async () => userEvent.click(screen.getByRole("button", { name: "Try again" })));
+    await act(async () => userEvent.click(screen.getByRole("button", { name: "Menu" })));
+    await act(async () => come(answer({ names: ["Ferris"] })));
+    expect(screen.getByText("Ferris")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveFocus();
+  });
+
   it("carries the version of the page, and is not drawn when the site has another one by now", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     document.documentElement.dataset.version = "a1-b2";

@@ -88,7 +88,7 @@ function Entry({ line: { ref, difficulty, archetype, variantOf, summary }, facti
             <h1 id={titleId} tabIndex={-1}>
               {ref.name}
             </h1>
-            {faction && <p className={styles.quote}>“{faction.quote}”</p>}
+            <p className={styles.quote}>{faction && `“${faction.quote}”`}</p>
           </div>
           <Play faction={ref} />
         </header>

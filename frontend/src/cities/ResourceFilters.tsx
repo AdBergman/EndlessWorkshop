@@ -4,6 +4,7 @@ import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
+import { countOf } from "@/parts/countOf";
 import { FilterLine } from "@/parts/FilterLine";
 import { SearchBox } from "@/parts/Toolbar";
 import type { Filters } from "./cityList";
@@ -25,7 +26,7 @@ export function ResourceFilters({ filters: { q, faction, helps }, amount, result
         search={
           <SearchBox
             label="Search resources and what they do"
-            placeholder="Names and what they do: Health"
+            example="Names and what they do: Health"
             value={q}
             onChange={(typed) => adjust({ q: typed })}
           />
@@ -41,7 +42,7 @@ export function ResourceFilters({ filters: { q, faction, helps }, amount, result
         filters={[{ name: "faction", words: faction?.name, chipOnly: true }]}
         onRemove={(name) => adjust({ [name]: null })}
         onReset={() => adjust({ q: null, faction: null, era: null, helps: null })}
-        count={result && `${result.found.length} of ${amount} resources`}
+        count={result && countOf(result.found.length, amount, "resources")}
       >
         <MyGameButton />
       </FilterLine>

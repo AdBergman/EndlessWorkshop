@@ -32,7 +32,7 @@ export function WithInspector({ panel, faction, outsideFilters = false, children
       {children}
       {panel.isOpen && (
         <Inspector
-          label="Technology inspector"
+          kind="Technology"
           shownKey={shown?.ref.key ?? ""}
           covering={panel.covering}
           openButton={panel.openButton}

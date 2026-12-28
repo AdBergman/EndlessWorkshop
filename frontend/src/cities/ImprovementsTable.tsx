@@ -104,7 +104,7 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
   });
   const groupOf = ({ id, title, entries }: EntryGroup): RowGroup<Row> => ({
     id,
-    heading: <GroupHeading title={title} />,
+    heading: <GroupHeading title={title} amount={entries.length} />,
     rows: entries.map(rowOf),
   });
 
@@ -116,7 +116,7 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
     groupOf({ id: "districts", title: "Districts", entries: districtEntries.filter((entry) => !isSaver(entry, filters, player)) }),
     {
       id: "boosters",
-      heading: <GroupHeading title="Resource Boosters" />,
+      heading: <GroupHeading title="Resource Boosters" amount={boosters.length} />,
       rows: boosters.map(boosterRow),
     },
     ...saversOf([...entries, ...districtEntries], filters, player).map(groupOf),

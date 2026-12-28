@@ -10,6 +10,7 @@ import { warningInWords } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import { DataTable, type Column } from "@/parts/DataTable";
+import { GroupHeading } from "@/parts/GroupHeading";
 import { phone, useMedia } from "@/parts/useMedia";
 import { AddHere } from "./AddHere";
 import columnStyles from "./columns.module.css";
@@ -158,10 +159,10 @@ export function PlanTable({ name, plan, factions, open, openKey, onOpen, isChang
   const groups = Array.from({ length: eraAt(plan.has, plan.eras) }, (_, index) => index + 1).map((era) => ({
     id: `plan-era-${era}`,
     heading: (
-      <div className={styles.heading}>
-        <strong>{era === 1 ? "Era 1" : `Era ${era} begins`}</strong>
-        {era === 1 && starting.length > 0 && <Starting technologies={starting.map(({ ref }) => ref)} onOpen={onOpen} />}
-      </div>
+      <GroupHeading
+        title={era === 1 ? "Era 1" : `Era ${era} begins`}
+        note={era === 1 && starting.length > 0 && <Starting technologies={starting.map(({ ref }) => ref)} onOpen={onOpen} />}
+      />
     ),
     rows: steps.filter((step) => step.openEra === era),
   }));
@@ -203,7 +204,7 @@ const priceUnknown = (step: Step) => (step.place ? "not known" : "not counted");
 
 function Starting({ technologies, onOpen }: { technologies: Named[]; onOpen: PlanTableProps["onOpen"] }) {
   return (
-    <span>
+    <span className={styles.starting}>
       You start with{" "}
       {technologies.map((technology, index) => (
         <span key={technology.key}>

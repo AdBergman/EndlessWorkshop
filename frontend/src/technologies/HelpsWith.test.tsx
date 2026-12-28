@@ -93,8 +93,8 @@ describe("Helps with", () => {
         " · Build Soup Kitchen · +1 Soup on Capital",
       expect.stringMatching(/^Era 2/),
       "Exchange: Converter: Moonlighting Labour becomes Copper.",
-      ...[3, 4, 5, 6].map((era) => expect.stringMatching(new RegExp(`^Era ${era}.*nothing here helps with Dust$`))),
-      "Saves Dust",
+      ...[3, 4, 5, 6].map((era) => expect.stringMatching(new RegExp(`^Era ${era} 0`))),
+      "Saves Dust 1",
       "Thrift: −20% Copper cost on Posts",
     ]);
     expect(answersIn("Posts")).toEqual(["+4 Copper per Level", "+3 Copper on Capital"]);

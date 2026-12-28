@@ -4,7 +4,6 @@ import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
 import { playerOf } from "@/game/buildings/forPlayer";
 import type { CitiesAnswer } from "@/game/cityTypes";
-import { placeOfEra } from "@/game/eras";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { useAnswer, useExtra, useExtraOrRetry } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
@@ -44,7 +43,7 @@ function Technologies() {
   // What the buildings do that a technology opens. The page stands without it.
   const { answer: cities, tryAgain } = useExtraOrRetry<CitiesAnswer>(answer && "/cities");
   const info = useExtra<InfoAnswer>("/info");
-  const { params, place, addressWith, adjust } = useAddress();
+  const { params, addressWith, adjust } = useAddress();
   const [game] = useMyGame();
   const known = answer ?? nothingYet;
   const technologies = inPageOrder(known.technologies);
@@ -65,9 +64,7 @@ function Technologies() {
   const rows = result.found;
   const plans = usePlans(known, faction);
   const plan = plans.open;
-  const firstOfPlan = plan?.steps.find((step) => step.technology)?.technology;
-  const ofPlace = rows.find((technology) => technology.era && `#${placeOfEra(technology.era)}` === place);
-  const panel = usePanel(answer && technologies, isPlan ? firstOfPlan : (ofPlace ?? rows[0]));
+  const panel = usePanel(answer && technologies, false);
   const { shown } = panel;
   const open = (technology: Named) => panel.open(technology.key);
   const viewAt = (view: string | null) =>
