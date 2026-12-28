@@ -96,7 +96,7 @@ describe("CodexPage route state", () => {
                         element={
                             <>
                                 <LocationProbe />
-                                <Link to="/codex">The plain address</Link>
+                                <Link to="/codex" state={{ codexResetNonce: "again" }}>The plain address</Link>
                                 <CodexPage />
                             </>
                         }
