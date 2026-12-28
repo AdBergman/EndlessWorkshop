@@ -13,3 +13,15 @@ const colors: Record<string, string> = {
 const otherColor = "#e4ae70";
 
 export const factionColor = (faction: { key: string } | undefined) => colors[faction?.key ?? ""] ?? otherColor;
+
+/** Hard to tell apart for readers who see red and green alike: nearer than 6 in OKLab, as they see them. */
+const alike = [
+  [colors.Faction_Aspect, colors.Faction_KinOfSheredyn],
+  [colors.Faction_Mukag, colors.Faction_UnitedEmpire],
+  [colors.Faction_Necrophage, colors.Faction_SandShaper],
+  [colors.Faction_Necrophage, otherColor],
+  [colors.Faction_AlternateNecrophage, colors.Faction_LastLord],
+  [colors.Faction_AlternateNecrophage, otherColor],
+];
+
+export const looksAlike = (one: string, other: string) => one === other || alike.some((pair) => pair.includes(one) && pair.includes(other));

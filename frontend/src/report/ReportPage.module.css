@@ -120,6 +120,10 @@
   color: var(--worse);
 }
 
+.notThere {
+  padding: 4px 0;
+}
+
 .choosing {
   margin: 4px 0 12px;
   padding: 2px 14px 14px;

@@ -1,4 +1,4 @@
-import { factionColor } from "@/game/factionColor";
+import { factionColor, looksAlike } from "@/game/factionColor";
 import { nameOfYield } from "@/game/helpsWith";
 import type { YieldKind } from "@/game/types";
 import type { ChartLine } from "@/parts/LineChart";
@@ -31,7 +31,7 @@ const yieldColors: Record<(typeof economy)[number], string> = {
   influence: "#a97fea",
 };
 
-/** For the second, third and fourth empire of one faction. */
+/** The second is for the second line of one colour, or of one that some readers take for the same. */
 const dashes = [undefined, "8 6", "1 6", "10 5 1 5"];
 
 /** Without a City there is nobody to approve. The file says 100 then. */
@@ -43,15 +43,17 @@ const pointsOf = ({ turns }: Empire, measure: Measure): ChartLine["points"] =>
 
 /** One line for each empire, you first, in the colour that its faction has everywhere. */
 export function linesOfAll(empires: Empire[], order: [number, EmpireName][], measure: Measure): ChartLine[] {
-  const seen = new Map<string, number>();
-  return order.flatMap(([index, name]) => {
+  const lines: ChartLine[] = [];
+  for (const [index, name] of order) {
     const empire = empires.find((one) => one.index === index);
-    if (!empire) return [];
+    if (!empire) continue;
     const color = factionColor(name.faction);
-    const before = seen.get(color) ?? 0;
-    seen.set(color, before + 1);
-    return [{ id: `${index}`, name: inWords(name), color, dash: dashes[before % dashes.length], isThick: name.isYou, points: pointsOf(empire, measure) }];
-  });
+    const taken = lines.filter((line) => looksAlike(line.color, color)).map(({ dash }) => dash);
+    const free = dashes.findIndex((dash) => !taken.includes(dash));
+    const dash = dashes[free < 0 ? taken.length % dashes.length : free];
+    lines.push({ id: `${index}`, name: inWords(name), color, dash, isThick: name.isYou, points: pointsOf(empire, measure) });
+  }
+  return lines;
 }
 
 /** One line for each of the five things that the Cities of an empire bring in. */

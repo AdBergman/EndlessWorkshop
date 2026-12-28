@@ -11,7 +11,7 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { usePanelAt } from "@/parts/usePanel";
 import type { City } from "./city";
 import { CityInspector } from "./CityInspector";
-import { approvalInWords, ofRoom, statesOf } from "./cityWords";
+import { approvalInWords, growthInWords, ofRoom, statesOf } from "./cityWords";
 import { inWords, type EmpireName } from "./empires";
 import { EmpireLabel } from "./EmpireLabel";
 import { inOrder, type TabProps } from "./tabs";
@@ -63,7 +63,7 @@ export function Cities({ report, names, you, factions }: TabProps) {
           {onPhone && (
             <Choice
               label="Sorted by"
-              options={columns.map(({ id, title, numeric }) => ({ value: numeric ? `-${id}` : id, name: `By ${title}` }))}
+              options={columns.filter(({ id }) => id !== growth).map(({ id, title, numeric }) => ({ value: numeric ? `-${id}` : id, name: `By ${title}` }))}
               value={`${columns.find(({ id }) => id === sorting.column)?.numeric ? "-" : ""}${sorting.column}`}
               onChange={sortBy}
             />
@@ -112,6 +112,9 @@ const amount = (id: "industry" | "districts" | "territories" | "fortification", 
   cell: ({ [id]: value }) => (value === null ? <NotKnown /> : numberInWords(Math.round(value))),
 });
 
+/** A phone has no room for it, so nobody sorts by it there. */
+const growth = "growth";
+
 const columns: Column<Row>[] = [
   { id: "city", title: "City", sortValue: ({ name }) => name, cell: ({ name }) => name },
   { id: "empire", title: "Empire", place: "top", sortValue: ({ of }) => inWords(of), cell: ({ of }) => <EmpireLabel empire={of} /> },
@@ -122,6 +125,15 @@ const columns: Column<Row>[] = [
     place: "value",
     sortValue: ({ population }) => population,
     cell: (city) => ofRoom(city) ?? <NotKnown />,
+  },
+  {
+    id: growth,
+    title: "Growth",
+    numeric: true,
+    lowestFirst: true,
+    leavesBelow: 900,
+    sortValue: ({ growsIn }) => (growsIn === "never" ? Infinity : growsIn),
+    cell: (city) => growthInWords(city, true) ?? <NotKnown />,
   },
   { ...amount("industry", "Industry"), place: "value" },
   {
