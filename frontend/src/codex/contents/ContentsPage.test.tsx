@@ -109,6 +109,18 @@ describe("the search of the Codex", () => {
     expect(asked.at(-1)?.get("kind")).toBe("quest");
   });
 
+  it("counts the pages of the site too, but not among the things of a kind", async () => {
+    await openAt("/codex?view=contents&q=win+by+influence");
+    expect(await screen.findByRole("heading", { name: "14 for “win by influence”" })).toBeInTheDocument();
+    expect(hits()).toHaveLength(14);
+    expect(hits()[0]).toBe("Winning");
+    const kinds = within(screen.getByRole("navigation", { name: "Kinds" }));
+    await userEvent.click(kinds.getByRole("link", { name: "Quests 3" }));
+    expect(await screen.findByRole("heading", { name: /^13 for/ })).toHaveTextContent("13 for “win by influence” in Quests");
+    expect(hits()).not.toContain("Winning");
+    expect(kinds.getByRole("link", { name: "Everything 14" })).toBeInTheDocument();
+  });
+
   it("says when nothing has these words, and when it could not be loaded", async () => {
     find = (question) => ({ q: question.get("q") ?? "", all: 0, kinds: [], hits: [] });
     await openAt("/codex?view=contents&q=xyz");

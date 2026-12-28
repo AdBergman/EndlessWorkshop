@@ -1,9 +1,8 @@
-package ewshop.encyclopedia;
+package ewshop.core;
 
 import static java.util.stream.Collectors.joining;
 
-import ewshop.core.EffectLine;
-import ewshop.core.Piece;
+import ewshop.core.EffectLine.Change;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -12,7 +11,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Says in a sentence what the game counts with a formula. The Codex has the same words: {@code frontend/src/codex/plainLines.ts}. */
+/** Says in a sentence what the game counts with a formula. The line keeps the formula for whoever wants to count. */
 final class Formulas {
     /** "Food ×(1 - corrupted District ÷ (the larger of 1 and 2 × District))". */
     private static final Pattern SHARE = Pattern.compile(
@@ -31,28 +30,28 @@ final class Formulas {
         for (EffectLine line : lines) {
             Matcher share = SHARE.matcher(words(line));
             if (!share.find()) {
-                sentences.add(LOSS.matcher(words(line)).find() ? with(line, loss(line.text())) : line);
+                sentences.add(LOSS.matcher(words(line)).find() ? line.withText(loss(line.text())).withFormula(formula(words(line))) : line);
             } else if (said.add(share.group("formula"))) {
-                sentences.add(with(line, share(share, lines.stream().filter(other -> words(other).endsWith(" " + share.group("formula"))).toList())));
+                List<EffectLine> same = lines.stream().filter(other -> words(other).endsWith(" " + share.group("formula"))).toList();
+                sentences.add(line.withText(share(share, same)).withChange(changeOf(same)).withFormula(formula(share.group("formula"))));
             }
         }
         return sentences;
     }
 
-    /** The formulas themselves, each once, with a real minus sign. */
-    static List<String> in(List<EffectLine> lines) {
-        return lines.stream().map(Formulas::words).flatMap(words -> {
-            Matcher share = SHARE.matcher(words);
-            return share.find() ? Optional.of(share.group("formula")).stream() : Optional.of(words).filter(all -> LOSS.matcher(all).find()).stream();
-        }).map(formula -> formula.replace('-', '−')).distinct().toList();
+    /** With a real minus sign. */
+    private static Optional<String> formula(String words) {
+        return Optional.of(words.replace('-', '−'));
     }
 
-    private static String words(EffectLine line) {
+    /** The same sign stands before all of them. */
+    private static Optional<Change> changeOf(List<EffectLine> lines) {
+        List<Change> all = lines.stream().flatMap(line -> line.change().stream()).toList();
+        return all.stream().findFirst().map(first -> new Change(first.how(), all.stream().flatMap(one -> one.of().stream()).distinct().toList()));
+    }
+
+    static String words(EffectLine line) {
         return SPACES.matcher(line.text().stream().map(piece -> piece.text().orElse("")).collect(joining())).replaceAll(" ").strip();
-    }
-
-    private static EffectLine with(EffectLine line, List<Piece> text) {
-        return new EffectLine(text, line.under(), line.really(), line.notInTooltip(), line.noSuchEffect(), line.change());
     }
 
     /** "Less Food and Dust, the more of the Districts are corrupted: with half of them corrupted, 25% less". */
@@ -79,7 +78,10 @@ final class Formulas {
             String words = piece.text().orElse("");
             int end = words.indexOf(START);
             String before = SPACES.matcher(end < 0 ? words : words.substring(0, end)).replaceAll(" ").strip();
-            if (!before.isEmpty()) {
+            if (piece.icon().isPresent()) {
+                // As the game writes it, so that the icon does not stick to the word.
+                name.add(withText(piece, "\u00a0" + before));
+            } else if (!before.isEmpty()) {
                 name.add(withText(piece, before));
             }
             if (end >= 0) {
@@ -97,7 +99,7 @@ final class Formulas {
         return sentence;
     }
 
-    private static Piece withText(Piece piece, String text) {
+    static Piece withText(Piece piece, String text) {
         return new Piece(Optional.of(text), piece.icon(), piece.link(), piece.bold(), piece.italic());
     }
 

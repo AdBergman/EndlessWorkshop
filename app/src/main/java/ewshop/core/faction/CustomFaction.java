@@ -26,8 +26,12 @@ public record CustomFaction(int points, List<Affinity> affinities, List<Roster> 
     /**
      * @param effects all that it does for the whole empire, as on the page of its faction
      * @param brings  traits that come with it, and that nobody has to pay for
+     * @param opens   what only this affinity has, or a few, by kind and name. What others have in another version under the same name is not here
+     * @param closes  what nobody with it can have, by kind and name, also without another version under the same name
+     * @param remark  what its sentences promise and only a trait does that has to be bought
      */
-    public record Affinity(Ref faction, int points, Optional<List<Piece>> text, List<EffectLine> effects, List<Ref> brings) {}
+    public record Affinity(Ref faction, int points, Optional<List<Piece>> text, List<EffectLine> effects, List<Ref> brings, List<Ref> opens,
+                           List<Ref> closes, Optional<List<Piece>> remark) {}
 
     /**
      * @param faction whose Units they are

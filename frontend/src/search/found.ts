@@ -33,11 +33,20 @@ const found = (hit: Hit): Found => ({
   line: [hit.line, hit.from && fromWhat(hit.from)].filter(Boolean).join(" · ") || undefined,
 });
 
-/** Whoever types "win" wants the page about it more than the first windmill. */
-export function allFound({ q, hits }: SearchAnswer): Found[] {
+/** The pages of the site among what is found. The server does not know them, so its numbers are without them. */
+export function pagesFound({ q, hits }: SearchAnswer): Found[] {
   const isAName = hits.some(({ ref }) => ref.name.toLowerCase() === q.toLowerCase());
-  const pages = sitePagesFor(q, isAName).map((page) => ({ ...page, key: page.address, kind: `Page · ${page.section}` }));
-  return [...pages, ...hits.map(found)];
+  return sitePagesFor(q, isAName).map((page) => ({ ...page, key: page.address, kind: `Page · ${page.section}` }));
+}
+
+/**
+ * What a list shows, and how many there are in all. Whoever types "win" wants the page about it more than the first windmill.
+ *
+ * @param isOfAKind only Quests, for example. No page of the site is one
+ */
+export function allFound(answer: SearchAnswer, isOfAKind = false): { rows: Found[]; all: number } {
+  const pages = isOfAKind ? [] : pagesFound(answer);
+  return { rows: [...pages, ...answer.hits.map(found)], all: answer.all + pages.length };
 }
 
 /** Two roads of a story can have the same step. */

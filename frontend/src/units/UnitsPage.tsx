@@ -231,13 +231,16 @@ function Units() {
           {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} />}
         </Inspector>
       </div>
-      {onPhone && (
+      {onPhone && picked.length > 0 && (
         <PickedBar
-          count={picked.length}
-          isFull={isFull}
-          onCompare={compare}
-          onClear={() => changePicked(() => [])}
-        />
+          label="Comparison"
+          words={isFull ? `${picked.length} is the most, so the other boxes are grey` : `${picked.length} ticked:`}
+        >
+          <button className="main-action" disabled={picked.length < 2} onClick={compare}>
+            Compare
+          </button>
+          <button onClick={() => thenToCount(() => changePicked(() => []))}>{isFull ? "Begin anew" : "Clear"}</button>
+        </PickedBar>
       )}
       {answer && (
         <UnitComparison

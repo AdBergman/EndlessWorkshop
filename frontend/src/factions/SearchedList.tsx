@@ -12,16 +12,18 @@ interface SearchedListProps {
   of: string;
   label: string;
   example: string;
+  /** The name in the address of another filter than the words that are typed. Reset takes it out too. */
+  filter?: string;
   /** "2 of 22 treaties", as soon as that is known. */
   count: (question: string) => string | undefined;
   children: (question: string, onReset: () => void) => ReactNode;
 }
 
 /** A list with a box above it that searches all that its table says. */
-export function SearchedList({ of, label, example, count, children }: SearchedListProps) {
+export function SearchedList({ of, label, example, filter, count, children }: SearchedListProps) {
   const { params, adjust } = useAddress();
   const question = params.get("q") ?? "";
-  const reset = () => adjust({ q: null });
+  const reset = () => adjust({ q: null, ...(filter && { [filter]: null }) });
   return (
     <div className={styles.list}>
       <Toolbar>

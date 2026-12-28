@@ -21,7 +21,25 @@ export const customFaction: CustomFactionAnswer = {
         }
       ],
       "effects": [ ],
-      "brings": [ ]
+      "brings": [ ],
+      "opens": [
+        {
+          "kind": "factionAction",
+          "key": "Act_Signal",
+          "name": "Signal Fire"
+        },
+        {
+          "kind": "technology",
+          "key": "Tech_Mirror",
+          "name": "Twin Mirror"
+        },
+        {
+          "kind": "unit",
+          "key": "Unit_Lighthouse",
+          "name": "Lighthouse"
+        }
+      ],
+      "closes": [ ]
     },
     {
       "faction": {
@@ -37,7 +55,9 @@ export const customFaction: CustomFactionAnswer = {
           "key": "Trait_Owl_Stare",
           "name": "Stare"
         }
-      ]
+      ],
+      "opens": [ ],
+      "closes": [ ]
     },
     {
       "faction": {
@@ -70,7 +90,15 @@ export const customFaction: CustomFactionAnswer = {
           "notInTooltip": true
         }
       ],
-      "brings": [ ]
+      "brings": [ ],
+      "opens": [ ],
+      "closes": [
+        {
+          "kind": "district",
+          "key": "District_Post",
+          "name": "Lamp Post"
+        }
+      ]
     }
   ],
   "rosters": [
