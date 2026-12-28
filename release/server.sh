@@ -439,6 +439,12 @@ undo_restore() {
   wait_for_site
 }
 
+is_whole() {
+  sudo timeout 60 setpriv --reuid="$user" --regid="$user" --clear-groups python3 -c '
+import sqlite3, sys
+sys.exit(sqlite3.connect(sys.argv[1]).execute("PRAGMA integrity_check").fetchone() != ("ok",))' "$1"
+}
+
 # The folder is there with all files, or not at all.
 copy_files() {
   sudo rm -rf "$2.partial"
@@ -459,6 +465,7 @@ restore() {
   make_folder "$new"
   sudo install -o "$user" -g "$user" -m 640 "$backup" "$new/site.sqlite"
   if sudo test -s "$backup-wal"; then sudo install -o "$user" -g "$user" -m 640 "$backup-wal" "$new/site.sqlite-wal"; fi
+  is_whole "$new/site.sqlite" || stop "This backup is damaged. Nothing has changed."
 
   bad="$DATA/site/bad-$(date -u +%Y-%m-%dT%H-%M-%S)"
   change undo_restore "$bad"

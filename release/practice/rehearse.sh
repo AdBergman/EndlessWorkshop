@@ -20,6 +20,7 @@ until_quiet() { until on_server flock -n $home/ewshop-release/lock true; do slee
 # Runs the scene while somebody looks at the site, and says what is there afterwards.
 scene() {
   echo "=== $1"
+  on_server rm -f "$home/ewshop-release/last.log"
   python3 visitor.py "$address/tech" > "$work/visitor.txt" &
   local visitor=$!
   "${@:2}"
@@ -86,8 +87,26 @@ switch() { tell switch; }
 back() { tell back; }
 back_with_50() { python3 builds.py save "$address" 50; tell back; }
 forward_with_20() { python3 builds.py save "$address" 20; tell switch; }
-game() { tell game "$@"; }
-restore() { tell restore "$@"; }
+# Another file, then the same command again, a damaged one, one that did not arrive whole, and the first one again.
+game() {
+  local right
+  right=$(on_server readlink "$DATA/game/current.sqlite")
+  on_server sh -c "cd $DATA/game && cp $right another.sqlite && echo half > $home/ewshop-release/half.sqlite.partial"
+  tell game another.sqlite
+  echo "--- the same again"
+  tell game another.sqlite
+  echo "--- a damaged file"
+  on_server sh -c "cd $DATA/game && head -c 3000000 $right > damaged.sqlite"
+  tell game damaged.sqlite
+  echo "--- not arrived whole"
+  tell game half.sqlite 0000
+  echo "--- the first one again"
+  tell game "$right"
+}
+restore() {
+  python3 builds.py save "$address" 5
+  tell restore "$(backup)"
+}
 
 # ---------- What goes wrong ----------
 
@@ -159,11 +178,11 @@ docker_hangs() {
   tell switch &
   local work=$!
   until_said "The old site has stopped"
-  on_server pkill -STOP dockerd
+  docker kill -s STOP ewshop-practice-server > /dev/null # it is the first process there
   wait "$work"
   echo "--- The next command, Docker still hangs"
   tell switch
-  on_server pkill -CONT dockerd
+  docker kill -s CONT ewshop-practice-server > /dev/null
   echo "--- The next command, Docker is well again"
   tell switch
 }
