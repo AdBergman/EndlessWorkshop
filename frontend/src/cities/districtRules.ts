@@ -1,9 +1,10 @@
+import { isAlone, isOfUse, type Player } from "@/game/buildings/forPlayer";
 import type { Adjacency, Building, District, DistrictLevel, LevelWeight } from "@/game/cityTypes";
 import { erasToChoose } from "@/game/eras";
 import { pictureOf, yieldsIn } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Cost, MajorFaction, Ref, Text } from "@/game/types";
-import { eraOf, isOfUse, isUnexplained, type Player } from "./cityList";
+import { eraOf, isUnexplained } from "./cityList";
 
 /* What the page works out about Districts. */
 
@@ -62,35 +63,6 @@ export function perLevel({ effects, yields }: Building) {
     );
   return { amounts, others: effects.filter((line) => !isAmount(line)) };
 }
-
-export interface Neighbour {
-  name: string;
-  district?: Ref;
-}
-
-/** "Works", or "Lake", "Coastal Water" and "Ocean": what can stand beside a District. For a faction those that it can have, by their own names. */
-export function neighboursOf(building: Building, { beside }: Adjacency, player: Player): Neighbour[] {
-  const possible = beside.filter(({ districts }) => isOfUse(player, districts, []));
-  return (possible.length > 0 ? possible : beside).flatMap(({ name, districts, fromLevel }): Neighbour[] => {
-    // Nearly every District gets to a higher level, so the words of the game say more than their names.
-    if (fromLevel) return [{ name }];
-    // The one that the word names comes first.
-    const inOrder = districts.toSorted((a, b) => Number(b.name === name) - Number(a.name === name));
-    const own = player.faction ? inOrder.filter((one) => player.canHave(one) && !(isAlone(building) && one.key === building.ref.key)) : [];
-    return own.length > 0 ? own.map((district) => ({ name: district.name, district })) : [{ name, district: inOrder[0] }];
-  });
-}
-
-/** An empire has one of it, so it never stands beside another. */
-const isAlone = ({ limit }: Building) => limit === "onePerEmpire";
-
-/** Whether a faction can have one of the neighbours, and has a use for what it gives. */
-export const isOfUseToo = ({ of, beside }: Adjacency, player: Player) =>
-  beside.some(({ districts }) => isOfUse(player, districts, of ? [of] : []));
-
-/** For a line that counts once. */
-export const secondInWords = ({ amount = 0 }: Adjacency, names: string) =>
-  `A second ${names} ${amount < 0 ? "takes no more" : "adds nothing"}`;
 
 /** What one District gives to another that stands beside it. */
 export interface Given {

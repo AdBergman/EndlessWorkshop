@@ -1,0 +1,48 @@
+.index {
+  margin-top: 16px;
+}
+
+.count {
+  min-height: 18px;
+  margin-left: auto;
+}
+
+.note,
+.closed {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.closed {
+  color: var(--text);
+}
+
+.nothing {
+  padding: 35px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.nothing button {
+  margin-left: 8px;
+}
+
+@media (max-width: 850px) {
+  .index {
+    margin-top: 12px;
+  }
+
+  /* What is typed can be taken away in the box itself. */
+  .index .reset {
+    display: none;
+  }
+
+  .note,
+  .closed {
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+}

@@ -4,11 +4,11 @@ import { unitClassIcon } from "@/game/icons";
 import { isUnlock, sourceInWords, sourcesOf } from "@/game/sources";
 import type { Ability, Ref } from "@/game/types";
 import type { Combat, Unit } from "@/game/unitTypes";
+import { damage } from "@/game/unitWords";
 import { NameCell, type Column } from "@/parts/DataTable";
 import { eraOf, type PathUnit } from "./paths";
 import { abilitiesOf } from "./unitList";
 import { AbilityNames, Critical, Price, ShortEra } from "./values";
-import { damage } from "./words";
 import styles from "./columns.module.css";
 
 export type RosterTab = "combat" | "recruitment" | "abilities";

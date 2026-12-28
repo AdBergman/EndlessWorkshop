@@ -1,8 +1,8 @@
+import { isOfUseToo, type Player } from "@/game/buildings/forPlayer";
+import { oneOf } from "@/game/buildings/words";
 import type { Adjacency, Building, District } from "@/game/cityTypes";
 import type { MajorFaction, Ref } from "@/game/types";
-import type { Player } from "./cityList";
-import { canStandTogether, givesTo, isOfUseToo, type Given } from "./districtRules";
-import { oneOf } from "./words";
+import { canStandTogether, givesTo, type Given } from "./districtRules";
 
 /* What Districts get from what stands beside them, all lines of the game in one grid. */
 

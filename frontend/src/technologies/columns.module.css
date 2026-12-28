@@ -25,6 +25,21 @@
   -webkit-line-clamp: 3;
 }
 
+/* The answer to "Helps with" is never cut off. What else the technology does gets the line under it. */
+.help {
+  margin-top: 6px;
+  line-height: 18px;
+}
+
+.help ~ .gives {
+  margin-top: 0;
+  -webkit-line-clamp: 1;
+}
+
+.gives:empty {
+  height: 0;
+}
+
 /* Whoever goes through the links with the keyboard sees each of them. */
 .gives:has(:focus-visible) {
   display: block;
@@ -37,6 +52,7 @@
     padding-left: 6px;
   }
 
+  .help,
   .gives {
     margin-left: 9px;
   }
@@ -57,6 +73,7 @@
     padding-left: 44px;
   }
 
+  .help,
   .gives {
     margin-block: 0;
     color: var(--text);

@@ -1,0 +1,56 @@
+.units {
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.units summary {
+  cursor: pointer;
+}
+
+/* Three narrow columns, on a phone too. */
+.pairs {
+  width: 100%;
+  margin-top: 9px;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pairs :is(th, td) {
+  padding: 5px 13px 5px 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pairs thead th {
+  width: 41.5%;
+  color: var(--muted);
+}
+
+.pairs thead th:first-child {
+  width: 17%;
+}
+
+.pairs tbody > tr > * {
+  border-top: 1px solid #23303e;
+}
+
+.pairs tbody th {
+  color: #f3e0bb;
+}
+
+@media (max-width: 850px) {
+  .pairs {
+    font-size: 13.5px;
+  }
+
+  .pairs thead th,
+  .pairs thead th:first-child {
+    width: 33%;
+  }
+
+  .pairs :is(th, td) {
+    padding-right: 8px;
+  }
+}

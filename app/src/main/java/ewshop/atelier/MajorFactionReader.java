@@ -32,11 +32,13 @@ import ewshop.core.faction.Population;
 import ewshop.core.faction.Stance.Form;
 import ewshop.core.faction.TechnologyRow;
 import ewshop.core.faction.UnitRow;
+import ewshop.core.faction.UnitsCompared;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.IntStream;
@@ -223,7 +225,7 @@ final class MajorFactionReader {
                 .cannotHave(cannotHave(faction, technologies, cities, ownTechnologies, ownBuildings))
                 .populations(people)
                 .story(stories.storyOf(faction, traits))
-                .versions(versionsOf(entry))
+                .versions(versionsOf(entry, units))
                 .build();
     }
 
@@ -307,18 +309,20 @@ final class MajorFactionReader {
         return open.size() * 2 > factions.major().size();
     }
 
-    private List<Version> versionsOf(Catalogue.Entry faction) {
+    private List<Version> versionsOf(Catalogue.Entry faction, Units units) {
         Stream<Version> originals = versions.stream().filter(one -> one.version.equals(faction.path()))
-                .map(one -> version(faction.ref(), catalogue.page(one.original), true));
+                .map(one -> version(faction.ref(), catalogue.page(one.original), Optional.of(units)));
         Stream<Version> others = versions.stream().filter(one -> one.original.equals(faction.path()))
-                .map(one -> version(faction.ref(), catalogue.page(one.version), false));
+                .map(one -> version(faction.ref(), catalogue.page(one.version), Optional.empty()));
         return Stream.concat(originals, others).toList();
     }
 
-    private Version version(Ref here, Ref there, boolean isTheOriginal) {
+    /** @param compared empty for the original, whose page leads to the comparison */
+    private Version version(Ref here, Ref there, Optional<Units> compared) {
         List<Ref> traitsHere = shownOf(here).flatMap(trait -> catalogue.at(trait).stream()).toList();
         List<Ref> traitsThere = shownOf(there).flatMap(trait -> catalogue.at(trait).stream()).toList();
-        return new Version(there, isTheOriginal, without(traitsHere, traitsThere), without(traitsThere, traitsHere));
+        return new Version(there, compared.isPresent(), without(traitsHere, traitsThere), without(traitsThere, traitsHere),
+                compared.map(units -> UnitsCompared.of(here, there, units.units())));
     }
 
     private static List<Ref> without(Collection<Ref> known, List<Ref> traits) {

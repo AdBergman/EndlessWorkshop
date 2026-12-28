@@ -4,7 +4,7 @@ import { NotKnown } from "@/game/NotKnown";
 import { Opened } from "./Buildings";
 import { Names } from "./Names";
 import { AllEffects } from "./Traits";
-import { allOf, numberInWords } from "./words";
+import { bonusesStay, eatsInWords, numberInWords, workInWords } from "./words";
 import styles from "./People.module.css";
 
 interface PeopleProps {
@@ -16,12 +16,10 @@ interface PeopleProps {
 /** The peoples that only this faction has: what each one brings, and what enough of them bring. */
 export function People({ faction, others }: PeopleProps) {
   const { populations } = faction;
-  const work = [...new Set(populations.flatMap((people) => people.work))].map((name) => `“on\u00a0${name}”`);
   return (
     <>
       <p className={styles.lead}>
-        The numbers count your whole empire. A bonus you have reached stays, even if you fall below the number later.
-        {work.length > 0 && ` ${allOf(work)}: only while it works as one.`}
+        The numbers count your whole empire. {bonusesStay} {workInWords(populations)}
       </p>
       <div className={styles.peoples}>
         {populations.map((people) => (
@@ -36,7 +34,7 @@ export function People({ faction, others }: PeopleProps) {
 }
 
 function OnePeople({ people, faction, others }: PeopleProps & { people: Population }) {
-  const { explainedBy, eats, effects, collection, madeBy } = people;
+  const { explainedBy, effects, collection, madeBy } = people;
   const explained = faction.traits.find(({ ref }) => ref.key === explainedBy?.key)?.text;
   return (
     <dl>
@@ -45,7 +43,7 @@ function OnePeople({ people, faction, others }: PeopleProps & { people: Populati
         <dd>
           <AllEffects effects={effects} />
           {effects.length === 0 && (explained ? <GameText text={explained} /> : <NotKnown />)}
-          <p className="muted">{eats ? `Eats ${eats.amount} ${eats.of.name} each turn` : "What it eats is not known"}</p>
+          <p className="muted">{eatsInWords(people)}</p>
         </dd>
       </div>
       {collection.map(({ number, at, opens, effects }) => (

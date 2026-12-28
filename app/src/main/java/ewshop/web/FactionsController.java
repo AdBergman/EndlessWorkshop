@@ -56,13 +56,14 @@ class FactionsController {
     /**
      * What the table of all of them says.
      *
+     * @param units       their names, for the search
      * @param unitClasses its units are forms of the same one, so in most cases there is one class
      */
     record MinorLine(Ref ref, List<Piece> summary, Ref temper, List<Alliance> alliance, List<Population> populations,
-                     List<BuildingRow> buildings, List<Ref> unitClasses) {
+                     List<BuildingRow> buildings, List<Ref> units, List<Ref> unitClasses) {
         static MinorLine of(MinorFaction faction) {
             return new MinorLine(faction.ref(), faction.introduction(), faction.temper().ref(), faction.alliance(), faction.populations(),
-                    faction.buildings(), faction.units().stream().map(UnitRow::unitClass).distinct().toList());
+                    faction.buildings(), faction.units().stream().map(UnitRow::ref).toList(), faction.units().stream().map(UnitRow::unitClass).distinct().toList());
         }
     }
 

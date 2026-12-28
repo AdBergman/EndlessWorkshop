@@ -1,31 +1,32 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePopup } from "@/app/usePopup";
 import { FactionDot } from "@/game/FactionDot";
-import type { MajorFactionLine } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
 import { useMedia } from "@/parts/useMedia";
-import { otherViews } from "./otherViews";
 import { withOwn, type Part } from "./parts";
 import { usePartInView } from "./place";
 import { PlaceLink } from "./PlaceLink";
 import styles from "./FactionNav.module.css";
 
-interface FactionNavProps {
+export interface FactionNavProps {
   faction: Ref;
-  factions: MajorFactionLine[];
+  /** To the lists of all factions. */
+  ways: { name: string; address: string }[];
+  /** Those of the same kind. */
+  groups: { title?: ReactNode; factions: Ref[] }[];
   /** Empty while the faction is on the way. */
   parts: Part[];
 }
 
 /** The other factions and the parts of this one: beside the page, and in a small window as two lists above it. */
-export function FactionNav({ faction, factions, parts }: FactionNavProps) {
+export function FactionNav({ faction, ways, groups, parts }: FactionNavProps) {
   const isSmall = useMedia("(max-width: 1100px)");
   const inView = usePartInView(withOwn(parts).map(({ id }) => id));
   // Who has read down to the traits of one faction gets the traits of the next.
   const place = inView && inView !== parts[0].id ? `#${inView}` : "";
-  const others = <Factions faction={faction} factions={factions} place={place} />;
+  const others = <Factions faction={faction} ways={ways} groups={groups} place={place} />;
   const contents = parts.length > 0 && <Contents parts={parts} inView={inView} />;
   if (!isSmall) {
     return (
@@ -41,7 +42,7 @@ export function FactionNav({ faction, factions, parts }: FactionNavProps) {
         id="factions"
         label={
           <>
-            <FactionDot faction={faction} />
+            <Dot faction={faction} />
             {faction.name}
           </>
         }
@@ -57,30 +58,37 @@ export function FactionNav({ faction, factions, parts }: FactionNavProps) {
   );
 }
 
-function Factions({ faction, factions, place }: { faction: Ref; factions: MajorFactionLine[]; place: string }) {
+function Factions({ faction, ways, groups, place }: Omit<FactionNavProps, "parts"> & { place: string }) {
   return (
     <nav aria-label="Factions">
       <p className={styles.ways}>
-        <Link to="/factions">← All factions</Link>
-        {otherViews.map(({ name, address }) => (
+        {ways.map(({ name, address }) => (
           <Link key={name} to={address}>
             {name}
           </Link>
         ))}
       </p>
-      <ul>
-        {factions.map(({ ref }) => (
-          <li key={ref.key}>
-            <Link to={`${addressOf(ref)}${place}`} aria-current={ref.key === faction.key ? "page" : undefined}>
-              <FactionDot faction={ref} />
-              {ref.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {groups.map(({ title, factions }, index) => (
+        <Fragment key={index}>
+          {title && <p className={`kicker ${styles.group}`}>{title}</p>}
+          <ul>
+            {factions.map((one) => (
+              <li key={one.key}>
+                <Link to={`${addressOf(one)}${place}`} aria-current={one.key === faction.key ? "page" : undefined}>
+                  <Dot faction={one} />
+                  {one.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      ))}
     </nav>
   );
 }
+
+/** Only the factions that a player can choose have a color of their own. */
+const Dot = ({ faction }: { faction: Ref }) => faction.kind === "majorFaction" && <FactionDot faction={faction} />;
 
 function Contents({ parts, inView }: { parts: Part[]; inView: string | undefined }) {
   return (

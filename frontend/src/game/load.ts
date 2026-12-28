@@ -21,7 +21,7 @@ export function load<T>(path: string): Promise<T> {
   let answer = answers.get(path);
   if (!answer) {
     answer = ask(path);
-    // A failed answer stays, or React would ask again without end. forgetFailed() is the way out.
+    // A failed answer stays, or React would ask again without end. tryAgain() is the way out.
     answer.then(
       (answer) => outcomes.set(path, { answer }),
       (failure) => outcomes.set(path, { failure }),
@@ -63,6 +63,44 @@ export function useExtra<T>(path: string | undefined): T | undefined {
   );
   const outcome = useSyncExternalStore(tellWhenDone, () => (path ? outcomes.get(path) : undefined));
   return outcome && "answer" in outcome ? (outcome.answer as T) : undefined;
+}
+
+/**
+ * As useExtra, for a page that says when it has failed. It says so in an Answer of its own: that has "Try again", and this
+ * then asks again. Who leaves the page and needs the answer elsewhere asks again too.
+ */
+export function useExtraOrFailure<T>(path: string | undefined): { answer?: T; hasFailed: boolean } {
+  const tellWhenDone = useCallback(
+    (onDone: () => void) => {
+      const ask = () => {
+        if (path) load(path).then(onDone, onDone);
+        onDone();
+      };
+      ask();
+      const stop = whenTriedAgain(ask);
+      return () => {
+        stop();
+        forgetFailed();
+      };
+    },
+    [path],
+  );
+  const outcome = useSyncExternalStore(tellWhenDone, () => (path ? outcomes.get(path) : undefined));
+  if (!outcome) return { hasFailed: false };
+  return "answer" in outcome ? { answer: outcome.answer as T, hasFailed: false } : { hasFailed: true };
+}
+
+const whatToTryAgain = new Set<() => void>();
+
+/** One "Try again" is meant for everything on the page that has failed, wherever it stands. */
+export function tryAgain(): void {
+  forgetFailed();
+  whatToTryAgain.forEach((ask) => ask());
+}
+
+export function whenTriedAgain(ask: () => void): () => void {
+  whatToTryAgain.add(ask);
+  return () => void whatToTryAgain.delete(ask);
 }
 
 export function forgetFailed(): void {

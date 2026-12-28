@@ -37,7 +37,7 @@ final class FactionReader {
         return minor.read(things, units, heroes, cities);
     }
 
-    WinningOver winningOver() {
-        return winningOver.read();
+    WinningOver winningOver(Heroes heroes) {
+        return winningOver.read(heroes);
     }
 }

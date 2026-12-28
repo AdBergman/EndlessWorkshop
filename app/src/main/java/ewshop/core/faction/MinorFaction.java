@@ -31,8 +31,12 @@ public record MinorFaction(Ref ref, Temper temper, List<Piece> introduction, Lis
     /** @param traits more than one only where the same effect has several names */
     public record Alliance(List<Ref> traits, List<EffectLine> effects) {}
 
-    /** What its Elder does in the Council: in a seat, and as a partner. */
-    public record Elder(Ref ref, CouncilEffect asCouncilor, CouncilEffect asPartner) {}
+    /**
+     * What its Elder does in the Council: in a seat, and as a partner.
+     *
+     * @param comesWithIt each trait that a minor faction gives to the empire it joins brings the Elder too. If not, how to get him is not known
+     */
+    public record Elder(Ref ref, boolean comesWithIt, CouncilEffect asCouncilor, CouncilEffect asPartner) {}
 
     public record CouncilEffect(Ref ref, List<EffectLine> effects) {}
 
@@ -47,15 +51,17 @@ public record MinorFaction(Ref ref, Temper temper, List<Piece> introduction, Lis
      * @param amount    a number, or the rule for it in words
      * @param eachTurn  it is paid every turn, not once
      * @param rises     the same rule in numbers
-     * @param changedBy each of them by itself. What a hero does for his army is not here
+     * @param changedBy each of them by itself. What a hero does for his army is not here, see {@link WinningOver#bribeSkills}
      */
     public record Price(Way way, String amount, Ref currency, boolean eachTurn, Optional<Rise> rises, List<Change> changedBy) {}
 
-    /** The three ways that the game has a price for. */
+    /** The ways that the game has a price for. */
     public enum Way {
         ASSIMILATION,
         BRIBE,
-        COHABITATION;
+        COHABITATION,
+        /** Of a village that was destroyed. It stands in {@link WinningOver}, because the file does not name it with the others. */
+        REBUILDING;
 
         /** The word for it in answers. */
         @Override

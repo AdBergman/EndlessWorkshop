@@ -1,4 +1,4 @@
-import { District, Improvement, Tech, Unit, Codex, CodexIdentityRecord, CodexKindSummary, RichFaction } from "@/types/dataTypes";
+import { Tech, Unit, Codex, CodexIdentityRecord, CodexKindSummary, RichFaction } from "@/types/dataTypes";
 import type { QuestExplorerResponse } from "@/types/questTypes";
 
 export type SeoRegenerationResult = {
@@ -117,8 +117,6 @@ async function fetcherJson<T>(endpoint: string, options?: RequestInit): Promise<
 }
 
 export const apiClient = {
-    getDistricts: () => fetcherJson<District[]>("/districts"),
-    getImprovements: () => fetcherJson<Improvement[]>("/improvements"),
     getTechs: () => fetcherJson<Tech[]>("/techs"),
     getUnits: () => fetcherJson<Unit[]>("/units"),
     getFactions: () => fetcherJson<RichFaction[]>("/factions"),

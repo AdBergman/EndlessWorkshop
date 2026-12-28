@@ -1,0 +1,8 @@
+.tabs {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.tabs a {
+  padding-block: 8px;
+}

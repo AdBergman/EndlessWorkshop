@@ -61,21 +61,23 @@ class YieldReaderTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"+2 [DustColored] Copper", "+15% [DustColored] Copper in this City", "+(2 × level) [DustColored] Copper", "+1 [DustColored] on [FoodColored] Barns",
-            "+50% [DustColored] Copper when a Moth is caught"})
+            "+50% [DustColored] Copper when a Moth is caught", "+100 [DustColored] Copper reward from Raze"})
     void whatAddsGives(String line) {
         assertThat(reader.change(line(line).text())).contains(new Change(How.GIVES, List.of(Yield.Kind.DUST)));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"-25% [DustColored] Copper cost on Lamp Posts", "-15 [DustColored] Copper cost on Lamp Posts", "-25% [DustColored] Copper consumption",
-            "-5 [DustColored] Copper Upkeep on Unit", "-30% [DustColored] Copper to buyout on City", "-25% [DustColored] Copper on Lamp Post cost"})
+            "-5 [DustColored] Copper Upkeep on Unit", "-30% [DustColored] Copper to buyout on City", "-25% [DustColored] Copper on Lamp Post cost",
+            "-50% [DustColored] Copper Penalty from Moths"})
     void lessToPayIsASaving(String line) {
         assertThat(reader.change(line(line).text())).contains(new Change(How.SAVES, List.of(Yield.Kind.DUST)));
         assertThat(yields(line)).isEmpty();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"-1 [DustColored] Copper per Moth", "-25% [DustColored] Copper on Lamp Posts", "+25% [DustColored] Copper cost", "+5 [DustColored] Copper Upkeep"})
+    @ValueSource(strings = {"-1 [DustColored] Copper per Moth", "-25% [DustColored] Copper on Lamp Posts", "+25% [DustColored] Copper cost", "+5 [DustColored] Copper Upkeep",
+            "+50% [DustColored] Copper Penalty from Moths"})
     void aLossAndAHigherPriceTake(String line) {
         assertThat(reader.change(line(line).text())).contains(new Change(How.TAKES, List.of(Yield.Kind.DUST)));
         assertThat(yields(line)).isEmpty();
@@ -83,7 +85,7 @@ class YieldReaderTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"+3 Moths", "-25% Moths cost", "-25%", "+1 Moth on [FoodColored] Barns", "+300 Moths on [FoodColored]",
-            "+100 [DustColored] Copper reward from Raze", "Fixed [DustColored] Copper at 60", "[DustColored] Copper roads are built"})
+            "+25% [DustColored] Copper stolen on Moths", "Fixed [DustColored] Copper at 60", "[DustColored] Copper roads are built"})
     void anyOtherLineIsAboutSomethingElse(String line) {
         assertThat(reader.change(line(line).text())).isEmpty();
     }
