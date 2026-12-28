@@ -2,19 +2,19 @@
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .leads button {
   padding: 2px 0;
   border: 0;
   background: none;
-  color: var(--text);
-  font-size: 13px;
+  color: var(--ink);
+  font-size: var(--note-size);
   text-decoration: underline 1px var(--muted);
   text-underline-offset: 3px;
 }
 
 .leads button:hover {
-  color: var(--gold);
+  color: var(--orange);
 }

@@ -1,4 +1,4 @@
 .lore {
-  color: #cdd8e1;
-  font: italic 15px/1.6 var(--serif);
+  color: var(--ink);
+  font: italic var(--text-size)/1.6 var(--serif);
 }

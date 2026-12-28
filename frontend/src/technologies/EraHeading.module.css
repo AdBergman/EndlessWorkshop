@@ -9,7 +9,7 @@
 .extras > button {
   margin-left: auto;
   padding: 0 8px;
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .brings summary {
@@ -17,11 +17,11 @@
 }
 
 .brings summary:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .brings[open] {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .brings[open] summary {
@@ -31,7 +31,7 @@
 /* High enough for a finger. */
 @media (max-width: 850px) {
   .extras {
-    font-size: 13px;
+    font-size: var(--note-size);
   }
 
   .extras :is(summary, button) {

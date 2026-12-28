@@ -8,17 +8,17 @@
   width: 35px;
   height: 35px;
   object-fit: contain;
-  filter: var(--gold-filter);
+  filter: var(--orange-filter);
 }
 
 .heading h2 {
-  font-size: 26px;
+  font-size: var(--part-size);
 }
 
 .heading small {
   display: block;
   margin: 3px 0;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .heading small a {
@@ -26,7 +26,7 @@
 }
 
 .heading small a:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .numbers {
@@ -40,28 +40,28 @@
 .numbers dt {
   margin-bottom: 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .numbers dd {
-  font-size: 18px;
+  font-size: var(--name-size);
 }
 
 .numbers small {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--note-size);
 }
 
 .attributes {
   grid-template-columns: repeat(4, auto);
   padding-top: 12px;
-  border-top: 1px solid #32414e;
+  border-top: 1px solid var(--rule);
 }
 
 .gear,
 .text,
 .skills {
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.45;
 }
 
@@ -77,7 +77,7 @@
 .note {
   display: block;
   margin-top: 6px;
-  font-size: 12.5px;
+  font-size: var(--note-size);
   line-height: 1.4;
 }
 
@@ -93,20 +93,20 @@
   display: block;
   margin-top: 10px;
   padding: 7px 9px;
-  border: 1px solid var(--field-line);
+  border: 1px solid var(--rule);
   border-radius: 5px;
-  background: var(--surface);
+  background: var(--raised);
   text-align: center;
 }
 
 .allSkills:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 .used {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--note-size);
 }
 
 .active {

@@ -1,4 +1,4 @@
 .doubtful {
   display: block;
-  font-size: 12px;
+  font-size: var(--note-size);
 }

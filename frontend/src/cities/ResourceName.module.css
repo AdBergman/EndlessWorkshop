@@ -6,5 +6,5 @@
 
 .name > :first-child:not(:last-child) {
   color: var(--muted);
-  font-size: 18px;
+  font-size: var(--name-size);
 }

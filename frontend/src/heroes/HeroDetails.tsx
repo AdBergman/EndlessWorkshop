@@ -10,13 +10,13 @@ import { Lore } from "@/game/Lore";
 import { ThingLink } from "@/game/ThingLink";
 import type { Source } from "@/game/types";
 import { WithStatusWords } from "@/game/WithStatusWords";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
 import { isForEachOne, isOnHaven, type KnownHero } from "./heroList";
-import styles from "./HeroInspector.module.css";
+import styles from "./HeroDetails.module.css";
 import { levelsOf, skillsAddress, skillsOf } from "./skillList";
 import { levelInWords, withoutRepeats } from "./words";
 
-interface HeroInspectorProps {
+interface HeroDetailsProps {
   hero: KnownHero;
   heroes: KnownHero[];
   answer: HeroesAnswer;
@@ -24,7 +24,7 @@ interface HeroInspectorProps {
   outsideFilters: boolean;
 }
 
-export function HeroInspector({ hero, heroes, answer, outsideFilters }: HeroInspectorProps) {
+export function HeroDetails({ hero, heroes, answer, outsideFilters }: HeroDetailsProps) {
   const { councilor } = hero;
   const text = answer.classes.find(({ name }) => name === hero.heroClass)?.text;
   const abilities = hero.abilities.flatMap(({ key }) => answer.abilities.find(({ ref }) => ref.key === key) ?? []);
@@ -41,36 +41,36 @@ export function HeroInspector({ hero, heroes, answer, outsideFilters }: HeroInsp
         </p>
       )}
       {councilor && (
-        <InspectorSection title="In the Council">
-          <InspectorList>
+        <OpenedSection title="In the Council">
+          <OpenedList>
             <li>
               <strong>{councilor.ref.name}</strong> <span className="muted">{councilor.seat}</span>
               <EffectLines effects={councilor.effects} />
             </li>
-          </InspectorList>
+          </OpenedList>
           {isForEachOne(councilor) && <small className={styles.note}>On Districts, Cities or Units: for each one.</small>}
-        </InspectorSection>
+        </OpenedSection>
       )}
       <Traits hero={hero} {...answer} />
       <Skills hero={hero} {...answer} />
       {/* Without the faction of the hero: a quest of its faction is not for the others, and that has to be said. */}
       <HowToGetIt thing={{ sources: hero.sources }} more={(source) => <MoreOfWay way={source.way} hero={hero} {...answer} />} />
       {own.length > 0 && (
-        <InspectorSection title="Abilities">
-          <InspectorList>
+        <OpenedSection title="Abilities">
+          <OpenedList>
             {own.map(({ ref, effects, never }) => (
               <li key={ref.key}>
                 <strong>{ref.name}</strong>
                 <EffectLines effects={effects} never={never} />
               </li>
             ))}
-          </InspectorList>
-        </InspectorSection>
+          </OpenedList>
+        </OpenedSection>
       )}
       {ofClass.length > 0 && (
-        <InspectorSection title={`Every ${hero.unitClass.name} unit`}>
+        <OpenedSection title={`Every ${hero.unitClass.name} unit`}>
           <EffectLines effects={ofClass} />
-        </InspectorSection>
+        </OpenedSection>
       )}
       <Lore text={hero.lore} />
     </WithStatusWords>
@@ -103,7 +103,7 @@ function Heading({ hero: { ref, faction, heroClass, unitClass } }: { hero: Known
 const range = (from: number, to: number) => `${from}–${to}`;
 const percent = (chance: number) => `${Number((chance * 100).toFixed(1))}%`;
 
-function Numbers({ hero, heroes, attributes }: Pick<HeroInspectorProps, "hero" | "heroes"> & Pick<HeroesAnswer, "attributes">) {
+function Numbers({ hero, heroes, attributes }: Pick<HeroDetailsProps, "hero" | "heroes"> & Pick<HeroesAnswer, "attributes">) {
   const { start, withGear, perLevel, gear } = hero;
   const number = (title: string, of: (numbers: HeroNumbers) => ReactNode, aLevel = 0) => (
     <div key={title}>
@@ -158,15 +158,15 @@ function Traits({ hero, traits, rules }: { hero: KnownHero } & Pick<HeroesAnswer
   if (own.length === 0) return null;
   const counted = own.filter((trait) => trait.counted);
   return (
-    <InspectorSection title="Traits">
-      <InspectorList>
+    <OpenedSection title="Traits">
+      <OpenedList>
         {own.map(({ ref, effects }) => (
           <li key={ref.key}>
             <strong>{ref.name}</strong>
             <EffectLines effects={effects} />
           </li>
         ))}
-      </InspectorList>
+      </OpenedList>
       {counted.length > 0 && (
         <small className={styles.note}>
           Attributes, Health and Damage above already count{" "}
@@ -176,7 +176,7 @@ function Traits({ hero, traits, rules }: { hero: KnownHero } & Pick<HeroesAnswer
       {own.some(isOnHaven) && rules.havenLevel !== null && (
         <small className={styles.note}>A Hero needs level {rules.havenLevel} to build a Haven.</small>
       )}
-    </InspectorSection>
+    </OpenedSection>
   );
 }
 
@@ -185,7 +185,7 @@ function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer
   const own = skillsOf([hero], { trees, skills });
   if (own.length === 0) return null;
   return (
-    <InspectorSection title="Skills">
+    <OpenedSection title="Skills">
       {levelsOf(own).map((level) => (
         <p key={level} className={styles.skills}>
           <span className="muted">{levelInWords(level)}</span>
@@ -206,7 +206,7 @@ function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer
       <Link className={styles.allSkills} to={skillsAddress(hero)} onClick={() => setTimeout(() => window.scrollTo(0, 0))}>
         What these {own.length} skills do
       </Link>
-    </InspectorSection>
+    </OpenedSection>
   );
 }
 

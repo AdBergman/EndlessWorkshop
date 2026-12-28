@@ -42,8 +42,8 @@ interface ImprovementsTableProps {
   /** The Districts that help, where somebody asks what helps. */
   districts: District[];
   openKey?: string;
-  /** The inspector stands beside the table, and says what the last column says. */
-  isNarrow: boolean;
+  /** The details of the open row. */
+  opened: ReactNode;
   onOpen: (building: Named) => void;
   empty: ReactNode;
 }
@@ -58,7 +58,7 @@ interface Row {
 }
 
 export function ImprovementsTable(props: ImprovementsTableProps) {
-  const { answer, factions, filters, player, plan, found, districts, openKey, isNarrow, onOpen, empty } = props;
+  const { answer, factions, filters, player, plan, found, districts, openKey, opened, onOpen, empty } = props;
   const { helps, faction, q } = filters;
   const onPhone = useMedia(phone);
 
@@ -129,11 +129,12 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
     <DataTable
       label="Improvements"
       hideTitles={onPhone || undefined}
-      columns={isNarrow ? columns.filter(({ id }) => id !== "unlockedBy") : columns}
+      columns={columns}
       rows={groups.flatMap((group) => group.rows)}
       groups={groups}
       rowKey={(row) => row.key}
       openKey={openKey}
+      opened={opened}
       empty={empty}
     />
   );

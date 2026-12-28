@@ -4,13 +4,13 @@
   gap: 4px 24px;
   padding-bottom: 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .notes strong {
-  color: var(--text);
+  color: var(--ink);
   font-weight: 500;
 }
 
@@ -18,7 +18,7 @@
   padding: 2px 0;
   border: 0;
   background: none;
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .notes button:hover {

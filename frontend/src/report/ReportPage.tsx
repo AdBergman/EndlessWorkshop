@@ -8,7 +8,6 @@ import { WithoutPreviews } from "@/game/WithoutPreviews";
 import art from "@/parts/art/codex.webp";
 import smallArt from "@/parts/art/codex-small.webp";
 import { Banner } from "@/parts/Banner";
-import tablePage from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { Choosing } from "./Choosing";
 import { Cities } from "./Cities";
@@ -27,10 +26,8 @@ export default function ReportPage() {
   const loaded = useLoadedReport();
   const reading = useReading();
   const isOver = useDrop(reading.openFile);
-  const { params } = useAddress();
-  const isTable = loaded && ["technologies", "cities"].includes(params.get("view") ?? "");
   return (
-    <main className={`${styles.main} ${isTable ? tablePage.page : ""}`}>
+    <main className={styles.main}>
       <div className="page">
         <Banner subject="Your match" title="Game report" art={art} smallArt={smallArt} />
         {!loaded && <WithoutReport reading={reading} />}
@@ -80,12 +77,11 @@ function Opened({ loaded, reading }: { loaded: LoadedReport; reading: FileReadin
   const hasNumbers = report.empires.length > 0;
   const view = views.find(({ id }) => id === params.get("view"));
   const has = { technologies: report.researched.length > 0, "over-time": hasNumbers, cities: report.cities.length > 0 };
-  const isTable = view && view.id !== "over-time" && has[view.id];
   const shared = { report, names, you, factions };
   const isOpen = isChoosing || reading.problem !== undefined;
   return (
     <>
-      <div className={`page ${styles.content} ${isTable ? tablePage.content : ""}`}>
+      <div className={`page ${styles.content}`}>
         <ReportHead
           loaded={loaded}
           names={names}
@@ -97,8 +93,7 @@ function Opened({ loaded, reading }: { loaded: LoadedReport; reading: FileReadin
           }}
         />
         {isOpen && (
-          // "fold": a page that is as high as the window makes room for it.
-          <div className={`fold ${styles.choosing}`}>
+          <div className={styles.choosing}>
             <Choosing reading={reading} />
           </div>
         )}

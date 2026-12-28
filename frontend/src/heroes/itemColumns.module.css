@@ -4,7 +4,7 @@
 
 @media (max-width: 850px) {
   .price {
-    color: var(--text);
-    font-size: 14px;
+    color: var(--ink);
+    font-size: var(--note-size);
   }
 }

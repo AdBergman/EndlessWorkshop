@@ -7,7 +7,7 @@
   grid-template-columns: 150px minmax(0, 1fr);
   gap: 14px;
   padding: 6px 0;
-  border-top: 1px solid #1f2b37;
+  border-top: 1px solid var(--rule);
 }
 
 .steps > div:first-child {
@@ -19,8 +19,8 @@
 }
 
 .steps dt strong {
-  color: var(--gold);
-  font: 21px/1.1 var(--serif);
+  color: var(--orange);
+  font: var(--name-size)/1.1 var(--serif);
 }
 
 .steps dd {

@@ -9,15 +9,15 @@
 .factions {
   margin-top: 12px;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
 }
 
 .factions h2 {
   padding: 6px 16px;
-  background: var(--surface-head);
-  color: var(--gold);
-  font: 600 14px/1.4 system-ui, sans-serif;
+  background: var(--raised);
+  color: var(--orange);
+  font: 600 var(--note-size)/1.4 system-ui, sans-serif;
 }
 
 .factions h2 span {
@@ -36,13 +36,13 @@
   gap: 14px;
   align-items: center;
   padding: 8px 16px;
-  border-top: 1px solid #23303e;
-  background: #101a25;
-  color: var(--text);
+  border-top: 1px solid var(--rule);
+  background: var(--raised);
+  color: var(--ink);
 }
 
 .factions a.row:hover {
-  background: var(--surface-hover);
+  background: var(--well);
 }
 
 .factions a.row:focus-visible {
@@ -50,24 +50,24 @@
 }
 
 .factions a.mine {
-  background: var(--surface-hover);
-  box-shadow: inset 3px 0 var(--gold);
+  background: var(--well);
+  box-shadow: inset 3px 0 var(--orange);
 }
 
 .name strong {
   display: block;
-  color: var(--name);
-  font: 21px/1.2 var(--serif);
+  color: var(--head);
+  font: var(--name-size)/1.2 var(--serif);
 }
 
 .name small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
   line-height: 1.35;
 }
 
 .summary {
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.45;
 }
 
@@ -87,7 +87,7 @@
   }
 
   .name strong {
-    font-size: 20px;
+    font-size: var(--name-size);
   }
 
   .summary {

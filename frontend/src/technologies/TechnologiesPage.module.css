@@ -1,6 +1,6 @@
 .failed {
   margin-bottom: 10px;
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .failed button {

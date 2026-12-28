@@ -1,11 +1,11 @@
-import { useRef, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { Costs } from "@/game/Costs";
 import { FactionDot } from "@/game/FactionDot";
 import { unitClassIcon } from "@/game/icons";
 import type { Ref } from "@/game/types";
 import { stepInWords } from "@/game/unitWords";
-import { TableBox } from "@/parts/TableBox";
 import { phone, useMedia } from "@/parts/useMedia";
+import { walkNames } from "@/parts/walkNames";
 import { eraOf, formsOf, priceAt, priceEra, wholePrice, type FactionTree, type PathUnit } from "./paths";
 import { ShortEra } from "./values";
 import styles from "./SpecializationTree.module.css";
@@ -29,11 +29,10 @@ export function SpecializationTree(props: SpecializationTreeProps) {
   const isMuted = (unit: PathUnit) => !passing.includes(unit);
   const muted = trees.flatMap(formsOf).filter(isMuted);
   const isTooLate = (unit: PathUnit) => era !== undefined && (eraOf(unit) ?? 0) > era;
-  const box = useRef<HTMLDivElement>(null);
   const onPhone = useMedia(phone);
 
   return (
-    <TableBox box={box} className={styles.box} openKey={openKey}>
+    <div className={styles.box} onKeyDown={walkNames}>
       {muted.length > 0 && <small>Muted: {muted.every(isTooLate) ? `not by Era ${era}` : "outside the filters"}</small>}
       {trees.map(({ faction, steps, rows }) => (
         <section key={faction?.key ?? ""}>
@@ -81,7 +80,7 @@ export function SpecializationTree(props: SpecializationTreeProps) {
           </table>
         </section>
       ))}
-    </TableBox>
+    </div>
   );
 }
 

@@ -1,5 +1,5 @@
 .table thead :is(td, th) {
-  background: var(--surface-head);
+  background: var(--raised);
 }
 
 .table thead td {
@@ -7,12 +7,12 @@
 }
 
 .table tbody th {
-  color: #f3e0bb;
+  color: var(--head);
 }
 
 .table small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .traits {
@@ -35,7 +35,7 @@
   }
 
   .table tbody th {
-    font-size: 15px;
+    font-size: var(--text-size);
     font-weight: 600;
   }
 
@@ -47,6 +47,6 @@
   .table td::before {
     position: static;
     display: block;
-    color: var(--gold);
+    color: var(--orange);
   }
 }

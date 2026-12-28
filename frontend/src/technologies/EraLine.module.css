@@ -5,7 +5,7 @@
   gap: 8px 14px;
   margin-bottom: 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .line nav {
@@ -20,14 +20,14 @@
 }
 
 .line nav a {
-  border: 1px solid var(--field-line);
+  border: 1px solid var(--rule);
   border-radius: 5px;
-  background: var(--surface);
+  background: var(--raised);
 }
 
 .line nav a:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 /* The room of "In this plan: 6 more until Era 2". */

@@ -1,4 +1,4 @@
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
 import { EmpireLabel } from "./EmpireLabel";
 import type { EmpireName } from "./empires";
 import type { TechnologyRow } from "./researched";
@@ -17,11 +17,11 @@ export function InThisGame({ row, names, order }: InThisGameProps) {
   const had = row?.entries ?? [];
   const never = order.filter(([index]) => !had.some(({ empire }) => empire === index));
   return (
-    <InspectorSection title="In this game">
+    <OpenedSection title="In this game">
       {had.length === 0 ? (
         <p>Nobody researched it.</p>
       ) : (
-        <InspectorList>
+        <OpenedList>
           {had.map(({ id, empire, turn }) => (
             <li key={id} className={styles.when}>
               <EmpireLabel empire={names.get(empire)!} />
@@ -34,8 +34,8 @@ export function InThisGame({ row, names, order }: InThisGameProps) {
               <span className="muted">never</span>
             </li>
           ))}
-        </InspectorList>
+        </OpenedList>
       )}
-    </InspectorSection>
+    </OpenedSection>
   );
 }

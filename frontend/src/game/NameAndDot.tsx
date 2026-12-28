@@ -1,3 +1,4 @@
+import { RowButton } from "@/parts/RowButton";
 import { phone, useMedia } from "@/parts/useMedia";
 import { FactionDot } from "./FactionDot";
 import type { Named } from "./named";
@@ -18,7 +19,7 @@ export function NameAndDot({ thing, dot, onOpen }: NameAndDotProps) {
   return (
     <>
       <span className={styles.name}>
-        <button id={`name-${thing.ref.key}`} data-opens onClick={() => onOpen(thing.ref)}>{thing.ref.name}</button>
+        <RowButton id={`name-${thing.ref.key}`} onClick={() => onOpen(thing.ref)}>{thing.ref.name}</RowButton>
         {only && !onPhone && <FactionDot faction={only} says={`Only ${only.name}`} />}
       </span>
       {only && onPhone && (

@@ -1,17 +1,17 @@
 .name {
-  color: var(--name);
-  font-size: 15px;
+  color: var(--head);
+  font-size: var(--text-size);
   font-weight: 550;
   scroll-margin-block: 100px 40px;
 }
 
 tr[aria-current] .name {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .used {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
   line-height: 1.4;
 }
 
@@ -30,6 +30,6 @@ tr[aria-current] .name {
 
   .does {
     padding-block: 0;
-    color: var(--text);
+    color: var(--ink);
   }
 }

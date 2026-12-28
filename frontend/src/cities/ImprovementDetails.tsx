@@ -7,15 +7,15 @@ import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
 import { BuildingHeading } from "./BuildingHeading";
 import { versionsOf } from "./cityList";
 import { different } from "./districtRules";
 import { Difference } from "./Versions";
 import { WaysToUnlock } from "./WaysToUnlock";
-import styles from "./CityInspector.module.css";
+import styles from "./CityDetails.module.css";
 
-interface ImprovementInspectorProps {
+interface ImprovementDetailsProps {
   improvement: Building;
   improvements: Building[];
   factions: MajorFaction[];
@@ -26,7 +26,7 @@ interface ImprovementInspectorProps {
   onOpen: (building: Named) => void;
 }
 
-export function ImprovementInspector(props: ImprovementInspectorProps) {
+export function ImprovementDetails(props: ImprovementDetailsProps) {
   const { improvement, improvements, factions, player, plan, outsideFilters, onOpen } = props;
   const { ref, costs, effects, lore } = improvement;
   const common = improvements.find((other) => other.ref.key === improvement.standsFor?.key);
@@ -42,7 +42,7 @@ export function ImprovementInspector(props: ImprovementInspectorProps) {
         <p>{costs.length > 0 ? <Costs costs={costs} /> : "No price"}</p>
       </BuildingHeading>
       {outsideFilters && <small>Outside the current filters</small>}
-      <InspectorSection title="Gives">
+      <OpenedSection title="Gives">
         <Gives building={improvement} player={player} />
         {common && (
           <p className={styles.difference}>
@@ -56,11 +56,11 @@ export function ImprovementInspector(props: ImprovementInspectorProps) {
             <Difference version={version} common={improvement} />
           </p>
         ))}
-      </InspectorSection>
+      </OpenedSection>
       <WaysToUnlock building={improvement} faction={player.faction} plan={plan} />
       {goesWith.length > 0 && (
-        <InspectorSection title="Goes with">
-          <InspectorList>
+        <OpenedSection title="Goes with">
+          <OpenedList>
             {goesWith.map((district) => (
               <li key={district.key}>
                 <button className={styles.link} onClick={() => onOpen(district)}>
@@ -68,8 +68,8 @@ export function ImprovementInspector(props: ImprovementInspectorProps) {
                 </button>
               </li>
             ))}
-          </InspectorList>
-        </InspectorSection>
+          </OpenedList>
+        </OpenedSection>
       )}
       <Lore text={lore} />
     </>

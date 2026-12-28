@@ -21,7 +21,7 @@
 
 .choices td > small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 @media (max-width: 850px) {
@@ -36,7 +36,7 @@
 
   .choices tbody tr {
     padding-block: 8px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--rule);
   }
 
   .choices tr > :is(th, td) {

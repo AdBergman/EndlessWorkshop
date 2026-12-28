@@ -1,6 +1,6 @@
 .own {
   margin-bottom: 16px;
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.45;
 }
 
@@ -40,9 +40,9 @@
 }
 
 .button[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #292822;
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 @media (max-width: 850px) {

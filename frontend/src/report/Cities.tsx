@@ -3,14 +3,14 @@ import { NotKnown } from "@/game/NotKnown";
 import { numberInWords } from "@/game/words";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { Inspector } from "@/parts/Inspector";
+import { Opened } from "@/parts/Opened";
+import { RowButton } from "@/parts/RowButton";
 import { sorted, sortingFrom } from "@/parts/sorted";
-import page from "@/parts/TablePage.module.css";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
-import { usePanelAt } from "@/parts/usePanel";
+import { useOpenedAt } from "@/parts/useOpened";
 import type { City } from "./city";
-import { CityInspector } from "./CityInspector";
+import { CityDetails } from "./CityDetails";
 import { approvalInWords, growthInWords, ofRoom, statesOf } from "./cityWords";
 import { inWords, type EmpireName } from "./empires";
 import { EmpireLabel } from "./EmpireLabel";
@@ -25,8 +25,8 @@ export function Cities({ report, names, you, factions }: TabProps) {
   const { params, adjust } = step;
   const onPhone = useMedia(phone);
   const cities = report.cities.map((city): Row => ({ ...city, of: names.get(city.empire)!, ref: { key: city.id, name: city.name ?? "City" } }));
-  const panel = usePanelAt(step, cities, false);
-  const { shown } = panel;
+  const opened = useOpenedAt(step, cities);
+  const { shown } = opened;
 
   const empires = inOrder(names, you).filter(([index]) => cities.some(({ empire }) => empire === index));
   const whose = empires.find(([index]) => `${index}` === params.get("whose"));
@@ -38,9 +38,9 @@ export function Cities({ report, names, you, factions }: TabProps) {
     ...columns[0],
     cell: (city) => (
       <>
-        <button className={styles.opens} data-opens onClick={() => panel.open(city.id)}>
+        <RowButton className={styles.opens} onClick={() => opened.open(city.id)}>
           {city.name ?? "Not known"}
-        </button>
+        </RowButton>
         {statesOf(city).length > 0 && <small className={styles.states}>{statesOf(city).join(" · ")}</small>}
       </>
     ),
@@ -73,33 +73,33 @@ export function Cities({ report, names, you, factions }: TabProps) {
           </span>
         </Toolbar>
       </div>
-      <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
-        <DataTable
-          label="Cities at the end"
-          columns={onPhone ? [name, ...columns.slice(1).filter(({ place }) => place), others] : [name, ...columns.slice(1)]}
-          rows={rows}
-          groups={
-            isByEmpire
-              ? empires
-                  .map(([index, one]) => ({ index, one, some: rows.filter(({ empire }) => empire === index) }))
-                  .filter(({ some }) => some.length > 0)
-                  .map(({ index, one, some }) => ({
-                    id: `cities-of-${index}`,
-                    heading: <GroupHeading title={<EmpireLabel empire={one} />} amount={some.length} />,
-                    rows: some,
-                  }))
-              : undefined
-          }
-          rowKey={({ id }) => id}
-          sorting={sorting}
-          onSort={sortBy}
-          openKey={shown?.id}
-          empty=""
-        />
-        <Inspector kind="City" panel={panel}>
-          {shown && <CityInspector key={shown.id} city={shown} empire={shown.of} factions={factions} />}
-        </Inspector>
-      </div>
+      <DataTable
+        label="Cities at the end"
+        columns={onPhone ? [name, ...columns.slice(1).filter(({ place }) => place), others] : [name, ...columns.slice(1)]}
+        rows={rows}
+        groups={
+          isByEmpire
+            ? empires
+                .map(([index, one]) => ({ index, one, some: rows.filter(({ empire }) => empire === index) }))
+                .filter(({ some }) => some.length > 0)
+                .map(({ index, one, some }) => ({
+                  id: `cities-of-${index}`,
+                  heading: <GroupHeading title={<EmpireLabel empire={one} />} amount={some.length} />,
+                  rows: some,
+                }))
+            : undefined
+        }
+        rowKey={({ id }) => id}
+        sorting={sorting}
+        onSort={sortBy}
+        openKey={shown?.id}
+        opened={
+          <Opened kind="City" opened={opened}>
+            {shown && <CityDetails city={shown} empire={shown.of} factions={factions} />}
+          </Opened>
+        }
+        empty=""
+      />
     </>
   );
 }

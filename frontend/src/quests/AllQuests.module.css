@@ -1,5 +1,5 @@
 .lists h2 {
-  font-size: 24px;
+  font-size: var(--part-size);
 }
 
 .lists h2:focus {
@@ -23,28 +23,28 @@
   align-items: baseline;
   height: 100%;
   padding: 11px 15px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--raised);
 }
 
 .stories a:hover {
-  background: var(--surface-hover);
+  background: var(--well);
 }
 
 .stories strong {
   display: block;
-  color: var(--name);
-  font: 400 21px/1.2 var(--serif);
+  color: var(--head);
+  font: 400 var(--name-size)/1.2 var(--serif);
 }
 
 .stories small {
-  font-size: 13.5px;
+  font-size: var(--note-size);
 }
 
 @media (max-width: 1100px) {
   .stories strong {
-    font-size: 18px;
+    font-size: var(--name-size);
   }
 }
 
@@ -60,7 +60,7 @@
 
   /* On one line. */
   .stories small {
-    font-size: min(13.5px, 3.3vw);
+    font-size: var(--note-size);
     letter-spacing: -0.01em;
     white-space: nowrap;
   }

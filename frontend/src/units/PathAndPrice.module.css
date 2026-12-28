@@ -1,7 +1,7 @@
 .path {
   width: 100%;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: var(--note-size);
   font-variant-numeric: tabular-nums;
 }
 
@@ -24,7 +24,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--gold);
+  color: var(--orange);
   text-align: left;
 }
 
@@ -43,8 +43,8 @@
   gap: 12px;
   margin-top: 5px;
   padding-top: 7px;
-  border-top: 1px solid #32414e;
-  color: var(--name);
+  border-top: 1px solid var(--rule);
+  color: var(--head);
   font-variant-numeric: tabular-nums;
 }
 
@@ -67,7 +67,7 @@
 }
 
 .others summary:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .others li {
@@ -88,7 +88,7 @@
 
 .after button {
   padding: 6px 9px;
-  color: #f3e0bb;
+  color: var(--head);
 }
 
 .after button:global(.quiet) {

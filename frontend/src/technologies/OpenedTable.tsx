@@ -13,6 +13,7 @@ import type { MajorFaction } from "@/game/types";
 import type { Combat, Unit, UnitsAnswer } from "@/game/unitTypes";
 import { damage, stepInWords } from "@/game/unitWords";
 import { DataTable, type Column } from "@/parts/DataTable";
+import { RowButton } from "@/parts/RowButton";
 import { BuildingLines } from "./BuildingLines";
 import { findBuilding } from "./openedBuildings";
 import { openedBy, type Opened, type OpenedList } from "./planLists";
@@ -24,8 +25,10 @@ interface OpenedTableProps {
   /** Undefined while they are on the way, and when they could not be loaded: then the names stand there alone. */
   cities?: CitiesAnswer;
   factions: MajorFaction[];
-  /** The technology in the inspector. */
+  /** The open technology. */
   openKey?: string;
+  /** Its details. */
+  opened: ReactNode;
   onOpen: (technology: Named) => void;
 }
 
@@ -33,7 +36,7 @@ interface OpenedTableProps {
 export function OpenedTable({ list, ...props }: OpenedTableProps) {
   if (list !== "units") return <Buildings list={list} {...props} />;
   return (
-    // Whoever tries again goes on in here or above it, and not in the inspector beside it.
+    // Whoever tries again goes on in here or above it.
     <div className={styles.units}>
       <Answer
         of="units"
@@ -54,7 +57,7 @@ export function OpenedTable({ list, ...props }: OpenedTableProps) {
 
 const titles: Record<OpenedList, string> = { improvements: "Improvement", districts: "District", units: "Unit" };
 
-type TableProps<Row extends Opened> = Pick<OpenedTableProps, "list" | "openKey" | "onOpen"> & {
+type TableProps<Row extends Opened> = Pick<OpenedTableProps, "list" | "openKey" | "opened" | "onOpen"> & {
   rows: Row[];
   columns: Column<Row>[];
   /** Said under the name. */
@@ -62,14 +65,15 @@ type TableProps<Row extends Opened> = Pick<OpenedTableProps, "list" | "openKey" 
 };
 
 /** Every list begins with the name, the Era and the technology. */
-function Table<Row extends Opened>({ list, rows, columns, of, openKey, onOpen }: TableProps<Row>) {
-  // A technology can open several. The one that was pressed is marked, and gets the keyboard back from the inspector.
+function Table<Row extends Opened>({ list, rows, columns, of, openKey, opened, onOpen }: TableProps<Row>) {
+  // A technology can open several. The details stand under the one that was pressed.
   const [pressed, setPressed] = useState<string>();
   const ofOpen = rows.filter(({ technology }) => technology.ref.key === openKey);
   const marked = ofOpen.find(({ thing }) => thing.key === pressed) ?? ofOpen.at(0);
   const press = ({ thing, technology }: Row) => {
     setPressed(thing.key);
-    onOpen(technology.ref);
+    // From one row to another of the same technology only its place changes.
+    if (technology.ref.key !== openKey || thing.key === marked?.thing.key) onOpen(technology.ref);
   };
   const first: Column<Row>[] = [
     {
@@ -91,9 +95,9 @@ function Table<Row extends Opened>({ list, rows, columns, of, openKey, onOpen }:
       place: "top",
       cell: (row) => (
         <>
-          <button data-opens className={styles.technology} onClick={() => press(row)}>
+          <RowButton className={styles.technology} onClick={() => press(row)}>
             {row.technology.ref.name}
-          </button>
+          </RowButton>
           {row.isStarting && <small className={styles.of}>you start with it</small>}
         </>
       ),
@@ -106,6 +110,7 @@ function Table<Row extends Opened>({ list, rows, columns, of, openKey, onOpen }:
       rows={rows}
       rowKey={({ thing }) => thing.key}
       openKey={marked?.thing.key}
+      opened={opened}
       empty={`Nothing in this plan opens ${list === "districts" ? "a District" : list === "units" ? "a unit" : "an improvement"}.`}
     />
   );

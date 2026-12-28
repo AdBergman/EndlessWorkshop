@@ -9,19 +9,19 @@
   min-width: 0;
   max-width: 900px;
   padding-top: 26px;
-  font-size: 15px;
+  font-size: var(--text-size);
   line-height: 1.5;
 }
 
 /* Links in the texts of the game. */
 .page article a {
-  border-bottom: 1px solid #51626f;
+  border-bottom: 1px solid var(--rule);
   color: inherit;
 }
 
 .page article a:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 .failed {

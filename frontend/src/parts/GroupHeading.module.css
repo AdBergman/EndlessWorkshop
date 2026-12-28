@@ -9,19 +9,19 @@
 
 .heading strong {
   flex: none;
-  color: var(--gold);
+  color: var(--orange);
 }
 
 @media (max-width: 850px) {
   .heading {
     flex-wrap: nowrap;
     gap: 9px;
-    font-size: 13px;
+    font-size: var(--note-size);
   }
 
   /* Beside the title. It fits on one line on every phone where it can. */
   .note {
     flex: 1;
-    font-size: min(13px, 3.2vw);
+    font-size: var(--note-size);
   }
 }

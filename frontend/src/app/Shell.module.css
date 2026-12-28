@@ -7,8 +7,8 @@
   gap: 14px;
   height: var(--header-height);
   padding-inline: 3vw;
-  border-bottom: 1px solid #ae996448;
-  background: #0b131e;
+  border-bottom: 1px solid var(--rule);
+  background: var(--raised);
 }
 
 /* Old pages lay some of their parts over everything up to 50. */
@@ -20,15 +20,15 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #f4ead6;
-  font: small-caps 21px var(--serif);
+  color: var(--head);
+  font: var(--name-size) var(--serif);
   letter-spacing: 1px;
   white-space: nowrap;
 }
 
 .brand svg {
   width: 34px;
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .icon {
@@ -55,8 +55,8 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #c1ceda;
-  font-size: 14px;
+  color: var(--ink);
+  font-size: var(--note-size);
   font-weight: 500;
 }
 
@@ -68,20 +68,19 @@
 .sections a[aria-current],
 .sections a:hover,
 .search:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .sections a[aria-current]::before,
 .sections a[aria-current]::after {
   content: "";
   position: absolute;
-  background: var(--gold);
+  background: var(--orange);
 }
 
 .sections a[aria-current]::after {
   inset: auto 0 0;
   height: 2px;
-  box-shadow: 0 -4px 14px #f4c67966;
 }
 
 .sections a[aria-current]::before {
@@ -100,20 +99,20 @@
 .search {
   gap: 10px;
   padding: 7px 10px;
-  border: 1px solid var(--field-line);
+  border: 1px solid var(--rule);
   border-radius: 5px;
-  background: #111d29;
+  background: var(--well);
 }
 
 .search:hover {
-  border-color: var(--gold);
+  border-color: var(--orange);
 }
 
 .search kbd {
   padding: 1px 5px;
-  border: 1px solid #495869;
+  border: 1px solid var(--rule);
   border-radius: 3px;
-  font: 12px ui-monospace, monospace;
+  font: var(--note-size) ui-monospace, monospace;
 }
 
 /* Under the header, also when a reader has scrolled down to what they change. */
@@ -123,9 +122,9 @@ p.notKept {
   z-index: 4;
   padding: 8px var(--pad);
   border-bottom: 1px solid var(--worse);
-  background: #0b131e;
+  background: var(--raised);
   color: var(--worse);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .footer {
@@ -136,7 +135,7 @@ p.notKept {
   align-items: center;
   gap: 8px 24px;
   padding: 14px var(--pad) 22px;
-  font-size: 13px;
+  font-size: var(--note-size);
   /* A page that grows above it would push the reader down to it. */
   overflow-anchor: none;
 }
@@ -147,7 +146,7 @@ p.notKept {
 }
 
 .footer small {
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 @media (min-width: 1151px) and (max-width: 1599px) {
@@ -166,7 +165,7 @@ p.notKept {
   }
 
   .brand {
-    font-size: 18px;
+    font-size: var(--name-size);
   }
 }
 
@@ -178,8 +177,8 @@ p.notKept {
   }
 
   .menuButton[aria-expanded="true"] {
-    border-color: var(--gold);
-    color: var(--gold);
+    border-color: var(--orange);
+    color: var(--orange);
   }
 
   .search kbd {
@@ -193,7 +192,7 @@ p.notKept {
     height: auto;
     margin: 0;
     padding: 12px 4vw;
-    background: #0d1926;
+    background: var(--raised);
     box-shadow: 0 12px 24px #0009;
   }
 
@@ -221,7 +220,7 @@ p.notKept {
 @media (max-width: 850px) {
   .brand {
     gap: 5px;
-    font-size: 18px;
+    font-size: var(--name-size);
     letter-spacing: 0;
   }
 
@@ -254,7 +253,7 @@ p.notKept {
   }
 
   .brand {
-    font-size: 16px;
+    font-size: var(--text-size);
   }
 
   .brand svg {

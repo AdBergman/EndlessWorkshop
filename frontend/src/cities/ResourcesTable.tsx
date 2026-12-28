@@ -21,11 +21,13 @@ interface ResourcesTableProps {
   found: Resource[];
   player: Player;
   openKey?: string;
+  /** The details of the open row. */
+  opened: ReactNode;
   onOpen: (resource: Named) => void;
   empty: ReactNode;
 }
 
-export function ResourcesTable({ answer, found, player, openKey, onOpen, empty }: ResourcesTableProps) {
+export function ResourcesTable({ answer, found, player, openKey, opened, onOpen, empty }: ResourcesTableProps) {
   const onPhone = useMedia(phone);
   // Only they say whose a unit is.
   const units = useExtra<UnitsAnswer>(player.faction && "/units")?.units;
@@ -88,6 +90,7 @@ export function ResourcesTable({ answer, found, player, openKey, onOpen, empty }
       groups={groups}
       rowKey={(resource) => resource.ref.key}
       openKey={openKey}
+      opened={opened}
       empty={empty}
     />
   );

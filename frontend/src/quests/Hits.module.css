@@ -1,10 +1,10 @@
 .hits h2 {
   margin-bottom: 8px;
-  font-size: 24px;
+  font-size: var(--part-size);
 }
 
 .hits h2 small {
-  font: 14px system-ui, sans-serif;
+  font: var(--note-size) system-ui, sans-serif;
 }
 
 .hits section + section {
@@ -18,13 +18,13 @@
 .quests > li {
   position: relative;
   padding: 10px 15px 4px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--raised);
 }
 
 .quests > li:hover {
-  background: var(--surface-hover);
+  background: var(--well);
 }
 
 .quests > li + li {
@@ -32,21 +32,21 @@
 }
 
 .name {
-  font: 20px/1.3 var(--serif);
+  font: var(--name-size)/1.3 var(--serif);
 }
 
 .name a {
-  color: var(--name);
+  color: var(--head);
 }
 
 .name small {
   margin-left: 6px;
-  font: 14px system-ui, sans-serif;
+  font: var(--note-size) system-ui, sans-serif;
 }
 
 .sentence {
-  color: #cbd6df;
-  font: italic 15.5px/1.45 var(--serif);
+  color: var(--ink);
+  font: italic var(--text-size)/1.45 var(--serif);
 }
 
 /* The rows ask this for their width. */
@@ -64,7 +64,7 @@
   width: fit-content;
   margin-bottom: 10px;
   padding: 6px 0;
-  color: var(--gold);
+  color: var(--orange);
   cursor: pointer;
 }
 
@@ -74,7 +74,7 @@
 
 @media (max-width: 850px) {
   .hits h2 {
-    font-size: 21px;
+    font-size: var(--name-size);
   }
 
   .quests > li {

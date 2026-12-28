@@ -11,13 +11,13 @@
 }
 
 .tools [aria-pressed="true"] {
-  border-color: #a68e60;
-  background: #292822;
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 .tools small {
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 @media (max-width: 850px) {

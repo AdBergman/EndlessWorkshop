@@ -24,11 +24,13 @@ interface DistrictsTableProps {
   /** What passes the filters. */
   found: District[];
   openKey?: string;
+  /** The details of the open row. */
+  opened: ReactNode;
   onOpen: (building: Named) => void;
   empty: ReactNode;
 }
 
-export function DistrictsTable({ factions, filters, player, plan, found, openKey, onOpen, empty }: DistrictsTableProps) {
+export function DistrictsTable({ factions, filters, player, plan, found, openKey, opened, onOpen, empty }: DistrictsTableProps) {
   const { helps, faction } = filters;
   const onPhone = useMedia(phone);
   const columns: Column<Entry>[] = [
@@ -73,7 +75,7 @@ export function DistrictsTable({ factions, filters, player, plan, found, openKey
       id: "unlockedBy",
       title: "Unlocked by",
       wraps: 100,
-      // Such as beside the inspector, which says it too.
+      // The details say it too.
       leavesBelow: 940,
       cell: ({ building, district }) => (
         <UnlockedBy building={building} faction={faction} plan={plan} builtBy={district && builderOf(district)} />
@@ -91,6 +93,7 @@ export function DistrictsTable({ factions, filters, player, plan, found, openKey
       groups={groups.map(({ id, title, entries: rows }) => ({ id, heading: <GroupHeading title={title} amount={rows.length} />, rows }))}
       rowKey={({ building }) => building.ref.key}
       openKey={openKey}
+      opened={opened}
       empty={empty}
     />
   );

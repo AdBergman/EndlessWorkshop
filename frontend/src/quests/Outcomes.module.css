@@ -18,14 +18,14 @@
 
 /* The colour of a loss counts here, and the line below says that it leads somewhere. */
 :is(.what, .loss) a {
-  border-bottom: 1px solid #51626f;
+  border-bottom: 1px solid var(--rule);
   color: inherit;
 }
 
 .what a:hover,
 .loss a:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 .all {
@@ -34,5 +34,5 @@
 }
 
 .all strong {
-  color: var(--text);
+  color: var(--ink);
 }

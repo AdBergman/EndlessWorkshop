@@ -10,14 +10,14 @@
   align-items: baseline;
   max-width: 100%;
   padding: 8px 10px;
-  color: #c1ceda;
+  color: var(--ink);
   font-weight: 500;
   white-space: pre;
 }
 
 .button[aria-expanded="true"] {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 .button i {
@@ -43,9 +43,9 @@
   min-height: 345px;
   align-content: start;
   padding: 16px;
-  border: 1px solid #465563;
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: #0d1926;
+  background: var(--raised);
   box-shadow: 0 12px 24px #0009;
 }
 
@@ -74,9 +74,9 @@
 }
 
 .panel button[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #292822;
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 .panel small {

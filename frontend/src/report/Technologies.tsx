@@ -7,13 +7,12 @@ import { rulesOf, workOut } from "@/game/plan/plan";
 import { technologies as amountOf } from "@/game/plan/planWords";
 import type { DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
-import { Inspector } from "@/parts/Inspector";
-import page from "@/parts/TablePage.module.css";
+import { Opened } from "@/parts/Opened";
 import { Choice, SearchBox, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
-import { usePanelAt } from "@/parts/usePanel";
+import { useOpenedAt } from "@/parts/useOpened";
 import { ofGame } from "@/technologies/sharedPlan";
-import { TechnologyInspector } from "@/technologies/TechnologyInspector";
+import { TechnologyDetails } from "@/technologies/TechnologyDetails";
 import { inWords, type EmpireName } from "./empires";
 import { InThisGame } from "./InThisGame";
 import { OfAllEmpires } from "./OfAllEmpires";
@@ -38,9 +37,9 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
   const { params, adjust } = step;
   const navigate = useNavigate();
   const onPhone = useMedia(phone);
-  const panel = usePanelAt(step, know?.technologies, false);
-  const { shown } = panel;
-  // What the buildings do that a technology opens. The panel stands without it.
+  const opened = useOpenedAt(step, know?.technologies);
+  const { shown } = opened;
+  // What the buildings do that a technology opens. The details stand without it.
   const cities = useExtra<CitiesAnswer>(shown && "/cities");
 
   const question = params.get("q") ?? "";
@@ -62,7 +61,25 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
   const { inPlan, fromStart } = know ? countedIn(asPlan, faction ?? "", { factions, ...know }) : { inPlan: planned.length, fromStart: 0 };
   const openAsPlan = () => navigate(`/tech?${new URLSearchParams({ ...(faction && { faction }), order: asPlan })}`);
 
-  const shared = { question, openKey: shown?.ref.key, isKnown: know !== undefined, onOpen: panel.open };
+  const details = (
+    <Opened kind="Technology" opened={opened}>
+      {shown && (
+        <TechnologyDetails
+          technology={shown}
+          technologies={know?.technologies ?? []}
+          cities={cities}
+          factions={factions}
+          faction={factionOf((one ?? order.find(([index]) => index === you))?.[1])}
+          outsideFilters={false}
+          onOpen={({ key }) => opened.open(key)}
+        >
+          <InThisGame row={rows.find((row) => row.technology && isSame(row, shown.ref.key, shown.ref.name))} names={names} order={order} />
+        </TechnologyDetails>
+      )}
+      {opened.gone && <p>This technology is not in today's game.</p>}
+    </Opened>
+  );
+  const shared = { question, openKey: shown?.ref.key, opened: details, isKnown: know !== undefined, onOpen: opened.open };
   return (
     <>
       <div className={styles.tab}>
@@ -100,42 +117,24 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
       {unknown.length > 0 && (
         <p className={styles.failed}>The report does not say what they researched: {unknown.map(([, name]) => inWords(name)).join(", ")}.</p>
       )}
-      <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
-        {found ? (
-          <OfOneEmpire
-            key={whose}
-            {...shared}
-            entries={found}
-            empire={report.empires.find(({ index }) => index === one[0])}
-            faction={factionOf(one[1])}
-          />
-        ) : (
-          <OfAllEmpires
-            {...shared}
-            rows={foundRows}
-            empires={order}
-            you={you}
-            sort={params.get("sort")}
-            onSort={(sort) => adjust({ sort: sort === "first" ? null : sort })}
-          />
-        )}
-        <Inspector kind="Technology" panel={panel}>
-          {shown && (
-            <TechnologyInspector
-              technology={shown}
-              technologies={know?.technologies ?? []}
-              cities={cities}
-              factions={factions}
-              faction={factionOf((one ?? order.find(([index]) => index === you))?.[1])}
-              outsideFilters={false}
-              onOpen={({ key }) => panel.open(key)}
-            >
-              <InThisGame row={rows.find((row) => row.technology && isSame(row, shown.ref.key, shown.ref.name))} names={names} order={order} />
-            </TechnologyInspector>
-          )}
-          {panel.gone && <p>This technology is not in today's game.</p>}
-        </Inspector>
-      </div>
+      {found ? (
+        <OfOneEmpire
+          key={whose}
+          {...shared}
+          entries={found}
+          empire={report.empires.find(({ index }) => index === one[0])}
+          faction={factionOf(one[1])}
+        />
+      ) : (
+        <OfAllEmpires
+          {...shared}
+          rows={foundRows}
+          empires={order}
+          you={you}
+          sort={params.get("sort")}
+          onSort={(sort) => adjust({ sort: sort === "first" ? null : sort })}
+        />
+      )}
     </>
   );
 }

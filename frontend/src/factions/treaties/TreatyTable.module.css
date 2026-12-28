@@ -16,12 +16,12 @@
 
 /* A link to a row brings it below the two lines that stay. */
 .table th[scope="row"] {
-  scroll-margin-top: calc(var(--header-height) + 80px);
+  scroll-margin-top: 80px;
 }
 
 .table :is(th, td) > small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .effects {
@@ -30,7 +30,7 @@
 }
 
 .open {
-  background: var(--surface-open);
+  background: var(--well);
 }
 
 /* Those that are never for the faction of the reader. The reason stays easy to read, and the rest is not below 4.5:1, small print included. */
@@ -46,7 +46,7 @@
 
 @media (max-width: 850px) {
   .table th[scope="row"] {
-    scroll-margin-top: calc(var(--header-height) + 48px);
+    scroll-margin-top: 48px;
   }
 
   .table td:not(.needs) {

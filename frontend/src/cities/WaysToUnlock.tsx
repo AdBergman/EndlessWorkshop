@@ -2,7 +2,7 @@ import type { Building } from "@/game/cityTypes";
 import { HowToGetIt } from "@/game/HowToGetIt";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
-import { InspectorSection } from "@/parts/Inspector";
+import { OpenedSection } from "@/parts/Opened";
 import { sourcesFor } from "./cityList";
 import { InPlan } from "./InPlan";
 import { isFromTheStart } from "./words";
@@ -30,8 +30,8 @@ export function WaysToUnlock({ building, faction, plan, builtBy }: WaysToUnlockP
   }
   if (!builtBy && !isFromTheStart(building, faction)) return null;
   return (
-    <InspectorSection title="Unlocked by">
+    <OpenedSection title="Unlocked by">
       <p>{builtBy ?? "Nothing: it is there from the start"}</p>
-    </InspectorSection>
+    </OpenedSection>
   );
 }

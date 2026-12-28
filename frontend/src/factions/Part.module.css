@@ -14,14 +14,14 @@
   gap: 2px 16px;
   margin-bottom: 12px;
   padding-bottom: 7px;
-  border-bottom: 1px solid #33424f;
+  border-bottom: 1px solid var(--rule);
 }
 
 /* What a part begins with, before its table or its list. */
 .lead {
   max-width: 860px;
   margin-bottom: 9px;
-  color: #cfdae4;
+  color: var(--ink);
   line-height: 1.5;
 }
 
@@ -36,26 +36,26 @@
 }
 
 .heading {
-  font-size: 23px;
+  font-size: var(--part-size);
 }
 
 .ownHeading {
   margin-bottom: 6px;
-  color: var(--gold);
-  font: 600 16px/1.3 system-ui, sans-serif;
+  color: var(--orange);
+  font: 600 var(--text-size)/1.3 system-ui, sans-serif;
 }
 
 .heading span,
 .ownHeading span {
   margin-left: 3px;
-  font: 400 14px system-ui, sans-serif;
+  font: 400 var(--note-size) system-ui, sans-serif;
 }
 
 /* It leads away from the page, so it looks like the links beside the headings of other pages. */
 .part .head a,
 .part .more a {
   border: 0;
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .part .head a:hover,
@@ -69,12 +69,12 @@
 
 .part > summary {
   padding-bottom: 7px;
-  border-bottom: 1px solid #33424f;
+  border-bottom: 1px solid var(--rule);
   cursor: pointer;
 }
 
 .own summary {
-  color: var(--gold);
+  color: var(--orange);
   line-height: 1.5;
   cursor: pointer;
 }
@@ -86,7 +86,7 @@ summary .ownHeading {
 
 @media (max-width: 850px) {
   .heading {
-    font-size: 22px;
+    font-size: var(--part-size);
   }
 
   .head a {

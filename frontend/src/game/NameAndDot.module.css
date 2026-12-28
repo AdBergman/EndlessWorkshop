@@ -8,15 +8,15 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--name);
-  font-size: 15px;
+  color: var(--head);
+  font-size: var(--text-size);
   font-weight: 550;
   text-align: left;
 }
 
 .name button:hover,
 tr[aria-current] .name button {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 @media (max-width: 850px) {
@@ -28,6 +28,6 @@ tr[aria-current] .name button {
 
 .only {
   display: block;
-  font-size: 12px;
+  font-size: var(--note-size);
   line-height: 16px;
 }

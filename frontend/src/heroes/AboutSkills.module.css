@@ -1,7 +1,7 @@
 /* They stay under the header, so that the next level is always one press away. */
 .levels {
   position: sticky;
-  top: var(--header-height);
+  top: 0;
   z-index: 2;
   display: flex;
   gap: 6px;
@@ -14,5 +14,5 @@
 .levels button {
   flex: 1;
   padding: 9px 4px;
-  color: var(--gold);
+  color: var(--orange);
 }

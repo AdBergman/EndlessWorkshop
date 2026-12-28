@@ -8,15 +8,14 @@ import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { HowItWorks } from "@/parts/HowItWorks";
-import { Inspector } from "@/parts/Inspector";
+import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
-import page from "@/parts/TablePage.module.css";
 import { phone, useMedia } from "@/parts/useMedia";
-import { usePanel } from "@/parts/usePanel";
+import { useOpened } from "@/parts/useOpened";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import { heroColumns } from "./columns";
 import { HeroFilters } from "./HeroFilters";
-import { HeroInspector } from "./HeroInspector";
+import { HeroDetails } from "./HeroDetails";
 import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
 import { EveryClass } from "./EveryClass";
 import { HowHeroesWork } from "./HowHeroesWork";
@@ -35,12 +34,12 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const { params, adjust } = useAddress();
   const { heroes, factions, faction, result } = heroesFor(answer, params);
   const helps = helpsFrom(params);
-  const panel = usePanel(isThere ? heroes : undefined, false);
-  const { shown } = panel;
+  const opened = useOpened(isThere ? heroes : undefined);
+  const { shown, gone } = opened;
   const onPhone = useMedia(phone);
 
   const sorting = sortingFrom(params.get("sort"));
-  const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => panel.open(key) });
+  const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => opened.open(key) });
   const groups = groupsOf(sorted(inPageOrder(result.found, faction, helps), columns, sorting), faction);
   const own = faction && groups[0];
 
@@ -59,25 +58,25 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
       >
         {isThere && <HowHeroesWork {...answer} />}
       </HowItWorks>
-      <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
-        <DataTable
-          label="Heroes"
-          columns={columns}
-          rows={result.found}
-          groups={result.found.length > 0 ? rowGroups(groups, own, onPhone) : undefined}
-          rowKey={(hero) => hero.ref.key}
-          sorting={sorting}
-          onSort={(sort) => adjust({ sort })}
-          openKey={shown?.ref.key}
-          empty={isThere ? <Nobody heroes={heroes} tabs={tabs} /> : "Loading heroes"}
-        />
-        <Inspector kind="Hero" panel={panel}>
-          <PanelLinks>
-            {shown && <HeroInspector hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
-            {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} more={NotListed} />}
-          </PanelLinks>
-        </Inspector>
-      </div>
+      <DataTable
+        label="Heroes"
+        columns={columns}
+        rows={result.found}
+        groups={result.found.length > 0 ? rowGroups(groups, own, onPhone) : undefined}
+        rowKey={(hero) => hero.ref.key}
+        sorting={sorting}
+        onSort={(sort) => adjust({ sort })}
+        openKey={shown?.ref.key}
+        opened={
+          <Opened kind="Hero" opened={opened}>
+            <PanelLinks>
+              {shown && <HeroDetails hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
+              {gone && <WithoutRow key={gone} thing={gone} more={NotListed} />}
+            </PanelLinks>
+          </Opened>
+        }
+        empty={isThere ? <Nobody heroes={heroes} tabs={tabs} /> : "Loading heroes"}
+      />
     </>
   );
 }

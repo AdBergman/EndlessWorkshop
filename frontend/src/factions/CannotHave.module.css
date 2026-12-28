@@ -1,8 +1,8 @@
 .box {
   padding: 10px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: #101a25;
+  background: var(--raised);
   line-height: 1.5;
 }
 
@@ -11,7 +11,7 @@
 }
 
 .box summary h2 {
-  font: 600 14.5px/1.5 system-ui, sans-serif;
+  font: 600 var(--note-size)/1.5 system-ui, sans-serif;
 }
 
 .box summary h2 span {

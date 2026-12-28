@@ -5,13 +5,13 @@
   gap: 8px 22px;
   margin-top: 16px;
   padding: 10px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: #101a25;
+  background: var(--raised);
 }
 
 .map strong {
-  color: var(--gold);
+  color: var(--orange);
   font-weight: 600;
 }
 

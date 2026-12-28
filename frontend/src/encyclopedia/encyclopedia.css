@@ -9,23 +9,23 @@ header.site {
   gap: 14px;
   height: var(--header-height);
   padding-inline: 3vw;
-  border-bottom: 1px solid #ae996448;
-  background: #0b131e;
+  border-bottom: 1px solid var(--rule);
+  background: var(--raised);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #f4ead6;
-  font: small-caps 21px var(--serif);
+  color: var(--head);
+  font: var(--name-size) var(--serif);
   letter-spacing: 1px;
   white-space: nowrap;
 }
 
 .brand svg {
   width: 34px;
-  color: var(--gold);
+  color: var(--orange);
 }
 
 header.site nav {
@@ -36,17 +36,17 @@ header.site nav {
 
 header.site nav a,
 .search {
-  color: #c1ceda;
-  font-size: 14px;
+  color: var(--ink);
+  font-size: var(--note-size);
   font-weight: 500;
 }
 
 .search {
   margin-left: auto;
   padding: 7px 14px;
-  border: 1px solid var(--field-line);
+  border: 1px solid var(--rule);
   border-radius: 5px;
-  background: #111d29;
+  background: var(--well);
 }
 
 main {
@@ -59,8 +59,8 @@ footer.site {
   align-items: center;
   gap: 6px 24px;
   padding: 14px var(--pad) 22px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--note-size);
 }
 
 footer.site nav {
@@ -82,7 +82,7 @@ footer.site a {
 @media (max-width: 850px) {
   .brand {
     gap: 5px;
-    font-size: 18px;
+    font-size: var(--name-size);
     letter-spacing: 0;
   }
 

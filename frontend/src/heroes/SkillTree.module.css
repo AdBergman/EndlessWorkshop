@@ -7,30 +7,30 @@
 }
 
 .level {
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: var(--surface);
-  font-size: 14px;
-  scroll-margin-top: calc(var(--header-height) + 8px);
+  background: var(--raised);
+  font-size: var(--note-size);
+  scroll-margin-top: 8px;
 }
 
 .level h2 {
   padding: 10px 14px;
   border-radius: 5px 5px 0 0;
-  background: var(--surface-head);
-  color: var(--gold);
-  font: 600 15px/1.35 system-ui, sans-serif;
+  background: var(--raised);
+  color: var(--orange);
+  font: 600 var(--text-size)/1.35 system-ui, sans-serif;
 }
 
 .part {
   padding: 10px 6px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .part h3 {
   padding-inline: 8px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--note-size);
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -43,23 +43,23 @@
 .part article {
   padding: 5px 8px;
   border-radius: 4px;
-  scroll-margin-block: calc(var(--header-height) + 60px) 20px;
+  scroll-margin-block: 60px 20px;
 }
 
 .part article[aria-current] {
-  background: var(--surface-open);
-  box-shadow: inset 3px 0 var(--gold);
+  background: var(--well);
+  box-shadow: inset 3px 0 var(--orange);
 }
 
 .part h4 {
-  color: var(--name);
-  font-size: 15px;
+  color: var(--head);
+  font-size: var(--text-size);
   font-weight: 600;
 }
 
 .used {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
   line-height: 1.4;
 }
 
@@ -74,6 +74,6 @@
 
   .level {
     /* Under the header and the links to the levels. */
-    scroll-margin-top: calc(var(--header-height) + 52px);
+    scroll-margin-top: 52px;
   }
 }

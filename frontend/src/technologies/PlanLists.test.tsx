@@ -116,7 +116,7 @@ describe("What a plan gives", () => {
     await click(tabs()[1]);
     expect(rows()).toEqual([["Soup Kitchen", "1", "Rope", "−1 Supper eaten+2 Songs", "one in each City", "80 Labour"]]);
     await click(screen.getByRole("button", { name: "Rope" }));
-    expect(screen.getByRole("complementary", { name: "Technology inspector" })).toHaveTextContent("Rope");
+    expect(screen.getByRole("region", { name: "Technology details" })).toHaveTextContent("Rope");
   });
 
   it("marks the row that was pressed, also when the first one has the same technology", async () => {

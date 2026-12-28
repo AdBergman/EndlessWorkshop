@@ -151,18 +151,18 @@ describe("My game", () => {
   });
 
   it("is set and left with the keyboard alone", async () => {
-    await openAt("/units");
+    await openAt("/units?open=Unit_Spark");
     headerButton().focus();
     await act(async () => userEvent.keyboard("{Enter}"));
     await act(async () => userEvent.tab());
     expect(panel().getByRole("button", { name: "Lantern Guild" })).toHaveFocus();
     await act(async () => userEvent.keyboard(" "));
     expect(panel().getByRole("button", { name: "Lantern Guild" })).toHaveAttribute("aria-pressed", "true");
-    // One Escape closes the panel, and not the inspector as well.
+    // One Escape closes the panel, and not the details as well.
     await act(async () => userEvent.keyboard("{Escape}"));
     expect(screen.queryByRole("region", { name: "My faction" })).not.toBeInTheDocument();
     expect(headerButton()).toHaveFocus();
-    expect(screen.getByRole("complementary", { name: "Unit inspector" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Unit details" })).toBeInTheDocument();
   });
 
   it("closes with a press outside", async () => {

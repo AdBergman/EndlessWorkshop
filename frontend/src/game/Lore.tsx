@@ -1,4 +1,4 @@
-import { InspectorSection } from "@/parts/Inspector";
+import { OpenedSection } from "@/parts/Opened";
 import { GameText } from "./GameText";
 import type { Text } from "./types";
 import styles from "./Lore.module.css";
@@ -7,10 +7,10 @@ import styles from "./Lore.module.css";
 export function Lore({ text }: { text?: Text }) {
   if (!text) return null;
   return (
-    <InspectorSection title="Lore">
+    <OpenedSection title="Lore">
       <p className={styles.lore}>
         <GameText text={text} />
       </p>
-    </InspectorSection>
+    </OpenedSection>
   );
 }

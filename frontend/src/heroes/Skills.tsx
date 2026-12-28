@@ -9,7 +9,6 @@ import type { Ref } from "@/game/types";
 import { DataTable } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { HowItWorks } from "@/parts/HowItWorks";
-import page from "@/parts/TablePage.module.css";
 import { phone, useMedia } from "@/parts/useMedia";
 import { AboutSkills } from "./AboutSkills";
 import { bringIntoView } from "./bringIntoView";
@@ -55,7 +54,6 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
   };
 
   const table = (empty: ReactNode) => (
-    <div className={page.workspace}>
       <DataTable
         label="Skills"
         hideTitles={onPhone}
@@ -69,7 +67,6 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
         openKey={openKey}
         empty={empty}
       />
-    </div>
   );
   const nobody = (
     <>
@@ -89,7 +86,7 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
         result={isThere ? result : undefined}
       />
       {isTree ? (
-        <div className={page.long}>
+        <>
           <AboutSkills
             attributes={answer.attributes}
             heroClass={ofClass}
@@ -98,7 +95,7 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
             levels={levels}
           />
           <SkillTree skills={found} all={all} openKey={openKey} onJump={jumpTo} />
-        </div>
+        </>
       ) : (
         <>
           <HowItWorks sentence={missing && `Choose ${missing} to see its tree`} title="How skills work">

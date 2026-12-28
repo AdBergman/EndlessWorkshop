@@ -1,9 +1,9 @@
 .box {
   overflow-x: auto;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: #101a25;
-  scrollbar-color: #405567 #111b26;
+  background: var(--raised);
+  scrollbar-color: var(--rule) var(--ground);
   animation: goes-on linear both;
   animation-timeline: scroll(self inline);
 }
@@ -44,16 +44,16 @@
 }
 
 .box thead > tr > * {
-  background: var(--surface-head);
+  background: var(--raised);
 }
 
 .box thead th {
-  color: var(--gold);
+  color: var(--orange);
   font-weight: 600;
 }
 
 .box tbody > tr > * {
-  border-top: 1px solid #23303e;
+  border-top: 1px solid var(--rule);
 }
 
 /* The names of the rows stay in view. */
@@ -61,17 +61,17 @@
   position: sticky;
   left: 0;
   width: 168px;
-  background: #101a25;
+  background: var(--raised);
   color: var(--muted);
 }
 
 .box thead td {
-  background: var(--surface-head);
+  background: var(--raised);
 }
 
 .wide tbody th,
 .wide thead td {
-  border-right: 1px solid #33424f;
+  border-right: 1px solid var(--rule);
 }
 
 /* A column that somebody was led to does not stop behind them. */
@@ -80,7 +80,7 @@
 }
 
 .box thead th:focus {
-  box-shadow: inset 0 -2px var(--gold);
+  box-shadow: inset 0 -2px var(--orange);
 }
 
 @media (max-width: 850px) {
@@ -92,7 +92,7 @@
 
   .box :is(th, td) {
     padding: 8px 7px;
-    font-size: 14px;
+    font-size: var(--note-size);
   }
 
   .box :is(th, td):first-child {

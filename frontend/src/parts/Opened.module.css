@@ -1,0 +1,43 @@
+/* As many columns as there is room for. */
+.opened {
+  position: relative;
+  columns: 360px;
+  column-gap: 48px;
+  overflow-wrap: anywhere;
+}
+
+/* One <section> never goes on in the next column. */
+.opened > * {
+  break-inside: avoid;
+}
+
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.section {
+  margin-top: 24px;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.list {
+  list-style: none;
+}
+
+.list > li {
+  padding: 4px 0;
+}
+
+.list strong {
+  color: var(--head);
+  font-weight: 600;
+}

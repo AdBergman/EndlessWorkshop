@@ -4,7 +4,7 @@
   grid-template-columns: 190px minmax(0, 1fr);
   gap: 20px;
   padding: 8px 0;
-  border-top: 1px solid #1f2b37;
+  border-top: 1px solid var(--rule);
 }
 
 .rows > div:first-child {
@@ -13,7 +13,7 @@
 }
 
 .rows dt {
-  color: #f3e0bb;
+  color: var(--head);
   font-weight: 550;
   line-height: 1.45;
 }
@@ -29,7 +29,7 @@
 
 .rows dt small {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--note-size);
   font-weight: 400;
 }
 
@@ -44,13 +44,13 @@
 small.hidden {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .status {
   margin-top: 6px;
   padding-left: 12px;
-  border-left: 2px solid var(--line);
+  border-left: 2px solid var(--rule);
 }
 
 @media (max-width: 850px) {

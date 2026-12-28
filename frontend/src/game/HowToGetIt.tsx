@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
 import { forWhom, useFactions } from "./forWhom";
 import { answerInWords, sourcesOf, wayOf } from "./sources";
 import { ThingLink } from "./ThingLink";
@@ -19,8 +19,8 @@ export function HowToGetIt({ title = "How to get it", thing, sharing, more }: Ho
   const sources = sourcesOf(thing);
   if (sources.length === 0) return null;
   return (
-    <InspectorSection title={title}>
-      <InspectorList>
+    <OpenedSection title={title}>
+      <OpenedList>
         {sources.map((source, index) => (
           <li key={index}>
             <SourceLine source={source} faction={thing.faction} />
@@ -28,8 +28,8 @@ export function HowToGetIt({ title = "How to get it", thing, sharing, more }: Ho
             {more?.(source)}
           </li>
         ))}
-      </InspectorList>
-    </InspectorSection>
+      </OpenedList>
+    </OpenedSection>
   );
 }
 

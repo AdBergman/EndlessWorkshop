@@ -1,10 +1,10 @@
 .title {
-  font-size: 22px;
+  font-size: var(--part-size);
 }
 
 .total {
   margin-left: auto;
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .about {
@@ -15,7 +15,7 @@
 }
 
 .about small {
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .names {
@@ -33,13 +33,13 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--name);
+  color: var(--head);
 }
 
 @media (max-width: 850px) {
   .title {
     flex-basis: 100%;
-    font-size: 20px;
+    font-size: var(--name-size);
   }
 
   .total {

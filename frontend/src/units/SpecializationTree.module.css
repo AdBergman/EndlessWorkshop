@@ -1,16 +1,16 @@
 .box {
   max-height: 100%;
   overflow: auto;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: #101a25;
-  scrollbar-color: #405567 #111b26;
+  background: var(--raised);
+  scrollbar-color: var(--rule) var(--ground);
 }
 
 .box > small {
   display: block;
   padding: 10px 12px 0;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .box h2 {
@@ -19,23 +19,23 @@
   z-index: 2;
   height: 40px;
   padding: 12px 12px 8px;
-  background: #101a25;
-  color: var(--name);
-  font: 600 16px/1.25 system-ui, sans-serif;
+  background: var(--raised);
+  color: var(--head);
+  font: 600 var(--text-size)/1.25 system-ui, sans-serif;
 }
 
 .box table {
   width: 100%;
   border-spacing: 0;
   table-layout: fixed;
-  font-size: 13px;
+  font-size: var(--note-size);
   font-variant-numeric: tabular-nums;
 }
 
 .box :is(th, td) {
   height: 48px;
   padding: 4px 9px;
-  border-bottom: 1px solid #23303e;
+  border-bottom: 1px solid var(--rule);
   font-weight: 400;
   text-align: left;
 }
@@ -50,15 +50,15 @@
   top: 40px;
   z-index: 1;
   height: 38px;
-  background: var(--surface-head);
+  background: var(--raised);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
   font-weight: 500;
 }
 
 .box [aria-current] {
-  background: var(--surface-open);
-  box-shadow: inset 3px 0 var(--gold);
+  background: var(--well);
+  box-shadow: inset 3px 0 var(--orange);
 }
 
 .form {
@@ -75,22 +75,22 @@
   width: 22px;
   height: 22px;
   object-fit: contain;
-  filter: var(--gold-filter);
+  filter: var(--orange-filter);
 }
 
 .form button {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--name);
-  font-size: 15px;
+  color: var(--head);
+  font-size: var(--text-size);
   font-weight: 550;
   text-align: left;
 }
 
 .form small {
   display: block;
-  font-size: 12px;
+  font-size: var(--note-size);
 }
 
 .box .muted,
@@ -100,7 +100,7 @@
 
 .form button:hover,
 .box [aria-current] .form button {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 @media (min-width: 851px) {
@@ -110,7 +110,7 @@
   }
 
   .box :is(th, td):not(:last-child) {
-    border-right: 1px solid #23303e;
+    border-right: 1px solid var(--rule);
   }
 
   .whole > span {
@@ -126,7 +126,7 @@
   }
 
   .box h2 {
-    top: var(--header-height);
+    top: 0;
   }
 
   .box :is(table, tbody, tr, td) {
@@ -138,7 +138,7 @@
     height: auto;
     min-height: 48px;
     padding: 6px 9px 6px calc(9px + 22px * var(--step));
-    scroll-margin-block: calc(var(--header-height) + 48px) 75px;
+    scroll-margin-block: 48px 75px;
   }
 
   .box .gap {
@@ -149,7 +149,7 @@
     min-height: 0;
     padding: 4px 9px 8px 74px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--note-size);
   }
 
   .form label {
@@ -167,6 +167,6 @@
 
   /* Neither under the name of the faction nor under a bar at the lower edge. */
   .form :is(button, input) {
-    scroll-margin-block: calc(var(--header-height) + 48px) 75px;
+    scroll-margin-block: 48px 75px;
   }
 }

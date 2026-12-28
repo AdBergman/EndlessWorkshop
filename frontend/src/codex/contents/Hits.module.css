@@ -7,7 +7,7 @@
 .page h2 {
   margin-top: 18px;
   padding-bottom: 9px;
-  border-bottom: 1px solid #6d5b3a;
+  border-bottom: 1px solid var(--rule);
   overflow-wrap: anywhere;
 }
 
@@ -29,38 +29,38 @@
 }
 
 .rows a {
-  scroll-margin-block: calc(var(--header-height) + 60px) 10px;
+  scroll-margin-block: 60px 10px;
   display: grid;
   grid-template: auto 1fr / minmax(0, 1fr) auto;
   gap: 3px 24px;
   padding: 11px 6px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
   color: inherit;
-  font-size: 15px;
+  font-size: var(--text-size);
 }
 
 .rows a:hover {
-  background: var(--surface-hover);
+  background: var(--well);
   color: inherit;
 }
 
 .rows strong {
-  color: var(--name);
-  font-size: 16px;
+  color: var(--head);
+  font-size: var(--text-size);
   font-weight: 600;
 }
 
 .kind {
   grid-area: 1 / 2 / span 2;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.4;
   text-align: right;
 }
 
 .kind small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .line {
@@ -91,7 +91,7 @@
 
 @media (max-width: 850px) {
   .page h2 {
-    font-size: 24px;
+    font-size: var(--part-size);
   }
 
   .rows a {
@@ -101,6 +101,6 @@
 
   .kind {
     max-width: 152px;
-    font-size: 13px;
+    font-size: var(--note-size);
   }
 }

@@ -1,18 +1,18 @@
 .side {
   position: sticky;
-  top: var(--header-height);
+  top: 0;
   align-self: start;
-  max-height: calc(100vh - var(--header-height));
+  max-height: 100vh;
   overflow-y: auto;
   padding: 22px 2px 20px;
-  font-size: 14px;
+  font-size: var(--note-size);
   scrollbar-width: thin;
 }
 
 .side > div + div {
   margin-top: 13px;
   padding-top: 12px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .side ul,
@@ -32,24 +32,24 @@
 
 .side li a:hover,
 .line li a:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .side a[aria-current="page"],
 .line a[aria-current="page"] {
-  background: var(--surface-open);
-  color: var(--title);
+  background: var(--well);
+  color: var(--head);
 }
 
 .line {
   position: sticky;
   z-index: 4;
-  top: var(--header-height);
+  top: 0;
   display: flex;
   gap: 8px;
   margin-inline: calc(var(--pad) * -1);
   padding: 8px var(--pad);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
   background: var(--ground);
 }
 
@@ -82,8 +82,8 @@
 }
 
 .popup button[aria-expanded="true"] {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 .popup section {
@@ -91,14 +91,14 @@
   top: calc(100% + 5px);
   left: 0;
   width: max(100%, 250px);
-  max-height: calc(100vh - var(--header-height) - 80px);
+  max-height: calc(100vh - 80px);
   overflow-y: auto;
   padding: 14px 12px;
-  border: 1px solid #465563;
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: #0d1926;
+  background: var(--raised);
   box-shadow: 0 12px 24px #0009;
-  font-size: 15px;
+  font-size: var(--text-size);
 }
 
 /* It grows to the left, or it would hang out of a phone. */

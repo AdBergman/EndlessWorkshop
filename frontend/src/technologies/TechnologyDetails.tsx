@@ -17,14 +17,14 @@ import type { Technology } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction, Ref } from "@/game/types";
 import { capitalized } from "@/parts/capitalized";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
 import { OpenedBuilding } from "./OpenedBuilding";
 import { OpensAndGives } from "./OpensAndGives";
 import { UnitGains } from "./UnitGains";
 import { kindsOfUnlock, mostUnits, questInWords, specializing } from "./words";
-import styles from "./TechnologyInspector.module.css";
+import styles from "./TechnologyDetails.module.css";
 
-interface TechnologyInspectorProps {
+interface TechnologyDetailsProps {
   technology: Technology;
   /** Of all factions. */
   technologies: Technology[];
@@ -41,7 +41,7 @@ interface TechnologyInspectorProps {
   children?: ReactNode;
 }
 
-export function TechnologyInspector(props: TechnologyInspectorProps) {
+export function TechnologyDetails(props: TechnologyDetailsProps) {
   const { technology, technologies, cities, factions, faction, plan, outsideFilters, onOpen, children } = props;
   const { ref, era, unlocks, requires, excludes, sources, lore } = technology;
   const neededBy = technologies.filter(
@@ -52,8 +52,8 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
   const gives = <Gives technology={technology} player={player} />;
   const others = (title: string, some: Ref[], { inFull, saysWhere }: { inFull?: true; saysWhere?: true } = {}) =>
     some.length > 0 && (
-      <InspectorSection title={title}>
-        <InspectorList>
+      <OpenedSection title={title}>
+        <OpenedList>
           {some.map((other) => (
             <OtherTechnology
               key={other.key}
@@ -65,8 +65,8 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
               onOpen={onOpen}
             />
           ))}
-        </InspectorList>
-      </InspectorSection>
+        </OpenedList>
+      </OpenedSection>
     );
 
   return (
@@ -84,11 +84,11 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
         const some = unlocks.filter(isOne);
         if (some.length === 0) return null;
         return (
-          <InspectorSection key={title} title={title}>
+          <OpenedSection key={title} title={title}>
             {title === specializing ? (
               <UnitGains units={some.flatMap((unlock) => unlock.thing ?? [])} />
             ) : (
-              <InspectorList>
+              <OpenedList>
                 {some.map(({ thing, name, text }, index) => (
                   <li key={index}>
                     {title === "Build" && thing ? (
@@ -105,9 +105,9 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
                     )}
                   </li>
                 ))}
-              </InspectorList>
+              </OpenedList>
             )}
-          </InspectorSection>
+          </OpenedSection>
         );
       })}
       {!isLong && gives}
@@ -190,13 +190,13 @@ function OtherTechnology({ name, technology, where, inFull, faction, onOpen }: O
 function Gives({ technology: { effects, gives, onlyFor }, player }: { technology: Technology; player: Player }) {
   if (effects.length + gives.length === 0) return null;
   return (
-    <InspectorSection title="Gives">
+    <OpenedSection title="Gives">
       {effects.length > 0 && <Lines building={{ effects: effects.map((line) => ({ ...line, districts: [] })), givesUnits: [], onlyFor }} player={player} />}
       {gives.map((gift, index) => (
         <div key={index} className={styles.gift}>
           <GiftName gift={gift} />
         </div>
       ))}
-    </InspectorSection>
+    </OpenedSection>
   );
 }

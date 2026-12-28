@@ -23,6 +23,6 @@
 /* Under a line, or under all of them. */
 small.note {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--note-size);
   line-height: 1.4;
 }

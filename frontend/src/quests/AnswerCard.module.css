@@ -5,15 +5,14 @@
   min-width: 0;
   padding: 16px 20px 14px;
   container-type: inline-size;
-  border: 1px solid #5c5236;
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: linear-gradient(135deg, #51cdbd1f, transparent 55%), #09181b;
-  box-shadow: inset 0 1px 0 #ffffff08;
+  background: var(--raised);
 }
 
 .card h2 {
   margin-bottom: -4px;
-  font-size: 26px;
+  font-size: var(--part-size);
 }
 
 /* A label with the thin line that this page has always had. */
@@ -28,17 +27,17 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, #d0a24a70, transparent);
+  background: var(--raised);
 }
 
 .card a {
-  border-bottom: 1px solid #51626f;
+  border-bottom: 1px solid var(--rule);
   color: inherit;
 }
 
 .card a:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 .card ul {
@@ -46,39 +45,39 @@
 }
 
 .objective {
-  color: #fdfaf0;
-  font-size: 18px;
+  color: var(--head);
+  font-size: var(--name-size);
   font-weight: 600;
   line-height: 1.4;
 }
 
 .story {
   margin-top: 3px;
-  color: #c0cdd6;
-  font: italic 15.5px/1.4 var(--serif);
+  color: var(--ink);
+  font: italic var(--text-size)/1.4 var(--serif);
 }
 
 .note {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .note strong {
-  color: var(--text);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .says {
   margin-bottom: 6px;
   color: var(--muted);
-  font-size: 14.5px;
+  font-size: var(--note-size);
   font-weight: 400;
 }
 
 .several > li {
   padding-block: 11px;
-  border-top: 1px solid #2c4146;
+  border-top: 1px solid var(--rule);
 }
 
 .several > li:last-child {
@@ -87,7 +86,7 @@
 
 /* One of several, or the way out. Where a condition decides, all count the same. */
 .says + ul .objective {
-  font-size: 16.5px;
+  font-size: var(--text-size);
 }
 
 /* A task that has its own rewards: they stand beside it as soon as there is room. */
@@ -102,15 +101,15 @@
 
 .later {
   padding-top: 11px;
-  border-top: 1px solid #2c4146;
+  border-top: 1px solid var(--rule);
 }
 
 .when {
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .when summary {
-  color: var(--gold);
+  color: var(--orange);
   cursor: pointer;
 }
 
@@ -120,19 +119,19 @@
 }
 
 .when strong {
-  color: var(--text);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .card footer {
   margin-top: auto;
   padding-top: 11px;
-  border-top: 1px solid #2c4146;
+  border-top: 1px solid var(--rule);
 }
 
 .next {
   margin-top: 6px;
-  color: var(--text);
+  color: var(--ink);
 }
 
 footer .next:first-child {
@@ -145,7 +144,7 @@ footer .next:first-child {
 
 .card .next a {
   border: 0;
-  color: var(--gold);
+  color: var(--orange);
   font-weight: 600;
 }
 
@@ -166,7 +165,7 @@ footer .next:first-child {
   }
 
   .card h2 {
-    font-size: 22px;
+    font-size: var(--part-size);
   }
 
   .card h3 {
@@ -174,6 +173,6 @@ footer .next:first-child {
   }
 
   .objective {
-    font-size: 17px;
+    font-size: var(--name-size);
   }
 }

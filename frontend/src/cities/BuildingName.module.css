@@ -1,7 +1,7 @@
 .note {
   display: block;
   max-width: 250px;
-  font-size: 12px;
+  font-size: var(--note-size);
   line-height: 16px;
   white-space: normal;
 }

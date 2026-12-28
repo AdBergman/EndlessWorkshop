@@ -3,7 +3,7 @@ import type { MajorFaction } from "@/game/types";
 import type { Entry } from "./cityList";
 import { OnlyFor } from "./OnlyFor";
 import { notForInWords, whenAndHowMany } from "./words";
-import styles from "./CityInspector.module.css";
+import styles from "./CityDetails.module.css";
 
 interface BuildingHeadingProps {
   entry: Entry;

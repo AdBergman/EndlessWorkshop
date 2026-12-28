@@ -125,8 +125,8 @@ const onPhone = () =>
 const lines = () => within(table()).getAllByRole("row").slice(1).map(wordsOf);
 const row = (name: string) => wordsOf(within(table()).getByRole("button", { name }).closest("tr")!);
 const count = () => document.querySelector("main [aria-live]")?.textContent;
-const inspector = () => within(screen.getByRole("complementary", { name: /^(Improvement|District|Resource|City) inspector$/ }));
-const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
+const details = () => within(screen.getByRole("region", { name: /^(Improvement|District|Resource|City) details$/ }));
+const section = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
 describe("the list of improvements", () => {
   it("has the Eras under each other, and one row for a building and the version of one faction", async () => {
@@ -188,8 +188,8 @@ describe("the list of improvements", () => {
     expect(row("Soup Kitchen").match(/Lantern Guild/g)).toHaveLength(1);
     expect(row("Soup Kitchen")).toContain("Not for the Lantern Guild");
     await click(button("Soup Kitchen"));
-    expect(inspector().getAllByText(/Not for the Lantern Guild/)).toHaveLength(1);
-    expect(inspector().queryByRole("heading", { name: "Unlocked by" })).not.toBeInTheDocument();
+    expect(details().getAllByText(/Not for the Lantern Guild/)).toHaveLength(1);
+    expect(details().queryByRole("heading", { name: "Unlocked by" })).not.toBeInTheDocument();
   });
 });
 
@@ -269,7 +269,7 @@ describe("Helps with", () => {
   it("does not say again of a line what holds for the whole improvement", async () => {
     answer = more({ ...vault, onlyFor: [lantern, reed] });
     await openAt(`/cities?faction=${owl.key}&open=${vault.ref.key}`);
-    expect(inspector().getByText("Not for the Owl Court")).toBeInTheDocument();
+    expect(details().getByText("Not for the Owl Court")).toBeInTheDocument();
     expect(section("Gives")).toBe("+9 dust+1 food");
   });
 
@@ -294,7 +294,7 @@ describe("the list of Districts", () => {
       view: "districts",
     });
     expect(count()).toBe("2 of 3 Districts");
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });
 
   it("says in a row where a District can stand, what it gets from which neighbours, and what makes it dearer", async () => {
@@ -353,28 +353,28 @@ describe("the list of Districts", () => {
   });
 });
 
-describe("the inspector of a District", () => {
+describe("the details of a District", () => {
   it("is found by a link that names only the District", async () => {
     const router = await openAt("/cities?open=District_Post");
     expect(router.state.location.search).toBe("?open=District_Post&view=districts");
     expect(screen.getByRole("link", { name: "Districts" })).toHaveAttribute("aria-current", "page");
-    expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
+    expect(details().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
   });
 
   it("works out the price of the first three and what each level gives", async () => {
     await openAt(`/cities?open=District_Post&faction=${lantern.key}`);
-    expect(inspector().getByText("1st 40 · 2nd 53 · 3rd 66, and 3 more for each other District")).toBeInTheDocument();
-    const [head, dust] = within(inspector().getByRole("table")).getAllByRole("row").map(wordsOf);
+    expect(details().getByText("1st 40 · 2nd 53 · 3rd 66, and 3 more for each other District")).toBeInTheDocument();
+    const [head, dust] = within(details().getByRole("table")).getAllByRole("row").map(wordsOf);
     expect([head, dust]).toEqual(["Level 1Level 2Level 3", "Dust+4+8+12"]);
-    expect(inspector().getByText(/^Level 2 with 3 Districts beside it · Tall Lamp Post/)).toBeInTheDocument();
+    expect(details().getByText(/^Level 2 with 3 Districts beside it · Tall Lamp Post/)).toBeInTheDocument();
   });
 
   it("says when a level is not certain, and gives no second price where an empire has only one", async () => {
     answer = { ...backendAnswer, districts: [attic, { ...post, building: { ...post.building, limit: "onePerEmpire" } }, reedTorch] };
     await openAt(`/cities?open=District_Post&faction=${owl.key}`);
-    expect(inspector().getByText(/^Level 2 with 1 Reed Torch beside it.*: not certain, the game's data does not say it$/)).toBeInTheDocument();
-    expect(inspector().getByText("+10 for each Lamp Post in the City")).toBeInTheDocument();
-    expect(inspector().queryByText(/2nd/)).not.toBeInTheDocument();
+    expect(details().getByText(/^Level 2 with 1 Reed Torch beside it.*: not certain, the game's data does not say it$/)).toBeInTheDocument();
+    expect(details().getByText("+10 for each Lamp Post in the City")).toBeInTheDocument();
+    expect(details().queryByText(/2nd/)).not.toBeInTheDocument();
   });
 
   it("turns the lines of its neighbours round, and leads to them", async () => {
@@ -382,8 +382,8 @@ describe("the inspector of a District", () => {
     await openAt("/cities?open=District_Torch");
     // The Lamp Post names it too, but no faction has both.
     expect(section("Gives to its neighbours")).toBe("Attic +1 Dust · A second Reed Torch adds nothing");
-    await click(inspector().getByRole("button", { name: "Attic" }));
-    expect(inspector().getByRole("heading", { name: "Attic" })).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Attic" }));
+    expect(details().getByRole("heading", { name: "Attic" })).toBeInTheDocument();
   });
 
   it("names the Districts that reach a level with it beside them", async () => {
@@ -396,12 +396,12 @@ describe("the inspector of a District", () => {
     const router = await openAt("/cities?open=District_HeroDen");
     expect(section("Gives to its neighbours")).toBe("Level 2 with 1 Attic beside it: Lamp Post");
     await act(() => router.navigate(`/cities?open=District_HeroDen&faction=${lantern.key}`));
-    expect(inspector().queryByRole("heading", { name: "Gives to its neighbours" })).not.toBeInTheDocument();
+    expect(details().queryByRole("heading", { name: "Gives to its neighbours" })).not.toBeInTheDocument();
   });
 
   it("says who cannot have it or its neighbours", async () => {
     await openAt("/cities?open=District_Post");
-    expect(inspector().getByText("Not for the Reed Folk")).toBeInTheDocument();
+    expect(details().getByText("Not for the Reed Folk")).toBeInTheDocument();
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), reed.name));
     expect(section("Gives to its neighbours")).toMatch(/^Lamp Post −2 Food .*· not for the Reed Folk$/);
   });
@@ -410,21 +410,21 @@ describe("the inspector of a District", () => {
     const notForOwls = { ...post, building: { ...post.building, onlyFor: [lantern, reed] } };
     answer = { ...backendAnswer, districts: [attic, notForOwls, reedTorch] };
     await openAt(`/cities?open=District_Post&faction=${owl.key}`);
-    expect(inspector().getByText("Not for the Owl Court")).toBeInTheDocument();
+    expect(details().getByText("Not for the Owl Court")).toBeInTheDocument();
     expect(section("Gains from its neighbours")).toContain("Each Bog +1 Food");
-    expect(inspector().queryByText(/of no use/)).not.toBeInTheDocument();
+    expect(details().queryByText(/of no use/)).not.toBeInTheDocument();
   });
 
   it("names the neighbour that the chosen faction has, and leads to it", async () => {
     answer = besideAPost;
     const router = await openAt("/cities?open=District_HeroDen");
-    await click(inspector().getByRole("button", { name: "Lamp Post" }));
-    expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Lamp Post" }));
+    expect(details().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
 
     await act(() => router.navigate(`/cities?open=District_HeroDen&faction=${reed.key}`));
     expect(section("Gains from its neighbours")).toBe("Beside a Reed Torch +1 Dust · A second Reed Torch adds nothing");
-    await click(inspector().getByRole("button", { name: "Reed Torch" }));
-    expect(inspector().getByRole("heading", { name: "Reed Torch" })).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Reed Torch" }));
+    expect(details().getByRole("heading", { name: "Reed Torch" })).toBeInTheDocument();
   });
 
   it("has the rules for its place, also the one without words", async () => {
@@ -438,8 +438,7 @@ describe("the inspector of a District", () => {
     const router = await openAt("/cities?helps=dust");
     await click(button("Lamp Post"));
     expect(router.state.location.search).toBe("?helps=dust&open=District_Post");
-    expect(row("Soup Kitchen")).toBeTruthy();
-    expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
+    expect(details().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
   });
 });
 
@@ -472,13 +471,6 @@ describe("the list of resources", () => {
     await act(() => router.navigate("/cities?helps=dust&open=Resource_Honey"));
     expect(screen.getByText(rule)).toBeInTheDocument();
     expect(section("Marketplace")).toMatch(rule);
-  });
-
-  it("says it again in a panel that covers the list", async () => {
-    onPhone();
-    await openAt("/cities?view=resources&open=Resource_Honey");
-    const panel = within(screen.getByRole("dialog", { name: /^(Improvement|District|Resource|City) inspector$/ }));
-    expect(panel.getByText(/^You pay 2 times the Marketplace's price/)).toBeInTheDocument();
   });
 
   it("counts for a faction only its own units, and says when it cannot tell whose they are", async () => {
@@ -518,7 +510,7 @@ describe("the list of resources", () => {
   });
 });
 
-describe("the inspector of a resource", () => {
+describe("the details of a resource", () => {
   it("is found by a link that names only its Extractor, and leads on to who else makes it", async () => {
     const router = await openAt("/cities?open=Extractor_Honey");
     expect(router.state.location.search).toBe("?open=Resource_Honey&view=resources");
@@ -528,11 +520,11 @@ describe("the inspector of a resource", () => {
     expect(section("Marketplace")).toContain(backendAnswer.resources[1].marketPrice!.rule);
 
     // The list beside it stays.
-    await click(inspector().getByRole("button", { name: "Soup Kitchen" }));
-    expect(inspector().getByRole("heading", { name: "Soup Kitchen" })).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Soup Kitchen" }));
+    expect(details().getByRole("heading", { name: "Soup Kitchen" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Resources" })).toBeInTheDocument();
-    await click(button("← Back"));
-    expect(inspector().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
+    await act(() => router.navigate(-1));
+    expect(details().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
   });
 
   it("names whatever else gives it, and whose that is", async () => {
@@ -541,7 +533,7 @@ describe("the inspector of a resource", () => {
     answer = { ...backendAnswer, resources: [oil, { ...honey, givenBy: [hive, ...honey.givenBy] }] };
     await openAt("/cities?open=Resource_Honey");
     expect(section("Who makes it")).toContain(`Hive Mind · ${owl.name}+1 dust on City Hall`);
-    expect(inspector().getByRole("link", { name: "Hive Mind" })).toHaveAttribute("href", "/tech?open=Tech_Hive");
+    expect(details().getByRole("link", { name: "Hive Mind" })).toHaveAttribute("href", "/tech?open=Tech_Hive");
   });
 
   it("says what is paid with it: what the faction can have first, and only six of a kind at once", async () => {
@@ -556,8 +548,8 @@ describe("the inspector of a resource", () => {
     const [folded] = document.querySelectorAll("details");
     expect(wordsOf(folded)).toBe(`2 moreLamp 7 · ${owl.name}Lamp 0 · ${reed.name}`);
 
-    await click(inspector().getByRole("button", { name: "Honey Press" }));
-    expect(inspector().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Honey Press" }));
+    expect(details().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
   });
 
   it("opens beside the improvements where they are asked for what helps", async () => {
@@ -565,7 +557,7 @@ describe("the inspector of a resource", () => {
     answer = { ...backendAnswer, resources: [oil, { ...honey, booster: [gives(20, "dust").effect] }] };
     await openAt("/cities?helps=dust");
     await click(button("Night Honey"));
-    expect(inspector().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
+    expect(details().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Improvements" })).toBeInTheDocument();
   });
 });
@@ -586,7 +578,7 @@ describe("the plan", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Ground Lens is place 1 of 1");
     expect(button("Remove Ground Lens from plan")).toHaveFocus();
 
-    await click(button("Close inspector"));
+    await click(button("Close details"));
     expect(row("Moth Shrine")).toMatch(/Unlocked by Ground Lens · place 1 in your plan$/);
     await click(button("Undo"));
     expect(planned()).toBeUndefined();
@@ -637,12 +629,12 @@ describe("what goes with what", () => {
     answer = more(shrine, later, reeds);
     await openAt(`/cities?open=${reeds.ref.key.replaceAll(" ", "+")}`);
     expect(section("Goes with")).toBe("Reed Torch");
-    await click(inspector().getByRole("button", { name: "Reed Torch" }));
+    await click(details().getByRole("button", { name: "Reed Torch" }));
     expect(section("Improvements for it")).toBe(
       "Soup Kitchen +2 Copper on Reed Torch · −15% Copper cost on Lamp Posts Districts · Era 1Reed Barn +4 dust on Reed Torch · Era 2Reed Loft +8 dust on Reed Torch · Era 5",
     );
-    await click(inspector().getByRole("button", { name: "Reed Loft" }));
-    expect(inspector().getByRole("heading", { name: "Reed Loft" })).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Reed Loft" }));
+    expect(details().getByRole("heading", { name: "Reed Loft" })).toBeInTheDocument();
   });
 
   it("names for a faction only what it can have", async () => {
@@ -739,14 +731,14 @@ describe("what stands beside a District", () => {
     expect(screen.getByText(/No neighbour gives anything to Attic\./)).toBeInTheDocument();
   });
 
-  it("opens a District beside the grid", async () => {
+  it("opens a District in the grid", async () => {
     answer = besideAPost;
     const router = await openAt("/cities?view=neighbours");
     button("Lamp Post").focus();
     await act(async () => userEvent.keyboard("{Enter}"));
-    expect(inspector().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
+    expect(details().getByRole("heading", { name: "Lamp Post" })).toBeInTheDocument();
     expect(router.state.location.search).toBe(`?view=neighbours&open=${post.building.ref.key}`);
-    expect(cells()).toHaveLength(4);
+    expect(grid()).toBeInTheDocument();
   });
 
   it("shows one District at a time on a phone: what it gets, and what it gives", async () => {
@@ -772,33 +764,31 @@ describe("what stands beside a District", () => {
   });
 });
 
-describe("the inspector", () => {
+describe("the details", () => {
   it("is closed until a name is pressed", async () => {
     answer = more(shrine);
     const router = await openAt("/cities");
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Unlocked by" })).toBeInTheDocument();
 
     await click(button("Moth Shrine"));
     expect(router.state.location.search).toBe("?open=Improvement_Moth+Shrine");
-    expect(inspector().getByText("Era 2 · one in each City")).toBeInTheDocument();
+    expect(details().getByText("Era 2 · one in each City")).toBeInTheDocument();
     expect(section("Unlocked by")).toBe("Technology: Ground Lens · Era 2");
-    // The inspector says it now.
-    expect(screen.queryByRole("columnheader", { name: "Unlocked by" })).not.toBeInTheDocument();
 
-    await click(button("Close inspector"));
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    await click(button("Close details"));
+    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
     expect(button("Moth Shrine")).toHaveFocus();
   });
 
   it("leads from a building to the version of a faction, and back", async () => {
-    await openAt("/cities?open=Improvement_Soup");
+    const router = await openAt("/cities?open=Improvement_Soup");
     expect(section("Unlocked by")).toContain("Technology: Rope · Era 1");
-    await click(inspector().getByRole("button", { name: "Reed Folk" }));
-    expect(inspector().getByText(/^Only Reed Folk/)).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Reed Folk" }));
+    expect(details().getByText(/^Only Reed Folk/)).toBeInTheDocument();
     expect(section("Unlocked by")).toBe("Nothing: it is there from the start");
-    await click(inspector().getByRole("button", { name: "← Back" }));
-    expect(inspector().getByText("Era 1 · one in each City")).toBeInTheDocument();
+    await act(() => router.navigate(-1));
+    expect(details().getByText("Era 1 · one in each City")).toBeInTheDocument();
   });
 
   it("shows what is known of a thing that no list has", async () => {
@@ -808,7 +798,7 @@ describe("the inspector", () => {
       effects: [],
     };
     await openAt("/cities?open=Resource_Ash");
-    expect(inspector().getByText("Nobody trades it.")).toBeInTheDocument();
+    expect(details().getByText("Nobody trades it.")).toBeInTheDocument();
   });
 
   it("opens the first level for a link to a higher one, and keeps the rest of the address", async () => {
@@ -816,29 +806,23 @@ describe("the inspector", () => {
     others["/api/game/things/Improvement_BigSoup/preview"] = { ref: soup, page: soup, effects: [] };
     const router = await openAt("/cities?faction=Faction_Reed&open=Improvement_BigSoup");
     expect(router.state.location.search).toBe("?faction=Faction_Reed&open=Improvement_Soup");
-    expect(inspector().getByRole("heading", { level: 2, name: "Soup Kitchen" })).toBeInTheDocument();
+    expect(details().getByRole("heading", { level: 2, name: "Soup Kitchen" })).toBeInTheDocument();
   });
 
   it("offers a search where an old address leads to nothing", async () => {
     const router = await openAt("/cities?open=Improvement_Bakery");
-    expect(inspector().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
-    const box = inspector().getByRole("searchbox", { name: "Name" });
+    expect(details().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
+    const box = details().getByRole("searchbox", { name: "Name" });
     expect(box).toHaveFocus();
     await act(() => userEvent.type(box, "soup{Enter}"));
     expect(router.state.location.search).toBe("?q=soup");
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
     expect(button("Soup Kitchen")).toBeInTheDocument();
   });
 
-  it("has the search ready in a panel that covers the page too", async () => {
-    onPhone();
-    // As a browser does: the first button gets the keyboard.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-      within(this).getByRole("button", { name: "Close inspector" }).focus();
-    };
+  it("has the search ready also when it comes later than the page", async () => {
     const router = await openAt("/cities?open=Improvement_Bakery");
-    await click(button("Close inspector"));
+    await click(button("Close details"));
     // Now the panel comes with its answer in it.
     await act(() => router.navigate("/cities?open=Improvement_Bakery"));
     expect(screen.getByRole("searchbox", { name: "Name" })).toHaveFocus();
@@ -847,10 +831,10 @@ describe("the inspector", () => {
   it("does not call a thing gone when its answer did not come", async () => {
     others["/api/game/things/Improvement_Bakery/preview"] = 503;
     await openAt("/cities?open=Improvement_Bakery");
-    expect(inspector().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
+    expect(details().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
     delete others["/api/game/things/Improvement_Bakery/preview"];
-    await click(inspector().getByRole("button", { name: "Try again" }));
-    expect(inspector().getByText(/leads to nothing today/)).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Try again" }));
+    expect(details().getByText(/leads to nothing today/)).toBeInTheDocument();
   });
 });
 
@@ -988,7 +972,7 @@ describe("how Approval works", () => {
     await click(screen.getByRole("heading", { name: title }));
     expect(part(title)).toMatch(/^Moth Shrine \(Era 2\): ./);
     await click(within(screen.getByRole("heading", { name: title }).closest("section")!).getByRole("button"));
-    expect(inspector().getByRole("heading", { level: 2, name: "Moth Shrine" })).toBeInTheDocument();
+    expect(details().getByRole("heading", { level: 2, name: "Moth Shrine" })).toBeInTheDocument();
     expect(fold()).toHaveAttribute("aria-expanded", "true");
   });
 

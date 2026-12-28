@@ -1,12 +1,12 @@
 /* A table that is read from top to bottom. On a phone each row is a block, and its cells say what they are. */
 .table {
   width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
   border-spacing: 0;
   table-layout: fixed;
-  background: #101a25;
-  font-size: 14px;
+  background: var(--raised);
+  font-size: var(--note-size);
   line-height: 1.45;
 }
 
@@ -18,7 +18,7 @@
 }
 
 .table thead th {
-  background: var(--surface-head);
+  background: var(--raised);
   color: var(--muted);
   font-weight: 500;
 }
@@ -27,33 +27,33 @@
 .table:has(.group) thead th {
   position: sticky;
   z-index: 1;
-  top: var(--header-height);
+  top: 0;
 }
 
 .table .group th {
   position: sticky;
   z-index: 1;
-  top: calc(var(--header-height) + 38px);
-  background: var(--surface-head);
+  top: 38px;
+  background: var(--raised);
   color: var(--muted);
 }
 
 .table tbody > tr > * {
-  border-top: 1px solid #23303e;
+  border-top: 1px solid var(--rule);
 }
 
 .table th strong {
-  font-size: 15px;
+  font-size: var(--text-size);
   font-weight: 600;
 }
 
 .table th strong a {
   border: 0;
-  color: var(--name);
+  color: var(--head);
 }
 
 .table th strong a:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 @media (max-width: 850px) {
@@ -76,7 +76,7 @@
 
   .table tbody tr {
     padding: 9px var(--pad);
-    border-top: 1px solid #23303e;
+    border-top: 1px solid var(--rule);
   }
 
   .table tbody:first-of-type tr:first-child {
@@ -104,8 +104,8 @@
   .table .group {
     position: sticky;
     z-index: 1;
-    top: var(--header-height);
-    background: var(--surface-head);
+    top: 0;
+    background: var(--raised);
   }
 
   .table .group th {
@@ -114,6 +114,6 @@
   }
 
   .table:has(.group) td::before {
-    font-size: 13px;
+    font-size: var(--note-size);
   }
 }

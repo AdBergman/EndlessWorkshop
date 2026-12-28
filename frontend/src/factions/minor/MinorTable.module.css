@@ -19,17 +19,17 @@
 }
 
 .hostile {
-  color: #f0a48c;
+  color: var(--worse);
 }
 
 /* The class of its units, under the first of them. */
 .table td:last-child small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .building a {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .building :is(ul, p) a {
@@ -39,7 +39,7 @@
 }
 
 .building :is(ul, p) a:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 /* Those that the faction of the reader cannot have. */

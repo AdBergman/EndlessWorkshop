@@ -11,7 +11,7 @@ import { damage, stepInWords } from "@/game/unitWords";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Compare, type ComparedValue, type SharedValue } from "@/parts/Compare";
 import { HowItWorks } from "@/parts/HowItWorks";
-import { InspectorList } from "@/parts/Inspector";
+import { OpenedList } from "@/parts/Opened";
 import { HowAFightWorks } from "./HowAFightWorks";
 import { firstEraOf, wholePrice, type PathUnit } from "./paths";
 import { abilitiesOf, noComparison } from "./unitList";
@@ -173,14 +173,14 @@ function whatTheyDo(
         if (own.length === 0) return none;
         return (
           <WithStatusWords lines={own.flatMap(({ effects }) => effects)}>
-            <InspectorList>
+            <OpenedList>
               {own.map(({ ref, effects, never }) => (
                 <li key={ref.key}>
                   <strong>{ref.name}</strong>
                   <EffectLines effects={effects} never={never} />
                 </li>
               ))}
-            </InspectorList>
+            </OpenedList>
           </WithStatusWords>
         );
       },

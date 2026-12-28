@@ -1,11 +1,11 @@
 .heading h2 {
-  font-size: 26px;
+  font-size: var(--part-size);
 }
 
 .heading small {
   display: block;
   margin: 3px 0 10px;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .heading p {
@@ -25,14 +25,14 @@
 .rule {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.45;
 }
 
 .payers h4 {
   margin: 10px 0 4px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
   font-weight: 400;
 }
 
@@ -41,7 +41,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--gold);
+  color: var(--orange);
   text-align: left;
 }
 
@@ -63,12 +63,12 @@
 }
 
 .price .folded {
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .folded summary {
   padding: 4px 0;
-  color: var(--gold);
+  color: var(--orange);
   cursor: pointer;
 }
 
@@ -98,7 +98,7 @@
 
 .levels thead th {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .level {
@@ -108,7 +108,7 @@
 }
 
 .level ul {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .place,

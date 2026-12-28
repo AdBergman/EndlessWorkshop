@@ -8,17 +8,17 @@
   width: 35px;
   height: 35px;
   object-fit: contain;
-  filter: var(--gold-filter);
+  filter: var(--orange-filter);
 }
 
 .heading h2 {
-  font-size: 26px;
+  font-size: var(--part-size);
 }
 
 .heading small {
   display: block;
   margin: 3px 0;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .heading small a {
@@ -26,7 +26,7 @@
 }
 
 .heading small a:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .stats {
@@ -61,15 +61,15 @@
 .stats dt {
   margin-bottom: 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .stats dd {
-  font-size: 18px;
+  font-size: var(--name-size);
 }
 
 .stats dd :global(.muted) {
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .pick {
@@ -80,11 +80,11 @@
 .also {
   display: block;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .sharing {
   padding: 0 0 0 8px;
-  font-size: 13px;
+  font-size: var(--note-size);
   white-space: nowrap;
 }

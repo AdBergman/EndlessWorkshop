@@ -16,7 +16,7 @@ const search = async (words: string) => {
   await userEvent.clear(screen.getByLabelText(/^Names/));
   if (words) await userEvent.type(screen.getByLabelText(/^Names/), words);
 };
-const inspector = () => screen.getByRole("complementary", { name: "Technology inspector" });
+const details = () => screen.getByRole("region", { name: "Technology details" });
 
 async function open(changes: object = {}) {
   const router = openPage("/summary?view=technologies");
@@ -178,7 +178,7 @@ describe("the technologies of all empires", () => {
     const router = await open();
     await ofOne();
     await userEvent.click(screen.getByRole("button", { name: "Rope" }));
-    const section = within(inspector()).getByRole("heading", { name: "In this game" }).closest("section")!;
+    const section = within(details()).getByRole("heading", { name: "In this game" }).closest("section")!;
     expect(within(section).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Lantern Guild (you)turn 1",
       "Reed Folk 2turn 1",
@@ -186,7 +186,7 @@ describe("the technologies of all empires", () => {
     ]);
     expect(router.state.location.search).toBe("?view=technologies");
     await act(() => router.navigate(-1));
-    expect(screen.queryByRole("complementary", { name: "Technology inspector" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Technology details" })).not.toBeInTheDocument();
   });
 
   it("forget what was open and chosen when another report comes", async () => {

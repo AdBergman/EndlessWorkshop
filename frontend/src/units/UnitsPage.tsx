@@ -15,7 +15,7 @@ import { Banner } from "@/parts/Banner";
 import { Chips } from "@/parts/Chips";
 import { DataTable } from "@/parts/DataTable";
 import { Fold } from "@/parts/HowItWorks";
-import { Inspector } from "@/parts/Inspector";
+import { Opened } from "@/parts/Opened";
 import { PickedBar } from "@/parts/PickedBar";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import styles from "@/parts/TablePage.module.css";
@@ -23,21 +23,20 @@ import { Tabs } from "@/parts/Tabs";
 import { thenToCount } from "@/parts/thenToCount";
 import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
-import { usePanel } from "@/parts/usePanel";
+import { useOpened } from "@/parts/useOpened";
 import { unitColumns, type RosterTab } from "./columns";
 import { fixedDefense, HowAFightWorks } from "./HowAFightWorks";
 import { firstEraOf, formsOf, treesOf, withPaths, type PathUnit } from "./paths";
 import { SpecializationTree } from "./SpecializationTree";
 import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
-import { UnitInspector } from "./UnitInspector";
+import { UnitDetails } from "./UnitDetails";
 import { findUnits, fromOldAddress, noComparison, noFaction, noFilters } from "./unitList";
 import own from "./UnitsPage.module.css";
 
 const mostCompared = 4;
 
 /* How this page reads what the browser has kept. */
-const isTrue = (kept: unknown) => kept === true;
 const readKeys = (kept: unknown) =>
   Array.isArray(kept) ? kept.filter((key) => typeof key === "string").slice(0, mostCompared) : [];
 
@@ -61,7 +60,6 @@ function Units() {
   const { params, addressWith, go, adjust } = useAddress();
   const onPhone = useMedia(phone);
   const [{ era: myEra }] = useMyGame();
-  const [compact, changeCompact] = useKept("units.compact", isTrue);
   const [pickedKeys, changePicked] = useKept("units.compared", readKeys);
   const isFightAskedFor = params.get("explain") === "fight";
   const [timesLeft, setTimesLeft] = useState(0);
@@ -79,7 +77,7 @@ function Units() {
     if (picked.includes(key)) return () => changePicked(others);
     return !isFull ? () => changePicked((keys) => [...others(keys), key].slice(-mostCompared)) : undefined;
   };
-  const onOpen = (unit: Ref) => panel.open(unit.key);
+  const onOpen = (unit: Ref) => opened.open(unit.key);
 
   const era = readEra(params.get("era"));
   const columns = tab.id === "paths" ? [] : unitColumns(tab.id, { abilities: abilitiesByKey, era, picked, onPick, onOpen });
@@ -93,8 +91,8 @@ function Units() {
   // It would say the same in every row.
   const leftOut = params.has("faction") && rows.every((unit) => unit.faction?.key === params.get("faction")) ? "faction" : "";
 
-  const panel = usePanel(answer && units, rows[0]);
-  const { shown } = panel;
+  const opened = useOpened(answer && units);
+  const { shown, gone } = opened;
 
   const compare = () => {
     const at = era ?? myEra ?? firstEraOf(...units.filter((unit) => picked.includes(unit.ref.key)));
@@ -106,7 +104,6 @@ function Units() {
       sort: null,
       with: ref.key,
       view: ref.kind === "ability" ? "abilities" : "recruitment",
-      ...(panel.covering && { open: null }),
     });
   /** From the text about a fight. It closes, or the list would stand below the window. */
   const showWhoIsGoodAgainst = (word: string) =>
@@ -120,13 +117,36 @@ function Units() {
       ...(!rows.includes(unit) && noFilters),
       faction: unit.faction?.key ?? noFaction,
       view: "paths",
-      open: panel.covering ? null : unit.ref.key,
+      open: unit.ref.key,
     });
 
   const noSuchEra = params.has("era") && !era ? { era: null } : undefined;
   const translated = noSuchEra ?? (answer && fromOldAddress(params, units));
   if (translated) return <Navigate to={addressWith(translated)} replace />;
 
+  const details = (
+    <Opened kind="Unit" opened={opened}>
+      {shown && (
+        <UnitDetails
+          unit={shown}
+          units={units}
+          classes={classes}
+          abilities={abilitiesByKey}
+          criticalDamagePercent={criticalDamagePercent}
+          veterancy={veterancy}
+          era={era}
+          gettingFirst={tab.id === "recruitment" || tab.id === "paths"}
+          outsideFilters={!rows.includes(shown)}
+          picked={picked.includes(shown.ref.key)}
+          onPick={onPick(shown)}
+          onOpen={onOpen}
+          onShowSharing={showSharing}
+          onShowTree={tab.id === "paths" ? undefined : () => showTree(shown)}
+        />
+      )}
+      {gone && <WithoutRow key={gone} thing={gone} />}
+    </Opened>
+  );
   return (
     <div className={styles.content}>
       <div className={styles.head}>
@@ -151,14 +171,6 @@ function Units() {
         </Fold>
         {!onPhone && (
           <div className={styles.actions}>
-            {!panel.covering && (
-              <button ref={panel.openButton} aria-pressed={panel.isOpen} onClick={panel.toggle}>
-                Inspector
-              </button>
-            )}
-            <label className="muted">
-              <input type="checkbox" checked={compact} onChange={() => changeCompact(() => !compact)} /> Compact
-            </label>
             <button className="main-action" disabled={picked.length < 2} onClick={compare}>
               {picked.length < 2 ? `Compare: tick 2 to ${mostCompared}` : `Compare (${picked.length})`}
             </button>
@@ -174,63 +186,41 @@ function Units() {
           onClear={() => changePicked(() => [])}
         />
       )}
-      <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
-        {trees.length > 0 ? (
-          <SpecializationTree
-            trees={trees}
-            passing={rows}
-            era={era}
-            openKey={shown?.ref.key}
-            picked={picked}
-            onPick={onPick}
-            onOpen={onOpen}
-          />
-        ) : (
-          <DataTable
-            label="Units"
-            columns={columns.filter((column) => column.id !== leftOut)}
-            rows={rows}
-            rowKey={(unit) => unit.ref.key}
-            sorting={sorting}
-            onSort={(sort) => adjust({ sort })}
-            openKey={shown?.ref.key}
-            pickedKeys={picked}
-            compact={compact}
-            empty={
-              answer ? (
-                <NothingFound
-                  one="unit"
-                  question={q}
-                  onWithoutFilters={isHidden ? () => adjust({ ...noFilters, q }) : undefined}
-                />
-              ) : (
-                "Loading units"
-              )
-            }
-          />
-        )}
-        <Inspector kind="Unit" panel={panel}>
-          {shown && (
-            <UnitInspector
-              unit={shown}
-              units={units}
-              classes={classes}
-              abilities={abilitiesByKey}
-              criticalDamagePercent={criticalDamagePercent}
-              veterancy={veterancy}
-              era={era}
-              gettingFirst={tab.id === "recruitment" || tab.id === "paths"}
-              outsideFilters={!rows.includes(shown)}
-              picked={picked.includes(shown.ref.key)}
-              onPick={onPick(shown)}
-              onOpen={onOpen}
-              onShowSharing={showSharing}
-              onShowTree={tab.id === "paths" ? undefined : () => showTree(shown)}
-            />
-          )}
-          {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} />}
-        </Inspector>
-      </div>
+      {trees.length > 0 && details}
+      {trees.length > 0 ? (
+        <SpecializationTree
+          trees={trees}
+          passing={rows}
+          era={era}
+          openKey={shown?.ref.key}
+          picked={picked}
+          onPick={onPick}
+          onOpen={onOpen}
+        />
+      ) : (
+        <DataTable
+          label="Units"
+          columns={columns.filter((column) => column.id !== leftOut)}
+          rows={rows}
+          rowKey={(unit) => unit.ref.key}
+          sorting={sorting}
+          onSort={(sort) => adjust({ sort })}
+          openKey={shown?.ref.key}
+          opened={details}
+          pickedKeys={picked}
+          empty={
+            answer ? (
+              <NothingFound
+                one="unit"
+                question={q}
+                onWithoutFilters={isHidden ? () => adjust({ ...noFilters, q }) : undefined}
+              />
+            ) : (
+              "Loading units"
+            )
+          }
+        />
+      )}
       {onPhone && picked.length > 0 && (
         <PickedBar
           label="Comparison"

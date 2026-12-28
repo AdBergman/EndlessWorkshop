@@ -22,7 +22,7 @@
 .view ul,
 .view .follows {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
   line-height: 1.45;
   list-style: none;
 }
@@ -32,14 +32,14 @@
 }
 
 .view em {
-  color: var(--text);
+  color: var(--ink);
   font-style: normal;
 }
 
 .status {
   margin-top: 9px;
   scroll-margin-top: var(--place-top);
-  font-size: 13.5px;
+  font-size: var(--note-size);
   line-height: 1.5;
 }
 
@@ -66,7 +66,7 @@
 }
 
 .count [aria-disabled="true"] {
-  border-color: var(--field-line);
+  border-color: var(--rule);
   color: inherit;
   opacity: 0.55;
   cursor: default;
@@ -89,9 +89,9 @@
 }
 
 .stances button[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: var(--surface-open);
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 @media (max-width: 850px) {

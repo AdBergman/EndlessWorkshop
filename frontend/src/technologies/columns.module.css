@@ -12,7 +12,7 @@
 .condition {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--note-size);
 }
 
 /* At most three lines. The inspector has all of them. */
@@ -76,6 +76,6 @@
   .help,
   .gives {
     margin-block: 0;
-    color: var(--text);
+    color: var(--ink);
   }
 }

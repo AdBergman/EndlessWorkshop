@@ -1,10 +1,10 @@
 .table {
   width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
   border-spacing: 0;
   table-layout: fixed;
-  background: #101a25;
+  background: var(--raised);
 }
 
 .table :is(th, td) {
@@ -15,7 +15,7 @@
 }
 
 .table thead th {
-  background: var(--surface-head);
+  background: var(--raised);
   color: var(--muted);
 }
 
@@ -24,17 +24,17 @@
 }
 
 .table tbody > tr > * {
-  border-top: 1px solid #23303e;
+  border-top: 1px solid var(--rule);
 }
 
 .table tbody th {
-  color: var(--name);
+  color: var(--head);
   font-weight: 600;
 }
 
 .table .group th {
-  background: #14202c;
-  color: var(--gold);
+  background: var(--well);
+  color: var(--orange);
 }
 
 @media (max-width: 850px) {
@@ -56,11 +56,11 @@
 
   .table tbody tr {
     padding: 9px var(--pad);
-    border-top: 1px solid #23303e;
+    border-top: 1px solid var(--rule);
   }
 
   .table tbody tr.group {
-    background: #14202c;
+    background: var(--well);
   }
 
   .table tbody > tr > * {

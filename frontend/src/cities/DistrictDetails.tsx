@@ -13,7 +13,7 @@ import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
 import { BuildingHeading } from "./BuildingHeading";
 import { Change } from "./Change";
 import { asDistrictEntry } from "./cityList";
@@ -23,9 +23,9 @@ import { LevelLine } from "./LevelLine";
 import { LevelsForOthers } from "./LevelsForOthers";
 import { WaysToUnlock } from "./WaysToUnlock";
 import { eraInWords, fromLevelInWords } from "./words";
-import styles from "./CityInspector.module.css";
+import styles from "./CityDetails.module.css";
 
-interface DistrictInspectorProps {
+interface DistrictDetailsProps {
   district: District;
   answer: CitiesAnswer;
   factions: MajorFaction[];
@@ -36,7 +36,7 @@ interface DistrictInspectorProps {
   onOpen: (building: Named) => void;
 }
 
-export function DistrictInspector(props: DistrictInspectorProps) {
+export function DistrictDetails(props: DistrictDetailsProps) {
   const { district, answer, factions, player, plan, outsideFilters, onOpen } = props;
   const { building, adjacency, placement } = district;
   const { districts, improvements, notInPrices } = answer;
@@ -70,13 +70,13 @@ export function DistrictInspector(props: DistrictInspectorProps) {
       </BuildingHeading>
       {outsideFilters && <small>Outside the current filters</small>}
 
-      <InspectorSection title="Gives by itself">
+      <OpenedSection title="Gives by itself">
         <ByItself district={district} player={player} />
-      </InspectorSection>
+      </OpenedSection>
 
       {adjacency.length > 0 && (
-        <InspectorSection title="Gains from its neighbours">
-          <InspectorList>
+        <OpenedSection title="Gains from its neighbours">
+          <OpenedList>
             {adjacency.map((line, index) => {
               const isUseful = isOfUseToo(line, player);
               const names = neighboursOf(building, line, player).map(({ name }) => name);
@@ -88,13 +88,13 @@ export function DistrictInspector(props: DistrictInspectorProps) {
                 </li>
               );
             })}
-          </InspectorList>
-        </InspectorSection>
+          </OpenedList>
+        </OpenedSection>
       )}
 
       {(given.length > 0 || levelled.length > 0) && (
-        <InspectorSection title="Gives to its neighbours">
-          <InspectorList>
+        <OpenedSection title="Gives to its neighbours">
+          <OpenedList>
             {given.map(({ to, line, fromLevel }, index) => {
               const canHave = isFor(to.building, faction);
               const isUseful = canHave && isOfUseToo(line, player);
@@ -113,14 +113,14 @@ export function DistrictInspector(props: DistrictInspectorProps) {
                 </li>
               );
             })}
-          </InspectorList>
+          </OpenedList>
           <LevelsForOthers steps={levelled} />
-        </InspectorSection>
+        </OpenedSection>
       )}
 
       {helping.length > 0 && (
-        <InspectorSection title="Improvements for it">
-          <InspectorList>
+        <OpenedSection title="Improvements for it">
+          <OpenedList>
             {helping.map(({ improvement, lines, era }) => (
               <li key={improvement.ref.key}>
                 {link(improvement.ref)}{" "}
@@ -136,12 +136,12 @@ export function DistrictInspector(props: DistrictInspectorProps) {
                 <span className="muted"> · {eraInWords(era)}</span>
               </li>
             ))}
-          </InspectorList>
-        </InspectorSection>
+          </OpenedList>
+        </OpenedSection>
       )}
 
       {placement.length > 0 && (
-        <InspectorSection title="Where it can stand">
+        <OpenedSection title="Where it can stand">
           {special.map(({ text }, index) => (
             <p key={index} className={styles.place}>
               {text && <GameText text={text} />}
@@ -160,7 +160,7 @@ export function DistrictInspector(props: DistrictInspectorProps) {
               </ul>
             </details>
           )}
-        </InspectorSection>
+        </OpenedSection>
       )}
 
       <WaysToUnlock building={building} faction={faction} plan={plan} builtBy={builderOf(district)} />

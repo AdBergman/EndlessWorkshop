@@ -10,15 +10,14 @@ import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { HowItWorks } from "@/parts/HowItWorks";
-import { Inspector } from "@/parts/Inspector";
+import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
-import page from "@/parts/TablePage.module.css";
 import { phone, useMedia } from "@/parts/useMedia";
-import { usePanel } from "@/parts/usePanel";
+import { useOpened } from "@/parts/useOpened";
 import { HowEquipmentWorks } from "./HowEquipmentWorks";
 import { itemColumns } from "./itemColumns";
 import { ItemFilters } from "./ItemFilters";
-import { ItemInspector } from "./ItemInspector";
+import { ItemDetails } from "./ItemDetails";
 import { findItems, groupsOfItems, itemsFor, itemsInPageOrder, noItemFilters, sharedBy, usualStart, type ItemGroup, type KnownItem } from "./itemList";
 import { itemTypes } from "./itemWords";
 import { NotListed } from "./NotListed";
@@ -44,8 +43,8 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
   const { items, faction, result } = itemsFor(answer ?? nothingYet, heroesAnswer, params);
   const isReady = isThere && answer !== undefined;
 
-  const panel = usePanel(isReady ? items : undefined, false);
-  const { shown } = panel;
+  const opened = useOpened(isReady ? items : undefined);
+  const { shown, gone } = opened;
 
   const question = params.get("q") ?? "";
   const isHidden = findItems(items, new URLSearchParams({ q: question }), { faction, attributes, loot }).found.length > 0;
@@ -62,7 +61,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
     shared,
     foundIn: result.foundIn,
     onPhone,
-    onOpen: ({ key }) => panel.open(key),
+    onOpen: ({ key }) => opened.open(key),
   });
   const groups = groupsOfItems(sorted(itemsInPageOrder(result.found), columns, sorting), faction);
   // Pets are only a look, so they stay folded. Whoever searches or follows a link still finds them.
@@ -79,67 +78,67 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
       <HowItWorks sentence="Items cannot be bought, and a sold one is gone" title="How equipment works">
         {isReady && <HowEquipmentWorks rules={rules} />}
       </HowItWorks>
-      <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
-        <DataTable
-          label="Equipment"
-          hideTitles={onPhone}
-          columns={columns}
-          rows={result.found}
-          groups={groups.map((group) => {
-            const isFolded = group.type === "pet" && !areUnfolded && !areWanted;
-            // The items of other factions stand together whatever their type is.
-            const sharedHere = (group.type && shared.get(group.type)) ?? [];
-            const note =
-              group.type === "pet"
-                ? aboutPets(group.items)
-                : group.type && <ForWhom {...group} start={usualStart(items, heroes, group.items[0])} />;
-            return {
-              id: group.id,
-              rows: isFolded ? [] : group.items,
-              heading: (
-                <GroupHeading title={group.title} amount={group.items.length} note={onPhone ? undefined : note}>
-                  {group.type === "pet" && !areWanted && (
-                    <>
-                      {" "}
-                      <button className="quiet" aria-expanded={areUnfolded} onClick={() => adjust({ pets: areUnfolded ? null : "shown" })}>
-                        {areUnfolded ? "Hide them" : "Show them"}
-                      </button>
-                    </>
-                  )}
-                </GroupHeading>
-              ),
-              // The heading stays in view, so it has one line only.
-              under: ((onPhone && note) || sharedHere.length > 0) && (
-                <>
-                  {onPhone && note}
-                  <AllWith abilities={sharedHere} />
-                </>
-              ),
-            };
-          })}
-          rowKey={(item) => item.ref.key}
-          sorting={sorting}
-          onSort={(sort) => adjust({ sort })}
-          openKey={shown?.ref.key}
-          empty={isReady ? <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} /> : "Loading equipment"}
-        />
-        <Inspector kind="Item" panel={panel}>
-          <PanelLinks>
-            {shown && (
-              <ItemInspector
-                item={shown}
-                items={items}
-                heroes={heroes}
-                attributes={attributes}
-                loot={loot}
-                faction={faction}
-                outsideFilters={!result.found.includes(shown)}
-              />
-            )}
-            {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} more={NotListed} />}
-          </PanelLinks>
-        </Inspector>
-      </div>
+      <DataTable
+        label="Equipment"
+        hideTitles={onPhone}
+        columns={columns}
+        rows={result.found}
+        groups={groups.map((group) => {
+          const isFolded = group.type === "pet" && !areUnfolded && !areWanted;
+          // The items of other factions stand together whatever their type is.
+          const sharedHere = (group.type && shared.get(group.type)) ?? [];
+          const note =
+            group.type === "pet"
+              ? aboutPets(group.items)
+              : group.type && <ForWhom {...group} start={usualStart(items, heroes, group.items[0])} />;
+          return {
+            id: group.id,
+            rows: isFolded ? [] : group.items,
+            heading: (
+              <GroupHeading title={group.title} amount={group.items.length} note={onPhone ? undefined : note}>
+                {group.type === "pet" && !areWanted && (
+                  <>
+                    {" "}
+                    <button className="quiet" aria-expanded={areUnfolded} onClick={() => adjust({ pets: areUnfolded ? null : "shown" })}>
+                      {areUnfolded ? "Hide them" : "Show them"}
+                    </button>
+                  </>
+                )}
+              </GroupHeading>
+            ),
+            // The heading stays in view, so it has one line only.
+            under: ((onPhone && note) || sharedHere.length > 0) && (
+              <>
+                {onPhone && note}
+                <AllWith abilities={sharedHere} />
+              </>
+            ),
+          };
+        })}
+        rowKey={(item) => item.ref.key}
+        sorting={sorting}
+        onSort={(sort) => adjust({ sort })}
+        openKey={shown?.ref.key}
+        opened={
+          <Opened kind="Item" opened={opened}>
+            <PanelLinks>
+              {shown && (
+                <ItemDetails
+                  item={shown}
+                  items={items}
+                  heroes={heroes}
+                  attributes={attributes}
+                  loot={loot}
+                  faction={faction}
+                  outsideFilters={!result.found.includes(shown)}
+                />
+              )}
+              {gone && <WithoutRow key={gone} thing={gone} more={NotListed} />}
+            </PanelLinks>
+          </Opened>
+        }
+        empty={isReady ? <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} /> : "Loading equipment"}
+      />
     </>
   );
 }

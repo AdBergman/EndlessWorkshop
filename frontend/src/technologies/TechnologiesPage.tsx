@@ -1,4 +1,4 @@
-import { lazy, type ReactNode } from "react";
+import { lazy } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
@@ -17,10 +17,10 @@ import smallArt from "@/parts/art/technologies-small.webp";
 import { Banner } from "@/parts/Banner";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
-import { usePanel } from "@/parts/usePanel";
+import { useOpened } from "@/parts/useOpened";
+import { OpenedTechnology } from "./OpenedTechnology";
 import { Research } from "./Research";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
-import { WithInspector } from "./WithInspector";
 import own from "./TechnologiesPage.module.css";
 
 export default function TechnologiesPage() {
@@ -69,24 +69,22 @@ function Technologies() {
   const rows = result.found;
   const plans = usePlans(known, faction);
   const plan = plans.open;
-  const panel = usePanel(answer && technologies, false);
-  const { shown } = panel;
-  const open = (technology: Named) => panel.open(technology.key);
+  const opened = useOpened(answer && technologies);
+  const { shown } = opened;
+  const open = (technology: Named) => opened.open(technology.key);
   const viewAt = (view: string | null) =>
     addressWith({ view, list: null, ...(isShared && { share: null, order: null, open: null, faction: faction?.key }) });
 
-  const layout = (table: ReactNode) => (
-    <WithInspector
-      panel={panel}
+  const details = (
+    <OpenedTechnology
+      opened={opened}
       technologies={technologies}
       cities={cities}
       factions={factions}
       faction={faction}
       plan={plan}
       outsideFilters={!isPlan && shown && !rows.includes(shown)}
-    >
-      {table}
-    </WithInspector>
+    />
   );
   const shared = { answer: known, cities, factions, plans };
 
@@ -143,7 +141,7 @@ function Technologies() {
             onFaction={(key) => adjust({ faction: key, open: null })}
             openKey={shown?.ref.key}
             onOpen={open}
-            layout={layout}
+            opened={details}
           />
         </Answer>
       ) : (
@@ -158,7 +156,7 @@ function Technologies() {
           plan={plan}
           openKey={shown?.ref.key}
           onOpen={open}
-          layout={layout}
+          opened={details}
         />
       )}
       <DoneLine plans={plans} />

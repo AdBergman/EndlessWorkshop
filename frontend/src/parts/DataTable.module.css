@@ -1,35 +1,15 @@
-/* A table that is short of room has less air between its columns, and one with many columns always. */
+/* A table that is short of room has less air between its columns. */
 .box {
-  --air: var(--column-air, 13px);
+  --air: var(--column-air, 12px);
   /* What stays in view above the rows: the head, and under it the heading of a group. */
-  --head: 42px;
-  --group: 34px;
+  --head-height: 41px;
+  --group: 40px;
   container-type: inline-size;
   min-height: 320px;
-  max-height: 100%;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  scrollbar-color: #405567 #111b26;
-  animation: goes-on linear both;
-  animation-timeline: scroll(self inline);
-}
-
-/* Many systems show no scrollbar until somebody scrolls, so the right edge fades until the last column is in view. A table with room for
-   all its columns has nothing to scroll, and then the browser leaves this out. So does an older browser. */
-@keyframes goes-on {
-  from,
-  99% {
-    mask-image: linear-gradient(to left, rgb(0 0 0 / 35%), #000 70px);
-  }
-
-  to {
-    mask-image: none;
-  }
 }
 
 .box:has(thead:global(.heard)) {
-  --head: 0px;
+  --head-height: 0px;
 }
 
 .box:not(:has(.group)) {
@@ -39,8 +19,8 @@
 .box table {
   width: 100%;
   border-spacing: 0;
-  font-size: 14px;
   font-variant-numeric: tabular-nums;
+  line-height: 1.4;
 }
 
 .box :is(th, td) {
@@ -48,57 +28,54 @@
   text-align: left;
 }
 
+/* What a link or the keyboard brings into view is not under the head. */
+.box tbody :is(tr, th, td, a, input, button) {
+  scroll-margin-block: calc(var(--head-height) + var(--group)) 20px;
+}
+
 /* "Not known" is longer than any number and must not widen the columns. */
 .box :is(.numeric, .shared) :global(.muted) {
-  font-size: 12px;
+  font-size: var(--note-size);
 }
 
-.box tr {
-  --row: #101a25;
-}
-
-.box tbody tr:nth-child(even) {
-  --row: #0e1721;
+.box tbody tr:has([data-opens]) {
+  cursor: pointer;
 }
 
 .box tbody tr.picked {
-  --row: var(--surface-hover);
+  background: var(--raised);
 }
 
 /* Not for a finger: a row that answers to it would take the taps at the edge of the box in the next row. */
 @media (hover: hover) {
-  .box tbody tr:hover {
-    --row: var(--surface-hover);
+  .box tbody tr:has([data-opens]):hover {
+    background: var(--raised);
   }
 }
 
-.box tbody tr.open {
-  --row: var(--surface-open);
+.box tbody :is(tr.open, tr.details) {
+  background: var(--raised);
 }
 
-.box thead tr {
-  --row: var(--surface-head);
+.box thead {
   color: var(--muted);
-}
-
-.box thead :is(th, button) {
-  font-weight: 500;
+  font-size: var(--note-size);
 }
 
 .box thead button {
   position: relative;
-  padding: 10px 0;
+  padding: 0;
   border: 0;
   background: none;
+  font-size: inherit;
 }
 
 /* Under the word, where it takes no room from the columns. */
 .box thead button > span {
   position: absolute;
-  bottom: -1px;
+  top: 100%;
   left: 50%;
-  font-size: 11px;
-  line-height: 1;
+  line-height: 0.9;
   transform: translateX(-50%);
   visibility: hidden;
 }
@@ -108,7 +85,7 @@
 }
 
 .box thead [aria-sort] button {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .box thead b {
@@ -117,14 +94,13 @@
 
 /* The heading of a group of rows. */
 .box tbody tr.group {
-  --row: var(--surface-head);
   color: var(--muted);
 }
 
 .name {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .name label {
@@ -132,58 +108,63 @@
 }
 
 .name img {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
-  filter: var(--gold-filter);
+  filter: var(--head-filter);
 }
 
-.name button {
+.box tbody [data-opens] {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--name);
-  font-size: 15px;
-  font-weight: 550;
+  color: var(--head);
+  font: 700 var(--name-size)/1.25 var(--serif);
   text-align: left;
 }
 
-.name button:hover,
-.open .name button {
-  color: var(--gold);
+.box tbody :is([data-opens]:hover, tr.open [data-opens]) {
+  color: var(--orange);
 }
 
-/* Every row has some. In gold they would outshine the names. A line further down would be cut off. */
-.box table a {
+/* Every row has some. In orange they would outshine the names. A line further down would be cut off. */
+.box table tr:not(.details) a {
   color: inherit;
   text-decoration: underline 1px var(--muted);
   text-underline-offset: 3px;
 }
 
-.box table a:hover {
-  color: var(--gold);
+.box table tr:not(.details) a:hover {
+  color: var(--orange);
+}
+
+.outside {
+  padding: 24px;
+  background: var(--raised);
 }
 
 .empty {
-  padding: 35px;
+  padding: 48px;
   text-align: center;
 }
 
 @media (min-width: 851px) {
-  /* What a link or the keyboard brings into view is not under the head. */
-  .box {
-    scroll-padding-top: calc(var(--head) + var(--group) + 3px);
-  }
-
   .box table {
     white-space: nowrap;
   }
 
   .box :is(th, td) {
-    height: 48px;
-    padding: 0 var(--air);
-    border-bottom: 1px solid #23303e;
-    background: var(--row);
+    padding: 8px var(--air);
+  }
+
+  /* Between groups, and between rows that are several lines high. */
+  .box tbody + tbody > tr:first-child > *,
+  .box:has(.text) tbody > tr:not(.details, .group) > * {
+    border-top: 1px solid var(--rule);
+  }
+
+  .box .group + tr > * {
+    border-top: 0;
   }
 
   .box .numeric {
@@ -195,11 +176,6 @@
     text-align: center;
   }
 
-  /* Or the words would run into the number before them. */
-  .box .unknown {
-    padding-left: 14px;
-  }
-
   .box .wraps {
     min-width: var(--wraps);
     white-space: normal;
@@ -209,23 +185,20 @@
     position: sticky;
     top: 0;
     z-index: 3;
-    height: var(--head);
+    height: var(--head-height);
+    border-bottom: 1px solid var(--rule);
+    background: var(--ground);
   }
 
-  .box :is(th, td):first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
+  .box .group > * {
+    height: var(--group);
+    background: var(--ground);
   }
 
   .box .group th {
-    top: var(--head);
+    position: sticky;
+    top: var(--head-height);
     z-index: 2;
-    height: 34px;
-  }
-
-  .box .under td {
-    height: 34px;
   }
 
   /* Its lines would cover the rows. */
@@ -233,20 +206,22 @@
     position: static;
   }
 
-  .box thead th:first-child {
-    z-index: 4;
+  .box .details > td {
+    padding: 8px 24px 32px;
+    white-space: normal;
   }
 
-  .box tr.open > :first-child {
-    box-shadow: inset 3px 0 var(--gold);
+  /* The names stay in view while the rest is moved sideways. */
+  .tooWide {
+    overflow-x: auto;
+    scrollbar-color: var(--rule) var(--ground);
   }
 
-  .compact tbody :is(th, td) {
-    height: 34px;
-  }
-
-  .compact .name img {
-    height: 21px;
+  .tooWide tr:not(.details) > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--ground);
   }
 }
 
@@ -255,12 +230,8 @@
     --air: 8px;
   }
 
-  .name {
-    gap: 7px;
-  }
-
   /* Long names take two lines before the table is scrolled sideways. */
-  .name button {
+  .box tbody [data-opens] {
     min-width: 110px;
     white-space: normal;
   }
@@ -272,21 +243,10 @@
   }
 }
 
-/* The names keep off the edge of the box. A phone has its own edge. */
-@media (min-width: 851px) {
-  @container (max-width: 1000px) {
-    .box :is(th, td):first-child {
-      padding-left: 10px;
-    }
-  }
-}
-
 /* On a phone every row is a block of two or three lines, and so is the head. The page scrolls, not the table. */
 @media (max-width: 850px) {
   .box {
-    --head: 55px;
-    max-height: none;
-    overflow: visible;
+    --head-height: 55px;
   }
 
   .box :is(table, thead, tbody) {
@@ -295,8 +255,9 @@
 
   .box thead {
     position: sticky;
-    top: var(--header-height);
+    top: 0;
     z-index: 3;
+    background: var(--ground);
   }
 
   .box tr {
@@ -304,21 +265,25 @@
     flex-wrap: wrap;
     align-items: center;
     row-gap: 3px;
-    padding: 7px min(8px, 5vw - 11px);
+    padding-block: 8px;
     overflow-wrap: anywhere;
-    border-bottom: 1px solid #23303e;
-    background: var(--row);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .box tr.details {
+    display: block;
+    padding: 8px 0 32px;
   }
 
   /* What a link or the keyboard brings into view is not under the head, and not under a bar at the lower edge. */
   .box tbody :is(tr, th, input, button) {
-    scroll-margin-block: calc(var(--header-height) + var(--head) + var(--group) + 20px) 75px;
+    scroll-margin-block: calc(var(--head-height) + var(--group) + 20px) 75px;
   }
 
   .box thead tr {
     align-content: center;
     row-gap: 0;
-    min-height: var(--head);
+    min-height: var(--head-height);
     padding-block: 4px;
   }
 
@@ -333,19 +298,16 @@
     padding: 0;
   }
 
-  .box tr.open {
-    box-shadow: inset 3px 0 var(--gold);
-  }
-
   .box tbody tr.group {
     position: sticky;
-    top: calc(var(--header-height) + var(--head));
+    top: var(--head-height);
     z-index: 2;
     align-content: center;
-    min-height: 34px;
+    min-height: var(--group);
+    background: var(--ground);
   }
 
-  .box tr.group::before {
+  .box tr:is(.group, .details)::before {
     display: none;
   }
 
@@ -368,7 +330,7 @@
     max-width: 50%;
     overflow: hidden;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--note-size);
     text-overflow: ellipsis;
   }
 
@@ -379,11 +341,7 @@
   }
 
   .box tbody .value {
-    font-size: min(14px, 3.6vw);
-  }
-
-  .box .value :global(.muted) {
-    font-size: min(12px, 3.4vw);
+    font-size: var(--note-size);
   }
 
   .box .value:not(.wraps, .unknown) {
@@ -394,11 +352,11 @@
     order: 3;
     flex-basis: 100%;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--note-size);
   }
 
   .box .text a:not(:hover) {
-    color: var(--text);
+    color: var(--ink);
   }
 
   .box .wide {
@@ -408,17 +366,11 @@
   .box thead button,
   .box thead th {
     padding-block: 4px;
-    /* Below 360 pixels the words get smaller with the window. */
-    font-size: min(12px, 3.1vw);
+    font-size: var(--note-size);
   }
 
   .box thead th:has(button) {
     padding-block: 0;
-  }
-
-  .box thead button > span {
-    bottom: -3px;
-    font-size: 9px;
   }
 
   /* A row with values that are not known says all of its values in one line of words. */
@@ -431,7 +383,7 @@
   .box tr:has(> .value.shared) > .value ~ .value::before {
     content: " · " attr(data-title) " ";
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--note-size);
   }
 
   .box tr:has(> .value.shared) > .value.shared::before {

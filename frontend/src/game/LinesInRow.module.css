@@ -8,7 +8,7 @@
 }
 
 .lines a:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .loss {

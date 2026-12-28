@@ -26,12 +26,12 @@ interface NeighboursProps {
   onOpen: (district: Named) => void;
   /** Instead of the one District on a phone, where the filters leave none. */
   empty: ReactNode;
-  /** Puts the table beside the inspector. */
-  layout: (table: ReactNode) => ReactNode;
+  /** The details of the open row. */
+  opened: ReactNode;
 }
 
 /** What Districts give each other. The grid has no room on a phone, which shows one District at a time. */
-export function Neighbours({ districts, found, factions, filters, openKey, onOpen, empty, layout }: NeighboursProps) {
+export function Neighbours({ districts, found, factions, filters, openKey, opened, onOpen, empty }: NeighboursProps) {
   const { params, adjust } = useAddress();
   const isOneByOne = useMedia(phone);
   const { faction } = filters;
@@ -72,21 +72,20 @@ export function Neighbours({ districts, found, factions, filters, openKey, onOpe
           </Part>
         )}
       </HowItWorks>
-      {layout(
-        isOneByOne ? (
-          <div>
-            <OneDistrict district={one} sides={one ? grid.sidesOf(one) : []} onOpen={onOpen} empty={empty} />
-            {one && <LevelsForOthers steps={levelsForOthers(one, found, faction)} />}
-          </div>
-        ) : (
-          <NeighbourGrid
-            grid={grid}
-            faction={faction}
-            openKey={openKey}
-            onOpen={onOpen}
-            empty={districts ? "No neighbour changes what these Districts give." : "Loading cities"}
-          />
-        ),
+      {isOneByOne ? (
+        <div>
+          <OneDistrict district={one} sides={one ? grid.sidesOf(one) : []} openKey={openKey} opened={opened} onOpen={onOpen} empty={empty} />
+          {one && <LevelsForOthers steps={levelsForOthers(one, found, faction)} />}
+        </div>
+      ) : (
+        <NeighbourGrid
+          grid={grid}
+          faction={faction}
+          openKey={openKey}
+          opened={opened}
+          onOpen={onOpen}
+          empty={districts ? "No neighbour changes what these Districts give." : "Loading cities"}
+        />
       )}
     </>
   );

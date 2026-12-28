@@ -8,7 +8,7 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .switch span {
@@ -20,13 +20,13 @@
   flex: 0 1 40px;
   min-width: 0;
   padding: 8px 0;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .switch [aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #292822;
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 @media (min-width: 851px) {

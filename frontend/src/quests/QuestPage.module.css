@@ -1,6 +1,6 @@
 .page {
   /* What was jumped to stands below the header, and in a small window below the line with the lists. */
-  --place-top: calc(var(--header-height) + 14px);
+  --place-top: 14px;
 
   display: grid;
   grid-template-columns: 262px minmax(0, 1fr);
@@ -17,9 +17,9 @@
 .gone {
   margin-bottom: 16px;
   padding: 10px 14px;
-  border: 1px solid #6d5236;
+  border: 1px solid var(--rule);
   border-radius: 5px;
-  background: #261d16;
+  background: var(--raised);
 }
 
 .head {
@@ -32,7 +32,7 @@
 
 .head h1 {
   margin-top: 2px;
-  font-size: 42px;
+  font-size: var(--title-size);
 }
 
 .head h1:focus {
@@ -44,7 +44,7 @@
   gap: 4px;
   margin-bottom: 4px;
   padding: 4px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
 }
 
@@ -52,14 +52,14 @@
   padding: 8px 16px;
   border: 1px solid transparent;
   border-radius: 4px;
-  color: var(--text);
-  font-size: 14.5px;
+  color: var(--ink);
+  font-size: var(--note-size);
 }
 
 .parts a[aria-current] {
-  border-color: #a68e60;
-  background: linear-gradient(#3a3122, #292822);
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--raised);
+  color: var(--orange);
 }
 
 .said,
@@ -69,8 +69,8 @@
 }
 
 .said {
-  color: #f0e4c8;
-  font: italic 18.5px/1.45 var(--serif);
+  color: var(--head);
+  font: italic var(--name-size)/1.45 var(--serif);
 }
 
 .said + .said {
@@ -79,7 +79,7 @@
 
 .said cite {
   color: var(--muted);
-  font: 400 14.5px system-ui, sans-serif;
+  font: 400 var(--note-size) system-ui, sans-serif;
 }
 
 .beginning {
@@ -87,7 +87,7 @@
 }
 
 .beginning a {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .beginning a:hover {
@@ -111,12 +111,12 @@
   gap: 6px;
   max-width: 860px;
   margin-top: 14px;
-  color: #cbd6df;
-  font-size: 14.5px;
+  color: var(--ink);
+  font-size: var(--note-size);
 }
 
 .facts strong {
-  color: var(--text);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -125,7 +125,7 @@
 }
 
 .roads summary {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .roads > div {
@@ -137,9 +137,9 @@
 .waiting {
   height: 300px;
   margin-top: 18px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--raised);
 }
 
 .loading {
@@ -149,7 +149,7 @@
 
 @media (max-width: 1100px) {
   .page {
-    --place-top: calc(var(--header-height) + 68px);
+    --place-top: 68px;
 
     display: block;
   }
@@ -159,7 +159,7 @@
   }
 
   .head h1 {
-    font-size: 36px;
+    font-size: var(--title-size);
   }
 }
 
@@ -173,7 +173,7 @@
   }
 
   .head h1 {
-    font-size: 29px;
+    font-size: var(--part-size);
   }
 
   .parts {
@@ -194,7 +194,7 @@
   }
 
   .said {
-    font-size: 17px;
+    font-size: var(--name-size);
   }
 
   .said,

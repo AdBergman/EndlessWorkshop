@@ -9,7 +9,7 @@ import type { Ability, Ref } from "@/game/types";
 import type { Unit, UnitClass, VeterancyLevel } from "@/game/unitTypes";
 import { damage, stepInWords } from "@/game/unitWords";
 import { WithStatusWords } from "@/game/WithStatusWords";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
 import { ByVeterancy } from "./ByVeterancy";
 import { PathAndPrice } from "./PathAndPrice";
 import type { PathUnit } from "./paths";
@@ -17,9 +17,9 @@ import { pictureOf } from "./pictures";
 import { abilitiesOf, relatedTo } from "./unitList";
 import { CombatValue, Critical, Upkeep } from "./values";
 import { eraInWords } from "./words";
-import styles from "./UnitInspector.module.css";
+import styles from "./UnitDetails.module.css";
 
-interface UnitInspectorProps {
+interface UnitDetailsProps {
   unit: PathUnit;
   units: PathUnit[];
   classes: UnitClass[];
@@ -44,7 +44,7 @@ interface UnitInspectorProps {
   onShowTree?: () => void;
 }
 
-export function UnitInspector(props: UnitInspectorProps) {
+export function UnitDetails(props: UnitDetailsProps) {
   const { unit, units, classes, era, gettingFirst, outsideFilters, picked, onPick, onOpen, onShowSharing, onShowTree } = props;
   const sharing = (thing: Ref) => (
     <Sharing
@@ -134,8 +134,8 @@ function Stats({ unit, criticalDamagePercent }: { unit: Unit; criticalDamagePerc
 function Abilities({ abilities, sharing }: { abilities: Ability[]; sharing: (thing: Ref) => ReactNode }) {
   if (abilities.length === 0) return null;
   return (
-    <InspectorSection title="Abilities">
-      <InspectorList>
+    <OpenedSection title="Abilities">
+      <OpenedList>
         {abilities.map(({ ref, effects, never }) => (
           <li key={ref.key}>
             <strong>{ref.name}</strong>
@@ -143,8 +143,8 @@ function Abilities({ abilities, sharing }: { abilities: Ability[]; sharing: (thi
             <EffectLines effects={effects} never={never} />
           </li>
         ))}
-      </InspectorList>
-    </InspectorSection>
+      </OpenedList>
+    </OpenedSection>
   );
 }
 
@@ -152,14 +152,14 @@ function Abilities({ abilities, sharing }: { abilities: Ability[]; sharing: (thi
 function ClassEffects({ unitClass, abilities }: { unitClass: UnitClass; abilities: Ability[] }) {
   const names = [...new Set(abilities.map((ability) => `"${ability.ref.name}"`))];
   return (
-    <InspectorSection title={`Every ${unitClass.ref.name} unit`}>
+    <OpenedSection title={`Every ${unitClass.ref.name} unit`}>
       <EffectLines effects={unitClass.effects} />
       {names.length > 0 && (
         <small className={styles.also}>
           also listed as the {names.length === 1 ? "ability" : "abilities"} {names.join(" and ")}
         </small>
       )}
-    </InspectorSection>
+    </OpenedSection>
   );
 }
 

@@ -10,12 +10,15 @@ import { fromLevelInWords } from "./words";
 import styles from "./NeighbourGrid.module.css";
 
 interface TableProps {
+  openKey?: string;
+  /** The details of the open row. */
+  opened: ReactNode;
   onOpen: (district: Named) => void;
   empty: ReactNode;
 }
 
 /** Down the side what a player builds, across the top what stands beside it. */
-export function NeighbourGrid({ grid, faction, openKey, onOpen, empty }: TableProps & { grid: Grid; faction?: Named; openKey?: string }) {
+export function NeighbourGrid({ grid, faction, openKey, opened, onOpen, empty }: TableProps & { grid: Grid; faction?: Named }) {
   const { rows, columns, linesAt } = grid;
   const all: Column<District>[] = [
     {
@@ -46,13 +49,14 @@ export function NeighbourGrid({ grid, faction, openKey, onOpen, empty }: TablePr
       rows={rows}
       rowKey={({ building }) => building.ref.key}
       openKey={openKey}
+      opened={opened}
       empty={empty}
     />
   );
 }
 
 /** The same for one District, where the grid has no room: its line and its column, side by side. */
-export function OneDistrict({ district, sides, onOpen, empty }: TableProps & { district?: District; sides: Side[] }) {
+export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }: TableProps & { district?: District; sides: Side[] }) {
   const columns: Column<Side>[] = [
     {
       id: "beside",
@@ -82,6 +86,8 @@ export function OneDistrict({ district, sides, onOpen, empty }: TableProps & { d
       columns={columns}
       rows={sides}
       rowKey={({ beside }) => beside.id}
+      openKey={sides.find(({ beside: { districts } }) => districts.length === 1 && districts[0].key === openKey)?.beside.id}
+      opened={opened}
       empty={district ? "It gets nothing from what stands beside it, and gives nothing to it." : empty}
     />
   );

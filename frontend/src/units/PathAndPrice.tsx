@@ -1,7 +1,7 @@
 import { Costs } from "@/game/Costs";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
-import { InspectorSection } from "@/parts/Inspector";
+import { OpenedSection } from "@/parts/Opened";
 import { priceAt, priceEra, recruitingByEra, wholePrice, type PathUnit } from "./paths";
 import { ShortEra } from "./values";
 import styles from "./PathAndPrice.module.css";
@@ -22,7 +22,7 @@ export function PathAndPrice({ unit, era: wantedEra, after, onOpen, onShowTree }
   const { path } = unit;
   const era = priceEra(unit, wantedEra);
   return (
-    <InspectorSection title="Path and price" note={`in Era ${era}`}>
+    <OpenedSection title="Path and price" note={`in Era ${era}`}>
       <table className={styles.path} aria-label="Path and price">
         <tbody>
           {path.map((form) => (
@@ -62,7 +62,7 @@ export function PathAndPrice({ unit, era: wantedEra, after, onOpen, onShowTree }
           )}
         </div>
       )}
-    </InspectorSection>
+    </OpenedSection>
   );
 }
 

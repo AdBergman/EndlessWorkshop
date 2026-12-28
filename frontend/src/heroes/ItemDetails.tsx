@@ -7,9 +7,8 @@ import type { Hero, HeroAttribute } from "@/game/heroTypes";
 import { Lore } from "@/game/Lore";
 import type { Ref } from "@/game/types";
 import { WithStatusWords } from "@/game/WithStatusWords";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
-import { fromPanel } from "@/parts/usePanel";
-import styles from "./HeroInspector.module.css";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
+import styles from "./HeroDetails.module.css";
 import { usualStart, type KnownItem } from "./itemList";
 import { bonusesOf, typeOf } from "./itemWords";
 import { Rarity } from "./Rarity";
@@ -17,7 +16,7 @@ import { GrowsWith } from "./WhatItDoes";
 import { WhereFrom } from "./WhereFrom";
 import { plural } from "./words";
 
-interface ItemInspectorProps {
+interface ItemDetailsProps {
   item: KnownItem;
   items: KnownItem[];
   heroes: Hero[];
@@ -28,7 +27,7 @@ interface ItemInspectorProps {
   outsideFilters: boolean;
 }
 
-export function ItemInspector({ item, items, heroes, attributes, loot, faction, outsideFilters }: ItemInspectorProps) {
+export function ItemDetails({ item, items, heroes, attributes, loot, faction, outsideFilters }: ItemDetailsProps) {
   const { ref, heroClass, range, does, sale, onePerEmpire, text } = item;
   const bonuses = bonusesOf(item, attributes);
   return (
@@ -60,8 +59,8 @@ export function ItemInspector({ item, items, heroes, attributes, loot, faction, 
       )}
       <UsualStart item={item} usual={heroClass ? usualStart(items, heroes, item) : undefined} attributes={attributes} />
       {does.length > 0 && (
-        <InspectorSection title="What it does">
-          <InspectorList>
+        <OpenedSection title="What it does">
+          <OpenedList>
             {does.map(({ ref: ability, effects, never, active }) => (
               <li key={ability.key}>
                 <strong>{ability.name}</strong>
@@ -75,11 +74,11 @@ export function ItemInspector({ item, items, heroes, attributes, loot, faction, 
                 <EffectLines effects={effects} never={never} />
               </li>
             ))}
-          </InspectorList>
-        </InspectorSection>
+          </OpenedList>
+        </OpenedSection>
       )}
       <WhereFrom item={item} items={items} loot={loot} faction={faction} />
-      <InspectorSection title="Sells for">
+      <OpenedSection title="Sells for">
         <p className={styles.skills}>
           {!sale && "It cannot be sold."}
           {sale?.dust === null && "Not known. It can be sold."}
@@ -90,13 +89,13 @@ export function ItemInspector({ item, items, heroes, attributes, loot, faction, 
           )}
         </p>
         {onePerEmpire && <p className={styles.skills}>An empire can have only one.</p>}
-      </InspectorSection>
+      </OpenedSection>
       <Lore text={text} />
     </WithStatusWords>
   );
 }
 
-interface UsualStartProps extends Pick<ItemInspectorProps, "item" | "attributes"> {
+interface UsualStartProps extends Pick<ItemDetailsProps, "item" | "attributes"> {
   usual?: KnownItem;
 }
 
@@ -112,7 +111,7 @@ function UsualStart({ item: { ref, heroClass }, usual, attributes }: UsualStartP
         "it."
       ) : (
         <>
-          <Link to={addressWith({ open: usual.ref.key })} state={fromPanel}>{usual.ref.name}</Link>
+          <Link to={addressWith({ open: usual.ref.key })}>{usual.ref.name}</Link>
           {numbers.some(Boolean) && `: ${numbers.filter(Boolean).join(", ")}`}
         </>
       )}

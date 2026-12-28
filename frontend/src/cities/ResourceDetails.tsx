@@ -6,13 +6,13 @@ import { EffectLines } from "@/game/GameText";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
 import { ThingLink } from "@/game/ThingLink";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
 import { PaysFor } from "./PaysFor";
 import { boosterOf } from "./resourceList";
 import { boosterInWords, priceInDust } from "./words";
-import styles from "./CityInspector.module.css";
+import styles from "./CityDetails.module.css";
 
-interface ResourceInspectorProps {
+interface ResourceDetailsProps {
   resource: Resource;
   answer: CitiesAnswer;
   player: Player;
@@ -23,7 +23,7 @@ interface ResourceInspectorProps {
   onOpen: (thing: Named) => void;
 }
 
-export function ResourceInspector({ resource, answer, player, trading, outsideFilters, onOpen }: ResourceInspectorProps) {
+export function ResourceDetails({ resource, answer, player, trading, outsideFilters, onOpen }: ResourceDetailsProps) {
   const { ref, group, text, marketPrice, booster, extractor, givenBy, usedBy } = resource;
   const { improvements, districts, resourceRules } = answer;
   const buildings = [...improvements, ...districts.map(({ building }) => building)];
@@ -36,13 +36,13 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
       {outsideFilters && <small>Outside the current filters</small>}
 
       {booster.length > 0 && (
-        <InspectorSection title="As a Resource Booster">
+        <OpenedSection title="As a Resource Booster">
           <Gives building={{ ...boosterOf(resource), onlyFor: [] }} player={player} />
           {boosterInWords(resourceRules) && <p className={styles.rule}>{boosterInWords(resourceRules)}</p>}
-        </InspectorSection>
+        </OpenedSection>
       )}
 
-      <InspectorSection title="Who makes it">
+      <OpenedSection title="Who makes it">
         {extractor && (
           <>
             <p className={styles.line}>
@@ -51,7 +51,7 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
             <EffectLines effects={extractor.effects} />
           </>
         )}
-        <InspectorList>
+        <OpenedList>
           {givenBy.map(({ ref: giver, faction, effects }) => (
             <li key={giver.key} className={player.faction && faction && faction.key !== player.faction.key ? "muted" : undefined}>
               {buildings.some((building) => building.ref.key === giver.key) ? (
@@ -65,11 +65,11 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
               <EffectLines effects={effects} />
             </li>
           ))}
-        </InspectorList>
+        </OpenedList>
         {!extractor && givenBy.length === 0 && <p className="muted">Nothing by the game's data</p>}
-      </InspectorSection>
+      </OpenedSection>
 
-      <InspectorSection title="Marketplace">
+      <OpenedSection title="Marketplace">
         {marketPrice ? (
           <>
             {marketPrice.atStock.length > 0 && (
@@ -98,12 +98,12 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
         ) : (
           <p className="muted">Price not known</p>
         )}
-      </InspectorSection>
+      </OpenedSection>
 
       {usedBy.length > 0 && (
-        <InspectorSection title="Pays for">
+        <OpenedSection title="Pays for">
           <PaysFor {...{ resource, answer, buildings, player, onOpen }} />
-        </InspectorSection>
+        </OpenedSection>
       )}
       <Lore text={text} />
     </>

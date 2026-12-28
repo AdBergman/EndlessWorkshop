@@ -6,21 +6,21 @@ import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction, Ref } from "@/game/types";
 import { numberInWords } from "@/game/words";
-import { InspectorSection } from "@/parts/Inspector";
+import { OpenedSection } from "@/parts/Opened";
 import type { City } from "./city";
 import { approvalInWords, foodInWords, fortificationInWords, growthInWords, ofRoom, percentInWords, statesOf } from "./cityWords";
 import type { EmpireName } from "./empires";
 import { EmpireLabel } from "./EmpireLabel";
 import styles from "./ReportPage.module.css";
 
-interface CityInspectorProps {
+interface CityDetailsProps {
   city: City;
   empire: EmpireName;
   factions: MajorFaction[];
 }
 
 /** Everything that the report says of a City. */
-export function CityInspector({ city, empire, factions }: CityInspectorProps) {
+export function CityDetails({ city, empire, factions }: CityDetailsProps) {
   const { name, industry, districts, territories, militia, builds, foodGain, isCapital, fromCapital } = city;
   // Which of our buildings that is. The names are compared here, and nothing of the report is asked for.
   const buildings = useExtra<CitiesAnswer>("/cities");
@@ -35,7 +35,7 @@ export function CityInspector({ city, empire, factions }: CityInspectorProps) {
           {states.length > 0 && ` · ${states.join(" · ")}`}
         </small>
       </div>
-      <InspectorSection title="Has">
+      <OpenedSection title="Has">
         <Facts
           facts={{
             Population: ofRoom(city),
@@ -46,15 +46,15 @@ export function CityInspector({ city, empire, factions }: CityInspectorProps) {
             ...(!isCapital && { "Distance to the Capital": numberOrNothing(fromCapital) }),
           }}
         />
-      </InspectorSection>
-      <InspectorSection title="Grows">
+      </OpenedSection>
+      <OpenedSection title="Grows">
         <p className={styles.growth}>{growthInWords(city) ?? <NotKnown />}</p>
         <Facts facts={{ Food: foodInWords(city), "Food gain": percentInWords(foodGain) }} />
-      </InspectorSection>
-      <InspectorSection title="Builds">{builds === null ? <NotKnown /> : built ? <ThingLink thing={built}>{builds}</ThingLink> : builds}</InspectorSection>
-      <InspectorSection title="Defends">
+      </OpenedSection>
+      <OpenedSection title="Builds">{builds === null ? <NotKnown /> : built ? <ThingLink thing={built}>{builds}</ThingLink> : builds}</OpenedSection>
+      <OpenedSection title="Defends">
         <Facts facts={{ Fortification: fortificationInWords(city), Militia: numberOrNothing(militia) }} />
-      </InspectorSection>
+      </OpenedSection>
     </>
   );
 }

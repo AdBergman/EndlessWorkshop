@@ -1,6 +1,6 @@
 .veterancy {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .veterancy summary {
@@ -10,7 +10,7 @@
 }
 
 .veterancy summary:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .veterancy table {
@@ -28,7 +28,7 @@
 
 .veterancy thead {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .veterancy :is(th, td):first-child {
@@ -38,6 +38,6 @@
 
 .veterancy small {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--note-size);
   line-height: 1.4;
 }

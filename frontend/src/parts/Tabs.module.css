@@ -1,26 +1,26 @@
 .tabs {
   display: flex;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
 }
 
 .tabs a {
   padding: 12px 18px;
   border-bottom: 2px solid transparent;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .tabs a:hover,
 .tabs a[aria-current] {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .tabs small {
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .tabs a[aria-current] {
-  border-color: var(--gold);
+  border-color: var(--orange);
 }
 
 @media (max-width: 850px) {
@@ -46,7 +46,7 @@
   }
 
   .tabs:has(:nth-child(4)):has(small) a {
-    font-size: min(14px, 3.1vw);
+    font-size: var(--note-size);
   }
 
   .tabs:has(:nth-child(4)) small {
