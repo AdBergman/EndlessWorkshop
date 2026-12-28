@@ -1,8 +1,7 @@
 import type { Cause, StatusFacts } from "@/game/codexTypes";
-import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import { NamesByKind } from "./NamesByKind";
-import { howItComes, onlyWhen } from "./words";
+import { howItComes, onlyWhen, whyNobodyHasIt } from "./words";
 import styles from "./rows.module.css";
 
 interface CausesProps {
@@ -47,11 +46,8 @@ export function Causes({ causes, status, how }: CausesProps) {
   );
 }
 
-function Who({ by, who }: Cause) {
+function Who({ by, who, origin, ruleOfBattle }: Cause) {
   if (who) return <NamesByKind things={who.map((ref) => ({ ref }))} of={by.name} />;
-  return (
-    <p className="muted">
-      Who has it: <NotKnown />
-    </p>
-  );
+  if (ruleOfBattle) return <p>A rule of battle: every Unit has it.</p>;
+  return origin ? <p className="muted">{whyNobodyHasIt(origin)}</p> : null;
 }

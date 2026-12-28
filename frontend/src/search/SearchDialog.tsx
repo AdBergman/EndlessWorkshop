@@ -2,10 +2,9 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { Link, useNavigate } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { FactionDot } from "@/game/FactionDot";
-import { oneOf } from "@/game/kinds";
 import { SiteUpdated } from "@/game/load";
 import type { QuestPlace } from "@/game/questTypes";
-import { onWhat } from "@/game/statusWords";
+import { kindOf } from "@/game/statusWords";
 import type { Hit, Ref, SearchAnswer } from "@/game/types";
 import { sitePagesFor } from "./sitePages";
 import { ask, fewestLetters, useSearch } from "./useSearch";
@@ -29,14 +28,14 @@ const allFound = ({ q, hits }: SearchAnswer): Found[] => [
   ...hits.map(found),
 ];
 
-const found = ({ ref, faction, place, line, on, inBattle }: Hit): Found => ({
-  key: ref.key,
-  name: ref.name,
-  address: addressOf(ref),
-  kind: on === "publicOpinion" ? oneOf(on) : on ? `${oneOf(ref.kind)} ${onWhat({ on, inBattle })}` : oneOf(ref.kind),
-  faction: faction ?? place?.faction,
-  place,
-  line,
+const found = (hit: Hit): Found => ({
+  key: hit.ref.key,
+  name: hit.ref.name,
+  address: addressOf(hit.ref),
+  kind: kindOf(hit),
+  faction: hit.faction ?? hit.place?.faction,
+  place: hit.place,
+  line: hit.line,
 });
 
 /** The search over all sections. The keyboard stays in the box; the arrows choose a row of the list under it. */

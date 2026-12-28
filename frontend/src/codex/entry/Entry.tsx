@@ -1,16 +1,16 @@
 import { Link } from "react-router-dom";
 import { activeInWords } from "@/game/activeWords";
-import type { SameName as SameNameAs, ThingAnswer } from "@/game/codexTypes";
+import type { ThingAnswer } from "@/game/codexTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { oneOf } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
-import type { ListKind } from "@/game/types";
 import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
 import { NamesByKind } from "./NamesByKind";
 import { Part } from "./Part";
+import { SameName } from "./SameName";
 import { Together } from "./Together";
 import { WhoHasIt } from "./WhoHasIt";
 import { howItEnds, originInWords, saysTheSame, whatBringsIt } from "./words";
@@ -127,30 +127,3 @@ function NamedIn({ thing: { ref, namedIn = [] } }: { thing: ThingAnswer }) {
     </Part>
   );
 }
-
-function SameName({ thing }: { thing: ThingAnswer }) {
-  const { ref, text = [], sameName = [], whoHas = [], brings = [], neededBy = [] } = thing;
-  // An ability is often called like the skill that has it, and that one stands above already.
-  const said = [...whoHas, ...neededBy, ...brings.map(({ ref }) => ref)].map(({ key }) => key);
-  // The file has many actions twice, word for word. A second one that looks the same tells a reader nothing.
-  const isTwin = ({ ref: other, says = [] }: SameNameAs) => isAction(ref.kind) && isAction(other.kind) && saysTheSame(text, [{ text: says }]);
-  const others = sameName.filter((other) => !said.includes(other.ref.key) && !isTwin(other));
-  if (others.length === 0) return null;
-  return (
-    <Part title="The same name" count={others.length}>
-      <ul className={styles.sameName}>
-        {others.map(({ ref: other, faction, says }) => (
-          <li key={other.key}>
-            <span>
-              <ThingLink thing={other}>{oneOf(other.kind)}</ThingLink>
-              {faction && <small> {faction.name}</small>}
-            </span>
-            <span>{says ? <GameText text={says} /> : <span className="muted">The game says nothing about it.</span>}</span>
-          </li>
-        ))}
-      </ul>
-    </Part>
-  );
-}
-
-const isAction = (kind: ListKind) => kind === "action" || kind === "factionAction" || kind === "constructionAction";

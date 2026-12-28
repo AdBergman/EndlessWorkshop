@@ -133,6 +133,10 @@ export const originInWords = (origin: NonNullable<ThingAnswer["origin"]>, how: "
     ? `Nothing in the game's files ${how} it. Either the game sets it itself, or it is not used.`
     : "Not known. Something in the game's files names it, and they do not say how a player comes by it.";
 
+/** The same in one line, of something that only stands beside the thing of the page. */
+export const whyNobodyHasIt = (origin: NonNullable<ThingAnswer["origin"]>) =>
+  origin === "nothing" ? "Nothing in the game's files gives it." : "Who has it: Not known.";
+
 const inWords = (text: Text) => text.map((piece) => piece.text ?? "").join("").replace(/\s+/g, " ").trim();
 
 /** Whether a text has the same words as these lines. */

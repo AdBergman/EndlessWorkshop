@@ -1,4 +1,5 @@
-import type { StatusOn } from "./types";
+import { oneOf } from "./kinds";
+import type { Hit, StatusOn } from "./types";
 
 const places: Record<Exclude<StatusOn, "publicOpinion" | "unit">, string> = {
   army: "on an Army",
@@ -17,4 +18,10 @@ export function onWhat({ on, inBattle }: { on: StatusOn; inBattle?: true }): str
   if (on === "publicOpinion") return undefined;
   if (on === "unit") return inBattle ? "on a Unit, in battle" : "on a Unit, on the map";
   return places[on];
+}
+
+/** "Unit", and of a status also what it stands on: "Status on a Unit, in battle". */
+export function kindOf({ ref, on, inBattle }: Pick<Hit, "ref" | "on" | "inBattle">): string {
+  if (on === "publicOpinion") return oneOf(on);
+  return on ? `${oneOf(ref.kind)} ${onWhat({ on, inBattle })}` : oneOf(ref.kind);
 }

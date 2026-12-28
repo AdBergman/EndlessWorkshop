@@ -80,15 +80,46 @@ describe("an entry of the Codex", () => {
     expect(under(/^Together with others/)).toHaveTextContent("No effect while the Unit hasDazzled, badly");
   });
 
-  it("names what brings a status for longer than the rest", async () => {
+  it("names what brings a status for longer than the rest, and says why nobody has that", async () => {
     const [cause] = thingStatus.broughtBy!;
     const slap: Ref = { kind: "ability", key: "Ability_Slap", name: "Slap" };
-    has({ ...thingStatus, broughtBy: [cause, { by: slap, lasts: "battle", reaches: ["target"] }] });
+    const [bite, dark] = ["Bite", "Dark"].map((name): Ref => ({ kind: "ability", key: name, name }));
+    has({
+      ...thingStatus,
+      broughtBy: [
+        cause,
+        { by: slap, lasts: "battle", reaches: ["target"], origin: "notKnown" },
+        { by: bite, lasts: "round", origin: "nothing" },
+        { by: dark, lasts: "round", ruleOfBattle: true },
+      ],
+    });
     await openAt(entryOf(thingStatus.ref));
-    expect(await screen.findByText(/Sudden Flash: |Slap: /)).toHaveTextContent("It ends with the Battle Round (Slap: with the Battle).");
-    // Nobody is known to have it, so it stands last.
-    expect(within(under(/^What brings it/)).getAllByRole("listitem").at(-1)).toHaveTextContent(
-      "Slapon the target, until the Battle endsWho has it: Not known",
+    expect(await screen.findByText(/It ends with the Battle Round/)).toHaveTextContent("(Slap: with the Battle)");
+    const rows = within(under(/^What brings it/)).getAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringMatching(/^Sudden Flash/),
+      "Slapon the target, until the Battle endsWho has it: Not known.",
+      "Bitefor the Battle RoundNothing in the game's files gives it.",
+      "Darkfor the Battle RoundA rule of battle: every Unit has it.",
+    ]);
+  });
+
+  it("says what is different about others of the same name", async () => {
+    const other = (key: string, kind: Ref["kind"] = "ability"): Ref => ({ kind, key, name: flash.ref.name });
+    has({
+      ...flash,
+      sameName: [
+        { ref: other("A"), says: [{ text: [{ text: "Nobody blinks." }] }] },
+        { ref: other("B"), saysNothingElse: true, whoHas: [{ kind: "hero", key: "Hero_Ember", name: "Ember" }] },
+        { ref: other("C", "status"), on: "unit", inBattle: true, origin: "nothing" },
+      ],
+    });
+    await openAt(entryOf(flash.ref));
+    await screen.findByRole("heading", { name: /^The same name/ });
+    expect(under(/^The same name/)).toHaveTextContent(
+      "AbilityNobody blinks." +
+        "AbilityThe game says the same about it.Who has it: Ember" +
+        "Status on a Unit, in battleThe game says nothing about it.Nothing in the game's files gives it.",
     );
   });
 

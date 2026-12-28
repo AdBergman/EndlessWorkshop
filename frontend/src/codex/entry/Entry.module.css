@@ -40,18 +40,6 @@
   color: var(--muted);
 }
 
-.sameName {
-  list-style: none;
-}
-
-.sameName li {
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  gap: 2px 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-
 .lore {
   max-width: 700px;
   margin-top: 34px;
@@ -65,8 +53,7 @@
     font-size: 17px;
   }
 
-  .together > div,
-  .sameName li {
+  .together > div {
     grid-template-columns: minmax(0, 1fr);
   }
 }
