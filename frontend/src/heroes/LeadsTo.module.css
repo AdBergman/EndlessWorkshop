@@ -1,20 +1,6 @@
 .leads {
   display: block;
-  margin-top: 2px;
   color: var(--muted);
   font-size: var(--note-size);
-}
-
-.leads button {
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-size: var(--note-size);
-  text-decoration: underline 1px var(--muted);
-  text-underline-offset: 3px;
-}
-
-.leads button:hover {
-  color: var(--orange);
+  line-height: 1.6;
 }

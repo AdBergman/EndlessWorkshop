@@ -1,7 +1,11 @@
-import type { CSSProperties } from "react";
-import type { MajorFactionAnswer, UnitRow } from "@/game/factionTypes";
+import type { ComponentProps } from "react";
+import { Link } from "react-router-dom";
+import type { UnitRow } from "@/game/factionTypes";
+import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
-import { phone, useMedia } from "@/parts/useMedia";
+import { DataTable, type Column } from "@/parts/DataTable";
+import { pictureOfLine } from "@/units/pictures";
+import { useLinkTo } from "./useLinkTo";
 import { When } from "./When";
 import styles from "./Units.module.css";
 
@@ -10,28 +14,28 @@ interface Form {
   next: Form[];
 }
 
-const columns = ["You recruit", "It can become", "and then"];
-const column = (step: number) => columns[Math.min(step, columns.length - 1)];
+interface UnitsProps {
+  units: UnitRow[];
+  /** What opens some of them. */
+  faction: ComponentProps<typeof When>["faction"];
+}
 
-/** Every unit that is recruited, with what it can become: lists in each other, which a wide window shows as columns. */
-export function Units({ faction }: { faction: MajorFactionAnswer }) {
-  const forms = formsOf(faction.units);
-  const steps = stepsOf(forms);
-  return (
-    <>
-      <p className={`${styles.note} muted`} aria-hidden="true">
-        The number is Health.
-      </p>
-      <div className={styles.units} style={{ "--steps": steps } as CSSProperties}>
-        <p className={styles.columns} aria-hidden="true">
-          {Array.from({ length: steps }, (_, step) => (
-            <span key={step}>{column(step)}</span>
-          ))}
-        </p>
-        <Forms forms={forms} step={0} faction={faction} />
-      </div>
-    </>
-  );
+/** Every unit that is recruited, with all that it can become. */
+export function Units({ units, faction }: UnitsProps) {
+  const linkTo = useLinkTo();
+  const forms = formsOf(units);
+  const columns: Column<Form>[] = [
+    {
+      id: "name",
+      title: "Unit",
+      wraps: 230,
+      cell: ({ unit: { ref, unitClass } }) => <Name link={linkTo(ref)} name={ref.name} unitClass={unitClass.name} picture={pictureOfLine(ref.key)} />,
+    },
+    { id: "health", title: "Health", numeric: true, place: "value", cell: ({ unit }) => unit.health ?? <NotKnown /> },
+    { id: "when", title: "You can recruit it", wraps: 150, place: "value", cell: ({ unit }) => <When unit={unit} faction={faction} /> },
+    { id: "next", title: "It can become", wraps: 320, place: "text", cell: (form) => <Next of={form} faction={faction} /> },
+  ];
+  return <DataTable label="Units" columns={columns} rows={forms} rowKey={({ unit }) => unit.ref.key} hasKeys empty={null} />;
 }
 
 /** What each of them becomes comes after it, those from the start first. */
@@ -45,45 +49,44 @@ function formsOf(units: UnitRow[], before?: UnitRow): Form[] {
     .map((unit) => ({ unit, next: formsOf(units, unit) }));
 }
 
-const stepsOf = (forms: Form[]): number => (forms.length === 0 ? 0 : 1 + Math.max(...forms.map(({ next }) => stepsOf(next))));
-
-interface FormsProps {
-  forms: Form[];
-  step: number;
-  /** The class of the form before. */
-  before?: string;
-  faction: MajorFactionAnswer;
+interface NameProps {
+  link: ReturnType<ReturnType<typeof useLinkTo>>;
+  name: string;
+  unitClass: string;
+  /** Undefined where the site has none. */
+  picture?: string;
 }
 
-function Forms({ forms, step, before, faction }: FormsProps) {
-  const onPhone = useMedia(phone);
-  if (forms.length === 0) return null;
+const Name = ({ link, name, unitClass, picture }: NameProps) => (
+  <div className={styles.unit}>
+    {picture && <img src={picture} alt="" width={72} height={60} loading="lazy" />}
+    <div>
+      <Link data-opens {...link}>
+        {name}
+      </Link>
+      <small>{unitClass}</small>
+    </div>
+  </div>
+);
+
+/** One under the other, and what comes of each of them under it. */
+function Next({ of: { unit: before, next }, faction }: { of: Form; faction: UnitsProps["faction"] }) {
+  if (next.length === 0) return null;
   return (
-    <ul aria-label={column(step)}>
-      {forms.map(({ unit, next }) => (
-        <li key={unit.ref.key}>
-          <div className={styles.unit}>
-            <strong>
-              <ThingLink thing={unit.ref} />
-            </strong>{" "}
-            <small>
-              {unit.unitClass.key !== before && `${unit.unitClass.name} · `}
-              {unit.health === null ? (
-                "Health not known"
-              ) : (
-                <>
-                  {unit.health}
-                  {/* On a phone the line above says it once. For a screen reader it stays. */}
-                  <span className={onPhone ? "heard" : undefined}> Health</span>
-                </>
-              )}
-              {" · "}
-              <When unit={unit} faction={faction} />
-            </small>
-          </div>
-          <Forms forms={next} step={step + 1} before={unit.unitClass.key} faction={faction} />
-        </li>
-      ))}
+    <ul className={styles.next}>
+      {next.map((form) => {
+        const { ref, unitClass, health } = form.unit;
+        return (
+          <li key={ref.key}>
+            <ThingLink thing={ref} />
+            <span className="muted">
+              {unitClass.key !== before.unitClass.key && `, ${unitClass.name}`}, {health === null ? "Health not known" : `${health} Health`},{" "}
+              <When unit={form.unit} faction={faction} />
+            </span>
+            <Next of={form} faction={faction} />
+          </li>
+        );
+      })}
     </ul>
   );
 }

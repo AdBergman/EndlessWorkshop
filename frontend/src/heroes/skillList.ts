@@ -31,6 +31,8 @@ export const skillsAddress = (hero: Hero, open?: string) =>
 export interface LearnedSkill extends HeroSkill {
   /** Who can learn it, in words: "Last Lords Defenders", "Every hero". */
   learners: string;
+  /** What the address says of them, where they are one class, one faction, or one class of one faction. */
+  whose?: AddressChanges;
   /** The place of such learners in a column of the tree. 0: one class of one faction. */
   learnersPlace: number;
 }
@@ -45,10 +47,10 @@ export function withLearners(skills: HeroSkill[], trees: SkillTree[]): LearnedSk
     .sort((a, b) => a.ref.name.localeCompare(b.ref.name, "en"));
 }
 
-type Learners = Pick<LearnedSkill, "learners" | "learnersPlace">;
+type Learners = Pick<LearnedSkill, "learners" | "learnersPlace" | "whose">;
 
 function learnersOf(trees: SkillTree[], ofFactions: SkillTree[]): Learners {
-  if (trees.length === 1) return learnersOfTree(trees[0]);
+  if (trees.length === 1) return { ...learnersOfTree(trees[0]), whose: whoseTree(trees[0]) };
   if (trees.length > 0 && ofFactions.every((tree) => trees.includes(tree))) return { learners: "Every hero", learnersPlace: 3 };
   if (trees.length > 0 && trees.every(({ faction }) => faction?.kind === "minorFaction")) {
     return { learners: "Heroes of minor factions", learnersPlace: 1 };

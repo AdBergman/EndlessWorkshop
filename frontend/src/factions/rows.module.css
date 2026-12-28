@@ -1,64 +1,66 @@
-/* Names on the left, what is said about them on the right. */
-.rows > div {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 20px;
-  padding: 8px 0;
-  border-top: 1px solid var(--rule);
+/* Names at the left, what is said about them at the right, in lines that are short enough to read. */
+.rows,
+.lead {
+  scroll-margin-top: var(--place-top);
 }
 
-.rows > div:first-child {
-  padding-top: 0;
-  border-top: 0;
+.rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, var(--column, 650px));
+  gap: 4px 24px;
+  padding: 11px 0;
+}
+
+.rows > div + div {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
 }
 
 .rows dt {
   color: var(--head);
-  font-weight: 550;
-  line-height: 1.45;
+  font: 700 var(--name-size)/1.35 var(--serif);
+  overflow-wrap: break-word;
 }
 
-/* A place that other pages lead to. */
+/* Places that other pages lead to. */
 .rows dt[id] {
   scroll-margin-top: var(--place-top);
 }
 
-.rows dt[id]:focus {
+:is(.rows, .rows dt[id]):focus {
   outline: 0;
 }
 
-.rows dt small {
+.rows small {
   display: block;
-  font-size: var(--note-size);
-  font-weight: 400;
+  font: 400 var(--note-size)/1.4 var(--sans);
 }
 
-.rows dd {
-  line-height: 1.5;
-}
-
-.rows dd > p {
-  max-width: 860px;
-}
-
-small.hidden {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--note-size);
-}
-
-.status {
+.rows dd > * + * {
   margin-top: 6px;
-  padding-left: 12px;
-  border-left: 2px solid var(--rule);
 }
 
-@media (max-width: 850px) {
-  .rows > div {
-    display: block;
-  }
+.rows h4 {
+  color: var(--head);
+  font: 700 var(--text-size)/1.5 var(--serif);
+}
 
-  .rows dt small {
-    display: inline;
+.rows dd > div + div {
+  margin-top: 12px;
+}
+
+.rows dd strong {
+  color: var(--head);
+  font-weight: 600;
+}
+
+/* What a part begins with, before its rows or its table. */
+.lead {
+  max-width: var(--column);
+  margin-bottom: 8px;
+}
+
+@media (max-width: 700px) {
+  .rows > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

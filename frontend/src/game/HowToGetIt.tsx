@@ -26,19 +26,19 @@ export function HowToGetIt({ title = "How to get it", thing, sharing, more }: Ho
 }
 
 /** Among the facts of a thing: the surest ways, and the others in a fold. */
-export function FirstWays({ thing, sharing }: Pick<HowToGetItProps, "thing" | "sharing">) {
+export function FirstWays({ thing, sharing, more }: Omit<HowToGetItProps, "title">) {
   const sources = sourcesOf(thing);
   if (sources.length === 0) return null;
   const [first, others] = [sources.slice(0, 3), sources.slice(3)];
   return (
     <>
-      <Ways sources={first} faction={thing.faction} sharing={sharing} />
+      <Ways sources={first} faction={thing.faction} sharing={sharing} more={more} />
       {others.length > 0 && (
         <details>
           <summary>
             {others.length} more way{others.length > 1 && "s"}
           </summary>
-          <Ways sources={others} faction={thing.faction} sharing={sharing} />
+          <Ways sources={others} faction={thing.faction} sharing={sharing} more={more} />
         </details>
       )}
     </>

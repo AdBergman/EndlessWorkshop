@@ -1,10 +1,11 @@
 import type { MajorFactionAnswer } from "@/game/factionTypes";
 import { Actions } from "./Actions";
+import { Buildings } from "./Buildings";
 import { CannotHave } from "./CannotHave";
 import { Explained, HowItPlays, Lore, StoryOf } from "./FactionTexts";
 import { GaugeSteps } from "./Gauge";
 import { Heroes } from "./Heroes";
-import { OwnPrices, OwnSeats, OwnWords } from "./OwnThings";
+import { OwnPrices, OwnSeats } from "./OwnThings";
 import { gaugePlace, type Part } from "./parts";
 import { People } from "./People";
 import { Research } from "./Research";
@@ -22,21 +23,15 @@ import { isTechnologyFromTheStart } from "./words";
  * @param others how many other factions there are
  */
 export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
-  const { howItPlays, cannotHave, playedByTheComputer, populations, units, heroes, technologies, buildings } = faction;
+  const { cannotHave, playedByTheComputer, populations, units, heroes, technologies, buildings, sharedBuildings } = faction;
   const chosen = `faction=${encodeURIComponent(faction.ref.key)}`;
   const traits = faction.traits.filter((trait) => !isTechnologyFromTheStart(trait));
   const systems = systemsOf(faction);
   const original = faction.versions.find(({ isTheOriginal }) => isTheOriginal);
-  const closed = { id: "cannot-have", title: "Cannot have", count: cannotHave.count };
   const parts: (Part | false)[] = [
-    { id: "plays", title: "How it plays", content: <HowItPlays cards={howItPlays} /> },
+    { id: "plays", title: "How it plays", content: <HowItPlays faction={faction} /> },
     { id: "start", title: "You start with", content: <StartsWith faction={faction} /> },
-    {
-      ...closed,
-      content: <CannotHave heading={closed} cannotHave={cannotHave} />,
-      hasOwnHeading: true,
-      isEmpty: cannotHave.count + cannotHave.openedByPeoples.length === 0,
-    },
+    systems.length > 0 && { id: "systems", title: "What is its own", content: null, own: systems },
     original
       ? { id: "traits", title: `Different from the ${original.faction.name}`, content: <Compared faction={faction} original={original} traits={traits} /> }
       : {
@@ -50,30 +45,39 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
             </>
           ),
         },
-    systems.length > 0 && { id: "systems", title: "Its own systems", content: null, own: systems },
-    populations.length > 0 && { id: "population", title: "Population", count: populations.length, content: <People faction={faction} others={others} /> },
+    populations.length > 0 && { id: "population", title: "Population", count: populations.length, content: <People faction={faction} /> },
     units.length > 0 && {
       id: "units",
       title: "Units",
       count: units.length,
       more: { to: `/units?${chosen}`, words: "Damage, abilities and prices" },
-      content: <Units faction={faction} />,
+      content: <Units units={units} faction={faction} />,
     },
     heroes.length > 0 && {
       id: "heroes",
       title: "Heroes",
       count: heroes.length,
-      more: { to: `/heroes?${chosen}`, words: "Council seats, skills and how to get them" },
+      more: { to: `/heroes?${chosen}`, words: "Council seats and skills" },
       content: <Heroes faction={faction} />,
     },
-    technologies.length + buildings.length > 0 && {
+    technologies.length > 0 && {
       id: "research",
-      title: "Research and buildings",
+      title: "Research",
+      count: technologies.length,
       more: { to: `/tech?${chosen}&own=1`, words: "Read them in Technologies" },
-      content: <Research place="research" faction={faction} others={others} />,
-      isFoldedOnPhone: true,
+      content: <Research faction={faction} others={others} />,
+      isFolded: "onPhone",
     },
-    { id: "story", title: "Story", content: <StoryOf story={faction.story} /> },
+    buildings.length + sharedBuildings.length > 0 && {
+      id: "buildings",
+      title: "Buildings",
+      count: buildings.length + sharedBuildings.length,
+      more: { to: `/cities?${chosen}`, words: "All that its Cities can build" },
+      content: <Buildings faction={faction} others={others} />,
+      isFolded: "onPhone",
+    },
+    { id: "cannot-have", title: "What it cannot have", count: cannotHave.count || undefined, content: <CannotHave cannotHave={cannotHave} /> },
+    { id: "story", title: "Story", content: <StoryOf faction={faction} /> },
     { id: "computer", title: "When the computer plays it", content: <Explained things={playedByTheComputer} /> },
     { id: "lore", title: "Lore", content: <Lore faction={faction} /> },
   ];
@@ -88,6 +92,11 @@ function systemsOf(faction: MajorFactionAnswer): Part[] {
   const { affinity, affinityEffects, gauges, stances, prices, ownSeats, highestLevel } = faction;
   const opened = gauges.flatMap(({ steps }) => steps.flatMap(({ opens }) => opens.map(({ key }) => key)));
   const actions = faction.actions.toSorted((a, b) => opened.indexOf(a.ref.key) - opened.indexOf(b.ref.key));
+  // With stances an action has a price for each of them, in a table of their own. Else it stands at the step that opens it.
+  const atSteps = stances.length > 0 ? [] : actions;
+  const alwaysOpen = atSteps.filter(({ ref }) => !opened.includes(ref.key));
+  // Links to an action lead to the first of these places.
+  const home = gauges.findIndex(({ steps }) => steps.some(({ opens }) => opens.some(({ key }) => atSteps.some(({ ref }) => ref.key === key))));
   const words = faction.terms.filter(({ ref }) => ref.key !== outdatedWord);
   const parts: (Part | false)[] = [
     affinityEffects.length > 0 && { id: "affinity", title: `Affinity: ${affinity}`, content: <AllEffects effects={affinityEffects} /> },
@@ -95,18 +104,24 @@ function systemsOf(faction: MajorFactionAnswer): Part[] {
       id: gaugePlace(index),
       title: gauge.name,
       count: gauge.steps.length,
-      content: <GaugeSteps gauge={gauge} actions={actions} words={words} />,
+      content: <GaugeSteps gauge={gauge} actions={atSteps} place={index === home ? "actions" : undefined} words={words} />,
     })),
-    actions.length > 0 && {
+    stances.length > 0 && {
       id: "actions",
       title: "Actions",
       count: actions.length,
-      content: stances.length > 0 ? <StanceActions faction={faction} actions={actions} /> : <Actions actions={actions} />,
+      content: <StanceActions faction={faction} actions={actions} />,
+    },
+    alwaysOpen.length > 0 && {
+      id: home < 0 ? "actions" : "other-actions",
+      title: home < 0 ? "Actions" : "Other actions",
+      count: alwaysOpen.length,
+      content: <Actions actions={alwaysOpen} />,
     },
     stances.length > 0 && { id: "stances", title: "Stances", count: stances.length, content: <Stances stances={stances} actions={actions} highestLevel={highestLevel} /> },
     prices.length > 0 && { id: "prices", title: "Prices of its own", count: prices.length, content: <OwnPrices prices={prices} /> },
     ownSeats.length > 0 && { id: "seat", title: "A Council seat of its own", content: <OwnSeats seats={ownSeats} /> },
-    words.length > 0 && { id: "words", title: "Its own words", count: words.length, content: <OwnWords words={words} />, isFolded: true },
+    words.length > 0 && { id: "words", title: "Its own words", count: words.length, content: <Explained things={words} />, isFolded: true },
   ];
   return parts.filter((part) => part !== false);
 }

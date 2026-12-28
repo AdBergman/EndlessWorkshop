@@ -32,7 +32,7 @@ it("draws a page with the press when it was there before", async () => {
 
   fireEvent.click(link("Factions"));
   expect(loading()).not.toBeInTheDocument();
-  expect(title("Factions")).toBeInTheDocument();
+  expect(title(`${factions.major.length} factions`)).toBeInTheDocument();
   expect(screen.getByText(factions.major[0].ref.name)).toBeInTheDocument();
 });
 

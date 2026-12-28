@@ -1,64 +1,95 @@
-import type { BuildingRow } from "@/game/factionTypes";
-import { EffectLines } from "@/game/GameText";
+import type { BuildingRow, MajorFactionAnswer } from "@/game/factionTypes";
+import { buildingIcon } from "@/game/buildingIcons";
 import { GrowingPrice } from "@/game/GrowingPrice";
-import { Names } from "@/game/Names";
+import { LinesInRow } from "@/game/LinesInRow";
+import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
-import type { Ref } from "@/game/types";
 import { UnitsOnce } from "@/game/UnitsOnce";
+import { numberInWords } from "@/game/words";
+import { DataTable, type Column } from "@/parts/DataTable";
+import { GroupHeading } from "@/parts/GroupHeading";
+import { RowName } from "@/parts/RowName";
+import { useLinkTo } from "./useLinkTo";
+import { Ways } from "./Ways";
 import { othersInWords } from "./words";
-import styles from "./Buildings.module.css";
 
-interface OpenedProps {
-  things: Ref[];
-  /** What has no page: only its name is known here. */
-  names?: string[];
-  buildings: BuildingRow[];
+interface BuildingsProps {
+  faction: MajorFactionAnswer;
   /** How many other factions there are. */
   others: number;
-  /** Where no heading says that it opens them. */
-  isSentence?: true;
 }
 
-/** What something opens: each building with its price and what it does, and then the names of all other things. */
-export function Opened({ things, names = [], buildings, others, isSentence }: OpenedProps) {
-  const rows = things.flatMap(({ key }) => buildings.find(({ ref }) => ref.key === key) ?? []);
-  const rest = things.filter(({ key }) => !rows.some(({ ref }) => ref.key === key));
-  const opens = isSentence && "Opens ";
+/** What it can build: what nobody else has, and what others have too but come to in another way. */
+export function Buildings({ faction, others }: BuildingsProps) {
+  const linkTo = useLinkTo();
+  const columns: Column<BuildingRow>[] = [
+    {
+      id: "name",
+      title: "Building",
+      wraps: 230,
+      cell: ({ ref, forOthers }) => {
+        const icon = buildingIcon(ref);
+        return (
+          <RowName
+            name={ref.name}
+            icon={icon ? { src: icon } : undefined}
+            link={linkTo(ref)}
+            note={forOthers && othersInWords(forOthers, others)}
+          />
+        );
+      },
+    },
+    { id: "does", title: "What it does", wraps: 280, place: "text", cell: (building) => <WhatItDoes building={building} /> },
+    { id: "price", title: "Price", wraps: 130, place: "top", cell: ({ costs }) => <GrowingPrice costs={costs} /> },
+    { id: "ways", title: "How you get it", wraps: 200, place: "text", cell: (building) => <HowToGet building={building} faction={faction} /> },
+  ];
+  const { buildings, sharedBuildings } = faction;
+  const groups = [
+    { id: "own-buildings", title: `Only the ${faction.ref.name} have these`, rows: buildings },
+    { id: "shared-buildings", title: "Others have these too", rows: sharedBuildings },
+  ].filter(({ rows }) => rows.length > 0);
+  return (
+    <DataTable
+      label="Buildings"
+      columns={columns}
+      rows={[...buildings, ...sharedBuildings]}
+      groups={groups.length > 1 ? groups.map(({ id, title, rows }) => ({ id, rows, heading: <GroupHeading title={title} /> })) : undefined}
+      rowKey={({ ref }) => ref.key}
+      hasKeys
+      empty={null}
+    />
+  );
+}
+
+function WhatItDoes({ building: { effects, givesUnits } }: { building: BuildingRow }) {
+  if (effects.length + givesUnits.length === 0) return <NotKnown />;
   return (
     <>
-      {rows.map(({ ref, costs, effects, givesUnits, forOthers }) => (
-        <div key={ref.key} className={styles.building}>
-          {opens}
-          <ThingLink thing={ref} />{" "}
-          <span className="muted">
-            (<GrowingPrice costs={costs} inOneLine />)
-          </span>
-          {forOthers && <small>{othersInWords(forOthers, others)}</small>}
-          {effects.length > 0 && <EffectLines effects={effects} />}
-          {givesUnits.map((units) => (
-            <p key={units.unit.key}>
-              Gives <UnitsOnce {...units} />
-            </p>
-          ))}
+      <LinesInRow effects={effects} />
+      {givesUnits.map((units) => (
+        <div key={units.unit.key}>
+          Gives <UnitsOnce {...units} />
         </div>
       ))}
-      {rest.length + names.length > 0 && (
-        <p>
-          {opens}
-          <NamesToo things={rest} names={names} />
-        </p>
-      )}
     </>
   );
 }
 
-/** Links, and then the names that have no page. */
-export function NamesToo({ things, names }: { things: Ref[]; names: string[] }) {
-  return (
-    <>
-      <Names things={things} />
-      {things.length > 0 && names.length > 0 && ", "}
-      {names.join(", ")}
-    </>
-  );
+/** By a technology of its own, by enough of its own people, or in any other way. */
+function HowToGet({ building: { ref, sources }, faction: { technologies, populations, traits } }: { building: BuildingRow; faction: MajorFactionAnswer }) {
+  const isOpenedBy = ({ opens }: { opens: { key: string }[] }) => opens.some(({ key }) => key === ref.key);
+  const [technology] = technologies.filter(isOpenedBy);
+  if (technology) {
+    return (
+      <>
+        <ThingLink thing={technology.ref} />
+        {technology.era !== undefined && `, Era\u00a0${technology.era}`}
+      </>
+    );
+  }
+  for (const people of populations) {
+    const step = people.collection.find(isOpenedBy);
+    if (step) return `With ${numberInWords(step.at)} ${people.ref.name}`;
+  }
+  return sources.length > 0 ? <Ways sources={sources} traits={traits} /> : "From the start";
 }

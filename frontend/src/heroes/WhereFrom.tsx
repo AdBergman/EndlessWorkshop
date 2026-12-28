@@ -6,8 +6,7 @@ import { answerInWords, wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref, Source } from "@/game/types";
 import { Hint } from "@/parts/Hint";
-import { OpenedList, OpenedSection } from "@/parts/Opened";
-import styles from "./HeroDetails.module.css";
+import { OpenedList } from "@/parts/Opened";
 import type { KnownItem } from "./itemList";
 import { battlesOf, worldHeroesOf, type Battle } from "./itemPlaces";
 import { oneOf } from "./itemWords";
@@ -19,16 +18,16 @@ interface WhereFromProps {
   faction?: Ref;
 }
 
-/** The section of the details with every place and every way that can give an item. */
+/** Every place and every way that can give an item. */
 export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
   const factions = useFactions(item.sources);
   const heroes = item.sources.filter(({ way }) => way === "heroGear");
   const others = item.sources.filter(({ way }) => way !== "heroGear" && way !== "worldHero");
   // What the chosen faction can have stands first.
   const ways = [...worldHeroesOf(item.sources), ...others].toSorted((a, b) => Number(isFor(b, faction)) - Number(isFor(a, faction)));
-  const sharing = (amount: number) => <span className="muted"> · {amount === 1 ? "only this item comes" : `${amount} items can come`} from it</span>;
+  const sharing = (amount: number) => <span className="muted">, {amount === 1 ? "only this item" : `one of ${amount} items`}</span>;
   return (
-    <OpenedSection title="Where it can come from">
+    <>
       <OpenedList>
         {item.loot
           .filter((place) => loot[place].where !== "battle")
@@ -55,8 +54,8 @@ export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
           <Way key={words} words={wayInWords(source, faction, factions)} from={source.from} />
         ))}
       </OpenedList>
-      {item.loot.length > 0 && <small className={styles.note}>The game's data does not say how likely each is.</small>}
-    </OpenedSection>
+      {item.loot.length > 0 && <small>The game's data does not say how likely each is.</small>}
+    </>
   );
 }
 
@@ -101,7 +100,7 @@ function Way({ words: [way, name, ...details], from }: { words: ReturnType<typeo
         {name && ": "}
       </span>
       {from ? <ThingLink thing={from} /> : name}
-      {details.length > 0 && <span className="muted"> · {details.join(" · ")}</span>}
+      {details.length > 0 && <span className="muted">, {details.join(", ")}</span>}
     </li>
   );
 }

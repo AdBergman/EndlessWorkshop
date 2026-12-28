@@ -20,16 +20,15 @@ export const turns = (amount: string | number) => `${amount} ${Number(amount) ==
 /** "500 Influence", "Free", or for a price that rises "75 Influence, +50 for each Divine Population". */
 export function actionPrice({ costs }: FactionAction): string {
   if (costs.every(({ amount }) => amount === "0")) return "Free";
-  return costs
-    .map(({ amount, currency, rises }) => {
-      if (!rises || rises.times || rises.by.some(({ per }) => !per)) return `${numberInWords(amount)} ${currency.name}`;
-      return [
-        `${numberInWords(rises.base)} ${currency.name}`,
-        ...rises.by.map((part) => `+${numberInWords(part.amount)} for each ${part.per}`),
-        ...(rises.most ? [`at most ${numberInWords(rises.most)}`] : []),
-      ].join(", ");
-    })
-    .join(" · ");
+  const prices = costs.map(({ amount, currency, rises }) => {
+    if (!rises || rises.times || rises.by.some(({ per }) => !per)) return `${numberInWords(amount)} ${currency.name}`;
+    return [
+      `${numberInWords(rises.base)} ${currency.name}`,
+      ...rises.by.map((part) => `+${numberInWords(part.amount)} for each ${part.per}`),
+      ...(rises.most ? [`at most ${numberInWords(rises.most)}`] : []),
+    ].join(", ");
+  });
+  return allOf(prices);
 }
 
 export const actionWait = ({ cooldown }: FactionAction) => (cooldown ? `again after ${turns(cooldown)}` : undefined);

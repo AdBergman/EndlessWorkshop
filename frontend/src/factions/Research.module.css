@@ -1,29 +1,7 @@
-.table thead th:first-child {
-  width: 142px;
+.name a[data-opens] {
+  text-decoration: none;
 }
 
-.table thead th:nth-child(2) {
-  width: 215px;
-}
-
-.table th[scope="rowgroup"] {
-  color: var(--orange);
-}
-
-.table th small {
+.name small {
   display: block;
-  font-size: var(--note-size);
-}
-
-@media (max-width: 850px) {
-  .table th[scope="rowgroup"] {
-    margin-bottom: 5px;
-    font-weight: 600;
-  }
-
-  .table th[scope="rowgroup"] small {
-    display: inline;
-    margin-left: 7px;
-    font-weight: 400;
-  }
 }

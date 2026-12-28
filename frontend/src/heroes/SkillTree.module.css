@@ -1,79 +1,115 @@
 .tree {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   align-items: start;
-  gap: 14px;
-  padding-bottom: 24px;
+  gap: 32px 48px;
+  padding: 10px 10px 0;
+}
+
+/* Every line has some. With an orange line they would outshine the names. */
+.tree :is(a, :global(.link)) {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 .level {
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--raised);
-  font-size: var(--note-size);
   scroll-margin-top: 8px;
 }
 
 .level h2 {
-  padding: 10px 14px;
-  border-radius: 5px 5px 0 0;
-  background: var(--raised);
-  color: var(--orange);
-  font: 600 var(--text-size)/1.35 system-ui, sans-serif;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .part {
-  padding: 10px 6px;
-  border-top: 1px solid var(--rule);
+  margin-top: 16px;
 }
 
 .part h3 {
-  padding-inline: 8px;
   color: var(--muted);
-  font-size: var(--note-size);
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
-.part ul {
-  line-height: 1.4;
+  font: 400 var(--note-size)/1.4 var(--sans);
 }
 
 .part article {
-  padding: 5px 8px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  margin-inline: -8px;
+  padding: 8px;
   border-radius: 4px;
   scroll-margin-block: 60px 20px;
 }
 
+.part article > div {
+  grid-column: 2;
+}
+
+.icon {
+  width: 34px;
+  height: 34px;
+}
+
 .part article[aria-current] {
-  background: var(--well);
-  box-shadow: inset 3px 0 var(--orange);
+  background: var(--raised);
 }
 
 .part h4 {
   color: var(--head);
-  font-size: var(--text-size);
-  font-weight: 600;
+  font: 700 var(--name-size)/1.25 var(--serif);
+}
+
+.part article[aria-current] h4 {
+  color: var(--orange);
 }
 
 .used {
-  color: var(--muted);
-  font-size: var(--note-size);
-  line-height: 1.4;
+  display: block;
 }
 
-.active {
-  color: var(--head);
+.key {
+  min-height: 0;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 400 var(--note-size)/1.4 var(--mono);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.key:hover {
+  color: var(--orange-soft);
+}
+
+/* They stay in view, so that the next level is always one press away. */
+.levels {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  margin-inline: calc(-1 * var(--pad));
+  padding: 6px var(--pad);
+  background: var(--ground);
+}
+
+.levels button {
+  flex: 1;
+  padding-inline: 4px;
 }
 
 @media (max-width: 850px) {
   .tree {
     grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0;
+  }
+
+  .part article {
+    margin-inline: 0;
+    padding-inline: 0;
   }
 
   .level {
-    /* Under the header and the links to the levels. */
-    scroll-margin-top: 52px;
+    /* Under the links to the levels. */
+    scroll-margin-top: 58px;
   }
 }

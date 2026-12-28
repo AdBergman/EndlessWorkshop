@@ -1,76 +1,124 @@
-import { use } from "react";
-import { titleOfRow } from "@/app/titles";
 import { useAddress } from "@/app/useAddress";
 import { PageIsThere } from "@/components/Seo/PageSeo";
-import { TabTitle } from "@/components/Seo/TabTitle";
-import type { TreatiesAnswer } from "@/game/factionTypes";
+import type { TreatiesAnswer, Treaty } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
-import { load, useExtra } from "@/game/load";
+import { useExtraOrFailure } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
+import { NothingFound } from "@/game/NothingFound";
 import { SearchNotes } from "@/game/SearchNotes";
+import { Waiting } from "@/game/Waiting";
 import { numberInWords } from "@/game/words";
-import { countOf } from "@/parts/countOf";
-import { ForMyFaction, ListNote, NothingSays, SearchedList } from "../SearchedList";
-import { canBeDeclaredTo, findTreaties, whyNever } from "./treatyList";
+import { Filtered } from "@/parts/Filtered";
+import { Notes } from "@/parts/HowItWorks";
+import { Opened } from "@/parts/Opened";
+import { TakeAlong } from "@/parts/TakeAlong";
+import { SearchBox } from "@/parts/Toolbar";
+import { useOpened } from "@/parts/useOpened";
+import { ForMyFaction } from "../ForMyFaction";
+import type { ViewProps } from "../views";
+import { TreatyDetails } from "./TreatyDetails";
+import { canBeDeclaredTo, findTreaties, whens, whyNever } from "./treatyList";
 import { TreatyTable } from "./TreatyTable";
 import { closedInWords, discountsInWords, forEveryPrice, sharedByPrices } from "./words";
 
-/** What two empires can agree on, or declare to each other. Everything stands in the row. */
-export function TreatyIndex() {
-  const all = useExtra<TreatiesAnswer>("/treaties");
+const path = "/treaties";
+const nothingYet: TreatiesAnswer = { treaties: [], discounts: [], lowestOpinion: 0, highestOpinion: 0 };
+
+/** What two empires can agree on, or declare to each other. */
+export function TreatyIndex({ tabs }: ViewProps) {
+  const { params, adjust, go } = useAddress();
+  const { answer } = useExtraOrFailure<TreatiesAnswer>(path);
+  const { treaties } = answer ?? nothingYet;
+  const opened = useOpened(answer && treaties);
+  const { shown, gone } = opened;
+  const [question, when] = [params.get("q") ?? "", params.get("when")];
+  const result = findTreaties(answer ?? nothingYet, question, when);
+  const { found } = result;
+  const shared = sharedByPrices(treaties);
   return (
-    <SearchedList
-      of="treaties"
-      label="Search treaties and what they do"
-      example="Names and what they do: Science"
-      count={(question) => all && countOf(findTreaties(all, question).found.length, all.treaties.length, "treaties")}
+    <Filtered
+      title={!answer ? "Treaties" : `${found.length < treaties.length ? `${found.length} of ${treaties.length}` : treaties.length} treaties`}
+      tabs={tabs}
+      search={
+        <SearchBox
+          label="Search treaties and what they do"
+          example="Names and what they do: Science"
+          value={question}
+          onChange={(q) => adjust({ q })}
+        />
+      }
+      filters={[
+        {
+          name: "when",
+          title: "When you can use it",
+          options: whens.map(({ value, title }) => ({ value, name: title })),
+          count: (value) => findTreaties(answer ?? nothingYet, question, value).found.length,
+        },
+      ]}
+      others={[{ name: "q", words: question && `“${question}”` }]}
+      onReset={() => adjust({ q: null, when: null })}
+      whole={<TakeAlong name="treaties" table="Treaties" />}
     >
-      {(question, onReset) => <Treaties question={question} onReset={onReset} />}
-    </SearchedList>
+      {answer && <PageIsThere />}
+      <NeverYours treaties={treaties} />
+      {answer && <SearchNotes result={result} inside="here" all="treaties" onShowMore={() => go({ when: null })} />}
+      <TreatyTable
+        treaties={treaties}
+        found={found}
+        openKey={shown?.ref.key}
+        onOpen={opened.open}
+        opened={
+          <Opened kind="Treaty" opened={opened} inPlaces={2}>
+            {answer && shown && <TreatyDetails key={shown.ref.key} treaty={shown} answer={answer} sharedChanges={shared.changes} />}
+            {gone && <p>The treaty of this address is not in the game any more. These are all of today.</p>}
+          </Opened>
+        }
+        empty={
+          answer ? (
+            <NothingFound one="treaty" question={question} onWithoutFilters={when ? () => adjust({ when: null }) : undefined} />
+          ) : (
+            <Waiting path={path} of="treaties" />
+          )
+        }
+      />
+      {answer && <EveryPrice answer={answer} />}
+    </Filtered>
   );
 }
 
-function Treaties({ question, onReset }: { question: string; onReset: () => void }) {
-  const answer = use(load<TreatiesAnswer>("/treaties"));
-  const { params } = useAddress();
-  const [{ faction: mine }] = useMyGame();
-  const { treaties, discounts } = answer;
-  const openKey = params.get("open");
-  const result = findTreaties(answer, question);
-  const never = treaties.filter((treaty) => whyNever(treaty, mine).length > 0);
+function NeverYours({ treaties }: { treaties: Treaty[] }) {
+  const [{ faction }] = useMyGame();
+  const never = treaties.filter((treaty) => whyNever(treaty, faction).length > 0);
+  if (!faction || never.length === 0) return null;
+  return (
+    <ForMyFaction faction={faction}>
+      {closedInWords(treaties.length, never.length, never.filter((treaty) => canBeDeclaredTo(treaty, faction)).length)}
+    </ForMyFaction>
+  );
+}
+
+/** Under the table: what holds for all prices. */
+function EveryPrice({ answer: { treaties, discounts } }: { answer: TreatiesAnswer }) {
   const { changes, most, paidIn } = sharedByPrices(treaties);
   const cheaper = discountsInWords(discounts, treaties);
-  const opened = treaties.find(({ ref }) => ref.key === openKey);
   return (
-    <>
-      <PageIsThere />
-      {opened && <TabTitle title={titleOfRow(opened, treaties)} />}
-      <SearchNotes result={result} inside="" all="treaties" onShowMore={onReset} />
-      {openKey && !treaties.some(({ ref }) => ref.key === openKey) && (
-        <ListNote>
-          <strong>The treaty of this address is not in the game any more.</strong> These are all of today.
-        </ListNote>
+    <Notes>
+      <p>
+        Prices at Normal speed, before discounts, at a public opinion of 0. In a price, public opinion is what your people think of the other empire.
+      </p>
+      {changes.map((change) => (
+        <p key={change}>{forEveryPrice(change)}</p>
+      ))}
+      {most !== undefined && (
+        <p>
+          At Normal speed none goes above {numberInWords(most)} {paidIn}.
+        </p>
       )}
-      {mine && never.length > 0 && (
-        <ForMyFaction faction={mine}>
-          {closedInWords(treaties.length, never.length, never.filter((treaty) => canBeDeclaredTo(treaty, mine)).length)}
-        </ForMyFaction>
+      {cheaper.length > 0 && (
+        <p>
+          <GameText text={cheaper} />.
+        </p>
       )}
-      <ListNote>
-        Prices at Normal speed, before discounts, at a public opinion of 0. In a price, public opinion is what your people think of the other empire.{" "}
-        {changes.length > 0 && <strong>{changes.map(forEveryPrice).join(" ")} </strong>}
-        {most !== undefined && `At Normal speed none goes above ${numberInWords(most)} ${paidIn}. `}
-        {cheaper.length > 0 && (
-          <>
-            <GameText text={cheaper} />.
-          </>
-        )}
-      </ListNote>
-      {result.found.length > 0 ? (
-        <TreatyTable answer={answer} found={result.found} sharedChanges={changes} faction={mine} openKey={openKey} />
-      ) : (
-        <NothingSays question={question} onReset={onReset} />
-      )}
-    </>
+    </Notes>
   );
 }

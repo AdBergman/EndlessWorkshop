@@ -2,22 +2,11 @@ import type { FactionTrait } from "@/game/factionTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
 import type { EffectLine } from "@/game/types";
-import styles from "./rows.module.css";
+import { Rows } from "./Rows";
 
-export function Traits({ traits }: { traits: FactionTrait[] }) {
-  return (
-    <dl className={styles.rows}>
-      {traits.map((trait) => (
-        <div key={trait.ref.key}>
-          <dt>{trait.ref.name}</dt>
-          <dd>
-            <WhatItDoes trait={trait} />
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+export const Traits = ({ traits }: { traits: FactionTrait[] }) => (
+  <Rows rows={traits.map((trait) => ({ title: trait.ref.name, content: <WhatItDoes trait={trait} /> }))} />
+);
 
 /** What the game says about a trait, its lines, and the statuses that they name. */
 export function WhatItDoes({ trait: { text, effects, statuses } }: { trait: FactionTrait }) {
@@ -31,7 +20,7 @@ export function WhatItDoes({ trait: { text, effects, statuses } }: { trait: Fact
       <AllEffects effects={effects} />
       {!text && effects.length === 0 && <NotKnown />}
       {statuses.map((status) => (
-        <div key={status.ref.key} className={styles.status}>
+        <div key={status.ref.key}>
           <strong>{status.ref.name}</strong>
           <EffectLines effects={status.effects} />
         </div>
@@ -42,15 +31,16 @@ export function WhatItDoes({ trait: { text, effects, statuses } }: { trait: Fact
 
 /** What the game shows, and then what it does without showing it. */
 export function AllEffects({ effects }: { effects: EffectLine[] }) {
+  const shown = effects.filter((line) => !line.notInTooltip);
   const hidden = effects.filter((line) => line.notInTooltip);
   return (
     <>
-      <EffectLines effects={effects.filter((line) => !line.notInTooltip)} />
+      {shown.length > 0 && <EffectLines effects={shown} />}
       {hidden.length > 0 && (
-        <>
-          <small className={styles.hidden}>The game does not show this:</small>
+        <div>
+          <small>The game does not show this:</small>
           <EffectLines effects={hidden} />
-        </>
+        </div>
       )}
     </>
   );

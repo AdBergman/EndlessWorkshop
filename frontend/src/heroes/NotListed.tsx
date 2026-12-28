@@ -1,7 +1,6 @@
 import { EffectLines } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind, Preview } from "@/game/types";
-import styles from "./HeroDetails.module.css";
 
 /** Why no list has it. A list has what a player can get by the game's data, and what the heroes in it can learn. */
 const reasons: Partial<Record<Kind, string>> = {
@@ -21,7 +20,7 @@ export function NotListed({ ref: { kind }, faction, effects, never }: Preview) {
         </p>
       )}
       <EffectLines effects={effects} never={never} />
-      {reasons[kind] && <p className={styles.text}>{reasons[kind]}</p>}
+      {reasons[kind] && <p className="muted">{reasons[kind]}</p>}
     </>
   );
 }

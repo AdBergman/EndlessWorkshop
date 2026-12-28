@@ -1,21 +1,22 @@
-import { Fragment } from "react";
-import type { FactionsAnswer, HeroRow, MinorFactionAnswer, UnitRow } from "@/game/factionTypes";
-import { forWhom, theFactions } from "@/game/forWhom";
-import { EffectLines, RightLine } from "@/game/GameText";
+import type { BuildingRow, FactionsAnswer, MinorFactionAnswer } from "@/game/factionTypes";
+import { theFactions } from "@/game/forWhom";
+import { EffectLines } from "@/game/GameText";
+import { GrowingPrice } from "@/game/GrowingPrice";
 import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import { bonusesStay, otherMealsInWords, workInWords } from "@/game/populationWords";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
+import { UnitsOnce } from "@/game/UnitsOnce";
 import { numberInWords } from "@/game/words";
-import { Opened } from "../Buildings";
 import { Rows, type Row } from "../Rows";
 import { AllEffects } from "../Traits";
-import { Ways } from "../Ways";
-import { lineInWords } from "../words";
+import { lineInWords, othersInWords } from "../words";
 import { CountsItsOwn } from "./CountsItsOwn";
+import { ElderLines } from "./ElderLines";
+import { HeroLine } from "./HeroLine";
 import { Needs } from "./Needs";
-import styles from "./WhatYouGet.module.css";
+import rowStyles from "../rows.module.css";
 
 interface WhatYouGetProps {
   faction: MinorFactionAnswer;
@@ -25,21 +26,22 @@ interface WhatYouGetProps {
 
 /** What a minor faction gives to the empire that it joins, losses among it. */
 export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll } }: WhatYouGetProps) {
-  const { alliance, populations, buildings, units, elder, heroes } = faction;
+  const { alliance, populations, buildings, elder, heroes } = faction;
   const [{ faction: mine }] = useMyGame();
   const { otherMeals, countsItsOwn } = winningOver;
   const myMeal = otherMeals.find((meal) => meal.faction.key === mine?.key);
   const isCounting = alliance.some(({ effects }) => effects.some((line) => countsItsOwn && lineInWords(line).includes(countsItsOwn)));
+  const majors = major.map(({ ref }) => ref);
   const rows: Row[] = [
     {
       title: "As your Protectorate",
       content: (
         <>
           {alliance.map(({ traits, effects }, index) => (
-            <Fragment key={index}>
-              <strong className={styles.name}>{traits.map(({ name }) => name).join(", ")}</strong>
+            <div key={index}>
+              <strong>{traits.map(({ name }) => name).join(", ")}</strong>
               <EffectLines effects={effects} />
-            </Fragment>
+            </div>
           ))}
           {isCounting && countsItsOwn && (
             <small>
@@ -65,90 +67,53 @@ export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll }
         note: exceptions.map((other) => `${other.at} for ${theFactions(other.factions)}`).join(", "),
         content: (
           <>
-            {opens.length > 0 && <Opened things={opens} buildings={buildings} others={major.length} isSentence />}
+            {opens.map((thing) => (
+              <Opens key={thing.key} thing={thing} building={buildings.find(({ ref }) => ref.key === thing.key)} others={major.length} />
+            ))}
             <AllEffects effects={effects} />
           </>
         ),
       })),
     ]),
-    { title: "Its units", content: units.length > 0 ? <UnitLine units={units} /> : "None" },
-    {
-      title: "Its Elder in your Council",
-      content: (
-        <>
-          <strong className={styles.name}>
-            {elder.ref.name}, {elder.asCouncilor.ref.name}
-          </strong>
-          <EffectLines effects={elder.asCouncilor.effects} />
-          <p className="muted">
-            {elder.comesWithIt ? (
-              "Comes with the Protectorate."
-            ) : (
-              <>
-                How you get one: <NotKnown />
-              </>
-            )}
-          </p>
-          <small>
-            As a partner{sameForAll.asPartner && ", like every Elder"}:{" "}
-            {elder.asPartner.effects.map((line, index) => (
-              <Fragment key={index}>
-                {index > 0 && " · "}
-                <RightLine line={line} />
-              </Fragment>
-            ))}
-          </small>
-        </>
-      ),
-    },
+    { title: "Its Elder in your Council", content: <ElderLines elder={elder} asEvery={!!sameForAll.asPartner} /> },
     {
       title: heroes.length > 1 ? "Its Heroes" : "Its Hero",
-      content: heroes.length > 0 ? heroes.map((hero) => <HeroLine key={hero.ref.key} hero={hero} factions={major.map(({ ref }) => ref)} />) : "None",
+      content: heroes.length > 0 ? heroes.map((hero) => <HeroLine key={hero.ref.key} hero={hero} factions={majors} />) : "None",
     },
   ];
+  const lead = [bonusesStay, workInWords(populations), !mine && populations.length > 0 && otherMealsInWords(otherMeals)];
   return (
     <>
-      <p className={styles.lead}>
-        {[bonusesStay, workInWords(populations), !mine && populations.length > 0 && otherMealsInWords(otherMeals)].filter(Boolean).join(" ")}
-      </p>
+      <p className={rowStyles.lead}>{lead.filter(Boolean).join(" ")}</p>
       <Rows rows={rows} />
     </>
   );
 }
 
-/** "Raider → Mighty Raider → Elite Raider": each is what the one before it can become. */
-function UnitLine({ units }: { units: UnitRow[] }) {
-  return (
-    <ul className={styles.units}>
-      {units.map(({ ref, unitClass, health, era, evolvesFrom }, index) => (
-        <li key={ref.key} className={evolvesFrom && evolvesFrom.key === units[index - 1]?.ref.key ? styles.next : undefined}>
-          <strong>
-            <ThingLink thing={ref} />
-          </strong>
-          <small>
-            {unitClass.name} · {health === null ? "Health not known" : `${health} Health`} · {era ? `Era\u00a0${era}` : "no fixed Era"}
-          </small>
-        </li>
-      ))}
-    </ul>
-  );
+interface OpensProps {
+  thing: Ref;
+  /** Undefined for anything else. */
+  building?: BuildingRow;
+  others: number;
 }
 
-function HeroLine({ hero: { ref, heroClass, unitClass, sources }, factions }: { hero: HeroRow; factions: Ref[] }) {
-  // Everybody can meet the others.
-  const only = sources.every(({ onlyFor }) => onlyFor.length > 0) ? sources.at(0)?.onlyFor : undefined;
-  return (
-    <p>
-      <ThingLink thing={ref} />{" "}
-      <span className="muted">
-        {heroClass}, {unitClass.name}
-        {only && (
-          <>
-            {" · "}
-            {forWhom(only, factions)}, <Ways sources={sources} />
-          </>
-        )}
-      </span>
-    </p>
-  );
-}
+/** A building that enough of its people open: it stands nowhere else on the page. */
+const Opens = ({ thing, building, others }: OpensProps) => (
+  <div>
+    Opens <ThingLink thing={thing} />
+    {building && (
+      <>
+        <span className="muted">
+          {" "}
+          (<GrowingPrice costs={building.costs} inOneLine />){building.forOthers && `. ${othersInWords(building.forOthers, others)}`}
+        </span>
+        <EffectLines effects={building.effects} />
+        {building.givesUnits.map((units) => (
+          <p key={units.unit.key}>
+            Gives <UnitsOnce {...units} />
+          </p>
+        ))}
+      </>
+    )}
+  </div>
+);

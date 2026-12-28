@@ -1,82 +1,66 @@
 import { Fragment } from "react";
-import type { ExplainedRef, MajorFactionAnswer, Story } from "@/game/factionTypes";
+import { Link } from "react-router-dom";
+import type { ExplainedRef, MajorFactionAnswer } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
-import { textInWords } from "@/game/words";
+import { allOf, textInWords } from "@/game/words";
+import { Rows } from "./Rows";
 import styles from "./FactionTexts.module.css";
-import rows from "./rows.module.css";
 
-export function HowItPlays({ cards }: { cards: MajorFactionAnswer["howItPlays"] }) {
-  return (
-    <div className={styles.cards}>
-      {cards.map(({ title, text }) => (
-        <div key={title}>
-          <h3>{title}</h3>
-          <p>
-            <GameText text={text} />
-          </p>
-        </div>
-      ))}
-    </div>
-  );
-}
+/** The cards of the game's own introduction, and what it says about factions of this kind. */
+export const HowItPlays = ({ faction: { howItPlays, archetype, archetypeText } }: { faction: MajorFactionAnswer }) => (
+  <Rows
+    rows={[...howItPlays, { title: archetype, text: archetypeText }].map(({ title, text }) => ({ title, content: <GameText text={text} /> }))}
+  />
+);
 
 /** Things of the game that have no page of their own, with what the game says about them. */
-export function Explained({ things }: { things: ExplainedRef[] }) {
-  return (
-    <dl className={rows.rows}>
-      {things.map(({ ref, text }) => (
-        <div key={ref.key}>
-          <dt>{ref.name}</dt>
-          <dd>{text && <GameText text={text} />}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+export const Explained = ({ things }: { things: ExplainedRef[] }) => (
+  <Rows rows={things.map(({ ref, text }) => ({ title: ref.name, content: text && <GameText text={text} /> }))} />
+);
 
-/** Names only: how it goes on is not told. */
-export function StoryOf({ story: { chapters, sideQuests } }: { story: Story }) {
+/** Names only: how it goes on is not told here. */
+export function StoryOf({ faction: { ref, story } }: { faction: MajorFactionAnswer }) {
+  const { chapters, sideQuests, starts } = story;
+  const isByChoice = chapters.some(({ steps }) => steps.some((quests) => quests.length > 1));
+  const rows = [
+    ...chapters.map(({ number, steps }) => ({
+      title: `Chapter ${number}`,
+      content: steps.map((quests, index) => (
+        <Fragment key={index}>
+          {index > 0 && ", then "}
+          <Names things={quests} between=" or " />
+        </Fragment>
+      )),
+    })),
+    ...(sideQuests.length > 0 ? [{ title: "Beside it", content: <Names things={sideQuests} /> }] : []),
+  ];
   return (
     <>
-      <ol className={styles.story}>
-        {chapters.map(({ number, steps }) => (
-          <li key={number}>
-            <strong>{number}</strong>{" "}
-            {steps.map((quests, index) => (
-              <Fragment key={index}>
-                {index > 0 && ", then "}
-                <Names things={quests} between=" or " />
-              </Fragment>
-            ))}
-          </li>
-        ))}
-        {sideQuests.length > 0 && (
-          <li>
-            <strong>Beside it</strong> <Names things={sideQuests} />
-          </li>
+      <p className={styles.lead}>
+        {starts.length > 0 && (
+          <>The first choice comes {allOf(starts.map(({ speed, turn }) => `${turn ? `on turn ${turn}` : "with the first City"} at ${speed} speed`))}. </>
         )}
-      </ol>
-      {chapters.some(({ steps }) => steps.some((quests) => quests.length > 1)) && (
-        <small>Where a chapter has one quest or another, your choices decide which one comes.</small>
-      )}
+        {isByChoice && "Where a chapter has one quest or another, your choices decide which one comes. "}
+        <Link to={`/quests?faction=${encodeURIComponent(ref.key)}`}>Every step with its answers and rewards</Link>
+      </p>
+      <Rows rows={rows} />
     </>
   );
 }
 
-export function Lore({ faction: { leader, introduction, lore } }: { faction: MajorFactionAnswer }) {
-  return (
-    <div className={styles.lore}>
+export const Lore = ({ faction: { leader, quote, introduction, lore } }: { faction: MajorFactionAnswer }) => (
+  <div className={styles.lore}>
+    <p>“{quote}”</p>
+    <p>
+      <GameText text={introduction} />
+    </p>
+    {/* The game has the same text in both places for one of the factions. */}
+    {textInWords(lore) !== textInWords(introduction) && (
       <p>
-        <GameText text={introduction} />
+        <GameText text={lore} />
       </p>
-      {/* The game has the same text in both places for one of the factions. */}
-      {textInWords(lore) !== textInWords(introduction) && (
-        <p>
-          <GameText text={lore} />
-        </p>
-      )}
-      <small>Leader: {leader}</small>
-    </div>
-  );
-}
+    )}
+    <small>Leader: {leader}</small>
+  </div>
+);

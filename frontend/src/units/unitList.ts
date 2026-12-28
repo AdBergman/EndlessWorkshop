@@ -1,10 +1,10 @@
 import type { AddressChanges } from "@/app/useAddress";
+import { isGoodAgainst } from "@/game/against";
 import { readEra } from "@/game/eras";
 import { isCalled, plain } from "@/game/oldNames";
 import { search, type SearchResult } from "@/game/sentences";
 import type { Ability, Ref } from "@/game/types";
 import type { ClassBonus, Combat, Unit, UnitClass } from "@/game/unitTypes";
-import { isGoodAgainst } from "./against";
 import { eraOf, type PathUnit } from "./paths";
 import { withGained, type Gained } from "./veterancy";
 

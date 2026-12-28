@@ -1,9 +1,32 @@
-.table thead :is(td, th) {
-  background: var(--raised);
+/* Two things side by side, and at the left what is compared. */
+.table {
+  width: 100%;
+  max-width: 1040px;
+  border-spacing: 0;
 }
 
-.table thead td {
-  width: 17%;
+.table :is(th, td) {
+  padding: 11px 28px 11px 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead :is(th, td) {
+  padding-block: 4px;
+}
+
+.table thead th {
+  color: var(--head);
+  font: 700 var(--name-size)/1.35 var(--serif);
+}
+
+.table thead :first-child {
+  width: 19%;
+}
+
+.table tbody > tr > * {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
 }
 
 .table tbody th {
@@ -12,7 +35,11 @@
 
 .table small {
   display: block;
-  font-size: var(--note-size);
+}
+
+.table strong {
+  color: var(--head);
+  font-weight: 600;
 }
 
 .traits {
@@ -25,28 +52,54 @@
 }
 
 .after {
-  margin-top: 12px;
-  line-height: 1.5;
+  max-width: 1040px;
+  margin-top: 14px;
 }
 
-@media (max-width: 850px) {
-  .table {
-    --cell-names: 0;
+.after > summary {
+  max-width: var(--column);
+  cursor: pointer;
+}
+
+.after > summary strong {
+  color: var(--head);
+  font-weight: 600;
+}
+
+/* One below the other, each under its name. */
+@media (max-width: 700px) {
+  .table,
+  .table :is(tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody tr {
+    padding-block: 11px;
+    border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+  }
+
+  .table tbody > tr > * {
+    padding: 0;
+    border: 0;
+  }
+
+  .table tbody > tr > td {
+    margin-top: 8px;
   }
 
   .table tbody th {
-    font-size: var(--text-size);
-    font-weight: 600;
+    font: 700 var(--name-size)/1.35 var(--serif);
   }
 
-  /* One below the other, each under the name of its faction. */
-  .table tbody > tr > td + td {
-    margin-top: 12px;
-  }
-
-  .table td::before {
-    position: static;
+  .table td[data-label]::before {
+    content: attr(data-label);
     display: block;
-    color: var(--orange);
+    color: var(--muted);
+    font-size: var(--note-size);
   }
 }

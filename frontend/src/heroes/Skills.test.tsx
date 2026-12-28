@@ -3,15 +3,22 @@ import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { statusWords } from "@/game/answers/statusWords";
+import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
 
+// The page loads them once its list stands.
+beforeAll(() => Promise.all([import("./HeroDetails"), import("./ItemDetails")]));
+
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
-  vi.stubGlobal("fetch", async (path: string) => Response.json(path === "/api/game/equipment" ? inventedItems : invented));
+  // As for a reader who has left them open.
+  localStorage.setItem("filtersOpen", "true");
+  const answers: Record<string, unknown> = { "/api/game/equipment": inventedItems, "/api/game/units": units };
+  vi.stubGlobal("fetch", async (path: string) => Response.json(answers[path] ?? invented));
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -30,9 +37,12 @@ async function openAt(address: string) {
 
 const click = (target: Element) => act(async () => userEvent.click(target));
 const type = (text: string) => act(async () => userEvent.type(screen.getByRole("searchbox"), text));
+/** One of the filters at the left. */
+const option = (title: string, name: string) =>
+  within(screen.getByRole("group", { name: title })).getByRole("button", { name: new RegExp(`^${name}`) });
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const addressOf = (router: Awaited<ReturnType<typeof openAt>>) => router.state.location.pathname + router.state.location.search;
-const wordsOf = (element: Element) => element.textContent?.replaceAll("  ", " ");
+const wordsOf = (element: Element) => element.textContent?.replaceAll("  ", " ").trim();
 const card = (name: string) => screen.getByRole("heading", { level: 4, name }).closest("article")!;
 /** What a column of the tree has: its parts, and the skills under them. */
 const column = (name: string | RegExp) =>
@@ -54,19 +64,19 @@ describe("the skills of one class of one faction", () => {
     await openAt(tree);
     expect(column("From the start")).toEqual(["Every Fisher, Lantern Guild", "Lantern Swing", "Every Fisher", "Idle Hum"]);
     expect(column(/^From level 4/)).toEqual(["Only Lantern Guild Fishers", "Spark", "Every Fisher", "Wide Swing"]);
-    expect(screen.getByText(/can learn$/)).toHaveTextContent("What Wick and Amber can learn");
-    expect(screen.getByText("4 of 5 skills")).toBeInTheDocument();
+    expect(screen.getByText(/^The tree of/)).toHaveTextContent("The tree of Wick and Amber");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("4 skills for Lantern Guild Fishers");
   });
 
   it("say when and how far they are used, and what they do", async () => {
     await openAt(tree);
     expect(wordsOf(card("Lantern Swing"))).toBe(
-      "Lantern SwingActive once in a battle; around the Hero, up to 1 tile away" +
+      "Lantern SwingActive, once in a battle; around the Hero, up to 1 tile away" +
         "When swinging:Gives Flames to everybody near: 2 per Patience + 1 per WitWorks once per Night" +
         "Wide Swing takes its place at level 4",
     );
     expect(wordsOf(card("Wide Swing"))).toBe(
-      "Wide SwingActive twice in a battle; as far as its own attack; hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
+      "Wide SwingActive, twice in a battle; as far as its own attack; hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
     );
   });
 
@@ -119,11 +129,10 @@ describe("the skills of one class of one faction", () => {
     const router = await openAt("/heroes?open=Wick");
     await click(screen.getByRole("link", { name: "Spark" }));
     expect(addressOf(router)).toBe("/heroes?view=skills&faction=Faction_Lantern&class=Fisher&hero=Wick&open=Skill_Spark");
-    expect(screen.getByText(/, level 1:/)).toHaveTextContent("Wick, level 1: Strength 6 · Patience 4 · Wit 2 · Warmth 4");
+    expect(screen.getByText(/^at level 1:/)).toHaveTextContent("Wick at level 1: Strength 6, Patience 4, Wit 2, Warmth 4");
     expect(card("Spark")).toHaveFocus();
-    await click(button("How skills work"));
     await click(screen.getByRole("link", { name: "Amber" }));
-    expect(screen.getByRole("region", { name: "Hero details" })).toHaveTextContent("Amber");
+    expect(button("Amber")).toHaveAttribute("aria-expanded", "true");
   });
 
   it("are searched here first, and then among all", async () => {
@@ -152,15 +161,25 @@ describe("the skills of several classes", () => {
       ["Wide Swing", "Every Fisher"],
       ["Nod", "Every hero"],
     ]);
-    expect(screen.getByText("Choose a faction and a class to see its tree")).toBeInTheDocument();
+  });
+
+  it("lead to the tree of whoever can learn them, and every tree is one choice away", async () => {
+    const router = await openAt("/heroes?view=skills");
+    await click(screen.getByRole("link", { name: "Lantern Guild Fishers" }));
+    expect(addressOf(router)).toBe(tree);
+    await act(async () => userEvent.selectOptions(screen.getByLabelText("Skill tree"), "Lantern Guild Lamplighters"));
+    expect(addressOf(router)).toBe("/heroes?view=skills&faction=Faction_Lantern&class=Lamplighter");
+    await act(async () => userEvent.selectOptions(screen.getByLabelText("Skill tree"), "Every skill"));
+    expect(addressOf(router)).toBe("/heroes?view=skills");
   });
 
   it("become a tree with a faction and a class, and say when a faction has no such class", async () => {
     const router = await openAt("/heroes?view=skills&class=Lamplighter");
-    await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Mosslings"));
+    // Nobody there is one, and it says so before it is pressed.
+    expect(option("Faction", "Mosslings")).toBeDisabled();
+    await act(async () => router.navigate("/heroes?view=skills&class=Lamplighter&faction=Mosslings"));
     expect(screen.getByText(/No Lamplighter among the heroes of the Mosslings\./)).toBeInTheDocument();
-    expect(within(screen.getByRole("group", { name: "Class" })).queryByRole("button", { name: "Lamplighter" })).not.toBeInTheDocument();
-    await click(button("Fisher"));
+    await click(option("Class", "Fisher"));
     expect(addressOf(router)).toBe("/heroes?view=skills&class=Fisher&faction=Mosslings");
     expect(card("Idle Hum")).toBeInTheDocument();
   });

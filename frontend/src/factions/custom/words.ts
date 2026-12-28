@@ -1,36 +1,9 @@
 import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
-import { search } from "@/game/sentences";
 import type { Ref } from "@/game/types";
 import { allOf, anyOf } from "@/game/words";
 import { isAmong } from "../words";
 
 export const traitsOf = ({ groups }: CustomFactionAnswer): TraitForSale[] => groups.flatMap(({ traits }) => traits);
-
-/** Looks into all that the table says. */
-export function findTraits(answer: CustomFactionAnswer, question: string) {
-  return search(question, traitsOf(answer), () => true, (one) => {
-    const { trait, factions, notWith, onlyWith, notWithAffinity, closes, onlySaid, technology } = one;
-    const { title, faction } = answer.groups.find(({ traits }) => traits.includes(one))!;
-    const named = [
-      ...[trait.ref, ...factions, ...notWith, ...onlyWith, ...(technology?.unlocks ?? [])],
-      ...[...closes.map(({ thing }) => thing), ...notWithAffinity.map(({ affinity }) => affinity)],
-    ];
-    return {
-      name: trait.ref.name,
-      names: [...named.map(({ name }) => name), ...onlySaid.map(({ words }) => words), faction?.name ?? title],
-      who: [trait.ref.name],
-      does: [
-        {
-          ref: trait.ref,
-          effects: [
-            ...[...(trait.text ? [{ text: trait.text }] : []), ...trait.effects, ...(technology?.effects ?? [])],
-            ...trait.statuses.flatMap(({ effects }) => effects),
-          ],
-        },
-      ],
-    };
-  });
-}
 
 /** "10 to 20", or "10" when all cost the same. */
 export function rangeOf(prices: number[]): string {

@@ -1,55 +1,9 @@
-.table {
-  --cell-names: 82px;
+/* Those that are never for the faction of the reader. The reason stays easy to read. */
+.closed > :is(th, td),
+.closed [data-opens] {
+  color: var(--muted);
 }
 
-.table thead th:first-child {
-  width: 13%;
-}
-
-.table thead th:nth-child(2) {
-  width: 36%;
-}
-
-.table thead th:nth-child(3) {
-  width: 27%;
-}
-
-/* A link to a row brings it below the two lines that stay. */
-.table th[scope="row"] {
-  scroll-margin-top: 80px;
-}
-
-.table :is(th, td) > small {
-  display: block;
-  font-size: var(--note-size);
-}
-
-.effects {
-  margin-top: 4px;
-  color: var(--head);
-}
-
-.open {
-  background: var(--well);
-}
-
-/* Those that are never for the faction of the reader. The reason stays easy to read, and the rest is not below 4.5:1, small print included. */
-.closed > :not(.needs) > *,
-.closed > .needs p:not(:first-child) {
-  opacity: 0.72;
-}
-
-.closed.open > :not(.needs) > *,
-.closed.open > .needs p:not(:first-child) {
-  opacity: 0.86;
-}
-
-@media (max-width: 850px) {
-  .table th[scope="row"] {
-    scroll-margin-top: 48px;
-  }
-
-  .table td:not(.needs) {
-    padding-left: 0;
-  }
+.closed > .needs p:first-child {
+  color: var(--ink);
 }

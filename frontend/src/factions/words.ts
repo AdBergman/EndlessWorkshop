@@ -1,17 +1,31 @@
 import type { ActionNumber, FactionTrait, ForOthers, MajorFactionLine, TechnologyRow } from "@/game/factionTypes";
-import type { EffectLine, Ref, Source } from "@/game/types";
+import type { EffectLine, Ref, Source, Text } from "@/game/types";
 import { textInWords, turns } from "@/game/words";
 
 /** From the easiest to the hardest. No answer says the order; a word that is not here comes last. */
 const difficulties = ["Beginner", "Advanced", "Expert"];
 
-/** The factions of each difficulty, the easiest first. */
-export function byDifficulty(factions: MajorFactionLine[]) {
-  const place = (word: string) => (difficulties.includes(word) ? difficulties.indexOf(word) : difficulties.length);
-  return [...new Set(factions.map(({ difficulty }) => difficulty))]
-    .toSorted((a, b) => place(a) - place(b))
-    .map((difficulty) => ({ difficulty, factions: factions.filter((faction) => faction.difficulty === difficulty) }));
+export const howHard = ({ difficulty }: Pick<MajorFactionLine, "difficulty">) =>
+  difficulties.includes(difficulty) ? difficulties.indexOf(difficulty) : difficulties.length;
+
+/** Two sentences of a text of the game, or fewer where its first paragraph has no more. A row of a table has no room for the rest. */
+export function beginningOf(text: Text): Text {
+  const beginning: Text = [];
+  let sentences = 0;
+  for (const piece of text) {
+    const words = piece.text ?? "";
+    const end = [...words.matchAll(/\n|[.!?](?=\s|$)/g)].find(([sign]) => sign === "\n" || ++sentences === 2);
+    if (end) return [...beginning, { ...piece, text: words.slice(0, end.index + 1).trimEnd() }];
+    beginning.push(piece);
+  }
+  return beginning;
 }
+
+/** The army of the first turn can have the same unit twice. */
+export const oncePerName = (things: Ref[]) =>
+  things
+    .filter(({ key }, index) => things.findIndex((other) => other.key === key) === index)
+    .map((thing) => ({ thing, amount: things.filter(({ key }) => key === thing.key).length }));
 
 /** Such a trait is a technology that is known from the first turn. It stands in "You start with". */
 export const isTechnologyFromTheStart = ({ gives }: FactionTrait) => gives.some(({ kind }) => kind === "technology");

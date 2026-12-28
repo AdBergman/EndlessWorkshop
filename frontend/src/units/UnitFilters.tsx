@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
+import { heroes } from "@/game/against";
 import { erasToChoose, readEra } from "@/game/eras";
 import { Emblem } from "@/game/Emblem";
 import { heroIcon, unitClassIcon } from "@/game/icons";
@@ -11,7 +12,6 @@ import { stepInWords } from "@/game/unitWords";
 import { Filtered, type Filter, type FilterOption } from "@/parts/Filtered";
 import { Icon } from "@/parts/Icon";
 import { SearchBox, TypedInput } from "@/parts/Toolbar";
-import { heroes } from "./against";
 import type { PathUnit } from "./paths";
 import { allMajor, allMinor, findUnits, limits, noFaction, noFilters, passes, relatedTo, type Known } from "./unitList";
 import styles from "./UnitFilters.module.css";

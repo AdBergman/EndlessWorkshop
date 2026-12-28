@@ -1,51 +1,85 @@
-.ways {
+/* As the list of the quests: large enough to read, and what is open has its parts under its name. */
+.nav > a,
+.nav ul li a,
+.contents ul li a {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-bottom: 12px;
-  padding: 0 0 14px 2px;
-  border-bottom: 1px solid var(--rule);
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--ink);
+  font-size: var(--text-size);
+  line-height: 1.25;
 }
 
-.ways a {
+.nav > ul {
+  margin-top: 6px;
+}
+
+.nav h2 {
+  padding: 16px 0 0 8px;
+  font-size: var(--name-size);
+}
+
+/* Not every faction has an emblem in the game. Their names stand under each other all the same. */
+.emblem {
+  display: flex;
+  flex: 0 0 29px;
+}
+
+/* Here you are. */
+.nav ul li a[aria-current="page"] {
+  background: var(--here);
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.nav .others {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.contents ul {
+  list-style: none;
+}
+
+.contents > ul {
+  margin: 4px 0 10px 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--rule);
+}
+
+.contents ul ul {
+  padding-left: 14px;
+}
+
+.nav .contents ul li a {
+  min-height: 30px;
+  padding-block: 2px;
   color: var(--muted);
 }
 
-.group {
-  margin: 10px 0 4px 8px;
+.contents small {
+  margin-left: auto;
+  padding-left: 10px;
 }
 
-.ways a:first-child {
-  flex-basis: 100%;
-  color: var(--orange);
-}
-
-.contents p {
-  margin: 0 0 6px 8px;
-}
-
-.contents li li a {
-  padding-left: 22px;
-  font-size: var(--note-size);
-}
-
-.contents li a span {
-  margin-left: 6px;
-  font-size: var(--note-size);
-}
-
-.contents a[aria-current] {
-  border-radius: 0;
-  box-shadow: inset 2px 0 var(--orange);
-  color: var(--orange);
+.nav .contents ul li a[aria-current] {
+  color: var(--head);
+  font-weight: 600;
 }
 
 @media (max-width: 1100px) {
-  .contents p {
-    display: none;
+  .nav > a,
+  .nav ul li a,
+  .contents ul li a {
+    min-height: 44px;
   }
 
-  .contents li li a {
-    font-size: var(--note-size);
+  .contents > ul {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 }

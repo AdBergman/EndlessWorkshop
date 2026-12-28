@@ -1,0 +1,67 @@
+.part {
+  display: grid;
+  grid-template-columns: 34px minmax(min-content, 1fr);
+  gap: 0 12px;
+  white-space: normal;
+}
+
+/* As large as an icon in other tables, so that a finger hits it. */
+.part label {
+  display: grid;
+  width: 34px;
+  min-height: 34px;
+  margin-block: -5px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.part input {
+  width: 20px;
+  height: 20px;
+  /* The keyboard never goes to a box behind the lines that stay above and below. */
+  scroll-margin-block: 90px 140px;
+}
+
+.part label:has([aria-disabled]) {
+  opacity: 0.45;
+}
+
+.part :is(label:has([aria-disabled]), [aria-disabled]) {
+  cursor: not-allowed;
+}
+
+/* The emblem stays beside a name of two lines. */
+.named {
+  display: flex;
+  gap: 10px;
+}
+
+.part small {
+  display: block;
+}
+
+/* Why it cannot be taken now. */
+.why {
+  font-weight: 600;
+}
+
+.faction {
+  display: block;
+  white-space: nowrap;
+}
+
+/* There no title says what it is. */
+.onPhone {
+  display: none;
+}
+
+@container list (max-width: 640px) {
+  .onPhone {
+    display: inline;
+  }
+
+  .faction {
+    display: inline;
+    margin-right: 10px;
+  }
+}
