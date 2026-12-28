@@ -10,25 +10,25 @@
   grid-template-columns: minmax(0, 264px) minmax(0, 1fr);
   gap: 4px 16px;
   padding: 10px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .rows small {
   display: block;
   margin-top: 1px;
-  font-size: 13.5px;
+  font-size: var(--note-size);
   line-height: 1.35;
 }
 
 .others {
   padding-top: 10px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .quotes {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--note-size);
 }
 
 @media (max-width: 850px) {

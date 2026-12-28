@@ -12,17 +12,17 @@
 .mine {
   margin-bottom: 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.45;
 }
 
 .mine {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .nothing {
   padding: 35px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
   text-align: center;
 }
@@ -44,6 +44,6 @@
   .note,
   .mine {
     margin-bottom: 10px;
-    font-size: 13px;
+    font-size: var(--note-size);
   }
 }

@@ -11,8 +11,8 @@ export interface Section {
   opensAt?: string;
   /** Loads the page's code, and its data if it is a new page. */
   prepare: () => Promise<unknown>;
-  /** The drawing of the icon, on a field of 24 by 24. */
-  icon: string;
+  /** A drawing for the contents of the Codex, on a field of 24 by 24. */
+  icon?: string;
   /** The filters its page opens with from the header, for a reader who has said what they play. */
   startFilters?: (game: MyGame) => AddressChanges;
   /** The place on its page that is then at the top, such as "#era-2". */
@@ -46,7 +46,7 @@ export const sections: Section[] = [
     startFilters: ({ faction }) => ({ faction: faction?.key }),
   },
   {
-    name: "Technologies",
+    name: "Tech",
     address: "/tech",
     prepare: pages.tech,
     icon: "M2 12h20M12 2v20M5 5l14 14M5 19L19 5M12 4a8 8 0 1 0 .1 0",
@@ -77,18 +77,20 @@ export const sections: Section[] = [
     icon: "M12 6C9 4 5 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15",
   },
   {
-    name: "Game report",
+    name: "Summary",
     address: "/summary",
     prepare: pages.summary,
     icon: "M3 3v18h18M6 16l4-6 4 3 6-8",
   },
+  {
+    name: "Mods",
+    address: "/mods",
+    prepare: pages.mods,
+  },
 ];
 
-/** Pages beside the game data. In the footer, and in the menu of a phone. */
-export const morePages = [
-  { name: "Mods", address: "/mods", prepare: pages.mods },
-  { name: "Info", address: "/info", prepare: pages.info },
-];
+/** Pages beside these. In the footer, and in the menu of a small window. */
+export const morePages = [{ name: "Info", address: "/info", prepare: pages.info }];
 
 /** Where a section opens for a reader who has said what they play. */
 export const openingOf = ({ address, opensAt = address, startFilters, startPlace }: Section, game: MyGame) =>

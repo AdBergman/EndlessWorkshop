@@ -50,8 +50,8 @@ const rowOf = (name: string) => {
   const row = button(name).closest("tr")!;
   return { name: wordsOf(within(row).getByRole("rowheader")), cells: within(row).getAllByRole("cell").map(wordsOf) };
 };
-const inspector = () => within(screen.getByRole("complementary", { name: "Hero inspector" }));
-const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
+const details = () => within(screen.getByRole("region", { name: "Hero details" }));
+const section = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
 const notListed = "A few more heroes come only from quests. The game's data marks them as internal, so they are not listed.";
 
@@ -267,30 +267,31 @@ describe("the heroes", () => {
   });
 });
 
-describe("the inspector of a hero", () => {
+describe("the details of a hero", () => {
   it("is closed until a name is pressed, and Back closes it again", async () => {
     const router = await openAt("/heroes");
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
     await click(button("Ember"));
     expect(router.state.location.search).toBe("?open=Hero_Ember");
-    expect(inspector().getByRole("heading", { name: "Ember" })).toBeInTheDocument();
+    expect(details().getByRole("heading", { name: "Ember" })).toBeInTheDocument();
     await act(async () => router.navigate(-1));
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });
 
   it("is reached with the keys, also across the groups", async () => {
     await openAt("/heroes?faction=Faction_Lantern");
     act(() => button("Bulrush").focus());
     await act(async () => userEvent.keyboard("{ArrowDown}{Enter}"));
-    await act(async () => userEvent.keyboard("{Enter}"));
-    expect(inspector().getByRole("heading", { name: "Fenn" })).toHaveFocus();
-    await act(async () => userEvent.keyboard("{Escape}{ArrowUp}"));
+    expect(details().getByRole("heading", { name: "Fenn" })).toBeInTheDocument();
+    await act(async () => userEvent.keyboard("{ArrowUp}"));
     expect(button("Bulrush")).toHaveFocus();
+    await act(async () => userEvent.keyboard("{Escape}"));
+    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });
 
   it("says the numbers with the gear, and those without it where they differ", async () => {
     await openAt("/heroes?open=Hero_Ember");
-    const number = (name: string) => wordsOf(inspector().getByText(name, { selector: "dt" }).nextElementSibling!);
+    const number = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).nextElementSibling!);
     expect(["Health", "Damage", "Defense", "Critical", "Range", "Move", "Strength", "Patience"].map(number)).toEqual([
       "120+8 a level",
       "12–18+1 a level10–14 without gear",
@@ -301,27 +302,27 @@ describe("the inspector of a hero", () => {
       "64 without gear",
       "5",
     ]);
-    expect(inspector().getByText(/^Level 1/)).toHaveTextContent("Level 1, wearing Silver Snuffer");
+    expect(details().getByText(/^Level 1/)).toHaveTextContent("Level 1, wearing Silver Snuffer");
   });
 
   it("says when the game's file has far less Damage than for every other hero", async () => {
     await openAt("/heroes?open=Rush");
-    expect(inspector().getByText(/^Without gear/)).toHaveTextContent(
+    expect(details().getByText(/^Without gear/)).toHaveTextContent(
       "Without gear the Damage is 2–5 in the game's data, every other Hero's 7–21. Not yet seen in play.",
     );
     await click(button("Ember"));
-    expect(inspector().queryByText(/^Without gear/)).not.toBeInTheDocument();
+    expect(details().queryByText(/^Without gear/)).not.toBeInTheDocument();
   });
 
   it("says of its traits only what is true for them", async () => {
     await openAt("/heroes?open=Hero_Ember&class=Fisher");
-    expect(inspector().getByText("Outside the current filters")).toBeInTheDocument();
+    expect(details().getByText("Outside the current filters")).toBeInTheDocument();
     expect(section("Traits")).toBe(
       "Drowsy+1 WarmthThis Hero is Drowsy and cannot have a Pillow.Warm Home+2 Copper per Hero Level on HavenAttributes, Health and Damage above already count Drowsy." +
         "A Hero needs level 7 to build a Haven.",
     );
     await click(button("Wick"));
-    expect(inspector().queryByText("Outside the current filters")).not.toBeInTheDocument();
+    expect(details().queryByText("Outside the current filters")).not.toBeInTheDocument();
     expect(section("Traits")).toBe(
       "Reader+10% Stories on HeroWarm Home+2 Copper per Hero Level on HavenA Hero needs level 7 to build a Haven.",
     );
@@ -351,8 +352,8 @@ describe("the inspector of a hero", () => {
 describe("an old address", () => {
   it("offers a search when it leads to nothing", async () => {
     const router = await openAt("/heroes?open=Hero_Gone");
-    expect(inspector().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
-    await type(inspector().getByRole("searchbox", { name: "Name" }), "wick{Enter}");
+    expect(details().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
+    await type(details().getByRole("searchbox", { name: "Name" }), "wick{Enter}");
     expect(router.state.location.search).toBe("?q=wick");
     expect(shown()).toContain("Wick");
   });
@@ -360,17 +361,17 @@ describe("an old address", () => {
   it("does not call a hero gone when the answer did not come", async () => {
     previews.Hero_Gone = 503;
     await openAt("/heroes?open=Hero_Gone");
-    expect(inspector().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
+    expect(details().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
   });
 
   it("says why a hero of the game is in no list", async () => {
     const ref = { kind: "hero", key: "Hero_Elder", name: "Elder Lamp" } as const;
     previews.Hero_Elder = { ref, page: ref, faction: { kind: "minorFaction", key: "Mosslings", name: "Mosslings" }, text: [{ text: "Older than oil." }], effects: [] };
     await openAt("/heroes?open=Hero_Elder");
-    expect(inspector().getByRole("heading", { level: 2, name: "Elder Lamp" })).toBeInTheDocument();
-    expect(inspector().getByRole("link", { name: "Mosslings" })).toBeInTheDocument();
-    expect(inspector().getByText("Older than oil.")).toBeInTheDocument();
-    expect(inspector().getByText("The game's data does not say how to get this Hero, so the list does not have it.")).toBeInTheDocument();
+    expect(details().getByRole("heading", { level: 2, name: "Elder Lamp" })).toBeInTheDocument();
+    expect(details().getByRole("link", { name: "Mosslings" })).toBeInTheDocument();
+    expect(details().getByText("Older than oil.")).toBeInTheDocument();
+    expect(details().getByText("The game's data does not say how to get this Hero, so the list does not have it.")).toBeInTheDocument();
   });
 
   it.each(["/heroes?open=Skill_Lost", "/heroes?view=skills&open=Skill_Lost"])("says that no listed hero learns a skill: %s", async (address) => {
@@ -378,8 +379,8 @@ describe("an old address", () => {
     previews.Skill_Lost = { ref, page: ref, effects: [] };
     const router = await openAt(address);
     expect(router.state.location.search).toBe("?open=Skill_Lost");
-    expect(inspector().getByRole("heading", { level: 2, name: "Lost Art" })).toBeInTheDocument();
-    expect(inspector().getByText("No Hero in the list can learn it.")).toBeInTheDocument();
+    expect(details().getByRole("heading", { level: 2, name: "Lost Art" })).toBeInTheDocument();
+    expect(details().getByText("No Hero in the list can learn it.")).toBeInTheDocument();
   });
 
   it.each(["/heroes?open=Equipment_Snuffer", "/heroes?view=skills&open=Equipment_Snuffer"])("opens an item in its list: %s", async (address) => {
@@ -387,6 +388,6 @@ describe("an old address", () => {
     previews.Equipment_Snuffer = { ref, page: ref, effects: [] };
     const router = await openAt(address);
     expect(new URLSearchParams(router.state.location.search).get("view")).toBe("equipment");
-    expect(within(screen.getByRole("complementary", { name: "Item inspector" })).getByRole("heading", { level: 2 })).toHaveTextContent("Snuffer");
+    expect(within(screen.getByRole("region", { name: "Item details" })).getByRole("heading", { level: 2 })).toHaveTextContent("Snuffer");
   });
 });

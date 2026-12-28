@@ -6,47 +6,52 @@
 header.site {
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: var(--header-height);
-  padding-inline: 3vw;
-  border-bottom: 1px solid #ae996448;
-  background: #0b131e;
+  gap: 12px;
+  min-height: var(--header-height);
+  padding: 6px var(--pad);
+  border-bottom: 1px solid var(--here-line);
+  background: var(--raised);
 }
 
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 9px;
-  color: #f4ead6;
-  font: small-caps 21px var(--serif);
-  letter-spacing: 1px;
-  white-space: nowrap;
+  gap: 7px;
 }
 
-.brand svg {
-  width: 34px;
-  color: var(--gold);
+.brand span {
+  color: var(--orange);
+  font: 400 var(--part-size)/1.25 Audiowide, var(--sans);
+  letter-spacing: 0.045em;
+  white-space: nowrap;
 }
 
 header.site nav {
   display: flex;
-  gap: clamp(12px, 1.7vw, 34px);
-  margin-left: 3vw;
+  flex: 1;
+  justify-content: center;
+  gap: 6px;
 }
 
 header.site nav a,
 .search {
-  color: #c1ceda;
-  font-size: 14px;
-  font-weight: 500;
+  padding: 5px 9px;
+  border: 1px solid var(--button-line);
+  border-radius: 5px;
+  background: var(--button);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+header.site nav a:hover,
+.search:hover {
+  border-color: var(--button-line-strong);
+  color: var(--head);
 }
 
 .search {
   margin-left: auto;
-  padding: 7px 14px;
-  border: 1px solid var(--field-line);
-  border-radius: 5px;
-  background: #111d29;
 }
 
 main {
@@ -58,9 +63,9 @@ footer.site {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 24px;
-  padding: 14px var(--pad) 22px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
+  margin-top: 48px;
+  padding: 16px var(--pad) 24px;
+  border-top: 1px solid var(--rule);
 }
 
 footer.site nav {
@@ -79,14 +84,11 @@ footer.site a {
   }
 }
 
-@media (max-width: 850px) {
-  .brand {
-    gap: 5px;
-    font-size: 18px;
-    letter-spacing: 0;
-  }
-
-  .brand svg {
-    width: 26px;
+@media (max-width: 430px) {
+  .brand span {
+    width: min-content;
+    font-size: var(--text-size);
+    line-height: 1.06;
+    white-space: normal;
   }
 }

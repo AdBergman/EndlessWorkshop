@@ -1,7 +1,7 @@
 import type { Item } from "@/game/equipmentTypes";
 import type { HeroAttribute, HeroNumbers } from "@/game/heroTypes";
 
-/* What the rows and the inspector of the equipment say in the same words. */
+/* What the rows and the details of the equipment say in the same words. */
 
 export type ItemType = Item["type"];
 

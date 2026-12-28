@@ -72,6 +72,7 @@ export function Arrival() {
   return null;
 }
 
+/** The bar over every page: where one is, the search, and what one plays. It scrolls away with the page. */
 export function Header() {
   const location = useLocation();
   const current = sectionAt(location);
@@ -79,21 +80,12 @@ export function Header() {
   const menu = usePopup();
 
   return (
-    <header className={`page ${styles.header} ${game.faction || game.era ? styles.withGame : ""}`}>
+    <header className={`page ${styles.bar}`}>
       <Link to="/" className={styles.brand} aria-label="Endless Workshop">
-        <svg viewBox="0 0 40 44" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <path d="M20 2 38 22 20 42 2 22Z M20 9 31 22 20 35 9 22Z M20 2V42 M2 22H38" />
-          <circle cx="20" cy="22" r="5" fill="#101825" />
-        </svg>
+        <img src="/graphics/cog.svg" alt="" width="28" height="28" />
         <span>Endless Workshop</span>
       </Link>
-      <button
-        ref={menu.button}
-        className={styles.menuButton}
-        aria-expanded={menu.isOpen}
-        aria-controls="main-navigation"
-        onClick={menu.toggle}
-      >
+      <button ref={menu.button} className={styles.menuButton} aria-expanded={menu.isOpen} aria-controls="main-navigation" onClick={menu.toggle}>
         Menu
       </button>
       <nav
@@ -110,7 +102,6 @@ export function Header() {
             aria-current={section === current ? "page" : undefined}
             {...prepareOnApproach(section)}
           >
-            <Icon path={section.icon} />
             {section.name}
           </Link>
         ))}
@@ -120,8 +111,8 @@ export function Header() {
           </Link>
         ))}
       </nav>
-      <MyGame />
       <SearchButton />
+      <MyGame />
     </header>
   );
 }
@@ -149,9 +140,11 @@ function SearchButton() {
   return (
     <>
       <button className={styles.search} aria-label="Search all sections" aria-haspopup="dialog" onClick={open}>
-        <Icon path="M17 17l5 5M10 3a7 7 0 1 0 .01 0" />
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="m12.7 12.7 5 5" />
+        </svg>
         <span>Search</span>
-        <kbd>/</kbd>
       </button>
       {isOpen && <SearchDialog onClose={() => setOpen(false)} />}
     </>
@@ -162,12 +155,4 @@ function SearchButton() {
 function prepareOnApproach({ prepare }: { prepare: () => Promise<unknown> }) {
   const start = () => void prepare().catch(() => undefined);
   return { onPointerEnter: start, onFocus: start };
-}
-
-function Icon({ path }: { path: string }) {
-  return (
-    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={path} />
-    </svg>
-  );
 }

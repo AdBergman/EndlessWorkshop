@@ -5,9 +5,9 @@ import type { Named } from "@/game/named";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
-import { InspectorList } from "@/parts/Inspector";
+import { OpenedList } from "@/parts/Opened";
 import { isOwn, payers } from "./resourceList";
-import styles from "./CityInspector.module.css";
+import styles from "./CityDetails.module.css";
 
 /** So many of a kind stand open, and the rest is folded. */
 const mostOpen = 6;
@@ -51,11 +51,11 @@ export function PaysFor({ resource, answer, buildings, player, onOpen }: PaysFor
         <h4>
           {all.length} {all.length === 1 ? one : many}
         </h4>
-        <InspectorList>{inOrder.slice(0, mostOpen).map(entry)}</InspectorList>
+        <OpenedList>{inOrder.slice(0, mostOpen).map(entry)}</OpenedList>
         {all.length > mostOpen && (
           <details className={styles.folded}>
             <summary>{all.length - mostOpen} more</summary>
-            <InspectorList>{inOrder.slice(mostOpen).map(entry)}</InspectorList>
+            <OpenedList>{inOrder.slice(mostOpen).map(entry)}</OpenedList>
           </details>
         )}
       </div>

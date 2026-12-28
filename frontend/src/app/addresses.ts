@@ -12,7 +12,7 @@ const placesOnWinning: Partial<Record<Kind, string>> = {
 const termsOnWinning = ["GameVictorySupremacy", "GameVictoryScore"];
 
 /** All the units that a technology opens. */
-export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=${encodeURIComponent(technology.key)}`;
+export const unitsOpenedBy = (technology: Ref) => `/units?with=${encodeURIComponent(technology.key)}`;
 
 /**
  * The way into the new Codex: its contents, the list of a kind, or what a search finds. It stands beside the old one, which has "/codex"

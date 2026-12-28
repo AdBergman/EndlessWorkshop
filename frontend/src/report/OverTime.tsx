@@ -168,7 +168,7 @@ function ByTurn({ title, lines, turns, words }: ByTurnProps) {
   ];
   return (
     <div className={styles.table}>
-      <DataTable label={`${title} by turn`} compact columns={columns} rows={turns} rowKey={(turn) => `${turn}`} empty="" />
+      <DataTable label={`${title} by turn`} columns={columns} rows={turns} rowKey={(turn) => `${turn}`} empty="" />
     </div>
   );
 }

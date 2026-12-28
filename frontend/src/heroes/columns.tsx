@@ -1,10 +1,11 @@
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import type { HeroAttribute, HeroesAnswer } from "@/game/heroTypes";
 import { heroClassIcon } from "@/game/icons";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { Ref, YieldKind } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
+import { RowButton } from "@/parts/RowButton";
 import { placeFirst, usualAttribute, type KnownHero } from "./heroList";
 import { InCouncil } from "./InCouncil";
 import { waysInWords } from "./words";
@@ -31,14 +32,14 @@ export function heroColumns({ heroes, attributes, rules, faction, foundIn, helps
       sortValue: (hero) => hero.ref.name,
       cell: (hero) => (
         <div className={styles.name}>
-          <button data-opens onClick={() => onOpen(hero.ref)}>
+          <RowButton onClick={() => onOpen(hero.ref)}>
             {hero.ref.name}
-          </button>
+          </RowButton>
           <small>
             {/* Without a faction the heading of the group says it. */}
             {faction && hero.faction && hero.faction.key !== faction.key && (
               <>
-                <FactionDot faction={hero.faction} />
+                <Emblem faction={hero.faction} />
                 {hero.faction.name} ·{" "}
               </>
             )}

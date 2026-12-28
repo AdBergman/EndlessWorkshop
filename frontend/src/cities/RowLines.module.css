@@ -14,6 +14,6 @@
 @media (max-width: 850px) {
   .lines {
     margin-block: 0;
-    color: var(--text);
+    color: var(--ink);
   }
 }

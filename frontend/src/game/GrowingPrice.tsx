@@ -8,7 +8,7 @@ interface GrowingPriceProps {
   inOneLine?: true;
 }
 
-/** What the first one costs, and under it what makes the next ones dearer. The inspector of Cities has the whole rule. */
+/** What the first one costs, and under it what makes the next ones dearer. The details on Cities have the whole rule. */
 export function GrowingPrice({ costs, inOneLine }: GrowingPriceProps) {
   if (costs.length === 0) return <span className="muted">No price</span>;
   const growing = costs.filter((cost) => cost.grows && cost.grows.by.length > 0);

@@ -12,10 +12,10 @@
 .condition {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--note-size);
 }
 
-/* At most three lines. The inspector has all of them. */
+/* At most three lines. The details have all of them. */
 .gives {
   display: -webkit-box;
   margin-block: 6px;
@@ -76,6 +76,6 @@
   .help,
   .gives {
     margin-block: 0;
-    color: var(--text);
+    color: var(--ink);
   }
 }

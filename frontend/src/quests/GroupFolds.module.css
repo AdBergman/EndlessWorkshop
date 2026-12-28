@@ -9,7 +9,7 @@
 .note {
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .quests,
@@ -23,11 +23,11 @@
   grid-template-columns: var(--name-width) minmax(0, 1fr);
   margin-inline: calc(var(--side) * -1);
   padding-inline: var(--side);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .quests > li:hover {
-  background: var(--surface-hover);
+  background: var(--well);
 }
 
 .name {
@@ -36,8 +36,8 @@
 }
 
 .name a {
-  color: var(--name);
-  scroll-margin-top: calc(var(--header-height) + 20px);
+  color: var(--head);
+  scroll-margin-top: 20px;
 }
 
 .name small,
@@ -61,7 +61,7 @@
 }
 
 .link:focus-visible::after {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--orange);
   outline-offset: -2px;
 }
 
@@ -95,7 +95,7 @@
 
   .short {
     margin-top: 2px;
-    font-size: 14.5px;
+    font-size: var(--note-size);
     line-height: 1.35;
   }
 }

@@ -143,13 +143,13 @@ describe("adding to the plan", () => {
     expect(screen.queryByRole("button", { name: /to the plan$/ })).not.toBeInTheDocument();
   });
 
-  it("works from the inspector too", async () => {
+  it("works from the details too", async () => {
     await openAt(`${research}&open=${technologyOf("Twin Mirror").key}`);
-    const inspector = within(screen.getByRole("complementary", { name: "Technology inspector" }));
-    expect(wordsOf(inspector.getByRole("heading", { name: "Prerequisite" }).closest("section"))).toContain("Rope · Era 1 · not in your plan");
-    await click(inspector.getByRole("button", { name: "+ Add to plan" }));
-    expect(inspector.getByText("Place 1: 57 Science")).toBeInTheDocument();
-    await click(inspector.getByRole("button", { name: "Remove from plan" }));
+    const details = within(screen.getByRole("region", { name: "Technology details" }));
+    expect(wordsOf(details.getByRole("heading", { name: "Prerequisite" }).closest("section"))).toContain("Rope · Era 1 · not in your plan");
+    await click(details.getByRole("button", { name: "+ Add to plan" }));
+    expect(details.getByText("Place 1: 57 Science")).toBeInTheDocument();
+    await click(details.getByRole("button", { name: "Remove from plan" }));
     expect(keptNames()).toEqual([]);
   });
 });

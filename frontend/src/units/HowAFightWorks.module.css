@@ -3,14 +3,3 @@
   padding-left: 12px;
   text-indent: -12px;
 }
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gold);
-}
-
-.link:hover {
-  color: white;
-}

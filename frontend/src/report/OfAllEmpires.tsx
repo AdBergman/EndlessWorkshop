@@ -18,7 +18,7 @@ interface OfAllEmpiresProps extends TableProps {
 }
 
 /** A row for each technology, and in it the turn of every empire. */
-export function OfAllEmpires({ rows, empires, you, question, openKey, isKnown, sort, onSort, onOpen }: OfAllEmpiresProps) {
+export function OfAllEmpires({ rows, empires, you, question, openKey, opened, isKnown, sort, onSort, onOpen }: OfAllEmpiresProps) {
   const onPhone = useMedia(phone);
   const asked = turnsIn(question);
   const columns: Column<TechnologyRow>[] = [
@@ -46,7 +46,7 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, isKnown, s
     id: "who",
     title: "Who had it",
     place: "text",
-    // One without a name to press has no panel that would say the rest.
+    // One without a name to press has no details that would say the rest.
     cell: (row) => (row.technology ? youAndFirst(row, empires, you) : row.entries.map(({ empire, turn }) => `${nameOf(empires, empire)} ${turn}`).join(" · ")),
   };
   const sorting = sortingFrom(sort) ?? { column: "first", down: false };
@@ -56,7 +56,6 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, isKnown, s
   return (
     <DataTable
       label="Technologies of all empires"
-      compact
       columns={onPhone ? [...columns, onlyOnPhone] : columns}
       rows={[...today, ...others]}
       groups={
@@ -71,6 +70,7 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, isKnown, s
       sorting={sorting}
       onSort={onSort}
       openKey={openKey && rows.find(({ entries }) => entries.some(({ technology }) => technology?.ref.key === openKey))?.id}
+      opened={opened}
       empty={<NothingFound one="technology" question={question} />}
     />
   );

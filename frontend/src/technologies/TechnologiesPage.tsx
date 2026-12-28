@@ -1,4 +1,4 @@
-import { lazy, type ReactNode } from "react";
+import { lazy } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
@@ -12,22 +12,18 @@ import { DoneLine } from "@/game/plan/DoneLine";
 import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer } from "@/game/types";
-import art from "@/parts/art/technologies.webp";
-import smallArt from "@/parts/art/technologies-small.webp";
-import { Banner } from "@/parts/Banner";
 import styles from "@/parts/TablePage.module.css";
-import { Tabs } from "@/parts/Tabs";
-import { usePanel } from "@/parts/usePanel";
+import { TitleLine } from "@/parts/TitleLine";
+import { useOpened } from "@/parts/useOpened";
+import { OpenedTechnology } from "./OpenedTechnology";
 import { Research } from "./Research";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
-import { WithInspector } from "./WithInspector";
 import own from "./TechnologiesPage.module.css";
 
 export default function TechnologiesPage() {
   return (
     <main className={`page ${styles.page}`}>
-      <Banner subject="Research" title="Technologies" art={art} smallArt={smallArt} />
-      <Answer of="technologies">
+      <Answer of="technologies" title="Technologies">
         <Technologies />
       </Answer>
     </main>
@@ -69,33 +65,32 @@ function Technologies() {
   const rows = result.found;
   const plans = usePlans(known, faction);
   const plan = plans.open;
-  const panel = usePanel(answer && technologies, false);
-  const { shown } = panel;
-  const open = (technology: Named) => panel.open(technology.key);
+  const opened = useOpened(answer && technologies);
+  const { shown } = opened;
+  const open = (technology: Named) => opened.open(technology.key);
   const viewAt = (view: string | null) =>
     addressWith({ view, list: null, ...(isShared && { share: null, order: null, open: null, faction: faction?.key }) });
 
-  const layout = (table: ReactNode) => (
-    <WithInspector
-      panel={panel}
+  const details = (
+    <OpenedTechnology
+      opened={opened}
       technologies={technologies}
       cities={cities}
       factions={factions}
       faction={faction}
       plan={plan}
       outsideFilters={!isPlan && shown && !rows.includes(shown)}
-    >
-      {table}
-    </WithInspector>
+    />
   );
   const shared = { answer: known, cities, factions, plans };
 
   return (
-    <div className={styles.content}>
-      <div className={styles.head}>
-        <Tabs
-          label="Views of the technologies"
-          tabs={[
+    <>
+      <TitleLine
+        title="Technologies"
+        tabs={{
+          label: "Views of the technologies",
+          tabs: [
             { name: "Research", address: viewAt(null), current: !isPlan && !isShared },
             {
               name: plan?.total.technologies ? `Plan (${plan.total.technologies})` : "Plan",
@@ -103,66 +98,68 @@ function Technologies() {
               current: isPlan,
             },
             ...(isShared ? [{ name: link ? "Shared plan" : "Your game", address: addressWith({}), current: true }] : []),
-          ]}
-        />
-      </div>
-      {answer && (
-        <Answer
-          of="buildings"
-          failed={(tryAgain) => (
-            <p role="alert" className={own.failed}>
-              What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
-              <button onClick={tryAgain}>Try again</button>
-            </p>
-          )}
-        >
-          <Buildings />
-        </Answer>
-      )}
-      {isShared && !answer ? (
-        <Loading of="plan" />
-      ) : link ? (
-        <Answer
-          key={link}
-          of="shared plan"
-          // The server knows no such link, or it is none at all.
-          failed={(_, { status }) => (status === 404 || status === 400 ? <NoSuchPlan research={viewAt(null)} /> : undefined)}
-        >
-          <SavedPlan uuid={link} {...shared} />
-        </Answer>
-      ) : order ? (
-        <Answer key={order} of="plan">
-          <GamePlan order={order} faction={params.get("faction") ?? ""} {...shared} />
-        </Answer>
-      ) : isPlan ? (
-        <Answer of="plan">
-          <PlanView
-            plans={plans}
-            cities={cities}
+          ],
+        }}
+      />
+      <div className={styles.content}>
+        {answer && (
+          <Answer
+            of="buildings"
+            failed={(tryAgain) => (
+              <p role="alert" className={own.failed}>
+                What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
+                <button onClick={tryAgain}>Try again</button>
+              </p>
+            )}
+          >
+            <Buildings />
+          </Answer>
+        )}
+        {isShared && !answer ? (
+          <Loading of="plan" />
+        ) : link ? (
+          <Answer
+            key={link}
+            of="shared plan"
+            // The server knows no such link, or it is none at all.
+            failed={(_, { status }) => (status === 404 || status === 400 ? <NoSuchPlan research={viewAt(null)} /> : undefined)}
+          >
+            <SavedPlan uuid={link} {...shared} />
+          </Answer>
+        ) : order ? (
+          <Answer key={order} of="plan">
+            <GamePlan order={order} faction={params.get("faction") ?? ""} {...shared} />
+          </Answer>
+        ) : isPlan ? (
+          <Answer of="plan">
+            <PlanView
+              plans={plans}
+              cities={cities}
+              factions={factions}
+              onFaction={(key) => adjust({ faction: key, open: null })}
+              openKey={shown?.ref.key}
+              onOpen={open}
+              opened={details}
+            />
+          </Answer>
+        ) : (
+          <Research
+            {...known}
+            technologies={technologies}
+            // An answer without the buildings would be too short.
+            isThere={answer !== undefined && !(helps && !cities && !hasFailed)}
             factions={factions}
-            onFaction={(key) => adjust({ faction: key, open: null })}
+            filters={filters}
+            result={result}
+            plan={plan}
             openKey={shown?.ref.key}
             onOpen={open}
-            layout={layout}
+            opened={details}
           />
-        </Answer>
-      ) : (
-        <Research
-          {...known}
-          technologies={technologies}
-          // An answer without the buildings would be too short.
-          isThere={answer !== undefined && !(helps && !cities && !hasFailed)}
-          factions={factions}
-          filters={filters}
-          result={result}
-          plan={plan}
-          openKey={shown?.ref.key}
-          onOpen={open}
-          layout={layout}
-        />
-      )}
-      <DoneLine plans={plans} />
-    </div>
+        )}
+        <DoneLine plans={plans} />
+      </div>
+    </>
   );
 }
 

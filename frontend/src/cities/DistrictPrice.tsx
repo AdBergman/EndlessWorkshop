@@ -3,7 +3,7 @@ import { firstPrice } from "@/game/price";
 import type { Cost } from "@/game/types";
 import { firstPrices } from "./districtRules";
 import { noneOf } from "./words";
-import styles from "./CityInspector.module.css";
+import styles from "./CityDetails.module.css";
 
 /** The word for a District of any kind among the parts of a price. */
 const anyDistrict = "District";

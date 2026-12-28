@@ -6,8 +6,8 @@
   gap: 6px 10px;
   order: 2;
   flex-basis: 100%;
-  color: var(--gold);
-  font-size: 14px;
+  color: var(--orange);
+  font-size: var(--note-size);
 }
 
 /* It takes no room until it says something, but a screen reader must know it before. */

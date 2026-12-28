@@ -5,10 +5,7 @@ import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
-import { Banner } from "@/parts/Banner";
-import { Tabs } from "@/parts/Tabs";
-import art from "@/parts/art/quests.webp";
-import smallArt from "@/parts/art/quests-small.webp";
+import { TitleLine } from "@/parts/TitleLine";
 import { eventsAddress, storyAddress } from "./addresses";
 import { AllEvents } from "./AllEvents";
 import { AllQuests } from "./AllQuests";
@@ -43,16 +40,16 @@ function AllOfThem() {
   const isNothing = found && found.quests.found + found.events.found === 0;
   return (
     <main className={`page ${styles.page}`}>
-      <Banner subject="Chronicles" title="Quests" art={art} smallArt={smallArt} />
-      <div className={styles.tabs}>
-        <Tabs
-          label="Quests and events"
-          tabs={[
+      <TitleLine
+        title="Quests"
+        tabs={{
+          label: "Quests and events",
+          tabs: [
             { name: "Quests", address: changed(whose ? storyAddress(whose) : "/quests", { q }), current: !isEvents, found: found?.quests.found },
             { name: "Events", address: changed(eventsAddress(whose), { q }), current: isEvents, found: found?.events.found },
-          ]}
-        />
-      </div>
+          ],
+        }}
+      />
       <QuestFilters isEvents={isEvents} isSearching={isSearching} />
       <p className={isNothing ? undefined : "heard"}>
         <span role="status">

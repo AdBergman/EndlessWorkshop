@@ -16,13 +16,13 @@
 
 .words h4 {
   margin-bottom: 3px;
-  color: #f3e0bb;
-  font-size: 14.5px;
+  color: var(--head);
+  font-size: var(--note-size);
 }
 
 .words p {
-  color: #cfdae4;
-  font-size: 14px;
+  color: var(--ink);
+  font-size: var(--note-size);
   line-height: 1.5;
 }
 

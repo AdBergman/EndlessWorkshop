@@ -1,6 +1,6 @@
 import type { LevelForOthers } from "./districtRules";
 import { allOf, needInWords } from "./words";
-import styles from "./CityInspector.module.css";
+import styles from "./CityDetails.module.css";
 
 /** Which levels others reach with this District beside them. It gives them no yield, so the lists of those do not have it. */
 export const LevelsForOthers = ({ steps }: { steps: LevelForOthers[] }) =>

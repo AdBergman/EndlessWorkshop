@@ -4,9 +4,9 @@
   max-height: 84dvh;
   margin: 8dvh auto auto;
   padding: 24px;
-  border: 1px solid #506170;
+  border: 1px solid var(--rule);
   border-radius: 8px;
-  background: #111e2a;
+  background: var(--well);
   color: inherit;
 }
 
@@ -16,7 +16,7 @@
 }
 
 .dialog::backdrop {
-  background: #020811bf;
+  background: var(--ground);
 }
 
 .close {
@@ -34,12 +34,12 @@
   width: 100%;
   margin: 16px 0 10px;
   /* Smaller, and an iPhone zooms in. */
-  font-size: 16px;
+  font-size: var(--text-size);
 }
 
 .status {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
   overflow-wrap: anywhere;
 }
 
@@ -65,18 +65,18 @@
   grid-template-columns: 1fr auto;
   gap: 3px 16px;
   padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
   color: inherit;
 }
 
 .row:hover,
 .row[aria-selected="true"] {
-  background: var(--surface-hover);
+  background: var(--well);
   color: inherit;
 }
 
 .row[aria-selected="true"] {
-  box-shadow: inset 3px 0 var(--gold);
+  box-shadow: inset 3px 0 var(--orange);
 }
 
 .name {
@@ -87,7 +87,7 @@
 }
 
 .name strong {
-  color: var(--name);
+  color: var(--head);
 }
 
 .line {
@@ -98,13 +98,13 @@
 .kind {
   grid-area: 1 / 2 / span 2;
   align-self: center;
-  font-size: 13px;
+  font-size: var(--note-size);
   text-align: right;
 }
 
 .kind small {
   display: block;
-  font-size: 12px;
+  font-size: var(--note-size);
 }
 
 @media (max-width: 850px) {

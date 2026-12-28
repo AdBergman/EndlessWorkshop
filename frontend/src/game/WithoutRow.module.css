@@ -1,5 +1,5 @@
 .name {
-  font-size: 26px;
+  font-size: var(--part-size);
 }
 
 .line {

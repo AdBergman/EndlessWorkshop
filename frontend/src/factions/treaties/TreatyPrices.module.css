@@ -14,12 +14,12 @@ p + .prices {
 }
 
 .prices strong {
-  color: var(--name);
+  color: var(--head);
   font-weight: 600;
 }
 
 .prices small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
   line-height: 1.35;
 }

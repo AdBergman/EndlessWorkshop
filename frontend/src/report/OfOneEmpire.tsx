@@ -17,7 +17,7 @@ interface OfOneEmpireProps extends TableProps {
 }
 
 /** What one empire researched, in its order, in the Eras of this game. */
-export function OfOneEmpire({ entries, empire, faction, question, openKey, isKnown, onOpen }: OfOneEmpireProps) {
+export function OfOneEmpire({ entries, empire, faction, question, openKey, opened, isKnown, onOpen }: OfOneEmpireProps) {
   const onPhone = useMedia(phone);
   const today = entries.filter(({ technology }) => technology || !isKnown);
   const others = entries.filter((entry) => !today.includes(entry));
@@ -62,6 +62,7 @@ export function OfOneEmpire({ entries, empire, faction, question, openKey, isKno
       groups={eras || others.length > 0 ? groups : undefined}
       rowKey={({ id }) => id}
       openKey={openKey && entries.find(({ technology }) => technology?.ref.key === openKey)?.id}
+      opened={opened}
       empty={<NothingFound one="technology" question={question} />}
     />
   );

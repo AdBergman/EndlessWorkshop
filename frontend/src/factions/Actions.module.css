@@ -22,19 +22,19 @@
 }
 
 .table th > strong {
-  color: var(--name);
-  font-size: 15.5px;
+  color: var(--head);
+  font-size: var(--text-size);
 }
 
 .table th p {
   margin-top: 2px;
-  color: #c3cfda;
-  font-size: 13.5px;
+  color: var(--ink);
+  font-size: var(--note-size);
 }
 
 .table small {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--note-size);
 }
 
 @media (max-width: 850px) {

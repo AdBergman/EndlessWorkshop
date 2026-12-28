@@ -39,13 +39,13 @@ interface ResearchProps extends TechnologiesAnswer {
   plan?: OpenPlan;
   openKey?: string;
   onOpen: (technology: Named) => void;
-  /** Puts the table beside the inspector. */
-  layout: (table: ReactNode) => ReactNode;
+  /** The details of the open row. */
+  opened: ReactNode;
 }
 
 /** Everything that can be researched, Era by Era. */
 export function Research(props: ResearchProps) {
-  const { isThere, technologies, priceLists, eras, factions, filters, result, plan, openKey, onOpen, layout } = props;
+  const { isThere, technologies, priceLists, eras, factions, filters, result, plan, openKey, opened, onOpen } = props;
   const { q, field, faction, isOwn, question } = filters;
   const helps = question && nameOfYield(question.kind);
   const { adjust, go, place } = useAddress();
@@ -160,28 +160,27 @@ export function Research(props: ResearchProps) {
         all="factions"
         onShowMore={() => go({ faction: null, own: null }, undefined, placeOnTop())}
       />
-      {layout(
-        <DataTable
-          label="Technologies"
-          hideTitles
-          columns={technologyColumns({ factions, faction, question, plan, usualPrices, onOpen })}
-          rows={rows}
-          groups={rows.length > 0 ? groups : undefined}
-          rowKey={(technology) => technology.ref.key}
-          openKey={openKey}
-          empty={
-            isThere ? (
-              <NothingFound
-                one="technology"
-                question={q}
-                onWithoutFilters={isHidden ? () => filter({ faction: null, field: null, own: null, helps: null }) : undefined}
-              />
-            ) : (
-              "Loading technologies"
-            )
-          }
-        />,
-      )}
+      <DataTable
+        label="Technologies"
+        hideTitles
+        columns={technologyColumns({ factions, faction, question, plan, usualPrices, onOpen })}
+        rows={rows}
+        groups={rows.length > 0 ? groups : undefined}
+        rowKey={(technology) => technology.ref.key}
+        openKey={openKey}
+        opened={opened}
+        empty={
+          isThere ? (
+            <NothingFound
+              one="technology"
+              question={q}
+              onWithoutFilters={isHidden ? () => filter({ faction: null, field: null, own: null, helps: null }) : undefined}
+            />
+          ) : (
+            "Loading technologies"
+          )
+        }
+      />
     </>
   );
 }

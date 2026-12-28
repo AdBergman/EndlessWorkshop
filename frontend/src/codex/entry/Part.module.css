@@ -4,11 +4,11 @@
 
 .part h2 {
   margin-bottom: 10px;
-  font-size: 22px;
+  font-size: var(--part-size);
 }
 
 .part h2 small {
-  font: 400 15px system-ui, sans-serif;
+  font: 400 var(--text-size) system-ui, sans-serif;
 }
 
 .note {

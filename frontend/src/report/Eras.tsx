@@ -31,7 +31,7 @@ export function Eras({ empires }: { empires: NamedEmpire[] }) {
       ) : (
         <>
           <div className={styles.table}>
-            <DataTable label="The turn on which each Era began" compact columns={columns} rows={empires} rowKey={({ index }) => `${index}`} empty="" />
+            <DataTable label="The turn on which each Era began" columns={columns} rows={empires} rowKey={({ index }) => `${index}`} empty="" />
           </div>
           <small>The turn. – means never.</small>
         </>

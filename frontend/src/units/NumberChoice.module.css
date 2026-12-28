@@ -1,0 +1,51 @@
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.choice span {
+  margin-right: 8px;
+}
+
+.choice button {
+  min-width: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.choice button:hover {
+  background: var(--well);
+}
+
+.choice button[aria-pressed="true"] {
+  background: var(--well);
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.changed button[aria-pressed="true"] {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+@media (max-width: 1240px) {
+  .choice button {
+    min-width: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .choice button {
+    min-width: 40px;
+    min-height: 41px;
+  }
+}
+
+@media (max-width: 359px) {
+  .choice button {
+    min-width: 32px;
+  }
+}

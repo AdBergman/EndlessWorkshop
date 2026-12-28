@@ -4,9 +4,9 @@
 }
 
 .filters [aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #292822;
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 .count {

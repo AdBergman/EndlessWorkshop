@@ -7,22 +7,22 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--name);
-  font-size: 15px;
+  color: var(--head);
+  font-size: var(--text-size);
   font-weight: 550;
   text-align: left;
 }
 
 .name button:hover,
 tr[aria-current] .name button {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .name small,
 .class small {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 .class {
@@ -35,12 +35,12 @@ tr[aria-current] .name button {
   width: 24px;
   height: 24px;
   object-fit: contain;
-  filter: var(--gold-filter);
+  filter: var(--orange-filter);
 }
 
 .seat {
   margin-right: 4px;
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .low {
@@ -64,7 +64,7 @@ tr[aria-current] .name button {
 
   /* The first of two texts without titles. */
   .council {
-    color: var(--text);
+    color: var(--ink);
   }
 
   .class {

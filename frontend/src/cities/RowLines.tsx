@@ -1,7 +1,7 @@
 import type { RowLine } from "@/game/buildings/linesOf";
 import styles from "./RowLines.module.css";
 
-/** A row has room for so many lines. The inspector has all of them. */
+/** A row has room for so many lines. The details have all of them. */
 const mostLines = 3;
 
 interface RowLinesProps {

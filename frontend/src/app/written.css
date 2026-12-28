@@ -7,7 +7,7 @@
 
 .written > header {
   padding-bottom: 18px;
-  border-bottom: 1px solid #6b5a37;
+  border-bottom: 1px solid var(--rule);
 }
 
 .written h1 {
@@ -21,11 +21,11 @@
 
 .written h2 {
   margin-bottom: 10px;
-  font-size: 22px;
+  font-size: var(--part-size);
 }
 
 .written h2 small {
-  font: 400 15px system-ui, sans-serif;
+  font: 400 var(--text-size) system-ui, sans-serif;
 }
 
 /* The game breaks its lines. */
@@ -36,7 +36,7 @@
 /* Names in a line of text are not told apart by their colour alone. */
 .written :is(section, .says, .kinds) a {
   text-decoration: underline;
-  text-decoration-color: #edca8966;
+  text-decoration-color: var(--rule);
   text-underline-offset: 3px;
 }
 
@@ -48,8 +48,8 @@
 :where(.written) .says {
   max-width: 780px;
   margin-top: 22px;
-  color: #eef3f6;
-  font-size: 18px;
+  color: var(--ink);
+  font-size: var(--name-size);
   line-height: 1.5;
 }
 
@@ -59,7 +59,7 @@
 }
 
 :where(.written) .says :is(.muted, .ends) {
-  font-size: 15px;
+  font-size: var(--text-size);
 }
 
 .written section > p + ul,
@@ -77,18 +77,18 @@
 
 :where(.written) .numbers > div {
   padding: 7px 10px 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 5px;
-  background: var(--surface);
+  background: var(--raised);
 }
 
 :where(.written) .numbers dt {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 :where(.written) .numbers dd {
-  font-size: 17px;
+  font-size: var(--name-size);
 }
 
 :where(.written) .under {
@@ -98,7 +98,7 @@
 :where(.written) .note {
   display: block;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--note-size);
   line-height: 1.4;
 }
 
@@ -116,22 +116,22 @@
 
 :where(.written) .button {
   padding: 12px 18px;
-  border: 1px solid var(--field-line);
+  border: 1px solid var(--rule);
   border-radius: 5px;
-  background: var(--surface);
+  background: var(--raised);
   font-weight: 600;
   text-align: center;
 }
 
 :where(.written) .button:first-child {
   border-color: transparent;
-  background: var(--gold-fill);
-  color: #101823;
+  background: var(--orange);
+  color: var(--on-orange);
 }
 
 :where(.written) .button:first-child:hover {
-  background: #ffdd9e;
-  color: #101823;
+  background: var(--orange);
+  color: var(--on-orange);
 }
 
 /* A name or a kind at the left, and what belongs to it at the right. */
@@ -162,7 +162,7 @@
   grid-template-columns: minmax(0, 264px) minmax(0, 1fr);
   gap: 4px 16px;
   padding: 10px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
   line-height: 1.5;
 }
 
@@ -172,7 +172,7 @@
 
 :where(.written) .rows small {
   display: block;
-  font-size: 13.5px;
+  font-size: var(--note-size);
 }
 
 /* "10 more" stands at the end of the line of names, and the rest goes on behind it. */
@@ -190,7 +190,7 @@
 
 :where(.written) summary {
   display: inline;
-  color: var(--gold);
+  color: var(--orange);
   cursor: pointer;
 }
 
@@ -202,13 +202,13 @@
   max-width: 700px;
   margin-top: 34px;
   color: var(--muted);
-  font: italic 17px/1.5 var(--serif);
+  font: italic var(--name-size)/1.5 var(--serif);
 }
 
 :where(.written) .version {
   margin-top: 40px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 :where(.written) .letters {
@@ -221,7 +221,7 @@
 :where(.written) .letters a {
   min-width: 34px;
   padding: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 4px;
   text-align: center;
 }
@@ -245,8 +245,8 @@
    header has its room, and nothing of the page is seen but what went wrong. */
 #root:empty:has(+ #sent) {
   height: var(--header-height);
-  border-bottom: 1px solid #ae996448;
-  background: #0b131e;
+  border-bottom: 1px solid var(--rule);
+  background: var(--raised);
 }
 
 #root:has(+ #sent) > :not(header, [role="alert"], :has([role="alert"])) {
@@ -261,7 +261,7 @@ noscript {
   display: block;
   padding: 14px var(--pad);
   color: var(--muted);
-  font: 15px system-ui, sans-serif;
+  font: var(--text-size) system-ui, sans-serif;
 }
 
 @media (max-width: 850px) {
@@ -274,12 +274,12 @@ noscript {
   }
 
   .written h1 {
-    font-size: 30px;
+    font-size: var(--part-size);
   }
 
   :where(.written) .says {
     margin-top: 16px;
-    font-size: 17px;
+    font-size: var(--name-size);
   }
 
   :where(.written) .numbers {
@@ -291,7 +291,7 @@ noscript {
   }
 
   :where(.written) .numbers dd {
-    font-size: 16px;
+    font-size: var(--text-size);
   }
 
   :where(.written) .way-in {

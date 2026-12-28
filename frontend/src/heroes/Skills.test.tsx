@@ -123,7 +123,7 @@ describe("the skills of one class of one faction", () => {
     expect(card("Spark")).toHaveFocus();
     await click(button("How skills work"));
     await click(screen.getByRole("link", { name: "Amber" }));
-    expect(screen.getByRole("complementary", { name: "Hero inspector" })).toHaveTextContent("Amber");
+    expect(screen.getByRole("region", { name: "Hero details" })).toHaveTextContent("Amber");
   });
 
   it("are searched here first, and then among all", async () => {

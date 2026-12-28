@@ -9,7 +9,7 @@ span.plan select {
 
 .total {
   margin-left: auto;
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .naming {

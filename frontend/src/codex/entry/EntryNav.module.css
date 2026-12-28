@@ -12,11 +12,11 @@
 .top p {
   margin-top: 14px;
   padding: 13px 0 8px 8px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .back {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .list li a {
@@ -26,17 +26,17 @@
 
 .list small {
   display: block;
-  font-size: 12px;
+  font-size: var(--note-size);
 }
 
 @media (max-width: 1100px) {
   .back {
     overflow: hidden;
     padding: 10px 13px;
-    border: 1px solid var(--field-line);
+    border: 1px solid var(--rule);
     border-radius: 5px;
-    background: var(--surface);
-    font-size: 14px;
+    background: var(--raised);
+    font-size: var(--note-size);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

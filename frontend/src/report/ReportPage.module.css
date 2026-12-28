@@ -6,14 +6,14 @@
 .content,
 .without {
   padding: 0 var(--pad) 30px;
-  font-size: 14.5px;
+  font-size: var(--note-size);
   line-height: 1.45;
 }
 
 .blocks h2,
 .without h2 {
   margin: 24px 0 10px;
-  font-size: 22px;
+  font-size: var(--part-size);
 }
 
 .without {
@@ -25,8 +25,8 @@
 }
 
 .without .lead {
-  color: var(--title);
-  font: 400 19px/1.4 var(--serif);
+  color: var(--head);
+  font: 400 var(--name-size)/1.4 var(--serif);
 }
 
 .without ol {
@@ -38,13 +38,13 @@
 }
 
 .main code {
-  font: 13px ui-monospace, monospace;
+  font: var(--note-size) ui-monospace, monospace;
   overflow-wrap: anywhere;
 }
 
 .main summary {
   padding: 4px 0;
-  color: var(--gold);
+  color: var(--orange);
   cursor: pointer;
 }
 
@@ -83,7 +83,7 @@
 }
 
 .game strong {
-  color: var(--title);
+  color: var(--head);
   font-weight: 600;
 }
 
@@ -92,9 +92,9 @@
 }
 
 .another[aria-expanded="true"] {
-  border-color: #a68e60;
-  background: #292822;
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 .head dl {
@@ -127,9 +127,9 @@
 .choosing {
   margin: 4px 0 12px;
   padding: 2px 14px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--raised);
 }
 
 .choosing .buttons {
@@ -143,7 +143,7 @@
 .failed {
   margin: -6px 0 10px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 /* The names have come before the choice does, so it is as wide as the longest. */
@@ -170,14 +170,14 @@
 
 /* As the names that can be opened, for one that cannot. */
 .name {
-  color: var(--name);
-  font-size: 15px;
+  color: var(--head);
+  font-size: var(--text-size);
   font-weight: 550;
 }
 
 .asked {
   background: none;
-  color: var(--gold);
+  color: var(--orange);
   font-weight: 700;
 }
 
@@ -191,26 +191,26 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--name);
-  font-size: 15px;
+  color: var(--head);
+  font-size: var(--text-size);
   font-weight: 550;
   text-align: left;
 }
 
 .opens:hover,
 [aria-current] .opens {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .states {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--note-size);
   line-height: 14px;
 }
 
 .city h2 {
-  font-size: 24px;
+  font-size: var(--part-size);
 }
 
 .growth {
@@ -246,7 +246,7 @@
 }
 
 .empire {
-  color: var(--name);
+  color: var(--head);
   font-weight: 550;
   white-space: nowrap;
 }
@@ -258,7 +258,7 @@
 
 .number small {
   display: block;
-  font-size: 12px;
+  font-size: var(--note-size);
   line-height: 14px;
 }
 
@@ -278,9 +278,9 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  border: 3px dashed var(--gold);
-  background: #0a1119d9;
-  font-size: 22px;
+  border: 3px dashed var(--orange);
+  background: var(--raised);
+  font-size: var(--part-size);
   /* Or it would take the file from the page and flicker. */
   pointer-events: none;
 }
@@ -298,13 +298,13 @@
 
   .content,
   .without {
-    font-size: 14px;
+    font-size: var(--note-size);
   }
 
   .blocks h2,
   .without h2 {
     margin-top: 18px;
-    font-size: 20px;
+    font-size: var(--name-size);
   }
 
   .without > p {
@@ -312,7 +312,7 @@
   }
 
   .without .lead {
-    font-size: 17px;
+    font-size: var(--name-size);
   }
 
   .tab {

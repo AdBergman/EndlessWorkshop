@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Entry } from "./researched";
 import styles from "./ReportPage.module.css";
@@ -6,6 +7,8 @@ import styles from "./ReportPage.module.css";
 export interface TableProps {
   question: string;
   openKey?: string;
+  /** The details of the open row. */
+  opened: ReactNode;
   /** Whether we know today's technologies. */
   isKnown: boolean;
   onOpen: (key: string) => void;

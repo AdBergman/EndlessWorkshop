@@ -15,11 +15,11 @@
 }
 
 .show button[aria-pressed="true"] {
-  background: #29404d;
-  color: var(--title);
+  background: var(--well);
+  color: var(--head);
 }
 
 .negative {
-  font-size: 14.5px;
+  font-size: var(--note-size);
   white-space: nowrap;
 }

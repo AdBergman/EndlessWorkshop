@@ -1,4 +1,4 @@
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { useExtra } from "@/game/load";
 import type { QuestsAnswer, QuestStep, QuestStoryAnswer, QuestStop } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
@@ -34,7 +34,7 @@ export function StoryNav({ faction, story, here: first }: StoryNavProps) {
           id: "stories",
           label: (
             <>
-              <FactionDot faction={faction} />
+              <Emblem faction={faction} />
               {faction.name}
             </>
           ),
@@ -54,7 +54,7 @@ export function StoryNav({ faction, story, here: first }: StoryNavProps) {
             <nav aria-label={`The story of the ${faction.name}`} className={styles.story}>
               {!isSmall && (
                 <p className="kicker" aria-hidden="true">
-                  <FactionDot faction={faction} /> {faction.name}
+                  <Emblem faction={faction} /> {faction.name}
                 </p>
               )}
               {story && <Chapters steps={story.steps} here={here} />}
@@ -80,7 +80,7 @@ function OtherStories({ faction }: { faction: Ref }) {
       {quests?.stories.map(({ faction: other }) => (
         <li key={other.key}>
           <StoryLink faction={other} aria-current={other.key === faction.key ? "true" : undefined}>
-            <FactionDot faction={other} />
+            <Emblem faction={other} />
             {other.name}
           </StoryLink>
         </li>

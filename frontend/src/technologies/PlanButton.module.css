@@ -6,13 +6,13 @@
   width: 34px;
   height: 32px;
   padding: 0;
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .button[aria-pressed="true"] {
-  border-color: #a68e60;
-  background: #292822;
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 .start {

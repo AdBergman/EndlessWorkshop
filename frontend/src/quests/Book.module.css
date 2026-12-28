@@ -18,13 +18,13 @@
   justify-content: space-between;
   gap: 16px;
   padding-top: 14px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .head a {
   flex: none;
-  color: var(--gold);
-  font-size: 14px;
+  color: var(--orange);
+  font-size: var(--note-size);
 }
 
 .head a:hover {
@@ -36,20 +36,20 @@
   align-items: center;
   gap: 10px;
   margin-top: 8px;
-  font-size: 27px;
+  font-size: var(--part-size);
 }
 
 .about {
   margin: 8px 0 16px;
-  color: #cbd6df;
-  font-size: 15px;
+  color: var(--ink);
+  font-size: var(--text-size);
 }
 
 .objective {
   margin: 20px 0;
   padding: 10px 0;
-  border-block: 1px solid var(--line);
-  font-size: 15px;
+  border-block: 1px solid var(--rule);
+  font-size: var(--text-size);
 }
 
 .objective:focus {
@@ -71,6 +71,6 @@
 
 @media (max-width: 850px) {
   .part h2 {
-    font-size: 24px;
+    font-size: var(--part-size);
   }
 }

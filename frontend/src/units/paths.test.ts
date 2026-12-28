@@ -2,7 +2,7 @@ import { units as backendAnswer } from "@/game/answers/units";
 import { priceInWords } from "@/game/price";
 import type { Cost, Ref } from "@/game/types";
 import type { Unit } from "@/game/unitTypes";
-import { firstEraOf, formsOf, priceAt, priceEra, recruitingByEra, treesOf, wholePrice, withPaths } from "./paths";
+import { areWholeLines, firstEraOf, inLines, priceAt, priceEra, recruitingByEra, strokesOf, strokesUnder, wholePrice, withPaths } from "./paths";
 
 const ref = (name: string): Ref => ({ kind: "unit", key: name, name });
 const price = (amount: number, currency: string, more: Partial<Cost> = {}): Cost => ({
@@ -83,35 +83,55 @@ describe("the path to a unit", () => {
   });
 });
 
-describe("the trees", () => {
+describe("the upgrade lines", () => {
   const of = (kind: Ref["kind"], name: string) => ({ faction: { ...ref(name), kind } });
   const [hills, woods, ants] = [of("majorFaction", "Hills"), of("majorFaction", "Woods"), of("minorFaction", "Ants")];
-  const units = withPaths([
-    unit("Digger", undefined, ants),
-    unit("Guard", undefined, woods),
-    unit("Clarion", "Herald", woods),
-    unit("Harrier", "Guard", woods),
-    unit("Herald", "Guard", woods),
-    unit("Protector", "Herald", woods),
-    unit("Champion", "Protector", woods),
-    unit("Giant", undefined, hills),
-    unit("Stray", undefined, { faction: undefined }),
-  ]);
+  const rows = inLines(
+    withPaths([
+      unit("Stray", undefined, { faction: undefined }),
+      unit("Digger", undefined, ants),
+      unit("Late", undefined, { ...woods, era: 3, fromTheStart: false }),
+      unit("Guard", undefined, { ...woods, era: 1, fromTheStart: false }),
+      unit("Harrier", "Guard", woods),
+      unit("Herald", "Guard", woods),
+      unit("Clarion", "Herald", woods),
+      unit("Protector", "Herald", woods),
+      unit("Champion", "Protector", woods),
+      unit("Giant", undefined, hills),
+    ]),
+  );
+  const names = rows.map(({ ref: { name } }) => name);
+  const called = (name: string) => rows[names.indexOf(name)];
 
-  it("have a row for each last form, and each form once, over the rows of its last forms", () => {
-    const [, tree] = treesOf(units);
-    expect(tree.rows.map(({ forms }) => forms.map(({ unit: { ref: form }, ends }) => `${form.name} ${ends}`))).toEqual([
-      ["Guard 3", "Harrier 1"],
-      ["Herald 2", "Clarion 1"],
-      ["Protector 1", "Champion 1"],
-    ]);
-    expect(tree.rows.map(({ last }) => last.ref.name)).toEqual(["Harrier", "Clarion", "Champion"]);
-    expect(tree.steps).toBe(4);
+  it("stand by faction and Era, every form above what it becomes", () => {
+    expect(names).toEqual(["Giant", "Guard", "Harrier", "Herald", "Clarion", "Protector", "Champion", "Late", "Digger", "Stray"]);
   });
 
-  it("stand in the order of the factions, and hold every unit once", () => {
-    const trees = treesOf(units);
-    expect(trees.map(({ faction }) => faction?.name)).toEqual(["Hills", "Woods", "Ants", undefined]);
-    expect(trees.flatMap(formsOf)).toHaveLength(units.length);
+  it("are drawn beside the names", () => {
+    expect(rows.slice(1, 8).map((row) => strokesOf(row, rows).join(" "))).toEqual([
+      "",
+      "fork",
+      "end",
+      "none fork",
+      "none end",
+      "none none end",
+      "",
+    ]);
+    expect(strokesUnder(called("Guard"), rows)).toEqual(["past"]);
+    expect(strokesUnder(called("Clarion"), rows)).toEqual(["none", "past"]);
+    expect(strokesUnder(called("Champion"), rows)).toEqual(["none", "none", "none"]);
+  });
+
+  it("are not drawn when a form in the middle is missing", () => {
+    expect(areWholeLines(rows)).toBe(true);
+    expect(areWholeLines(rows.filter((row) => row !== called("Harrier")))).toBe(true);
+    expect(areWholeLines(rows.filter((row) => row !== called("Herald")))).toBe(false);
+  });
+
+  it("begin anew where a unit becomes something of another kind with a picture of its own", () => {
+    const larva = unit("Unit_Necrophage_Swarm_Larva", undefined, { unitClass: ref("Swarm") });
+    const behemoth = unit("Unit_Necrophage_Behemoth", "Unit_Necrophage_Swarm_Larva", { unitClass: ref("Big") });
+    const [one, other] = inLines(withPaths([behemoth, larva]));
+    expect([one.line, other.line]).toEqual([one, other]);
   });
 });

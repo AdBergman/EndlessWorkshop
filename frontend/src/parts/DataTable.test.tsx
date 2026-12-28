@@ -1,0 +1,65 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { DataTable, type Column } from "./DataTable";
+import { RowButton } from "./RowButton";
+
+/** Each row is 10 high and the details of one are 200. jsdom has no layout, so it is told here. */
+function Things() {
+  const [open, setOpen] = useState<string>();
+  const columns: Column<string>[] = [
+    { id: "name", title: "Name", cell: (name) => <RowButton onClick={() => setOpen(name === open ? undefined : name)}>{name}</RowButton> },
+    { id: "of", title: "Of", cell: () => <a href="#tower">Tower</a> },
+    { id: "light", title: "Light", numeric: true, cell: (name) => name.length },
+  ];
+  return (
+    <MemoryRouter>
+      <DataTable
+        label="Things"
+        columns={columns}
+        rows={["Wick", "Moss", "Lantern"]}
+        rowKey={(name) => name}
+        openKey={open}
+        opened={open && <p>All about {open}</p>}
+        empty="None"
+      />
+    </MemoryRouter>
+  );
+}
+
+const row = (name: string) => screen.getByRole("row", { name: new RegExp(`^${name}`) });
+const press = (element: Element) => userEvent.click(element);
+
+it("shows the details directly under the row that is pressed, one at a time", async () => {
+  render(<Things />);
+  await press(within(row("Moss")).getByText("4"));
+  expect(row("Moss").nextElementSibling).toHaveTextContent("All about Moss");
+  expect(screen.getByRole("button", { name: "Moss" })).toHaveAttribute("aria-expanded", "true");
+  await press(screen.getByRole("button", { name: "Lantern" }));
+  expect(screen.queryByText("All about Moss")).not.toBeInTheDocument();
+  expect(row("Lantern").nextElementSibling).toHaveTextContent("All about Lantern");
+  // A link in a row leads where it says.
+  await press(within(row("Wick")).getByRole("link"));
+  expect(row("Lantern").nextElementSibling).toHaveTextContent("All about Lantern");
+  await userEvent.keyboard("{Tab}");
+  screen.getByRole("button", { name: "Lantern" }).focus();
+  await userEvent.keyboard("{Enter}");
+  expect(screen.queryByText(/All about/)).not.toBeInTheDocument();
+});
+
+it("keeps the row that is pressed in its place when details above it close", async () => {
+  render(<Things />);
+  const all = screen.getAllByRole("row").slice(1);
+  all.forEach((one) => {
+    one.getBoundingClientRect = () => {
+      const before = [...one.parentElement!.children].slice(0, [...one.parentElement!.children].indexOf(one));
+      return new DOMRect(0, before.reduce((sum, { ariaLabel }) => sum + (ariaLabel === "Details" ? 200 : 10), 0));
+    };
+  });
+  const moved = vi.spyOn(window, "scrollBy").mockImplementation(() => undefined);
+  await press(screen.getByRole("button", { name: "Wick" }));
+  await press(screen.getByRole("button", { name: "Lantern" }));
+  expect(moved.mock.calls.map(([how]) => (how as ScrollToOptions).top)).toEqual([0, -200]);
+  moved.mockRestore();
+});

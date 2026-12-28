@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import type { CustomFactionAnswer, Lost, TraitForSale } from "@/game/factionTypes";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { GameText } from "@/game/GameText";
 import { allOfKind } from "@/game/kinds";
 import { Names } from "@/game/Names";
@@ -30,7 +30,7 @@ export function ChosenAffinity({ affinity, traits, answer }: ChosenAffinityProps
     <section className={styles.chosen} aria-label="Your affinity">
       <div>
         <h2>
-          <FactionDot faction={faction} /> <ThingLink thing={faction} /> <small>{pointsInWords(points)} points</small>
+          <Emblem faction={faction} /> <ThingLink thing={faction} /> <small>{pointsInWords(points)} points</small>
         </h2>
         {text && (
           <p>

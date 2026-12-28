@@ -7,12 +7,12 @@
 }
 
 .table th[scope="rowgroup"] {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .table th small {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--note-size);
 }
 
 @media (max-width: 850px) {

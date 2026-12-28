@@ -55,8 +55,8 @@ const rowOf = (name: string) => {
   const cells = within(row).getAllByRole("cell");
   return Object.fromEntries(cells.map((cell) => [cell.dataset.title, wordsOf(cell)]));
 };
-const inspector = () => within(screen.getByRole("complementary", { name: "Item inspector" }));
-const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
+const details = () => within(screen.getByRole("region", { name: "Item details" }));
+const section = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
 const tab = "/heroes?view=equipment";
 const bows = ["Bows 2 for Fishers only", "All with Counts as a light: At night: Shines"];
@@ -245,11 +245,11 @@ describe("the equipment", () => {
   });
 });
 
-describe("the inspector of an item", () => {
+describe("the details of an item", () => {
   it("compares it with what most heroes of its class start with", async () => {
     await openAt(`${tab}&open=Equipment_Snuffer`);
-    expect(inspector().getByText("Most Lamplighters start with it.")).toBeInTheDocument();
-    expect(inspector().getByText(/One-handed weapon,/)).toHaveTextContent("Uncommon · One-handed weapon, for Lamplighters only");
+    expect(details().getByText("Most Lamplighters start with it.")).toBeInTheDocument();
+    expect(details().getByText(/One-handed weapon,/)).toHaveTextContent("Uncommon · One-handed weapon, for Lamplighters only");
     expect(section("Sells for")).toBe("50 Dust before the bonuses of your empire. You cannot buy it back.");
   });
 
@@ -266,7 +266,7 @@ describe("the inspector of an item", () => {
         "Quest: High Water · not in every version of it · only for the Reed Folk" +
         "The game's data does not say how likely each is.",
     );
-    await click(inspector().getByRole("link", { name: "4 heroes" }));
+    await click(details().getByRole("link", { name: "4 heroes" }));
     expect(screen.getByRole("table", { name: "Heroes" })).toBeInTheDocument();
   });
 
@@ -274,18 +274,16 @@ describe("the inspector of an item", () => {
     const router = await openAt(`${tab}&open=Equipment_Snuffer`);
     expect(section("Where it can come from")).toContain("Ember comes with it");
     expect(section("Where it can come from")).toContain("Hero skill: Lantern Swing · can give it");
-    await click(inspector().getByRole("link", { name: "Lantern Swing" }));
+    await click(details().getByRole("link", { name: "Lantern Swing" }));
     expect(router.state.location.search).toContain("view=skills");
   });
 
-  it("leads to that hero, who has a way back, and an address alone has none", async () => {
-    await openAt(`${tab}&open=Equipment_Snuffer`);
-    const back = () => screen.queryByRole("button", { name: "← Back" });
-    expect(back()).not.toBeInTheDocument();
-    await click(inspector().getByRole("link", { name: "Ember" }));
-    expect(screen.getByRole("complementary", { name: "Hero inspector" })).toBeInTheDocument();
-    await click(back()!);
-    expect(inspector().getByRole("heading", { level: 2, name: "Silver Snuffer" })).toBeInTheDocument();
+  it("leads to that hero, and Back leads to the item again", async () => {
+    const router = await openAt(`${tab}&open=Equipment_Snuffer`);
+    await click(details().getByRole("link", { name: "Ember" }));
+    expect(screen.getByRole("region", { name: "Hero details" })).toBeInTheDocument();
+    await act(async () => router.navigate(-1));
+    expect(details().getByRole("heading", { level: 2, name: "Silver Snuffer" })).toBeInTheDocument();
   });
 
   it("prints the right amount first, and what the tooltip says below it", async () => {

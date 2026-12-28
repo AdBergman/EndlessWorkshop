@@ -4,6 +4,7 @@ import { NotKnown } from "@/game/NotKnown";
 import type { FoundIn } from "@/game/sentences";
 import type { Ability, Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
+import { RowButton } from "@/parts/RowButton";
 import { AtMostThree } from "./AtMostThree";
 import { shortName } from "./columns";
 import columnStyles from "./columns.module.css";
@@ -51,9 +52,9 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       sortValue: (item) => item.ref.name,
       cell: (item) => (
         <div className={columnStyles.name}>
-          <button data-opens onClick={() => onOpen(item.ref)}>
+          <RowButton onClick={() => onOpen(item.ref)}>
             {item.ref.name}
-          </button>
+          </RowButton>
           <small>
             <Rarity item={item} />
           </small>

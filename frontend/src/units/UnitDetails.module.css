@@ -1,0 +1,151 @@
+/* Beside the strokes of the upgrade line, which go on past the details. */
+.details {
+  --step: 24px;
+  padding-left: calc(42px + var(--steps) * var(--step));
+}
+
+.flat {
+  padding-left: 38px;
+}
+
+.picture {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.noPicture {
+  display: grid;
+  place-items: center;
+  background: var(--well);
+  color: var(--muted);
+}
+
+.noPicture i {
+  width: 84px;
+  height: 84px;
+  opacity: 0.75;
+}
+
+.lore {
+  margin-top: 14px;
+  font: italic 400 var(--text-size)/1.5 var(--serif);
+}
+
+.outside {
+  margin-bottom: 14px;
+}
+
+.picture ~ button {
+  margin-top: 16px;
+}
+
+.abilities {
+  display: grid;
+  gap: 18px;
+  list-style: none;
+}
+
+.abilities > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.abilities > li > div {
+  grid-column: 2;
+}
+
+.abilities .sign {
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+}
+
+.abilities h3 {
+  display: inline;
+}
+
+.use {
+  display: block;
+}
+
+.sharing {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: var(--note-size);
+  white-space: nowrap;
+}
+
+.eras {
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.eras :is(th, td) {
+  padding: 0 16px 0 0;
+  color: inherit;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.oneClass {
+  white-space: nowrap;
+}
+
+.figures {
+  display: none;
+}
+
+@container list (max-width: 860px) {
+  .details {
+    padding-left: calc(34px + var(--steps) * var(--step));
+  }
+}
+
+@container list (max-width: 640px) {
+  .details {
+    --step: 17px;
+    padding-left: calc(32px + var(--steps) * var(--step));
+  }
+
+  .flat {
+    padding-left: 10px;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 14px 16px;
+    margin-bottom: 24px;
+  }
+
+  .figures > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  .figures dt {
+    color: var(--muted);
+    font-size: var(--note-size);
+  }
+
+  .figures dd {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--head);
+    font: 600 var(--name-size)/1.4 var(--sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .eras :is(th, td) {
+    padding-right: 8px;
+  }
+}

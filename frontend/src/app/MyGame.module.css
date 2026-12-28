@@ -1,28 +1,28 @@
-/* Beside Search at every width. The sections stay where they are when it grows. */
 .myGame {
   position: relative;
-  margin-left: auto;
   min-width: 0;
 }
 
 .button {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   max-width: 100%;
-  padding: 8px 10px;
-  color: #c1ceda;
-  font-weight: 500;
-  white-space: pre;
+  padding: 0 9px;
+  color: var(--orange);
+  white-space: nowrap;
 }
 
-.button[aria-expanded="true"] {
-  border-color: var(--gold);
-  color: var(--gold);
+.button::after {
+  content: "";
+  flex: none;
+  margin-left: 7px;
+  border: 4.5px solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
 }
 
-.button i {
-  flex-shrink: 0;
-  align-self: center;
+.button[aria-expanded="true"]::after {
+  rotate: 180deg;
 }
 
 /* Where there is no room the name is cut short, never the Era. */
@@ -31,74 +31,129 @@
   text-overflow: ellipsis;
 }
 
+.era {
+  color: var(--ink);
+}
+
+.name + .era {
+  margin-left: 8px;
+}
+
 .panel {
   position: absolute;
-  /* From the lower edge of the header. */
-  top: calc(50% + var(--header-height) / 2);
+  z-index: 1;
+  top: calc(100% + 7px);
   right: 0;
-  display: grid;
-  gap: 12px;
-  width: 420px;
+  width: 290px;
   /* The room for the factions while they are on the way. */
-  min-height: 345px;
-  align-content: start;
-  padding: 16px;
-  border: 1px solid #465563;
+  min-height: 370px;
+  padding: 6px;
+  border: 1px solid var(--button-line-strong);
   border-radius: 6px;
-  background: #0d1926;
-  box-shadow: 0 12px 24px #0009;
+  background: var(--raised);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 0.6);
 }
 
 .panel[hidden] {
   display: none;
 }
 
-.panel p {
-  margin-bottom: 8px;
+.panel button {
+  border-color: transparent;
+  background: none;
 }
 
-.factions,
-.eras {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.eras {
-  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
-}
-
-.panel .factions button {
-  padding: 10px;
-  text-align: left;
+.panel button:hover {
+  background: var(--well);
 }
 
 .panel button[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #292822;
-  color: var(--gold);
+  background: var(--here);
+  font-weight: 600;
 }
 
-.panel small {
-  line-height: 1.45;
+.factions button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
 }
 
-.panel > :global(.quiet) {
-  justify-self: center;
-  padding: 6px 14px;
+/* The names stand under each other, also those without an emblem. */
+.factions span {
+  width: 33px;
+  font-size: var(--name-size);
 }
 
-/* On a phone as wide as the window, under the header. */
-@media (max-width: 600px) {
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 4px 0 10px;
+  border-top: 1px solid var(--button-line);
+  color: var(--muted);
+}
+
+.foot > div {
+  display: flex;
+  flex: 1;
+}
+
+.foot > div button {
+  flex: 1;
+  padding: 0;
+  color: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  .button {
+    min-height: 41px;
+  }
+
+  .factions button,
+  .foot > div button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 700px) {
   .myGame {
     position: static;
   }
 
   .panel {
-    top: 100%;
-    width: 100%;
-    border-width: 0 0 1px;
-    border-radius: 0;
-    padding: 16px 12px;
+    right: var(--pad);
+    width: min(320px, calc(100% - 2 * var(--pad)));
+  }
+
+  .era {
+    display: none;
+  }
+
+  .button > .era:nth-child(1) {
+    display: inline;
+  }
+}
+
+@media (max-width: 430px) {
+  .button {
+    padding-inline: 8px;
+  }
+
+  .button::after {
+    margin-left: 5px;
+  }
+
+  .name {
+    max-width: 88px;
+  }
+}
+
+/* The emblem speaks for the name, which the button still has for a screen reader. */
+@media (max-width: 389px) {
+  .button > i + .name {
+    display: none;
   }
 }

@@ -7,8 +7,8 @@
   place-items: center;
   width: calc(var(--side) * 1.42);
   height: calc(var(--side) * 1.42);
-  color: var(--gold);
-  font: 700 15px var(--serif);
+  color: var(--orange);
+  font: 700 var(--text-size) var(--serif);
 }
 
 .mark::before,
@@ -18,7 +18,7 @@
   width: var(--side);
   height: var(--side);
   rotate: 45deg;
-  border: 1px solid #a98a4e;
+  border: 1px solid var(--rule);
 }
 
 /* The one that is open. */
@@ -30,7 +30,7 @@
   width: calc(var(--side) * 0.66);
   height: calc(var(--side) * 0.66);
   rotate: 0deg;
-  border-color: #6b5a37;
+  border-color: var(--rule);
 }
 
 .mark span {

@@ -2,7 +2,7 @@
 .table thead th {
   position: sticky;
   z-index: 1;
-  top: var(--header-height);
+  top: 0;
 }
 
 .table thead th:first-child {
@@ -45,7 +45,7 @@
 }
 
 .table thead span {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .table thead th:not([aria-sort]) span {
@@ -55,24 +55,24 @@
 .table .group th {
   position: sticky;
   z-index: 1;
-  top: calc(var(--header-height) + 36px);
-  background: var(--surface-head);
+  top: 36px;
+  background: var(--raised);
   color: var(--muted);
 }
 
 /* A link to a row brings it below the two lines that stay. */
 .table th[scope="row"] {
-  scroll-margin-top: calc(var(--header-height) + 80px);
+  scroll-margin-top: 80px;
 }
 
 .table th > small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 /* The keyboard never goes to a box behind the lines that stay above and below. */
 .take input {
-  scroll-margin-block: calc(var(--header-height) + 80px) 120px;
+  scroll-margin-block: 80px 120px;
 }
 
 /* All of the cell can be hit. */
@@ -92,7 +92,7 @@
 }
 
 .why {
-  color: var(--text);
+  color: var(--ink);
   font-weight: 550;
 }
 
@@ -115,7 +115,7 @@
 }
 
 .open {
-  background: var(--surface-open);
+  background: var(--well);
 }
 
 @media (max-width: 850px) {
@@ -144,8 +144,8 @@
   .table .group {
     position: sticky;
     z-index: 1;
-    top: var(--header-height);
-    background: var(--surface-head);
+    top: 0;
+    background: var(--raised);
   }
 
   .table .group th {
@@ -211,6 +211,6 @@
 
   /* The heading of a group can need two lines. */
   .table th[scope="row"] {
-    scroll-margin-top: calc(var(--header-height) + 68px);
+    scroll-margin-top: 68px;
   }
 }

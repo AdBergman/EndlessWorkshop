@@ -27,11 +27,11 @@
 
 .list h2 {
   margin-bottom: 8px;
-  font-size: 19px;
+  font-size: var(--name-size);
 }
 
 .list h2 span {
-  color: var(--gold);
+  color: var(--orange);
   font-variant-numeric: tabular-nums;
 }
 
@@ -40,7 +40,7 @@
 }
 
 .list li {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .list label {
@@ -52,11 +52,11 @@
 }
 
 .list label:hover {
-  background: var(--surface-hover);
+  background: var(--well);
 }
 
 .list strong {
-  color: var(--title);
+  color: var(--head);
   font-weight: 600;
 }
 

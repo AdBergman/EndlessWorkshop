@@ -7,7 +7,7 @@
 .group > span {
   margin-right: 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .group button {
@@ -15,9 +15,9 @@
 }
 
 .group [aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #292822;
-  color: var(--gold);
+  border-color: var(--orange);
+  background: var(--well);
+  color: var(--orange);
 }
 
 /* On a phone the buttons take one line, and the words stand above them. */
@@ -29,12 +29,12 @@
 
   .group > span {
     flex-basis: 100%;
-    font-size: 13px;
+    font-size: var(--note-size);
   }
 
   .group button {
     flex: 1 1 auto;
     padding-inline: 0;
-    font-size: min(13px, 3.3vw);
+    font-size: var(--note-size);
   }
 }

@@ -5,15 +5,15 @@
   gap: 12px 32px;
   margin-bottom: 20px;
   padding: 14px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.45;
 }
 
 .chosen h2 {
   margin-bottom: 6px;
-  font-size: 17px;
+  font-size: var(--name-size);
 }
 
 .chosen h2 small {

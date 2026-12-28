@@ -1,95 +1,76 @@
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
+/* As the old site had it: gear and wordmark, small dark buttons, and a thin orange line under them. */
+.bar {
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: var(--header-height);
-  padding-inline: 3vw;
-  border-bottom: 1px solid #ae996448;
-  background: #0b131e;
+  gap: 12px;
+  min-height: var(--header-height);
+  padding: 6px var(--pad);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.038), rgb(255 255 255 / 0.012) 52%, rgb(0 0 0 / 0.08)), var(--raised);
+  line-height: 1.25;
+}
+
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--orange), var(--orange) 0%, transparent 200%);
+  opacity: 0.5;
 }
 
 /* Old pages lay some of their parts over everything up to 50. */
-.header:has(~ :global(.app)) {
+.bar:has(~ :global(.app)) {
   z-index: 51;
 }
 
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 9px;
-  color: #f4ead6;
-  font: small-caps 21px var(--serif);
-  letter-spacing: 1px;
+  gap: 7px;
+  text-decoration: none;
+}
+
+.brand span {
+  background: linear-gradient(90deg, #e67328, #e65c1f, #eb8c4d);
+  background-clip: text;
+  color: transparent;
+  font: 400 var(--part-size)/1.25 Audiowide, var(--sans);
+  letter-spacing: 0.045em;
   white-space: nowrap;
-}
-
-.brand svg {
-  width: 34px;
-  color: var(--gold);
-}
-
-.icon {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.55;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .sections {
   display: flex;
-  align-items: center;
-  gap: clamp(12px, 1.7vw, 34px);
-  height: 100%;
-  margin-left: 3vw;
-}
-
-.sections a,
-.search {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #c1ceda;
-  font-size: 14px;
-  font-weight: 500;
+  flex: 1;
+  justify-content: center;
+  gap: 6px;
 }
 
 .sections a {
-  position: relative;
-  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  min-height: 33px;
+  padding: 0 9px;
+  border: 1px solid var(--button-line);
+  border-radius: 5px;
+  background: var(--button);
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-.sections a[aria-current],
-.sections a:hover,
-.search:hover {
-  color: var(--gold);
+.sections a:hover {
+  border-color: var(--button-line-strong);
+  color: var(--head);
 }
 
-.sections a[aria-current]::before,
-.sections a[aria-current]::after {
-  content: "";
-  position: absolute;
-  background: var(--gold);
-}
-
-.sections a[aria-current]::after {
-  inset: auto 0 0;
-  height: 2px;
-  box-shadow: 0 -4px 14px #f4c67966;
-}
-
-.sections a[aria-current]::before {
-  bottom: -3px;
-  left: 48%;
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
+.sections a[aria-current] {
+  border-color: var(--here-line);
+  background: var(--here);
+  color: var(--orange);
+  font-weight: 600;
 }
 
 .sections .more,
@@ -97,47 +78,39 @@
   display: none;
 }
 
+/* It looks like a field, and opens the one that has room for what it finds. */
 .search {
-  gap: 10px;
-  padding: 7px 10px;
-  border: 1px solid var(--field-line);
-  border-radius: 5px;
-  background: #111d29;
+  display: flex;
+  align-items: center;
+  width: 150px;
+  padding: 0 10px;
+  color: var(--muted);
 }
 
-.search:hover {
-  border-color: var(--gold);
+.search svg {
+  display: none;
 }
 
-.search kbd {
-  padding: 1px 5px;
-  border: 1px solid #495869;
-  border-radius: 3px;
-  font: 12px ui-monospace, monospace;
-}
-
-/* Under the header, also when a reader has scrolled down to what they change. */
+/* Over what a reader has scrolled to and changes there. */
 p.notKept {
   position: sticky;
-  top: var(--header-height);
+  top: 0;
   z-index: 4;
   padding: 8px var(--pad);
   border-bottom: 1px solid var(--worse);
-  background: #0b131e;
+  background: var(--raised);
   color: var(--worse);
-  font-size: 14px;
 }
 
 .footer {
-  /* Or the browser holds on to it while a page fills, and a reload ends at the bottom. */
-  overflow-anchor: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 24px;
-  padding: 14px var(--pad) 22px;
-  font-size: 13px;
-  /* A page that grows above it would push the reader down to it. */
+  margin-top: 48px;
+  padding: 16px var(--pad) 24px;
+  border-top: 1px solid var(--rule);
+  /* A page that grows above it would push the reader down to it, and a reload would end at the bottom. */
   overflow-anchor: none;
 }
 
@@ -146,87 +119,16 @@ p.notKept {
   gap: 18px;
 }
 
-.footer small {
-  font-size: 13px;
-}
-
-@media (min-width: 1151px) and (max-width: 1599px) {
-  .header {
-    padding-inline: 2vw;
+/* Where the field has no room, a button with its sign stands there. */
+@media (max-width: 1399px) {
+  .search {
+    justify-content: center;
+    width: 36px;
+    padding: 0;
   }
 
-  .sections {
-    gap: 15px;
-    margin-left: 2vw;
-  }
-
-  .sections .icon,
-  .search kbd {
-    display: none;
-  }
-
-  .brand {
-    font-size: 18px;
-  }
-}
-
-@media (max-width: 1150px) {
-  .menuButton {
+  .search svg {
     display: block;
-    order: 3;
-    padding: 7px 10px;
-  }
-
-  .menuButton[aria-expanded="true"] {
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-
-  .search kbd {
-    display: none;
-  }
-
-  .sections {
-    position: absolute;
-    inset: 100% 0 auto;
-    display: none;
-    height: auto;
-    margin: 0;
-    padding: 12px 4vw;
-    background: #0d1926;
-    box-shadow: 0 12px 24px #0009;
-  }
-
-  .sections.open {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 15px;
-  }
-
-  .sections a,
-  .sections .more {
-    display: flex;
-    height: 47px;
-  }
-
-  .sections .more {
-    padding-left: 26px;
-  }
-
-  .sections a[aria-current]::before {
-    display: none;
-  }
-}
-
-@media (max-width: 850px) {
-  .brand {
-    gap: 5px;
-    font-size: 18px;
-    letter-spacing: 0;
-  }
-
-  .brand svg {
-    width: 26px;
   }
 
   .search span {
@@ -234,34 +136,104 @@ p.notKept {
   }
 }
 
-/* My game needs the room more than the name of the site, which its emblem still says to a screen reader. */
-@media (max-width: 600px) {
-  .withGame .brand span {
-    display: none;
+@media (max-width: 1239px) {
+  .bar {
+    gap: 9px;
   }
-}
 
-@media (max-width: 385px) {
   .brand span {
-    display: none;
+    letter-spacing: 0;
+  }
+
+  .sections {
+    gap: 4px;
+  }
+
+  .sections a {
+    padding: 0 5px;
   }
 }
 
-@media (max-width: 450px) {
-  .header {
-    gap: 8px;
-    padding-inline: 12px;
-  }
-
+/* One button for the pages, and still one bar. */
+@media (max-width: 1100px) {
   .brand {
-    font-size: 16px;
+    margin-right: auto;
   }
 
-  .brand svg {
-    width: 22px;
+  .search {
+    width: 41px;
+    height: 41px;
   }
 
   .menuButton {
-    padding: 7px 9px;
+    display: block;
+    min-height: 41px;
+  }
+
+  .sections {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 7px);
+    right: var(--pad);
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: min(420px, calc(100% - 2 * var(--pad)));
+    padding: 8px;
+    border: 1px solid var(--button-line-strong);
+    border-radius: 6px;
+    background: var(--raised);
+    box-shadow: 0 16px 36px rgb(0 0 0 / 0.6);
+  }
+
+  .sections.open {
+    display: grid;
+  }
+
+  .sections a,
+  .sections .more {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 700px) {
+  .bar {
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  /* In two lines. */
+  .brand span {
+    width: min-content;
+    font-size: var(--text-size);
+    line-height: 1.06;
+    letter-spacing: 0.02em;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 430px) {
+  .bar {
+    gap: 5px;
+    padding-inline: 12px;
+  }
+
+  .brand span {
+    font-size: var(--note-size);
+  }
+
+  .menuButton {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 359px) {
+  .brand span {
+    display: none;
   }
 }

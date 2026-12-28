@@ -6,7 +6,7 @@
 
 .first small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 /* As wide as the field that others have there. */
@@ -29,23 +29,23 @@
   padding: 0;
   border-radius: 50%;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
   line-height: 1;
 }
 
 .first .addHere:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .starting button {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--name);
+  color: var(--head);
 }
 
 .starting button:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .gives {
@@ -54,7 +54,7 @@
 
 .warning {
   padding-top: 4px;
-  color: var(--gold);
+  color: var(--orange);
   line-height: 20px;
 }
 

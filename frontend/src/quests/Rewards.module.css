@@ -16,13 +16,13 @@
   width: 6px;
   height: 6px;
   rotate: 45deg;
-  border: 1px solid #d0a24a;
+  border: 1px solid var(--rule);
 }
 
 .condition,
 .notShown {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .condition:not(:first-child),
@@ -35,10 +35,10 @@
 }
 
 .oneOf {
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .oneOf summary {
-  color: var(--gold);
+  color: var(--orange);
   cursor: pointer;
 }

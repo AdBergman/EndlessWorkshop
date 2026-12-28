@@ -1,0 +1,18 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 14px var(--pad) 6px;
+}
+
+.line h1 {
+  font: 700 var(--part-size)/1.25 var(--serif);
+}
+
+@media (max-width: 640px) {
+  .line {
+    gap: 10px 14px;
+    padding-top: 16px;
+  }
+}

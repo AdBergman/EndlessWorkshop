@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { closePopup } from "@/app/usePopup";
@@ -26,8 +26,9 @@ interface PlanTableProps {
   factions: MajorFaction[];
   /** Undefined for a plan that is only to be read. */
   open?: OpenPlan;
-  /** The technology in the inspector. */
   openKey?: string;
+  /** The details of the open row. */
+  opened: ReactNode;
   onOpen: (technology: Named) => void;
   /** On a phone, which has no room to read and to change at the same time. */
   isChanging?: boolean;
@@ -41,7 +42,7 @@ function act(action: () => void, ...ids: string[]) {
 }
 
 /** The order of research. Whoever moves something with the keyboard stays at the same button of the same technology. */
-export function PlanTable({ name, plan, factions, open, openKey, onOpen, isChanging }: PlanTableProps) {
+export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen, isChanging }: PlanTableProps) {
   const { addressWith } = useAddress();
   const onPhone = useMedia(phone);
   const [addBefore, setAddBefore] = useState<Named>();
@@ -177,6 +178,7 @@ export function PlanTable({ name, plan, factions, open, openKey, onOpen, isChang
         groups={groups}
         rowKey={(step) => step.planned.key}
         openKey={openKey}
+        opened={opened}
         empty={
           open ? (
             <span id={nothingPlanned} tabIndex={-1}>

@@ -12,15 +12,13 @@ import type { WordsAnswer } from "@/game/codexTypes";
 import { GameText } from "@/game/GameText";
 import { useAnswer } from "@/game/load";
 import type { Ref } from "@/game/types";
-import art from "@/parts/art/codex.webp";
-import smallArt from "@/parts/art/codex-small.webp";
-import { Banner } from "@/parts/Banner";
+import { TitleLine } from "@/parts/TitleLine";
 import { countOf } from "@/parts/countOf";
 import { countPlace } from "@/parts/thenToCount";
 import { SearchBox } from "@/parts/Toolbar";
 import { useMarks } from "@/parts/useMarks";
 import { intoNames, walkNames } from "@/parts/walkNames";
-import { CodexTabs } from "../CodexTabs";
+import { codexTabs } from "../codexTabs";
 import { allRows, byLetter, findWords, withItsNoun, type WordRow } from "./wordList";
 import styles from "./WordsPage.module.css";
 
@@ -29,8 +27,7 @@ export default function WordsPage() {
   return (
     <main className="page">
       <PageSeo {...viewSeo.words} isThere={false} />
-      <Banner subject="Codex" title="Words" art={art} smallArt={smallArt} />
-      <CodexTabs current="Words" />
+      <TitleLine title="Words" tabs={codexTabs("Words")} />
       <Answer of="words">
         <PlaceName value="Words">
           <Dictionary />

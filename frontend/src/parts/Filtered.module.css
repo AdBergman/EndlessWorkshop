@@ -1,0 +1,204 @@
+/* What is on, in the title. */
+.on {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  list-style: none;
+}
+
+.on button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--orange);
+  font: 700 var(--part-size)/1.25 var(--serif);
+  text-align: left;
+}
+
+.on button:hover {
+  color: var(--orange-soft);
+}
+
+.on span {
+  color: var(--muted);
+  font: 400 var(--part-size)/1 var(--sans);
+}
+
+.on button:hover span {
+  color: var(--head);
+}
+
+.amount {
+  margin-left: 4px;
+  color: var(--orange);
+  font-weight: 600;
+}
+
+/* Up to the right end. */
+.whole {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin-left: auto;
+}
+
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding-inline: var(--pad);
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+}
+
+.filters {
+  position: sticky;
+  top: 0;
+  display: grid;
+  flex: 0 0 240px;
+  gap: 18px;
+  max-height: 100dvh;
+  padding: 8px 4px 24px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--rule) transparent;
+  scrollbar-width: thin;
+}
+
+.filters h2 {
+  padding: 0 0 6px 10px;
+  font: 700 var(--name-size)/1.25 var(--serif);
+}
+
+.filters > button {
+  justify-self: start;
+  margin-left: 10px;
+}
+
+.note {
+  margin: -5px 0 6px;
+  padding-left: 10px;
+  color: var(--muted);
+  font-size: var(--note-size);
+}
+
+.filters ul {
+  list-style: none;
+}
+
+.filters li button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 3px 10px;
+  border: 0;
+  background: none;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.filters li button > i {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.filters li small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters li button:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.filters li button[aria-pressed="true"] {
+  background: var(--here);
+  font-weight: 600;
+}
+
+.filters li button[aria-pressed="true"] small {
+  color: inherit;
+}
+
+.filters li button:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.filters li button:disabled > i {
+  opacity: 0.5;
+}
+
+.filters li button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* In a small window, from its left edge. */
+.over {
+  position: fixed;
+  align-content: start;
+  width: min(320px, 88vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 14px 12px 24px;
+  border: 0;
+  background: var(--raised);
+  color: inherit;
+}
+
+.over::backdrop {
+  background: rgb(0 0 0 / 0.62);
+}
+
+.over button,
+.over li button {
+  min-height: 42px;
+}
+
+.over li button:hover:not(:disabled) {
+  background: var(--well);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+}
+
+.head h2 {
+  padding: 0;
+  font-size: var(--part-size);
+}
+
+.filters > .show {
+  justify-self: stretch;
+  margin-left: 0;
+}
+
+@media (max-width: 1240px) {
+  .whole {
+    column-gap: 20px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .whole {
+    margin-left: 0;
+  }
+
+  .on + button,
+  h1 ~ button {
+    min-height: 41px;
+  }
+}

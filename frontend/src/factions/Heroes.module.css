@@ -8,13 +8,13 @@
 .hero {
   position: relative;
   padding: 7px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 5px;
-  background: #101a25;
+  background: var(--raised);
 }
 
 .hero:hover {
-  border-color: var(--gold);
+  border-color: var(--orange);
 }
 
 .hero strong {

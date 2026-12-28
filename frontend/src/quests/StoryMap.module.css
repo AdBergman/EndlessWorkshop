@@ -17,7 +17,7 @@
   bottom: 0;
   left: calc(var(--middle) - 0.5px);
   width: 1px;
-  background: #7c6638;
+  background: var(--orange);
 }
 
 .steps > li {
@@ -25,14 +25,14 @@
 }
 
 .steps h3 {
-  --mark: #15202a;
+  --mark: var(--well);
 
   display: flex;
   align-items: center;
   gap: 13px;
   padding-top: 24px;
-  color: var(--title);
-  font: 400 21px/1.2 var(--serif);
+  color: var(--head);
+  font: 400 var(--name-size)/1.2 var(--serif);
 }
 
 .steps h3:focus {
@@ -59,7 +59,7 @@
   padding-block: 2px;
   background: var(--ground);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
   font-weight: 700;
   text-align: center;
 }
@@ -71,15 +71,15 @@
 .step > p {
   margin-bottom: 5px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .step > ul {
   container-type: inline-size;
   overflow: clip;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--raised);
   list-style: none;
 }
 
@@ -101,25 +101,25 @@
 .roads .steps h3 {
   gap: 7px;
   padding-top: 18px;
-  font-size: 19px;
+  font-size: var(--name-size);
 }
 
 .after {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .after strong {
-  color: var(--name);
-  font: 400 17px var(--serif);
+  color: var(--head);
+  font: 400 var(--name-size) var(--serif);
 }
 
 .own {
   margin-top: 6px;
   padding-left: 11px;
-  border-left: 2px solid #7c6638;
+  border-left: 2px solid var(--rule);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.4;
 }
 
@@ -128,13 +128,13 @@
 }
 
 :is(.step > p, .own) small a {
-  border-bottom: 1px solid #51626f;
+  border-bottom: 1px solid var(--rule);
   color: inherit;
 }
 
 :is(.step > p, .own) small a:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 /* Where roads meet, and where they end. */
@@ -143,7 +143,7 @@
   margin-top: 13px;
   padding-left: var(--gutter, 34px);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .sign::before {
@@ -154,7 +154,7 @@
   width: 9px;
   height: 9px;
   rotate: 45deg;
-  background: #c79d52;
+  background: var(--orange);
 }
 
 /* One road below the other, each with its own line. That line stands close to the one it leaves. */
@@ -173,6 +173,6 @@
   }
 
   .steps h3 {
-    font-size: 20px;
+    font-size: var(--name-size);
   }
 }

@@ -3,7 +3,7 @@
   flex-wrap: wrap;
   gap: 4px 26px;
   margin-bottom: 12px;
-  font-size: 14px;
+  font-size: var(--note-size);
   line-height: 1.4;
   list-style: none;
 }

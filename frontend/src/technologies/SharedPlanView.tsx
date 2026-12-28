@@ -14,10 +14,11 @@ import type { BuildAnswer, DroppedTechnologiesAnswer, TechnologiesAnswer } from 
 import type { MajorFaction } from "@/game/types";
 import { allOf } from "@/game/words";
 import { Toolbar } from "@/parts/Toolbar";
-import { usePanel } from "@/parts/usePanel";
+import { useOpened } from "@/parts/useOpened";
 import { useLinks } from "./links";
 import { DownloadCsv } from "./DownloadCsv";
 import { OpenedTable } from "./OpenedTable";
+import { OpenedTechnology } from "./OpenedTechnology";
 import { planChoice } from "./PlanHead";
 import { readList } from "./planLists";
 import { PlanTable } from "./PlanTable";
@@ -25,7 +26,6 @@ import { PlanTabs } from "./PlanTabs";
 import { Discounts } from "./PlanView";
 import { forFaction, ofBuild, ofGame, type SharedPlan } from "./sharedPlan";
 import styles from "./SharedPlanView.module.css";
-import { WithInspector } from "./WithInspector";
 
 interface SharedPlanViewProps {
   answer: TechnologiesAnswer;
@@ -58,10 +58,10 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
   const { technologies } = answer;
   const technologyOf = ({ key }: Named) => technologies.find(({ ref }) => ref.key === key);
   const plan = faction && workOut(planned, rulesOf(answer, faction));
-  const inTable = plan ? plan.steps.map((step) => step.planned) : planned;
-  const panel = usePanel(technologies, inTable.map(technologyOf).find((technology) => technology !== undefined));
-  const onOpen = ({ key }: Named) => panel.open(key);
-  const openKey = panel.shown?.ref.key;
+  const opened = useOpened(technologies);
+  const onOpen = ({ key }: Named) => opened.open(key);
+  const openKey = opened.shown?.ref.key;
+  const details = <OpenedTechnology opened={opened} technologies={technologies} cities={cities} factions={factions} faction={faction} />;
 
   const open = (kept: Plan | undefined) => {
     if (!kept) return;
@@ -115,20 +115,21 @@ export function SharedPlanView({ shared, answer, cities, factions, plans }: Shar
         {plan && <Discounts steps={plan.steps} />}
       </p>
       {plan && <PlanTabs plan={plan} list={list} />}
-      <WithInspector panel={panel} technologies={technologies} cities={cities} factions={factions} faction={faction}>
-        {plan && list !== "order" ? (
-          <OpenedTable list={list} plan={plan} cities={cities} factions={factions} openKey={openKey} onOpen={onOpen} />
-        ) : plan ? (
-          <PlanTable name={title} plan={plan} factions={factions} openKey={openKey} onOpen={onOpen} />
-        ) : (
+      {plan && list !== "order" ? (
+        <OpenedTable list={list} plan={plan} cities={cities} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
+      ) : plan ? (
+        <PlanTable name={title} plan={plan} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
+      ) : (
+        <>
+          {details}
           <ol className={styles.names}>
             {planned.map((one) => {
               const technology = technologyOf(one);
               return <li key={one.key}>{technology ? <NameAndDot thing={technology} dot onOpen={onOpen} /> : goneInWords(one)}</li>;
             })}
           </ol>
-        )}
-      </WithInspector>
+        </>
+      )}
     </>
   );
 }

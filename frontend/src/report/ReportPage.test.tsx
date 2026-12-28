@@ -39,7 +39,7 @@ describe("the file of a player", () => {
     await userEvent.selectOptions(screen.getByLabelText("Whose technologies"), "Reed Folk (you)");
     await restOn(await screen.findByRole("link", { name: "Soup Kitchen" }));
     await userEvent.click(screen.getByRole("button", { name: "Rope" }));
-    const panel = screen.getByRole("complementary", { name: "Technology inspector" });
+    const panel = screen.getByRole("region", { name: "Technology details" });
     await restOn(within(panel).getByRole("link", { name: "Reed Folk" }));
     for (const link of within(panel).getAllByRole("link")) await restOn(link);
     await goTo("Over time");

@@ -1,12 +1,12 @@
 .lead {
   max-width: 860px;
   margin-bottom: 12px;
-  color: #cfdae4;
+  color: var(--ink);
   line-height: 1.5;
 }
 
 .name {
-  color: #f3e0bb;
+  color: var(--head);
   font-weight: 600;
 }
 
@@ -23,16 +23,16 @@
 
 .units li strong a {
   border: 0;
-  color: var(--name);
+  color: var(--head);
 }
 
 .units li strong a:hover {
-  color: var(--gold);
+  color: var(--orange);
 }
 
 .units small {
   display: block;
-  font-size: 13px;
+  font-size: var(--note-size);
 }
 
 /* What the one before it can become. */

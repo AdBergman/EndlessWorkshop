@@ -33,7 +33,7 @@ export function usePopup() {
     const onKey = (event: KeyboardEvent) => {
       // A dialog over it goes first.
       if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
-      // One press closes one thing: the inspector of the page listens too.
+      // One press closes one thing: the opened row listens too.
       event.stopPropagation();
       close();
     };

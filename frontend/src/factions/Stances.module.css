@@ -8,7 +8,7 @@
 }
 
 .later summary {
-  color: var(--gold);
+  color: var(--orange);
   line-height: 1.5;
   cursor: pointer;
 }
@@ -18,7 +18,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 34px;
   padding: 12px 0 4px;
-  font-size: 13.5px;
+  font-size: var(--note-size);
   line-height: 1.5;
 }
 
@@ -28,8 +28,8 @@
 
 .forms h4 {
   margin-bottom: 3px;
-  color: #f3e0bb;
-  font-size: 14.5px;
+  color: var(--head);
+  font-size: var(--note-size);
 }
 
 .action {
@@ -37,8 +37,8 @@
 }
 
 .action h5 {
-  color: var(--name);
-  font-size: 13.5px;
+  color: var(--head);
+  font-size: var(--note-size);
 }
 
 @media (max-width: 850px) {

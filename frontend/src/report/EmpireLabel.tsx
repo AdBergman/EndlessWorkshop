@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import type { EmpireName } from "./empires";
 import styles from "./ReportPage.module.css";
 
@@ -11,7 +11,7 @@ import styles from "./ReportPage.module.css";
 export function EmpireLabel({ empire: { faction, name, isYou } }: { empire: EmpireName }) {
   return (
     <span className={styles.empire}>
-      <FactionDot faction={faction} />
+      <Emblem faction={faction} />
       {faction ? <Link to={addressOf(faction)}>{name}</Link> : name}
       {isYou && <span> (you)</span>}
     </span>

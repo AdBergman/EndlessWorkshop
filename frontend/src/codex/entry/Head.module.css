@@ -5,8 +5,8 @@
   align-items: center;
   gap: 20px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #6b5a37;
-  color: var(--name);
+  border-bottom: 1px solid var(--rule);
+  color: var(--head);
 }
 
 .head > div {
@@ -38,6 +38,6 @@
   }
 
   .head h1 {
-    font-size: 30px;
+    font-size: var(--part-size);
   }
 }

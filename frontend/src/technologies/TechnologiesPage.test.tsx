@@ -48,8 +48,8 @@ const nameIn = (name: string) => within(table()).getByRole("button", { name });
 /** Every line of the table as a reader sees it: headings, and the technologies under them. */
 const lines = () => within(table()).getAllByRole("row").slice(1).map(wordsOf);
 const shown = () => [...table().querySelectorAll("tr:has(td)")].map((row) => row.querySelector("[data-opens]")?.textContent);
-const inspector = () => within(screen.getByRole("complementary", { name: "Technology inspector" }));
-const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
+const details = () => within(screen.getByRole("region", { name: "Technology details" }));
+const section = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
 describe("the technologies page", () => {
   it("has the Eras under each other, each with what its technologies share", async () => {
@@ -73,11 +73,11 @@ describe("the technologies page", () => {
     const row = (name: string) => wordsOf(nameIn(name).closest("tr")!)?.replace(/^[✓+]/, "");
     expect(row("Rope")).toBe("RopeTradeBuild Soup Kitchen · Order: Dim the Lamps · Converter: Wax Works");
     expect(row("Twin Mirror")).toBe(
-      "Twin MirrorPrerequisite: RopeExclusive with Ground LensShutters" +
+      "Twin MirrorOnly Lantern GuildPrerequisite: RopeExclusive with Ground LensShutters" +
         "Strangers offer to carry the lamp · Choose 1 of 5 Heroes, level 2 to 4 · Gives Silver Snuffer",
     );
     expect(row("Talking to Owls")).toContain("Can be researched after the quest Afraid of the Dark · Gives (7 + 3 × Era) Dust");
-    expect(within(nameIn("Ground Lens").closest("tr")!).getByRole("img", { name: "Only Lantern Guild" })).toBeInTheDocument();
+    expect(within(nameIn("Ground Lens").closest("tr")!).getByText("Only Lantern Guild")).toBeInTheDocument();
   });
 
   it("says what an Era brings for the chosen faction", async () => {
@@ -137,29 +137,29 @@ describe("the technologies page", () => {
 
   it("says which answer in a quest gives a technology", async () => {
     await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
-    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for the Reed Folk");
+    expect(section("How to get it")).toBe("Quest: Afraid of the Dark, if you answer Light a candle, only for the Reed Folk");
   });
 
-  it("has the panel closed until a name is pressed, and Back leads to the one before", async () => {
+  it("has the details closed until a name is pressed, and Back leads to the one before", async () => {
     const router = await openAt("/tech?faction=Faction_Lantern#era-2");
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
     await click(nameIn("Twin Mirror"));
-    // It leads somewhere only after a second one.
-    expect(inspector().queryByRole("button", { name: "← Back" })).not.toBeInTheDocument();
     // The place stays, so Back does not move the table.
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern&open=Tech_Mirror#era-2");
     expect(section("Prerequisite")).toBe("Rope · Era 1 · you start with it");
     expect(section("Exclusive with")).toMatch(/^Ground Lens · Era 2Specialize into Beacon · Lets a Spark/);
     expect(section("Gives")).toBe("Strangers offer to carry the lampChoose 1 of 5 Heroes, level 2 to 4Gives Silver Snuffer");
 
-    await click(inspector().getByRole("button", { name: "Rope" }));
+    await click(details().getByRole("button", { name: "Rope" }));
     expect(section("Build")).toBe("Soup Kitchen · 80 Labour · one in each City−1 Supper eaten+2 Songs");
     expect(section("Order")).toBe("Dim the LampsThe army waits in the dark.");
     expect(section("Converter")).toBe("Wax WorksTurns Labour into candles.");
     expect(section("Needed by")).toBe("Twin Mirror · Era 3");
     expect(section("Other ways to get it")).toContain("Trait: Born with Rope");
-    await click(inspector().getByRole("button", { name: "← Back" }));
-    expect(inspector().getByRole("heading", { level: 2 })).toHaveTextContent("Twin Mirror");
+    // The keyboard is at the row that has opened.
+    expect(nameIn("Rope")).toHaveFocus();
+    await act(async () => router.navigate(-1));
+    expect(details().getByRole("heading", { level: 2 })).toHaveTextContent("Twin Mirror");
   });
 
   it("says what a unit gains by it, and leaves its name when that cannot be loaded", async () => {
@@ -168,9 +168,9 @@ describe("the technologies page", () => {
     await openAt("/tech?open=Tech_Lens");
     expect(section("Specialize into")).toBe("BeaconWhat they gain could not be loaded. Try again");
     answers.mockImplementation(answerOf);
-    await click(inspector().getByRole("button", { name: "Try again" }));
-    expect(inspector().getByRole("heading", { name: "Specialize into" })).toHaveFocus();
-    expect(section("Specialize into")).toMatch(/^Beacon from Spark · 350 Copper · 5 Lamp Oil\+31 Health/);
+    await click(details().getByRole("button", { name: "Try again" }));
+    expect(details().getByRole("heading", { name: "Specialize into" })).toHaveFocus();
+    expect(section("Specialize into")).toMatch(/^Beacon from Spark · 350 Copper and 5 Lamp Oil\+31 Health/);
   });
 
   it("keeps the names of the buildings when what they do cannot be loaded, and says so", async () => {
@@ -194,8 +194,8 @@ describe("the technologies page", () => {
   it("offers a search when the technology of a link is gone", async () => {
     answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Candle");
-    expect(inspector().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
-    await click(inspector().getByRole("button", { name: "Close inspector" }));
+    expect(details().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
+    await click(details().getByRole("button", { name: "Close details" }));
     expect(document.querySelector("tbody [data-opens]")).toHaveFocus();
   });
 

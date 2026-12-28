@@ -5,10 +5,10 @@ import { useAnswer } from "@/game/load";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
-import { InspectorList } from "@/parts/Inspector";
+import { OpenedList } from "@/parts/Opened";
 import { gainInWords } from "./gain";
 import { mostUnits } from "./words";
-import styles from "./TechnologyInspector.module.css";
+import styles from "./TechnologyDetails.module.css";
 
 /** The units that others can become now, and what each gains by it. The names stand there before that is loaded. */
 export function UnitGains({ units }: { units: Ref[] }) {
@@ -43,7 +43,7 @@ function FormsWithGain({ units }: { units: Ref[] }) {
 function Forms({ units, known }: { units: Ref[]; known?: UnitsAnswer }) {
   const find = (key: string | undefined) => known?.units.find((unit) => unit.ref.key === key);
   return (
-    <InspectorList>
+    <OpenedList>
       {units.map((ref) => {
         const unit = find(ref.key);
         const before = find(unit?.evolvesFrom?.key);
@@ -63,7 +63,7 @@ function Forms({ units, known }: { units: Ref[]; known?: UnitsAnswer }) {
           </li>
         );
       })}
-    </InspectorList>
+    </OpenedList>
   );
 }
 

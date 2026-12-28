@@ -1,27 +1,55 @@
-/* Colours, type and controls of the new pages, from prototypes/codex-lab.
+/* The colours, sizes and controls of the site. DESIGN.md at the root of the repository says what each is for; change both together.
    Everything hangs on .page: old pages keep their own look (old.css) until they are replaced. */
+@font-face {
+  font-family: Audiowide;
+  src: url("./fonts/audiowide.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
-  --ground: #0a1119;
-  --surface: #101b27;
-  --surface-head: #192634;
-  --surface-hover: #1d3040;
-  --surface-open: #243845;
-  --field-line: #344655;
-  --line: #283746;
-  --text: #e3eaf0;
-  --title: #fff4dc;
-  --name: #f4efdf;
-  --muted: #a3b5c5;
-  --gold: #edca89;
-  --gold-fill: #e8c487;
-  --moss: #c3da9c;
-  --better: #89daca;
-  --worse: #f3ad91;
-  /* Turns a white or coloured icon of the game into gold. */
-  --gold-filter: brightness(0) invert(87%) sepia(24%) saturate(713%) hue-rotate(339deg);
+  --ground: #0c0a08;
+  --raised: #151210;
+  --well: #201c19;
+  --rule: #37322e;
+  --ink: #e6e0d7;
+  --head: #f7efe0;
+  --muted: #b3ada4;
+  /* Here you are, or this one is better. */
+  --orange: #ff7f32;
+  --orange-soft: #ffa468;
+  --on-orange: #140b06;
+  /* Only for the icons and numbers of these. */
+  --food: #88c03f;
+  --industry: #f27a60;
+  --dust: #e3b847;
+  --science: #53beec;
+  --influence: #b974fd;
+  --approval: #f0529d;
+  --fortification: #dc5361;
+  --worse: var(--fortification);
+  /* The small dark buttons, and what they open. */
+  --button: rgb(255 255 255 / 0.045);
+  --button-line: rgb(255 255 255 / 0.1);
+  --button-line-strong: rgb(255 255 255 / 0.24);
+  --here: rgb(255 127 50 / 0.12);
+  --here-line: rgb(255 127 50 / 0.42);
+  /* Turns a white or coloured icon of the game into the colour of titles, and into orange. */
+  --head-filter: brightness(0) invert(95%) sepia(9%) saturate(500%) hue-rotate(345deg);
+  --orange-filter: brightness(0) invert(58%) sepia(83%) saturate(1700%) hue-rotate(340deg) brightness(102%);
   --serif: Georgia, "Times New Roman", serif;
-  --pad: clamp(16px, 4vw, 85px);
-  --header-height: 68px;
+  --sans: system-ui, sans-serif;
+  /* The keys of the game. */
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+  /* The only sizes. */
+  --title-size: 40px;
+  --part-size: 24px;
+  --name-size: 18px;
+  --text-size: 16px;
+  --note-size: 14px;
+  /* In a very wide window a page stays 1680 px wide, in the middle. */
+  --pad: max(clamp(16px, 2.2vw, 32px), 50vw - 808px);
+  /* The bar scrolls away with the page, so nothing has to keep clear of it. */
+  --header-height: 53px;
 }
 
 * {
@@ -41,44 +69,69 @@ main.page {
 
 .page {
   background: var(--ground);
-  color: var(--text);
+  color: var(--ink);
   color-scheme: dark;
-  font: 400 16px/1.25 system-ui, sans-serif;
+  font: 400 var(--text-size)/1.5 var(--sans);
   letter-spacing: normal;
   text-shadow: none;
 }
 
-:where(.page) :is(h1, h2) {
-  color: var(--title);
-  font: 400 46px/1.15 var(--serif);
+:where(.page) h1 {
+  color: var(--head);
+  font: 700 var(--title-size)/1.12 var(--serif);
 }
 
 :where(.page) h2 {
-  font-size: 29px;
+  color: var(--head);
+  font: 700 var(--part-size)/1.25 var(--serif);
 }
 
-:where(.page) a {
-  color: var(--gold);
+:where(.page) h3 {
+  color: var(--head);
+  font: 700 var(--name-size)/1.25 var(--serif);
+}
+
+/* A name in a text that leads somewhere, and a button that looks like one. */
+:where(.page) a,
+.page .link {
+  color: inherit;
+  text-decoration: underline 1px color-mix(in srgb, var(--orange) 65%, transparent);
+  text-underline-offset: 0.22em;
+}
+
+:where(.page) a:hover,
+.page .link:hover {
+  color: var(--orange-soft);
+  text-decoration-color: currentColor;
+}
+
+.page .link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* What stands in a line of names says itself that it leads somewhere, and so does a whole row or card. */
+:where(.page nav) a,
+:where(.page) a:where(:has(strong, small)) {
   text-decoration: none;
-}
-
-:where(.page) a:hover {
-  color: white;
 }
 
 :where(.page) small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
+  line-height: 1.4;
 }
 
 :where(.page) :is(button, input, select) {
-  padding: 10px 13px;
-  border: 1px solid var(--field-line);
+  min-height: 33px;
+  padding: 3px 11px;
+  border: 1px solid var(--button-line);
   border-radius: 5px;
-  background: var(--surface);
+  background: var(--button);
   color: inherit;
   font: inherit;
-  font-size: 14px;
 }
 
 :where(.page) ::placeholder {
@@ -91,8 +144,15 @@ main.page {
 }
 
 :where(.page) :is(button, select):hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--button-line-strong);
+  color: var(--head);
+}
+
+/* Something that is on, or a page that one is at. */
+:where(.page) :is([aria-pressed="true"], button[aria-expanded="true"]) {
+  border-color: var(--here-line);
+  background: var(--here);
+  color: var(--orange);
 }
 
 :where(.page) button:disabled {
@@ -103,18 +163,19 @@ main.page {
 :where(.page) [type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: var(--gold);
+  min-height: 0;
+  accent-color: var(--orange);
   vertical-align: middle;
 }
 
 :where(.page) :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--orange-soft);
   outline-offset: 2px;
 }
 
 /* The words of a search in what it has found: useMarks. */
 ::highlight(found) {
-  background: #5c4a1e;
+  background: color-mix(in srgb, var(--orange) 35%, transparent);
 }
 
 /* Only heard, wherever a page has placed it. A button in it is seen while the keyboard is there. */
@@ -127,59 +188,37 @@ main.page {
   clip-path: inset(50%);
 }
 
-/* Small caps line above a title or a section. */
+/* What a small part is about. */
 .page .kicker {
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
+  color: var(--muted);
+  font: 600 var(--note-size)/1.4 var(--sans);
 }
 
 /* A button that looks like text. */
 .page .quiet {
-  padding: 6px;
+  min-height: 0;
+  padding: 5px;
   border: 0;
   background: none;
   color: var(--muted);
 }
 
 .page .quiet:hover:not(:disabled) {
-  color: var(--gold);
+  color: var(--orange);
 }
 
-/* The main action. */
+/* The main action, the only thing that is filled. */
 .page .main-action {
   border-color: transparent;
-  background: var(--gold-fill);
-  color: #101823;
+  background: var(--orange);
+  color: var(--on-orange);
   font-weight: 600;
 }
 
 .page .main-action:hover:not(:disabled) {
-  background: #ffdd9e;
+  background: var(--orange-soft);
 }
 
 .page .muted {
   color: var(--muted);
-}
-
-@media (max-width: 850px) {
-  :root {
-    --header-height: 58px;
-  }
-
-  :where(.page) h1 {
-    font-size: 36px;
-  }
-
-  /* An iPhone zooms into any smaller field, and the page then hangs over at the side. */
-  :where(.page) :is(input, select) {
-    font-size: 16px;
-  }
-
-  /* The keyboard brings nothing under the header. */
-  :where(.page) :where(a, button, input, select) {
-    scroll-margin-top: calc(var(--header-height) + 8px);
-  }
 }

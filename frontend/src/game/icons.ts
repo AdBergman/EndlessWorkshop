@@ -3,23 +3,23 @@ import type { Ref } from "./types";
 /** Icons of the game by the name the answers use. A new page adds the ones it meets. */
 const textIcons: Record<string, { file: string; color?: string }> = {
   AttackRange: { file: "unit-abilities/UI_UnitAbility_Ranged_3" },
-  Cadavers: { file: "constructibles/UI_SpecialResources_Cadavers", color: "#c3cbd2" },
-  CadaversColored: { file: "constructibles/UI_SpecialResources_Cadavers", color: "#c3cbd2" },
+  Cadavers: { file: "constructibles/UI_SpecialResources_Cadavers" },
+  CadaversColored: { file: "constructibles/UI_SpecialResources_Cadavers" },
   Coral: { file: "resources/UI_SpecialResources_Coral" },
-  CultureColored: { file: "resources/UI_Common_Resource_Influence", color: "#b98cf5" },
+  CultureColored: { file: "resources/UI_Common_Resource_Influence", color: "var(--influence)" },
   Curiosity: { file: "quests/UI_QuestCategory_Curiosity" },
-  Damage: { file: "heroes/UI_UnitItem_Damage", color: "#c872fc" },
+  Damage: { file: "heroes/UI_UnitItem_Damage" },
   Defense: { file: "abilities/UI_UnitItem_Defense" },
   Determination: { file: "unit-abilities/UI_HeroStatistic_DexterityAttribute" },
-  DustColored: { file: "resources/UI_Common_Resource_Dust", color: "#f2cf63" },
+  DustColored: { file: "resources/UI_Common_Resource_Dust", color: "var(--dust)" },
   Experience: { file: "common/UI_Common_ExperiencePoints" },
   Focus: { file: "units/UI_UnitItem_Focus" },
-  FoodColored: { file: "constructibles/UI_Common_Resource_Food", color: "#93cf74" },
-  Fortification: { file: "common/UI_Common_Fortification", color: "#e0697a" },
-  FortificationColored: { file: "common/UI_Common_Fortification", color: "#e0697a" },
+  FoodColored: { file: "constructibles/UI_Common_Resource_Food", color: "var(--food)" },
+  Fortification: { file: "common/UI_Common_Fortification", color: "var(--fortification)" },
+  FortificationColored: { file: "common/UI_Common_Fortification", color: "var(--fortification)" },
   Health: { file: "units/UI_UnitItem_Health" },
   HealthRegen: { file: "status-effects/UI_UnitItem_HealthRegen" },
-  IndustryColored: { file: "constructibles/UI_Common_Resource_Industry", color: "#f29a5c" },
+  IndustryColored: { file: "constructibles/UI_Common_Resource_Industry", color: "var(--industry)" },
   Intuition: { file: "unit-abilities/UI_HeroStatistic_IntellectAttribute" },
   Luxury: { file: "resources/UI_Common_LuxuryResource" },
   Luxury01: { file: "constructibles/UI_Resource_Luxury_Klak" },
@@ -39,15 +39,15 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   Luxury15: { file: "constructibles/UI_Resource_Luxury_Vilebark" },
   Luxury16: { file: "constructibles/UI_Resource_Luxury_FlowerSpirit" },
   Might: { file: "unit-abilities/UI_HeroStatistic_StrengthAttribute" },
-  MilitaryColored: { file: "common/UI_Common_Fortification", color: "#e0697a" },
-  MoneyColored: { file: "resources/UI_Common_Resource_Dust", color: "#f2cf63" },
+  MilitaryColored: { file: "common/UI_Common_Fortification", color: "var(--fortification)" },
+  MoneyColored: { file: "resources/UI_Common_Resource_Dust", color: "var(--dust)" },
   MovementPoints: { file: "status-effects/UI_UnitItem_MovementPoints" },
   Population: { file: "resources/UI_Settlement_PopulationPicto" },
   PopulationCategory_03: { file: "populations/UI_PopulationCategory_3" },
   PublicOpinion: { file: "common/UI_Common_PublicOpinion" },
-  PublicOrderColored: { file: "resources/UI_Common_Resource_PublicOrder", color: "#7fd3c4" },
+  PublicOrderColored: { file: "resources/UI_Common_Resource_PublicOrder", color: "var(--approval)" },
   Resilience: { file: "unit-abilities/UI_HeroStatistic_ConstitutionAttribute" },
-  ScienceColored: { file: "resources/UI_Common_Resource_Science", color: "#6fc2f0" },
+  ScienceColored: { file: "resources/UI_Common_Resource_Science", color: "var(--science)" },
   Shield: { file: "other/UI_UnitItem_Shield" },
   Strategic01Colored: { file: "constructibles/UI_Resource_Strategic_Titanium" },
   Strategic02Colored: { file: "constructibles/UI_Resource_Strategic_Glasteel" },
@@ -75,6 +75,9 @@ const unitClassIcons: Record<string, string> = {
   UnitClass_Swarm: "units/UI_UnitItem_UnitClass_Swarm",
 };
 
+/** For all Heroes, whatever their class. */
+export const heroIcon = "/svg/common/UI_Common_Hero.svg";
+
 /** By the name that the game gives a class of heroes. */
 const heroClassIcons: Record<string, string> = {
   Archer: "heroes/UI_Hero_Class_Archer",
@@ -87,6 +90,7 @@ const heroClassIcons: Record<string, string> = {
 const thingIcons: Record<string, string> = {
   GameDust: "DustColored",
   GameFood: "FoodColored",
+  GameIndustry: "IndustryColored",
   GameInfluence: "CultureColored",
   GameScience: "ScienceColored",
   Resource_Luxury02: "Luxury02",
@@ -98,6 +102,7 @@ const thingIcons: Record<string, string> = {
   Resource_Strategic03: "Strategic03Colored",
   Resource_Strategic04: "Strategic04Colored",
   Resource_Strategic05: "Strategic05Colored",
+  Resource_Strategic06: "Strategic06Colored",
 };
 
 const address = (file: string) => `/svg/${file}.svg`;

@@ -4,12 +4,12 @@
 }
 
 .does strong {
-  color: #f3e0bb;
+  color: var(--head);
   font-weight: 600;
 }
 
 .active {
-  color: var(--moss);
+  color: var(--head);
 }
 
 .numbers {
@@ -25,16 +25,16 @@
 @media (max-width: 850px) {
   .does {
     padding-block: 0;
-    color: var(--text);
+    color: var(--ink);
   }
 
   .numbers {
     margin-bottom: 2px;
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--note-size);
   }
 
   .numbers b {
-    color: var(--text);
+    color: var(--ink);
   }
 }

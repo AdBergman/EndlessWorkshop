@@ -21,7 +21,7 @@ async function open(cities: object[] = [oddhaven, wrenmoor]) {
 /** What the panel says under a title: "Food": "10 of 100". */
 async function panelOf(name: string) {
   await userEvent.click(screen.getByRole("button", { name }));
-  const panel = screen.getByRole("complementary", { name: "City inspector" });
+  const panel = screen.getByRole("region", { name: "City details" });
   const facts = within(panel).getAllByRole("term").map((term) => [term.textContent, term.nextElementSibling!.textContent]);
   const sectionOf = (title: string) => within(panel).getByRole("heading", { name: title }).closest("section")!;
   return { panel, facts: Object.fromEntries(facts), sectionOf };

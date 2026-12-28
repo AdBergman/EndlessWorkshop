@@ -16,7 +16,7 @@ const search = async (words: string) => {
   await userEvent.clear(screen.getByLabelText(/^Names/));
   if (words) await userEvent.type(screen.getByLabelText(/^Names/), words);
 };
-const inspector = () => screen.getByRole("complementary", { name: "Technology inspector" });
+const details = () => screen.getByRole("region", { name: "Technology details" });
 
 async function open(changes: object = {}) {
   const router = openPage("/summary?view=technologies");
@@ -31,7 +31,7 @@ describe("the technologies of one empire", () => {
       ["Era 1 1"],
       ["1", "RopeIn the report: Knotlore", expect.stringContaining("Soup Kitchen")],
       ["Era 2, from turn 3 1"],
-      ["3", "Ground LensIn the report: Glasslore", expect.stringContaining("Beacon")],
+      ["3", "Ground LensOnly Lantern GuildIn the report: Glasslore", expect.stringContaining("Beacon")],
       ["Not in today's game 1"],
       ["3", "Technology_Zyxmill", ""],
     ]);
@@ -47,7 +47,7 @@ describe("the technologies of one empire", () => {
       ["Era 1 1"],
       ["1", "RopeIn the report: Knotlore"],
       ["Era 3, from turn 4 1"],
-      ["4", "Endless WickIn the report: Lamplore"],
+      ["4", "Endless WickOnly Reed FolkIn the report: Lamplore"],
     ]);
   });
 
@@ -62,13 +62,13 @@ describe("the technologies of one empire", () => {
     await ofOne();
     const found = async () => rowsOf(await ofOne()).filter(({ length }) => length > 1).map(([turn, name]) => `${turn} ${name.split("In the")[0]}`);
     await search("glass");
-    expect(await found()).toEqual(["3 Ground Lens"]);
+    expect(await found()).toEqual(["3 Ground LensOnly Lantern Guild"]);
     await search("ground");
-    expect(await found()).toEqual(["3 Ground Lens"]);
+    expect(await found()).toEqual(["3 Ground LensOnly Lantern Guild"]);
     await search("3");
-    expect(await found()).toEqual(["3 Ground Lens", "3 Technology_Zyxmill"]);
+    expect(await found()).toEqual(["3 Ground LensOnly Lantern Guild", "3 Technology_Zyxmill"]);
     await search("3 lens");
-    expect(await found()).toEqual(["3 Ground Lens"]);
+    expect(await found()).toEqual(["3 Ground LensOnly Lantern Guild"]);
     await search("7");
     expect(screen.getByText('No technology matches "7".')).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /as a plan/ })).not.toBeInTheDocument();
@@ -126,17 +126,17 @@ describe("the technologies of all empires", () => {
     await whose("All empires");
     const table = await ofAll();
     expect(within(table).getAllByRole("columnheader").map((title) => title.textContent.trim())).toEqual([
-      "Technology ↑",
-      "First ↑",
-      "Lantern Guild (you) ↑",
-      "Reed Folk 2 ↑",
-      "Lantern Guild ↑",
+      "Technology",
+      "First",
+      "Lantern Guild (you)",
+      "Reed Folk 2",
+      "Lantern Guild",
     ]);
     expect(rowsOf(table)).toEqual([
       ["In today's game 3"],
       ["RopeIn the report: Knotlore", "1", "1", "1", "2"],
-      ["Ground LensIn the report: Glasslore", "3", "3", "–never", "–never"],
-      ["Endless WickIn the report: Lamplore", "4", "–never", "4", "–never"],
+      ["Ground LensOnly Lantern GuildIn the report: Glasslore", "3", "3", "–never", "–never"],
+      ["Endless WickOnly Reed FolkIn the report: Lamplore", "4", "–never", "4", "–never"],
       ["Not in today's game 1"],
       ["Technology_Zyxmill", "3", "3", "–never", "–never"],
     ]);
@@ -145,9 +145,9 @@ describe("the technologies of all empires", () => {
     expect(screen.getByText("The report does not say what they researched: Reed Folk 1.")).toBeInTheDocument();
 
     await userEvent.click(within(table).getByRole("button", { name: "Reed Folk 2" }));
-    expect(rowsOf(await ofAll()).slice(1, 4).map(([name]) => name.split("In")[0])).toEqual(["Rope", "Endless Wick", "Ground Lens"]);
+    expect(rowsOf(await ofAll()).slice(1, 4).map(([name]) => name.split("In")[0])).toEqual(["Rope", "Endless WickOnly Reed Folk", "Ground LensOnly Lantern Guild"]);
     await search("4");
-    expect(rowsOf(await ofAll()).map(([name]) => name.split("In")[0])).toEqual(["Endless Wick"]);
+    expect(rowsOf(await ofAll()).map(([name]) => name.split("In")[0])).toEqual(["Endless WickOnly Reed Folk"]);
     expect(within(await ofAll()).getByText("4", { selector: "mark" })).toBeInTheDocument();
   });
 
@@ -178,7 +178,7 @@ describe("the technologies of all empires", () => {
     const router = await open();
     await ofOne();
     await userEvent.click(screen.getByRole("button", { name: "Rope" }));
-    const section = within(inspector()).getByRole("heading", { name: "In this game" }).closest("section")!;
+    const section = within(details()).getByRole("heading", { name: "In this game" }).closest("section")!;
     expect(within(section).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Lantern Guild (you)turn 1",
       "Reed Folk 2turn 1",
@@ -186,7 +186,7 @@ describe("the technologies of all empires", () => {
     ]);
     expect(router.state.location.search).toBe("?view=technologies");
     await act(() => router.navigate(-1));
-    expect(screen.queryByRole("complementary", { name: "Technology inspector" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Technology details" })).not.toBeInTheDocument();
   });
 
   it("forget what was open and chosen when another report comes", async () => {
@@ -206,11 +206,11 @@ describe("the technologies of all empires", () => {
     await ofOne();
     await whose("All empires");
     expect(within(await ofAll()).getAllByRole("columnheader").map((title) => title.textContent.trim())).toEqual([
-      "Technology ↑",
-      "First ↑",
-      "Empire 1 (you) ↑",
-      "Empire 3 ↑",
-      "Empire 4 ↑",
+      "Technology",
+      "First",
+      "Empire 1 (you)",
+      "Empire 3",
+      "Empire 4",
     ]);
   });
 });

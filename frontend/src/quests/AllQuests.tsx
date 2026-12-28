@@ -3,7 +3,7 @@ import { titleId, usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
-import { FactionDot } from "@/game/FactionDot";
+import { Emblem } from "@/game/Emblem";
 import { load } from "@/game/load";
 import type { QuestsAnswer } from "@/game/questTypes";
 import { GroupFolds } from "./GroupFolds";
@@ -32,7 +32,7 @@ function Lists() {
         {stories.map(({ faction, chapters, choices }) => (
           <li key={faction.key}>
             <StoryLink faction={faction}>
-              <FactionDot faction={faction} />
+              <Emblem faction={faction} />
               <span>
                 <strong>{faction.name}</strong>
                 <small>{[count(chapters, "chapter"), choices > 0 && count(choices, "choice")].filter(Boolean).join(" · ")}</small>

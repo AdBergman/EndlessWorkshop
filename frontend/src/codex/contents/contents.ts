@@ -41,7 +41,7 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
     rows: [
       { name: "Units", address: "/units", icon: iconOf("Units"), kinds: ["unit"] },
       { name: "Heroes", address: "/heroes", icon: iconOf("Heroes"), kinds: ["hero"] },
-      { name: "Skills", address: "/heroes?view=skills", icon: iconOf("Technologies"), kinds: ["heroSkill"] },
+      { name: "Skills", address: "/heroes?view=skills", icon: iconOf("Tech"), kinds: ["heroSkill"] },
       { name: "Equipment", address: "/heroes?view=equipment", icon: gem, kinds: ["equipment"] },
       { name: "Abilities", address: "/codex?view=effects&kind=ability", icon: "M13 2L5 14h6l-1 8 9-12h-7z", kinds: ["ability"] },
       { name: "Statuses", address: "/codex?view=effects&kind=status", icon: "M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z", kinds: ["status"] },
@@ -50,7 +50,7 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
   {
     name: "Realm",
     rows: [
-      { name: "Technologies", address: "/tech", icon: iconOf("Technologies"), kinds: ["technology"] },
+      { name: "Technologies", address: "/tech", icon: iconOf("Tech"), kinds: ["technology"] },
       { name: "Districts", address: "/cities?view=districts", icon: iconOf("Cities"), kinds: ["district"] },
       { name: "Improvements", address: "/cities", icon: "M4 21V10l8-6 8 6v11zM9 21v-6h6v6", kinds: ["improvement"] },
       { name: "Resources", address: "/cities?view=resources", icon: "M12 3l-8 9 8 9 8-9zM4 12h16", kinds: ["resource"] },

@@ -1,6 +1,6 @@
 .page {
   /* What was jumped to stands below the header and the line with the chapters. */
-  --place-top: calc(var(--header-height) + 78px);
+  --place-top: 78px;
 
   padding-bottom: 60px;
 }
@@ -9,20 +9,12 @@
   margin-inline: var(--pad);
 }
 
-.page > .tabs {
-  margin-block: 4px 16px;
-}
-
 .page > div select {
   width: auto;
 }
 
 @media (max-width: 850px) {
   .page {
-    --place-top: calc(var(--header-height) + 64px);
-  }
-
-  .page > .tabs {
-    margin-block: 0 12px;
+    --place-top: 64px;
   }
 }

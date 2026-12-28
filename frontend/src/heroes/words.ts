@@ -4,7 +4,7 @@ import { sentencesOf } from "@/game/sentences";
 import { answerInWords, wayOf } from "@/game/sources";
 import type { EffectLine, Ref, Source } from "@/game/types";
 
-/* What the rows, the inspector and the skill tree say in the same words. */
+/* What the rows, the details and the skill tree say in the same words. */
 
 /** "7 heroes", "1 hero". */
 export const counted = (amount: number, one: string, many = `${one}s`) => `${amount.toLocaleString("en")} ${amount === 1 ? one : many}`;

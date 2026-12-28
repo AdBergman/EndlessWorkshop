@@ -6,8 +6,8 @@ import { answerInWords, wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref, Source } from "@/game/types";
 import { Hint } from "@/parts/Hint";
-import { InspectorList, InspectorSection } from "@/parts/Inspector";
-import styles from "./HeroInspector.module.css";
+import { OpenedList, OpenedSection } from "@/parts/Opened";
+import styles from "./HeroDetails.module.css";
 import type { KnownItem } from "./itemList";
 import { battlesOf, worldHeroesOf, type Battle } from "./itemPlaces";
 import { oneOf } from "./itemWords";
@@ -19,7 +19,7 @@ interface WhereFromProps {
   faction?: Ref;
 }
 
-/** The section of the inspector with every place and every way that can give an item. */
+/** The section of the details with every place and every way that can give an item. */
 export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
   const factions = useFactions(item.sources);
   const heroes = item.sources.filter(({ way }) => way === "heroGear");
@@ -28,8 +28,8 @@ export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
   const ways = [...worldHeroesOf(item.sources), ...others].toSorted((a, b) => Number(isFor(b, faction)) - Number(isFor(a, faction)));
   const sharing = (amount: number) => <span className="muted"> · {amount === 1 ? "only this item comes" : `${amount} items can come`} from it</span>;
   return (
-    <InspectorSection title="Where it can come from">
-      <InspectorList>
+    <OpenedSection title="Where it can come from">
+      <OpenedList>
         {item.loot
           .filter((place) => loot[place].where !== "battle")
           .map((place) => (
@@ -54,9 +54,9 @@ export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
         {[...new Map(ways.map((source) => [wayInWords(source, faction, factions).join(), source]))].map(([words, source]) => (
           <Way key={words} words={wayInWords(source, faction, factions)} from={source.from} />
         ))}
-      </InspectorList>
+      </OpenedList>
       {item.loot.length > 0 && <small className={styles.note}>The game's data does not say how likely each is.</small>}
-    </InspectorSection>
+    </OpenedSection>
   );
 }
 

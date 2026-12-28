@@ -9,10 +9,8 @@ import { viewSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import { useAnswer } from "@/game/load";
 import type { WinningAnswer } from "@/game/winningTypes";
-import art from "@/parts/art/codex.webp";
-import smallArt from "@/parts/art/codex-small.webp";
-import { Banner } from "@/parts/Banner";
-import { CodexTabs } from "./CodexTabs";
+import { TitleLine } from "@/parts/TitleLine";
+import { codexTabs } from "./codexTabs";
 import { Deeds } from "./Deeds";
 import { Difficulties } from "./Difficulties";
 import { OtherWays } from "./OtherWays";
@@ -26,8 +24,7 @@ export default function WinningPage() {
   return (
     <main className="page">
       <PageSeo {...viewSeo.winning} isThere={false} />
-      <Banner subject="Codex" title="Winning" art={art} smallArt={smallArt} />
-      <CodexTabs current="Winning" />
+      <TitleLine title="Winning" tabs={codexTabs("Winning")} />
       <Answer of="ways to win">
         <PlaceName value="Winning">
           <EveryWay />

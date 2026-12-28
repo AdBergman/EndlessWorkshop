@@ -2,15 +2,15 @@
 .icons {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-top: 0;
-  background: var(--surface);
+  background: var(--raised);
   list-style: none;
 }
 
 .icons li {
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
   /* The lines at the edge lie on the border around all of them. */
   margin: 0 -1px -1px 0;
 }
@@ -24,15 +24,15 @@
   height: 100%;
   min-height: 53px;
   padding: 6px 12px;
-  color: var(--name);
-  font-size: 14px;
+  color: var(--head);
+  font-size: var(--note-size);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .icons a:hover {
-  background: var(--surface-hover);
-  color: var(--gold);
+  background: var(--well);
+  color: var(--orange);
 }
 
 .icons a:focus-visible {
@@ -41,12 +41,12 @@
 
 .who {
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--note-size);
 }
 
 /* A preview writes its title in the letters of a title. These are none. */
 .who span > strong:first-child {
-  color: var(--text);
+  color: var(--ink);
   font: inherit;
   font-weight: 600;
 }
@@ -58,11 +58,11 @@
 .others {
   padding: 9px 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--note-size);
 }
 
 .others a {
-  color: var(--name);
+  color: var(--head);
 }
 
 @media (max-width: 1220px) {
@@ -82,7 +82,7 @@
     gap: 5px;
     min-height: 0;
     padding: 8px 3px 7px;
-    font-size: 12.5px;
+    font-size: var(--note-size);
     text-align: center;
   }
 

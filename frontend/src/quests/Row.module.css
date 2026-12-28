@@ -3,12 +3,12 @@
   display: grid;
   gap: 5px 16px;
   padding: 10px 14px;
-  font-size: 15px;
+  font-size: var(--text-size);
   line-height: 1.4;
 }
 
 .row + .row {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .row > * {
@@ -16,22 +16,22 @@
 }
 
 .word {
-  font: 400 18px/1.25 var(--serif);
+  font: 400 var(--name-size)/1.25 var(--serif);
 }
 
 .word a {
-  color: var(--name);
+  color: var(--head);
 }
 
 .objective,
 .objective a {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .rewards {
   --sentence: -webkit-box;
 
-  font-size: 14.5px;
+  font-size: var(--note-size);
 }
 
 .rewards p + p {
@@ -44,13 +44,13 @@
 }
 
 .rewards small a {
-  border-bottom: 1px solid #51626f;
+  border-bottom: 1px solid var(--rule);
   color: inherit;
 }
 
 .rewards small a:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 .different {
@@ -59,13 +59,13 @@
 
 .task {
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--note-size);
 }
 
 .different li + li {
   margin-top: 4px;
   padding-top: 4px;
-  border-top: 1px dashed var(--field-line);
+  border-top: 1px dashed var(--rule);
 }
 
 @container (min-width: 330px) {

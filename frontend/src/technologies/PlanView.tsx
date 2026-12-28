@@ -22,12 +22,12 @@ interface PlanViewProps {
   onFaction: (key: string) => void;
   openKey?: string;
   onOpen: (technology: Named) => void;
-  /** Puts the table beside the inspector. */
-  layout: (table: ReactNode) => ReactNode;
+  /** The details of the open row. */
+  opened: ReactNode;
 }
 
 /** The order in which a faction shall research, with what it costs and what is wrong with it, and what it opens. */
-export function PlanView({ plans, cities, factions, onFaction, openKey, onOpen, layout }: PlanViewProps) {
+export function PlanView({ plans, cities, factions, onFaction, openKey, opened, onOpen }: PlanViewProps) {
   const onPhone = useMedia(phone);
   const [isChanging, setChanging] = useState(false);
   const list = readList(useAddress().params);
@@ -49,8 +49,7 @@ export function PlanView({ plans, cities, factions, onFaction, openKey, onOpen, 
         </div>
       )}
       {open &&
-        layout(
-          list === "order" ? (
+        (list === "order" ? (
             <PlanTable
               key={open.plan.id}
               name={open.plan.name}
@@ -58,13 +57,13 @@ export function PlanView({ plans, cities, factions, onFaction, openKey, onOpen, 
               factions={factions}
               open={open}
               openKey={openKey}
+              opened={opened}
               onOpen={onOpen}
               isChanging={isChanging}
             />
           ) : (
-            <OpenedTable list={list} plan={open} cities={cities} factions={factions} openKey={openKey} onOpen={onOpen} />
-          ),
-        )}
+            <OpenedTable list={list} plan={open} cities={cities} factions={factions} openKey={openKey} opened={opened} onOpen={onOpen} />
+        ))}
     </>
   );
 }

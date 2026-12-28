@@ -8,12 +8,10 @@ import { Answer, Loading } from "@/game/Answer";
 import type { EffectsAnswer } from "@/game/codexTypes";
 import { useAnswer } from "@/game/load";
 import { NothingFound } from "@/game/NothingFound";
-import art from "@/parts/art/codex.webp";
-import smallArt from "@/parts/art/codex-small.webp";
-import { Banner } from "@/parts/Banner";
+import { TitleLine } from "@/parts/TitleLine";
 import { useMarks } from "@/parts/useMarks";
 import { intoNames, walkNames } from "@/parts/walkNames";
-import { CodexTabs } from "../CodexTabs";
+import { codexTabs } from "../codexTabs";
 import { groupNames } from "../lists";
 import { EffectFilterLine } from "./EffectFilterLine";
 import { filtersOf, found, inGroups } from "./effectList";
@@ -27,8 +25,7 @@ export default function EffectsPage() {
   return (
     <main className="page">
       <PageSeo {...viewSeo.effects} isThere={false} />
-      <Banner subject="Codex" title="Abilities and statuses" art={art} smallArt={smallArt} />
-      <CodexTabs current="Abilities and statuses" />
+      <TitleLine title="Abilities and statuses" tabs={codexTabs("Abilities and statuses")} />
       <Answer of="abilities and statuses">
         <Effects />
       </Answer>

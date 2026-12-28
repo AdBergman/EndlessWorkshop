@@ -1,14 +1,17 @@
-import type { Cost, Ref } from "@/game/types";
+import type { Cost } from "@/game/types";
 import type { Unit } from "@/game/unitTypes";
+import { pictures } from "./pictures";
 
 /** A unit with its earlier forms: its Era and its whole price depend on them. */
 export interface PathUnit extends Unit {
   /** From the base form to this unit. */
   path: PathUnit[];
+  /** The form that its line begins with: the base form, or one that is another kind of unit than the one it came from. */
+  line: PathUnit;
 }
 
 export function withPaths(units: Unit[]): PathUnit[] {
-  const all = units.map((unit): PathUnit => ({ ...unit, path: [] }));
+  const all = units.map((unit) => ({ ...unit, path: [] as PathUnit[] }) as PathUnit);
   const byKey = new Map(all.map((unit) => [unit.ref.key, unit]));
   for (const unit of all) {
     let form: PathUnit | undefined = unit;
@@ -17,8 +20,14 @@ export function withPaths(units: Unit[]): PathUnit[] {
       form = byKey.get(form.evolvesFrom?.key ?? "");
     }
   }
-  // Nobody has a form from the start whose earlier forms come later.
-  for (const unit of all) unit.fromTheStart = unit.path.every((form) => form.fromTheStart);
+  for (const unit of all) {
+    // Nobody has a form from the start whose earlier forms come later.
+    unit.fromTheStart = unit.path.every((form) => form.fromTheStart);
+    // A larva can become a Behemoth, which has a picture of its own.
+    const isNew = (form: PathUnit, index: number) =>
+      index === 0 || (form.ref.key in pictures && form.unitClass.key !== unit.path[index - 1].unitClass.key);
+    unit.line = unit.path.findLast(isNew)!;
+  }
   return all;
 }
 
@@ -73,41 +82,51 @@ export function recruitingByEra(unit: PathUnit): { from: number; to?: number; co
     .filter(({ from, to = from }) => from <= to);
 }
 
-/** All units of a faction, as rows of a table. */
-export interface FactionTree {
-  /** Absent: units that belong to none. */
-  faction?: Ref;
-  /** How many forms the longest path has. */
-  steps: number;
-  rows: TreeRow[];
+/**
+ * All units in the order of a table: a line under the other, and in each line every form above what it becomes. The major factions stand
+ * first, and what belongs to none is last.
+ */
+export function inLines(units: PathUnit[]): PathUnit[] {
+  const rankOf = ({ faction }: Unit) => (faction ? Number(faction.kind !== "majorFaction") : 2);
+  const formsFrom = (form: PathUnit): PathUnit[] => [form, ...nextForms(form, units).flatMap(formsFrom)];
+  return units
+    .filter((unit) => unit.line === unit)
+    .sort(
+      (a, b) =>
+        rankOf(a) - rankOf(b) ||
+        (a.faction?.name ?? "").localeCompare(b.faction?.name ?? "", "en") ||
+        (eraOf(a) ?? Infinity) - (eraOf(b) ?? Infinity) ||
+        a.ref.name.localeCompare(b.ref.name, "en"),
+    )
+    .flatMap(formsFrom);
 }
 
-/** A row for each last form. A form that several paths go through stands only in the first of their rows. */
-export interface TreeRow {
-  forms: { unit: PathUnit; /** Over how many rows it reaches. */ ends: number }[];
-  last: PathUnit;
-}
+/** What a unit becomes in its own line. */
+const nextForms = (unit: PathUnit, among: PathUnit[]) => among.filter(({ line, path }) => line === unit.line && path.at(-2) === unit);
 
-/** A tree for each faction: the major ones by name, the minor ones, and what belongs to none. */
-export function treesOf(units: PathUnit[]): FactionTree[] {
-  const rowsFrom = (unit: PathUnit, before: TreeRow["forms"]): TreeRow[] => {
-    const form = { unit, ends: 1 };
-    const after = units.filter((other) => other.evolvesFrom?.key === unit.ref.key);
-    if (after.length === 0) return [{ forms: [...before, form], last: unit }];
-    const rows = after.flatMap((next, index) => rowsFrom(next, index === 0 ? [...before, form] : []));
-    form.ends = rows.length;
-    return rows;
-  };
-  const factions = [...new Map(units.map(({ faction }) => [faction?.key, faction])).values()];
-  const inOrder = factions
-    .filter((faction) => faction !== undefined)
-    .sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, "en"));
-  return [...inOrder, undefined].flatMap((faction) => {
-    const bases = units.filter((unit) => unit.path.length === 1 && unit.faction?.key === faction?.key);
-    const rows = bases.flatMap((unit) => rowsFrom(unit, []));
-    return rows.length > 0 ? { faction, steps: Math.max(...rows.map(({ last }) => last.path.length)), rows } : [];
+/** Whether the lines can be drawn: every earlier form of a row stands above it. */
+export const areWholeLines = (rows: PathUnit[]) => rows.every((unit) => unit === unit.line || rows.includes(unit.path.at(-2)!));
+
+/** How many steps a unit is away from the beginning of its line. */
+export const stepInLine = ({ path, line }: PathUnit) => path.length - 1 - path.indexOf(line);
+
+/** What is drawn beside a name, one for each step: the line goes past, it turns off to the name, it ends there, or it has ended above. */
+export type Stroke = "past" | "fork" | "end" | "none";
+
+export function strokesOf(unit: PathUnit, rows: PathUnit[]): Stroke[] {
+  return stepsOf(unit, rows).map(({ form, isLast }) => {
+    if (form === unit) return isLast ? "end" : "fork";
+    return isLast ? "none" : "past";
   });
 }
 
-/** Every unit of a tree once, in the order in which it is read. */
-export const formsOf = ({ rows }: FactionTree): PathUnit[] => rows.flatMap(({ forms }) => forms.map(({ unit }) => unit));
+/** Beside the details of a unit, which stand between it and what follows. */
+export function strokesUnder(unit: PathUnit, rows: PathUnit[]): Stroke[] {
+  const before = stepsOf(unit, rows).map(({ isLast }): Stroke => (isLast ? "none" : "past"));
+  return nextForms(unit, rows).length > 0 ? [...before, "past"] : before;
+}
+
+const stepsOf = ({ path, line }: PathUnit, rows: PathUnit[]) =>
+  path
+    .slice(path.indexOf(line) + 1)
+    .map((form) => ({ form, isLast: nextForms(form.path.at(-2)!, rows).at(-1) === form }));

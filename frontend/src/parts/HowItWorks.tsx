@@ -43,7 +43,7 @@ export function Fold({ title, startsOpen = false, children }: FoldProps) {
       <button className={styles.how} aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(!isOpen)}>
         {title}
       </button>
-      <div id={id} className={`fold ${styles.parts}`} hidden={!isOpen}>
+      <div id={id} className={styles.parts} hidden={!isOpen}>
         {children}
       </div>
     </>
@@ -60,7 +60,7 @@ interface PartProps {
 }
 
 export function Part({ title, isFolded, isWide, children }: PartProps) {
-  const heading = <h2 className="kicker">{title}</h2>;
+  const heading = <h2>{title}</h2>;
   return (
     <section className={isWide ? styles.wide : undefined}>
       {isFolded ? (

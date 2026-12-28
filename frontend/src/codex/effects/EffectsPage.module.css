@@ -8,11 +8,11 @@
   grid-template-columns: 270px minmax(0, 1fr) 190px;
   gap: 24px;
   padding: 9px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-bottom: 0;
-  background: var(--surface-head);
+  background: var(--raised);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--note-size);
   font-weight: 600;
 }
 
@@ -28,24 +28,24 @@
   display: block;
   width: 100%;
   padding: 6px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 0;
-  background: var(--surface-head);
-  color: var(--gold);
-  font-size: 15px;
+  background: var(--raised);
+  color: var(--orange);
+  font-size: var(--text-size);
   font-weight: 600;
   text-align: left;
-  scroll-margin-top: calc(var(--header-height) + 10px);
+  scroll-margin-top: 10px;
 }
 
 .group h2 button:hover {
-  background: var(--surface-hover);
+  background: var(--well);
 }
 
 .group h2 button::before {
   display: inline-block;
   width: 18px;
-  font-size: 13px;
+  font-size: var(--note-size);
   content: "▸";
 }
 

@@ -1,7 +1,7 @@
 .head {
   position: sticky;
   z-index: 3;
-  top: var(--header-height);
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -38,22 +38,22 @@
   align-content: center;
   margin-left: 14px;
   padding: 0 14px;
-  border: 1px solid #a68e60;
+  border: 1px solid var(--orange);
   border-radius: 4px;
-  color: var(--gold);
-  font-size: 14.5px;
+  color: var(--orange);
+  font-size: var(--note-size);
 }
 
 .read:hover {
-  background: var(--surface-open);
+  background: var(--well);
 }
 
 .chapters a:hover {
-  --mark: var(--surface-open);
+  --mark: var(--well);
 }
 
 .chapters a[aria-current] {
-  --mark: #4b3d22;
+  --mark: var(--well);
 }
 
 /* The titles of the two columns of the rows. They stand over the columns of AnswerRow. */
@@ -73,7 +73,7 @@
   height: 420px;
   margin-top: 16px;
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--raised);
 }
 
 .others {
@@ -81,7 +81,7 @@
 }
 
 .others h2 {
-  font-size: 24px;
+  font-size: var(--part-size);
 }
 
 .failure section {
@@ -89,7 +89,7 @@
 }
 
 .failure section + section {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 @media (max-width: 850px) {
@@ -109,13 +109,13 @@
 
   .head h2 {
     order: 0;
-    font-size: 23px;
+    font-size: var(--part-size);
   }
 
   .story > p {
     order: 0;
     margin-top: 3px;
-    font-size: 14px;
+    font-size: var(--note-size);
   }
 
   .head > :last-child {
