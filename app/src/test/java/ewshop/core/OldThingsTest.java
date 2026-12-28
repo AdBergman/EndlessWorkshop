@@ -71,6 +71,7 @@ class OldThingsTest {
     @Test
     void ofSeveralWithANameTheKeySaysWhichItWasAVersionOf() {
         assertThat(things.named("build-again", Set.of(Kind.CONSTRUCTION_ACTION), "Build_Again_Reeds")).contains(REBUILD);
+        assertThat(things.named("build-again", Set.of(Kind.CONSTRUCTION_ACTION), "Build_Again_Owls_At_Night")).contains(REBUILD_FOR_OWLS);
         assertThat(things.named("build-again", Set.of(Kind.CONSTRUCTION_ACTION), "Build_More")).isEmpty();
     }
 }

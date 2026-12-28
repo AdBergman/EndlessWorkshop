@@ -7,6 +7,7 @@ import static java.util.stream.Collectors.toList;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import java.text.Normalizer;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -99,11 +100,12 @@ public record OldThings(Map<String, Ref> pages, Map<String, Ref> successors, Map
      * For a key that nothing has any more.
      *
      * @param name as it stands in an address
-     * @return the only one of these kinds with this name. Of several, the one that this key was another version of
+     * @return the only one of these kinds with this name. Of several, the one that this key was a version of, the nearest first
      */
     public Optional<Ref> named(String name, Set<Kind> kinds, String key) {
         List<Ref> namesakes = names.getOrDefault(name, List.of()).stream().filter(thing -> kinds.contains(thing.kind())).toList();
         return namesakes.size() == 1 ? Optional.of(namesakes.getFirst())
-                : namesakes.stream().filter(thing -> inAddress(key).startsWith(inAddress(thing.key()) + "-")).findFirst();
+                : namesakes.stream().filter(thing -> inAddress(key).startsWith(inAddress(thing.key()) + "-"))
+                        .max(Comparator.comparing(thing -> thing.key().length()));
     }
 }
