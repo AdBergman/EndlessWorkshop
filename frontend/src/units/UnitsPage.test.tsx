@@ -270,6 +270,19 @@ describe("the units page", () => {
     expect(inspector().getByRole("heading", { name: "Spark" })).toBeInTheDocument();
   });
 
+  it("shows a picture of the opened unit where there is one, and nothing in its place where there is none", async () => {
+    const archers = ["Unit_KinOfSheredyn_Archer", "Unit_UnitedEmpire_Archer"].map((key) => ({ ...grown("Archer", growers), ref: ref("unit", "Archer", key) }));
+    answers.mockImplementation(() => Response.json({ ...answer, units: archers }));
+    const picture = () => screen.getByRole("main").querySelector("[src*='/units/pictures/']");
+    await openAt("/units?open=Unit_KinOfSheredyn_Archer");
+    expect(picture()?.getAttribute("src")).toContain("kin_ranged");
+    expect(picture()?.closest("aside")).toBe(screen.getByRole("complementary", { name: "Unit inspector" }));
+
+    await click(table().getAllByRole("button", { name: "Archer" })[1]);
+    expect(inspector().getByRole("heading", { name: "Archer" })).toBeInTheDocument();
+    expect(picture()).toBeNull();
+  });
+
   it("shows what a unit gains with each level of veterancy, and nothing where its fight is not known", async () => {
     const router = await openAt("/units?open=Unit_Beacon");
     const levels = () => inspector().queryByRole("table", { name: "By veterancy level" });
