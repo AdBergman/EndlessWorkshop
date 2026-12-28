@@ -1,0 +1,43 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding-block: 12px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.heading strong {
+  color: var(--gold);
+}
+
+@media (min-width: 851px) {
+  .heading {
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 850px) {
+  .heading {
+    padding-block: 3px;
+  }
+}
+
+.brings summary {
+  cursor: pointer;
+}
+
+.brings summary:hover {
+  color: var(--gold);
+}
+
+/* Its lines need the whole width. */
+.brings[open] {
+  flex-basis: 100%;
+  color: var(--text);
+}
+
+.brings[open] summary {
+  color: var(--muted);
+}

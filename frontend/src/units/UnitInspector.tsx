@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { FactionDot } from "@/game/FactionDot";
-import { EffectLines, GameText } from "@/game/GameText";
+import { EffectLines } from "@/game/GameText";
 import { HowToGetIt } from "@/game/HowToGetIt";
 import { unitClassIcon } from "@/game/icons";
+import { Lore } from "@/game/Lore";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import type { Ability, Unit, UnitClass } from "@/game/unitTypes";
@@ -68,13 +69,7 @@ export function UnitInspector(props: UnitInspectorProps) {
       <Abilities abilities={abilities.filter((ability) => !ability.ofClass)} sharing={sharing} />
       {unitClass && <ClassEffects unitClass={unitClass} abilities={abilities.filter((ability) => ability.ofClass)} />}
       {!gettingFirst && getting}
-      {unit.lore && (
-        <InspectorSection title="Lore">
-          <p className={styles.lore}>
-            <GameText text={unit.lore} />
-          </p>
-        </InspectorSection>
-      )}
+      <Lore text={unit.lore} />
     </>
   );
 }

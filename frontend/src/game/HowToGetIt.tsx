@@ -5,22 +5,23 @@ import { ThingLink } from "./ThingLink";
 import type { Ref, Source } from "./types";
 
 interface HowToGetItProps {
+  title?: string;
   thing: { faction?: Ref; sources: Source[] };
   /** What stands behind each way, such as how many others come from it. */
-  sharing: (from: Ref) => ReactNode;
+  sharing?: (from: Ref) => ReactNode;
 }
 
 /** The section of the inspector with every way to get a thing. */
-export function HowToGetIt({ thing, sharing }: HowToGetItProps) {
+export function HowToGetIt({ title = "How to get it", thing, sharing }: HowToGetItProps) {
   const sources = sourcesOf(thing);
   if (sources.length === 0) return null;
   return (
-    <InspectorSection title="How to get it">
+    <InspectorSection title={title}>
       <InspectorList>
         {sources.map((source, index) => (
           <li key={index}>
             <SourceLine source={source} faction={thing.faction} />
-            {source.from && sharing(source.from)}
+            {source.from && sharing?.(source.from)}
           </li>
         ))}
       </InspectorList>
@@ -36,6 +37,7 @@ function SourceLine({ source, faction }: { source: Source; faction?: Ref }) {
     source.era && `Era ${source.era}`,
     source.opens === "build" && "lets you recruit it",
     source.opens === "evolution" && "lets you specialize into it",
+    source.opens === "research" && "lets you research it",
     isForOthers && `only for ${source.onlyFor.map((other) => other.name).join(", ")}`,
     source.sometimes && "in some versions of the quest",
   ].filter(Boolean);

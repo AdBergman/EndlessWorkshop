@@ -12,7 +12,11 @@ export const pages = {
     void load("/units");
     return import("@/units/UnitsPage");
   },
-  tech: () => old(import("@/components/Tech/TechContainer")),
+  tech: () => {
+    void load("/technologies");
+    return import("@/technologies/TechnologiesPage");
+  },
+  oldTech: () => old(import("@/components/Tech/TechContainer")),
   codex: () => old(import("@/pages/CodexPage")),
   quests: () => old(import("@/pages/QuestExplorerPage")),
   summary: () => old(import("@/components/GameSummary/GameSummaryPage")),

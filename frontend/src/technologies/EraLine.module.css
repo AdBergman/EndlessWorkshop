@@ -1,0 +1,46 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.line nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.line nav a {
+  padding: 5px 9px;
+  border: 1px solid var(--field-line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.line nav a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.line > small {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .line {
+    margin-bottom: 8px;
+  }
+
+  .line nav a {
+    padding: 8px 11px;
+  }
+
+  .line > small {
+    margin-left: 0;
+  }
+}

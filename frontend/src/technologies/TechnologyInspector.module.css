@@ -1,0 +1,39 @@
+.heading h2 {
+  font-size: 26px;
+}
+
+.heading small {
+  display: block;
+  margin: 3px 0 10px;
+  font-size: 13px;
+}
+
+.heading p {
+  margin-bottom: 10px;
+}
+
+.name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  text-align: left;
+}
+
+.name:hover {
+  color: white;
+}
+
+.gift {
+  line-height: 1.5;
+}
+
+.folded summary {
+  padding: 4px 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.folded summary:hover {
+  color: var(--gold);
+}
