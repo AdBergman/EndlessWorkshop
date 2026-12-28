@@ -388,6 +388,9 @@ describe("the units page", () => {
   });
 
   it("compares prices at one Era, which stands in the address", async () => {
+    // The beacon comes in Era 3, when its base form costs more than at the start.
+    const units = answer.units.map((unit) => (unit.ref.key === "Unit_Beacon" ? { ...unit, era: 3 } : unit));
+    answers.mockImplementation(() => Response.json({ ...answer, units }));
     const router = await openAt("/units?compare=Unit_Heron,Unit_Beacon");
     const prices = (title: string) =>
       within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
@@ -398,7 +401,7 @@ describe("the units page", () => {
 
     await click(compared().getByRole("button", { name: "1" }));
     expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=1");
-    expect(prices("Whole path")).toEqual(["150 Labour from Era 3", "100 Labour · 350 Copper · 5 Lamp Oil from Era 2"]);
+    expect(prices("Whole path")).toEqual(["150 Labour from Era 3", "170 Labour · 350 Copper · 5 Lamp Oil from Era 3"]);
 
     await click(compared().getByRole("button", { name: "Close" }));
     expect(router.state.location.search).toBe("");

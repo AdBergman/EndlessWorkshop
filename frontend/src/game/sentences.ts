@@ -77,7 +77,7 @@ const gameWords: Record<string, string> = { against: "attacking", vs: "attacking
  * What says that a thing is meant by a part of a question; empty when only its names do. Undefined: it is not meant.
  * All words stand in its names, or all of them in one sentence, except those that say who it is.
  */
-export function foundBy(part: string, { names, who, does }: Searchable): Searchable["does"] | undefined {
+function foundBy(part: string, { names, who, does }: Searchable): Searchable["does"] | undefined {
   const words = part.toLowerCase().split(/\s+/);
   const [allNames, itself] = [names, who].map((some) => some.join(" ").toLowerCase());
   const others = words.filter((word) => !itself.includes(word));

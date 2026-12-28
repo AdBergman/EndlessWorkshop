@@ -9,7 +9,7 @@ import type { Ability } from "@/game/types";
 import type { UnitClass } from "@/game/unitTypes";
 import { Compare, type ComparedValue, type SharedValue } from "@/parts/Compare";
 import { InspectorList } from "@/parts/Inspector";
-import { firstEraOf, priceEra, wholePrice, type PathUnit } from "./paths";
+import { firstEraOf, wholePrice, type PathUnit } from "./paths";
 import { abilitiesOf } from "./unitList";
 import { AbilityNames, CombatValue, Critical, Price } from "./values";
 import { damage, eraInWords, stepInWords } from "./words";
@@ -128,21 +128,21 @@ function whatTheyDo(
   ];
 }
 
-const getting = (era: number): ComparedValue<PathUnit>[] => {
-  /** A price of the chosen Era, or the first one of a unit that comes later. */
-  const inEra = (unit: PathUnit, price: ReactNode) => {
-    const first = firstEraOf(unit);
+const getting = (chosenEra: number): ComparedValue<PathUnit>[] => {
+  /** What it costs in the chosen Era, or for a unit that comes later, in the first Era in which it can be had. */
+  const inEra = (price: (unit: PathUnit, era: number) => ReactNode) => (unit: PathUnit) => {
+    const era = Math.max(chosenEra, firstEraOf(unit));
     return (
       <>
-        {price}
-        {first > era && <small> from Era {first}</small>}
+        {price(unit, era)}
+        {era > chosenEra && <small> from Era {era}</small>}
       </>
     );
   };
   return [
     { title: "Era", cell: eraInWords },
-    { title: "Price, last step", cell: (unit) => inEra(unit, <Price unit={unit} era={era} />) },
-    { title: "Whole path", cell: (unit) => inEra(unit, <Costs costs={wholePrice(unit.path, priceEra(unit, era))} />) },
+    { title: "Price, last step", cell: inEra((unit, era) => <Price unit={unit} era={era} />) },
+    { title: "Whole path", cell: inEra((unit, era) => <Costs costs={wholePrice(unit.path, era)} />) },
     {
       title: "Upkeep each turn",
       cell: (unit) => (unit.upkeep === null ? <NotKnown /> : `${unit.upkeep} Dust`),
