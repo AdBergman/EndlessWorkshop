@@ -7,7 +7,7 @@ import { isOfUseToo } from "./districtRules";
 import { FromNeighbour } from "./FromNeighbour";
 import type { RowLine } from "./RowLines";
 import styles from "./RowLines.module.css";
-import { UnitsOnce } from "./UnitsOnce";
+import { UnitsOnce } from "@/game/UnitsOnce";
 
 /** What helps stands first, then what has a number. */
 const ranks = { gives: 0, saves: 1, number: 2, words: 3 };

@@ -35,8 +35,15 @@ class FactionHeadTest {
                 .doesNotContain("ld+json").contains("<div id=\"root\"></div>");
     }
 
+    @Test
+    void aMinorFactionHasThemToo() throws IOException {
+        assertThat(pageAt("/factions/Minor_Marsh")).containsOnlyOnce("<title>Marsh Choir | EL2 Factions | Endless Workshop</title>")
+                .containsOnlyOnce("name=\"description\" content=\"Nobody has heard them twice.\"")
+                .containsOnlyOnce("rel=\"canonical\" href=\"https://endlessworkshop.dev/factions/Minor_Marsh\"");
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"/factions", "/factions/Faction_Moon", "/factions/Minor_Marsh", "/units"})
+    @ValueSource(strings = {"/factions", "/factions/Faction_Moon", "/units"})
     void everyOtherAddressKeepsThePageAsItIs(String address) throws IOException {
         assertThat(pageAt(address)).isEqualTo(theFile());
     }

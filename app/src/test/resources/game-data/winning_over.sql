@@ -37,14 +37,14 @@ INSERT INTO derived_fields (path, field, value)
 UPDATE derived_fields SET value = json_insert(value, '$[0].effects[#]', json('{"effect": "SimulationEventEffect_UnlockProtectorateSlots", "shown": false,
     "amount": {"value": 1}, "records": []}')) WHERE field = 'gives' AND path IN ('TechnologyDefinition/Tech_Mirror.json', 'DeedDefinition/Deed_First.json');
 
--- What people eat; where nobody eats, they cost as much Copper as the second number says.
+-- What people eat; where nobody eats, they cost as much Copper as the second number says. That is the same one for the people of a choir.
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('PopulationDefinition/Population_Wicks.json', '/Descriptors/0/serializableElementName', 'Descriptor/Effect_Appetite.json');
 INSERT INTO records (path, json)
     SELECT 'Descriptor/' || column1 || '.json', '{"Effects": [{"PropertyEffects": [
         {"TargetProperty": "PopulationFoodConsumption", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": ' || column2 || '}]},
-        {"TargetProperty": "PopulationMoneyConsumption", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 5000}]}]}]}'
-    FROM (VALUES ('Effect_Appetite', 4000), ('Effect_Supper', 8000));
+        {"TargetProperty": "PopulationMoneyConsumption", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": ' || column3 || '}]}]}]}'
+    FROM (VALUES ('Effect_Appetite', 4000, 5000), ('Effect_Supper', 8000, 8000));
 
 -- The Lantern Guild can make others sign.
 UPDATE derived_fields SET value = json_insert(value, '$[0].effects[#]', json('{"effect": "SimulationEventEffect_AddEmpireExoticDiplomaticAbility",
@@ -94,9 +94,48 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('PopulationDefinition/Population_Toads.json', 'sources', '$.from[0].key', 'MinorFactionDefinition/Minor_Bog.json'),
     ('PopulationDefinition/Population_Toads.json', 'sources', '$.from[0].closedBy[0]', 'FactionTrait/Trait_Reed_Whisper.json');
 
--- Whoever stares can only take a village by force. Where the oil has reached it, a word is enough.
+-- Whoever stares can only take a village by force. Where there is copper, a word of the Reed Folk is enough. Whoever hums pays less for it.
 UPDATE derived_fields SET value = json_insert(value, '$[0].effects[#]', json('{"effect": "SimulationEventEffect_UnlockEmpireExoticAbilityFlags",
     "shown": false, "records": [], "names": [{"field": "AbilityType", "name": "CannotParley"}, {"field": "AbilityType", "name": "CannotBribe"}]}'))
     WHERE field = 'gives' AND path = 'FactionTrait/Trait_Owl_Stare.json';
 INSERT INTO texts (text_key, text) VALUES
-    ('%InvoiceContextFlagFreeCostFromCoralPresenceDescription', 'Oil has run into this Village, so a word is enough.');
+    ('%InvoiceContextFlagFreeCostFromCoralPresenceDescription',
+        'There is <a=GameDust>copper</a> in this Village, so for a <a=Affinity_Reed>Reed</a> a word is enough.');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('Heroskill_Definition/Skill_Hum.json', 'gives', '$[0].effects[0].records[1].key', 'UnitAbility/Ability_Haggle.json');
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('UnitAbility/Ability_Haggle.json', '/DescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Haggle.json');
+INSERT INTO records (path, json) VALUES
+    ('Descriptor/Effect_Haggle.json', '{"Effects": [{"PropertyEffects": [{"TargetProperty": "ArmyBribeActionCostMultiplier"}]}]}');
+
+-- A village that was destroyed: what gives the Reed Folk their Sweet Talk rebuilds it for nothing.
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('FactionTrait/Trait_Reed_Flattery.json', '/serializationData/SerializationNodes/19/Data', 'CostModifierDefinition/Modifier_Rebuild.json');
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('CostModifierDefinition/Modifier_Rebuild.json', 'costModifier', '{"kind": "constructible", "costType": "Production", "operation": "multiply",
+        "value": 0, "target": {"type": "Constructible", "names": ["ConstructibleAction_RebuildVillage"]}}');
+
+-- With the Lantern Guild nobody but its own people eats. With the Reed Folk nobody stays. The Owl Court knows no Food at all.
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('FactionTrait/Trait_Lantern_Embers.json', '/serializationData/SerializationNodes/19/Data', 'Descriptor/Effect_Fast.json'),
+    ('FactionTrait/Trait_Reed_Moss.json',      '/serializationData/SerializationNodes/19/Data', 'Descriptor/Effect_Melt.json');
+INSERT INTO records (path, json) VALUES
+    ('Descriptor/Effect_Fast.json', '{"Effects": [{
+        "Path": {"PropertyToFollow": [], "Validations": [{"serializableElementName": "Tag_Population_Native", "Inverted": true}]},
+        "PropertyEffects": [{"TargetProperty": "PopulationFoodConsumption", "ToTargetOperation": 4, "RpnOperationStack": [],
+            "ConstantStack": [{"RawValue": -1000}]}]}]}'),
+    ('Descriptor/Effect_Melt.json', '{"Effects": [{"PropertyEffects": [{"TargetProperty": "PopulationCadaverConversionRate", "ToTargetOperation": 0,
+        "RpnOperationStack": [], "ConstantStack": [{"RawValue": 1000}]}]}]}');
+INSERT INTO texts (text_key, text) VALUES ('%PopulationCadaverConversionRate', 'What a guest leaves behind in <a=GameDust>copper</a>');
+
+-- The Evensong counts the quiet villages of the Marsh Choir alone, and brings Mother Midge. Nothing says how one gets Uncle Thump.
+INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
+    ('ProtectorateTrait/Trait_Choir_1.json', '/serializationData/SerializationNodes/9/Data', 'Descriptor/Effect_Quiet.json', NULL),
+    ('PropertyMapperCollection/QuietVillageCount.json', '/Localization', NULL, '%QuietVillages');
+INSERT INTO records (path, json) VALUES
+    ('Descriptor/Effect_Quiet.json', '{"startingType": "Simulation.MinorFactionRelation, Simulation",
+        "Effects": [{"PropertyEffects": [{"PropertyLocalName": ["QuietVillageCount"]}]}]}');
+INSERT INTO texts (text_key, text) VALUES ('%QuietVillages', 'Quiet Villages');
+INSERT INTO derived_links (path, field, place, to_path)
+    SELECT 'ProtectorateTrait/' || column1 || '.json', 'gives', '$[0].effects[0].records[0].key', 'ElderCourtesanDefinition/Elder_Marsh.json'
+    FROM (VALUES ('Trait_Choir_1'), ('Trait_Choir_2'));
