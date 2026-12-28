@@ -16,6 +16,8 @@ export interface WhereFrom {
 export interface StepToThing {
   thing: Ref;
   from?: WhereFrom;
+  /** Chosen from the list beside the last one: the keyboard stays in that list. */
+  staysInList?: boolean;
 }
 
 /** What a part of a page is about, for the links in it: the thing in a panel, or that of the whole page. */

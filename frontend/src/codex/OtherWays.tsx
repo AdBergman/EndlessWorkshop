@@ -7,7 +7,9 @@ import { Heading } from "./Heading";
 import { capital, inWords } from "./winning";
 import styles from "./Paths.module.css";
 
-export function OtherWays({ winning: { otherWays, sharedVictory, speeds } }: { winning: WinningAnswer }) {
+export function OtherWays({ winning: { paths, otherWays, sharedVictory, speeds } }: { winning: WinningAnswer }) {
+  const asked = [...paths.flatMap(({ conditions }) => conditions), ...otherWays];
+  const asksForInfluence = asked.some(({ text }) => text?.some((piece) => piece.text?.includes("Influence")));
   const normal = speeds.find(({ prices }) => prices === 1);
   return (
     <section>
@@ -38,6 +40,7 @@ export function OtherWays({ winning: { otherWays, sharedVictory, speeds } }: { w
         ))}
       </div>
       <div className={styles.below}>
+        {!asksForInfluence && <p>There is no victory by Influence: none of these ways to win asks for it.</p>}
         {sharedVictory && (
           <p>
             With a <ThingLink thing={sharedVictory} /> Treaty your partners win too, but not in these {inWords(otherWays.length)} ways.

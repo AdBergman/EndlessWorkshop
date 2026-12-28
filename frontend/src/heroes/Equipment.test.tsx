@@ -94,7 +94,7 @@ describe("the equipment", () => {
       "Reed Rod",
       "Pets 1 only a look, from your player profile; they cannot be sold Show them",
     ]);
-    expect(screen.getByText("6 items")).toBeInTheDocument();
+    expect(screen.getByText("6 items, 1 pet")).toBeInTheDocument();
   });
 
   it("says before the table that items cannot be bought", async () => {
@@ -114,7 +114,7 @@ describe("the equipment", () => {
       "Consumables 1 for every class",
       "Bottled Flash",
     ]);
-    expect(screen.getByText("3 of 6 items")).toBeInTheDocument();
+    expect(screen.getByText("3 of 6 items, 1 pet")).toBeInTheDocument();
     await choose("Class", "Fishers");
     expect(shown()).toContain("Eel Rod");
     expect(shown()).not.toContain("Silver Snuffer");

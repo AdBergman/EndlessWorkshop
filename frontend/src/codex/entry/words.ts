@@ -1,8 +1,8 @@
-import type { Brought, Cause, Reach, StatusEnd, StatusFacts, ThingAnswer } from "@/game/codexTypes";
+import type { Brought, Cause, Reach, StatusFacts, ThingAnswer } from "@/game/codexTypes";
 import { oneOf } from "@/game/kinds";
 import { onWhat } from "@/game/statusWords";
 import type { EffectLine, ListKind, Text } from "@/game/types";
-import { allOf, anyOf, turns as inTurns } from "@/game/words";
+import { allOf, turns as inTurns } from "@/game/words";
 
 /** The line above the name: "Negative status · on a Unit, in battle". */
 export function kindLine({ ref, status, active, ruleOfBattle, points, era, notInTheStandardGame }: ThingAnswer): string {
@@ -35,28 +35,53 @@ export function aThingOf(kind: ListKind): string {
   return `${/^[AEIO]/.test(oneOf(kind)) ? "An" : "A"} ${oneOf(kind)}`;
 }
 
-const reaches: Record<Reach, string> = {
-  itself: "itself",
-  allies: "all friends",
-  enemies: "all enemies",
-  alliesBesideIt: "adjacent friends",
-  enemiesBesideIt: "adjacent enemies",
-  attacker: "the attacker",
-  target: "the target",
-  alliesOfTarget: "all friends of the target",
-  enemiesOfTarget: "all enemies of the target",
-  alliesBesideTarget: "the target's friends beside it",
-  enemiesBesideTarget: "the target's enemies beside it",
-};
+/**
+ * "the target and enemy Units beside the attacker".
+ *
+ * @param isBad of the status that it is about. The game counts from the side of the target: "its allies" are the enemies of whoever puts a
+ *              bad status on it, and with a good one they are his own Units. Undefined: not known here
+ */
+export function whomItReaches(whom: Reach[], isBad?: boolean): string {
+  const [its, others] =
+    isBad === undefined ? ["Units of its army", "Units of the other army"] : isBad ? ["enemy Units", "friendly Units"] : ["friendly Units", "enemy Units"];
+  // Behind "the target", "beside it" would be beside the target.
+  const besideIt = whom.includes("target") ? "beside the attacker" : "beside it";
+  const words: Record<Reach, string> = {
+    itself: "itself",
+    allies: "all friendly Units",
+    enemies: "all enemy Units",
+    alliesBesideIt: `friendly Units ${besideIt}`,
+    enemiesBesideIt: `enemy Units ${besideIt}`,
+    attacker: "the attacker",
+    target: "the target",
+    alliesOfTarget: `all ${its}`,
+    enemiesOfTarget: `all ${others}`,
+    alliesBesideTarget: `${its} beside the target`,
+    enemiesBesideTarget: `${others} beside the target`,
+    enemiesBesideDefender: "enemy Units beside it",
+    // A test with the real game file watches that its text is still this one.
+    besideNewTile: "all Units beside the empty Tile it teleports to (the game's text says: only enemy Units)",
+  };
+  return allOf(whom.map((one) => words[one]));
+}
 
-/** "the target and adjacent enemies". */
-export const whomItReaches = (whom: Reach[]) => allOf(whom.map((one) => reaches[one]));
+/** "when attacking: on the target; when defending: on enemy Units beside it" */
+function onWhom(whom: Reach[], isBad: boolean | undefined, how: "on" | "from"): string {
+  const words = (some: Reach[]) => `${how} ${whomItReaches(some, isBad)}`;
+  const attacking = whom.filter((one) => one !== "enemiesBesideDefender");
+  return attacking.length === whom.length ? words(whom) : `when attacking: ${words(attacking)}; when defending: ${words(["enemiesBesideDefender"])}`;
+}
+
+interface HowItComes extends Pick<Cause, "reaches" | "lasts" | "notAlways"> {
+  /** Something in the battle can end it before that. */
+  endsEarlier?: boolean;
+}
 
 /** Below the ability that brings a status: "on the target, for the Battle Round". */
-export function howItComes({ reaches, lasts, notAlways }: Pick<Cause, "reaches" | "lasts" | "notAlways">, how: "on" | "from" = "on"): string {
+export function howItComes({ reaches, lasts, notAlways, endsEarlier }: HowItComes, isBad?: boolean, how: "on" | "from" = "on"): string {
   return [
-    reaches && `${how} ${whomItReaches(reaches)}`,
-    lasts && (lasts === "round" ? "for the Battle Round" : "until the Battle ends"),
+    reaches && onWhom(reaches, isBad, how),
+    lasts && `${endsEarlier ? "at most " : ""}${lasts === "round" ? "for the Battle Round" : "until the Battle ends"}`,
     notAlways && "not always",
   ]
     .filter(Boolean)
@@ -79,36 +104,6 @@ export function onlyWhen({ answer, stance, when, turns, forGood, notAlways, who 
   ]
     .filter(Boolean)
     .join(", ");
-}
-
-/** When a status ends, from what brings it and from its own rules. */
-export function howItEnds({ status, broughtBy = [] }: ThingAnswer): string[] {
-  if (!status) return [];
-  const { turns, forGood, ends = [], inBattle } = status;
-  const usual = inBattle ? endOfBattle(broughtBy) : forGood ? "It stays until something takes it away." : undefined;
-  const isKnown = usual || ends.length > 0 || turns !== undefined || broughtBy.some((cause) => cause.forGood || cause.turns !== undefined);
-  return [usual, ...ends.map((end) => endInWords(end, !!usual)), !isKnown && "How long it stays: Not known."].filter(
-    (words) => typeof words === "string",
-  );
-}
-
-/** Where a few of the causes differ from the others, their names are said. */
-function endOfBattle(causes: Cause[]): string | undefined {
-  const [forRound, forBattle] = (["round", "battle"] as const).map((lasts) => [
-    ...new Set(causes.filter((cause) => cause.lasts === lasts).map(({ by }) => by.name)),
-  ]);
-  if (forRound.length === 0 && forBattle.length === 0) return undefined;
-  if (forBattle.length === 0) return "It ends with the Battle Round.";
-  if (forRound.length === 0) return "It stays until the Battle ends or something takes it away.";
-  if (forBattle.length <= Math.min(3, forRound.length)) return `It ends with the Battle Round (${anyOf(forBattle)}: with the Battle).`;
-  if (forRound.length <= 3) return `It ends with the Battle (${anyOf(forRound)}: with the Battle Round).`;
-  return "It ends with the Battle Round or with the Battle: that depends on what brings it.";
-}
-
-function endInWords({ when, onlyIf, on }: StatusEnd, isAlso: boolean): string {
-  const condition = onlyIf.length > 0 ? `, if ${allOf(onlyIf)}` : "";
-  const also = isAlso ? " also" : "";
-  return on === "itself" ? `It${also} ends ${when}${condition}.` : `It${also} ends for ${reaches[on]} ${when}${condition}.`;
 }
 
 const bringing: Partial<Record<ListKind, string>> = {

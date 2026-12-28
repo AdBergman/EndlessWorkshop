@@ -52,7 +52,7 @@ export function ItemFilters({ heroes, classes, items, result }: ItemFiltersProps
         filters={[...filters.map((filter) => ({ name: filter.name, words: wordsOf(filter) })), { name: "with", words: ability, chipOnly: true }]}
         onRemove={(name) => adjust({ [name]: null })}
         onReset={() => adjust({ ...noItemFilters, sort: null })}
-        count={result && `${countOf(result.found.length - pets, items.length - petsAmong(items), "items")}${value("q") && pets > 0 ? `, ${counted(pets, "pet")}` : ""}`}
+        count={result && `${countOf(result.found.length - pets, items.length - petsAmong(items), "items")}${pets > 0 ? `, ${counted(pets, "pet")}` : ""}`}
       >
         <MyGameButton />
       </FilterLine>

@@ -11,22 +11,20 @@ import { intoNames } from "@/parts/walkNames";
 import art from "@/parts/art/codex.webp";
 import smallArt from "@/parts/art/codex-small.webp";
 import { CodexTabs } from "../CodexTabs";
-import { listOfKind, type CodexList } from "../lists";
+import type { CodexList } from "../lists";
+import { askedFor } from "./asked";
 import { listElsewhere } from "./contents";
 import { Front } from "./Front";
 import { Hits } from "./Hits";
 import styles from "./ContentsPage.module.css";
-
-/** A letter alone finds nothing, on the server too. */
-const fewestLetters = 2;
 
 /** The way into the Codex: a search over everything, and below it the contents, what the search finds, or the list of a kind. */
 export default function ContentsPage() {
   const { params, adjust } = useAddress();
   const typed = params.get("q") ?? "";
   const kind = params.get("kind");
-  const list = isKind(kind) ? listOfKind(kind) : undefined;
-  const question = typed.trim().length < fewestLetters ? "" : typed.trim();
+  const asked = askedFor(params);
+  const { question, list } = asked;
   /** The words after which somebody has pressed Enter. Their first hit can still be on its way. */
   const [entered, setEntered] = useState<string>();
 
@@ -61,10 +59,8 @@ export default function ContentsPage() {
         {question || list ? (
           <PlaceName value={question ? `“${question}”` : list?.name}>
             <Hits
-              question={question}
-              list={list}
+              asked={asked}
               opensFirst={question !== "" && entered === question}
-              isAll={params.has("all")}
               onAll={() => adjust({ all: "1" })}
             />
           </PlaceName>

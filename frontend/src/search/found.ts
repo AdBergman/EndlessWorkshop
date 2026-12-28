@@ -34,10 +34,11 @@ const found = (hit: Hit): Found => ({
 });
 
 /** Whoever types "win" wants the page about it more than the first windmill. */
-export const allFound = ({ q, hits }: SearchAnswer): Found[] => [
-  ...sitePagesFor(q).map((page) => ({ ...page, key: page.address, kind: `Page · ${page.section}` })),
-  ...hits.map(found),
-];
+export function allFound({ q, hits }: SearchAnswer): Found[] {
+  const isAName = hits.some(({ ref }) => ref.name.toLowerCase() === q.toLowerCase());
+  const pages = sitePagesFor(q, isAName).map((page) => ({ ...page, key: page.address, kind: `Page · ${page.section}` }));
+  return [...pages, ...hits.map(found)];
+}
 
 /** Two roads of a story can have the same step. */
 export function nameOfPlace({ chapter, step, after, afterFailure }: QuestPlace): string {
