@@ -1,6 +1,6 @@
 import { use } from "react";
-import { Link } from "react-router-dom";
 import { usePlaceOfAddress } from "@/app/place";
+import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import { Emblem } from "@/game/Emblem";
 import { load } from "@/game/load";
@@ -9,8 +9,8 @@ import type { Ref } from "@/game/types";
 import type { RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Explained, Part } from "@/parts/HowItWorks";
+import { thenToCount } from "@/parts/thenToCount";
 import { phone, useMedia } from "@/parts/useMedia";
-import { kindAddress } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
 import { count, factionWith, groups, groupWith, questsOf, stepInWords, type GroupOfQuests } from "./groups";
 import { useIsBeside } from "./listState";
@@ -39,6 +39,7 @@ export const AllQuests = (props: AllQuestsProps) => (
 function Lists({ kind, factionKey }: AllQuestsProps) {
   const quests = use(load<QuestsAnswer>("/quests"));
   const isBeside = useIsBeside();
+  const { adjust } = useAddress();
   const onPhone = useMedia(phone);
   usePlaceOfAddress(true);
   const group = groupWith(kind);
@@ -50,7 +51,9 @@ function Lists({ kind, factionKey }: AllQuestsProps) {
     <>
       {group && faction && (
         <p className={styles.whose}>
-          <Link to={kindAddress(group.id)}>Show those of every faction</Link>
+          <button className="link" onClick={() => thenToCount(() => adjust({ faction: null }))}>
+            Show those of every faction
+          </button>
         </p>
       )}
       <QuestTable

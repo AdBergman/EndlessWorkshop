@@ -192,8 +192,9 @@ describe("the other quests of a faction", () => {
     await press(others.getByRole("link", { name: "2 Pacification Quests" }));
     expect(addressOf(router)).toBe("/quests?kind=pacification&faction=Faction_Lantern");
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 Pacification Quests for the Lantern Guild");
-    await press(page().getByRole("link", { name: "Show those of every faction" }));
+    await press(page().getByRole("button", { name: "Show those of every faction" }));
     expect(addressOf(router)).toBe("/quests?kind=pacification");
+    expect(page().getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
   it("are led to without their numbers when those cannot be loaded", async () => {
