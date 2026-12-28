@@ -36,7 +36,16 @@ export const search: SearchAnswer = {
         "kind": "deed",
         "key": "Deed_First",
         "name": "First Light"
-      }
+      },
+      "line": "Be the first to light 12 Beacons."
+    },
+    {
+      "ref": {
+        "kind": "victoryCondition",
+        "key": "Goal_Torches",
+        "name": "Torchlight"
+      },
+      "line": "Build 3 Reed Torches."
     },
     {
       "ref": {
