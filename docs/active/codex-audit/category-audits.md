@@ -344,7 +344,7 @@ Filtering/completeness:
 Improve now:
 
 - FE: `EW-CODEX-FACTIONS-001` recorded the strategy/profile shape decision in
-  `docs/active/codex-faction-strategy-profile-decision.md`. The next slice is a
+  `codex-faction-strategy-profile-decision.md` (removed; factions have the page `/factions` now). The next slice is a
   compact Codex detail strategy profile header using exact existing rich faction
   groups, not a new `/factions` route or uncapped related-link wall.
 - FE: add package relationship diagnostics to prevent giant link walls.

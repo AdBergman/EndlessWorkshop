@@ -7,11 +7,6 @@ import {
     isCodexSummaryEntry,
     type CodexListItem,
 } from "@/lib/codex/codexPresentation";
-import {
-    getCodexFactionAffinityLabel,
-    getCodexFactionStrategicPreview,
-    getCodexFactionTraitSummary,
-} from "@/lib/codex/codexFactionPresentation";
 import { getCodexReadablePreviewLine } from "@/lib/codex/codexStructuredDescription";
 import { CodexEntryIcon } from "@/features/icons/CodexEntryIcon";
 
@@ -25,18 +20,10 @@ type Props = {
 
 export default function CodexResultRow({ entry, isSelected, showKind = true, onSelect }: Props) {
     const isSummary = isCodexSummaryEntry(entry);
-    const isFactionEntry = !isSummary && entry.exportKind.trim().toLowerCase() === "factions";
-    const factionAffinity = isFactionEntry ? getCodexFactionAffinityLabel(entry) : null;
-    const factionTraits = isFactionEntry ? getCodexFactionTraitSummary(entry, 2) : "";
-    const factionStrategicPreview = isFactionEntry ? getCodexFactionStrategicPreview(entry) : "";
-    const readablePreview = !isSummary && !isFactionEntry ? getCodexReadablePreviewLine(entry) : "";
-    const previewLine = factionStrategicPreview || factionTraits || readablePreview || getCodexDescriptionPreviewLine(entry.descriptionLines);
+    const readablePreview = !isSummary ? getCodexReadablePreviewLine(entry) : "";
+    const previewLine = readablePreview || getCodexDescriptionPreviewLine(entry.descriptionLines);
     const entryLabel = getCodexEntryLabel(entry);
-    const secondaryContext = isSummary
-        ? ""
-        : factionAffinity
-            ? `Affinity: ${factionAffinity}`
-            : getCodexSecondaryContext(entry);
+    const secondaryContext = isSummary ? "" : getCodexSecondaryContext(entry);
     const kindLabel = isSummary ? "Overview" : formatCodexKindLabel(entry.exportKind);
     const isContextRedundant = !showKind && secondaryContext
         .split("/")

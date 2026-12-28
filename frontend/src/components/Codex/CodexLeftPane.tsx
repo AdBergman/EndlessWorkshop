@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import ActionArchiveRail from "@/components/Codex/ActionArchiveRail";
 import AbilityArchiveRail from "@/components/Codex/AbilityArchiveRail";
 import CodexResultList from "@/components/Codex/CodexResultList";
-import DiplomacyArchiveRail from "@/components/Codex/DiplomacyArchiveRail";
 import PopulationArchiveRail from "@/components/Codex/PopulationArchiveRail";
 import QuestArchiveRail from "@/components/Codex/QuestArchiveRail";
 import StatusArchiveRail from "@/components/Codex/StatusArchiveRail";
@@ -31,10 +30,6 @@ import type {
     PopulationTypeFilterOption,
 } from "@/lib/codex/codexPopulationArchiveFilters";
 import type {
-    DiplomacyArchiveCategory,
-    DiplomacyCategoryFilterOption,
-} from "@/lib/codex/codexDiplomacyArchiveFilters";
-import type {
     QuestArchiveFilterValue,
     QuestCategoryFilterGroup,
 } from "@/lib/codex/codexQuestArchiveFilters";
@@ -48,9 +43,6 @@ type Props = {
     activeFactFilters: ActiveCodexFactFilters;
     activeKind: string;
     activeKindLabel: string;
-    diplomacyCategoryFilter: DiplomacyArchiveCategory | null;
-    diplomacyCategoryOptions: readonly DiplomacyCategoryFilterOption[];
-    diplomacyTotalCount: number;
     displayEntries: CodexListItem[];
     activeTechFilters: ActiveTechArchiveFilters;
     activeUnitFilters: ActiveUnitArchiveFilters;
@@ -64,7 +56,6 @@ type Props = {
     isActionArchiveMode: boolean;
     isPopulationArchiveMode: boolean;
     isQuestArchiveMode: boolean;
-    isDiplomacyArchiveMode: boolean;
     isStatusArchiveMode: boolean;
     isTechArchiveMode: boolean;
     isTraitArchiveMode: boolean;
@@ -84,7 +75,6 @@ type Props = {
     unitFilterGroups: readonly UnitArchiveFilterGroup[];
     onClearActionType: () => void;
     onClearFactFilters: () => void;
-    onClearDiplomacyCategory: () => void;
     onClearUnitFilters: () => void;
     onClearPopulationType: () => void;
     onClearQuestCategory: () => void;
@@ -93,7 +83,6 @@ type Props = {
     onClearTraitType: () => void;
     onSelectEntry: (entry: CodexListItem) => void;
     onToggleActionType: (type: ActionArchiveType) => void;
-    onToggleDiplomacyCategory: (category: DiplomacyArchiveCategory) => void;
     onToggleUnitFilter: (filterKey: UnitArchiveFilterKey, value: string) => void;
     onTogglePopulationType: (type: PopulationArchiveFilterValue) => void;
     onToggleQuestCategory: (category: QuestArchiveFilterValue) => void;
@@ -113,9 +102,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         activeKindLabel,
         activeTechFilters,
         activeUnitFilters,
-        diplomacyCategoryFilter,
-        diplomacyCategoryOptions,
-        diplomacyTotalCount,
         displayEntries,
         error,
         filteredEntryCount,
@@ -125,7 +111,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         populationTotalCount,
         isAbilityCatalogMode,
         isActionArchiveMode,
-        isDiplomacyArchiveMode,
         isPopulationArchiveMode,
         isQuestArchiveMode,
         isStatusArchiveMode,
@@ -146,7 +131,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         traitTypeOptions,
         unitFilterGroups,
         onClearActionType,
-        onClearDiplomacyCategory,
         onClearFactFilters,
         onClearUnitFilters,
         onClearPopulationType,
@@ -156,7 +140,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
         onClearTraitType,
         onSelectEntry,
         onToggleActionType,
-        onToggleDiplomacyCategory,
         onToggleUnitFilter,
         onTogglePopulationType,
         onToggleQuestCategory,
@@ -171,7 +154,7 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
 
     if (!isVisible) return null;
 
-    const isCatalog = isActionArchiveMode || isAbilityCatalogMode || isDiplomacyArchiveMode || isStatusArchiveMode || isTechArchiveMode || isTraitArchiveMode || isPopulationArchiveMode || isQuestArchiveMode || isUnitArchiveMode;
+    const isCatalog = isActionArchiveMode || isAbilityCatalogMode || isStatusArchiveMode || isTechArchiveMode || isTraitArchiveMode || isPopulationArchiveMode || isQuestArchiveMode || isUnitArchiveMode;
 
     return (
         <aside
@@ -183,8 +166,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                     ? "Action archive filters"
                     : isAbilityCatalogMode
                     ? "Ability catalog filters"
-                    : isDiplomacyArchiveMode
-                    ? "Diplomacy archive filters"
                     : isUnitArchiveMode
                         ? "Unit archive filters"
                     : isPopulationArchiveMode
@@ -233,16 +214,6 @@ const CodexLeftPane = React.forwardRef<HTMLDivElement, Props>(function CodexLeft
                     totalCount={actionTotalCount}
                     onClearType={onClearActionType}
                     onToggleType={onToggleActionType}
-                />
-            ) : null}
-
-            {isDiplomacyArchiveMode ? (
-                <DiplomacyArchiveRail
-                    activeCategory={diplomacyCategoryFilter}
-                    options={diplomacyCategoryOptions}
-                    totalCount={diplomacyTotalCount}
-                    onClearCategory={onClearDiplomacyCategory}
-                    onToggleCategory={onToggleDiplomacyCategory}
                 />
             ) : null}
 

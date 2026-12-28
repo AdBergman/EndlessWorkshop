@@ -136,9 +136,9 @@ Current rules:
   current snapshot because exported Action mechanics are too modifier-heavy and
   implementation-oriented; archive rows should only show exported description or
   `Effects` text when present.
-- Diplomacy uses compact Diplomacy Archive mode: Treaty Category rail
-  (`All`, `War`, `Defense`, `Discovery`, `Society`, `Declarations`, `Economy`)
-  plus treaty rows with quiet Category/Bilateral/Duration metadata.
+- Factions, minor factions and treaties are no Codex categories any more: they
+  have the page `/factions`, and their old addresses lead there. In the Codex
+  they stay in the search and as links.
 - Districts, improvements, resources and their Extractors are no Codex categories
   any more: they have the page `/cities`, and their old addresses lead there. In
   the Codex they stay in the search and as links.
@@ -182,13 +182,10 @@ Current rules:
   adopt exported fields unless they improve player planning, comparison,
   discovery, or trust.
 - `FS-CODEX-015 - Release Readiness Review` is the current release assessment
-  for the post-handoff adoption cycle. The recommended post-release product
-  direction is a Faction strategy/profile shape decision, not another broad
-  metadata-adoption sweep.
+  for the post-handoff adoption cycle.
 - Production is populated through Admin Import, not `local-imports/`. Any
   prod-ready frontend enrichment that depends on rich APIs must have a working
-  Admin Import path and populated target APIs; Faction enrichment requires
-  `/api/factions`.
+  Admin Import path and populated target APIs.
 - No `EW-CODEX-UI-006` ticket is currently defined.
 
 ## P0 - Quest Documentation Cleanup Only
