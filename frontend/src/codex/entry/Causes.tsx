@@ -1,7 +1,7 @@
 import type { Cause, StatusFacts } from "@/game/codexTypes";
 import { ThingLink } from "@/game/ThingLink";
 import { NamesByKind } from "./NamesByKind";
-import { howItComes, onlyWhen, whyNobodyHasIt } from "./words";
+import { endsAfterTheEnemy, howItComes, onlyWhen, whyNobodyHasIt } from "./words";
 import styles from "./rows.module.css";
 
 interface CausesProps {
@@ -20,6 +20,10 @@ const rank = ({ who }: Cause) => (!who ? 2 : who.some(({ kind }) => kind === "un
 /** What brings something. An ability has a row of its own, with everybody who has it; of the others the names are enough. */
 export function Causes({ causes, status, how }: CausesProps) {
   const others = causes.filter((cause) => !isAbility(cause));
+  // Whoever takes a bad status away does it for a friend.
+  const isAgainst = status && status.good === (how === "from");
+  // Then the sentence above says when, of all of them.
+  const isSaid = status && endsAfterTheEnemy(status);
   return (
     <>
       <ul className={styles.rows}>
@@ -30,7 +34,7 @@ export function Causes({ causes, status, how }: CausesProps) {
             <li key={index}>
               <div>
                 <ThingLink thing={cause.by} />
-                <small>{howItComes(cause, how)}</small>
+                <small>{howItComes(isSaid ? { ...cause, lasts: undefined } : cause, isAgainst, how)}</small>
               </div>
               <Who {...cause} />
             </li>

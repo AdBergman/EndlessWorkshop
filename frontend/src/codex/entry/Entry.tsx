@@ -6,6 +6,7 @@ import { yieldsToChoose } from "@/game/helpsWith";
 import { oneOf } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
 import { SaysNothing } from "../SaysNothing";
+import { sayingWho } from "../sayingWho";
 import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
@@ -28,7 +29,7 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
       <WhatBringsIt thing={thing} />
       {spreadBy.length > 0 && (
         <Part title="What spreads it" note="Only from a Unit that has it already.">
-          <Causes causes={spreadBy} />
+          <Causes causes={spreadBy} status={status} />
         </Part>
       )}
       <Brings thing={thing} />
@@ -55,7 +56,8 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
 }
 
 function WhatItSays({ thing }: { thing: ThingAnswer }) {
-  const { text, effects = [], never, active, whoHas, lore, notInTheStandardGame } = thing;
+  const { text, never, active, whoHas, lore, notInTheStandardGame } = thing;
+  const effects = sayingWho(thing.effects ?? [], thing.status?.good === false);
   // A few have the same words twice, as a text and as lines.
   const isTwice = text && saysTheSame(text, effects);
   const isSilent = !text && effects.length === 0 && !never && !lore && !notInTheStandardGame;

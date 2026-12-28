@@ -35,28 +35,44 @@ export function aThingOf(kind: ListKind): string {
   return `${/^[AEIO]/.test(oneOf(kind)) ? "An" : "A"} ${oneOf(kind)}`;
 }
 
-const reaches: Record<Reach, string> = {
-  itself: "itself",
-  allies: "all friends",
-  enemies: "all enemies",
-  alliesBesideIt: "adjacent friends",
-  enemiesBesideIt: "adjacent enemies",
-  attacker: "the attacker",
-  target: "the target",
-  alliesOfTarget: "all friends of the target",
-  enemiesOfTarget: "all enemies of the target",
-  alliesBesideTarget: "the target's friends beside it",
-  enemiesBesideTarget: "the target's enemies beside it",
-};
+/**
+ * "the target and enemy Units beside the attacker".
+ *
+ * @param isBad of the status that it is about. The game counts from the side of the target: "its allies" are the enemies of whoever puts a
+ *              bad status on it, and with a good one they are his own Units. Undefined: not known here
+ */
+export function whomItReaches(whom: Reach[], isBad?: boolean): string {
+  const [its, others] =
+    isBad === undefined ? ["Units of its army", "Units of the other army"] : isBad ? ["enemy Units", "friendly Units"] : ["friendly Units", "enemy Units"];
+  // Behind "the target", "beside it" would be beside the target.
+  const besideIt = whom.includes("target") ? "beside the attacker" : "beside it";
+  const besideBoth = whom.includes("alliesBesideTarget") && whom.includes("enemiesBesideTarget");
+  const words: Record<Reach, string> = {
+    itself: "itself",
+    allies: "all friendly Units",
+    enemies: "all enemy Units",
+    alliesBesideIt: `friendly Units ${besideIt}`,
+    enemiesBesideIt: `enemy Units ${besideIt}`,
+    attacker: "the attacker",
+    target: "the target",
+    alliesOfTarget: `all ${its}`,
+    enemiesOfTarget: `all ${others}`,
+    alliesBesideTarget: besideBoth ? "Units beside the target" : `${its} beside the target`,
+    enemiesBesideTarget: besideBoth ? "Units beside the target" : `${others} beside the target`,
+  };
+  return allOf([...new Set(whom.map((one) => words[one]))]);
+}
 
-/** "the target and adjacent enemies". */
-export const whomItReaches = (whom: Reach[]) => allOf(whom.map((one) => reaches[one]));
+interface HowItComes extends Pick<Cause, "reaches" | "lasts" | "notAlways"> {
+  /** Something in the battle can end it before that. */
+  endsEarlier?: boolean;
+}
 
 /** Below the ability that brings a status: "on the target, for the Battle Round". */
-export function howItComes({ reaches, lasts, notAlways }: Pick<Cause, "reaches" | "lasts" | "notAlways">, how: "on" | "from" = "on"): string {
+export function howItComes({ reaches, lasts, notAlways, endsEarlier }: HowItComes, isBad?: boolean, how: "on" | "from" = "on"): string {
   return [
-    reaches && `${how} ${whomItReaches(reaches)}`,
-    lasts && (lasts === "round" ? "for the Battle Round" : "until the Battle ends"),
+    reaches && `${how} ${whomItReaches(reaches, isBad)}`,
+    lasts && `${endsEarlier ? "at most " : ""}${lasts === "round" ? "for the Battle Round" : "until the Battle ends"}`,
     notAlways && "not always",
   ]
     .filter(Boolean)
@@ -81,34 +97,37 @@ export function onlyWhen({ answer, stance, when, turns, forGood, notAlways, who 
     .join(", ");
 }
 
-/** When a status ends, from what brings it and from its own rules. */
+/** The game takes it away after the enemy has had a turn, whatever has brought it. */
+export const endsAfterTheEnemy = ({ ends = [] }: Pick<StatusFacts, "ends">): boolean =>
+  ends.some(({ on, when, onlyIf }) => on === "itself" && when === "at the end of the round" && `${onlyIf}` === "it is not the turn of this Unit's empire");
+
+/** Whoever hits a Unit with it uses it up. */
+const endsWithAHit = ({ on, when }: StatusEnd) => on === "target" && when === "after the hit";
+
+/** When a status ends, from what brings it and from its own rules. Of the other rules the game's own lines tell: "When moving: Removes Heavy Strike". */
 export function howItEnds({ status, broughtBy = [] }: ThingAnswer): string[] {
   if (!status) return [];
   const { turns, forGood, ends = [], inBattle } = status;
-  const usual = inBattle ? endOfBattle(broughtBy) : forGood ? "It stays until something takes it away." : undefined;
-  const isKnown = usual || ends.length > 0 || turns !== undefined || broughtBy.some((cause) => cause.forGood || cause.turns !== undefined);
-  return [usual, ...ends.map((end) => endInWords(end, !!usual)), !isKnown && "How long it stays: Not known."].filter(
-    (words) => typeof words === "string",
-  );
+  if (endsAfterTheEnemy(status)) return ["It ends at the end of the enemy's next Battle Round."];
+  const usual = inBattle ? endOfBattle(broughtBy, ends) : forGood ? "It stays until something takes it away." : undefined;
+  if (usual) return [usual];
+  const isKnown = ends.length > 0 || turns !== undefined || broughtBy.some((cause) => cause.forGood || cause.turns !== undefined);
+  return isKnown ? [] : ["How long it stays: Not known."];
 }
 
 /** Where a few of the causes differ from the others, their names are said. */
-function endOfBattle(causes: Cause[]): string | undefined {
+function endOfBattle(causes: Cause[], ends: StatusEnd[]): string | undefined {
   const [forRound, forBattle] = (["round", "battle"] as const).map((lasts) => [
     ...new Set(causes.filter((cause) => cause.lasts === lasts).map(({ by }) => by.name)),
   ]);
   if (forRound.length === 0 && forBattle.length === 0) return undefined;
-  if (forBattle.length === 0) return "It ends with the Battle Round.";
-  if (forRound.length === 0) return "It stays until the Battle ends or something takes it away.";
-  if (forBattle.length <= Math.min(3, forRound.length)) return `It ends with the Battle Round (${anyOf(forBattle)}: with the Battle).`;
-  if (forRound.length <= 3) return `It ends with the Battle (${anyOf(forRound)}: with the Battle Round).`;
+  const isLatest = ends.length > 0 && causes.every(({ lasts }) => lasts);
+  const earlier = ends.some(endsWithAHit) ? ", or earlier with a hit that uses it" : isLatest ? " at the latest" : "";
+  if (forBattle.length === 0) return `It ends with the Battle Round${earlier}.`;
+  if (forRound.length === 0) return earlier ? `It ends with the Battle${earlier}.` : "It stays until the Battle ends or something takes it away.";
+  if (forBattle.length <= Math.min(3, forRound.length)) return `It ends with the Battle Round (${anyOf(forBattle)}: with the Battle)${earlier}.`;
+  if (forRound.length <= 3) return `It ends with the Battle (${anyOf(forRound)}: with the Battle Round)${earlier}.`;
   return "It ends with the Battle Round or with the Battle: that depends on what brings it.";
-}
-
-function endInWords({ when, onlyIf, on }: StatusEnd, isAlso: boolean): string {
-  const condition = onlyIf.length > 0 ? `, if ${allOf(onlyIf)}` : "";
-  const also = isAlso ? " also" : "";
-  return on === "itself" ? `It${also} ends ${when}${condition}.` : `It${also} ends for ${reaches[on]} ${when}${condition}.`;
 }
 
 const bringing: Partial<Record<ListKind, string>> = {

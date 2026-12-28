@@ -4,6 +4,7 @@ import { search, type SearchResult } from "@/game/sentences";
 import type { EffectLine, Kind } from "@/game/types";
 import { turns as inTurns } from "@/game/words";
 import { byName } from "../lists";
+import { sayingWho } from "../sayingWho";
 
 /** In the order of the list: what stands on a Unit in a battle is asked for most often. */
 const groups: EffectGroup[] = [
@@ -54,8 +55,8 @@ export function filtersOf(params: URLSearchParams): EffectFilters {
 }
 
 /** What a row says. Most texts beside lines only announce them: "Will greatly improve the Approval of this City." */
-export function linesOf({ effects, text }: EffectRow): EffectLine[] {
-  return effects ?? (text ? [{ text }] : []);
+export function linesOf({ effects, text, negative }: EffectRow): EffectLine[] {
+  return effects ? sayingWho(effects, negative) : text ? [{ text }] : [];
 }
 
 export function found(rows: EffectRow[], { question, kind, does, who, isNegative }: EffectFilters): SearchResult<EffectRow> {
