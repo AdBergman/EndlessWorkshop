@@ -26,8 +26,8 @@ class ThingController {
     private final Codex codex;
     private final OldBuildings oldBuildings;
 
-    ThingController(GameData game) {
-        this.codex = Codex.of(game);
+    ThingController(GameData game, Codex codex) {
+        this.codex = codex;
         this.things = game.things();
         this.oldBuildings = OldBuildings.of(game);
     }

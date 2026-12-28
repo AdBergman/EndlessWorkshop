@@ -19,8 +19,8 @@ class SearchController {
     private final QuestSearch questSearch;
     private final Set<Ref> notInTheStandardGame;
 
-    SearchController(GameData game) {
-        search = new Search(game.things(), game.units().units(), game.quests());
+    SearchController(GameData game, Search search) {
+        this.search = search;
         questSearch = new QuestSearch(game.quests());
         notInTheStandardGame = game.codex().notInTheStandardGame();
     }

@@ -33,7 +33,7 @@ import lombok.Builder;
  * @param namedIn              the texts that link to a word of the game. That says nothing about what the two have to do with each other
  * @param sameName             other things that are called the same
  */
-@Builder
+@Builder(toBuilder = true)
 public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
                     Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<Integer> points, Optional<Integer> era,
                     boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Ref>> whoHas, Optional<List<Cause>> broughtBy,

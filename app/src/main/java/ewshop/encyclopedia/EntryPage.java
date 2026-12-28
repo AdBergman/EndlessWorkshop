@@ -1,0 +1,266 @@
+package ewshop.encyclopedia;
+
+import static java.util.Comparator.comparing;
+import static java.util.function.Predicate.not;
+import static java.util.stream.Collectors.toSet;
+
+import ewshop.core.EffectLine;
+import ewshop.core.Kind;
+import ewshop.core.Piece;
+import ewshop.core.Ref;
+import ewshop.core.codex.Entry;
+import ewshop.core.codex.Entry.Brought;
+import ewshop.core.codex.Entry.Cause;
+import ewshop.core.codex.Entry.Same;
+import ewshop.core.codex.Status;
+import ewshop.encyclopedia.Names.Named;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/**
+ * Everything about one thing on one page: the answer first, then the way into the site, then what it has to do with others. The parts are those
+ * of an entry of the Codex, in the same order and with the same words. A part without anything in it is not there.
+ */
+class EntryPage {
+    private static final Set<Kind> ACTIONS = Set.of(Kind.ACTION, Kind.CONSTRUCTION_ACTION, Kind.FACTION_ACTION);
+    /** Only heroes have what one of these has. */
+    private static final Set<Kind> OF_HEROES = Set.of(Kind.HERO, Kind.HERO_SKILL, Kind.HERO_SKILL_TREE);
+    /** Nothing else says what these do, so it stands with what brings them. */
+    private static final Set<Kind> EXPLAINED_HERE = Set.of(Kind.ABILITY, Kind.COUNCILOR_EFFECT, Kind.PARTNER_EFFECT, Kind.STATUS, Kind.TRAIT);
+    /** A text can be about many more than a player wants to read. */
+    private static final int MOST_THAT_NAME_IT = 8;
+
+    private final Addresses addresses;
+    private final GameWords words;
+    private final Names names;
+    private final int units;
+
+    /** @param units how many a player can get */
+    EntryPage(Addresses addresses, int units) {
+        this.addresses = addresses;
+        this.words = new GameWords(addresses);
+        this.names = new Names(addresses);
+        this.units = units;
+    }
+
+    Html of(Entry entry) {
+        return Html.all(head(entry), whatItSays(entry), theWayIn(entry), whoHasIt(entry), whatBringsIt(entry), whatSpreadsIt(entry), whatItBrings(entry),
+                whatNeedsIt(entry), whatTakesItAway(entry), togetherWithOthers(entry), namedIn(entry), theSameName(entry),
+                entry.lore().map(tale -> Html.styled("p", "lore", words.text(tale))).orElse(Html.NOTHING));
+    }
+
+    private Html head(Entry entry) {
+        Html kind = Html.link(Listing.of(entry.ref().kind()).orElseThrow().address(), EntryWords.kindLine(entry));
+        Html faction = entry.faction().map(owner -> Html.all(Html.text(" · "), Html.link(addresses.of(owner), owner.name()))).orElse(Html.NOTHING);
+        return Html.tag("header", Html.styled("p", "kicker", kind, faction), Html.tag("h1", Html.text(entry.ref().name())));
+    }
+
+    private Html whatItSays(Entry entry) {
+        List<EffectLine> effects = entry.effects().orElse(List.of());
+        List<EffectLine> never = entry.never().orElse(List.of());
+        // A few have the same words twice, as a text and as lines.
+        Optional<List<Piece>> text = entry.text().filter(it -> !isSaidBy(it, effects));
+        boolean silent = entry.text().isEmpty() && effects.isEmpty() && never.isEmpty() && entry.lore().isEmpty() && !entry.notInTheStandardGame();
+        Html says = Html.all(
+                entry.active().map(active -> Html.styled("p", "muted", Html.text(EntryWords.use(active, userOf(entry))))).orElse(Html.NOTHING),
+                text.map(it -> Html.tag("p", words.text(it))).orElse(Html.NOTHING),
+                words.effects(effects, never),
+                silent ? Html.styled("p", "muted", Html.text("The game says nothing about it.")) : Html.NOTHING,
+                entry.notInTheStandardGame()
+                        ? Html.tag("p", Html.text("The standard game leaves this way to win out: no player can win by it there.")) : Html.NOTHING,
+                entry.status().map(status -> howItEnds(status, entry.broughtBy().orElse(List.of()))).orElse(Html.NOTHING));
+        return says.isEmpty() ? Html.NOTHING : Html.styled("div", "says", says);
+    }
+
+    private static boolean isSaidBy(List<Piece> text, List<EffectLine> lines) {
+        return !lines.isEmpty() && EffectLine.words(text).equals(String.join(" ", lines.stream().map(EffectLine::words).toList()));
+    }
+
+    private static String userOf(Entry entry) {
+        return whoHas(entry).anyMatch(who -> who.kind() == Kind.UNIT) ? "Unit" : "Hero";
+    }
+
+    private Html howItEnds(Status status, List<Cause> broughtBy) {
+        Html ends = Html.text(String.join(" ", EntryWords.howItEnds(status, broughtBy)));
+        List<Html> immune = status.immuneWith().orElse(List.of()).stream()
+                .map(other -> Html.all(Html.text(" "), Html.link(addresses.of(other), other.name()), Html.text(" makes immune."))).toList();
+        return ends.isEmpty() && immune.isEmpty() ? Html.NOTHING : Html.styled("p", "ends", ends, Html.all(immune));
+    }
+
+    private Html theWayIn(Entry entry) {
+        Optional<String> elder = addresses.ofElder(entry.ref().key());
+        if (elder.isPresent()) {
+            return wayIn(elder.get(), Section.FACTIONS, "See what else comes with this minor faction");
+        }
+        boolean ofHeroes = isASkillOfHeroes(entry);
+        Section section = ofHeroes ? Section.HEROES : Listing.of(entry.ref().kind()).orElseThrow().section;
+        Ref shown = ofHeroes ? whoHas(entry).findFirst().orElseThrow() : entry.ref();
+        return wayIn(addresses.onTheSiteOrInTheCodex(shown), section, section.reason.formatted(units));
+    }
+
+    private static Html wayIn(String address, Section section, String reason) {
+        return Html.styled("p", "way-in", Html.button(address, section.toOneThing), Html.tag("small", Html.text(reason)));
+    }
+
+    /** An ability that a hero learns. The skill has the same name and says nothing else, so this is its page too. */
+    static boolean isASkillOfHeroes(Entry entry) {
+        return entry.ref().kind() == Kind.ABILITY && whoHas(entry).anyMatch(who -> who.kind() == Kind.HERO_SKILL)
+                && whoHas(entry).map(Ref::kind).allMatch(OF_HEROES::contains);
+    }
+
+    private static Stream<Ref> whoHas(Entry entry) {
+        return entry.whoHas().stream().flatMap(List::stream);
+    }
+
+    private Html whoHasIt(Entry entry) {
+        // The line above the name says its faction, and what gives it stands in the next part.
+        Set<Ref> said = Stream.concat(entry.faction().stream(), causes(entry.broughtBy()).map(Cause::by)).collect(toSet());
+        List<Ref> others = whoHas(entry).filter(not(said::contains)).toList();
+        Optional<String> origin = entry.origin().filter(_ -> isAsked(entry) && entry.points().isEmpty()).map(why -> EntryWords.origin(why, "has"));
+        if (others.isEmpty() && entry.points().isEmpty() && !entry.ruleOfBattle() && origin.isEmpty()) {
+            return Html.NOTHING;
+        }
+        String alone = entry.faction().isEmpty() && others.isEmpty() ? "A" : "Also a";
+        return part("Who has it", others.size(),
+                others.isEmpty() ? Html.NOTHING : names.byKind(Named.all(others), entry.ref().name(), Names.MOST),
+                entry.points().map(points -> Html.tag("p", Html.text(alone + " faction of your own can have it, for "
+                        + EntryWords.withMinus(String.valueOf(points)) + " points."))).orElse(Html.NOTHING),
+                entry.ruleOfBattle() ? Html.tag("p", Html.text("It is a rule of battle: the game applies it to every Unit.")) : Html.NOTHING,
+                origin.map(why -> Html.tag("p", Html.text(why))).orElse(Html.NOTHING));
+    }
+
+    /** Of these a player asks who has them, of all others what brings them. */
+    private static boolean isAsked(Entry entry) {
+        return entry.ref().kind() == Kind.ABILITY || entry.ref().kind() == Kind.TRAIT;
+    }
+
+    private Html whatBringsIt(Entry entry) {
+        String title = EntryWords.whatBringsIt(entry.ref().kind());
+        Optional<Integer> turns = entry.status().flatMap(Status::turns);
+        if (entry.broughtBy().isPresent()) {
+            return part(title, entry.broughtBy().get().size(), causes(entry.broughtBy().get(), turns, "on"));
+        }
+        if (entry.status().filter(Status::setByTheGame).isPresent()) {
+            return part(title, 0, Html.tag("p", Html.text("The game brings it by a rule of its own.")));
+        }
+        return entry.origin().filter(_ -> !isAsked(entry)).map(why -> part(title, 0, Html.tag("p", Html.text(EntryWords.origin(why, "gives")))))
+                .orElse(Html.NOTHING);
+    }
+
+    private Html whatSpreadsIt(Entry entry) {
+        return entry.spreadBy().map(causes -> part("What spreads it", causes.size(),
+                Html.styled("p", "muted", Html.text("Only from a Unit that has it already.")), causes(causes, Optional.empty(), "on"))).orElse(Html.NOTHING);
+    }
+
+    private Html whatTakesItAway(Entry entry) {
+        return entry.takenAwayBy().map(causes -> part("What takes it away", causes.size(),
+                causes(causes, entry.status().flatMap(Status::turns), "from"))).orElse(Html.NOTHING);
+    }
+
+    /** An ability has a row of its own with everybody who has it. Of the others the names are enough. */
+    private Html causes(List<Cause> causes, Optional<Integer> usualTurns, String on) {
+        List<Html> rows = causes.stream().filter(EntryPage::isAnAbility).sorted(comparing(EntryPage::rank))
+                .map(cause -> row(Html.link(addresses.of(cause.by()), cause.by().name()), EntryWords.howItComes(on, cause), whoHas(cause))).toList();
+        List<Cause> others = causes.stream().filter(not(EntryPage::isAnAbility)).toList();
+        boolean answers = others.stream().anyMatch(cause -> cause.answer().isPresent());
+        return Html.all(rows.isEmpty() ? Html.NOTHING : Html.styled("ul", "rows", Html.all(rows)),
+                others.isEmpty() ? Html.NOTHING
+                        : names.byKind(others.stream().map(cause -> new Named(cause.by(), EntryWords.onlyWhen(cause, usualTurns))).toList()),
+                answers ? Html.styled("p", "note", Html.text("In quotes: the answer that brings it.")) : Html.NOTHING);
+    }
+
+    private static boolean isAnAbility(Cause cause) {
+        return cause.by().kind() == Kind.ABILITY;
+    }
+
+    /** What a Unit has is met most often. An ability that nobody is known to have comes last. */
+    private static int rank(Cause cause) {
+        return cause.who().map(who -> who.stream().anyMatch(one -> one.kind() == Kind.UNIT) ? 0 : 1).orElse(2);
+    }
+
+    private Html whoHas(Cause cause) {
+        return cause.who().map(who -> names.byKind(Named.all(who), cause.by().name(), Names.MOST))
+                .orElseGet(() -> Html.styled("p", "muted", Html.text("Who has it: Not known")));
+    }
+
+    private static Html row(Html name, String how, Html about) {
+        return Html.tag("li", Html.tag("div", name, how.isEmpty() ? Html.NOTHING : Html.tag("small", Html.text(how))), Html.tag("div", about));
+    }
+
+    private Html whatItBrings(Entry entry) {
+        Kind kind = entry.ref().kind();
+        List<Brought> own = entry.brings().orElse(List.of()).stream().filter(not(Brought::onlySpread)).toList();
+        List<Brought> spread = entry.brings().orElse(List.of()).stream().filter(Brought::onlySpread).toList();
+        List<Html> rows = own.stream().filter(one -> EXPLAINED_HERE.contains(one.ref().kind())).map(one -> brought(one, kind)).toList();
+        List<Ref> others = own.stream().map(Brought::ref).filter(ref -> !EXPLAINED_HERE.contains(ref.kind())).toList();
+        Html brings = own.isEmpty() ? Html.NOTHING : part(EntryWords.whatItBrings(kind, own), kind == Kind.NOTABLE ? 0 : own.size(),
+                rows.isEmpty() ? Html.NOTHING : Html.styled("ul", "rows", Html.all(rows)),
+                others.isEmpty() ? Html.NOTHING : names.byKind(Named.all(others), entry.ref().name(), Names.MOST));
+        Html spreads = spread.isEmpty() ? Html.NOTHING : part("What it spreads", spread.size(),
+                Html.styled("p", "muted", Html.text("To " + EntryWords.whomItReaches(spread.getFirst().reaches().orElse(List.of()))
+                        + ", if the target has it already.")),
+                Html.tag("div", names.inOneLine(spread.stream().map(Brought::ref).toList())));
+        return Html.all(brings, spreads);
+    }
+
+    private Html brought(Brought one, Kind by) {
+        String seat = by != Kind.NOTABLE ? "" : one.ref().kind() == Kind.COUNCILOR_EFFECT ? "As a councilor"
+                : one.ref().kind() == Kind.PARTNER_EFFECT ? "As a companion" : "";
+        Html does = one.effects().map(lines -> words.effects(lines, List.of()))
+                .orElseGet(() -> Html.styled("p", "muted", Html.text("The game says nothing about it.")));
+        return row(Html.link(addresses.of(one.ref()), one.ref().name()), seat.isEmpty() ? EntryWords.howItComes(one) : seat, does);
+    }
+
+    private Html whatNeedsIt(Entry entry) {
+        return entry.neededBy().map(needing -> part("Only with this " + KindNames.of(entry.ref().kind()).one().toLowerCase(Locale.ROOT), needing.size(),
+                names.byKind(Named.all(needing)))).orElse(Html.NOTHING);
+    }
+
+    private Html togetherWithOthers(Entry entry) {
+        Html without = entry.status().flatMap(Status::noEffectWhile).map(others -> together("No effect while the Unit has", others)).orElse(Html.NOTHING);
+        Html takes = entry.takesTheEffectOf().map(others -> together("Takes away the effect of", others)).orElse(Html.NOTHING);
+        Html both = Html.all(without, takes);
+        return both.isEmpty() ? Html.NOTHING : part("Together with others", 0, Html.styled("dl", "kinds wide", both));
+    }
+
+    private Html together(String how, List<Ref> others) {
+        return Html.tag("div", Html.tag("dt", Html.text(how)), Html.tag("dd", names.inOneLine(others)));
+    }
+
+    private Html namedIn(Entry entry) {
+        return entry.namedIn().map(texts -> part("Named in the text of", texts.size(),
+                names.byKind(Named.all(texts), "", MOST_THAT_NAME_IT))).orElse(Html.NOTHING);
+    }
+
+    private Html theSameName(Entry entry) {
+        // An ability is often called like the skill that has it, and that one stands above already.
+        Set<Ref> said = Stream.of(whoHas(entry), entry.neededBy().stream().flatMap(List::stream),
+                entry.brings().stream().flatMap(List::stream).map(Brought::ref)).flatMap(refs -> refs).collect(toSet());
+        List<Html> others = entry.sameName().orElse(List.of()).stream().filter(other -> !said.contains(other.ref()) && !isTwin(entry, other))
+                .map(this::sameName).toList();
+        return others.isEmpty() ? Html.NOTHING : part("The same name", others.size(), Html.styled("ul", "rows", Html.all(others)));
+    }
+
+    /** The file has many actions twice, word for word. A second one that looks the same tells a reader nothing. */
+    private static boolean isTwin(Entry entry, Same other) {
+        return ACTIONS.contains(entry.ref().kind()) && ACTIONS.contains(other.ref().kind())
+                && EffectLine.words(entry.text().orElse(List.of())).equals(EffectLine.words(other.says().orElse(List.of())));
+    }
+
+    private Html sameName(Same other) {
+        Html says = other.says().map(words::text).orElseGet(() -> Html.styled("span", "muted", Html.text("The game says nothing about it.")));
+        return row(Html.link(addresses.of(other.ref()), KindNames.of(other.ref().kind()).one()), other.faction().map(Ref::name).orElse(""), says);
+    }
+
+    private static Stream<Cause> causes(Optional<List<Cause>> causes) {
+        return causes.stream().flatMap(List::stream);
+    }
+
+    private static Html part(String title, int count, Html... inside) {
+        Html number = count > 1 ? Html.all(Html.text(" "), Html.tag("small", Html.text(String.valueOf(count)))) : Html.NOTHING;
+        return Html.tag("section", Html.tag("h2", Html.text(title), number), Html.all(inside));
+    }
+}
