@@ -55,11 +55,12 @@ class CitiesControllerTest {
     }
 
     @Test
-    void whatCountsAsMoreThanOneNeighbourSaysForWhom() {
+    void whatCountsAsMoreThanOneNeighbourSaysForWhomAndWhatDoesNotCountIsNamed() {
         assertThat(JsonPath.<List<String>>read(json, "$.levelWeights[*].name")).containsExactly("Attic", "Lamp Post", "Town Hall");
         assertThat(JsonPath.<List<Integer>>read(json, "$.levelWeights[*].weight")).containsExactly(4, 2, 2);
         assertThat(JsonPath.<List<String>>read(json, "$.levelWeights[*].onlyFor[*].name")).containsExactly("Lantern Guild", "Owl Court");
         assertThat(JsonPath.<List<String>>read(json, "$.levelWeights[*].district.name")).containsExactly("Attic", "Lamp Post");
+        assertThat(JsonPath.<List<String>>read(json, "$.notForLevels[*].name")).containsExactly("Reed Torch");
     }
 
     @Test
