@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { AppRoutes } from "@/app/App";
 import { effects } from "@/game/answers/effects";
+import { thingCouncil } from "@/game/answers/thingCouncil";
 import { thingStatus } from "@/game/answers/thingStatus";
 import { thingTerm } from "@/game/answers/thingTerm";
 import { thingTrait } from "@/game/answers/thingTrait";
@@ -158,6 +159,27 @@ describe("an entry of the Codex", () => {
     await screen.findByRole("heading", { level: 1 });
     expect(under(/^What brings it/)).toHaveTextContent(`${thingTrait.ref.name} (Reed Folk)`);
     expect(under(/^What brings it/)).toHaveTextContent("Night Watch (until something takes it away)");
+  });
+
+  it("says who has an effect in the Council without a page of their own", async () => {
+    has(thingCouncil);
+    await openAt(entryOf(thingCouncil.ref));
+
+    const who = under(/^Who has it 5$/);
+    expect(who).toHaveTextContent("A random Notable of the Owl Court can have it from Era 1 on, but only in an empire with their affinity.");
+    expect(who).toHaveTextContent("A random Notable can have it from Era 3 on.");
+    expect(who).toHaveTextContent("The Slipperer has it, a Hero from the quest Afraid of the Dark (answer “Light a candle”).");
+    expect(screen.getByRole("link", { name: "Afraid of the Dark" })).toHaveAttribute("href", "/quests/Quest_Dark");
+  });
+
+  it("says which random Notables cannot have an effect in the Council", async () => {
+    const [{ of: owls }] = thingCouncil.council!.random;
+    has({ ref: thingCouncil.ref, council: { random: [{ era: 2, notOf: owls }], heroes: [] } });
+    await openAt(entryOf(thingCouncil.ref));
+
+    expect(under(/^Who has it$/)).toHaveTextContent(
+      "A random Notable can have it from Era 2 on, but not one of the Owl Court in an empire with their affinity.",
+    );
   });
 
   it("says which answer brings something", async () => {

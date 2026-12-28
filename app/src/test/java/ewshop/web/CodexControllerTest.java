@@ -26,6 +26,7 @@ class CodexControllerTest {
         AnswerFile.isUpToDate("thingStatus", "ThingAnswer", "codexTypes", thing("Status_Dazzled").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingTrait", "ThingAnswer", "codexTypes", thing("Trait_Reed_Flattery").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingAction", "ThingAnswer", "codexTypes", thing("Act_Hush").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingCouncil", "ThingAnswer", "codexTypes", thing("Council_Oil").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingTerm", "ThingAnswer", "codexTypes", thing("GameDust").getResponse().getContentAsString());
     }
 

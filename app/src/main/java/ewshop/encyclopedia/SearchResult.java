@@ -1,5 +1,7 @@
 package ewshop.encyclopedia;
 
+import static java.util.stream.Collectors.joining;
+
 import ewshop.core.GameData;
 import ewshop.core.Heading;
 import ewshop.core.Kind;
@@ -67,7 +69,11 @@ record SearchResult(String title, String description) {
         List<Ref> bringing = calledOtherwise(entry, entry.broughtBy().stream().flatMap(List::stream).map(Cause::by));
         List<Ref> having = calledOtherwise(entry, entry.whoHas().stream().flatMap(List::stream));
         return !bringing.isEmpty() ? " " + others(EntryWords.broughtBy(entry.ref().kind()), bringing)
-                : having.isEmpty() ? "" : " " + others("Who has it:", having);
+                : having.isEmpty() ? withoutAPage(entry) : " " + others("Who has it:", having);
+    }
+
+    private static String withoutAPage(Entry entry) {
+        return entry.council().stream().flatMap(people -> EntryWords.withoutAPage(people).stream()).map(words -> " " + words.plain()).collect(joining());
     }
 
     /** A skill has the name of its ability, and a trait often that of its technology. */
