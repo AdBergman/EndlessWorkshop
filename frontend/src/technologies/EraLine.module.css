@@ -30,9 +30,10 @@
   color: var(--gold);
 }
 
-/* The room of "Plan: 6 more until Era 2". */
+/* The room of "In this plan: 6 more until Era 2". */
 .coming {
-  width: 150px;
+  width: 192px;
+  height: 17px;
 }
 
 .amount input {

@@ -82,7 +82,7 @@ describe("adding to the plan", () => {
     expect(button("Rope, place 2 in the plan, remove")).toHaveAttribute("aria-pressed", "true");
     expect(said()).toContain("Rope is place 2 of 2 · 26 Science, 13 more");
     expect(screen.getByRole("link", { name: "Plan (2)" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Plan: 1 more until Era 3" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "In this plan: 1 more until Era 3" })).toBeInTheDocument();
 
     await click(button("Soap, place 1 in the plan, remove"));
     expect(keptNames()).toEqual(["Rope"]);

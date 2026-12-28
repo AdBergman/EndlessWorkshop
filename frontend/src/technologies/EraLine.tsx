@@ -75,5 +75,5 @@ function ToPlan() {
 
 function planInWords({ has, eras, total }: OpenPlan): string {
   const next = nextEra(has, eras);
-  return next ? `Plan: ${next.missing} more until Era ${next.era}` : `Plan: ${total.technologies} technologies, all Eras open`;
+  return next ? `In this plan: ${next.missing} more until Era ${next.era}` : `In this plan: ${total.technologies} technologies, all Eras open`;
 }
