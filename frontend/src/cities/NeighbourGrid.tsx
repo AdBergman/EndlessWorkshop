@@ -54,7 +54,13 @@ export function OneDistrict({ district, sides, onOpen, empty }: TableProps & { d
       },
     },
     { id: "gets", title: "It gets", place: "value", cell: ({ gets }) => <Changes lines={gets} /> },
-    { id: "gives", title: "It gives", place: "value", cell: ({ gives }) => gives.map(({ line, fromLevel }, index) => <Changes key={index} lines={[line]} fromLevel={fromLevel} />) },
+    {
+      id: "gives",
+      title: "It gives",
+      place: "value",
+      wraps: 60,
+      cell: ({ gives }) => gives.map(({ line, fromLevel }, index) => <Changes key={index} lines={[line]} fromLevel={fromLevel} />),
+    },
   ];
   return (
     <DataTable

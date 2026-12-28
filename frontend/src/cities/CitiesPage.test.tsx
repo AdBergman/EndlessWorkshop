@@ -749,6 +749,20 @@ describe("the inspector", () => {
     expect(button("Soup Kitchen")).toBeInTheDocument();
   });
 
+  it("has the search ready in a panel that covers the page too", async () => {
+    onPhone();
+    // As a browser does: the first button gets the keyboard.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+      within(this).getByRole("button", { name: "Close inspector" }).focus();
+    };
+    const router = await openAt("/cities?open=Improvement_Bakery");
+    await click(button("Close inspector"));
+    // Now the panel comes with its answer in it.
+    await act(() => router.navigate("/cities?open=Improvement_Bakery"));
+    expect(screen.getByRole("searchbox", { name: "Name" })).toHaveFocus();
+  });
+
   it("does not call a thing gone when its answer did not come", async () => {
     others["/api/game/things/Improvement_Bakery/preview"] = 503;
     await openAt("/cities?open=Improvement_Bakery");
