@@ -1,4 +1,4 @@
-import { titleOf } from "@/app/titles";
+import { heroSkill, titleOf } from "@/app/titles";
 import PageSeo from "@/components/Seo/PageSeo";
 import { cutForSearch, publicRouteSeo } from "@/components/Seo/routeSeo";
 import type { ThingAnswer } from "@/game/codexTypes";
@@ -17,7 +17,7 @@ export function EntrySeo({ thing }: { thing: ThingAnswer }) {
   const says = [text ?? [], ...effects.filter(({ really }) => !really).map((line) => line.text)].map(textInWords).filter(Boolean).join(" ");
   return (
     <PageSeo
-      title={titleOf(thing, sameName.some((other) => other.ref.kind === ref.kind), isSkill ? "Hero Skill" : undefined)}
+      title={titleOf(thing, sameName.some((other) => other.ref.kind === ref.kind), isSkill ? heroSkill : undefined)}
       description={cutForSearch(says) || publicRouteSeo.codex.description}
       path={publicRouteSeo.codex.path}
     />

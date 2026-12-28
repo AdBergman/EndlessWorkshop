@@ -8,6 +8,7 @@ describe("the title of one thing", () => {
   it("has the name first, then whose it is and what", () => {
     expect(titleOf({ ref: { kind: "unit", key: "Unit_Heron", name: "Heron" }, faction: reed })).toBe("Heron · Reed Folk Unit | Endless Legend 2");
     expect(titleOf({ ref: { kind: "resource", key: "Moss", name: "Moss" } })).toBe("Moss · Resource | Endless Legend 2");
+    expect(titleOf({ ref: { kind: "heroSkill", key: "Skill_Row", name: "Row" } })).toBe("Row · Hero Skill | Endless Legend 2");
     expect(titleOf({ ref: { kind: "term", key: "Dust", name: "Dust" } })).toBe("Dust explained | Endless Legend 2");
   });
 
