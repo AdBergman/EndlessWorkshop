@@ -114,23 +114,6 @@
   color: var(--muted);
 }
 
-.name {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.name label {
-  display: flex;
-}
-
-.name img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  filter: var(--head-filter);
-}
-
 .box tbody [data-opens] {
   min-height: 0;
   padding: 0;
@@ -157,7 +140,7 @@
   background: none;
   color: var(--muted);
   font: 400 var(--note-size)/1.4 var(--mono);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-align: left;
   text-decoration: underline dotted 1px color-mix(in srgb, currentColor 60%, transparent);
   text-underline-offset: 0.25em;
@@ -307,6 +290,13 @@
 @container (max-width: 860px) {
   .table :is(th, td) {
     --air: 4px;
+  }
+}
+
+/* In the narrowest tables a long word of a key goes on in the next line, before the table is scrolled sideways. */
+@container (max-width: 860px) {
+  .key {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -461,29 +451,4 @@
 
 .blocks tr:has(> .value.shared) > .value.shared::before {
   content: ", ";
-}
-
-.blocks .name {
-  gap: 8px;
-}
-
-.blocks .name label {
-  /* Over the values below it, which come later. */
-  position: relative;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin: -10px -8px -10px -12px;
-}
-
-.blocks .name img {
-  width: 22px;
-  height: 22px;
-}
-
-.blocks .name button {
-  min-width: 0;
-  margin-block: -6px;
-  padding-block: 6px;
 }

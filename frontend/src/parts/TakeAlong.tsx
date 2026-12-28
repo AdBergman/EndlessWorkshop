@@ -2,6 +2,7 @@ import { CopyButton } from "./CopyButton";
 import { toCsv, type CsvValue } from "./csv";
 import { rowsOf } from "./rowsOf";
 import { saveAs } from "./saveAs";
+import { Switch } from "./Switch";
 import styles from "./TakeAlong.module.css";
 import { useShowsKeys } from "./useShowsKeys";
 
@@ -19,9 +20,9 @@ export function TakeAlong({ name, table, rows = () => rowsOf(table) }: TakeAlong
   const [shows, toggle] = useShowsKeys();
   return (
     <div className={styles.take}>
-      <button role="switch" aria-checked={shows} className={styles.switch} onClick={toggle}>
+      <Switch isOn={shows} onToggle={toggle}>
         Show keys
-      </button>
+      </Switch>
       <CopyButton text={() => withTabs(rows())}>Copy the table</CopyButton>
       <button className="link" onClick={() => saveAs(`${name}.csv`, toCsv(rows()))}>
         Save as CSV
