@@ -16,7 +16,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('CostModifierDefinition/Modifier_Free.json', 'costModifier', '{"kind": "action", "costType": "Influence", "operation": "multiply", "value": 0,
         "target": {"type": "ActionType", "names": ["Assimilation"]}}'),
     ('RpnDefinition/Rule_Choir.json', 'ruleForm', '{"inputs": [{"property": "ChoirCount", "word": "choir"}]}'),
-    ('RpnDefinition/Rule_Flatter.json', 'ruleForm', '{"inputs": [{"property": "MoonLevel", "word": "Moon"},
+    ('RpnDefinition/Rule_Flatter.json', 'ruleForm', '{"inputs": [{"property": "EraLevel", "word": "Moon"},
         {"variable": "SongsSung", "atelierWord": "songs sung"}, {"variable": "Mood", "atelierWord": "mood"}]}'),
     ('ConstructibleActionDefinitions/ConstructibleAction_RebuildVillage.json', 'productionCost', '{"type": "Production", "words": "50 per Moon"}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES

@@ -359,7 +359,8 @@ export const factions: FactionsAnswer = {
             "text": "Brings a cup."
           }
         ]
-      ]
+      ],
+      "attacksFirst": false
     },
     {
       "ref": {
@@ -373,7 +374,8 @@ export const factions: FactionsAnswer = {
             "text": "Does not."
           }
         ]
-      ]
+      ],
+      "attacksFirst": true
     }
   ],
   "winningOver": {
@@ -446,7 +448,8 @@ export const factions: FactionsAnswer = {
         "by": [
           {
             "amount": 50,
-            "per": "Moon"
+            "per": "Moon",
+            "perEra": true
           }
         ]
       }
@@ -488,7 +491,8 @@ export const factions: FactionsAnswer = {
             "by": [
               {
                 "amount": 20,
-                "per": "choir"
+                "per": "choir",
+                "perEra": false
               }
             ]
           },
@@ -524,11 +528,13 @@ export const factions: FactionsAnswer = {
             "by": [
               {
                 "amount": 30,
-                "per": "Moon"
+                "per": "Moon",
+                "perEra": true
               },
               {
                 "amount": 10,
-                "per": "songs sung"
+                "per": "songs sung",
+                "perEra": false
               }
             ],
             "times": "mood"

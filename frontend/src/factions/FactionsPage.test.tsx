@@ -559,11 +559,11 @@ describe("the systems of a faction", () => {
   it("shows what each step of a gauge opens, with its price, and the actions in that order", async () => {
     const bow = action("Bow", [{ amount: "0", currency: influence }], "3");
     const chant = action("Chant", [
-      { amount: "5 + 1000 × Choirs", currency: influence, rises: { base: 1005, by: [{ amount: 1000, per: "Choir" }], most: 9000 } },
+      { amount: "5 + 1000 × Choirs", currency: influence, rises: { base: 1005, by: [{ amount: 1000, per: "Choir", perEra: false }], most: 9000 } },
     ]);
     chant.numbers = [
       { unit: "damage", amount: { base: 150, by: [] } },
-      { unit: "range", amount: { base: 1, by: [{ amount: 1, per: "Voice" }] } },
+      { unit: "range", amount: { base: 1, by: [{ amount: 1, per: "Voice", perEra: false }] } },
     ];
     reedFolk.stances = [];
     reedFolk.actions = [chant, bow];

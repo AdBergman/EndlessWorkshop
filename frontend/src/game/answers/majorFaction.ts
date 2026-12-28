@@ -544,7 +544,8 @@ export const majorFaction: MajorFactionAnswer = {
             "by": [
               {
                 "amount": 2,
-                "per": "Moths"
+                "per": "Moths",
+                "perEra": false
               }
             ]
           }
@@ -559,7 +560,8 @@ export const majorFaction: MajorFactionAnswer = {
             "by": [
               {
                 "amount": 5,
-                "per": "Moths"
+                "per": "Moths",
+                "perEra": false
               }
             ]
           }
@@ -572,7 +574,8 @@ export const majorFaction: MajorFactionAnswer = {
             "by": [
               {
                 "amount": -20,
-                "per": "Moths"
+                "per": "Moths",
+                "perEra": false
               }
             ]
           }
@@ -616,7 +619,8 @@ export const majorFaction: MajorFactionAnswer = {
         "base": 1,
         "by": [
           {
-            "amount": 2
+            "amount": 2,
+            "perEra": false
           }
         ],
         "most": 9

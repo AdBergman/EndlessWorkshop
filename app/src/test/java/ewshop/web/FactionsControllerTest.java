@@ -52,6 +52,7 @@ class FactionsControllerTest {
         assertThat(all("", "$.tempers[*].ref.name")).containsExactly("Gentle", "Grumpy");
         assertThat(all("", "$.tempers[0].says[*][*].text")).containsExactly("Opens the door.", "Brings a cup.");
         assertThat(all("", "$.tempers[1].says[*][*].text")).containsExactly("Does not.");
+        assertThat(this.<Boolean>all("", "$.tempers[*].attacksFirst")).containsExactly(false, true);
         assertThat(all(MARSH, "$.temper.says[*][*].text")).containsExactly("Opens the door.", "Brings a cup.");
     }
 
@@ -499,6 +500,7 @@ class FactionsControllerTest {
         assertThat(this.<Integer>all(MARSH, "$.joining.prices[*].rises.base")).containsExactly(0, 10);
         assertThat(this.<Integer>all(MARSH, "$.joining.prices[*].rises.by[*].amount")).containsExactly(20, 30, 10);
         assertThat(all(MARSH, "$.joining.prices[*].rises.by[*].per")).containsExactly("choir", "Moon", "songs sung");
+        assertThat(this.<Boolean>all(MARSH, "$.joining.prices[*].rises.by[*].perEra")).containsExactly(false, true, false);
         assertThat(all(MARSH, "$.joining.prices[*].rises.times")).containsExactly("mood");
         assertThat(all(MARSH, "$.joining.prices[0].changedBy[*].by.name")).containsExactly("Embers");
         assertThat(this.<Number>all(MARSH, "$.joining.prices[*].changedBy[*].times")).containsExactly(0, 0.75, 0.75);

@@ -34,6 +34,8 @@ export interface WinningOver {
 export interface Temper {
   ref: Ref;
   says: Text[];
+  /** The hostile ones do, and the others never. */
+  attacksFirst: boolean;
 }
 
 export interface MajorFactionLine {
@@ -233,6 +235,8 @@ export interface Rise {
     amount: number;
     /** What is counted: "Holy Oculum level". Absent: the sentence of the price says it. */
     per?: string;
+    /** It counts the Eras, and the first Era is one. */
+    perEra: boolean;
   }[];
   most?: number;
   times?: string;
