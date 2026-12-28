@@ -6,8 +6,9 @@ import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
-import { OpensAndGives } from "./OpensAndGives";
 import { Conditions } from "./Conditions";
+import { Dotted } from "./Dotted";
+import { OpensAndGives } from "./OpensAndGives";
 import { PlanButton } from "./PlanButton";
 import { forWhom } from "./technologyList";
 import { isSaver, whatHelps, type Question } from "./whatHelps";
@@ -69,13 +70,21 @@ export function technologyColumns({ factions, faction, question, plan, usualPric
       title: "Opens and gives",
       wraps: 240,
       place: "text",
-      cell: (technology) => (
-        <div className={plan && styles.besideButton}>
-          <div className={styles.gives}>
-            <OpensAndGives technology={technology} faction={faction} question={question} />
+      cell: (technology) => {
+        const help = question ? whatHelps(technology, question) : [];
+        return (
+          <div className={plan && styles.besideButton}>
+            {help.length > 0 && (
+              <div className={styles.help}>
+                <Dotted parts={help.map(({ content }) => content)} />
+              </div>
+            )}
+            <div className={styles.gives}>
+              <OpensAndGives technology={technology} faction={faction} without={help.map(({ of }) => of)} />
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     },
   ];
 }

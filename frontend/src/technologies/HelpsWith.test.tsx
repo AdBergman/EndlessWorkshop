@@ -93,8 +93,8 @@ describe("Helps with", () => {
     expect(router.state.location.search).toBe("?helps=dust");
     expect(list()).toEqual([
       expect.stringMatching(/^Era 1/),
-      "Posts: Build Lamp Post +4 Copper per Level (from 40 Labour · Copper, by a rule) · +3 Copper on Capital" +
-        " · Build Soup Kitchen · +1 Soup on Capital",
+      "Posts: Build Lamp Post (from 40 Labour · Copper, by a rule) +4 Copper per Level · +3 Copper on Capital" +
+        "Build Soup Kitchen · +1 Soup on Capital",
       expect.stringMatching(/^Era 2/),
       "Exchange: Converter: Moonlighting Labour becomes Copper.",
       ...[3, 4, 5, 6].map((era) => expect.stringMatching(new RegExp(`^Era ${era} 0`))),

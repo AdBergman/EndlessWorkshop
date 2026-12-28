@@ -8,6 +8,7 @@ import { pictureOf } from "@/game/helpsWith";
 import type { Gift, Technology, Unlock } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine, YieldKind } from "@/game/types";
+import { Dotted } from "./Dotted";
 import { findBuilding, priceOf } from "./openedBuildings";
 
 /** What a reader is short of, and what has to be known to say what gives some. */
@@ -61,14 +62,8 @@ function helpOfUnlock(unlock: Unlock, { kind, player, cities }: Question): Help[
   if (lines.length === 0) return [];
   const content = (
     <>
-      <span className="muted">Build</span> <ThingLink thing={building.ref} />{" "}
-      {lines.map((line, index) => (
-        <span key={index}>
-          {index > 0 && <span className="muted"> · </span>}
-          {line.content}
-        </span>
-      ))}{" "}
-      <span className="muted">({priceOf(building)})</span>
+      <span className="muted">Build</span> <ThingLink thing={building.ref} /> <span className="muted">({priceOf(building)})</span>{" "}
+      <Dotted parts={lines.map(({ content }) => content)} />
     </>
   );
   return [{ of: unlock, rank: lines[0].rank, content }];
