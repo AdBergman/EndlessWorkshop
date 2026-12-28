@@ -1,16 +1,13 @@
 import type { Building } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
-import { FactionDot } from "@/game/FactionDot";
-import { EffectLines } from "@/game/GameText";
-import { yieldsIn } from "@/game/helpsWith";
-import { HowToGetIt } from "@/game/HowToGetIt";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
 import { InspectorSection } from "@/parts/Inspector";
-import { isOfUse, sourcesFor, type Player } from "./cityList";
-import { UnitsOnce } from "./UnitsOnce";
+import { BuildingHeading } from "./BuildingHeading";
+import type { Player } from "./cityList";
+import { Gives } from "./Gives";
 import { Difference } from "./Versions";
-import { whenAndHowMany } from "./words";
+import { WaysToUnlock } from "./WaysToUnlock";
 import styles from "./CityInspector.module.css";
 
 interface ImprovementInspectorProps {
@@ -24,24 +21,14 @@ interface ImprovementInspectorProps {
 
 export function ImprovementInspector(props: ImprovementInspectorProps) {
   const { improvement, improvements, player, outsideFilters, onOpen } = props;
-  const { ref, onlyFor, costs, lore } = improvement;
+  const { ref, costs, lore } = improvement;
   const common = improvements.find((other) => other.ref.key === improvement.standsFor?.key);
   const versions = improvements.filter((other) => other.standsFor?.key === ref.key);
   return (
     <>
-      <div className={styles.heading}>
-        <h2>{ref.name}</h2>
-        <small>
-          {onlyFor.length === 1 && (
-            <>
-              <FactionDot faction={onlyFor[0]} />
-              Only {onlyFor[0].name} ·{" "}
-            </>
-          )}
-          {whenAndHowMany(improvement, player.faction)}
-        </small>
+      <BuildingHeading building={improvement} faction={player.faction}>
         <p>{costs.length > 0 ? <Costs costs={costs} /> : "No price"}</p>
-      </div>
+      </BuildingHeading>
       {outsideFilters && <small>Outside the current filters</small>}
       <InspectorSection title="Gives">
         <Gives building={improvement} player={player} />
@@ -58,7 +45,7 @@ export function ImprovementInspector(props: ImprovementInspectorProps) {
           </p>
         ))}
       </InspectorSection>
-      <WaysToUnlock building={improvement} player={player} />
+      <WaysToUnlock building={improvement} faction={player.faction} />
       <Lore text={lore} />
     </>
   );
@@ -75,36 +62,3 @@ const OtherVersion = ({ building, words, onOpen }: OtherVersionProps) => (
     {words}
   </button>
 );
-
-/** All of its lines. Those that are lost on the faction are named as such. */
-export function Gives({ building: { effects, givesUnits }, player }: { building: Building; player: Player }) {
-  const isUseful = ({ text, districts }: (typeof effects)[number]) => isOfUse(player, districts, yieldsIn(text));
-  const useless = effects.filter((line) => !isUseful(line));
-  return (
-    <>
-      <EffectLines effects={effects.filter(isUseful)} />
-      {givesUnits.map((units) => (
-        <p key={units.unit.key} className={styles.line}>
-          <UnitsOnce {...units} />
-        </p>
-      ))}
-      {effects.length + givesUnits.length === 0 && <p className="muted">The game names nothing.</p>}
-      {useless.length > 0 && (
-        <div className={styles.useless}>
-          <EffectLines effects={useless} />
-          of no use to the {player.faction?.name}
-        </div>
-      )}
-    </>
-  );
-}
-
-export function WaysToUnlock({ building, player: { faction } }: { building: Building; player: Player }) {
-  const sources = sourcesFor(building, faction);
-  if (sources.length > 0) return <HowToGetIt title="Unlocked by" thing={{ sources }} />;
-  return (
-    <InspectorSection title="Unlocked by">
-      <p>Nothing: it is there from the start</p>
-    </InspectorSection>
-  );
-}

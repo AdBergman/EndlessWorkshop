@@ -1,0 +1,19 @@
+.loss {
+  color: var(--worse);
+}
+
+.helps {
+  color: var(--moss);
+  font-weight: 600;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+}
+
+.link:hover {
+  color: white;
+}

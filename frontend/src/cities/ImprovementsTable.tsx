@@ -1,28 +1,30 @@
 import type { ReactNode } from "react";
-import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
+import type { Building, CitiesAnswer, District, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
-import { nameOfYield } from "@/game/helpsWith";
-import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction } from "@/game/types";
 import { DataTable, type Column, type RowGroup } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
+import { BuildingName } from "./BuildingName";
 import {
+  asDistrictEntry,
   asEntries,
   findBoosters,
   inEras,
   inOrder,
+  isSaver,
   needForeignPopulation,
-  onlySaves,
+  saversOf,
   type Entry,
   type EntryGroup,
   type Filters,
   type Player,
 } from "./cityList";
+import { builderOf } from "./districtRules";
 import { GroupHeading } from "./GroupHeading";
-import { linesOf, rowLine } from "./linesOfRow";
-import { NameNotes } from "./NameNotes";
+import { GrowingPrice } from "./GrowingPrice";
+import { linesOf, neighbourLinesOf, rowLine } from "./linesOfRow";
 import { RowLines } from "./RowLines";
 import { UnlockedBy } from "./UnlockedBy";
 import { Versions } from "./Versions";
@@ -36,6 +38,8 @@ interface ImprovementsTableProps {
   player: Player;
   /** What passes the filters. */
   found: Building[];
+  /** The Districts that help, where somebody asks what helps. */
+  districts: District[];
   openKey?: string;
   /** The inspector stands beside the table, and says what the last column says. */
   isNarrow: boolean;
@@ -43,7 +47,7 @@ interface ImprovementsTableProps {
   empty: ReactNode;
 }
 
-/** Improvements, and Resource Boosters where somebody asks what helps. */
+/** Improvements, and also Districts and Resource Boosters where somebody asks what helps. */
 interface Row {
   key: string;
   name: ReactNode;
@@ -53,36 +57,34 @@ interface Row {
 }
 
 export function ImprovementsTable(props: ImprovementsTableProps) {
-  const { answer, factions, filters, player, found, openKey, isNarrow, onOpen, empty } = props;
+  const { answer, factions, filters, player, found, districts, openKey, isNarrow, onOpen, empty } = props;
   const { helps, faction, q } = filters;
   const onPhone = useMedia(phone);
 
-  const rowOf = ({ building, versions }: Entry): Row => ({
-    key: building.ref.key,
-    name: (
-      <>
-        <NameAndDot thing={building} dot onOpen={onOpen} />
-        <NameNotes building={building} versions={versions} factions={factions} faction={faction} />
-      </>
-    ),
-    gives: (
-      <>
-        <RowLines
-          name={building.ref.name}
-          lines={linesOf(building, player, helps)}
-          nothing={faction ? `Nothing for the ${faction.name}` : "Nothing"}
-          onOpen={() => onOpen(building.ref)}
-        />
-        <Versions of={building} versions={versions} />
-      </>
-    ),
-    price: (
-      <div className={styles.price}>
-        {building.costs.length > 0 ? <Costs costs={building.costs} /> : <span className="muted">No price</span>}
-      </div>
-    ),
-    unlockedBy: <UnlockedBy building={building} faction={faction} />,
-  });
+  const rowOf = (entry: Entry): Row => {
+    const { building, versions, district } = entry;
+    return {
+      key: building.ref.key,
+      name: <BuildingName entry={entry} factions={factions} faction={faction} onOpen={onOpen} />,
+      gives: (
+        <>
+          <RowLines
+            name={building.ref.name}
+            lines={[...linesOf(building, player, helps), ...(district ? neighbourLinesOf(district, player, helps) : [])]}
+            nothing={faction ? `Nothing for the ${faction.name}` : "Nothing"}
+            onOpen={() => onOpen(building.ref)}
+          />
+          <Versions of={building} versions={versions} />
+        </>
+      ),
+      price: (
+        <div className={styles.price}>
+          {building.costs.length === 0 || district ? <GrowingPrice costs={building.costs} /> : <Costs costs={building.costs} />}
+        </div>
+      ),
+      unlockedBy: <UnlockedBy building={building} faction={faction} builtBy={district && builderOf(district)} />,
+    };
+  };
   const groupOf = ({ id, title, entries }: EntryGroup): RowGroup<Row> => ({
     id,
     heading: <GroupHeading title={title} />,
@@ -90,20 +92,18 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
   });
 
   const entries = inOrder(asEntries(found), filters, player);
-  const isSaver = ({ building }: Entry) => helps !== undefined && onlySaves(building, helps, player);
-  const groups = inEras(entries.filter((entry) => !isSaver(entry)), filters).map(groupOf);
+  const districtEntries = inOrder(districts.map(asDistrictEntry), filters, player);
   const boosters = findBoosters(answer?.resources ?? [], filters);
-  if (boosters.length > 0) {
-    groups.push({
+  const groups = [
+    ...inEras(entries, filters, player).map(groupOf),
+    groupOf({ id: "districts", title: "Districts", entries: districtEntries.filter((entry) => !isSaver(entry, filters, player)) }),
+    {
       id: "boosters",
       heading: <GroupHeading title="Resource Boosters" note={answer?.resourceRules.booster} />,
       rows: boosters.map((resource) => boosterRow(resource, filters)),
-    });
-  }
-  const savers = entries.filter(isSaver);
-  if (helps && savers.length > 0) {
-    groups.push(groupOf({ id: "saves", title: `Saves ${nameOfYield(helps)}`, entries: savers }));
-  }
+    },
+    ...saversOf([...entries, ...districtEntries], filters, player).map(groupOf),
+  ].filter((group) => group.rows.length > 0);
   const foreign = answer && !q ? needForeignPopulation(answer.improvements, filters, player) : 0;
   if (foreign > 0) {
     groups.push({ id: "foreign", heading: `${foreign} more need a foreign Population`, rows: [] });

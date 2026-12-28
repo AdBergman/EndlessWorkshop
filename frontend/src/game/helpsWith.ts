@@ -18,6 +18,8 @@ const pictures: Record<YieldKind, string> = {
   science: "ScienceColored",
 };
 
+export const pictureOf = (kind: YieldKind) => pictures[kind];
+
 /** "+6 Dust", "−5 Approval", as the game writes it. */
 export const amountAsText = (of: YieldKind, amount: number): Text => [
   { text: `${amount < 0 ? "−" : "+"}${Math.abs(amount).toLocaleString("en")} ` },

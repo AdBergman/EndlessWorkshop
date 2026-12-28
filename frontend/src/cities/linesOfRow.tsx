@@ -1,8 +1,10 @@
-import type { Building } from "@/game/cityTypes";
+import type { Building, District } from "@/game/cityTypes";
 import { GameText } from "@/game/GameText";
 import { helpOf, yieldsIn } from "@/game/helpsWith";
 import type { Text, YieldKind } from "@/game/types";
 import { isOfUse, type Player } from "./cityList";
+import { isOfUseToo } from "./districtRules";
+import { FromNeighbour } from "./FromNeighbour";
 import type { RowLine } from "./RowLines";
 import styles from "./RowLines.module.css";
 import { UnitsOnce } from "./UnitsOnce";
@@ -26,4 +28,14 @@ export function linesOf({ effects, givesUnits }: Building, player: Player, helps
       .map((line) => rowLine(line.text, helps)),
     ...givesUnits.map(({ unit, amount }) => ({ content: <UnitsOnce unit={unit} amount={amount} />, rank: ranks.number })),
   ];
+}
+
+/** What a District gets from what stands beside it. */
+export function neighbourLinesOf({ adjacency }: District, player: Player, helps?: YieldKind): RowLine[] {
+  return adjacency
+    .filter((line) => isOfUseToo(line, player))
+    .map((line) => ({
+      content: <FromNeighbour line={line} player={player} helps={helps} />,
+      rank: helps && line.of === helps && (line.amount ?? 0) > 0 ? ranks.gives : ranks.number,
+    }));
 }

@@ -1,10 +1,10 @@
 import { useAddress } from "@/app/useAddress";
+import type { Building } from "@/game/cityTypes";
 import { erasToChoose } from "@/game/eras";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
-import type { Building } from "@/game/cityTypes";
 import type { MajorFaction } from "@/game/types";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox } from "@/parts/Toolbar";
@@ -18,12 +18,14 @@ interface CityFiltersProps {
   all: string;
   /** How many of them there are. */
   amount: number;
-  /** What passes the filters. Undefined while the buildings are on the way. */
-  result?: SearchResult<Building>;
+  /** What a search found. Undefined while the buildings are on the way. */
+  result?: SearchResult<unknown>;
+  /** The buildings that pass the filters. */
+  found: Building[];
 }
 
 /** Every filter stands in the address and nowhere else. */
-export function CityFilters({ factions, filters, all, amount, result }: CityFiltersProps) {
+export function CityFilters({ factions, filters, all, amount, result, found }: CityFiltersProps) {
   const { q, faction, era, helps } = filters;
   const { adjust, go } = useAddress();
   return (
@@ -71,7 +73,7 @@ export function CityFilters({ factions, filters, all, amount, result }: CityFilt
         ]}
         onRemove={(name) => adjust({ [name]: null })}
         onReset={() => adjust({ q: null, faction: null, era: null, helps: null })}
-        count={result && `${result.found.length} of ${amount} ${all}${withoutEraInWords(result.found, filters)}`}
+        count={result && `${found.length} of ${amount} ${all}${withoutEraInWords(found, filters)}`}
       >
         <MyGameButton />
       </FilterLine>

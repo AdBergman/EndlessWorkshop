@@ -13,6 +13,15 @@
   color: var(--gold);
 }
 
+/* It begins with who. The inspector has the whole sentence. */
+.builtBy {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 /* The title of its column says it, where there is one. */
 @media (min-width: 851px) {
   .title {

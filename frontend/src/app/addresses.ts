@@ -7,7 +7,6 @@ const codexCategories: Partial<Record<Kind, string>> = {
   constructionAction: "actions",
   costModifier: "modifiers",
   councilorEffect: "counciloreffects",
-  district: "districts",
   equipment: "equipment",
   extractor: "extractors",
   factionAction: "actions",
@@ -33,7 +32,7 @@ export function addressOf({ kind, key }: Ref): string | undefined {
   const safeKey = encodeURIComponent(key);
   if (kind === "unit") return `/units?open=${safeKey}`;
   if (kind === "technology") return `/tech?open=${safeKey}`;
-  if (kind === "improvement") return `/cities?open=${safeKey}`;
+  if (kind === "district" || kind === "improvement") return `/cities?open=${safeKey}`;
   if (kind === "quest") return `/quests/${safeKey}`;
   const category = codexCategories[kind];
   return category && `/codex?category=${category}&entry=${safeKey}`;

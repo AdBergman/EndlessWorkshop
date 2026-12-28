@@ -1,0 +1,101 @@
+import type { Adjacency, Building, District, DistrictLevel, LevelWeight } from "@/game/cityTypes";
+import { pictureOf } from "@/game/helpsWith";
+import { isFor } from "@/game/isFor";
+import type { Cost, MajorFaction, Ref, Text } from "@/game/types";
+import { isOfUse, type Player } from "./cityList";
+
+/* What the page works out about Districts. */
+
+type Need = DistrictLevel["needs"][number];
+
+/** The levels a faction can have beyond the first one. */
+export const levelsOf = ({ levels }: District, faction?: MajorFaction): DistrictLevel[] =>
+  levels.filter((level) => level.needs.some((need) => isFor(need, faction)));
+
+/** Whether the game data leaves open that the second level can be reached at all. */
+export const isLevel2Doubtful = ({ levels }: District, faction?: MajorFaction): boolean => {
+  const needs = levels.find((level) => level.number === 2)?.needs.filter((need) => isFor(need, faction)) ?? [];
+  return needs.length > 0 && needs.every((need) => need.notConfirmed);
+};
+
+/** What Districts need for a level. It is nearly the same for all of them, so the page says it once. The most frequent first. */
+export function usualNeeds(districts: District[], number: number, faction?: MajorFaction): Need[] {
+  const byWords = new Map<string, Need[]>();
+  for (const need of districts.flatMap((district) => levelsOf(district, faction))) {
+    if (need.number !== number) continue;
+    for (const one of need.needs.filter((some) => isFor(some, faction))) {
+      const words = `${one.amount} ${one.of?.key}`;
+      byWords.set(words, [...(byWords.get(words) ?? []), one]);
+    }
+  }
+  return [...byWords.values()]
+    .sort((a, b) => b.length - a.length)
+    .map((same) => ({
+      ...same[0],
+      onlyFor: same.some((need) => need.onlyFor.length === 0) ? [] : different(same.flatMap((need) => need.onlyFor)),
+    }));
+}
+
+const different = (factions: Ref[]) => [...new Map(factions.map((faction) => [faction.key, faction])).values()];
+
+/** What counts as more than one District when another one levels up, for a faction that can have it. */
+export const weightsFor = (weights: LevelWeight[], { faction, canHave }: Player): LevelWeight[] =>
+  weights.filter((weight) => faction && isFor(weight, faction) && (!weight.district || canHave(weight.district)));
+
+/** Who builds a District that no City builds. Such a District has no price. */
+export const builderOf = ({ builtBy, building: { costs, sources } }: District): string | undefined =>
+  builtBy ?? (costs.length + sources.length === 0 ? "Not known: the game data does not say how it comes about" : undefined);
+
+const wordsOf = (text: Text) => text.map((piece) => piece.text ?? "").join("").replace(/\s+/g, " ").trim();
+
+/** What a District gives for each level that it has, and the lines that this leaves over. */
+export function perLevel({ effects, yields }: Building) {
+  const amounts = yields.flatMap(({ of, amount, when, perLevel }) => (perLevel && amount !== undefined ? { of, amount, when } : []));
+  const isAmount = ({ text }: Building["effects"][number]) =>
+    amounts.some(
+      ({ of, amount, when = "" }) =>
+        wordsOf(text).startsWith(`+${amount} `) &&
+        wordsOf(text).endsWith(when) &&
+        text.some((piece) => piece.icon === pictureOf(of)),
+    );
+  return { amounts, others: effects.filter((line) => !isAmount(line)) };
+}
+
+const oneOf = new Intl.ListFormat("en-GB", { type: "disjunction" });
+
+/** "Works", or "Lake, Coastal Water or Ocean": what a faction can have of it. */
+export function neighboursInWords({ beside }: Adjacency, player: Player): string {
+  const possible = beside.filter(({ districts }) => isOfUse(player, districts, []));
+  return oneOf.format((possible.length > 0 ? possible : beside).map(({ name }) => name));
+}
+
+/** Whether a faction can have one of the neighbours, and has a use for what it gives. */
+export const isOfUseToo = ({ of, beside }: Adjacency, player: Player) =>
+  beside.some(({ districts }) => isOfUse(player, districts, of ? [of] : []));
+
+/** For a line that counts once. */
+export const secondInWords = ({ amount = 0 }: Adjacency, names: string) =>
+  `A second ${names} ${amount < 0 ? "takes no more" : "adds nothing"}`;
+
+/** The lines of the others that name a District as their neighbour, turned round: what it gives to them. */
+export const givesTo = (district: Ref, districts: District[]): { to: District; line: Adjacency }[] =>
+  districts.flatMap((to) =>
+    to.adjacency
+      .filter(({ beside }) => beside.some((one) => one.districts.some((ref) => ref.key === district.key)))
+      .map((line) => ({ to, line })),
+  );
+
+/** Whether its rules for a place, beside those that the game has words for, are those that most Districts have. */
+export function hasUsualPlace(district: District, districts: District[]): boolean {
+  const rulesOf = ({ placement }: District) => JSON.stringify(placement.filter((rule) => !rule.byGame));
+  const amountWith = (rules: string) => districts.filter((other) => rulesOf(other) === rules).length;
+  const own = amountWith(rulesOf(district));
+  return own > 1 && districts.every((other) => amountWith(rulesOf(other)) <= own);
+}
+
+/** What the first three of a District cost in a City that has no others. Undefined when their price stays or the game allows no second one. */
+export function firstPrices({ grows }: Cost, { limit }: Building): number[] | undefined {
+  if (!grows || limit === "onePerCity" || limit === "onePerEmpire" || limit === "onePerWorld") return undefined;
+  const step = grows.by.filter((part) => part.itself).reduce((sum, part) => sum + part.amount, 0);
+  return step > 0 ? [0, 1, 2].map((before) => grows.from + before * step) : undefined;
+}

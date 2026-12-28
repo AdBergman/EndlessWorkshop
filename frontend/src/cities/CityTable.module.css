@@ -1,9 +1,3 @@
-.note {
-  display: block;
-  font-size: 12px;
-  line-height: 16px;
-}
-
 .version {
   display: block;
   margin: -3px 0 6px;
@@ -11,7 +5,48 @@
   line-height: 16px;
 }
 
+/* One under the other, so that they can be compared. */
+.neighbours {
+  margin-block: 6px;
+  line-height: 18px;
+}
+
+.neighbour {
+  display: block;
+}
+
+.onPhone {
+  display: none;
+}
+
+@media (min-width: 851px) {
+  .price {
+    margin-block: 4px;
+  }
+}
+
+/* A line in one piece, where the table has room. */
+@container (min-width: 930px) {
+  .neighbours .neighbour * {
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 850px) {
+  .neighbours {
+    margin-block: 0;
+    color: var(--text);
+  }
+
+  .neighbour,
+  .onPhone {
+    display: inline;
+  }
+
+  .none {
+    display: none;
+  }
+
   /* At the end of the first line. */
   .price {
     color: var(--text);

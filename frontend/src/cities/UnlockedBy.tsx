@@ -5,8 +5,16 @@ import type { MajorFaction, Source } from "@/game/types";
 import { sourcesFor } from "./cityList";
 import styles from "./UnlockedBy.module.css";
 
+interface UnlockedByProps {
+  building: Building;
+  faction?: MajorFaction;
+  /** Who builds it, when no City does. */
+  builtBy?: string;
+}
+
 /** What a player needs before a City can build it, in a few words. */
-export function UnlockedBy({ building, faction }: { building: Building; faction?: MajorFaction }) {
+export function UnlockedBy({ building, faction, builtBy }: UnlockedByProps) {
+  if (builtBy) return <span className={`muted ${styles.builtBy}`}>{builtBy}</span>;
   const ways = sourcesFor(building, faction);
   if (ways.length === 0) return <span className="muted">From the start</span>;
   // Several technologies can have one name, each for its own factions.

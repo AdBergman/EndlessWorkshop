@@ -41,3 +41,74 @@
 .link:hover {
   color: white;
 }
+
+.price {
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.heading .price p {
+  margin: 0;
+}
+
+.price strong {
+  font-weight: 600;
+}
+
+.price .folded {
+  font-size: 14px;
+}
+
+.folded summary {
+  padding: 4px 0;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.folded summary:hover {
+  color: white;
+}
+
+.folded > :not(summary) {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.folded ul {
+  padding-left: 17px;
+}
+
+.levels {
+  margin-bottom: 6px;
+  border-spacing: 0;
+}
+
+.levels :is(th, td) {
+  padding: 2px 22px 2px 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.levels thead th {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.level {
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.level ul {
+  color: var(--text);
+}
+
+.place,
+.loss {
+  color: var(--worse);
+}
+
+.place {
+  line-height: 1.5;
+}
