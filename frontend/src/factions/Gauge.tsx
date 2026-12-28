@@ -1,13 +1,21 @@
 import { Fragment } from "react";
-import type { FactionAction, Gauge } from "@/game/factionTypes";
+import type { ExplainedRef, FactionAction, Gauge } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
 import { AllEffects } from "./Traits";
-import { amountInWords, priceInWords, waitInWords } from "./words";
+import { numberInWords, actionPrice, actionWait } from "./words";
 import styles from "./Gauge.module.css";
 
+interface GaugeStepsProps {
+  gauge: Gauge;
+  actions: FactionAction[];
+  words: ExplainedRef[];
+}
+
 /** Steps that open something when enough of one thing is reached. */
-export function GaugeSteps({ gauge: { text, unit, lost, steps }, actions }: { gauge: Gauge; actions: FactionAction[] }) {
+export function GaugeSteps({ gauge: { name, text, unit, lost, steps }, actions, words }: GaugeStepsProps) {
+  // Where the numbers have no unit, the glossary says what is counted.
+  const counted = unit === null ? words.find(({ ref }) => ref.name === name)?.text : undefined;
   return (
     <>
       {text && (
@@ -15,11 +23,16 @@ export function GaugeSteps({ gauge: { text, unit, lost, steps }, actions }: { ga
           <GameText text={text} />
         </p>
       )}
+      {counted && (
+        <p className={styles.lead}>
+          <GameText text={counted} />
+        </p>
+      )}
       <dl className={styles.steps}>
         {steps.map(({ number, at, opens, effects }) => (
           <div key={number}>
             <dt>
-              <strong>{amountInWords(at)}</strong> {unit}
+              <strong>{numberInWords(at)}</strong> {unit}
             </dt>
             <dd>
               {opens.length > 0 && (
@@ -50,5 +63,5 @@ export function GaugeSteps({ gauge: { text, unit, lost, steps }, actions }: { ga
 
 function Price({ action }: { action: FactionAction | undefined }) {
   if (!action) return null;
-  return <span className="muted"> ({[priceInWords(action).replace("Free", "free"), waitInWords(action)].filter(Boolean).join(", ")})</span>;
+  return <span className="muted"> ({[actionPrice(action).replace("Free", "free"), actionWait(action)].filter(Boolean).join(", ")})</span>;
 }

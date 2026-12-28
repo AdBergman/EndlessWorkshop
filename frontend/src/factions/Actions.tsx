@@ -1,6 +1,6 @@
 import type { FactionAction } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
-import { priceInWords, turns } from "./words";
+import { actionPrice, turns } from "./words";
 import styles from "./Actions.module.css";
 
 /** Actions whose price does not hang on a stance. */
@@ -21,7 +21,7 @@ export function Actions({ actions }: { actions: FactionAction[] }) {
             <tr key={action.ref.key}>
               <ActionHead action={action} />
               <td>
-                <strong>{priceInWords(action)}</strong>
+                <strong>{actionPrice(action)}</strong>
               </td>
               <td className={styles.wait}>{action.cooldown ? turns(action.cooldown) : <span className="muted">No wait</span>}</td>
             </tr>

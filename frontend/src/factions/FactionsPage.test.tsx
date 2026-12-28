@@ -295,6 +295,13 @@ describe("the systems of a faction", () => {
     expect(cells("Chant")).toEqual(["1,005 Influence, +1,000 for each Choir, at most 9,000", "No wait"]);
   });
 
+  it("says what a gauge counts in the words of the glossary where its numbers have no unit", async () => {
+    const steps = [{ number: 1, at: "2", opens: [], effects: [] }];
+    reedFolk.gauges = [{ name: "Murmur", unit: null, steps }];
+    await openAt("/factions/Faction_Reed");
+    expect(wordsOf(document.getElementById("gauge")?.closest("section"))).toBe("Murmur 1The Reed Folk talk like this near a wick.2");
+  });
+
   it("shows for each stance what an action costs, what the clergy says and what follows", async () => {
     const router = await openAt("/factions/Faction_Reed");
     // 12 and 2 for the first of the Moths, and this stance halves it.

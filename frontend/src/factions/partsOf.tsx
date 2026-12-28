@@ -49,7 +49,7 @@ function systemsOf(faction: MajorFactionAnswer): Part[] {
       id: index > 0 ? `gauge-${index + 1}` : "gauge",
       title: gauge.name,
       count: gauge.steps.length,
-      content: <GaugeSteps gauge={gauge} actions={actions} />,
+      content: <GaugeSteps gauge={gauge} actions={actions} words={words} />,
     })),
     actions.length > 0 && {
       id: "actions",

@@ -27,6 +27,7 @@
   background: var(--surface-head);
   color: var(--muted);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .table tbody > tr > * {

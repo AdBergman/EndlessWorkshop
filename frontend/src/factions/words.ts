@@ -19,26 +19,26 @@ export const textInWords = (text: Text) => text.map((piece) => piece.text ?? "")
 export const lineInWords = (line: EffectLine) => textInWords(line.text);
 
 /** "1,000" for a number, and a rule of the game as it is. */
-export const amountInWords = (amount: string | number) => (Number.isNaN(Number(amount)) ? `${amount}` : Number(amount).toLocaleString("en"));
+export const numberInWords = (amount: string | number) => (Number.isNaN(Number(amount)) ? `${amount}` : Number(amount).toLocaleString("en"));
 
 export const turns = (amount: string | number) => `${amount} ${Number(amount) === 1 ? "turn" : "turns"}`;
 
 /** "500 Influence", "Free", or for a price that rises "75 Influence, +50 for each Divine Population". */
-export function priceInWords({ costs }: FactionAction): string {
+export function actionPrice({ costs }: FactionAction): string {
   if (costs.every(({ amount }) => amount === "0")) return "Free";
   return costs
     .map(({ amount, currency, rises }) => {
-      if (!rises || rises.times || rises.by.some(({ per }) => !per)) return `${amountInWords(amount)} ${currency.name}`;
+      if (!rises || rises.times || rises.by.some(({ per }) => !per)) return `${numberInWords(amount)} ${currency.name}`;
       return [
-        `${amountInWords(rises.base)} ${currency.name}`,
-        ...rises.by.map((part) => `+${amountInWords(part.amount)} for each ${part.per}`),
-        ...(rises.most ? [`at most ${amountInWords(rises.most)}`] : []),
+        `${numberInWords(rises.base)} ${currency.name}`,
+        ...rises.by.map((part) => `+${numberInWords(part.amount)} for each ${part.per}`),
+        ...(rises.most ? [`at most ${numberInWords(rises.most)}`] : []),
       ].join(", ");
     })
     .join(" · ");
 }
 
-export const waitInWords = ({ cooldown }: FactionAction) => (cooldown ? `again after ${turns(cooldown)}` : undefined);
+export const actionWait = ({ cooldown }: FactionAction) => (cooldown ? `again after ${turns(cooldown)}` : undefined);
 
 /** A number of something from the address. 1 for anything that is not one. */
 export function readCount(text: string | null): number {

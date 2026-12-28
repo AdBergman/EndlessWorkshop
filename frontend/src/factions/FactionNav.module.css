@@ -139,6 +139,12 @@
   font-size: 15px;
 }
 
+/* It grows to the left, or it would hang out of a phone. */
+.popup + .popup section {
+  right: 0;
+  left: auto;
+}
+
 .popup section[hidden] {
   display: none;
 }

@@ -1,6 +1,6 @@
 import type { ClergyView, FactionAction, Stance } from "@/game/factionTypes";
 import type { EffectLine, Ref, Text } from "@/game/types";
-import { amountInWords, lineInWords, textInWords } from "./words";
+import { numberInWords, lineInWords, textInWords } from "./words";
 
 export type Form = Stance["forms"][number];
 
@@ -72,7 +72,7 @@ export function priceFor({ costs }: FactionAction, count: number, times = 1): st
   return costs
     .map(({ amount, currency, rises }) => {
       const full = rises && !rises.times ? rises.by.reduce((sum, part) => sum + part.amount * count, rises.base) : Number(amount);
-      const price = Number.isNaN(full) ? `${amount}${times === 1 ? "" : `, × ${times}`}` : amountInWords(full * times);
+      const price = Number.isNaN(full) ? `${amount}${times === 1 ? "" : `, × ${times}`}` : numberInWords(full * times);
       return `${price} ${currency.name}`;
     })
     .join(" · ");
