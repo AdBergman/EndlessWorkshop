@@ -1,5 +1,5 @@
 /** The answers for the quests. The rules at the top of types.ts hold here too. */
-import type { EffectLine, Ref, Text } from "./types";
+import type { EffectLine, Heading, Ref, Text } from "./types";
 
 /** GET /api/game/quests: the way in. */
 export interface QuestsAnswer {
@@ -27,6 +27,7 @@ export interface QuestRow {
  */
 export interface QuestAnswer {
   ref: Ref;
+  heading: Heading;
   /** False: no player can reach this quest any more. It then has no `group` and no `place`. */
   reachable: boolean;
   group?: QuestGroup;

@@ -206,5 +206,9 @@ export const quest: QuestAnswer = {
       "insteadOf": [ ]
     }
   ],
-  "talks": [ ]
+  "talks": [ ],
+  "heading": {
+    "title": "Lights Out · Reed Folk, chapter 1, step 2 | Endless Legend 2",
+    "description": "Answers: Blow it out or Hit the drum. What each asks for, gives and leads to."
+  }
 };

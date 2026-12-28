@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import type { EventAnswer, EventChoice, EventsAnswer } from "@/game/eventTypes";
 import { GameText } from "@/game/GameText";
@@ -80,9 +79,7 @@ const Frame = ({ name, event, children }: { name?: string; event?: EventAnswer; 
   <>
     <EventNav event={event?.ref} />
     <article>
-      {event && (
-        <PageSeo title={`${event.ref.name} · Event | ${publicRouteSeo.quests.title}`} description={publicRouteSeo.quests.description} path={addressOf(event.ref) ?? ""} />
-      )}
+      {event && <PageSeo {...event.heading} path={addressOf(event.ref)} />}
       <PageHead kicker="Event" name={name ?? "Event"} answers={event && "Answers"} />
       {children}
     </article>

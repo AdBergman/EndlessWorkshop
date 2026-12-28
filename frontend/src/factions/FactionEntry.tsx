@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { PlaceName } from "@/app/whereFrom";
-import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import { cutForSearch, titled } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { useAnswer } from "@/game/load";
@@ -33,11 +33,12 @@ export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
   const { ref, summary } = props.line;
   return (
     <main className={`page ${styles.entry}`}>
-      {/* The server writes the same ones into the page that it sends: FactionHead.java. */}
+      {/* The server writes the same ones into the page that it sends: SitePages.java. */}
       <PageSeo
-        title={`${ref.name} | ${publicRouteSeo.factions.title}`}
-        description={textInWords(summary).replace(/\s+/g, " ")}
+        title={titled(`${ref.name} · ${ref.kind === "majorFaction" ? "Faction, how it plays" : "Minor faction"}`)}
+        description={cutForSearch(textInWords(summary).replace(/\s+/g, " "))}
         path={addressOf(ref)}
+        isThere={false}
       />
       <Answer
         key={path}
@@ -62,9 +63,12 @@ function LoadedEntry<Faction>(props: FactionEntryProps<Faction>) {
   const faction = useAnswer<Faction>(props.path);
   usePlaceOfAddress(!!faction);
   return (
-    <Entry {...props} faction={faction}>
-      <Loading of={props.line.ref.name} />
-    </Entry>
+    <>
+      {faction && <PageIsThere />}
+      <Entry {...props} faction={faction}>
+        <Loading of={props.line.ref.name} />
+      </Entry>
+    </>
   );
 }
 

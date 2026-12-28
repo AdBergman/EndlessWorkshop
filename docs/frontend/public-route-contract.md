@@ -59,6 +59,14 @@ asks again, because the next version of the game can have another answer.
 | `/__generated-seo/encyclopedia/**` | static generated resource | Files that the old generator has left. No page of the site leads there. |
 | `/__generated-seo/codex-missing-references-audit.*` | hard `404` | Audit artifacts are generated for admins/tooling, not public SEO resources. |
 
+Title, description and text of the pages that a script draws:
+
+- Every html file has the title and description of its section from `routeSeo.ts`.
+- For a faction, a quest, an event and the views `minor`, `treaties`, `events`, `words` and `winning`, the server writes the head of that page into the
+  file, and beside `#root` a `#sent` with what the page is about, in words and links (`SitePages`, `SiteTexts`). A page takes `#sent` away
+  when it has as much to say itself: `PageSeo`, or `PageIsThere` where the page waits for its answer. A new page of this kind needs one of them.
+- What is open in a table names the tab (`TabTitle`). The address for search engines stays that of the page.
+
 Current tests:
 
 - Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
@@ -68,6 +76,7 @@ Current tests:
 - Addresses of the encyclopedia, old and new: `EncyclopediaTest`, `AddressesTest` and `EncyclopediaOnTheSiteTest`; with the real file of the
   game, on a developer's machine, `RealEncyclopediaTest` and `RealEncyclopediaPagesTest`.
 - What stands on a page of the encyclopedia: `EntryPageTest`; its head: `HeadWriterTest`; the sitemap: `SitemapTest`.
+- What the server writes into the pages of the site: `SitePagesTest`; the titles of quests and events: `QuestHeadingsTest`.
 - Where a thing opens, the same on the server and in the browser: `AddressesTest` and `src/app/addresses.test.ts`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
 - Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.

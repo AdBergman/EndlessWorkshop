@@ -1,5 +1,7 @@
 package ewshop.encyclopedia;
 
+import static java.util.stream.Collectors.joining;
+
 import ewshop.core.EffectLine;
 import ewshop.core.EffectLine.Amount;
 import ewshop.core.Piece;
@@ -52,6 +54,11 @@ record GameWords(Addresses addresses) {
         return Html.all(does, ownRules, notTrue);
     }
 
+    /** The same for one of several, where nothing would look like a mistake. */
+    Html whatItDoes(List<EffectLine> lines, List<EffectLine> never) {
+        return lines.isEmpty() && never.isEmpty() ? Html.styled("p", "muted", Html.text("The game says nothing about it.")) : effects(lines, never);
+    }
+
     private Html line(EffectLine line) {
         Html says = line.really().filter(amount -> !amount.leftOpen())
                 .map(amount -> Html.all(Html.text(right(amount)), Html.styled("small", "note", Html.text("The game's tooltip says: "), text(line.text()))))
@@ -70,6 +77,15 @@ record GameWords(Addresses addresses) {
         String says = really.filter(amount -> !amount.leftOpen()).map(GameWords::right)
                 .orElseGet(() -> plain(line.text()) + really.map(amount -> " " + right(amount)).orElse(""));
         return says.strip();
+    }
+
+    /** All of them in one text, each with a stop. */
+    static String sentences(List<EffectLine> lines) {
+        return lines.stream().map(line -> withAStop(plain(line))).collect(joining(" "));
+    }
+
+    static String withAStop(String words) {
+        return words.isEmpty() || ".:!?…".indexOf(words.charAt(words.length() - 1)) >= 0 ? words : words + ".";
     }
 
     static String plain(List<Piece> text) {

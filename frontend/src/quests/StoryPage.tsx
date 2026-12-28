@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { PlaceLink } from "@/app/PlaceLink";
 import { titleId, usePartInView, usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import { publicRouteSeo, titled } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
@@ -59,7 +59,7 @@ function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
         {story ? (
           <>
             <PageSeo
-              title={`The story of the ${story.faction.name} | ${publicRouteSeo.quests.title}`}
+              title={titled(`The story of the ${story.faction.name}`)}
               description={publicRouteSeo.quests.description}
               path={storyAddress(story.faction)}
             />

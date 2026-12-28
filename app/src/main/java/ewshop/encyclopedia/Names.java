@@ -7,6 +7,7 @@ import ewshop.core.Ref;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -43,7 +44,14 @@ record Names(Addresses addresses) {
     }
 
     Html inOneLine(List<Ref> things) {
-        return line(byName(Named.all(things)), MOST);
+        return withNotes(Named.all(things));
+    }
+
+    /** Two of the same name stand there apart when their notes are not the same. */
+    Html withNotes(List<Named> things) {
+        var same = things.stream().collect(groupingBy(thing -> Map.entry(new SameName(thing.ref.kind(), thing.ref.name()), thing.note),
+                LinkedHashMap::new, Collectors.toList()));
+        return line(List.copyOf(same.values()), MOST);
     }
 
     private static List<List<Named>> byName(List<Named> things) {

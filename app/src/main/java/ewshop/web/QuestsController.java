@@ -2,9 +2,12 @@ package ewshop.web;
 
 import static java.util.stream.Collectors.toMap;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import ewshop.core.GameData;
+import ewshop.core.Heading;
 import ewshop.core.Ref;
 import ewshop.core.quest.Quest;
+import ewshop.core.quest.QuestHeadings;
 import ewshop.core.quest.QuestRow;
 import ewshop.core.quest.QuestStory;
 import java.util.List;
@@ -21,15 +24,18 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/game/quests")
 class QuestsController {
     private final QuestsAnswer index;
-    private final Map<String, Quest> quests;
+    private final Map<String, QuestAnswer> quests;
     private final Map<String, QuestStory> stories;
 
     QuestsController(GameData game) {
         index = new QuestsAnswer(game.quests().stories().stream().map(StoryLine::of).toList(),
                 game.quests().outsideTheStories().stream().map(QuestRow::of).toList());
-        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest -> quest));
+        var headings = new QuestHeadings(game.quests());
+        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest -> new QuestAnswer(quest, headings.of(quest))));
         stories = game.quests().stories().stream().collect(toMap(story -> story.faction().key(), story -> story));
     }
+
+    record QuestAnswer(@JsonUnwrapped Quest quest, Heading heading) {}
 
     /** @param others those that belong to no story */
     record QuestsAnswer(List<StoryLine> stories, List<QuestRow> others) {}
@@ -49,7 +55,7 @@ class QuestsController {
 
     /** All of one quest. It opens also when no player can reach it any more. */
     @GetMapping("/{key}")
-    Quest quest(@PathVariable String key) {
+    QuestAnswer quest(@PathVariable String key) {
         return Optional.ofNullable(quests.get(key)).orElseThrow(() -> notFound("quest"));
     }
 

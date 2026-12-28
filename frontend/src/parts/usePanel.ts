@@ -1,11 +1,8 @@
 import { useRef, useState } from "react";
+import { titleOfRow, type Titled } from "@/app/titles";
 import { useAddress } from "@/app/useAddress";
 import { enterInspector } from "./enterInspector";
 import { useMedia } from "./useMedia";
-
-interface Row {
-  ref: { key: string };
-}
 
 /**
  * The panel with the details of one row. What is opened stands in the address. In a wide window the panel stands beside the
@@ -13,7 +10,7 @@ interface Row {
  * @param rows everything that can be opened. Undefined while it is on the way
  * @param first false: the panel stays closed until a row is opened
  */
-export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Thing | undefined | false) {
+export function usePanel<Thing extends Titled>(rows: Thing[] | undefined, first: Thing | undefined | false) {
   const { params, go, adjust, back, stepState } = useAddress();
   // Too narrow for the panel beside the table. The same width as in TablePage.module.css.
   const covering = useMedia("(max-width: 1220px)");
@@ -33,6 +30,8 @@ export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Th
   };
   return {
     shown,
+    /** For the tab. Not for the first row, which nobody has opened. */
+    title: rows && shown && openKey ? titleOfRow(shown, rows) : undefined,
     /** What the address asks for, when it is not there. */
     gone,
     isOpen,
@@ -55,7 +54,7 @@ export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Th
   };
 }
 
-export type Panel<Thing extends Row> = ReturnType<typeof usePanel<Thing>>;
+export type Panel<Thing extends Titled> = ReturnType<typeof usePanel<Thing>>;
 
 /** The state of a step from one panel to the next: the new one has a way back. For a link in a panel to what its page shows itself. */
 export const fromPanel = { hasOneBefore: true };

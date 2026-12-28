@@ -1,4 +1,5 @@
 import { use } from "react";
+import { PageIsThere } from "@/components/Seo/PageSeo";
 import type { FactionsAnswer } from "@/game/factionTypes";
 import { load, useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
@@ -42,6 +43,7 @@ function MinorFactions({ question, onReset }: { question: string; onReset: () =>
   const stages = sameForAll.joining ? stagesOf({ joining: sameForAll.joining, winningOver, factions: major.map(({ ref }) => ref) }) : [];
   return (
     <>
+      <PageIsThere />
       <SearchNotes result={result} inside="" all="minor factions" onShowMore={onReset} />
       {stages.length > 0 && (
         <HowItWorks title={`What it takes to get one, the same for all ${minor.length}`}>

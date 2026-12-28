@@ -38,23 +38,31 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
     private final Addresses addresses;
     private final Codex codex;
     private final GameData game;
+    private final AllFacts facts;
+    private final Namesakes namesakes;
     private final EntryPage entries;
     private final ListPages lists;
     private final MissingPages missing;
 
-    Encyclopedia(GameData game, Codex codex, Addresses addresses, ListPages lists, MissingPages missing) {
+    Encyclopedia(GameData game, Codex codex, Addresses addresses, AllFacts facts, ListPages lists, MissingPages missing) {
         this.addresses = addresses;
         this.codex = codex;
         this.game = game;
-        this.entries = new EntryPage(addresses, lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
+        this.facts = facts;
+        this.namesakes = new Namesakes(codex::find, addresses, facts);
+        this.entries = new EntryPage(addresses, facts, lists.thingsIn(Listing.UNITS_OF_THE_GAME).size());
         this.lists = lists;
         this.missing = missing;
     }
 
     @Override
     public Optional<HandlerFunction<ServerResponse>> route(ServerRequest request) {
-        return Optional.of(request.path()).filter(_ -> READING.contains(request.method())).flatMap(Encyclopedia::behindEncyclopedia)
+        return Optional.of(request.path()).filter(_ -> isReading(request)).flatMap(Encyclopedia::behindEncyclopedia)
                 .map(address -> asked -> answer(asked, address));
+    }
+
+    static boolean isReading(ServerRequest request) {
+        return READING.contains(request.method());
     }
 
     private static Optional<String> behindEncyclopedia(String path) {
@@ -86,8 +94,12 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
 
     /** What sends the html files writes the head into this one. */
     private static ServerResponse send(ServerRequest request, HttpStatus status, PageHead head) {
+        return send(request, status, head, "encyclopedia");
+    }
+
+    static ServerResponse send(ServerRequest request, HttpStatus status, PageHead head, String file) {
         request.servletRequest().setAttribute(PageHead.IN_REQUEST, head);
-        return ServerResponse.status(status).render("forward:/encyclopedia.html");
+        return ServerResponse.status(status).render("forward:/" + file + ".html");
     }
 
     private PageHead pageAt(String address) {
@@ -100,13 +112,19 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
     PageHead pageOf(Ref thing) {
         Entry entry = codex.find(thing.key()).orElseThrow();
         Html content = Html.all(entries.of(entry), Html.styled("p", "version", Html.text(SearchResult.version(game))));
-        SearchResult result = SearchResult.of(entry);
-        return new PageHead(result.title(), Optional.of(result.description()), Optional.of(addresses.of(thing)), isWorthFinding(entry), content.code());
+        SearchResult result = namesakes.resultOf(entry);
+        return new PageHead(result.title(), Optional.of(result.description()), Optional.of(addresses.of(namesakes.mainOf(entry))), isWorthFinding(entry),
+                content.code());
     }
 
     /** Neither what no player can meet or get, nor a page with hardly more than a name. */
     boolean isWorthFinding(Entry entry) {
-        return game.things().find(entry.ref().key()).filter(Thing::listed).isPresent() && !ThinPages.isThin(entry);
+        return game.things().find(entry.ref().key()).filter(Thing::listed).isPresent() && !ThinPages.isThin(entry, facts.of(entry));
+    }
+
+    /** Of two that say the same only one belongs into the sitemap. */
+    boolean hasItsOwnAddress(Entry entry) {
+        return namesakes.mainOf(entry).equals(entry.ref());
     }
 
     /** What to search for. Behind the name an address can have a key. */
