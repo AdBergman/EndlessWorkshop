@@ -1,7 +1,8 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes, useLocation } from "react-router-dom";
-import { Shell } from "./Shell";
+import { Fragment, type ReactNode } from "react";
+import { createMemoryRouter, Link, MemoryRouter, Navigate, Route, RouterProvider, Routes, useLocation } from "react-router-dom";
+import { Arrival, Shell } from "./Shell";
 
 function Address() {
   const { pathname, search } = useLocation();
@@ -53,6 +54,32 @@ describe("the frame around every page", () => {
     page.scrollTop = 300;
     await act(() => router.navigate(-1));
     expect(page.scrollTop).toBe(300);
+  });
+
+  it("lets the keyboard go on at the title of a new page, unless it is somewhere else", async () => {
+    const page = (title: string, more: ReactNode) => (
+      <Fragment key={title}>
+        <h1>{title}</h1>
+        {more}
+        <Arrival />
+      </Fragment>
+    );
+    const field = <input aria-label="Build" autoFocus />;
+    const children = [
+      { index: true, element: <Navigate to="/units" replace /> },
+      { path: "units", element: page("Units", <Link to="/tech">Bridge</Link>) },
+      { path: "tech", element: page("Technologies", <Link to="/plan">Plan</Link>) },
+      { path: "plan", element: page("Plan", field) },
+    ];
+    const router = createMemoryRouter([{ element: <Shell />, children }], { initialEntries: ["/"] });
+    render(<RouterProvider router={router} />);
+    expect(document.body).toHaveFocus();
+    await userEvent.click(screen.getByRole("link", { name: "Bridge" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Technologies" })).toHaveFocus();
+    await act(() => router.navigate(-1));
+    expect(screen.getByRole("heading", { level: 1, name: "Units" })).toHaveFocus();
+    await act(() => router.navigate("/plan"));
+    expect(screen.getByLabelText("Build")).toHaveFocus();
   });
 
   it("opens the menu of a phone and closes it after a choice", async () => {

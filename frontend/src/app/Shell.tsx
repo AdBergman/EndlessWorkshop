@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigationType } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { Link, Outlet, useLocation, useNavigationType, useOutletContext } from "react-router-dom";
 import { useMyGame } from "@/game/myGame";
 import { isTyping } from "@/parts/isTyping";
 import { useIsKept } from "@/parts/useKept";
@@ -12,7 +12,7 @@ import styles from "./Shell.module.css";
 /** Header, navigation and footer around every page. */
 export function Shell() {
   const isKept = useIsKept();
-  useStartOfPage();
+  const hasMoved = useStartOfPage();
   return (
     <>
       <Header />
@@ -21,7 +21,7 @@ export function Shell() {
           Your browser could not save your last changes. They are lost when you close or reload this page.
         </p>
       )}
-      <Outlet />
+      <Outlet context={hasMoved} />
       <footer className={`page ${styles.footer}`}>
         <nav aria-label="More pages">
           {morePages.map((page) => (
@@ -39,14 +39,33 @@ export function Shell() {
 /** A page begins at its top, also when the one before it was scrolled. Going back, the browser finds the old place by itself. */
 function useStartOfPage() {
   const page = useLocation().pathname.split("/")[1];
-  const isBack = useNavigationType() === "POP";
+  const how = useNavigationType();
   const last = useRef(page);
+  const hasMoved = useRef(false);
   // Before the page itself goes to a row or a part that the address names.
   useLayoutEffect(() => {
     if (last.current === page) return;
     last.current = page;
-    if (!isBack) document.documentElement.scrollTop = 0;
+    // "/" leads on to the first section, which is still the first page.
+    if (how !== "REPLACE") hasMoved.current = true;
+    if (how !== "POP") document.documentElement.scrollTop = 0;
   });
+  return hasMoved;
+}
+
+/**
+ * Stands after what a page has, because its code can come later than its address. The link that leads to a page is mostly gone then, and
+ * whoever pressed it goes on at the title. The first page of a window begins as every page does.
+ */
+export function Arrival() {
+  const hasMoved = useOutletContext<RefObject<boolean>>();
+  useEffect(() => {
+    const title = document.querySelector("h1");
+    if (!hasMoved.current || !title || document.activeElement !== document.body) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }, [hasMoved]);
+  return null;
 }
 
 export function Header() {
