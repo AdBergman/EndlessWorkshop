@@ -1,0 +1,60 @@
+import { useState, type ReactNode } from "react";
+import type { Named } from "@/game/named";
+import { phone, useMedia } from "@/parts/useMedia";
+import type { Step } from "./plan";
+import { PlanHead } from "./PlanHead";
+import { PlanTable } from "./PlanTable";
+import styles from "./PlanView.module.css";
+import type { Plans } from "./usePlans";
+
+interface PlanViewProps {
+  plans: Plans;
+  /** All that can have a plan. */
+  factions: Named[];
+  onFaction: (key: string) => void;
+  openKey?: string;
+  onOpen: (technology: Named) => void;
+  /** Puts the table beside the inspector. */
+  layout: (table: ReactNode) => ReactNode;
+}
+
+/** The order in which a faction shall research, with what it costs and what is wrong with it. */
+export function PlanView({ plans, factions, onFaction, openKey, onOpen, layout }: PlanViewProps) {
+  const onPhone = useMedia(phone);
+  const [isChanging, setChanging] = useState(false);
+  const { open } = plans;
+  return (
+    <>
+      <PlanHead plans={plans} factions={factions} onFaction={onFaction} />
+      {open && open.steps.length > 0 && (
+        <div className={styles.tools}>
+          {onPhone && (
+            <button aria-pressed={isChanging} onClick={() => setChanging(!isChanging)}>
+              Change order
+            </button>
+          )}
+          <button onClick={open.makeCheapest}>Cheapest order</button>
+          <button onClick={open.sortByEra}>Sort by Era</button>
+          <Discounts steps={open.steps} />
+        </div>
+      )}
+      {open && layout(<PlanTable key={open.plan.id} open={open} openKey={openKey} onOpen={onOpen} isChanging={isChanging} />)}
+    </>
+  );
+}
+
+/** What makes research cheaper: a technology by its own line, and a building that another one opens. */
+const discounts = ["Technology_Science_00", "DistrictImprovement_Science_07"];
+
+/** The prices of the plan are those of the lists, so a discount that is planned is named and not calculated. */
+function Discounts({ steps }: { steps: Step[] }) {
+  const names = steps
+    .flatMap(({ technology }) => (technology ? [technology.ref, ...technology.unlocks.flatMap((unlock) => unlock.thing ?? [])] : []))
+    .flatMap(({ key, name }) => (discounts.includes(key) ? name : []));
+  if (names.length === 0) return null;
+  return (
+    <small>
+      {names.join(" and ")} {names.length > 1 ? "make" : "makes"} research cheaper. These prices do not count that.
+    </small>
+  );
+}

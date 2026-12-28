@@ -94,7 +94,7 @@ function Choices() {
         {pages.join(", ")} {pages.length > 1 ? "open" : "opens"} with these{changePage && ", and this page follows"}. Links from
         others stay as they are. Kept in this browser only.
       </small>
-      <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined })}>
+      <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined, technologies: undefined })}>
         Clear
       </button>
     </>
@@ -116,7 +116,7 @@ function Choice({ title, className, children }: { title: string; className: stri
 function useFiltersOfPage() {
   const section = sectionAt(useLocation());
   const { params, go } = useAddress();
-  const filtersOf = section?.startFilters;
+  const { startFilters: filtersOf, startPlace: placeOf } = section ?? {};
   if (!filtersOf) return undefined;
   return (before: Game, after: Game) => {
     const [old, chosen] = [filtersOf(before), filtersOf(after)];
@@ -126,6 +126,8 @@ function useFiltersOfPage() {
       // What is no longer chosen leaves the page only where it still stands.
       if (chosen[name] || old[name] === params.get(name)) changes[name] = chosen[name];
     }
-    if (Object.keys(changes).length > 0) go(changes);
+    const place = placeOf?.(after);
+    const isMoved = place !== placeOf?.(before);
+    if (isMoved || Object.keys(changes).length > 0) go(changes, undefined, isMoved ? place : undefined);
   };
 }

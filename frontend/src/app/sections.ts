@@ -1,3 +1,4 @@
+import { placeOfEra } from "@/game/eras";
 import { asFilters, type MyGame } from "@/game/myGame";
 import { pages } from "./pages";
 import { changed, type AddressChanges } from "./useAddress";
@@ -12,6 +13,8 @@ export interface Section {
   icon: string;
   /** The filters its page opens with from the header, for a reader who has said what they play. */
   startFilters?: (game: MyGame) => AddressChanges;
+  /** The place on its page that is then at the top, such as "#era-2". */
+  startPlace?: (game: MyGame) => string;
 }
 
 const units: Section = {
@@ -44,6 +47,9 @@ export const sections: Section[] = [
     address: "/tech",
     prepare: pages.tech,
     icon: "M2 12h20M12 2v20M5 5l14 14M5 19L19 5M12 4a8 8 0 1 0 .1 0",
+    // Its Eras are places and not filters: what comes later stays in view.
+    startFilters: ({ faction }) => ({ faction: faction?.key }),
+    startPlace: ({ era }) => (era ? `#${placeOfEra(era)}` : ""),
   },
   {
     name: "Cities",
@@ -73,8 +79,8 @@ export const morePages = [
 ];
 
 /** Where a section opens for a reader who has said what they play. */
-export const openingOf = ({ address, startFilters }: Section, game: MyGame) =>
-  startFilters ? changed(address, startFilters(game)) : address;
+export const openingOf = ({ address, startFilters, startPlace }: Section, game: MyGame) =>
+  (startFilters ? changed(address, startFilters(game)) : address) + (startPlace?.(game) ?? "");
 
 /** The section a reader is in. `/codex?category=heroes` is Heroes, any other category is the Codex. */
 export function sectionAt({ pathname, search }: { pathname: string; search: string }): Section | undefined {

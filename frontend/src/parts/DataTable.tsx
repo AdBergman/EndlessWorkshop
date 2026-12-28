@@ -29,24 +29,36 @@ export interface Sorting {
   down: boolean;
 }
 
+/** Rows that stand together under a heading of their own. */
+export interface RowGroup<Row> {
+  /** Also the id of its heading, for links to it. */
+  id: string;
+  heading: ReactNode;
+  rows: Row[];
+}
+
 interface DataTableProps<Row> {
   label: string;
   /** The first column stays in view when the table is scrolled sideways. */
   columns: Column<Row>[];
   rows: Row[];
+  /** The same rows in groups. One without rows is only its heading. */
+  groups?: RowGroup<Row>[];
   rowKey: (row: Row) => string;
   sorting?: Sorting;
-  onSort: (column: string) => void;
+  onSort?: (column: string) => void;
+  /** The titles of the columns are only heard, because every value says itself what it is. */
+  hideTitles?: true;
   /** The row whose details are open. */
   openKey?: string;
-  pickedKeys: string[];
-  compact: boolean;
+  pickedKeys?: string[];
+  compact?: boolean;
   /** Under the head when there are no rows. */
   empty: ReactNode;
 }
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
-  const { label, rows, rowKey, sorting, onSort, openKey, pickedKeys, compact, empty } = props;
+  const { label, rows, groups, rowKey, sorting, onSort, hideTitles, openKey, pickedKeys = [], compact, empty } = props;
   const openRow = useRef<HTMLTableRowElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
@@ -61,46 +73,59 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     openRow.current?.scrollIntoView?.({ block: "nearest" });
   }, [hasRows]);
 
+  const rowOf = (row: Row) => {
+    const key = rowKey(row);
+    const isOpen = key === openKey;
+    return (
+      <tr
+        key={key}
+        role="row"
+        aria-current={isOpen || undefined}
+        ref={isOpen ? openRow : undefined}
+        className={isOpen ? styles.open : pickedKeys.includes(key) ? styles.picked : undefined}
+      >
+        {cellsOf(columns, row).map(({ column, unknown, span }, index) => (
+          <Cell
+            key={column.id}
+            first={index === 0}
+            colSpan={span}
+            className={classOf(column, index === 0, unknown !== undefined, span)}
+            style={styleOf(column)}
+            data-title={column.title}
+          >
+            {unknown ? <span className="muted">{unknown}</span> : column.cell(row)}
+          </Cell>
+        ))}
+      </tr>
+    );
+  };
+
   const allShares = columns.reduce((sum, column) => sum + shareOf(column), 0);
   // The roles are written out because a table that is laid out as blocks loses its own.
   return (
     <div ref={box} className={`${styles.box} ${compact ? styles.compact : ""}`}>
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
-        <thead role="rowgroup">
+        <thead role="rowgroup" className={hideTitles && styles.heard}>
           <tr role="row">
             {columns.map((column, index) => (
               <Heading key={column.id} first={index === 0} column={column} sorting={sorting} onSort={onSort} />
             ))}
           </tr>
         </thead>
-        <tbody role="rowgroup">
-          {rows.map((row) => {
-            const key = rowKey(row);
-            const isOpen = key === openKey;
-            return (
-              <tr
-                key={key}
-                role="row"
-                aria-current={isOpen || undefined}
-                ref={isOpen ? openRow : undefined}
-                className={isOpen ? styles.open : pickedKeys.includes(key) ? styles.picked : undefined}
-              >
-                {cellsOf(columns, row).map(({ column, unknown, span }, index) => (
-                  <Cell
-                    key={column.id}
-                    first={index === 0}
-                    colSpan={span}
-                    className={classOf(column, index === 0, unknown !== undefined, span)}
-                    style={styleOf(column)}
-                    data-title={column.title}
-                  >
-                    {unknown ? <span className="muted">{unknown}</span> : column.cell(row)}
-                  </Cell>
-                ))}
+        {groups ? (
+          groups.map(({ id, heading, rows }) => (
+            <tbody key={id} role="rowgroup">
+              <tr role="row" className={styles.group}>
+                <th id={id} role="rowheader" scope="rowgroup" colSpan={columns.length} tabIndex={-1}>
+                  {heading}
+                </th>
               </tr>
-            );
-          })}
-        </tbody>
+              {rows.map(rowOf)}
+            </tbody>
+          ))
+        ) : (
+          <tbody role="rowgroup">{rows.map(rowOf)}</tbody>
+        )}
       </table>
       {rows.length === 0 && <div className={styles.empty}>{empty}</div>}
     </div>
@@ -168,7 +193,7 @@ interface HeadingProps<Row> {
   first: boolean;
   column: Column<Row>;
   sorting?: Sorting;
-  onSort: (column: string) => void;
+  onSort?: (column: string) => void;
 }
 
 function Heading<Row>({ first, column, sorting, onSort }: HeadingProps<Row>) {
@@ -178,7 +203,7 @@ function Heading<Row>({ first, column, sorting, onSort }: HeadingProps<Row>) {
   const down = sorting?.column === column.id ? sorting.down : undefined;
   return (
     <th {...place} aria-sort={down === undefined ? undefined : down ? "descending" : "ascending"}>
-      <button onClick={() => onSort(column.id)}>
+      <button onClick={() => onSort?.(column.id)}>
         {column.title} <span aria-hidden="true">{down ? "↓" : "↑"}</span>
       </button>
     </th>
@@ -213,7 +238,9 @@ export function NameCell({ name, of = "", icon, iconName = "", picked, onPick, o
         />
       </label>
       {icon && <img src={icon} alt={iconName} title={iconName} />}
-      <button onClick={onOpen}>{name}</button>
+      <button data-opens onClick={onOpen}>
+        {name}
+      </button>
     </div>
   );
 }

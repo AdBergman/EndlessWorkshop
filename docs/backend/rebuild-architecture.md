@@ -118,6 +118,7 @@ New pages are built beside the old ones, without stores, facades or a `features/
 - A page reads its answer with `use(load<UnitsAnswer>("/units"))`. What a reader has chosen is in the address, so that every view can be shared.
 - A page searches in its own answer with `search` from `game/sentences.ts`: in names, and in what the game says in one sentence.
   Only the search in the header asks the server.
+- What a reader keeps in this browser goes through `useKept` in `parts`. When the browser does not take it, the frame says so on every page.
 - Types that one page needs are in their own file in `game`; `types.ts` has what several pages share.
 - `game/answers/*.ts` is written by the backend's tests with `-Danswers.update=true`. Never edit or merge it by hand.
 - What a second page needs is moved to `game` or `parts` in the first commit of that page. It is moved as it is, not made more general.
