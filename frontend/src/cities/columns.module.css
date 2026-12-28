@@ -1,0 +1,127 @@
+/* The names and what they give have most of the room. */
+.name {
+  width: 21%;
+}
+
+td.gives {
+  width: 36%;
+}
+
+[data-keys] .name {
+  width: 18%;
+}
+
+[data-keys] td.gives {
+  width: 30%;
+}
+
+td.industry {
+  font-weight: 600;
+}
+
+:is(.industry, .resources, .era, .market) {
+  width: 1%;
+}
+
+.itself {
+  width: 23%;
+}
+
+.neighbours {
+  width: 24%;
+}
+
+.booster {
+  width: 30%;
+}
+
+[data-keys] :is(.itself, .neighbours) {
+  width: 20%;
+}
+
+.resources {
+  text-align: right;
+}
+
+.newEra {
+  --line: color-mix(in srgb, var(--muted) 35%, var(--rule));
+}
+
+/* The words begin a little after the numbers before them. */
+@media (min-width: 851px) {
+  tr > :is(.with, .limit) {
+    padding-left: 20px;
+  }
+}
+
+@container list (max-width: 1080px) {
+  .name {
+    width: 25%;
+  }
+
+  tr > :is(.with, .limit) {
+    padding-left: 12px;
+  }
+}
+
+/* What it gives stands right under the name, and the numbers in one line below. */
+@media (max-width: 850px) {
+  tr > [data-title]:is(.name, .gives, .itself, .neighbours, .price, .booster, .pays, .extractor, .market, .industry, .resources, .era, .with) {
+    width: auto;
+  }
+
+  tr > [data-title].name {
+    flex-basis: 100%;
+  }
+
+  tr > [data-title]:is(.gives, .itself, .neighbours, .booster, .pays, .with) {
+    order: 1;
+    padding-left: 44px;
+  }
+
+  tr > [data-title]:is(.industry, .resources, .era, .price, .extractor, .market) {
+    order: 2;
+    padding-right: 14px;
+    font-size: inherit;
+    text-align: left;
+  }
+
+  tr > [data-title]:is(.industry, .price, .extractor, .market) {
+    flex: 0 1 auto;
+    padding-left: 44px;
+  }
+
+  /* A long price takes several lines and leaves the Era its place. */
+  tr > [data-title].price {
+    flex: 1 1 0;
+  }
+
+  tr > [data-title].era {
+    margin-left: auto;
+    padding-right: 0;
+  }
+
+  .resources > div {
+    display: inline;
+    margin-right: 10px;
+  }
+
+  /* Without its title a number says itself what it is. These words are no part of the table, so nobody copies them. */
+  tr > [data-title]:is(.era, .market, .extractor):not(:empty)::before,
+  tr > [data-title].pays > :first-child::before {
+    content: attr(data-title) " ";
+  }
+
+  tr > [data-title].pays > :first-child::before {
+    content: "Pays for ";
+  }
+
+  tr > [data-title].industry:not(:has(span))::after {
+    content: " " attr(data-title);
+  }
+
+  .hasEra,
+  .onlyWide {
+    display: none;
+  }
+}

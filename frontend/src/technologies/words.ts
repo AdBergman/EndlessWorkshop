@@ -17,8 +17,6 @@ const landscapingOfArmies = [
 const isLandscaping = ({ opens, thing }: Unlock) =>
   opens === "action" && (thing?.kind === "constructionAction" || landscapingOfArmies.includes(thing?.key ?? ""));
 
-export const specializing = "Specialize into";
-
 /** More units than this are one link, or folded. */
 export const mostUnits = 5;
 
@@ -26,16 +24,28 @@ export const mostUnits = 5;
 export const kindsOfUnlock: { title: string; colon?: ":"; isOne: (unlock: Unlock) => boolean }[] = [
   { title: "Build", isOne: ({ opens, thing }) => opens === "build" && thing?.kind !== "unit" },
   { title: "Recruit", isOne: ({ opens, thing }) => opens === "build" && thing?.kind === "unit" },
-  { title: specializing, isOne: ({ opens }) => opens === "evolution" },
+  { title: "Specialize into", isOne: isEvolution },
   { title: "Landscaping", colon: ":", isOne: isLandscaping },
   { title: "Order", colon: ":", isOne: (unlock) => unlock.opens === "action" && !isLandscaping(unlock) },
   { title: "Converter", colon: ":", isOne: ({ opens }) => opens === "conversion" },
 ];
 
-/** For a technology that no Era opens. */
-export function questInWords({ era, priceList, sources }: Technology): string | undefined {
+export function isEvolution({ opens }: Unlock): boolean {
+  return opens === "evolution";
+}
+
+export const inPageOrder = (unlocks: Unlock[]) => kindsOfUnlock.flatMap(({ isOne }) => unlocks.filter(isOne));
+
+/** Beside its name: "Farm, District". */
+export function kindInWords(unlock: Unlock): string {
+  if (unlock.opens === "conversion") return "converter";
+  if (unlock.opens === "action") return isLandscaping(unlock) ? "landscaping" : "order";
+  return unlock.thing?.kind === "district" ? "District" : unlock.thing?.kind === "improvement" ? "improvement" : "unit";
+}
+
+/** The quest that a technology without an Era comes from, and whether it still has to be researched then. */
+export function questOf({ era, priceList, sources }: Technology) {
   if (era) return undefined;
-  if (priceList === undefined) return "A quest gives it finished";
-  const quest = sources.find((source) => source.opens === "research");
-  return `Can be researched after the quest ${quest?.from?.name ?? quest?.name ?? ""}`.trim();
+  const isGiven = priceList === undefined;
+  return { isGiven, source: sources.find(({ way, opens }) => (isGiven ? way === "quest" : opens === "research")) };
 }

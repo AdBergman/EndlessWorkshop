@@ -1,0 +1,104 @@
+.reading {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 75ch);
+  gap: 48px;
+  padding: 16px var(--pad) 48px;
+}
+
+.chapters {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+}
+
+.chapters ul {
+  list-style: none;
+}
+
+.chapters a {
+  display: block;
+  padding: 5px 0;
+  color: var(--muted);
+}
+
+.chapters a:hover {
+  color: var(--orange-soft);
+}
+
+.chapters a[aria-current] {
+  color: var(--orange);
+}
+
+.column > section + section {
+  margin-top: 48px;
+}
+
+.column h2 {
+  margin-bottom: 8px;
+  scroll-margin-top: 16px;
+}
+
+/* A script brings the keyboard there. */
+.column h2:focus {
+  outline: 0;
+}
+
+.column h3 {
+  margin: 24px 0 4px;
+}
+
+.column :is(p, ul, table, details) + :is(p, ul, table, details) {
+  margin-top: 12px;
+}
+
+.column ul {
+  list-style: none;
+}
+
+.column li + li {
+  margin-top: 8px;
+}
+
+.column table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+.column :is(th, td) {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.column thead {
+  color: var(--muted);
+  font-size: var(--note-size);
+}
+
+.column strong {
+  color: var(--head);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .reading {
+    grid-template-columns: minmax(0, 75ch);
+    gap: 24px;
+  }
+
+  .chapters {
+    position: static;
+  }
+
+  .chapters ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+
+  .chapters a {
+    padding: 9px 0;
+  }
+}

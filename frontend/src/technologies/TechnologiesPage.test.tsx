@@ -44,69 +44,123 @@ const type = (target: Element, text: string) => act(async () => userEvent.type(t
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const table = () => screen.getByRole("table", { name: "Technologies" });
 const wordsOf = (element: Element) => element.textContent?.replaceAll("\u00a0", " ");
-const nameIn = (name: string) => within(table()).getByRole("button", { name });
-/** Every line of the table as a reader sees it: headings, and the technologies under them. */
-const lines = () => within(table()).getAllByRole("row").slice(1).map(wordsOf);
-const shown = () => [...table().querySelectorAll("tr:has(td)")].map((row) => row.querySelector("[data-opens]")?.textContent);
+/** The names that open a row. They repeat in what others need. */
+const names = () => [...table().querySelectorAll<HTMLElement>("[data-opens]")];
+const nameIn = (name: string) => names().find((one) => one.textContent === name)!;
+const shown = () => names().map((one) => one.textContent);
+/** The headings of the groups, and the names under them. */
+const lines = () => within(table()).getAllByRole("row").slice(1).map((row) => row.querySelector("[data-opens]")?.textContent ?? wordsOf(row));
+/** One cell of a row, by the title of its column. Every fact stands in a line of its own. */
+const cell = (name: string, title: string) => {
+  const index = within(table()).getAllByRole("columnheader").findIndex((one) => one.textContent === title);
+  return linesOf(nameIn(name).closest("tr")!.children[index]);
+};
+const linesOf = (place: Element) => (place.children.length > 0 ? [...place.children] : [place]).map((line) => wordsOf(line)?.trim());
+const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 const details = () => within(screen.getByRole("region", { name: "Technology details" }));
-const section = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
+/** What stands in the details under the name of what it opens. */
+const about = (name: string) => wordsOf(details().getByRole("heading", { level: 3, name }).closest("li")!)?.slice(name.length).trim();
+/** One line of the facts about it. */
+const fact = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).nextElementSibling!);
+/** They are open from the beginning, as for a reader who has left them open. */
+const withFilters = () => localStorage.setItem("filtersOpen", "true");
+const choose = (filter: string, name: string) =>
+  click(within(screen.getByRole("group", { name: filter })).getByRole("button", { name: new RegExp(`^${name}`) }));
 
 describe("the technologies page", () => {
   it("has the Eras under each other, each with what its technologies share", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(lines()).toEqual([
-      "Era 1 1 from 13 ScienceAdd all",
-      expect.stringMatching(/^✓RopeTrade/),
-      expect.stringMatching(/^Era 2 1 opens after 2 technologies · from 44 Science/),
-      expect.stringMatching(/^\+Ground Lens/),
-      expect.stringMatching(/^Era 3 1 opens after 3 technologies/),
-      expect.stringMatching(/^\+Twin Mirror/),
-      ...[4, 5, 6].map((era) => `Era ${era} 0`),
-      "From quests 1",
-      expect.stringMatching(/^\+Talking to Owls/),
+      expect.stringMatching(/^Era 1.?1 technology from 13 Science ?Add all to my plan$/),
+      "Rope",
+      expect.stringMatching(/^Era 2.?1 technology from 44 Science opens after 2 technologies/),
+      "Ground Lens",
+      expect.stringMatching(/^Era 3.?1 technology from 57 Science opens after 3 technologies/),
+      "Twin Mirror",
+      "From quests",
+      "Talking to Owls",
     ]);
-    expect(screen.getByText("4 of 5 technologies")).toBeInTheDocument();
+    expect(title()).toBe("4 technologies of the Lantern Guild");
   });
 
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {
     await openAt("/tech?faction=Faction_Lantern");
-    const row = (name: string) => wordsOf(nameIn(name).closest("tr")!)?.replace(/^[✓+]/, "");
-    expect(row("Rope")).toBe("RopeTradeBuild Soup Kitchen · Order: Dim the Lamps · Converter: Wax Works");
-    expect(row("Twin Mirror")).toBe(
-      "Twin MirrorOnly Lantern GuildPrerequisite: RopeExclusive with Ground LensShutters" +
-        "Strangers offer to carry the lamp · Choose 1 of 5 Heroes, level 2 to 4 · Gives Silver Snuffer",
-    );
-    expect(row("Talking to Owls")).toContain("Can be researched after the quest Afraid of the Dark · Gives (7 + 3 × Era) Dust");
+    expect(cell("Rope", "Unlocks")).toEqual(["Soup Kitchen improvement", "Dim the Lamps order", "Wax Works converter"]);
+    expect(cell("Rope", "In my plan")).toEqual(["You start with it"]);
+    expect(cell("Twin Mirror", "Gives")).toEqual([
+      "Strangers offer to carry the lamp",
+      "Choose 1 of 5 Heroes, level 2 to 4",
+      "Gives Silver Snuffer",
+    ]);
+    expect(cell("Twin Mirror", "Needs")).toEqual(["Rope", "Not with Ground Lens"]);
+    expect(cell("Talking to Owls", "Needs")).toEqual(["The quest Afraid of the Dark"]);
+    expect(cell("Talking to Owls", "Gives")).toContain("Gives (7 + 3 × Era) Dust");
     expect(within(nameIn("Ground Lens").closest("tr")!).getByText("Only Lantern Guild")).toBeInTheDocument();
   });
 
   it("says what an Era brings for the chosen faction", async () => {
+    withFilters();
+    // An Era has a heading where the faction has something to research in it.
+    const [any] = backendAnswer.technologies;
+    const cart = { ...any, ref: { ...any.ref, key: "Tech_Cart", name: "Cart" }, era: 3, onlyFor: [], requires: [], excludes: [] };
+    const withCart = { ...backendAnswer, technologies: [...backendAnswer.technologies, cart] };
+    answers.mockImplementation((path) => (path === "/api/game/technologies" ? Response.json(withCart) : answerOf(path)));
     await openAt("/tech?faction=Faction_Reed");
-    expect(wordsOf(screen.getByText("Era 3 brings").closest("details")!)).toBe("Era 3 bringsHeron · −1 Supper eaten · +2 Songs");
-    await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Lantern Guild"));
+    const brings = screen.getByText("Era 3 brings").closest("details")!;
+    expect(within(brings).getAllByRole("listitem", { hidden: true }).map(wordsOf)).toEqual(["Heron", "−1 Supper eaten", "+2 Songs"]);
+    await choose("Faction", "Lantern Guild");
     expect(screen.queryByText("Era 3 brings")).not.toBeInTheDocument();
   });
 
-  it("keeps the filters in the address, and an Era that they empty as a heading", async () => {
+  it("keeps the filters in the address, and counts what each would leave", async () => {
+    withFilters();
     const router = await openAt("/tech");
+    expect(title()).toBe("All 5 technologies");
     // How many technologies somebody has says something only for a faction.
     expect(screen.queryByLabelText(/^I have/)).not.toBeInTheDocument();
-    await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Reed Folk"));
+    await choose("Faction", "Reed Folk");
     expect(screen.getByLabelText(/^I have/)).toBeInTheDocument();
     expect(shown()).toEqual(["Rope", "Endless Wick"]);
-    await act(async () => userEvent.selectOptions(screen.getByLabelText("Field"), "Company"));
+    expect(within(screen.getByRole("group", { name: "Field" })).getByRole("button", { name: "Company 1" })).toBeInTheDocument();
+    await choose("Field", "Company");
     expect(shown()).toEqual(["Endless Wick"]);
-    expect(lines()[0]).toBe("Era 1 0 from 13 Science");
     expect(router.state.location.search).toBe("?faction=Faction_Reed&field=Company");
-    await click(button("Reset"));
+    await click(button("Take all filters off"));
     expect(shown()).toHaveLength(5);
   });
 
+  it("finds an Era, and what needs another technology, excludes one, or comes from a quest", async () => {
+    withFilters();
+    const router = await openAt("/tech?era=2");
+    expect(shown()).toEqual(["Ground Lens"]);
+    await choose("Era", "Era 2");
+    await choose("Needs", "Another technology");
+    expect(shown()).toEqual(["Twin Mirror"]);
+    expect(router.state.location.search).toBe("?needs=technology");
+    await choose("Needs", "A choice");
+    expect(shown()).toEqual(["Ground Lens", "Twin Mirror"]);
+    await choose("Needs", "A quest");
+    expect(shown()).toEqual(expect.arrayContaining(["Endless Wick", "Talking to Owls"]));
+  });
+
+  it("sorts by a column without the Eras, and goes back to them", async () => {
+    const router = await openAt("/tech");
+    await click(within(table()).getByRole("button", { name: /^Science/ }));
+    expect(router.state.location.search).toBe("?sort=science");
+    expect(shown().slice(0, 3)).toEqual(["Rope", "Ground Lens", "Twin Mirror"]);
+    expect(lines()).toEqual(shown());
+    expect(cell("Ground Lens", "Era")).toEqual(["2"]);
+    await click(button("By Era"));
+    expect(router.state.location.search).toBe("");
+    expect(lines()[0]).toMatch(/^Era 1/);
+  });
+
   it("shows what only others have when the faction has nothing like it", async () => {
+    withFilters();
     const router = await openAt("/tech?faction=Faction_Reed");
     await type(screen.getByLabelText(/^Search technologies/), "mirror");
     expect(shown()).toEqual(["Twin Mirror"]);
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent("mirror: not for Reed Folk, shown from all factions");
+    expect(screen.getByText(/shown from all factions/).closest("p")).toHaveTextContent("mirror: not for Reed Folk, shown from all factions");
     await act(async () => userEvent.clear(screen.getByLabelText(/^Search technologies/)));
     await type(screen.getByLabelText(/^Search technologies/), "lamp");
     expect(shown()).toEqual(["Rope"]);
@@ -117,8 +171,10 @@ describe("the technologies page", () => {
   });
 
   it("says once when nothing is found, and names a part of a search that finds nothing", async () => {
+    withFilters();
     await openAt("/tech?q=mirror&field=Trade");
-    expect(lines()).toEqual([]);
+    expect(shown()).toEqual([]);
+    expect(title()).toBe("0 technologies");
     expect(screen.getByText('No technology matches "mirror" with these filters.')).toBeInTheDocument();
     await click(button("Without filters"));
     expect(shown()).toEqual(["Twin Mirror"]);
@@ -137,7 +193,7 @@ describe("the technologies page", () => {
 
   it("says which answer in a quest gives a technology", async () => {
     await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
-    expect(section("How to get it")).toBe("Quest: Afraid of the Dark, if you answer Light a candle, only for the Reed Folk");
+    expect(fact("Comes from")).toBe("Quest: Afraid of the Dark, if you answer Light a candle, only for the Reed Folk");
   });
 
   it("has the details closed until a name is pressed, and Back leads to the one before", async () => {
@@ -146,31 +202,34 @@ describe("the technologies page", () => {
     await click(nameIn("Twin Mirror"));
     // The place stays, so Back does not move the table.
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern&open=Tech_Mirror#era-2");
-    expect(section("Prerequisite")).toBe("Rope · Era 1 · you start with it");
-    expect(section("Exclusive with")).toMatch(/^Ground Lens · Era 2Specialize into Beacon · Lets a Spark/);
-    expect(section("Gives")).toBe("Strangers offer to carry the lampChoose 1 of 5 Heroes, level 2 to 4Gives Silver Snuffer");
+    expect(fact("Needs")).toBe("Rope, Era 1, you start with it");
+    // The two of a choice side by side.
+    expect(fact("Not with")).toMatch(/^Ground Lens, Era 2.?Beacon out of the Spark.?Lets a Spark/);
+    // The row has said the rest.
+    expect(details().queryByText("By itself")).not.toBeInTheDocument();
 
     await click(details().getByRole("button", { name: "Rope" }));
-    expect(section("Build")).toBe("Soup Kitchen · 80 Labour · one in each City−1 Supper eaten+2 Songs");
-    expect(section("Order")).toBe("Dim the LampsThe army waits in the dark.");
-    expect(section("Converter")).toBe("Wax WorksTurns Labour into candles.");
-    expect(section("Needed by")).toBe("Twin Mirror · Era 3");
-    expect(section("Other ways to get it")).toContain("Trait: Born with Rope");
+    expect(about("Soup Kitchen")).toBe("80 Labour, one in each City−1 Supper eaten+2 Songs");
+    expect(about("Dim the Lamps")).toBe("The army waits in the dark.");
+    expect(about("Wax Works")).toBe("Turns Labour into candles.");
+    expect(fact("Leads to")).toBe("Twin Mirror, Era 3");
+    expect(fact("Also from")).toContain("Trait: Born with Rope");
     // The keyboard is at the row that has opened.
     expect(nameIn("Rope")).toHaveFocus();
     await act(async () => router.navigate(-1));
-    expect(details().getByRole("heading", { level: 2 })).toHaveTextContent("Twin Mirror");
+    expect(nameIn("Twin Mirror")).toHaveAttribute("aria-expanded", "true");
   });
 
   it("says what a unit gains by it, and leaves its name when that cannot be loaded", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     answers.mockImplementation((path) => (path === "/api/game/units" ? new Response(null, { status: 503 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Lens");
-    expect(section("Specialize into")).toBe("BeaconWhat they gain could not be loaded. Try again");
+    expect(about("Beacon")).toBe("");
+    expect(details().getByText(/^What they gain could not be loaded/)).toBeInTheDocument();
     answers.mockImplementation(answerOf);
     await click(details().getByRole("button", { name: "Try again" }));
-    expect(details().getByRole("heading", { name: "Specialize into" })).toHaveFocus();
-    expect(section("Specialize into")).toMatch(/^Beacon from Spark · 350 Copper and 5 Lamp Oil\+31 Health/);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(about("Beacon")).toMatch(/^out of the Spark for 350 Copper and 5 Lamp Oil ?\+31 Health/);
   });
 
   it("keeps the names of the buildings when what they do cannot be loaded, and says so", async () => {
@@ -178,17 +237,20 @@ describe("the technologies page", () => {
     answers.mockImplementation((path) => (path === "/api/game/cities" ? new Response(null, { status: 503 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Rope");
     expect(screen.getByRole("alert")).toHaveTextContent("What the buildings do could not be loaded. Try again");
-    expect(section("Build")).toBe("Soup Kitchen");
+    expect(about("Soup Kitchen")).toBe("");
     answers.mockImplementation(answerOf);
     await click(button("Try again"));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(section("Build")).toContain("+2 Songs");
+    expect(about("Soup Kitchen")).toContain("+2 Songs");
   });
 
-  it("does not ask for the units before somebody looks at a technology that has some", async () => {
+  it("asks for the units, which have the pictures, only when the list stands", async () => {
+    let arrive = (_: Response) => {};
+    answers.mockImplementation((path) => (path === "/api/game/technologies" ? new Promise((resolve) => (arrive = resolve)) : answerOf(path)));
     await openAt("/tech");
-    expect(answers).toHaveBeenCalled();
     expect(answers).not.toHaveBeenCalledWith("/api/game/units");
+    await act(async () => arrive(Response.json(backendAnswer)));
+    expect(answers).toHaveBeenCalledWith("/api/game/units");
   });
 
   it("offers a search when the technology of a link is gone", async () => {
@@ -202,6 +264,7 @@ describe("the technologies page", () => {
   it("can be used while the technologies are on the way", async () => {
     let arrive = (_: Response) => {};
     answers.mockImplementation((path) => (path === "/api/game/technologies" ? new Promise((resolve) => (arrive = resolve)) : answerOf(path)));
+    withFilters();
     await openAt("/tech");
     expect(screen.getByText("Loading technologies")).toBeInTheDocument();
     await type(screen.getByLabelText(/^Search technologies/), "soup");

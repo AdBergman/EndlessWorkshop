@@ -1,0 +1,20 @@
+.picture {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.noPicture {
+  display: grid;
+  place-items: center;
+  background: var(--well);
+  color: var(--muted);
+}
+
+.noPicture i {
+  width: 84px;
+  height: 84px;
+  opacity: 0.75;
+}

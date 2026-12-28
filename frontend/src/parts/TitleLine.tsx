@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { keepsFocus } from "./keepsFocus";
 import { Tabs, type Tab } from "./Tabs";
 import { countPlace } from "./thenToCount";
 import styles from "./TitleLine.module.css";
@@ -8,6 +9,8 @@ interface TitleLineProps {
   title: string;
   /** It says how much was found: thenToCount. */
   isCount?: true;
+  /** Of a page to read, whose chapters have titles of the usual size. */
+  isLarge?: true;
   /** The parts of the page, as small buttons beside the title. */
   tabs?: { label: string; tabs: Tab[] };
   /** What is on, and what belongs to everything below. */
@@ -15,10 +18,10 @@ interface TitleLineProps {
 }
 
 /** The only line between the bar and what a page is about. */
-export function TitleLine({ title, isCount, tabs, children }: TitleLineProps) {
+export function TitleLine({ title, isCount, isLarge, tabs, children }: TitleLineProps) {
   return (
-    <div className={styles.line}>
-      <h1 {...(isCount && { ...countPlace, "aria-live": "polite" })}>{title}</h1>
+    <div className={isLarge ? `${styles.line} ${styles.large}` : styles.line}>
+      <h1 {...(isCount && { ...countPlace, "aria-live": "polite", ref: keepsFocus(countPlace.id) })}>{title}</h1>
       {tabs && <Tabs {...tabs} />}
       {children}
     </div>

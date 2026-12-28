@@ -1,28 +1,35 @@
 .change {
   color: var(--head);
+  white-space: nowrap;
 }
 
-.loss {
-  color: var(--worse);
+.name {
+  color: var(--head);
+  font: 700 var(--name-size)/1.25 var(--serif);
 }
 
-.only {
-  display: block;
-  font-size: var(--note-size);
-  line-height: 16px;
+/* The names of what stands beside it take several lines, the numbers under them one. */
+thead .beside {
+  padding-block: 8px;
+  vertical-align: bottom;
 }
 
-/* The choice of a District, in the line of the button for the filters. */
-.first {
-  flex: 1;
-}
-
-.first select {
-  min-width: 100%;
-}
-
-@media (min-width: 851px) {
-  .change {
-    padding-block: 5px;
+/* Whose it is goes on under the name before the grid is scrolled sideways. */
+@container list (max-width: 1300px) {
+  td.building,
+  th.building {
+    min-width: 180px;
+    white-space: normal;
   }
+}
+
+.one {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 4px 12px;
+}
+
+.one select {
+  flex: 1;
 }

@@ -1,7 +1,3 @@
-.loss {
-  color: var(--worse);
-}
-
 .helps {
   color: var(--head);
   font-weight: 600;
@@ -16,15 +12,4 @@
   color: var(--muted);
   font-size: var(--note-size);
   line-height: 1.5;
-}
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--orange);
-}
-
-.link:hover {
-  color: white;
 }

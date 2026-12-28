@@ -1,0 +1,61 @@
+/* What a building does stands under the same column of its row. */
+.building {
+  --look: calc(21cqw - 42px);
+}
+
+[data-keys] .building {
+  --look: calc(18cqw - 42px);
+}
+
+.does h3 {
+  margin-bottom: 4px;
+}
+
+.lore:not(:first-child) {
+  margin-top: 14px;
+}
+
+.lore {
+  color: var(--muted);
+  font: italic 400 var(--text-size)/1.6 var(--serif);
+}
+
+@container list (max-width: 1080px) {
+  .building,
+  [data-keys] .building {
+    --look: 140px;
+  }
+}
+
+/* Two columns, where there is room for them. */
+.sections {
+  columns: 280px;
+  column-gap: 32px;
+}
+
+.sections > * {
+  break-inside: avoid;
+}
+
+.sections > :first-child {
+  margin-top: 0;
+}
+
+.sections > .lore:not(:first-child) {
+  margin-top: 24px;
+}
+
+/* It stays together, in the next line where the first has no room for it. */
+.sections li > small {
+  display: inline-block;
+}
+
+.payers + .payers {
+  margin-top: 12px;
+}
+
+.payers h4 {
+  color: var(--muted);
+  font-size: var(--note-size);
+  font-weight: 400;
+}

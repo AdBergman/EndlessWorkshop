@@ -1,11 +1,11 @@
 import type { Ref } from "./types";
 
 /** Icons of the game by the name the answers use. A new page adds the ones it meets. */
-const textIcons: Record<string, { file: string; color?: string }> = {
+const textIcons: Record<string, { file: string; color?: string; isColoured?: true }> = {
   AttackRange: { file: "unit-abilities/UI_UnitAbility_Ranged_3" },
-  Cadavers: { file: "constructibles/UI_SpecialResources_Cadavers" },
-  CadaversColored: { file: "constructibles/UI_SpecialResources_Cadavers" },
-  Coral: { file: "resources/UI_SpecialResources_Coral" },
+  Cadavers: { file: "constructibles/UI_SpecialResources_Cadavers", isColoured: true },
+  CadaversColored: { file: "constructibles/UI_SpecialResources_Cadavers", isColoured: true },
+  Coral: { file: "resources/UI_SpecialResources_Coral", isColoured: true },
   CultureColored: { file: "resources/UI_Common_Resource_Influence", color: "var(--influence)" },
   Curiosity: { file: "quests/UI_QuestCategory_Curiosity" },
   Damage: { file: "heroes/UI_UnitItem_Damage" },
@@ -22,22 +22,22 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   IndustryColored: { file: "constructibles/UI_Common_Resource_Industry", color: "var(--industry)" },
   Intuition: { file: "unit-abilities/UI_HeroStatistic_IntellectAttribute" },
   Luxury: { file: "resources/UI_Common_LuxuryResource" },
-  Luxury01: { file: "constructibles/UI_Resource_Luxury_Klak" },
-  Luxury02: { file: "constructibles/UI_Resource_Luxury_Hydromiel" },
-  Luxury03: { file: "constructibles/UI_Resource_Luxury_FusionOrchid" },
-  Luxury04: { file: "constructibles/UI_Resource_Luxury_VelvetHorns" },
-  Luxury05: { file: "constructibles/UI_Resource_Luxury_RedSang" },
-  Luxury06: { file: "constructibles/UI_Resource_Luxury_Songsilk" },
-  Luxury07: { file: "constructibles/UI_Resource_Luxury_DragonRoot" },
-  Luxury08: { file: "constructibles/UI_Resource_Luxury_CrystalCap" },
-  Luxury09: { file: "constructibles/UI_Resource_Luxury_leviathanIcor" },
-  Luxury10: { file: "constructibles/UI_Resource_Luxury_GoldenCoral" },
-  Luxury11: { file: "constructibles/UI_Resource_Luxury_DustWater" },
-  Luxury12: { file: "constructibles/UI_Resource_Luxury_Yssridil" },
-  Luxury13: { file: "constructibles/UI_Resource_Luxury_EmeraldGaz" },
-  Luxury14: { file: "constructibles/UI_Resource_Luxury_Skybox" },
-  Luxury15: { file: "constructibles/UI_Resource_Luxury_Vilebark" },
-  Luxury16: { file: "constructibles/UI_Resource_Luxury_FlowerSpirit" },
+  Luxury01: { file: "constructibles/UI_Resource_Luxury_Klak", isColoured: true },
+  Luxury02: { file: "constructibles/UI_Resource_Luxury_Hydromiel", isColoured: true },
+  Luxury03: { file: "constructibles/UI_Resource_Luxury_FusionOrchid", isColoured: true },
+  Luxury04: { file: "constructibles/UI_Resource_Luxury_VelvetHorns", isColoured: true },
+  Luxury05: { file: "constructibles/UI_Resource_Luxury_RedSang", isColoured: true },
+  Luxury06: { file: "constructibles/UI_Resource_Luxury_Songsilk", isColoured: true },
+  Luxury07: { file: "constructibles/UI_Resource_Luxury_DragonRoot", isColoured: true },
+  Luxury08: { file: "constructibles/UI_Resource_Luxury_CrystalCap", isColoured: true },
+  Luxury09: { file: "constructibles/UI_Resource_Luxury_leviathanIcor", isColoured: true },
+  Luxury10: { file: "constructibles/UI_Resource_Luxury_GoldenCoral", isColoured: true },
+  Luxury11: { file: "constructibles/UI_Resource_Luxury_DustWater", isColoured: true },
+  Luxury12: { file: "constructibles/UI_Resource_Luxury_Yssridil", isColoured: true },
+  Luxury13: { file: "constructibles/UI_Resource_Luxury_EmeraldGaz", isColoured: true },
+  Luxury14: { file: "constructibles/UI_Resource_Luxury_Skybox", isColoured: true },
+  Luxury15: { file: "constructibles/UI_Resource_Luxury_Vilebark", isColoured: true },
+  Luxury16: { file: "constructibles/UI_Resource_Luxury_FlowerSpirit", isColoured: true },
   Might: { file: "unit-abilities/UI_HeroStatistic_StrengthAttribute" },
   MilitaryColored: { file: "common/UI_Common_Fortification", color: "var(--fortification)" },
   MoneyColored: { file: "resources/UI_Common_Resource_Dust", color: "var(--dust)" },
@@ -49,12 +49,12 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   Resilience: { file: "unit-abilities/UI_HeroStatistic_ConstitutionAttribute" },
   ScienceColored: { file: "resources/UI_Common_Resource_Science", color: "var(--science)" },
   Shield: { file: "other/UI_UnitItem_Shield" },
-  Strategic01Colored: { file: "constructibles/UI_Resource_Strategic_Titanium" },
-  Strategic02Colored: { file: "constructibles/UI_Resource_Strategic_Glasteel" },
-  Strategic03Colored: { file: "constructibles/UI_Resource_Strategic_Lazuline" },
-  Strategic04Colored: { file: "constructibles/UI_Resource_Strategic_Hyperium" },
-  Strategic05Colored: { file: "constructibles/UI_Resource_Strategic_Eeradione" },
-  Strategic06Colored: { file: "constructibles/UI_Resource_Strategic_Tthalitine" },
+  Strategic01Colored: { file: "constructibles/UI_Resource_Strategic_Titanium", isColoured: true },
+  Strategic02Colored: { file: "constructibles/UI_Resource_Strategic_Glasteel", isColoured: true },
+  Strategic03Colored: { file: "constructibles/UI_Resource_Strategic_Lazuline", isColoured: true },
+  Strategic04Colored: { file: "constructibles/UI_Resource_Strategic_Hyperium", isColoured: true },
+  Strategic05Colored: { file: "constructibles/UI_Resource_Strategic_Eeradione", isColoured: true },
+  Strategic06Colored: { file: "constructibles/UI_Resource_Strategic_Tthalitine", isColoured: true },
   SubjugationPoints: { file: "resources/UI_SubjugationPoints" },
   Technology: { file: "common/UI_Common_Technology" },
   Territory: { file: "common/UI_Common_Territory" },
@@ -110,7 +110,7 @@ const address = (file: string) => `/svg/${file}.svg`;
 /** Undefined for an icon this site has no picture of: the word beside it is enough. */
 export function textIcon(name: string) {
   const icon = textIcons[name];
-  return icon && { src: address(icon.file), color: icon.color };
+  return icon && { src: address(icon.file), color: icon.color, isColoured: icon.isColoured };
 }
 
 export function unitClassIcon(classKey: string): string | undefined {

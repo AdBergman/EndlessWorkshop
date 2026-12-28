@@ -5,10 +5,10 @@ import { playerOf } from "@/game/buildings/forPlayer";
 import { limitInWords } from "@/game/buildings/words";
 import type { Building, CitiesAnswer, District } from "@/game/cityTypes";
 import { GrowingPrice } from "@/game/GrowingPrice";
+import { listed } from "@/game/listed";
 import { useAnswer } from "@/game/load";
 import type { Named } from "@/game/named";
 import type { WorkedOut } from "@/game/plan/plan";
-import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction } from "@/game/types";
 import type { Combat, Unit, UnitsAnswer } from "@/game/unitTypes";
 import { damage, stepInWords } from "@/game/unitWords";
@@ -16,7 +16,9 @@ import { DataTable, type Column } from "@/parts/DataTable";
 import { RowButton } from "@/parts/RowButton";
 import { BuildingLines } from "./BuildingLines";
 import { findBuilding } from "./openedBuildings";
-import { openedBy, type Opened, type OpenedList } from "./planLists";
+import { openedBy, tableOf, type Opened, type OpenedList } from "./planLists";
+import type { TechnologyDetailsProps } from "./TechnologyDetails";
+import { Fact } from "./Unlocks";
 import styles from "./OpenedTable.module.css";
 
 interface OpenedTableProps {
@@ -27,8 +29,8 @@ interface OpenedTableProps {
   factions: MajorFaction[];
   /** The open technology. */
   openKey?: string;
-  /** Its details. */
-  opened: ReactNode;
+  /** Its details, without what its row has said. */
+  opened: (said: TechnologyDetailsProps["said"]) => ReactNode;
   onOpen: (technology: Named) => void;
 }
 
@@ -37,7 +39,7 @@ export function OpenedTable({ list, ...props }: OpenedTableProps) {
   if (list !== "units") return <Buildings list={list} {...props} />;
   return (
     // Whoever tries again goes on in here or above it.
-    <div className={styles.units}>
+    <div>
       <Answer
         of="units"
         failed={(tryAgain) => (
@@ -62,10 +64,11 @@ type TableProps<Row extends Opened> = Pick<OpenedTableProps, "list" | "openKey" 
   columns: Column<Row>[];
   /** Said under the name. */
   of?: (row: Row) => string | undefined;
+  units?: UnitsAnswer;
 };
 
 /** Every list begins with the name, the Era and the technology. */
-function Table<Row extends Opened>({ list, rows, columns, of, openKey, opened, onOpen }: TableProps<Row>) {
+function Table<Row extends Opened>({ list, rows, columns, of, units, openKey, opened, onOpen }: TableProps<Row>) {
   // A technology can open several. The details stand under the one that was pressed.
   const [pressed, setPressed] = useState<string>();
   const ofOpen = rows.filter(({ technology }) => technology.ref.key === openKey);
@@ -81,10 +84,11 @@ function Table<Row extends Opened>({ list, rows, columns, of, openKey, opened, o
       title: titles[list],
       wraps: 130,
       cell: (row) => (
-        <>
-          <ThingLink thing={row.thing} />
-          {of && <small className={styles.of}>{of(row)}</small>}
-        </>
+        <div className={styles.thing}>
+          <Fact unlock={{ opens: "build", thing: row.thing }} units={units}>
+            {of && <small className={styles.of}>{of(row)}</small>}
+          </Fact>
+        </div>
       ),
     },
     { id: "era", title: "Era", place: "value", share: 0.5, cell: ({ technology }) => technology.era ?? <span className="muted">Quest</span> },
@@ -105,12 +109,13 @@ function Table<Row extends Opened>({ list, rows, columns, of, openKey, opened, o
   ];
   return (
     <DataTable
-      label={`${titles[list]}s of the plan`}
+      label={tableOf(list, "")}
       columns={[...first, ...columns]}
       rows={rows}
       rowKey={({ thing }) => thing.key}
+      hasKeys
       openKey={marked?.thing.key}
-      opened={opened}
+      opened={opened(marked && "name")}
       empty={`Nothing in this plan opens ${list === "districts" ? "a District" : list === "units" ? "a unit" : "an improvement"}.`}
     />
   );
@@ -132,17 +137,17 @@ function Buildings({ list, plan, cities, factions, ...rest }: OpenedTableProps) 
       title: "What it gives",
       wraps: 240,
       place: "text",
-      cell: whenKnown((building, { district }) => (
-        <div className={styles.gives}>
-          <BuildingLines building={building} district={district} player={player} />
-        </div>
-      )),
+      cell: whenKnown((building, { district }) => <BuildingLines building={building} district={district} player={player} />),
     },
     { id: "limit", title: "How many", wraps: 90, place: "value", cell: whenKnown(limitInWords) },
-    { id: "price", title: "Price", wraps: 110, place: "value", cell: whenKnown(({ costs }) => <GrowingPrice costs={costs} />) },
+    { id: "price", title: "Price", wraps: 110, place: "value", cell: whenKnown(pricesOf) },
   ];
   return <Table list={list} rows={rows} columns={columns} {...rest} />;
 }
+
+/** One a line. */
+const pricesOf = ({ costs }: Building) =>
+  costs.length > 1 ? costs.map((cost) => <div key={cost.currency.key}><GrowingPrice costs={[cost]} /></div>) : <GrowingPrice costs={costs} />;
 
 type UnitsProps = Omit<OpenedTableProps, "list" | "cities" | "factions">;
 
@@ -186,16 +191,11 @@ function Units({ plan, known, ...rest }: UnitsProps & { known?: UnitsAnswer }) {
   ];
   // Those of a minor faction are only for whom has it.
   const ofOthers = ({ unit }: OpenedUnit) => (unit?.faction?.key === plan.faction.key ? undefined : unit?.faction?.name);
-  return <Table list="units" rows={rows} columns={columns} of={ofOthers} {...rest} />;
+  return <Table list="units" rows={rows} columns={columns} of={ofOthers} units={known} {...rest} />;
 }
 
 /** Without those that only repeat the class. What each does shows on pointing at it. */
 function Abilities({ unit, known }: { unit: Unit; known?: UnitsAnswer }) {
   const own = unit.abilities.flatMap(({ key }) => known?.abilities.find(({ ref, ofClass }) => ref.key === key && !ofClass) ?? []);
-  return own.map(({ ref, effects, never }, index) => (
-    <span key={ref.key}>
-      {index > 0 && " · "}
-      <AbilityName ability={ref} effects={effects} never={never} />
-    </span>
-  ));
+  return listed(own.map(({ ref, effects, never }) => <AbilityName ability={ref} effects={effects} never={never} />));
 }

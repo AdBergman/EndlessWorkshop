@@ -3,8 +3,8 @@ import type { MajorFaction } from "@/game/types";
 import { DataTable, type Column, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { phone, useMedia } from "@/parts/useMedia";
-import columnStyles from "@/technologies/columns.module.css";
-import { OpensAndGives } from "@/technologies/OpensAndGives";
+import { OwnLines } from "@/technologies/OwnLines";
+import { Unlocks } from "@/technologies/Unlocks";
 import type { Empire } from "./readReport";
 import { inEras, type Entry } from "./researched";
 import { notToday, TechnologyName, type TableProps } from "./TechnologyName";
@@ -49,9 +49,10 @@ export function OfOneEmpire({ entries, empire, faction, question, openKey, opene
     place: "text",
     cell: ({ technology }) =>
       technology && (
-        <div className={columnStyles.gives}>
-          <OpensAndGives technology={technology} faction={faction} />
-        </div>
+        <>
+          <Unlocks technology={technology} />
+          <OwnLines technology={technology} faction={faction} />
+        </>
       ),
   };
   return (
