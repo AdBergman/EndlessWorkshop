@@ -137,7 +137,7 @@ describe("the technologies page", () => {
 
   it("says which answer in a quest gives a technology", async () => {
     await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
-    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for Reed Folk");
+    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for the Reed Folk");
   });
 
   it("has the panel closed until a name is pressed, and Back leads to the one before", async () => {

@@ -11,7 +11,7 @@ import type { WorkedOut } from "@/game/plan/plan";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction } from "@/game/types";
 import type { Combat, Unit, UnitsAnswer } from "@/game/unitTypes";
-import { damage } from "@/game/unitWords";
+import { damage, stepInWords } from "@/game/unitWords";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { BuildingLines } from "./BuildingLines";
 import { findBuilding } from "./openedBuildings";
@@ -164,7 +164,7 @@ function Units({ plan, known, ...rest }: UnitsProps & { known?: UnitsAnswer }) {
   });
   const columns: Column<OpenedUnit>[] = [
     { id: "class", title: "Class", leavesBelow: 1000, cell: ({ unit }) => unit?.unitClass.name },
-    { id: "tier", title: "Step", cell: ({ unit }) => unit && (unit.tier || "Base") },
+    { id: "tier", title: "Step", wraps: 105, cell: ({ unit }) => unit && stepInWords(unit.tier) },
     value("health", "Health", 1, ({ health }) => health),
     value("defense", "Defense", 1.1, ({ defense }) => defense),
     value("damage", "Damage", 1.2, damage),

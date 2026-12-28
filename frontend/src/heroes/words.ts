@@ -1,3 +1,4 @@
+import { theFactions } from "@/game/forWhom";
 import type { Hero } from "@/game/heroTypes";
 import { sentencesOf } from "@/game/sentences";
 import { answerInWords, wayOf } from "@/game/sources";
@@ -51,7 +52,7 @@ function questsInWords({ sources, faction: own }: Hero, faction: Ref | undefined
     const { from, name = from?.name ?? "no name known", onlyFor } = source;
     if (source.way !== "quest") continue;
     const others = onlyFor.filter((one) => one.key !== own?.key && one.key !== faction?.key);
-    const whose = others.length > 0 ? ` of the ${others.map((one) => one.name).join(", ")}` : "";
+    const whose = others.length > 0 ? ` of ${theFactions(others)}` : "";
     quests.set(whose, [...(quests.get(whose) ?? []), source.answer ? `${name}, ${answerInWords(source)}` : name]);
   }
   return [...quests].map(([whose, names]) => `${names.length > 1 ? "Quests" : "Quest"}${whose}: ${names.join(", ")}`);

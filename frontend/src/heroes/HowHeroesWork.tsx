@@ -78,7 +78,7 @@ function Mercenaries({ needs, level, upkeep, prices }: HeroRules["mercenaries"] 
       )}
       <p>
         {pricesInWords(prices)} Upkeep:{" "}
-        {upkeep ? `${dust(upkeep.first)} more a turn at level 1, ${upkeep.more} more for each level.` : "higher too, by an amount that is not known."}
+        {upkeep ? `${dust(upkeep.first)} more each turn at level 1, ${upkeep.more} more for each level.` : "higher too, by an amount that is not known."}
       </p>
       {level && (
         <p>

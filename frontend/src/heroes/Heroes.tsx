@@ -97,7 +97,7 @@ function rowGroups(groups: HeroGroup[], own: HeroGroup | undefined, onPhone: boo
     {
       id: "not-listed",
       rows: [],
-      heading: "A few more heroes come only from quests. The game's files mark them as internal, so they are not listed.",
+      heading: "A few more heroes come only from quests. The game's data marks them as internal, so they are not listed.",
     },
   ];
 }

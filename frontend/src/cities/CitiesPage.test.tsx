@@ -134,7 +134,7 @@ describe("the list of improvements", () => {
         " instead of −1 Supper eaten · +2 Songs" +
         "80 LabourUnlocked by Rope",
       "With a Population 1",
-      "Long PerchOne per Empire · Not for Reed Folk2 Drifters, once65 LabourUnlocked by Night Owls Population",
+      "Long PerchOne per Empire · Not for the Reed Folk2 Drifters, once65 LabourUnlocked by Night Owls Population",
     ]);
     // The version stands in the row of the other one.
     expect(count()).toBe("2 improvements");
@@ -180,11 +180,12 @@ describe("the list of improvements", () => {
     await openAt(`/cities?faction=${lantern.key}&q=honey`);
     // The other one is for the plan.
     expect(screen.getAllByRole("status")[0]).toHaveTextContent("honey: not for the Lantern Guild, shown from all improvements");
-    expect(row("Soup Kitchen")).toContain("Not for Lantern Guild");
-    // Its own faction needs nothing for it. That says nothing about the others.
-    expect(row("Soup Kitchen")).toMatch(/Not for the Lantern Guild$/);
+    // Once is enough. How others unlock it is of no use to this faction.
+    expect(row("Soup Kitchen").match(/Lantern Guild/g)).toHaveLength(1);
+    expect(row("Soup Kitchen")).toContain("Not for the Lantern Guild");
     await click(button("Soup Kitchen"));
-    expect(section("Unlocked by")).toBe("Not for the Lantern Guild");
+    expect(inspector().getAllByText(/Not for the Lantern Guild/)).toHaveLength(1);
+    expect(inspector().queryByRole("heading", { name: "Unlocked by" })).not.toBeInTheDocument();
   });
 });
 
@@ -288,7 +289,7 @@ describe("the list of Districts", () => {
   it("says in a row where a District can stand, what it gets from which neighbours, and what makes it dearer", async () => {
     await openAt("/cities?view=districts");
     expect(row("Lamp Post")).toBe(
-      "Lamp PostBeside a wickOne per Territory · Era 2 for the Lantern Guild · Not for Reed Folk" +
+      "Lamp PostBeside a wickOne per Territory · Era 2 for the Lantern Guild · Not for the Reed Folk" +
         "+4 Copper per Level · +10 Night Honey stock capacity on Empire · −10% Labour cost on Soup Kitchen" +
         "Neighbours: Each Bog +1 Food · Beside a Lamp Post −2 Food" +
         "from 40 Labour · Copper, by a rule+10 per Lamp Post, +3 per District" +
@@ -360,7 +361,7 @@ describe("the inspector of a District", () => {
   it("says when a level is not certain, and gives no second price where an empire has only one", async () => {
     answer = { ...backendAnswer, districts: [attic, { ...post, building: { ...post.building, limit: "onePerEmpire" } }, reedTorch] };
     await openAt(`/cities?open=District_Post&faction=${owl.key}`);
-    expect(inspector().getByText(/^Level 2 with 1 Reed Torch beside it.*: not certain, the game data does not say it$/)).toBeInTheDocument();
+    expect(inspector().getByText(/^Level 2 with 1 Reed Torch beside it.*: not certain, the game's data does not say it$/)).toBeInTheDocument();
     expect(inspector().getByText("+10 for each Lamp Post in the City")).toBeInTheDocument();
     expect(inspector().queryByText(/2nd/)).not.toBeInTheDocument();
   });
@@ -389,9 +390,18 @@ describe("the inspector of a District", () => {
 
   it("says who cannot have it or its neighbours", async () => {
     await openAt("/cities?open=District_Post");
-    expect(inspector().getByText("Not for Reed Folk")).toBeInTheDocument();
+    expect(inspector().getByText("Not for the Reed Folk")).toBeInTheDocument();
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), reed.name));
     expect(section("Gives to its neighbours")).toMatch(/^Lamp Post −2 Food .*· not for the Reed Folk$/);
+  });
+
+  it("says once that it is not for the faction, and not of every line that it is of no use", async () => {
+    const notForOwls = { ...post, building: { ...post.building, onlyFor: [lantern, reed] } };
+    answer = { ...backendAnswer, districts: [attic, notForOwls, reedTorch] };
+    await openAt(`/cities?open=District_Post&faction=${owl.key}`);
+    expect(inspector().getByText("Not for the Owl Court")).toBeInTheDocument();
+    expect(section("Gains from its neighbours")).toContain("Each Bog +1 Food");
+    expect(inspector().queryByText(/of no use/)).not.toBeInTheDocument();
   });
 
   it("names the neighbour that the chosen faction has, and leads to it", async () => {
@@ -409,7 +419,7 @@ describe("the inspector of a District", () => {
   it("has the rules for its place, also the one without words", async () => {
     await openAt("/cities?open=District_Post");
     expect(section("Where it can stand")).toBe(
-      "Beside a wick2 more rulesNot in a Bog.One more rule, the game data has no words for it",
+      "Beside a wick2 more rulesNot in a Bog.One more rule, the game's data has no words for it",
     );
   });
 

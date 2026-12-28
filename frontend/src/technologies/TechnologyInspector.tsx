@@ -2,6 +2,7 @@ import { playerOf, type Player } from "@/game/buildings/forPlayer";
 import { Gives as Lines } from "@/game/buildings/Gives";
 import type { CitiesAnswer } from "@/game/cityTypes";
 import { FactionDot } from "@/game/FactionDot";
+import { forWhom } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import { GiftName } from "@/game/GiftName";
 import { HowToGetIt } from "@/game/HowToGetIt";
@@ -14,10 +15,10 @@ import { science } from "@/game/plan/words";
 import type { Technology } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction, Ref } from "@/game/types";
+import { capitalized } from "@/parts/capitalized";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { OpenedBuilding } from "./OpenedBuilding";
 import { OpensAndGives } from "./OpensAndGives";
-import { forWhom } from "./technologyList";
 import { UnitGains } from "./UnitGains";
 import { kindsOfUnlock, mostUnits, questInWords, specializing } from "./words";
 import styles from "./TechnologyInspector.module.css";
@@ -115,19 +116,13 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
 
 function Heading({ technology, factions }: { technology: Technology; factions: Ref[] }) {
   const { ref, onlyFor, era, field, lowestPrice } = technology;
-  const facts = [onlyFor.length > 0 && forWhom(technology, factions), era && `Era ${era}`, field].filter(Boolean).join(" · ");
+  const whose = onlyFor.length === 1 ? `Only ${onlyFor[0].name}` : capitalized(forWhom(onlyFor, factions));
   return (
     <div className={styles.heading}>
       <h2>{ref.name}</h2>
       <small>
-        {onlyFor.length === 1 ? (
-          <>
-            <FactionDot faction={onlyFor[0]} />
-            Only {facts}
-          </>
-        ) : (
-          facts
-        )}
+        {onlyFor.length === 1 && <FactionDot faction={onlyFor[0]} />}
+        {[whose, era && `Era ${era}`, field].filter(Boolean).join(" · ")}
       </small>
       <p>
         {lowestPrice !== undefined ? (
@@ -188,11 +183,11 @@ function OtherTechnology({ name, technology, where, inFull, faction, onOpen }: O
 }
 
 /** Its own lines, and what it hands over. */
-function Gives({ technology: { effects, gives }, player }: { technology: Technology; player: Player }) {
+function Gives({ technology: { effects, gives, onlyFor }, player }: { technology: Technology; player: Player }) {
   if (effects.length + gives.length === 0) return null;
   return (
     <InspectorSection title="Gives">
-      {effects.length > 0 && <Lines building={{ effects: effects.map((line) => ({ ...line, districts: [] })), givesUnits: [] }} player={player} />}
+      {effects.length > 0 && <Lines building={{ effects: effects.map((line) => ({ ...line, districts: [] })), givesUnits: [], onlyFor }} player={player} />}
       {gives.map((gift, index) => (
         <div key={index} className={styles.gift}>
           <GiftName gift={gift} />

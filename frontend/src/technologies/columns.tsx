@@ -1,16 +1,17 @@
 import { FactionDot } from "@/game/FactionDot";
+import { forWhom } from "@/game/forWhom";
 import { isFor } from "@/game/isFor";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, Ref } from "@/game/types";
+import { capitalized } from "@/parts/capitalized";
 import type { Column } from "@/parts/DataTable";
 import { Conditions } from "./Conditions";
 import { Dotted } from "./Dotted";
 import { OpensAndGives } from "./OpensAndGives";
 import { PlanButton } from "./PlanButton";
-import { forWhom } from "./technologyList";
 import { isSaver, whatHelps, type Question } from "./whatHelps";
 import styles from "./columns.module.css";
 
@@ -33,14 +34,13 @@ export function technologyColumns({ factions, faction, question, plan, usualPric
     title: "Faction",
     wraps: 110,
     place: "text",
-    cell: (technology) => {
-      const words = forWhom(technology, factions);
-      if (technology.onlyFor.length === 0) return <span className={`muted ${styles.all}`}>{words}</span>;
-      if (technology.onlyFor.length > 1) return <span className="muted">{words}</span>;
+    cell: ({ onlyFor }) => {
+      if (onlyFor.length === 0) return <span className={`muted ${styles.all}`}>All</span>;
+      if (onlyFor.length > 1) return <span className="muted">{capitalized(forWhom(onlyFor, factions))}</span>;
       return (
         <>
-          <FactionDot faction={technology.onlyFor[0]} />
-          {words}
+          <FactionDot faction={onlyFor[0]} />
+          {onlyFor[0].name}
         </>
       );
     },

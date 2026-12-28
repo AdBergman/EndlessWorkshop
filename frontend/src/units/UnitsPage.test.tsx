@@ -488,9 +488,9 @@ describe("the units page", () => {
     expect(inspector().getAllByText("Not known")).toHaveLength(5);
     expect(inspector().getByText("No fixed Era: Oil Level, step 2 · Upkeep 9 Dust each turn")).toBeInTheDocument();
     // In the table once for the four values that stand together. That no Era is fixed is something else.
-    expect(rowOf("Lighthouse")).toEqual(["Lantern Guild", "Torchbearer", "2", "No Era", "Fight values not known", "6", "Not known"]);
+    expect(rowOf("Lighthouse")).toEqual(["Lantern Guild", "Torchbearer", "Specialization 2", "No fixed Era", "Fight values not known", "6", "Not known"]);
     // And something else again: the chance of the drifter is known, and it is 0.
-    expect(rowOf("Drifter").slice(3, 8)).toEqual(["No Era", "17", "1–23", "1", "None"]);
+    expect(rowOf("Drifter").slice(3, 8)).toEqual(["No fixed Era", "17", "1–23", "1", "None"]);
   });
 
   it("compares with the first unit, or with the one that is chosen", async () => {

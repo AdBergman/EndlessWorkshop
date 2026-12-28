@@ -246,7 +246,7 @@ describe("the inspector of an item", () => {
         "4 heroes come with it" +
         "Quest: Dry Feet · if you answer Trust" +
         "Technology: Tailors · Era 2 · gives it" +
-        "Quest: High Water · not in every version of it · only for Reed Folk" +
+        "Quest: High Water · not in every version of it · only for the Reed Folk" +
         "The game's data does not say how likely each is.",
     );
     await click(inspector().getByRole("link", { name: "4 heroes" }));

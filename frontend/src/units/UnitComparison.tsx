@@ -7,13 +7,13 @@ import { EffectLines } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
 import type { Ability } from "@/game/types";
 import type { UnitClass } from "@/game/unitTypes";
-import { damage } from "@/game/unitWords";
+import { damage, stepInWords } from "@/game/unitWords";
 import { Compare, type ComparedValue, type SharedValue } from "@/parts/Compare";
 import { InspectorList } from "@/parts/Inspector";
 import { firstEraOf, wholePrice, type PathUnit } from "./paths";
 import { abilitiesOf } from "./unitList";
 import { AbilityNames, CombatValue, Critical, Price } from "./values";
-import { eraInWords, stepInWords } from "./words";
+import { eraInWords } from "./words";
 import styles from "./UnitComparison.module.css";
 
 interface UnitComparisonProps {

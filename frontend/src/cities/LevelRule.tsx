@@ -1,11 +1,12 @@
 import type { Player } from "@/game/buildings/forPlayer";
 import type { CitiesAnswer } from "@/game/cityTypes";
+import { forWhom, theFactions, useFactions } from "@/game/forWhom";
 import type { Named } from "@/game/named";
 import { firstPriceInWords } from "@/game/price";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { asDistrictEntry, eraOf } from "./cityList";
 import { usualNeeds, weightsFor } from "./districtRules";
-import { allOf, needInWords, noneOf, ofFactions } from "./words";
+import { allOf, needInWords, noneOf } from "./words";
 
 interface LevelRuleProps {
   answer: CitiesAnswer;
@@ -19,6 +20,7 @@ export function LevelRule({ answer: { districts, levelWeights, notForLevels, not
   const [usual, ...others] = usualNeeds(districts, 2, faction);
   const [third] = usualNeeds(districts, 3, faction);
   const thirdOfOthers = third ? undefined : usualNeeds(districts, 3)[0];
+  const factions = useFactions([third, thirdOfOthers].filter((need) => need !== undefined));
   if (!usual) return null;
 
   const requiredDistrict = districts.find(({ building }) => building.ref.key === usual.of?.key);
@@ -34,9 +36,9 @@ export function LevelRule({ answer: { districts, levelWeights, notForLevels, not
   const more = [
     required &&
       `${required.ref.name}: ${era ? `from Era ${era}` : "no fixed Era"}, ${required.costs.map(firstPriceInWords).join(" · ") || "no price"}.`,
-    ...(faction ? [] : others.map((need) => `Level 2 with ${needInWords(need)} ${ofFactions(need.onlyFor)}.`)),
-    !faction && third && `Level 3 is ${ofFactions(third.onlyFor)} only, with ${third.amount}.`,
-    thirdOfOthers && `Level 3 is ${ofFactions(thirdOfOthers.onlyFor)} only.`,
+    ...(faction ? [] : others.map((need) => `Level 2 with ${needInWords(need)} for ${theFactions(need.onlyFor)}.`)),
+    !faction && third && `Level 3 with ${[third.amount, forWhom(third.onlyFor, factions)].filter(Boolean).join(", ")}.`,
+    thirdOfOthers && `Level 3 is ${forWhom(thirdOfOthers.onlyFor, factions)}.`,
     ...weights,
     without.length > 0 && `${allOf(without)} ${without.length === 1 ? "does" : "do"} not count.`,
   ].filter((words) => words !== undefined && words !== false);

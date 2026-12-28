@@ -3,10 +3,10 @@ import { Costs } from "@/game/Costs";
 import { FactionDot } from "@/game/FactionDot";
 import { unitClassIcon } from "@/game/icons";
 import type { Ref } from "@/game/types";
+import { stepInWords } from "@/game/unitWords";
 import { TableBox } from "@/parts/TableBox";
 import { eraOf, formsOf, priceAt, priceEra, wholePrice, type FactionTree, type PathUnit } from "./paths";
 import { ShortEra } from "./values";
-import { stepInWords } from "./words";
 import styles from "./SpecializationTree.module.css";
 
 interface SpecializationTreeProps {
