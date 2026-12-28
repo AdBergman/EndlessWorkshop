@@ -11,8 +11,6 @@ import UnitsPage from "./UnitsPage";
 
 const ref = (kind: Kind, name: string, key = name): Ref => ({ kind, key, name });
 
-// The invented answer of the backend has no Necrophages. Only the keys of their two factions are real here: the page
-// knows them.
 const growers = ref("majorFaction", "Growers", "Faction_Necrophage");
 const pruners = ref("majorFaction", "Pruners", "Faction_AlternateNecrophage");
 
@@ -429,19 +427,71 @@ describe("the units page", () => {
     expect(screen.getByRole("dialog", { name: "Compare units" })).toHaveTextContent("Seed");
   });
 
-  it("shows the ways of both Necrophage factions", async () => {
+  /** Each row of a tree: its forms, and what the whole path costs. */
+  const treeOf = (faction: string) =>
+    within(screen.getByRole("table", { name: `Specialization Tree of ${faction}` }))
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => [...within(row).queryAllByRole("button").map((form) => form.textContent), wordsOf(row.lastElementChild!)]);
+
+  it("shows every unit once in the tree of its faction, with what each path costs", async () => {
     await openAt("/units?view=paths");
-    const paths = (faction: string) =>
-      within(screen.getByRole("table", { name: `Specialization Tree of ${faction}` }))
-        .getAllByRole("row")
-        .slice(1)
-        .map((row) => within(row).getAllByRole("button").map((stage) => stage.textContent));
-    expect(paths("Growers")).toEqual([
-      ["Seed", "Fern"],
-      ["Seed", "Moss"],
+    expect(screen.getAllByRole("table", { name: /^Specialization Tree/ }).map((tree) => tree.getAttribute("aria-label"))).toEqual(
+      ["Growers", "Lantern Guild", "Pruners", "Reed Folk", "units without a faction"].map((name) => `Specialization Tree of ${name}`),
+    );
+    const cost = "Whole path 700 Copper · 10 Lamp Oil";
+    expect(treeOf("Growers")).toEqual([
+      ["Seed", "Fern", cost],
+      // Moss comes from the same seed, whose cell reaches down to this row.
+      ["Moss", cost],
     ]);
-    await click(screen.getByRole("link", { name: "Pruners" }));
-    expect(paths("Pruners")).toEqual([["Twig", "Branch"]]);
+    expect(screen.getByRole("button", { name: "Seed" }).closest("td")).toHaveAttribute("rowspan", "2");
+    expect(treeOf("Lantern Guild")).toEqual([
+      ["Spark", "Beacon", "Lighthouse", "Whole path 100 Labour · 350 Copper · 5 Lamp Oil · 12 Moths"],
+    ]);
+  });
+
+  it("mutes the forms that do not pass the filters, and leaves out a tree without one that does", async () => {
+    await openAt("/units?view=paths&faction=major&era=1");
+    expect(screen.getByText("Muted: not by Era 1")).toBeInTheDocument();
+    // The lighthouse has no fixed Era, so it passes.
+    expect(screen.getByText("2 of 10 units, 1 with no fixed Era")).toBeInTheDocument();
+    expect(screen.getAllByRole("table", { name: /^Specialization Tree/ })).toHaveLength(1);
+    expect(treeOf("Lantern Guild")[0]).toContain("Beacon");
+
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "kindle"));
+    expect(screen.getByText("Muted: outside the filters")).toBeInTheDocument();
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "zzz"));
+    expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+  });
+
+  it("ticks and opens a form in the tree", async () => {
+    const router = await openAt("/units?view=paths");
+    await click(screen.getByRole("checkbox", { name: "Compare Seed Growers" }));
+    await click(screen.getByRole("checkbox", { name: "Compare Drifter" }));
+    expect(button("Compare (2)")).toBeEnabled();
+    await click(button("Heron"));
+    expect(inspector().getByRole("heading", { name: "Heron" })).toBeInTheDocument();
+    expect(router.state.location.search).toBe("?view=paths&open=Unit_Heron");
+    expect(inspector().queryByRole("button", { name: "See its tree" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["with the filters that show it", "/units?era=2&open=Unit_Beacon", "?era=2&open=Unit_Beacon&faction=Faction_Lantern&view=paths"],
+    ["without those that hide it", "/units?era=1&q=heron&open=Unit_Beacon", "?open=Unit_Beacon&faction=Faction_Lantern&view=paths"],
+    ["also without a faction", "/units?open=Unit_Drifter", "?open=Unit_Drifter&faction=none&view=paths"],
+  ])("leads from a unit to its tree, %s", async (_, from, to) => {
+    const router = await openAt(from);
+    await click(inspector().getByRole("button", { name: "See its tree" }));
+    expect(router.state.location.search).toBe(to);
+  });
+
+  it("leads to the tree on a phone, where the panel would cover it", async () => {
+    onPhone();
+    const router = await openAt("/units?open=Unit_Beacon");
+    await click(within(screen.getByRole("dialog")).getByRole("button", { name: "See its tree" }));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&view=paths");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("opens More for a step that an address asks for", async () => {

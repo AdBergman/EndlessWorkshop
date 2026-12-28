@@ -21,12 +21,12 @@ import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { unitColumns, type RosterTab } from "./columns";
-import { EvolutionPaths } from "./EvolutionPaths";
-import { firstEraOf, withPaths } from "./paths";
+import { firstEraOf, formsOf, treesOf, withPaths, type PathUnit } from "./paths";
+import { SpecializationTree } from "./SpecializationTree";
 import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
 import { UnitInspector } from "./UnitInspector";
-import { findUnits, fromOldAddress, noFilters, pathFactions } from "./unitList";
+import { findUnits, fromOldAddress, noFaction, noFilters } from "./unitList";
 
 const mostCompared = 4;
 
@@ -65,7 +65,6 @@ function Units({ compact, setCompact }: UnitsProps) {
 
   const tab = tabs.find((one) => one.id === params.get("view")) ?? tabs[0];
   const sorting = sortingFrom(params.get("sort"));
-  const pathFaction = pathFactions(units).find((faction) => faction.key === params.get("of")) ?? pathFactions(units)[0];
   const abilitiesByKey = new Map(abilities.map((ability) => [ability.ref.key, ability]));
   const isKnown = (key: string) => units.some((unit) => unit.ref.key === key);
   const picked = pickedKeys.filter(isKnown);
@@ -81,13 +80,13 @@ function Units({ compact, setCompact }: UnitsProps) {
   const era = readEra(params.get("era"));
   const columns = tab.id === "paths" ? [] : unitColumns(tab.id, { abilities: abilitiesByKey, era, picked, onPick, onOpen });
   const result = findUnits(units, params, { classes, abilities: abilitiesByKey });
-  const rows = sorted(result.found, columns, sorting);
+  const isFound = (unit: PathUnit) => result.found.includes(unit);
+  const trees = tab.id === "paths" ? treesOf(units).filter((tree) => formsOf(tree).some(isFound)) : [];
+  const rows = tab.id === "paths" ? trees.flatMap(formsOf).filter(isFound) : sorted(result.found, columns, sorting);
   // It would say the same in every row.
   const leftOut = params.has("faction") && rows.every((unit) => unit.faction?.key === params.get("faction")) ? "faction" : "";
 
-  const isFirstForm = (unit: Unit) => unit.faction?.key === pathFaction?.key && !unit.evolvesFrom;
-  const firstShown = tab.id === "paths" ? units.find(isFirstForm) : rows[0];
-  const panel = usePanel(answer && units, firstShown);
+  const panel = usePanel(answer && units, rows[0]);
   const { shown } = panel;
 
   const compare = () => {
@@ -101,6 +100,14 @@ function Units({ compact, setCompact }: UnitsProps) {
       with: ref.key,
       view: ref.kind === "ability" ? "abilities" : "recruitment",
       ...(panel.covering && { open: null }),
+    });
+  const showTree = (unit: PathUnit) =>
+    go({
+      // Filters that hide the unit could hide its tree too.
+      ...(!rows.includes(unit) && noFilters),
+      faction: unit.faction?.key ?? noFaction,
+      view: "paths",
+      open: panel.covering ? null : unit.ref.key,
     });
   const sort = (column: string) => {
     const down = sorting?.column === column && !sorting.down;
@@ -138,7 +145,7 @@ function Units({ compact, setCompact }: UnitsProps) {
           </div>
         )}
       </div>
-      {tab.id !== "paths" && <UnitFilters units={units} result={answer && result} />}
+      <UnitFilters units={units} result={answer && result} />
       {!onPhone && (
         <Chosen
           units={units.filter((unit) => picked.includes(unit.ref.key))}
@@ -147,11 +154,11 @@ function Units({ compact, setCompact }: UnitsProps) {
         />
       )}
       <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
-        {tab.id === "paths" ? (
-          <EvolutionPaths
-            units={units}
-            faction={pathFaction}
-            factionAddress={(faction) => addressWith({ of: faction.key, open: null })}
+        {trees.length > 0 ? (
+          <SpecializationTree
+            trees={trees}
+            passing={rows}
+            era={era}
             openKey={shown?.ref.key}
             picked={picked}
             onPick={onPick}
@@ -189,16 +196,12 @@ function Units({ compact, setCompact }: UnitsProps) {
                 criticalDamagePercent={criticalDamagePercent}
                 era={era}
                 gettingFirst={tab.id === "recruitment" || tab.id === "paths"}
-                outsideFilters={tab.id !== "paths" && !rows.includes(shown)}
+                outsideFilters={!rows.includes(shown)}
                 picked={picked.includes(shown.ref.key)}
                 onPick={onPick(shown)}
                 onOpen={onOpen}
                 onShowSharing={showSharing}
-                onShowTree={
-                  tab.id !== "paths" && pathFactions(units).some((faction) => faction.key === shown.faction?.key)
-                    ? () => go({ view: "paths", of: shown.faction?.key, open: shown.ref.key })
-                    : undefined
-                }
+                onShowTree={tab.id === "paths" ? undefined : () => showTree(shown)}
               />
             )}
             {panel.isGone && <p>This unit is not in the current game data.</p>}

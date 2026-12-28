@@ -33,7 +33,7 @@ interface UnitInspectorProps {
   onOpen: (unit: Ref) => void;
   /** Shows every unit that shares an ability or a way to get it. */
   onShowSharing: (ref: Ref) => void;
-  /** Only for a unit that has a place in the tree. */
+  /** Undefined while the tree is there already. */
   onShowTree?: () => void;
 }
 

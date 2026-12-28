@@ -74,23 +74,6 @@ export function relatedTo(unit: Unit): Ref[] {
   return [...unit.abilities, ...unit.sources.flatMap((source) => source.from ?? [])];
 }
 
-/** Keys of the two factions whose units grow along long paths. The second is a variant of the first. */
-const necrophages = ["Faction_Necrophage", "Faction_AlternateNecrophage"];
-
-/** The factions of this tab, as far as the answer has units of them. */
-export function pathFactions(units: Unit[]): Ref[] {
-  return necrophages.flatMap((key) => units.find((unit) => unit.faction?.key === key)?.faction ?? []);
-}
-
-/** From the first form to each last form, step by step. */
-export function evolutionPaths(units: Unit[]): Unit[][] {
-  const follow = (path: Unit[]): Unit[][] => {
-    const next = units.filter((unit) => unit.evolvesFrom?.key === path.at(-1)?.ref.key && !path.includes(unit));
-    return next.length ? next.flatMap((unit) => follow([...path, unit])) : [path];
-  };
-  return units.filter((unit) => !unit.evolvesFrom).flatMap((unit) => follow([unit]));
-}
-
 /**
  * Addresses of the old page: `?faction=kin&unitKey=…`, and before that `?unit={name}&origin=`. Undefined when the
  * address is a new one.
