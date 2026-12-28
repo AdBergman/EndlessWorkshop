@@ -13,10 +13,16 @@ import java.util.Set;
  *
  * @param text   what the game's tooltip says
  * @param under  it belongs under the line before it, such as "When it burns:"
- * @param really only where the tooltip is wrong: the whole amount by the game's rules, such as "8 per Determination + 4 per Might". The text
- *               then holds everything that the tooltip says about this amount, also when it needs several lines for it
+ * @param really only where the tooltip is wrong: the whole amount by the game's rules. The text then holds everything that the tooltip says
+ *               about this amount, also when it needs several lines for it
  */
-public record EffectLine(List<Piece> text, boolean under, Optional<String> really) {
+public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really) {
+
+    /**
+     * @param of     what it is an amount of, such as Shield. Empty for a whole sentence, "Defense reduces the damage"
+     * @param amount with its unit, such as "8 per Determination + 4 per Might" or "3% per Intuition"
+     */
+    public record Amount(Optional<String> of, String amount) {}
 
     /** For lines that were cut off: a heading says nothing without what stood under it. */
     public static List<EffectLine> withoutHeadingAtTheEnd(List<EffectLine> lines) {

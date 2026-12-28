@@ -77,10 +77,15 @@ export interface EffectLine {
   /** Belongs under the line before it, such as "When it burns:". */
   under?: true;
   /**
-   * Only where the tooltip is wrong: the whole amount by the game's rules, "8 per Determination + 4 per Might". Print it first, and the
-   * text small below it: "The game's tooltip says …". The text then holds all lines of the tooltip about this amount.
+   * Only where the tooltip is wrong: the whole amount by the game's rules. Print it first, and the text small below it: "The game's tooltip
+   * says …". The text then holds all lines of the tooltip about this amount.
    */
-  really?: string;
+  really?: {
+    /** What it is an amount of: "Shield: 8 per Determination + 4 per Might". Absent: amount is a whole sentence, "Defense reduces the damage". */
+    of?: string;
+    /** With its unit: "3% per Intuition". Never add a "%" where none stands. */
+    amount: string;
+  };
 }
 
 /** GET /api/game/info: what is true for the whole game. */

@@ -40,7 +40,7 @@ INSERT INTO derived_fields (path, field, value)
         'lore', '%' || path || ' lore', 'mapper', mapper) FROM hero_thing;
 
 -- Two tooltips that do not say what happens. In the first the game shows {0}, and the lines behind it say the parts of that amount as if
--- they were for the hero. In the second the amounts are wrong.
+-- they were for the hero. In the second the amounts are wrong; the skill behind it says that they are of Shield.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('UIMapper/Ability_Swing.json', 'tooltipLines', '[
         {"kind": "mapperLine", "key": "%11", "state": "rendered", "text": "When swinging:"},
@@ -58,7 +58,13 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "mapperLine", "key": "%19", "state": "rendered", "text": "[DoubleArrow] Ignores hats"}]'),
     ('UnitAbility/Ability_Glare.json', 'tooltipAmounts', '{"compared": 3, "differs": [
         {"line": 2, "says": "1 per Wit", "effects": ["3 per Patience + 2 per Wit"]},
-        {"line": 3, "says": "hats do not help", "effects": ["Hats help"]}]}');
+        {"line": 3, "says": "hats do not help", "effects": ["Hats help"]}]}'),
+    ('UnitAbility/Ability_Glare.json', 'abilityEffects', '{"parts": [{"type": "battleSkill", "key": "Active_Glare"}]}'),
+    ('ActiveSkillDefinition/Active_Glare.json', 'battleEffects', '{"groups": [{"effects": [
+        {"kind": "heal", "amount": {"plain": "1 per Wit"}}, {"kind": "endMovement"},
+        {"kind": "shield", "amount": {"plain": "3 per Patience + 2 per Wit"}}]}]}');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('UnitAbility/Ability_Glare.json', 'abilityEffects', '$.parts[0].key', 'ActiveSkillDefinition/Active_Glare.json');
 
 -- Ember belongs to the Lantern Guild and comes with a Snuffer. Old Pike is of no faction, and wears nothing.
 INSERT INTO derived_links (path, field, place, to_path) VALUES

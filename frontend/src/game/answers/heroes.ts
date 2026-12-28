@@ -336,7 +336,10 @@ export const heroes: HeroesAnswer = {
             }
           ],
           "under": true,
-          "really": "3 per Patience + 2 per Wit"
+          "really": {
+            "of": "Shield",
+            "amount": "3 per Patience + 2 per Wit"
+          }
         },
         {
           "text": [
@@ -345,7 +348,9 @@ export const heroes: HeroesAnswer = {
             }
           ],
           "under": true,
-          "really": "Hats help"
+          "really": {
+            "amount": "Hats help"
+          }
         }
       ]
     },
