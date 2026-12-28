@@ -16,7 +16,7 @@ tr[aria-current] .name {
 }
 
 .active {
-  color: var(--moss);
+  color: var(--head);
 }
 
 .does {

@@ -73,11 +73,11 @@ describe("the technologies page", () => {
     const row = (name: string) => wordsOf(nameIn(name).closest("tr")!)?.replace(/^[✓+]/, "");
     expect(row("Rope")).toBe("RopeTradeBuild Soup Kitchen · Order: Dim the Lamps · Converter: Wax Works");
     expect(row("Twin Mirror")).toBe(
-      "Twin MirrorPrerequisite: RopeExclusive with Ground LensShutters" +
+      "Twin MirrorOnly Lantern GuildPrerequisite: RopeExclusive with Ground LensShutters" +
         "Strangers offer to carry the lamp · Choose 1 of 5 Heroes, level 2 to 4 · Gives Silver Snuffer",
     );
     expect(row("Talking to Owls")).toContain("Can be researched after the quest Afraid of the Dark · Gives (7 + 3 × Era) Dust");
-    expect(within(nameIn("Ground Lens").closest("tr")!).getByRole("img", { name: "Only Lantern Guild" })).toBeInTheDocument();
+    expect(within(nameIn("Ground Lens").closest("tr")!).getByText("Only Lantern Guild")).toBeInTheDocument();
   });
 
   it("says what an Era brings for the chosen faction", async () => {
@@ -137,7 +137,7 @@ describe("the technologies page", () => {
 
   it("says which answer in a quest gives a technology", async () => {
     await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
-    expect(section("How to get it")).toBe("Quest: Afraid of the Dark · if you answer Light a candle · only for the Reed Folk");
+    expect(section("How to get it")).toBe("Quest: Afraid of the Dark, if you answer Light a candle, only for the Reed Folk");
   });
 
   it("has the details closed until a name is pressed, and Back leads to the one before", async () => {
@@ -170,7 +170,7 @@ describe("the technologies page", () => {
     answers.mockImplementation(answerOf);
     await click(details().getByRole("button", { name: "Try again" }));
     expect(details().getByRole("heading", { name: "Specialize into" })).toHaveFocus();
-    expect(section("Specialize into")).toMatch(/^Beacon from Spark · 350 Copper · 5 Lamp Oil\+31 Health/);
+    expect(section("Specialize into")).toMatch(/^Beacon from Spark · 350 Copper and 5 Lamp Oil\+31 Health/);
   });
 
   it("keeps the names of the buildings when what they do cannot be loaded, and says so", async () => {

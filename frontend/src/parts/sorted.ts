@@ -17,7 +17,7 @@ export function sorted<Row>(rows: Row[], columns: Column<Row>[], sorting: Sortin
 }
 
 /** The first press on the title of a number shows who has the most, on a price who needs the least. Words begin with A. */
-export const beginsDown = ({ numeric, lowestFirst }: Pick<Column<never>, "numeric" | "lowestFirst">) => numeric === true && !lowestFirst;
+const beginsDown = ({ numeric, lowestFirst }: Pick<Column<never>, "numeric" | "lowestFirst">) => numeric === true && !lowestFirst;
 
 /** What the address says after a press on the title of a column. A second press turns the list around. */
 export function nextSort(column: Pick<Column<never>, "id" | "numeric" | "lowestFirst">, sorting: Sorting | undefined): string {

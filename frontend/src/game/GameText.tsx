@@ -1,4 +1,5 @@
-import { Fragment, use, type CSSProperties } from "react";
+import { Fragment, use } from "react";
+import { Icon } from "@/parts/Icon";
 import { textIcon } from "./icons";
 import { promisedInVain, ruledOut } from "./never";
 import { StatusMentions } from "./statusMentions";
@@ -31,9 +32,7 @@ function PieceOfText({ piece }: { piece: Piece }) {
   if (piece.italic) words = <em>{words}</em>;
   return (
     <>
-      {icon && (
-        <span className={styles.icon} style={{ "--icon": `url(${icon.src})`, color: icon.color } as CSSProperties} />
-      )}
+      {icon && <Icon {...icon} />}
       {words}
       {does && ` (${withMinus(does)})`}
     </>

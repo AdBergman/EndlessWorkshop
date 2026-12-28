@@ -1,0 +1,36 @@
+.stroke {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(10px + var(--at) * var(--step));
+  width: var(--step);
+  --stroke: color-mix(in srgb, var(--tone) 62%, var(--ground));
+}
+
+.stroke::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  border-left: 2px solid var(--stroke);
+}
+
+.end::before {
+  bottom: 50%;
+}
+
+:is(.fork, .end)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 5px;
+  left: 8px;
+  border-top: 2px solid var(--stroke);
+}
+
+@container list (max-width: 640px) {
+  :is(.fork, .end)::after {
+    right: 2px;
+  }
+}

@@ -2,7 +2,7 @@
   line-height: 18px;
 }
 
-/* It begins with who. The inspector has the whole sentence. */
+/* It begins with who. The details have the whole sentence. */
 .builtBy {
   display: -webkit-box;
   overflow: hidden;

@@ -1,3 +1,26 @@
+/* A line never breaks inside a price. */
+.cost {
+  white-space: nowrap;
+}
+
+.short {
+  position: relative;
+}
+
+.short + .short {
+  margin-left: 10px;
+}
+
+.icon {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -0.25em;
+}
+
+.short .icon {
+  margin-right: 0;
+}
+
 .doubtful {
   display: block;
   font-size: var(--note-size);

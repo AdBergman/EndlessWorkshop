@@ -1,6 +1,6 @@
 import { Hint } from "@/parts/Hint";
 
-/** The inspector has all of them. */
+/** The details have all of them. */
 export function AtMostThree({ places }: { places: string[] }) {
   const more = places.slice(3);
   return (

@@ -38,13 +38,16 @@
   --orange-filter: brightness(0) invert(58%) sepia(83%) saturate(1700%) hue-rotate(340deg) brightness(102%);
   --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, sans-serif;
+  /* The keys of the game. */
+  --mono: ui-monospace, Menlo, Consolas, monospace;
   /* The only sizes. */
   --title-size: 40px;
   --part-size: 24px;
   --name-size: 18px;
   --text-size: 16px;
   --note-size: 14px;
-  --pad: clamp(16px, 2.2vw, 32px);
+  /* In a very wide window a page stays 1680 px wide, in the middle. */
+  --pad: max(clamp(16px, 2.2vw, 32px), 50vw - 808px);
   /* The bar scrolls away with the page, so nothing has to keep clear of it. */
   --header-height: 53px;
 }
@@ -88,13 +91,30 @@ main.page {
   font: 700 var(--name-size)/1.25 var(--serif);
 }
 
-:where(.page) a {
-  color: var(--orange-soft);
-  text-decoration: none;
+/* A name in a text that leads somewhere, and a button that looks like one. */
+:where(.page) a,
+.page .link {
+  color: inherit;
+  text-decoration: underline 1px color-mix(in srgb, var(--orange) 65%, transparent);
+  text-underline-offset: 0.22em;
 }
 
-:where(.page) a:hover {
-  color: var(--orange);
+:where(.page) a:hover,
+.page .link:hover {
+  color: var(--orange-soft);
+  text-decoration-color: currentColor;
+}
+
+.page .link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* What stands in a line of names says itself that it leads somewhere. */
+:where(.page nav) a {
+  text-decoration: none;
 }
 
 :where(.page) small {
@@ -148,7 +168,7 @@ main.page {
 }
 
 :where(.page) :focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--orange-soft);
   outline-offset: 2px;
 }
 

@@ -1,6 +1,112 @@
-/* The title of the column says it where there is one. */
-@media (min-width: 851px) {
-  .onPhone {
-    display: none;
+.name {
+  --step: 24px;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding-block: 5px;
+  padding-left: calc(var(--steps) * var(--step));
+}
+
+.class {
+  color: var(--muted);
+}
+
+.class i {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+}
+
+.unit small {
+  display: block;
+  white-space: normal;
+}
+
+/* The keys take so much room that long names go into two lines. */
+[data-keys] .unit [data-opens] {
+  white-space: normal;
+}
+
+/* Only the first form of a line has the letters of a title. */
+tr:is(.later, .flat) .name [data-opens] {
+  color: var(--ink);
+  font: 400 var(--text-size)/1.3 var(--sans);
+}
+
+.first > * {
+  border-top: 1px solid var(--rule);
+}
+
+.flat > * {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+}
+
+tbody tr:is(.first, .flat):first-child > * {
+  border-top: 0;
+}
+
+.name .byLine {
+  margin-left: 12px;
+  color: var(--orange-soft);
+}
+
+.same {
+  color: var(--muted);
+}
+
+/* One currency under the other. */
+tr > .price {
+  padding-left: 0;
+  white-space: normal;
+}
+
+/* The names and the abilities share what the numbers leave. */
+tbody .name {
+  min-width: 232px;
+}
+
+tr > .abilities {
+  width: 40%;
+  padding: 5px 8px 5px 24px;
+}
+
+[data-keys] tr > .abilities {
+  width: auto;
+}
+
+@container list (max-width: 1160px) {
+  tbody .name {
+    min-width: 200px;
+  }
+
+  tr > .abilities {
+    width: auto;
+    padding-left: 16px;
+  }
+}
+
+@container list (max-width: 860px) {
+  tbody .name {
+    min-width: 0;
+  }
+}
+
+@container list (max-width: 640px) {
+  .name {
+    --step: 17px;
+  }
+
+  .unit {
+    gap: 7px;
+    min-height: 46px;
+  }
+
+  .name .byLine {
+    display: block;
+    margin-left: 0;
   }
 }

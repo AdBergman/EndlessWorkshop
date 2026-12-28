@@ -94,7 +94,7 @@ export function Cities({ report, names, you, factions }: TabProps) {
         onSort={sortBy}
         openKey={shown?.id}
         opened={
-          <Opened kind="City" opened={opened}>
+          <Opened kind="City" opened={opened} hidesKey>
             {shown && <CityDetails city={shown} empire={shown.of} factions={factions} />}
           </Opened>
         }

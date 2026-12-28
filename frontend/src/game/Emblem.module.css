@@ -1,10 +1,6 @@
 .emblem {
-  display: inline-block;
-  flex: none;
   width: 1.25em;
   height: 1.25em;
   margin-right: 0.4em;
-  background: var(--color);
-  mask: var(--emblem) center / contain no-repeat;
   vertical-align: -0.25em;
 }

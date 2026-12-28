@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Icon } from "@/parts/Icon";
 import styles from "./Emblem.module.css";
 import { factionColor } from "./factionColor";
 
@@ -36,7 +36,12 @@ interface EmblemProps {
 export function Emblem({ faction, says }: EmblemProps) {
   const file = emblems[faction?.key ?? ""];
   if (!file) return says && <small>{says}</small>;
-  const label = says ? { role: "img", "aria-label": says, title: says } : undefined;
-  const style = { "--emblem": `url("/svg/hero-skills/UI_${file}.svg")`, "--color": factionColor(faction) } as CSSProperties;
-  return <i {...label} className={styles.emblem} style={style} />;
+  const emblem = <Icon src={`/svg/hero-skills/UI_${file}.svg`} color={factionColor(faction)} className={styles.emblem} />;
+  return says ? (
+    <span role="img" aria-label={says} title={says}>
+      {emblem}
+    </span>
+  ) : (
+    emblem
+  );
 }

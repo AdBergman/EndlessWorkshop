@@ -15,7 +15,7 @@
   font-size: var(--note-size);
 }
 
-/* At most three lines. The inspector has all of them. */
+/* At most three lines. The details have all of them. */
 .gives {
   display: -webkit-box;
   margin-block: 6px;

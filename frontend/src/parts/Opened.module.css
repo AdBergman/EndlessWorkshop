@@ -1,20 +1,34 @@
-/* As many columns as there is room for. */
 .opened {
   position: relative;
-  columns: 360px;
-  column-gap: 48px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
+/* The look of a thing, what it does, and the facts about it. */
+.places {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) minmax(300px, 400px);
+  gap: 24px 40px;
+  padding: 14px 24px 32px 10px;
+}
+
+/* As many columns as there is room for. */
+.flowing {
+  columns: 360px;
+  column-gap: 40px;
+  padding: 14px 24px 32px 10px;
+}
+
 /* One <section> never goes on in the next column. */
-.opened > * {
+.flowing > * {
   break-inside: avoid;
 }
 
 .close {
   position: absolute;
-  top: 0;
-  right: 0;
+  z-index: 1;
+  top: 4px;
+  right: 4px;
 }
 
 .section {
@@ -26,7 +40,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 8px;
+  margin-bottom: 2px;
 }
 
 .list {
@@ -40,4 +54,82 @@
 .list strong {
   color: var(--head);
   font-weight: 600;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.facts > div + div {
+  margin-top: 10px;
+}
+
+.facts dt {
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: var(--note-size);
+}
+
+.facts ul {
+  list-style: none;
+}
+
+.forModders {
+  margin-top: 20px;
+}
+
+.forModders code {
+  color: var(--muted);
+  font: 400 var(--note-size)/1.4 var(--mono);
+}
+
+.forModders p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 2px;
+}
+
+@container list (max-width: 1080px) {
+  .places {
+    grid-template-columns: 240px minmax(0, 1fr) minmax(260px, 340px);
+    gap: 24px 28px;
+  }
+}
+
+@container list (max-width: 860px) {
+  .places {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .places > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container list (max-width: 640px) {
+  .places,
+  .flowing {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-right: 12px;
+  }
+
+  .places > div {
+    grid-column: 1;
+  }
+
+  .facts > div {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@container list (max-width: 335px) {
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }

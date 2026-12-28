@@ -11,7 +11,7 @@ interface AbilityNameProps {
   children?: ReactNode;
 }
 
-/** An ability in the table: what it does shows on pointing at it. The inspector shows it without pointing. */
+/** An ability in the table: what it does shows on pointing at it. The details show it without pointing. */
 export function AbilityName({ ability, effects, never, children = ability.name }: AbilityNameProps) {
   const content = (
     <>

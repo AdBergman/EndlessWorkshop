@@ -19,7 +19,7 @@ interface WhereFromProps {
   faction?: Ref;
 }
 
-/** The section of the inspector with every place and every way that can give an item. */
+/** The section of the details with every place and every way that can give an item. */
 export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
   const factions = useFactions(item.sources);
   const heroes = item.sources.filter(({ way }) => way === "heroGear");

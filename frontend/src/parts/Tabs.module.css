@@ -1,55 +1,38 @@
+/* The same small buttons as in the bar. */
 .tabs {
   display: flex;
-  border-bottom: 1px solid var(--rule);
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .tabs a {
-  padding: 12px 18px;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  font-size: var(--note-size);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 33px;
+  padding: 0 9px;
+  border: 1px solid var(--button-line);
+  border-radius: 5px;
+  background: var(--button);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.tabs a:hover,
+.tabs a:hover {
+  border-color: var(--button-line-strong);
+  color: var(--head);
+}
+
 .tabs a[aria-current] {
+  border-color: var(--here-line);
+  background: var(--here);
   color: var(--orange);
+  font-weight: 600;
 }
 
-.tabs small {
-  font-size: var(--note-size);
-}
-
-.tabs a[aria-current] {
-  border-color: var(--orange);
-}
-
-@media (max-width: 850px) {
-  .tabs {
-    gap: 18px;
-    width: 100%;
-  }
-
+@media (max-width: 1100px) {
   .tabs a {
-    padding: 11px 0;
-    line-height: 18px;
-    white-space: nowrap;
-  }
-
-  /* Four of them have to fit on the narrowest phone too. */
-  .tabs:has(:nth-child(4)) {
-    gap: min(18px, 2.9vw);
-  }
-
-  /* With their numbers too, and in the same height: somebody is typing right below them. */
-  .tabs:has(:nth-child(4)):has(small) {
-    gap: 1.7vw;
-  }
-
-  .tabs:has(:nth-child(4)):has(small) a {
-    font-size: var(--note-size);
-  }
-
-  .tabs:has(:nth-child(4)) small {
-    font-size: 0.85em;
+    min-height: 41px;
   }
 }

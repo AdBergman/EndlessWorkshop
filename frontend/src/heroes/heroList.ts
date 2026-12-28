@@ -96,7 +96,7 @@ export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction
       return {
         name: hero.ref.name,
         who,
-        // Only what the row shows. The names of traits and of what they give in the Council stand in the inspector.
+        // Only what the row shows. The names of traits and of what they give in the Council stand in the details.
         names: [...who, hero.unitClass.name, ...waysInWords(hero, faction)],
         does: [...(hero.councilor ? [hero.councilor] : []), ...hero.tellingTraits],
       };

@@ -1,90 +1,151 @@
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+/* Beside the strokes of the upgrade line, which go on past the details. */
+.details {
+  --step: 24px;
+  padding-left: calc(42px + var(--steps) * var(--step));
 }
 
-.heading img {
-  width: 35px;
-  height: 35px;
-  object-fit: contain;
-  filter: var(--orange-filter);
+.flat {
+  padding-left: 38px;
 }
 
-.heading h2 {
-  font-size: var(--part-size);
-}
-
-.heading small {
-  display: block;
-  margin: 3px 0;
-  font-size: var(--note-size);
-}
-
-.heading small a {
-  color: inherit;
-}
-
-.heading small a:hover {
-  color: var(--orange);
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 14px 0;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The values stand beside the picture, in as many rows as fill its height. */
-.withPicture {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  margin: 14px 0;
-}
-
-.withPicture img {
+.picture {
   width: 100%;
   height: auto;
+  aspect-ratio: 6 / 5;
   border-radius: 4px;
+  object-fit: cover;
 }
 
-/* Critical is in the second column, and the longest: "20%, for 112.5". */
-.withPicture .stats {
-  grid-template-columns: max-content minmax(0, 1fr);
-  margin: 0;
-}
-
-.stats dt {
-  margin-bottom: 2px;
+.noPicture {
+  display: grid;
+  place-items: center;
+  background: var(--well);
   color: var(--muted);
-  font-size: var(--note-size);
 }
 
-.stats dd {
-  font-size: var(--name-size);
+.noPicture i {
+  width: 84px;
+  height: 84px;
+  opacity: 0.75;
 }
 
-.stats dd :global(.muted) {
-  font-size: var(--note-size);
+.lore {
+  margin-top: 14px;
+  font: italic 400 var(--text-size)/1.5 var(--serif);
 }
 
-.pick {
-  width: 100%;
-  padding: 6px 9px;
+.outside {
+  margin-bottom: 14px;
 }
 
-.also {
+.picture ~ button {
+  margin-top: 16px;
+}
+
+.abilities {
+  display: grid;
+  gap: 18px;
+  list-style: none;
+}
+
+.abilities > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.abilities > li > div {
+  grid-column: 2;
+}
+
+.abilities .sign {
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+}
+
+.abilities h3 {
+  display: inline;
+}
+
+.use {
   display: block;
-  margin-top: 6px;
-  font-size: var(--note-size);
 }
 
 .sharing {
-  padding: 0 0 0 8px;
+  margin-left: 8px;
+  color: var(--muted);
   font-size: var(--note-size);
   white-space: nowrap;
+}
+
+.eras {
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.eras :is(th, td) {
+  padding: 0 16px 0 0;
+  color: inherit;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.oneClass {
+  white-space: nowrap;
+}
+
+.figures {
+  display: none;
+}
+
+@container list (max-width: 860px) {
+  .details {
+    padding-left: calc(34px + var(--steps) * var(--step));
+  }
+}
+
+@container list (max-width: 640px) {
+  .details {
+    --step: 17px;
+    padding-left: calc(32px + var(--steps) * var(--step));
+  }
+
+  .flat {
+    padding-left: 10px;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 14px 16px;
+    margin-bottom: 24px;
+  }
+
+  .figures > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  .figures dt {
+    color: var(--muted);
+    font-size: var(--note-size);
+  }
+
+  .figures dd {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--head);
+    font: 600 var(--name-size)/1.4 var(--sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .eras :is(th, td) {
+    padding-right: 8px;
+  }
 }

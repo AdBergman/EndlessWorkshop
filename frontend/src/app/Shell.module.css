@@ -30,6 +30,7 @@
   flex: none;
   align-items: center;
   gap: 7px;
+  text-decoration: none;
 }
 
 .brand span {

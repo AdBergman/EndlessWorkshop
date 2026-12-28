@@ -3,15 +3,17 @@ import { readEra } from "@/game/eras";
 import { isCalled, plain } from "@/game/oldNames";
 import { search, type SearchResult } from "@/game/sentences";
 import type { Ability, Ref } from "@/game/types";
-import type { Unit, UnitClass } from "@/game/unitTypes";
+import type { ClassBonus, Combat, Unit, UnitClass } from "@/game/unitTypes";
+import { isGoodAgainst } from "./against";
 import { eraOf, type PathUnit } from "./paths";
+import { withGained, type Gained } from "./veterancy";
 
 /** The filters that ask for a number. A unit whose value is not known never passes one. */
 export const limits = [
-  { id: "health", title: "Health ≥", passes: (unit: Unit, limit: number) => (unit.combat?.health ?? -1) >= limit },
-  { id: "defense", title: "Defense ≥", passes: (unit: Unit, limit: number) => (unit.combat?.defense ?? -1) >= limit },
-  { id: "move", title: "Move ≥", passes: (unit: Unit, limit: number) => (unit.combat?.movement ?? -1) >= limit },
-  { id: "upkeep", title: "Upkeep ≤", passes: (unit: Unit, limit: number) => (unit.upkeep ?? Infinity) <= limit },
+  { id: "health", title: "Health ≥", label: "Health at least", passes: (limit: number, _: Unit, combat?: Combat) => (combat?.health ?? -1) >= limit },
+  { id: "defense", title: "Defense ≥", label: "Defense at least", passes: (limit: number, _: Unit, combat?: Combat) => (combat?.defense ?? -1) >= limit },
+  { id: "move", title: "Move ≥", label: "Move at least", passes: (limit: number, _: Unit, combat?: Combat) => (combat?.movement ?? -1) >= limit },
+  { id: "upkeep", title: "Upkeep ≤", label: "Upkeep at most", passes: (limit: number, { upkeep }: Unit) => (upkeep ?? Infinity) <= limit },
 ];
 
 /** Values of the faction filter that are not one faction: units that belong to none, and those of all of one kind. */
@@ -21,32 +23,46 @@ export const allMinor = "minor";
 
 /** Every filter in the address, empty. */
 export const noFilters: AddressChanges = Object.fromEntries(
-  ["q", "faction", "era", "class", "tier", "with", ...limits.map((limit) => limit.id)].map((name) => [name, null]),
+  ["q", "faction", "era", "class", "against", "tier", "with", ...limits.map((limit) => limit.id)].map((name) => [name, null]),
 );
 
 /** Everything that the address says about a comparison, empty. */
-export const noComparison: AddressChanges = { compare: null, at: null, veterancy: null };
+export const noComparison: AddressChanges = { compare: null, at: null };
 
-/** What passes the filters. Class, step and numbers are strict; a search also looks outside the faction and the Era. */
-export function findUnits(
-  units: PathUnit[],
-  params: URLSearchParams,
-  { classes, abilities }: { classes: UnitClass[]; abilities: Map<string, Ability> },
-): SearchResult<PathUnit> {
+export interface Known {
+  classes: UnitClass[];
+  abilities: Map<string, Ability>;
+  classBonuses: ClassBonus[];
+  /** The numbers that are asked for are those of the chosen level of veterancy. */
+  gained: Gained;
+}
+
+/** What passes each choice of a filter. */
+export const passes = {
+  class: (unit: PathUnit, key: string) => unit.unitClass.key === key,
+  tier: (unit: PathUnit, step: string) => `${unit.tier}` === step,
+  faction: (unit: PathUnit, wanted: string) => isOf(unit.faction, wanted),
+  // Nobody can say when a unit without a fixed Era comes, so it stays.
+  era: (unit: PathUnit, era: string) => (eraOf(unit) ?? 0) <= (readEra(era) ?? Infinity),
+  against: (unit: PathUnit, foe: string, { classBonuses }: Known) => isGoodAgainst(unit.unitClass, foe, classBonuses),
+};
+
+/** What passes the filters. A search also looks outside the faction and the Era; the others are strict. */
+export function findUnits(units: PathUnit[], params: URLSearchParams, known: Known): SearchResult<PathUnit> {
+  const { classes, abilities, gained } = known;
   const wanted = (name: string) => params.get(name) ?? "";
-  const era = readEra(params.get("era"));
+  const meets = (name: keyof typeof passes) => (unit: PathUnit) => !wanted(name) || passes[name](unit, wanted(name), known);
   const activeLimits = limits.filter((limit) => wanted(limit.id));
-  const passing = units.filter(
-    (unit) =>
-      (!wanted("class") || wanted("class") === unit.unitClass.key) &&
-      (!wanted("tier") || wanted("tier") === String(unit.tier)) &&
-      (!wanted("with") || relatedTo(unit).some((ref) => ref.key === wanted("with"))) &&
-      activeLimits.every((limit) => limit.passes(unit, Number(wanted(limit.id)))),
-  );
-  const isInside = (unit: PathUnit) =>
-    (!wanted("faction") || isOf(unit.faction, wanted("faction"))) &&
-    // Nobody can say when a unit without a fixed Era comes, so it stays.
-    (!era || (eraOf(unit) ?? 0) <= era);
+  const passing = units
+    .filter(meets("class"))
+    .filter(meets("tier"))
+    .filter(meets("against"))
+    .filter((unit) => !wanted("with") || relatedTo(unit).some((ref) => ref.key === wanted("with")))
+    .filter((unit) => {
+      const combat = unit.combat ? withGained(unit.combat, gained) : undefined;
+      return activeLimits.every((limit) => limit.passes(Number(wanted(limit.id)), unit, combat));
+    });
+  const isInside = (unit: PathUnit) => meets("faction")(unit) && meets("era")(unit);
 
   return search(wanted("q"), passing, isInside, (unit) => {
     const who = [unit.ref, unit.faction].flatMap((ref) => ref?.name ?? []);
@@ -79,11 +95,13 @@ export function relatedTo(unit: Unit): Ref[] {
 }
 
 /**
- * Addresses of the old page: `?faction=kin&unitKey=…`, and before that `?unit={name}&origin=`. Undefined when the
- * address is a new one.
+ * Addresses of the pages before this one: with the four views that are one table now, `?faction=kin&unitKey=…`, and before that
+ * `?unit={name}&origin=`. Undefined when the address is a new one.
  */
 export function fromOldAddress(params: URLSearchParams, units: Unit[]): AddressChanges | undefined {
-  const old = { unitKey: null, unit: null, origin: null, minor: null, faction: null };
+  // The tree had no sorting.
+  const view = params.has("view") && { view: null, ...(params.get("view") === "paths" && { sort: null }) };
+  const old = { ...view, unitKey: null, unit: null, origin: null, minor: null, faction: null };
   const key = params.get("unitKey");
   if (key) return { ...old, open: key };
 
@@ -95,5 +113,6 @@ export function fromOldAddress(params: URLSearchParams, units: Unit[]): AddressC
     return named.length === 1 ? { ...old, open: named[0].ref.key } : { ...old, q: name };
   }
   const isNew = ["", noFaction, allMajor, allMinor].includes(faction) || units.some((unit) => unit.faction?.key === faction);
-  return isNew ? undefined : { ...old, faction: units.find((unit) => isCalled(unit.faction, faction))?.faction?.key };
+  if (isNew) return view || undefined;
+  return { ...old, faction: units.find((unit) => isCalled(unit.faction, faction))?.faction?.key };
 }

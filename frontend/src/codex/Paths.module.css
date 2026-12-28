@@ -64,7 +64,7 @@
 
 .gives {
   margin-top: 5px;
-  color: var(--moss);
+  color: var(--head);
 }
 
 .gives > span:first-child {

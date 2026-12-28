@@ -1,0 +1,41 @@
+.take {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+}
+
+.take .switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.switch::before {
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 8px 50%, var(--ink) 5px, transparent 5.6px) var(--rule);
+}
+
+.switch[aria-checked="true"]::before {
+  background: radial-gradient(circle at 20px 50%, var(--ground) 5px, transparent 5.6px) var(--orange-soft);
+}
+
+@media (max-width: 1240px) {
+  .take {
+    column-gap: 16px;
+  }
+}
+
+/* Whoever takes tables and keys along sits at a desk. Every opened row has its key here too. */
+@media (max-width: 640px) {
+  .take {
+    display: none;
+  }
+}

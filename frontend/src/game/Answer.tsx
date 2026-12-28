@@ -1,10 +1,13 @@
 import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { TitleLine } from "@/parts/TitleLine";
 import { forgetFailed, LoadFailed, SiteUpdated, tryAgain, whenTriedAgain } from "./load";
 import styles from "./Answer.module.css";
 
 interface AnswerProps {
   /** What is being loaded, in the words of the page: "units". */
   of: string;
+  /** For a page whose title stands in what cannot be shown: a page is never without one. */
+  title?: string;
   /**
    * Shown instead of "Try again", where a reader has no use for it. The next one who needs the answer asks again. As a
    * function: what stays of use without the answer, with a way to try again. Undefined from it is as without it.
@@ -14,12 +17,19 @@ interface AnswerProps {
 }
 
 /** The place around everything that reads an answer: it shows waiting and failing, and the rest of the page goes on. */
-export function Answer({ of, failed, children }: AnswerProps) {
+export function Answer({ of, title, failed, children }: AnswerProps) {
   const [attempt, setAttempt] = useState(0);
   const isAgain = attempt > 0;
   return (
-    <Failure key={attempt} of={of} failed={failed} onAgain={() => setAttempt(attempt + 1)} isAgain={isAgain}>
-      <Suspense fallback={<Loading of={of} />}>
+    <Failure key={attempt} of={of} title={title} failed={failed} onAgain={() => setAttempt(attempt + 1)} isAgain={isAgain}>
+      <Suspense
+        fallback={
+          <>
+            {title && <TitleLine title={title} />}
+            <Loading of={of} />
+          </>
+        }
+      >
         {isAgain && <GoOn at="h1, h2, h3" />}
         {children}
       </Suspense>
@@ -68,6 +78,7 @@ export function Loading({ of }: { of: string }) {
 
 interface FailureProps {
   of: string;
+  title?: string;
   failed?: AnswerProps["failed"];
   /** The reader tries again. */
   onAgain: () => void;
@@ -90,10 +101,12 @@ class Failure extends Component<FailureProps, { error: Error | null }> {
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
+    const heading = this.props.title && <TitleLine title={this.props.title} />;
     if (error instanceof LoadFailed) {
       const { of, failed, onAgain, isAgain } = this.props;
       return (
         <>
+          {heading}
           {isAgain && <GoOn at="[role=alert] button" />}
           <NextAttempt start={onAgain} />
           {(typeof failed === "function" ? failed(tryAgain, error) : failed) ?? (
@@ -106,9 +119,12 @@ class Failure extends Component<FailureProps, { error: Error | null }> {
     }
     const words = error instanceof SiteUpdated ? "The site was updated." : "This page could not be shown.";
     return (
-      <p className={styles.failed} role="alert">
-        {words} <button onClick={() => window.location.reload()}>Reload</button>
-      </p>
+      <>
+        {heading}
+        <p className={styles.failed} role="alert">
+          {words} <button onClick={() => window.location.reload()}>Reload</button>
+        </p>
+      </>
     );
   }
 }

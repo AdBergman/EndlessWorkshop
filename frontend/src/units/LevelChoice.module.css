@@ -1,0 +1,52 @@
+.veterancy {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.veterancy span {
+  margin-right: 8px;
+}
+
+.veterancy button {
+  min-width: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.veterancy button:hover {
+  background: var(--well);
+}
+
+.veterancy button[aria-pressed="true"] {
+  background: var(--well);
+  color: var(--orange);
+  font-weight: 600;
+}
+
+/* A level above 0 has changed the whole table. */
+.veterancy button[aria-pressed="true"]:not(:nth-of-type(1)) {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+@media (max-width: 1240px) {
+  .veterancy button {
+    min-width: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .veterancy button {
+    min-width: 40px;
+    min-height: 41px;
+  }
+}
+
+@media (max-width: 359px) {
+  .veterancy button {
+    min-width: 32px;
+  }
+}

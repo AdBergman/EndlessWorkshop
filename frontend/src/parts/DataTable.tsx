@@ -1,11 +1,13 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { headingId } from "./groupPlace";
+import { CopyButton } from "./CopyButton";
 import { Hint } from "./Hint";
 import { RowButton, RowIsOpen } from "./RowButton";
-import { beginsDown, nextSort } from "./sorted";
+import { nextSort } from "./sorted";
 import { useHeldRow } from "./useHeldRow";
 import { useListPlace } from "./useListPlace";
 import { phone, useMedia } from "./useMedia";
+import { useShowsKeys } from "./useShowsKeys";
 import { walkNames } from "./walkNames";
 import styles from "./DataTable.module.css";
 
@@ -14,10 +16,16 @@ export interface Column<Row> {
   title: string;
   /** Stands in place of the title where the table is narrow. A screen reader still says the title. */
   short?: string;
+  /** Behind the title, where there is room: "+15%" for what everything below has gained. */
+  gained?: string;
+  /** Another button in the head, beside the title. */
+  beside?: ReactNode;
   /** What has to be known to read the column. It shows on pointing at the title. */
   hint?: string;
   /** Numbers stand to the right. */
   numeric?: true;
+  /** For what only one page has. */
+  className?: string;
   /** Where the table is short of room its words may take several lines, down to this width in pixels. */
   wraps?: number;
   /** It is left out where the table is narrower than this, but not on a phone where it has a place. It still sorts. */
@@ -25,6 +33,7 @@ export interface Column<Row> {
   /**
    * Where it stands on a phone. There a row is no line of columns but a small block: the first column and those at the
    * "top", under them the "values" side by side, under them the "text", whose title is only heard. Without a place it is left out.
+   * Where no column has a place, the table stays one, and leavesBelow says what a phone has.
    */
   place?: "top" | "value" | "text";
   /** How much of the line of values it takes, against the others. */
@@ -60,7 +69,11 @@ interface DataTableProps<Row> {
   rows: Row[];
   /** The same rows in groups. One without rows is only its heading. */
   groups?: RowGroup<Row>[];
+  /** The game's own key of what a row is about. */
   rowKey: (row: Row) => string;
+  /** The page has the switch for them: TakeAlong. Not for rows that are nothing of the game, such as the empires of a match. */
+  hasKeys?: true;
+  rowClass?: (row: Row) => string | undefined;
   sorting?: Sorting;
   /** Told what the address says of the new sorting. */
   onSort?: (sort: string) => void;
@@ -76,27 +89,31 @@ interface DataTableProps<Row> {
 }
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
-  const { label, rows, groups, rowKey, sorting, onSort, hideTitles, openKey, opened, pickedKeys = [], empty } = props;
+  const { label, rows, groups, rowKey, hasKeys, rowClass, sorting, onSort, hideTitles, openKey, opened, pickedKeys = [], empty } = props;
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
   const isTooWide = useIsTooWide(box);
   const hold = useHeldRow(openKey);
   useListPlace(box, width !== undefined);
-  const onPhone = useMedia(phone);
-  const columns = props.columns.filter(({ leavesBelow = 0, place }) => width === undefined || width >= leavesBelow || (onPhone && place));
+  const isBlocks = useMedia(phone) && props.columns.some(({ place }) => place);
+  const [showsKeys] = useShowsKeys();
+  const [first, ...others] = props.columns;
+  const all = showsKeys && hasKeys ? [first, keyColumn(rowKey), ...others] : props.columns;
+  const columns = all.filter(({ leavesBelow = 0, place }) => width === undefined || width >= leavesBelow || (isBlocks && place));
 
   const rowOf = (row: Row) => {
     const key = rowKey(row);
     const isOpen = key === openKey;
     const cells = cellsOf(columns, row);
-    // On a phone such a row says all of its values in one line of words.
-    const isOneLine = onPhone && cells.some(({ column, span }) => column.place === "value" && span > 1);
+    // As a block such a row says all of its values in one line of words.
+    const isOneLine = isBlocks && cells.some(({ column, span }) => column.place === "value" && span > 1);
     return (
       <Fragment key={key}>
         <tr
           role="row"
+          data-key={key}
           aria-current={isOpen || undefined}
-          className={isOpen ? styles.open : pickedKeys.includes(key) ? styles.picked : undefined}
+          className={[isOpen && styles.open, pickedKeys.includes(key) && styles.picked, rowClass?.(row)].filter(Boolean).join(" ")}
           onClick={pressName}
         >
           <RowIsOpen value={isOpen}>
@@ -132,7 +149,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   return (
     <div
       ref={box}
-      className={`${styles.box} ${isTooWide ? styles.tooWide : ""}`}
+      className={`${styles.box} ${isBlocks ? styles.blocks : styles.table} ${isTooWide ? styles.tooWide : ""}`}
+      data-keys={all !== props.columns || undefined}
       onKeyDown={walkNames}
       onClickCapture={({ target }) => hold(target as Element)}
     >
@@ -145,8 +163,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 key={column.id}
                 first={index === 0}
                 column={column}
-                // Or the head of a phone would take more lines than a row. The words say themselves what they are.
-                isOnlyHeard={onPhone && column.place === "text"}
+                // Or the head would take more lines than a row. The words say themselves what they are.
+                isOnlyHeard={isBlocks && column.place === "text"}
                 isShort={column.short !== undefined && width !== undefined && width <= 1000}
                 sorting={sorting}
                 onSort={onSort}
@@ -180,6 +198,19 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     </div>
   );
 }
+
+/** For who makes mods. A press copies the key. */
+const keyColumn = <Row,>(rowKey: (row: Row) => string): Column<Row> => ({
+  id: "key",
+  title: "Key",
+  wraps: 120,
+  leavesBelow: 641,
+  cell: (row) => (
+    <CopyButton className={styles.key} text={() => rowKey(row)}>
+      {rowKey(row)}
+    </CopyButton>
+  ),
+});
 
 /** A press anywhere on a row opens it, unless it is meant for something in the row, or marks words to copy. */
 function pressName({ target, currentTarget }: MouseEvent<HTMLElement>) {
@@ -224,12 +255,13 @@ function cellsOf<Row>(columns: Column<Row>[], row: Row) {
   return cells;
 }
 
-function classOf<Row>({ numeric, wraps, place }: Column<Row>, first: boolean, isUnknown = false, span = 1): string {
+function classOf<Row>({ numeric, wraps, place, className }: Column<Row>, first: boolean, isUnknown = false, span = 1): string {
   const classes = [
     first ? styles.first : styles[place ?? "wide"],
     span > 1 ? styles.shared : numeric && styles.numeric,
     isUnknown && styles.unknown,
     wraps && styles.wraps,
+    className,
   ];
   return classes.filter(Boolean).join(" ");
 }
@@ -268,26 +300,30 @@ interface HeadingProps<Row> {
 function Heading<Row>({ first, column, isOnlyHeard, isShort, sorting, onSort }: HeadingProps<Row>) {
   const className = `${classOf(column, first)} ${isOnlyHeard ? "heard" : ""}`;
   const place = { role: "columnheader", className, style: styleOf(column) };
-  const { title, short, hint } = column;
+  const { title, short, gained, beside, hint } = column;
   const words = isShort ? (
     <>
       <b className="heard">{title}</b>
       <b aria-hidden="true">{short}</b>
     </>
   ) : (
-    title
+    <>
+      {title}
+      {gained && (
+        <>
+          {" "}
+          <b className={styles.gained}>{gained}</b>
+        </>
+      )}
+    </>
   );
   if (!column.sortValue) return <th {...place}>{hint ? <Hint content={hint}>{words}</Hint> : words}</th>;
-  // The arrow of the others shows where a click leads, while somebody points at them.
   const down = sorting?.column === column.id ? sorting.down : undefined;
-  const button = (
-    <button onClick={() => onSort?.(nextSort(column, sorting))}>
-      {words} <span aria-hidden="true">{(down ?? beginsDown(column)) ? "↓" : "↑"}</span>
-    </button>
-  );
+  const button = <button onClick={() => onSort?.(nextSort(column, sorting))}>{words}</button>;
   return (
     <th {...place} aria-sort={down === undefined ? undefined : down ? "descending" : "ascending"}>
       {hint ? <Hint content={hint}>{button}</Hint> : button}
+      {beside}
     </th>
   );
 }

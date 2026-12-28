@@ -26,6 +26,8 @@ async function openAt(address: string) {
 }
 
 const keepGame = (game: unknown) => localStorage.setItem("myGame", JSON.stringify(game));
+/** As for a reader who has left them open. */
+const openFilters = () => localStorage.setItem("filtersOpen", "true");
 const kept = () => JSON.parse(localStorage.getItem("myGame") ?? "null");
 const lantern = { key: "Faction_Lantern", name: "Lantern Guild" };
 
@@ -48,7 +50,7 @@ describe("My game", () => {
     expect(headerButton()).toHaveAccessibleName("My faction: Lantern Guild · Era 1");
     expect(headerButton()).toHaveTextContent("Lantern GuildEra 1");
     expect(kept()).toEqual({ faction: lantern, era: 1 });
-    expect(screen.getByText("2 of 5 units, 1 with no fixed Era")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("2 units of the Lantern Guild");
 
     // Back undoes the filter of the page. What the reader plays stays.
     await act(async () => router.navigate(-1));
@@ -98,7 +100,7 @@ describe("My game", () => {
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/units");
     expect(router.state.location.search).toBe("");
-    expect(screen.getByText("5 units")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("All 5 units");
   });
 
   it("is where a plan begins for somebody who has not chosen yet", async () => {
@@ -112,19 +114,21 @@ describe("My game", () => {
 
   it("translates an old address as for everybody else, and offers the way back to My game", async () => {
     keepGame({ faction: lantern, era: 2 });
+    openFilters();
     const router = await openAt("/units?faction=reed");
     expect(router.state.location.search).toBe("?faction=Faction_Reed");
     const main = within(screen.getByRole("main"));
     await press(main.getByRole("button", { name: "My faction" }));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=2");
     expect(main.queryByRole("button", { name: "My faction" })).not.toBeInTheDocument();
-    expect(main.getByText(/ of \d+ units/)).toHaveFocus();
+    expect(main.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
   it("does not follow what a reader looks at", async () => {
     keepGame({ faction: lantern });
+    openFilters();
     await openAt("/units?faction=Faction_Lantern");
-    await act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), "Reed Folk"));
+    await press(within(screen.getByRole("group", { name: "Faction" })).getByRole("button", { name: /^Reed Folk/ }));
     expect(kept()).toEqual({ faction: lantern });
     expect(headerButton()).toHaveTextContent("Lantern Guild");
   });
@@ -144,8 +148,9 @@ describe("My game", () => {
 
   it("stays when a page is reset", async () => {
     keepGame({ faction: lantern, era: 2 });
+    openFilters();
     const router = await openAt("/units?faction=Faction_Lantern&era=2");
-    await press(screen.getByRole("button", { name: "Reset" }));
+    await press(screen.getByRole("button", { name: "Take all filters off" }));
     expect(router.state.location.search).toBe("");
     expect(kept()).toEqual({ faction: lantern, era: 2 });
   });
@@ -217,6 +222,6 @@ describe("My game", () => {
   it("marks my Era in the prices of the other Eras", async () => {
     keepGame({ era: 2 });
     await openAt("/units?open=Unit_Spark");
-    expect(screen.getByText("your Era").parentElement).toHaveTextContent("Era 1–2 your Era");
+    expect(screen.getByRole("row", { name: /your Era/ })).toHaveTextContent("Era 1 to 2100 Labour your Era");
   });
 });

@@ -16,7 +16,7 @@ interface WaysToUnlockProps {
   builtBy?: string;
 }
 
-/** Every way to get a building, for the inspector. */
+/** Every way to get a building, for the details. */
 export function WaysToUnlock({ building, faction, plan, builtBy }: WaysToUnlockProps) {
   const sources = sourcesFor(building, faction);
   if (sources.length > 0) {

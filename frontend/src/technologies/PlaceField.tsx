@@ -35,7 +35,7 @@ export function PlaceField({ id, name, place, last, onMove }: PlaceFieldProps) {
       onKeyDown={(event) => {
         if (event.key === "Enter") move();
         if (event.key === "Escape" && typed !== undefined) {
-          // One press closes one thing: the inspector listens too.
+          // One press closes one thing: the opened row listens too.
           event.stopPropagation();
           setTyped(undefined);
         }

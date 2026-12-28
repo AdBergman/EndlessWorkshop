@@ -4,17 +4,15 @@ import type { UnitBonus } from "@/game/winningTypes";
 import { allOf, anyOf, signed } from "@/game/words";
 import { FirstSentence, Part, Proof } from "@/parts/HowItWorks";
 import { phone, useMedia } from "@/parts/useMedia";
+import { heroes } from "./against";
 import type { PathUnit } from "./paths";
 import styles from "./HowAFightWorks.module.css";
 
 type HowAFightWorksProps = Pick<UnitsAnswer, "fight" | "criticalDamagePercent"> & {
   units: PathUnit[];
-  /** Shows who is good against a class: "ranged". */
-  onAgainst: (word: string) => void;
+  /** Shows who is good against a class, by its key, or against heroes. */
+  onAgainst: (foe: string) => void;
 };
-
-/** What everybody has to know. */
-export const fixedDefense = "Defense takes a fixed amount off a hit";
 
 /** What is the same for all units, said once. What the game's data does not say is said where a player would ask for it, and else left out. */
 export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst }: HowAFightWorksProps) {
@@ -59,7 +57,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
               const others = namesOf(against).filter((name) => name !== word);
               return (
                 <li key={word}>
-                  <button className={styles.link} onClick={() => onAgainst(against.length > 0 ? word.toLowerCase() : "hero")}>
+                  <button className={styles.link} onClick={() => onAgainst(against.find(({ name }) => name === word)?.key ?? heroes)}>
                     Against {word}
                   </button>
                   {allOf([word, ...others]).slice(word.length)}: {allOf(namesOf(by))}

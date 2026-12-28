@@ -46,5 +46,5 @@ it("says that a page is loading while its code or its data is on the way", async
   fireEvent.click(link("Units"));
   expect(screen.getByText("Loading page")).toBeInTheDocument();
   await act(async () => held!.bring());
-  expect(await screen.findByRole("heading", { level: 1, name: "Units" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: /^All \d+ units$/ })).toBeInTheDocument();
 });

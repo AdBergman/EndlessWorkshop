@@ -16,7 +16,7 @@ interface ResourceDetailsProps {
   resource: Resource;
   answer: CitiesAnswer;
   player: Player;
-  /** How the price of the market becomes what a player pays and gets, unless it is said beside the inspector. */
+  /** How the price of the market becomes what a player pays and gets, unless it is said beside the details. */
   trading?: string;
   /** Said when it is not in the table beside it. */
   outsideFilters: boolean;

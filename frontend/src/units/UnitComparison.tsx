@@ -6,17 +6,20 @@ import { Emblem } from "@/game/Emblem";
 import { EffectLines } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
 import type { Ability } from "@/game/types";
-import type { Fight, UnitClass, VeterancyLevel } from "@/game/unitTypes";
+import type { Fight, UnitClass } from "@/game/unitTypes";
 import { damage, stepInWords } from "@/game/unitWords";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Compare, type ComparedValue, type SharedValue } from "@/parts/Compare";
 import { HowItWorks } from "@/parts/HowItWorks";
 import { OpenedList } from "@/parts/Opened";
+import { AbilitySigns } from "./AbilitySigns";
 import { HowAFightWorks } from "./HowAFightWorks";
+import { LevelChoice } from "./LevelChoice";
 import { firstEraOf, wholePrice, type PathUnit } from "./paths";
+import { critical } from "./columns";
 import { abilitiesOf, noComparison } from "./unitList";
-import { AbilityNames, CombatValue, Critical, Price } from "./values";
-import { atLevel, howLevelsAddUp } from "./veterancy";
+import { CombatValue, Price } from "./values";
+import { gainedInWords, withGained, type Gained } from "./veterancy";
 import { eraInWords } from "./words";
 import styles from "./UnitComparison.module.css";
 
@@ -26,22 +29,23 @@ interface UnitComparisonProps {
   abilities: Map<string, Ability>;
   /** See UnitsAnswer. */
   criticalDamagePercent: number | null;
-  /** See UnitsAnswer. */
-  veterancy: VeterancyLevel[] | null;
+  /** The levels of veterancy that are known. The chosen one holds for the table too. */
+  levels: number[];
+  level: number;
+  gained: Gained;
+  onLevel: (level: number) => void;
   fight: Fight;
   /** Leaves the comparison for the list of who is good against a class. */
-  onAgainst: (word: string) => void;
+  onAgainst: (foe: string) => void;
 }
 
 /** The comparison is open when the address names the units, so it can be shared and Back closes it. */
-export function UnitComparison({ units, veterancy, ...known }: UnitComparisonProps) {
+export function UnitComparison({ units, levels, level, gained, onLevel, ...known }: UnitComparisonProps) {
   const { params, go, adjust } = useAddress();
   const keys = params.get("compare")?.split(",") ?? [];
-  const levels = veterancy ?? [];
-  const level = levels.find((one) => `${one.level}` === params.get("veterancy"))?.level ?? 0;
   const compared = keys
     .flatMap((key) => units.find((unit) => unit.ref.key === key) ?? [])
-    .map((unit) => ({ ...unit, combat: unit.combat && atLevel(unit.combat, level, levels) }));
+    .map((unit) => ({ ...unit, combat: unit.combat && withGained(unit.combat, gained) }));
   if (compared.length < 2) return null;
   // Never the Era of the reader's own game: a link shows the same to everyone.
   const era = readEra(params.get("at")) ?? firstEraOf(...compared);
@@ -71,7 +75,7 @@ export function UnitComparison({ units, veterancy, ...known }: UnitComparisonPro
           title: "How a fight works",
           whole: (
             <HowItWorks
-              sentence={`${level > 0 ? `${howLevelsAddUp} ` : ""}This does not say who wins: class, ground and striking back are not counted.`}
+              sentence={`${level > 0 ? `${gainedInWords(level, gained)} ` : ""}This does not say who wins: class, ground and striking back are not counted.`}
               title="How a fight works"
             >
               <HowAFightWorks {...known} units={units} />
@@ -85,14 +89,7 @@ export function UnitComparison({ units, veterancy, ...known }: UnitComparisonPro
       onClose={() => go(noComparison)}
     >
       <div className={styles.switches}>
-        {levels.length > 0 && (
-          <Switch
-            label="Veterancy level"
-            values={[0, ...levels.map((one) => one.level)]}
-            chosen={level}
-            onChoose={(one) => adjust({ veterancy: one > 0 ? `${one}` : null })}
-          />
-        )}
+        <LevelChoice levels={levels} chosen={level} onChoose={onLevel} />
         <Switch
           label="Prices in Era"
           values={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
@@ -141,7 +138,16 @@ const numbers = (criticalDamagePercent: number | null): ComparedValue<PathUnit>[
   },
   {
     title: "Critical",
-    cell: (unit) => <CombatValue unit={unit} of={(combat) => <Critical combat={combat} percent={criticalDamagePercent} />} />,
+    cell: (unit) => (
+      <CombatValue
+        unit={unit}
+        of={(combat) =>
+          combat.criticalChance > 0 && criticalDamagePercent !== null
+            ? `${critical(combat)}, for ${(combat.damageMax * criticalDamagePercent) / 100}`
+            : critical(combat)
+        }
+      />
+    ),
   },
   { title: "Range", cell: (unit) => unit.range, amount: (unit) => unit.range },
   {
@@ -163,7 +169,7 @@ function whatTheyDo(
   const isShared = ({ ref }: Ability) => compared.every((unit) => doneBy(unit).some((other) => other.ref.key === ref.key));
   const shared = doneBy(compared[0]).filter(isShared);
   return [
-    { title: "Abilities they share", shared: shared.length > 0 ? <AbilityNames abilities={shared} /> : none },
+    { title: "Abilities they share", shared: shared.length > 0 ? <AbilitySigns abilities={shared} /> : none },
     {
       // Of three units, two can have the same.
       title: compared.length === 2 ? "Only this unit" : "Not shared by all",

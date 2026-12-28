@@ -77,6 +77,6 @@
   }
 
   .table td:last-child {
-    color: var(--moss);
+    color: var(--head);
   }
 }

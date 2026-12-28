@@ -1,6 +1,6 @@
 import type { Technology, Unlock } from "@/game/technologyTypes";
 
-/* What the row and the inspector of a technology both say. */
+/* What the row and the details of a technology both say. */
 
 /**
  * Orders of an army that change a Tile, which is what the game calls Landscaping. Those of a City have a kind of their own;

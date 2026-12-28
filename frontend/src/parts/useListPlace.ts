@@ -6,7 +6,7 @@ import { showOpenRow } from "./openRow";
 import { names } from "./walkNames";
 
 /** These values of an address open or unfold something. The rows stay as they are. */
-const besideTheList = { open: null, compare: null, at: null, view: null, pets: null };
+const besideTheList = { open: null, compare: null, at: null, view: null, pets: null, veterancy: null, explain: null };
 
 /** The steps of the history that have shown a list. */
 const seen = new Set<string>();
