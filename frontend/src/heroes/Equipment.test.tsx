@@ -2,11 +2,13 @@ import { act, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import type { EquipmentAnswer } from "@/game/equipmentTypes";
+import type { EquipmentAnswer, Item } from "@/game/equipmentTypes";
+import type { Hero } from "@/game/heroTypes";
 import { forgetAll } from "@/game/load";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
+import { knownItems, usualStart } from "./itemList";
 
 /** Undefined: the server does not answer. */
 let equipment: EquipmentAnswer | undefined;
@@ -76,6 +78,39 @@ describe("the equipment", () => {
       "Pets 1 only a look, from your player profile; they cannot be sold Show them",
     ]);
     expect(screen.getByText("6 items")).toBeInTheDocument();
+  });
+
+  it("says before the table that items cannot be bought", async () => {
+    await openAt(tab);
+    expect(screen.getByText("Items cannot be bought, and a sold one is gone")).toBeInTheDocument();
+  });
+
+  it("leaves for a class what it can wear: its own weapons, and what is for every class", async () => {
+    const router = await openAt(tab);
+    await choose("Class", "Lamplighters");
+    expect(router.state.location.search).toBe("?view=equipment&class=Lamplighter");
+    expect(shown().slice(0, -1)).toEqual([
+      "One-handed weapons 1 for Lamplighters only · most start with Silver Snuffer",
+      "Silver Snuffer",
+      "Armor 1 for every class",
+      "Tin Coat",
+      "Consumables 1 for every class",
+      "Bottled Flash",
+    ]);
+    expect(screen.getByText("3 of 6 items")).toBeInTheDocument();
+    await choose("Class", "Fishers");
+    expect(shown()).toContain("Eel Rod");
+    expect(shown()).not.toContain("Silver Snuffer");
+  });
+
+  it("names what most of a class start with, and nothing where no item has more than half of them", () => {
+    const [own, other] = [...knownItems(inventedItems)].filter(({ type }) => type === "bow");
+    const fisher = invented.heroes.find(({ heroClass }) => heroClass === "Fisher")!;
+    const wearing = (...gear: Item[]): Hero[] => gear.map(({ ref }) => ({ ...fisher, gear: [ref] }));
+    const lamplighter: Hero = { ...fisher, heroClass: "Lamplighter", gear: [other.ref] };
+    const start = (heroes: Hero[]) => usualStart([other, own], heroes, own)?.ref.name;
+    expect(start([...wearing(own, own, other), lamplighter, lamplighter])).toBe(own.ref.name);
+    expect(start(wearing(own, own, other, other))).toBeUndefined();
   });
 
   it("keeps the pets folded until somebody wants them", async () => {
