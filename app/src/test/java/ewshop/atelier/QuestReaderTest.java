@@ -267,6 +267,16 @@ class QuestReaderTest {
                 assertThat(text.orElse("")).doesNotContain("picked"));
     }
 
+    /** The event has no window. For the player it is the quest that picks. */
+    @Test
+    void whatAnEventBringsForAQuestHasTheWordsOfTheQuest() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.answers[0].effects[0].on', json(?)) WHERE path LIKE ?",
+                "{\"plain\": \"the settlement of yours the event picked\"}", "%Event_Echo%");
+
+        assertThat(outcomes(GameFile.read(file), "Quest_Marsh_1").flatMap(outcome -> outcome.where().stream()))
+                .contains("the settlement of yours the quest picks");
+    }
+
     /** Only a loss, although the Notable is a gift. */
     @Test
     void aNotableWhoOnlyTakesIsNoGain() {

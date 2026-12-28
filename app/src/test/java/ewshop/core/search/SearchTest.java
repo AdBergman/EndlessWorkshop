@@ -82,6 +82,16 @@ class SearchTest {
         assertThat(namesFor("ashpit")).containsExactly("Ash Pit");
     }
 
+    /** "The Road" has the letters of "hero", but nobody who types that is looking for it. */
+    @Test
+    void whatGoesOverASpaceBeginsWithAWord() {
+        add(Kind.QUEST, "The Fork in the Road");
+
+        assertThat(namesFor("hero")).isEmpty();
+        assertThat(namesFor("theroad")).containsExactly("The Fork in the Road");
+        assertThat(namesFor("oad")).containsExactly("The Fork in the Road");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"how do i get copper", "how to get copper", "what gives copper", "copper where", "what is copper", "how do i get coper", "more copper for herons",
             "copper vs herons", "copper versus herons", "copper against herons"})
