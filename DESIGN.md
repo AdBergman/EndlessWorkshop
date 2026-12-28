@@ -32,7 +32,8 @@ spacing: { xs: 4px, sm: 8px, md: 16px, lg: 24px, xl: 32px, xxl: 48px }
 
 # The design of Endless Workshop
 
-The owner chose this direction on 28 December 2026, after comparing six working prototypes. **It is the only guide for how the
+The owner chose this direction on 28 December 2026, after comparing six working prototypes. **The Units page is the measure**: he
+rated it ten out of ten. When this page leaves something open, do as Units does. **It is the only guide for how the
 site looks**; every older design document is history. The site is being moved to it part by part: where a page still looks
 different, this page is right. The values in use are in `frontend/src/app/theme.css`. Change both together.
 
@@ -71,7 +72,7 @@ the rows.
 Warm near-black and cream, with one orange. Orange means "here you are" and "this one is better", and nothing else; at most one thing in
 view is filled with it. The colours of Food, Industry, Dust, Science, Influence, Approval and Fortification belong to the icons and
 the numbers of those resources. The colour of a faction appears on its emblem and its upgrade lines. Never colour alone: a
-better value is also said in words for a screen reader.
+better value is also said in words for a screen reader. A loss has no colour of its own: its minus sign says it.
 
 ## Type
 
@@ -88,7 +89,8 @@ Text that is spoken in a quest stands upright, not in italics.
   the right for keys, copy and CSV.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same
   from one step to the next is muted.
-- **Opened row:** picture or large icon at the left, what it does in the middle, price, source and uses at the right.
+- **Opened row:** picture or large icon at the left, what it does in the middle, price, source and uses at the right. It says nothing
+  again that stands in the row above it, the name least of all.
 - **Compare:** two large pictures with the numbers between them, the better one in orange.
 
 ## Never
