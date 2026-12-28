@@ -71,6 +71,9 @@ afterEach(() => {
   localStorage.clear();
 });
 
+// The page loads it when it is opened. No test waits for that.
+beforeAll(() => import("./PlanView"));
+
 async function openAt(address: string) {
   const router = createMemoryRouter([{ path: "/tech", element: <TechnologiesPage /> }], { initialEntries: [address] });
   await act(async () => render(<RouterProvider router={router} />));
