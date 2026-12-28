@@ -262,6 +262,13 @@ describe("Helps with", () => {
     expect(section("Gives")).toBe("+9 dust+1 foodof no use to the Owl Court");
   });
 
+  it("does not say again of a line what holds for the whole improvement", async () => {
+    answer = more({ ...vault, onlyFor: [lantern, reed] });
+    await openAt(`/cities?faction=${owl.key}&open=${vault.ref.key}`);
+    expect(inspector().getByText("Not for the Owl Court")).toBeInTheDocument();
+    expect(section("Gives")).toBe("+9 dust+1 food");
+  });
+
   it("says when nothing helps yet, and shows the later Eras", async () => {
     answer = { ...more(vault), districts: [] };
     await openAt(`/cities?faction=${lantern.key}&era=1&helps=dust`);
