@@ -65,7 +65,7 @@ describe("the search in quests and events", () => {
 
     await userEvent.clear(box());
     await userEvent.type(box(), "m");
-    expect(await screen.findByRole("heading", { name: "Faction Quests" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^All \d+ quests$/ })).toBeInTheDocument();
     await new Promise((done) => setTimeout(done, 300));
     expect(search).toHaveBeenCalledTimes(1);
   });
@@ -74,8 +74,8 @@ describe("the search in quests and events", () => {
     found.events = { found: 2, hits: [{ row: storm, spot: { in: "answer", answer: 0 } }] };
     await openAt("/quests?q=marsh");
 
-    const [third] = (await hits("Quests")).getAllByRole("listitem");
-    expect(third).toHaveTextContent(/^The Third Voice Pacification Quest · Marsh Choir/);
+    const third = (await hits("Quests")).getAllByRole("link", { name: "The Third Voice" })[0].closest("tr");
+    expect(third).toHaveTextContent(/^The Third VoicePacification QuestMarsh Choir/);
     expect(third).toHaveTextContent("Twin Mirror");
     expect((await hits("Events")).getByRole("link", { name: storm.ref.name })).toBeInTheDocument();
     expect(tabs()).toEqual(["Quests (3)", "Events (2)"]);
@@ -104,7 +104,7 @@ describe("the search in quests and events", () => {
     found.quests = { found: 1, hits: [{ row, spot: { in: "task", answer: 0, task: 1, line: "Cross the marsh" } }] };
     await openAt("/quests?q=marsh");
 
-    const [hit] = (await hits("Quests")).getAllByRole("listitem");
+    const [, hit] = (await hits("Quests")).getAllByRole("row");
     expect(hit).toHaveTextContent(/Cross the marsh or another task, the game decides.*Otter joins you/);
     expect(hit).not.toHaveTextContent("Heron");
   });
@@ -126,15 +126,13 @@ describe("the search in quests and events", () => {
     expect((await hits("Quests")).getByText("Marsh Boots is one of the pieces")).toBeInTheDocument();
   });
 
-  it("shows four of many, and says when even the rest is not all", async () => {
+  it("says when these are not all", async () => {
     const [hit] = found.quests.hits;
     const many = Array.from({ length: 20 }, (_, index) => ({ ...hit, row: { ...hit.row, ref: { ...hit.row.ref, key: `Quest_${index}` } } }));
     found.quests = { found: 31, hits: many };
     await openAt("/quests?q=marsh");
 
-    const list = await hits("Quests");
-    await userEvent.click(list.getByText("Show 16 more"));
-    expect(list.getByText("These are the best 20 of 31. With more words there are fewer.")).toBeVisible();
+    expect((await hits("Quests")).getByText("These are the best 20 of 31. With more words there are fewer.")).toBeVisible();
   });
 
   it("looks first for whom the reader plays, or whose story is open", async () => {
@@ -143,12 +141,12 @@ describe("the search in quests and events", () => {
     expect(search.mock.calls[0][0].get("faction")).toBe("Faction_Owl");
   });
 
-  it("says when nothing has the words, and Clear goes back to the story", async () => {
+  it("says when nothing has the words, and goes back to the story without them", async () => {
     found = { q: "", quests: nothing, events: nothing };
     const router = await openAt("/quests?faction=Faction_Reed&q=zebra");
 
     expect(await screen.findByText("No quest or event has these words.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear the search" }));
     expect(await screen.findByRole("heading", { name: "The story of the Reed Folk" })).toHaveFocus();
     expect(router.state.location.search).toBe("?faction=Faction_Reed");
     expect(box()).toHaveValue("");

@@ -1,0 +1,50 @@
+.name {
+  width: 250px;
+  white-space: normal;
+}
+
+.name a {
+  text-decoration: none;
+}
+
+.name small {
+  display: block;
+}
+
+/* As wide as the rest: what stands in it asks for its width. */
+.what {
+  white-space: normal;
+}
+
+.whose {
+  padding-bottom: 6px;
+}
+
+.lines {
+  container-type: inline-size;
+  list-style: none;
+}
+
+.lines > :first-child {
+  padding-top: 0;
+}
+
+.lines > :last-child {
+  padding-bottom: 0;
+}
+
+.more {
+  display: block;
+}
+
+@media (max-width: 1240px) {
+  .name {
+    width: 200px;
+  }
+}
+
+@media (max-width: 850px) {
+  .name {
+    width: auto;
+  }
+}

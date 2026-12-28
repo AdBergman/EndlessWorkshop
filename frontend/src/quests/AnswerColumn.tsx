@@ -14,10 +14,10 @@ import { AllValues } from "./Outcomes";
 import { Rewards } from "./Rewards";
 import { StepLink } from "./StepLink";
 import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, withHiddenConditions } from "./tasks";
-import { numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
-import styles from "./AnswerCard.module.css";
+import { inSentence, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
+import styles from "./AnswerColumn.module.css";
 
-interface AnswerCardProps {
+interface AnswerColumnProps {
   quest: QuestAnswer;
   answer: QuestAnswerOption;
   /** Undefined while it is on the way, and outside a story. */
@@ -27,7 +27,7 @@ interface AnswerCardProps {
 }
 
 /** One of the buttons that the game shows: what then has to be done, what it brings and where it leads. */
-export function AnswerCard({ quest, answer: { word, tasks, gives }, story, pacifies }: AnswerCardProps) {
+export function AnswerColumn({ quest, answer: { word, tasks, gives }, story, pacifies }: AnswerColumnProps) {
   const faction = quest.place?.faction;
   const groups = groupsOf(tasks);
   const hidden = withHiddenConditions(tasks);
@@ -36,7 +36,7 @@ export function AnswerCard({ quest, answer: { word, tasks, gives }, story, pacif
   const isFailureShared = sameOfAll(tasks, ({ ifItFails }) => ifItFails?.quest.key) !== undefined;
   const [first] = tasks;
   return (
-    <section className={styles.card} aria-label={word}>
+    <section className={styles.answer} aria-label={word}>
       {word && <h2>{word}</h2>}
       {tasks.length === 0 && (
         <p>
@@ -45,7 +45,7 @@ export function AnswerCard({ quest, answer: { word, tasks, gives }, story, pacif
       )}
       {groups.map(({ says, word: before, onlyIf, tasks }, index) => (
         <div key={index} className={index > 0 ? styles.later : undefined}>
-          {index === 0 && <h3 className="kicker">Objective</h3>}
+          {index === 0 && <h3 className="kicker">What to do</h3>}
           {says && <p className={styles.says}>{says}</p>}
           <ul className={tasks.length > 1 ? styles.several : undefined}>
             {tasks.map((task, index) => (
@@ -162,20 +162,18 @@ const nameless: Partial<Record<QuestPrice["what"], string>> = { hero: "Hero", un
 function Price({ price }: { price: QuestPrice[] }) {
   const [{ era }] = useMyGame();
   return (
-    <p className={styles.note}>
-      You give away:{" "}
+    <div className={styles.note}>
+      You give away:
       {price.map(({ what, of, amount }, index) => (
-        <span key={index}>
-          {/* Below one that has a line with its Eras, the next begins a new line. */}
-          {index > 0 && !price[index - 1].amount?.by && " · "}
+        <div key={index}>
           <strong>
             {amount && numberOf(amount, era)} {of ? <ThingLink thing={of} /> : nameless[what]}
           </strong>
           {amount && valueInEra(amount, era) !== undefined && ` in Era\u00a0${era}`}
           <AllValues amount={amount} />
-        </span>
+        </div>
       ))}
-    </p>
+    </div>
   );
 }
 
@@ -187,11 +185,12 @@ function ActionPrice({ action, faction }: { action: Ref; faction: Ref }) {
     steps.filter(({ opens }) => opens.some(({ key }) => key === action.key)).map(({ at }) => `opens at ${numberInWords(at)} ${unit ?? name}`),
   );
   // The line keeps its height until the price is there.
-  return <p className={styles.note}>{found ? [`Each time ${actionPrice(found)}`, ...(opened ?? []), actionWait(found)].filter(Boolean).join(" · ") : "\u00a0"}</p>;
+  return <p className={styles.note}>{found ? [`Each time ${actionPrice(found)}`, ...(opened ?? []), actionWait(found)].filter(Boolean).join(", ") : "\u00a0"}</p>;
 }
 
 function Failure({ task: { ifItFails, failsWhen }, quest }: { task: QuestTask; quest: QuestAnswer }) {
   if (!ifItFails) return null;
+  const isSame = ifItFails.quest.key === quest.ref.key;
   return (
     <>
       {failsWhen.length === 0 && !quest.endsWhen.some(({ failed }) => failed) && (
@@ -200,7 +199,8 @@ function Failure({ task: { ifItFails, failsWhen }, quest }: { task: QuestTask; q
         </p>
       )}
       <p className={styles.note}>
-        If it fails: {ifItFails.quest.key === quest.ref.key ? "the same step comes again" : <StepLink stop={ifItFails}>{stopInWords(ifItFails, quest.place)} ›</StepLink>}
+        If it fails:{" "}
+        {isSame ? "the same step comes again" : <StepLink stop={ifItFails}>{inSentence(stopInWords(ifItFails, quest.place))}</StepLink>}
       </p>
     </>
   );
@@ -217,11 +217,12 @@ interface NextProps {
 function Next({ task: { leadsTo, last, atOnce }, quest, story, isOneOfSeveral }: NextProps) {
   if (last && quest.place) return <p className={styles.next}>{isOneOfSeveral ? "With this task the story ends here." : "The story ends here."}</p>;
   if (!leadsTo) return null;
+  const isNextPart = leadsTo.quest.name === quest.ref.name && !leadsTo.place;
   return (
     <>
       {atOnce && <NextTask story={story} quest={leadsTo.quest} />}
       <p className={styles.next}>
-        <span className="kicker">Leads to</span> <StepLink stop={leadsTo}>{leadsTo.quest.name === quest.ref.name && !leadsTo.place ? "The next part" : stopInWords(leadsTo, quest.place)} ›</StepLink>
+        Leads to <StepLink stop={leadsTo}>{isNextPart ? "the next part" : inSentence(stopInWords(leadsTo, quest.place))}</StepLink>
       </p>
     </>
   );

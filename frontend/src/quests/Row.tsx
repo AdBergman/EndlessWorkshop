@@ -4,9 +4,9 @@ import { NotKnown } from "@/game/NotKnown";
 import type { Outcomes, QuestTask } from "@/game/questTypes";
 import { phone, useMedia } from "@/parts/useMedia";
 import { isEmpty, type Given as GivenByTask } from "./gives";
-import { OutcomeWithCondition } from "./Outcomes";
+import { OutcomeLine } from "./Outcomes";
 import { atOnceInWords, caseInWords, taskInWords } from "./tasks";
-import { lossesFirst, withoutLinks } from "./words";
+import { conditionOf, lossesFirst, withoutLinks } from "./words";
 import styles from "./Row.module.css";
 
 interface RowProps {
@@ -82,9 +82,5 @@ function Given({ gives, nothing }: { gives: Outcomes; nothing?: string }) {
 /** On a phone a finger opens the quest, wherever it lands. The names there are words, and the quest has their links. */
 function OutcomeRows({ outcomes }: { outcomes: Outcomes["shown"] }) {
   const isPhone = useMedia(phone);
-  return lossesFirst(outcomes).map((outcome, index) => (
-    <p key={index}>
-      <OutcomeWithCondition outcome={outcome} isPlain={isPhone} />
-    </p>
-  ));
+  return lossesFirst(outcomes).map((outcome, index) => <OutcomeLine key={index} before={conditionOf(outcome)} outcome={outcome} isPlain={isPhone} />);
 }

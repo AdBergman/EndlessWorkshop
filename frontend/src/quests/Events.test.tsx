@@ -66,8 +66,8 @@ const wordsOf = (element: Element | null | undefined) => element?.textContent?.r
 const page = () => within(screen.getByRole("main"));
 const button = (name: string) => page().getByRole("button", { name });
 const addressOf = ({ state: { location } }: Awaited<ReturnType<typeof openAt>>) => location.pathname + location.search + location.hash;
-const groups = () => page().getAllByRole("heading", { level: 3 }).map(wordsOf);
-const rowOf = (name: string) => page().getByRole("link", { name }).closest("li")!;
+const groups = () => page().getAllByRole("rowheader").filter(({ id }) => id.startsWith("heading-")).map(wordsOf);
+const rowOf = (name: string) => page().getByRole("link", { name }).closest("tr")!;
 const answersIn = (name: string) => within(rowOf(name)).getAllByRole("listitem").map(wordsOf);
 /** What a card of an event says. */
 const card = (name: string) => wordsOf(page().getByRole("region", { name }));
@@ -78,10 +78,10 @@ describe("all events", () => {
     await openAt("/quests?view=events");
 
     expect(groups()).toEqual(["At the start of a turn 2", "On other occasions 1"]);
-    expect(page().getByText("3 events")).toBeInTheDocument();
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("3 events");
     expect(answersIn("The Long Storm")).toEqual([
-      "Hide Not for the Lantern Guild and the Reed Folk · not always offeredCatches moths, too. Fishing Rod · Equipment",
-      "Dance −1 Songs Sulking · a loss · 5 turns · the settlement of the eventAn enemy army appears: HeronCatches moths, too. Fishing Rod · Equipment",
+      "Hide Not for the Lantern Guild and the Reed Folk, not always offeredCatches moths, too. Fishing Rod, Equipment",
+      "Dance −1 Songs Sulking, a loss, 5 turns, the settlement of the eventAn enemy army appears: Heron Catches moths, too. Fishing Rod, Equipment",
     ]);
     expect(wordsOf(rowOf("The Long Storm"))).toMatch(/^The Long StormNot for the Owl CourtHide/);
     expect(wordsOf(rowOf("A Visit"))).toMatch(/^A Visitwhen the Influence of a Doomwraith on a City or Camp of yours is fullOnly for the Reed Folk/);
@@ -89,36 +89,38 @@ describe("all events", () => {
 
   it("can be those that give something that stays, or take something", async () => {
     const router = await openAt("/quests?view=events");
+    await press(button("Filters"));
+    const filter = (group: string, name: string) => within(page().getByRole("group", { name: group })).getByRole("button", { name });
 
-    await press(button("Takes something"));
+    await press(filter("Takes", "Something 2"));
     expect(addressOf(router)).toBe("/quests?view=events&takes=1");
-    expect(button("Takes something")).toHaveAttribute("aria-pressed", "true");
-    expect(page().getByText("2 of 3 events")).toBeInTheDocument();
+    expect(filter("Takes", "Something 2")).toHaveAttribute("aria-pressed", "true");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 events");
     expect(page().queryByRole("link", { name: "The Fair" })).not.toBeInTheDocument();
 
-    await press(button("Gives something that stays"));
-    expect(page().getByText("1 of 3 events")).toBeInTheDocument();
+    await press(filter("Gives", "Something that stays 1"));
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("1 event");
     expect(page().getByRole("link", { name: "The Long Storm" })).toBeInTheDocument();
   });
 
   it("puts away those that a faction never gets, and says of an answer only what is about that faction", async () => {
     const router = await openAt("/quests?view=events");
-    const choose = (name: string) => act(async () => userEvent.selectOptions(page().getByRole("combobox", { name: "Faction" }), name));
+    await press(button("Filters"));
+    const choose = (name: RegExp) => press(within(page().getByRole("group", { name: "Faction" })).getByRole("button", { name }));
 
-    await choose("Owl Court");
-    expect(page().getByText("1 of 3 events")).toBeInTheDocument();
-    const never = page().getByText("Never for the Owl Court").closest("details")!;
-    expect(never).not.toHaveAttribute("open");
-    expect([...never.querySelectorAll("a[href^='/quests/events/']")].map(wordsOf)).toEqual(["A Visit", "The Long Storm"]);
+    await choose(/^Owl Court/);
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("1 event for the Owl Court");
+    expect(groups().at(-1)).toBe("Never for the Owl Court 2");
+    expect(page().getAllByRole("link", { name: /A Visit|The Long Storm|The Fair/ }).map(wordsOf)).toEqual(["The Fair", "A Visit", "The Long Storm"]);
 
-    await choose("Reed Folk");
+    await choose(/^Reed Folk/);
     expect(page().queryByText(/^Never for/)).not.toBeInTheDocument();
     expect(answersIn("The Long Storm")[0]).toMatch(/^Hide Not for the Lantern Guild and the Reed Folk/);
     expect(page().queryByText("Only for the Reed Folk")).not.toBeInTheDocument();
 
     await press(page().getByRole("link", { name: "Quests" }));
     expect(addressOf(router)).toBe("/quests?faction=Faction_Reed");
-    await press(page().getByRole("link", { name: "Events" }));
+    await press(within(page().getByRole("navigation", { name: "Other quests" })).getByRole("link", { name: "Events" }));
     expect(addressOf(router)).toBe("/quests?view=events&faction=Faction_Reed");
   });
 
@@ -128,7 +130,7 @@ describe("all events", () => {
 
     // That there are fewer Songs for some turns stands on the page of the event.
     expect(wordsOf(rowOf("The Long Storm"))).toBe(
-      "The Long StormNot for the Owl CourtHide (Not for the Lantern Guild and the Reed Folk · not always offered) · DanceDance: An enemy army appears: Heron",
+      "The Long StormNot for the Owl CourtHide (Not for the Lantern Guild and the Reed Folk, not always offered) or DanceDance: An enemy army appears: Heron",
     );
   });
 
@@ -139,7 +141,7 @@ describe("all events", () => {
     rows = [{ ...fair, answers: [{ ...fair.answers[0], gives: { shown: [drowsy], notShown: [] } }] }];
     await openAt("/quests?view=events");
 
-    expect(wordsOf(rowOf("The Fair"))).toContain("Go: This Hero cannot have a Pillow. Drowsy · a gain and a loss");
+    expect(wordsOf(rowOf("The Fair"))).toContain("Go: This Hero cannot have a Pillow. Drowsy, a gain and a loss");
   });
 });
 
@@ -153,13 +155,13 @@ describe("an event", () => {
     expect(page().getByText(/now everybody looks at you/)).toBeInTheDocument();
     expect(card("Hide")).toBe(
       "HideUnder the table, all of you.Not for the Lantern Guild and the Reed Folk.Not always offered: only if you have not learned to hide yet and you have a table." +
-        "What it doesCatches moths, too. Fishing Rod · Equipment",
+        "What it doesCatches moths, too. Fishing Rod, Equipment",
     );
     expect(card("Dance")).toMatch(/An enemy army appears: Heron/);
     expect(page().getByText("Can come at the start of a turn, from turn 20, if you have a councilor with an Oil effect.")).toBeInTheDocument();
     expect(page().getByText("Once in a game for each empire.")).toBeInTheDocument();
     expect(page().getByText("Not for the Owl Court.")).toBeInTheDocument();
-    expect(within(page().getByRole("navigation", { name: "Events" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");
+    expect(within(page().getByRole("navigation", { name: "Other quests" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");
   });
 
   it("says first of all that the faction one plays never gets it", async () => {
@@ -182,7 +184,7 @@ describe("an event", () => {
     one = { ...storm, question: [{ ...words, by: { role: "person", name: "Old Pike" }, onlyFor: [reed], onlyIf: { text: "you have a boat" } }] };
     await openAt("/quests/events/Event_Storm");
 
-    expect(page().getByText("Old Pike · Only for the Reed Folk · not always said")).toBeInTheDocument();
+    expect(page().getByText("Old Pike").parentElement).toHaveTextContent(/Only for the Reed Folk, not always said$/);
   });
 
   it("says who can bring it about", async () => {

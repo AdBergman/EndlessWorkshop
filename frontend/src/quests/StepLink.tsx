@@ -12,6 +12,8 @@ interface StepLinkProps {
   id?: string;
   className?: string;
   "aria-current"?: "page";
+  /** The name of a row, which opens it: see RowButton. */
+  "data-opens"?: true;
   children: ReactNode;
 }
 

@@ -1,0 +1,23 @@
+/* The answers of an event side by side. Two stand under those of the other events, which have three. */
+.answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+}
+
+.answers:has(> :nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.answers strong {
+  color: var(--head);
+  font: 700 var(--text-size)/1.4 var(--serif);
+}
+
+@media (max-width: 850px) {
+  .answers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
