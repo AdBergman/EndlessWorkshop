@@ -1,6 +1,6 @@
 # EWShop Frontend Refactor Backlog
 
-Status: ACTIVE
+Status: archived 2026-12-28. Most of what it names is gone since the rebuild.
 Created: 2026-05-25
 Scope: React + TypeScript frontend only
 Reference: `docs/frontend/frontend-architecture-guidelines.md`
@@ -9,7 +9,7 @@ The Quest Explorer that this page speaks of is gone since 2026-12-28: `/quests` 
 
 ## Current Forward Plan - 2026-08-14
 
-Status: active principal frontend refactor track.
+Status then: active principal frontend refactor track.
 
 Goal: reduce concentrated frontend file-size risk without changing product
 behavior, route contracts, or backend DTO contracts. Each slice should be a
