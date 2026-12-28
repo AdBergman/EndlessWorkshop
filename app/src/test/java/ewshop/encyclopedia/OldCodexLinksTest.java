@@ -92,6 +92,11 @@ class OldCodexLinksTest {
     }
 
     @Test
+    void theNewCodexKeepsItsEntryOfAnElder() {
+        assertThat(site.get().uri(URI.create("/codex?view=entry&entry=Notable_Elder_Marsh"))).hasStatusOk().hasForwardedUrl("/codex.html");
+    }
+
+    @Test
     void thePageItselfSaysThatAnotherOneIsGone() {
         assertThat(site.get().uri(URI.create("/codex?entry=District_Hall")))
                 .hasStatus(302).hasHeader("Location", "/cities?open=District_Hall&view=districts");

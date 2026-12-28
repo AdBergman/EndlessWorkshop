@@ -1,3 +1,4 @@
+import { activeInWords } from "@/game/activeWords";
 import { EffectLines } from "@/game/GameText";
 import type { Ref } from "@/game/types";
 import { WithStatusWords } from "@/game/WithStatusWords";
@@ -6,7 +7,7 @@ import { bringIntoView } from "./bringIntoView";
 import { LeadsTo } from "./LeadsTo";
 import { levelsOf, placeOfLevel, type LearnedSkill } from "./skillList";
 import styles from "./SkillTree.module.css";
-import { activeInWords, levelInWords } from "./words";
+import { levelInWords } from "./words";
 
 interface SkillTreeProps {
   /** What passes the search, of one class of one faction. */

@@ -1,0 +1,50 @@
+.page {
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr);
+  gap: 45px;
+  padding: 0 var(--pad) 60px;
+}
+
+.page article {
+  min-width: 0;
+  max-width: 900px;
+  padding-top: 26px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Links in the texts of the game. */
+.page article a {
+  border-bottom: 1px solid #51626f;
+  color: inherit;
+}
+
+.page article a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.failed {
+  margin-top: 20px;
+}
+
+.unknown p {
+  margin-top: 12px;
+}
+
+@media (max-width: 1100px) {
+  .page {
+    display: block;
+  }
+
+  .page article {
+    max-width: none;
+    padding-top: 16px;
+  }
+}
+
+@media (max-width: 850px) {
+  .page {
+    padding-bottom: 30px;
+  }
+}

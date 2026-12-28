@@ -33,7 +33,7 @@ import lombok.Builder;
  * @param namedIn              the texts that link to a word of the game. That says nothing about what the two have to do with each other
  * @param sameName             other things that are called the same
  */
-@Builder
+@Builder(toBuilder = true)
 public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
                     Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<Integer> points, Optional<Integer> era,
                     boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Ref>> whoHas, Optional<List<Cause>> broughtBy,
@@ -58,11 +58,14 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
     }
 
     /**
-     * @param who has the ability or the trait that does it
+     * @param who          has the ability or the trait that does it
+     * @param origin       why nobody has it
+     * @param ruleOfBattle nobody has it either, because the game applies it to every unit
      * @see Relation
      */
     public record Cause(Ref by, Optional<String> answer, Optional<String> stance, Optional<When> when, Optional<List<Reach>> reaches,
-                        Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Ref>> who) {}
+                        Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Ref>> who,
+                        Optional<Origin> origin, boolean ruleOfBattle) {}
 
     /**
      * @param effects    what a status, an ability, a trait or an effect in the Council does. The rest has a page that says it
@@ -70,6 +73,15 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
      */
     public record Brought(Ref ref, Optional<List<EffectLine>> effects, Optional<List<Reach>> reaches, Optional<Lasts> lasts, boolean onlySpread) {}
 
-    /** @param says the first that the game says about it, to tell it from the others */
-    public record Same(Ref ref, Optional<Ref> faction, Optional<List<Piece>> says) {}
+    /**
+     * What tells it from the thing of the entry. Who has it, and the rest below, stands there only where the words do not.
+     *
+     * @param on              who can have it, of a status
+     * @param inBattle        this status only exists in a battle
+     * @param says            the first line that the thing of the entry does not have, and what stands under it if it is a heading
+     * @param saysNothingElse the game has words about it, and the thing of the entry has all of them too
+     */
+    @Builder
+    public record Same(Ref ref, Optional<Ref> faction, Optional<Status.On> on, boolean inBattle, Optional<List<EffectLine>> says,
+                       boolean saysNothingElse, Optional<List<Ref>> whoHas, Optional<List<Ref>> broughtBy, Optional<Origin> origin) {}
 }

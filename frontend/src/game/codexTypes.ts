@@ -115,6 +115,10 @@ export interface Cause {
   notAlways?: true;
   /** Who has the ability or the trait that brings it. */
   who?: Ref[];
+  /** Why nobody has it, as in the entry of the ability itself. */
+  origin?: ThingAnswer["origin"];
+  /** Nobody has it either: the game applies it to every unit. */
+  ruleOfBattle?: true;
 }
 
 export interface Brought {
@@ -127,11 +131,21 @@ export interface Brought {
   onlySpread?: true;
 }
 
+/** What tells the other thing from this one. Neither `says` nor `saysNothingElse`: the game has no words about it. */
 export interface SameName {
   ref: Ref;
   faction?: Ref;
-  /** The first line about it, to tell the two apart. */
-  says?: Text;
+  /** Of a status. There are two called Immobile, one for an army and one in a battle. */
+  on?: StatusOn;
+  inBattle?: true;
+  /** The first line that this thing does not have too. With a second one the first is a heading, "When using this Active Skill:". */
+  says?: EffectLine[];
+  /** All that the game says about the other one it also says about this one. */
+  saysNothingElse?: true;
+  /** From here on only without `says`: then who has the other one, or what brings it, tells the two apart. */
+  whoHas?: Ref[];
+  broughtBy?: Ref[];
+  origin?: ThingAnswer["origin"];
 }
 
 /** GET /api/game/codex: the front. */
