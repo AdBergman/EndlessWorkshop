@@ -195,6 +195,7 @@ export interface Cost {
    */
   grows?: {
     from: number;
+    /** Empty: nothing that is built raises it, only a trait changes it. Then print from alone, without "from". */
     by: {
       amount: number;
       /** One of what is counted: "District", "Food District", "Altar". */
