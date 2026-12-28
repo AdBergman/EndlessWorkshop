@@ -1,0 +1,93 @@
+.map {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #101a25;
+}
+
+.map strong {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.map small {
+  flex: 1 1 380px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.stepper label {
+  margin-right: 9px;
+}
+
+.stepper button {
+  width: 38px;
+  padding: 7px 0;
+}
+
+.stepper button[aria-disabled="true"] {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.stepper button:first-of-type {
+  border-radius: 5px 0 0 5px;
+}
+
+.stepper button:last-of-type {
+  border-radius: 0 5px 5px 0;
+}
+
+.stepper input {
+  width: 58px;
+  padding: 7px 0;
+  border-inline: 0;
+  border-radius: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+/* The two buttons beside it are larger. */
+.stepper input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.stepper :focus-visible {
+  z-index: 1;
+}
+
+@media (max-width: 850px) {
+  .map {
+    padding: 10px 12px;
+  }
+
+  .map strong {
+    width: 100%;
+  }
+
+  .stepper {
+    width: 100%;
+  }
+
+  .stepper label {
+    flex: 1;
+  }
+
+  .stepper button {
+    width: 46px;
+    height: 42px;
+  }
+
+  .stepper input {
+    height: 42px;
+  }
+}

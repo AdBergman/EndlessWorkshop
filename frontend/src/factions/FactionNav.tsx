@@ -1,13 +1,12 @@
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
-import { usePopup } from "@/app/usePopup";
+import { usePartInView } from "@/app/place";
+import { PlaceLink } from "@/app/PlaceLink";
 import { FactionDot } from "@/game/FactionDot";
 import type { Ref } from "@/game/types";
-import { useMedia } from "@/parts/useMedia";
+import { SideNav } from "@/parts/SideNav";
 import { withOwn, type Part } from "./parts";
-import { usePartInView } from "./place";
-import { PlaceLink } from "./PlaceLink";
 import styles from "./FactionNav.module.css";
 
 export interface FactionNavProps {
@@ -22,39 +21,33 @@ export interface FactionNavProps {
 
 /** The other factions and the parts of this one: beside the page, and in a small window as two lists above it. */
 export function FactionNav({ faction, ways, groups, parts }: FactionNavProps) {
-  const isSmall = useMedia("(max-width: 1100px)");
   const inView = usePartInView(withOwn(parts).map(({ id }) => id));
   // Who has read down to the traits of one faction gets the traits of the next.
   const place = inView && inView !== parts[0].id ? `#${inView}` : "";
-  const others = <Factions faction={faction} ways={ways} groups={groups} place={place} />;
-  const contents = parts.length > 0 && <Contents parts={parts} inView={inView} />;
-  if (!isSmall) {
-    return (
-      <aside className={styles.side}>
-        {others}
-        {contents}
-      </aside>
-    );
-  }
   return (
-    <div className={styles.line}>
-      <Popup
-        id="factions"
-        label={
-          <>
-            <Dot faction={faction} />
-            {faction.name}
-          </>
-        }
-      >
-        {others}
-      </Popup>
-      {contents && (
-        <Popup id="contents" label={`On this page: ${withOwn(parts).find(({ id }) => id === inView)?.title}`}>
-          {contents}
-        </Popup>
-      )}
-    </div>
+    <SideNav
+      lists={[
+        {
+          id: "factions",
+          label: (
+            <>
+              <Dot faction={faction} />
+              {faction.name}
+            </>
+          ),
+          content: <Factions faction={faction} ways={ways} groups={groups} place={place} />,
+        },
+        ...(parts.length > 0
+          ? [
+              {
+                id: "contents",
+                label: `On this page: ${withOwn(parts).find(({ id }) => id === inView)?.title}`,
+                content: <Contents parts={parts} inView={inView} />,
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 }
 
@@ -113,20 +106,5 @@ function Places({ parts, inView }: { parts: Part[]; inView: string | undefined }
         </li>
       ))}
     </ul>
-  );
-}
-
-function Popup({ id, label, children }: { id: string; label: ReactNode; children: ReactNode }) {
-  const { button, popup, isOpen, close, toggle } = usePopup();
-  return (
-    <div className={styles.popup}>
-      <button ref={button} aria-expanded={isOpen} aria-controls={id} onClick={toggle}>
-        <span>{label}</span> <span aria-hidden="true">▾</span>
-      </button>
-      {/* A press on a link in it closes it. */}
-      <section ref={popup} id={id} hidden={!isOpen} onClick={close}>
-        {isOpen && children}
-      </section>
-    </div>
   );
 }

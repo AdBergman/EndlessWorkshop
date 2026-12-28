@@ -5,11 +5,7 @@ Created: 2026-05-25
 Scope: React + TypeScript frontend only
 Reference: `docs/frontend/frontend-architecture-guidelines.md`
 
-Quest Explorer semantic reference: future Quest Explorer refactors should use
-`docs/quest_explorer_canonical_semantics_v1.md` as the semantic authority and
-`docs/quest-explorer/README.md` for current documentation status.
-Existing names such as `questPathFlow` are legacy implementation vocabulary and
-should not trigger behavior changes by themselves.
+The Quest Explorer that this page speaks of is gone since 2026-12-28: `/quests` is a new page in `frontend/src/quests`.
 
 ## Current Forward Plan - 2026-08-14
 

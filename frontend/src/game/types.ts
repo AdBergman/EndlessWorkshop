@@ -99,6 +99,7 @@ export interface EffectLine {
 export interface Change {
   /** It saves where less has to be paid, "-15 Industry cost", and takes where more has to be paid or there is less of it. */
   how: "gives" | "saves" | "takes";
+  /** Empty where it takes what is no yield, such as a Friend of a Hero. */
   of: YieldKind[];
 }
 

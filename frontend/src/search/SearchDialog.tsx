@@ -4,9 +4,38 @@ import { addressOf } from "@/app/addresses";
 import { FactionDot } from "@/game/FactionDot";
 import { SiteUpdated } from "@/game/load";
 import type { QuestPlace } from "@/game/questTypes";
-import type { Hit, Kind, StatusOn } from "@/game/types";
+import type { Hit, Kind, Ref, SearchAnswer, StatusOn } from "@/game/types";
+import { sitePagesFor } from "./sitePages";
 import { ask, fewestLetters, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
+
+/** A thing of the game, or a page of the site. */
+interface Found {
+  key: string;
+  name: string;
+  address: string;
+  /** What it is: "Unit". */
+  kind: string;
+  faction?: Ref;
+  place?: QuestPlace;
+  line?: string;
+}
+
+/** Whoever types "win" wants the page about it more than the first windmill. */
+const allFound = ({ q, hits }: SearchAnswer): Found[] => [
+  ...sitePagesFor(q).map((page) => ({ ...page, key: page.address, kind: "Page" })),
+  ...hits.map(found),
+];
+
+const found = (hit: Hit): Found => ({
+  key: hit.ref.key,
+  name: hit.ref.name,
+  address: addressOf(hit.ref),
+  kind: kindOf(hit),
+  faction: hit.faction ?? hit.place?.faction,
+  place: hit.place,
+  line: hit.line,
+});
 
 /** The search over all sections. The keyboard stays in the box; the arrows choose a row of the list under it. */
 export function SearchDialog({ onClose }: { onClose: () => void }) {
@@ -21,8 +50,8 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const question = typed.trim();
   const { answer, error, tryAgain } = useSearch(question);
   const isFirstOnItsWay = question.length >= fewestLetters && !answer;
-  const hits = answer?.hits ?? [];
-  const chosen = hits.findIndex((hit) => hit.ref.key === chosenKey);
+  const rows = answer ? allFound(answer) : [];
+  const chosen = rows.findIndex(({ key }) => key === chosenKey);
   const rowId = (row: number) => `${listId}-${row}`;
 
   useEffect(() => {
@@ -31,10 +60,10 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     box.current?.focus();
   }, []);
 
-  const open = (hit: Hit | undefined) => {
-    if (!hit) return;
+  const open = (one: Found | undefined) => {
+    if (!one) return;
     dialog.current?.close();
-    navigate(addressOf(hit.ref));
+    navigate(one.address);
   };
 
   /** The list on the screen may still be the one for fewer letters, so this waits for the answer to what is typed now. */
@@ -42,25 +71,25 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     ask(question).then(
       (best) => {
         const isStillTyped = dialog.current?.open && box.current?.value.trim() === question;
-        if (isStillTyped) open(best.hits[0]);
+        if (isStillTyped) open(allFound(best)[0]);
       },
       () => undefined, // useSearch asked the same and shows it.
     );
 
   const choose = (row: number) => {
-    const next = (row + hits.length) % hits.length;
-    setChosenKey(hits[next].ref.key);
+    const next = (row + rows.length) % rows.length;
+    setChosenKey(rows[next].key);
     document.getElementById(rowId(next))?.scrollIntoView?.({ block: "nearest" });
   };
 
   const onKey = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
       if (error) tryAgain();
-      if (chosen >= 0) open(hits[chosen]);
+      if (chosen >= 0) open(rows[chosen]);
       else if (question.length >= fewestLetters) void openBest();
-    } else if (event.key === "ArrowDown" && hits.length > 0) {
+    } else if (event.key === "ArrowDown" && rows.length > 0) {
       choose(chosen + 1);
-    } else if (event.key === "ArrowUp" && hits.length > 0) {
+    } else if (event.key === "ArrowUp" && rows.length > 0) {
       choose(chosen < 0 ? -1 : chosen - 1);
     } else {
       return;
@@ -80,8 +109,8 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
         role="combobox"
         aria-label="Search all sections"
         aria-autocomplete="list"
-        aria-expanded={hits.length > 0}
-        aria-controls={hits.length > 0 ? listId : undefined}
+        aria-expanded={rows.length > 0}
+        aria-controls={rows.length > 0 ? listId : undefined}
         aria-activedescendant={chosen >= 0 ? rowId(chosen) : undefined}
         placeholder="A name, or what it does: dust upkeep"
         autoComplete="off"
@@ -96,12 +125,12 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
       />
       <p role="status" className={styles.status}>
         {error ? <Failed error={error} /> : isFirstOnItsWay && <Searching />}
-        {answer && (hits.length > 0 ? <Keys /> : `Nothing found for “${answer.q}”.`)}
+        {answer && (rows.length > 0 ? <Keys /> : `Nothing found for “${answer.q}”.`)}
       </p>
-      {hits.length > 0 && (
+      {rows.length > 0 && (
         <div id={listId} role="listbox" aria-label="Found" aria-busy={answer?.q !== question} className={styles.list}>
-          {hits.map((hit, row) => (
-            <Row key={hit.ref.key} id={rowId(row)} hit={hit} chosen={row === chosen} onOpen={() => dialog.current?.close()} />
+          {rows.map((one, row) => (
+            <Row key={one.key} id={rowId(row)} found={one} chosen={row === chosen} onOpen={() => dialog.current?.close()} />
           ))}
         </div>
       )}
@@ -109,24 +138,24 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Row({ id, hit, chosen, onOpen }: { id: string; hit: Hit; chosen: boolean; onOpen: () => void }) {
-  const faction = hit.faction ?? hit.place?.faction;
+function Row({ id, found, chosen, onOpen }: { id: string; found: Found; chosen: boolean; onOpen: () => void }) {
+  const { name, address, kind, faction, place, line } = found;
   // With Ctrl or Cmd the page opens in another tab, and the list stays for the next one.
   const onClick = (event: MouseEvent) => event.ctrlKey || event.metaKey || onOpen();
   return (
-    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={addressOf(hit.ref)} tabIndex={-1} onClick={onClick}>
+    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={address} tabIndex={-1} onClick={onClick}>
       <span className={styles.name}>
-        <strong>{hit.ref.name}</strong>
+        <strong>{name}</strong>
         {faction && (
           <small>
             <FactionDot faction={faction} />
             {faction.name}
           </small>
         )}
-        {hit.place && <small>{nameOfPlace(hit.place)}</small>}
+        {place && <small>{nameOfPlace(place)}</small>}
       </span>
-      {hit.line && <small className={styles.line}>{hit.line}</small>}
-      <span className={styles.kind}>{kindOf(hit)}</span>
+      {line && <small className={styles.line}>{line}</small>}
+      <span className={styles.kind}>{kind}</span>
     </Link>
   );
 }

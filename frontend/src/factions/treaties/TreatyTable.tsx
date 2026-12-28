@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
+import { showPlace, usePlaceOfAddress } from "@/app/place";
 import type { TreatiesAnswer, Treaty } from "@/game/factionTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { showPlace, usePlaceOfAddress } from "../place";
 import tables from "../table.module.css";
 import { canBeDeclaredTo, groupsOf, whyNever } from "./treatyList";
 import { TreatyNeeds } from "./TreatyNeeds";

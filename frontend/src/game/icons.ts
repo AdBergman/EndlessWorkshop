@@ -1,3 +1,5 @@
+import type { Ref } from "./types";
+
 /** Icons of the game by the name the answers use. A new page adds the ones it meets. */
 const textIcons: Record<string, { file: string; color?: string }> = {
   AttackRange: { file: "unit-abilities/UI_UnitAbility_Ranged_3" },
@@ -81,6 +83,23 @@ const heroClassIcons: Record<string, string> = {
   Warrior: "heroes/UI_Hero_Class_Warrior",
 };
 
+/** Icons of what an answer names without one, by its key. */
+const thingIcons: Record<string, string> = {
+  GameDust: "DustColored",
+  GameFood: "FoodColored",
+  GameInfluence: "CultureColored",
+  GameScience: "ScienceColored",
+  Resource_Luxury02: "Luxury02",
+  Resource_Luxury03: "Luxury03",
+  Resource_Luxury11: "Luxury11",
+  Resource_Specific_Corpse: "CadaversColored",
+  Resource_Strategic01: "Strategic01Colored",
+  Resource_Strategic02: "Strategic02Colored",
+  Resource_Strategic03: "Strategic03Colored",
+  Resource_Strategic04: "Strategic04Colored",
+  Resource_Strategic05: "Strategic05Colored",
+};
+
 const address = (file: string) => `/svg/${file}.svg`;
 
 /** Undefined for an icon this site has no picture of: the word beside it is enough. */
@@ -98,3 +117,6 @@ export function heroClassIcon(className: string): string | undefined {
   const file = heroClassIcons[className];
   return file && address(file);
 }
+
+/** The name of its icon, for a text. */
+export const iconOfThing = ({ key }: Ref): string | undefined => thingIcons[key];

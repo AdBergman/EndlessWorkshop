@@ -25,7 +25,6 @@ const KIND_DESCRIPTIONS: Record<string, string> = {
     councilors: "Governors, advisors, and political specialists.",
     partnereffects: "Reference list of companion and partnership bonuses.",
     populations: "Citizen groups and settlement identities.",
-    quests: "Faction, world, and event questlines.",
     statuses: "Public conditions, reputation effects, and timed effects.",
     tech: "Technologies, unlocks, and progression systems.",
     traits: "Faction, hero, and systemic modifiers.",

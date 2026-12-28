@@ -43,12 +43,6 @@ body {
     color: var(--ew-text);
 }
 
-.app[data-ew-hue="gold"] {
-    --ew-active-accent: #c79a4a;
-    --ew-active-accent-soft: rgba(199, 154, 74, 0.12);
-    --ew-active-accent-border: rgba(199, 154, 74, 0.44);
-}
-
 .app[data-ew-hue="teal"] {
     --ew-active-accent: #20b897;
     --ew-active-accent-soft: rgba(32, 184, 151, 0.12);
@@ -61,16 +55,14 @@ body {
     --ew-active-accent-border: rgba(214, 144, 96, 0.34);
 }
 
-.app--codex,
-.app--quests {
+.app--codex {
     display: flex;
     flex-direction: column;
     height: calc(100vh - var(--header-height));
     overflow: hidden;
 }
 
-.app--codex > *,
-.app--quests > * {
+.app--codex > * {
     flex: 1 1 auto;
     min-height: 0;
 }
@@ -88,8 +80,7 @@ body {
 }
 
 @media (max-width: 1024px) {
-    .app--codex,
-    .app--quests {
+    .app--codex {
         height: auto;
         min-height: calc(100vh - var(--header-height));
         overflow: visible;

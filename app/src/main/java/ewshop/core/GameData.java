@@ -27,8 +27,8 @@ import lombok.With;
  */
 public record GameData(GameVersion version, @With Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
                        Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
-                       Treaties treaties, Quests quests, Facts codex, Map<String, List<Yield.Kind>> noUseFor, List<OldBuilding> oldBuildings,
-                       List<String> oldHeroes, List<String> leftOut) {
+                       Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, List<Yield.Kind>> noUseFor,
+                       List<OldBuilding> oldBuildings, List<String> oldHeroes, List<String> leftOut) {
 
     /** Only everything together tells who owns a trait or a skill, and what no player can reach. */
     public GameData withOwnersAndReach() {

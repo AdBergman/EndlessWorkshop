@@ -9,7 +9,8 @@ import type {
   Tribute,
 } from "@/game/factionTypes";
 import type { Ref, Text } from "@/game/types";
-import { allOf, anyOf, numberInWords, textInWords, theFactions } from "../words";
+import { allOf, anyOf, numberInWords, textInWords } from "@/game/words";
+import { theFactions } from "../words";
 
 export const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 

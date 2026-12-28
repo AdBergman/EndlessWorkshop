@@ -20,8 +20,9 @@ export function GameText({ text }: { text: Text }) {
 
 function PieceOfText({ piece }: { piece: Piece }) {
   const icon = piece.icon && textIcon(piece.icon);
-  // The game writes a loss with a hyphen, which many screen readers leave out.
-  const text = piece.text?.replace(/(^|\s)-(?=\d)/g, "$1−");
+  // The game writes a loss with a hyphen, which many screen readers leave out. And "…" is a word that only a running game
+  // knows: with the full stop after it that would be four dots.
+  const text = piece.text?.replace(/(^|\s)-(?=\d)/g, "$1−").replace(/…\.+/g, "…");
   let words = piece.link ? <ThingLink thing={piece.link}>{text ?? piece.link.name}</ThingLink> : <>{text}</>;
   if (piece.bold) words = <strong>{words}</strong>;
   if (piece.italic) words = <em>{words}</em>;

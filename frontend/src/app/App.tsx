@@ -18,6 +18,7 @@ const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
 const CitiesPage = lazy(pages.cities);
 const CodexPage = lazy(pages.codex);
+const WinningPage = lazy(pages.winning);
 const QuestsPage = lazy(pages.quests);
 const SummaryPage = lazy(pages.summary);
 const ModsPage = lazy(pages.mods);
@@ -53,7 +54,7 @@ export function AppRoutes() {
           <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={<Codex />} />
-          <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
+          <Route path="quests/:key?/*" element={page(<QuestsPage />, "quests", { writesItsHead: true })} />
           <Route path="summary" element={page(<SummaryPage />, "summary")} />
           <Route path="mods" element={page(<ModsPage />, "mods")} />
           <Route path="info" element={page(<InfoPage />, "info")} />
@@ -80,32 +81,41 @@ const listsOfToday = new Map([
   ["heroes", "/heroes"],
   ["improvements", "/cities"],
   ["minorfactions", "/factions?view=minor"],
+  ["quests", "/quests"],
   ["resources", "/cities?view=resources"],
 ]);
 
 /** Each of these has a page, not a row in a list. */
-const kindsOfFactions = new Map<string, Kind>([
+const kindsWithPages = new Map<string, Kind>([
   ["factions", "majorFaction"],
   ["minorfactions", "minorFaction"],
+  ["quests", "quest"],
 ]);
 
-/** Links of the site to what is no longer in the Codex. Those from outside are answered by the server, which knows more old keys. */
+/**
+ * One part of the new Codex is there already, and the rest is the old page. Links of the site to what is no longer in it lead to where it
+ * is today; those from outside are answered by the server, which knows more old keys.
+ */
 function Codex() {
   const params = new URLSearchParams(useLocation().search);
+  if (params.get("view") === "winning") return page(<WinningPage />, "codex", { part: "winning", writesItsHead: true });
   const category = params.get("category")?.toLowerCase() ?? "";
   const list = listsOfToday.get(category);
   if (!list) return page(<CodexPage />, "codex");
   const entry = params.get("entry");
-  const kind = kindsOfFactions.get(category);
-  const faction = kind && entry ? addressOf({ kind, key: entry, name: entry }) : undefined;
-  return <Navigate to={faction ?? changed(list, { open: entry })} replace />;
+  const kind = kindsWithPages.get(category);
+  const itsPage = kind && entry ? addressOf({ kind, key: entry, name: entry }) : undefined;
+  return <Navigate to={itsPage ?? changed(list, { open: entry })} replace />;
 }
 
-/** @param writesItsHead the page has several addresses, and each of them its own title */
-function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false } = {}) {
+/**
+ * @param writesItsHead the page has several addresses, and each of them its own title
+ * @param part for a page that shares its address with another one
+ */
+function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false, part = "" } = {}) {
   return (
     // The key gives every page its own place for waiting and failing.
-    <Answer key={seoKey ?? "admin"} of="page">
+    <Answer key={`${seoKey ?? "admin"} ${part}`} of="page">
       {seoKey && !writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
       <Arrival />

@@ -490,6 +490,42 @@ export const effects: EffectsAnswer = {
     {
       "ref": {
         "kind": "status",
+        "key": "Status_Other_Way",
+        "name": "Walks Elsewhere"
+      },
+      "group": "settlementStatus",
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "-9 Opinion"
+            }
+          ]
+        }
+      ],
+      "origin": "nothing"
+    },
+    {
+      "ref": {
+        "kind": "status",
+        "key": "Status_Same_Way",
+        "name": "Walks with Us"
+      },
+      "group": "settlementStatus",
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+4 Opinion"
+            }
+          ]
+        }
+      ],
+      "origin": "nothing"
+    },
+    {
+      "ref": {
+        "kind": "status",
         "key": "Status_Wide_Awake",
         "name": "Wide Awake"
       },

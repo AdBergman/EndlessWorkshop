@@ -3,6 +3,7 @@ package ewshop.atelier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.Completeness;
+import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Thing;
 import ewshop.testing.TestGameFile;
@@ -27,13 +28,18 @@ class ThingReaderTest {
     void whatNobodyCanGetOrTheGameDoesNotListKeepsAPageOnly() {
         assertThat(game.things().byKey().values()).filteredOn(thing -> !thing.listed()).extracting(thing -> thing.ref().key())
                 .containsExactlyInAnyOrder("Hero_Nobody", "Ability_Upkeep", "Ability_Kindle_Part", "Story_Reed_Old", "Skill_Lost", "Tutorial_Reed",
-                "Rule_Mute");
+                        "Rule_Mute", "Treaty_SharedVictory");
     }
 
     @Test
     void everyKindTheExportHasNoWordForGetsOne() {
         assertThat(game.things().byKey().values()).extracting(thing -> thing.ref().kind() + " " + thing.ref().name())
                 .contains("majorFaction Lantern Guild", "unitClass Torchbearer", "resource Moths", "term Wick", "quest Afraid of the Dark");
+    }
+
+    @Test
+    void theTextOfADeedHasItsNumber() {
+        assertThat(EffectLine.words(thing("Deed_First").text().orElseThrow())).isEqualTo("Be the first to light 12 Beacons.");
     }
 
     @Test

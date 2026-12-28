@@ -62,7 +62,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 class RealGameFileTest {
     private static final Path FILE = Path.of("../local-data/game-data.sqlite");
     /** A tag, a hole, an icon, a text key, a key of a record or the mark of a draft. */
-    private static final Pattern RAW = Pattern.compile("[<>{}\\[\\]]|%\\p{Upper}|\\w_\\w|TBD");
+    static final Pattern RAW = Pattern.compile("[<>{}\\[\\]]|%\\p{Upper}|\\w_\\w|TBD");
     /** A name from inside the game, or two words without a space. Some of the game's texts have such a name rightly, but no page so far. */
     private static final Pattern INNER_NAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
 

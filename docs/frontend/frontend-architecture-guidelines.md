@@ -97,9 +97,7 @@ Prioritize by safety and payoff rather than size alone:
 
 ## Known High-Risk Areas
 
-- Quest Explorer: route/deep-link hydration, Strategy/Lore path state, progression derivation, debug panels, and large fixtures.
+- Quests: a book that grows with what its reader opens, the place one comes back to, and names that stand on many steps of a story.
 - Technologies: a reader's plans in the browser, two tabs at once, and saved builds of every age behind their links.
 - App startup: route chunk warming and first navigation timing.
 - Tooltips: timing, hover/focus behavior, and cross-route reuse.
-
-For Quest semantic work, use `docs/quest_explorer_canonical_semantics_v1.md` as the authority.

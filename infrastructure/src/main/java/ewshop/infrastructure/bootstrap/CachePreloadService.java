@@ -2,7 +2,6 @@ package ewshop.infrastructure.bootstrap;
 
 import ewshop.domain.service.DistrictService;
 import ewshop.domain.service.ImprovementService;
-import ewshop.domain.service.QuestExplorerReadService;
 import ewshop.domain.service.TechService;
 import ewshop.domain.service.UnitService;
 import org.slf4j.Logger;
@@ -24,20 +23,17 @@ public class CachePreloadService {
     private final TechService techService;
     private final ImprovementService improvementService;
     private final UnitService unitService;
-    private final QuestExplorerReadService questExplorerReadService;
 
     public CachePreloadService(
             DistrictService districtService,
             TechService techService,
             ImprovementService improvementService,
-            UnitService unitService,
-            QuestExplorerReadService questExplorerReadService
+            UnitService unitService
     ) {
         this.districtService = districtService;
         this.techService = techService;
         this.improvementService = improvementService;
         this.unitService = unitService;
-        this.questExplorerReadService = questExplorerReadService;
     }
 
     @Async
@@ -62,12 +58,6 @@ public class CachePreloadService {
     @Transactional(readOnly = true)
     public CompletableFuture<Void> preloadUnits() {
         return preload("Units", unitService::getAllUnits);
-    }
-
-    @Async
-    @Transactional(readOnly = true)
-    public CompletableFuture<Void> preloadQuests() {
-        return preload("Quest explorer", questExplorerReadService::getQuestExplorer);
     }
 
     private CompletableFuture<Void> preload(String name, Runnable loader) {

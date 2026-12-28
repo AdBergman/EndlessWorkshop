@@ -29,7 +29,7 @@ export const quest: QuestAnswer = {
   "question": [
     {
       "by": {
-        "role": "otherLeader",
+        "role": "advisor",
         "name": "The Neighbour"
       },
       "text": [
@@ -44,7 +44,7 @@ export const quest: QuestAnswer = {
     },
     {
       "by": {
-        "role": "otherLeader",
+        "role": "advisor",
         "name": "The Neighbour"
       },
       "text": [
@@ -177,7 +177,7 @@ export const quest: QuestAnswer = {
   "opening": [
     {
       "by": {
-        "role": "otherLeader",
+        "role": "advisor",
         "name": "The Neighbour"
       },
       "text": [
@@ -192,7 +192,7 @@ export const quest: QuestAnswer = {
     },
     {
       "by": {
-        "role": "otherLeader",
+        "role": "advisor",
         "name": "The Neighbour"
       },
       "text": [

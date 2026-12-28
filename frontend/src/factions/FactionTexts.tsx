@@ -1,8 +1,8 @@
 import { Fragment } from "react";
 import type { ExplainedRef, MajorFactionAnswer, Story } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
-import { Names } from "./Names";
-import { textInWords } from "./words";
+import { Names } from "@/game/Names";
+import { textInWords } from "@/game/words";
 import styles from "./FactionTexts.module.css";
 import rows from "./rows.module.css";
 

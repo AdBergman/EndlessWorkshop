@@ -118,6 +118,13 @@ class CodexControllerTest {
         assertThat(names("Status_Wide_Awake", "$.broughtBy[?(@.turns == 3)].by.name")).containsExactly("Wide Hat");
     }
 
+    /** Its tooltip only praises. What the Hero cannot have any more stands elsewhere in the game, and is a loss. */
+    @Test
+    void aTraitOfAHeroSaysWhatItTakes() {
+        assertThat(names("HeroTrait_Drowsy", "$.effects[*].change.how")).containsExactly("takes");
+        assertThat(names("HeroTrait_Drowsy", "$.effects[-1:].text[*].text")).contains("Drowsy").last().asString().contains("cannot have a Pillow");
+    }
+
     @Test
     void aFactionGivesWhatItsAffinityGives() {
         assertThat(names("Grudge", "$.broughtBy[*].by.name")).containsExactly("Reed Folk");

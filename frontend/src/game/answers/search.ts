@@ -3,7 +3,7 @@ import type { SearchAnswer } from "../types";
 /** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
 export const search: SearchAnswer = {
   "q": "light",
-  "all": 12,
+  "all": 13,
   "kinds": [
     {
       "kind": "quest",
@@ -39,6 +39,10 @@ export const search: SearchAnswer = {
     },
     {
       "kind": "unit",
+      "count": 1
+    },
+    {
+      "kind": "victoryCondition",
       "count": 1
     }
   ],
@@ -119,7 +123,16 @@ export const search: SearchAnswer = {
         "kind": "deed",
         "key": "Deed_First",
         "name": "First Light"
-      }
+      },
+      "line": "Be the first to light 12 Beacons."
+    },
+    {
+      "ref": {
+        "kind": "victoryCondition",
+        "key": "Goal_Torches",
+        "name": "Torchlight"
+      },
+      "line": "Build 3 Reed Torches."
     },
     {
       "ref": {

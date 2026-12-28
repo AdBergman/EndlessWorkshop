@@ -1,0 +1,268 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { AppRoutes } from "@/app/App";
+import { event as storm } from "@/game/answers/event";
+import { events } from "@/game/answers/events";
+import { info } from "@/game/answers/info";
+import { quests } from "@/game/answers/quests";
+import { questStory } from "@/game/answers/questStory";
+import type { EventAnswer, EventRow } from "@/game/eventTypes";
+import { forgetAll } from "@/game/load";
+import type { Outcome, TalkPage } from "@/game/questTypes";
+import type { Ref } from "@/game/types";
+
+const reed: Ref = { kind: "majorFaction", key: "Faction_Reed", name: "Reed Folk" };
+const owl: Ref = { kind: "majorFaction", key: "Faction_Owl", name: "Owl Court" };
+
+const [visit, stormRow] = events.events;
+const [hide, dance] = stormRow.answers;
+const outcome: Outcome = { sort: "health", things: [], names: [], does: [], opens: [], gain: false };
+/** An event with one answer that nobody has to pay for. */
+const fair: EventRow = {
+  ...stormRow,
+  ref: { kind: "narrativeEvent", key: "Event_Fair", name: "The Fair" },
+  notFor: [],
+  answers: [{ ...hide, word: "Go", notFor: [], onlyIf: [] }],
+};
+
+let rows: EventRow[];
+let one: EventAnswer;
+
+beforeEach(() => {
+  forgetAll();
+  localStorage.clear();
+  rows = [visit, stormRow, fair];
+  one = storm;
+  vi.stubGlobal("fetch", async (address: string) => {
+    const path = address.replace("/api/game", "");
+    if (path === "/events") return Response.json({ events: rows });
+    if (path === `/events/${one.ref.key}`) return Response.json(one);
+    if (path === "/quests") return Response.json(quests);
+    if (path === "/info") return Response.json(info);
+    return path.startsWith("/quests/stories/") ? Response.json(questStory) : new Response(null, { status: 404 });
+  });
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+async function openAt(address: string) {
+  const router = createMemoryRouter([{ path: "*", element: <AppRoutes /> }], { initialEntries: [address] });
+  await act(async () =>
+    render(
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>,
+    ),
+  );
+  await screen.findByRole("main");
+  await waitFor(() => expect(screen.queryByText(/^Loading/)).not.toBeInTheDocument());
+  return router;
+}
+
+const press = (target: Element) => act(async () => userEvent.click(target));
+const wordsOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
+const page = () => within(screen.getByRole("main"));
+const button = (name: string) => page().getByRole("button", { name });
+const addressOf = ({ state: { location } }: Awaited<ReturnType<typeof openAt>>) => location.pathname + location.search + location.hash;
+const groups = () => page().getAllByRole("heading", { level: 3 }).map(wordsOf);
+const rowOf = (name: string) => page().getByRole("link", { name }).closest("li")!;
+const answersIn = (name: string) => within(rowOf(name)).getAllByRole("listitem").map(wordsOf);
+/** What a card of an event says. */
+const card = (name: string) => wordsOf(page().getByRole("region", { name }));
+
+describe("all events", () => {
+  it("stand under what lets them come, with everything that their answers do, and the losses first", async () => {
+    rows = [visit, { ...stormRow, answers: [hide, { ...dance, gives: { shown: [...hide.gives.shown, ...dance.gives.shown], notShown: [] } }] }, fair];
+    await openAt("/quests?view=events");
+
+    expect(groups()).toEqual(["At the start of a turn 2", "On other occasions 1"]);
+    expect(page().getByText("3 events")).toBeInTheDocument();
+    expect(answersIn("The Long Storm")).toEqual([
+      "Hide Not for the Lantern Guild and the Reed Folk · not always offeredCatches moths, too. Fishing Rod · Equipment",
+      "Dance −1 Songs Sulking · a loss · 5 turns · the settlement of the eventAn enemy army appears: HeronCatches moths, too. Fishing Rod · Equipment",
+    ]);
+    expect(wordsOf(rowOf("The Long Storm"))).toMatch(/^The Long StormNot for the Owl CourtHide/);
+    expect(wordsOf(rowOf("A Visit"))).toMatch(/^A Visitwhen the Influence of a Doomwraith on a City or Camp of yours is fullOnly for the Reed Folk/);
+  });
+
+  it("can be those that give something that stays, or take something", async () => {
+    const router = await openAt("/quests?view=events");
+
+    await press(button("Takes something"));
+    expect(addressOf(router)).toBe("/quests?view=events&takes=1");
+    expect(button("Takes something")).toHaveAttribute("aria-pressed", "true");
+    expect(page().getByText("2 of 3 events")).toBeInTheDocument();
+    expect(page().queryByRole("link", { name: "The Fair" })).not.toBeInTheDocument();
+
+    await press(button("Gives something that stays"));
+    expect(page().getByText("1 of 3 events")).toBeInTheDocument();
+    expect(page().getByRole("link", { name: "The Long Storm" })).toBeInTheDocument();
+  });
+
+  it("puts away those that a faction never gets, and says of an answer only what is about that faction", async () => {
+    const router = await openAt("/quests?view=events");
+    const choose = (name: string) => act(async () => userEvent.selectOptions(page().getByRole("combobox", { name: "Faction" }), name));
+
+    await choose("Owl Court");
+    expect(page().getByText("1 of 3 events")).toBeInTheDocument();
+    const never = page().getByText("Never for the Owl Court").closest("details")!;
+    expect(never).not.toHaveAttribute("open");
+    expect([...never.querySelectorAll("a[href^='/quests/events/']")].map(wordsOf)).toEqual(["A Visit", "The Long Storm"]);
+
+    await choose("Reed Folk");
+    expect(page().queryByText(/^Never for/)).not.toBeInTheDocument();
+    expect(answersIn("The Long Storm")[0]).toMatch(/^Hide Not for the Lantern Guild and the Reed Folk/);
+    expect(page().queryByText("Only for the Reed Folk")).not.toBeInTheDocument();
+
+    await press(page().getByRole("link", { name: "Quests" }));
+    expect(addressOf(router)).toBe("/quests?faction=Faction_Reed");
+    await press(page().getByRole("link", { name: "Events" }));
+    expect(addressOf(router)).toBe("/quests?view=events&faction=Faction_Reed");
+  });
+
+  it("have on a phone the words on their buttons, and what one should know before a press", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    await openAt("/quests?view=events");
+
+    // That there are fewer Songs for some turns stands on the page of the event.
+    expect(wordsOf(rowOf("The Long Storm"))).toBe(
+      "The Long StormNot for the Owl CourtHide (Not for the Lantern Guild and the Reed Folk · not always offered) · DanceDance: An enemy army appears: Heron",
+    );
+  });
+
+  it("warn on a phone of something good that takes something, too", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const line = { text: [{ text: "This Hero cannot have a Pillow." }] };
+    const drowsy: Outcome = { ...outcome, sort: "heroTrait", names: ["Drowsy"], does: [line], gain: undefined, mixed: true };
+    rows = [{ ...fair, answers: [{ ...fair.answers[0], gives: { shown: [drowsy], notShown: [] } }] }];
+    await openAt("/quests?view=events");
+
+    expect(wordsOf(rowOf("The Fair"))).toContain("Go: This Hero cannot have a Pillow. Drowsy · a gain and a loss");
+  });
+});
+
+describe("an event", () => {
+  it("opens from its row, and says what the answers do and when it can come", async () => {
+    const router = await openAt("/quests?view=events");
+    await press(page().getByRole("link", { name: "The Long Storm" }));
+
+    expect(addressOf(router)).toBe("/quests/events/Event_Storm");
+    expect(page().getByRole("heading", { level: 1, name: "The Long Storm" })).toHaveFocus();
+    expect(page().getByText(/now everybody looks at you/)).toBeInTheDocument();
+    expect(card("Hide")).toBe(
+      "HideUnder the table, all of you.Not for the Lantern Guild and the Reed Folk.Not always offered: only if you have not learned to hide yet and you have a table." +
+        "What it doesCatches moths, too. Fishing Rod · Equipment",
+    );
+    expect(card("Dance")).toMatch(/An enemy army appears: Heron/);
+    expect(page().getByText("Can come at the start of a turn, from turn 20, if you have a councilor with an Oil effect.")).toBeInTheDocument();
+    expect(page().getByText("Once in a game for each empire.")).toBeInTheDocument();
+    expect(page().getByText("Not for the Owl Court.")).toBeInTheDocument();
+    expect(within(page().getByRole("navigation", { name: "Events" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");
+  });
+
+  it("says first of all that the faction one plays never gets it", async () => {
+    localStorage.setItem("myGame", JSON.stringify({ faction: owl }));
+    await openAt("/quests/events/Event_Storm");
+
+    const never = page().getByText("Not for the Owl Court.");
+    expect(never.compareDocumentPosition(page().getByRole("region", { name: "Hide" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("says that it can come again", async () => {
+    one = { ...storm, once: undefined };
+    await openAt("/quests/events/Event_Storm");
+
+    expect(page().getByText("Can come again, once the other events of its kind have come.")).toBeInTheDocument();
+  });
+
+  it("says whose words they are, and that not everybody hears them", async () => {
+    const [words] = storm.question;
+    one = { ...storm, question: [{ ...words, by: { role: "person", name: "Old Pike" }, onlyFor: [reed], onlyIf: { text: "you have a boat" } }] };
+    await openAt("/quests/events/Event_Storm");
+
+    expect(page().getByText("Old Pike · Only for the Reed Folk · not always said")).toBeInTheDocument();
+  });
+
+  it("says who can bring it about", async () => {
+    one = { ...storm, moment: "council", broughtBy: [reed], comes: undefined };
+    await openAt("/quests/events/Event_Storm");
+
+    expect(page().getByText("Can come when an action of a faction calls for it.")).toBeInTheDocument();
+    expect(page().getByText(/^Only the Reed Folk can bring it about/)).toBeInTheDocument();
+  });
+
+  it.each<[string, Partial<Outcome>]>([
+    ["Your loudest councilor loses the seat", { sort: "councilorLost", where: "your loudest councilor" }],
+    ["1 Unit of the lost army dies", { sort: "unitDies", where: "the lost army" }],
+    ["−50% Health the lost army", { sort: "health", amount: { value: -50, percent: true }, where: "the lost army" }],
+    ["The wet tile becomes sterile", { sort: "tileSterile", where: "the wet tile" }],
+    ["Lost for good: the old Notable", { sort: "notableLost", where: "the old Notable" }],
+    ["A new Camp or City at the wet tile", { sort: "settlement", where: "the wet tile" }],
+  ])("has words for what no quest does: %s", async (words, what) => {
+    one = { ...storm, answers: [{ ...dance, gives: { shown: [{ ...outcome, ...what }], notShown: [] } }] };
+    await openAt("/quests/events/Event_Storm");
+
+    expect(card("Dance")).toBe(`DanceWhat it does${words}`);
+  });
+
+  it("says that no event has the address, and leads to all of them", async () => {
+    const router = await openAt("/quests/events/Event_Nowhere");
+
+    expect(page().getByRole("alert")).toHaveTextContent("No event has this address. All events");
+    await press(page().getByRole("link", { name: "All events" }));
+    expect(addressOf(router)).toBe("/quests?view=events");
+  });
+
+  it("without a name is the list of all", async () => {
+    expect(addressOf(await openAt("/quests/events"))).toBe("/quests?view=events");
+  });
+});
+
+describe("the dialogue of an event", () => {
+  const says = (text: string, more: Partial<TalkPage> = {}): TalkPage => ({ ...storm.opening[0], text: [{ text }], ...more });
+  /** What stands there: what is said, line by line. */
+  const said = () => [...screen.getByRole("main").querySelectorAll("article p")].map(wordsOf);
+
+  it("goes on below the buttons with what follows the answer, and Back leaves it", async () => {
+    const router = await openAt("/quests?view=events");
+    await press(page().getByRole("link", { name: "The Long Storm" }));
+    await press(page().getByRole("link", { name: "Dialogue" }));
+    expect(said()).not.toContain("It is dark down here.");
+
+    await press(button("Hide"));
+    expect(addressOf(router)).toBe("/quests/events/Event_Storm?mode=lore");
+    expect(button("Hide")).toHaveAttribute("aria-pressed", "true");
+    expect(said()).toContain("It is dark down here.");
+    expect(document.activeElement).toHaveTextContent("It is dark down here.");
+
+    await act(async () => router.navigate(-1));
+    expect(addressOf(router)).toBe("/quests/events/Event_Storm");
+  });
+
+  it("is read as one faction, if they do not see the same", async () => {
+    one = { ...storm, notFor: [], opening: [says("Drip."), says("Our reeds!", { onlyFor: [reed] })] };
+    await openAt("/quests/events/Event_Storm?mode=lore");
+    expect(said()).toContain("Our reeds!");
+
+    await act(async () => userEvent.selectOptions(page().getByRole("combobox", { name: "Read as" }), "Another faction"));
+    expect(said()).toContain("Drip.");
+    expect(said()).not.toContain("Our reeds!");
+  });
+
+  it("names the advisor of the faction it is read as, if the answer has the name", async () => {
+    const by: TalkPage["by"] = { role: "advisor" };
+    one = {
+      ...storm,
+      notFor: [],
+      opening: [says("Listen.", { by }), says("Our reeds!", { by: { ...by, name: "Reed Mother" }, onlyFor: [reed] }), says("Hush.", { by })],
+    };
+    await openAt("/quests/events/Event_Storm?mode=lore");
+    const speakers = () => [...screen.getByRole("main").querySelectorAll("article strong")].map(wordsOf);
+    expect(speakers()).toEqual(["Reed Mother"]);
+
+    await act(async () => userEvent.selectOptions(page().getByRole("combobox", { name: "Read as" }), "Another faction"));
+    expect(speakers()).toEqual(["Your advisor"]);
+  });
+});

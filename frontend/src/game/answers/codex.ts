@@ -21,7 +21,7 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "deed",
-      "count": 1
+      "count": 2
     },
     {
       "kind": "district",
@@ -97,7 +97,7 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "status",
-      "count": 8
+      "count": 10
     },
     {
       "kind": "technology",
@@ -113,7 +113,7 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "trait",
-      "count": 21
+      "count": 23
     },
     {
       "kind": "treaty",
@@ -129,11 +129,11 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "victoryCondition",
-      "count": 2
+      "count": 6
     },
     {
       "kind": "victoryPath",
-      "count": 1
+      "count": 2
     }
   ],
   "startWith": [

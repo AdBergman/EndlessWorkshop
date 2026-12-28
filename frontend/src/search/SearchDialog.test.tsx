@@ -88,7 +88,19 @@ describe("the search over all sections", () => {
     expect(lighthouse).toHaveTextContent("LighthouseLantern GuildUnit");
     expect(lighthouse).toHaveAttribute("href", "/units?open=Unit_Lighthouse");
     expect(row("Ground Lens")).toHaveTextContent("Light ×2 for each LampTechnology");
-    expect(row("First Light")).toHaveAttribute("href", "/codex?entry=Deed_First");
+    expect(row("First Light")).toHaveAttribute("href", "/codex?view=winning#deed-Deed_First");
+  });
+
+  it("finds the pages of the site first, also by a question", async () => {
+    const address = openSearch();
+    await type("how do I win");
+    await isAsked("how do I win");
+    await answer("how do I win", unit("Windmill"));
+    expect(names()).toEqual(["Winning", "Windmill"]);
+    expect(screen.getAllByRole("option")[0]).toHaveTextContent("Page");
+
+    await type("{Enter}");
+    await waitFor(() => expect(address()).toBe("/codex?view=winning"));
   });
 
   it("opens the row that the arrows chose", async () => {

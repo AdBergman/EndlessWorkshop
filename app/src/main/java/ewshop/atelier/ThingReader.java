@@ -1,21 +1,40 @@
 package ewshop.atelier;
 
+import static java.util.stream.Collectors.toMap;
+
+import ewshop.core.EffectLine;
+import ewshop.core.EffectLine.Change;
+import ewshop.core.EffectLine.How;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** Puts together what a tooltip shows of everything that has a page. */
 final class ThingReader {
+    /** What a trait does to a Hero besides its lines, such as whom he cannot have any more. The sentence stands with the effect of the trait. */
+    private static final String SENTENCES = """
+            SELECT trait.from_path AS trait, texts.text FROM edges trait
+            JOIN derived_fields effect ON effect.path = trait.to_path AND effect.field = 'displayText'
+            JOIN texts ON texts.text_key = effect.value ->> '$.description' AND texts.ordinal = 0 AND texts.unfinished = 0
+            WHERE trait.from_category = 'HeroTrait_Definition' AND trait.proof = 'proven'
+            """;
+
+    private record Sentence(String trait, String text) {}
+
     private final Catalogue catalogue;
     private final RichText texts;
     private final SourceReader sources;
     private final EffectReader effects;
     private final BadRecords bad;
     private final Levels levels;
+    private final Map<String, TargetText> targets;
+    private final Map<String, EffectLine> sentences;
 
     ThingReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, EffectReader effects, Levels levels) {
         this.catalogue = catalogue;
@@ -24,6 +43,11 @@ final class ThingReader {
         this.effects = effects;
         this.levels = levels;
         bad = export.bad();
+        targets = export.field("targetText", TargetText.class);
+        sentences = export.sql(SENTENCES).query(Sentence.class).stream().flatMap(one -> texts.read(one.text).stream()
+                .map(text -> Map.entry(one.trait, new EffectLine(text, false, Optional.empty(), false, lossIn(one.text)))))
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
+        bad.reportIfNone("sentence about what a trait does to a Hero", sentences.values().stream());
     }
 
     Things read() {
@@ -32,9 +56,21 @@ final class ThingReader {
     }
 
     private Thing thing(Catalogue.Entry entry) {
-        Optional<List<Piece>> text = texts.read(entry.description()).or(() -> texts.read(entry.lore()));
-        return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), text, texts.read(entry.lore()),
-                effects.of(entry.path(), entry.ref().kind()), effects.never(entry.path()));
+        return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), textOf(entry), texts.read(entry.lore()),
+                Stream.concat(effects.of(entry.path(), entry.ref().kind()).stream(), Stream.ofNullable(sentences.get(entry.path()))).toList(),
+                effects.never(entry.path()));
+    }
+
+    /** What nobody can have any more is a loss, though it is no yield. */
+    private static Optional<Change> lossIn(String sentence) {
+        return sentence.contains(" cannot ") ? Optional.of(new Change(How.TAKES, List.of())) : Optional.empty();
+    }
+
+    /** What a deed or a victory asks for has a hole in the game's text. The export has filled it where the number is the same in every game. */
+    private Optional<List<Piece>> textOf(Catalogue.Entry entry) {
+        return texts.read(entry.description())
+                .or(() -> Optional.ofNullable(targets.get(entry.path())).flatMap(target -> texts.read(target.inWords())))
+                .or(() -> texts.read(entry.lore()));
     }
 
     private Optional<Ref> levelOf(Catalogue.Entry entry) {

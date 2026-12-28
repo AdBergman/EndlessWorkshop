@@ -1,5 +1,4 @@
 import { Tech, Unit, Codex, CodexIdentityRecord, CodexKindSummary } from "@/types/dataTypes";
-import type { QuestExplorerResponse } from "@/types/questTypes";
 
 export type SeoRegenerationResult = {
     generatedCount: number;
@@ -124,7 +123,6 @@ export const apiClient = {
     getCodexCategory: (category: string) =>
         fetcherJson<Codex[]>(`/codex?category=${encodeURIComponent(category)}`),
     getCodexSummary: () => fetcherJson<CodexKindSummary[]>("/codex/summary"),
-    getQuestExplorer: () => fetcherJson<QuestExplorerResponse>("/quests/explorer"),
     getDataFreshness: () => fetcherJson<DataFreshness>("/data-freshness"),
 
     regenerateSeoPagesAdmin: (adminToken: string) =>

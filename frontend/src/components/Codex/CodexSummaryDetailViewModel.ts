@@ -28,10 +28,6 @@ export type UnitFactionIdentity = {
     label: string;
     iconPath: string | null;
 };
-export type QuestArchiveLink = {
-    entry: CodexEntry;
-    label: string;
-};
 export type TechArchiveMetadataItem = {
     key: string;
     value: string;
@@ -74,8 +70,6 @@ export const MAX_STATUS_EFFECT_PREVIEW_LINES = 3;
 export const MAX_UNIT_GRANTED_ABILITY_LINKS = 3;
 export const MAX_POPULATION_WORKER_PREVIEW_LINES = 3;
 export const MAX_POPULATION_THRESHOLD_PREVIEW_LINES = 3;
-export const MAX_QUEST_PREVIEW_LINES = 3;
-export const MAX_QUEST_INLINE_LINKS = 5;
 export const MAX_TECH_EFFECT_PREVIEW_LINES = 4;
 export const MAX_TECH_UNLOCK_LINKS = 4;
 export const MAX_VICTORY_CONDITION_PREVIEW_LINES = 3;
@@ -92,23 +86,6 @@ export const ABILITY_TAXONOMY_TERMS = new Set([
 export const STATUS_ARCHIVE_PRIMARY_SECTIONS = ["status mechanics", "effects"];
 export const STATUS_ARCHIVE_EXCLUDED_SECTIONS = new Set([
     "linked cost modifier",
-]);
-export const QUEST_ARCHIVE_PREVIEW_SECTION_ORDER = [
-    "objective",
-    "requirements",
-    "rewards",
-    "effects",
-];
-export const QUEST_ARCHIVE_LINK_KINDS = new Set([
-    "districts",
-    "equipment",
-    "heroes",
-    "improvements",
-    "resources",
-    "statuses",
-    "tech",
-    "traits",
-    "units",
 ]);
 
 export function normalizeAbilityTaxonomyText(value: string): string {

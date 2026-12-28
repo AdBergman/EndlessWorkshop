@@ -1,0 +1,82 @@
+.table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  border-spacing: 0;
+  table-layout: fixed;
+  background: #101a25;
+}
+
+.table :is(th, td) {
+  padding: 8px 14px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  background: var(--surface-head);
+  color: var(--muted);
+}
+
+.table thead th:first-child {
+  width: 20%;
+}
+
+.table tbody > tr > * {
+  border-top: 1px solid #23303e;
+}
+
+.table tbody th {
+  color: var(--name);
+  font-weight: 600;
+}
+
+.table .group th {
+  background: #14202c;
+  color: var(--gold);
+}
+
+@media (max-width: 850px) {
+  .table,
+  .table :is(tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table {
+    margin-inline: calc(var(--pad) * -1);
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  .table tbody tr {
+    padding: 9px var(--pad);
+    border-top: 1px solid #23303e;
+  }
+
+  .table tbody tr.group {
+    background: #14202c;
+  }
+
+  .table tbody > tr > * {
+    padding: 0;
+    border: 0;
+  }
+
+  .table .group th {
+    background: none;
+  }
+
+  .table td:nth-child(2)::before {
+    content: "Be the first to ";
+  }
+
+  .table td:last-child {
+    color: var(--moss);
+  }
+}
