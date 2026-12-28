@@ -85,8 +85,8 @@
   padding-bottom: 0;
 }
 
-.several .objective,
-.later .objective {
+/* One of several, or the way out. Where a condition decides, all count the same. */
+.says + ul .objective {
   font-size: 16.5px;
 }
 
