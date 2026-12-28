@@ -21,7 +21,7 @@ npm run build
 ## Architecture
 
 - Zustand stores own domain and interactive state.
-- `GameDataProvider` is orchestration-only for startup loading, saved builds, share hydration, URL replacement after share load, and the share-processing gate.
+- New pages (`src/units`, `src/technologies`) use neither stores nor `apiClient.ts`: see `docs/backend/rebuild-architecture.md`.
 - Route pages are lazy-loaded from `App.tsx`; keep route behavior, query params, redirects, and SEO wrappers stable.
 - Shared pure helpers live under `src/lib`, `src/utils`, and `src/stores/utils`.
 - Backend DTO usage should stay aligned with `src/types`, `src/api/apiClient.ts`, stores, and rendering code.
@@ -30,7 +30,6 @@ npm run build
 
 - `src/api`: HTTP client contracts.
 - `src/components`: feature UI and reusable components.
-- `src/context`: app orchestration boundary.
 - `src/hooks`: shared React hooks.
 - `src/lib`: pure domain/helper foundations.
 - `src/pages`: route-level pages.
@@ -40,7 +39,7 @@ npm run build
 
 ## Guardrails
 
-Do not casually refactor share hydration, route/deep-link hydration, startup ordering, tooltip timing, or `GameDataProvider`/`App` orchestration timing.
+Do not casually refactor route/deep-link hydration, startup ordering, or tooltip timing.
 
 Prefer small, tested changes that follow existing stores, selectors, helpers, and route semantics.
 

@@ -6,19 +6,6 @@ vi.mock("@/components/Seo/PageSeo", () => ({
     default: () => null,
 }));
 
-vi.mock("@/components/Tech/TechContainer", async () => {
-    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
-
-    function MockTechRoute() {
-        const location = useLocation();
-        return <main data-testid="route-tech">{`${location.pathname}${location.search}`}</main>;
-    }
-
-    return {
-        default: MockTechRoute,
-    };
-});
-
 vi.mock("@/technologies/TechnologiesPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -136,9 +123,6 @@ describe("the addresses of the site", () => {
         ["/", "route-units", "/units"],
         ["/tech", "route-technologies"],
         ["/tech?open=Tech_Rope", "route-technologies"],
-        // The old page still knows these.
-        ["/tech?faction=kin&tech=Rope", "route-tech"],
-        ["/tech?view=old", "route-tech"],
         ["/units?faction=kin&unitKey=Unit_Kin_Root", "route-units"],
         ["/codex?entry=District_MarketSquare", "route-codex"],
         ["/quests?quest=Quest_A", "route-quests"],

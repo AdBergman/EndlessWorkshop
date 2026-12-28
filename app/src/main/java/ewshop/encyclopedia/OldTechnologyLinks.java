@@ -4,7 +4,6 @@ import ewshop.core.GameData;
 import ewshop.core.OldTechnologies;
 import ewshop.core.Ref;
 import java.net.URI;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -17,7 +16,6 @@ import org.springframework.web.util.UriComponentsBuilder;
  * pages for search engines wrote {@code civil-order}, and a key worked too. Every other address of the page is left alone.
  */
 @Controller
-@ConditionalOnProperty("ewshop.old-technology-links")
 class OldTechnologyLinks {
     private final OldTechnologies technologies;
 

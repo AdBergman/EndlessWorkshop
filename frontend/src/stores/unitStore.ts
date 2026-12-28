@@ -28,7 +28,7 @@ type UnitStore = {
 
 let inflightLoad: Promise<void> | null = null;
 
-export const normalizeUnitKey = (key: string | null | undefined) => (key ?? "").trim();
+const normalizeUnitKey = (key: string | null | undefined) => (key ?? "").trim();
 
 const normalizeUnit = (unit: Unit): Unit => ({
     ...unit,
@@ -143,7 +143,6 @@ export const useUnitStore = create<UnitStore>((set, get) => ({
 }));
 
 export const selectUnits = (state: UnitStore) => state.units;
-export const selectUnitsByKey = (state: UnitStore) => state.unitsByKey;
 export const selectUnitLoading = (state: UnitStore) => state.loading;
 export const selectUnitLoaded = (state: UnitStore) => state.loaded;
 export const selectUnitError = (state: UnitStore) => state.error;

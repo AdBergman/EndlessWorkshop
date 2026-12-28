@@ -1,22 +1,6 @@
 import { District, Improvement, Tech, Unit, Codex, CodexIdentityRecord, CodexKindSummary, RichFaction, Hero, Skills } from "@/types/dataTypes";
 import type { QuestExplorerResponse } from "@/types/questTypes";
 
-export type SavedTechBuild = {
-    uuid: string;
-    name: string;
-    selectedFaction: string;
-    techIds: string[];
-    createdAt: string;
-};
-
-export type TechAdminDto = {
-    techKey: string;
-    name?: string | null;
-    era: number;
-    type: string;
-    coords: { xPct: number; yPct: number };
-};
-
 export type SeoRegenerationResult = {
     generatedCount: number;
     generatedRoutes: string[];
@@ -132,16 +116,6 @@ async function fetcherJson<T>(endpoint: string, options?: RequestInit): Promise<
     return response.json();
 }
 
-async function fetcherVoid(endpoint: string, options?: RequestInit): Promise<void> {
-    const url = `${API_BASE_URL}${endpoint}`;
-    const response = await fetch(url, options);
-
-    if (!response.ok) {
-        const text = await response.text().catch(() => "");
-        throw new Error(`HTTP error! status: ${response.status}, body: ${text}`);
-    }
-}
-
 export const apiClient = {
     getDistricts: () => fetcherJson<District[]>("/districts"),
     getImprovements: () => fetcherJson<Improvement[]>("/improvements"),
@@ -157,26 +131,6 @@ export const apiClient = {
     getCodexSummary: () => fetcherJson<CodexKindSummary[]>("/codex/summary"),
     getQuestExplorer: () => fetcherJson<QuestExplorerResponse>("/quests/explorer"),
     getDataFreshness: () => fetcherJson<DataFreshness>("/data-freshness"),
-
-    getSavedBuild: (uuid: string) => fetcherJson<SavedTechBuild>(`/builds/${uuid}`),
-
-    createSavedBuild: (name: string, selectedFaction: string, techIds: string[]) =>
-        fetcherJson<SavedTechBuild>("/builds", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, selectedFaction, techIds }),
-        }),
-
-    saveTechPlacementsAdmin: (placements: TechAdminDto[], adminToken: string) => {
-        return fetcherVoid("/admin/techs/placements", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Admin-Token": adminToken,
-            },
-            body: JSON.stringify(placements),
-        });
-    },
 
     regenerateSeoPagesAdmin: (adminToken: string) =>
         fetcherJson<SeoRegenerationResult>("/admin/seo/regenerate", {

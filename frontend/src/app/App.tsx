@@ -11,7 +11,6 @@ import "./theme.css";
 
 const UnitsPage = lazy(pages.units);
 const TechnologiesPage = lazy(pages.tech);
-const OldTechPage = lazy(pages.oldTech);
 const CodexPage = lazy(pages.codex);
 const QuestsPage = lazy(pages.quests);
 const SummaryPage = lazy(pages.summary);
@@ -42,7 +41,7 @@ export function AppRoutes() {
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<Start />} />
-          <Route path="tech" element={<Technologies />} />
+          <Route path="tech" element={page(<TechnologiesPage />, "tech")} />
           <Route path="units" element={page(<UnitsPage />, "units")} />
           <Route path="codex" element={page(<CodexPage />, "codex")} />
           <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
@@ -62,17 +61,10 @@ function Start() {
   return <Navigate to={openingOf(firstSection, game)} replace />;
 }
 
-/** The old page still opens old links to a technology. */
-function Technologies() {
-  const params = new URLSearchParams(useLocation().search);
-  const isOld = params.has("tech") || params.get("view") === "old";
-  return isOld ? page(<OldTechPage />, "tech", "oldTech") : page(<TechnologiesPage />, "tech");
-}
-
-function page(content: ReactNode, seoKey?: AppRouteSeoKey, key: string | undefined = seoKey) {
+function page(content: ReactNode, seoKey?: AppRouteSeoKey) {
   return (
     // The key gives every page its own place for waiting and failing.
-    <Answer key={key ?? "admin"} of="page">
+    <Answer key={seoKey ?? "admin"} of="page">
       {seoKey && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
     </Answer>

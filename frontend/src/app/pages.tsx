@@ -16,7 +16,6 @@ export const pages = {
     void load("/technologies");
     return import("@/technologies/TechnologiesPage");
   },
-  oldTech: () => old(import("@/components/Tech/TechContainer")),
   codex: () => old(import("@/pages/CodexPage")),
   quests: () => old(import("@/pages/QuestExplorerPage")),
   summary: () => old(import("@/components/GameSummary/GameSummaryPage")),
