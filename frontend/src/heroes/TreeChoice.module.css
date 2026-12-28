@@ -1,0 +1,5 @@
+/* As wide as its first words, and not as its longest name. */
+.trees {
+  width: 144px;
+  padding-right: 4px;
+}

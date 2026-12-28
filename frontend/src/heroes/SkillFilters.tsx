@@ -1,73 +1,89 @@
+import type { ReactNode } from "react";
 import { useAddress, type AddressChanges } from "@/app/useAddress";
-import type { Hero, HeroClass } from "@/game/heroTypes";
+import { Emblem } from "@/game/Emblem";
+import type { HeroesAnswer } from "@/game/heroTypes";
+import { heroClassIcon } from "@/game/icons";
 import { MyGameButton } from "@/game/MyGameButton";
+import type { ListTab } from "@/game/NothingFound";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import { countOf } from "@/parts/countOf";
-import { FilterLine } from "@/parts/FilterLine";
-import { Choice, SearchBox } from "@/parts/Toolbar";
-import { phone, useMedia } from "@/parts/useMedia";
-import styles from "./SkillFilters.module.css";
-import { factionOptions, heroesOf, type LearnedSkill } from "./skillList";
+import { Filtered } from "@/parts/Filtered";
+import { SearchBox } from "@/parts/Toolbar";
+import { iconWith } from "./HeroFilters";
+import { factionOptions, findSkills, heroesOf, skillsOf, type LearnedSkill } from "./skillList";
+import { TreeChoice } from "./TreeChoice";
+import { counted } from "./words";
 
 interface SkillFiltersProps {
-  heroes: Hero[];
-  classes: HeroClass[];
+  answer: HeroesAnswer;
+  all: LearnedSkill[];
   /** The chosen ones. Empty: none. */
   faction: string;
   heroClass: string;
   /** Whose skills these are: "Last Lords Defenders". */
   who: string;
-  /** How many skills there are. */
-  all: number;
   /** Undefined while the skills are on the way. */
   result?: SearchResult<LearnedSkill>;
+  tabs: ListTab[];
+  /** What belongs to the whole table. */
+  whole: ReactNode;
+  children: ReactNode;
 }
 
-/** The faction, and its classes as buttons: with both of them the page shows a tree. */
-export function SkillFilters({ heroes, classes, faction, heroClass, who, all, result }: SkillFiltersProps) {
+/** The page with its title and its filters: with a faction and a class it shows a tree. */
+export function SkillFilters({ answer, all, faction, heroClass, who, result, tabs, whole, children }: SkillFiltersProps) {
+  const { heroes, classes } = answer;
   const { params, go, adjust } = useAddress();
-  const onPhone = useMedia(phone);
-  const factions = factionOptions(heroes);
+  const q = params.get("q") ?? "";
   /** Other skills. The one that was open, and whose they were, belong to those before. */
   const choose = (changes: AddressChanges) => adjust({ hero: null, open: null, ...changes });
-  const classButtons = (
-    <div role="group" aria-label="Class" className={styles.classes}>
-      {classes
-        .filter(({ name }) => heroesOf(heroes, faction, name).length > 0)
-        .map(({ name }) => (
-          <button key={name} aria-pressed={name === heroClass} onClick={() => choose({ class: name === heroClass ? null : name })}>
-            {name}
-          </button>
-        ))}
-    </div>
-  );
+  // An open skill that comes back while somebody types would take the keyboard.
+  const searchFor = (question: string | null | undefined) => adjust({ q: question, open: null });
+
+  const amountFor = (faction: string, heroClass: string) => {
+    const own = skillsOf(heroesOf(heroes, faction, heroClass), answer);
+    return findSkills(all, own, q).found.filter(({ ref }) => own.some((one) => one.ref.key === ref.key)).length;
+  };
+  const filters = [
+    {
+      name: "class",
+      title: "Class",
+      isInTitle: true as const,
+      options: classes.map(({ name }) => ({ value: name, name, icon: iconWith(heroClassIcon(name)) })),
+      count: (option: string) => amountFor(faction, option),
+    },
+    {
+      name: "faction",
+      title: "Faction",
+      isInTitle: true as const,
+      options: factionOptions(heroes).map(({ value, name }) => ({ value, name, icon: <Emblem faction={{ key: value }} /> })),
+      count: (option: string) => amountFor(option, heroClass),
+    },
+  ];
+  const isAll = !faction && !heroClass;
+  const found = result?.found.length ?? 0;
   return (
-    <>
-      <FilterLine
-        search={
-          <SearchBox
-            label="Search skills and what they do"
-            example="Names and what they do: Shield"
-            value={params.get("q") ?? ""}
-            // An open skill that comes back while somebody types would take the keyboard.
-            onChange={(q) => adjust({ q, open: null })}
-          />
-        }
-        choices={
-          <>
-            <Choice label="Faction" all="All factions" options={factions} value={faction} onChange={(key) => choose({ faction: key })} />
-            {!onPhone && classButtons}
-          </>
-        }
-        filters={[{ name: "faction", words: factions.find(({ value }) => value === faction)?.name }]}
-        onRemove={(name) => choose({ [name]: null })}
-        onReset={() => choose({ q: null, faction: null, class: null })}
-        count={result && countOf(result.found.length, all, "skills")}
-      >
-        <MyGameButton />
-      </FilterLine>
-      {onPhone && classButtons}
+    <Filtered
+      title={!result ? "Skills" : isAll ? countOf(found, all.length, "skills") : `${counted(found, "skill")} for ${who}`}
+      tabs={{ label: "Views of the heroes", tabs }}
+      filters={filters}
+      others={[{ name: "q", words: q && `“${q}”` }]}
+      search={
+        <>
+          <SearchBox label="Search skills and what they do" example="Names and what they do: Shield" value={q} onChange={searchFor} />
+          <MyGameButton />
+        </>
+      }
+      onChange={(changes) => ("q" in changes ? searchFor(changes.q) : choose(changes))}
+      onReset={() => choose({ q: null, faction: null, class: null })}
+      whole={
+        <>
+          {result && <TreeChoice heroes={heroes} isTree={!!faction && !!heroClass} onChoose={choose} />}
+          {whole}
+        </>
+      }
+    >
       {result && (
         <SearchNotes
           result={result}
@@ -76,6 +92,7 @@ export function SkillFilters({ heroes, classes, faction, heroClass, who, all, re
           onShowMore={() => go({ faction: null, class: null, hero: null })}
         />
       )}
-    </>
+      {children}
+    </Filtered>
   );
 }

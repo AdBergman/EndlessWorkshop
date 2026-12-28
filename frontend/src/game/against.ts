@@ -1,6 +1,6 @@
-import type { EffectLine, Ref } from "@/game/types";
-import type { ClassBonus } from "@/game/unitTypes";
-import { textInWords } from "@/game/words";
+import type { EffectLine, Ref } from "./types";
+import type { ClassBonus } from "./unitTypes";
+import { textInWords } from "./words";
 
 /** In the address, for Heroes: they are no class. */
 export const heroes = "hero";

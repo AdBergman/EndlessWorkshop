@@ -1,0 +1,26 @@
+.list {
+  display: grid;
+  gap: 18px;
+  list-style: none;
+}
+
+.list > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.list > li > div {
+  grid-column: 2;
+}
+
+.list .sign {
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+}
+
+.list h3 {
+  display: inline;
+  margin-right: 6px;
+}

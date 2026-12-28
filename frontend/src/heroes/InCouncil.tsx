@@ -3,7 +3,6 @@ import type { CouncilorEffect } from "@/game/heroTypes";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { YieldKind } from "@/game/types";
-import styles from "./columns.module.css";
 
 /** More lines of a Councilor than this are cut short, or one row would be as high as three. */
 const mostLines = 4;
@@ -22,9 +21,10 @@ export function InCouncil({ councilor: { ref, seat, effects }, foundIn, helps }:
     effects.length > mostLines ? effects.filter((line, index) => index < 2 || found.includes(line) || isHelping(line, helps)) : effects;
   const others = effects.length - shown.length;
   return (
-    <div className={`${styles.words} ${styles.council}`}>
-      <span className={styles.seat}>{seat}</span> <LinesInRow effects={shown} helps={helps} />
-      {others > 0 && <span className="muted"> and {others} more</span>}
-    </div>
+    <>
+      <div>{seat}</div>
+      <LinesInRow effects={shown} helps={helps} />
+      {others > 0 && <div className="muted">and {others} more</div>}
+    </>
   );
 }

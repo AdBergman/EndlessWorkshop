@@ -10,7 +10,7 @@ interface LeadsToProps {
 
 /** What a skill needs first, and what takes its place later. The names lead there. */
 export function LeadsTo({ skill, all, onJump }: LeadsToProps) {
-  const name = (ref: Ref) => <button onClick={() => onJump(ref)}>{ref.name}</button>;
+  const name = (ref: Ref) => <button className="link" onClick={() => onJump(ref)}>{ref.name}</button>;
   return (
     <>
       {skill.needs.map((needed) => (
