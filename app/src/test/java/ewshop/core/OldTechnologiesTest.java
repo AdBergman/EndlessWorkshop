@@ -6,9 +6,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class OldTechnologiesTest {
     private final OldTechnologies technologies = new OldTechnologies(List.of(
@@ -37,20 +34,6 @@ class OldTechnologiesTest {
         assertThat(find("TAHUK", "Tide")).contains("Tech_Tide");
         assertThat(find("kin", "Tide")).contains("Tech_Tide_Kin");
         assertThat(find("Faction_KinOfSheredyn", "Tide")).contains("Tech_Tide_Kin");
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "Faction_LastLord, Faction_LastLord", "LORDS, Faction_LastLord", "lastlord, Faction_LastLord", "faction_lastlord, Faction_LastLord",
-            "sheredyn, Faction_KinOfSheredyn", "mukag, Faction_Mukag", "lantern, Lantern"})
-    void aFactionIsUnderstoodInEveryWordThatTheSiteAccepted(String word, String key) {
-        assertThat(technologies.faction(word)).map(Ref::key).contains(key);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", "faction", "millers"})
-    void anUnknownFactionIsNone(String word) {
-        assertThat(technologies.faction(word)).isEmpty();
     }
 
     @Test

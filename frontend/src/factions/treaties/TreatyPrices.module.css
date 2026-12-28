@@ -1,0 +1,25 @@
+.prices > div {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+}
+
+.prices > div + div,
+.prices + p,
+p + .prices {
+  margin-top: 4px;
+}
+
+.prices dt {
+  color: var(--muted);
+}
+
+.prices strong {
+  color: var(--name);
+  font-weight: 600;
+}
+
+.prices small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+}

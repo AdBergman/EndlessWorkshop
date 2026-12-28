@@ -14,8 +14,12 @@ export function showPlace(id: string): boolean {
   return true;
 }
 
-/** Shows the place of the address, "#actions", as soon as it is on the page. Without one a new page begins at its top. */
-export function usePlaceOfAddress(isThere: boolean): void {
+/**
+ * Shows the place of the address, "#actions", as soon as it is on the page. Without one a new page begins at its top.
+ *
+ * @param row that the address opens in a list, which is a place too
+ */
+export function usePlaceOfAddress(isThere: boolean, row?: string | null): void {
   const { pathname, hash, key } = useLocation();
   // The address that a window was opened with counts as a step back too, and is called "default".
   const isBack = useNavigationType() === "POP";
@@ -23,21 +27,23 @@ export function usePlaceOfAddress(isThere: boolean): void {
   const waited = useRef(false);
   const shown = useRef("");
 
+  const place = row || hash.slice(1);
+
   useEffect(() => {
-    if (hash && !isThere) {
+    if (place && !isThere) {
       waited.current = true;
       return;
     }
     // A change of a filter alone moves nothing.
-    if (shown.current === pathname + hash) return;
-    shown.current = pathname + hash;
+    if (shown.current === `${pathname}#${place}`) return;
+    shown.current = `${pathname}#${place}`;
     // Going back, the browser finds the old place by itself, unless the page had to be loaded first.
     if (isBack && !waited.current && !isFirst) return;
-    if (hash && showPlace(hash.slice(1))) return;
+    if (place && showPlace(place)) return;
     if (isBack) return;
     document.documentElement.scrollTop = 0;
     document.getElementById(titleId)?.focus({ preventScroll: true });
-  }, [isThere, pathname, hash, isBack, isFirst]);
+  }, [isThere, pathname, place, isBack, isFirst]);
 }
 
 /** The part a reader has reached. */

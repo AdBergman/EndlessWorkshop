@@ -55,7 +55,7 @@ export const minorFaction: MinorFactionAnswer = {
   "elder": {
     "ref": {
       "kind": "notable",
-      "key": "Elder_Marsh",
+      "key": "Notable_Elder_Marsh",
       "name": "Mother Midge"
     },
     "comesWithIt": true,

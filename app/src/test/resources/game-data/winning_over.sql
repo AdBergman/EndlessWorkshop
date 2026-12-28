@@ -57,9 +57,9 @@ INSERT INTO edges (from_path, json_pointer, to_key) VALUES
     ('MinorFactionDefinition/Minor_Bog.json', '/MinorEmpireDescriptors/0/serializableElementName', 'Tag_MinorFaction_Affinity_Hostile');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('MinorFactionDefinition/Minor_Bog.json', '/FactionAffinityReference/serializableElementName', 'FactionAffinity/Affinity_Bog.json'),
-    ('ElderCourtesanDefinition/Elder_Bog.json', '/PartnerEffect/serializableElementName', 'PartnerEffectDefinition/Partner_Tap.json'),
-    ('ElderCourtesanDefinition/Elder_Bog.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
-    ('ElderCourtesanDefinition/Elder_Bog.json', '/Faction/serializableElementName', 'MinorFactionDefinition/Minor_Bog.json');
+    ('ElderCourtesanDefinition/Notable_Elder_Bog.json', '/PartnerEffect/serializableElementName', 'PartnerEffectDefinition/Partner_Tap.json'),
+    ('ElderCourtesanDefinition/Notable_Elder_Bog.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
+    ('ElderCourtesanDefinition/Notable_Elder_Bog.json', '/Faction/serializableElementName', 'MinorFactionDefinition/Minor_Bog.json');
 INSERT INTO derived_fields (path, field, value)
     SELECT 'PartnerEffectDefinition/Partner_Tap.json', field, value FROM derived_fields
         WHERE path = 'PartnerEffectDefinition/Partner_Hum.json' AND field = 'tooltipLines'
@@ -135,5 +135,5 @@ INSERT INTO records (path, json) VALUES
         "Effects": [{"PropertyEffects": [{"PropertyLocalName": ["QuietVillageCount"]}]}]}');
 INSERT INTO texts (text_key, text) VALUES ('%QuietVillages', 'Quiet Villages');
 INSERT INTO derived_links (path, field, place, to_path)
-    SELECT 'ProtectorateTrait/' || column1 || '.json', 'gives', '$[0].effects[0].records[0].key', 'ElderCourtesanDefinition/Elder_Marsh.json'
+    SELECT 'ProtectorateTrait/' || column1 || '.json', 'gives', '$[0].effects[0].records[0].key', 'ElderCourtesanDefinition/Notable_Elder_Marsh.json'
     FROM (VALUES ('Trait_Choir_1'), ('Trait_Choir_2'));
