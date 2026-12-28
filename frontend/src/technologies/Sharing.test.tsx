@@ -79,6 +79,11 @@ async function openAt(address: string) {
 const keep = (name: string, value: unknown) => localStorage.setItem(name, JSON.stringify(value));
 const plans = (): (typeof mine)[] => JSON.parse(localStorage.getItem("plans") ?? "[]");
 const click = (name: string) => act(async () => userEvent.click(screen.getByRole("button", { name })));
+/** Another plan of the reader. */
+const choose = async (name: string) => {
+  await click("My plans");
+  await act(async () => userEvent.click(within(screen.getByRole("region", { name: "My plans" })).getByRole("button", { name: new RegExp(`${name}$`) })));
+};
 const said = () => screen.getAllByRole("status").map((line) => line.textContent).join("");
 const lastCopied = async () => (await copied.mock.lastCall![0][0].text).text();
 /** What the plan says, one row after the other. */
@@ -126,9 +131,9 @@ describe("Copy link", () => {
     expect(saved).toHaveLength(1);
 
     await click("Undo");
-    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Plan" }), "Other"));
+    await choose("Other");
     await click("Copy link");
-    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Plan" }), "Mine"));
+    await choose("Mine");
     await act(async () => arrive());
     expect(said()).toContain("Link copied. It opens “Other”, not the plan you see now.");
     expect(saved).toHaveLength(2);
@@ -171,7 +176,7 @@ describe("a shared plan", () => {
     keep("myGame", { faction: reed });
     await openAt("/tech?share=old");
     // The view of a shared plan is loaded on its own.
-    expect(await screen.findByRole("heading", { name: "A shared plan: Bright · Lantern Guild" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Bright, for the Lantern Guild" })).toBeInTheDocument();
     expect(screen.getByText("Made on 3 November 2025.")).toBeInTheDocument();
     expect(rows()).toEqual([
       "Era 1 You start with Rope",
@@ -222,7 +227,7 @@ describe("a shared plan", () => {
 
   it("can be the order of a game", async () => {
     await openAt(`/tech?faction=${lantern.key}&order=Tech_Rope+Tech_Lens+Tech_Rope`);
-    expect(screen.getByRole("heading", { name: "From your game · Lantern Guild" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "From your game, as the Lantern Guild" })).toBeInTheDocument();
     expect(screen.getByText("It holds this more than once: Rope. Here it stands once.")).toBeInTheDocument();
     // The game is over: nothing in it is missing, and what came early did come.
     expect(screen.getByText("Ground Lens came before Era 2.")).toBeInTheDocument();
@@ -243,7 +248,7 @@ describe("a shared plan", () => {
   it("names its technologies when the game has no such faction", async () => {
     shared = { ...build, selectedFaction: "Millers", faction: undefined };
     await openAt("/tech?share=old");
-    expect(screen.getByRole("heading", { name: "A shared plan: Bright · Millers" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bright, for “Millers”" })).toBeInTheDocument();
     expect(screen.getByText("The game has no faction “Millers” today, so there are no prices.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ground Lens" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Keep it" })).not.toBeInTheDocument();

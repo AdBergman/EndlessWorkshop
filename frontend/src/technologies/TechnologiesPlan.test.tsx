@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { cities } from "@/game/answers/cities";
 import { info } from "@/game/answers/info";
 import { technologies as backendAnswer } from "@/game/answers/technologies";
+import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import { MyGameContext, useKeptGame } from "@/game/myGame";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
@@ -21,9 +22,8 @@ const answer: TechnologiesAnswer = { ...backendAnswer, technologies: [...others,
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
-  vi.stubGlobal("fetch", async (path: string) =>
-    Response.json(path === "/api/game/cities" ? cities : path === "/api/game/info" ? info : answer),
-  );
+  const game: Record<string, unknown> = { "/api/game/technologies": answer, "/api/game/cities": cities, "/api/game/info": info, "/api/game/units": units };
+  vi.stubGlobal("fetch", async (path: string) => Response.json(game[path]));
   // jsdom has no dialogs. A browser moves the focus to the first thing in it.
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
@@ -79,7 +79,19 @@ const order = () =>
     .getAllByRole("row")
     .slice(1)
     .map((row) => wordsOf(row.querySelector("[data-opens]") ?? row));
-const rowOf = (name: string) => within(screen.getByRole("table")).getByRole("button", { name }).closest("tr")!;
+const era = (number: number) => screen.getByRole("rowheader", { name: new RegExp(`^Era ${number}`) });
+/** Names repeat in what others need, so the one is asked for that opens the row. */
+const rowOf = (name: string) => [...document.querySelectorAll("[data-opens]")].find((one) => one.textContent === name)!.closest("tr")!;
+
+/** They are open from the beginning, as for a reader who has left them open. */
+const withFilters = () => localStorage.setItem("filtersOpen", "true");
+const filters = () => within(screen.getByRole("complementary", { name: "Filters" }));
+const title = () => screen.getByRole("heading", { level: 1 });
+/** Behind the button with all plans. */
+const myPlans = async () => {
+  await click(button("My plans"));
+  return within(screen.getByRole("region", { name: "My plans" }));
+};
 
 const research = `/tech?faction=${lantern.key}`;
 const plan = `${research}&view=plan`;
@@ -90,15 +102,15 @@ describe("adding to the plan", () => {
     await click(button("Add Soap to the plan"));
     await click(button("Add Rope to the plan"));
     expect(button("Rope, place 2 in the plan, remove")).toHaveAttribute("aria-pressed", "true");
-    expect(said()).toContain("Rope is place 2 of 2 · 26 Science, 13 more");
+    expect(said()).toContain("Rope is place 2 of 2: 26 Science, 13 more");
     expect(screen.getByRole("link", { name: "Plan (2)" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "In this plan: 1 more until Era 3" })).toBeInTheDocument();
+    expect(era(3)).toHaveTextContent("my plan is 1 short");
 
     await click(button("Soap, place 1 in the plan, remove"));
     expect(keptNames()).toEqual(["Rope"]);
     await click(button("Undo"));
     expect(keptNames()).toEqual(["Soap", "Rope"]);
-    expect(said()).toContain("Undone · 26 Science");
+    expect(said()).toContain("Undone: 26 Science");
   });
 
   it("adds a whole Era", async () => {
@@ -106,7 +118,7 @@ describe("adding to the plan", () => {
     await click(button("Add all of Era 1"));
     expect(keptNames()).toEqual(["Candle", "Rope", "Soap", "Twine"]);
     expect(said()).toContain("4 added: 67 Science.");
-    expect(screen.getByRole("rowheader", { name: /^Era 1/ })).toHaveTextContent("4 in the plan");
+    expect(era(1)).toHaveTextContent("4 in my plan");
     await click(button("Add all of Era 1"));
     expect(said()).toContain("All of them are in the plan already.");
   });
@@ -139,17 +151,17 @@ describe("adding to the plan", () => {
 
   it("does not offer what the faction begins with, or cannot have", async () => {
     await openAt(`/tech?faction=${reed.key}&q=rope, mirror`);
-    expect(screen.getByRole("img", { name: "You start with it" })).toBeInTheDocument();
+    expect(rowOf("Rope")).toHaveTextContent("You start with it");
     expect(screen.queryByRole("button", { name: /to the plan$/ })).not.toBeInTheDocument();
   });
 
   it("works from the details too", async () => {
     await openAt(`${research}&open=${technologyOf("Twin Mirror").key}`);
     const details = within(screen.getByRole("region", { name: "Technology details" }));
-    expect(wordsOf(details.getByRole("heading", { name: "Prerequisite" }).closest("section"))).toContain("Rope · Era 1 · not in your plan");
-    await click(details.getByRole("button", { name: "+ Add to plan" }));
+    expect(wordsOf(details.getByText("Needs", { selector: "dt" }).nextElementSibling)).toBe("Rope, Era 1, not in your plan");
+    await click(details.getByRole("button", { name: "Add to my plan" }));
     expect(details.getByText("Place 1: 57 Science")).toBeInTheDocument();
-    await click(details.getByRole("button", { name: "Remove from plan" }));
+    await click(details.getByRole("button", { name: "Remove from my plan" }));
     expect(keptNames()).toEqual([]);
   });
 });
@@ -159,13 +171,14 @@ describe("the plan", () => {
     keep(lantern, "Rope", "Soap", "Ground Lens");
     await openAt(plan);
     expect(order()).toEqual(["Era 1", "Rope", "Soap", "Era 2 begins", "Ground Lens", "Era 3 begins"]);
-    expect(wordsOf(rowOf("Ground Lens"))).toMatch(/4470/);
-    expect(screen.getByText("3 technologies · 70 Science")).toBeInTheDocument();
+    expect(wordsOf(rowOf("Ground Lens"))).toMatch(/44 ?Science ?70/);
+    expect(screen.getByRole("link", { name: "3 technologies" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("70 Science")).toBeInTheDocument();
   });
 
   it("says what the faction starts with", async () => {
     await openAt(`/tech?faction=${reed.key}&view=plan`);
-    expect(screen.getByRole("rowheader", { name: /^Era 1/ })).toHaveTextContent("You start with Rope");
+    expect(era(1)).toHaveTextContent("You start with Rope");
     expect(screen.getByText(/^Nothing planned yet/)).toBeInTheDocument();
   });
 
@@ -225,7 +238,7 @@ describe("the plan", () => {
     await openAt(plan);
     expect(rowOf("Twin Mirror")).toHaveTextContent("Needs Rope first");
     expect(rowOf("Twin Mirror")).toHaveTextContent("Era 3 opens at 3, here you have 0");
-    expect(screen.getByText("1 technology · 57 Science + 3 technologies still missing before Era 3")).toBeInTheDocument();
+    expect(screen.getByText("57 Science, 3 technologies still missing before Era 3")).toBeInTheDocument();
     await click(button("Add it before"));
     expect(within(rowOf("Twin Mirror")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();
     expect(keptNames()).toEqual(["Rope", "Twin Mirror"]);
@@ -279,11 +292,11 @@ describe("the plan", () => {
     await click(button("Add a technology before Soap"));
     const dialog = within(screen.getByRole("dialog", { name: "Add a technology before Soap" }));
     expect(dialog.getAllByRole("listitem").map(wordsOf)).toEqual([
-      "Candle Era 1 · Trade",
-      "Twine Era 1 · Trade",
-      "Ground Lens Era 2 · Wonder",
-      "Twin Mirror Era 3 · Shutters",
-      "Talking to Owls From a quest · Company",
+      "Candle Era 1, Trade",
+      "Twine Era 1, Trade",
+      "Ground Lens Era 2, Wonder",
+      "Twin Mirror Era 3, Shutters",
+      "Talking to Owls From a quest, Company",
     ]);
     await press("{Enter}");
     expect(keptNames()).toEqual(["Rope", "Soap"]);
@@ -297,8 +310,9 @@ describe("the plan", () => {
 describe("the plans of a reader", () => {
   it("are one for each faction, and none is lost by a change of the faction", async () => {
     keep(lantern, "Rope");
+    withFilters();
     await openAt(research);
-    const choose = (name: string) => act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), name));
+    const choose = (name: string) => click(filters().getByRole("button", { name: new RegExp(`^${name}`) }));
     await choose("Reed Folk");
     await click(button("Add Soap to the plan"));
     expect(kept().map((one) => one.name)).toEqual(["Reed Folk plan", "Lantern Guild plan"]);
@@ -310,17 +324,21 @@ describe("the plans of a reader", () => {
   it("can be named, begun, chosen and deleted, and a deleted one comes back", async () => {
     keep(lantern, "Rope");
     const router = await openAt(plan);
-    await click(button("Rename"));
+    await click((await myPlans()).getByRole("button", { name: "Rename" }));
     await press("Fast light{Enter}");
-    expect(button("Rename")).toHaveFocus();
-    await click(button("New"));
-    expect(screen.getByRole("combobox", { name: "Plan" })).toHaveDisplayValue("Lantern Guild plan");
-    expect(button("New")).toBeDisabled();
-    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Plan" }), "Fast light"));
+    expect(title()).toHaveTextContent("Fast light");
+    expect(button("My plans")).toHaveFocus();
+    await click((await myPlans()).getByRole("button", { name: "New" }));
+    expect(title()).toHaveTextContent("Lantern Guild plan");
+    const all = await myPlans();
+    expect(all.getByRole("button", { name: "New" })).toBeDisabled();
+    expect(all.getByRole("button", { current: true })).toHaveTextContent("Lantern Guild plan");
+    await click(all.getByRole("button", { name: /Fast light$/ }));
+    expect(button("My plans")).toHaveFocus();
     expect(order()).toContain("Rope");
-    await click(button("Delete"));
+    await click((await myPlans()).getByRole("button", { name: "Delete" }));
     expect(kept().map(({ name }) => name)).toEqual(["Lantern Guild plan"]);
-    expect(screen.getByRole("combobox", { name: "Plan" })).toHaveFocus();
+    expect(button("My plans")).toHaveFocus();
     await press("{Control>}z{/Control}");
     expect(kept().map(({ name }) => name)).toEqual(["Fast light", "Lantern Guild plan"]);
     expect(router.state.location.search).toContain(lantern.key);
@@ -329,19 +347,19 @@ describe("the plans of a reader", () => {
   it("keep their names when another one opens while a name is typed", async () => {
     // Neither is kept yet, so both would be number 1.
     const router = await openAt(plan);
-    await click(button("Rename"));
+    await click((await myPlans()).getByRole("button", { name: "Rename" }));
     await press("Fast light");
     await act(async () => router.navigate(`/tech?faction=${reed.key}&view=plan`));
     expect(screen.getByRole("textbox", { name: "Name of the plan" })).toHaveValue("Reed Folk plan");
     await click(button("Save"));
-    expect(screen.getByRole("combobox", { name: "Plan" })).toHaveDisplayValue("Reed Folk plan");
+    expect(title()).toHaveTextContent("Reed Folk plan");
     expect(kept()).toEqual([]);
   });
 
   it("can be opened without a faction in the address", async () => {
     keep(reed, "Soap");
     const router = await openAt("/tech?view=plan");
-    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Plan" }), "Reed Folk plan"));
+    await click(button(/Reed Folk plan$/));
     expect(router.state.location.search).toBe(`?view=plan&faction=${reed.key}`);
     expect(order()).toContain("Soap");
   });
@@ -402,19 +420,19 @@ it("begins a plan for the faction that the reader plays", async () => {
 
 describe("how many technologies I have", () => {
   const amount = () => screen.getByRole("spinbutton", { name: /^I have/ });
+  beforeEach(withFilters);
 
   it("says my next price in each open Era and what is missing for the next one, and is kept", async () => {
     await openAt(research);
     await click(amount());
     await press("2");
-    const heading = (era: number) => screen.getByRole("rowheader", { name: new RegExp(`^Era ${era}`) });
-    expect(heading(1)).toHaveTextContent("your next one: 17 Science");
-    expect(heading(2)).toHaveTextContent("your next one: 44 Science");
-    expect(heading(3)).toHaveTextContent("opens after 3 technologies");
-    expect(screen.getByText(/1 more until Era 3$/, { selector: "span" })).toBeInTheDocument();
+    expect(era(1)).toHaveTextContent("your next one costs 17 Science");
+    expect(wordsOf(rowOf("Soap"))).toContain("17 Science");
+    expect(era(2)).toHaveTextContent("your next one costs 44 Science");
+    expect(era(3)).toHaveTextContent("opens after 3 technologies you need 1 more");
     expect(JSON.parse(localStorage.getItem("myGame")!)).toEqual({ technologies: 2 });
     await act(async () => userEvent.clear(amount()));
-    expect(heading(1)).toHaveTextContent("from 13 Science");
+    expect(era(1)).toHaveTextContent("from 13 Science");
   });
 
   it.each(["-3", "0", "1.5", "4000", '"11"', "{}"])("does not believe %s", async (number) => {
@@ -429,9 +447,9 @@ describe("my Era", () => {
     localStorage.setItem("myGame", '{"era":2}');
     keep(lantern, "Soap");
     await openAt(research);
-    expect(screen.getByRole("link", { name: "In this plan: 1 technology" })).toBeInTheDocument();
+    expect(era(2)).not.toHaveTextContent("my plan is");
     await click(button("Add Candle to the plan"));
-    expect(screen.getByRole("link", { name: "In this plan: 1 more until Era 3" })).toBeInTheDocument();
+    expect(era(3)).toHaveTextContent("my plan is 1 short");
   });
 
   it.each([
@@ -442,11 +460,16 @@ describe("my Era", () => {
     vi.stubGlobal("matchMedia", () => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     // The reader is above the whole list.
     vi.spyOn(HTMLTableSectionElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 500));
+    withFilters();
     const router = await openAt("/tech");
-    await click(button("Dust"));
+    // In a small window they are a dialog over the page.
+    if (matches) await click(button("Filters"));
+    const dust = () => screen.getByRole("group", { name: "Helps with" }).querySelector("button")!;
+    await click(dust());
+    expect(router.state.location.search).toBe("?helps=dust");
     expect(router.state.location.hash).toBe(place);
     // Whoever takes it away stays at the filters.
-    await click(button("Dust"));
+    await click(dust());
     expect(router.state.location.hash).toBe("");
   });
 
@@ -455,6 +478,7 @@ describe("my Era", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     vi.spyOn(HTMLTableSectionElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 500));
     const router = await openAt("/tech");
+    await click(button("Filters"));
     await act(async () => userEvent.type(screen.getByLabelText(/^Search technologies/), "rope"));
     expect(router.state.location.search + router.state.location.hash).toBe("?q=rope");
   });

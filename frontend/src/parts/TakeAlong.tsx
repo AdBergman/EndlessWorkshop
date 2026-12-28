@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CopyButton } from "./CopyButton";
 import { toCsv, type CsvValue } from "./csv";
 import { rowsOf } from "./rowsOf";
@@ -8,15 +9,17 @@ import { useShowsKeys } from "./useShowsKeys";
 
 interface TakeAlongProps {
   /** Of the file, without its ending. */
-  name: string;
+  name?: string;
   /** The label of the table. */
   table: string;
   /** With their titles. Without them the words are taken that stand in the table. */
   rows?: () => CsvValue[][];
+  /** In place of the button for the file: that of a page whose files have a form of their own. */
+  saving?: ReactNode;
 }
 
 /** For who makes mods or a spreadsheet: the keys, and the table as it stands now. */
-export function TakeAlong({ name, table, rows = () => rowsOf(table) }: TakeAlongProps) {
+export function TakeAlong({ name, table, rows = () => rowsOf(table), saving }: TakeAlongProps) {
   const [shows, toggle] = useShowsKeys();
   return (
     <div className={styles.take}>
@@ -24,9 +27,11 @@ export function TakeAlong({ name, table, rows = () => rowsOf(table) }: TakeAlong
         Show keys
       </Switch>
       <CopyButton text={() => withTabs(rows())}>Copy the table</CopyButton>
-      <button className="link" onClick={() => saveAs(`${name}.csv`, toCsv(rows()))}>
-        Save as CSV
-      </button>
+      {saving ?? (
+        <button className="link" onClick={() => saveAs(`${name}.csv`, toCsv(rows()))}>
+          Save as CSV
+        </button>
+      )}
     </div>
   );
 }

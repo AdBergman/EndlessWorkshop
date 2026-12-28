@@ -89,11 +89,11 @@ describe("My game", () => {
     const link = header().getByRole("link", { name: "Tech" });
     expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern#era-2");
     await press(link);
-    await screen.findByRole("heading", { name: "Technologies" });
+    await screen.findByRole("heading", { name: /technologies of the Lantern Guild$/ });
     await press(headerButton());
     await press(panel().getByRole("button", { name: "Era 3" }));
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern#era-3");
-    expect(within(screen.getByRole("table")).getByRole("button", { name: "Rope" })).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByRole("button", { name: "Rope", expanded: false })).toBeInTheDocument();
   });
 
   it("never changes an address that somebody opened", async () => {
@@ -104,7 +104,7 @@ describe("My game", () => {
   });
 
   it("is where a plan begins for somebody who has not chosen yet", async () => {
-    answers.mockImplementation((path) => Response.json(path === "/api/game/info" ? info : technologies));
+    answers.mockImplementation((path) => Response.json({ "/api/game/info": info, "/api/game/units": units }[path] ?? technologies));
     const router = await openAt("/tech");
     await press(screen.getByRole("button", { name: "Choose a faction to plan" }));
     await press(panel().getByRole("button", { name: "Lantern Guild" }));

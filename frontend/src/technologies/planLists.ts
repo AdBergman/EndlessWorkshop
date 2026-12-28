@@ -13,6 +13,10 @@ export type OpenedList = Exclude<PlanList, "order">;
 export const readList = (params: URLSearchParams): PlanList => planLists.find((list) => list === params.get("list")) ?? "order";
 export const toList = (list: PlanList): AddressChanges => ({ list: list === "order" ? null : list });
 
+/** The label of its table. */
+export const tableOf = (list: PlanList, plan: string) =>
+  ({ order: plan, improvements: "Improvements of the plan", districts: "Districts of the plan", units: "Units of the plan" })[list];
+
 const kinds: Record<OpenedList, string> = { improvements: "improvement", districts: "district", units: "unit" };
 
 /** A building or a unit that a plan opens. */

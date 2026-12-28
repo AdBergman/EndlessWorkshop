@@ -6,12 +6,12 @@
   padding: 18px;
   border: 1px solid var(--rule);
   border-radius: 8px;
-  background: var(--well);
+  background: var(--raised);
   color: inherit;
 }
 
 .dialog::backdrop {
-  background: var(--ground);
+  background: rgb(0 0 0 / 0.62);
 }
 
 .close {

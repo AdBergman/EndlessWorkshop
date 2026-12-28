@@ -65,7 +65,7 @@ export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
         {found.slice(0, mostFound).map(({ ref, era, field }) => (
           <li key={ref.key}>
             <button onClick={() => choose(ref)}>
-              {ref.name} <small>{[era ? `Era ${era}` : "From a quest", field].join(" · ")}</small>
+              {ref.name} <small>{[era ? `Era ${era}` : "From a quest", field].join(", ")}</small>
             </button>
           </li>
         ))}

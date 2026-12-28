@@ -1,90 +1,192 @@
+import type { ReactNode } from "react";
 import { Emblem } from "@/game/Emblem";
-import { forWhom } from "@/game/forWhom";
+import { whoHas } from "@/game/forWhom";
+import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, Ref } from "@/game/types";
-import { capitalized } from "@/parts/capitalized";
+import type { UnitsAnswer } from "@/game/unitTypes";
 import type { Column } from "@/parts/DataTable";
-import { Conditions } from "./Conditions";
-import { Dotted } from "./Dotted";
-import { OpensAndGives } from "./OpensAndGives";
-import { PlanButton } from "./PlanButton";
+import { InMyPlan } from "./InMyPlan";
+import { Needs } from "./Needs";
+import { OwnLines } from "./OwnLines";
+import { Science } from "./Science";
+import { Unlocks } from "./Unlocks";
 import { isSaver, whatHelps, type Question } from "./whatHelps";
 import styles from "./columns.module.css";
 
-interface ColumnNeeds {
-  factions: Ref[];
+/* The columns that Research and a plan have in common. */
+
+interface NameNeeds {
   /** Undefined: technologies of all factions. */
-  faction?: MajorFaction;
-  /** What the reader is short of. */
-  question?: Question;
-  /** Undefined without a faction. */
-  plan?: OpenPlan;
-  /** What the Era of a technology costs at least, when it is not the same. */
-  usualPrices: Map<number, number | undefined>;
+  faction?: Named;
   onOpen: (technology: Named) => void;
 }
 
-export function technologyColumns({ factions, faction, question, plan, usualPrices, onOpen }: ColumnNeeds): Column<Technology>[] {
-  const forFaction: Column<Technology> = {
-    id: "faction",
-    title: "Faction",
-    wraps: 110,
-    place: "text",
-    cell: ({ onlyFor }) => {
-      if (onlyFor.length === 0) return <span className={`muted ${styles.all}`}>All</span>;
-      if (onlyFor.length > 1) return <span className="muted">{capitalized(forWhom(onlyFor, factions))}</span>;
-      return (
-        <>
-          <Emblem faction={onlyFor[0]} />
-          {onlyFor[0].name}
-        </>
-      );
-    },
-  };
+interface CellNeeds {
+  faction?: MajorFaction;
+  /** For the pictures of the units. Undefined while they are on the way. */
+  units?: UnitsAnswer;
+}
+
+/** What it opens. */
+export const unlocksColumn = <Row,>(of: (row: Row) => Technology | undefined, { units }: CellNeeds): Column<Row> => ({
+  id: "unlocks",
+  title: "Unlocks",
+  className: styles.unlocks,
+  wraps: 200,
+  place: "text",
+  cell: (row) => {
+    const technology = of(row);
+    return technology && <Unlocks technology={technology} units={units} />;
+  },
+});
+
+/** What it does by itself. */
+export const givesColumn = <Row,>(of: (row: Row) => Technology | undefined, { faction }: CellNeeds): Column<Row> => ({
+  id: "gives",
+  title: "Gives",
+  wraps: 190,
+  place: "text",
+  cell: (row) => {
+    const technology = of(row);
+    return technology && <OwnLines technology={technology} faction={faction} />;
+  },
+});
+
+/** What helps with that, and in one column all the rest. */
+function answerColumns(question: Question, { units, faction }: CellNeeds): Column<Technology>[] {
   return [
     {
-      id: "name",
-      title: "Technology",
-      cell: (technology) => (
-        <div className={styles.first}>
-          {plan && (isFor(technology, plan.faction) ? <PlanButton technology={technology} plan={plan} /> : <i className={styles.noButton} />)}
-          <div>
-            <NameAndDot thing={technology} dot={faction !== undefined} onOpen={onOpen} />
-            <Conditions
-              technology={technology}
-              usualPrice={usualPrices.get(technology.era ?? 0)}
-              saysEra={question && isSaver(whatHelps(technology, question))}
-            />
-          </div>
-        </div>
-      ),
+      id: "helps",
+      title: `Helps with ${nameOfYield(question.kind)}`,
+      className: styles.asked,
+      wraps: 220,
+      place: "text",
+      cell: (technology) => whatHelps(technology, question).map(({ content }, index) => <div key={index}>{content}</div>),
     },
-    ...(faction ? [] : [forFaction]),
-    { id: "field", title: "Field", place: "top", cell: (technology) => technology.field },
     {
-      id: "gives",
-      title: "Opens and gives",
-      wraps: 240,
+      id: "also",
+      title: "Also",
+      wraps: 175,
       place: "text",
       cell: (technology) => {
-        const help = question ? whatHelps(technology, question) : [];
+        const said = whatHelps(technology, question).map(({ of }) => of);
         return (
-          <div className={plan && styles.besideButton}>
-            {help.length > 0 && (
-              <div className={styles.help}>
-                <Dotted parts={help.map(({ content }) => content)} />
-              </div>
-            )}
-            <div className={styles.gives}>
-              <OpensAndGives technology={technology} faction={faction} without={help.map(({ of }) => of)} />
-            </div>
-          </div>
+          <>
+            <Unlocks technology={technology} units={units} without={said} />
+            <OwnLines technology={technology} faction={faction} without={said} />
+          </>
         );
       },
     },
   ];
+}
+
+interface ColumnNeeds extends NameNeeds, CellNeeds {
+  faction?: MajorFaction;
+  factions: Ref[];
+  /** What the reader is short of. */
+  question?: Question;
+  /** Undefined without a faction. */
+  plan?: OpenPlan;
+  /** The price of a technology: the lowest, or that of the reader. */
+  priceOf: (technology: Technology) => number | undefined;
+  /** What to know about these prices. */
+  aboutPrices: string;
+  /** Takes the sorting away. Undefined where there is none, and the rows stand under their Eras. */
+  onByEra?: () => void;
+}
+
+export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
+  const { factions, faction, question, plan, priceOf, aboutPrices, onByEra, onOpen } = needs;
+  const itself = (technology: Technology) => technology;
+  const isLast = (technology: Technology) => question !== undefined && isSaver(whatHelps(technology, question));
+  return [
+    {
+      id: "name",
+      title: "Technology",
+      wraps: 170,
+      beside: onByEra && (
+        <button className={`link ${styles.byEra}`} onClick={onByEra}>
+          By Era
+        </button>
+      ),
+      sortValue: ({ ref }) => ref.name,
+      cell: (technology) => (
+        <>
+          <NameAndDot thing={technology} dot={faction !== undefined} onOpen={onOpen} />
+          {/* It does not stand under the heading of its Era. */}
+          {!onByEra && isLast(technology) && <small className={styles.under}>{eraInWords(technology)}</small>}
+        </>
+      ),
+    },
+    ...only(onByEra !== undefined, {
+      id: "era",
+      title: "Era",
+      numeric: true,
+      lowestFirst: true,
+      place: "top",
+      sortValue: ({ era }) => era,
+      cell: ({ era }) => era ?? <span className="muted">None</span>,
+    }),
+    ...only(!faction, {
+      id: "faction",
+      title: "For whom",
+      wraps: 120,
+      place: "text",
+      sortValue: ({ onlyFor }) => whoHas(onlyFor, factions) || undefined,
+      cell: ({ onlyFor }) => <ForWhom onlyFor={onlyFor} factions={factions} />,
+    }),
+    { id: "field", title: "Field", leavesBelow: 1000, sortValue: ({ field }) => field, cell: ({ field }) => field },
+    ...(question ? answerColumns(question, needs) : [unlocksColumn(itself, needs), givesColumn(itself, needs)]),
+    {
+      id: "science",
+      title: "Science",
+      hint: aboutPrices,
+      numeric: true,
+      lowestFirst: true,
+      place: "top",
+      sortValue: priceOf,
+      cell: (technology) => <Price technology={technology} amount={priceOf(technology)} />,
+    },
+    {
+      id: "needs",
+      title: "Needs",
+      wraps: 130,
+      leavesBelow: 860,
+      place: "text",
+      cell: (technology) => <Needs technology={technology} onOpen={onOpen} />,
+    },
+    ...only(plan !== undefined, {
+      id: "plan",
+      title: "In my plan",
+      className: styles.plan,
+      place: "top",
+      cell: (technology) => isFor(technology, plan!.faction) && <InMyPlan technology={technology} plan={plan!} />,
+    }),
+  ];
+}
+
+const only = (isThere: boolean, column: Column<Technology>) => (isThere ? [column] : []);
+
+const eraInWords = ({ era }: Technology) => (era ? `Era ${era}` : "From a quest");
+
+function ForWhom({ onlyFor, factions }: { onlyFor: Ref[]; factions: Ref[] }): ReactNode {
+  if (onlyFor.length === 0) return <span className={`muted ${styles.all}`}>All</span>;
+  return (
+    <>
+      {onlyFor.length === 1 && <Emblem faction={onlyFor[0]} />}
+      {whoHas(onlyFor, factions)}
+    </>
+  );
+}
+
+function Price({ technology, amount }: { technology: Technology; amount?: number }) {
+  if (amount !== undefined) return <Science amount={amount} />;
+  // What a quest gives finished costs nothing, and its column says that the quest gives it.
+  return technology.priceList === undefined && !technology.era ? null : <span className="muted">Not known</span>;
 }

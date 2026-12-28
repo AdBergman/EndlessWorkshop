@@ -2,6 +2,11 @@
   line-height: 1.35;
 }
 
+/* It stands between the edges of the window, beside what has a margin of its own. */
+.line.line {
+  margin-inline: 0;
+}
+
 /* What it says comes first; the keyboard is here only to go on from here. */
 .line:focus {
   outline: none;
