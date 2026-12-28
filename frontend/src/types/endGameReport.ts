@@ -12,7 +12,8 @@ export interface TechOrderEntry {
     empireIndex: number;
     turn: number;
     technologyDefinitionName: string;
-    technologyDisplayName: string;
+    /** Absent: the report has no name for it. */
+    technologyDisplayName?: string;
 }
 
 export interface TechOrderExport {

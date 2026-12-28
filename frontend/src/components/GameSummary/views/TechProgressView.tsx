@@ -6,7 +6,8 @@ import { useEndGameReportStore } from "@/stores/endGameReportStore";
 import "../GameSummary.css";
 import "../TechProgress.css";
 
-import type { Tech } from "@/types/dataTypes";
+import { useExtra } from "@/game/load";
+import type { DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
 import type { TechOrderEntry } from "@/types/endGameReport";
 import { EMPIRE_COLORS } from "./empireStats.helpers";
 import {
@@ -16,8 +17,8 @@ import {
     searchableTechOrderText,
     techKeyOf,
     type EmpireMeta,
+    type TechNames,
 } from "./techProgress.helpers";
-import { selectTechsByKey, useTechStore } from "@/stores/techStore";
 
 type Mode = "global" | "empire";
 
@@ -32,19 +33,33 @@ function tokenizeFilter(input: string): string[] {
 function matchesTokenFilter(
     e: TechOrderEntry,
     tokens: string[],
-    techsByKey: Record<string, Tech>
+    names: TechNames
 ): boolean {
     if (tokens.length === 0) return true;
-    const hay = searchableTechOrderText(e, techsByKey);
+    const hay = searchableTechOrderText(e, names);
     for (const t of tokens) {
         if (!hay.includes(t)) return false;
     }
     return true;
 }
 
+/** Our names for technologies. They are asked for only where the report has none, and the page does without them if they do not come. */
+function useTechNames(entries: TechOrderEntry[]): TechNames {
+    const isNeeded = entries.some((e) => !e.technologyDisplayName);
+    const today = useExtra<TechnologiesAnswer>(isNeeded ? "/technologies" : undefined);
+    const dropped = useExtra<DroppedTechnologiesAnswer>(isNeeded ? "/technologies/dropped" : undefined);
+    return useMemo(
+        () =>
+            new Map([
+                ...Object.entries(dropped ?? {}),
+                ...(today?.technologies ?? []).map(({ ref }) => [ref.key, ref.name] as const),
+            ]),
+        [today, dropped]
+    );
+}
+
 export default function TechProgressView() {
     const state = useEndGameReportStore((s) => s.state);
-    const techsByKey = useTechStore(selectTechsByKey);
     const navigate = useNavigate();
 
     const [mode, setMode] = useState<Mode>("global");
@@ -58,6 +73,7 @@ export default function TechProgressView() {
     const techOrder = report?.techOrder ?? null;
     const empireCount = techOrder?.empireCount ?? 0;
     const entries = useMemo(() => techOrder?.entries ?? [], [techOrder]);
+    const techNames = useTechNames(entries);
 
     const empireMeta: EmpireMeta[] = useMemo(() => {
         return buildEmpireMeta(empireCount, report?.allStats);
@@ -100,12 +116,12 @@ export default function TechProgressView() {
             const list = getEntriesForTurn(turn);
             const filtered = filterTokens.length === 0
                 ? list
-                : list.filter((e) => matchesTokenFilter(e, filterTokens, techsByKey));
+                : list.filter((e) => matchesTokenFilter(e, filterTokens, techNames));
             if (filtered.length > 0) out.push({ turn, entries: filtered });
         }
 
         return out;
-    }, [turnsSorted, filterTokens, getEntriesForTurn, techsByKey]);
+    }, [turnsSorted, filterTokens, getEntriesForTurn, techNames]);
 
     const matchCount = useMemo(() => {
         if (filterTokens.length === 0) return 0;
@@ -328,7 +344,7 @@ export default function TechProgressView() {
                                                         E{e.empireIndex}
                                                     </span>
                                                 ) : null}
-                                                {resolveTechOrderDisplayLabel(e, techsByKey)}
+                                                {resolveTechOrderDisplayLabel(e, techNames)}
                                             </span>
                                         );
                                     })}
