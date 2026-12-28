@@ -66,9 +66,8 @@ no longer require only ad hoc investigation. `EW-CODEX-REL-001` added
 resolution and sorts missing refs by source category, source entry, field/index,
 target prefix, diagnostic kind, visibility class, and classification.
 
-Recommended action: run the diagnostic when comparing new Codex releases or
-exporter responses; create evidence-backed backlog/exporter items for high
-signal unresolved clusters rather than expanding the diagnostic slice.
+The command was deleted on 2026-12-28, together with the other tools for the old
+exporter.
 
 ### Keep Icon Resolution Contract-Bound
 

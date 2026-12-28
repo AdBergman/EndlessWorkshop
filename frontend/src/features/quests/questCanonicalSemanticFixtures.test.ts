@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { buildQuestRailGroups } from "@/features/quests/questRail";
-import { createQuestExplorerFrontendDiagnostic } from "@/features/quests/questExplorerDiagnostic";
 import { buildLoreFlowModel } from "@/features/quests/questLoreFlow";
 import {
   choicesForStep,
@@ -15,7 +14,6 @@ import {
   canonicalSemanticEntriesByKey,
   canonicalSemanticKeys,
   canonicalSemanticProgression,
-  canonicalSemanticQuestExplorer,
 } from "@/features/quests/testUtils/questCanonicalSemanticFixtures";
 import type {
   QuestExplorerEntry,
@@ -271,42 +269,5 @@ describe("canonical Quest Explorer semantic fixtures", () => {
     expect(ownerLoreStage?.loreSections?.flatMap((section) => section.lines.map((line) => line.text))).toContain(
       "Last Lord Variant Owner chronicle."
     );
-  });
-
-  it("reports canonical diagnostic taxonomy counts for all covered fixture shapes", () => {
-    const diagnostic = createQuestExplorerFrontendDiagnostic(canonicalSemanticQuestExplorer, {
-      selectedEntryKey: canonicalSemanticKeys.kinLinear,
-      sourceTexts: {
-        "QuestExplorerPage.tsx": "buildQuestRailGroups buildLoreFlowModel buildStrategyFlowModel",
-      },
-    });
-
-    expect(diagnostic.semanticCounts).toMatchObject({
-      setup_task: 2,
-      deterministic_continuation: 3,
-      explicit_decision_option: 2,
-      topology_fork_option: 2,
-      convergence: 1,
-      unresolved: 1,
-      failure: 1,
-      terminal: 1,
-      internal_variant: 2,
-      true_choice_groups: 1,
-      topology_forks_without_true_choice: 1,
-      grouped_deterministic_continuation_groups: 1,
-      alias_owned_stages: 1,
-      chapter_variants: 2,
-      lore_ownership_gaps: 0,
-      objective_ownership_gaps: 0,
-    });
-    expect(diagnostic.reportText).toContain("Canonical semantic taxonomy:");
-    expect(diagnostic.reportText).toContain("explicit decision options: 2");
-    expect(diagnostic.reportText).toContain("topology forks without true_choice: 1");
-    expect(diagnostic.findings).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        classification: "accepted modeled artifact",
-        message: expect.stringContaining("Internal/chapter variants stay in detail/chronicle context"),
-      }),
-    ]));
   });
 });

@@ -66,7 +66,8 @@ Evidence used:
 - rich constructible, tech, unit, faction, hero, and skill import/store paths
 - active category evolution and release-readiness docs
 - `npm run diagnostics:codex-player-content` for player-facing public records
-  missing category-relevant gameplay content
+  missing category-relevant gameplay content (this and the other
+  `diagnostics:` commands named in this folder were deleted on 2026-12-28)
 
 No production imports, remote infrastructure, or broad verification test suites
 were run for this documentation-only audit.
