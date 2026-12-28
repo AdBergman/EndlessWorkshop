@@ -6,10 +6,13 @@ import { FactionDot } from "@/game/FactionDot";
 import { EffectLines } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
 import type { Ability } from "@/game/types";
-import type { UnitClass } from "@/game/unitTypes";
+import type { Fight, UnitClass } from "@/game/unitTypes";
 import { damage, stepInWords } from "@/game/unitWords";
+import { WithStatusWords } from "@/game/WithStatusWords";
 import { Compare, type ComparedValue, type SharedValue } from "@/parts/Compare";
+import { HowItWorks } from "@/parts/HowItWorks";
 import { InspectorList } from "@/parts/Inspector";
+import { fixedDefense, HowAFightWorks } from "./HowAFightWorks";
 import { firstEraOf, wholePrice, type PathUnit } from "./paths";
 import { abilitiesOf } from "./unitList";
 import { AbilityNames, CombatValue, Critical, Price } from "./values";
@@ -22,6 +25,7 @@ interface UnitComparisonProps {
   abilities: Map<string, Ability>;
   /** See UnitsAnswer. */
   criticalDamagePercent: number | null;
+  fight: Fight;
 }
 
 /** The comparison is open when the address names the units, so it can be shared and Back closes it. */
@@ -52,7 +56,19 @@ export function UnitComparison({ units, ...known }: UnitComparisonProps) {
           {stepInWords(unit.tier)}
         </>
       )}
-      values={[...fight(known.criticalDamagePercent), ...whatTheyDo(compared, known), ...getting(era)]}
+      values={[
+        ...numbers(known.criticalDamagePercent),
+        {
+          title: "How a fight works",
+          whole: (
+            <HowItWorks sentence={fixedDefense} title="How a fight works">
+              <HowAFightWorks {...known} units={units} />
+            </HowItWorks>
+          ),
+        },
+        ...whatTheyDo(compared, known),
+        ...getting(era),
+      ]}
       onBaseline={(key) => adjust({ compare: [key, ...keys.filter((other) => other !== key)].join(",") })}
       onClose={() => go({ compare: null, at: null })}
     >
@@ -70,7 +86,7 @@ export function UnitComparison({ units, ...known }: UnitComparisonProps) {
 
 const none = <span className="muted">None</span>;
 
-const fight = (criticalDamagePercent: number | null): ComparedValue<PathUnit>[] => [
+const numbers = (criticalDamagePercent: number | null): ComparedValue<PathUnit>[] => [
   {
     title: "Health",
     cell: (unit) => <CombatValue unit={unit} of={(combat) => combat.health} />,
@@ -115,14 +131,16 @@ function whatTheyDo(
         const own = doneBy(unit).filter((ability) => !isShared(ability));
         if (own.length === 0) return none;
         return (
-          <InspectorList>
-            {own.map(({ ref, effects, never }) => (
-              <li key={ref.key}>
-                <strong>{ref.name}</strong>
-                <EffectLines effects={effects} never={never} />
-              </li>
-            ))}
-          </InspectorList>
+          <WithStatusWords lines={own.flatMap(({ effects }) => effects)}>
+            <InspectorList>
+              {own.map(({ ref, effects, never }) => (
+                <li key={ref.key}>
+                  <strong>{ref.name}</strong>
+                  <EffectLines effects={effects} never={never} />
+                </li>
+              ))}
+            </InspectorList>
+          </WithStatusWords>
         );
       },
     },

@@ -5,6 +5,7 @@ import { openPopup } from "@/app/usePopup";
 import { erasToChoose, placeOfEra } from "@/game/eras";
 import { useMyGame } from "@/game/myGame";
 import { nextEra } from "@/game/plan/plan";
+import { technologies } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import { headingId, showGroup } from "@/parts/groupPlace";
 import { Fold, Part } from "@/parts/HowItWorks";
@@ -22,6 +23,7 @@ interface EraLineProps extends Pick<ComponentProps<typeof MyAmount>, "eras"> {
 /** The second line above the table: the way to each Era. */
 export function EraLine({ isThere, eras, plan }: EraLineProps) {
   const { params, addressWith, place: placeOfAddress } = useAddress();
+  const [{ era: myEra }] = useMyGame();
   // Until the technologies come, the one in the address counts.
   const hasFaction = isThere ? plan !== undefined : params.has("faction");
 
@@ -41,7 +43,7 @@ export function EraLine({ isThere, eras, plan }: EraLineProps) {
         ))}
       </nav>
       {hasFaction ? <MyAmount eras={eras} /> : <ToPlan />}
-      {plan ? <Link to={addressWith({ view: "plan" })}>{planInWords(plan)}</Link> : hasFaction && <i className={styles.coming} />}
+      {plan ? <Link to={addressWith({ view: "plan" })}>{planInWords(plan, myEra)}</Link> : hasFaction && <i className={styles.coming} />}
       <Fold title="How research works">
         <Part title="Eras">
           <p>An Era opens once you have so many technologies, your starting ones included.</p>
@@ -66,7 +68,9 @@ function ToPlan() {
   );
 }
 
-function planInWords({ has, eras, total }: OpenPlan): string {
+function planInWords({ has, eras, total }: OpenPlan, myEra = 1): string {
   const next = nextEra(has, eras);
-  return next ? `In this plan: ${next.missing} more until Era ${next.era}` : `In this plan: ${total.technologies} technologies, all Eras open`;
+  // Whoever is in that Era already has nothing to wait for.
+  if (next && next.era > myEra) return `In this plan: ${next.missing} more until Era ${next.era}`;
+  return `In this plan: ${technologies(total.technologies)}${next ? "" : ", all Eras open"}`;
 }

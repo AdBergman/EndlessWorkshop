@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import ewshop.core.Active;
+import ewshop.core.Approval;
 import ewshop.core.Building;
 import ewshop.core.Completeness;
 import ewshop.core.District;
@@ -100,6 +101,26 @@ class RealGameFileTest {
         assertThat(units).hasSameSizeAs(game.things().byKey().values().stream()
                 .filter(thing -> thing.listed() && thing.ref().kind() == Kind.UNIT).toList());
         assertThat(Completeness.missingIn(game)).isEmpty();
+    }
+
+    @Test
+    void theWordsBehindAStatusAreReadyToPrint() {
+        assertThat(game.statusWords().values()).hasSizeGreaterThan(50).noneMatch(RAW.asPredicate()).noneMatch(INNER_NAME.asPredicate());
+        assertThat(game.things().byKey().values().stream().filter(thing -> thing.ref().kind() == Kind.ABILITY).map(Thing::effects)
+                .filter(lines -> lines.stream().flatMap(line -> line.text().stream()).flatMap(piece -> piece.link().stream())
+                        .anyMatch(link -> game.statusWords().containsKey(link.key())))).hasSizeGreaterThan(50);
+    }
+
+    @Test
+    void whyApprovalFallsIsComplete() {
+        Approval approval = game.approval();
+        assertThat(approval).extracting(Approval::start, one -> one.cityCap().start(), one -> one.cityCap().first(), one -> one.cityCap().further())
+                .doesNotContainNull();
+        assertThat(approval.steps()).hasSize(4);
+        assertThat(approval.vocations()).hasSize(4);
+        assertThat(approval.cityCap().changes()).isNotEmpty();
+        assertThat(approval.fromEvents()).isNotEmpty();
+        assertThat(approval.losses()).extracting(loss -> loss.by().kind()).contains(Kind.IMPROVEMENT, Kind.POPULATION, Kind.COUNCILOR_EFFECT);
     }
 
     @Test

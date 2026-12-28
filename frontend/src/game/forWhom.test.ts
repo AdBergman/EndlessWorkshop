@@ -8,6 +8,7 @@ describe("whom something is for", () => {
     ["all of them", [], undefined, ""],
     ["one", four.slice(0, 1), "only for the Ants", "Ants"],
     ["half of them", four.slice(0, 2), "only for the Ants and the Bees", "Ants, Bees"],
+    ["all of them by name", four, undefined, "Ants, Bees, Cats, Dogs"],
     ["most of them", four.slice(0, 3), "not for the Dogs", "All but the Dogs"],
   ])("is said in as few names as possible for %s", (_, onlyFor, whom, who) => {
     expect([forWhom(onlyFor, four), whoHas(onlyFor, four)]).toEqual([whom, who]);

@@ -2,13 +2,14 @@ import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { approval } from "@/game/answers/approval";
 import { cities as backendAnswer } from "@/game/answers/cities";
 import { info } from "@/game/answers/info";
 import { technologies } from "@/game/answers/technologies";
 import { units as unitsAnswer } from "@/game/answers/units";
 import type { Building, BuildingLine, CitiesAnswer, Yield } from "@/game/cityTypes";
 import { forgetAll } from "@/game/load";
-import type { Source, YieldKind } from "@/game/types";
+import type { Approval, EffectLine, Kind, Source, YieldKind } from "@/game/types";
 import CitiesPage from "./CitiesPage";
 import neighbourStyles from "./NeighbourGrid.module.css";
 
@@ -847,5 +848,99 @@ describe("the inspector", () => {
     delete others["/api/game/things/Improvement_Bakery/preview"];
     await click(inspector().getByRole("button", { name: "Try again" }));
     expect(inspector().getByText(/leads to nothing today/)).toBeInTheDocument();
+  });
+});
+
+describe("how Approval works", () => {
+  const takes = (words: string): EffectLine => ({ text: [{ text: words }], change: { how: "takes", of: ["approval"] } });
+  const loss = (kind: Kind, name: string, words: string, key = name) => ({ by: { kind, key, name }, lines: [takes(words)] });
+  const all: Approval = {
+    ...approval,
+    losses: [
+      loss("improvement", "Moth Shrine", "-2 Approval on Bakers", shrine.ref.key),
+      loss("population", "Moths", "-3 Approval on Poets"),
+      loss("population", "Toads", "-3 Approval on Poets"),
+    ],
+    fromEvents: [{ turns: 5, amounts: [-1, -4] }],
+  };
+  const fold = () => button("How Approval works");
+  const part = (title: string) => wordsOf(screen.getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
+
+  beforeEach(() => {
+    others["/api/game/approval"] = all;
+    const [withPost, ...rest] = besideAPost.districts;
+    const adjacency = withPost.adjacency.map((one) => ({ ...one, of: "approval" as const, amount: -6 }));
+    answer = { ...more(shrine), districts: [{ ...withPost, adjacency }, ...rest] };
+  });
+
+  it.each(["/cities", "/cities?view=districts", "/cities?helps=dust"])("is closed at first at %s", async (address) => {
+    await openAt(address);
+    expect(fold()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("Every City starts with 35 Approval")).toBeInTheDocument();
+  });
+
+  it("is open for whoever asks what helps with Approval, by the address and by the button", async () => {
+    await openAt("/cities?helps=approval");
+    expect(fold()).toHaveAttribute("aria-expanded", "true");
+    await click(button("Dust"));
+    expect(fold()).toHaveAttribute("aria-expanded", "false");
+    await click(button("Approval"));
+    expect(fold()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("says what each step gives, and what lowers it", async () => {
+    await openAt("/cities?helps=approval");
+    const steps = within(screen.getByRole("heading", { name: "What it gives" }).closest("section")!);
+    expect(steps.getAllByRole("row").slice(1).map(wordsOf)).toEqual([
+      "Grumpy 0 to below 20−10% Food and Industry−5% Dust",
+      "Yawning 20 to below 70no changeno change",
+      "Humming 70 to 90+25% Food and Industry+8% Dust and Influence",
+    ]);
+    expect(part("What lowers it")).toBe(
+      "Growth: −4 for each of your Bakers, −7 for each of your Sofa Guests. Poets cost nothing." +
+        "Attic beside Lamp Post: −6.Some events: −1 or −4 for 5 turns.There may be other causes." +
+        "4 Bakers and nothing that raises Approval: 35 − 16 = 19, Grumpy.",
+    );
+    expect(part("Too many Cities")).toBe(
+      "The first above your City Cap costs 12 in every City and Camp, each further one 25 more." +
+        "The City Cap is 2, and 1 more with Era 2 and 3.For the Reed Folk it stays at 2.For the Lantern Guild it is 1 less." +
+        "The deed First Light adds 1.For the Lantern Guild a step of Oil Level ends the City Cap.",
+    );
+    expect(part("Some peoples")).toBe("−3 Approval on Poets: Moths, Toads");
+    expect(part("What to do, and what it costs")).toContain(
+      "Move one of your Bakers to the Poets: +4 Approval and +3 Science, but −5 Food, before other bonuses.",
+    );
+  });
+
+  it("opens an improvement that takes some beside it", async () => {
+    await openAt("/cities?helps=approval");
+    expect(part("Improvements that pay with Approval")).toBe("−2 Approval on Bakers: Moth Shrine (Era 2)");
+    await click(within(screen.getByRole("heading", { name: "Improvements that pay with Approval" }).closest("section")!).getByRole("button"));
+    expect(inspector().getByRole("heading", { level: 2, name: "Moth Shrine" })).toBeInTheDocument();
+    expect(fold()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("leads to the list of what raises it, which then stands right below", async () => {
+    const router = await openAt("/cities?view=districts&helps=approval");
+    await click(button(/^What raises Approval/));
+    expect(router.state.location.search).toBe("?helps=approval");
+    expect(fold()).toHaveAttribute("aria-expanded", "false");
+    expect(document.activeElement).toHaveTextContent(count()!);
+  });
+
+  it("leaves out what is not known, and never says a wrong number", async () => {
+    const cityCap = { start: null, first: null, further: null, changes: [] };
+    others["/api/game/approval"] = { start: null, steps: [], vocations: [], cityCap, losses: [], fromEvents: [] } satisfies Approval;
+    await openAt("/cities?helps=approval");
+    expect(part("What lowers it")).toBe("Attic beside Lamp Post: −6.There may be other causes.");
+    expect(part("Too many Cities")).toBe("What they cost: Not known.");
+    expect(screen.queryByText(/null|undefined|NaN|starts with/)).not.toBeInTheDocument();
+  });
+
+  it("is not there without an answer about it", async () => {
+    others["/api/game/approval"] = 503;
+    await openAt("/cities?helps=approval");
+    expect(screen.queryByRole("button", { name: "How Approval works" })).not.toBeInTheDocument();
+    expect(table()).toBeInTheDocument();
   });
 });

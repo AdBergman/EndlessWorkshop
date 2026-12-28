@@ -8,9 +8,9 @@ import type {
   TreatyPriceChange,
   Tribute,
 } from "@/game/factionTypes";
+import { oneOfTheFactions, theFactions } from "@/game/forWhom";
 import type { Ref, Text } from "@/game/types";
 import { allOf, anyOf, numberInWords, textInWords } from "@/game/words";
-import { theFactions } from "../words";
 
 export const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 
@@ -101,18 +101,18 @@ export function whoInWords({ conditions, eitherWay }: Pick<Treaty, "conditions" 
   const isForBoth = mine.length > 0 && keys(mine) === keys(theirs);
 
   if (eitherWay && !isForBoth && about.length > 0) {
-    const is = asked.map(({ factions }) => `is ${theFactions(factions, anyOf)}`);
+    const is = asked.map(({ factions }) => `is ${oneOfTheFactions(factions)}`);
     const isNot = shutOut.map(({ factions }) =>
-      asked.some((one) => keys(one.factions) === keys(factions)) ? "is not" : `is not ${theFactions(factions, anyOf)}`,
+      asked.some((one) => keys(one.factions) === keys(factions)) ? "is not" : `is not ${oneOfTheFactions(factions)}`,
     );
     return [{ words: `One of you ${[...is, ...isNot].join(", the other ")}`, shutsOut: false }];
   }
   const [iAm, theyAre] = [names(asked, "proposer"), names(asked, "other")];
   if (iAm.length > 0 && mine.length + theyAre.length === 0 && keys(iAm) === keys(theirs)) {
-    return [{ words: `You are ${theFactions(iAm, anyOf)}, the other is not`, shutsOut: false }];
+    return [{ words: `You are ${oneOfTheFactions(iAm)}, the other is not`, shutsOut: false }];
   }
   const line = (words: string, factions: typeof mine): Who[] =>
-    factions.length > 0 ? [{ words: `${words} ${theFactions(factions, anyOf)}`, shutsOut: words.startsWith("Not") }] : [];
+    factions.length > 0 ? [{ words: `${words} ${oneOfTheFactions(factions)}`, shutsOut: words.startsWith("Not") }] : [];
   return [
     ...(isForBoth ? line("Not with", mine) : [...line("Not for", mine), ...line("Not with", theirs)]),
     ...line("Only for", iAm),
@@ -173,7 +173,7 @@ export function conditionLines({ conditions, instead }: Pick<Treaty, "conditions
 export function neverInWords({ signedByBoth }: Pick<Treaty, "signedByBoth">, condition: TreatyCondition): Text {
   const { thing, mustNot, factions, givenBy } = condition;
   const never = `Never yours to ${signedByBoth ? "sign" : "declare"}: `;
-  if (mustNot) return thing ? sentence(never, "you have the trait ", thing) : sentence(`${never}its rule shuts out ${theFactions(factions, anyOf)}`);
+  if (mustNot) return thing ? sentence(never, "you have the trait ", thing) : sentence(`${never}its rule shuts out ${oneOfTheFactions(factions)}`);
   if (!thing) return sentence(`${never}only for ${theFactions(factions)}`);
   const getIt = theFactions([...new Map(givenBy.flatMap((giver) => giver.factions).map((faction) => [faction.key, faction])).values()]);
   return sentence(

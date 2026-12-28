@@ -14,11 +14,11 @@ export function PickedBar({ count, isFull, onCompare, onClear }: PickedBarProps)
   if (count === 0) return null;
   return (
     <section className={styles.bar} aria-label="Comparison">
-      <span aria-live="polite">{count} ticked{isFull ? ", the most" : ":"}</span>
+      <span aria-live="polite">{isFull ? `${count} is the most, so the other boxes are grey` : `${count} ticked:`}</span>
       <button className="main-action" disabled={count < 2} onClick={onCompare}>
         Compare
       </button>
-      <button onClick={() => thenToCount(onClear)}>Clear</button>
+      <button onClick={() => thenToCount(onClear)}>{isFull ? "Begin anew" : "Clear"}</button>
     </section>
   );
 }

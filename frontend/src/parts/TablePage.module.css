@@ -65,6 +65,19 @@
   min-height: calc(100dvh - var(--header-height));
 }
 
+/* An open fold can be as high as the window: the page scrolls past it, and the table below has a window of its own. */
+@media (min-width: 851px) {
+  .page:has(:global(.fold):not([hidden])) {
+    height: auto;
+    min-height: calc(100dvh - var(--header-height));
+  }
+
+  .page:not(:has(.long)):has(:global(.fold):not([hidden])) .workspace {
+    flex: none;
+    height: max(calc(100dvh - var(--header-height) - 40px), 480px);
+  }
+}
+
 @media (max-width: 1220px) {
   .withPanel {
     grid-template-columns: minmax(0, 1fr);

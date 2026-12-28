@@ -107,6 +107,11 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         return new EffectLine(List.of(words), under, really, notInTooltip, Optional.empty());
     }
 
+    /** The same words, in other pieces. */
+    public EffectLine saying(List<Piece> pieces) {
+        return new EffectLine(pieces, under, really, notInTooltip, change);
+    }
+
     public EffectLine notUnder() {
         return new EffectLine(text, false, really, notInTooltip, change);
     }
