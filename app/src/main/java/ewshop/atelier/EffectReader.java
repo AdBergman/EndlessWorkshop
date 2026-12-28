@@ -54,6 +54,7 @@ final class EffectReader {
             JOIN derived_links link ON link.path = ability.path AND link.field = 'battleEffects'
                 AND link.place LIKE '$.groups[' || part.key || '].effects[' || effect.key || '].records[%'
             WHERE kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'ability' AND part.value ->> '$.never' IS NULL
+                AND effect.value ->> '$.never' IS NULL
             ORDER BY ability.path, part.key, effect.key, link.place
             """;
 
@@ -170,6 +171,7 @@ final class EffectReader {
         new TraitLineReader(export, texts).wholeAmounts().forEach(this::sayTheWholeAmounts);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
                 .collect(groupingBy(Applied::path));
+        leaveOutWhatNeverHappens(new NeverInBattle(export));
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
         export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
@@ -184,6 +186,13 @@ final class EffectReader {
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
                 export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> nouns.name(ability, found.correct(lines.get(tooltip))))
                         .ifPresent(right -> lines.put(tooltip, right))));
+    }
+
+    /** Its tooltip can also be about what the ability changes all the time. */
+    private void leaveOutWhatNeverHappens(NeverInBattle never) {
+        never.abilities().stream().filter(ability -> lines.containsKey(tooltips.get(ability))).forEach(ability ->
+                lines.computeIfPresent(tooltips.get(ability), (_, tooltip) ->
+                        never.isAllOf(ability) && !applied.containsKey(ability) ? new Line[0] : never.leaveOut(ability, tooltip)));
     }
 
     /** "When winning a Battle:", and the game shows the line behind it with a hole. By the rules the amount is known. */
