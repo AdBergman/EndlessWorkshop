@@ -1,6 +1,7 @@
 import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
+import { usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -14,7 +15,6 @@ import { Banner } from "@/parts/Banner";
 import { Tabs } from "@/parts/Tabs";
 import { BigDot } from "./BigDot";
 import { otherViews } from "./otherViews";
-import { usePlaceOfAddress } from "./place";
 import { byDifficulty } from "./words";
 import styles from "./FactionIndex.module.css";
 

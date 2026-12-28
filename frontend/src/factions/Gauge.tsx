@@ -1,10 +1,10 @@
 import { Fragment } from "react";
+import { PlaceLink } from "@/app/PlaceLink";
 import type { ExplainedRef, FactionAction, Gauge } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
-import { PlaceLink } from "./PlaceLink";
+import { numberInWords, actionPrice, actionWait } from "@/game/words";
 import { AllEffects } from "./Traits";
-import { numberInWords, actionPrice, actionWait } from "./words";
 import styles from "./Gauge.module.css";
 
 interface GaugeStepsProps {

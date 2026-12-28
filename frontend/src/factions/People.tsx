@@ -1,11 +1,12 @@
+import { PlaceLink } from "@/app/PlaceLink";
 import type { MajorFactionAnswer, Population } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
+import { allOf, numberInWords } from "@/game/words";
 import { Opened } from "./Buildings";
-import { PlaceLink } from "./PlaceLink";
 import { AllEffects } from "./Traits";
-import { allOf, numberInWords, workInWords } from "./words";
+import { workInWords } from "./words";
 import styles from "./People.module.css";
 
 /** The peoples that only this faction has: what each one brings, and what enough of them bring. */

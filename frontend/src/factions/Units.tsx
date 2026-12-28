@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
+import { PlaceLink } from "@/app/PlaceLink";
 import type { MajorFactionAnswer, UnitRow } from "@/game/factionTypes";
 import { ThingLink } from "@/game/ThingLink";
-import { PlaceLink } from "./PlaceLink";
+import { numberInWords } from "@/game/words";
 import { gaugePlace } from "./parts";
-import { numberInWords } from "./words";
 import styles from "./Units.module.css";
 
 interface Form {

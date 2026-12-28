@@ -3,18 +3,18 @@ import { openPopup } from "@/app/usePopup";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { addressOf } from "@/app/addresses";
+import { titleId, usePlaceOfAddress } from "@/app/place";
 import { Answer, Loading } from "@/game/Answer";
 import type { MajorFactionAnswer, MajorFactionLine } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
+import { textInWords } from "@/game/words";
 import { BigDot } from "./BigDot";
 import { FactionNav } from "./FactionNav";
 import { PartOfPage } from "./Part";
 import { partsOf } from "./partsOf";
-import { titleId, usePlaceOfAddress } from "./place";
-import { textInWords } from "./words";
 import styles from "./FactionEntry.module.css";
 
 interface KnownProps {

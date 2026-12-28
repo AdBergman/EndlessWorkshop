@@ -1,0 +1,29 @@
+import type { FactionAction } from "./factionTypes";
+import type { Text } from "./types";
+
+export const textInWords = (text: Text) => text.map((piece) => piece.text ?? "").join("").trim();
+
+/** "1,000" for a number, and a rule of the game as it is. */
+export const numberInWords = (amount: string | number) => (Number.isNaN(Number(amount)) ? `${amount}` : Number(amount).toLocaleString("en"));
+
+const and = new Intl.ListFormat("en-GB");
+export const allOf = (words: string[]) => and.format(words);
+
+export const turns = (amount: string | number) => `${amount} ${Number(amount) === 1 ? "turn" : "turns"}`;
+
+/** "500 Influence", "Free", or for a price that rises "75 Influence, +50 for each Divine Population". */
+export function actionPrice({ costs }: FactionAction): string {
+  if (costs.every(({ amount }) => amount === "0")) return "Free";
+  return costs
+    .map(({ amount, currency, rises }) => {
+      if (!rises || rises.times || rises.by.some(({ per }) => !per)) return `${numberInWords(amount)} ${currency.name}`;
+      return [
+        `${numberInWords(rises.base)} ${currency.name}`,
+        ...rises.by.map((part) => `+${numberInWords(part.amount)} for each ${part.per}`),
+        ...(rises.most ? [`at most ${numberInWords(rises.most)}`] : []),
+      ].join(", ");
+    })
+    .join(" · ");
+}
+
+export const actionWait = ({ cooldown }: FactionAction) => (cooldown ? `again after ${turns(cooldown)}` : undefined);

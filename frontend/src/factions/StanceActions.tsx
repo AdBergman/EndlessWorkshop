@@ -1,12 +1,13 @@
 import { useAddress } from "@/app/useAddress";
+import { PlaceLink } from "@/app/PlaceLink";
 import type { ClergyView, FactionAction, MajorFactionAnswer, Stance } from "@/game/factionTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { EffectLine, Ref } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
+import { turns } from "@/game/words";
 import { ActionHead } from "./Actions";
-import { PlaceLink } from "./PlaceLink";
 import { growsWith, priceFor } from "./stanceForms";
-import { lineInWords, readCount, turns } from "./words";
+import { lineInWords, readCount } from "./words";
 import table from "./Actions.module.css";
 import styles from "./StanceActions.module.css";
 
