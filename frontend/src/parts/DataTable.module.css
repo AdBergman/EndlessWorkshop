@@ -310,6 +310,13 @@
   }
 }
 
+/* With the keys there is one column more. */
+@container (max-width: 1080px) {
+  [data-keys] :is(th, td) {
+    --air: 3px;
+  }
+}
+
 @container (max-width: 640px) {
   .table .shared {
     white-space: normal;

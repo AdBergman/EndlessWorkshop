@@ -19,7 +19,7 @@ Use the configured API target for the environment being checked.
 - `/factions`
 - `/factions/Faction_Mukag#actions`
 - `/units`
-- `/units?view=paths`
+- `/units?veterancy=2`
 - `/codex`
 - `/quests`
 - `/quests?faction=Faction_KinOfSheredyn`
