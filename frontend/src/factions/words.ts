@@ -39,3 +39,9 @@ export function priceInWords({ costs }: FactionAction): string {
 }
 
 export const waitInWords = ({ cooldown }: FactionAction) => (cooldown ? `again after ${turns(cooldown)}` : undefined);
+
+/** A number of something from the address. 1 for anything that is not one. */
+export function readCount(text: string | null): number {
+  const count = Number(text);
+  return Number.isInteger(count) && count > 0 && count < 100 ? count : 1;
+}

@@ -1,0 +1,33 @@
+.prices {
+  list-style: none;
+}
+
+.prices li {
+  padding: 5px 0;
+  line-height: 1.5;
+}
+
+.words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 34px;
+  padding-top: 10px;
+}
+
+.words h4 {
+  margin-bottom: 3px;
+  color: #f3e0bb;
+  font-size: 14.5px;
+}
+
+.words p {
+  color: #cfdae4;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .words {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

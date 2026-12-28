@@ -16,8 +16,10 @@ export function showPlace(id: string): boolean {
 
 /** Shows the place of the address, "#actions", as soon as it is on the page. Without one a new page begins at its top. */
 export function usePlaceOfAddress(isThere: boolean): void {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  // The address that a window was opened with counts as a step back too, and is called "default".
   const isBack = useNavigationType() === "POP";
+  const isFirst = key === "default";
   const waited = useRef(false);
   const shown = useRef("");
 
@@ -30,12 +32,12 @@ export function usePlaceOfAddress(isThere: boolean): void {
     if (shown.current === pathname + hash) return;
     shown.current = pathname + hash;
     // Going back, the browser finds the old place by itself, unless the page had to be loaded first.
-    if (isBack && !waited.current) return;
+    if (isBack && !waited.current && !isFirst) return;
     if (hash && showPlace(hash.slice(1))) return;
     if (isBack) return;
     document.documentElement.scrollTop = 0;
     document.getElementById(titleId)?.focus({ preventScroll: true });
-  }, [isThere, pathname, hash, isBack]);
+  }, [isThere, pathname, hash, isBack, isFirst]);
 }
 
 /** The part a reader has reached. */

@@ -1,0 +1,89 @@
+.actions {
+  table-layout: fixed;
+}
+
+.actions th:first-child {
+  width: 34%;
+}
+
+.view > strong {
+  display: block;
+}
+
+.view > strong + strong {
+  margin-bottom: 3px;
+}
+
+.view .forbidden {
+  color: var(--worse);
+}
+
+.view p,
+.view ul,
+.view .follows {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  list-style: none;
+}
+
+.view .follows {
+  margin-top: 3px;
+}
+
+.view em {
+  color: var(--text);
+  font-style: normal;
+}
+
+.status {
+  margin-top: 9px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-bottom: 10px;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.count button {
+  min-width: 36px;
+  padding: 7px 10px;
+}
+
+.count output {
+  min-width: 1.3em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.stances {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.stances button {
+  flex: 1;
+}
+
+.stances button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--surface-open);
+  color: var(--gold);
+}
+
+@media (max-width: 850px) {
+  .actions th:first-child {
+    width: auto;
+  }
+}

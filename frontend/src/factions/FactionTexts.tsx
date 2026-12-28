@@ -40,7 +40,7 @@ export function StoryOf({ story: { chapters, sideQuests } }: { story: Story }) {
       <ol className={styles.story}>
         {chapters.map(({ number, quests }) => (
           <li key={number}>
-            <strong>{number}</strong> <Names things={quests} />
+            <strong>{number}</strong> <Names things={quests} between=" or " />
           </li>
         ))}
         {sideQuests.length > 0 && (
@@ -50,7 +50,7 @@ export function StoryOf({ story: { chapters, sideQuests } }: { story: Story }) {
         )}
       </ol>
       {chapters.some(({ quests }) => quests.length > 1) && (
-        <small>A chapter with several quests takes one of them, by your choices.</small>
+        <small>Where a chapter has several quests, your choices decide which one comes.</small>
       )}
     </>
   );

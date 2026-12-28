@@ -1,0 +1,97 @@
+.stances {
+  table-layout: fixed;
+}
+
+.stances > * > tr > :first-child {
+  width: 49%;
+}
+
+.stances thead td {
+  background: var(--surface-head);
+}
+
+.stances .from > * {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.same {
+  margin-top: 9px;
+  line-height: 1.5;
+}
+
+.later {
+  margin-top: 9px;
+}
+
+.later summary {
+  color: var(--gold);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 34px;
+  padding: 12px 0 4px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.forms ul {
+  list-style: none;
+}
+
+.forms h4 {
+  margin-bottom: 3px;
+  color: #f3e0bb;
+  font-size: 14.5px;
+}
+
+.action {
+  margin-top: 8px;
+}
+
+.action h5 {
+  color: var(--name);
+  font-size: 13.5px;
+}
+
+@media (max-width: 850px) {
+  .forms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The line, and below it one number for each stance. */
+  .stances thead {
+    display: block;
+  }
+
+  .stances tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 10px;
+  }
+
+  .stances thead tr {
+    padding: 7px var(--pad);
+    background: var(--surface-head);
+  }
+
+  .stances thead th {
+    padding: 0;
+  }
+
+  .stances thead td {
+    display: none;
+  }
+
+  .stances tbody th[scope="row"] {
+    grid-column: 1 / -1;
+  }
+
+  .stances > * > tr > :first-child {
+    width: auto;
+  }
+}
