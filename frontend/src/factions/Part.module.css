@@ -1,0 +1,52 @@
+.part {
+  margin-top: 26px;
+}
+
+.own {
+  margin-top: 20px;
+}
+
+.heading,
+.ownHeading {
+  scroll-margin-top: var(--place-top);
+}
+
+.heading:focus,
+.ownHeading:focus {
+  outline: 0;
+}
+
+.heading {
+  margin-bottom: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #33424f;
+  font-size: 23px;
+}
+
+.ownHeading {
+  margin-bottom: 6px;
+  color: var(--gold);
+  font: 600 16px/1.3 system-ui, sans-serif;
+}
+
+.heading span,
+.ownHeading span {
+  margin-left: 3px;
+  font: 400 14px system-ui, sans-serif;
+}
+
+.own summary {
+  color: var(--gold);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+summary .ownHeading {
+  display: inline;
+}
+
+@media (max-width: 850px) {
+  .heading {
+    font-size: 22px;
+  }
+}

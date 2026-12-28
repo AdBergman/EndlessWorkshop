@@ -16,6 +16,8 @@ Use the configured API target for the environment being checked.
 ## Required Routes
 
 - `/tech`
+- `/factions`
+- `/factions/Faction_Mukag#actions`
 - `/units`
 - `/units?view=paths`
 - `/codex`

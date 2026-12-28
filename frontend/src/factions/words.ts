@@ -1,0 +1,60 @@
+import type { ActionNumber, FactionAction, FactionTrait, MajorFactionLine } from "@/game/factionTypes";
+import type { EffectLine, Text } from "@/game/types";
+
+/** From the easiest to the hardest. No answer says the order; a word that is not here comes last. */
+const difficulties = ["Beginner", "Advanced", "Expert"];
+
+/** The factions of each difficulty, the easiest first. */
+export function byDifficulty(factions: MajorFactionLine[]) {
+  const place = (word: string) => (difficulties.includes(word) ? difficulties.indexOf(word) : difficulties.length);
+  return [...new Set(factions.map(({ difficulty }) => difficulty))]
+    .toSorted((a, b) => place(a) - place(b))
+    .map((difficulty) => ({ difficulty, factions: factions.filter((faction) => faction.difficulty === difficulty) }));
+}
+
+/** Such a trait is a technology that is known from the first turn. It stands in "You start with". */
+export const isTechnologyFromTheStart = ({ gives }: FactionTrait) => gives.some(({ kind }) => kind === "technology");
+
+export const textInWords = (text: Text) => text.map((piece) => piece.text ?? "").join("").trim();
+export const lineInWords = (line: EffectLine) => textInWords(line.text);
+
+/** "1,000" for a number, and a rule of the game as it is. */
+export const numberInWords = (amount: string | number) => (Number.isNaN(Number(amount)) ? `${amount}` : Number(amount).toLocaleString("en"));
+
+export const turns = (amount: string | number) => `${amount} ${Number(amount) === 1 ? "turn" : "turns"}`;
+
+/** "500 Influence", "Free", or for a price that rises "75 Influence, +50 for each Divine Population". */
+export function actionPrice({ costs }: FactionAction): string {
+  if (costs.every(({ amount }) => amount === "0")) return "Free";
+  return costs
+    .map(({ amount, currency, rises }) => {
+      if (!rises || rises.times || rises.by.some(({ per }) => !per)) return `${numberInWords(amount)} ${currency.name}`;
+      return [
+        `${numberInWords(rises.base)} ${currency.name}`,
+        ...rises.by.map((part) => `+${numberInWords(part.amount)} for each ${part.per}`),
+        ...(rises.most ? [`at most ${numberInWords(rises.most)}`] : []),
+      ].join(", ");
+    })
+    .join(" · ");
+}
+
+export const actionWait = ({ cooldown }: FactionAction) => (cooldown ? `again after ${turns(cooldown)}` : undefined);
+
+/**
+ * "150 Damage", "Range 1, +1 for each level of the Wish", or "Eternal Sunshine Duration: 10 turns".
+ *
+ * @param counted what a reader has chosen so many of. It is worked out, and any other part stands as a rule
+ */
+export function actionNumber({ unit, name, amount: { base, by } }: ActionNumber, counted?: string, count = 1): string {
+  const isChosen = ({ per }: { per?: string }) => per !== undefined && per === counted;
+  const amount = by.filter(isChosen).reduce((sum, part) => sum + part.amount * count, base);
+  const words = { damage: `${amount} Damage`, range: `Range ${amount}`, turns: turns(amount), percent: `${amount}%` }[unit];
+  const rules = by.filter((part) => !isChosen(part)).map((part) => `, ${part.amount < 0 ? "−" : "+"}${Math.abs(part.amount)} for each ${part.per}`);
+  return [name && `${name}: `, words, ...rules].join("");
+}
+
+/** A number of something from the address, never more than there can be. 1 for anything that is not one. */
+export function readCount(text: string | null, most = 99): number {
+  const count = Number(text);
+  return Number.isInteger(count) && count > 0 ? Math.min(count, most) : 1;
+}

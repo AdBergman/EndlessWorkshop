@@ -78,6 +78,10 @@ export interface MajorFactionAnswer {
   beforeTheStances?: { title: string; text: Text };
   stances: Stance[];
   actions: FactionAction[];
+  /** What the game says about paying for actions that are projects. Absent: it has none. */
+  howProjectsArePaid?: Text;
+  /** How high the level can get for it that the prices of its actions grow with. Absent: they grow with none, or the game data does not say. */
+  highestLevel?: number;
   /** Prices that only it pays. */
   prices: PriceRule[];
   /** Words of the glossary that belong to it alone, such as Coral. */
@@ -90,8 +94,11 @@ export interface MajorFactionAnswer {
   /** Those that no other faction has, by Era. */
   technologies: TechnologyRow[];
   buildings: BuildingRow[];
-  /** What more than half of the factions can have and it cannot. What it has an own version of, under the same name, is not here. */
-  cannotHave: { count: number; technologies: Ref[]; buildings: Ref[] };
+  /**
+   * What more than half of the factions can have and it cannot. What it has an own version of, under the same name, is not here.
+   * `openedByPeoples`: buildings that only other peoples open, and those do not live with it. They are not in the count.
+   */
+  cannotHave: { count: number; technologies: Ref[]; buildings: Ref[]; openedByPeoples: Ref[] };
   /** Those that no other faction has. The people it begins with come first. */
   populations: Population[];
   story: Story;
@@ -142,6 +149,7 @@ export interface Stance {
      * Absent: nothing was asked. `sometimes`: the game draws one of several outcomes, and this is one of them.
      */
     openedBy: { quest: Ref; answer?: string; sometimes: boolean }[];
+    /** What holds all the time. What only an action brings about stands with that action, and so does what happens to its price. */
     effects: EffectLine[];
     actions: ClergyView[];
   }[];
@@ -152,8 +160,14 @@ export interface ClergyView {
   action: Ref;
   /** The game's word for it: "Tolerated". */
   clergy: string;
+  /** The action cannot be done in this stance. */
+  forbidden: boolean;
   /** What this stance does to the price of the action: 0.5 is half of it. Absent: it leaves the price alone. */
   priceTimes?: number;
+  /** What the action has to have reached, so that `gives` holds there. Absent: the lines say it themselves. */
+  where?: "settlement" | "observatory" | "population";
+  /** What the action gives in this stance, beside what its own text says. */
+  gives: EffectLine[];
   /**
    * What follows for doing it. `settlements` are all cities and camps of the empire that did it. Without turns it does not end. Some have no
    * effects, and only the text says what they do.
@@ -173,15 +187,26 @@ export interface FactionAction {
   costs: { amount: string; currency: Ref; rises?: Rise }[];
   /** Turns until it can be used again, as a number or as a rule. Absent: it needs none. */
   cooldown?: string;
+  /** How much it does, how far, how long and how likely. Its text leaves these out. */
+  numbers: ActionNumber[];
+}
+
+export interface ActionNumber {
+  /** `percent`: 80 is 80%. */
+  unit: "damage" | "range" | "turns" | "percent";
+  /** What it is a number of, in the game's words: "Eternal Sunshine Duration". Absent where the unit says it. */
+  name?: string;
+  amount: Rise;
 }
 
 /**
- * A price that rises evenly: `base`, and each part once for everything that it counts. It never gets higher than `most`. `times` names what the
+ * An amount that changes evenly, such as a price: `base`, and each part once for everything that it counts. It never gets higher than `most`. `times` names what the
  * sum is multiplied by. It is 1 as long as nothing changes it.
  */
 export interface Rise {
   base: number;
   by: {
+    /** Below 0 where it gets less. */
     amount: number;
     /** What is counted: "Holy Oculum level". Absent: the sentence of the price says it. */
     per?: string;
@@ -264,8 +289,8 @@ export interface Population {
 export interface Story {
   /** The turn on which the first choice is offered; 0 is with the first city. At a speed that is not here the game never asks. */
   starts: { speed: string; turn: number }[];
-  /** A chapter with several quests takes one of them, by the choices of the player. */
-  chapters: { number: number; quests: Ref[] }[];
+  /** The steps of a chapter come one after the other. Of the quests in one step only one comes, by the choices of the player. */
+  chapters: { number: number; steps: Ref[][] }[];
   sideQuests: Ref[];
 }
 

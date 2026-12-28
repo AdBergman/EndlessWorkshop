@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.partitioningBy;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
@@ -13,6 +14,7 @@ import ewshop.core.Heroes;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.Source.Way;
 import ewshop.core.Technologies;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
@@ -152,7 +154,9 @@ final class MajorFactionReader {
     private void reportWhatNoneHas(List<MajorFaction> read) {
         List<Trait> traits = read.stream().flatMap(faction -> faction.traits().stream()).toList();
         bad.reportIfNone("trait that a faction shows", read.stream().flatMap(faction -> shownOf(faction.ref())));
-        bad.reportIfNone("effect of the affinity of a faction", read.stream().flatMap(faction -> faction.affinityEffects().stream()));
+        List<String> affinities = read.stream().map(faction -> factions.traitsOf(faction.ref().key()).getFirst()).toList();
+        bad.reportIfNone("effect of the affinity of a faction", affinities.stream().flatMap(affinity -> effects.appliedByTrait(affinity).stream()));
+        bad.reportIfNone("sentence about the affinity of a faction", affinities.stream().flatMap(affinity -> effects.saidOfTrait(affinity).stream()));
         bad.reportIfNone("status that a trait names", traits.stream().flatMap(trait -> trait.statuses().stream()));
         bad.reportIfNone("trait of a faction that gives something", traits.stream().flatMap(trait -> trait.gives().stream()));
         bad.reportIfNone("unit that a faction begins with", read.stream().flatMap(faction -> faction.startsWith().stream()));
@@ -161,8 +165,13 @@ final class MajorFactionReader {
         bad.reportIfNone("version of a faction", read.stream().flatMap(faction -> faction.versions().stream()));
         List<FactionAction> actions = read.stream().flatMap(faction -> faction.actions().stream()).toList();
         bad.reportIfNone("action of a faction", actions.stream());
+        bad.reportIfNone("sentence about how a project is paid", read.stream().flatMap(faction -> faction.howProjectsArePaid().stream()));
         bad.reportIfNone("action with a price that rises, in numbers", actions.stream().flatMap(action -> action.costs().stream())
                 .flatMap(price -> price.rises().stream()));
+        for (FactionAction.Unit unit : FactionAction.Unit.values()) {
+            bad.reportIfNone("action with a number of this kind: " + unit, actions.stream().flatMap(action -> action.numbers().stream())
+                    .filter(number -> number.unit() == unit));
+        }
 
         List<Gauge> gauges = read.stream().flatMap(faction -> faction.gauges().stream()).toList();
         bad.reportIfNone("gauge of a faction", gauges.stream());
@@ -189,6 +198,8 @@ final class MajorFactionReader {
         bad.reportIfNone("population that an action or a District makes", people.stream().flatMap(population -> population.madeBy().stream()));
 
         bad.reportIfNone("turn on which a story begins", read.stream().flatMap(faction -> faction.story().starts().stream()));
+        bad.reportIfNone("quest that follows another one in the same chapter", read.stream().flatMap(faction -> faction.story().chapters().stream())
+                .filter(chapter -> chapter.steps().size() > 1));
         bad.reportIfNone("quest beside the story of a faction", read.stream().flatMap(faction -> faction.story().sideQuests().stream()));
     }
 
@@ -207,7 +218,8 @@ final class MajorFactionReader {
                 .summary(text(head, "/Description"))
                 .lore(text(head, "/Lore"))
                 .affinity(plain(head, "/AffinityTitle"))
-                .affinityEffects(effects.appliedByTrait(traits.getFirst()))
+                .affinityEffects(Stream.of(effects.saidOfTrait(traits.getFirst()), effects.appliedByTrait(traits.getFirst()))
+                        .flatMap(List::stream).toList())
                 .difficulty(plain(head, "/Difficulty"))
                 .archetype(plain(head, "/Archetype"))
                 .archetypeText(text(head, "/ArchetypeDescription"))
@@ -221,6 +233,8 @@ final class MajorFactionReader {
                 .beforeTheStances(stances.before(givers))
                 .stances(stances.of(givers, things))
                 .actions(actions.of(givers, things))
+                .highestLevel(actions.highestLevel(faction, givers))
+                .howProjectsArePaid(actions.howProjectsArePaid(givers))
                 .prices(systems.pricesOf(faction, traits))
                 .terms(systems.termsOf(faction, things.majorFactions()))
                 .ownSeats(Stream.ofNullable(heroes.rules().seats()).flatMap(List::stream).filter(seat -> seat.onlyFor().equals(List.of(faction)))
@@ -303,7 +317,7 @@ final class MajorFactionReader {
     /** Where every effect behind a line has another number than the line, the line is wrong. Then all effects that no line names belong to it. */
     private static EffectLine putRight(EffectLine line, List<EffectLine> own, List<EffectLine> applied) {
         List<EffectLine> sameWords = applied.stream().filter(effect -> isAbout(line, effect, NUMBERS)).toList();
-        if (sameWords.isEmpty() || sameWords.stream().anyMatch(effect -> isAbout(line, effect, SIGN))) {
+        if (line.really().isPresent() || sameWords.isEmpty() || sameWords.stream().anyMatch(effect -> isAbout(line, effect, SIGN))) {
             return line;
         }
         String amount = applied.stream().filter(effect -> own.stream().noneMatch(said -> isAbout(said, effect, SIGN)))
@@ -327,9 +341,15 @@ final class MajorFactionReader {
                                   List<BuildingRow> ownBuildings) {
         Set<String> own = Stream.concat(ownTechnologies.stream().map(TechnologyRow::ref), ownBuildings.stream().map(BuildingRow::ref)).map(Ref::name)
                 .collect(toSet());
+        Map<Boolean, List<Building>> byPeople = cities.buildings().stream().collect(partitioningBy(MajorFactionReader::isOpenedByPeople));
         return new CannotHave(
                 closedTo(faction, own, technologies.technologies(), Technology::ref, Technology::onlyFor),
-                closedTo(faction, own, cities.buildings(), Building::ref, Building::onlyFor));
+                closedTo(faction, own, byPeople.get(false), Building::ref, Building::onlyFor),
+                closedTo(faction, own, byPeople.get(true), Building::ref, Building::onlyFor));
+    }
+
+    private static boolean isOpenedByPeople(Building building) {
+        return !building.sources().isEmpty() && building.sources().stream().allMatch(source -> source.way() == Way.POPULATION);
     }
 
     private <T> List<Ref> closedTo(Ref faction, Set<String> own, List<T> things, Function<T, Ref> ref, Function<T, List<Ref>> onlyFor) {

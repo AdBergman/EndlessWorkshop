@@ -15,13 +15,15 @@ import org.jspecify.annotations.Nullable;
  * the rest stands on their own pages.
  *
  * @param affinity            its name, such as Coral Chorus
- * @param affinityEffects     what the affinity does for the whole empire. Many of these effects the game hides
+ * @param affinityEffects     what the affinity does for the whole empire: the sentences of the game, then the effects. Many of those the game hides
  * @param archetype           how it is meant to be played, in a word of the game such as Diplomats
  * @param howItPlays          the cards of the game that introduce it
  * @param traits              those that the game shows in the window of the empire
  * @param startsWith          the army of the first turn; the same unit can stand here twice
  * @param playedByTheComputer its character when no player has it
  * @param beforeTheStances    what the game says about the actions until the first stance; empty for a faction without stances
+ * @param howProjectsArePaid  what the game says about paying for those of its actions that are projects; empty for a faction without any
+ * @param highestLevel        how high the level can get for this faction that its actions grow with; empty when the file does not prove it
  * @param prices              what only this faction pays
  * @param terms               the words of the game's glossary whose text names this faction and no other
  * @param ownSeats            seats in the Council that only it has
@@ -33,7 +35,8 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
                            List<EffectLine> affinityEffects, String difficulty, String archetype, List<Piece> archetypeText, String leader,
                            List<Card> howItPlays, List<Trait> traits, List<Ref> startsWith, List<Explained> playedByTheComputer,
                            List<Gauge> gauges, Optional<Card> beforeTheStances, List<Stance> stances, List<FactionAction> actions,
-                           List<PriceRule> prices, List<Explained> terms, List<Seat> ownSeats, List<UnitRow> units, List<HeroRow> heroes,
+                           Optional<List<Piece>> howProjectsArePaid, Optional<Integer> highestLevel, List<PriceRule> prices,
+                           List<Explained> terms, List<Seat> ownSeats, List<UnitRow> units, List<HeroRow> heroes,
                            List<TechnologyRow> technologies, List<BuildingRow> buildings, CannotHave cannotHave, List<Population> populations,
                            Story story, List<Version> versions) {
 
@@ -83,9 +86,14 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
     /** @param text who can have it and when it opens */
     public record Seat(String name, String text) {}
 
-    public record CannotHave(int count, List<Ref> technologies, List<Ref> buildings) {
-        public CannotHave(List<Ref> technologies, List<Ref> buildings) {
-            this(technologies.size() + buildings.size(), technologies, buildings);
+    /**
+     * @param count           of the technologies and the buildings
+     * @param openedByPeoples buildings that only other peoples open. They stay closed because those do not live with this faction, so they are
+     *                        one reason and not in the count
+     */
+    public record CannotHave(int count, List<Ref> technologies, List<Ref> buildings, List<Ref> openedByPeoples) {
+        public CannotHave(List<Ref> technologies, List<Ref> buildings, List<Ref> openedByPeoples) {
+            this(technologies.size() + buildings.size(), technologies, buildings, openedByPeoples);
         }
     }
 

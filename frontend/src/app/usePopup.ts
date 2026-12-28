@@ -6,6 +6,13 @@ let closeOpen: (() => void) | undefined;
 /** Only one thing is open at a time, so whatever opens calls this first. */
 export const closePopup = () => closeOpen?.();
 
+/** Opens something of the header from a page, as if its button was pressed. */
+export function openPopup(id: string) {
+  const button = document.querySelector<HTMLButtonElement>(`[aria-controls="${id}"]`);
+  button?.focus();
+  button?.click();
+}
+
 /** Something that opens under a button and stays until the button, Escape or a press outside it. */
 export function usePopup() {
   const button = useRef<HTMLButtonElement>(null);

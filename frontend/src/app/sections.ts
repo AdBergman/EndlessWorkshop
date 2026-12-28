@@ -5,7 +5,6 @@ import { changed, type AddressChanges } from "./useAddress";
 
 export interface Section {
   name: string;
-  /** Until its own page is built, a section leads to the old page that knows most about it. */
   address: string;
   /** Loads the page's code, and its data if it is a new page. */
   prepare: () => Promise<unknown>;
@@ -31,8 +30,8 @@ export const firstSection = units;
 export const sections: Section[] = [
   {
     name: "Factions",
-    address: "/codex?category=factions",
-    prepare: pages.codex,
+    address: "/factions",
+    prepare: pages.factions,
     icon: "M5 22V3m0 1c6-5 8 5 15 0v11c-6 4-10-5-15 0",
   },
   units,
@@ -84,11 +83,6 @@ export const morePages = [
 export const openingOf = ({ address, startFilters, startPlace }: Section, game: MyGame) =>
   (startFilters ? changed(address, startFilters(game)) : address) + (startPlace?.(game) ?? "");
 
-/** The section a reader is in. `/codex?category=factions` is Factions, any other category is the Codex. */
-export function sectionAt({ pathname, search }: { pathname: string; search: string }): Section | undefined {
-  const category = new URLSearchParams(search).get("category");
-  return (
-    sections.find((section) => section.address === `${pathname}?category=${category}`) ??
-    sections.find((section) => pathname === section.address || pathname.startsWith(`${section.address}/`))
-  );
-}
+/** The section a reader is in. */
+export const sectionAt = ({ pathname }: { pathname: string }): Section | undefined =>
+  sections.find(({ address }) => pathname === address || pathname.startsWith(`${address}/`));

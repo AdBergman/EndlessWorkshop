@@ -8,6 +8,10 @@ type Page = { default: ComponentType };
  * same time, so that the one does not wait for the other.
  */
 export const pages = {
+  factions: () => {
+    void load("/factions");
+    return import("@/factions/FactionsPage");
+  },
   units: () => {
     void load("/units");
     return import("@/units/UnitsPage");
