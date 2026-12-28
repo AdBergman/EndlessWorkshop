@@ -14,7 +14,7 @@ import lombok.With;
  * @param never   lines of its tooltip that never happen by the rules of the game. They are not among the effects
  */
 public record Thing(Ref ref, @With boolean listed, Optional<Ref> levelOf, @With Optional<Ref> faction, Optional<List<Piece>> text,
-                    Optional<List<Piece>> lore, List<EffectLine> effects, List<EffectLine> never) {
+                    Optional<List<Piece>> lore, @With List<EffectLine> effects, @With List<EffectLine> never) {
 
     /** For answers, where a part without anything in it is not there. */
     public Optional<List<EffectLine>> neverHappens() {

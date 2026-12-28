@@ -4,6 +4,7 @@ import type { CodexAnswer } from "@/game/codexTypes";
 import { useExtra } from "@/game/load";
 import type { ListKind, SearchAnswer } from "@/game/types";
 import { SideNav } from "@/parts/SideNav";
+import { pagesFound } from "@/search/found";
 import { listOfKind, type CodexList } from "../lists";
 import { contents, listElsewhere, moreKinds } from "./contents";
 import styles from "./KindNav.module.css";
@@ -26,7 +27,7 @@ export function KindNav({ question, list, answer }: KindNavProps) {
   const found = question ? listsOf([...counts.keys()]).toSorted((a, b) => countOf(b) - countOf(a)) : listsOf(kindsHere);
   // It stays in sight also when nothing of it has these words.
   const lists = list && !found.some(({ name }) => name === list.name) ? [...found, list] : found;
-  const everything = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  const everything = [...counts.values()].reduce((sum, count) => sum + count, answer ? pagesFound(answer).length : 0);
   const rows = [
     ...(question ? [{ name: "Everything", kind: undefined, count: everything, isHere: !list }] : []),
     ...lists.map((one) => ({ name: one.name, kind: one.kinds[0], count: countOf(one), isHere: one.name === list?.name })),

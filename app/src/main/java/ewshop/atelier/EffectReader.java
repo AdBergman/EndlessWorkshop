@@ -544,6 +544,6 @@ final class EffectReader {
         words = ONCE_MORE_FOR_EACH.matcher(words).replaceFirst("+100% $2 for each $1");
         words = AT_THIS_RATE.matcher(words).replaceFirst("$2: $1");
         return texts.read(words).map(pieces ->
-                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, false, yields.change(pieces)));
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really).withChange(yields.change(pieces)));
     }
 }

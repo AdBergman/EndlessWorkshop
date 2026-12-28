@@ -151,6 +151,6 @@ final class TraitReader {
         Optional<StatedAmount> said = line.under() || line.really().isPresent() ? Optional.empty() : StatedAmount.in(line.words());
         return said.flatMap(own -> applied.stream()
                         .filter(effect -> StatedAmount.in(effect.words()).filter(own::isTheSameAs).isPresent()).findFirst())
-                .map(effect -> line.saying(effect.text())).orElse(line);
+                .map(effect -> line.withText(effect.text())).orElse(line);
     }
 }
