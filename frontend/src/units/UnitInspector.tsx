@@ -6,8 +6,9 @@ import { unitClassIcon } from "@/game/icons";
 import { Lore } from "@/game/Lore";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Ref } from "@/game/types";
-import type { Unit, UnitClass } from "@/game/unitTypes";
+import type { Unit, UnitClass, VeterancyLevel } from "@/game/unitTypes";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { ByVeterancy } from "./ByVeterancy";
 import { PathAndPrice } from "./PathAndPrice";
 import type { PathUnit } from "./paths";
 import { abilitiesOf, relatedTo } from "./unitList";
@@ -22,6 +23,8 @@ interface UnitInspectorProps {
   abilities: Map<string, Ability>;
   /** See UnitsAnswer. */
   criticalDamagePercent: number | null;
+  /** See UnitsAnswer. */
+  veterancy: VeterancyLevel[] | null;
   /** The Era of the filters. */
   era?: number;
   /** How to get it stands before what it does in a fight, or the other way round. */
@@ -65,6 +68,7 @@ export function UnitInspector(props: UnitInspectorProps) {
       <button className={styles.pick} disabled={!onPick} onClick={onPick}>
         {picked ? "Remove from comparison" : onPick ? "+ Compare" : "The comparison is full"}
       </button>
+      {unit.combat && <ByVeterancy combat={unit.combat} levels={props.veterancy} />}
       {gettingFirst && getting}
       <Abilities abilities={abilities.filter((ability) => !ability.ofClass)} sharing={sharing} />
       {unitClass && <ClassEffects unitClass={unitClass} abilities={abilities.filter((ability) => ability.ofClass)} />}

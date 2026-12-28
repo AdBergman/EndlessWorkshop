@@ -47,7 +47,7 @@ export default function UnitsPage() {
   );
 }
 
-const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [], criticalDamagePercent: null };
+const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [], criticalDamagePercent: null, veterancy: null };
 
 interface UnitsProps {
   compact: boolean;
@@ -56,7 +56,7 @@ interface UnitsProps {
 
 function Units({ compact, setCompact }: UnitsProps) {
   const answer = useAnswer<UnitsAnswer>("/units");
-  const { classes, abilities, criticalDamagePercent, ...known } = answer ?? nothingYet;
+  const { classes, abilities, criticalDamagePercent, veterancy, ...known } = answer ?? nothingYet;
   const units = useMemo(() => withPaths(known.units), [known.units]);
   const { params, addressWith, go, adjust } = useAddress();
   const onPhone = useMedia(phone);
@@ -194,6 +194,7 @@ function Units({ compact, setCompact }: UnitsProps) {
                 classes={classes}
                 abilities={abilitiesByKey}
                 criticalDamagePercent={criticalDamagePercent}
+                veterancy={veterancy}
                 era={era}
                 gettingFirst={tab.id === "recruitment" || tab.id === "paths"}
                 outsideFilters={!rows.includes(shown)}
