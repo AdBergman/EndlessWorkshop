@@ -1,14 +1,14 @@
 .note {
   display: block;
+  max-width: 250px;
   font-size: 12px;
   line-height: 16px;
+  white-space: normal;
 }
 
 /* Special places are easily missed, and then the District cannot be built. */
 .note.place {
-  max-width: 250px;
   color: var(--worse);
-  white-space: normal;
 }
 
 @media (min-width: 851px) {

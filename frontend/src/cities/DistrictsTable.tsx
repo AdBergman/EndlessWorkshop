@@ -37,7 +37,7 @@ export function DistrictsTable({ factions, filters, player, found, openKey, onOp
     {
       id: "itself",
       title: "Gives by itself",
-      wraps: 200,
+      wraps: 165,
       place: "text",
       cell: ({ building }) => (
         <RowLines

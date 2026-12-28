@@ -220,6 +220,15 @@
   }
 }
 
+/* The names keep off the edge of the box. A phone has its own edge. */
+@media (min-width: 851px) {
+  @container (max-width: 1000px) {
+    .box :is(th, td):first-child {
+      padding-left: 10px;
+    }
+  }
+}
+
 /* On a phone every row is a block of two or three lines, and so is the head. The page scrolls, not the table. */
 @media (max-width: 850px) {
   .box {
