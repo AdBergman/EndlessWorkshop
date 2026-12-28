@@ -34,7 +34,7 @@ const found = (hit: Hit, address: string): Found => ({
 
 /** Whoever types "win" wants the page about it more than the first windmill. */
 export const allFound = ({ q, hits }: SearchAnswer, addressIn = addressOf): Found[] => [
-  ...sitePagesFor(q).map((page) => ({ ...page, key: page.address, kind: "Page" })),
+  ...sitePagesFor(q).map((page) => ({ ...page, key: page.address, kind: `Page · ${page.section}` })),
   ...hits.map((hit) => found(hit, addressIn(hit.ref))),
 ];
 
