@@ -20,7 +20,8 @@ final class FactionReader {
         var steps = new StepReader(catalogue, effects);
         var populations = new PopulationReader(export, catalogue, sources, steps);
         var stories = new StoryReader(export, catalogue, texts, names);
-        var actions = new FactionActionReader(export, catalogue, effects, costs);
+        var rises = new RiseReader(export, catalogue, texts);
+        var actions = new FactionActionReader(export, catalogue, effects, costs, rises);
         major = new MajorFactionReader(export, catalogue, texts, factions, effects, names,
                 new FactionSystemReader(export, catalogue, texts, sources, names, steps), actions,
                 new StanceReader(export, catalogue, names, effects, actions, stories), populations, stories);

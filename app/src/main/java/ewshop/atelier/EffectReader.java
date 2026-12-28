@@ -84,6 +84,16 @@ final class EffectReader {
             ORDER BY id
             """;
 
+    /** What an event gives that a trait waits for, such as Influence for a battle that was won. */
+    private static final String GIVEN_AT_AN_EVENT = """
+            SELECT trait.from_path AS trait, effect.value ->> '$.kind' AS kind, effect.value ->> '$.amount.words' AS amount
+            FROM edges trait
+            JOIN derived_fields event ON event.path = trait.to_path AND event.field = 'gives', json_each(event.value) list,
+                json_each(list.value, '$.effects') effect
+            WHERE event.category = 'SimulationEventEffectsDefinition' AND trait.proof = 'proven' AND trait.json_pointer LIKE '/serializationData/%'
+                AND effect.value ->> '$.amount.words' IS NOT NULL
+            """;
+
     private static final String HIDDEN_GIFTS = """
             SELECT gives.path FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
             WHERE gives.field = 'gives' AND effect.value ->> '$.shown' = 0
@@ -99,10 +109,13 @@ final class EffectReader {
     /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
     private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
+    private static final Pattern NOTHING = Pattern.compile("[+-]0%? ");
 
     private record Tooltip(String path, String target) {}
 
     private record Applied(String path, String place, String target) {}
+
+    private record AtAnEvent(String trait, String kind, String amount) {}
 
     /**
      * @param step      of a population or a gauge; null for what is given at once
@@ -114,7 +127,7 @@ final class EffectReader {
 
     /**
      * @param words  what Atelier writes instead of the text
-     * @param really not in the file: the right amount, where the text has a wrong one
+     * @param really not in the file: the right amount, where the text has a wrong one or none
      */
     record Line(String kind, String key, String state, @Nullable String text, @Nullable String words, @Nullable String shownIn,
                 @Nullable Amount really) {
@@ -142,6 +155,7 @@ final class EffectReader {
         lines = export.field("tooltipLines", Line[].class);
         tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
         correctTheTooltips(export);
+        export.sql(GIVEN_AT_AN_EVENT).query(AtAnEvent.class).stream().forEach(this::sayTheAmount);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
                 .collect(groupingBy(Applied::path));
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
@@ -158,6 +172,15 @@ final class EffectReader {
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
                 export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> nouns.name(ability, found.correct(lines.get(tooltip))))
                         .ifPresent(right -> lines.put(tooltip, right))));
+    }
+
+    /** "When winning a Battle:", and the game shows the line behind it with a hole. By the rules the amount is known. */
+    private void sayTheAmount(AtAnEvent event) {
+        Line[] tooltip = lines.getOrDefault(tooltips.get(event.trait), new Line[0]);
+        if (tooltip.length == 2 && isShown(tooltip[0]) && !isShown(tooltip[1])) {
+            lines.put(tooltips.get(event.trait),
+                    new Line[] {tooltip[0].saying(tooltip[0].text, new Amount(Optional.of(event.kind), event.amount))});
+        }
     }
 
     /** @return nothing for a hero: the lines there are the numbers that a sum starts from, not what the hero has or does */
@@ -177,7 +200,8 @@ final class EffectReader {
 
     /**
      * What an affinity or a trait applies, with a mark on what the game hides. It hides an effect mostly because the trait says the same in
-     * other words, so this is only for one that has no lines of its own. A rule without a number is left out.
+     * other words, so this is only for one that has no lines of its own. A rule without a number is left out, and so is a hidden "+0 Dust": it
+     * waits for something that would change it.
      */
     List<EffectLine> appliedByTrait(String path) {
         Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
@@ -185,7 +209,7 @@ final class EffectReader {
         return appliedByTraits.getOrDefault(path, List.of()).stream()
                 .flatMap(effect -> linesAt(effect.target, line -> line.state.equals("rendered")).stream()
                         .map(line -> shown.contains(effect.target) ? line : line.hiddenByTheGame()))
-                .filter(line -> said.add(line.text())).toList();
+                .filter(line -> said.add(line.text()) && !(line.notInTooltip() && NOTHING.matcher(line.words()).lookingAt())).toList();
     }
 
     List<EffectLine> linesOf(Collection<String> effects) {

@@ -74,7 +74,7 @@ class RealGameFileTest {
         System.out.println("things with a page " + countByKind(game.things().byKey().values()));
         System.out.println("of these listed " + countByKind(game.things().byKey().values().stream().filter(Thing::listed).toList()));
 
-        assertThat(game.leftOut()).allSatisfy(what -> assertThat(what).contains("a trait that the game shows"));
+        assertThat(game.leftOut()).isEmpty();
         assertThat(game.noUseFor().values()).anyMatch(yields -> !yields.isEmpty());
     }
 

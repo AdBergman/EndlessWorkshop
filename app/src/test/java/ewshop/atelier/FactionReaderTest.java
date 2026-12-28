@@ -8,8 +8,10 @@ import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.MinorFaction.Price;
 import ewshop.core.faction.MinorFaction.Way;
+import ewshop.core.faction.TechnologyRow.ForOthers;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -196,6 +198,9 @@ class FactionReaderTest {
             "/FactionCharacteristics/%               | has no cards",
             "/Descriptors/%                          | effect of a stance",
             "/CostModifiers/%                        | price that a stance changes",
+            "/LocalizationLines/%                    | status that a trait names",
+            "/SerializableGaugePropertyOverride      | word for what a gauge counts",
+            "/SerializableNotificationLoss%          | message that a step of a gauge is lost",
             "/serializationData/%                    | effect of the affinity of a faction",
             "/MinorEmpireDescriptors/%               | is not either peaceful or hostile",
             "/PartnerEffect/%                        | has no Elder"})
@@ -235,6 +240,13 @@ class FactionReaderTest {
             "questFlow         | `\"buttons\"`                  | answer that leads to a stance",
             "questFlow         | `\"never\"`                    | way to a stance that can never come",
             "powerEffects      | `\"turns\"`                    | status that ends after some turns",
+            "powerEffects      | `\"on\"`                       | on",
+            "costModifier      | `\"names\"`                    | price that a stance changes",
+            "costModifier      | `\"operation\"`                | operation",
+            "costModifier      | EmpireProject                  | price that a stance changes",
+            "basePrices        | `\"numbers\"`                  | price that rises, with its numbers",
+            "basePrices        | `\"perFurther\"`               | price that rises, with its numbers",
+            "ruleForm          | `\"word\"`                     | action with a price that rises",
             "gives             | `\"shown\"`                    | gift that the game hides",
             "gives             | `\"ActionType\"`               | action that a trait forbids"})
     void aRenamedPartOfAFieldIsReported(String field, String part, String reported) {
@@ -260,6 +272,61 @@ class FactionReaderTest {
         TestGameFile.change(file, "UPDATE derived_links SET place = 'renamed' || place WHERE field = ? AND place LIKE '%' || ?", field, place);
 
         assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    /** The Reed Folk have a Rope of their own. Another one belongs to both others, and a third only to the Owl Court. */
+    @Test
+    void aTechnologyWithTheNameOfAnotherSaysWhatMostOthersHave() {
+        rename("Tech_Rope", "Lamp", "{\"Faction_Lantern\": false, \"Faction_Owl\": false, \"Faction_Reed\": true}");
+        rename("Tech_Lens", "Lamp", "{\"Faction_Lantern\": true, \"Faction_Owl\": true, \"Faction_Reed\": false}");
+        rename("Tech_Mirror", "Lamp", "{\"Faction_Lantern\": false, \"Faction_Owl\": true, \"Faction_Reed\": false}");
+
+        assertThat(major(GameFile.read(file), "Faction_Reed").technologies()).filteredOn(own -> own.ref().name().equals("Lamp")).singleElement()
+                .satisfies(rope -> assertThat(rope.forOthers()).contains(new ForOthers(2, Optional.of(2), false)));
+    }
+
+    private void rename(String key, String name, String factions) {
+        TestGameFile.change(file, "UPDATE texts SET text = ? WHERE text_key = (SELECT value ->> '$.title' FROM derived_fields "
+                + "WHERE field = 'displayText' AND key = ?)", name, key);
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_object('factions', json(?)) WHERE field = 'factionGate' AND key = ?",
+                factions, key);
+    }
+
+    @Test
+    void theSameTechnologyInAnotherEraIsTheSame() {
+        rename("Tech_Lens", "Lamp", "{\"Faction_Lantern\": false, \"Faction_Owl\": true, \"Faction_Reed\": false}");
+        rename("Tech_Mirror", "Lamp", "{\"Faction_Lantern\": true, \"Faction_Owl\": false, \"Faction_Reed\": false}");
+        TestGameFile.change(file, "DELETE FROM derived_fields WHERE field IN ('gives', 'tooltipLines') AND key IN ('Tech_Lens', 'Tech_Mirror')");
+        TestGameFile.change(file, "DELETE FROM edges WHERE from_key IN ('Tech_Lens', 'Tech_Mirror')");
+
+        assertThat(major(GameFile.read(file), "Faction_Owl").technologies()).singleElement()
+                .satisfies(lamp -> assertThat(lamp.forOthers()).contains(new ForOthers(1, Optional.of(3), true)));
+    }
+
+    /** Where the number is right, the lines of a trait stay as they are. */
+    @Test
+    void aTraitWithTheRightAmountIsNotCorrected() {
+        change("Trait_Reed_Feet", "tooltipLines", "15 Moss", "10 Moss");
+
+        assertThat(major(GameFile.read(file), "Faction_Reed").traits()).flatExtracting(trait -> trait.effects())
+                .filteredOn(line -> line.words().contains("Moss per")).singleElement().matches(line -> line.really().isEmpty());
+    }
+
+    @Test
+    void aConsequenceThatReachesSomebodyElseIsNotToldAsOneForAll() {
+        change("State_Quiet", "powerEffects", "\"settlements\"", "\"target\"");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("State_Quiet", "does not know the word target"));
+    }
+
+    /** The page can still print the number. */
+    @Test
+    void aGaugeWithoutAWordForWhatItCountsStays() {
+        TestGameFile.change(file, "UPDATE texts SET unfinished = 1 WHERE text_key = '%Jars'");
+
+        assertThat(major(GameFile.read(file), "Faction_Lantern").gauges()).singleElement().matches(gauge -> gauge.unit() == null);
     }
 
     private void change(String key, String field, String old, String changed) {

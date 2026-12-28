@@ -96,11 +96,17 @@ export interface ExplainedRef {
 export interface FactionTrait extends ExplainedRef {
   effects: EffectLine[];
   gives: Ref[];
+  /** Those that its lines name, such as Hunted, with what they do. */
+  statuses: { ref: Ref; effects: EffectLine[] }[];
 }
 
 export interface Gauge {
   name: string;
   text?: Text;
+  /** Of what its steps count: "Territories". Null: the game data has no word for it. */
+  unit: string | null;
+  /** What the game says when a step is lost again. Absent: it says nothing. */
+  lost?: Text;
   steps: Step[];
 }
 
@@ -134,8 +140,13 @@ export interface ClergyView {
   action: Ref;
   /** The game's word for it: "Tolerated". */
   clergy: string;
-  /** What the cities of the empire get for doing it. Without turns it does not end. Some have no effects, and only the text says what they do. */
-  then: { status: Ref; turns?: number; text?: Text; effects: EffectLine[] }[];
+  /** What this stance does to the price of the action: 0.5 is half of it. Absent: it leaves the price alone. */
+  priceTimes?: number;
+  /**
+   * What follows for doing it. `settlements` are all cities and camps of the empire that did it. Without turns it does not end. Some have no
+   * effects, and only the text says what they do.
+   */
+  then: { status: Ref; on: "settlements"; turns?: number; text?: Text; effects: EffectLine[] }[];
   /** How often an event in the Council follows, as a fraction: 0.5 is 50%. Absent: never. */
   councilEventChance?: number;
 }
@@ -143,15 +154,31 @@ export interface ClergyView {
 export interface FactionAction {
   ref: Ref;
   text: Text;
-  /** All of them are paid. The amount is a number, or the rule for it in words. */
-  costs: { amount: string; currency: Ref }[];
+  /**
+   * All of them are paid. The amount is a number, or the rule for it in words. `rises` is that rule in numbers. Absent: the price stays the
+   * same, or its rule is of another form.
+   */
+  costs: { amount: string; currency: Ref; rises?: Rise }[];
   /** Turns until it can be used again, as a number or as a rule. Absent: it needs none. */
   cooldown?: string;
+}
+
+/** A price that rises evenly: `base`, and each part once for everything that it counts. It never gets higher than `most`. */
+export interface Rise {
+  base: number;
+  by: {
+    amount: number;
+    /** What is counted: "Holy Oculum level". Absent: the sentence of the price says it. */
+    per?: string;
+  }[];
+  most?: number;
 }
 
 export interface PriceRule {
   /** A whole sentence with the thing, the amount and the currency. */
   text: string;
+  /** The numbers of that sentence, for a price that is higher each time. Its base is the price while there is none of what it counts. */
+  rises?: Rise;
   /**
    * What this faction can have that makes it higher or lower. A `share` of -0.25 is 25% less; `add` is added to the amount in the sentence.
    * The amount is null when it is not one number: then it is not known.
@@ -186,6 +213,11 @@ export interface TechnologyRow {
   opens: Ref[];
   gives: Gift[];
   effects: EffectLine[];
+  /**
+   * Another technology of the same name, for other factions: how many have it, and in which Era. `same`: it opens, gives and does the same.
+   * Where there are two, this is the one that more of them have. Absent: nobody else has this name.
+   */
+  forOthers?: { factions: number; era?: number; same: boolean };
 }
 
 export interface BuildingRow {

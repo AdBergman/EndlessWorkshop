@@ -68,6 +68,9 @@ without a page of its own is a plain name.
 **Where the game's tooltip is wrong,** the line keeps the game's words in `text` and has the right amount in `really`, with
 what it is an amount of. A line with a hole says the amount that stood there.
 
+**A price that rises evenly** has the game's rule in words and the same rule in numbers, `rises`: a base, and an amount for each
+thing that it counts. A rule of any other form has only its words.
+
 **A rule that is the same for everything stands once, as numbers,** and the page adds it up: what a level of veterancy gives a unit, what a
 Mercenary costs more at each level. Five sets of values for each unit would be larger and say no more.
 

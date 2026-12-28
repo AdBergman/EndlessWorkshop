@@ -81,7 +81,8 @@ export const majorFaction: MajorFactionAnswer = {
           "key": "Tech_Rope",
           "name": "Rope"
         }
-      ]
+      ],
+      "statuses": [ ]
     },
     {
       "ref": {
@@ -98,7 +99,8 @@ export const majorFaction: MajorFactionAnswer = {
           ]
         }
       ],
-      "gives": [ ]
+      "gives": [ ],
+      "statuses": [ ]
     },
     {
       "ref": {
@@ -116,7 +118,8 @@ export const majorFaction: MajorFactionAnswer = {
           "notInTooltip": true
         }
       ],
-      "gives": [ ]
+      "gives": [ ],
+      "statuses": [ ]
     },
     {
       "ref": {
@@ -160,7 +163,86 @@ export const majorFaction: MajorFactionAnswer = {
           "under": true
         }
       ],
-      "gives": [ ]
+      "gives": [ ],
+      "statuses": [ ]
+    },
+    {
+      "ref": {
+        "kind": "trait",
+        "key": "Trait_Reed_Feet",
+        "name": "Cold Feet"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "Applies Sulking to everybody"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "- 2 Songs"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "15 Moss per "
+            },
+            {
+              "text": "Boot",
+              "bold": true
+            }
+          ],
+          "really": {
+            "amount": "+10 Moss per Boot on Beds, +5 Damp per Boot on Beds"
+          }
+        }
+      ],
+      "gives": [ ],
+      "statuses": [
+        {
+          "ref": {
+            "kind": "status",
+            "key": "Status_Sulk",
+            "name": "Sulking"
+          },
+          "effects": [
+            {
+              "text": [
+                {
+                  "text": "-1 Songs"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "trait",
+        "key": "Trait_Reed_Supper",
+        "name": "Late Supper"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "After a late Supper:"
+            }
+          ],
+          "really": {
+            "of": "Say",
+            "amount": "4 per Course"
+          }
+        }
+      ],
+      "gives": [ ],
+      "statuses": [ ]
     }
   ],
   "startsWith": [ ],
@@ -240,6 +322,7 @@ export const majorFaction: MajorFactionAnswer = {
                 "name": "Hush"
               },
               "clergy": "Applauded",
+              "priceTimes": 0.5,
               "then": [
                 {
                   "status": {
@@ -247,6 +330,7 @@ export const majorFaction: MajorFactionAnswer = {
                     "key": "Status_Sulk",
                     "name": "Sulking"
                   },
+                  "on": "settlements",
                   "turns": 4,
                   "text": [
                     {
@@ -305,6 +389,7 @@ export const majorFaction: MajorFactionAnswer = {
                     "key": "Status_Sulk",
                     "name": "Sulking"
                   },
+                  "on": "settlements",
                   "turns": 2,
                   "text": [
                     {
@@ -395,6 +480,15 @@ export const majorFaction: MajorFactionAnswer = {
             "kind": "term",
             "key": "GameScience",
             "name": "Ideas"
+          },
+          "rises": {
+            "base": 12,
+            "by": [
+              {
+                "amount": 2,
+                "per": "Moths"
+              }
+            ]
           }
         }
       ]
@@ -424,7 +518,16 @@ export const majorFaction: MajorFactionAnswer = {
   ],
   "prices": [
     {
-      "text": "A Reed Torch costs 3 Copper to blow out.",
+      "text": "A Reed Torch costs 3 Copper to blow out, and 2 more for each one after the first, but never more than 9.",
+      "rises": {
+        "base": 1,
+        "by": [
+          {
+            "amount": 2
+          }
+        ],
+        "most": 9
+      },
       "changedBy": [
         {
           "by": {
@@ -676,6 +779,16 @@ export const majorFaction: MajorFactionAnswer = {
           "kind": "trait",
           "key": "Trait_Reed_Whisper",
           "name": "Whispers"
+        },
+        {
+          "kind": "trait",
+          "key": "Trait_Reed_Feet",
+          "name": "Cold Feet"
+        },
+        {
+          "kind": "trait",
+          "key": "Trait_Reed_Supper",
+          "name": "Late Supper"
         }
       ]
     }
