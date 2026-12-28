@@ -21,8 +21,8 @@ public record Building(Ref ref, Optional<Integer> era, List<FactionEra> eraByFac
                        Optional<Limit> limit, List<Cost> costs, List<Yield> yields, List<Yield.Kind> saves, List<Line> effects,
                        List<Army> givesUnits, List<Source> sources, Optional<List<Piece>> lore) {
 
-    /** It has the name of the common one, and shares its row in a list. */
-    public boolean isAVersion() {
+    /** A version of a faction with the name of the common one stands in the row of that one. */
+    public boolean sharesTheRowOfTheCommonOne() {
         return standsFor.filter(common -> common.name().equals(ref.name())).isPresent();
     }
 
