@@ -10,7 +10,7 @@ import art from "@/parts/art/factions.webp";
 import smallArt from "@/parts/art/factions-small.webp";
 import { Banner } from "@/parts/Banner";
 import { Tabs } from "@/parts/Tabs";
-import { Crest } from "./Crest";
+import { BigDot } from "./BigDot";
 import { otherViews } from "./otherViews";
 import { usePlaceOfAddress } from "./place";
 import { byDifficulty } from "./words";
@@ -74,7 +74,7 @@ function Row({ faction: { ref, archetype, summary, variantOf }, isMine }: { fact
   return (
     <li>
       <Link to={addressOf(ref) ?? ""} className={`${styles.row} ${isMine ? styles.mine : ""}`}>
-        <Crest faction={ref} />
+        <BigDot faction={ref} />
         <span className={styles.name}>
           <strong>{ref.name}</strong>
           <small>{archetype}</small>

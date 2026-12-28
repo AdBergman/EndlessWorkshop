@@ -312,11 +312,17 @@ describe("the systems of a faction", () => {
     expect(cells("Wave")).toEqual(["20 CopperShrugged AtNothing follows", "20 CopperApplaudedNothing follows"]);
     expect(page().getByText(/Before the first stance/)).toHaveTextContent("Nobody may do anything yet.");
     expect(page().getByText("Sulking:").closest("p")).toHaveTextContent("Sulking: It passes.");
+    expect(page().getByText("All Ideas of an evening go into it.")).toBeVisible();
 
     await press(within(page().getByRole("group", { name: "Moths" })).getByRole("button", { name: "One more" }));
     expect(router.state.location.search).toBe("?level=2");
     expect(cells("Hush")[0]).toContain("8 Ideas");
     expect(cells("Wave")[0]).toContain("20 Copper");
+
+    // What a status does stands once, below the table. The way there leaves the level alone.
+    await press(within(page().getByRole("row", { name: /^Hush / })).getByRole("link", { name: "Sulking" }));
+    expect(page().getByText("Sulking:").closest("p")).toHaveFocus();
+    expect(cells("Hush")[0]).toContain("8 Ideas");
   });
 
   it("says that a plain amount of what a City makes comes every turn", async () => {

@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  * @param startsWith          the army of the first turn; the same unit can stand here twice
  * @param playedByTheComputer its character when no player has it
  * @param beforeTheStances    what the game says about the actions until the first stance; empty for a faction without stances
+ * @param howProjectsArePaid  what the game says about paying for those of its actions that are projects; empty for a faction without any
  * @param prices              what only this faction pays
  * @param terms               the words of the game's glossary whose text names this faction and no other
  * @param ownSeats            seats in the Council that only it has
@@ -33,7 +34,7 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
                            List<EffectLine> affinityEffects, String difficulty, String archetype, List<Piece> archetypeText, String leader,
                            List<Card> howItPlays, List<Trait> traits, List<Ref> startsWith, List<Explained> playedByTheComputer,
                            List<Gauge> gauges, Optional<Card> beforeTheStances, List<Stance> stances, List<FactionAction> actions,
-                           List<PriceRule> prices, List<Explained> terms, List<Seat> ownSeats, List<UnitRow> units, List<HeroRow> heroes,
+                           Optional<List<Piece>> howProjectsArePaid, List<PriceRule> prices, List<Explained> terms, List<Seat> ownSeats, List<UnitRow> units, List<HeroRow> heroes,
                            List<TechnologyRow> technologies, List<BuildingRow> buildings, CannotHave cannotHave, List<Population> populations,
                            Story story, List<Version> versions) {
 

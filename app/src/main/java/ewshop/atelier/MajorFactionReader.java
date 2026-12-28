@@ -163,6 +163,7 @@ final class MajorFactionReader {
         bad.reportIfNone("version of a faction", read.stream().flatMap(faction -> faction.versions().stream()));
         List<FactionAction> actions = read.stream().flatMap(faction -> faction.actions().stream()).toList();
         bad.reportIfNone("action of a faction", actions.stream());
+        bad.reportIfNone("sentence about how a project is paid", read.stream().flatMap(faction -> faction.howProjectsArePaid().stream()));
         bad.reportIfNone("action with a price that rises, in numbers", actions.stream().flatMap(action -> action.costs().stream())
                 .flatMap(price -> price.rises().stream()));
 
@@ -223,6 +224,7 @@ final class MajorFactionReader {
                 .beforeTheStances(stances.before(givers))
                 .stances(stances.of(givers, things))
                 .actions(actions.of(givers, things))
+                .howProjectsArePaid(actions.howProjectsArePaid(givers))
                 .prices(systems.pricesOf(faction, traits))
                 .terms(systems.termsOf(faction, things.majorFactions()))
                 .ownSeats(Stream.ofNullable(heroes.rules().seats()).flatMap(List::stream).filter(seat -> seat.onlyFor().equals(List.of(faction)))

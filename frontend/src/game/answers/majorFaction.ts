@@ -522,6 +522,11 @@ export const majorFaction: MajorFactionAnswer = {
       ]
     }
   ],
+  "howProjectsArePaid": [
+    {
+      "text": "All Ideas of an evening go into it."
+    }
+  ],
   "prices": [
     {
       "text": "A Reed Torch costs 3 Copper to blow out, and 2 more for each one after the first, but never more than 9.",

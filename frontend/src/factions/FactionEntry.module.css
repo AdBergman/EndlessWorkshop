@@ -1,4 +1,7 @@
 .entry {
+  /* What was jumped to stands below the header, and in a small window below the line with the two lists. */
+  --place-top: calc(var(--header-height) + 14px);
+
   display: grid;
   grid-template-columns: 212px minmax(0, 1fr);
   gap: 44px;
@@ -23,7 +26,7 @@
 }
 
 .head {
-  --crest: 52px;
+  --sign: 52px;
 
   display: flex;
   align-items: center;
@@ -65,6 +68,8 @@
 
 @media (max-width: 1100px) {
   .entry {
+    --place-top: calc(var(--header-height) + 68px);
+
     display: block;
   }
 }
@@ -75,7 +80,7 @@
   }
 
   .head {
-    --crest: 40px;
+    --sign: 40px;
 
     flex-wrap: wrap;
     gap: 11px;

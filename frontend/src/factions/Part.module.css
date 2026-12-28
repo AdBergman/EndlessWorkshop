@@ -6,10 +6,9 @@
   margin-top: 20px;
 }
 
-/* A heading that was jumped to stands below the header, and on a small window below the line with the two lists. */
 .heading,
 .ownHeading {
-  scroll-margin-top: calc(var(--header-height) + 14px);
+  scroll-margin-top: var(--place-top);
 }
 
 .heading:focus,
@@ -44,13 +43,6 @@
 
 summary .ownHeading {
   display: inline;
-}
-
-@media (max-width: 1100px) {
-  .heading,
-  .ownHeading {
-    scroll-margin-top: calc(var(--header-height) + 68px);
-  }
 }
 
 @media (max-width: 850px) {

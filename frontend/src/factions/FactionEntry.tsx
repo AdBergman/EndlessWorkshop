@@ -8,7 +8,7 @@ import { GameText } from "@/game/GameText";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
-import { Crest } from "./Crest";
+import { BigDot } from "./BigDot";
 import { FactionNav } from "./FactionNav";
 import { PartOfPage } from "./Part";
 import { partsOf } from "./partsOf";
@@ -40,7 +40,7 @@ export function FactionEntry({ line, path, factions }: FactionEntryProps) {
       <FactionNav faction={ref} factions={factions} parts={parts.filter((part) => !part.isEmpty)} />
       <article>
         <header className={styles.head}>
-          <Crest faction={ref} />
+          <BigDot faction={ref} />
           <div>
             <p className="kicker">
               {difficulty} · {archetype}

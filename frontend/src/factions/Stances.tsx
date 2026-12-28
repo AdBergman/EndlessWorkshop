@@ -16,7 +16,6 @@ export function Stances({ stances, actions }: { stances: Stance[]; actions: Fact
   const later = stances.flatMap(({ name, forms: [first, ...others] }) => others.map((form) => ({ name, first, form })));
   return (
     <>
-      <p className={table.lead}>Choices in your story put your empire into one of them.</p>
       <table className={`${table.table} ${styles.stances}`}>
         <thead>
           <tr>

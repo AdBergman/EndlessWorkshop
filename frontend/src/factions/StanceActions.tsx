@@ -1,9 +1,10 @@
 import { useAddress } from "@/app/useAddress";
 import type { ClergyView, FactionAction, MajorFactionAnswer, Stance } from "@/game/factionTypes";
 import { EffectLines, GameText } from "@/game/GameText";
-import type { EffectLine } from "@/game/types";
+import type { EffectLine, Ref } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
 import { ActionHead } from "./Actions";
+import { PlaceLink } from "./PlaceLink";
 import { gainsOf, growsWith, priceFor, type Form } from "./stanceForms";
 import { lineInWords, readCount, turns } from "./words";
 import table from "./Actions.module.css";
@@ -18,7 +19,7 @@ interface StanceActionsProps {
 }
 
 /** Actions that cost and do something else in each stance. */
-export function StanceActions({ faction: { stances, terms, beforeTheStances }, actions }: StanceActionsProps) {
+export function StanceActions({ faction: { stances, terms, howProjectsArePaid, beforeTheStances }, actions }: StanceActionsProps) {
   const { params, adjust } = useAddress();
   const isPhone = useMedia(phone);
   const count = readCount(params.get("level"));
@@ -28,12 +29,15 @@ export function StanceActions({ faction: { stances, terms, beforeTheStances }, a
   const work = terms.find(({ ref }) => ref.key === howTheyWork)?.text;
   return (
     <>
-      <p className={table.lead}>
-        The price is paid each time. For each stance: the price, what the clergy says, what the action gives, and what follows.
-      </p>
+      <p className={table.lead}>For each stance: the price, what the clergy says, what the action gives, and what follows.</p>
       {work && (
         <p className={table.lead}>
           <GameText text={work} />
+        </p>
+      )}
+      {howProjectsArePaid && (
+        <p className={table.lead}>
+          <GameText text={howProjectsArePaid} />
         </p>
       )}
       {beforeTheStances && (
@@ -132,10 +136,9 @@ export function WhatFollows({ view: { then, councilEventChance } }: { view: Cler
           <ul>
             {then
               .filter((one) => one.turns === amount)
-              .map(({ status, effects }) => (
+              .map(({ status, text, effects }) => (
                 <li key={status.key}>
-                  <em>{status.name}</em>
-                  {effects.length === 0 && " (explained under Actions)"}
+                  <em>{text ? <PlaceLink id={placeOf(status)}>{status.name}</PlaceLink> : status.name}</em>
                   {effects.map((line, index) => (
                     <span key={index}>
                       {index > 0 ? " · " : ": "}
@@ -154,12 +157,14 @@ export function WhatFollows({ view: { then, councilEventChance } }: { view: Cler
   );
 }
 
-/** What some statuses do is not in numbers. The game's text about them stands here once. */
+const placeOf = (status: Ref) => `status-${status.key}`;
+
+/** What some statuses do is not in numbers. The game's text about them stands here once, and their names lead to it. */
 function Statuses({ stances }: { stances: Stance[] }) {
   const all = stances.flatMap(({ forms }) => forms.flatMap(({ actions }) => actions.flatMap(({ then }) => then)));
   const explained = all.filter(({ status, text }, index) => text && all.findIndex((other) => other.status.key === status.key) === index);
   return explained.map(({ status, text = [] }) => (
-    <p key={status.key} className={styles.status}>
+    <p key={status.key} id={placeOf(status)} tabIndex={-1} className={styles.status}>
       <strong>{status.name}:</strong> <GameText text={text} />
     </p>
   ));

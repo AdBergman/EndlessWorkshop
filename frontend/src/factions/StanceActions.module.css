@@ -38,8 +38,13 @@
 
 .status {
   margin-top: 9px;
+  scroll-margin-top: var(--place-top);
   font-size: 13.5px;
   line-height: 1.5;
+}
+
+.status:focus {
+  outline: 0;
 }
 
 .choices {

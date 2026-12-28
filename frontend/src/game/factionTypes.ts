@@ -78,6 +78,8 @@ export interface MajorFactionAnswer {
   beforeTheStances?: { title: string; text: Text };
   stances: Stance[];
   actions: FactionAction[];
+  /** What the game says about paying for actions that are projects. Absent: it has none. */
+  howProjectsArePaid?: Text;
   /** Prices that only it pays. */
   prices: PriceRule[];
   /** Words of the glossary that belong to it alone, such as Coral. */

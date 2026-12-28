@@ -279,6 +279,7 @@ INSERT INTO edges (from_path, json_pointer, to_key) VALUES
     ('EmpireActionStateUIMappers/EmpireActionStateEncouraged.json', '/RawTitle', '%OpinionEncouraged'),
     ('EmpireActionStateUIMappers/EmpireActionStateForbidden.json',  '/RawTitle', '%OpinionForbidden');
 INSERT INTO texts (text_key, text) VALUES
+    ('%EmpireActionDefinition/Act_IsEmpireProjectActionReady', '{0} is asleep.' || char(10) || 'All {1} of an evening go into it.' || char(10) || '(It wants {2})'),
     ('%OpinionTolerated', 'Shrugged At'), ('%OpinionEncouraged', 'Applauded'), ('%OpinionForbidden', 'Frowned Upon');
 
 -- The quests. The story of the Reed Folk has two chapters; the second goes one of two ways. An old copy of it can never be reached, and one of

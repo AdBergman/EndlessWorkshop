@@ -79,7 +79,7 @@
   }
 
   .factions a.row {
-    --crest: 30px;
+    --sign: 30px;
 
     grid-template-columns: 30px minmax(0, 1fr);
     gap: 4px 11px;

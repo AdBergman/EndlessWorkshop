@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePopup } from "@/app/usePopup";
 import { FactionDot } from "@/game/FactionDot";
@@ -8,7 +8,8 @@ import type { Ref } from "@/game/types";
 import { useMedia } from "@/parts/useMedia";
 import { otherViews } from "./otherViews";
 import { withOwn, type Part } from "./parts";
-import { showPlace, usePartInView } from "./place";
+import { usePartInView } from "./place";
+import { PlaceLink } from "./PlaceLink";
 import styles from "./FactionNav.module.css";
 
 interface FactionNavProps {
@@ -93,15 +94,13 @@ function Contents({ parts, inView }: { parts: Part[]; inView: string | undefined
 }
 
 function Places({ parts, inView }: { parts: Part[]; inView: string | undefined }) {
-  // The page itself goes to a new place of the address. Only the one that is there already needs a push.
-  const { hash } = useLocation();
   return (
     <ul>
       {parts.map(({ id, title, count, own }) => (
         <li key={id}>
-          <Link to={{ hash: id }} aria-current={id === inView ? "location" : undefined} onClick={() => hash === `#${id}` && showPlace(id)}>
+          <PlaceLink id={id} aria-current={id === inView ? "location" : undefined}>
             {title} {count !== undefined && <span>{count}</span>}
-          </Link>
+          </PlaceLink>
           {own && <Places parts={own} inView={inView} />}
         </li>
       ))}

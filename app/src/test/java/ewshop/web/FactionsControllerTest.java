@@ -208,6 +208,13 @@ class FactionsControllerTest {
         assertThat(JsonPath.<Map<String, Object>>read(json(LANTERN), "$")).doesNotContainKey("beforeTheStances");
     }
 
+    /** The Signal Fire of the Lantern Guild is paid at once. */
+    @Test
+    void theGameSaysHowAProjectIsPaid() throws IOException {
+        assertThat(all(REED, "$.howProjectsArePaid[*].text")).containsExactly("All Ideas of an evening go into it.");
+        assertThat(JsonPath.<Map<String, Object>>read(json(LANTERN), "$")).doesNotContainKey("howProjectsArePaid");
+    }
+
     @Test
     void aStanceSaysWhatItDoesAndWhatTheClergyThinksOfEachAction() throws IOException {
         String form = "$.stances[0].forms[0]";
