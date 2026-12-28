@@ -1,12 +1,11 @@
 import type { Outcomes, QuestRoad, QuestStep } from "@/game/questTypes";
 import { anyOf } from "@/game/words";
 import { AnswerRow } from "./AnswerRow";
-import { ChapterMark } from "./ChapterMark";
 import { endingsOf, type ChapterHead } from "./chapters";
 import { alikeInAll, isEmpty } from "./gives";
-import { OutcomeWithCondition } from "./Outcomes";
+import { OutcomeLine } from "./Outcomes";
 import { StepLink } from "./StepLink";
-import { inSentence, lossesFirst, placeInWords, sameOfAll, stopInWords, waitInWords } from "./words";
+import { conditionOf, inSentence, lossesFirst, placeInWords, sameOfAll, stopInWords, waitInWords } from "./words";
 import styles from "./StoryMap.module.css";
 
 interface StoryMapProps {
@@ -14,14 +13,16 @@ interface StoryMapProps {
   heads: Map<string, ChapterHead>;
   /** These steps are a road that meets the others again. */
   meets?: boolean;
+  /** They stand below something else, so their chapters have smaller titles. */
+  isRoad?: true;
 }
 
 /** Steps one below the other. Where the story parts, its roads stand side by side as long as there is room. */
-export function StoryMap({ steps, heads, meets = false }: StoryMapProps) {
+export function StoryMap({ steps, heads, meets = false, isRoad }: StoryMapProps) {
   return (
     <ol className={styles.steps}>
       {steps.map((step, index) => (
-        <Step key={step.quest.key} step={step} next={steps.at(index + 1)} heads={heads} meets={meets} />
+        <Step key={step.quest.key} step={step} next={steps.at(index + 1)} heads={heads} meets={meets} isRoad={isRoad} />
       ))}
     </ol>
   );
@@ -33,18 +34,19 @@ interface StepProps extends Omit<StoryMapProps, "steps" | "meets"> {
   meets: boolean;
 }
 
-function Step({ step, next, heads, meets }: StepProps) {
+function Step({ step, next, heads, meets, isRoad }: StepProps) {
   const { quest, place, answers, roads, comes, canBeSkipped } = step;
   const head = heads.get(quest.key);
+  const Title = isRoad ? "h3" : "h2";
   const goesOn = roads.length > 0 || !!next || meets;
   const { always, besides } = alikeInAll(answers);
   const nothing = isEmpty(always) ? "No reward" : besides.flat().every(isEmpty) ? undefined : "Nothing more";
   return (
     <li>
       {head && (
-        <h3 id={head.id} tabIndex={-1}>
-          <ChapterMark number={head.number} /> {head.name}
-        </h3>
+        <Title id={head.id} tabIndex={-1}>
+          <span className="heard">Chapter</span> <b>{head.number}</b> {head.name}
+        </Title>
       )}
       <div className={styles.step}>
         <span className={styles.number} aria-hidden="true">
@@ -81,32 +83,24 @@ function Step({ step, next, heads, meets }: StepProps) {
 
 /** What no answer and no task changes, said once. */
 const Always = ({ gives }: { gives: Outcomes }) => (
-  <p>
-    Whatever you do: <InOneLine gives={gives} />
-  </p>
+  <div className={styles.always}>
+    <p>Whatever you do:</p>
+    <AllOf gives={gives} />
+  </div>
 );
 
-const InOneLine = ({ gives: { shown, notShown } }: { gives: Outcomes }) => (
+const AllOf = ({ gives: { shown, notShown } }: { gives: Outcomes }) => (
   <>
-    <Part outcomes={shown} />
-    {notShown.length > 0 && (
-      <>
-        {shown.length > 0 && " · "}
-        The game does not show this: <Part outcomes={notShown} />
-      </>
-    )}
+    <Lines outcomes={shown} />
+    {notShown.length > 0 && <p>The game does not show this:</p>}
+    <Lines outcomes={notShown} />
   </>
 );
 
-const Part = ({ outcomes }: { outcomes: Outcomes["shown"] }) =>
-  lossesFirst(outcomes).map((outcome, index) => (
-    <span key={index}>
-      {index > 0 && " · "}
-      <OutcomeWithCondition outcome={outcome} />
-    </span>
-  ));
+const Lines = ({ outcomes }: { outcomes: Outcomes["shown"] }) =>
+  lossesFirst(outcomes).map((outcome, index) => <OutcomeLine key={index} before={conditionOf(outcome)} outcome={outcome} />);
 
-interface RoadsProps extends Omit<StoryMapProps, "steps"> {
+interface RoadsProps extends Omit<StoryMapProps, "steps" | "isRoad"> {
   roads: QuestRoad[];
 }
 
@@ -119,7 +113,7 @@ export const Roads = ({ roads, heads, meets = false }: RoadsProps) => (
   </div>
 );
 
-interface RoadProps extends Omit<StoryMapProps, "steps"> {
+interface RoadProps extends Omit<StoryMapProps, "steps" | "isRoad"> {
   road: QuestRoad;
   others: QuestRoad[];
   meets: boolean;
@@ -127,27 +121,37 @@ interface RoadProps extends Omit<StoryMapProps, "steps"> {
 
 function Road({ road, others, heads, meets }: RoadProps) {
   const words = anyOf(road.after);
-  const endings = meets ? [] : endingsOf(road, others);
   return (
     <section aria-label={`After ${words}`}>
       <p className={styles.after}>
-        after <strong>{words}</strong>
+        After <strong>{words}</strong>
       </p>
-      {endings.length > 0 && (
-        <div className={styles.own}>
-          <p>At the end of this road:</p>
-          <ul>
-            {endings.map((gives, index) => (
-              <li key={index}>
-                {index > 0 && "or "}
-                {isEmpty(gives) ? "No reward" : <InOneLine gives={gives} />}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {!meets && <Endings road={road} others={others} />}
+      {road.steps.length > 0 ? (
+        <StoryMap steps={road.steps} heads={heads} meets={meets} isRoad />
+      ) : (
+        <p className={styles.sign}>{meets ? "Leads straight on." : "The story ends here."}</p>
       )}
-      {road.steps.length > 0 ? <StoryMap steps={road.steps} heads={heads} meets={meets} /> : <p className={styles.sign}>{meets ? "Leads straight on." : "The story ends here."}</p>}
     </section>
+  );
+}
+
+/** What one has at the end of a road that never meets the others. */
+export function Endings({ road, others }: { road: QuestRoad; others: QuestRoad[] }) {
+  const endings = endingsOf(road, others);
+  if (endings.length === 0) return null;
+  return (
+    <div className={styles.endings}>
+      <p>At the end of this road:</p>
+      <ul>
+        {endings.map((gives, index) => (
+          <li key={index}>
+            {index > 0 && <p>or</p>}
+            {isEmpty(gives) ? "No reward" : <AllOf gives={gives} />}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

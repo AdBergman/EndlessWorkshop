@@ -1,19 +1,6 @@
-.head {
-  position: sticky;
-  z-index: 3;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  /* As high as the marks, which come with the story. */
-  min-height: 53px;
-  padding-block: 8px;
-  background: var(--ground);
-}
-
-.head h2:focus {
-  outline: 0;
+.story {
+  max-width: 1200px;
+  margin-inline: auto;
 }
 
 .story :is(h2, h3) {
@@ -21,119 +8,91 @@
 }
 
 /* The name of the chapter is still seen over its first row. */
-.story a {
+.story a[id] {
   scroll-margin-top: calc(var(--place-top) + 56px);
 }
 
-.chapters {
-  display: flex;
-  gap: 6px;
-}
-
-.chapters a {
-  display: grid;
-}
-
 .read {
-  align-content: center;
-  margin-left: 14px;
-  padding: 0 14px;
-  border: 1px solid var(--orange);
-  border-radius: 4px;
-  color: var(--orange);
-  font-size: var(--note-size);
+  display: inline-flex;
+  align-items: center;
+  min-height: 33px;
 }
 
-.read:hover {
-  background: var(--well);
-}
-
-.chapters a:hover {
-  --mark: var(--well);
-}
-
-.chapters a[aria-current] {
-  --mark: var(--well);
-}
-
-/* The titles of the two columns of the rows. They stand over the columns of AnswerRow. */
+/* Over the columns of the rows. */
 .titles {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1.17fr) minmax(0, 1fr);
-  gap: 16px;
-  margin: 14px 0 -8px 49px;
-  padding-inline: 15px;
+  grid-template-columns: 112px minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  margin: 18px 0 8px 44px;
 }
 
 .titles :first-child {
   grid-column: 2;
 }
 
-.waiting {
-  height: 420px;
-  margin-top: 16px;
-  border-radius: 6px;
-  background: var(--raised);
-}
-
-.others {
+.failure {
   margin-top: 40px;
 }
 
-.others h2 {
-  font-size: var(--part-size);
+.failure summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.failure strong {
+  color: var(--head);
+  font: 700 var(--part-size)/1.25 var(--serif);
 }
 
 .failure section {
-  padding: 14px 15px 18px;
+  padding-top: 18px;
 }
 
-.failure section + section {
-  border-top: 1px solid var(--rule);
+.failure ol {
+  margin-top: 14px;
 }
 
-@media (max-width: 850px) {
-  .story {
-    display: flex;
-    flex-direction: column;
-  }
+.others {
+  margin-top: 48px;
+}
 
-  .story > * {
-    order: 2;
-  }
+.others ul {
+  margin-top: 8px;
+  list-style: none;
+}
 
-  /* The title goes, and only the line with the chapters stays in view. */
-  .head {
-    display: contents;
-  }
+.others li + li {
+  margin-top: 6px;
+}
 
-  .head h2 {
-    order: 0;
-    font-size: var(--part-size);
-  }
+.others li > span {
+  margin-left: 14px;
+  color: var(--muted);
+}
 
-  .story > p {
-    order: 0;
-    margin-top: 3px;
-    font-size: var(--note-size);
-  }
-
-  .head > :last-child {
-    order: 1;
-    margin-top: 6px;
-  }
-
-  .read {
-    flex: none;
-    margin-left: auto;
-    padding: 0 12px;
-  }
-
+@media (max-width: 1240px) {
   .titles {
     display: none;
   }
 
-  .failure section {
-    padding-inline: 8px;
+  .titles + ol {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .read {
+    min-height: 41px;
+  }
+}
+
+@media (max-width: 850px) {
+  .others li {
+    padding-block: 6px;
+  }
+
+  .others li > span {
+    display: block;
+    margin-left: 0;
   }
 }

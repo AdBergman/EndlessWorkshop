@@ -5,24 +5,21 @@ import { usePlaceOfAddress } from "@/app/place";
 import { NotHere } from "@/components/Seo/NotHere";
 import PageSeo from "@/components/Seo/PageSeo";
 import { Answer } from "@/game/Answer";
-import type { EventAnswer, EventChoice, EventsAnswer } from "@/game/eventTypes";
+import type { EventAnswer, EventChoice } from "@/game/eventTypes";
 import { GameText } from "@/game/GameText";
-import { useAnswer, useExtra } from "@/game/load";
+import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
-import type { Ref } from "@/game/types";
 import { allOf } from "@/game/words";
-import { SideNav } from "@/parts/SideNav";
 import { bookAddress, eventsAddress, isBook, type QuestState } from "./addresses";
 import { CanGet } from "./canGet";
 import { canGet, comesInWords, forWhom } from "./events";
 import { Failed } from "./Failed";
-import { AnswersFirst, PageHead, Said } from "./PageHead";
+import { AnswersFirst, PageHead, Parts, Said } from "./PageHead";
 import { linesOf, readersOf, usualReader, withAdvisor, type Reading } from "./reading";
 import { Rewards } from "./Rewards";
-import { StepLink } from "./StepLink";
 import { Buttons, Pages, ReadAs } from "./Talk";
-import cards from "./AnswerCard.module.css";
-import navStyles from "./StoryNav.module.css";
+import columns from "./AnswerColumn.module.css";
+import book from "./Book.module.css";
 import styles from "./QuestPage.module.css";
 
 /** Everything about one event: what its answers do, or what is said in it. */
@@ -32,20 +29,18 @@ export function EventPage({ eventKey }: { eventKey: string }) {
   const known = (useLocation().state as QuestState | null)?.quest;
   const name = known?.key === eventKey ? known.name : undefined;
   return (
-    <main className={`page ${styles.page}`}>
-      <Answer
-        key={path}
-        of="event"
-        failed={(tryAgain, { status }) => (
-          <Frame name={name}>
-            {status === 404 && <NotHere thing="event" />}
-            <Failed of="event" status={status} tryAgain={tryAgain} all={<Link to={eventsAddress()}>All events</Link>} />
-          </Frame>
-        )}
-      >
-        <LoadedEvent path={path} name={name} />
-      </Answer>
-    </main>
+    <Answer
+      key={path}
+      of="event"
+      failed={(tryAgain, { status }) => (
+        <Frame name={name}>
+          {status === 404 && <NotHere thing="event" />}
+          <Failed of="event" status={status} tryAgain={tryAgain} all={<Link to={eventsAddress()}>All events</Link>} />
+        </Frame>
+      )}
+    >
+      <LoadedEvent path={path} name={name} />
+    </Answer>
   );
 }
 
@@ -56,10 +51,9 @@ function LoadedEvent({ path, name }: { path: string; name?: string }) {
   if (!event) {
     return (
       <Frame name={name}>
-        <p role="status" className={styles.loading}>
+        <p role="status" className="muted">
           Loading event
         </p>
-        <div className={styles.waiting} />
       </Frame>
     );
   }
@@ -76,48 +70,16 @@ function LoadedEvent({ path, name }: { path: string; name?: string }) {
   );
 }
 
-/** The other events, and the head. They are there before the answers, and stay when those cannot be loaded. */
+/** The head is there before the answers, and stays when those cannot be loaded. */
 const Frame = ({ name, event, children }: { name?: string; event?: EventAnswer; children: ReactNode }) => (
-  <>
-    <EventNav event={event?.ref} />
-    <article>
-      {event && <PageSeo {...event.heading} path={addressOf(event.ref)} />}
-      <PageHead kicker="Event" name={name ?? "Event"} answers={event && "Answers"} />
-      {children}
-    </article>
-  </>
+  <article className={styles.reading}>
+    {event && <PageSeo {...event.heading} path={addressOf(event.ref)} />}
+    <PageHead name={name ?? "Event"} facts={["Event"]}>
+      {event && <Parts answers="Answers" />}
+    </PageHead>
+    {children}
+  </article>
 );
-
-function EventNav({ event }: { event?: Ref }) {
-  const events = useExtra<EventsAnswer>("/events")?.events;
-  return (
-    <SideNav
-      lists={[
-        {
-          id: "events",
-          label: "Events",
-          content: (
-            <nav aria-label="Events">
-              <Link to={eventsAddress(undefined, event)} className={navStyles.back}>
-                ← All events
-              </Link>
-              <p className={`kicker ${navStyles.group}`}>Events</p>
-              <ul>
-                {events?.map(({ ref }) => (
-                  <li key={ref.key}>
-                    <StepLink stop={{ quest: ref }} aria-current={ref.key === event?.key ? "page" : undefined}>
-                      {ref.name}
-                    </StepLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ),
-        },
-      ]}
-    />
-  );
-}
 
 function Answers({ event }: { event: EventAnswer }) {
   const { answers, broughtBy, once } = event;
@@ -134,7 +96,7 @@ function Answers({ event }: { event: EventAnswer }) {
       <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
         {answers.map((answer, index) => (
           <CanGet key={index} value={(faction) => canGet(event, faction) && canGet(answer, faction)}>
-            <Card answer={answer} />
+            <WhatItDoes answer={answer} />
           </CanGet>
         ))}
       </div>
@@ -151,21 +113,21 @@ function Answers({ event }: { event: EventAnswer }) {
 }
 
 /** One of the buttons that the game shows, and what it does. */
-function Card({ answer }: { answer: EventChoice }) {
+function WhatItDoes({ answer }: { answer: EventChoice }) {
   const { word, says, onlyIf, gives } = answer;
   const [{ faction }] = useMyGame();
   const who = forWhom(answer, faction);
   return (
-    <section className={cards.card} aria-label={word}>
+    <section className={columns.answer} aria-label={word}>
       <div>
         <h2>{word}</h2>
         {says && (
-          <p className={cards.story}>
+          <p className={columns.story}>
             <GameText text={[{ text: says }]} />
           </p>
         )}
-        {who && <p className={cards.note}>{who}.</p>}
-        {onlyIf.length > 0 && <p className={cards.note}>Not always offered: only if {allOf(onlyIf)}.</p>}
+        {who && <p className={columns.note}>{who}.</p>}
+        {onlyIf.length > 0 && <p className={columns.note}>Not always offered: only if {allOf(onlyIf)}.</p>}
       </div>
       <Rewards gives={gives} ofEvent />
     </section>
@@ -187,7 +149,7 @@ function Dialogue({ event: { ref, opening, after, answers, onlyFor } }: { event:
   const picked = reading.picked[ref.key]?.answer;
   const before = linesOf(withAdvisor(opening, pages, as), as, []);
   return (
-    <div className={styles.dialogue}>
+    <div className={book.book}>
       <ReadAs readers={readers} as={as} onChange={(as) => change({ as })} />
       <Pages lines={before.lines} />
       <Buttons

@@ -76,9 +76,11 @@ const kinds: Partial<Record<QuestGroup, string>> = {
   village: "Pacification Quest",
 };
 
-/** What a quest outside a story is: "Pacification Quest · Marsh Choir". */
-export const kindInWords = (quest: Pick<QuestAnswer, "group" | "minorFaction"> | undefined) =>
-  [(quest?.group && kinds[quest.group]) ?? "Quest", quest?.minorFaction?.name].filter(Boolean).join(" · ");
+/** What a quest outside a story is, and who gives it: "Pacification Quest", "Marsh Choir". */
+export const kindInWords = ({ group, minorFaction }: Pick<QuestAnswer, "group" | "minorFaction">) => [
+  (group && kinds[group]) ?? "Quest",
+  minorFaction?.name,
+];
 
 /** Who gets it: "Only for the Tahuks". Undefined: everybody. */
 export function forWhomInWords({ onlyFor, notFor }: Pick<TalkPage, "onlyFor" | "notFor">): string | undefined {

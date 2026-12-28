@@ -18,7 +18,11 @@ interface RewardsProps {
 
 /** What an answer or one of its tasks brings, and apart from it what the game does not show. */
 export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent }: RewardsProps) {
-  const [title, nothing] = ofEvent ? ["What it does", "Nothing"] : pacifies ? ["Rewards, besides the Pacification", "None"] : ["Rewards", "No reward"];
+  const [title, nothing] = ofEvent
+    ? ["What it does", "Nothing"]
+    : pacifies
+      ? ["What you get besides the Pacification", "Nothing"]
+      : ["What you get", "No reward"];
   const others = shown.filter(({ sort }) => !(pacifies && sort === "pacification"));
   return (
     <div className={styles.rewards}>

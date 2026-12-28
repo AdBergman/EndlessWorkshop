@@ -1,204 +1,73 @@
-.page {
-  /* What was jumped to stands below the header, and in a small window below the line with the lists. */
-  --place-top: 14px;
-
-  display: grid;
-  grid-template-columns: 262px minmax(0, 1fr);
-  gap: 40px;
-  padding: 0 var(--pad) 60px;
-}
-
-.page article {
-  min-width: 0;
-  padding-top: 24px;
-  line-height: 1.45;
+/* One calm column. Without the list beside it, it stands in the middle. */
+.reading {
+  max-width: 960px;
+  margin-inline: auto;
 }
 
 .gone {
-  margin-bottom: 16px;
-  padding: 10px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 5px;
-  background: var(--raised);
-}
-
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 10px 24px;
-}
-
-.head h1 {
-  margin-top: 2px;
-  font-size: var(--title-size);
-}
-
-.head h1:focus {
-  outline: 0;
-}
-
-.parts {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 4px;
-  padding: 4px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-}
-
-.parts a {
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  color: var(--ink);
-  font-size: var(--note-size);
-}
-
-.parts a[aria-current] {
-  border-color: var(--orange);
-  background: var(--raised);
-  color: var(--orange);
-}
-
-.said,
-.about {
-  max-width: 860px;
-  margin-top: 12px;
-}
-
-.said {
+  margin-top: 14px;
   color: var(--head);
-  font: italic var(--name-size)/1.45 var(--serif);
+  font-weight: 600;
 }
 
-.said + .said {
-  margin-top: 4px;
-}
-
-.said cite {
-  color: var(--muted);
-  font: 400 var(--note-size) system-ui, sans-serif;
+.about {
+  max-width: var(--column);
+  margin-top: 20px;
+  font: var(--name-size)/1.55 var(--serif);
 }
 
 .beginning {
   margin-top: 14px;
 }
 
-.beginning a {
-  color: var(--orange);
-}
-
-.beginning a:hover {
-  text-decoration: underline;
-}
-
-.dialogue {
-  max-width: 700px;
-  margin-top: 18px;
-}
-
 .answers {
   display: grid;
   grid-template-columns: repeat(var(--answers), minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 18px;
+  gap: 56px;
+  margin-top: 28px;
+}
+
+/* A line between two answers, and nothing around them. */
+.answers > * + * {
+  position: relative;
+}
+
+.answers > * + *::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -28px;
+  border-left: 1px solid var(--rule);
 }
 
 .facts {
   display: grid;
   gap: 6px;
-  max-width: 860px;
-  margin-top: 14px;
-  color: var(--ink);
-  font-size: var(--note-size);
+  max-width: var(--column);
+  margin-top: 28px;
+}
+
+.facts:empty {
+  display: none;
 }
 
 .facts strong {
-  color: var(--ink);
+  color: var(--head);
   font-weight: 600;
 }
 
-.roads {
-  margin-top: 14px;
-}
-
-.roads summary {
-  color: var(--orange);
-}
-
-.roads > div {
-  margin-bottom: 16px;
-  padding-inline: 15px;
-}
-
-/* As high as an answer usually is, so that nothing below it jumps. */
-.waiting {
-  height: 300px;
-  margin-top: 18px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--raised);
-}
-
-.loading {
-  margin-top: 12px;
-  color: var(--muted);
-}
-
-@media (max-width: 1100px) {
-  .page {
-    --place-top: 68px;
-
-    display: block;
-  }
-
-  .page article {
-    padding-top: 12px;
-  }
-
-  .head h1 {
-    font-size: var(--title-size);
-  }
-}
-
 @media (max-width: 850px) {
-  .page {
-    padding-bottom: 30px;
-  }
-
-  .head {
-    display: block;
-  }
-
-  .head h1 {
-    font-size: var(--part-size);
-  }
-
-  .parts {
-    margin: 7px 0 0;
-    padding: 2px;
-  }
-
-  .parts a {
-    flex: 1;
-    padding-block: 11px;
-    text-align: center;
-  }
-
   .answers {
     grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
-    margin-top: 9px;
+    gap: 28px;
+    margin-top: 18px;
   }
 
-  .said {
-    font-size: var(--name-size);
+  .answers > * + * {
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
   }
 
-  .said,
-  .about {
-    margin-top: 16px;
+  .answers > * + *::before {
+    content: none;
   }
 }

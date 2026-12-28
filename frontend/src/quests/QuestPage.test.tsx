@@ -66,15 +66,24 @@ async function openAt(address: string) {
   return router;
 }
 
-const onPhone = () =>
+const onPhone = () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  // The tests have no window for it.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+};
 
 const press = (target: Element) => act(async () => userEvent.click(target));
 const wordsOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
 const page = () => within(screen.getByRole("main"));
 /** One of the cards by the word on its button. */
 const answer = (word: string) => page().getByRole("region", { name: word });
-const steps = () => within(screen.getByRole("navigation", { name: "The story of the Reed Folk" }));
+const steps = () => within(screen.getByRole("group", { name: "The story of the Reed Folk" }));
 
 /** Opens a quest whose only answer is this one. */
 async function openWith(option: Partial<QuestAnswerOption>, change: Partial<QuestAnswer> = {}) {
@@ -87,10 +96,10 @@ describe("a quest with a choice", () => {
     await openAt("/quests/Story_Reed_1_Next");
 
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
-    expect(page().getByText("Reed Folk · Chapter 1 · Step 2")).toBeInTheDocument();
+    expect(page().getByText("Chapter 1, step 2")).toBeInTheDocument();
     expect(page().getByText(/people talk/)).toHaveTextContent("people talk.");
     expect(page().getAllByText("The Neighbour")).toHaveLength(2);
-    expect(within(answer("Blow it out")).getByRole("link", { name: "Chapter 2, step 1, after Blow it out ›" })).toHaveAttribute(
+    expect(within(answer("Blow it out")).getByRole("link", { name: "chapter 2, step 1, after Blow it out" })).toHaveAttribute(
       "href",
       "/quests/Story_Reed_2_Quiet",
     );
@@ -117,13 +126,13 @@ describe("a quest with a choice", () => {
   it("tells a step apart by its name where the numbers are the same", async () => {
     await openAt("/quests/Story_Reed_3");
 
-    expect(within(answer("Open the door")).getByRole("link", { name: "Somebody Is There ›" })).toBeInTheDocument();
+    expect(within(answer("Open the door")).getByRole("link", { name: "Somebody Is There" })).toBeInTheDocument();
   });
 
   it("goes to the next step, and Back leads here again", async () => {
     const router = await openAt("/quests/Story_Reed_1_Next");
 
-    await press(within(answer("Hit the drum")).getByRole("link", { name: /^Chapter 2/ }));
+    await press(within(answer("Hit the drum")).getByRole("link", { name: /^chapter 2/ }));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Bang the Drum");
     expect(document.title).toBe(questWithATask.heading.title);
 
@@ -133,37 +142,39 @@ describe("a quest with a choice", () => {
 });
 
 describe("the roads after a choice", () => {
-  const fold = (title: string) => page().getByText(title).closest("details")!;
-  const roads = (title: string) =>
-    within(fold(title)).getAllByRole("region", { hidden: true }).map((road) => road.getAttribute("aria-label"));
+  const changes = () => within(page().getByRole("region", { name: "What your answer changes" }));
+  const roads = () => changes().getAllByRole("region", { hidden: true }).map((road) => road.getAttribute("aria-label"));
+  const fold = () => page().getByText("Every step of these roads").closest("details")!;
 
   it("stand open up to where they meet again", async () => {
     await openAt("/quests/Story_Reed_1_Next");
 
-    expect(fold("What comes in between")).toHaveAttribute("open");
-    expect(roads("What comes in between")).toEqual(["After Blow it out", "After Hit the drum"]);
+    expect(page().queryByText("Every step of these roads")).not.toBeInTheDocument();
+    expect(roads()).toEqual(["After Blow it out", "After Hit the drum"]);
     expect(page().getByRole("link", { name: /^Chapter 2, step 1, after Hit the drum,/ })).toHaveAttribute("href", "/quests/Story_Reed_2_Loud");
   });
 
-  it("are closed where they never meet, until somebody wants to see them", async () => {
+  it("have their chapters where they never meet, and every step when somebody wants to see them", async () => {
     const [, , { quest: ref, place }] = story.steps;
     answers.mockImplementation(() => Response.json({ ...quest, ref, place, meets: undefined }));
     await openAt("/quests/Story_Reed_3");
-    expect(fold("Where each road goes")).not.toHaveAttribute("open");
-    expect(roads("Where each road goes")).toEqual(["After Open the door", "After Bolt the door"]);
+    expect(changes().getByText("These roads never meet again.")).toBeInTheDocument();
+    expect(changes().getAllByRole("listitem").map(wordsOf).slice(0, 2)).toEqual(["Somebody Is There chapter 3", "Nobody Is There chapter 3"]);
+    expect(fold()).not.toHaveAttribute("open");
+    expect(roads()).toEqual(["After Open the door", "After Bolt the door"]);
 
     await act(async () => {
-      fold("Where each road goes").open = true;
-      fold("Where each road goes").dispatchEvent(new Event("toggle"));
+      fold().open = true;
+      fold().dispatchEvent(new Event("toggle"));
     });
     cleanup();
     await openAt("/quests/Story_Reed_3");
-    expect(fold("Where each road goes")).toHaveAttribute("open");
+    expect(fold()).toHaveAttribute("open");
   });
 
   it("are not there where nothing parts", async () => {
     await openAt("/quests/Story_Reed_2_Loud");
-    expect(page().queryByText(/What comes in between|Where each road goes/)).not.toBeInTheDocument();
+    expect(page().queryByText("What your answer changes")).not.toBeInTheDocument();
   });
 });
 
@@ -174,9 +185,9 @@ describe("a task", () => {
 
     expect(page().getByRole("link", { name: "Hush" })).toBeInTheDocument();
     expect(words).toContain("Give … something for the noise.");
-    expect(words).toContain("You give away: 50 Copper · 100 to 400 Lamp OilEra 1 to 3: 100 · 200 · 400 Unit");
+    expect(words).toContain("You give away:50 Copper100 to 400 Lamp OilEra 1 to 3: 100 / 200 / 400 Unit");
     expect(words).toContain("You turn the light on.");
-    expect(page().getByText(/^If it fails:/)).toHaveTextContent("If it fails: Chapter 2, step 1, after a failure ›");
+    expect(page().getByText(/^If it fails:/)).toHaveTextContent("If it fails: chapter 2, step 1, after a failure");
   });
 
   it("says the price of an action", async () => {
@@ -187,7 +198,7 @@ describe("a task", () => {
 
   it("stands without the price and the story when those cannot be loaded", async () => {
     vi.stubGlobal("fetch", async (address: string) =>
-      address.includes("/factions/") || address.includes("/stories/") ? new Response(null, { status: 500 }) : Response.json(questWithATask),
+      address.endsWith("/quests/Story_Reed_2_Loud") ? Response.json(questWithATask) : new Response(null, { status: 500 }),
     );
     await openAt("/quests/Story_Reed_2_Loud");
     expect(page().getByText(/Give … something/)).toBeInTheDocument();
@@ -197,7 +208,7 @@ describe("a task", () => {
   it("has a higher number for those who have more", async () => {
     await openAt("/quests/Story_Reed_1");
 
-    expect(page().getByText(/the higher the number/)).toHaveTextContent("3 · 5The more you already have when the quest begins, the higher the number.");
+    expect(page().getByText(/the higher the number/)).toHaveTextContent("3 / 5The more you already have when the quest begins, the higher the number.");
   });
 
   it("is one of several that the game picks, and the way out stands last", async () => {
@@ -253,7 +264,7 @@ describe("a task", () => {
       which().dispatchEvent(new Event("toggle"));
     });
 
-    await press(page().getByRole("link", { name: "Chapter 3, step 1 ›" }));
+    await press(page().getByRole("link", { name: "chapter 3, step 1" }));
     expect(which()).not.toHaveAttribute("open");
     await press(steps().getByRole("link", { name: "2 Bang the Drum" }));
     expect(which()).toHaveAttribute("open");
@@ -264,7 +275,7 @@ describe("a task", () => {
     await openWith({ tasks: [task, { ...task, leadsTo: undefined, last: true }] });
 
     expect(page().getByText("With this task the story ends here.")).toBeInTheDocument();
-    expect(page().getByRole("link", { name: "Chapter 3, step 1 ›" })).toBeInTheDocument();
+    expect(page().getByRole("link", { name: "chapter 3, step 1" })).toBeInTheDocument();
   });
 
   it("is not known where the file does not say it", async () => {
@@ -280,7 +291,7 @@ const learned: Outcome = { sort: "experience", things: [], names: [], amount: { 
 describe("the rewards", () => {
   /** The lines of what the game shows, and of what it does not. */
   const lines = () => {
-    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "Rewards" }).parentElement)!.split("The game does not show this:");
+    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "What you get" }).parentElement)!.split("The game does not show this:");
     return { shown, notShown };
   };
 
@@ -288,18 +299,18 @@ describe("the rewards", () => {
     await openAt("/quests/Story_Reed_2_Loud");
     const { shown, notShown } = lines();
 
-    expect(shown).toMatch(/^Rewards−1 Songs Sulking · a loss · 3 turns · Old Pike−1 Night Owls Population your capital\+4 Songs/);
-    expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake · a gain on the whole · 8 turns · and 1 more");
+    expect(shown).toMatch(/^What you get−1 Songs Sulking, a loss, 3 turns, Old Pike−1 Night Owls Population your capital\+4 Songs/);
+    expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake, a gain on the whole, 8 turns, and 1 more");
     expect(shown).toContain("If you already have it, instead: +300 Copper");
-    expect(notShown).toMatch(/^−1 Songs Sulking · a loss · for good/);
-    expect(notShown).toContain("You lend a lamp. You hope. Sweet Talk · Trait, for good · opens Lamp Loan · as soon as the quest begins");
+    expect(notShown).toMatch(/^−1 Songs Sulking, a loss, for good/);
+    expect(notShown).toContain("You lend a lamp. You hope. Sweet Talk, Trait, for good, opens Lamp Loan, as soon as the quest begins");
   });
 
   it("says of what the game calls neither good nor bad that it is both", async () => {
     const answer = structuredClone(questWithATask.answers[0]);
     delete answer.gives!.shown.find(({ mixed }) => mixed)!.gain;
     await openWith(answer);
-    expect(lines().shown).toContain("−1 Beds Wide Awake · a gain and a loss · 8 turns");
+    expect(lines().shown).toContain("−1 Beds Wide Awake, a gain and a loss, 8 turns");
   });
 
   it("calls an army an enemy only where the file does", async () => {
@@ -318,28 +329,28 @@ describe("the rewards", () => {
     awake.does[1].change = { how: "takes", of: ["food"] };
     await openWith(answer);
 
-    expect(lines().shown).toContain("+4 Songs−2 Naps (a loss)+1 Yawns−1 Beds Wide Awake · a gain on the whole");
+    expect(lines().shown).toContain("+4 Songs−2 Naps (a loss)+1 Yawns−1 Beds Wide Awake, a gain on the whole");
   });
 
   it("has those that everybody gets above those with a condition", async () => {
     const [loss] = questWithATask.answers[0].gives!.shown;
     await openWith({ gives: { shown: [{ ...loss, onlyIf: { text: "it is dark", factions: [] } }, learned], notShown: [] } });
 
-    expect(lines().shown).toMatch(/^Rewards\+40 ExperienceIf it is dark:−1 Songs/);
+    expect(lines().shown).toMatch(/^What you get\+40 Experience If it is dark:−1 Songs/);
   });
 
   it("are of no use only to somebody who can get them", async () => {
     const noUseFor = quests.stories.map(({ faction }) => faction);
     await openWith({ gives: { shown: [{ ...learned, noUseFor }], notShown: [] } });
 
-    expect(lines().shown).toBe("Rewards+40 Experience does nothing for the Reed Folk");
+    expect(lines().shown).toBe("What you get+40 Experience does nothing for the Reed Folk");
   });
 
   it("do not say it of somebody whom the condition leaves out", async () => {
     const [reed] = questWithATask.factions!;
     await openWith({ gives: { shown: [{ ...learned, noUseFor: [reed], onlyIf: { factions: [reed], not: true } }], notShown: [] } });
 
-    expect(lines().shown).toBe("RewardsNot for the Reed Folk:+40 Experience");
+    expect(lines().shown).toBe("What you getNot for the Reed Folk:+40 Experience");
   });
 
   it("names the pieces of which one comes", async () => {
@@ -351,9 +362,9 @@ describe("the rewards", () => {
   });
 
   it.each([
-    [undefined, "+100 to 400 CopperEra 1 to 3: 100 · 200 · 400"],
-    [2, "+200 Copper in Era 2Era 1 to 3: 100 · 200 · 400"],
-    [5, "+400 Copper in Era 5Era 1 to 3: 100 · 200 · 400"],
+    [undefined, "+100 to 400 Copper Era 1 to 3: 100 / 200 / 400"],
+    [2, "+200 Copper in Era 2Era 1 to 3: 100 / 200 / 400"],
+    [5, "+400 Copper in Era 5Era 1 to 3: 100 / 200 / 400"],
   ])("has the amount for Era %s of My game", async (era, words) => {
     localStorage.setItem("myGame", JSON.stringify({ era }));
     await openAt("/quests/Story_Reed_1");
@@ -364,7 +375,7 @@ describe("the rewards", () => {
   it("says once that every task pacifies", async () => {
     await openAt("/quests/Quest_Marsh_1");
 
-    expect(page().getByRole("heading", { name: "Rewards, besides the Pacification" }).nextElementSibling).toHaveTextContent("The game does not show this:");
+    expect(page().getByRole("heading", { name: "What you get besides the Pacification" }).nextElementSibling).toHaveTextContent("The game does not show this:");
     expect(page().getByText("It also pacifies the minor faction that gives the quest.")).toBeInTheDocument();
     expect(page().getByText("If somebody listens and your faction has the affinity of the Reed Folk:")).toBeInTheDocument();
     expect(page().getByText("Not for the Reed Folk:")).toBeInTheDocument();
@@ -379,7 +390,7 @@ describe("the way around a quest", () => {
     expect(steps().getAllByRole("link").map(wordsOf)).toEqual([
       "1 Lights Out",
       "1 Have at least 3 Flame Wicks for 1 turn",
-      "2 Blow it out, Hit the drum",
+      "2 Blow it out or Hit the drum",
       "2 Hush Now",
       "2 Bang the Drum",
       "3 Three Knocks",
@@ -387,29 +398,30 @@ describe("the way around a quest", () => {
       "3 Nobody Is There",
       "2 Barefoot",
     ]);
-    expect(steps().getByRole("link", { current: "page" })).toHaveTextContent("Blow it out, Hit the drum");
+    expect(steps().getByRole("link", { current: "page" })).toHaveTextContent("Blow it out or Hit the drum");
     expect(steps().getByText("after a failure of chapter 2, step 1")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "← The whole story" })).toHaveAttribute("href", "/quests?faction=Faction_Reed#Story_Reed_1_Next");
+    expect(within(page().getByRole("article")).getByRole("link", { name: "Reed Folk" })).toHaveAttribute("href", "/quests?faction=Faction_Reed#Story_Reed_1_Next");
   });
 
-  it("is a line of two buttons in a small window", async () => {
+  it("is a button in a small window", async () => {
     onPhone();
     await openAt("/quests/Story_Reed_1_Next");
 
-    await press(screen.getByRole("button", { name: /^Chapter 1, step 2/ }));
+    await press(screen.getByRole("button", { name: "Quest list" }));
     await press(steps().getByRole("link", { name: /Hush Now/ }));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Hush Now");
-    expect(screen.queryByRole("navigation", { name: "The story of the Reed Folk" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "The story of the Reed Folk" })).not.toBeInTheDocument();
 
-    await press(screen.getByRole("button", { name: /^Reed Folk/ }));
+    await press(screen.getByRole("button", { name: "Quest list" }));
     expect(screen.getByRole("link", { name: "Owl Court" })).toHaveAttribute("href", "/quests?faction=Faction_Owl");
   });
 
   it("has the other quests of its kind outside a story", async () => {
     await openAt("/quests/Side_Reed_1");
 
-    const others = within(screen.getByRole("navigation", { name: "Quests" }));
-    expect(others.getAllByRole("link").map(wordsOf)).toEqual(["← All quests", "A Lost Slipper", "A Lost Slipper"]);
+    const others = within(screen.getByRole("list", { name: "World Quests" }));
+    expect(others.getAllByRole("link").map(wordsOf)).toEqual(["A Lost Slipper", "A Lost Slipper"]);
+    expect(screen.getByRole("link", { name: "World Quests 2" })).toHaveAttribute("href", "/quests?kind=world");
     expect(wordsOf(page().getByText("Who can get it:").parentElement)).toBe("Who can get it: Reed Folk");
   });
 
@@ -436,7 +448,7 @@ describe("a quest that cannot be shown as usual", () => {
   it("keeps its name and the story when it cannot be loaded, and is asked for again", async () => {
     await openAt("/quests/Story_Reed_1_Next");
     answers.mockReturnValueOnce(new Response(null, { status: 500 }));
-    await press(within(answer("Hit the drum")).getByRole("link", { name: /^Chapter 2/ }));
+    await press(within(answer("Hit the drum")).getByRole("link", { name: /^chapter 2/ }));
 
     expect(page().getByRole("alert")).toHaveTextContent("The quest could not be loaded.");
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Bang the Drum");
