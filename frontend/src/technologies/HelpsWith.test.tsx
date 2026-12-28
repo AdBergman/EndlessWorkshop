@@ -144,9 +144,13 @@ describe("Helps with", () => {
     );
     expect(answersIn("Posts")).toEqual(["+3 Copper on Capital"]);
 
+    // The button is gone for a moment, but not the place of whoever pressed it with the keyboard.
+    await click("Try again");
+    expect(screen.getByRole("button", { name: "Try again" })).toHaveFocus();
     answers = others;
     await click("Try again");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(document.activeElement).toBeInstanceOf(HTMLHeadingElement);
     expect(answersIn("Posts")).toContain("+4 Copper per Level");
   });
 });

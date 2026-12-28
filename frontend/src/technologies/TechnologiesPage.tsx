@@ -5,7 +5,7 @@ import { Answer, Loading } from "@/game/Answer";
 import { playerOf } from "@/game/buildings/forPlayer";
 import type { CitiesAnswer } from "@/game/cityTypes";
 import { yieldsToChoose } from "@/game/helpsWith";
-import { useAnswer, useExtra, useExtraOrRetry } from "@/game/load";
+import { useAnswer, useExtra, useExtraOrFailure } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import { DoneLine } from "@/game/plan/DoneLine";
@@ -36,12 +36,13 @@ export default function TechnologiesPage() {
   );
 }
 
+const buildings = "/cities";
 const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
 
 function Technologies() {
   const answer = useAnswer<TechnologiesAnswer>("/technologies");
   // What the buildings do that a technology opens. The page stands without it.
-  const { answer: cities, tryAgain } = useExtraOrRetry<CitiesAnswer>(answer && "/cities");
+  const { answer: cities, hasFailed } = useExtraOrFailure<CitiesAnswer>(answer && buildings);
   const info = useExtra<InfoAnswer>("/info");
   const { params, addressWith, adjust } = useAddress();
   const [game] = useMyGame();
@@ -102,11 +103,18 @@ function Technologies() {
           ]}
         />
       </div>
-      {tryAgain && (
-        <p role="alert" className={own.failed}>
-          What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
-          <button onClick={tryAgain}>Try again</button>
-        </p>
+      {answer && (
+        <Answer
+          of="buildings"
+          failed={(tryAgain) => (
+            <p role="alert" className={own.failed}>
+              What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
+              <button onClick={tryAgain}>Try again</button>
+            </p>
+          )}
+        >
+          <Buildings />
+        </Answer>
       )}
       {isShared && !answer ? (
         <Loading of="plan" />
@@ -138,7 +146,7 @@ function Technologies() {
           {...known}
           technologies={technologies}
           // An answer without the buildings would be too short.
-          isThere={answer !== undefined && !(helps && !cities && !tryAgain)}
+          isThere={answer !== undefined && !(helps && !cities && !hasFailed)}
           factions={factions}
           filters={filters}
           result={result}
@@ -151,6 +159,12 @@ function Technologies() {
       <DoneLine plans={plans} />
     </div>
   );
+}
+
+/** Only tells the Answer around it when they could not be loaded. The page goes on without them. */
+function Buildings() {
+  useAnswer(buildings);
+  return null;
 }
 
 function NoSuchPlan({ research }: { research: string }) {

@@ -132,16 +132,22 @@ describe("What a plan gives", () => {
     expect(rows()[0].join(" ")).toMatch(/^Beacon 2 Ground Lens .*\d–\d/);
   });
 
-  it("asks for the buildings again too, when only the units were tried again", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const all = answers;
-    answers = { "/api/game/technologies": answer, "/api/game/info": info };
-    await openAt(`${plan}&list=units`);
-    answers = all;
-    await click(within(screen.getByText(/What the units can do could not be loaded/)).getByRole("button"));
-    await click(tabs()[1]);
-    expect(rows()[0]).toContain("80 Labour");
-  });
+  it.each(["What the units can do could not be loaded.", "What the buildings do could not be loaded."])(
+    "brings everything back with one press, also beside %s",
+    async (words) => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const all = answers;
+      answers = { "/api/game/technologies": answer, "/api/game/info": info };
+      await openAt(`${plan}&list=units`);
+      expect(screen.getAllByRole("alert")).toHaveLength(2);
+      answers = all;
+      await click(within(screen.getByText(new RegExp(words))).getByRole("button"));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(rows()[0].join(" ")).toMatch(/\d–\d/);
+      await click(tabs()[1]);
+      expect(rows()[0]).toContain("80 Labour");
+    },
+  );
 
   it("is there for a shared plan too", async () => {
     await openAt("/tech?share=old&list=improvements");
