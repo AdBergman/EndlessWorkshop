@@ -73,12 +73,22 @@ describe("the search over all sections", () => {
     expect(names()).toEqual(backendAnswer.hits.map((hit) => hit.ref.name));
     const row = (name: string) => screen.getAllByRole("option")[names().indexOf(name)];
     const lighthouse = row("Lighthouse");
-    const deed = row("First Light");
     expect(lighthouse).toHaveTextContent("LighthouseLantern GuildUnit");
     expect(lighthouse).toHaveAttribute("href", "/units?open=Unit_Lighthouse");
     expect(row("Ground Lens")).toHaveTextContent("Light ×2 for each LampTechnology");
-    expect(deed).toHaveTextContent("No page yet");
-    expect(deed).toHaveAttribute("aria-disabled", "true");
+    expect(row("First Light")).toHaveAttribute("href", "/codex?view=winning#deed-Deed_First");
+  });
+
+  it("finds the pages of the site first, also by a question", async () => {
+    const address = openSearch();
+    await type("how do I win");
+    await isAsked("how do I win");
+    await answer("how do I win", unit("Windmill"));
+    expect(names()).toEqual(["Winning", "Windmill"]);
+    expect(screen.getAllByRole("option")[0]).toHaveTextContent("Page");
+
+    await type("{Enter}");
+    await waitFor(() => expect(address()).toBe("/codex?view=winning"));
   });
 
   it("opens the row that the arrows chose", async () => {
@@ -114,10 +124,11 @@ describe("the search over all sections", () => {
     const address = openSearch();
     await type("first");
     await isAsked("first");
-    const deed = backendAnswer.hits.find((hit) => hit.ref.kind === "deed")!;
-    await answer("first", deed, unit("Firstling"));
+    await answer("first", { ref: { kind: "terrain", key: "Terrain_First", name: "First Dune" } }, unit("Firstling"));
     await type("{Enter}");
-    expect(await screen.findByRole("option", { selected: true })).toHaveTextContent("No page yet");
+    const dune = await screen.findByRole("option", { selected: true });
+    expect(dune).toHaveTextContent("First DuneTerrainNo page yet");
+    expect(dune).toHaveAttribute("aria-disabled", "true");
     expect(address()).toBe("/start");
   });
 

@@ -18,6 +18,7 @@ const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
 const CitiesPage = lazy(pages.cities);
 const CodexPage = lazy(pages.codex);
+const WinningPage = lazy(pages.winning);
 const QuestsPage = lazy(pages.quests);
 const SummaryPage = lazy(pages.summary);
 const ModsPage = lazy(pages.mods);
@@ -91,9 +92,13 @@ const kindsWithPages = new Map<string, Kind>([
   ["quests", "quest"],
 ]);
 
-/** Links of the site to what is no longer in the Codex. Those from outside are answered by the server, which knows more old keys. */
+/**
+ * One part of the new Codex is there already, and the rest is the old page. Links of the site to what is no longer in it lead to where it
+ * is today; those from outside are answered by the server, which knows more old keys.
+ */
 function Codex() {
   const params = new URLSearchParams(useLocation().search);
+  if (params.get("view") === "winning") return page(<WinningPage />, "codex", { part: "winning", writesItsHead: true });
   const category = params.get("category")?.toLowerCase() ?? "";
   const list = listsOfToday.get(category);
   if (!list) return page(<CodexPage />, "codex");
@@ -105,11 +110,12 @@ function Codex() {
 
 /**
  * @param writesItsHead the page has several addresses, and each of them its own title
- * @param key gives every page its own place for waiting and failing
+ * @param part for a page that shares its address with another one
  */
-function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false, key = seoKey ?? "admin" } = {}) {
+function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false, part = "" } = {}) {
   return (
-    <Answer key={key} of="page">
+    // The key gives every page its own place for waiting and failing.
+    <Answer key={`${seoKey ?? "admin"} ${part}`} of="page">
       {seoKey && !writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
       <Arrival />

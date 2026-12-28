@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
-/** The title of a page that has places. */
+/** The name at the top of a page. The keyboard begins there when somebody goes from one such page to the next. */
 export const titleId = "title";
 
 /** Brings a part of the page to the top, opened if it is folded. The keyboard goes on from there. False: there is no such part. */

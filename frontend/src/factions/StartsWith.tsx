@@ -1,10 +1,10 @@
 import { Fragment, type ReactNode } from "react";
 import type { MajorFactionAnswer } from "@/game/factionTypes";
 import { EffectLines } from "@/game/GameText";
+import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { NamesToo } from "./Buildings";
-import { Names } from "./Names";
 import { isTechnologyFromTheStart, lineInWords } from "./words";
 import styles from "./rows.module.css";
 

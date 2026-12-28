@@ -30,6 +30,10 @@ export const pages = {
     return import("@/heroes/HeroesPage");
   },
   codex: () => old(import("@/pages/CodexPage")),
+  winning: () => {
+    void load("/winning");
+    return import("@/codex/WinningPage");
+  },
   quests: () => import("@/quests/QuestsPage"),
   summary: () => old(import("@/components/GameSummary/GameSummaryPage")),
   mods: () => old(import("@/pages/ModsPage")),

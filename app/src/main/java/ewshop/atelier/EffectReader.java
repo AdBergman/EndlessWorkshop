@@ -120,6 +120,8 @@ final class EffectReader {
     private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
     private static final Pattern NOTHING = Pattern.compile("[+-]0%? ");
+    /** "+1 Movement Points on Outside of battle". In its own lines the game says "Movement Points outside battle". */
+    private static final Pattern OUTSIDE_BATTLE = Pattern.compile("( on| if)? Outside of battle\\b");
 
     private record Tooltip(String path, String target) {}
 
@@ -395,7 +397,7 @@ final class EffectReader {
     }
 
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
-        return texts.read(text).map(pieces ->
+        return texts.read(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).map(pieces ->
                 new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, yields.change(pieces)));
     }
 }

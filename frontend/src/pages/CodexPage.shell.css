@@ -140,6 +140,14 @@
     opacity: 0.95;
 }
 
+.codex-header__winning {
+    margin: 4px 0;
+}
+
+.codex-header__winning a {
+    color: var(--codex-gold-bright);
+}
+
 .codex-pageTitle {
     margin: 2px 0 0;
     font-family: Georgia, "Times New Roman", serif;

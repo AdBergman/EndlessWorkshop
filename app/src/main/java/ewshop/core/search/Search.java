@@ -29,7 +29,7 @@ public final class Search {
             Kind.EQUIPMENT, Kind.ABILITY);
 
     /** Of equally good hits these come last, because they cannot be opened yet: the frontend's addresses.ts has none for them. */
-    static final Set<Kind> WITHOUT_A_PAGE = Set.of(Kind.BATTLE_SKILL, Kind.DEED, Kind.ERA_EFFECT, Kind.NOTABLE,
+    static final Set<Kind> WITHOUT_A_PAGE = Set.of(Kind.BATTLE_SKILL, Kind.ERA_EFFECT, Kind.NOTABLE,
             Kind.POINT_OF_INTEREST, Kind.RESOURCE_DEPOSIT, Kind.TERM, Kind.TERRAIN, Kind.UNIT_CLASS);
 
     /**

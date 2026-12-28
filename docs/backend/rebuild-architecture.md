@@ -54,6 +54,8 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   `/api/game/equipment` is separate, because the two together are too large.
   `/api/game/treaties` has the rules and prices in parts, each with its words, because they depend on more than a number can
   say. What the game file leaves open stands there in a sentence of its own.
+- **One document for winning,** `/api/game/winning`: the paths, the deeds, the difficulties and the speeds. What differs from
+  game to game is there as a rule with its numbers, and the page works it out for the reader's own map.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
   `/api/game/factions` is the list to choose from, with the table of the minor factions and the rules that hold for all of them;
   `/api/game/factions/{key}` is the document. A faction's units,

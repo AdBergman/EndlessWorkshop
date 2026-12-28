@@ -7,7 +7,9 @@ import ewshop.core.Things;
 import ewshop.core.Units;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
+import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.WinningOver;
+import ewshop.core.faction.WinningOver.Change;
 import java.util.List;
 
 /** Reads the factions of both kinds. What they have in common, one reader reads for both. */
@@ -39,5 +41,10 @@ final class FactionReader {
 
     WinningOver winningOver(Heroes heroes) {
         return winningOver.read(heroes);
+    }
+
+    /** What makes it cheaper or dearer, whichever minor faction it is about. */
+    List<Change> changesOf(Way way) {
+        return winningOver.changesOf(way);
     }
 }

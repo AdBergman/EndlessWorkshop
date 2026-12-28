@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { addressOf } from "@/app/addresses";
+import { usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
-import { usePlaceOfAddress } from "@/app/place";
 import { Answer, Loading } from "@/game/Answer";
 import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { useAnswer } from "@/game/load";
