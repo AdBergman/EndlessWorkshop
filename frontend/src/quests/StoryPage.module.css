@@ -25,6 +25,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  /* As high as the marks, which come with the story. */
+  min-height: 53px;
   padding-block: 8px;
   background: var(--ground);
 }
