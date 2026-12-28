@@ -15,6 +15,8 @@ export interface EquipmentAnswer {
 export interface Item {
   ref: Ref;
   type: "accessory" | "armor" | "bow" | "consumable" | "exotic" | "oneHanded" | "pet" | "twoHanded";
+  /** The only class of heroes that can wear it, by its name in HeroesAnswer.classes: "Archer" for every bow. Absent: every class can. */
+  heroClass?: string;
   rarity: "common" | "uncommon" | "rare" | "legendary";
   /** What it adds to the numbers of the hero. Empty: nothing. */
   bonus: Partial<HeroNumbers>;

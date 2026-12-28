@@ -25,16 +25,41 @@ class EffectReaderTest {
     void aWrongAmountHasTheRightOneBesideItOnceForAllItsLines() {
         assertThat(linesOf("Ability_Glare")).containsExactly(
                 "When looked at:",
-                "> Takes 3 extra Copper per Patience\nTakes 1 extra Copper per Wit (really 3 per Patience + 2 per Wit)",
+                "> Takes 3 extra Copper per Patience\nTakes 1 extra Copper per Wit (really Shield: 3 per Patience + 2 per Wit)",
                 "> Ignores hats (really Hats help)");
+    }
+
+    /** Nothing in a battle has the amount, so it is of what the ability changes all the time. */
+    @ParameterizedTest(name = "{0} {1}: {3}")
+    @CsvSource(delimiter = '|', value = {
+            "DamageReductionFlat        | 2 per Wit, as Defense        |                 | Defense: 2 per Wit",
+            "ExperienceGainMultiplier   | 3% per Wit                   |                 | Experience: 3% per Wit",
+            "FortificationBreachPerTurn | 0.1 per Wit, as Broken Walls |                 | Fortification damage: 0.1 per Wit",
+            "DamageReductionFlat        | 10                           | DamageBonusFlat | Defense: 10",
+            "DamageReductionFlat        | 10, as Defense               | DamageBonusFlat | 10, as Defense",
+            "Luck                       | 10                           |                 | 10"})
+    void anAmountIsOfWhatTheAbilityChanges(String property, String amount, String another, String said) {
+        TestGameFile.change(file, "INSERT INTO tokens (token, print, word, forms) VALUES ('Defense', 'word', 'Varnish', '[]')");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Ignores hats', 'Ignores [Defense]') WHERE key = 'Ability_Glare'");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Hats help', ?) WHERE field = 'tooltipAmounts'", amount);
+        TestGameFile.change(file, "INSERT INTO edges (from_path, json_pointer, to_path) VALUES "
+                + "('UnitAbility/Ability_Glare.json', '/DescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Glare.json')");
+        TestGameFile.change(file, "INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Glare.json', json_object('Effects', json_array("
+                + "json_object('PropertyEffects', json_array(json_object('TargetProperty', ?), json_object('TargetProperty', ?))))))",
+                property, another == null ? property : another);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(linesOf(game, "Ability_Glare")).contains("> Ignores Varnish (really " + said + ")");
+        assertThat(game.leftOut()).hasSize(said.contains(":") ? 0 : 1).allSatisfy(what -> assertThat(what).contains("of what", "Ability_Glare"));
     }
 
     /** The amount has one part, but two lines beside each other say "per". So one of them is about something else. */
     @Test
     void onlyTheWrongLineHasTheRightAmountIfTheOthersAreNotItsParts() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '3 per Patience + 2 per Wit', '2 per Wit') WHERE field = 'tooltipAmounts'");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '3 per Patience + 2 per Wit', '2 per Wit') WHERE key LIKE '%Glare'");
 
-        assertThat(linesOf("Ability_Glare")).contains("> Takes 3 extra Copper per Patience", "> Takes 1 extra Copper per Wit (really 2 per Wit)");
+        assertThat(linesOf("Ability_Glare")).contains("> Takes 3 extra Copper per Patience", "> Takes 1 extra Copper per Wit (really Shield: 2 per Wit)");
     }
 
     /** In the first the words promise the hero something that only the others get. In the second nobody knows the amount. */
@@ -80,11 +105,15 @@ class EffectReaderTest {
     }
 
     private List<String> linesOf(String key) {
-        return GameFile.read(file).things().find(key).orElseThrow().effects().stream().map(EffectReaderTest::say).toList();
+        return linesOf(GameFile.read(file), key);
+    }
+
+    private static List<String> linesOf(GameData game, String key) {
+        return game.things().find(key).orElseThrow().effects().stream().map(EffectReaderTest::say).toList();
     }
 
     private static String say(EffectLine line) {
         return (line.under() ? "> " : "") + line.text().stream().flatMap(piece -> piece.text().stream()).collect(joining()).replace("  ", " ")
-                + line.really().map(amount -> " (really " + amount + ")").orElse("");
+                + line.really().map(really -> " (really " + really.of().map(of -> of + ": ").orElse("") + really.amount() + ")").orElse("");
     }
 }

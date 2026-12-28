@@ -78,11 +78,11 @@ const gameWords: Record<string, string> = { against: "attacking", vs: "attacking
  * All words stand in its names, or all of them in one sentence, except those that say who it is.
  */
 function foundBy(part: string, { names, who, does }: Searchable): Searchable["does"] | undefined {
-  const words = part.toLowerCase().split(/\s+/);
-  const [allNames, itself] = [names, who].map((some) => some.join(" ").toLowerCase());
+  const words = plain(part).split(/\s+/);
+  const [allNames, itself] = [names, who].map((some) => plain(some.join(" ")));
   const others = words.filter((word) => !itself.includes(word));
   const saysIt = (sentence: EffectLine[]) => {
-    const text = sentence.map(textOf).join(" ").toLowerCase();
+    const text = plain(sentence.map(textOf).join(" "));
     return others.every((word) => text.includes(word) || (gameWords[word] && text.includes(gameWords[word])));
   };
   const says = does.flatMap(({ ref, effects }) => {
@@ -102,4 +102,6 @@ export function sentencesOf(effects: EffectLine[]): EffectLine[][] {
   return sentences;
 }
 
+/** A phone writes another apostrophe than most names have. */
+const plain = (text: string) => text.toLowerCase().replaceAll("’", "'");
 const textOf = (line: EffectLine) => line.text.map((piece) => piece.text ?? "").join("");

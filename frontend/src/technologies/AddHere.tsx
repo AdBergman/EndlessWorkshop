@@ -3,7 +3,7 @@ import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import type { Ref } from "@/game/types";
 import styles from "./AddHere.module.css";
-import { inPageOrder, matching } from "./technologyList";
+import { findTechnologies, inPageOrder } from "./technologyList";
 import type { OpenPlan } from "./usePlans";
 
 /** More than these are not read. Another letter leaves fewer. */
@@ -19,16 +19,19 @@ interface AddHereProps {
 /** A small search for the technology that shall stand before another one. Enter takes the first. */
 export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const box = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (dialog.current?.open) return;
+    dialog.current?.showModal();
+    box.current?.focus();
   }, []);
 
   const { faction, stepOf, isStarting } = open;
   const canStandHere = inPageOrder([...open.technologies.values()]).filter(
     (technology) => isFor(technology, faction) && !stepOf(technology.ref) && !isStarting(technology.ref),
   );
-  const found = matching(canStandHere, { q, field: "" }).technologies;
+  const { found } = findTechnologies(canStandHere, { q, field: "" });
   const choose = (technology: Ref) => {
     dialog.current?.close();
     onChoose(technology);
@@ -41,17 +44,18 @@ export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (found.length > 0) choose(found[0].ref);
+          // Without a word nothing is meant yet.
+          if (q.trim() && found.length > 0) choose(found[0].ref);
         }}
       >
         <label>
           Add before {before.name}
           <input
+            ref={box}
             type="search"
             placeholder="Names and what they open: Bridge"
             autoComplete="off"
             enterKeyHint="go"
-            autoFocus
             value={q}
             onChange={(event) => setQ(event.target.value)}
           />

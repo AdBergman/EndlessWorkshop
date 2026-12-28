@@ -22,6 +22,12 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('EquipmentDefinition/Equipment_Snuffer.json', '/serializationData/9/Data', 'HeroEquipment_Descriptor/Bonus_Snuffer.json'),
     ('EquipmentDefinition/Equipment_Snuffer.json', '/serializationData/19/Data', 'UnitAbility/Ability_Glare.json'),
     ('EquipmentDefinition/Equipment_Rod.json', '/serializationData/19/Data', 'UnitAbility/Ability_Upkeep.json');
+-- Each class has a weapon of its own, and both can have a pet.
+INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
+    ('HeroClassDefinition/HeroClass_Lamp.json', '/AvailableWeapon/0/name', 'EquipmentType/EquipmentType_OneHanded.json', 'EquipmentType_OneHanded'),
+    ('HeroClassDefinition/HeroClass_Lamp.json', '/AvailablePet/0/name', 'EquipmentType/EquipmentType_Pet.json', 'EquipmentType_Pet'),
+    ('HeroClassDefinition/HeroClass_Net.json', '/AvailableWeapon/0/name', 'EquipmentType/EquipmentType_Bow.json', 'EquipmentType_Bow'),
+    ('HeroClassDefinition/HeroClass_Net.json', '/AvailablePet/0/name', 'EquipmentType/EquipmentType_Pet.json', 'EquipmentType_Pet');
 
 -- The second hero who comes with a Snuffer has no page. The Crate lies in two places on the map; the Chest only comes with a quest.
 -- The Thimble names the same table as the Chest, and is too small for anything in it.

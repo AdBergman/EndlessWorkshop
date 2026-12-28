@@ -30,6 +30,7 @@ export const equipment: EquipmentAnswer = {
         "name": "Fishing Rod"
       },
       "type": "bow",
+      "heroClass": "Fisher",
       "rarity": "legendary",
       "bonus": { },
       "range": 3,
@@ -73,6 +74,7 @@ export const equipment: EquipmentAnswer = {
         "name": "Silver Snuffer"
       },
       "type": "oneHanded",
+      "heroClass": "Lamplighter",
       "rarity": "uncommon",
       "bonus": {
         "defense": 10,
@@ -148,7 +150,10 @@ export const equipment: EquipmentAnswer = {
             }
           ],
           "under": true,
-          "really": "3 per Patience + 2 per Wit"
+          "really": {
+            "of": "Shield",
+            "amount": "3 per Patience + 2 per Wit"
+          }
         },
         {
           "text": [
@@ -157,9 +162,20 @@ export const equipment: EquipmentAnswer = {
             }
           ],
           "under": true,
-          "really": "Hats help"
+          "really": {
+            "amount": "Hats help"
+          }
         }
-      ]
+      ],
+      "active": {
+        "use": "Once in a battle",
+        "range": 2,
+        "tiles": 1,
+        "growsWith": [
+          "determination",
+          "intuition"
+        ]
+      }
     },
     {
       "ref": {

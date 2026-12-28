@@ -206,6 +206,20 @@ class GameFileTest {
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("in the field " + field));
     }
 
+    /** SQLite stops a whole query at such a value. One record of each field is broken here, all in one file. */
+    @Test
+    void aValueThatIsNoJsonTakesOnlyItsRecordAway() {
+        change("UPDATE derived_fields SET value = '{\"half\": ' WHERE rowid IN (SELECT max(rowid) FROM derived_fields GROUP BY field)");
+        List<String> broken = database(file).sql("SELECT DISTINCT path FROM derived_fields WHERE NOT json_valid(value)")
+                .query(String.class).list();
+
+        GameData game = GameFile.read(file);
+
+        assertThat(broken).hasSizeGreaterThan(20).allSatisfy(path ->
+                assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).startsWith(path).contains("is no JSON")));
+        assertThat(unitsOf(game)).contains("Spark");
+    }
+
     static List<String> fields() {
         return database(TestGameFile.create()).sql("SELECT field FROM derived_fields UNION SELECT field FROM derived_links").query(String.class).list();
     }

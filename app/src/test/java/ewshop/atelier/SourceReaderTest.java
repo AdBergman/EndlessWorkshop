@@ -22,6 +22,6 @@ class SourceReaderTest {
         String sql = "UPDATE derived_fields SET value = replace(value, '\"' || ? || '\"', '\"renamed\"') WHERE field = 'sources'";
         TestGameFile.change(file, sql, part);
 
-        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains(reported);
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
     }
 }

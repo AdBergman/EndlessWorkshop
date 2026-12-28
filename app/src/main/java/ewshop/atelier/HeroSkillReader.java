@@ -5,7 +5,6 @@ import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.HeroSkill;
-import ewshop.core.HeroSkill.Active;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.SkillTree;
@@ -24,22 +23,6 @@ import org.jspecify.annotations.Nullable;
 
 /** Reads the skills that heroes learn, and the trees they stand in. */
 final class HeroSkillReader {
-    /** A skill gives the hero an ability. If that is one to use in a battle, the ability names it. */
-    private static final String USED_IN_BATTLE = """
-            SELECT gives.path AS skill, used.to_path AS battle_skill
-            FROM derived_fields kind
-            JOIN derived_links gives ON gives.path = kind.path AND gives.field = 'gives'
-            JOIN edges used ON used.from_path = gives.to_path AND used.proof = 'proven' AND used.to_path IS NOT NULL
-                AND used.json_pointer LIKE '%BattleSkillReference%'
-            WHERE kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'heroSkill'
-            """;
-
-    private record Used(String skill, String battleSkill) {}
-
-    private record SkillUse(@Nullable String words) {}
-
-    private record BattleSkillRange(int range, boolean useUnitRange) {}
-
     /** @param places where it stands. Many skills stand in the trees of several factions, each time with the same level */
     private record Learned(List<Place> places, List<String> requires, List<String> replacedBy) {}
 
@@ -52,12 +35,11 @@ final class HeroSkillReader {
     private final Map<String, String> classNames;
     private final Map<String, Learned> learned;
     private final Map<String, Map<String, String>> links;
-    private final Map<String, List<Used>> used;
-    private final Map<String, SkillUse> uses;
-    private final Map<String, BattleSkillRange> ranges;
+    private final ActiveReader actives;
 
-    HeroSkillReader(Export export, Catalogue catalogue, Map<String, String> classNames) {
+    HeroSkillReader(Export export, Catalogue catalogue, Map<String, String> classNames, ActiveReader actives) {
         this.catalogue = catalogue;
+        this.actives = actives;
         this.classNames = classNames;
         bad = export.bad();
         learned = export.field("heroSkill", Learned.class);
@@ -66,10 +48,6 @@ final class HeroSkillReader {
             Stream<String> places = links.values().stream().flatMap(link -> link.keySet().stream());
             bad.reportIfNone(part + " of a skill tree", places.filter(place -> place.endsWith(part)));
         }
-        used = export.sql(USED_IN_BATTLE).query(Used.class).stream().collect(groupingBy(Used::skill));
-        bad.reportIfNone("hero skill that is used in a battle", used.values().stream());
-        uses = export.field("skillUse", SkillUse.class);
-        ranges = export.field("battleSkillRange", BattleSkillRange.class);
     }
 
     /** @param trees those of the heroes. A skill in no other tree is not there: nobody can learn it */
@@ -88,21 +66,10 @@ final class HeroSkillReader {
             throw new IllegalStateException("has more than one level: " + levels);
         }
         Learned skill = learned.get(entry.path());
-        return Optional.of(new HeroSkill(entry.ref(), levels.getFirst(), active(entry.path()),
+        return Optional.of(new HeroSkill(entry.ref(), levels.getFirst(), actives.of(entry.path()),
                 things.find(entry.ref().key()).orElseThrow().effects(),
                 catalogue.pages(links.get(entry.path()), "$.requires[%d]", skill.requires.size()),
                 catalogue.pages(links.get(entry.path()), "$.replacedBy[%d]", skill.replacedBy.size())));
-    }
-
-    private Optional<Active> active(String path) {
-        List<Used> all = used.getOrDefault(path, List.of());
-        if (all.size() > 1) {
-            throw new IllegalStateException("is used in a battle in more than one way");
-        }
-        return all.stream().map(Used::battleSkill).findFirst().map(skill -> {
-            BattleSkillRange reach = ranges.get(skill);
-            return new Active(uses.get(skill).words, reach.useUnitRange ? Optional.empty() : Optional.of(reach.range));
-        });
     }
 
     /** @param skills those that could be read */

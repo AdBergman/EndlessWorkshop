@@ -3,6 +3,7 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Equipment;
 import ewshop.core.Item;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
@@ -59,9 +61,20 @@ final class EquipmentReader {
             ORDER BY link.id
             """;
 
+    /** A class of heroes names every type of equipment that it can wear. */
+    private static final String WEARERS = """
+            SELECT DISTINCT worn.to_key AS type, hero_class.title AS hero_class
+            FROM names hero_class
+            JOIN edges worn ON worn.from_path = hero_class.path AND worn.proof = 'proven' AND worn.to_key IS NOT NULL
+                AND worn.json_pointer LIKE '/Available%'
+            WHERE hero_class.category = 'HeroClassDefinition' AND hero_class.visibility = 'public' AND hero_class.title IS NOT NULL
+            """;
+
     private record Bonus(String item, String property, @Nullable BigDecimal thousandths) {}
 
     private record Link(String item, String target) {}
+
+    private record Wearer(String type, String heroClass) {}
 
     private record EquipmentClass(String type, String rarity) {}
 
@@ -78,6 +91,7 @@ final class EquipmentReader {
     private final Map<String, EquipmentClass> classes;
     private final Map<String, MarketValue> values;
     private final Map<String, Uniqueness> uniqueness;
+    private final Map<String, Set<String>> wearers;
     private final Map<String, List<Bonus>> bonuses;
     private final Map<String, List<String>> links;
 
@@ -91,6 +105,8 @@ final class EquipmentReader {
         classes = export.field("equipmentClass", EquipmentClass.class);
         values = export.field("marketValue", MarketValue.class);
         uniqueness = export.field("uniqueness", Uniqueness.class);
+        wearers = export.sql(WEARERS).query(Wearer.class).stream().collect(groupingBy(Wearer::type, mapping(Wearer::heroClass, toSet())));
+        bad.reportIfNone("type of equipment that a class of heroes can wear", wearers.values().stream());
         bonuses = export.sql(BONUSES).query(Bonus.class).stream().collect(groupingBy(Bonus::item));
         links = export.sql(LINKS).query(Link.class).stream().collect(groupingBy(Link::item, mapping(Link::target, toList())));
         bad.reportIfNone("bonus of an item", bonuses.values().stream());
@@ -115,6 +131,7 @@ final class EquipmentReader {
         return Item.builder()
                 .ref(entry.ref())
                 .type(Json.word(TYPES, group.type))
+                .heroClass(heroClass(group.type))
                 .rarity(Json.word(RARITIES, group.rarity))
                 .bonus(bonus(path))
                 .range(abilities.range(path))
@@ -126,6 +143,19 @@ final class EquipmentReader {
                 .sources(sources.of(path).ways())
                 .text(texts.read(entry.description()))
                 .build();
+    }
+
+    /** @return empty for every class, and when nobody knows it of any type: that is reported */
+    private Optional<String> heroClass(String type) {
+        Set<String> all = wearers.values().stream().flatMap(Set::stream).collect(toSet());
+        Set<String> some = wearers.getOrDefault(type, Set.of());
+        if (some.equals(all)) {
+            return Optional.empty();
+        }
+        if (some.size() != 1) {
+            throw new IllegalStateException("The site cannot say who wears it: " + some);
+        }
+        return some.stream().findFirst();
     }
 
     private Map<String, Integer> bonus(String path) {

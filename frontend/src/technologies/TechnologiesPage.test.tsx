@@ -95,11 +95,11 @@ describe("the technologies page", () => {
     await openAt("/tech?faction=Faction_Reed");
     await type(screen.getByLabelText(/^Search technologies/), "mirror");
     expect(shown()).toEqual(["Twin Mirror"]);
-    expect(screen.getByText(/^mirror: not for Reed Folk, shown from all factions/)).toBeInTheDocument();
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent("mirror: not for Reed Folk, shown from all factions");
     await act(async () => userEvent.clear(screen.getByLabelText(/^Search technologies/)));
     await type(screen.getByLabelText(/^Search technologies/), "lamp");
     expect(shown()).toEqual(["Rope"]);
-    await click(button("show"));
+    await click(button("Show the 2 outside these filters"));
     expect(shown()).toEqual(["Rope", "Ground Lens", "Twin Mirror"]);
   });
 

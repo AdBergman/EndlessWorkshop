@@ -6,10 +6,10 @@ import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { OpensAndGives } from "./OpensAndGives";
+import { Conditions } from "./Conditions";
 import { PlanButton } from "./PlanButton";
 import { forWhom } from "./technologyList";
 import type { OpenPlan } from "./usePlans";
-import { science } from "./words";
 import styles from "./columns.module.css";
 
 interface ColumnNeeds {
@@ -71,20 +71,4 @@ export function technologyColumns({ factions, faction, plan, usualPrices, onOpen
       ),
     },
   ];
-}
-
-/** What stands in the way of a technology, seen without opening it. */
-function Conditions({ technology, usualPrice }: { technology: Technology; usualPrice: number | undefined }) {
-  const { era, requires, excludes, lowestPrice } = technology;
-  const names = (some: Ref[]) => some.map((other) => other.name).join(", ");
-  return (
-    <>
-      {requires.length > 0 && <small className={styles.condition}>Prerequisite: {names(requires)}</small>}
-      {excludes.length > 0 && <small className={styles.condition}>Exclusive with {names(excludes)}</small>}
-      {era && lowestPrice === undefined && <small className={styles.condition}>Price not known</small>}
-      {lowestPrice !== undefined && lowestPrice !== usualPrice && (
-        <small className={styles.condition}>From {science(lowestPrice)}</small>
-      )}
-    </>
-  );
 }

@@ -18,8 +18,28 @@ record Export(JdbcClient database, BadRecords bad) {
 
     private record Link(String path, String place, String toPath) {}
 
+    private record Broken(String path, String field) {}
+
     JdbcClient.StatementSpec sql(String sql) {
         return database.sql(sql);
+    }
+
+    /**
+     * SQLite stops a whole query at the first value that is no JSON. So no query gets to see such a value, and its record is left out. The
+     * file's own view {@code names} reads the values too, so it is made again on top of what is left.
+     */
+    void hideWhatIsNoJson() {
+        List<Broken> broken = sql("SELECT path, field FROM derived_fields WHERE NOT json_valid(value)").query(Broken.class).list();
+        if (broken.isEmpty()) {
+            return;
+        }
+        broken.forEach(one -> bad.leaveOutIfBad(one.path, one.field, () -> {
+            throw new IllegalStateException("is no JSON");
+        }));
+        sql("CREATE TEMP VIEW derived_fields AS SELECT path, category, key, field, CASE WHEN json_valid(value) THEN value END AS value "
+                + "FROM main.derived_fields").update();
+        sql(sql("SELECT replace(sql, 'CREATE VIEW', 'CREATE TEMP VIEW') FROM main.sqlite_master WHERE name = 'names'").query(String.class).single())
+                .update();
     }
 
     /** For fields that a reader joins in its own SQL. */

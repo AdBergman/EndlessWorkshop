@@ -40,7 +40,7 @@ INSERT INTO derived_fields (path, field, value)
         'lore', '%' || path || ' lore', 'mapper', mapper) FROM hero_thing;
 
 -- Two tooltips that do not say what happens. In the first the game shows {0}, and the lines behind it say the parts of that amount as if
--- they were for the hero. In the second the amounts are wrong.
+-- they were for the hero. In the second the amounts are wrong; the skill behind it says that they are of Shield.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('UIMapper/Ability_Swing.json', 'tooltipLines', '[
         {"kind": "mapperLine", "key": "%11", "state": "rendered", "text": "When swinging:"},
@@ -58,7 +58,14 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "mapperLine", "key": "%19", "state": "rendered", "text": "[DoubleArrow] Ignores hats"}]'),
     ('UnitAbility/Ability_Glare.json', 'tooltipAmounts', '{"compared": 3, "differs": [
         {"line": 2, "says": "1 per Wit", "effects": ["3 per Patience + 2 per Wit"]},
-        {"line": 3, "says": "hats do not help", "effects": ["Hats help"]}]}');
+        {"line": 3, "says": "hats do not help", "effects": ["Hats help"]}]}'),
+    ('UnitAbility/Ability_Glare.json', 'abilityEffects', '{"parts": [{"type": "battleSkill", "key": "Active_Glare"}]}'),
+    ('ActiveSkillDefinition/Active_Glare.json', 'battleEffects', '{"groups": [{"effects": [
+        {"kind": "heal", "amount": {"plain": "1 per Wit"}}, {"kind": "endMovement"},
+        {"kind": "shield", "amount": {"plain": "3 per Patience + 2 per Wit", "terms": [
+            {"value": 2, "stat": "intuition"}, {"value": 3, "stat": "determination"}]}}]}]}');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('UnitAbility/Ability_Glare.json', 'abilityEffects', '$.parts[0].key', 'ActiveSkillDefinition/Active_Glare.json');
 
 -- Ember belongs to the Lantern Guild and comes with a Snuffer. Old Pike is of no faction, and wears nothing.
 INSERT INTO derived_links (path, field, place, to_path) VALUES
@@ -108,7 +115,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('HeroTrait_Definition/HeroTrait_Drowsy.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Warmth", "state": "rendered", "text": "+1 Warmth"}]'),
     ('CouncilorEffectDefinitions/Council_Oil.json', 'tooltipLines', '[
-        {"kind": "propertyEffect", "key": "Oil", "state": "rendered", "text": "+5 Warm Nights"}]'),
+        {"kind": "propertyEffect", "key": "Oil", "state": "rendered", "text": "+5 Warm Nights"},
+        {"kind": "propertyEffect", "key": "Money", "state": "rendered", "text": "+3 [DustColored] Copper on Reed Torch"},
+        {"kind": "propertyEffect", "key": "Food", "state": "rendered", "text": "-10% [FoodColored] Soup consumption"}]'),
     ('CouncilorEffectDefinitions/Council_Oil.json', 'councilSeat', '{"seat": "Development", "title": "%SeatDevelopment"}'),
     ('RpnDefinition/Hire.json', 'hirePrice', '{"table": [{"hiredBefore": 0, "byLevel": [10, 14, 18]}, {"hiredBefore": 1, "byLevel": [40, 44, 48]}]}');
 INSERT INTO texts (text_key, text) VALUES ('%SeatDevelopment', 'Keeper of the Oil');
@@ -135,7 +144,12 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ActiveSkillDefinition/Active_Swing.json', 'skillUse', '{"words": "Once in a battle", "usesPerBattle": 1, "attackOf": []}'),
     ('ActiveSkillDefinition/Active_Swing.json', 'battleSkillRange', '{"useUnitRange": false, "range": 0}'),
     ('ActiveSkillDefinition/Active_Wide_Swing.json', 'skillUse', '{"words": "Twice in a battle", "usesPerBattle": 1, "attackOf": []}'),
-    ('ActiveSkillDefinition/Active_Wide_Swing.json', 'battleSkillRange', '{"useUnitRange": true, "range": 7}');
+    ('ActiveSkillDefinition/Active_Wide_Swing.json', 'battleSkillRange', '{"useUnitRange": true, "range": 7}'),
+    ('ActiveSkillDefinition/Active_Glare.json', 'skillUse', '{"words": "Once in a battle", "usesPerBattle": 1, "attackOf": []}'),
+    ('ActiveSkillDefinition/Active_Glare.json', 'battleSkillRange', '{"useUnitRange": false, "range": 2}'),
+    ('ActiveSkillDefinition/Active_Swing.json', 'battleEffects', '{"groups": [{"effects": [{"kind": "addStatus"}]}]}'),
+    ('ActiveSkillDefinition/Active_Wide_Swing.json', 'battleEffects', '{"groups": [{"effects": [
+        {"kind": "damage", "amount": {"plain": "1 per Hero Level", "terms": [{"value": 1, "stat": "heroLevel"}]}}]}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('Heroskill_Definition/Skill_Swing.json',      'heroSkill', '$.places[0].tree', 'HeroSkillTree_Base_Definition/Tree_Nobody.json'),
     ('Heroskill_Definition/Skill_Swing.json',      'heroSkill', '$.places[1].tree', 'HeroSkillTree_Base_Definition/Tree_Lantern.json'),
@@ -158,4 +172,16 @@ INSERT INTO derived_fields (path, field, value)
     FROM hero_thing WHERE kind = 'heroSkill';
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('UnitAbility/Ability_Swing.json', '/BattleSkillReference/serializableElementName', 'ActiveSkillDefinition/Active_Swing.json'),
-    ('UnitAbility/Ability_Wide_Swing.json', '/BattleSkillReference/serializableElementName', 'ActiveSkillDefinition/Active_Wide_Swing.json');
+    ('UnitAbility/Ability_Wide_Swing.json', '/BattleSkillReference/serializableElementName', 'ActiveSkillDefinition/Active_Wide_Swing.json'),
+    ('UnitAbility/Ability_Glare.json', '/BattleSkillReference/serializableElementName', 'ActiveSkillDefinition/Active_Glare.json'),
+    ('ActiveSkillDefinition/Active_Swing.json', '/SkillShapeReference/serializableElementName', 'AttackShape/Shape_Ring.json'),
+    ('ActiveSkillDefinition/Active_Wide_Swing.json', '/SkillShapeReference/serializableElementName', 'AttackShape/Shape_Row.json'),
+    ('ActiveSkillDefinition/Active_Glare.json', '/SkillShapeReference/serializableElementName', 'AttackShape/Shape_Dot.json');
+-- Swing hits its own tile and all six around it, Wide Swing three in a row, Glare one alone.
+INSERT INTO records (path, json) VALUES
+    ('AttackShape/Shape_Ring.json', '{"Segments": [{"SegmentAngle": 4, "SegmentDistance": 1}, {"SegmentAngle": 8, "SegmentDistance": 1},
+        {"SegmentAngle": 16, "SegmentDistance": 1}, {"SegmentAngle": 0, "SegmentDistance": 0}, {"SegmentAngle": 2, "SegmentDistance": 1},
+        {"SegmentAngle": 1, "SegmentDistance": 1}, {"SegmentAngle": 32, "SegmentDistance": 1}]}'),
+    ('AttackShape/Shape_Row.json', '{"Segments": [{"SegmentAngle": 0, "SegmentDistance": 0}, {"SegmentAngle": 1, "SegmentDistance": 1},
+        {"SegmentAngle": 1, "SegmentDistance": 2}]}'),
+    ('AttackShape/Shape_Dot.json', '{"Segments": [{"SegmentAngle": 0, "SegmentDistance": 0}]}');
