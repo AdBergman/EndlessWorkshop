@@ -41,7 +41,7 @@ export const invented: HeroesAnswer = {
     hero("Wick", { faction: lanterns, sources: [market], councilorEffect: naps, traits: [reader, warmHome], trees: fisherTrees, withGear: { might: 6, intuition: 2 } }),
     hero("Amber", { faction: lanterns, sources: [draft], drawnWithPopulation: true, trees: fisherTrees }),
     hero("Bulrush", { faction: reeds, sources: [quest("A Gift", lanterns)] }),
-    hero("Sedge", { faction: reeds, heroClass: "Lamplighter", sources: [draft], drawnWithPopulation: true }),
+    hero("Sedge", { faction: reeds, heroClass: "Lamplighter", gear: [ref("equipment", "Silver Snuffer", "Equipment_Snuffer")], sources: [draft], drawnWithPopulation: true }),
     hero("Rush", { faction: reeds, start: { damageMin: 2, damageMax: 5 }, sources: [quest("Low Water", reeds), quest("High Water", reeds)] }),
     hero("Fenn", { faction: moss, sources: [market, draft] }),
     hero("Loam", { faction: moss, sources: [market, draft], drawnWithPopulation: true }),

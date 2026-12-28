@@ -22,6 +22,7 @@ INSERT INTO hero_thing VALUES
     ('UnitAbility/Ability_Swing.json',                    'ability',         'Lantern Swing',   NULL, NULL, 'UIMapper/Ability_Swing.json'),
     ('UnitAbility/Ability_Wide_Swing.json',               'ability',         'Wide Swing',      NULL, NULL, NULL),
     ('UnitAbility/Ability_Glare.json',                    'ability',         'Blinding Glare',  NULL, NULL, 'UIMapper/Ability_Glare.json'),
+    ('UnitAbility/Ability_Reach.json',                    'ability',         'Long Reach',      NULL, NULL, NULL),
     ('EquipmentDefinition/Equipment_Rod.json',            'equipment',       'Fishing Rod',     'Catches moths, too.', NULL, NULL),
     ('EquipmentDefinition/Equipment_Firefly.json',        'equipment',       'Firefly',         NULL, NULL, NULL),
     ('CollectibleDefinition/Crate_On_Sand.json',          'other',           'Crate',           NULL, NULL, NULL),

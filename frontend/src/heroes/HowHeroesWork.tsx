@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { Draft, HeroesAnswer, HeroRules, Seat } from "@/game/heroTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Text } from "@/game/types";
+import { HowItWorks, Part } from "./HowItWorks";
 import { counted, lineInWords } from "./words";
-import styles from "./HowHeroesWork.module.css";
 
 type Rules = Pick<HeroesAnswer, "rules" | "hirePrices" | "attributes">;
 
@@ -12,9 +11,7 @@ type Rules = Pick<HeroesAnswer, "rules" | "hirePrices" | "attributes">;
 export function HowHeroesWork({ rules, hirePrices, attributes }: Rules) {
   const { drafts, mercenaries, seats, seatChange, havenLevel } = rules;
   return (
-    <details className={styles.how}>
-      <summary>How Heroes work</summary>
-      <div className={styles.parts}>
+    <HowItWorks title="How Heroes work">
         {drafts && (
           <Part title="Hero Draft">
             <p>You take one of the Heroes that are offered:</p>
@@ -48,21 +45,11 @@ export function HowHeroesWork({ rules, hirePrices, attributes }: Rules) {
           </ul>
           {havenLevel !== null && <p>A Hero needs level {havenLevel} to build a Haven.</p>}
         </Part>
-      </div>
-    </details>
+    </HowItWorks>
   );
 }
 
 const dust = (amount: number) => `${amount.toLocaleString("en")} Dust`;
-
-function Part({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section>
-      <h2 className="kicker">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 function DraftLine({ draft: { by, era, text, heroes } }: { draft: Draft }) {
   const { amount, fromLevel, toLevel } = heroes;

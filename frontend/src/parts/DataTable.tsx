@@ -24,6 +24,8 @@ export interface Column<Row> {
   place?: "top" | "value" | "text";
   /** How much of the line of values it takes, against the others. */
   share?: number;
+  /** The first press on its title shows who has the most. */
+  highestFirst?: true;
   /** What to sort by; undefined and null are not known or do not apply. Without it the column cannot be sorted. */
   sortValue?: (row: Row) => string | number | null | undefined;
   cell: (row: Row) => ReactNode;
@@ -225,7 +227,7 @@ function Heading<Row>({ first, column, sorting, onSort }: HeadingProps<Row>) {
   const down = sorting?.column === column.id ? sorting.down : undefined;
   const button = (
     <button onClick={() => onSort?.(column.id)}>
-      {words} <span aria-hidden="true">{down ? "↓" : "↑"}</span>
+      {words} <span aria-hidden="true">{(down ?? column.highestFirst) ? "↓" : "↑"}</span>
     </button>
   );
   return (

@@ -25,6 +25,16 @@ final class AbilityReader {
             ORDER BY id
             """;
 
+    /** They say "Can target an enemy Unit in a 4-Tile radius", and all that is behind it is the number 4. */
+    private static final String ONLY_A_RANGE = """
+            SELECT ability.from_path FROM edges ability JOIN records rule ON rule.path = ability.to_path,
+                json_each(rule.json, '$.Effects') part, json_each(part.value, '$.PropertyEffects') effect
+            WHERE ability.from_category = 'UnitAbility' AND ability.json_pointer LIKE '/DescriptorReferences/%' AND ability.proof = 'proven'
+                AND NOT EXISTS (SELECT 1 FROM edges other WHERE other.from_path = ability.from_path AND other.proof = 'proven'
+                    AND other.json_pointer LIKE '/Battle%Reference/%')
+            GROUP BY ability.from_path HAVING min(effect.value ->> '$.TargetProperty' = 'AttackRange')
+            """;
+
     private record OwnAbility(String unit, String ability) {}
 
     private record ClassAbilities(List<Object> abilities) {}
@@ -36,6 +46,7 @@ final class AbilityReader {
     private final Map<String, Map<String, String>> classLinks;
     private final Map<String, List<String>> own;
     private final Map<String, AttackRange> ranges;
+    private final Set<String> onlyARange;
     private final ActiveReader actives;
     private final Map<Ref, String> paths;
     private final BadRecords bad;
@@ -50,6 +61,7 @@ final class AbilityReader {
                 .collect(groupingBy(OwnAbility::unit, mapping(OwnAbility::ability, toList())));
         bad.reportIfNone("ability of its own for a unit", own.values().stream());
         ranges = export.field("attackRange", AttackRange.class);
+        onlyARange = Set.copyOf(export.sql(ONLY_A_RANGE).query(String.class).list());
         paths = catalogue.listed(Kind.ABILITY).stream().collect(toMap(Catalogue.Entry::ref, Catalogue.Entry::path, (first, _) -> first));
     }
 
@@ -60,6 +72,11 @@ final class AbilityReader {
     /** In tiles. An item has one too, if it is a weapon to shoot with. */
     Optional<Integer> range(String path) {
         return Optional.ofNullable(ranges.get(path)).map(AttackRange::tiles);
+    }
+
+    /** Whoever knows the range learns nothing more from this ability. */
+    boolean isOnlyARange(String ability) {
+        return onlyARange.contains(ability);
     }
 
     /** Its own first, then those of its class. */

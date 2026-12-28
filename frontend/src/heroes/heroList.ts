@@ -97,7 +97,7 @@ export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction
 }
 
 /** What several heroes can share. */
-export const partsOf = (hero: KnownHero): Ref[] => [hero.councilorEffect, ...hero.traits];
+export const partsOf = (hero: KnownHero): Ref[] => [hero.councilorEffect, ...hero.traits, ...hero.gear];
 
 export interface HeroGroup {
   id: string;

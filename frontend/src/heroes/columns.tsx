@@ -86,11 +86,14 @@ export function heroColumns({ heroes, attributes, rules, faction, foundIn, onOpe
   ];
 }
 
+/** "Det.", where a table is narrow. */
+export const shortName = (name: string) => (name.length > 7 ? `${name.slice(0, 3)}.` : undefined);
+
 /** Bold what is above the usual number, muted what is below it. */
 const attributeColumn = ({ number, ref }: HeroAttribute, usual: number): Column<KnownHero> => ({
   id: number,
   title: ref.name,
-  short: ref.name.length > 6 ? `${ref.name.slice(0, 3)}.` : undefined,
+  short: shortName(ref.name),
   numeric: true,
   leavesBelow: 950,
   place: "value",

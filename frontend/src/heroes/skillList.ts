@@ -84,12 +84,11 @@ export function findSkills(skills: LearnedSkill[], own: HeroSkill[], question: s
  */
 export function fromLink(params: URLSearchParams, heroes: Hero[], skills: HeroSkill[], trees: SkillTree[]): AddressChanges | undefined {
   const open = params.get("open");
-  const isSkills = params.get("view") === "skills";
   if (!open) return undefined;
-  if (heroes.some(({ ref }) => ref.key === open)) return isSkills ? { view: null } : undefined;
+  if (heroes.some(({ ref }) => ref.key === open)) return params.has("view") ? { view: null } : undefined;
   if (skills.some(({ ref }) => ref.key === open)) {
     const [tree, ...others] = trees.filter(({ levels }) => levels.some((one) => one.skills.some(({ key }) => key === open)));
-    return isSkills ? undefined : { view: "skills", ...(tree && others.length === 0 && whoseTree(tree)) };
+    return params.get("view") === "skills" ? undefined : { view: "skills", ...(tree && others.length === 0 && whoseTree(tree)) };
   }
   const tree = trees.find(({ ref }) => ref.key === open);
   return tree && { view: "skills", open: null, ...whoseTree(tree) };
