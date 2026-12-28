@@ -1,0 +1,56 @@
+import { AbilityName } from "./AbilityName";
+import type { FoundIn, SearchResult } from "./sentences";
+import type { Ref } from "./types";
+import styles from "./SearchNotes.module.css";
+
+interface SearchNotesProps {
+  result: SearchResult<unknown>;
+  /** What is searched first, in words that go after "not": "in Tahuks by Era 4". */
+  inside: string;
+  /** All that is searched: "units". */
+  all: string;
+  onShowMore: () => void;
+  /** Shows only what has this class or ability. */
+  onNarrow: (ref: Ref) => void;
+}
+
+/** Under the filters: what a search found outside them, and where the game says it. */
+export function SearchNotes({ result, inside, all, onShowMore, onNarrow }: SearchNotesProps) {
+  const { onlyOutside, more, foundIn } = result;
+  if (onlyOutside.length === 0 && more === 0 && foundIn.length === 0) return null;
+  return (
+    <div className={styles.notes}>
+      {onlyOutside.length > 0 && (
+        <p role="status">
+          <strong>{onlyOutside.join(", ")}</strong>: not {inside}, shown from all {all}
+        </p>
+      )}
+      {foundIn.length > 0 && (
+        <p>
+          Found in: <Places places={foundIn.slice(0, 6)} onNarrow={onNarrow} />
+        </p>
+      )}
+      {more > 0 && (
+        <p>
+          {more} more outside these filters:{" "}
+          <button aria-label={`Show the ${more} outside these filters`} onClick={onShowMore}>
+            show
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Places({ places, onNarrow }: { places: FoundIn[]; onNarrow: (ref: Ref) => void }) {
+  return places.map(({ ref, lines, count }, index) => (
+    <span key={ref.key}>
+      {index > 0 && " · "}
+      <AbilityName ability={ref} effects={lines}>
+        <button onClick={() => onNarrow(ref)}>
+          {ref.name} ({count})
+        </button>
+      </AbilityName>
+    </span>
+  ));
+}

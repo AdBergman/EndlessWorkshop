@@ -13,7 +13,7 @@ interface PathAndPriceProps {
   /** What the unit can become. */
   after: Ref[];
   onOpen: (unit: Ref) => void;
-  /** Only for a unit that has a place in the tree. */
+  /** Undefined while the tree is there already. */
   onShowTree?: () => void;
 }
 
