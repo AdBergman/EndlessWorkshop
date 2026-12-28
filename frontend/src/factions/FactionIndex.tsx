@@ -1,4 +1,4 @@
-import { use, type ReactNode } from "react";
+import { lazy, use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
@@ -16,12 +16,17 @@ import smallArt from "@/parts/art/factions-small.webp";
 import { Banner } from "@/parts/Banner";
 import { Tabs } from "@/parts/Tabs";
 import { BigDot } from "./BigDot";
-import { CustomIndex } from "./custom/CustomIndex";
 import { MinorIndex } from "./minor/MinorIndex";
 import { TreatyIndex } from "./treaties/TreatyIndex";
 import { views } from "./views";
 import { byDifficulty } from "./words";
 import styles from "./FactionIndex.module.css";
+
+/** Loaded when somebody opens its tab. It asks for its data at the same time, so that the one does not wait for the other. */
+const CustomIndex = lazy(async () => {
+  void load("/custom-faction");
+  return { default: (await import("./custom/CustomIndex")).CustomIndex };
+});
 
 interface FactionIndexProps {
   /** Why these lists stand here: no faction has the address. */
@@ -60,7 +65,9 @@ export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
           ) : view === views.treaties ? (
             <TreatyIndex />
           ) : view === views.custom ? (
-            <CustomIndex />
+            <Answer of="traits">
+              <CustomIndex />
+            </Answer>
           ) : (
             <Answer of="factions">
               <Factions />

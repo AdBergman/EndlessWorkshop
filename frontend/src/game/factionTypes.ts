@@ -591,8 +591,11 @@ export interface Joining {
 export interface CustomFactionAnswer {
   /** That a faction may cost. */
   points: number;
-  /** By name; a player takes one. `brings` are traits that come with it for nothing. Without `text` the game says nothing about it. */
-  affinities: { faction: Ref; points: number; text?: Text; brings: Ref[] }[];
+  /**
+   * By name; a player takes one. `text` is a summary, and the game does not have it for all. `effects` is all that it does, and `brings` are
+   * traits that come with it for nothing.
+   */
+  affinities: { faction: Ref; points: number; text?: Text; effects: EffectLine[]; brings: Ref[] }[];
   /** The Units of a faction. `onlyFor` are the only affinities that can have them, `notFor` those that cannot; both empty: all can. */
   rosters: { ref: Ref; faction: Ref; points: number; onlyFor: Ref[]; notFor: Ref[] }[];
   /** Without a faction a quest gives it, and the game data does not say whether a player can choose it. Those are last. */

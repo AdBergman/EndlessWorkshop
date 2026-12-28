@@ -5,7 +5,7 @@ import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
-import { WhatItDoes } from "../Traits";
+import { AllEffects, WhatItDoes } from "../Traits";
 import { isAmong } from "../words";
 import { broughtBy, pointsInWords, traitsOf, withTheFactions } from "./words";
 import styles from "./OtherChoices.module.css";
@@ -29,7 +29,7 @@ export function OtherChoices({ answer }: { answer: CustomFactionAnswer }) {
           </thead>
           <tbody>
             {affinities.map((affinity) => {
-              const { faction, points, text, brings } = affinity;
+              const { faction, points, text, effects, brings } = affinity;
               const units = rosters.find((roster) => roster.faction.key === faction.key);
               const battle = battleAffinities.find((one) => one.faction?.key === faction.key);
               const allowed = rosters.filter(({ onlyFor, notFor }) => isAmong(onlyFor, faction) || (onlyFor.length === 0 && !isAmong(notFor, faction)));
@@ -41,6 +41,7 @@ export function OtherChoices({ answer }: { answer: CustomFactionAnswer }) {
                   </th>
                   <td data-label="Affinity">
                     <strong>{pointsInWords(points)} points.</strong> {text && <GameText text={text} />}
+                    <AllEffects effects={effects} />
                     {brings.length > 0 && (
                       <small>
                         Brings <Names things={brings} />
