@@ -8,6 +8,7 @@ import ewshop.core.codex.Entry;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
 /** Finds what the record of a thing says beside its entry in the Codex. It is written when it is asked for. */
@@ -18,11 +19,11 @@ class AllFacts {
 
     AllFacts(GameData game, Addresses addresses) {
         var names = new Names(addresses);
-        var words = new GameWords(addresses);
+        var words = new GameWords(addresses, game.codex().drafts());
         var forWhom = new ForWhom(game.things().majorFactions());
         var ways = new Ways(names, forWhom);
 
-        var units = new UnitFacts(game.units(), names, ways, words);
+        var units = new UnitFacts(game.units(), game.codex().vision(), names, ways, words);
         game.units().units().forEach(unit -> add(unit.ref(), _ -> units.of(unit)));
 
         heroes = new HeroFacts(game.heroes(), names, ways, words);
@@ -45,6 +46,11 @@ class AllFacts {
             add(resource.ref(), _ -> resources.of(resource));
             resource.extractor().ifPresent(extractor -> add(extractor.ref(), _ -> resources.of(extractor, resource.ref())));
         });
+
+        var populations = new PopulationFacts(game.codex().baseFoodCost(), game.noUseFor(), game.winningOver().otherMeals(), names, words);
+        game.majorFactions().forEach(faction -> faction.populations().forEach(people -> add(people.ref(), _ -> populations.of(people, faction))));
+        Stream.concat(game.minorFactions().stream().flatMap(faction -> faction.populations().stream()), game.codex().peopleOfNoFaction().stream())
+                .forEach(people -> add(people.ref(), _ -> populations.of(people)));
 
         var winning = new WinningFacts(game.winning(), names, words);
         game.winning().paths().forEach(path -> {

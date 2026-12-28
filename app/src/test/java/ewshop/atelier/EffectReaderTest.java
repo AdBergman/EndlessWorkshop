@@ -29,6 +29,17 @@ class EffectReaderTest {
                 "> Ignores hats (really Hats help)");
     }
 
+    /** Every empire has such a trait, and no window of the game shows it. */
+    @Test
+    void aTraitThatNoFactionNamesHasTheLinesOfItsEffects() {
+        String moss = "DELETE FROM edges WHERE from_category = 'FactionDefinition' AND to_path = 'FactionTrait/Trait_Reed_Moss.json'";
+        assertThat(linesOf("Trait_Reed_Moss")).as("its faction says what is hidden").isEmpty();
+
+        TestGameFile.change(file, moss);
+
+        assertThat(linesOf("Trait_Reed_Moss")).containsExactly("+3 Moss on Beds");
+    }
+
     @Test
     void whatAnAbilityNeverDoesInABattleStandsApart() {
         GameData game = GameFile.read(file);
@@ -116,6 +127,48 @@ class EffectReaderTest {
 
         assertThat(game.leftOut()).singleElement().asString().contains("Ability_Swing", "tooltipAmounts");
         assertThat(game.things().find("Ability_Swing")).isEmpty();
+    }
+
+    /** The effect of the status is "-20% Flames" and "+30% Critical". What no line says goes with the wrong one. */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', value = {
+            "Loses 40% [Flame] Flames            | Loses 40% Flames (really -20% Flames, +30% Critical)",
+            "Loses 20 [Flame] Flames             | Loses 20 Flames (really -20% Flames, +30% Critical)",
+            "Add 20% [Flame] Flames              | Add 20% Flames (really -20% Flames, +30% Critical)",
+            "Maximizes [Flame] Flames to 20%     | Maximizes Flames to 20% (really -20% Flames, +30% Critical)",
+            "Loses 20% [Flame] Flames            | Loses 20% Flames",
+            "- 20% [Flame] Flames                | - 20% Flames",
+            "Gains 5 Moss                        | Gains 5 Moss",
+            "Flames take 40% longer              | Flames take 40% longer"})
+    void aStatusSaysTheAmountOfItsEffectWhereItsTooltipHasAnother(String tooltip, String said) {
+        writeTheTooltipOfDazzled(null, tooltip);
+
+        assertThat(linesOf("Status_Dazzled")).containsExactly(said);
+    }
+
+    @Test
+    void anEffectThatAnotherLineSaysDoesNotGoWithTheWrongOne() {
+        writeTheTooltipOfDazzled(null, "Loses 40% Flames", "Gains 30% Critical");
+
+        assertThat(linesOf("Status_Dazzled")).containsExactly("Loses 40% Flames (really -20% Flames)", "Gains 30% Critical");
+    }
+
+    /** What the player sees while setting up a game can differ from what happens in play. */
+    @Test
+    void aLineThatNobodySeesInPlayIsNotCorrected() {
+        writeTheTooltipOfDazzled("gameSetup", "Loses 40% Flames");
+
+        assertThat(linesOf("Status_Dazzled")).containsExactly("While dazzled:", "> -2 Range");
+    }
+
+    private void writeTheTooltipOfDazzled(String shownIn, String... lines) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.mapper', 'StatusUIMappers/Status_Dazzled.json') "
+                + "WHERE field = 'displayText' AND key = 'Status_Dazzled'");
+        TestGameFile.change(file, "INSERT INTO derived_fields (path, field, value) VALUES ('StatusUIMappers/Status_Dazzled.json', 'tooltipLines', '[]')");
+        for (String line : lines) {
+            TestGameFile.change(file, "UPDATE derived_fields SET value = json_insert(value, '$[#]', json_object('kind', 'mapperLine', 'key', '%1', "
+                    + "'state', 'rendered', 'shownIn', ?, 'text', ?)) WHERE path = 'StatusUIMappers/Status_Dazzled.json'", shownIn, line);
+        }
     }
 
     @Test

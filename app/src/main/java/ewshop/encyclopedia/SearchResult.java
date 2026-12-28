@@ -1,7 +1,9 @@
 package ewshop.encyclopedia;
 
+import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.joining;
 
+import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Heading;
 import ewshop.core.Kind;
@@ -19,6 +21,7 @@ record SearchResult(String title, String description) {
     private static final int MOST_LETTERS_OF_A_TITLE = 60;
     /** Several factions have one of the same name. */
     private static final Set<Kind> SHARE_NAMES = Set.of(Kind.FACTION_ACTION, Kind.IMPROVEMENT, Kind.TECHNOLOGY, Kind.TRAIT);
+    private static final Set<Kind> EXPLAINED_BY_A_WORD = Set.of(Kind.DISTRICT, Kind.STATUS);
 
     static SearchResult of(Entry entry, Facts facts) {
         return new SearchResult(titleOf(entry, facts), facts.description().isEmpty() ? descriptionOf(entry) : asManyAsFit(facts.description()));
@@ -48,12 +51,43 @@ record SearchResult(String title, String description) {
 
     /** What it does, then who brings it or has it. The tale answers nothing, so it is not here. */
     private static String descriptionOf(Entry entry) {
-        String does = entry.effects().filter(_ -> entry.ref().kind() != Kind.TERM).map(GameWords::sentences)
-                .or(() -> entry.text().map(GameWords::plain).map(text -> entry.ref().kind() == Kind.TERM ? firstSentence(text) : text)).orElse("");
+        String does = entry.ref().kind() == Kind.TERM ? entry.text().map(GameWords::plain).map(SearchResult::firstSentence).orElse("") : whatItDoes(entry);
         String kind = entry.status().map(status -> kindOf(status) + ": ").orElse("");
         String says = does.isEmpty() ? nothingButItsKind(entry) : kind + GameWords.withAStop(does);
-        String withOthers = says + others(entry);
-        return withOthers.length() <= Heading.MOST_LETTERS ? withOthers : Heading.cut(says);
+        // A long text of a status must not push its numbers out.
+        Stream<String> onlyLines = entry.status().flatMap(_ -> entry.effects()).filter(lines -> lines.stream().noneMatch(GameWords::isAFormula))
+                .map(GameWords::sentences).map(lines -> kind + lines).stream();
+        return Stream.concat(Stream.of(says), onlyLines).flatMap(words -> Stream.of(words + others(entry), words))
+                .filter(words -> words.length() <= Heading.MOST_LETTERS).findFirst().orElseGet(() -> Heading.cut(says));
+    }
+
+    /**
+     * In words that somebody understands who has only read the name. A formula is none of them. Mostly the game says the same in plain words
+     * somewhere else: about its word of the same name, or in a trait that every empire has.
+     */
+    static String whatItDoes(Entry entry) {
+        List<EffectLine> all = entry.effects().orElse(List.of());
+        List<EffectLine> readable = all.stream().filter(not(GameWords::isAFormula)).toList();
+        String lines = GameWords.sentences(readable);
+        Optional<String> text = entry.text().map(GameWords::plain).map(GameWords::withAStop).filter(says -> !says.equals(lines));
+        boolean isUnclear = readable.size() < all.size() || lines.isEmpty() && text.isEmpty();
+        // The name of a status is a state, and its text says which.
+        Optional<String> ownText = text.filter(_ -> lines.isEmpty() || entry.status().isPresent());
+        String start = Optional.of(entry).filter(_ -> isUnclear).flatMap(SearchResult::inPlainWords).or(() -> ownText).orElse("");
+        return (start + " " + lines).strip();
+    }
+
+    private static Optional<String> inPlainWords(Entry entry) {
+        Optional<String> aboutTheWord = Optional.of(entry).filter(one -> EXPLAINED_BY_A_WORD.contains(one.ref().kind()))
+                .flatMap(one -> saysOfTheSameName(one, Kind.TERM)).map(SearchResult::firstSentence);
+        // "… on Communal Habitation Districts" is this one.
+        return aboutTheWord.or(() -> Optional.of(entry).filter(one -> one.ref().kind() == Kind.DISTRICT)
+                .flatMap(one -> saysOfTheSameName(one, Kind.TRAIT)).map(says -> GameWords.withAStop(says.replaceFirst(" on .*", ""))));
+    }
+
+    private static Optional<String> saysOfTheSameName(Entry entry, Kind kind) {
+        return entry.sameName().stream().flatMap(List::stream).filter(other -> other.ref().kind() == kind && other.faction().isEmpty())
+                .flatMap(other -> other.says().stream()).map(GameWords::sentences).findFirst();
     }
 
     private static String nothingButItsKind(Entry entry) {
@@ -65,7 +99,7 @@ record SearchResult(String title, String description) {
         return EntryWords.kindOf(status).replace("status", "Status");
     }
 
-    private static String others(Entry entry) {
+    static String others(Entry entry) {
         List<Ref> bringing = calledOtherwise(entry, entry.broughtBy().stream().flatMap(List::stream).map(Cause::by));
         List<Ref> having = calledOtherwise(entry, entry.whoHas().stream().flatMap(List::stream));
         return !bringing.isEmpty() ? " " + others(EntryWords.broughtBy(entry.ref().kind()), bringing)
@@ -86,8 +120,11 @@ record SearchResult(String title, String description) {
         return how + " " + EntryWords.aFew(things.stream().map(Ref::name).distinct().toList()) + ".";
     }
 
+    /** A heading that both begin with, "When using this Active Skill:", stands there once. */
     SearchResult beginningWith(String words) {
-        return new SearchResult(title, Heading.cut(words + " " + description));
+        String heading = words.substring(0, words.indexOf(':') + 1);
+        String rest = !heading.isEmpty() && description.startsWith(heading) ? description.substring(heading.length()).strip() : description;
+        return new SearchResult(title, Heading.cut(words + " " + rest));
     }
 
     static String firstSentence(String text) {

@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.atelier.GameFile;
 import ewshop.core.GameData;
 import ewshop.core.OldAddress;
+import ewshop.core.Kind;
 import ewshop.core.PageHead;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
@@ -77,22 +78,39 @@ class RealEncyclopediaPagesTest {
         });
     }
 
-    /** For 1.0.258: what the page of the old site said, but for its "Spawn type" and "Vision Range", which the game file does not have. */
+    /** For 1.0.258: what the page of the old site said, but for its "Spawn type", which the game file does not have. */
     @Test
     void theArcherHasItsNumbersItsUpkeepItsAbilitiesAndWhatItBecomes() {
         String page = encyclopedia.pageOf(addresses.find("Unit_KinOfSheredyn_Archer").orElseThrow()).content();
 
-        assertThat(TAGS.matcher(page).replaceAll(" ").replaceAll("\\s+", " ")).containsSubsequence("Unit · Kin of Sheredyn Archer",
-                "Health 140 Damage 45–55 Defense 0 Critical None Range 3 Movement 3 Upkeep 10 Dust", "Class Ranged",
+        assertThat(wordsOf(page)).containsSubsequence("Unit · Kin of Sheredyn Archer",
+                "Health 140 Damage 45–55 Defense 0 Critical None Range 3 Movement 3 Vision Range 3 Upkeep 10 Dust", "Class Ranged",
                 "Evolves into Bloodletter and Heavy Archer", "Ranged III", "Coordinated Attack I");
     }
 
+    private static String wordsOf(String page) {
+        return TAGS.matcher(page).replaceAll(" ").replaceAll("\\s+", " ");
+    }
+
+    /** For 1.0.258, with the numbers of the page of the old site. */
     @Test
-    void noTwoPagesOfTheSitemapLookTheSameInASearch() {
+    void everyPopulationHasItsStepsAndEveryUnitItsVision() {
+        assertThat(wordsOf(encyclopedia.pageOf(addresses.find("Population_Minor_Noquensii").orElseThrow()).content())).containsSubsequence(
+                "Eats 4 Food each turn", "Base food cost 60 Food", "+3 Approval on Scribes", "With 5", "Opens Noquensii Playhouse", "With 15",
+                "+1 Influence on Noquensii Population", "With 30", "+10% Influence");
+        assertThat(thingsWithAPage().filter(thing -> thing.kind() == Kind.POPULATION && isListed(thing))).hasSize(28)
+                .allSatisfy(people -> assertThat(encyclopedia.pageOf(people).content()).contains("What enough of them bring", "<dt>With "));
+        assertThat(thingsWithAPage().filter(thing -> thing.kind() == Kind.UNIT))
+                .allSatisfy(unit -> assertThat(encyclopedia.pageOf(unit).content()).contains("<dt>Vision Range</dt>"));
+    }
+
+    @Test
+    void noTwoPagesOfTheSitemapHaveTheSameDescription() {
         Set<String> listed = sitemap.addresses().collect(toSet());
 
         assertThat(thingsWithAPage().filter(thing -> listed.contains(addresses.of(thing)))).extracting(encyclopedia::pageOf)
-                .extracting(page -> page.title() + " | " + page.description().orElseThrow()).hasSizeGreaterThan(2000).doesNotHaveDuplicates();
+                .extracting(page -> page.description().orElseThrow()).hasSizeGreaterThan(2000).doesNotHaveDuplicates()
+                .allSatisfy(description -> assertThat(description).as("no formula").doesNotContainPattern("[+−×-]\\("));
     }
 
     @Test

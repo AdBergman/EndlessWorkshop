@@ -80,10 +80,11 @@ export function EffectLines({ effects, never }: EffectLinesProps) {
 /** What a line says, with the right amount instead of a wrong one, or behind the words that leave it open. */
 export function RightLine({ line: { text, really } }: { line: EffectLine }) {
   if (!really) return <GameText text={text} />;
-  if (!really.leftOpen) return <>{really.of ? `${really.of}: ${really.amount}` : really.amount}</>;
+  const amount = withMinus(really.amount);
+  if (!really.leftOpen) return <>{really.of ? `${really.of}: ${amount}` : amount}</>;
   return (
     <>
-      <GameText text={text} /> {really.of ? `${really.of}, ${really.amount}` : really.amount}
+      <GameText text={text} /> {really.of ? `${really.of}, ${amount}` : amount}
     </>
   );
 }

@@ -71,6 +71,18 @@ class NamesakesTest {
         assertThat(namesakes.mainOf(second)).isEqualTo(SECOND);
     }
 
+    /** Its address has no key in it: that is the one that people find today. */
+    @Test
+    void theOneWithTheAddressOfTodayStandsForItselfAlthoughAnotherSaysMore() {
+        Ref today = new Ref(Kind.TRAIT, "Trait_Choir_2", "Evensong");
+        Ref other = new Ref(Kind.TRAIT, "Trait_Choir_1", "Evensong");
+        Entry first = entry(today, "Sing.", seen(other).whoHas(Optional.of(List.of(SPARK))).build());
+        Entry second = add(entry(other, "Sing.", seen(today).build()).toBuilder().whoHas(Optional.of(List.of(SPARK))).build());
+
+        assertThat(namesakes.mainOf(first)).isEqualTo(today);
+        assertThat(namesakes.mainOf(second)).isEqualTo(other);
+    }
+
     @Test
     void whatIsDifferentBehindTheCutStandsFirst() {
         String start = "Pull the rope that hangs beside the door of the lamplighter and wait until somebody wakes up, comes down the long stairs "

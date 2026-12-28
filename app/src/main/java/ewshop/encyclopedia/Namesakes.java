@@ -40,10 +40,11 @@ record Namesakes(Function<String, Optional<Entry>> codex, Addresses addresses, A
         if (!facts.of(entry).isEmpty()) {
             return entry.ref();
         }
+        // The address without a key in it is the oldest one, and people find it today. So it is never given up for another.
         List<Entry> same = others(entry).filter(other -> seenFrom(other, entry).filter(it -> addsNothing(it, other)).isPresent()).toList();
         List<Entry> sayMore = same.stream().filter(other -> seenFrom(entry, other).filter(it -> addsNothing(it, entry)).isEmpty()).toList();
-        Stream<Ref> best = sayMore.isEmpty() ? Stream.concat(Stream.of(entry), same.stream()).map(Entry::ref) : sayMore.stream().map(Entry::ref);
-        // The address without a key in it is the oldest one.
+        List<Ref> all = Stream.concat(Stream.of(entry), same.stream()).map(Entry::ref).toList();
+        Stream<Ref> best = sayMore.isEmpty() || all.stream().anyMatch(addresses::isWithoutAKey) ? all.stream() : sayMore.stream().map(Entry::ref);
         return best.min(comparing((Ref ref) -> addresses.of(ref).length()).thenComparing(addresses::of)).orElseThrow();
     }
 

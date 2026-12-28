@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
+import { NotHere } from "@/components/Seo/NotHere";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, viewSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -22,6 +23,7 @@ import { byDifficulty } from "./words";
 import styles from "./FactionIndex.module.css";
 
 interface FactionIndexProps {
+  /** Why these lists stand here: no faction has the address. */
   notice?: string;
   /** Shows the minor factions, whatever the address says. */
   isMinor?: boolean;
@@ -41,7 +43,7 @@ export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
   return (
     <main className="page">
       {/* The server has sent something for the other two lists, and for a faction that could not be loaded. */}
-      <PageSeo {...seo} isThere={view === views.major && !children} />
+      {notice ? <NotHere thing="faction" /> : <PageSeo {...seo} isThere={view === views.major && !children} />}
       <Banner subject="Empires" title="Factions" art={art} smallArt={smallArt} />
       <div className={styles.content}>
         <Tabs
