@@ -37,6 +37,7 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   Luxury15: { file: "constructibles/UI_Resource_Luxury_Vilebark" },
   Luxury16: { file: "constructibles/UI_Resource_Luxury_FlowerSpirit" },
   Might: { file: "unit-abilities/UI_HeroStatistic_StrengthAttribute" },
+  MilitaryColored: { file: "common/UI_Common_Fortification", color: "#e0697a" },
   MoneyColored: { file: "resources/UI_Common_Resource_Dust", color: "#f2cf63" },
   MovementPoints: { file: "status-effects/UI_UnitItem_MovementPoints" },
   Population: { file: "resources/UI_Settlement_PopulationPicto" },
@@ -53,6 +54,8 @@ const textIcons: Record<string, { file: string; color?: string }> = {
   Strategic05Colored: { file: "constructibles/UI_Resource_Strategic_Eeradione" },
   Strategic06Colored: { file: "constructibles/UI_Resource_Strategic_Tthalitine" },
   SubjugationPoints: { file: "resources/UI_SubjugationPoints" },
+  Technology: { file: "common/UI_Common_Technology" },
+  Territory: { file: "common/UI_Common_Territory" },
   Turn: { file: "common/UI_Common_Turn" },
   VisionRange: { file: "status-effects/UI_UnitItem_Vision" },
 };

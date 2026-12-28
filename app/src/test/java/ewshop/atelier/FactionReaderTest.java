@@ -147,7 +147,7 @@ class FactionReaderTest {
         GameData game = GameFile.read(file);
 
         assertThat(major(game, "Faction_Reed").cannotHave().technologies()).extracting(Ref::name).containsExactly("Rope");
-        assertThat(major(game, "Faction_Reed").cannotHave().count()).isEqualTo(3);
+        assertThat(major(game, "Faction_Reed").cannotHave().count()).isEqualTo(2);
         assertThat(major(game, "Faction_Owl").cannotHave().count()).isZero();
     }
 
@@ -209,6 +209,14 @@ class FactionReaderTest {
         TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ?", pointer);
 
         assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    /** Without the ways between them, all quests of a chapter would look as if only one of them came. */
+    @Test
+    void whenNoQuestLeadsToAnotherOneThatIsReported() {
+        TestGameFile.change(file, "UPDATE derived_links SET place = '$.renamed' || rowid WHERE field = 'questFlow' AND place LIKE '%.next'");
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains("follows another one in the same chapter"));
     }
 
     /** A gauge is known by the kind of record it is. */

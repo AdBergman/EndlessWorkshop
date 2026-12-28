@@ -10,6 +10,7 @@ import { Shell } from "./Shell";
 import { changed } from "./useAddress";
 import "./theme.css";
 
+const FactionsPage = lazy(pages.factions);
 const UnitsPage = lazy(pages.units);
 const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
@@ -44,6 +45,7 @@ export function AppRoutes() {
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<Start />} />
+          <Route path="factions/:key?" element={page(<FactionsPage />, "factions", { writesItsHead: true })} />
           <Route path="tech" element={page(<TechnologiesPage />, "tech")} />
           <Route path="units" element={page(<UnitsPage />, "units")} />
           <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
@@ -82,11 +84,12 @@ function Codex() {
   return <Navigate to={changed("/cities", { view: list, open: params.get("entry") })} replace />;
 }
 
-function page(content: ReactNode, seoKey?: AppRouteSeoKey) {
+/** @param writesItsHead the page has several addresses, and each of them its own title */
+function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false } = {}) {
   return (
     // The key gives every page its own place for waiting and failing.
     <Answer key={seoKey ?? "admin"} of="page">
-      {seoKey && <PageSeo {...publicRouteSeo[seoKey]} />}
+      {seoKey && !writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
     </Answer>
   );

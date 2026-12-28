@@ -1,6 +1,6 @@
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import PageSeo from "./PageSeo";
 
 function renderPageSeo() {
@@ -130,5 +130,25 @@ describe("PageSeo", () => {
         expect(JSON.parse(scriptText)).toMatchObject({
             name: "</script><script>alert(1)</script>",
         });
+    });
+
+    it("takes the place of what the server has sent, so that a page has one title and one address", async () => {
+        document.head.innerHTML =
+            '<meta name="viewport" content="width=device-width"><title>Sent</title><meta name="description" content="Sent">' +
+            '<link rel="canonical" href="https://example.org/sent"><meta property="og:title" content="Sent">' +
+            '<script type="application/ld+json">{}</script>';
+        vi.resetModules();
+        const { default: LaterPageSeo } = await import("./PageSeo");
+        const { HelmetProvider: Provider } = await import("react-helmet-async");
+        render(
+            <Provider>
+                <LaterPageSeo title="Own" description="Own" path="/own" />
+            </Provider>
+        );
+
+        expect([...document.querySelectorAll("title")].map((tag) => tag.textContent)).toEqual(["Own"]);
+        expect(document.querySelectorAll('meta[name="description"], link[rel="canonical"], meta[property="og:title"]')).toHaveLength(3);
+        expect(document.querySelector('script[type="application/ld+json"]')).toBeNull();
+        expect(document.querySelector('meta[name="viewport"]')).not.toBeNull();
     });
 });

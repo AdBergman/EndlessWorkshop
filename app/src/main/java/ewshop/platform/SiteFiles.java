@@ -25,10 +25,12 @@ import org.springframework.web.servlet.resource.TransformedResource;
 @Configuration
 public class SiteFiles implements WebMvcConfigurer {
     private final SiteVersion version;
+    private final FactionHead factions;
     private final Path generatedPages;
 
-    public SiteFiles(SiteVersion version, @Value("${seo.output-dir:generated-seo}") Path generated) {
+    public SiteFiles(SiteVersion version, FactionHead factions, @Value("${seo.output-dir:generated-seo}") Path generated) {
         this.version = version;
+        this.factions = factions;
         this.generatedPages = generated.toAbsolutePath().resolve("encyclopedia");
     }
 
@@ -55,7 +57,7 @@ public class SiteFiles implements WebMvcConfigurer {
     private Resource withVersion(HttpServletRequest request, Resource page, ResourceTransformerChain chain) throws IOException {
         String html = chain.transform(request, page).getContentAsString(StandardCharsets.UTF_8);
         String marked = html.replaceFirst("<html", "<html data-version=\"" + version.value() + "\"");
-        return new TransformedResource(page, marked.getBytes(StandardCharsets.UTF_8));
+        return new TransformedResource(page, factions.write(request, marked).getBytes(StandardCharsets.UTF_8));
     }
 
     private static String weakTag(Resource page) {
