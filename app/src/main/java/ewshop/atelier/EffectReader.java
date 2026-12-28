@@ -154,6 +154,7 @@ final class EffectReader {
         }
     }
 
+    private final Catalogue catalogue;
     private final RichText texts;
     private final YieldReader yields;
     private final Map<String, Line[]> lines;
@@ -162,8 +163,9 @@ final class EffectReader {
     private final Map<String, List<Applied>> appliedByTraits;
     private final Map<String, List<Given>> given;
 
-    EffectReader(Export export, RichText texts, YieldReader yields) {
+    EffectReader(Export export, Catalogue catalogue, RichText texts, YieldReader yields) {
         export.needs("gives", "battleEffects");
+        this.catalogue = catalogue;
         this.texts = texts;
         this.yields = yields;
         lines = export.field("tooltipLines", Line[].class);
@@ -219,7 +221,25 @@ final class EffectReader {
         if (kind == Kind.HERO || path.equals(TURNED_ROUND)) {
             return List.of();
         }
-        Set<String> hidden = kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of();
+        List<EffectLine> found = firstLines(path, kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of());
+        return kind == Kind.TREATY ? found.stream().filter(line -> !namesATreaty(line)).toList() : found;
+    }
+
+    /** The lines of this treaty do not say what it gives, or how much. */
+    boolean isUnclear(String treaty) {
+        List<EffectLine> found = firstLines(treaty, Set.of());
+        return !found.isEmpty() && found.stream().allMatch(this::namesATreaty);
+    }
+
+    /**
+     * Instead of what one gives: "+2 Share Coral Exploitation". Shared Research has "Deeper Collaboration Cost Modifier" and the other way round,
+     * so such a line can even be wrong.
+     */
+    private boolean namesATreaty(EffectLine line) {
+        return catalogue.listed(Kind.TREATY).stream().anyMatch(treaty -> line.words().contains(treaty.ref().name()));
+    }
+
+    private List<EffectLine> firstLines(String path, Set<String> hidden) {
         return Stream.of(linesAt(tooltips.get(path), hidden), linesAt(path, hidden), linesOfItsEffects(path, hidden))
                 .filter(found -> !found.isEmpty()).findFirst().orElse(List.of());
     }

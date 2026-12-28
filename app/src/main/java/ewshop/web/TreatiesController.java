@@ -1,6 +1,7 @@
 package ewshop.web;
 
 import ewshop.core.GameData;
+import ewshop.core.Treaties;
 import ewshop.core.Treaty;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,10 +12,11 @@ class TreatiesController {
     private final TreatiesAnswer treaties;
 
     TreatiesController(GameData game) {
-        treaties = new TreatiesAnswer(game.treaties());
+        Treaties read = game.treaties();
+        treaties = new TreatiesAnswer(read.all(), read.lowestOpinion(), read.highestOpinion());
     }
 
-    record TreatiesAnswer(List<Treaty> treaties) {}
+    record TreatiesAnswer(List<Treaty> treaties, int lowestOpinion, int highestOpinion) {}
 
     /** Everything that the table of treaties shows. */
     @GetMapping("/api/game/treaties")

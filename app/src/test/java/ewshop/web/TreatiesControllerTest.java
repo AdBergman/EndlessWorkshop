@@ -1,6 +1,7 @@
 package ewshop.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
 
 import com.jayway.jsonpath.JsonPath;
 import ewshop.testing.AnswerFile;
@@ -34,38 +35,56 @@ class TreatiesControllerTest {
     /** One that changes the relation is another kind of record, and a treaty all the same. */
     @Test
     void theTreatiesStandByName() {
-        assertThat(JsonPath.<List<String>>read(json, "$.treaties[*].ref.name")).containsExactly("Cold Porridge", "Lamp Loan", "Polite Nod");
+        assertThat(JsonPath.<List<String>>read(json, "$.treaties[*].ref.name")).containsExactly("Cold Porridge", "Lamp Loan", "Loud Bell", "Polite Nod");
     }
 
+    /** A line that only names another treaty says nothing. */
     @Test
-    void aTreatySaysItsPriceItsRulesAndWhatItDoes() {
-        assertThat(treaty("Lamp Loan"))
-                .containsEntry("price", "It is free. Cancelling it costs 3 Influence.")
-                .containsEntry("onlyIf", "Only if you have researched Lamp Lighting.")
-                .containsEntry("notWhile", "Not while at war.");
+    void aTreatySaysWhatItDoesAndWhichItEnds() {
         assertThat(JsonPath.<List<String>>read(treaty("Lamp Loan"), "$.effects[*].text[*].text")).containsExactly("+2 Vision on the lamp");
-        assertThat(treaty("Cold Porridge")).containsEntry("ends", "Proposing it ends your Lamp Loan with the same empire.");
+        assertThat(treaty("Lamp Loan")).containsEntry("notCertain", List.of()).containsEntry("ends", List.of());
+        assertThat(JsonPath.<List<String>>read(treaty("Cold Porridge"), "$.ends[*].name")).containsExactly("Lamp Loan");
     }
 
     @Test
-    void aRuleThatATreatyDoesNotHaveIsAbsent() {
-        assertThat(treaty("Polite Nod")).doesNotContainKeys("onlyIf", "notWhile", "ends").containsEntry("effects", List.of());
+    void whatTheFileLeavesOpenIsSaid() {
+        assertThat(treaty("Polite Nod")).containsEntry("effects", List.of())
+                .containsEntry("notCertain", List.of("How much is not clear from the data."));
+        assertThat(treaty("Loud Bell")).containsEntry("notCertain",
+                List.of("Not certain if it is possible in a truce: its rule forbids it, but it has a price for that."));
     }
 
     /** The pact of the Polite Nod has a number of turns too, but it does not end after them. */
     @Test
     void aTreatySaysWhoSignsItAndHowLongItLasts() {
-        assertThat(treaty("Lamp Loan")).containsEntry("signedByBoth", true).containsEntry("turns", 12);
+        assertThat(treaty("Lamp Loan")).containsEntry("signedByBoth", true).containsEntry("turns", 12).doesNotContainKey("truce");
         assertThat(treaty("Polite Nod")).containsEntry("signedByBoth", false).doesNotContainKey("turns");
+        assertThat(treaty("Loud Bell")).containsEntry("truce", 4).doesNotContainKey("turns");
         assertThat(treaty("Cold Porridge")).containsEntry("notIn", List.of("War", "Truce"));
     }
 
     @Test
-    void thePriceOfATreatyStandsInNumbersToo() {
-        assertThat(treaty("Lamp Loan")).containsEntry("toCancel", Map.of("base", 3, "perOpinion", 0.25, "lowest", 1, "highest", 28, "most", 90,
-                "changes", List.of("twice as much at night")));
+    void thePriceOfATreatyStandsInNumbers() {
+        Object influence = JsonPath.read(treaty("Loud Bell"), "$.toPropose.paidIn");
+        assertThat(influence).asInstanceOf(MAP).containsEntry("key", "GameInfluence");
+        assertThat(treaty("Lamp Loan")).containsEntry("toCancel", Map.of("paidIn", influence, "base", 3, "perOpinion", 0.25, "lowest", 1, "highest", 28, "most", 90,
+                "changes", List.of(Map.of("text", "twice as much at night", "factions", List.of()))));
         assertThat(treaty("Cold Porridge")).doesNotContainKey("toCancel")
-                .containsEntry("toPropose", Map.of("base", 7, "perOpinion", 0, "lowest", 7, "highest", 7, "changes", List.of()));
+                .containsEntry("toPropose", Map.of("paidIn", influence, "base", 7, "perOpinion", 0, "lowest", 7, "highest", 7, "changes", List.of()));
+        assertThat(JsonPath.<Integer>read(json, "$.lowestOpinion")).isEqualTo(-100);
+        assertThat(JsonPath.<Integer>read(json, "$.highestOpinion")).isEqualTo(100);
+    }
+
+    @Test
+    void aChangeOfThePriceSaysForWhomItIs() {
+        assertThat(JsonPath.<List<String>>read(treaty("Loud Bell"), "$.toPropose.changes[*].factions[*].name")).containsExactly("Owl Court");
+    }
+
+    @Test
+    void aConditionSaysWhereAnOpinionEndsAndWhatIsNotKnown() {
+        Object bell = treaty("Loud Bell");
+        assertThat(JsonPath.<List<Integer>>read(bell, "$.conditions[*].belowOpinion")).containsExactly(-30);
+        assertThat(JsonPath.<List<Boolean>>read(bell, "$.conditions[*].amountNotKnown")).containsExactly(false, true);
     }
 
     @Test
