@@ -21,7 +21,6 @@ import java.nio.file.Path;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(
@@ -36,26 +35,6 @@ class FrontendControllerProductionFallbackTest {
 
     @Test
     void returns404ForRuntimeOwnedWorkshopWhenExternalOutputIsMissing() throws Exception {
-        mockMvc.perform(get("/tech/workshop"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
-
-        mockMvc.perform(get("/tech/workshop/"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
-
-        mockMvc.perform(get("/tech/stonework"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/tech/stonework"));
-
-        mockMvc.perform(get("/tech/stonework/"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/tech/stonework"));
-
-        mockMvc.perform(get("/units/sentinel"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/units/sentinel"));
-
         mockMvc.perform(get("/districts/works"))
                 .andExpect(status().isNotFound());
 
@@ -85,10 +64,6 @@ class FrontendControllerProductionFallbackTest {
             mockMvc.perform(get("/encyclopedia/tech/workshop"))
                     .andExpect(status().isOk())
                     .andExpect(forwardedUrl("/__generated-seo/encyclopedia/tech/workshop/index.html"));
-
-            mockMvc.perform(get("/tech/workshop"))
-                    .andExpect(status().isMovedPermanently())
-                    .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
         } finally {
             Files.deleteIfExists(externalWorkshop);
         }
@@ -112,7 +87,6 @@ class FrontendControllerProductionFallbackTest {
     @Import({
             FrontendController.class,
             GlobalExceptionHandler.class,
-            LegacySeoRedirectController.class,
             WebConfig.class
     })
     static class TestApplication {

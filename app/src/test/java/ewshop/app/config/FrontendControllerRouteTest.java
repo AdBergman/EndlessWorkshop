@@ -26,7 +26,6 @@ import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(
@@ -109,32 +108,6 @@ class FrontendControllerRouteTest {
     }
 
     @Test
-    void redirectsLegacyGeneratedEntityRoutesWhenExternalOutputIsMissing() throws Exception {
-        mockMvc.perform(get("/tech/workshop"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
-
-        mockMvc.perform(get("/tech/workshop/"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
-
-        mockMvc.perform(get("/units/sentinel"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/units/sentinel"));
-
-        mockMvc.perform(get("/heroes/hero-name"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/heroes/hero-name"));
-
-        mockMvc.perform(get("/abilities/ability-name"))
-                .andExpect(status().isMovedPermanently())
-                .andExpect(header().string("Location", "/encyclopedia/abilities/ability-name"));
-
-        mockMvc.perform(get("/encyclopedia/tech/workshop"))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
     void prefersExternalGeneratedSeoOutputWhenPresent() throws Exception {
         Path externalWorkshop = Path.of("build/test-generated-seo/encyclopedia/tech/workshop/index.html");
         Files.createDirectories(externalWorkshop.getParent());
@@ -144,10 +117,6 @@ class FrontendControllerRouteTest {
             mockMvc.perform(get("/encyclopedia/tech/workshop"))
                     .andExpect(status().isOk())
                     .andExpect(forwardedUrl("/__generated-seo/encyclopedia/tech/workshop/index.html"));
-
-            mockMvc.perform(get("/tech/workshop"))
-                    .andExpect(status().isMovedPermanently())
-                    .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
         } finally {
             Files.deleteIfExists(externalWorkshop);
         }
@@ -163,10 +132,6 @@ class FrontendControllerRouteTest {
             mockMvc.perform(get("/encyclopedia/tech/stonework"))
                     .andExpect(status().isOk())
                     .andExpect(forwardedUrl("/__generated-seo/encyclopedia/tech/stonework/index.html"));
-
-            mockMvc.perform(get("/encyclopedia/tech/stonework/"))
-                    .andExpect(status().isMovedPermanently())
-                    .andExpect(header().string("Location", "/encyclopedia/tech/stonework"));
         } finally {
             Files.deleteIfExists(externalStonework);
         }
@@ -209,17 +174,9 @@ class FrontendControllerRouteTest {
                     .andExpect(status().isOk())
                     .andExpect(forwardedUrl("/__generated-seo/encyclopedia/index.html"));
 
-            mockMvc.perform(get("/encyclopedia/"))
-                    .andExpect(status().isMovedPermanently())
-                    .andExpect(header().string("Location", "/encyclopedia"));
-
             mockMvc.perform(get("/encyclopedia/abilities"))
                     .andExpect(status().isOk())
                     .andExpect(forwardedUrl("/__generated-seo/encyclopedia/abilities/index.html"));
-
-            mockMvc.perform(get("/encyclopedia/abilities/"))
-                    .andExpect(status().isMovedPermanently())
-                    .andExpect(header().string("Location", "/encyclopedia/abilities"));
         } finally {
             Files.deleteIfExists(externalEncyclopedia);
             Files.deleteIfExists(externalAbilities);
@@ -296,25 +253,6 @@ class FrontendControllerRouteTest {
     }
 
     @Test
-    void legacyAndTrailingSlashRedirectsDoNotCreateChainsWhenCanonicalOutputExists() throws Exception {
-        Path externalWorkshop = Path.of("build/test-generated-seo/encyclopedia/tech/workshop/index.html");
-        Files.createDirectories(externalWorkshop.getParent());
-        Files.writeString(externalWorkshop, "<!doctype html><title>external workshop</title>");
-
-        try {
-            mockMvc.perform(get("/tech/workshop/"))
-                    .andExpect(status().isMovedPermanently())
-                    .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
-
-            mockMvc.perform(get("/encyclopedia/tech/workshop"))
-                    .andExpect(status().isOk())
-                    .andExpect(forwardedUrl("/__generated-seo/encyclopedia/tech/workshop/index.html"));
-        } finally {
-            Files.deleteIfExists(externalWorkshop);
-        }
-    }
-
-    @Test
     void doesNotCaptureApiRoutes() throws Exception {
         mockMvc.perform(get("/api/tech"))
                 .andExpect(status().isNotFound());
@@ -360,7 +298,7 @@ class FrontendControllerRouteTest {
             HibernateJpaAutoConfiguration.class,
             FlywayAutoConfiguration.class
     })
-    @Import({FrontendController.class, SiteFiles.class, LegacySeoRedirectController.class, WebConfig.class})
+    @Import({FrontendController.class, SiteFiles.class, WebConfig.class})
     static class TestApplication {
 
         @Bean
