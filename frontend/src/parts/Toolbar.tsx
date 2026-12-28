@@ -1,5 +1,4 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { searchBoxId } from "./focusSearch";
 import styles from "./Toolbar.module.css";
 
 /** The line of filters above a table. */
@@ -49,7 +48,7 @@ export function SearchBox({ label, placeholder, value, onChange }: SearchBoxProp
         <circle cx="10" cy="10" r="7" />
         <path d="m15 15 6 6" />
       </svg>
-      <TypedInput id={searchBoxId} type="search" aria-label={label} placeholder={placeholder} value={value} onChange={onChange} />
+      <TypedInput type="search" aria-label={label} placeholder={placeholder} value={value} onChange={onChange} />
     </label>
   );
 }

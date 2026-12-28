@@ -109,6 +109,7 @@ describe("My game", () => {
     await press(main.getByRole("button", { name: "My game" }));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=2");
     expect(main.queryByRole("button", { name: "My game" })).not.toBeInTheDocument();
+    expect(main.getByText(/ of \d+ units/)).toHaveFocus();
   });
 
   it("does not follow what a reader looks at", async () => {

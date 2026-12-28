@@ -1,12 +1,8 @@
 import { useAddress } from "@/app/useAddress";
-import { focusSearch } from "@/parts/focusSearch";
+import { thenToCount } from "@/parts/thenToCount";
 
 /** For a faction or a kind of Councilor that has nobody of the chosen class. */
 export function EveryClass() {
   const { adjust } = useAddress();
-  const show = () => {
-    adjust({ class: null });
-    focusSearch();
-  };
-  return <button onClick={show}>Show every class</button>;
+  return <button onClick={() => thenToCount(() => adjust({ class: null }))}>Show every class</button>;
 }

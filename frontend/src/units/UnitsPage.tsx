@@ -17,6 +17,7 @@ import { PickedBar } from "@/parts/PickedBar";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
+import { thenToCount } from "@/parts/thenToCount";
 import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
@@ -253,7 +254,7 @@ function Chosen({ units, onRemove, onClear }: ChosenProps) {
         onRemove: () => onRemove(unit),
       }))}
     >
-      <button className="quiet" onClick={onClear}>
+      <button className="quiet" onClick={() => thenToCount(onClear)}>
         Clear all
       </button>
     </Chips>

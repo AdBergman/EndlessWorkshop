@@ -296,6 +296,8 @@ describe("the units page", () => {
     await click(button("Remove the filter By Era 5"));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&health=10");
     await click(button("Remove the filter Health ≥ 10"));
+    // Not in the search box: that would open the keyboard of the phone.
+    expect(screen.getByText(/ of \d+ units/)).toHaveFocus();
     await click(button("Filters (1)"));
     expect(screen.getByLabelText("Faction")).toHaveDisplayValue("Lantern Guild");
     expect(shownUnits()).toHaveLength(3);
@@ -440,6 +442,10 @@ describe("the units page", () => {
     await click(button("Remove Heron from comparison"));
     await click(button("Compare (3)"));
     expect(screen.getByRole("dialog", { name: "Compare units" })).toHaveTextContent("Seed");
+    await click(button("Close"));
+    await click(button("Clear all"));
+    expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
+    expect(screen.getByText(/ of \d+ units/)).toHaveFocus();
   });
 
   /** Each row of a tree: its forms, and what the whole path costs. */

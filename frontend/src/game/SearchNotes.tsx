@@ -1,4 +1,4 @@
-import { focusSearch } from "@/parts/focusSearch";
+import { thenToCount } from "@/parts/thenToCount";
 import { AbilityName } from "./AbilityName";
 import type { FoundIn, SearchResult } from "./sentences";
 import type { Ref } from "./types";
@@ -35,13 +35,7 @@ export function SearchNotes({ result, inside, all, onShowMore, onNarrow }: Searc
       {more > 0 && (
         <p>
           {more} more outside these filters:{" "}
-          <button
-            aria-label={`Show the ${more} outside these filters`}
-            onClick={() => {
-              onShowMore();
-              focusSearch();
-            }}
-          >
+          <button aria-label={`Show the ${more} outside these filters`} onClick={() => thenToCount(onShowMore)}>
             show
           </button>
         </p>

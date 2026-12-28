@@ -184,6 +184,7 @@ describe("Helps with", () => {
     await openAt(`/cities?faction=${lantern.key}&era=1&helps=dust`);
     expect(screen.getByText(/Nothing the Lantern Guild can have by Era 1 helps with Dust\./)).toBeInTheDocument();
     await click(button("Show later Eras"));
+    expect(screen.getByText(/ of \d+ improvements/)).toHaveFocus();
     expect(row("Wax Vault")).toContain("+9 dust");
   });
 });

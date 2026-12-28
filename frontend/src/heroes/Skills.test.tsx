@@ -109,7 +109,7 @@ describe("the skills of one class of one faction", () => {
     expect(screen.getAllByRole("article").map((one) => one.id)).toEqual(["Skill_Swing"]);
     await click(button("Show the 1 outside these filters"));
     expect(addressOf(router)).toBe("/heroes?view=skills&q=p");
-    expect(screen.getByRole("searchbox")).toHaveFocus();
+    expect(screen.getByText("2 of 5 skills")).toHaveFocus();
     expect(learners().map(([name]) => name)).toEqual(["Lantern Swing", "Spark"]);
   });
 });
