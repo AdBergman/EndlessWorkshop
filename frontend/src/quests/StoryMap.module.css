@@ -1,0 +1,166 @@
+.steps {
+  /* The room for the line, and the size of the chapters on it. */
+  --gutter: 49px;
+  --side: 25px;
+  --middle: 18px;
+
+  position: relative;
+  list-style: none;
+}
+
+/* The line that all steps of a road hang on. */
+.steps::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: calc(var(--middle) - 0.5px);
+  width: 1px;
+  background: #7c6638;
+}
+
+.steps > li {
+  position: relative;
+}
+
+.steps h3 {
+  --mark: #15202a;
+
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-top: 24px;
+  color: var(--title);
+  font: 400 21px/1.2 var(--serif);
+}
+
+.steps h3:focus {
+  outline: 0;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  margin-top: 8px;
+}
+
+.step > * {
+  grid-column: 2;
+}
+
+.step > .number {
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
+  place-self: start;
+  width: calc(var(--middle) * 2);
+  margin-top: 9px;
+  padding-block: 2px;
+  background: var(--ground);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.step:has(> p) > .number {
+  margin-top: 0;
+}
+
+.step > p {
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.step > ul {
+  container-type: inline-size;
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  list-style: none;
+}
+
+/* Side by side as long as a row keeps its room. */
+.roads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 18px 14px;
+  margin: 14px 0 0 var(--gutter);
+}
+
+.roads .steps {
+  --gutter: 34px;
+  --side: 21px;
+  --middle: 15px;
+}
+
+.roads .steps h3 {
+  gap: 7px;
+  padding-top: 18px;
+  font-size: 19px;
+}
+
+.after {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.after strong {
+  color: var(--name);
+  font: 400 17px var(--serif);
+}
+
+.own {
+  margin-top: 6px;
+  padding-left: 11px;
+  border-left: 2px solid #7c6638;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.own ul {
+  list-style: none;
+}
+
+/* Where roads meet, and where they end. */
+.sign {
+  position: relative;
+  margin-top: 13px;
+  padding-left: var(--gutter);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.sign::before {
+  content: "";
+  position: absolute;
+  top: 0.3em;
+  left: calc(var(--middle) - 4.5px);
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  background: #c79d52;
+}
+
+/* One road below the other, each with its own line. That line stands close to the one it leaves. */
+@media (max-width: 850px) {
+  .roads {
+    margin-left: 16px;
+  }
+
+  .roads .roads {
+    margin-left: 14px;
+  }
+
+  .after,
+  .own {
+    margin-left: 34px;
+  }
+
+  .steps h3 {
+    font-size: 20px;
+  }
+}

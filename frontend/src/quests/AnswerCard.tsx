@@ -12,7 +12,7 @@ import { flatSteps } from "./chapters";
 import { KeptFold } from "./KeptFold";
 import { Rewards } from "./Rewards";
 import { StepLink } from "./StepLink";
-import { groupsOf, ladderInWords, objectiveOf, withHiddenConditions } from "./tasks";
+import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, withHiddenConditions } from "./tasks";
 import { anyOf, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
 import styles from "./AnswerCard.module.css";
 
@@ -114,13 +114,10 @@ function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: T
   const story = isStorySaid ? undefined : task.story;
   const objective = objectiveOf(task);
   if (atOnce) {
-    const condition = onlyIf.length > 0 && anyOf(onlyIf);
     return (
       <>
-        <p className={styles.objective}>
-          {isAnswer ? "No task: your answer decides at once." : `No task: goes on by itself${condition ? ` as soon as ${condition}` : ""}.`}
-        </p>
-        {isAnswer && condition && <p className={styles.note}>Only if {condition}.</p>}
+        <p className={styles.objective}>{atOnceInWords(task, isAnswer)}</p>
+        {isAnswer && onlyIf.length > 0 && <p className={styles.note}>Only if {anyOf(onlyIf)}.</p>}
         <StoryText text={story} />
       </>
     );

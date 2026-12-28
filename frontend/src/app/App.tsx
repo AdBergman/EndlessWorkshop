@@ -86,13 +86,13 @@ function Codex() {
 }
 
 /**
- * One quest has a new page. The list of all, the dialogue and every other address that the old page has made still open the
- * old one.
+ * One quest and the story of a faction have a new page. The list of all, the dialogue and every other address that the old
+ * page has made still open the old one.
  */
 function Quests() {
   const { key } = useParams();
   const params = new URLSearchParams(useLocation().search);
-  const isNew = key && !params.has("mode");
+  const isNew = (key || params.has("faction")) && !params.has("mode") && !params.has("quest");
   return isNew ? page(<QuestsPage />, "quests", { writesItsHead: true }) : page(<OldQuestsPage />, "quests", { key: "oldQuests" });
 }
 

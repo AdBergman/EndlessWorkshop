@@ -1,4 +1,14 @@
-import type { QuestStep, QuestStoryAnswer } from "@/game/questTypes";
+import type { Outcome, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
+import type { Ref } from "@/game/types";
+import { inOneWord } from "./words";
+
+/** What stands over the first step of a chapter on the map. */
+export interface ChapterHead {
+  /** The place on the page: "chapter-4". On a second road "chapter-4-2". */
+  id: string;
+  number: number;
+  name: string;
+}
 
 /** Steps with the same chapter and name that follow each other. */
 export interface Chapter {
@@ -32,7 +42,51 @@ export function chaptersOf(steps: QuestStep[]): Chapter[] {
   return chapters;
 }
 
+/** The headings of all chapters in the order of reading, by the quest that they stand over. `place` is what their places begin with. */
+export function headsOf(steps: QuestStep[], place = "chapter"): Map<string, ChapterHead> {
+  const seen = new Map<number, number>();
+  return new Map(
+    chaptersOf(steps).map(({ number, name, steps: [first] }) => {
+      const times = (seen.get(number) ?? 0) + 1;
+      seen.set(number, times);
+      return [first.quest.key, { id: `${place}-${number}${times > 1 ? `-${times}` : ""}`, number, name }];
+    }),
+  );
+}
+
 const withRoads = (steps: QuestStep[]): QuestStep[] => steps.flatMap((step) => [step, ...step.roads.flatMap((road) => withRoads(road.steps))]);
+
+/**
+ * What only this road brings at its end, for roads that never meet. Nothing if its end is its first step: that stands
+ * right below.
+ */
+export function lastRewards(road: QuestRoad, others: QuestRoad[]): Outcome[] {
+  const ofRoad = ({ steps }: QuestRoad) =>
+    endsOf(steps).flatMap(({ answers }) => answers.flatMap(({ gives, tasks }) => (gives ? gives.shown : tasks.flatMap(({ gives }) => gives?.shown ?? []))));
+  if (endsOf(road.steps).every(({ quest }) => quest.key === road.steps[0].quest.key)) return [];
+  const elsewhere = new Set(others.flatMap((other) => ofRoad(other).map(inOneWord)));
+  const own = new Map(ofRoad(road).map((outcome) => [inOneWord(outcome), { ...outcome, atStart: undefined }]));
+  return [...own].filter(([words]) => !elsewhere.has(words)).map(([, outcome]) => outcome);
+}
+
+/** The last steps of a road, one for each that it parts into. */
+function endsOf(steps: QuestStep[]): QuestStep[] {
+  const last = steps.at(-1);
+  if (!last) return [];
+  return last.roads.length > 0 ? last.roads.flatMap((road) => endsOf(road.steps)) : [last];
+}
+
+/** Whether one chooses a stance in it. */
+const asksForStance = ({ answers }: Pick<QuestStep, "answers">) =>
+  answers.filter(({ gives }) => gives?.shown.some(({ sort }) => sort === "stance")).length > 1;
+
+/** The next step after this one where everybody chooses a stance again. */
+export function nextStanceChoice(story: QuestStoryAnswer, quest: Pick<QuestStep, "answers"> & { ref: Ref }): QuestStep | undefined {
+  if (!asksForStance(quest)) return undefined;
+  const steps = withRoads(story.steps);
+  const here = steps.findIndex((step) => step.quest.key === quest.ref.key);
+  return here < 0 ? undefined : steps.slice(here + 1).find((step) => step.place.after.length === 0 && asksForStance(step));
+}
 
 /** All steps of a story, also those after a failure. */
 export const flatSteps = ({ steps, afterFailure }: QuestStoryAnswer) => withRoads([...steps, ...afterFailure.flatMap((road) => road.steps)]);

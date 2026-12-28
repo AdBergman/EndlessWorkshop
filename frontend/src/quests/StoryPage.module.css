@@ -1,0 +1,175 @@
+.page {
+  /* What was jumped to stands below the header and the line with the chapters. */
+  --place-top: calc(var(--header-height) + 78px);
+
+  padding-bottom: 60px;
+}
+
+.page > :not(:first-child) {
+  margin-inline: var(--pad);
+}
+
+.page > :nth-child(2) {
+  margin-top: 16px;
+}
+
+.page > div select {
+  width: auto;
+}
+
+.head {
+  position: sticky;
+  z-index: 3;
+  top: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 8px;
+  background: var(--ground);
+}
+
+.head h2:focus {
+  outline: 0;
+}
+
+.story :is(h2, h3) {
+  scroll-margin-top: var(--place-top);
+}
+
+/* The name of the chapter is still seen over its first row. */
+.story a {
+  scroll-margin-top: calc(var(--place-top) + 56px);
+}
+
+.chapters {
+  display: flex;
+  gap: 6px;
+}
+
+.chapters a {
+  display: grid;
+}
+
+.chapters a:hover {
+  --mark: var(--surface-open);
+}
+
+.chapters a[aria-current] {
+  --mark: #4b3d22;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The titles of the two columns of the rows. They stand over the columns of AnswerRow. */
+.titles {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1.17fr) minmax(0, 1fr);
+  gap: 16px;
+  margin: 14px 0 -8px 49px;
+  padding-inline: 15px;
+}
+
+.titles :first-child {
+  grid-column: 2;
+}
+
+.waiting {
+  height: 420px;
+  margin-top: 16px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.others {
+  margin-top: 40px;
+}
+
+.others h2 {
+  font-size: 24px;
+}
+
+.fold {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.fold summary {
+  padding: 13px 15px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.fold section {
+  padding: 14px 15px 18px;
+}
+
+.fold section + section {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 850px) {
+  .page {
+    --place-top: calc(var(--header-height) + 64px);
+  }
+
+  .page > :nth-child(2) {
+    margin-top: 12px;
+  }
+
+  .story {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .story > * {
+    order: 2;
+  }
+
+  /* The title goes, and only the chapters stay in view. */
+  .head {
+    display: contents;
+  }
+
+  .head h2 {
+    order: 0;
+    font-size: 23px;
+  }
+
+  .story > p {
+    order: 0;
+    margin-top: 3px;
+    font-size: 14px;
+  }
+
+  .chapters {
+    position: sticky;
+    z-index: 3;
+    top: var(--header-height);
+    order: 1;
+    gap: 0;
+    margin: 6px calc(var(--pad) * -1) 0;
+    padding-inline: calc(var(--pad) - 4px);
+    border-bottom: 1px solid var(--line);
+    background: var(--ground);
+  }
+
+  .chapters a {
+    padding: 5px clamp(2px, 1.2vw, 5px);
+  }
+
+  .titles {
+    display: none;
+  }
+
+  .fold section {
+    padding-inline: 8px;
+  }
+}

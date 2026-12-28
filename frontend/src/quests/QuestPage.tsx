@@ -12,6 +12,7 @@ import type { QuestAnswer, QuestGroup, QuestPlace, QuestStop, QuestStoryAnswer }
 import { allOf, textInWords } from "@/game/words";
 import { phone, useMedia } from "@/parts/useMedia";
 import { AnswerCard } from "./AnswerCard";
+import { nextStanceChoice } from "./chapters";
 import { GroupNav } from "./GroupNav";
 import { StepLink } from "./StepLink";
 import { StoryNav } from "./StoryNav";
@@ -157,6 +158,7 @@ function Answers({ quest }: { quest: QuestAnswer }) {
   const story = useStory(place);
   const outcomes = answers.flatMap(({ tasks, gives }) => (gives ? [gives] : tasks.flatMap(({ gives }) => gives ?? [])));
   const pacifies = outcomes.length > 0 && outcomes.every(({ shown }) => shown.some(({ sort }) => sort === "pacification"));
+  const again = story && nextStanceChoice(story, quest);
   const isOne = answers.flatMap(({ tasks }) => tasks).length === 1;
   const who = [...(factions ?? []).map(({ name }) => name), ...(customFaction ? ["a faction of your own"] : [])];
   return (
@@ -168,6 +170,11 @@ function Answers({ quest }: { quest: QuestAnswer }) {
       </div>
       <div className={styles.facts}>
         <Meets quest={quest} />
+        {again && (
+          <p>
+            You choose your stance again in <StepLink stop={again}>{inSentence(placeInWords(again.place))}</StepLink>.
+          </p>
+        )}
         {pacifies && <p>{isOne ? "It" : "Each of them"} also pacifies the minor faction that gives the quest.</p>}
         {comes && <p>{waitInWords(comes)}.</p>}
         {endsWhen.map(({ failed, text }) => (

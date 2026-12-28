@@ -1,0 +1,213 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { AppRoutes } from "@/app/App";
+import { quest } from "@/game/answers/quest";
+import { quests } from "@/game/answers/quests";
+import { questStory } from "@/game/answers/questStory";
+import { forgetAll } from "@/game/load";
+import type { QuestStoryAnswer } from "@/game/questTypes";
+
+vi.mock("@/pages/QuestExplorerPage", () => ({ default: () => <main>The old page</main> }));
+
+/** What the server says about the story of a faction. */
+const stories = vi.fn<(key: string) => Response>();
+let reedFolk: QuestStoryAnswer;
+
+beforeEach(() => {
+  forgetAll();
+  localStorage.clear();
+  reedFolk = structuredClone(questStory);
+  stories.mockReset().mockImplementation((key) => {
+    const known = quests.stories.find(({ faction }) => faction.key === key);
+    return known ? Response.json({ ...reedFolk, faction: known.faction }) : new Response(null, { status: 404 });
+  });
+  vi.stubGlobal("fetch", async (address: string) => {
+    const path = address.replace("/api/game", "");
+    if (path === "/quests") return Response.json(quests);
+    if (path.startsWith("/quests/stories/")) return stories(path.replace("/quests/stories/", ""));
+    if (path === "/quests/Story_Reed_1_Next") return Response.json(quest);
+    return new Response(null, { status: 404 });
+  });
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+async function openAt(address: string) {
+  const router = createMemoryRouter([{ path: "*", element: <AppRoutes /> }], { initialEntries: [address] });
+  await act(async () =>
+    render(
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>,
+    ),
+  );
+  await screen.findByRole("main");
+  await act(async () => undefined);
+  return router;
+}
+
+const map = "/quests?faction=Faction_Reed";
+const press = (target: Element) => act(async () => userEvent.click(target));
+const wordsOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
+const page = () => within(screen.getByRole("main"));
+const road = (name: string) => within(page().getByRole("region", { name }));
+const chapters = () => within(screen.getByRole("navigation", { name: "Chapters" }));
+/** All that a row says, by the name of its link. */
+const row = (name: string | RegExp) => wordsOf(page().getByRole("link", { name }).closest("li"));
+const fold = () => page().getByText("After a failure").closest("details")!;
+
+describe("the map of a story", () => {
+  it("has a row for every answer, and all of it leads to the quest", async () => {
+    await openAt(map);
+
+    expect(page().getByRole("heading", { level: 2, name: "The story of the Reed Folk" })).toBeInTheDocument();
+    expect(page().getByText(/^Faction Quest/)).toHaveTextContent("Faction Quest · begins on turn 5 at Night speed");
+    expect(row("Chapter 1, step 1, Have at least 3 Flame Wicks for 1 turn")).toContain("or up to 5 +100 to 400 Copper");
+    expect(row("Chapter 1, step 2, Hit the drum")).toContain("No task: your answer decides at once. Your stance becomes Loud");
+    expect(page().getByRole("link", { name: "Chapter 1, step 2, Hit the drum" })).toHaveAttribute("href", "/quests/Story_Reed_1_Next");
+  });
+
+  it("says how much it is in the Era of My game", async () => {
+    localStorage.setItem("myGame", JSON.stringify({ era: 2 }));
+    await openAt(map);
+
+    expect(row(/^Chapter 1, step 1,/)).toContain("+200 Copper in Era 2");
+  });
+
+  it("parts where the story parts, and says where the roads meet or end", async () => {
+    await openAt(map);
+
+    expect(road("After Blow it out").getByRole("heading", { name: "2 Hush Now" })).toBeInTheDocument();
+    expect(road("After Hit the drum").getByRole("heading", { name: "2 Bang the Drum" })).toBeInTheDocument();
+    expect(road("After Hit the drum").queryByText("The story ends here.")).not.toBeInTheDocument();
+    expect(page().getByText("Both roads lead on to chapter 3, step 1.")).toBeInTheDocument();
+    expect(road("After Open the door").getByText("The story ends here.")).toBeInTheDocument();
+    expect(road("After Bolt the door").getByText("The story ends here.")).toBeInTheDocument();
+  });
+
+  it("says that the reward hangs on the task, and which are the losses", async () => {
+    await openAt(map);
+
+    expect(row(/Stand at the door$/)).toContain("or another task, the game decidesDepends on the task:Heron joins you");
+    expect(row(/Stand at the door$/)).toContain("An enemy army appears: 2 × Heron, 2 Units that the game picks");
+    expect(row(/Use action "Hush" and pay$/)).toContain("pay −1 Songs Sulking · a loss · 3 turns · Old Pike");
+    expect(row(/Use action "Hush" and pay$/)).toContain("The game does not show this:−1 Songs Sulking · a loss · for good");
+  });
+
+  it("does not take two tasks apart that bring the same", async () => {
+    const [step] = reedFolk.steps[2].roads[0].steps;
+    const [first, second] = step.answers[0].tasks;
+    const [outcome] = first.gives!.shown;
+    second.gives = { shown: [], notShown: [{ ...outcome, onlyIf: { text: "you have none", factions: [], had: false } }] };
+    step.answers[0].tasks = [first, second];
+    await openAt(map);
+
+    expect(row(/Stand at the door$/)).not.toContain("Depends on the task");
+    expect(row(/Stand at the door$/)).toContain("Heron joins you");
+  });
+
+  it("tells no sentence of the story", async () => {
+    await openAt(map);
+
+    expect(page().queryByText(/Give … something/)).not.toBeInTheDocument();
+    expect(page().queryByText(/people talk/)).not.toBeInTheDocument();
+  });
+
+  it("says at the head of a road what only that one brings at its end", async () => {
+    const [open, bolt] = reedFolk.steps[2].roads;
+    const [end] = bolt.steps;
+    const both = open.steps[0].answers[0].tasks[0].gives!.shown[0];
+    const shown = [both, { ...both, things: [], names: ["A Moth"] }];
+    bolt.steps.push({ ...end, quest: { ...end.quest, key: "Story_Reed_4" }, answers: [{ ...end.answers[0], gives: { shown, notShown: [] } }] });
+    await openAt(map);
+
+    const only = page().getByText("Only on this road:").parentElement;
+    expect(road("After Bolt the door").getByText("Only on this road:")).toBeInTheDocument();
+    expect(within(only!).getAllByRole("listitem").map(wordsOf)).toEqual(["A Moth joins you"]);
+  });
+
+  it("says what a step waits for, and that it may not come", async () => {
+    Object.assign(reedFolk.steps[2], { comes: { fromTurn: 10, onlyIf: ["at least 1 Tidefall has come"] }, canBeSkipped: true });
+    await openAt(map);
+
+    expect(page().getByText("Comes from turn 10, if at least 1 Tidefall has come.")).toBeInTheDocument();
+    expect(page().getByText("(this step comes only sometimes)")).toBeInTheDocument();
+  });
+});
+
+describe("the way around the map", () => {
+  it("goes to a chapter by its number", async () => {
+    const router = await openAt(map);
+
+    expect(chapters().getAllByRole("link").map(wordsOf)).toEqual(["Chapter 1", "Chapter 2", "Chapter 3"]);
+    await press(chapters().getByRole("link", { name: "Chapter 3" }));
+
+    expect(router.state.location.hash).toBe("#chapter-3");
+    expect(router.state.location.search).toBe("?faction=Faction_Reed");
+    expect(page().getByRole("heading", { name: "3 Three Knocks" })).toHaveFocus();
+  });
+
+  it("goes from a quest to its row", async () => {
+    await openAt("/quests/Story_Reed_1_Next");
+    await press(screen.getByRole("link", { name: "← The whole story" }));
+
+    expect(page().getByRole("link", { name: "Chapter 1, step 2, Blow it out" })).toHaveFocus();
+  });
+
+  it("shows another story, from its top", async () => {
+    const router = await openAt(`${map}#chapter-3`);
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Story" }), "Owl Court"));
+
+    expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Owl");
+    expect(page().getByRole("heading", { level: 2, name: "The story of the Owl Court" })).toHaveFocus();
+  });
+
+  it("has the roads after a failure apart, and leaves them open for who comes back", async () => {
+    const router = await openAt(map);
+    expect(fold()).not.toHaveAttribute("open");
+    expect(wordsOf(fold().querySelector("summary"))).toBe("After a failure 1 · Only when a step of the story fails");
+    await act(async () => {
+      fold().open = true;
+      fold().dispatchEvent(new Event("toggle"));
+    });
+    expect(within(fold()).getByText(/^What makes it fail:/)).toHaveTextContent("What makes it fail: You turn the light on");
+
+    await press(page().getByRole("link", { name: "Chapter 1, step 2, Blow it out" }));
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
+    await act(async () => router.navigate(-1));
+    expect(fold()).toHaveAttribute("open");
+  });
+
+  it("says where a road after a failure leads back into the story", async () => {
+    const [task] = reedFolk.afterFailure[0].steps[0].answers[0].tasks;
+    delete task.last;
+    task.leadsTo = { quest: reedFolk.steps[2].quest, place: reedFolk.steps[2].place };
+    await openAt(map);
+
+    expect(within(fold()).getByText(/^Leads on to/)).toHaveTextContent("Leads on to chapter 3, step 1.");
+  });
+});
+
+describe("a story that cannot be shown", () => {
+  it("can be asked for again, and keeps its title", async () => {
+    await openAt("/quests/Story_Reed_1_Next");
+    stories.mockReturnValue(new Response(null, { status: 500 }));
+    forgetAll();
+    await press(screen.getByRole("link", { name: "← The whole story" }));
+
+    expect(page().getByRole("alert")).toHaveTextContent("The story could not be loaded.");
+    expect(page().getByRole("heading", { level: 2 })).toHaveTextContent("The story of the Reed Folk");
+
+    stories.mockImplementation(() => Response.json(reedFolk));
+    await press(page().getByRole("button", { name: "Try again" }));
+    expect(page().getByRole("heading", { name: "3 Three Knocks" })).toBeInTheDocument();
+  });
+
+  it("says so when there is none with this address", async () => {
+    await openAt("/quests?faction=Faction_Nobody");
+
+    expect(page().getByRole("alert")).toHaveTextContent("No story has this address. All quests");
+  });
+});

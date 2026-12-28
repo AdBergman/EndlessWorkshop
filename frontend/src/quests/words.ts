@@ -1,4 +1,4 @@
-import type { Outcome, QuestAmount, QuestPlace, QuestStop, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
+import type { Outcome, QuestAmount, QuestPlace, QuestStop, QuestStoryAnswer, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
 import type { Piece, Text } from "@/game/types";
 import { allOf } from "@/game/words";
 
@@ -22,6 +22,10 @@ export function stopInWords({ quest, place }: QuestStop, here?: QuestPlace): str
 
 /** "chapter 5, step 1", for the middle of a sentence. */
 export const inSentence = (words: string) => words.replace(/^Chapter /, "chapter ");
+
+/** "begins on turn 3 at Fast speed, 5 at Normal, 7 at Endless". */
+export const startInWords = (starts: QuestStoryAnswer["starts"]) =>
+  `begins on turn ${starts.map(({ speed, turn }, index) => `${turn} at ${speed}${index === 0 ? " speed" : ""}`).join(", ")}`;
 
 /** "Comes from turn 10, if at least 1 Tidefall has come". */
 export const waitInWords = ({ fromTurn, onlyIf }: QuestWait) =>
@@ -64,6 +68,9 @@ export function conditionOf({ onlyIf }: Outcome): string | undefined {
   if (onlyIf.factions.length > 0) return `${onlyIf.not ? "Not for" : "Only for"} the ${allOf(onlyIf.factions.map(({ name }) => name))}`;
   return `If ${onlyIf.text}`;
 }
+
+/** The same for two outcomes that bring the same, whenever it comes. */
+export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, atStart: undefined, onlyIf: conditionOf(outcome) });
 
 /** Losses first: nobody should find them after the answer. */
 export const lossesFirst = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => Number(b.gain === false) - Number(a.gain === false));

@@ -4,6 +4,15 @@
   font-weight: 600;
 }
 
+/* The words of the game are long. A row has room for their beginning, the quest itself for all of them. */
+.sentence {
+  display: var(--sentence, inline);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-weight: 400;
+}
+
 .gain {
   color: var(--moss);
 }

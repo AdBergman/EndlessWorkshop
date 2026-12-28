@@ -9,7 +9,7 @@ import { quests } from "@/game/answers/quests";
 import { questStory } from "@/game/answers/questStory";
 import { questWithATask } from "@/game/answers/questWithATask";
 import { forgetAll } from "@/game/load";
-import type { QuestAnswer, QuestAnswerOption, QuestStep } from "@/game/questTypes";
+import type { QuestAnswer, QuestAnswerOption, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 
 vi.mock("@/pages/QuestExplorerPage", () => ({ default: () => <main>The old page</main> }));
 
@@ -27,7 +27,10 @@ function fromStory(key: string): QuestAnswer | undefined {
   return row && { ...rest, ...row };
 }
 
+let story: QuestStoryAnswer;
+
 beforeEach(() => {
+  story = structuredClone(questStory);
   forgetAll();
   localStorage.clear();
   const known = [quest, questWithATask];
@@ -38,7 +41,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (address: string) => {
     const path = address.replace("/api/game", "");
     if (path === "/quests") return Response.json(quests);
-    if (path === "/quests/stories/Faction_Reed") return Response.json(questStory);
+    if (path === "/quests/stories/Faction_Reed") return Response.json(story);
     if (path === "/factions/Faction_Reed") return Response.json(majorFaction);
     if (path.startsWith("/quests/")) return answers(path.replace("/quests/", ""));
     return new Response(null, { status: 404 });
@@ -69,7 +72,7 @@ const wordsOf = (element: Element | null | undefined) => element?.textContent?.r
 const page = () => within(screen.getByRole("main"));
 /** One of the cards by the word on its button. */
 const answer = (word: string) => page().getByRole("region", { name: word });
-const story = () => within(screen.getByRole("navigation", { name: "The story of the Reed Folk" }));
+const steps = () => within(screen.getByRole("navigation", { name: "The story of the Reed Folk" }));
 
 /** Opens a quest whose only answer is this one. */
 async function openWith(option: Partial<QuestAnswerOption>, change: Partial<QuestAnswer> = {}) {
@@ -99,6 +102,14 @@ describe("a quest with a choice", () => {
     expect(wordsOf(answer("Hit the drum"))).toContain("No task: your answer decides at once.Only if nobody sleeps.");
     expect(wordsOf(answer("Hit the drum"))).toContain('Next: Use action "Hush" and pay');
     expect(wordsOf(answer("Blow it out"))).not.toContain("Next:");
+  });
+
+  it("says where the stance can be chosen again", async () => {
+    const [stance] = quest.answers[0].gives!.shown;
+    story.steps[2].answers.forEach(({ gives }) => gives!.shown.push(stance));
+    await openAt("/quests/Story_Reed_1_Next");
+
+    expect(page().getByText(/^You choose your stance again/)).toHaveTextContent("You choose your stance again in chapter 3, step 1.");
   });
 
   it("tells a step apart by its name where the numbers are the same", async () => {
@@ -192,7 +203,7 @@ describe("a task", () => {
 
     await press(page().getByRole("link", { name: "Chapter 3, step 1 ›" }));
     expect(which()).not.toHaveAttribute("open");
-    await press(story().getByRole("link", { name: "2 Bang the Drum" }));
+    await press(steps().getByRole("link", { name: "2 Bang the Drum" }));
     expect(which()).toHaveAttribute("open");
   });
 
@@ -252,9 +263,10 @@ describe("the rewards", () => {
   it("says once that every task pacifies", async () => {
     await openAt("/quests/Quest_Marsh_1");
 
-    expect(page().getByRole("heading", { name: "Rewards, besides the Pacification" }).nextElementSibling).toHaveTextContent("None");
+    expect(page().getByRole("heading", { name: "Rewards, besides the Pacification" }).nextElementSibling).toHaveTextContent("The game does not show this:");
     expect(page().getByText("It also pacifies the minor faction that gives the quest.")).toBeInTheDocument();
-    expect(page().getByText(/^Only for the Reed Folk:/)).toBeInTheDocument();
+    expect(page().getByText("If somebody listens and your faction has the affinity of the Reed Folk:")).toBeInTheDocument();
+    expect(page().getByText("Not for the Reed Folk:")).toBeInTheDocument();
     expect(wordsOf(page().getByText("Fails when:").parentElement)).toBe("Fails when: Somebody sings a wrong note.");
   });
 });
@@ -263,7 +275,7 @@ describe("the way around a quest", () => {
   it("has the chapters of the story, and the steps of the open one", async () => {
     await openAt("/quests/Story_Reed_1_Next");
 
-    expect(story().getAllByRole("link").map(wordsOf)).toEqual([
+    expect(steps().getAllByRole("link").map(wordsOf)).toEqual([
       "1 Lights Out",
       "1 Have at least 3 Flame Wicks for 1 turn",
       "2 Blow it out, Hit the drum",
@@ -274,9 +286,9 @@ describe("the way around a quest", () => {
       "3 Nobody Is There",
       "2 Barefoot",
     ]);
-    expect(story().getByRole("link", { current: "page" })).toHaveTextContent("Blow it out, Hit the drum");
-    expect(story().getByText("after a failure of chapter 2, step 1")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "← The whole story" })).toHaveAttribute("href", "/quests?faction=Faction_Reed#chapter-1");
+    expect(steps().getByRole("link", { current: "page" })).toHaveTextContent("Blow it out, Hit the drum");
+    expect(steps().getByText("after a failure of chapter 2, step 1")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "← The whole story" })).toHaveAttribute("href", "/quests?faction=Faction_Reed#Story_Reed_1_Next");
   });
 
   it("is a line of two buttons in a small window", async () => {
@@ -284,7 +296,7 @@ describe("the way around a quest", () => {
     await openAt("/quests/Story_Reed_1_Next");
 
     await press(screen.getByRole("button", { name: /^Chapter 1, step 2/ }));
-    await press(story().getByRole("link", { name: /Hush Now/ }));
+    await press(steps().getByRole("link", { name: /Hush Now/ }));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Hush Now");
     expect(screen.queryByRole("navigation", { name: "The story of the Reed Folk" })).not.toBeInTheDocument();
 
@@ -316,7 +328,7 @@ describe("a quest that cannot be shown as usual", () => {
 
     expect(page().getByRole("alert")).toHaveTextContent("The quest could not be loaded.");
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Bang the Drum");
-    expect(story().getByRole("link", { name: "3 Three Knocks" })).toBeInTheDocument();
+    expect(steps().getByRole("link", { name: "3 Three Knocks" })).toBeInTheDocument();
 
     await press(page().getByRole("button", { name: "Try again" }));
     expect(page().getByText(/Give … something/)).toBeInTheDocument();

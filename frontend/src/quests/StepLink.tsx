@@ -5,6 +5,7 @@ import type { QuestStop } from "@/game/questTypes";
 
 interface StepLinkProps {
   stop: QuestStop;
+  id?: string;
   className?: string;
   "aria-current"?: "page";
   children: ReactNode;

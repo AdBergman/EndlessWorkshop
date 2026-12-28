@@ -1,5 +1,6 @@
 import type { QuestTask } from "@/game/questTypes";
 import type { Text } from "@/game/types";
+import { textInWords } from "@/game/words";
 import { anyOf } from "./words";
 
 interface TaskGroup {
@@ -46,6 +47,27 @@ export function objectiveOf({ objective, action }: QuestTask): Text | null {
       .filter(Boolean)
       .map((text) => (text === action.name ? { ...piece, text, link: action } : { ...piece, text }));
   });
+}
+
+/** What stands instead of an objective where there is nothing to do. */
+export function atOnceInWords({ onlyIf }: QuestTask, isAnswer: boolean): string {
+  if (isAnswer) return "No task: your answer decides at once.";
+  return `No task: goes on by itself${onlyIf.length > 0 ? ` as soon as ${anyOf(onlyIf)}` : ""}.`;
+}
+
+/**
+ * What a row says behind the first objective: "or up to 2,000, or another task, the game decides". Tasks with
+ * the same words and the same rewards are one for the player.
+ */
+export function otherTasksInWords([first, ...others]: QuestTask[]): string {
+  const highest = first.numbers.at(-1);
+  const objective = textInWords(first.objective ?? []);
+  return [
+    highest && `or up to ${highest.number.toLocaleString("en")}`,
+    others.some((task) => task.gives || textInWords(task.objective ?? []) !== objective) && "or another task, the game decides",
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 /** "800 · 1,000 · 1,500", for a task with a higher number for those who have more. How long one has to hold stands there where that differs. */

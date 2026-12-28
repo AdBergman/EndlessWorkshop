@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { FactionDot } from "@/game/FactionDot";
 import { useExtra } from "@/game/load";
 import type { QuestsAnswer, QuestStep, QuestStoryAnswer, QuestStop } from "@/game/questTypes";
@@ -6,10 +5,10 @@ import type { Ref } from "@/game/types";
 import { textInWords } from "@/game/words";
 import { SideNav, small } from "@/parts/SideNav";
 import { useMedia } from "@/parts/useMedia";
-import { storyAddress } from "./addresses";
 import { ChapterMark } from "./ChapterMark";
 import { chaptersOf, type Chapter } from "./chapters";
 import { StepLink } from "./StepLink";
+import { StoryLink } from "./StoryLink";
 import { anyOf } from "./words";
 import styles from "./StoryNav.module.css";
 
@@ -37,9 +36,9 @@ export function StoryNav({ faction, story, here }: StoryNavProps) {
           ),
           content: (
             <nav aria-label="Stories">
-              <Link className={styles.back} to={storyAddress(faction, place?.chapter)}>
+              <StoryLink className={styles.back} faction={faction} quest={here.quest}>
                 ← The whole story
-              </Link>
+              </StoryLink>
               {isSmall && <OtherStories faction={faction} />}
             </nav>
           ),
@@ -76,10 +75,10 @@ function OtherStories({ faction }: { faction: Ref }) {
     <ul>
       {quests?.stories.map(({ faction: other }) => (
         <li key={other.key}>
-          <Link to={storyAddress(other)} aria-current={other.key === faction.key ? "true" : undefined}>
+          <StoryLink faction={other} aria-current={other.key === faction.key ? "true" : undefined}>
             <FactionDot faction={other} />
             {other.name}
-          </Link>
+          </StoryLink>
         </li>
       ))}
     </ul>

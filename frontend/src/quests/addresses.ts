@@ -1,7 +1,9 @@
 import type { Ref } from "@/game/types";
 
-export const placeOfChapter = (chapter: number) => `chapter-${chapter}`;
+/** The map of a story, at the row of a quest if one is given. */
+export const storyAddress = ({ key }: Ref, quest?: Ref) => `/quests?faction=${encodeURIComponent(key)}${quest ? `#${quest.key}` : ""}`;
 
-/** The map of a story, at one of its chapters. */
-export const storyAddress = ({ key }: Ref, chapter?: number) =>
-  `/quests?faction=${encodeURIComponent(key)}${chapter ? `#${placeOfChapter(chapter)}` : ""}`;
+/** What a link to a map tells its page. */
+export interface StoryState {
+  faction: Ref;
+}

@@ -20,7 +20,8 @@ export function Rewards({ gives: { shown, notShown }, faction, pacifies }: Rewar
   return (
     <div className={styles.rewards}>
       <h3 className="kicker">{pacifies ? "Rewards, besides the Pacification" : "Rewards"}</h3>
-      {others.length > 0 ? <OutcomeList outcomes={others} faction={faction} /> : <p className="muted">{pacifies ? "None" : "No reward"}</p>}
+      <OutcomeList outcomes={others} faction={faction} />
+      {others.length + notShown.length === 0 && <p className="muted">{pacifies ? "None" : "No reward"}</p>}
       {notShown.length > 0 && (
         <>
           <p className={styles.notShown}>The game does not show this:</p>

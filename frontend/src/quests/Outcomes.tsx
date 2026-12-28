@@ -8,7 +8,7 @@ import { useMyGame } from "@/game/myGame";
 import type { Outcome, QuestAmount } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind, Ref } from "@/game/types";
-import { turns } from "@/game/words";
+import { allOf, turns } from "@/game/words";
 import { amountInWords, numberOf, valueInEra } from "./words";
 import styles from "./Outcomes.module.css";
 
@@ -31,7 +31,16 @@ const kindsOpened: Partial<Record<Kind, string>> = {
 function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) => ReactNode): Told | undefined {
   const { sort, things, names, amount, level, where, does, text } = outcome;
   const name = things.length > 0 ? nameOf(things[0]) : names.at(0);
-  const lines = does.length > 0 ? <LinesInRow effects={does} /> : text && <GameText text={text} />;
+  const lines =
+    does.length > 0 ? (
+      <LinesInRow effects={does} />
+    ) : (
+      text && (
+        <span className={styles.sentence}>
+          <GameText text={text} />
+        </span>
+      )
+    );
   /** What it does stands before its name: a name alone tells nothing. */
   const withLines = (...small: ReactNode[]): Told => (lines ? { what: lines, small: [name, ...small] } : { what: name, small });
   const much = amount && amountInWords(amount, era);
@@ -59,7 +68,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return withLines(moodOf(outcome), lasts(outcome), where);
     case "statusEnds":
     case "unitAbilityEnds":
-      return { what: <>{name ?? "A status"} ends</>, small: [where, lines && <>no more {lines}</>] };
+      return { what: <>{name ?? "A status"} ends</>, small: [where, lines && <>no longer: {lines}</>] };
     case "trait":
       return withLines("Trait, for good", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
     case "empireEffect":
@@ -84,7 +93,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       const isOne = many === 1 && things.length + (outcome.more ?? 0) <= 1;
       return {
         what: many > 1 ? <>{many} armies join you, each with {units}</> : <>{units} {isOne ? "joins" : "join"} you</>,
-        small: [level && levelInWords(level, era), where && `at ${where}`],
+        small: [level && levelInWords(level, era), where && `${level ? "" : "and "}${isOne ? "appears" : "appear"} at ${where}`],
       };
     }
     case "enemyArmy":
@@ -159,11 +168,12 @@ export function OutcomeLine({ outcome, faction, nameOf = (thing) => <ThingLink t
   const [{ era }] = useMyGame();
   const told = tell(outcome, era, nameOf);
   if (!told) return null;
-  const { sort, things, gain, mixed, opens, moreLines, atStart } = outcome;
+  const { sort, things, gain, mixed, opens, moreLines, atStart, noUseFor } = outcome;
   const small = [
     ...(told.small ?? []),
     opens.length > 0 && <>opens {allNames(opens, nameOf)}</>,
     atStart && "as soon as the quest begins",
+    noUseFor && `does nothing for the ${allOf(noUseFor.map(({ name }) => name))}`,
     moreLines && things[0]?.kind !== "unit" && `and ${moreLines} more`,
     sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>{"What\u00a0it\u00a0changes\u00a0›"}</Link>,
   ].filter(Boolean);
