@@ -3,25 +3,24 @@ import { firstPrice } from "@/game/price";
 import type { Cost } from "@/game/types";
 import { firstPrices } from "./districtRules";
 import { noneOf } from "./words";
-import styles from "./CityDetails.module.css";
 
 /** The word for a District of any kind among the parts of a price. */
 const anyDistrict = "District";
 
-interface DistrictPriceProps {
+interface PriceRulesProps {
   building: Building;
   notInPrices: CitiesAnswer["notInPrices"];
 }
 
 /** Every price with what makes it grow, and the first three worked out. */
-export function DistrictPrice({ building, notInPrices }: DistrictPriceProps) {
+export function PriceRules({ building, notInPrices }: PriceRulesProps) {
   const { costs } = building;
-  if (costs.length === 0) return <p>No price</p>;
+  if (costs.length === 0) return "None";
   return costs.map((cost) => (
-    <div key={cost.currency.key} className={styles.price}>
+    <div key={cost.currency.key}>
       <PriceParts cost={cost} building={building} />
       {cost.rule && (
-        <details className={styles.folded}>
+        <details>
           <summary>The whole rule</summary>
           <p>{cost.rule}</p>
           {cost.grows?.by.some((part) => part.per === anyDistrict) && (
@@ -36,26 +35,26 @@ export function DistrictPrice({ building, notInPrices }: DistrictPriceProps) {
 function PriceParts({ cost, building }: { cost: Cost; building: Building }) {
   const { grows, currency } = cost;
   const { price, from } = firstPrice(cost);
-  if (price === undefined) return <p>{currency.name}, by a rule</p>;
+  if (price === undefined) return `${currency.name}, by a rule`;
   const by = grows?.by ?? [];
   const prices = firstPrices(cost, building);
   const other = by.length > 1 ? by.find((part) => part.per === anyDistrict) : undefined;
   return (
     <>
-      <p>
+      <div>
         {from}
-        <strong>{price.toLocaleString("en")}</strong> {currency.name}
-      </p>
+        {price.toLocaleString("en")} {currency.name}
+      </div>
       {by.map((part) => (
-        <p key={part.per}>
+        <div key={part.per}>
           +{part.amount} for each {part.per} in the City
-        </p>
+        </div>
       ))}
       {prices && (
-        <p className="muted">
-          {prices.map((each, index) => `${["1st", "2nd", "3rd"][index]} ${each.toLocaleString("en")}`).join(" · ")}
+        <div>
+          The first three: {prices.map((each) => each.toLocaleString("en")).join(", ")}
           {other && `, and ${other.amount} more for each other District`}
-        </p>
+        </div>
       )}
     </>
   );

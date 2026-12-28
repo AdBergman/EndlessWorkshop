@@ -1,44 +1,34 @@
 import { GameText } from "@/game/GameText";
-import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
-import type { MajorFaction } from "@/game/types";
+import type { MajorFaction, YieldKind } from "@/game/types";
+import { RowName } from "@/parts/RowName";
 import type { Entry } from "./cityList";
 import { isLevel2Doubtful, levelsOf } from "./districtRules";
+import { iconOf } from "./look";
 import { OnlyFor } from "./OnlyFor";
-import { notForInWords, otherErasInWords, shortLimitOf } from "./words";
-import styles from "./BuildingName.module.css";
+import { notForInWords, oncePer, otherErasInWords } from "./words";
 
 interface BuildingNameProps {
   entry: Entry;
   factions: MajorFaction[];
   faction?: MajorFaction;
+  helps?: YieldKind;
   onOpen: (building: Named) => void;
 }
 
-/** The name, and under it what a player has to know before anything else. */
-export function BuildingName({ entry: { building, versions, district }, factions, faction, onOpen }: BuildingNameProps) {
-  const isAlone = building.onlyFor.length === 1;
+/** The picture and the name, and under it what a player has to know before anything else, one fact a line. */
+export function BuildingName({ entry: { building, versions, district }, factions, faction, helps, onOpen }: BuildingNameProps) {
   const notes = [
-    shortLimitOf(building),
+    // Special places are easily missed, and then the District cannot be built.
+    ...(district?.placement ?? []).map(({ text, byGame }) => byGame && text && <GameText text={text} />),
+    building.onlyFor.length === 1 && <OnlyFor building={building} />,
+    // Few Districts have a limit of their own.
+    district && building.limit && `Once per ${oncePer(building)}`,
+    notForInWords(building, versions, factions, faction),
     ...otherErasInWords(building, faction),
-    // It has no Era, so the row says at once where it comes from.
-    isAlone && building.sources.some(({ way }) => way === "trait") && "From a trait",
     district && building.standsFor && `In place of ${building.standsFor.name}`,
     district && levelsOf(district, faction).length === 0 && "Stays at level 1",
     district && isLevel2Doubtful(district, faction) && "Level 2 not certain",
-    notForInWords(building, versions, factions, faction),
-  ].filter(Boolean).join(" · ");
-  return (
-    <div className={styles.name}>
-      <NameAndDot thing={building} dot={faction !== undefined} onOpen={onOpen} />
-      {district?.placement.map(({ text, byGame }, index) => byGame && text && (
-        <small key={index} className={`${styles.note} ${styles.place}`}>
-          <GameText text={text} />
-        </small>
-      ))}
-      {((isAlone && !faction) || notes) && (
-        <small className={styles.note}>{faction ? notes : <OnlyFor building={building} then={notes} />}</small>
-      )}
-    </div>
-  );
+  ];
+  return <RowName name={building.ref.name} icon={iconOf(building, helps)} note={notes} onOpen={() => onOpen(building.ref)} />;
 }

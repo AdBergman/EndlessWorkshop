@@ -25,12 +25,12 @@ export function FromNeighbour({ building, line, player, helps, onOpen }: FromNei
   const neighbours = neighboursOf(building, line, player);
   const names = neighbours.map(({ name }) => name);
   const link = (district: Named) => (
-    <button key={district.key} className={styles.link} onClick={() => onOpen?.(district)}>
+    <button key={district.key} className="link" onClick={() => onOpen?.(district)}>
       {district.name}
     </button>
   );
   const words = (
-    <span className={amount < 0 ? styles.loss : of === helps ? styles.helps : undefined}>
+    <span className={amount > 0 && of === helps ? styles.helps : undefined}>
       {each ? "Each" : /^[aeiou]/i.test(names[0]) ? "Beside an" : "Beside a"}{" "}
       {oneOf.formatToParts(names).map(({ value }, index) => {
         // Between two names stands a comma or an "or".

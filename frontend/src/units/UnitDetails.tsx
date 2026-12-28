@@ -13,15 +13,14 @@ import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Active, Ref } from "@/game/types";
 import type { ClassBonus, Unit, UnitClass } from "@/game/unitTypes";
-import { damage } from "@/game/unitWords";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
 import { Facts, ForModders } from "@/parts/Opened";
-import { critical } from "./columns";
+import { figures } from "./figures";
 import { eraOf, isRecruited, priceAt, priceEra, recruitingByEra, wholePrice, type PathUnit } from "./paths";
-import { pictureOf } from "./pictures";
 import { abilitiesOf, relatedTo } from "./unitList";
 import { withGained, type Gained } from "./veterancy";
+import { UnitPicture } from "./UnitPicture";
 import styles from "./UnitDetails.module.css";
 
 interface UnitDetailsProps {
@@ -57,10 +56,9 @@ export function UnitDetails(props: UnitDetailsProps) {
   const own = abilitiesOf(unit, props.abilities).filter((ability) => !ability.ofClass);
   const unitClass = classes.find((one) => one.ref.key === unit.unitClass.key);
   const ofClass = withoutBonuses(unitClass?.effects ?? []);
-  const picture = pictureOf(unit);
   return (
     <WithStatusWords lines={[...own.flatMap(({ effects }) => effects), ...ofClass]}>
-      <div>
+      <div className={styles.look}>
         {/* Else its name stands in the row above. */}
         {outsideFilters && (
           <div className={styles.outside}>
@@ -68,14 +66,7 @@ export function UnitDetails(props: UnitDetailsProps) {
             <small>Outside the current filters</small>
           </div>
         )}
-        {picture ? (
-          // With its key, or the picture of the unit before would stay until this one has come.
-          <img key={picture} src={picture} alt="" width={300} height={250} className={styles.picture} />
-        ) : (
-          <div className={`${styles.picture} ${styles.noPicture}`}>
-            <Icon src={unitClassIcon(unit.unitClass.key) ?? ""} />
-          </div>
-        )}
+        <UnitPicture unit={unit} />
         {unit.lore && (
           <p className={styles.lore}>
             <GameText text={unit.lore} />
@@ -126,24 +117,15 @@ function howToUse({ use, range, tiles }: Active): string {
 
 /** In a small window the table has room for a few numbers only. Then all of them stand here. */
 function Figures({ unit, gained }: { unit: Unit; gained: Gained }) {
-  const combat = unit.combat && withGained(unit.combat, gained);
-  const figures: [title: string, icon: string, value: ReactNode][] = [
-    ["Health", "Health", combat?.health],
-    ["Damage", "Damage", combat && damage(combat)],
-    ["Defense", "Defense", combat?.defense],
-    ["Critical", "Focus", combat && critical(combat)],
-    ["Range", "AttackRange", unit.range],
-    ["Move", "MovementPoints", combat?.movement],
-    ["Upkeep", "DustColored", unit.upkeep],
-  ];
+  const its = { ...unit, combat: unit.combat && withGained(unit.combat, gained) };
   return (
     <dl className={styles.figures}>
-      {figures.map(([title, icon, value]) => (
+      {figures.map(({ title, icon, words }) => (
         <div key={title}>
           <dt>{title}</dt>
           <dd>
             {textIcon(icon) && <Icon {...textIcon(icon)} />}
-            {value ?? <NotKnown />}
+            {words(its) ?? <NotKnown />}
           </dd>
         </div>
       ))}

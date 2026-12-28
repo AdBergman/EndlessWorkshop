@@ -1,12 +1,13 @@
-import { lazy, useState } from "react";
+import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
-import { Answer } from "@/game/Answer";
+import { Answer, Loading } from "@/game/Answer";
 import { playerOf, type Player } from "@/game/buildings/forPlayer";
 import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
 import { readEra } from "@/game/eras";
-import { nameOfYield, yieldsToChoose } from "@/game/helpsWith";
-import { useAnswer, useExtra } from "@/game/load";
+import type { FactionsAnswer } from "@/game/factionTypes";
+import { nameOfYield } from "@/game/helpsWith";
+import { useAnswer, useExtra, useExtraOrFailure } from "@/game/load";
 import type { Named } from "@/game/named";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import { DoneLine } from "@/game/plan/DoneLine";
@@ -16,33 +17,24 @@ import type { SearchResult } from "@/game/sentences";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer } from "@/game/types";
 import { WithoutRow } from "@/game/WithoutRow";
-import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { Opened } from "@/parts/Opened";
-import styles from "@/parts/TablePage.module.css";
-import { TitleLine } from "@/parts/TitleLine";
 import { thenToCount } from "@/parts/thenToCount";
+import { TitleLine } from "@/parts/TitleLine";
 import { useKept } from "@/parts/useKept";
+import { useLater } from "@/parts/useLater";
 import { useOpened } from "@/parts/useOpened";
-import { CityFilters } from "./CityFilters";
-import { asDistrictEntry, asEntries, findDistricts, findImprovements, type Filters } from "./cityList";
-import { DistrictDetails } from "./DistrictDetails";
-import { DistrictsTable } from "./DistrictsTable";
-import { FromFactions } from "./FromFactions";
-import { HowApprovalWorks } from "./HowApprovalWorks";
-import { ImprovementDetails } from "./ImprovementDetails";
-import { ImprovementsTable } from "./ImprovementsTable";
-import { LevelRule } from "./LevelRule";
-import { ResourceFilters } from "./ResourceFilters";
-import { ResourceDetails } from "./ResourceDetails";
+import { ofMinorFactions, tabsLabel, withoutEra, yieldsOfCities } from "./CityFilters";
+import { findDistricts, findImprovements, type Filters } from "./cityList";
+import { Districts } from "./Districts";
+import { Improvements } from "./Improvements";
+import type { CityListProps } from "./lists";
 import { findResources } from "./resourceList";
-import { ResourcesTable } from "./ResourcesTable";
-import { useApproval } from "./useApproval";
-import { boosterInWords, tradingInWords } from "./words";
-import own from "./CitiesPage.module.css";
+import { Resources } from "./Resources";
+import styles from "./details.module.css";
 
 export default function CitiesPage() {
   return (
-    <main className={`page ${styles.page}`}>
+    <main className="page">
       <Answer of="cities" title="Cities">
         <Cities />
       </Answer>
@@ -50,32 +42,37 @@ export default function CitiesPage() {
   );
 }
 
-// Loaded when somebody opens its tab: most come for a list.
-const Neighbours = lazy(async () => ({ default: (await import("./Neighbours")).Neighbours }));
+// What an open row says, and the parts that are no lists: most readers look at a list first.
+const loadLater = () => import("./later");
 
 const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
 
-/** The lists beside the first one, as they stand in the address. */
-const views = ["districts", "neighbours", "resources"] as const;
+/** The parts beside the first list, as they stand in the address. */
+const views = ["districts", "resources", "neighbours", "approval"] as const;
 
 function Cities() {
   const cities = useAnswer<CitiesAnswer>("/cities");
   const info = useAnswer<InfoAnswer>("/info");
-  // Without the faction of the address the list would be another one for a moment.
-  const answer = info && cities;
-  const factions = info?.majorFactions ?? [];
-  const { params, addressWith } = useAddress();
-  const { improvements = [], districts = [], resources = [] } = answer ?? {};
+  const { params, adjust, addressWith } = useAddress();
   const view = views.find((one) => one === params.get("view"));
+  const isOfMinor = !view && params.get("faction") === ofMinorFactions;
+  const minor = useExtraOrFailure<FactionsAnswer>(isOfMinor ? "/factions" : undefined);
+  // Without the faction of the address the list would be another one for a moment.
+  const answer = info && (!isOfMinor || minor.answer) ? cities : undefined;
+  const factions = info?.majorFactions ?? [];
+  const { improvements = [], districts = [], resources = [] } = answer ?? {};
 
   const faction = factions.find((one) => one.key === params.get("faction"));
-  // The grid is read as a whole, for what a player can build.
-  const isGrid = view === "neighbours";
+  // It is read as a whole, for what a player can build.
+  const isList = view !== "neighbours";
+  const isLater = view === "neighbours" || view === "approval";
   const filters: Filters = {
-    q: (!isGrid && params.get("q")) || "",
+    q: (isList && params.get("q")) || "",
     faction,
     era: readEra(params.get("era")),
-    helps: yieldsToChoose.find((kind) => !isGrid && kind === params.get("helps") && !faction?.noUseFor.includes(kind)),
+    withoutEra: params.get("era") === withoutEra,
+    ofMinor: isOfMinor ? new Set(minor.answer?.minor.flatMap(({ buildings }) => buildings.map(({ ref }) => ref.key))) : undefined,
+    helps: yieldsOfCities.find((kind) => isList && kind === params.get("helps") && !faction?.noUseFor.includes(kind)),
   };
   const player = playerOf(faction, districts);
   const foundImprovements = findImprovements(improvements, filters, player);
@@ -85,10 +82,13 @@ function Cities() {
   const opened = useOpened<Building | Resource>(answer && [...improvements, ...districts.map(({ building }) => building), ...resources]);
   const { shown, gone } = opened;
   const openKey = params.get("open");
+  const later = useLater(loadLater, isLater || answer !== undefined);
   const shownImprovement = improvements.find((improvement) => improvement === shown);
   const shownDistrict = districts.find((district) => district.building === shown);
   const shownResource = resources.find((resource) => resource === shown);
   const open = (thing: Named) => opened.open(thing.key);
+  // What single factions have in its place shares the row of the common one.
+  const rowKey = foundImprovements.found.find(({ versions }) => versions.some((version) => version === shown))?.building.ref.key ?? shown?.ref.key;
 
   // Only the technologies say what one costs at its place, so without them there is no plan here. They are many: they come for a list that
   // marks what is in a plan, or for a building that can go into one, and then they stay.
@@ -99,7 +99,6 @@ function Cities() {
   const technologies = useExtra<TechnologiesAnswer>(faction && isPlanning ? "/technologies" : undefined);
   const plans = usePlans(technologies ?? noTechnologies, faction);
   const plan = technologies && plans.open;
-  const approval = useApproval(!view || view === "districts");
 
   // A link names only the thing, so the list is found by it. An Extractor stands with what it digs up.
   const dug = resources.find(({ extractor }) => extractor && extractor.ref.key === openKey);
@@ -107,62 +106,64 @@ function Cities() {
   const home = shownDistrict ? "districts" : shownResource && "resources";
   if (home && !view && !filters.helps) return <Navigate to={addressWith({ view: home })} replace />;
 
-  const tabFor = (name: string, one: string, many: string, id: (typeof views)[number] | undefined, { found }: SearchResult<unknown>): ListTab => ({
+  const tabFor = (name: string, one: string, many: string, id: (typeof views)[number] | undefined, result?: SearchResult<unknown>): ListTab => ({
     name,
     one,
     many,
-    address: addressWith({ view: id, open: null }),
+    // Only the first list has something of the minor factions.
+    address: addressWith({ view: id, open: null, sort: null, ...(isOfMinor && id && { faction: null }) }),
     current: view === id,
-    // Nobody searches in the grid.
-    found: answer && filters.q && id !== "neighbours" ? found.length : undefined,
+    found: answer && filters.q && result ? result.found.length : undefined,
   });
   const tabs = [
     tabFor("Improvements", "improvement", "improvements", undefined, foundImprovements),
     tabFor("Districts", "District", "Districts", "districts", foundDistricts),
-    tabFor("Neighbours", "District", "Districts", "neighbours", foundDistricts),
     tabFor("Resources", "resource", "resources", "resources", foundResources),
+    // Nobody searches in these two.
+    tabFor("Neighbours", "District", "Districts", "neighbours"),
+    tabFor("Approval", "", "", "approval"),
   ];
 
-  const boosterRule = answer && boosterInWords(answer.resourceRules);
-  const aboutBoosters = boosterRule && (
-    <Part title="Resource Boosters">
-      <p>{boosterRule}</p>
-    </Part>
-  );
   const details = (
-    <Opened kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"} opened={opened}>
-      {shownImprovement && (
-        <ImprovementDetails
+    <Opened
+      kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"}
+      opened={opened}
+      inPlaces={3}
+      className={styles.building}
+    >
+      {later && shownImprovement && (
+        <later.ImprovementDetails
           // Or the focus would stay on a button of the one before it.
           key={shownImprovement.ref.key}
           improvement={shownImprovement}
           improvements={improvements}
           factions={factions}
           player={player}
+          helps={filters.helps}
           plan={plan}
+          isVersionOfRow={rowKey !== shownImprovement.ref.key}
           outsideFilters={!foundImprovements.found.some(({ building, versions }) => [building, ...versions].includes(shownImprovement))}
           onOpen={open}
         />
       )}
-      {answer && shownDistrict && (
-        <DistrictDetails
+      {later && answer && shownDistrict && (
+        <later.DistrictDetails
           key={shownDistrict.building.ref.key}
           district={shownDistrict}
           answer={answer}
           factions={factions}
           player={player}
+          helps={filters.helps}
           plan={plan}
           outsideFilters={!foundDistricts.found.includes(shownDistrict)}
           onOpen={open}
         />
       )}
-      {answer && shownResource && (
-        <ResourceDetails
+      {later && answer && shownResource && (
+        <later.ResourceDetails
           key={shownResource.ref.key}
           resource={shownResource}
           answer={answer}
-          // The list of the resources says it above.
-          trading={view === "resources" ? undefined : tradingInWords(answer.resourceRules)}
           player={player}
           outsideFilters={!foundResources.found.includes(shownResource)}
           onOpen={open}
@@ -171,88 +172,39 @@ function Cities() {
       {gone && <WithoutRow key={gone} thing={gone} />}
     </Opened>
   );
-  const shared = {
+  const shared: CityListProps = {
+    answer,
+    tabs,
     factions,
     filters,
     player,
     // The rows only mark what is in a plan that there is.
     plan: plan?.isKept ? plan : undefined,
-    // What single factions have in its place shares the row of the common one.
-    openKey: foundImprovements.found.find(({ versions }) => versions.some((version) => version === shown))?.building.ref.key ?? shown?.ref.key,
+    openKey: rowKey,
     opened: details,
     onOpen: open,
-    empty: answer ? <Empty answer={answer} player={player} filters={filters} tabs={tabs} /> : "Loading cities",
+    empty: minor.hasFailed ? (
+      "What the minor factions bring could not be loaded."
+    ) : answer ? (
+      <Empty answer={answer} player={player} filters={filters} tabs={tabs} />
+    ) : (
+      "Loading cities"
+    ),
   };
   return (
     <>
-      <TitleLine title="Cities" tabs={{ label: "What a City can build", tabs }} />
-      <div className={styles.content}>
-        {view === "resources" && (
-          <ResourceFilters filters={filters} amount={resources.length} result={answer && foundResources} />
-        )}
-        {(!view || view === "districts") && (
-          <CityFilters
-            factions={factions}
-            filters={filters}
-            {...(view === "districts"
-              ? { all: "Districts", amount: districts.length, result: answer && foundDistricts, found: foundDistricts.found.map(asDistrictEntry) }
-              : {
-                  all: "improvements",
-                  amount: asEntries(improvements).length,
-                  result: answer && foundImprovements,
-                  found: foundImprovements.found,
-                })}
-          />
-        )}
-        {(!view || view === "districts") && (
-          <div className={own.rules}>
-            {view && (answer ? <LevelRule answer={answer} player={player} onOpen={open} /> : <HowItWorks title="How Districts work" />)}
-            {!view && filters.helps && (
-              <HowItWorks sentence="Once in every City, unless it says One per Empire" title="How Boosters work">
-                {foundResources.found.length > 0 && aboutBoosters}
-              </HowItWorks>
-            )}
-            <HowApprovalWorks
-              approval={answer && approval}
-              improvements={improvements}
-              districts={districts}
-              faction={faction}
-              isAskedFor={filters.helps === "approval"}
-              onOpen={open}
-            />
-          </div>
-        )}
-        {approval && (!view || view === "districts") && filters.helps === "approval" && (
-          <FromFactions lines={approval.fromFactions} faction={faction} />
-        )}
-        {view === "resources" && (
-          <HowItWorks sentence={answer ? tradingInWords(answer.resourceRules) : <span className={own.coming} />} title="How resources work">
-            <Part title="Marketplace">
-              <p>The price falls as the stock grows and rises with each one bought.</p>
-            </Part>
-            {aboutBoosters}
-          </HowItWorks>
-        )}
-        {isGrid ? (
-          <Answer of="neighbours">
-            <Neighbours {...shared} districts={answer?.districts} found={foundDistricts.found} />
-          </Answer>
-        ) : (
-          <>
-            {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
-            {view === "resources" && <ResourcesTable {...shared} answer={answer} found={foundResources.found} />}
-            {!view && (
-              <ImprovementsTable
-                {...shared}
-                answer={answer}
-                found={foundImprovements.found}
-                districts={filters.helps ? foundDistricts.found : []}
-              />
-            )}
-          </>
-        )}
-        <DoneLine plans={plans} />
-      </div>
+      {!view && <Improvements {...shared} result={foundImprovements} districts={filters.helps ? foundDistricts.found : []} />}
+      {view === "districts" && <Districts {...shared} result={foundDistricts} />}
+      {view === "resources" && <Resources {...shared} result={foundResources} />}
+      {view === "neighbours" && later && <later.Neighbours {...shared} result={foundDistricts} />}
+      {view === "approval" && later && <later.HowApprovalWorks tabs={tabs} answer={answer} factions={factions} faction={faction} />}
+      {isLater && !later && (
+        <>
+          <TitleLine title="Cities" tabs={{ label: tabsLabel, tabs }} />
+          <Loading of="cities" />
+        </>
+      )}
+      <DoneLine plans={plans} />
     </>
   );
 }

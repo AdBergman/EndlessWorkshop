@@ -1,9 +1,8 @@
 import { yieldsOf, type Player } from "@/game/buildings/forPlayer";
 import type { Building, District } from "@/game/cityTypes";
-import { erasToChoose, placeOfEra } from "@/game/eras";
-import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
+import { firstPrice } from "@/game/price";
 import { search, type SearchResult } from "@/game/sentences";
 import type { EffectLine, MajorFaction, Ref, Source, YieldKind } from "@/game/types";
 
@@ -26,14 +25,12 @@ export interface Filters {
   faction?: MajorFaction;
   /** What can be had by then. */
   era?: number;
+  /** Only what does not come with an Era. */
+  withoutEra?: boolean;
+  /** Only these, by their keys: what the minor factions bring. */
+  ofMinor?: Set<string>;
   helps?: YieldKind;
 }
-
-/** What a phone says of the choices that it has put away. */
-export const factionAndEraInWords = ({ faction, era }: Filters) => [
-  { name: "faction", words: faction?.name },
-  { name: "era", words: era ? `By Era ${era}` : undefined },
-];
 
 /** The first Era for a faction. For all of them, the one in which most can have it. Undefined: it does not come with an Era. */
 export function eraOf({ building, district }: Dated, faction?: Named): number | undefined {
@@ -72,7 +69,7 @@ const isHelping = (building: Building, kind: YieldKind, player: Player) =>
 /** What passes the filters. A search also looks outside the faction and the Era. */
 function find<Thing>(
   things: Thing[],
-  { q, faction, era, helps }: Filters,
+  { q, faction, era, withoutEra, ofMinor, helps }: Filters,
   player: Player,
   read: (thing: Thing) => Dated & { alsoNamed?: string[]; alsoSays?: EffectLine[] },
 ): SearchResult<Thing> {
@@ -81,8 +78,10 @@ function find<Thing>(
     things.filter((thing) => !helps || isHelping(read(thing).building, helps, player)),
     (thing) => {
       const known = read(thing);
+      const first = eraOf(known, faction);
+      if (ofMinor && !ofMinor.has(known.building.ref.key)) return false;
       // Nobody can say when something without a fixed Era comes, so it stays.
-      return isFor(known.building, faction) && (!era || (eraOf(known, faction) ?? 0) <= era);
+      return isFor(known.building, faction) && (withoutEra ? first === undefined : !era || (first ?? 0) <= era);
     },
     (thing) => {
       const { building, alsoNamed = [], alsoSays = [] } = read(thing);
@@ -133,7 +132,9 @@ const isAside = ({ building, district }: Entry) =>
 export const isSaver = ({ building }: Entry, { helps }: Filters, player: Player): boolean =>
   helps !== undefined && yieldsOf(building, helps, player).length === 0;
 
-/** By name. For a yield: first what always gives it, the most first, and then what depends on something. */
+const priceOf = ({ building }: Entry) => building.costs.map((cost) => firstPrice(cost).price ?? Infinity)[0] ?? Infinity;
+
+/** The cheapest first. For a yield: first what always gives it, the most first, and then what depends on something. */
 export function inOrder(entries: Entry[], { helps }: Filters, player: Player): Entry[] {
   const amountOf = ({ building }: Entry) => {
     if (!helps) return 0;
@@ -144,42 +145,10 @@ export function inOrder(entries: Entry[], { helps }: Filters, player: Player): E
     (a, b) =>
       amountOf(b) - amountOf(a) ||
       Number(isAside(a)) - Number(isAside(b)) ||
+      // Two without a price are alike.
+      (priceOf(a) === priceOf(b) ? 0 : priceOf(a) - priceOf(b)) ||
       a.building.ref.name.localeCompare(b.building.ref.name, "en"),
   );
-}
-
-export interface EntryGroup {
-  id: string;
-  title: string;
-  entries: Entry[];
-}
-
-/** By an Era the newest stands first, because most of the older ones are built by then. Otherwise from the first one up. */
-export function inEras(all: Entry[], filters: Filters, player: Player): EntryGroup[] {
-  const { faction, era: byEra } = filters;
-  const entries = all.filter((entry) => !isSaver(entry, filters, player));
-  const eras = Array.from({ length: erasToChoose }, (_, index) => {
-    const era = byEra ? erasToChoose - index : index + 1;
-    return { id: placeOfEra(era), title: `Era ${era}`, entries: entries.filter((entry) => eraOf(entry, faction) === era) };
-  });
-  const withoutEra = entries.filter((entry) => eraOf(entry, faction) === undefined);
-  return [
-    ...eras,
-    {
-      id: "with-population",
-      title: "With a Population",
-      entries: withoutEra.filter(({ building }) => needsPopulation(building)),
-    },
-    { id: "no-fixed-era", title: "No fixed Era", entries: withoutEra.filter(({ building }) => !needsPopulation(building)) },
-  ].filter((group) => group.entries.length > 0);
-}
-
-/** What only saves stands last, in a group of its own. */
-export function saversOf(entries: Entry[], filters: Filters, player: Player): EntryGroup[] {
-  const savers = entries.filter((entry) => isSaver(entry, filters, player));
-  return filters.helps && savers.length > 0
-    ? [{ id: "saves", title: `Saves ${nameOfYield(filters.helps)}`, entries: savers }]
-    : [];
 }
 
 /** How many more there are that a faction misses only because it cannot have the Population. */

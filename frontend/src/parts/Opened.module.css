@@ -17,6 +17,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
 }
 
+.name {
+  grid-column: 1 / -1;
+}
+
 /* As many columns as there is room for. */
 .flowing {
   columns: 360px;
@@ -141,6 +145,13 @@
   }
 }
 
+@container list (max-width: 640px) {
+  /* The row above has it, and the words need the room. */
+  .places > .drawing {
+    display: none;
+  }
+}
+
 @container list (max-width: 335px) {
   .facts > div {
     grid-template-columns: minmax(0, 1fr);
@@ -148,13 +159,10 @@
   }
 }
 
-.drawing {
-  display: grid;
-  justify-items: center;
-}
-
-.drawing i {
+.drawing > * {
+  display: block;
   width: min(160px, 100%);
   height: auto;
+  margin-inline: auto;
   aspect-ratio: 1;
 }

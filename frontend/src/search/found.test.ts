@@ -40,8 +40,8 @@ describe("where a hit opens for a reader who plays a faction", () => {
 
   it("asks a page of the site for the faction where it shows what the faction can have", () => {
     const pages = (q: string, mine?: Ref) => allFound({ q, all: 0, kinds: [], hits: [] }, mine).rows.map(({ address }) => address);
-    expect(pages("approval", reeds)).toEqual(["/cities?helps=approval&faction=Faction_Reed"]);
-    expect(pages("approval")).toEqual(["/cities?helps=approval"]);
+    expect(pages("approval", reeds)).toEqual(["/cities?view=approval&faction=Faction_Reed"]);
+    expect(pages("approval")).toEqual(["/cities?view=approval"]);
     expect(pages("winning", reeds)).toEqual(["/codex?view=winning"]);
     expect(pages("mods", reeds)).toEqual(["/mods"]);
   });

@@ -3,7 +3,9 @@
   --air: 8px;
   /* What stays in view above the rows: the head, and under it the heading of a group. */
   --head-height: 37px;
-  --group: 40px;
+  --group: 29px;
+  /* The air over every group but the first. It goes under the head while the heading stays in view. */
+  --apart: 14px;
   /* Lighter than between groups. */
   --between: color-mix(in srgb, var(--rule) 60%, transparent);
   container: list / inline-size;
@@ -109,8 +111,8 @@
   color: var(--orange-soft);
 }
 
-/* The heading of a group of rows. */
-.box tbody tr.group {
+/* What else is to be said of a group. */
+.box tbody tr.under {
   color: var(--muted);
 }
 
@@ -193,7 +195,7 @@
   color: var(--head);
 }
 
-/* Rows of several lines: the values stand at the top of each. */
+/* Rows of several lines: the values stand at the top of each. A row can have another line over it. */
 .table:has(.text) tbody tr:not(.details, .group) > * {
   padding-block: 10px;
   line-height: 1.45;
@@ -201,11 +203,11 @@
 }
 
 .table:has(.text) tbody > tr:not(.details, .group) > * {
-  border-top: 1px solid var(--between);
+  border-top: 1px solid var(--line, var(--between));
 }
 
-/* Between groups. Beside an open row there is no line. */
-.table tbody + tbody > tr:first-child > * {
+/* Between groups. A heading has its line under it, and beside an open row there is none. */
+.table tbody + tbody > tr:first-child:not(.group) > * {
   border-top: 1px solid var(--rule);
 }
 
@@ -231,13 +233,25 @@
 
 .table .group > * {
   height: var(--group);
+  padding-left: 10px;
+  border-bottom: 1px solid var(--rule);
   background: var(--ground);
+}
+
+.table .under > * {
+  border-bottom: 0;
 }
 
 .table .group th {
   position: sticky;
   top: var(--head-height);
   z-index: 2;
+}
+
+.table tbody + tbody > .group th {
+  top: calc(var(--head-height) - var(--apart));
+  height: calc(var(--group) + var(--apart));
+  padding-top: var(--apart);
 }
 
 /* Its lines would cover the rows. */
@@ -317,6 +331,7 @@
 
 .blocks {
   --head-height: 55px;
+  --group: 36px;
 }
 
 .blocks :is(table, thead, tbody) {
@@ -380,7 +395,15 @@
   z-index: 2;
   align-content: center;
   min-height: var(--group);
+  padding-block: 4px;
+  border-bottom-color: var(--rule);
   background: var(--ground);
+}
+
+.blocks tbody + tbody > tr.group:first-child {
+  top: calc(var(--head-height) - var(--apart));
+  min-height: calc(var(--group) + var(--apart));
+  padding-top: calc(4px + var(--apart));
 }
 
 .blocks tr:is(.group, .details)::before {
@@ -390,7 +413,8 @@
 .blocks tbody tr.under {
   position: static;
   min-height: 0;
-  padding-block: 0;
+  padding-block: 6px 0;
+  border-bottom: 0;
 }
 
 .blocks tr.group > * {
