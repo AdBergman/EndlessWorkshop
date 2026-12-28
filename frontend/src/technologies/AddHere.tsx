@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Named } from "@/game/named";
 import type { Ref } from "@/game/types";
 import styles from "./AddHere.module.css";
-import { inPageOrder, isFor, matching } from "./technologyList";
+import { findTechnologies, inPageOrder, isFor } from "./technologyList";
 import type { OpenPlan } from "./usePlans";
 
 /** More than these are not read. Another letter leaves fewer. */
@@ -30,7 +30,7 @@ export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
   const canStandHere = inPageOrder([...open.technologies.values()]).filter(
     (technology) => isFor(technology, faction) && !stepOf(technology.ref) && !isStarting(technology.ref),
   );
-  const found = matching(canStandHere, { q, field: "" }).technologies;
+  const { found } = findTechnologies(canStandHere, { q, field: "" });
   const choose = (technology: Ref) => {
     dialog.current?.close();
     onChoose(technology);
@@ -43,7 +43,8 @@ export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (found.length > 0) choose(found[0].ref);
+          // Without a word nothing is meant yet.
+          if (q.trim() && found.length > 0) choose(found[0].ref);
         }}
       >
         <label>

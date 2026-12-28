@@ -52,7 +52,12 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   compressed. The list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or
   a skill tree that many rows share is sent once. `/api/game/heroes` serves two tabs, Heroes and Skills;
   `/api/game/equipment` is separate, because the two together are too large.
+  `/api/game/treaties` has the rules and prices as whole sentences, because they depend on more than a number can say, and once
+  more in parts.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
+  `/api/game/factions` is the small list to choose from, with the rules that hold for all minor factions;
+  `/api/game/factions/{key}` is the document. A faction's units,
+  technologies and buildings are short rows there, made from the same records as their own answers; at most 8 KB compressed.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one.
@@ -64,6 +69,9 @@ without a page of its own is a plain name.
 
 **Where the game's tooltip is wrong,** the line keeps the game's words in `text` and has the right amount in `really`, with
 what it is an amount of. A line with a hole says the amount that stood there.
+
+**A price that rises evenly** has the game's rule in words and the same rule in numbers, `rises`: a base, and an amount for each
+thing that it counts. What the whole sum is multiplied by is named in `times`. A rule of any other form has only its words.
 
 **A rule that is the same for everything stands once, as numbers,** and the page adds it up: what a level of veterancy gives a unit, what a
 Mercenary costs more at each level. Five sets of values for each unit would be larger and say no more.
@@ -110,6 +118,7 @@ New pages are built beside the old ones, without stores, facades or a `features/
 - A page reads its answer with `use(load<UnitsAnswer>("/units"))`. What a reader has chosen is in the address, so that every view can be shared.
 - A page searches in its own answer with `search` from `game/sentences.ts`: in names, and in what the game says in one sentence.
   Only the search in the header asks the server.
+- What a reader keeps in this browser goes through `useKept` in `parts`. When the browser does not take it, the frame says so on every page.
 - Types that one page needs are in their own file in `game`; `types.ts` has what several pages share.
 - `game/answers/*.ts` is written by the backend's tests with `-Danswers.update=true`. Never edit or merge it by hand.
 - What a second page needs is moved to `game` or `parts` in the first commit of that page. It is moved as it is, not made more general.

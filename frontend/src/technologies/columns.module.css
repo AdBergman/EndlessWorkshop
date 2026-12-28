@@ -25,6 +25,12 @@
   -webkit-line-clamp: 3;
 }
 
+/* Whoever goes through the links with the keyboard sees each of them. */
+.gives:has(:focus-visible) {
+  display: block;
+  overflow: visible;
+}
+
 /* Every row has some. In gold they would outshine the names. */
 .gives a {
   color: inherit;

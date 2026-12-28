@@ -77,8 +77,8 @@ export interface EffectLine {
   /** Belongs under the line before it, such as "When it burns:". */
   under?: true;
   /**
-   * Only where the tooltip is wrong: the whole amount by the game's rules. Print it first, and the text small below it: "The game's tooltip
-   * says …". The text then holds all lines of the tooltip about this amount.
+   * Only where the tooltip is wrong or leaves the amount open: the whole amount by the game's rules. Print it first, and the text small below
+   * it: "The game's tooltip says …". The text then holds all lines of the tooltip about this amount.
    */
   really?: {
     /** What it is an amount of: "Shield: 8 per Determination + 4 per Might". Absent: amount is a whole sentence, "Defense reduces the damage". */
@@ -86,6 +86,8 @@ export interface EffectLine {
     /** With its unit: "3% per Intuition". Never add a "%" where none stands. */
     amount: string;
   };
+  /** The game applies this effect and hides it from the player. So far only in the answer for a faction. */
+  notInTooltip?: true;
 }
 
 /** GET /api/game/info: what is true for the whole game. */

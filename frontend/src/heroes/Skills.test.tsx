@@ -105,10 +105,10 @@ describe("the skills of one class of one faction", () => {
     expect(learners()).toEqual([["Spark", "Lantern Guild Fishers"]]);
     await act(async () => userEvent.clear(screen.getByRole("searchbox")));
     // "2 per Patience" is here, "Lights a pipe" is not.
-    await type("pe");
+    await type("p");
     expect(screen.getAllByRole("article").map((one) => one.id)).toEqual(["Skill_Swing"]);
     await click(button("Show the 1 outside these filters"));
-    expect(addressOf(router)).toBe("/heroes?view=skills&q=pe");
+    expect(addressOf(router)).toBe("/heroes?view=skills&q=p");
     expect(learners().map(([name]) => name)).toEqual(["Lantern Swing", "Spark"]);
   });
 });

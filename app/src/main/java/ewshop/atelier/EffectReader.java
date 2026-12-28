@@ -2,16 +2,20 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.EffectLine;
 import ewshop.core.EffectLine.Amount;
 import ewshop.core.Kind;
+import ewshop.core.Piece;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -53,11 +57,14 @@ final class EffectReader {
             """;
 
     /**
-     * What a thing gives once it is had. A step of a population or a gauge is left out: it needs its threshold beside it. For some gifts of
-     * a technology, such as a choice of Heroes, the game has one sentence for the whole kind. Its record is named after the effect.
+     * What a thing gives: at once, or at a step of a population or a gauge. For some gifts of a technology, such as a choice of Heroes, the
+     * game has one sentence for the whole kind. Its record is named after the effect.
      */
     private static final String GIVEN = """
-            SELECT gives.path, coalesce(texts.text, effect.value ->> '$.sentence', kind_text.text) AS text, link.to_path AS target
+            SELECT gives.path, list.value ->> '$.step' AS step,
+                   coalesce(list.value ->> '$.threshold.value', list.value ->> '$.threshold.words') AS threshold,
+                   effect.value ->> '$.effect' AS effect,
+                   coalesce(texts.text, effect.value ->> '$.sentence', kind_text.text) AS text, link.to_path AS target
             FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
             LEFT JOIN texts ON texts.text_key = effect.value ->> '$.textKey' AND texts.ordinal = 0 AND texts.unfinished = 0
             LEFT JOIN edges kind ON gives.category LIKE 'TechnologyDefinition%' AND kind.from_category = 'TechnologyUnlockUIMappers'
@@ -65,8 +72,31 @@ final class EffectReader {
             LEFT JOIN texts kind_text ON kind_text.text_key = kind.to_key AND kind_text.ordinal = 0 AND kind_text.unfinished = 0
             LEFT JOIN derived_links link ON link.path = gives.path AND link.field = 'gives'
                 AND link.place LIKE '$[' || list.key || '].effects[' || effect.key || '].records[%'
-            WHERE gives.field = 'gives' AND list.value ->> '$.step' IS NULL AND effect.value ->> '$.shown' IS NOT 0
+            WHERE gives.field = 'gives' AND effect.value ->> '$.shown' IS NOT 0
             ORDER BY gives.path, list.key, effect.key, link.place
+            """;
+
+    /** What the affinity and the traits of a faction apply to its empire. */
+    private static final String APPLIED_BY_TRAITS = """
+            SELECT from_path AS path, 'serializationData' AS place, to_path AS target FROM edges
+            WHERE proof = 'proven' AND json_pointer LIKE '/serializationData/%' AND from_path IN (
+                SELECT to_path FROM edges WHERE from_category = 'FactionDefinition' AND proof = 'proven')
+            ORDER BY id
+            """;
+
+    /** What an event gives that a trait waits for, such as Influence for a battle that was won. */
+    private static final String GIVEN_AT_AN_EVENT = """
+            SELECT trait.from_path AS trait, effect.value ->> '$.kind' AS kind, effect.value ->> '$.amount.words' AS amount
+            FROM edges trait
+            JOIN derived_fields event ON event.path = trait.to_path AND event.field = 'gives', json_each(event.value) list,
+                json_each(list.value, '$.effects') effect
+            WHERE event.category = 'SimulationEventEffectsDefinition' AND trait.proof = 'proven' AND trait.json_pointer LIKE '/serializationData/%'
+                AND effect.value ->> '$.amount.words' IS NOT NULL
+            """;
+
+    private static final String HIDDEN_GIFTS = """
+            SELECT gives.path FROM derived_fields gives, json_each(gives.value) list, json_each(list.value, '$.effects') effect
+            WHERE gives.field = 'gives' AND effect.value ->> '$.shown' = 0
             """;
 
     /** The game sorts units by these, with numbers up to a million. It does not hide them; the site does. */
@@ -74,21 +104,35 @@ final class EffectReader {
 
     /** The game's tooltip of a population leaves out what it eats. Anywhere else such a line is an effect like any other. */
     private static final Set<String> WHAT_A_POPULATION_EATS = Set.of("PopulationFoodConsumption", "PopulationMoneyConsumption");
+    /**
+     * Coral Siphon. Its text says that it takes Dust from the other empire, and its two lines in the file say that it gives it. Only a running
+     * game can tell, so nobody sees the lines.
+     */
+    static final String TURNED_ROUND = "TreatyDefinition/Declaration_FactionQuest_Aspect_Chapter06AStep02.json";
     private static final String UNDER_THE_LINE_BEFORE = "[DoubleArrow]";
 
     /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
     private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
+    private static final Pattern NOTHING = Pattern.compile("[+-]0%? ");
 
     private record Tooltip(String path, String target) {}
 
     private record Applied(String path, String place, String target) {}
 
-    private record Given(String path, @Nullable String text, @Nullable String target) {}
+    private record AtAnEvent(String trait, String kind, String amount) {}
+
+    /**
+     * @param step      of a population or a gauge; null for what is given at once
+     * @param threshold what has to be reached for the step: a number, or a rule in words
+     * @param effect    the export's name for what kind of gift it is
+     * @param target    what is given, or the record that says what it does
+     */
+    record Given(String path, @Nullable Integer step, @Nullable String threshold, String effect, @Nullable String text, @Nullable String target) {}
 
     /**
      * @param words  what Atelier writes instead of the text
-     * @param really not in the file: the right amount, where the text has a wrong one
+     * @param really not in the file: the right amount, where the text has a wrong one or none
      */
     record Line(String kind, String key, String state, @Nullable String text, @Nullable String words, @Nullable String shownIn,
                 @Nullable Amount really) {
@@ -107,6 +151,7 @@ final class EffectReader {
     private final Map<String, Line[]> lines;
     private final Map<String, String> tooltips;
     private final Map<String, List<Applied>> applied;
+    private final Map<String, List<Applied>> appliedByTraits;
     private final Map<String, List<Given>> given;
 
     EffectReader(Export export, RichText texts) {
@@ -115,8 +160,11 @@ final class EffectReader {
         lines = export.field("tooltipLines", Line[].class);
         tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
         correctTheTooltips(export);
+        export.sql(GIVEN_AT_AN_EVENT).query(AtAnEvent.class).stream().forEach(this::sayTheAmount);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
                 .collect(groupingBy(Applied::path));
+        appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
+        export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
     }
 
@@ -131,9 +179,18 @@ final class EffectReader {
                         .ifPresent(right -> lines.put(tooltip, right))));
     }
 
+    /** "When winning a Battle:", and the game shows the line behind it with a hole. By the rules the amount is known. */
+    private void sayTheAmount(AtAnEvent event) {
+        Line[] tooltip = lines.getOrDefault(tooltips.get(event.trait), new Line[0]);
+        if (tooltip.length == 2 && isShown(tooltip[0]) && !isShown(tooltip[1])) {
+            lines.put(tooltips.get(event.trait),
+                    new Line[] {tooltip[0].saying(tooltip[0].text, new Amount(Optional.of(event.kind), event.amount))});
+        }
+    }
+
     /** @return nothing for a hero: the lines there are the numbers that a sum starts from, not what the hero has or does */
     List<EffectLine> of(String path, Kind kind) {
-        if (kind == Kind.HERO) {
+        if (kind == Kind.HERO || path.equals(TURNED_ROUND)) {
             return List.of();
         }
         Set<String> hidden = kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of();
@@ -146,22 +203,53 @@ final class EffectReader {
         return applied.getOrDefault(path, List.of()).stream().filter(one -> List.of(places).contains(one.place)).map(Applied::target).toList();
     }
 
+    /**
+     * What an affinity or a trait applies, with a mark on what the game hides. It hides an effect mostly because the trait says the same in
+     * other words, so this is only for one that has no lines of its own. A rule without a number is left out, and so is a hidden "+0 Dust": it
+     * waits for something that would change it.
+     */
+    List<EffectLine> appliedByTrait(String path) {
+        Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
+        var said = new HashSet<List<Piece>>();
+        return appliedByTraits.getOrDefault(path, List.of()).stream()
+                .flatMap(effect -> linesAt(effect.target, line -> line.state.equals("rendered")).stream()
+                        .map(line -> shown.contains(effect.target) ? line : line.hiddenByTheGame()))
+                .filter(line -> said.add(line.text()) && !(line.notInTooltip() && NOTHING.matcher(line.words()).lookingAt())).toList();
+    }
+
     List<EffectLine> linesOf(Collection<String> effects) {
         return EffectLine.withoutRepeats(effects.stream().flatMap(effect -> linesAt(effect, Set.of()).stream()).toList());
     }
 
+    /** Everything that a thing gives, in the order of the game. */
+    List<Given> given(String path) {
+        return given.getOrDefault(path, List.of());
+    }
+
+    List<EffectLine> linesOf(Given gift) {
+        return linesOf(gift, Set.of());
+    }
+
+    private List<EffectLine> linesOf(Given gift, Set<String> hidden) {
+        return gift.text == null ? linesAt(gift.target, hidden) : split(gift.text);
+    }
+
+    /** A step is left out: it needs its threshold beside it. */
     private List<EffectLine> linesOfItsEffects(String path, Set<String> hidden) {
         Stream<EffectLine> fromApplied = applied.getOrDefault(path, List.of()).stream()
                 .flatMap(effect -> linesAt(effect.target, hidden).stream());
-        Stream<EffectLine> fromGiven = given.getOrDefault(path, List.of()).stream()
-                .flatMap(gift -> (gift.text == null ? linesAt(gift.target, hidden) : split(gift.text)).stream());
+        Stream<EffectLine> fromGiven = given(path).stream().filter(gift -> gift.step == null).flatMap(gift -> linesOf(gift, hidden).stream());
         return EffectLine.withoutRepeats(Stream.concat(fromApplied, fromGiven).toList());
     }
 
     private List<EffectLine> linesAt(@Nullable String path, Set<String> hidden) {
+        return linesAt(path, line -> !hidden.contains(line.key));
+    }
+
+    private List<EffectLine> linesAt(@Nullable String path, Predicate<Line> wanted) {
         var shown = new ArrayList<EffectLine>();
         for (Line line : lines.getOrDefault(path, new Line[0])) {
-            if (isShown(line) && !hidden.contains(line.key)) {
+            if (isShown(line) && wanted.test(line)) {
                 List<EffectLine> written = line.really != null
                         ? effectLine(line.text, Optional.of(line.really)).stream().toList()
                         : split(line.words != null ? line.words : line.text);

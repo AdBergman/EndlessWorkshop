@@ -1,0 +1,391 @@
+/** The answers for the factions. The rules at the top of types.ts hold here too. */
+import type { Gift } from "./technologyTypes";
+import type { Cost, EffectLine, Ref, Text } from "./types";
+
+/** GET /api/game/factions: enough to choose one. Both lists by name. */
+export interface FactionsAnswer {
+  major: MajorFactionLine[];
+  minor: MinorFactionLine[];
+  winningOver: WinningOver;
+}
+
+/** What holds for every minor faction, and so stands once. In all lists of factions here, an empty one means all of them. */
+export interface WinningOver {
+  /**
+   * A minor faction that joins takes one slot. `by` is a technology, a trait or a Deed; absent: these are there from the start. In the order
+   * of the game: from the start, by Era, and the Deed.
+   */
+  protectorateSlots: { amount: number; by?: Ref; era?: number; onlyFor: Ref[] }[];
+  /** What a City pays to rebuild a destroyed village, which wins it over too. Null: not known. */
+  rebuilding: { amount: string; currency: Ref; rises?: Rise } | null;
+}
+
+export interface MajorFactionLine {
+  ref: Ref;
+  summary: Text;
+  affinity: string;
+  archetype: string;
+  difficulty: string;
+  /** The faction that it is a version of. */
+  variantOf?: Ref;
+  /** How many units and heroes are its own. */
+  units: number;
+  heroes: number;
+}
+
+export interface MinorFactionLine {
+  ref: Ref;
+  summary: Text;
+  /** Peaceful or Hostile, as a word of the glossary. */
+  temper: Ref;
+  alliance: Alliance[];
+  populations: Ref[];
+  units: number;
+  heroes: number;
+}
+
+/**
+ * GET /api/game/factions/{key} for a faction that a player can choose: everything that is only its own. Units, heroes, technologies and
+ * buildings are short here; their own answers say the rest. `ref.kind` tells it from a minor faction.
+ */
+export interface MajorFactionAnswer {
+  ref: Ref;
+  quote: string;
+  introduction: Text;
+  summary: Text;
+  lore: Text;
+  affinity: string;
+  /** What the affinity does for the whole empire, beside the traits. */
+  affinityEffects: EffectLine[];
+  difficulty: string;
+  /** One word for how it is meant to be played, and what the game says about it. */
+  archetype: string;
+  archetypeText: Text;
+  leader: string;
+  /** The cards of the game's own introduction. */
+  howItPlays: { title: string; text: Text }[];
+  /**
+   * Those that the game shows in the window of the empire, and those that it does not show there although they change something: all lines of
+   * such a trait are `notInTooltip`.
+   */
+  traits: FactionTrait[];
+  /** The army of the first turn. The same unit can stand here twice. */
+  startsWith: Ref[];
+  /** Its character when the computer plays it, in the game's words. */
+  playedByTheComputer: ExplainedRef[];
+  gauges: Gauge[];
+  /** What the game says about the actions until the first stance: none of them can be done yet. Absent: it has no stances. */
+  beforeTheStances?: { title: string; text: Text };
+  stances: Stance[];
+  actions: FactionAction[];
+  /** Prices that only it pays. */
+  prices: PriceRule[];
+  /** Words of the glossary that belong to it alone, such as Coral. */
+  terms: ExplainedRef[];
+  /** Seats in the Council that only it has. The text says who can have it and when it opens. */
+  ownSeats: { name: string; text: string }[];
+  /** First forms first. */
+  units: UnitRow[];
+  heroes: HeroRow[];
+  /** Those that no other faction has, by Era. */
+  technologies: TechnologyRow[];
+  buildings: BuildingRow[];
+  /** What more than half of the factions can have and it cannot. What it has an own version of, under the same name, is not here. */
+  cannotHave: { count: number; technologies: Ref[]; buildings: Ref[] };
+  /** Those that no other faction has. The people it begins with come first. */
+  populations: Population[];
+  story: Story;
+  /** The faction it is a version of, or its own versions. */
+  versions: FactionVersion[];
+}
+
+export interface ExplainedRef {
+  ref: Ref;
+  text?: Text;
+}
+
+/** Without text, effects and gives: what it does is not known. The game data has no words for it. */
+export interface FactionTrait extends ExplainedRef {
+  effects: EffectLine[];
+  gives: Ref[];
+  /** Those that its lines name, such as Hunted, with what they do. */
+  statuses: { ref: Ref; effects: EffectLine[] }[];
+}
+
+export interface Gauge {
+  name: string;
+  text?: Text;
+  /** Of what its steps count: "Territories". Null: the game data has no word for it. */
+  unit: string | null;
+  /** What the game says when a step is lost again. Absent: it says nothing. */
+  lost?: Text;
+  steps: Step[];
+}
+
+/** A step of a gauge or of a population. */
+export interface Step {
+  number: number;
+  /** What has to be reached: a number, or the game's rule for it: "5 - reduction". */
+  at: string;
+  /** What may be built or done from here on. */
+  opens: Ref[];
+  effects: EffectLine[];
+}
+
+/** An attitude that the story puts the empire into. */
+export interface Stance {
+  name: string;
+  /** What it does at first, and then what later chapters make of it. A form that the game has, but that can never come, is not here. */
+  forms: {
+    /**
+     * What leads to it. `answer` is what the player picks in this quest or, where the quest asks nothing, picked in the one before it.
+     * Absent: nothing was asked. `sometimes`: the game draws one of several outcomes, and this is one of them.
+     */
+    openedBy: { quest: Ref; answer?: string; sometimes: boolean }[];
+    effects: EffectLine[];
+    actions: ClergyView[];
+  }[];
+}
+
+/** What the clergy thinks of an action of the faction. */
+export interface ClergyView {
+  action: Ref;
+  /** The game's word for it: "Tolerated". */
+  clergy: string;
+  /** What this stance does to the price of the action: 0.5 is half of it. Absent: it leaves the price alone. */
+  priceTimes?: number;
+  /**
+   * What follows for doing it. `settlements` are all cities and camps of the empire that did it. Without turns it does not end. Some have no
+   * effects, and only the text says what they do.
+   */
+  then: { status: Ref; on: "settlements"; turns?: number; text?: Text; effects: EffectLine[] }[];
+  /** How often an event in the Council follows, as a fraction: 0.5 is 50%. Absent: never. */
+  councilEventChance?: number;
+}
+
+export interface FactionAction {
+  ref: Ref;
+  text: Text;
+  /**
+   * All of them are paid. The amount is a number, or the rule for it in words. `rises` is that rule in numbers. Absent: the price stays the
+   * same, or its rule is of another form.
+   */
+  costs: { amount: string; currency: Ref; rises?: Rise }[];
+  /** Turns until it can be used again, as a number or as a rule. Absent: it needs none. */
+  cooldown?: string;
+}
+
+/**
+ * A price that rises evenly: `base`, and each part once for everything that it counts. It never gets higher than `most`. `times` names what the
+ * sum is multiplied by. It is 1 as long as nothing changes it.
+ */
+export interface Rise {
+  base: number;
+  by: {
+    amount: number;
+    /** What is counted: "Holy Oculum level". Absent: the sentence of the price says it. */
+    per?: string;
+  }[];
+  most?: number;
+  times?: string;
+}
+
+export interface PriceRule {
+  /** A whole sentence with the thing, the amount and the currency. */
+  text: string;
+  /** The numbers of that sentence, for a price that is higher each time. Its base is the price while there is none of what it counts. */
+  rises?: Rise;
+  /**
+   * What this faction can have that makes it higher or lower. A `share` of -0.25 is 25% less; `add` is added to the amount in the sentence.
+   * The amount is null when it is not one number: then it is not known.
+   */
+  changedBy: { by: Ref; how: "add" | "share" | "times" | "other"; amount: number | null }[];
+}
+
+/** The fields are those of a Unit. */
+export interface UnitRow {
+  ref: Ref;
+  unitClass: Ref;
+  tier: number;
+  evolvesFrom?: Ref;
+  health: number | null;
+  fromTheStart: boolean;
+  era?: number;
+}
+
+export interface HeroRow {
+  ref: Ref;
+  heroClass: string;
+  unitClass: Ref;
+  /** At level 1, without what the hero wears. */
+  health: number;
+  traits: Ref[];
+}
+
+export interface TechnologyRow {
+  ref: Ref;
+  /** Absent: it does not come with an Era, but from a quest for example. */
+  era?: number;
+  opens: Ref[];
+  gives: Gift[];
+  effects: EffectLine[];
+  /**
+   * Another technology of the same name, for other factions: how many have it, and in which Era. `same`: it opens, gives and does the same.
+   * Where there are two, this is the one that more of them have. Absent: nobody else has this name.
+   */
+  forOthers?: { factions: number; era?: number; same: boolean };
+}
+
+export interface BuildingRow {
+  ref: Ref;
+  /** Absent: it does not come with an Era. */
+  era?: number;
+  effects: EffectLine[];
+  /** Units that come with it, once. */
+  givesUnits: { unit: Ref; amount: number }[];
+}
+
+export interface Population {
+  ref: Ref;
+  text?: Text;
+  /** The trait of the same name, which says what they are about. It stands on the page of the same faction. */
+  explainedBy?: Ref;
+  /** What each one takes every turn in a city of its own faction: Food, or Dust where the people do not eat. Null: not known. */
+  eats: { amount: number; of: Ref } | null;
+  /** Of each one in a city. */
+  effects: EffectLine[];
+  /** What the empire gets for having so many of them. */
+  collection: Step[];
+  /** The actions and Districts that make them. */
+  madeBy: Ref[];
+}
+
+/** Names only: how it ends is not told. */
+export interface Story {
+  /** The turn on which the first choice is offered; 0 is with the first city. At a speed that is not here the game never asks. */
+  starts: { speed: string; turn: number }[];
+  /** A chapter with several quests takes one of them, by the choices of the player. */
+  chapters: { number: number; quests: Ref[] }[];
+  sideQuests: Ref[];
+}
+
+export interface FactionVersion {
+  faction: Ref;
+  /** This faction is a version of that one, and not the other way round. */
+  isTheOriginal: boolean;
+  /** Traits that only the other one has, and those that only this one has. */
+  onlyThere: Ref[];
+  onlyHere: Ref[];
+}
+
+/** GET /api/game/factions/{key} for a faction that players meet in villages. */
+export interface MinorFactionAnswer {
+  ref: Ref;
+  /** Peaceful or Hostile, as a word of the glossary. */
+  temper: Ref;
+  /** What the game says about that word. */
+  temperText: Text;
+  introduction: Text;
+  alliance: Alliance[];
+  /** Its Elder, and what he or she does as a councilor and as a partner. */
+  elder: { ref: Ref; councilEffects: { ref: Ref; effects: EffectLine[] }[] };
+  joining: Joining;
+  units: UnitRow[];
+  heroes: HeroRow[];
+  /** What its people open with one of their steps. All of the costs are paid. */
+  buildings: (BuildingRow & { costs: Cost[] })[];
+  populations: Population[];
+  quests: Ref[];
+}
+
+/** The answer of /api/game/treaties, by name. */
+export interface TreatiesAnswer {
+  treaties: Treaty[];
+}
+
+/**
+ * "You" is the empire that proposes it. The rules and the price are whole sentences, ready to print, and once more in parts: `toPropose` and
+ * `toCancel` for `price`, `conditions` for `onlyIf`, `notIn` for `notWhile`.
+ */
+export interface Treaty {
+  ref: Ref;
+  text?: Text;
+  /** The other empire has to agree. Otherwise it is a declaration. */
+  signedByBoth: boolean;
+  /** Turns until it ends by itself. Absent: it does not. */
+  turns?: number;
+  /** What it costs to propose and to cancel. */
+  price: string;
+  toPropose: TreatyPrice;
+  /** Absent: nobody can cancel it. */
+  toCancel?: TreatyPrice;
+  /** What must hold first. */
+  onlyIf?: string;
+  conditions: TreatyCondition[];
+  /** Any one of them lets you do without the conditions. */
+  instead: TreatyCondition[];
+  /** What the conditions ask of the two empires can also be the other way round. */
+  eitherWay: boolean;
+  /** The relations between the two empires that forbid it. */
+  notWhile?: string;
+  notIn: string[];
+  /** The treaty that it takes the place of. */
+  ends?: string;
+  /** Null: the game data has them the wrong way round, so only the text says what it does. */
+  effects: EffectLine[] | null;
+}
+
+/**
+ * In Influence: `base`, and `perOpinion` for each point of your public opinion about the other empire, which goes from -100 to 100. `lowest` and
+ * `highest` are the two ends of that. None of these is the last word where there are `changes`.
+ */
+export interface TreatyPrice {
+  base: number;
+  perOpinion: number;
+  lowest: number;
+  highest: number;
+  /** After all changes it is never higher. */
+  most?: number;
+  /** What is not in the numbers yet, in whole phrases: "twice as much at night". */
+  changes: string[];
+}
+
+export interface TreatyCondition {
+  /** "you have researched Lamp Lighting" */
+  text: string;
+  side: "proposer" | "other" | "both";
+  /** What it asks for, where that has a page. */
+  thing?: Ref;
+  /** It is about not having it. */
+  mustNot: boolean;
+  /** The factions that begin with it. */
+  factions: Ref[];
+  /** What gives it to others, and to whom. */
+  givenBy: { ref: Ref; era?: number; factions: Ref[] }[];
+}
+
+/** What it gives to the empire it joins. Its two traits do the same, and only one of them can be had today: they are one entry. */
+export interface Alliance {
+  /** More than one only where the same effect has several names. */
+  traits: Ref[];
+  effects: EffectLine[];
+}
+
+export interface Joining {
+  prices: {
+    way: "assimilation" | "bribe" | "cohabitation";
+    /** A number, or the rule for it in words. */
+    amount: string;
+    currency: Ref;
+    /** Paid every turn, not once. */
+    eachTurn: boolean;
+    /** The same rule in numbers. Absent: it is of another form. */
+    rises?: Rise;
+    /** Each by itself: `times` 0.75 is 25% less, 0 is free. An empty `onlyFor` means all factions. What a hero does for his army is not here. */
+    changedBy: { times: number; by: Ref; era?: number; onlyFor: Ref[] }[];
+  }[];
+  /** In whose cities its people can live. That is not who can win it over. */
+  populationFor: Ref[];
+  /** The traits that keep its people out. */
+  closedBy: Ref[];
+}

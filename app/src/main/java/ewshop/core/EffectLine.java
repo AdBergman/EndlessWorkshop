@@ -2,6 +2,7 @@ package ewshop.core;
 
 import static java.util.stream.Collectors.joining;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -11,18 +12,23 @@ import java.util.Set;
 /**
  * One line of what a thing does.
  *
- * @param text   what the game's tooltip says
- * @param under  it belongs under the line before it, such as "When it burns:"
- * @param really only where the tooltip is wrong: the whole amount by the game's rules. The text then holds everything that the tooltip says
- *               about this amount, also when it needs several lines for it
+ * @param text         what the game's tooltip says
+ * @param under        it belongs under the line before it, such as "When it burns:"
+ * @param really       only where the tooltip is wrong or leaves the amount open: the whole amount by the game's rules. The text then holds
+ *                     everything that the tooltip says about this amount, also when it needs several lines for it
+ * @param notInTooltip the game applies this effect and hides it from the player
  */
-public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really) {
+public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip) {
 
     /**
      * @param of     what it is an amount of, such as Shield. Empty for a whole sentence, "Defense reduces the damage"
      * @param amount with its unit, such as "8 per Determination + 4 per Might" or "3% per Intuition"
      */
     public record Amount(Optional<String> of, String amount) {}
+
+    public EffectLine(List<Piece> text, boolean under, Optional<Amount> really) {
+        this(text, under, really, false);
+    }
 
     /** For lines that were cut off: a heading says nothing without what stood under it. */
     public static List<EffectLine> withoutHeadingAtTheEnd(List<EffectLine> lines) {
@@ -31,6 +37,21 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
             count--;
         }
         return lines.subList(0, count);
+    }
+
+    /**
+     * The game prints "Adds an effect to City Hall:" and the lines that belong to it as equal lines. What follows a line that ends with a colon
+     * belongs under it, until the next one. A heading with nothing behind it says nothing.
+     */
+    public static List<EffectLine> underTheirHeadings(List<EffectLine> lines) {
+        var nested = new ArrayList<EffectLine>();
+        boolean under = false;
+        for (EffectLine line : withoutHeadingAtTheEnd(lines)) {
+            boolean isHeading = line.endsWithColon();
+            nested.add(new EffectLine(line.text, line.under || under && !isHeading, line.really, line.notInTooltip));
+            under = under || isHeading;
+        }
+        return nested;
     }
 
     /** The same line says something new under another heading: a trait can give the same to a City Hall and to a Ministry. */
@@ -47,7 +68,11 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
     }
 
     public EffectLine notUnder() {
-        return new EffectLine(text, false, really);
+        return new EffectLine(text, false, really, notInTooltip);
+    }
+
+    public EffectLine hiddenByTheGame() {
+        return new EffectLine(text, under, really, true);
     }
 
     /** Without icons, links and weight. */
@@ -59,7 +84,8 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         return text.stream().flatMap(piece -> piece.text().stream()).collect(joining()).replaceAll("\\s+", " ").strip();
     }
 
+    /** One with an amount of its own says something without the lines behind it. */
     private boolean endsWithColon() {
-        return text.getLast().text().orElse("").endsWith(":");
+        return really.isEmpty() && text.getLast().text().orElse("").endsWith(":");
     }
 }

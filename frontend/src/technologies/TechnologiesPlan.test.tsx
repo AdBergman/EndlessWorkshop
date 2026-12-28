@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { technologies as backendAnswer } from "@/game/answers/technologies";
@@ -119,6 +119,12 @@ describe("adding to the plan", () => {
     await click(button("Cheapest order"));
     expect(keptNames()).toEqual(["Rope", "Soap", "Ground Lens", "Twine"]);
     expect(said()).toMatch(/^Cheapest order: \d+ Science, \d+ less/);
+
+    // The second time there is nothing to change, and the way back is still there.
+    await click(button("Cheapest order"));
+    expect(said()).toContain("This is the cheapest order already.");
+    await click(button("Undo"));
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine", "Ground Lens"]);
   });
 
   it("does not offer what the faction begins with, or cannot have", async () => {
@@ -224,6 +230,27 @@ describe("the plan", () => {
     expect(place("Rope")).toHaveValue(1);
   });
 
+  it.each(["{Control>}z{/Control}", "{Meta>}z{/Meta}"])("takes back the last change with %s, but not in a field", async (keys) => {
+    keep(lantern, "Rope", "Soap", "Twine");
+    await openAt(plan);
+    button("Move Twine up").focus();
+    await press("{Enter}");
+    await click(place("Soap"));
+    await press(keys);
+    expect(keptNames()).toEqual(["Rope", "Twine", "Soap"]);
+
+    // Also when the reader has closed what was said about it.
+    await click(button("Close this message"));
+    button("Move Twine down").focus();
+    await press(keys);
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine"]);
+    expect(said()).toContain("Undone");
+    // There is no way down for the last one.
+    expect(button("Move Twine down")).toBeDisabled();
+    await press(keys);
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine"]);
+  });
+
   it("adds between two rows", async () => {
     keep(lantern, "Rope", "Soap");
     await openAt(plan);
@@ -236,6 +263,8 @@ describe("the plan", () => {
       "Twin Mirror Era 3 · Shutters",
       "Talking to Owls From a quest · Company",
     ]);
+    await press("{Enter}");
+    expect(keptNames()).toEqual(["Rope", "Soap"]);
     await press("snuffer{Enter}");
     expect(keptNames()).toEqual(["Rope", "Twin Mirror", "Soap"]);
     expect(within(screen.getByRole("table")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();
@@ -269,9 +298,22 @@ describe("the plans of a reader", () => {
     expect(order()).toContain("Rope");
     await click(button("Delete"));
     expect(kept().map(({ name }) => name)).toEqual(["Lantern Guild plan"]);
-    await click(button("Undo"));
+    expect(screen.getByRole("combobox", { name: "Plan" })).toHaveFocus();
+    await press("{Control>}z{/Control}");
     expect(kept().map(({ name }) => name)).toEqual(["Fast light", "Lantern Guild plan"]);
     expect(router.state.location.search).toContain(lantern.key);
+  });
+
+  it("keep their names when another one opens while a name is typed", async () => {
+    // Neither is kept yet, so both would be number 1.
+    const router = await openAt(plan);
+    await click(button("Rename"));
+    await press("Fast light");
+    await act(async () => router.navigate(`/tech?faction=${reed.key}&view=plan`));
+    expect(screen.getByRole("textbox", { name: "Name of the plan" })).toHaveValue("Reed Folk plan");
+    await click(button("Save"));
+    expect(screen.getByRole("combobox", { name: "Plan" })).toHaveDisplayValue("Reed Folk plan");
+    expect(kept()).toEqual([]);
   });
 
   it("can be opened without a faction in the address", async () => {
@@ -298,6 +340,23 @@ describe("the plans of a reader", () => {
     keep(lantern, "Rope", "Twine");
     await click(button("Add Soap to the plan"));
     expect(keptNames()).toEqual(["Rope", "Twine", "Soap"]);
+  });
+
+  it("stay while the page is open, also when the browser saves nothing", async () => {
+    const full = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    await openAt(research);
+    await click(button("Add Rope to the plan"));
+    // To another page and back.
+    cleanup();
+    await openAt(research);
+    expect(button("Rope, place 1 in the plan, remove")).toBeInTheDocument();
+    expect(kept()).toEqual([]);
+
+    full.mockRestore();
+    await click(button("Add Soap to the plan"));
+    expect(keptNames()).toEqual(["Rope", "Soap"]);
   });
 
   it.each(["{", "null", "7", '[{"faction":7}]', '{"plans":[]}', '[{"faction":{"key":"Faction_Lantern","name":"L"},"technologies":{"a":1}}]'])(

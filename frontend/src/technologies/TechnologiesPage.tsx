@@ -15,7 +15,7 @@ import { usePanel } from "@/parts/usePanel";
 import { DoneLine } from "./DoneLine";
 import { PlanView } from "./PlanView";
 import { Research } from "./Research";
-import { factionsOf, inPageOrder, matching } from "./technologyList";
+import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
 import { TechnologyInspector } from "./TechnologyInspector";
 import { usePlans } from "./usePlans";
 
@@ -40,8 +40,8 @@ function Technologies() {
   const factions = factionsOf(technologies);
   const faction = factions.find((one) => one.key === params.get("faction"));
   const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction };
-  const found = matching(technologies, filters);
-  const rows = found.technologies;
+  const result = findTechnologies(technologies, filters);
+  const rows = result.found;
 
   const plans = usePlans(known, faction);
   const plan = plans.open;
@@ -112,7 +112,7 @@ function Technologies() {
           isThere={answer !== undefined}
           factions={factions}
           filters={filters}
-          found={found}
+          result={result}
           plan={plan}
           openKey={shown?.ref.key}
           onOpen={open}

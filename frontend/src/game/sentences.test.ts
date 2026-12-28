@@ -45,6 +45,20 @@ describe("a search", () => {
     expect(find("hunter bow").foundIn).toEqual([]);
   });
 
+  it("takes the apostrophe of a phone for the one of the game", () => {
+    const vow = [creature("Lords' Vow", "Hills", ability("Oath", line("Raises the Matriarch’s favour")))];
+    const count = (question: string) => search(question, vow, () => true, (one) => one).found.length;
+    expect(["lords’ vow", "lords' vow", "matriarch's favour"].map(count)).toEqual([1, 1, 1]);
+  });
+
+  it("finds what a page prints: only the beginning of a word, a real minus and a colon", () => {
+    const smith = [creature("Smith", "Hills", ability("Forge", line("-5 Dust on Haven"), line("+2 Industry on Hills")))];
+    const count = (question: string) => search(question, smith, () => true, (one) => one).found.length;
+    expect(["dus", "-5 dust", "−5 dust", "Haven: −5", "haven"].map(count)).toEqual([1, 1, 1, 1, 1]);
+    // "Industry" is no dust, and "Smith" no myth.
+    expect(["ust", "mith"].map(count)).toEqual([0, 0]);
+  });
+
   it("finds all words in one sentence, a condition with the lines under it", () => {
     // The rider attacks a swarm in one sentence, and flying units are in another.
     expect(find("attacking flying")).toMatchObject({ found: ["Hunter Reeds", "Trapper Reeds", "Trapper Hills"], foundIn: ["Bow 2", "Net 2"] });

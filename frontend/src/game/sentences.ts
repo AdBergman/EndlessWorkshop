@@ -8,8 +8,6 @@ export interface Searchable {
   names: string[];
   /** Those of the names that may also stand beside the words of a sentence: "tahuks against flying". */
   who: string[];
-  /** What kind of thing it is. Only the beginning of these is looked at: "fen" is no Defender. */
-  kinds?: string[];
   /** What it does, and what says so: its class, or one of its abilities. */
   does: { ref: Ref; effects: EffectLine[] }[];
 }
@@ -79,21 +77,28 @@ const gameWords: Record<string, string> = { against: "attacking", vs: "attacking
  * What says that a thing is meant by a part of a question; empty when only its names do. Undefined: it is not meant.
  * All words stand in its names, or all of them in one sentence, except those that say who it is.
  */
-function foundBy(part: string, { names, who, kinds = [], does }: Searchable): Searchable["does"] | undefined {
-  const words = part.toLowerCase().split(/\s+/);
-  const [allNames, itself] = [names, who].map((some) => some.join(" ").toLowerCase());
-  const others = words.filter((word) => !itself.includes(word));
+function foundBy(part: string, { names, who, does }: Searchable): Searchable["does"] | undefined {
+  const words = plain(part).split(/\s+/).filter(Boolean);
+  const [allNames, itself] = [names, who].map((some) => plain(some.join(" ")));
+  const others = words.filter((word) => !hasWord(itself, word));
   const saysIt = (sentence: EffectLine[]) => {
-    const text = sentence.map(textOf).join(" ").toLowerCase();
-    return others.every((word) => text.includes(word) || (gameWords[word] && text.includes(gameWords[word])));
+    const text = plain(sentence.map(textOf).join(" "));
+    return others.every((word) => hasWord(text, word) || (gameWords[word] && hasWord(text, gameWords[word])));
   };
   const says = does.flatMap(({ ref, effects }) => {
     const found = others.length > 0 ? sentencesOf(effects).filter(saysIt).flat() : [];
     return found.length > 0 ? { ref, effects: found } : [];
   });
-  const isNamed = (word: string) => allNames.includes(word) || kinds.some((kind) => kind.toLowerCase().startsWith(word));
-  return says.length > 0 || words.every(isNamed) ? says : undefined;
+  return says.length > 0 || words.every((word) => hasWord(allNames, word)) ? says : undefined;
 }
+
+/** Whether a word of the text begins like this: "dust" is not in "Industry". */
+function hasWord(text: string, word: string): boolean {
+  let at = text.indexOf(word);
+  while (at > 0 && letter.test(text[at - 1])) at = text.indexOf(word, at + 1);
+  return at >= 0;
+}
+const letter = /[\p{L}\p{N}]/u;
 
 /** A sentence is a condition with the lines under it: "When attacking a Flying Unit:", "Adds 10% Damage". */
 export function sentencesOf(effects: EffectLine[]): EffectLine[][] {
@@ -105,6 +110,8 @@ export function sentencesOf(effects: EffectLine[]): EffectLine[][] {
   return sentences;
 }
 
+/** As a page prints it and as a reader types it: a phone has another apostrophe, and a page a real minus. */
+const plain = (text: string) => text.toLowerCase().replaceAll("’", "'").replaceAll("−", "-").replace(/[:·]/g, " ");
 /** With the right amount, which the page prints before a wrong one. */
 const textOf = ({ text, really }: EffectLine) =>
   [text.map((piece) => piece.text ?? "").join(""), really?.of, really?.amount].filter(Boolean).join(" ");

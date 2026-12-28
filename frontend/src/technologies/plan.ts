@@ -143,43 +143,61 @@ export function sortedByEra(planned: Named[], { technologies }: PlanRules): Name
 }
 
 /**
- * At each place the technology of the highest Era that is open there, because the price of a late Era rises most with each
- * place. In an Era the reader's order stays, and what a technology needs goes before it. What no Era opens stays where it
- * is, and the second of two that exclude each other goes to the end.
+ * The lowest total at which every Era opens in time and nothing comes before what it needs, as far as the plan allows it.
+ * Of two with the same price the reader's order stays. What no Era opens stays where it is, and the second of two that
+ * exclude each other goes to the end.
  */
 export function cheapestOrder(planned: Named[], rules: PlanRules): Named[] {
   const steps = stepsOf(planned, rules);
-  const seconds = steps.filter((step) => step.warnings.some(({ kind }) => kind === "exclusive"));
-  const inEras = steps.flatMap(({ technology, place }) => (technology?.era && place ? { ...technology, era: technology.era } : []));
-  const left = new Set(inEras);
-  let has = rules.starting.length;
+  const isSecond = (step: Step) => step.warnings.some(({ kind }) => kind === "exclusive");
+  const inEras = steps.flatMap(({ technology, place }) => (technology?.era && place ? { ...technology, era: technology.era, place } : []));
+  const sorted = cheapestWay(inEras, inEras.map(({ place }) => rules.starting.length + place - 1), rules);
+  return [...steps.filter((step) => !isSecond(step)), ...steps.filter(isSecond)]
+    .map((step) => (step.technology?.era && step.place ? sorted.shift()!.ref : step.planned))
+    .map(({ key, name }) => ({ key, name }));
+}
 
-  const next = () => {
-    const eras = [...left].map((technology) => technology.era);
-    const openEras = eras.filter((era) => era <= eraAt(has, rules.eras));
-    const era = openEras.length > 0 ? Math.max(...openEras) : Math.min(...eras);
-    let best = [...left].find((technology) => technology.era === era)!;
-    left.delete(best);
-    for (let needed = neededFirst(best); needed; needed = neededFirst(best)) {
-      left.add(best);
-      left.delete(needed);
-      best = needed;
-    }
-    return best.ref;
+type InEra = Technology & { era: number };
+
+interface Way {
+  science: number;
+  order: InEra[];
+}
+
+/**
+ * A dear technology rises more with each place than a cheap one. So at each place the right one is either the dearest that is
+ * open, or one that another still needs: which of them, only the total says.
+ * @param places how many technologies a player has at each of them
+ */
+function cheapestWay(all: InEra[], places: number[], { priceLists, eras }: PlanRules): InEra[] {
+  const known = new Map<string, Way>();
+  const needs = ({ requires }: InEra, { ref }: InEra) => requires.some(({ key }) => key === ref.key);
+
+  const wayThrough = (left: InEra[]): Way => {
+    if (left.length === 0) return { science: 0, order: [] };
+    const id = left.map(({ ref }) => ref.key).join();
+    const before = known.get(id);
+    if (before) return before;
+
+    const has = places.at(-left.length)!;
+    const priceOf = (one: InEra) => priceAt(one, has, priceLists) ?? 0;
+    const free = left.filter((one) => !left.some((other) => needs(one, other)));
+    // When none of their Eras is open, the plan is too short for them, and the lowest is next.
+    const era = Math.max(eraAt(has, eras), Math.min(...free.map((one) => one.era)));
+    const open = free.filter((one) => one.era <= era);
+    const highest = Math.max(...open.map(priceOf));
+    const dearest = open.find((one) => priceOf(one) === highest);
+    const cheapest = open
+      .filter((one) => one === dearest || left.some((other) => needs(other, one)))
+      .map((next): Way => {
+        const { science, order } = wayThrough(left.filter((one) => one !== next));
+        return { science: priceOf(next) + science, order: [next, ...order] };
+      })
+      .reduce((best, way) => (way.science < best.science ? way : best));
+    known.set(id, cheapest);
+    return cheapest;
   };
-  const neededFirst = ({ requires }: Technology) => [...left].find(({ ref }) => requires.some(({ key }) => key === ref.key));
-
-  const order = steps
-    .filter((step) => !seconds.includes(step))
-    .map((step) => {
-      const one = step.technology?.era && step.place ? next() : step.planned;
-      if (step.place) has += 1;
-      return one;
-    });
-  const cheapest = [...order, ...seconds.map((step) => step.planned)].map(({ key, name }) => ({ key, name }));
-  // Where something is needed first the rule can miss the very cheapest order. It never makes a good one dearer.
-  const isPossible = steps.every((step) => step.warnings.every(({ kind }) => kind !== "early" && kind !== "needs"));
-  return isPossible && totalOf(steps).science <= totalOf(stepsOf(cheapest, rules)).science ? planned : cheapest;
+  return wayThrough(all).order;
 }
 
 /** What "Add all" adds from a group, and which it leaves to the reader because only one of each pair can be researched. */

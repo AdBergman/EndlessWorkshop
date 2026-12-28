@@ -1,4 +1,4 @@
-import type { Step, Total, Warning } from "./plan";
+import { totalOf, type Step, type Total, type Warning } from "./plan";
 import { science } from "./words";
 
 const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
@@ -17,6 +17,19 @@ export function changeInWords(before: Total, after: Total): string {
   const difference = after.science - before.science;
   if (difference === 0) return science(after.science);
   return `${science(after.science)}, ${Math.abs(difference).toLocaleString("en")} ${difference < 0 ? "less" : "more"}`;
+}
+
+/** Why the cheapest order costs more than the one before: that one was not possible. Empty when it costs no more. */
+export function repairInWords(before: Step[], after: Step[]): string {
+  if (totalOf(after).science <= totalOf(before).science) return "";
+  const warns = (steps: Step[], isMeant: (warning: Warning) => boolean) => steps.some((step) => step.warnings.some(isMeant));
+  const isEarly = ({ kind }: Warning) => kind === "early";
+  const repairs = [
+    warns(before, isEarly) &&
+      (warns(after, isEarly) ? "fewer technologies are missing before an Era opens" : "every Era opens in time"),
+    warns(before, (warning) => warning.kind === "needs" && warning.isLater) && "nothing comes before what it needs",
+  ].filter(Boolean);
+  return repairs.length > 0 ? `, and now ${repairs.join(" and ")}` : "";
 }
 
 export function warningInWords(warning: Warning, step: Step, factionName: string): string {

@@ -11,6 +11,12 @@ describe("what a unit gains", () => {
     expect(gainInWords(after, before)).toBe("+50 Health, +5 maximum Damage, +10% Critical, −1 Move, +1 Range");
   });
 
+  it("says what the Upkeep becomes, where that is known and not the same", () => {
+    const upkeep = (now: number | null, then: number | null) => gainInWords({ ...spark, upkeep: now }, { ...spark, upkeep: then });
+    expect(upkeep(8, 5)).toBe("Upkeep 8 Dust instead of 5");
+    expect([upkeep(5, 5), upkeep(8, null), upkeep(null, 5)]).toEqual(["", "", ""]);
+  });
+
   it("says nothing about a fight that is not known", () => {
     expect(gainInWords({ ...spark, combat: null, range: 2 }, { ...spark, combat, range: 1 })).toBe("+1 Range");
   });

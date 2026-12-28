@@ -1,6 +1,7 @@
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import { cheapestOrder, eraAt, nextEra, priceAt, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd } from "./plan";
+import { repairInWords } from "./planWords";
 
 const refOf = (name: string, kind: Ref["kind"] = "technology"): Ref => ({ kind, key: `Key_${name}`, name });
 const [moles, herons] = [refOf("Moles", "majorFaction"), refOf("Herons", "majorFaction")];
@@ -154,6 +155,49 @@ describe("the cheapest order", () => {
   it("changes nothing the second time", () => {
     const once = cheapestOrder(plan("Ladder", "Rope", "Bucket", "Engine", "Lamp", "Cart", "Rails"), rules);
     expect(cheapestOrder(once, rules)).toEqual(once);
+  });
+
+  it("leaves two with the same price in the reader's order, also when they are of different Eras", () => {
+    const lamp = inEra(2, "Lamp", { priceList: 0, lowestPrice: 8 });
+    const cheapLamp = { ...rules, technologies: new Map(rules.technologies).set(lamp.ref.key, lamp) };
+    expect(namesOf(cheapestOrder(plan("Rope", "Bucket", "Ladder", "Lamp"), cheapLamp))).toEqual(["Rope", "Bucket", "Ladder", "Lamp"]);
+  });
+
+  describe("when a late one needs an early one", () => {
+    const names = ["Bucket", "Rope", "Ladder", "Lamp", "Rails", "Rocket", "Comet"];
+    const late = [inEra(3, "Rocket", { requires: [refOf("Ladder")] }), inEra(3, "Comet"), inEra(3, "Anchor")];
+    const withRocket = rulesOf({ technologies: [...all, ...late], priceLists: lists, eras }, moles);
+    const orderOf = (some: string[]) => namesOf(cheapestOrder(plan(...some), withRocket));
+    const stepsIn = (some: string[]) => stepsOf(plan(...some), withRocket);
+    const allOrders = (some: string[]): string[][] =>
+      some.length < 2 ? [some] : some.flatMap((first) => allOrders(some.filter((one) => one !== first)).map((rest) => [first, ...rest]));
+
+    it("finds the lowest total of all possible orders", () => {
+      const possible = allOrders(names).map(stepsIn).filter((steps) => steps.every((step) => step.warnings.length === 0));
+      const lowest = Math.min(...possible.map((steps) => totalOf(steps).science));
+      expect(possible.length).toBeGreaterThan(100);
+      for (const some of [names, names.toReversed(), ["Comet", "Rails", "Rocket", "Rope", "Lamp", "Ladder", "Bucket"]]) {
+        const steps = stepsIn(orderOf(some));
+        expect(steps.flatMap((step) => step.warnings)).toEqual([]);
+        expect(totalOf(steps).science).toBe(lowest);
+      }
+    });
+
+    it("keeps the reader's order in each Era, and finds nothing better the second time", () => {
+      expect(orderOf(names)).toEqual(["Bucket", "Ladder", "Lamp", "Rails", "Rocket", "Comet", "Rope"]);
+      expect(orderOf(orderOf(names))).toEqual(orderOf(names));
+    });
+
+    it.each([
+      ["Bucket Rope Ladder Lamp Rails Rocket Comet", ""],
+      ["Rocket Comet Bucket Rope Ladder Lamp Rails", ""],
+      ["Bucket Ladder Lamp Rocket Comet Rope Rails", ", and now every Era opens in time"],
+      ["Bucket Rope Lamp Rocket Comet Ladder Rails", ", and now every Era opens in time and nothing comes before what it needs"],
+      ["Anchor Bucket Ladder Rocket Comet Lamp", ", and now fewer technologies are missing before an Era opens"],
+    ])("says of %s what it puts right for more Science", (some, words) => {
+      const before = some.split(" ");
+      expect(repairInWords(stepsIn(before), stepsIn(orderOf(before)))).toBe(words);
+    });
   });
 });
 

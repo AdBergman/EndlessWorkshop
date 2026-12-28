@@ -9,6 +9,7 @@ import static java.util.stream.Collectors.toSet;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Yield;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,11 +36,12 @@ final class Factions {
             WHERE gate.field = 'factionGate' AND faction.value
             """;
 
-    /** What a faction begins with. Its affinity counts as a trait. */
+    /** What a faction begins with. Its affinity counts as a trait, and comes first. */
     private static final String TRAITS = """
             SELECT to_path AS path, from_key AS faction FROM edges
             WHERE from_category = 'FactionDefinition' AND proof = 'proven' AND to_path IS NOT NULL
               AND (json_pointer LIKE '/TraitReferences/%' OR json_pointer LIKE '/FactionAffinityReference/%')
+            ORDER BY json_pointer LIKE '/TraitReferences/%', CAST(substr(json_pointer, length('/TraitReferences/') + 1) AS INTEGER)
             """;
 
     /** The gate says null for every faction when only a quest or something like it gives the thing. */
@@ -60,6 +62,16 @@ final class Factions {
               AND name.value ->> '$.field' = 'HiddenPropertiesName'
             """;
 
+    private static final String FORBIDDEN = """
+            SELECT gives.path, name.value ->> '$.name' AS action
+            FROM derived_fields gives
+            JOIN json_each(gives.value) list
+            JOIN json_each(list.value, '$.effects') effect
+            JOIN json_each(effect.value, '$.names') name
+            WHERE gives.field = 'gives' AND effect.value ->> '$.effect' = 'SimulationEventEffect_ProhibitAction'
+              AND name.value ->> '$.field' = 'ActionType'
+            """;
+
     private static final Map<Yield.Kind, String> YIELDS = Map.of(
             Yield.Kind.APPROVAL, "Approval", Yield.Kind.DUST, "Money", Yield.Kind.FOOD, "Food",
             Yield.Kind.INDUSTRY, "Industry", Yield.Kind.INFLUENCE, "Influence", Yield.Kind.SCIENCE, "Science");
@@ -68,31 +80,43 @@ final class Factions {
 
     private record Hidden(String path, String number) {}
 
+    private record Forbidden(String path, String action) {}
+
     private final Map<String, List<String>> owners;
     private final Map<String, List<String>> openTo;
     private final Map<String, List<String>> withTrait;
+    private final Map<String, List<String>> traits;
     private final Map<String, Set<String>> hidden;
+    private final List<Forbidden> forbidden;
     private final Set<String> given;
     private final Catalogue catalogue;
     private final List<String> major;
 
     Factions(Export export, Catalogue catalogue) {
         export.needs("factionAffinity", "factionGate");
-        this.owners = factionsByPath(export, OWNERS);
-        this.openTo = factionsByPath(export, OPEN_TO);
-        this.withTrait = factionsByPath(export, TRAITS);
+        this.owners = factionsByPath(rows(export, OWNERS));
+        this.openTo = factionsByPath(rows(export, OPEN_TO));
+        List<Owner> begins = rows(export, TRAITS);
+        this.withTrait = factionsByPath(begins);
+        this.traits = begins.stream().collect(groupingBy(Owner::faction, mapping(Owner::path, toList())));
         if (withTrait.isEmpty()) {
             export.bad().report("The game data file does not say with which traits a faction begins.");
         }
         this.hidden = export.sql(HIDDEN).query(Hidden.class).stream().collect(groupingBy(Hidden::path, mapping(Hidden::number, toSet())));
+        this.forbidden = export.sql(FORBIDDEN).query(Forbidden.class).list();
+        export.bad().reportIfNone("action that a trait forbids", forbidden.stream());
         this.given = Set.copyOf(export.sql(GIVEN).query(String.class).list());
         this.catalogue = catalogue;
         this.major = catalogue.all().stream().map(Catalogue.Entry::ref).filter(ref -> ref.kind() == Kind.MAJOR_FACTION)
                 .map(Ref::key).sorted().toList();
     }
 
-    private static Map<String, List<String>> factionsByPath(Export export, String sql) {
-        return export.sql(sql).query(Owner.class).stream().collect(groupingBy(Owner::path, mapping(Owner::faction, toList())));
+    private static List<Owner> rows(Export export, String sql) {
+        return export.sql(sql).query(Owner.class).list();
+    }
+
+    private static Map<String, List<String>> factionsByPath(List<Owner> rows) {
+        return rows.stream().collect(groupingBy(Owner::path, mapping(Owner::faction, toList())));
     }
 
     /** The keys of the factions that a player can choose. */
@@ -105,12 +129,23 @@ final class Factions {
         return withTrait.getOrDefault(path, List.of());
     }
 
+    /** The game has actions that it does not let anyone do yet: every faction begins with a trait that forbids them. */
+    boolean isForbiddenToAll(String action) {
+        List<String> traits = forbidden.stream().filter(one -> one.action.equalsIgnoreCase(action)).map(Forbidden::path).toList();
+        return major.stream().noneMatch(faction -> Collections.disjoint(traitsOf(faction), traits));
+    }
+
+    /** The paths of its affinity and then of its traits, in the order of the game. */
+    List<String> traitsOf(String faction) {
+        return traits.getOrDefault(faction, List.of());
+    }
+
     /** The yields that are worth nothing to a faction, by its key: the game hides both what is produced of them and what comes in. */
     Map<String, List<Yield.Kind>> noUseFor() {
         return major.stream().collect(toMap(faction -> faction, this::noUseFor));
     }
 
-    private List<Yield.Kind> noUseFor(String faction) {
+    List<Yield.Kind> noUseFor(String faction) {
         Set<String> numbers = hidden.entrySet().stream().filter(trait -> withTrait(trait.getKey()).contains(faction))
                 .flatMap(trait -> trait.getValue().stream()).collect(toSet());
         return YIELDS.keySet().stream().sorted()

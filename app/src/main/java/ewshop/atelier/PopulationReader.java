@@ -1,0 +1,115 @@
+package ewshop.atelier;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toMap;
+
+import ewshop.atelier.SourceReader.Giver;
+import ewshop.core.Kind;
+import ewshop.core.Ref;
+import ewshop.core.Things;
+import ewshop.core.Yield;
+import ewshop.core.faction.Population;
+import ewshop.core.faction.Population.Food;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+
+/** Reads the people of the factions. */
+final class PopulationReader {
+    /** The export's word for a population that a faction begins with. */
+    private static final String FROM_THE_START = "faction";
+    private static final Set<String> MAKES_THEM = Set.of("action", "district");
+
+    /** The same record says what they eat, and what they cost instead where nobody eats. */
+    private static final String EATS = """
+            SELECT has.from_path AS population, change.value ->> '$.TargetProperty' AS property,
+                   change.value ->> '$.ConstantStack[0].RawValue' / 1000 AS amount
+            FROM derived_fields kind
+            JOIN edges has ON has.from_path = kind.path AND has.json_pointer LIKE '/Descriptors/%' AND has.proof = 'proven'
+            JOIN records effect ON effect.path = has.to_path, json_each(effect.json, '$.Effects') part,
+                json_each(part.value, '$.PropertyEffects') change
+            WHERE kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'population'
+                AND change.value ->> '$.ToTargetOperation' = 0 AND json_array_length(change.value, '$.RpnOperationStack') = 0
+                AND change.value ->> '$.ConstantStack[0].RawValue' % 1000 = 0
+            """;
+    private static final String FOOD = "PopulationFoodConsumption";
+    private static final String DUST = "PopulationMoneyConsumption";
+
+    private record Eats(String population, String property, int amount) {}
+
+    private record People(Catalogue.Entry entry, List<Giver> givers) {
+        boolean isThereFromTheStart() {
+            return givers.stream().anyMatch(giver -> giver.kind().equals(FROM_THE_START));
+        }
+
+        List<String> reach() {
+            return givers.stream().flatMap(giver -> giver.factions().stream()).distinct().toList();
+        }
+    }
+
+    private final Catalogue catalogue;
+    private final Factions factions;
+    private final StepReader steps;
+    private final BadRecords bad;
+    private final Map<String, Map<String, Integer>> eats;
+    /** The people that a faction begins with come first. */
+    private final List<People> all;
+
+    PopulationReader(Export export, Catalogue catalogue, Factions factions, SourceReader sources, StepReader steps) {
+        this.catalogue = catalogue;
+        this.factions = factions;
+        this.steps = steps;
+        bad = export.bad();
+        eats = export.sql(EATS).query(Eats.class).stream()
+                .collect(groupingBy(Eats::population, toMap(Eats::property, Eats::amount, (first, _) -> first)));
+        bad.reportIfNone("Food that a population eats", eats.values().stream().filter(one -> one.containsKey(FOOD)));
+        bad.reportIfNone("Dust that a population costs", eats.values().stream().filter(one -> one.containsKey(DUST)));
+        all = catalogue.listed(Kind.POPULATION).stream()
+                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "population", () -> new People(entry, sources.givers(entry.path()))).stream())
+                .sorted(Comparator.comparing((People people) -> !people.isThereFromTheStart())
+                        .thenComparing(people -> people.entry.ref(), Ref.BY_NAME))
+                .toList();
+    }
+
+    /** Those that no other faction can have. The record of a faction does not name all of them. */
+    List<Population> onlyOf(Ref faction, Things things) {
+        boolean food = !factions.noUseFor(faction.key()).contains(Yield.Kind.FOOD);
+        return all.stream().filter(people -> people.reach().equals(List.of(faction.key())))
+                .flatMap(people -> read(people, things, food).stream()).toList();
+    }
+
+    /** Those that come with a minor faction. They are most of what it is, so without one of them it cannot be shown. */
+    List<Population> comingWith(Ref minorFaction, Things things) {
+        return all.stream().filter(people -> people.givers.stream().anyMatch(giver -> giver.isThing(minorFaction)))
+                .map(people -> read(people, things, true)
+                        .orElseThrow(() -> new IllegalStateException("cannot show its " + people.entry.ref().name())))
+                .toList();
+    }
+
+    /** How the people of a minor faction come to the others. */
+    List<Giver> waysFrom(Ref minorFaction) {
+        return all.stream().flatMap(people -> people.givers.stream()).filter(giver -> giver.isThing(minorFaction)).toList();
+    }
+
+    /** @param food what its people cost; if not, it is Dust */
+    private @Nullable Food eats(People people, boolean food) {
+        Integer amount = eats.getOrDefault(people.entry.path(), Map.of()).get(food ? FOOD : DUST);
+        return amount == null ? null : new Food(amount, catalogue.withKey(food ? "GameFood" : "GameDust"));
+    }
+
+    private Optional<Population> read(People people, Things things, boolean food) {
+        return bad.leaveOutIfBad(people.entry.path(), "population", () -> population(people, things, eats(people, food)));
+    }
+
+    private Population population(People people, Things things, @Nullable Food eats) {
+        List<Ref> madeBy = people.givers.stream().filter(giver -> MAKES_THEM.contains(giver.kind())).flatMap(giver -> giver.thing().stream())
+                .distinct().toList();
+        var thing = things.find(people.entry.ref().key()).orElseThrow();
+        Optional<Ref> trait = catalogue.listed(Kind.TRAIT).stream().map(Catalogue.Entry::ref)
+                .filter(ref -> ref.name().equals(thing.ref().name())).findFirst();
+        return new Population(thing.ref(), thing.text(), trait, eats, thing.effects(), steps.of(people.entry.path()), madeBy);
+    }
+}

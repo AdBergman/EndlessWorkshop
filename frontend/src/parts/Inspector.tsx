@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import styles from "./Inspector.module.css";
+import { isTyping } from "./isTyping";
 
 interface InspectorProps {
   label: string;
@@ -57,8 +58,7 @@ export function Inspector(props: InspectorProps) {
     // A dialog knows this key itself.
     if (covering) return;
     const onKey = (event: KeyboardEvent) => {
-      const isTyping = (event.target as Element).closest?.("input:not([type=checkbox]), select, textarea");
-      if (event.key === "Escape" && !isTyping && !document.querySelector("dialog[open]")) onClose();
+      if (event.key === "Escape" && !isTyping(event) && !document.querySelector("dialog[open]")) onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
