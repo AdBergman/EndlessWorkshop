@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { cities as backendAnswer } from "@/game/answers/cities";
 import { info } from "@/game/answers/info";
+import { units as unitsAnswer } from "@/game/answers/units";
 import type { Building, BuildingLine, CitiesAnswer, Yield } from "@/game/cityTypes";
 import { forgetAll } from "@/game/load";
 import type { YieldKind } from "@/game/types";
@@ -69,11 +70,17 @@ const more = (...improvements: Building[]): CitiesAnswer => ({
 });
 
 let answer: CitiesAnswer;
+/** What the page asks for besides, by address. Whatever is not here fails. */
+let others: Record<string, unknown>;
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
   answer = backendAnswer;
-  vi.stubGlobal("fetch", async (path: string) => Response.json(path === "/api/game/info" ? info : answer));
+  others = { "/api/game/info": info };
+  vi.stubGlobal("fetch", async (path: string) => {
+    const wanted = path === "/api/game/cities" ? answer : others[path];
+    return wanted ? Response.json(wanted) : new Response("", { status: 404 });
+  });
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -92,7 +99,7 @@ async function openAt(address: string) {
 
 const click = (target: Element) => act(async () => userEvent.click(target));
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const table = () => screen.getByRole("table", { name: /^(Improvements|Districts)$/ });
+const table = () => screen.getByRole("table", { name: /^(Improvements|Districts|Resources)$/ });
 const wordsOf = (element: Element) => element.textContent?.replaceAll("\u00a0", " ").replaceAll("  ", " ");
 /** Every line of the table as a reader sees it: headings, and the rows under them. */
 const lines = () => within(table()).getAllByRole("row").slice(1).map(wordsOf);
@@ -326,6 +333,93 @@ describe("the inspector of a District", () => {
   });
 });
 
+describe("the list of resources", () => {
+  it("says what each is for, what its Extractor costs and where its price starts", async () => {
+    await openAt("/cities");
+    await click(screen.getByRole("link", { name: "Resources" }));
+    expect(lines()).toEqual([
+      "Strategicpays for units, improvements and Districts",
+      "Lamp Oil1 unit · 1 ExtractorNot known",
+      `Luxury${backendAnswer.resourceRules.booster}`,
+      "Night Honey-1 Supper eaten · +2 SongsIts Extractor 25 Labour · 2 Lamp OilStarts at 50 Dust",
+    ]);
+    expect(count()).toBe("2 of 2 resources");
+    expect(screen.getByText(/^You buy at 2 times the price\. You sell at 0\.25 times the price\./)).toBeInTheDocument();
+  });
+
+  it("counts for a faction only its own units, and says when it cannot tell whose they are", async () => {
+    others["/api/game/units"] = unitsAnswer;
+    await openAt(`/cities?view=resources&faction=${owl.key}`);
+    expect(row("Lamp Oil")).toBe("Lamp Oil1 ExtractorNot known");
+
+    await click(button(`Remove the filter ${owl.name}`));
+    expect(row("Lamp Oil")).toBe("Lamp Oil1 unit · 1 ExtractorNot known");
+  });
+
+  it("goes on when the units cannot be loaded", async () => {
+    await openAt(`/cities?view=resources&faction=${owl.key}`);
+    expect(row("Lamp Oil")).toBe("Lamp Oil1 unit of all factions · 1 ExtractorNot known");
+  });
+
+  it("leaves those whose Resource Booster helps", async () => {
+    const [oil, honey] = backendAnswer.resources;
+    answer = { ...backendAnswer, resources: [oil, { ...honey, booster: [gives(20, "dust").effect] }] };
+    await openAt("/cities?view=resources");
+    await click(button("Dust"));
+    expect(count()).toBe("1 of 2 resources");
+    expect(row("Night Honey")).toContain("+20 dust");
+  });
+
+  it.each(["songs", "honey press", "soup kitchen"])("is searched for what a resource gives and for who makes it: %s", async (q) => {
+    await openAt(`/cities?view=resources&q=${q}`);
+    expect(count()).toBe("1 of 2 resources");
+    expect(button("Night Honey")).toBeInTheDocument();
+  });
+});
+
+describe("the inspector of a resource", () => {
+  it("is found by a link that names only its Extractor, and leads on to who else makes it", async () => {
+    const router = await openAt("/cities?open=Extractor_Honey");
+    expect(router.state.location.search).toBe("?open=Resource_Honey&view=resources");
+    expect(section("As a Resource Booster")).toContain("+2 Songs");
+    expect(section("Who makes it")).toContain("Honey Press · 25 Labour · 2 Lamp Oil+1 Night Honey per Level");
+    expect(section("Marketplace")).toContain("In stock02060Price of one50 Dust30 Dust22 Dust");
+    expect(section("Marketplace")).toContain(backendAnswer.resources[1].marketPrice!.rule);
+
+    // The list beside it stays.
+    await click(inspector().getByRole("button", { name: "Soup Kitchen" }));
+    expect(inspector().getByRole("heading", { name: "Soup Kitchen" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Resources" })).toBeInTheDocument();
+    await click(button("← Back"));
+    expect(inspector().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
+  });
+
+  it("says what is paid with it: what the faction can have first, and only six of a kind at once", async () => {
+    const [oil, honey] = backendAnswer.resources;
+    const lamps = Array.from({ length: 8 }, (_, index) => improvement(`Lamp ${index}`, []));
+    lamps[7].onlyFor = [owl];
+    lamps[0].onlyFor = [reed];
+    answer = { ...more(...lamps), resources: [{ ...oil, usedBy: [...oil.usedBy, ...lamps.map((lamp) => lamp.ref)] }, honey] };
+    others["/api/game/units"] = unitsAnswer;
+    await openAt(`/cities?open=Resource_Oil&faction=${owl.key}`);
+    expect(section("Pays for")).toContain(`1 unitBeacon · ${lantern.name}`);
+    const [folded] = document.querySelectorAll("details");
+    expect(wordsOf(folded)).toBe(`2 moreLamp 7 · ${owl.name}Lamp 0 · ${reed.name}`);
+
+    await click(inspector().getByRole("button", { name: "Honey Press" }));
+    expect(inspector().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
+  });
+
+  it("opens beside the improvements where they are asked for what helps", async () => {
+    const [oil, honey] = backendAnswer.resources;
+    answer = { ...backendAnswer, resources: [oil, { ...honey, booster: [gives(20, "dust").effect] }] };
+    await openAt("/cities?helps=dust");
+    await click(button("Night Honey"));
+    expect(inspector().getByRole("heading", { name: "Night Honey" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Improvements" })).toBeInTheDocument();
+  });
+});
+
 describe("the inspector", () => {
   it("is closed until a name is pressed", async () => {
     answer = more(shrine);
@@ -355,8 +449,15 @@ describe("the inspector", () => {
     expect(inspector().getByText("Era 1 · one in each City")).toBeInTheDocument();
   });
 
-  it("says that a building is gone from the game", async () => {
-    await openAt("/cities?open=Improvement_Bakery");
-    expect(inspector().getByText("This building is not in the current game data.")).toBeInTheDocument();
+  it("shows what is known of a thing that no list has, and says when the game has dropped it", async () => {
+    others["/api/game/things/Resource_Ash/preview"] = {
+      ref: { kind: "resource", key: "Resource_Ash", name: "Ash" },
+      text: [{ text: "Nobody trades it." }],
+      effects: [],
+    };
+    const router = await openAt("/cities?open=Resource_Ash");
+    expect(inspector().getByText("Nobody trades it.")).toBeInTheDocument();
+    await act(() => router.navigate("/cities?open=Improvement_Bakery"));
+    expect(inspector().getByText("This is not in the current game data.")).toBeInTheDocument();
   });
 });

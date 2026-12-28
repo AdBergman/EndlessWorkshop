@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { Building, CitiesAnswer, District, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import type { Named } from "@/game/named";
-import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction } from "@/game/types";
 import { DataTable, type Column, type RowGroup } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
@@ -10,7 +9,6 @@ import { BuildingName } from "./BuildingName";
 import {
   asDistrictEntry,
   asEntries,
-  findBoosters,
   inEras,
   inOrder,
   isSaver,
@@ -24,7 +22,9 @@ import {
 import { builderOf } from "./districtRules";
 import { GroupHeading } from "./GroupHeading";
 import { GrowingPrice } from "./GrowingPrice";
-import { linesOf, neighbourLinesOf, rowLine } from "./linesOfRow";
+import { linesOf, neighbourLinesOf } from "./linesOfRow";
+import { boosterOf, findResources } from "./resourceList";
+import { ResourceName } from "./ResourceName";
 import { RowLines } from "./RowLines";
 import { UnlockedBy } from "./UnlockedBy";
 import { Versions } from "./Versions";
@@ -85,6 +85,21 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
       unlockedBy: <UnlockedBy building={building} faction={faction} builtBy={district && builderOf(district)} />,
     };
   };
+  /** What a booster costs is the same for all of them and stands in the heading. */
+  const boosterRow = (resource: Resource): Row => ({
+    key: resource.ref.key,
+    name: <ResourceName resource={resource} onOpen={onOpen} />,
+    gives: (
+      <RowLines
+        name={resource.ref.name}
+        lines={linesOf(boosterOf(resource), player, helps)}
+        nothing="Nothing"
+        onOpen={() => onOpen(resource.ref)}
+      />
+    ),
+    price: null,
+    unlockedBy: null,
+  });
   const groupOf = ({ id, title, entries }: EntryGroup): RowGroup<Row> => ({
     id,
     heading: <GroupHeading title={title} />,
@@ -93,14 +108,14 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
 
   const entries = inOrder(asEntries(found), filters, player);
   const districtEntries = inOrder(districts.map(asDistrictEntry), filters, player);
-  const boosters = findBoosters(answer?.resources ?? [], filters);
+  const boosters = helps ? findResources(answer?.resources ?? [], filters).found : [];
   const groups = [
     ...inEras(entries, filters, player).map(groupOf),
     groupOf({ id: "districts", title: "Districts", entries: districtEntries.filter((entry) => !isSaver(entry, filters, player)) }),
     {
       id: "boosters",
       heading: <GroupHeading title="Resource Boosters" note={answer?.resourceRules.booster} />,
-      rows: boosters.map((resource) => boosterRow(resource, filters)),
+      rows: boosters.map(boosterRow),
     },
     ...saversOf([...entries, ...districtEntries], filters, player).map(groupOf),
   ].filter((group) => group.rows.length > 0);
@@ -129,16 +144,3 @@ const columns: Column<Row>[] = [
   { id: "price", title: "Price", wraps: 130, place: "top", cell: (row) => row.price },
   { id: "unlockedBy", title: "Unlocked by", wraps: 130, place: "text", cell: (row) => row.unlockedBy },
 ];
-
-/** What it costs is the same for all of them and stands in the heading. */
-function boosterRow({ ref, booster }: Resource, { helps }: Filters): Row {
-  return {
-    key: ref.key,
-    name: <ThingLink thing={ref} />,
-    gives: (
-      <RowLines name={ref.name} lines={booster.map(({ text }) => rowLine(text, helps))} nothing="Nothing" onOpen={() => undefined} />
-    ),
-    price: null,
-    unlockedBy: null,
-  };
-}

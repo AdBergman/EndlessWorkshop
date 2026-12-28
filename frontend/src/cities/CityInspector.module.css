@@ -22,6 +22,20 @@
   line-height: 1.45;
 }
 
+.rule {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.payers h4 {
+  margin: 10px 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
 .useless {
   margin-top: 8px;
   color: var(--muted);

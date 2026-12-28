@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
-import type { Building, CitiesAnswer } from "@/game/cityTypes";
+import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
 import { readEra } from "@/game/eras";
 import { nameOfYield, yieldsToChoose } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
@@ -22,6 +22,11 @@ import { DistrictsTable } from "./DistrictsTable";
 import { ImprovementInspector } from "./ImprovementInspector";
 import { ImprovementsTable } from "./ImprovementsTable";
 import { LevelRule } from "./LevelRule";
+import { ResourceFilters } from "./ResourceFilters";
+import { ResourceInspector } from "./ResourceInspector";
+import { findResources } from "./resourceList";
+import { ResourcesTable } from "./ResourcesTable";
+import { WithoutRow } from "./WithoutRow";
 import own from "./CitiesPage.module.css";
 
 export default function CitiesPage() {
@@ -35,12 +40,15 @@ export default function CitiesPage() {
   );
 }
 
+/** The lists beside the first one, as they stand in the address. */
+const views = ["districts", "resources"] as const;
+
 function Cities() {
   const answer = useAnswer<CitiesAnswer>("/cities");
   const factions = useAnswer<InfoAnswer>("/info")?.majorFactions ?? [];
   const { params, addressWith, adjust } = useAddress();
-  const { improvements = [], districts = [] } = answer ?? {};
-  const isDistricts = params.get("view") === "districts";
+  const { improvements = [], districts = [], resources = [] } = answer ?? {};
+  const view = views.find((one) => one === params.get("view"));
 
   const faction = factions.find((one) => one.key === params.get("faction"));
   const filters: Filters = {
@@ -56,19 +64,24 @@ function Cities() {
   const player = { faction, canHave };
   const foundImprovements = findImprovements(improvements, filters, player);
   const foundDistricts = findDistricts(districts, filters, player);
-  // Who asks what helps gets the Districts in the same list.
-  const listed: Building[] = [
-    ...(isDistricts ? [] : foundImprovements.found),
-    ...(isDistricts || filters.helps ? foundDistricts.found.map((district) => district.building) : []),
-  ];
+  const foundResources = findResources(resources, filters);
 
-  const panel = usePanel(answer && [...improvements, ...districts.map((district) => district.building)], false);
+  const panel = usePanel<Building | Resource>(
+    answer && [...improvements, ...districts.map((district) => district.building), ...resources],
+    false,
+  );
   const { shown } = panel;
+  const openKey = params.get("open");
+  const shownImprovement = improvements.find((improvement) => improvement === shown);
   const shownDistrict = districts.find((district) => district.building === shown);
-  const open = (building: Named) => panel.open(building.key);
+  const shownResource = resources.find((resource) => resource === shown);
+  const open = (thing: Named) => panel.open(thing.key);
 
-  // A link names only the thing, so the list is found by it.
-  if (shownDistrict && !isDistricts && !filters.helps) return <Navigate to={addressWith({ view: "districts" })} replace />;
+  // A link names only the thing, so the list is found by it. An Extractor stands with what it digs up.
+  const dug = resources.find(({ extractor }) => extractor && extractor.ref.key === openKey);
+  if (dug) return <Navigate to={addressWith({ view: "resources", open: dug.ref.key })} replace />;
+  const home = shownDistrict ? "districts" : shownResource && "resources";
+  if (home && !view && !filters.helps) return <Navigate to={addressWith({ view: home })} replace />;
 
   const shared = {
     factions,
@@ -84,29 +97,40 @@ function Cities() {
         <Tabs
           label="What a City can build"
           tabs={[
-            { name: "Improvements", address: addressWith({ view: null, open: null }), current: !isDistricts },
-            { name: "Districts", address: addressWith({ view: "districts", open: null }), current: isDistricts },
+            { name: "Improvements", address: addressWith({ view: null, open: null }), current: !view },
+            { name: "Districts", address: addressWith({ view: "districts", open: null }), current: view === "districts" },
+            { name: "Resources", address: addressWith({ view: "resources", open: null }), current: view === "resources" },
           ]}
         />
       </div>
-      <CityFilters
-        factions={factions}
-        filters={filters}
-        {...(isDistricts
-          ? { all: "Districts", amount: districts.length, result: answer && foundDistricts, found: foundDistricts.found.map(asDistrictEntry) }
-          : {
-              all: "improvements",
-              amount: improvements.length,
-              result: answer && foundImprovements,
-              found: foundImprovements.found.map((building) => ({ building })),
-            })}
-      />
-      {answer && isDistricts && <LevelRule answer={answer} player={player} onOpen={open} />}
-      {filters.helps && !isDistricts && <p className={own.rule}>Once in every City, unless it says One per Empire</p>}
+      {view === "resources" ? (
+        <ResourceFilters filters={filters} count={answer && `${foundResources.found.length} of ${resources.length} resources`} />
+      ) : (
+        <CityFilters
+          factions={factions}
+          filters={filters}
+          {...(view === "districts"
+            ? { all: "Districts", amount: districts.length, result: answer && foundDistricts, found: foundDistricts.found.map(asDistrictEntry) }
+            : {
+                all: "improvements",
+                amount: improvements.length,
+                result: answer && foundImprovements,
+                found: foundImprovements.found.map((building) => ({ building })),
+              })}
+        />
+      )}
+      {answer && view === "districts" && <LevelRule answer={answer} player={player} onOpen={open} />}
+      {answer && view === "resources" && (
+        <p className={own.rule}>
+          {answer.resourceRules.buying} {answer.resourceRules.selling} The price falls as the stock grows and rises with each one
+          bought.
+        </p>
+      )}
+      {!view && filters.helps && <p className={own.rule}>Once in every City, unless it says One per Empire</p>}
       <div className={`${styles.workspace} ${own.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
-        {isDistricts ? (
-          <DistrictsTable {...shared} found={foundDistricts.found} />
-        ) : (
+        {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
+        {view === "resources" && <ResourcesTable {...shared} answer={answer} found={foundResources.found} />}
+        {!view && (
           <ImprovementsTable
             {...shared}
             answer={answer}
@@ -124,15 +148,15 @@ function Cities() {
             onBack={panel.onBack}
             onClose={panel.onClose}
           >
-            {shown && !shownDistrict && (
+            {shownImprovement && (
               <ImprovementInspector
                 // Or the focus would stay on a button of the one before it.
-                key={shown.ref.key}
-                improvement={shown}
+                key={shownImprovement.ref.key}
+                improvement={shownImprovement}
                 improvements={improvements}
                 factions={factions}
                 player={player}
-                outsideFilters={!listed.includes(shown)}
+                outsideFilters={!foundImprovements.found.includes(shownImprovement)}
                 onOpen={open}
               />
             )}
@@ -143,11 +167,21 @@ function Cities() {
                 answer={answer}
                 factions={factions}
                 player={player}
-                outsideFilters={!listed.includes(shownDistrict.building)}
+                outsideFilters={!foundDistricts.found.includes(shownDistrict)}
                 onOpen={open}
               />
             )}
-            {panel.isGone && <p>This building is not in the current game data.</p>}
+            {answer && shownResource && (
+              <ResourceInspector
+                key={shownResource.ref.key}
+                resource={shownResource}
+                answer={answer}
+                player={player}
+                outsideFilters={!foundResources.found.includes(shownResource)}
+                onOpen={open}
+              />
+            )}
+            {panel.isGone && openKey && <WithoutRow key={openKey} thing={openKey} />}
           </Inspector>
         )}
       </div>

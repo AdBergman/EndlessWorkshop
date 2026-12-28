@@ -1,0 +1,10 @@
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name > :first-child:not(:last-child) {
+  color: var(--muted);
+  font-size: 18px;
+}

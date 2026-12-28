@@ -1,4 +1,5 @@
 import type { Building } from "@/game/cityTypes";
+import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Cost, MajorFaction, Ref } from "@/game/types";
 import { eraOf, erasOf, type Dated } from "./cityList";
@@ -71,3 +72,6 @@ export function firstPriceInWords(cost: Cost): string {
   const { price, from } = firstPrice(cost);
   return price === undefined ? `${cost.currency.name}, by a rule` : `${from}${price.toLocaleString("en")}\u00a0${cost.currency.name}`;
 }
+
+/** The market has only one price in the answer, and it is in Dust: "37.5 Dust". */
+export const priceInDust = (price: number) => `${price.toLocaleString("en")}\u00a0${nameOfYield("dust")}`;

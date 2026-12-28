@@ -1,9 +1,9 @@
-import type { Building, District, Resource } from "@/game/cityTypes";
+import type { Building, District } from "@/game/cityTypes";
 import { erasToChoose, placeOfEra } from "@/game/eras";
-import { helpOf, nameOfYield } from "@/game/helpsWith";
+import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
-import { search, type Searchable, type SearchResult } from "@/game/sentences";
+import { search, type SearchResult } from "@/game/sentences";
 import type { EffectLine, MajorFaction, Ref, Source, YieldKind } from "@/game/types";
 
 /* What stands in the lists of this page, and in which order. */
@@ -112,17 +112,6 @@ export const findDistricts = (districts: District[], filters: Filters, player: P
     alsoNamed: district.levels.flatMap(({ name }) => name ?? []),
     alsoSays: [...district.adjacency, ...district.placement.flatMap(({ text, byGame }) => (text && byGame ? { text } : []))],
   }));
-
-/** The Resource Boosters that give a yield. */
-export function findBoosters(resources: Resource[], { q, helps }: Filters): Resource[] {
-  const helping = resources.filter(({ booster }) => helps && booster.some(({ text }) => helpOf(text).gives.includes(helps)));
-  const wordsOfBooster = ({ ref, booster }: Resource): Searchable => ({
-    who: [ref.name],
-    names: [ref.name],
-    does: [{ ref, effects: booster }],
-  });
-  return search(q, helping, () => true, wordsOfBooster).found;
-}
 
 /** The version of a faction shares the row of the common one while both are in the list. */
 export const asEntries = (buildings: Building[]): Entry[] =>
