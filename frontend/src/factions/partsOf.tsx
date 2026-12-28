@@ -66,6 +66,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       count: technologies.length,
       more: { to: `/tech?${chosen}&own=1`, words: "Read them in Technologies" },
       content: <Research faction={faction} others={others} />,
+      isFolded: "onPhone",
     },
     buildings.length + sharedBuildings.length > 0 && {
       id: "buildings",
@@ -73,8 +74,9 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       count: buildings.length + sharedBuildings.length,
       more: { to: `/cities?${chosen}`, words: "All that its Cities can build" },
       content: <Buildings faction={faction} others={others} />,
+      isFolded: "onPhone",
     },
-    { id: "cannot-have", title: "What it cannot have", count: cannotHave.count, content: <CannotHave cannotHave={cannotHave} /> },
+    { id: "cannot-have", title: "What it cannot have", count: cannotHave.count || undefined, content: <CannotHave cannotHave={cannotHave} /> },
     { id: "story", title: "Story", content: <StoryOf faction={faction} /> },
     { id: "computer", title: "When the computer plays it", content: <Explained things={playedByTheComputer} /> },
     { id: "lore", title: "Lore", content: <Lore faction={faction} /> },

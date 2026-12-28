@@ -1,3 +1,10 @@
-.notice {
+/* As high as the window, so that a bar at the end can go down to its edge. */
+.lists {
+  display: flex;
+  flex-direction: column;
+}
+
+.notice,
+.failed {
   padding: 16px var(--pad) 0;
 }

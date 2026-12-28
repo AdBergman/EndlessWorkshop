@@ -33,7 +33,7 @@ export function TreatyNeeds({ treaty, closed, isForOthers }: TreatyNeedsProps) {
           <GameText text={text} />
         </p>
       ))}
-      {conditions.length === 0 && <p className="muted">Nothing</p>}
+      {conditions.length === 0 && <p className="muted">Needs nothing</p>}
     </>
   );
 }

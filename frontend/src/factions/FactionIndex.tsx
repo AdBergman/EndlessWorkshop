@@ -9,7 +9,7 @@ import { load } from "@/game/load";
 import { MajorIndex } from "./MajorIndex";
 import { MinorIndex } from "./minor/MinorIndex";
 import { TreatyIndex } from "./treaties/TreatyIndex";
-import { views } from "./views";
+import { tabsAt, views } from "./views";
 import styles from "./FactionIndex.module.css";
 
 /** Loaded when somebody opens its tab. It asks for its data at the same time, so that the one does not wait for the other. */
@@ -36,12 +36,9 @@ export function FactionIndex({ notice, isMinor }: FactionIndexProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it comes
   }, []);
   const view = asked === "minor" || asked === "treaties" || asked === "custom" ? asked : "major";
-  const tabs = {
-    label: "Views of the factions",
-    tabs: Object.values(views).map((one) => ({ ...one, current: one === views[view] })),
-  };
+  const tabs = tabsAt(view);
   return (
-    <main className="page">
+    <main className={`page ${styles.lists}`}>
       {/* The server has sent something for the other lists, and for a faction that could not be loaded. */}
       {notice ? <NotHere thing="faction" /> : <PageSeo {...seoOf[view]} isThere={view === "major"} />}
       {notice && (

@@ -28,11 +28,11 @@
   font: 400 var(--text-size)/1 var(--sans);
 }
 
-.own > .heading {
+.own > .head {
   margin-bottom: 4px;
 }
 
-.own summary {
+:is(.part, .own) > summary {
   width: fit-content;
   margin-bottom: 4px;
   color: var(--head);

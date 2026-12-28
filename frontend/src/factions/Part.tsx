@@ -1,37 +1,50 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { phone, useMedia } from "@/parts/useMedia";
 import type { Part } from "./parts";
 import styles from "./Part.module.css";
 
 export const PartOfPage = ({ part }: { part: Part }) => (
-  <section className={styles.part}>
-    <header className={styles.head}>
-      <Heading part={part} />
-      {part.more && <Link to={part.more.to}>{part.more.words}</Link>}
-    </header>
+  <Foldable part={part} className={styles.part}>
     {part.content}
-    {part.own?.map((own) =>
-      own.isFolded ? (
-        <details key={own.id} className={styles.own}>
-          <summary>
-            <Heading part={own} isOwn />
-          </summary>
-          {own.content}
-        </details>
-      ) : (
-        <section key={own.id} className={styles.own}>
-          <Heading part={own} isOwn />
-          {own.content}
-        </section>
-      ),
-    )}
-  </section>
+    {part.own?.map((own) => (
+      <Foldable key={own.id} part={own} isOwn className={styles.own}>
+        {own.content}
+      </Foldable>
+    ))}
+  </Foldable>
 );
 
-function Heading({ part: { id, title, count }, isOwn }: { part: Omit<Part, "content">; isOwn?: true }) {
+interface FoldableProps {
+  part: Part;
+  /** It is a part of another. */
+  isOwn?: true;
+  className: string;
+  children: ReactNode;
+}
+
+function Foldable({ part: { id, title, count, more, isFolded }, isOwn, className, children }: FoldableProps) {
+  const isPhone = useMedia(phone);
   const Level = isOwn ? "h3" : "h2";
-  return (
+  const heading = (
     <Level id={id} tabIndex={-1} className={styles.heading}>
       {title} {count !== undefined && <span>{count}</span>}
     </Level>
+  );
+  const link = more && <Link to={more.to}>{more.words}</Link>;
+  return isFolded === true || (isFolded && isPhone) ? (
+    <details className={className}>
+      <summary>{heading}</summary>
+      {link}
+      {children}
+    </details>
+  ) : (
+    <section className={className}>
+      <header className={styles.head}>
+        {heading}
+        {link}
+      </header>
+      {children}
+    </section>
   );
 }

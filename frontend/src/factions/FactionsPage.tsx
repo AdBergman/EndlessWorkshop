@@ -3,17 +3,29 @@ import { useParams } from "react-router-dom";
 import { Answer } from "@/game/Answer";
 import type { FactionsAnswer } from "@/game/factionTypes";
 import { load } from "@/game/load";
+import { TitleLine } from "@/parts/TitleLine";
 import { FactionIndex } from "./FactionIndex";
 import { MajorEntry } from "./MajorEntry";
 import { MinorEntry } from "./minor/MinorEntry";
+import { tabsAt } from "./views";
+import styles from "./FactionIndex.module.css";
 
 /** All factions, or the one of the address. */
 export default function FactionsPage() {
   const { key } = useParams();
   if (!key) return <FactionIndex />;
   return (
-    // The list says itself that it could not be loaded.
-    <Answer of="factions" failed={() => <FactionIndex />}>
+    <Answer
+      of="factions"
+      failed={(tryAgain) => (
+        <main className="page">
+          <TitleLine title="Factions" tabs={tabsAt()} />
+          <p role="alert" className={styles.failed}>
+            The factions could not be loaded. <button onClick={tryAgain}>Try again</button>
+          </p>
+        </main>
+      )}
+    >
       <OneFaction factionKey={key} />
     </Answer>
   );

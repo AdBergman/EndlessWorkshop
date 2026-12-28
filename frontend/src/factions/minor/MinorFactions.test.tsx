@@ -63,20 +63,34 @@ describe("the list of the minor factions", () => {
       ["Gentle 1 Opens the door."],
       ["Marsh Choir", "+4 Songs", "+2 Songs", "+1 Lamp Cap", ""],
       ["Grumpy 1 Does not."],
-      ["Bog Drummers", "+2 Noise", "−1 Copper on Reed Torch+2 Naps on LoafersWhat it eats is not known", "With 6: +1 Lamp Cap", "DrummerDrums"],
+      ["Bog Drummers", "+2 Noise", "−1 Copper on Reed Torch+2 Naps on LoafersWhat it eats is not known", "With 6+1 Lamp Cap", "DrummerDrums"],
     ]);
-    expect(page().getByText(/Each of their people/)).toHaveTextContent(
-      "Each of their people eats 8 Soup each turn. Not every faction feeds them: with the Lantern Guild each eats nothing, with the Owl Court " +
-        "each costs as much Copper instead and with the Reed Folk each turns into Copper. “on Loafers”: only while it works as one. " +
+    expect(page().getByText(/Each of their people/).parentElement).toHaveTextContent(
+      "Each of their people eats 8 Soup each turn.Not every faction feeds them: with the Lantern Guild each eats nothing, with the Owl Court " +
+        "each costs as much Copper instead and with the Reed Folk each turns into Copper. “on Loafers”: only while it works as one." +
         "“Quiet Villages” counts only the Villages of the same minor faction.",
     );
     expect(page().getByText("2 minor factions")).toBeInTheDocument();
   });
 
-  it("names the building that a people opens, with its price and the units that come with it", async () => {
-    list.minor[0].populations[0].collection.shift();
+  it("says under the row what else it gives, and leads to its page", async () => {
+    const router = await openAt(listed);
+    await press(page().getByRole("button", { name: "Marsh Choir" }));
+    expect(router.state.location.search).toBe("?view=minor&open=Minor_Marsh");
+    const details = within(await page().findByRole("region", { name: "Minor faction details" }));
+    const section = (title: string) => wordsOf(details.getByRole("heading", { name: title }).closest("section"));
+    expect(section("Long Perch")).toBe("Long Perch65 LabourGives 2 Drifters, once");
+    expect(section("With 6 Night Owls")).toBe("With 6 Night Owls5 for the Lantern GuildOpens Long Perch");
+    expect(section("Its Elder in your Council")).toContain("Mother Midge, Oil for All");
+    expect(details.getByRole("link", { name: "The page of the Marsh Choir" })).toHaveAttribute("href", "/factions/Minor_Marsh");
+  });
+
+  it("can be only those that meet strangers in one way", async () => {
     await openAt(listed);
-    expect(rows()[2][3]).toBe("Long Perch (65 Labour)Gives 2 Drifters, once");
+    await press(page().getByRole("button", { name: "Filters" }));
+    await press(page().getByRole("button", { name: "Grumpy 1" }));
+    expect(names()).toEqual(["Bog Drummers"]);
+    expect(page().getByRole("heading", { level: 1, name: "1 of 2 minor factions" })).toBeInTheDocument();
   });
 
   it("finds what the table says, and says when there is nothing", async () => {
@@ -84,15 +98,15 @@ describe("the list of the minor factions", () => {
     expect(names()).toEqual(["Marsh Choir"]);
     expect(page().getByText("1 of 2 minor factions")).toBeInTheDocument();
 
+    await press(page().getByRole("button", { name: "Filters 1" }));
     const box = page().getByRole("searchbox", { name: "Search minor factions and what they give" });
     await act(async () => userEvent.clear(box));
     await act(async () => userEvent.type(box, "grumpy naps"));
     expect(names()).toEqual(["Bog Drummers"]);
 
     await act(async () => userEvent.type(box, "x"));
-    const nothing = page().getByText(/^Nothing found/);
-    expect(nothing).toHaveTextContent("Nothing found for “grumpy napsx”.");
-    await press(within(nothing).getByRole("button", { name: "Reset" }));
+    expect(page().getByText('No minor faction matches "grumpy napsx".')).toBeInTheDocument();
+    await press(page().getByRole("button", { name: "Take all filters off" }));
     expect(names()).toHaveLength(2);
     expect(router.state.location.search).toBe("?view=minor");
     expect(page().getByText("2 minor factions")).toHaveFocus();
@@ -137,7 +151,7 @@ describe("the list of the minor factions", () => {
   ])("says what their people need with the faction of the reader: %s", async (key, words) => {
     playing(key, "Mine");
     await openAt(listed);
-    expect(page().getByText(/Each of their people/)).toHaveTextContent(`Each of their people ${words} “on Loafers”`);
+    expect(page().getByText(/Each of their people/)).toHaveTextContent(`Each of their people ${words}`);
   });
 
   it("counts for the faction of the reader, which may need fewer", async () => {
@@ -153,7 +167,8 @@ describe("the page of a minor faction", () => {
   it("says how it meets strangers, what it gives and what it takes", async () => {
     await openAt("/factions/Minor_Marsh");
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Marsh Choir");
-    expect(page().getByText(/Opens the door/).closest("p")).toHaveTextContent("Gentle. Opens the door. Brings a cup.");
+    expect(page().getByText("A minor faction, gentle")).toBeInTheDocument();
+    expect(page().getByText(/Opens the door/).closest("p")).toHaveTextContent("Opens the door. Brings a cup.");
     expect(page().queryByText(/City beside them/)).toBeNull();
 
     expect(beside("As your Protectorate")).toBe("Evensong+4 Songs");
@@ -163,9 +178,9 @@ describe("the page of a minor faction", () => {
     expect(beside("With 6 in your empire")).toBe("Opens Long Perch (65 Labour)Gives 2 Drifters, once");
     expect(page().getByText("With 6 in your empire")).toHaveTextContent("With 6 in your empire 5 for the Lantern Guild");
     expect(beside("Its Elder in your Council")).toBe(
-      "Mother Midge, Oil for All+5 Warm Nights+3 Copper on Reed Torch−10% Soup consumptionComes with the Protectorate.As a partner, like every Elder: +3 Songs",
+      "Mother Midge, Oil for All+5 Warm Nights+3 Copper on Reed Torch−10% Soup consumptionAs a partner, like every Elder:+3 SongsComes with the Protectorate.",
     );
-    expect([beside("Its units"), beside("Its Hero")]).toEqual(["None", "None"]);
+    expect(page().queryByRole("heading", { name: /^Its units/ })).not.toBeInTheDocument();
     expect(page().getByRole("heading", { name: "Lore" }).closest("section")).toHaveTextContent("Nobody has heard them twice.");
   });
 
@@ -232,8 +247,9 @@ describe("the page of a minor faction", () => {
       { ...hero, ref: ref("hero", "Tenor"), sources: [{ ...way, way: "quest", from: ref("quest", "A Low Note"), onlyFor: [ref("majorFaction", "Reed Folk")] }] },
     ];
     await openAt("/factions/Minor_Marsh");
-    expect(beside("Its units")).toBe("AltoSinger · 90 Health · no fixed EraHigh AltoSinger · Health not known · Era 3");
-    expect(beside("Its Heroes")).toBe("Bass Healer, SingerTenor Healer, Singer · only for the Reed Folk, Quest A Low Note");
+    const units = within(page().getByRole("table", { name: "Units" }));
+    expect(units.getAllByRole("cell").map(wordsOf)).toEqual(["90", "no fixed Era", "High Alto, Health not known, Era 3"]);
+    expect(beside("Its Heroes")).toBe("Bass, Healer, SingerTenor, Healer, Singer, only for the Reed Folk, Quest A Low Note");
   });
 
   it("has the other minor factions beside it, and places that other pages lead to", async () => {
@@ -241,14 +257,14 @@ describe("the page of a minor faction", () => {
     expect(page().getByText(/City beside them/)).toHaveTextContent("Whether a City beside them is safe: Not known");
     expect(document.activeElement).toHaveTextContent("Each of its people");
     const others = within(screen.getByRole("navigation", { name: "Factions" }));
-    expect(others.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "← All minor factions", "Major factions", "Treaties", "Custom faction", "Marsh Choir", "Bog Drummers",
+    expect(others.getAllByRole("link").map(wordsOf)).toEqual([
+      "All minor factions", "Marsh Choir", "Bog Drummers", "What you get", "What it takes", "Lore", "Major factions", "Treaties", "Custom faction",
     ]);
     expect(others.getByRole("link", { name: "Bog Drummers" })).toHaveAttribute("aria-current", "page");
     const contents = within(screen.getByRole("navigation", { name: "On this page" }));
     expect(contents.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["#gets", "#takes", "#lore"].map((place) => `/factions/Minor_Bog${place}`));
 
-    await press(others.getByRole("link", { name: "← All minor factions" }));
+    await press(others.getByRole("link", { name: "All minor factions" }));
     expect(router.state.location.pathname + router.state.location.search).toBe(listed);
   });
 });

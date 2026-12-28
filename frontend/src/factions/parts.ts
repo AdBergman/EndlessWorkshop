@@ -11,8 +11,8 @@ export interface Part {
   content: ReactNode;
   /** Parts of this part. */
   own?: Part[];
-  /** A part of a part: closed until a reader opens it. */
-  isFolded?: true;
+  /** Closed until a reader opens it, or goes there. On a phone also what is long and stands on a page of its own as well. */
+  isFolded?: true | "onPhone";
 }
 
 /** Every part and their parts, in the order of the page. */
