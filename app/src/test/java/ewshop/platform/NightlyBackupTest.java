@@ -47,13 +47,14 @@ class NightlyBackupTest {
     }
 
     @Test
-    void theNewestThirtyNightsStayAndEachHasWhatWasSavedUntilThen() throws IOException {
+    void theNewestThirtyNightsAndTheFirstOfTheMonthStayAndEachHasWhatWasSavedUntilThen() throws IOException {
         for (int night = 0; night < 32; night++) {
             save("build " + night);
             backup.make(FIRST.plusDays(night));
         }
 
-        assertThat(backups()).hasSize(30).startsWith("site-2026-12-17-3-builds.sqlite").endsWith("site-2027-01-15-32-builds.sqlite");
+        assertThat(backups()).hasSize(31).startsWith("site-2026-12-15-1-builds.sqlite", "site-2026-12-17-3-builds.sqlite")
+                .endsWith("site-2027-01-15-32-builds.sqlite");
         assertThat(namesIn("site-2026-12-17-3-builds.sqlite")).hasSize(3).endsWith("build 2");
         assertThat(namesIn("site-2027-01-15-32-builds.sqlite")).hasSize(32).endsWith("build 31");
     }
@@ -69,12 +70,24 @@ class NightlyBackupTest {
             backup.make(FIRST.plusDays(night));
         }
 
-        assertThat(backups()).hasSize(31).startsWith("site-2026-12-16-500-builds.sqlite", "site-2026-12-22-0-builds.sqlite");
+        assertThat(backups()).hasSize(32)
+                .startsWith("site-2026-12-15-0-builds.sqlite", "site-2026-12-16-500-builds.sqlite", "site-2026-12-22-0-builds.sqlite");
         assertThat(namesIn("site-2026-12-16-500-builds.sqlite")).hasSize(500);
 
         saveMany(500);
         backup.make(FIRST.plusDays(37));
-        assertThat(backups()).hasSize(30).startsWith("site-2026-12-23-0-builds.sqlite");
+        assertThat(backups()).hasSize(31).startsWith("site-2026-12-15-0-builds.sqlite", "site-2026-12-23-0-builds.sqlite");
+    }
+
+    /** Visitors saved as many new builds as were lost, so the number says nothing any more. */
+    @Test
+    void theFirstCopyOfEachMonthStaysForAYear() throws IOException {
+        for (int night = 0; night < 500; night++) {
+            backup.make(FIRST.plusDays(night));
+        }
+
+        assertThat(backups()).hasSize(41).startsWith("site-2027-05-01-0-builds.sqlite", "site-2027-06-01-0-builds.sqlite")
+                .endsWith("site-2028-04-27-0-builds.sqlite");
     }
 
     @Test
@@ -112,7 +125,7 @@ class NightlyBackupTest {
             backup.make(FIRST.plusDays(night));
         }
 
-        assertThat(backups()).hasSize(33).contains("another.sqlite", "before-0a1b2c3", "site-2026-12-01.sqlite");
+        assertThat(backups()).hasSize(34).contains("another.sqlite", "before-0a1b2c3", "site-2026-12-01.sqlite");
         assertThat(folder.resolve("backups/before-0a1b2c3/site.sqlite")).hasContent("kept");
     }
 

@@ -7,6 +7,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -22,14 +23,16 @@ import org.springframework.stereotype.Component;
  * Every night a copy of site.sqlite, in the folder {@code backups} beside it, with the number of builds in its name. A night that fails is in the
  * log, the older copies stay, and the site goes on.
  *
- * <p>The site never deletes a build. So when there are fewer than before, something went wrong, and the copies from before must not go.
+ * <p>The site never deletes a build. So when there are fewer than before, something went wrong, and the copies from before must not go. Once
+ * visitors have saved as many new ones, the number hides the loss: for that the first copy of each month stays for a year.
  */
 @Component
 class NightlyBackup {
     private static final Logger LOG = LoggerFactory.getLogger(NightlyBackup.class);
     private static final int NIGHTS = 30;
+    private static final int MONTHS = 12;
     /** Files with another name are not ours: a release puts some there too. */
-    private static final Pattern NAME = Pattern.compile("site-\\d{4}-\\d\\d-\\d\\d-(\\d+)-builds\\.sqlite");
+    private static final Pattern NAME = Pattern.compile("site-(\\d{4}-\\d\\d)-\\d\\d-(\\d+)-builds\\.sqlite");
 
     private final JdbcClient site;
     private final Path folder;
@@ -85,12 +88,24 @@ class NightlyBackup {
         } else {
             LOG.warn("Backup: {}. There were more builds before, as in {}", tonight.getFileName(), withMore.getFirst().getFileName());
         }
-        for (Path old : nights.stream().skip(NIGHTS).filter(night -> !withMore.contains(night)).toList()) {
+        List<Path> firstOfMonths = firstOfMonths(nights);
+        for (Path old : nights.stream().skip(NIGHTS).filter(night -> !withMore.contains(night) && !firstOfMonths.contains(night)).toList()) {
             Files.delete(old);
         }
     }
 
+    /** @param nights the newest first, so the last one put in for a month is its first */
+    private static List<Path> firstOfMonths(List<Path> nights) {
+        var firsts = new LinkedHashMap<String, Path>();
+        nights.forEach(night -> firsts.put(inName(night, "$1"), night));
+        return firsts.values().stream().limit(MONTHS).toList();
+    }
+
     private static int buildsIn(Path night) {
-        return Integer.parseInt(NAME.matcher(night.getFileName().toString()).replaceFirst("$1"));
+        return Integer.parseInt(inName(night, "$2"));
+    }
+
+    private static String inName(Path night, String part) {
+        return NAME.matcher(night.getFileName().toString()).replaceFirst(part);
     }
 }
