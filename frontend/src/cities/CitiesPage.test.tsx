@@ -18,7 +18,7 @@ const pictures: Partial<Record<YieldKind, string>> = { dust: "DustColored", food
 
 /** A line such as "+3 Dust per Moth", and what the backend reads from it. */
 function gives(amount: number, of: YieldKind, when = "", districts: BuildingLine["districts"] = []) {
-  const effect: BuildingLine = { text: [{ text: `+${amount} ` }, { text: ` ${of} ${when}`.trimEnd(), icon: pictures[of] }], districts };
+  const effect: BuildingLine = { text: [{ text: `+${amount} ` }, { text: ` ${of} ${when}`.trimEnd(), icon: pictures[of] }], districts, change: { how: "gives", of: [of] } };
   const read: Yield = { of, amount, ...(when && { when }), districts };
   return { effect, read };
 }

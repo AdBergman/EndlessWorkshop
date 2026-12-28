@@ -181,7 +181,6 @@
 
 .codex-workspace--abilityCatalog .codex-resultsPane::-webkit-scrollbar,
 .codex-workspace--abilityCatalog .codex-detailPane::-webkit-scrollbar,
-.codex-workspace--equipmentArchive .codex-resultsPane::-webkit-scrollbar,
 .codex-workspace--statusArchive .codex-resultsPane::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -189,14 +188,12 @@
 
 .codex-workspace--abilityCatalog .codex-resultsPane::-webkit-scrollbar-track,
 .codex-workspace--abilityCatalog .codex-detailPane::-webkit-scrollbar-track,
-.codex-workspace--equipmentArchive .codex-resultsPane::-webkit-scrollbar-track,
 .codex-workspace--statusArchive .codex-resultsPane::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.018);
 }
 
 .codex-workspace--abilityCatalog .codex-resultsPane::-webkit-scrollbar-thumb,
 .codex-workspace--abilityCatalog .codex-detailPane::-webkit-scrollbar-thumb,
-.codex-workspace--equipmentArchive .codex-resultsPane::-webkit-scrollbar-thumb,
 .codex-workspace--statusArchive .codex-resultsPane::-webkit-scrollbar-thumb {
     border: 2px solid rgba(0, 0, 0, 0);
     border-radius: 999px;
@@ -206,7 +203,6 @@
 
 .codex-workspace--abilityCatalog .codex-resultsPane::-webkit-scrollbar-thumb:hover,
 .codex-workspace--abilityCatalog .codex-detailPane::-webkit-scrollbar-thumb:hover,
-.codex-workspace--equipmentArchive .codex-resultsPane::-webkit-scrollbar-thumb:hover,
 .codex-workspace--statusArchive .codex-resultsPane::-webkit-scrollbar-thumb:hover {
     background: rgba(230, 176, 82, 0.38);
     background-clip: padding-box;
@@ -306,12 +302,10 @@
         padding-right: 8px;
     }
 
-    .codex-summaryList__item--heroArchive,
     .codex-summaryList__item--unitArchive {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .codex-summaryList__item--heroArchive .codex-summaryList__metadata,
     .codex-summaryList__item--unitArchive .codex-summaryList__metadata {
         justify-self: stretch;
     }
@@ -339,15 +333,6 @@
 
     .codex-detail__description {
         padding-left: 12px;
-    }
-
-    .codex-heroProfile__group {
-        grid-template-columns: 1fr;
-        gap: 7px;
-    }
-
-    .codex-heroProfile__statGrid {
-        grid-template-columns: 1fr;
     }
 
     .codex-structuredTimeline__item {

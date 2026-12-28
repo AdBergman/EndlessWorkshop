@@ -38,18 +38,15 @@ import {
 } from "@/lib/codex/codexStatSheet";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import { CodexRosterHeader } from "./CodexRosterStats";
-import { DiplomacyArchiveRow, EquipmentArchiveRow, QuestArchiveRow, TechArchiveRow } from "./CodexSummaryProgressionRows";
-import { HeroArchiveRow, UnitArchiveRow } from "./CodexSummaryRosterRows";
+import { DiplomacyArchiveRow, QuestArchiveRow, TechArchiveRow } from "./CodexSummaryProgressionRows";
+import { UnitArchiveRow } from "./CodexSummaryRosterRows";
 import {
-    MAX_EQUIPMENT_GRANTED_ABILITY_LINKS,
-    MAX_HERO_GRANTED_ABILITY_LINKS,
     MAX_QUEST_INLINE_LINKS,
     MAX_TECH_UNLOCK_LINKS,
     MAX_UNIT_GRANTED_ABILITY_LINKS,
     getAbilityCatalogEffectPreviewLines,
     getAbilityCatalogMetadata,
     getAbilityCatalogPreview,
-    getEquipmentArchiveMetadata,
     getOverviewMetadata,
     getStatusArchiveMetadata,
     getTechArchiveMetadata,
@@ -61,10 +58,6 @@ import {
     getDiplomacyArchiveMetadata,
     getDiplomacyArchivePreview,
     getDiplomacyArchiveSignalLines,
-    getEquipmentArchiveEffectPreviewLines,
-    getHeroClassMetadata,
-    getHeroFactionIdentity,
-    getHeroGrantedAbilityLinks,
     getPopulationArchiveFactionIdentity,
     getPopulationArchivePreviewLines,
     getQuestArchiveLinks,
@@ -154,9 +147,7 @@ export default function CodexSummaryList({
                         const showRichOverviewRow = supportsRichOverviewRow(entry);
                         const useCatalogRowHierarchy = entry.exportKind.trim().toLowerCase() === "abilities";
                         const useStatusArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "statuses";
-                        const useEquipmentArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "equipment";
                         const useDiplomacyArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "diplomatictreaties";
-                        const useHeroArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "heroes";
                         const usePopulationArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "populations";
                         const useQuestArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "quests";
                         const useTechArchiveRowHierarchy = entry.exportKind.trim().toLowerCase() === "tech";
@@ -165,14 +156,6 @@ export default function CodexSummaryList({
                         const overviewMetadata = showRichOverviewRow ? getOverviewMetadata(entry) : [];
                         const abilityCatalogMetadata = useCatalogRowHierarchy ? getAbilityCatalogMetadata(entry) : [];
                         const statusArchiveMetadata = useStatusArchiveRowHierarchy ? getStatusArchiveMetadata(entry) : [];
-                        const equipmentArchiveMetadata = useEquipmentArchiveRowHierarchy ? getEquipmentArchiveMetadata(entry) : [];
-                        const heroRelatedEntries = useHeroArchiveRowHierarchy
-                            ? resolveRelatedEntries(entry, referenceIndexes)
-                            : [];
-                        const heroFactionIdentity = useHeroArchiveRowHierarchy
-                            ? getHeroFactionIdentity(entry, heroRelatedEntries)
-                            : null;
-                        const heroClassMetadata = useHeroArchiveRowHierarchy ? getHeroClassMetadata(entry) : [];
                         const populationFactionIdentity = usePopulationArchiveRowHierarchy
                             ? getPopulationArchiveFactionIdentity(entry, referenceIndexes)
                             : null;
@@ -230,17 +213,6 @@ export default function CodexSummaryList({
                         const statusEffectPreviewLines = useStatusArchiveRowHierarchy
                             ? getStatusArchiveEffectPreviewLines(entry)
                             : [];
-                        const equipmentEffectPreviewLines = useEquipmentArchiveRowHierarchy
-                            ? getEquipmentArchiveEffectPreviewLines(entry)
-                            : [];
-                        const heroGrantedAbilityLinks = useHeroArchiveRowHierarchy
-                            ? getHeroGrantedAbilityLinks(entry, heroRelatedEntries)
-                            : [];
-                        const visibleHeroGrantedAbilityLinks = heroGrantedAbilityLinks.slice(0, MAX_HERO_GRANTED_ABILITY_LINKS);
-                        const heroGrantedAbilityOverflowCount = Math.max(
-                            0,
-                            heroGrantedAbilityLinks.length - visibleHeroGrantedAbilityLinks.length
-                        );
                         const unitRelatedEntries = useUnitArchiveRowHierarchy
                             ? resolveRelatedEntries(entry, referenceIndexes)
                             : [];
@@ -260,19 +232,6 @@ export default function CodexSummaryList({
                         const unitGrantedAbilityOverflowCount = Math.max(
                             0,
                             unitGrantedAbilityPreviews.length - visibleUnitGrantedAbilityPreviews.length
-                        );
-                        const equipmentGrantedAbilityPreviews = useEquipmentArchiveRowHierarchy
-                            ? parseCodexStructuredDescription(entry).sections
-                                .filter((section) => isGrantedAbilityPreviewSection(entry, section.label))
-                                .flatMap((section) => section.items ?? [])
-                                .map((item) => buildGrantedAbilityPreview(item, resolveRelatedEntries(entry, referenceIndexes)))
-                                .filter((item): item is GrantedAbilityPreview => item !== null)
-                            : [];
-                        const visibleEquipmentGrantedAbilityPreviews = equipmentGrantedAbilityPreviews
-                            .slice(0, MAX_EQUIPMENT_GRANTED_ABILITY_LINKS);
-                        const equipmentGrantedAbilityOverflowCount = Math.max(
-                            0,
-                            equipmentGrantedAbilityPreviews.length - visibleEquipmentGrantedAbilityPreviews.length
                         );
                         const visibleCatalogPreview = (
                             useCatalogRowHierarchy &&
@@ -652,34 +611,6 @@ export default function CodexSummaryList({
                                         )}
                                     </div>
                                 </div>
-                            );
-                        }
-
-                        if (useEquipmentArchiveRowHierarchy) {
-                            return (
-                                <EquipmentArchiveRow
-                                    key={entry.entryKey}
-                                    entry={entry}
-                                    equipmentArchiveMetadata={equipmentArchiveMetadata}
-                                    equipmentEffectPreviewLines={equipmentEffectPreviewLines}
-                                    equipmentGrantedAbilityOverflowCount={equipmentGrantedAbilityOverflowCount}
-                                    onSelectEntry={onSelectEntry}
-                                    visibleEquipmentGrantedAbilityPreviews={visibleEquipmentGrantedAbilityPreviews}
-                                />
-                            );
-                        }
-
-                        if (useHeroArchiveRowHierarchy) {
-                            return (
-                                <HeroArchiveRow
-                                    key={entry.entryKey}
-                                    entry={entry}
-                                    heroClassMetadata={heroClassMetadata}
-                                    heroFactionIdentity={heroFactionIdentity}
-                                    heroGrantedAbilityOverflowCount={heroGrantedAbilityOverflowCount}
-                                    onSelectEntry={onSelectEntry}
-                                    visibleHeroGrantedAbilityLinks={visibleHeroGrantedAbilityLinks}
-                                />
                             );
                         }
 

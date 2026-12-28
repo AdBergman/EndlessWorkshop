@@ -9,6 +9,8 @@ export interface EquipmentAnswer {
   abilities: Ability[];
   /** Every place where some of them can be found, once. item.loot has their numbers here, from 0. */
   loot: LootPlace[];
+  /** What the game says when a player changes or sells the equipment of a hero, in its own sentences. */
+  rules: { wearing: Text[]; selling: Text[] };
 }
 
 /** Something that a hero wears, carries or uses up. */
@@ -22,6 +24,7 @@ export interface Item {
   bonus: Partial<HeroNumbers>;
   /** Of a weapon, in tiles. */
   range?: number;
+  /** Without the one that only sets the range. */
   abilities: Ref[];
   /**
    * Absent: it cannot be sold. dust is what a player gets for it, before the bonuses of the empire. No item can be bought: never call this

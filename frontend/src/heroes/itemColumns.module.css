@@ -1,0 +1,10 @@
+.price {
+  white-space: nowrap;
+}
+
+@media (max-width: 850px) {
+  .price {
+    color: var(--text);
+    font-size: 14px;
+  }
+}

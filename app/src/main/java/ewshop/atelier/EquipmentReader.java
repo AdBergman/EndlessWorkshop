@@ -6,12 +6,14 @@ import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Equipment;
+import ewshop.core.Equipment.Rules;
 import ewshop.core.Item;
 import ewshop.core.Item.Rarity;
 import ewshop.core.Item.Sale;
 import ewshop.core.Item.Type;
 import ewshop.core.Kind;
 import ewshop.core.LootPlace;
+import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Things;
 import java.math.BigDecimal;
@@ -70,6 +72,12 @@ final class EquipmentReader {
             WHERE hero_class.category = 'HeroClassDefinition' AND hero_class.visibility = 'public' AND hero_class.title IS NOT NULL
             """;
 
+    /** What the game says when a player tries to change or to sell the equipment of a hero. No record names these texts. */
+    private static final List<String> ABOUT_WEARING = List.of("%HeroEquipFailureFlagsCannotChangeEquipmentOutsideAlliedTerritory",
+            "%HeroEquipFailureFlagsCannotChangeEquipmentDuringBattle", "%HeroEquipFailureFlagsCannotEquipWoundedHero");
+    private static final List<String> ABOUT_SELLING =
+            List.of("%HeroEquipment_ModeToggle_SellDescription", "%HeroEquipment_SellingNotAvailableDescription");
+
     private record Bonus(String item, String property, @Nullable BigDecimal thousandths) {}
 
     private record Link(String item, String target) {}
@@ -94,6 +102,7 @@ final class EquipmentReader {
     private final Map<String, Set<String>> wearers;
     private final Map<String, List<Bonus>> bonuses;
     private final Map<String, List<String>> links;
+    private final Rules rules;
 
     EquipmentReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, AbilityReader abilities) {
         this.catalogue = catalogue;
@@ -110,6 +119,16 @@ final class EquipmentReader {
         bonuses = export.sql(BONUSES).query(Bonus.class).stream().collect(groupingBy(Bonus::item));
         links = export.sql(LINKS).query(Link.class).stream().collect(groupingBy(Link::item, mapping(Link::target, toList())));
         bad.reportIfNone("bonus of an item", bonuses.values().stream());
+        rules = new Rules(sentences(export, ABOUT_WEARING), sentences(export, ABOUT_SELLING));
+    }
+
+    private List<List<Piece>> sentences(Export export, List<String> keys) {
+        return keys.stream().flatMap(key -> {
+            List<String> written = export.sql("SELECT text FROM texts WHERE text_key = :key").param("key", key).query(String.class).list();
+            List<List<Piece>> sentence = written.stream().flatMap(text -> texts.read(text).stream()).toList();
+            bad.reportIfNone("text " + key, sentence.stream());
+            return sentence.stream();
+        }).toList();
     }
 
     Equipment read(Things things) {
@@ -122,7 +141,7 @@ final class EquipmentReader {
                 .sorted(Comparator.comparing(Item::ref, Ref.BY_NAME)).toList();
         List<Ref> used = items.stream().flatMap(item -> item.abilities().stream()).toList();
         bad.reportIfNone("ability of an item", used.stream());
-        return new Equipment(items, abilities.explain(used.stream(), things), List.copyOf(places.values()));
+        return new Equipment(items, abilities.explain(used.stream(), things), List.copyOf(places.values()), rules);
     }
 
     private Item item(Catalogue.Entry entry, List<String> tables) {
@@ -135,7 +154,7 @@ final class EquipmentReader {
                 .rarity(Json.word(RARITIES, group.rarity))
                 .bonus(bonus(path))
                 .range(abilities.range(path))
-                .abilities(links.getOrDefault(path, List.of()).stream().flatMap(target -> catalogue.at(target).stream())
+                .abilities(links.getOrDefault(path, List.of()).stream().filter(target -> !abilities.isOnlyARange(target)).flatMap(target -> catalogue.at(target).stream())
                         .filter(ref -> ref.kind() == Kind.ABILITY).toList())
                 .sale(sale(values.get(path)))
                 .onePerEmpire(isOnePerEmpire(uniqueness.get(path)))

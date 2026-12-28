@@ -2,8 +2,6 @@ import { vi } from "vitest";
 import { apiClient } from "@/api/apiClient";
 import { useCodexStore } from "@/stores/codexStore";
 import { useFactionStore } from "@/stores/factionStore";
-import { useHeroStore } from "@/stores/heroStore";
-import { useSkillStore } from "@/stores/skillStore";
 import { useTechStore } from "@/stores/techStore";
 import { useUnitStore } from "@/stores/unitStore";
 import {
@@ -15,12 +13,7 @@ import {
 import { seedDefaultCodexStore } from "@/pages/testUtils/codexPageTestUtils";
 import type {
     CodexEntry,
-    Hero,
-    HeroSkill,
     RichFaction,
-    Skills,
-    SkillTier,
-    SkillTree,
     Tech,
     Unit,
 } from "@/types/dataTypes";
@@ -108,91 +101,6 @@ export const richFaction = (overrides: Partial<RichFaction>): RichFaction => ({
     ...overrides,
 });
 
-export const heroFixture = (overrides: Partial<Hero>): Hero => ({
-    unitKey: "Hero_Current",
-    displayName: "Current Hero",
-    faction: null,
-    factionKey: null,
-    isMajorFaction: true,
-    heroKey: "Hero_Current",
-    heroClassKey: "HeroClass_Archer",
-    originKind: "majorFaction",
-    originFactionKey: "Faction_Kin",
-    minorFactionKey: null,
-    unitClassKey: "UnitClass_Ranged_Hero",
-    attackSkillKey: null,
-    ownAbilityKeys: [],
-    abilityKeys: [],
-    combatAbilityKeys: [],
-    tacticalAbilityKeys: [],
-    passiveAbilityKeys: [],
-    mechanicalAbilityKeys: [],
-    classRuleAbilityKeys: [],
-    hiddenHelperAbilityKeys: [],
-    defaultSkillKeys: [],
-    applicableSkillTreeKeys: [],
-    descriptionLines: [],
-    referenceKeys: [],
-    ...overrides,
-});
-
-export const heroSkillTree = (overrides: Partial<SkillTree>): SkillTree => ({
-    treeKey: "HeroSkillTree_Archer",
-    treeType: "Class",
-    isHidden: false,
-    tierPlacementKeys: ["HeroSkillTree_Archer::HeroSkillTier_Archer_1"],
-    tierKeys: ["HeroSkillTier_Archer_1"],
-    skillKeys: ["HeroSkill_Archer02"],
-    referenceKeys: [],
-    classPrerequisiteKey: null,
-    factionPrerequisiteKey: null,
-    ...overrides,
-});
-
-export const heroSkillTier = (overrides: Partial<SkillTier>): SkillTier => ({
-    tierPlacementKey: "HeroSkillTree_Archer::HeroSkillTier_Archer_1",
-    tierKey: "HeroSkillTier_Archer_1",
-    treeKey: "HeroSkillTree_Archer",
-    treeType: "Class",
-    tierIndex: 0,
-    levelPrerequisite: 0,
-    skillKeys: ["HeroSkill_Archer02"],
-    referenceKeys: [],
-    ...overrides,
-});
-
-export const heroSkill = (overrides: Partial<HeroSkill>): HeroSkill => ({
-    skillKey: "HeroSkill_Archer02",
-    entryKey: "HeroSkill_Archer02",
-    kind: "HeroSkill",
-    displayName: "HeroSkill_Archer02",
-    publicDisplayName: "Terrain Logistics",
-    primaryAbilityKey: "UnitAbility_Hero_Archer02",
-    descriptionLines: [],
-    resolvedDisplayName: "Terrain Logistics",
-    resolvedSummaryLines: ["Gain 5 [Experience] Experience to all Units of the Army"],
-    resolvedMechanicKind: "reaction",
-    resolvedMechanicTags: [],
-    isObsolete: false,
-    isActive: false,
-    isPassive: true,
-    placements: [],
-    prerequisiteSkillKeys: [],
-    inhibitedBySkillKeys: [],
-    lockedBySkillKeys: [],
-    effects: [],
-    unitAbilityKeys: [],
-    battleSkillKeys: [],
-    battleAbilityKeys: [],
-    descriptorKeys: [],
-    unitAbilityEventKeys: [],
-    rewardPerKillInBattleEffectKeys: [],
-    statAffinityNames: [],
-    defaultForHeroKeys: [],
-    referenceKeys: [],
-    ...overrides,
-});
-
 export function seedRichUnits(units: Unit[]) {
     useUnitStore.setState({
         units,
@@ -210,20 +118,6 @@ export function seedRichUnits(units: Unit[]) {
 
 export function seedRichFactions(factions: RichFaction[]) {
     useFactionStore.getState().replaceFactions(factions);
-}
-
-export function seedHeroes(heroes: Hero[]) {
-    useHeroStore.getState().replaceHeroes(heroes);
-}
-
-export function seedSkills(skills: Partial<Skills>) {
-    useSkillStore.getState().replaceSkills({
-        skillTrees: [],
-        skillTiers: [],
-        skills: [],
-        heroSkillDefaults: [],
-        ...skills,
-    });
 }
 
 export function seedShallowReferenceLayoutEntries() {
@@ -441,13 +335,9 @@ export function seedActionArchiveEntries() {
 export function resetCodexPageStores() {
     useCodexStore.getState().reset();
     useFactionStore.getState().reset();
-    useHeroStore.getState().reset();
-    useSkillStore.getState().reset();
     useTechStore.getState().reset();
     useUnitStore.getState().reset();
     seedRichFactions([]);
-    seedHeroes([]);
-    seedSkills({});
     seedDefaultCodexStore();
 }
 
@@ -476,8 +366,6 @@ export function resetCodexPageTestState() {
 export function cleanupCodexPageStores() {
     useCodexStore.getState().reset();
     useFactionStore.getState().reset();
-    useHeroStore.getState().reset();
-    useSkillStore.getState().reset();
     useTechStore.getState().reset();
     useUnitStore.getState().reset();
 }

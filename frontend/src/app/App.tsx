@@ -69,20 +69,22 @@ function Start() {
   return <Navigate to={openingOf(firstSection, game)} replace />;
 }
 
-/** What the Codex had of a City, and the list that has it now. */
-const listsOfCities = new Map([
-  ["districts", "districts"],
-  ["extractors", "resources"],
-  ["improvements", null],
-  ["resources", "resources"],
+/** What the Codex had, and the list that has it now. */
+const listsOfToday = new Map([
+  ["districts", "/cities?view=districts"],
+  ["equipment", "/heroes?view=equipment"],
+  ["extractors", "/cities?view=resources"],
+  ["heroes", "/heroes"],
+  ["improvements", "/cities"],
+  ["resources", "/cities?view=resources"],
 ]);
 
 /** Links of the site to what is no longer in the Codex. Those from outside are answered by the server, which knows more old keys. */
 function Codex() {
   const params = new URLSearchParams(useLocation().search);
-  const list = listsOfCities.get(params.get("category")?.toLowerCase() ?? "");
-  if (list === undefined) return page(<CodexPage />, "codex");
-  return <Navigate to={changed("/cities", { view: list, open: params.get("entry") })} replace />;
+  const list = listsOfToday.get(params.get("category")?.toLowerCase() ?? "");
+  if (!list) return page(<CodexPage />, "codex");
+  return <Navigate to={changed(list, { open: params.get("entry") })} replace />;
 }
 
 /**

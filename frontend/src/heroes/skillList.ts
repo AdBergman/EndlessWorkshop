@@ -90,19 +90,19 @@ export function skillsFor({ heroes, classes, trees, skills }: HeroesAnswer, para
 
 /**
  * An address that names only a skill, or only the tree of a faction or a class. A skill opens in its tree, and one that stands in several in
- * the list of all. Undefined when the address says all already.
+ * the list of all. The skills have no panel, so what no list has opens beside the heroes. Undefined when the address says all already.
  */
-export function fromLink(params: URLSearchParams, heroes: Hero[], skills: HeroSkill[], trees: SkillTree[]): AddressChanges | undefined {
+export function fromLink(params: URLSearchParams, { heroes, skills, trees }: HeroesAnswer): AddressChanges | undefined {
   const open = params.get("open");
-  const isSkills = params.get("view") === "skills";
   if (!open) return undefined;
-  if (heroes.some(({ ref }) => ref.key === open)) return isSkills ? { view: null } : undefined;
+  if (heroes.some(({ ref }) => ref.key === open)) return params.has("view") ? { view: null } : undefined;
   if (skills.some(({ ref }) => ref.key === open)) {
     const [tree, ...others] = trees.filter(({ levels }) => levels.some((one) => one.skills.some(({ key }) => key === open)));
-    return isSkills ? undefined : { view: "skills", ...(tree && others.length === 0 && whoseTree(tree)) };
+    return params.get("view") === "skills" ? undefined : { view: "skills", ...(tree && others.length === 0 && whoseTree(tree)) };
   }
   const tree = trees.find(({ ref }) => ref.key === open);
-  return tree && { view: "skills", open: null, ...whoseTree(tree) };
+  if (tree) return { view: "skills", open: null, ...whoseTree(tree) };
+  return params.get("view") === "skills" ? { view: null } : undefined;
 }
 
 const whoseTree = ({ type, faction, heroClass }: SkillTree): AddressChanges => ({

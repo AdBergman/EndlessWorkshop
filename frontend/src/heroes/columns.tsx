@@ -3,7 +3,7 @@ import type { HeroAttribute, HeroesAnswer } from "@/game/heroTypes";
 import { heroClassIcon } from "@/game/icons";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
-import type { Ref } from "@/game/types";
+import type { Ref, YieldKind } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { placeFirst, usualAttribute, type KnownHero } from "./heroList";
 import { InCouncil } from "./InCouncil";
@@ -16,10 +16,12 @@ interface ColumnNeeds extends Pick<HeroesAnswer, "attributes" | "rules"> {
   faction?: Ref;
   /** Where the search has found something. */
   foundIn: FoundIn[];
+  /** What the player is short of. */
+  helps?: YieldKind;
   onOpen: (hero: Ref) => void;
 }
 
-export function heroColumns({ heroes, attributes, rules, faction, foundIn, onOpen }: ColumnNeeds): Column<KnownHero>[] {
+export function heroColumns({ heroes, attributes, rules, faction, foundIn, helps, onOpen }: ColumnNeeds): Column<KnownHero>[] {
   const usual = usualAttribute(heroes);
   return [
     {
@@ -67,7 +69,7 @@ export function heroColumns({ heroes, attributes, rules, faction, foundIn, onOpe
       wraps: 210,
       place: "text",
       sortValue: (hero) => hero.councilorPlace,
-      cell: ({ councilor }) => councilor && <InCouncil councilor={councilor} foundIn={foundIn} />,
+      cell: ({ councilor }) => councilor && <InCouncil councilor={councilor} foundIn={foundIn} helps={helps} />,
     },
     {
       id: "traits",
@@ -78,7 +80,7 @@ export function heroColumns({ heroes, attributes, rules, faction, foundIn, onOpe
       cell: ({ tellingTraits }) =>
         tellingTraits.length > 0 && (
           <div className={styles.words}>
-            <LinesInRow effects={tellingTraits.flatMap(({ effects }) => effects.map(placeFirst))} />
+            <LinesInRow effects={tellingTraits.flatMap(({ effects }) => effects)} helps={helps} asWritten={placeFirst} />
           </div>
         ),
     },
@@ -86,11 +88,14 @@ export function heroColumns({ heroes, attributes, rules, faction, foundIn, onOpe
   ];
 }
 
+/** "Det.", where a table is narrow. */
+export const shortName = (name: string) => (name.length > 7 ? `${name.slice(0, 3)}.` : undefined);
+
 /** Bold what is above the usual number, muted what is below it. */
 const attributeColumn = ({ number, ref }: HeroAttribute, usual: number): Column<KnownHero> => ({
   id: number,
   title: ref.name,
-  short: ref.name.length > 6 ? `${ref.name.slice(0, 3)}.` : undefined,
+  short: shortName(ref.name),
   numeric: true,
   leavesBelow: 950,
   place: "value",
