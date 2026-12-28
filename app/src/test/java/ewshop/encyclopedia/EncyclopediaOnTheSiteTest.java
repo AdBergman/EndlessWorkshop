@@ -10,6 +10,8 @@ import java.nio.file.Path;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
@@ -43,6 +45,22 @@ class EncyclopediaOnTheSiteTest {
     void thePagesOfTheSiteKeepTheirAddresses() {
         assertThat(site.get().uri("/units")).hasStatusOk().hasForwardedUrl("/units.html");
         assertThat(site.get().uri("/heroes/")).hasStatusOk().hasForwardedUrl("/heroes.html");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/nonsense", "/units/beacon/more", "/codex/Unit_Beacon", "/graphics/beacon.png"})
+    void anAddressWithoutAPageIsAPageWithASearchForAVisitorAndStill404(String address) {
+        var answer = site.get().uri(address).header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8").exchange();
+
+        assertThat(answer).hasStatus(404).hasForwardedUrl("/encyclopedia.html");
+        assertThat(((PageHead) answer.getRequest().getAttribute(PageHead.IN_REQUEST)).content()).contains("There is no page here", "role=\"search\"");
+    }
+
+    @Test
+    void whatIsNoVisitorHearsItInTwoWords() {
+        assertThat(site.get().uri("/graphics/gone.png").header("Accept", "image/webp,*/*")).hasStatus(404).hasForwardedUrl(null).hasBodyTextEqualTo("Not found.");
+        assertThat(site.get().uri("/api/gone").header("Accept", "text/html")).hasStatus(404).hasForwardedUrl(null);
+        assertThat(site.post().uri("/nonsense").header("Accept", "text/html")).hasStatus(404).hasForwardedUrl(null);
     }
 
     @Test

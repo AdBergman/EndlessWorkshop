@@ -123,7 +123,7 @@
   margin-top: 14px;
 }
 
-:where(.written) .button {
+:where(.written) :is(.button, form button) {
   display: inline-block;
   padding: 6px 14px;
   border: 1px solid var(--button-line);
@@ -137,15 +137,25 @@
   color: var(--head);
 }
 
-:where(.written) .button:first-child {
+:where(.written) :is(.button:first-child, form button) {
   border-color: transparent;
   background: var(--orange);
   color: var(--on-orange);
   font-weight: 600;
 }
 
-:where(.written) .button:first-child:hover {
+:where(.written) :is(.button:first-child, form button):hover {
   background: var(--orange-soft);
+  color: var(--on-orange);
+}
+
+:where(.written) form {
+  display: flex;
+  gap: 8px;
+}
+
+:where(.written) form :is(input, button) {
+  min-height: 38px;
 }
 
 /* A name or a kind at the left, and what belongs to it at the right. */

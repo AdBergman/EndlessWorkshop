@@ -11,7 +11,7 @@ const namesAndAddresses = (pages: { name: string; address: string }[]) => pages.
 
 describe("the html file of the encyclopedia", () => {
   it("has the sections of the site in its header and its foot", () => {
-    expect(linksIn("header nav")).toEqual(namesAndAddresses(sections));
+    expect(linksIn("header nav")).toEqual(namesAndAddresses([...sections, ...morePages]));
     expect(linksIn("footer nav:first-of-type")).toEqual(namesAndAddresses(sections));
   });
 
