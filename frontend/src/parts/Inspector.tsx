@@ -1,33 +1,36 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { enterInspector } from "./enterInspector";
 import styles from "./Inspector.module.css";
 import { isTyping } from "./isTyping";
+import type { Panel } from "./usePanel";
 
 interface InspectorProps {
   /** What it shows: "Unit". */
   kind: string;
-  /** Changes with the thing shown: the panel then starts at its top again. Empty while nothing is loaded. */
-  shownKey: string;
-  /** Covers the page in a narrow window, and stands beside the table in a wide one. */
-  covering: boolean;
-  /**
-   * The button that opens the panel. It gets the focus after closing when nothing else opened the panel. Without the
-   * button, after following a link in a narrow window, the name in the table, marked with data-opens, gets it.
-   */
-  openButton: RefObject<HTMLButtonElement | null>;
-  /** Undefined when there is nothing to go back to. */
-  onBack?: () => void;
-  onClose: () => void;
+  panel: Panel<{ ref: { key: string } }>;
   children: ReactNode;
 }
 
-/** The panel with the details of one row. */
-export function Inspector(props: InspectorProps) {
-  const { kind, shownKey, covering, openButton, onBack, onClose, children } = props;
+/** The panel with the details of one row. It covers the page in a narrow window, and stands beside the table in a wide one. */
+export function Inspector({ kind, panel, children }: InspectorProps) {
+  return (
+    panel.isOpen && (
+      <OpenInspector kind={kind} {...panel}>
+        {children}
+      </OpenInspector>
+    )
+  );
+}
+
+type OpenInspectorProps = Omit<InspectorProps, "panel"> & Pick<InspectorProps["panel"], "shown" | "covering" | "openButton" | "onBack" | "onClose">;
+
+function OpenInspector({ kind, shown, covering, openButton, onBack, onClose, children }: OpenInspectorProps) {
+  /** Changes with the thing shown: the panel then starts at its top again. */
+  const shownKey = shown?.ref.key;
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement>(null);
-  const lastKey = useRef("");
+  const lastKey = useRef<string>(undefined);
   /** Whether the keyboard is in the panel. It stays true when what had the focus is taken away. */
   const isInside = useRef(false);
 
@@ -57,7 +60,7 @@ export function Inspector(props: InspectorProps) {
       const focused = focusedElement();
       thisDialog?.close();
       if (focused && !thisPanel?.contains(focused)) return;
-      const target = opener.current?.isConnected ? opener.current : fallback;
+      const target = opener.current?.isConnected ? opener.current : (fallback ?? firstName());
       target?.focus({ preventScroll: true });
     };
   }, [covering, openButton]);
@@ -66,11 +69,13 @@ export function Inspector(props: InspectorProps) {
     // A dialog knows this key itself.
     if (covering) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || isTyping(event) || document.querySelector("dialog[open]")) return;
-      // From the panel it leads back to the table first.
+      if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
       const isIn = panel.current?.contains(event.target as Node);
-      const name = isIn ? (openName() ?? opener.current) : null;
-      if (name?.isConnected) name.focus();
+      // A field takes the key itself, but not the empty one of a panel that has nothing else to show.
+      if (isTyping(event) && !(isIn && (event.target as HTMLInputElement).value === "")) return;
+      // From the panel it leads back to the table first.
+      const name = isIn ? (openName() ?? (opener.current?.isConnected ? opener.current : firstName())) : undefined;
+      if (name) name.focus();
       else onClose();
     };
     document.addEventListener("keydown", onKey);
@@ -132,6 +137,8 @@ export function Inspector(props: InspectorProps) {
 
 /** The name of what is open, in the table or the tree. */
 const openName = () => document.querySelector<HTMLElement>("[aria-current] [data-opens]");
+/** Where the table begins, for whoever comes from a panel without a row. */
+const firstName = () => document.querySelector<HTMLElement>("[data-opens]");
 
 function focusedElement(): HTMLElement | undefined {
   const focused = document.activeElement;

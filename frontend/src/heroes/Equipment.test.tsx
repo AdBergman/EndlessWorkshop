@@ -246,7 +246,7 @@ describe("the inspector of an item", () => {
         "4 heroes come with it" +
         "Quest: Dry Feet · if you answer Trust" +
         "Technology: Tailors · Era 2 · gives it" +
-        "Quest: High Water · not in every version of it · only for Reed Folk" +
+        "Quest: High Water · not in every version of it · only for the Reed Folk" +
         "The game's data does not say how likely each is.",
     );
     await click(inspector().getByRole("link", { name: "4 heroes" }));
@@ -259,6 +259,16 @@ describe("the inspector of an item", () => {
     expect(section("Where it can come from")).toContain("Hero skill: Lantern Swing · can give it");
     await click(inspector().getByRole("link", { name: "Lantern Swing" }));
     expect(router.state.location.search).toContain("view=skills");
+  });
+
+  it("leads to that hero, who has a way back, and an address alone has none", async () => {
+    await openAt(`${tab}&open=Equipment_Snuffer`);
+    const back = () => screen.queryByRole("button", { name: "← Back" });
+    expect(back()).not.toBeInTheDocument();
+    await click(inspector().getByRole("link", { name: "Ember" }));
+    expect(screen.getByRole("complementary", { name: "Hero inspector" })).toBeInTheDocument();
+    await click(back()!);
+    expect(inspector().getByRole("heading", { level: 2, name: "Silver Snuffer" })).toBeInTheDocument();
   });
 
   it("prints the right amount first, and what the tooltip says below it", async () => {

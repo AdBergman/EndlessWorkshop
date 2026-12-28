@@ -135,6 +135,8 @@ p.notKept {
   gap: 8px 24px;
   padding: 14px var(--pad) 22px;
   font-size: 13px;
+  /* A page that grows above it would push the reader down to it. */
+  overflow-anchor: none;
 }
 
 .footer nav {

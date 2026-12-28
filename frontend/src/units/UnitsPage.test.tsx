@@ -229,11 +229,23 @@ describe("the units page", () => {
   });
 
   it("sorts in both directions, with unknown values last", async () => {
-    await openAt("/units?faction=Faction_Lantern");
+    const router = await openAt("/units?faction=Faction_Lantern");
+    expect(button(/^Health/)).toHaveTextContent("↓");
+    await click(button(/^Health/));
+    expect(router.state.location.search).toBe("?faction=Faction_Lantern&sort=-health");
+    expect(shownUnits().map((name) => name?.split(" ")[1])).toEqual(["Beacon", "Spark", "Lighthouse"]);
     await click(button(/^Health/));
     expect(shownUnits().map((name) => name?.split(" ")[1])).toEqual(["Spark", "Beacon", "Lighthouse"]);
-    await click(button(/^Health/));
-    expect(shownUnits().map((name) => name?.split(" ")[1])).toEqual(["Beacon", "Spark", "Lighthouse"]);
+  });
+
+  it("begins with the least of a price, an Era and a name", async () => {
+    const router = await openAt("/units?view=recruitment");
+    const sort = () => new URLSearchParams(router.state.location.search).get("sort");
+    for (const [title, begins] of [["Upkeep", "upkeep"], ["Era", "era"], ["Unit", "name"]]) {
+      expect(button(title)).toHaveTextContent("↑");
+      await click(button(title));
+      expect(sort()).toBe(begins);
+    }
   });
 
   it("opens a unit, follows its evolution, and comes back", async () => {
@@ -476,9 +488,9 @@ describe("the units page", () => {
     expect(inspector().getAllByText("Not known")).toHaveLength(5);
     expect(inspector().getByText("No fixed Era: Oil Level, step 2 · Upkeep 9 Dust each turn")).toBeInTheDocument();
     // In the table once for the four values that stand together. That no Era is fixed is something else.
-    expect(rowOf("Lighthouse")).toEqual(["Lantern Guild", "Torchbearer", "2", "No Era", "Fight values not known", "6", "Not known"]);
+    expect(rowOf("Lighthouse")).toEqual(["Lantern Guild", "Torchbearer", "Specialization 2", "No fixed Era", "Fight values not known", "6", "Not known"]);
     // And something else again: the chance of the drifter is known, and it is 0.
-    expect(rowOf("Drifter").slice(3, 8)).toEqual(["No Era", "17", "1–23", "1", "None"]);
+    expect(rowOf("Drifter").slice(3, 8)).toEqual(["No fixed Era", "17", "1–23", "1", "None"]);
   });
 
   it("compares with the first unit, or with the one that is chosen", async () => {
@@ -571,6 +583,7 @@ describe("the units page", () => {
     expect(screen.getAllByRole("table", { name: /^Specialization Tree/ }).map((tree) => tree.getAttribute("aria-label"))).toEqual(
       ["Growers", "Lantern Guild", "Pruners", "Reed Folk", "units without a faction"].map((name) => `Specialization Tree of ${name}`),
     );
+    expect(screen.getByRole("heading", { level: 2, name: "Growers 3" })).toBeInTheDocument();
     const cost = "Whole path 700 Copper · 10 Lamp Oil";
     expect(treeOf("Growers")).toEqual([
       ["Seed", "Fern", cost],
@@ -590,6 +603,7 @@ describe("the units page", () => {
     expect(screen.getByText("2 of 10 units, 1 with no fixed Era")).toBeInTheDocument();
     expect(screen.getAllByRole("table", { name: /^Specialization Tree/ })).toHaveLength(1);
     expect(treeOf("Lantern Guild")[0]).toContain("Beacon");
+    expect(screen.getByRole("heading", { level: 2, name: "Lantern Guild 2 of 3" })).toBeInTheDocument();
 
     await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "kindle"));
     expect(screen.getByText("Muted: outside the filters")).toBeInTheDocument();
@@ -664,9 +678,24 @@ describe("the units page", () => {
     expect(router.state.location.search).toBe(now);
   });
 
-  it("says so when the unit of a link is gone", async () => {
+  it("offers a search when the unit of a link is gone, and the keys lead from there to the table", async () => {
+    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : Response.json(answer)));
     await openAt("/units?open=Unit_Candle");
-    expect(inspector().getByText("This unit is not in the current game data.")).toBeInTheDocument();
+    const box = inspector().getByRole("searchbox", { name: "Name" });
+    expect(box).toHaveFocus();
+    await press("x{Escape}");
+    expect(box).toHaveFocus();
+    await act(async () => userEvent.clear(box));
+    await press("{Escape}");
+    expect(name("Beacon")).toHaveFocus();
+  });
+
+  it("has the keyboard in a panel that covers the page, also before its answer is there", async () => {
+    onPhone();
+    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Promise(() => undefined) : Response.json(answer)));
+    await openAt("/units?open=Unit_Candle");
+    expect(screen.getByText("Loading entry")).toBeInTheDocument();
+    expect(document.querySelector("[data-inspector]")).toHaveFocus();
   });
 
   it("can be used while the units are on the way", async () => {
