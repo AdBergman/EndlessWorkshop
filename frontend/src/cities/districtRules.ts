@@ -1,8 +1,9 @@
 import type { Adjacency, Building, District, DistrictLevel, LevelWeight } from "@/game/cityTypes";
-import { pictureOf } from "@/game/helpsWith";
+import { erasToChoose } from "@/game/eras";
+import { pictureOf, yieldsIn } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Cost, MajorFaction, Ref, Text } from "@/game/types";
-import { isOfUse, isUnexplained, type Player } from "./cityList";
+import { eraOf, isOfUse, isUnexplained, type Player } from "./cityList";
 
 /* What the page works out about Districts. */
 
@@ -36,7 +37,8 @@ export function usualNeeds(districts: District[], number: number, faction?: Majo
     }));
 }
 
-const different = (factions: Ref[]) => [...new Map(factions.map((faction) => [faction.key, faction])).values()];
+/** Each only once. */
+export const different = (things: Ref[]) => [...new Map(things.map((thing) => [thing.key, thing])).values()];
 
 /** What counts as more than one District when another one levels up, for a faction that can have it. */
 export const weightsFor = (weights: LevelWeight[], { faction, canHave }: Player): LevelWeight[] =>
@@ -69,7 +71,9 @@ export interface Neighbour {
 /** "Works", or "Lake", "Coastal Water" and "Ocean": what can stand beside a District. For a faction those that it can have, by their own names. */
 export function neighboursOf(building: Building, { beside }: Adjacency, player: Player): Neighbour[] {
   const possible = beside.filter(({ districts }) => isOfUse(player, districts, []));
-  return (possible.length > 0 ? possible : beside).flatMap(({ name, districts }): Neighbour[] => {
+  return (possible.length > 0 ? possible : beside).flatMap(({ name, districts, fromLevel }): Neighbour[] => {
+    // Nearly every District gets to a higher level, so the words of the game say more than their names.
+    if (fromLevel) return [{ name }];
     // The one that the word names comes first.
     const inOrder = districts.toSorted((a, b) => Number(b.name === name) - Number(a.name === name));
     const own = player.faction ? inOrder.filter((one) => player.canHave(one) && !(isAlone(building) && one.key === building.ref.key)) : [];
@@ -88,19 +92,70 @@ export const isOfUseToo = ({ of, beside }: Adjacency, player: Player) =>
 export const secondInWords = ({ amount = 0 }: Adjacency, names: string) =>
   `A second ${names} ${amount < 0 ? "takes no more" : "adds nothing"}`;
 
+/** What one District gives to another that stands beside it. */
+export interface Given {
+  to: District;
+  line: Adjacency;
+  /** Only from this level on. */
+  fromLevel?: number;
+}
+
 /** The lines of the others that name a District as their neighbour, turned round: what it gives to them. */
-export const givesTo = (building: Building, districts: District[]): { to: District; line: Adjacency }[] =>
-  districts
+export function givesTo(district: District, districts: District[], faction?: MajorFaction): Given[] {
+  const { building } = district;
+  const highest = Math.max(1, ...levelsOf(district, faction).map(({ number }) => number));
+  return districts
     .filter((to) => canStandTogether(building, to.building))
     .flatMap((to) =>
-      to.adjacency
-        .filter(({ beside }) => beside.some((one) => one.districts.some((ref) => ref.key === building.ref.key)))
-        .map((line) => ({ to, line })),
+      to.adjacency.flatMap((line) => {
+        const counts = line.beside.find(
+          (one) => (one.fromLevel ?? 1) <= highest && one.districts.some((ref) => ref.key === building.ref.key),
+        );
+        return counts ? { to, line, fromLevel: counts.fromLevel } : [];
+      }),
     );
+}
+
+/** What others need of this District beside them for a level: "Level 2 with 1 Matriarch's Eye". */
+export interface LevelForOthers {
+  number: number;
+  need: Need;
+  of: Ref[];
+}
+
+export function levelsForOthers({ building }: District, districts: District[], faction?: MajorFaction): LevelForOthers[] {
+  const found: LevelForOthers[] = [];
+  for (const one of districts.filter((other) => canStandTogether(building, other.building))) {
+    for (const { number, needs } of levelsOf(one, faction)) {
+      for (const need of needs.filter(({ of, ...who }) => of?.key === building.ref.key && isFor(who, faction))) {
+        const same = found.find(
+          (known) => known.number === number && known.need.amount === need.amount && known.need.notConfirmed === need.notConfirmed,
+        );
+        if (same) same.of.push(one.building.ref);
+        else found.push({ number, need, of: [one.building.ref] });
+      }
+    }
+  }
+  return found;
+}
 
 /** Some faction can have both. */
-const canStandTogether = (one: Building, other: Building) =>
+export const canStandTogether = (one: Building, other: Building) =>
   !(isAlone(one) && one === other) && (one.onlyFor.length === 0 || one.onlyFor.some((faction) => isFor(other, faction)));
+
+/** The improvements with something for a District, and what that is. The earliest first. */
+export const improvementsFor = ({ building: { ref } }: District, improvements: Building[], player: Player) =>
+  improvements
+    .filter((improvement) => isFor(improvement, player.faction))
+    .map((improvement) => ({
+      improvement,
+      lines: improvement.effects.filter(
+        ({ text, districts }) => districts.some(({ key }) => key === ref.key) && isOfUse(player, districts, yieldsIn(text)),
+      ),
+      era: eraOf({ building: improvement }, player.faction),
+    }))
+    .filter(({ lines }) => lines.length > 0)
+    .sort((a, b) => (a.era ?? erasToChoose + 1) - (b.era ?? erasToChoose + 1));
 
 /** Whether its rules for a place, beside those that the game has words for, are those that most Districts have. */
 export function hasUsualPlace(district: District, districts: District[]): boolean {

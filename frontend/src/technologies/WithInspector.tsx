@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
 import type { usePanel } from "@/parts/usePanel";
 import { TechnologyInspector } from "./TechnologyInspector";
-import type { OpenPlan } from "./usePlans";
 
 interface WithInspectorProps {
   panel: ReturnType<typeof usePanel<Technology>>;

@@ -2,13 +2,9 @@ import { buildEntriesByKey,buildEntriesByKindKey } from "@/lib/codex/codexRefs";
 import {
 cleanupCodexPageStores,
 resetCodexPageTestState,
-richDistrict,
-richImprovement,
 richTech,
 richUnit,
 seedCodexEntries,
-seedRichDistricts,
-seedRichImprovements,
 seedRichUnits
 } from "@/pages/testUtils/codexPageHarness";
 import { LocationProbe } from "@/pages/testUtils/codexPageTestUtils";
@@ -32,10 +28,6 @@ describe("CodexPage rich planning enrichment", () => {
         vi.unstubAllEnvs();
         cleanupCodexPageStores();
     });
-
-    function getCategoryToolbar() {
-        return screen.getByRole("toolbar", { name: /filter codex by category/i });
-    }
 
     it("enriches Tech details with exact rich prerequisite links without changing archive rows", async () => {
         const user = userEvent.setup();
@@ -124,187 +116,6 @@ describe("CodexPage rich planning enrichment", () => {
         expect(techOverview).toHaveTextContent("Current Tech");
         expect(within(techOverview).queryByText("Requires")).not.toBeInTheDocument();
         expect(within(techOverview).queryByText("Exclusive with")).not.toBeInTheDocument();
-    });
-
-
-
-    it("enriches District details with exact planning links without changing archive rows", async () => {
-        const user = userEvent.setup();
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "districts",
-                entryKey: "District_Current",
-                displayName: "Canal District",
-                descriptionLines: [],
-                referenceKeys: ["Tech_Irrigation", "District_OldCanal", "District_GrandCanal", "Resource_Pearls", "Tech_RelatedOnly"],
-                facts: [
-                    { label: "Category", value: "Food" },
-                    { label: "Tier", value: "1" },
-                ],
-                sections: [
-                    { title: "Effects", lines: ["+10 [FoodColored] Food"] },
-                    {
-                        title: "Extracted resource",
-                        items: [{ label: "Pearls", referenceKey: "Resource_Pearls" }],
-                    },
-                ],
-            },
-            {
-                exportKind: "tech",
-                entryKey: "Tech_Irrigation",
-                displayName: "Irrigation",
-                descriptionLines: ["Unlocks water planning."],
-                referenceKeys: [],
-            },
-            {
-                exportKind: "districts",
-                entryKey: "District_OldCanal",
-                displayName: "Old Canal",
-                descriptionLines: ["A smaller canal district."],
-                referenceKeys: [],
-            },
-            {
-                exportKind: "districts",
-                entryKey: "District_GrandCanal",
-                displayName: "Grand Canal",
-                descriptionLines: ["A larger canal district."],
-                referenceKeys: [],
-            },
-            {
-                exportKind: "resources",
-                entryKey: "Resource_Pearls",
-                displayName: "Pearls",
-                descriptionLines: ["Luxury resource."],
-                referenceKeys: [],
-            },
-            {
-                exportKind: "tech",
-                entryKey: "Tech_RelatedOnly",
-                displayName: "Related Only",
-                descriptionLines: ["Still a normal related entry."],
-                referenceKeys: [],
-            },
-        ];
-
-        seedCodexEntries(entries);
-        seedRichDistricts([
-            richDistrict({
-                districtKey: "District_OldCanal",
-                levelUp: {
-                    targetDistrictKey: "District_Current",
-                    requiredAdjacentDistrictCount: 2,
-                },
-            }),
-            richDistrict({
-                districtKey: "District_Current",
-                constructibleLevel: 2,
-                constructionCost: ["120 Industry"],
-                isFactionSpecific: true,
-                unlockTechnologyKeys: ["Tech_Irrigation", "Tech_Missing"],
-                levelUp: {
-                    targetDistrictKey: "District_GrandCanal",
-                    requiredAdjacentDistrictCount: 4,
-                },
-                placementPrerequisites: {
-                    neighbourTiles: {
-                        operator: "AnyTile",
-                        territoryConstraint: "SameRegion",
-                        ignoreCliff: true,
-                    },
-                    terrain: {
-                        constraint: "Forbidden",
-                        terrainTypeKeys: ["TerrainType_Ocean", "TerrainType_Lake"],
-                        canBuildOnWasteland: false,
-                        canBuildOnMud: false,
-                    },
-                    river: {
-                        constraint: "NoRiver",
-                    },
-                    pointOfInterest: {
-                        constraint: "NoResourceDeposit",
-                        pointOfInterestKeys: [],
-                    },
-                },
-            }),
-        ]);
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=districts&entry=District_Current"]}>
-                <Routes>
-                    <Route
-                        path="/codex"
-                        element={
-                            <>
-                                <LocationProbe />
-                                <CodexPage />
-                            </>
-                        }
-                    />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "Canal District" })).toBeInTheDocument();
-
-        const referenceSection = screen.getByRole("region", { name: "District Reference" });
-        expect(within(referenceSection).getByText("Strategic profile")).toBeInTheDocument();
-        expect(referenceSection).toHaveTextContent("Food");
-        expect(referenceSection).toHaveTextContent("Tier 1");
-        expect(referenceSection).toHaveTextContent("Constructible level 2");
-        expect(referenceSection).toHaveTextContent("Faction-specific");
-        expect(referenceSection).toHaveTextContent("Cost: 120 Industry");
-        expect(within(referenceSection).getByText("Strategic effects")).toBeInTheDocument();
-        expect(referenceSection).toHaveTextContent("+10 Food");
-        expect(within(referenceSection).getByText("Extracts")).toBeInTheDocument();
-        expect(within(referenceSection).getByRole("button", {
-            name: "Open Pearls in Codex",
-        })).toHaveTextContent("Pearls");
-        expect(within(referenceSection).getByText("Unlocked by")).toBeInTheDocument();
-        expect(within(referenceSection).getByText("Upgrades from")).toBeInTheDocument();
-        expect(within(referenceSection).getByText("Upgrades into")).toBeInTheDocument();
-        expect(within(referenceSection).getByText("Known placement")).toBeInTheDocument();
-        const techLink = within(referenceSection).getByRole("button", {
-            name: "Open Irrigation in Codex",
-        });
-        expect(techLink).toHaveTextContent("Irrigation");
-        expect(within(referenceSection).getByRole("button", {
-            name: "Open Old Canal in Codex",
-        })).toHaveTextContent("Old Canal");
-        expect(within(referenceSection).getByRole("button", {
-            name: "Open Grand Canal in Codex",
-        })).toHaveTextContent("Grand Canal");
-        expect(referenceSection).toHaveTextContent("2 adjacent districts");
-        expect(referenceSection).toHaveTextContent("4 adjacent districts");
-        expect(referenceSection).toHaveTextContent("Adjacent tile in same region");
-        expect(referenceSection).toHaveTextContent("Cliffs ignored for adjacency");
-        expect(referenceSection).toHaveTextContent("Forbidden terrain: Ocean, Lake");
-        expect(referenceSection).toHaveTextContent("Cannot build on wasteland");
-        expect(referenceSection).toHaveTextContent("Cannot build on mud");
-        expect(referenceSection).toHaveTextContent("No river");
-        expect(referenceSection).toHaveTextContent("No resource deposit");
-        expect(referenceSection).not.toHaveTextContent("Tech_Missing");
-
-        const relatedSection = screen.getByRole("region", { name: /related entries/i });
-        expect(within(relatedSection).queryByRole("button", { name: /irrigation/i })).not.toBeInTheDocument();
-        expect(within(relatedSection).queryByRole("button", { name: /old canal/i })).not.toBeInTheDocument();
-        expect(within(relatedSection).queryByRole("button", { name: /grand canal/i })).not.toBeInTheDocument();
-        expect(within(relatedSection).queryByRole("button", { name: /pearls/i })).not.toBeInTheDocument();
-        expect(within(relatedSection).getByRole("button", { name: /related only/i })).toBeInTheDocument();
-
-        techLink.focus();
-        expect(await screen.findByRole("tooltip")).toHaveTextContent("Irrigation");
-        techLink.blur();
-        await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
-
-        await user.click(techLink);
-        expect(await screen.findByRole("heading", { name: "Irrigation" })).toBeInTheDocument();
-        expect(screen.getByTestId("location-probe")).toHaveTextContent("/codex?category=tech&entry=Tech_Irrigation");
-
-        await user.click(within(getCategoryToolbar()).getByRole("button", { name: /districts/i }));
-        const districtsOverview = await screen.findByLabelText("Districts overview");
-        expect(districtsOverview).toHaveTextContent("Canal District");
-        expect(within(districtsOverview).queryByText("Unlocked by")).not.toBeInTheDocument();
-        expect(within(districtsOverview).queryByText("Upgrades into")).not.toBeInTheDocument();
     });
 
 
@@ -613,70 +424,6 @@ describe("CodexPage rich planning enrichment", () => {
 
         expect(await screen.findByRole("heading", { name: "Current Tech" })).toBeInTheDocument();
         expect(screen.queryByRole("region", { name: "Prerequisites" })).not.toBeInTheDocument();
-    });
-
-
-
-    it("enriches Improvement details with exact unlock links and safe placement only", async () => {
-        const entries: CodexEntry[] = [
-            {
-                exportKind: "improvements",
-                entryKey: "Improvement_Current",
-                displayName: "Public Library",
-                descriptionLines: [],
-                referenceKeys: [],
-                facts: [{ label: "Category", value: "Science" }],
-                sections: [{ title: "Effects", lines: ["+15 [ScienceColored] Science"] }],
-            },
-            {
-                exportKind: "tech",
-                entryKey: "Tech_PublicArchives",
-                displayName: "Public Archives",
-                descriptionLines: ["Unlocks civic libraries."],
-                referenceKeys: [],
-            },
-            {
-                exportKind: "districts",
-                entryKey: "District_WrongKind",
-                displayName: "Wrong Kind",
-                descriptionLines: [],
-                referenceKeys: [],
-            },
-        ];
-
-        seedCodexEntries(entries);
-        seedRichImprovements([
-            richImprovement({
-                improvementKey: "Improvement_Current",
-                unlockTechnologyKeys: ["Tech_PublicArchives", "District_WrongKind"],
-                placementPrerequisites: {
-                    neighbourTiles: {
-                        operator: "SpecificTerrain",
-                        territoryConstraint: "SameRegion",
-                        ignoreCliff: null,
-                    },
-                },
-            }),
-        ]);
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=improvements&entry=Improvement_Current"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "Public Library" })).toBeInTheDocument();
-
-        const planningSection = screen.getByRole("region", { name: "Planning" });
-        expect(within(planningSection).getByText("Unlocked by")).toBeInTheDocument();
-        expect(within(planningSection).getByRole("button", {
-            name: "Open Public Archives in Codex",
-        })).toHaveTextContent("Public Archives");
-        expect(planningSection).not.toHaveTextContent("Wrong Kind");
-        expect(planningSection).not.toHaveTextContent("Placement");
-        expect(planningSection).not.toHaveTextContent("SpecificTerrain");
     });
 
 

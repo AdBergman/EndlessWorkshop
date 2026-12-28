@@ -215,10 +215,8 @@ Read them before touching that category.
 
 - `docs/active/codex-actions-evolution.md`
 - `docs/active/codex-diplomacy-evolution.md`
-- `docs/active/codex-districts-evolution.md`
 - `docs/active/codex-equipment-evolution.md`
 - `docs/active/codex-heroes-evolution.md`
-- `docs/active/codex-improvements-evolution.md`
 - `docs/active/codex-quests-evolution.md`
 - `docs/active/codex-status-evolution.md`
 - `docs/active/codex-technologies-evolution.md`

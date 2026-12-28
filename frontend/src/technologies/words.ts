@@ -2,8 +2,6 @@ import type { EraStart, Gift, Technology, Unlock } from "@/game/technologyTypes"
 
 /* What the row and the inspector of a technology both say. */
 
-export const science = (amount: number) => `${amount.toLocaleString("en")} Science`;
-
 /**
  * Orders of an army that change a Tile, which is what the game calls Landscaping. Those of a City have a kind of their own;
  * for these the backend does not say it.

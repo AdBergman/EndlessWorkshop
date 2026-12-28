@@ -3,17 +3,23 @@ package ewshop.atelier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.District;
+import ewshop.core.District.Beside;
 import ewshop.core.GameData;
+import ewshop.core.Kind;
+import ewshop.core.Ref;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /** What happens when the file has less than the reader expects. What the answer says of a good file stands in CitiesControllerTest. */
 class DistrictReaderTest {
+    private static final Ref LAMP_POST = new Ref(Kind.DISTRICT, "District_Post", "Lamp Post");
+
     private final Path file = TestGameFile.create();
 
     @ParameterizedTest(name = "{1}")
@@ -43,8 +49,41 @@ class DistrictReaderTest {
                 .first().asString().contains("District_Post.json", "at most 3 neighbours");
     }
 
+    /** The line names the lowest of the levels that count. A level is a tag that a District inherits. */
+    @Test
+    void aNeighbourThatCountsFromTheSecondLevelOnNamesTheDistrictsThatGetThere() {
+        theTorchGainsFrom("Lit District - Level 2", "Tag_Tall", "Tag_Taller");
+        assertThat(besideTheTorch()).isEqualTo(new Beside("Lit District - Level 2 or 3", List.of(LAMP_POST), Optional.of(2)));
+    }
+
+    @Test
+    void aTagThatTheFirstLevelHasTooSaysNothingAboutTheLevel() {
+        theTorchGainsFrom("Lit District", "Tag_Lit");
+        assertThat(besideTheTorch()).isEqualTo(new Beside("Lit District", List.of(), Optional.empty()));
+    }
+
+    private void theTorchGainsFrom(String words, String... tags) {
+        change("UPDATE derived_fields SET value = replace(value, 'Pond or Deep Pond', ?) WHERE key = 'Synergy_Water' AND field = 'tooltipLines'",
+                words);
+        change("UPDATE derived_fields SET value = json_object('neighbour', json_object('kind', 'District', 'names', json(?)))"
+                + " WHERE key = 'Synergy_Water' AND field = 'synergyConditions'", Arrays.stream(tags).map(tag -> '"' + tag + '"').toList().toString());
+        for (int place = 0; place < tags.length; place++) {
+            change("INSERT INTO derived_links (path, field, place, to_path) VALUES ('SynergyDefinition/Synergy_Water.json', 'synergyConditions', ?, ?)",
+                    "$.neighbour.names[" + place + "]", "DistrictTagDescriptors/" + tags[place] + ".json");
+        }
+    }
+
+    private Beside besideTheTorch() {
+        return GameFile.read(file).cities().districts().stream().filter(district -> district.building().ref().key().equals("District_Torch"))
+                .findFirst().orElseThrow().adjacency().getFirst().beside().getFirst();
+    }
+
+    private void change(String sql, Object... values) {
+        TestGameFile.change(file, sql, values);
+    }
+
     private GameData readAfter(String change) {
-        JdbcClient.create(new DriverManagerDataSource("jdbc:sqlite:" + file)).sql(change).update();
+        change(change);
         return GameFile.read(file);
     }
 }

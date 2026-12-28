@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Ref } from "@/game/types";
 import styles from "./AddHere.module.css";
 import { findTechnologies, inPageOrder } from "./technologyList";
-import type { OpenPlan } from "./usePlans";
 
 /** More than these are not read. Another letter leaves fewer. */
 const mostFound = 8;

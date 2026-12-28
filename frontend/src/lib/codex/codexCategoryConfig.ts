@@ -3,10 +3,8 @@ export type CodexCategoryMode =
     | "actionArchive"
     | "abilityArchive"
     | "diplomacyArchive"
-    | "districtArchive"
     | "equipmentArchive"
     | "heroArchive"
-    | "improvementArchive"
     | "populationArchive"
     | "questArchive"
     | "statusArchive"
@@ -21,14 +19,10 @@ export const PREFERRED_CODEX_KIND_ORDER = [
     "councilors",
     "counciloreffects",
     "partnereffects",
-    "districts",
-    "extractors",
-    "resources",
     "equipment",
     "factions",
     "diplomatictreaties",
     "heroes",
-    "improvements",
     "minorfactions",
     "populations",
     "quests",
@@ -43,16 +37,16 @@ export const PREFERRED_CODEX_KIND_ORDER = [
 
 export type CodexTopLevelVisibility = "public" | "localOnly" | "hidden";
 
-const HIDDEN_TOP_LEVEL_CODEX_KINDS = new Set(["bonuses", "extractors", "modifiers", "quests"]);
+/** Districts, improvements and resources have a page of their own at /cities. */
+const HIDDEN_TOP_LEVEL_CODEX_KINDS = new Set(["bonuses", "districts", "extractors", "improvements", "modifiers", "quests", "resources"]);
 const LOCAL_ONLY_TOP_LEVEL_CODEX_KINDS = new Set(["victoryconditions", "victorypaths"]);
-const HIDDEN_CATEGORY_BROWSE_KINDS = new Set(["extractors", "quests"]);
+const HIDDEN_CATEGORY_BROWSE_KINDS = new Set(["quests"]);
 const FULL_WIDTH_REFERENCE_OVERVIEW_KINDS = new Set([
     "counciloreffects",
     "factions",
     "minorfactions",
     "naturalwonders",
     "partnereffects",
-    "resources",
 ]);
 
 export function normalizeCodexKind(kind: string): string {
@@ -74,20 +68,12 @@ export function getCodexCategoryMode(kind: string): CodexCategoryMode {
         return "diplomacyArchive";
     }
 
-    if (normalizedKind === "districts") {
-        return "districtArchive";
-    }
-
     if (normalizedKind === "equipment") {
         return "equipmentArchive";
     }
 
     if (normalizedKind === "heroes") {
         return "heroArchive";
-    }
-
-    if (normalizedKind === "improvements") {
-        return "improvementArchive";
     }
 
     if (normalizedKind === "populations") {

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
+import type { Plan } from "@/game/plan/keptPlans";
 import styles from "./CopyLink.module.css";
-import type { Plan } from "./keptPlans";
 import { addressOfShared, contentOf, save, TooMany, useLinks } from "./links";
 
 /** What came of it. */

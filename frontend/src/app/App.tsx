@@ -7,6 +7,7 @@ import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
 import { pages } from "./pages";
 import { firstSection, openingOf } from "./sections";
 import { Shell } from "./Shell";
+import { changed } from "./useAddress";
 import "./theme.css";
 
 const FactionsPage = lazy(pages.factions);
@@ -49,7 +50,7 @@ export function AppRoutes() {
           <Route path="units" element={page(<UnitsPage />, "units")} />
           <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
-          <Route path="codex" element={page(<CodexPage />, "codex")} />
+          <Route path="codex" element={<Codex />} />
           <Route path="quests/*" element={page(<QuestsPage />, "quests")} />
           <Route path="summary" element={page(<SummaryPage />, "summary")} />
           <Route path="mods" element={page(<ModsPage />, "mods")} />
@@ -65,6 +66,22 @@ export function AppRoutes() {
 function Start() {
   const [game] = useMyGame();
   return <Navigate to={openingOf(firstSection, game)} replace />;
+}
+
+/** What the Codex had of a City, and the list that has it now. */
+const listsOfCities = new Map([
+  ["districts", "districts"],
+  ["extractors", "resources"],
+  ["improvements", null],
+  ["resources", "resources"],
+]);
+
+/** Links of the site to what is no longer in the Codex. Those from outside are answered by the server, which knows more old keys. */
+function Codex() {
+  const params = new URLSearchParams(useLocation().search);
+  const list = listsOfCities.get(params.get("category")?.toLowerCase() ?? "");
+  if (list === undefined) return page(<CodexPage />, "codex");
+  return <Navigate to={changed("/cities", { view: list, open: params.get("entry") })} replace />;
 }
 
 /** @param writesItsHead the page has several addresses, and each of them its own title */

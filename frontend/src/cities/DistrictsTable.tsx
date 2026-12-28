@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { District } from "@/game/cityTypes";
 import type { Named } from "@/game/named";
+import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
@@ -18,6 +19,7 @@ interface DistrictsTableProps {
   factions: MajorFaction[];
   filters: Filters;
   player: Player;
+  plan?: OpenPlan;
   /** What passes the filters. */
   found: District[];
   openKey?: string;
@@ -25,7 +27,7 @@ interface DistrictsTableProps {
   empty: ReactNode;
 }
 
-export function DistrictsTable({ factions, filters, player, found, openKey, onOpen, empty }: DistrictsTableProps) {
+export function DistrictsTable({ factions, filters, player, plan, found, openKey, onOpen, empty }: DistrictsTableProps) {
   const { helps, faction } = filters;
   const onPhone = useMedia(phone);
   const columns: Column<Entry>[] = [
@@ -72,7 +74,9 @@ export function DistrictsTable({ factions, filters, player, found, openKey, onOp
       wraps: 100,
       // Such as beside the inspector, which says it too.
       leavesBelow: 940,
-      cell: ({ building, district }) => <UnlockedBy building={building} faction={faction} builtBy={district && builderOf(district)} />,
+      cell: ({ building, district }) => (
+        <UnlockedBy building={building} faction={faction} plan={plan} builtBy={district && builderOf(district)} />
+      ),
     },
   ];
   const entries = inOrder(found.map(asDistrictEntry), filters, player);

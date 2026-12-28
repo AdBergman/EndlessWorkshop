@@ -15,10 +15,14 @@ export interface CitiesAnswer {
   resources: Resource[];
   /** What holds for every resource, in whole sentences. */
   resourceRules: {
-    buying: string | null;
-    selling: string | null;
+    /** A buyer pays the market's price so many times. */
+    buying: number | null;
+    /** A seller gets it so many times. */
+    selling: number | null;
     /** What a Resource Booster costs and how long it lasts. Only for a resource with something in booster. */
     booster: string | null;
+    /** The speed of the game changes that price, but not how long it lasts. */
+    boosterFollowsSpeed: boolean;
   };
 }
 
@@ -103,6 +107,8 @@ export interface Adjacency {
     name: string;
     /** Empty: it is no District, such as a River, or a District of any kind. A faction that can have none of them gets nothing. */
     districts: Ref[];
+    /** These Districts count from this level on, and the name says so: "District - Level 2 or 3". Absent: at any level. */
+    fromLevel?: number;
   }[];
 }
 
@@ -144,8 +150,8 @@ export interface Resource {
   /** What it gives when it is spent on a Resource Booster. Empty: it cannot be. */
   booster: EffectLine[];
   extractor?: { ref: Ref; costs: Cost[]; effects: EffectLine[] };
-  /** The improvements and Districts that give it to the empire each turn. How much stands in their effects. */
-  givenBy: Ref[];
+  /** What else gives it than its extractor, by name, with the lines about it. Anything that a player can have or meet, such as a natural wonder. */
+  givenBy: { ref: Ref; faction?: Ref; effects: EffectLine[] }[];
   /** What is paid with it: extractors, improvements, Districts and units. */
   usedBy: Ref[];
 }

@@ -179,7 +179,7 @@ class CitiesControllerTest {
     void aResourceSaysWhatItCostsLaterAndWhatGivesIt() {
         assertThat(resource("Resource_Honey", "$.marketPrice.atStock[*].stock")).containsExactly(0, 20, 60);
         assertThat(resource("Resource_Honey", "$.marketPrice.atStock[*].price")).containsExactly(50, 30, 22);
-        assertThat(resource("Resource_Honey", "$.givenBy[*].name")).containsExactly("Soup Kitchen");
+        assertThat(resource("Resource_Honey", "$.givenBy[*].ref.name")).containsExactly("Soup Kitchen");
         assertThat(resource("Resource_Oil", "$.givenBy[*]")).isEmpty();
     }
 

@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static java.util.Comparator.comparing;
 
+import ewshop.atelier.DistrictIndex.HigherLevels;
 import ewshop.core.District.Adjacency;
 import ewshop.core.District.Beside;
 import ewshop.core.EffectLine;
@@ -71,8 +72,9 @@ final class AdjacencyReader {
     private List<Beside> beside(String synergy, EffectLine line) {
         Neighbour neighbour = Optional.ofNullable(conditions.get(synergy)).map(Conditions::neighbour)
                 .orElseThrow(() -> new IllegalStateException("does not say which neighbour counts"));
-        List<List<Catalogue.Entry>> found = !neighbour.kind.equals("District") ? List.of() : IntStream.range(0, neighbour.names.size())
-                .mapToObj(index -> districts.withTag(links.getOrDefault(synergy, Map.of()).get("$.neighbour.names[" + index + "]"))).toList();
+        List<String> tags = !neighbour.kind.equals("District") ? List.of() : IntStream.range(0, neighbour.names.size())
+                .mapToObj(index -> links.getOrDefault(synergy, Map.of()).get("$.neighbour.names[" + index + "]")).toList();
+        List<List<Catalogue.Entry>> found = tags.stream().map(districts::withTag).toList();
         if (!found.isEmpty() && found.stream().noneMatch(List::isEmpty)) {
             return found.stream().map(this::beside).toList();
         }
@@ -80,13 +82,25 @@ final class AdjacencyReader {
         if (!what.matches()) {
             throw new IllegalStateException("does not call its neighbour by a name: " + line.words());
         }
+        Optional<HigherLevels> levels = districts.withTagsOfHigherLevels(tags);
+        if (levels.isPresent()) {
+            return List.of(beside(what.group(1), levels.get()));
+        }
         List<String> names = List.of(what.group(1).split(" or "));
-        return (names.size() == neighbour.names.size() ? names : List.of(what.group(1))).stream().map(name -> new Beside(name, List.of())).toList();
+        return (names.size() == neighbour.names.size() ? names : List.of(what.group(1))).stream()
+                .map(name -> new Beside(name, List.of(), Optional.empty())).toList();
+    }
+
+    /** The game's line names only the lowest of them: "District - Level 2". */
+    private static Beside beside(String lowest, HigherLevels levels) {
+        String name = levels.to() == levels.from() ? lowest : lowest + (levels.to() == levels.from() + 1 ? " or " : " to ") + levels.to();
+        return new Beside(name, levels.districts(), Optional.of(levels.from()));
     }
 
     /** Called by the name that most factions know: the Works, and not the Sand Fabrik of one faction. */
     private Beside beside(List<Catalogue.Entry> some) {
         Catalogue.Entry common = some.stream().max(comparing(district -> factions.openTo(district.path()).size())).orElseThrow();
-        return new Beside(common.ref().name(), some.stream().map(Catalogue.Entry::ref).sorted(Ref.BY_NAME).toList());
+        return new Beside(common.ref().name(), some.stream().map(Catalogue.Entry::ref).sorted(Ref.BY_NAME).toList(),
+                Optional.empty());
     }
 }

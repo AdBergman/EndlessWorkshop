@@ -30,17 +30,17 @@ function entriesByKind(entries: CodexEntry[]): Record<string, CodexEntry[]> {
 
 export const defaultCodexEntries: CodexEntry[] = [
     {
-        exportKind: "districts",
-        entryKey: "District_MarketSquare",
-        displayName: "[DustColored] Market Square",
-        descriptionLines: ["Centralized trade district."],
+        exportKind: "naturalwonders",
+        entryKey: "NaturalWonder_SunkenArch",
+        displayName: "[DustColored] Sunken Arch",
+        descriptionLines: ["A gate that the sea took."],
         referenceKeys: ["Improvement_AuricCoral"],
     },
     {
-        exportKind: "districts",
-        entryKey: "District_BloomHarbor",
-        displayName: "Bloom Harbor",
-        descriptionLines: ["Supports blossom logistics."],
+        exportKind: "naturalwonders",
+        entryKey: "NaturalWonder_SingingDunes",
+        displayName: "Singing Dunes",
+        descriptionLines: ["They hum at night."],
         referenceKeys: [],
     },
     {
