@@ -1,0 +1,58 @@
+package ewshop.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.jayway.jsonpath.JsonPath;
+import ewshop.testing.AnswerFile;
+import ewshop.testing.SiteTest;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+@SiteTest
+class TreatiesControllerTest {
+    @Autowired MockMvcTester site;
+    private String json;
+
+    @BeforeEach
+    void askForTheTreaties() throws IOException {
+        MvcTestResult answer = site.get().uri("/api/game/treaties").exchange();
+        assertThat(answer).hasStatusOk();
+        json = answer.getResponse().getContentAsString();
+    }
+
+    @Test
+    void theFrontendHasThisAnswer() throws IOException {
+        AnswerFile.isUpToDate("treaties", "TreatiesAnswer", "factionTypes", json);
+    }
+
+    /** One that changes the relation is another kind of record, and a treaty all the same. */
+    @Test
+    void theTreatiesStandByName() {
+        assertThat(JsonPath.<List<String>>read(json, "$.treaties[*].ref.name")).containsExactly("Cold Porridge", "Lamp Loan", "Polite Nod");
+    }
+
+    @Test
+    void aTreatySaysItsPriceItsRulesAndWhatItDoes() {
+        assertThat(treaty("Lamp Loan"))
+                .containsEntry("price", "It is free. Cancelling it costs 3 Influence.")
+                .containsEntry("onlyIf", "Only if you have researched Lamp Lighting.")
+                .containsEntry("notWhile", "Not while at war.");
+        assertThat(JsonPath.<List<String>>read(treaty("Lamp Loan"), "$.effects[*].text[*].text")).containsExactly("+2 Vision on the lamp");
+        assertThat(treaty("Cold Porridge")).containsEntry("ends", "Proposing it ends your Lamp Loan with the same empire.");
+    }
+
+    @Test
+    void aRuleThatATreatyDoesNotHaveIsAbsent() {
+        assertThat(treaty("Polite Nod")).doesNotContainKeys("onlyIf", "notWhile", "ends").containsEntry("effects", List.of());
+    }
+
+    private Map<String, Object> treaty(String name) {
+        return JsonPath.<List<Map<String, Object>>>read(json, "$.treaties[?(@.ref.name == '" + name + "')]").getFirst();
+    }
+}

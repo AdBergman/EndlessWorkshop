@@ -234,6 +234,26 @@ export interface MinorFactionAnswer {
   quests: Ref[];
 }
 
+/** The answer of /api/game/treaties, by name. */
+export interface TreatiesAnswer {
+  treaties: Treaty[];
+}
+
+/** "You" is the empire that proposes it. The rules and the price are whole sentences, ready to print. */
+export interface Treaty {
+  ref: Ref;
+  text?: Text;
+  /** What it costs to propose and to cancel. */
+  price: string;
+  /** What must hold first. */
+  onlyIf?: string;
+  /** The relations between the two empires that forbid it. */
+  notWhile?: string;
+  /** The treaty that it takes the place of. */
+  ends?: string;
+  effects: EffectLine[];
+}
+
 /** What it gives to the empire it joins. Two traits that do the same are one entry; whether the game then counts both is not known. */
 export interface Alliance {
   /** More than one only where the same effect has several names. */

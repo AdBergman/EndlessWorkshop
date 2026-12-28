@@ -15,6 +15,7 @@ import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
+import ewshop.core.Treaty;
 import ewshop.core.Unit;
 import ewshop.core.Yield;
 import ewshop.core.faction.FactionAction;
@@ -175,6 +176,18 @@ class RealGameFileTest {
                 || one.buildings().isEmpty() || one.populations().isEmpty() || one.quests().isEmpty() || one.joining().populationFor().isEmpty());
         assertThat(major.stream().flatMap(RealGameFileTest::onlyOnThePage)).noneMatch(this::isRaw);
         assertThat(minor.stream().flatMap(one -> one.joining().prices().stream()).map(MinorFaction.Price::amount)).noneMatch(this::isRaw);
+    }
+
+    @Test
+    void theTreatiesAreComplete() {
+        List<Treaty> treaties = game.treaties();
+        System.out.printf("treaties: %d, with a condition %d, closed in a relation %d, that end another %d, with effects %d%n", treaties.size(),
+                treaties.stream().filter(one -> one.onlyIf().isPresent()).count(), treaties.stream().filter(one -> one.notWhile().isPresent()).count(),
+                treaties.stream().filter(one -> one.ends().isPresent()).count(), treaties.stream().filter(one -> !one.effects().isEmpty()).count());
+
+        assertThat(treaties).hasSameSizeAs(listed(Kind.TREATY)).noneMatch(one -> one.text().isEmpty());
+        assertThat(treaties.stream().flatMap(one -> Stream.of(Optional.of(one.price()), one.onlyIf(), one.notWhile(), one.ends()))
+                .flatMap(Optional::stream)).noneMatch(this::isRaw);
     }
 
     private static int sum(List<MajorFaction> factions, ToIntFunction<MajorFaction> count) {
