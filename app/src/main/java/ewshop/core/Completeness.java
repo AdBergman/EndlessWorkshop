@@ -18,6 +18,32 @@ import org.jspecify.annotations.Nullable;
 
 /** Finds what a reader forgot: a null in a record where only {@code @Nullable}, "the game file does not say", may be null. */
 public final class Completeness {
+    /** Asked anew for every record of the game, Java's own look at a record took a third of the time in which the file is read. */
+    private static final ClassValue<List<Part>> PARTS = new ClassValue<>() {
+        @Override
+        protected List<Part> computeValue(Class<?> type) {
+            return Arrays.stream(type.getRecordComponents()).map(part -> Part.of(type, part)).toList();
+        }
+    };
+
+    /** @param name with that of its record, such as {@code Unit.combat} */
+    private record Part(String name, boolean mayBeNull, Method accessor) {
+
+        private static Part of(Class<?> group, RecordComponent part) {
+            Method accessor = part.getAccessor();
+            accessor.setAccessible(true); // the readers' own records are private
+            return new Part(group.getSimpleName() + "." + part.getName(), part.getAnnotatedType().isAnnotationPresent(Nullable.class), accessor);
+        }
+
+        private @Nullable Object in(Record group) {
+            try {
+                return accessor.invoke(group);
+            } catch (IllegalAccessException | InvocationTargetException e) {
+                throw new IllegalStateException("Cannot look into " + group.getClass(), e);
+            }
+        }
+    }
+
     private Completeness() {}
 
     /** @return the places of the forbidden nulls, such as {@code Unit.combat.movement} */
@@ -41,9 +67,9 @@ public final class Completeness {
     private static void note(@Nullable Object value, Map<String, Boolean> found) {
         switch (value) {
             case Record group -> {
-                for (RecordComponent part : group.getClass().getRecordComponents()) {
-                    Object inside = read(part, group);
-                    found.merge(group.getClass().getSimpleName() + "." + part.getName(), inside != null || !mayBeNull(part), Boolean::logicalOr);
+                for (Part part : PARTS.get(group.getClass())) {
+                    Object inside = part.in(group);
+                    found.merge(part.name, inside != null || !part.mayBeNull, Boolean::logicalOr);
                     note(inside, found);
                 }
             }
@@ -52,10 +78,6 @@ public final class Completeness {
             case Optional<?> perhaps -> perhaps.ifPresent(one -> note(one, found));
             case null, default -> {}
         }
-    }
-
-    private static boolean mayBeNull(RecordComponent part) {
-        return part.getAnnotatedType().isAnnotationPresent(Nullable.class);
     }
 
     private static void walk(@Nullable Object value, String place, List<String> missing) {
@@ -71,21 +93,11 @@ public final class Completeness {
     }
 
     private static void walkParts(Record group, String place, List<String> missing) {
-        for (RecordComponent part : group.getClass().getRecordComponents()) {
-            Object value = read(part, group);
-            if (value != null || !mayBeNull(part)) {
-                walk(value, place + "." + part.getName(), missing);
+        for (Part part : PARTS.get(group.getClass())) {
+            Object value = part.in(group);
+            if (value != null || !part.mayBeNull) {
+                walk(value, place + part.name.substring(part.name.indexOf('.')), missing);
             }
-        }
-    }
-
-    private static @Nullable Object read(RecordComponent part, Record group) {
-        try {
-            Method accessor = part.getAccessor();
-            accessor.setAccessible(true); // the readers' own records are private
-            return accessor.invoke(group);
-        } catch (IllegalAccessException | InvocationTargetException e) {
-            throw new IllegalStateException("Cannot look into " + group.getClass(), e);
         }
     }
 }

@@ -78,12 +78,15 @@ final class WinningOverReader {
             WHERE gives.field = 'gives' AND effect.value ->> '$.effect' = 'SimulationEventEffect_UnlockEmpireExoticAbilityFlags'
             """;
 
-    /** The bonus of a Protectorate starts from the relation of one empire with one minor faction, so what it counts is this one's. */
+    /**
+     * The bonus of a Protectorate starts from the relation of one empire with one minor faction, so what it counts is this one's. CROSS: first
+     * what it counts, and then the words for that.
+     */
     private static final String COUNTED = """
             SELECT DISTINCT words.text FROM edges bonus
             JOIN records effect ON effect.path = bonus.to_path, json_each(effect.json, '$.Effects') part,
                 json_each(part.value, '$.PropertyEffects') change, json_each(change.value, '$.PropertyLocalName') counted
-            JOIN edges word ON word.from_category = 'PropertyMapperCollection' AND word.from_key = counted.value AND word.json_pointer = '/Localization'
+            CROSS JOIN edges word ON word.from_category = 'PropertyMapperCollection' AND word.from_key = counted.value AND word.json_pointer = '/Localization'
             JOIN texts words ON words.text_key = word.to_key AND words.ordinal = 0
             WHERE bonus.from_path IN (SELECT to_path FROM derived_links WHERE field = 'minorFactionTerms' AND place LIKE '$.traits%')
                 AND bonus.proof = 'proven' AND effect.json ->> '$.startingType' LIKE '%.MinorFactionRelation,%'

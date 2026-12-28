@@ -11,4 +11,12 @@ import org.jspecify.annotations.Nullable;
  * @param fight     the rules of a battle that hold for every unit
  */
 public record Units(List<Unit> units, List<UnitClass> classes, List<Ability> abilities, @Nullable Integer criticalDamagePercent,
-                    @Nullable List<VeterancyLevel> veterancy, Fight fight) {}
+                    @Nullable List<VeterancyLevel> veterancy, Fight fight) {
+
+    /** What a unit evolves from stands in a field of its own, and nobody shows it a second time as a way to get the unit. */
+    public Units withoutSayingTwiceWhatEvolves() {
+        return new Units(units.stream().map(unit -> unit.toBuilder().sources(unit.sources().stream()
+                .filter(source -> source.way() != Source.Way.EVOLUTION).toList()).build()).toList(), classes, abilities, criticalDamagePercent,
+                veterancy, fight);
+    }
+}
