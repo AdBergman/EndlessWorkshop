@@ -84,10 +84,15 @@ class TechnologyFacts {
 
     private Html opens(List<Unlock> unlocks) {
         var byKind = unlocks.stream().collect(groupingBy(Lets::of, TreeMap::new, toList()));
-        // What has words of its own takes a line of its own.
-        return Parts.part("What it opens", unlocks.size(), Parts.pairs(byKind.entrySet().stream().map(kind -> Parts.pair(kind.getKey().words,
-                Stream.concat(Stream.of(names.inOneLine(kind.getValue().stream().filter(unlock -> unlock.text().isEmpty()).flatMap(unlock -> unlock.thing().stream()).toList())),
-                        kind.getValue().stream().filter(unlock -> unlock.text().isPresent() || unlock.thing().isEmpty()).map(this::withItsWords)).toArray(Html[]::new))).toList()));
+        return Parts.part("What it opens", unlocks.size(), Parts.pairs(byKind.entrySet().stream()
+                .map(kind -> Parts.pair(kind.getKey().words, ofOneKind(kind.getValue()))).toList()));
+    }
+
+    /** What has words of its own takes a line of its own. */
+    private Html ofOneKind(List<Unlock> unlocks) {
+        List<Ref> named = unlocks.stream().filter(unlock -> unlock.text().isEmpty()).flatMap(unlock -> unlock.thing().stream()).toList();
+        List<Html> explained = unlocks.stream().filter(unlock -> unlock.text().isPresent() || unlock.thing().isEmpty()).map(this::withItsWords).toList();
+        return Html.all(names.inOneLine(named), Html.all(explained));
     }
 
     private Html withItsWords(Unlock unlock) {
@@ -104,7 +109,8 @@ class TechnologyFacts {
 
     /** "Necrophage Technology of Era 4, Economy, from 2,693 Science. Opens Scavengers Lair.", then what it gives and does. */
     private static List<String> description(Technology technology, Entry entry) {
-        String head = entry.faction().map(owner -> owner.name() + " ").orElse("") + "Technology" + technology.era().map(era -> " of Era " + era).orElse("") + ", "
+        String head = entry.faction().map(owner -> owner.name() + " ").orElse("") + "Technology"
+                + technology.era().map(era -> " of Era " + era).orElse("") + ", "
                 + technology.field() + technology.lowestPrice().map(price -> ", from " + Prices.number(price) + " Science").orElse("") + ".";
         List<String> opens = technology.unlocks().stream().flatMap(unlock -> unlock.thing().map(Ref::name).or(unlock::name).stream()).distinct().toList();
         List<String> gives = technology.gives().stream().flatMap(gift -> gift.thing().map(Ref::name)

@@ -27,7 +27,8 @@ record ResourceFacts(Names names, GameWords words) {
                         price.stream().map(first -> new Fact("Its extractor", first))).toList())
                 .onlyATale(true).heading(Optional.of("As a Resource Booster:").filter(_ -> !resource.booster().isEmpty()))
                 .parts(List.of(Parts.part("Who makes it", makers.size(), Parts.rows(makers)),
-                        Parts.part("Pays for", resource.usedBy().size(), resource.usedBy().isEmpty() ? Html.NOTHING : names.byKind(Named.all(resource.usedBy())))))
+                        Parts.part("Pays for", resource.usedBy().size(),
+                                resource.usedBy().isEmpty() ? Html.NOTHING : names.byKind(Named.all(resource.usedBy())))))
                 .description(description(resource, price)).build();
     }
 

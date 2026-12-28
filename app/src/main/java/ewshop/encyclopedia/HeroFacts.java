@@ -98,10 +98,12 @@ class HeroFacts {
 
     /** "Defender of the Last Lords. In the Council, as Defense Councilor: +50% Dust …", then its traits. */
     private static List<String> description(Hero hero, Optional<CouncilorEffect> councilor, List<Trait> traits) {
-        return Stream.of(Optional.of(hero.heroClass() + " of " + hero.faction().map(faction -> "the " + faction.name()).orElse("no faction") + "."),
-                councilor.map(effect -> "In the Council, as " + effect.seat() + ": " + GameWords.sentences(effect.effects())),
-                Optional.of("Traits: " + String.join(", ", traits.stream().map(trait -> trait.ref().name()).toList()) + ".").filter(_ -> !traits.isEmpty()))
-                .flatMap(Optional::stream).toList();
+        String who = hero.heroClass() + " of " + hero.faction().map(faction -> "the " + faction.name()).orElse("no faction") + ".";
+        Stream<String> inTheCouncil = councilor.stream().flatMap(effect ->
+                SearchResult.sentencesOf("In the Council, as " + effect.seat() + ": " + GameWords.sentences(effect.effects())));
+        Stream<String> has = traits.isEmpty() ? Stream.empty()
+                : Stream.of("Traits: " + String.join(", ", traits.stream().map(trait -> trait.ref().name()).toList()) + ".");
+        return Stream.of(Stream.of(who), inTheCouncil, has).flatMap(sentences -> sentences).toList();
     }
 
     /**

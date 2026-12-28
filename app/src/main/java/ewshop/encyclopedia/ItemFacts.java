@@ -1,5 +1,7 @@
 package ewshop.encyclopedia;
 
+import static java.util.stream.Collectors.joining;
+
 import ewshop.core.Equipment;
 import ewshop.core.Heroes.Attribute;
 import ewshop.core.Item;
@@ -44,7 +46,7 @@ class ItemFacts {
 
     Facts of(Item item) {
         String rules = Stream.of(Optional.of("It cannot be sold.").filter(_ -> item.sale().isEmpty()),
-                Optional.of("An empire can have only one.").filter(_ -> item.onePerEmpire())).flatMap(Optional::stream).reduce((one, other) -> one + " " + other).orElse("");
+                Optional.of("An empire can have only one.").filter(_ -> item.onePerEmpire())).flatMap(Optional::stream).collect(joining(" "));
         var from = new ArrayList<>(found(item));
         from.addAll(ways.pairs(item.sources().stream().filter(source -> !isSaidByItsGear(source, item.sources())).toList(), List.of()));
         return Facts.builder().numbers(numbers(item)).below(rules.isEmpty() ? Html.NOTHING : Html.styled("p", "muted", Html.text(rules)))
@@ -100,9 +102,11 @@ class ItemFacts {
 
     /** "Uncommon armor for Heroes: +20 Defense, +1 Resilience. Abilities: Defense Expert I. Sells for 150 Dust." */
     private List<String> description(Item item) {
-        List<String> adds = Stream.concat(bonuses(item).map(bonus -> bonus.value() + " " + bonus.name()), item.range().stream().map(range -> "Range " + range)).toList();
+        List<String> adds = Stream.concat(bonuses(item).map(bonus -> bonus.value() + " " + bonus.name()),
+                item.range().stream().map(range -> "Range " + range)).toList();
         List<String> own = abilities.namesOfItsOwn(item.abilities());
-        String head = rarity(item.rarity()) + " " + type(item.type()).toLowerCase(Locale.ROOT) + " for " + item.heroClass().map(one -> one + "s").orElse("Heroes");
+        String head = rarity(item.rarity()) + " " + type(item.type()).toLowerCase(Locale.ROOT)
+                + " for " + item.heroClass().map(one -> one + "s").orElse("Heroes");
         return Stream.of(Optional.of(head + (adds.isEmpty() ? "" : ": " + String.join(", ", adds)) + "."),
                 Optional.of((own.size() == 1 ? "Ability: " : "Abilities: ") + String.join(", ", own) + ".").filter(_ -> !own.isEmpty()),
                 item.sale().flatMap(sale -> Optional.ofNullable(sale.dust())).map(dust -> "Sells for " + Prices.number(dust) + " Dust."))
