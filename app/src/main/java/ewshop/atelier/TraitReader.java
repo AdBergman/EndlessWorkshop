@@ -116,21 +116,30 @@ final class TraitReader {
                 .map(status -> new Status(status, things.find(status.key()).orElseThrow().effects())).toList());
     }
 
-    /** The lines of a trait and the effects behind them say the same, so one of them is enough. Of a hidden trait the game says neither. */
+    /**
+     * The lines of a trait and the effects behind them mostly say the same, so one of them is enough. Only what no line says comes after them. Of a
+     * hidden trait the game says nothing.
+     */
     private List<EffectLine> whatItDoes(String path, Thing trait) {
         List<EffectLine> own = EffectLine.underTheirHeadings(trait.effects());
         List<EffectLine> applied = effects.appliedByTrait(path);
+        List<EffectLine> rules = effects.rulesOfTrait(path);
         if (isShown(path) || windows.containsKey(path) && windows.get(path).windows.contains(CHOSEN)) {
-            return own.isEmpty() ? applied : own.stream().map(line -> withItsPlace(line, applied)).toList();
+            return Stream.of(own.stream().map(line -> withItsPlace(line, applied)),
+                    applied.stream().filter(effect -> !LineComparison.isSaid(effect, false, own)),
+                    rules.stream().filter(rule -> !LineComparison.isSaid(rule, true, own))).flatMap(all -> all).toList();
         }
-        return Stream.concat(own.stream(), applied.stream()).map(EffectLine::hiddenByTheGame).toList();
+        return Stream.of(own, applied, rules).flatMap(List::stream).map(EffectLine::hiddenByTheGame).toList();
     }
 
-    /** "+3 Might" of a trait is "+3 Might on Heroes" of its effect. Under a heading a line has said it already. */
+    /**
+     * "+3 Might" of a trait is "+3 Might on Heroes" of its effect, and "+2 Influence per Districts" is "on Districts". Under a heading a line has
+     * said it already.
+     */
     private static EffectLine withItsPlace(EffectLine line, List<EffectLine> applied) {
-        String start = line.words().replaceFirst("^([+-]) ", "$1") + " on ";
-        return line.under() || line.really().isPresent() ? line
-                : applied.stream().filter(effect -> effect.words().startsWith(start)).findFirst()
-                        .map(effect -> line.saying(effect.text())).orElse(line);
+        Optional<StatedAmount> said = line.under() || line.really().isPresent() ? Optional.empty() : StatedAmount.in(line.words());
+        return said.flatMap(own -> applied.stream()
+                        .filter(effect -> StatedAmount.in(effect.words()).filter(own::isTheSameAs).isPresent()).findFirst())
+                .map(effect -> line.saying(effect.text())).orElse(line);
     }
 }

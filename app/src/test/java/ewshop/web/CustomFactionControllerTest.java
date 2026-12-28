@@ -46,8 +46,20 @@ class CustomFactionControllerTest {
     @Test
     void aTraitSaysWhatItsEffectDoes() {
         assertThat(this.<String>all(trait("Heavy Boots") + ".trait.effects[*].text[*].text"))
-                .containsExactly("-2 Songs on Dancers", "+4 Moss per Neighbour");
+                .containsExactly("-2 Songs on Dancers", "+4 Moss per Neighbour", "Ladders at most 2");
+        assertThat(this.<Boolean>all(trait("Heavy Boots") + ".trait.effects[*].notInTooltip")).containsExactly(true);
         assertThat(this.<String>all(trait("Heavy Boots") + ".trait.effects[*].really.amount")).containsExactly("+4 Moss per open Window");
+    }
+
+    @Test
+    void aTraitThatOnlySaysThatItClosesSomethingNamesTheAffinityThatDoes() {
+        assertThat(this.<String>all(trait("Heavy Boots") + ".onlySaid[*].words")).containsExactly("Unable to build Lamp Post");
+        assertThat(this.<String>all(trait("Heavy Boots") + ".onlySaid[*].closedFor[*].name")).containsExactly("Reed Folk");
+    }
+
+    @Test
+    void aTraitSaysWhatItsTechnologyBrings() {
+        assertThat(this.<String>all(trait("Rope at Once") + ".technology.unlocks[*].name")).containsExactly("Soup Kitchen", "Dim the Lamps");
     }
 
     /** What the quest of a faction has to do for the seat, nobody has to do here. */
@@ -78,9 +90,9 @@ class CustomFactionControllerTest {
     /** A thing that comes back under the same name is not closed. */
     @Test
     void aTraitSaysWhatItCloses() {
-        assertThat(this.<String>all(trait("No Lamps") + ".closes[*].name")).containsExactlyInAnyOrder("Lamp Post", "Soup Kitchen");
+        assertThat(this.<String>all(trait("No Lamps") + ".closes[*].thing.name")).containsExactlyInAnyOrder("Lamp Post", "Soup Kitchen");
         assertThat(this.<String>all(trait("No Lamps") + ".trait.gives[*].name")).isEmpty();
-        assertThat(this.<String>all(trait("Heavy Boots") + ".closes[*].name")).isEmpty();
+        assertThat(this.<String>all(trait("Heavy Boots") + ".closes[*].thing.name")).isEmpty();
     }
 
     /** A trait for custom factions can stand for one with another key. */

@@ -43,8 +43,8 @@ class RealTooltipTest {
             "ability Ram's Charge", "ability Sharp Defense", "ability Shield Shockwave II", "ability Shield Up I", "ability Shield Up II",
             "ability Shield Up III", "ability Siege Engineer", "ability Stoic Stature", "ability Sudden Birth", "ability The Call of Fate",
             "ability Ultimate Rampart", "ability Vigorous Defense", "heroSkill Lashing Blow", "heroSkill Paragon of Assault", "heroSkill Ram's Charge",
-            "heroSkill Siege Engineer", "heroSkill The Call of Fate", "status Blinded", "status Exhausted", "status Rock Hard", "trait Queen's City",
-            "trait Sacrifice for the Hive", "treaty Coral Siphon", "treaty Share Coral Exploitation"};
+            "heroSkill Siege Engineer", "heroSkill The Call of Fate", "status Blinded", "status Exhausted", "status Rock Hard", "trait Emotional Intelligence",
+            "trait Queen's City", "trait Sacrifice for the Hive", "treaty Coral Siphon", "treaty Share Coral Exploitation"};
 
     /**
      * Looked at one by one. Most are right in other words: "reduced by 25%" is the rule's -25%, "equal to 50%" is a half, "to 100%" is "at least 1",

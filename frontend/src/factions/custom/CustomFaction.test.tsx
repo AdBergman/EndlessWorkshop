@@ -73,7 +73,7 @@ describe("the traits for a custom faction", () => {
       "No Lamps",
       "It is dark at home.Closes for the whole game: Lamp Post, Soup Kitchen",
       "",
-      "Lantern Guild: cannot have itRope at Once",
+      "Lantern Guild: cannot have itNot with Rope at Once",
       "−5 points",
     ]);
     expect(cellsOf("Heavy Boots")[1]).toContain("−2 Songs on Dancers+4 Moss per open Window");
@@ -92,7 +92,7 @@ describe("the traits for a custom faction", () => {
 
   it("say why an affinity cannot have one, and the shorter side of it", async () => {
     await openAt(listed);
-    expect(cellsOf("Rope at Once")[3]).toBe("Reed Folk: cannot start with it, comes in Era 1No Lamps");
+    expect(cellsOf("Rope at Once")[3]).toBe("Reed Folk: researches it in Era 1Not with No Lamps");
     expect(cellsOf("Twin Mirrors")[3]).toBe("Owl Court: never has it");
     expect(cellsOf("Rushes")[3]).toBe("Only with the Reed Folk");
   });
@@ -103,7 +103,37 @@ describe("the traits for a custom faction", () => {
       { affinity: affinity(2), why: "later", era: 2 },
     ];
     await openAt(listed);
-    expect(cellsOf("Twin Mirrors")[3]).toBe("Only with the Lantern GuildAny other: cannot start with it, comes in Era 2");
+    expect(cellsOf("Twin Mirrors")[3]).toBe("Only with the Lantern GuildAny other: researches it in Era 2");
+  });
+
+  it("say when an affinity researches something else of the same name", async () => {
+    trait("Twin Mirrors").notWithAffinity = [
+      { affinity: affinity(1), why: "ownVersion", era: 1 },
+      { affinity: affinity(2), why: "later", era: 1 },
+    ];
+    await openAt(listed);
+    expect(cellsOf("Twin Mirrors")[3]).toBe(
+      "Only with the Lantern GuildOwl Court: cannot start with it, researches a version of its own in Era 1Reed Folk: researches it in Era 1",
+    );
+  });
+
+  it("say what the technology brings that they give", async () => {
+    await openAt(listed);
+    expect(cellsOf("Rope at Once")[1]).toContain("Unlocks Soup Kitchen, Dim the Lamps");
+    expect(within(rowOf("Rope at Once")).getByRole("link", { name: "Soup Kitchen" })).toBeInTheDocument();
+  });
+
+  it("say when only their words close something, and who closes it", async () => {
+    await openAt(listed);
+    expect(cellsOf("Heavy Boots")[1]).toContain(
+      "The game adds “Unable to build Lamp Post”, but in the file only the affinity of the Reed Folk closes it. With another affinity: Not known.",
+    );
+  });
+
+  it("say when only a few factions could have what they close", async () => {
+    trait("No Lamps").closes[0].onlyFor = [affinity(1)];
+    await openAt(listed);
+    expect(cellsOf("No Lamps")[1]).toContain("Lamp Post (only the Owl Court have it), Soup Kitchen");
   });
 
   it("can be searched by all that they say, and by the factions", async () => {
@@ -113,7 +143,7 @@ describe("the traits for a custom faction", () => {
     expect(page().getByText("1 of 8 traits")).toBeInTheDocument();
     await act(async () => userEvent.clear(page().getByRole("searchbox")));
     await act(async () => userEvent.type(page().getByRole("searchbox"), "soup"));
-    expect(names()).toEqual(["No Lamps"]);
+    expect(names()).toEqual(["No Lamps", "Rope at Once"]);
   });
 
   it("stand in one list by their points, and in their groups again after the third press", async () => {
@@ -162,6 +192,7 @@ describe("what else a player chooses", () => {
       "Night Eyes, 10 pointsThey see you first.",
     ]);
     expect(cells("Owl Court")[1]).toContain("15 points. Brings Stare, so you cannot buy Borrowed Stare.");
+    expect(page().getByRole("link", { name: "Stare" })).toBeInTheDocument();
     expect(cells("Reed Folk")[1]).toBe("10 points. Its only Units: Bird Crew");
     expect(cells("Reed Folk")[2]).toBe("Bird Crew, 10 pointsOnly with the affinity of the Reed Folk");
     expect(page().getByRole("link", { name: "Bird Crew" })).toHaveAttribute("href", "/units?faction=Faction_Reed");
@@ -171,7 +202,7 @@ describe("what else a player chooses", () => {
     await openAt(listed);
     await press(page().getByRole("button", { name: "Affinity, Units and what else you choose" }));
     const populations = page().getByRole("link", { name: "Populations" });
-    expect(populations.closest("p")).toHaveTextContent("You choose one of 2 Populations, and none costs a point.");
+    expect(populations.closest("p")).toHaveTextContent("You choose one of 2 Populations, and none costs a point. You also choose a Leader.");
     expect(page().getByText("Nobody tells a story about you.")).toBeInTheDocument();
     expect(page().getByText("Whether you can choose it is Not known.").closest("section")).toHaveTextContent("Late Prize, 10 points");
   });

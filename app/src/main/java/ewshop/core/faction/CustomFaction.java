@@ -1,6 +1,7 @@
 package ewshop.core.faction;
 
 import ewshop.core.CamelCase;
+import ewshop.core.EffectLine;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.faction.MajorFaction.Trait;
@@ -54,11 +55,24 @@ public record CustomFaction(int points, List<Affinity> affinities, List<Roster> 
      * @param onlyWith        the only affinity that can have it; empty for any
      * @param closes          what nobody with this trait can build, research or sign for the whole game. What comes back in another version
      *                        under the same name is not here
+     * @param onlySaid        what the game's lines say that it closes, and nothing in the game file does
+     * @param technology      what the technology that it gives brings, and no line of the trait says
      */
     public record Choice(Trait trait, int points, List<Ref> factions, List<Ref> notWith, List<ShutOut> notWithAffinity, List<Ref> onlyWith,
-                         List<Ref> closes) {}
+                         List<Closed> closes, List<OnlySaid> onlySaid, Optional<Brings> technology) {}
 
-    /** @param era in which the affinity can research what the trait gives from the start; only for {@link Why#LATER} */
+    /** @param onlyFor the factions that could have it at all; empty for most of them or all */
+    public record Closed(Ref thing, List<Ref> onlyFor) {}
+
+    /**
+     * @param words     such as "Unable to build Forum"
+     * @param closedFor the affinities that really close it
+     */
+    public record OnlySaid(String words, List<Ref> closedFor) {}
+
+    public record Brings(List<Ref> unlocks, List<EffectLine> effects) {}
+
+    /** @param era in which the affinity can research what the trait gives from the start; only for the two that research it */
     public record ShutOut(Ref affinity, Why why, Optional<Integer> era) {}
 
     /** Why an affinity cannot have a trait. */
@@ -67,6 +81,8 @@ public record CustomFaction(int points, List<Affinity> affinities, List<Roster> 
         ALREADY_YOURS,
         /** It cannot start with the technology, only research it. */
         LATER,
+        /** It cannot start with the technology either. What it researches has the same name, and does something else. */
+        OWN_VERSION,
         /** It cannot even research the technology. */
         NEVER,
         /** The game file only forbids it. */

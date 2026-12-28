@@ -168,7 +168,8 @@ export const customFaction: CustomFactionAnswer = {
           "notWith": [ ],
           "notWithAffinity": [ ],
           "onlyWith": [ ],
-          "closes": [ ]
+          "closes": [ ],
+          "onlySaid": [ ]
         },
         {
           "trait": {
@@ -194,6 +195,14 @@ export const customFaction: CustomFactionAnswer = {
                 "really": {
                   "amount": "+4 Moss per open Window"
                 }
+              },
+              {
+                "text": [
+                  {
+                    "text": "Ladders at most 2"
+                  }
+                ],
+                "notInTooltip": true
               }
             ],
             "gives": [ ],
@@ -204,7 +213,19 @@ export const customFaction: CustomFactionAnswer = {
           "notWith": [ ],
           "notWithAffinity": [ ],
           "onlyWith": [ ],
-          "closes": [ ]
+          "closes": [ ],
+          "onlySaid": [
+            {
+              "words": "Unable to build Lamp Post",
+              "closedFor": [
+                {
+                  "kind": "majorFaction",
+                  "key": "Faction_Reed",
+                  "name": "Reed Folk"
+                }
+              ]
+            }
+          ]
         },
         {
           "trait": {
@@ -244,16 +265,23 @@ export const customFaction: CustomFactionAnswer = {
           "onlyWith": [ ],
           "closes": [
             {
-              "kind": "district",
-              "key": "District_Post",
-              "name": "Lamp Post"
+              "thing": {
+                "kind": "district",
+                "key": "District_Post",
+                "name": "Lamp Post"
+              },
+              "onlyFor": [ ]
             },
             {
-              "kind": "improvement",
-              "key": "Improvement_Soup",
-              "name": "Soup Kitchen"
+              "thing": {
+                "kind": "improvement",
+                "key": "Improvement_Soup",
+                "name": "Soup Kitchen"
+              },
+              "onlyFor": [ ]
             }
-          ]
+          ],
+          "onlySaid": [ ]
         }
       ]
     },
@@ -298,7 +326,23 @@ export const customFaction: CustomFactionAnswer = {
             }
           ],
           "onlyWith": [ ],
-          "closes": [ ]
+          "closes": [ ],
+          "onlySaid": [ ],
+          "technology": {
+            "unlocks": [
+              {
+                "kind": "improvement",
+                "key": "Improvement_Soup",
+                "name": "Soup Kitchen"
+              },
+              {
+                "kind": "action",
+                "key": "Action_Dim",
+                "name": "Dim the Lamps"
+              }
+            ],
+            "effects": [ ]
+          }
         },
         {
           "trait": {
@@ -331,7 +375,20 @@ export const customFaction: CustomFactionAnswer = {
             }
           ],
           "onlyWith": [ ],
-          "closes": [ ]
+          "closes": [ ],
+          "onlySaid": [ ],
+          "technology": {
+            "unlocks": [ ],
+            "effects": [
+              {
+                "text": [
+                  {
+                    "text": "Strangers offer to carry the lamp"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -372,7 +429,8 @@ export const customFaction: CustomFactionAnswer = {
           "notWith": [ ],
           "notWithAffinity": [ ],
           "onlyWith": [ ],
-          "closes": [ ]
+          "closes": [ ],
+          "onlySaid": [ ]
         },
         {
           "trait": {
@@ -410,7 +468,8 @@ export const customFaction: CustomFactionAnswer = {
             }
           ],
           "onlyWith": [ ],
-          "closes": [ ]
+          "closes": [ ],
+          "onlySaid": [ ]
         }
       ]
     },
@@ -449,7 +508,8 @@ export const customFaction: CustomFactionAnswer = {
               "name": "Reed Folk"
             }
           ],
-          "closes": [ ]
+          "closes": [ ],
+          "onlySaid": [ ]
         }
       ]
     }

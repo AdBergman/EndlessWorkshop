@@ -1,5 +1,6 @@
 -- What a player can put a faction together from. The records have the names that the reader asks for; the rest is invented.
---   Heavy Boots         its tooltip leaves out for whom, and one of its lines counts the wrong things
+--   Heavy Boots         its tooltip leaves out for whom and one whole effect, and one of its lines counts the wrong things. It says that it closes
+--                       the Lamp Post, and only the affinity of the Reed Folk does
 --   No Lamps            gives points back, and closes the Lamp Post and the Soup Kitchen. Of the two Evensongs it closes one and opens the other
 --   Rope at Once        gives a technology that everybody can research; Twin Mirrors only the Lantern Guild can
 --   Borrowed Stare      stands for the Stare of the Owl Court, whose affinity brings that one along
@@ -75,9 +76,11 @@ INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
 INSERT INTO derived_fields (path, field, value) VALUES
     ('FactionTraitUIMappers/Trait_Boots.json', 'tooltipLines', '[
         {"kind": "mapperLine", "key": "%60", "state": "rendered", "text": "- 2 Songs"},
-        {"kind": "mapperLine", "key": "%61", "state": "rendered", "text": "+4 Moss per Neighbour"}]'),
+        {"kind": "mapperLine", "key": "%61", "state": "rendered", "text": "+4 Moss per Neighbour"},
+        {"kind": "mapperLine", "key": "%62", "state": "rendered", "text": "Unable to build Lamp Post"}]'),
     ('Descriptor/Effect_Boots.json', 'tooltipLines', '[{"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "-2 Songs on Dancers"},
-        {"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+4 Moss per open Window"}]'),
+        {"kind": "propertyEffect", "key": "Moss", "state": "rendered", "text": "+4 Moss per open Window"},
+        {"kind": "propertyEffect", "key": "MostLadders", "state": "rule", "text": "Ladders at most 2"}]'),
     ('FactionTraitCustom/Trait_NoLamps.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [
         {"effect": "SimulationEventEffect_ProhibitConstructibles", "shown": true, "records": [{"key": "Improvement_Soup"}]}]}]'),
     ('FactionTraitCustom/Trait_AtOnce.json', 'gives', '[{"list": "SimulationEventEffects", "effects": [

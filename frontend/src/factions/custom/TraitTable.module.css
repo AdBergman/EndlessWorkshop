@@ -144,11 +144,11 @@
     margin: 0 4px;
   }
 
-  .not p {
+  .limits p {
     display: inline;
   }
 
-  .not p + p::before {
+  .limits p + p::before {
     content: " · ";
   }
 

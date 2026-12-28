@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 
+import ewshop.core.EffectLine;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Technology;
@@ -12,16 +13,22 @@ import ewshop.core.Things;
 import ewshop.core.faction.CustomFaction;
 import ewshop.core.faction.CustomFaction.Affinity;
 import ewshop.core.faction.CustomFaction.BattleAffinity;
+import ewshop.core.faction.CustomFaction.Brings;
 import ewshop.core.faction.CustomFaction.Choice;
+import ewshop.core.faction.CustomFaction.Closed;
 import ewshop.core.faction.CustomFaction.Group;
+import ewshop.core.faction.CustomFaction.OnlySaid;
 import ewshop.core.faction.CustomFaction.Populations;
 import ewshop.core.faction.CustomFaction.Roster;
 import ewshop.core.faction.CustomFaction.ShutOut;
 import ewshop.core.faction.CustomFaction.Why;
+import ewshop.core.faction.MajorFaction.Trait;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -85,6 +92,8 @@ final class CustomFactionReader {
     private static final String NO_QUESTS = """
             SELECT text FROM texts WHERE text_key = '%FactionQuestAreNotAvailableForCustomFaction' AND ordinal = 0 AND unfinished = 0
             """;
+
+    private static final Pattern SAYS_THAT_IT_CLOSES = Pattern.compile("Unable to build (.+)");
 
     private record AffinityRow(String path, String faction, int points, @Nullable String text) {}
 
@@ -178,8 +187,50 @@ final class CustomFactionReader {
     }
 
     private Optional<Choice> choice(TraitRow row, Things things, List<Technology> technologies) {
-        return export.bad().leaveOutIfBad(row.path, "trait for a custom faction", () -> new Choice(traits.read(row.path, things), row.points,
-                withIt(row.path), notWith(row.path), shutOut(row.path, technologies), only(row.path), traits.closes(row.path)));
+        return export.bad().leaveOutIfBad(row.path, "trait for a custom faction", () -> {
+            Trait trait = traits.read(row.path, things);
+            List<Ref> closes = traits.closes(row.path);
+            List<OnlySaid> onlySaid = trait.effects().stream().flatMap(line -> onlySaid(line, closes).stream()).toList();
+            List<EffectLine> does = trait.effects().stream()
+                    .filter(line -> onlySaid.stream().noneMatch(said -> said.words().equals(line.words()))).toList();
+            List<Ref> begin = withIt(row.path);
+            return new Choice(new Trait(trait.ref(), trait.text(), does, trait.gives(), trait.statuses()), row.points, begin, notWith(row.path),
+                    shutOut(row.path, technologies), only(row.path), closes.stream().map(thing -> closed(thing, begin)).toList(), onlySaid,
+                    broughtBy(trait, technologies));
+        });
+    }
+
+    private Closed closed(Ref thing, List<Ref> beginWithTheTrait) {
+        List<String> havers = pathsOf(thing.kind(), thing.name()).flatMap(path -> factions.openTo(path).stream()).distinct().toList();
+        // Those that begin with this trait lack the thing because of the trait.
+        long others = factions.major().size() - beginWithTheTrait.size() - havers.size();
+        return new Closed(thing, others > havers.size() ? havers.stream().map(catalogue::withKey).sorted(Ref.BY_NAME).toList() : List.of());
+    }
+
+    /** "Unable to build Forum" hangs on an effect that changes nothing. The affinity of the faction that begins with the trait closes it. */
+    private Optional<OnlySaid> onlySaid(EffectLine line, List<Ref> closes) {
+        Matcher said = SAYS_THAT_IT_CLOSES.matcher(line.words());
+        if (!said.matches() || closes.stream().anyMatch(thing -> thing.name().equals(said.group(1)))) {
+            return Optional.empty();
+        }
+        List<List<String>> without = pathsOf(Kind.DISTRICT, said.group(1)).map(factions::closedTo).toList();
+        List<Ref> closedFor = affinities.stream().map(AffinityRow::faction)
+                .filter(faction -> !without.isEmpty() && without.stream().allMatch(some -> some.contains(faction)))
+                .map(catalogue::withKey).sorted(Ref.BY_NAME).toList();
+        return closedFor.isEmpty() ? Optional.empty() : Optional.of(new OnlySaid(line.words(), closedFor));
+    }
+
+    private Stream<String> pathsOf(Kind kind, String name) {
+        return catalogue.listed(kind).stream().filter(entry -> entry.ref().name().equals(name)).map(Catalogue.Entry::path);
+    }
+
+    /** Most lines of such a trait say what its technology brings. "Unlocks Technology: Civil Order" does not. */
+    private static Optional<Brings> broughtBy(Trait trait, List<Technology> technologies) {
+        return technologies.stream().filter(technology -> trait.gives().contains(technology.ref())).map(technology -> new Brings(
+                        technology.unlocks().stream().flatMap(unlock -> unlock.thing().stream()).filter(thing -> trait.effects().stream()
+                                .noneMatch(line -> line.words().endsWith(": " + thing.name()))).toList(),
+                        technology.effects().stream().filter(effect -> !LineComparison.isSaid(effect, false, trait.effects())).toList()))
+                .filter(brings -> !brings.unlocks().isEmpty() || !brings.effects().isEmpty()).findFirst();
     }
 
     /** Some name one that no player can choose. */
@@ -202,10 +253,12 @@ final class CustomFactionReader {
         if (gives.isEmpty()) {
             return new ShutOut(faction, Why.FORBIDDEN, Optional.empty());
         }
-        // Several factions have a technology of the same name each, and some of them later than the others.
-        Optional<Integer> era = technologies.stream().filter(one -> gives.stream().anyMatch(gift -> gift.name().equals(one.ref().name())))
-                .filter(one -> one.isFor(affinity.faction)).flatMap(one -> one.era().stream()).min(Integer::compare);
-        return new ShutOut(faction, era.isPresent() ? Why.LATER : Why.NEVER, era);
+        // The game has the technology that a trait gives once more for those who research it, and some factions have another with this name.
+        Optional<Technology> researched = technologies.stream().filter(one -> one.isFor(affinity.faction) && one.era().isPresent())
+                .filter(one -> gives.stream().anyMatch(gift -> gift.name().equals(one.ref().name())))
+                .min(comparing(one -> one.era().orElseThrow()));
+        Why why = researched.map(one -> one.onlyFor().equals(List.of(faction)) ? Why.OWN_VERSION : Why.LATER).orElse(Why.NEVER);
+        return new ShutOut(faction, why, researched.flatMap(Technology::era));
     }
 
     /** With the one that it stands for. */

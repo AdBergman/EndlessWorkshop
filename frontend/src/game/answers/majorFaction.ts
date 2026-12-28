@@ -168,6 +168,14 @@ export const majorFaction: MajorFactionAnswer = {
             }
           ],
           "under": true
+        },
+        {
+          "text": [
+            {
+              "text": "+3 Moss on Beds"
+            }
+          ],
+          "notInTooltip": true
         }
       ],
       "gives": [ ],

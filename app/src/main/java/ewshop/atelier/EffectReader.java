@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.IntPredicate;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -139,6 +140,9 @@ final class EffectReader {
     private static final Pattern WHILE_IT_IS_ACTIVE = Pattern.compile("When this (Positive |Negative )?Status is active:");
     private static final String UNDER_THE_LINE_BEFORE = "[DoubleArrow]";
 
+    /** "AI may not be able to play with this trait properly": about the computer, and not what the trait does. */
+    private static final String ABOUT_THE_COMPUTER = "%CustomFactionAIReactivity";
+
     /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
     private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
@@ -147,6 +151,8 @@ final class EffectReader {
     private static final Pattern NOTHING = Pattern.compile("[+-]0%? ");
     /** "+1 Movement Points on Outside of battle". In its own lines the game says "Movement Points outside battle". */
     private static final Pattern OUTSIDE_BATTLE = Pattern.compile("( on| if)? Outside of battle\\b");
+    /** "+2 Influence on Districts at least level 2". */
+    private static final Pattern AT_LEAST_LEVEL = Pattern.compile("\\bat least level (\\d+)");
 
     private record Tooltip(String path, String target) {}
 
@@ -227,9 +233,10 @@ final class EffectReader {
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
         export.sql(OPENS_A_SEAT).query(Seat.class).stream().filter(seat -> seat.rest != null).forEach(this::sayWhenItOpens);
         coral = new CoralIncome(export, texts);
-        applied.forEach(this::correctByItsEffects);
+        applied.forEach((path, behind) -> correctByItsEffects(path, behind, (_, _) -> false));
         behindTraits = export.sql(BEHIND_A_TRAIT).query(Applied.class).stream().collect(groupingBy(Applied::path));
-        behindTraits.forEach(this::correctByItsEffects);
+        // Only for traits: in a battle "per attack received" is right, and its effect says "per Hit Count".
+        behindTraits.forEach((path, behind) -> correctByItsEffects(path, behind, this::countsTheWrongThings));
     }
 
     /** The amounts stand on the ability. A hero skill has the tooltip of the ability it gives. */
@@ -245,14 +252,16 @@ final class EffectReader {
 
     /**
      * Where every effect behind a line has another amount than the line, the line is wrong. Then all effects that no line names belong to it.
-     * And where the only effect that no line names has the same amount for something else, the line counts the wrong things. Atelier compares only the tooltips of abilities, so the site does the same for a status and a trait.
+     * Atelier compares only the tooltips of abilities, so the site does the same for a status and a trait.
+     *
+     * @param isWrongToo asks about a line, and all effects that no line names
      */
-    private void correctByItsEffects(String path, List<Applied> behind) {
+    private void correctByItsEffects(String path, List<Applied> behind, BiPredicate<Line, List<String>> isWrongToo) {
         lines.computeIfPresent(tooltips.getOrDefault(path, ""), (_, tooltip) -> {
             List<String> effects = behind.stream().flatMap(effect -> shownBy(effect.target).stream()).map(EffectLine::words).distinct().toList();
             List<String> said = Stream.of(tooltip).filter(EffectReader::isShown).flatMap(line -> split(line.text).stream()).map(EffectLine::words).toList();
             List<String> notSaid = effects.stream().filter(effect -> !isSaid(effect, said)).toList();
-            return Stream.of(tooltip).map(line -> isWrong(line, effects) || countsTheWrongThings(line, notSaid)
+            return Stream.of(tooltip).map(line -> isWrong(line, effects) || isWrongToo.test(line, notSaid)
                     ? line.saying(line.text, new Amount(Optional.empty(), String.join(", ", notSaid))) : line).toArray(Line[]::new);
         });
     }
@@ -384,14 +393,23 @@ final class EffectReader {
 
     /**
      * What an affinity or a trait applies, with a mark on what the game hides. It hides an effect mostly because the trait says the same in
-     * other words, so this is only for one that has no lines of its own. A rule without a number is left out, and so is a hidden "+0 Dust": it
-     * waits for something that would change it.
+     * other words, so this is only for what no line of the trait says. A hidden "+0 Dust" is left out: it waits for something that would
+     * change it.
      */
     List<EffectLine> appliedByTrait(String path) {
+        return appliedByTrait(path, line -> line.state.equals("rendered"));
+    }
+
+    /** The same for effects that the game has no words for, such as "City Cap at most 1". */
+    List<EffectLine> rulesOfTrait(String path) {
+        return appliedByTrait(path, line -> !line.state.equals("rendered"));
+    }
+
+    private List<EffectLine> appliedByTrait(String path, Predicate<Line> wanted) {
         Set<String> shown = given(path).stream().map(Given::target).collect(toSet());
         var said = new HashSet<List<Piece>>();
         return appliedByTraits.getOrDefault(path, behindTraits.getOrDefault(path, List.of())).stream()
-                .flatMap(effect -> shownBy(effect.target).stream()
+                .flatMap(effect -> linesAt(effect.target, (_, line) -> wanted.test(line)).stream()
                         .map(line -> shown.contains(effect.target) ? line : line.hiddenByTheGame()))
                 .filter(line -> said.add(line.text()) && !(line.notInTooltip() && NOTHING.matcher(line.words()).lookingAt())).toList();
     }
@@ -480,7 +498,8 @@ final class EffectReader {
         String rule = Optional.ofNullable(line.words).orElse(line.text);
         boolean saysNothing = line.state.equals("rule") && rule != null
                 && (ONE_NUMBER_AGAINST_ANOTHER.matcher(rule).find() || rule.startsWith(A_WHOLE_SUM));
-        return ready && !saysNothing && line.shownIn == null && !line.kind.equals("synergyCondition") && !WHO_LEADS_AN_ARMY.contains(line.key);
+        return ready && !saysNothing && line.shownIn == null && !line.kind.equals("synergyCondition") && !WHO_LEADS_AN_ARMY.contains(line.key)
+                && !line.key.equals(ABOUT_THE_COMPUTER);
     }
 
     private static boolean hasNameFromInsideTheGame(EffectLine line) {
@@ -493,7 +512,8 @@ final class EffectReader {
     }
 
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
-        return texts.read(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).map(pieces ->
+        String words = AT_LEAST_LEVEL.matcher(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).replaceAll("of level $1 or higher");
+        return texts.read(words).map(pieces ->
                 new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really, false, yields.change(pieces)));
     }
 }

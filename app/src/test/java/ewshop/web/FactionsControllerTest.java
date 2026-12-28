@@ -151,7 +151,8 @@ class FactionsControllerTest {
     /** "Adds an effect to Soup Kitchen:" has nothing behind it, so that nobody sees it. */
     @Test
     void whatFollowsAHeadingBelongsUnderIt() throws IOException {
-        assertThat(all(REED, "$.traits[3].effects[*].text[0].text")).containsExactly("+2 Ears", "Adds an effect to ", "+1 Whisper per Moth");
+        assertThat(all(REED, "$.traits[3].effects[*].text[0].text"))
+                .containsExactly("+2 Ears", "Adds an effect to ", "+1 Whisper per Moth", "+3 Moss on Beds");
         assertThat(this.<Boolean>all(REED, "$.traits[3].effects[*].under")).containsExactly(true);
         assertThat(JsonPath.<Boolean>read(json(REED), "$.traits[3].effects[2].under")).isTrue();
     }
@@ -318,10 +319,11 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.affinityEffects[?(@.notInTooltip == true)].text[*].text")).containsExactly("+1 Damp if it rains");
     }
 
-    /** What stands behind Whispers is on its own lines in other words. Moss Beds is in no window of the game. */
+    /** The lines of Whispers do not say that it brings Moss. Moss Beds is in no window of the game. */
     @Test
     void aTraitSaysItsHiddenEffectsOnlyWhereItsLinesDoNot() throws IOException {
-        assertThat(all(REED, "$.traits[?(@.ref.name == 'Whispers')].effects[?(@.notInTooltip == true)]")).isEmpty();
+        assertThat(all(REED, "$.traits[?(@.ref.name == 'Whispers')].effects[?(@.notInTooltip == true)].text[*].text"))
+                .containsExactly("+3 Moss on Beds");
         assertThat(all(REED, "$.traits[?(@.ref.name == 'Moss Beds')].effects[?(@.notInTooltip == true)].text[*].text"))
                 .containsExactly("+3 Moss on Beds");
         assertThat(all(OWL, "$.traits[?(@.ref.name == 'Stare')].effects[?(@.notInTooltip == true)].text[*].text"))

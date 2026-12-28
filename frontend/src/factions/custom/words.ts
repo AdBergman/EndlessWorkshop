@@ -9,17 +9,23 @@ export const traitsOf = ({ groups }: CustomFactionAnswer): TraitForSale[] => gro
 /** Looks into all that the table says. */
 export function findTraits(answer: CustomFactionAnswer, question: string) {
   return search(question, traitsOf(answer), () => true, (one) => {
-    const { trait, factions, notWith, onlyWith, notWithAffinity, closes } = one;
+    const { trait, factions, notWith, onlyWith, notWithAffinity, closes, onlySaid, technology } = one;
     const { title, faction } = answer.groups.find(({ traits }) => traits.includes(one))!;
-    const named = [trait.ref, ...factions, ...notWith, ...onlyWith, ...closes, ...notWithAffinity.map(({ affinity }) => affinity)];
+    const named = [
+      ...[trait.ref, ...factions, ...notWith, ...onlyWith, ...(technology?.unlocks ?? [])],
+      ...[...closes.map(({ thing }) => thing), ...notWithAffinity.map(({ affinity }) => affinity)],
+    ];
     return {
       name: trait.ref.name,
-      names: [...named.map(({ name }) => name), faction?.name ?? title],
+      names: [...named.map(({ name }) => name), ...onlySaid.map(({ words }) => words), faction?.name ?? title],
       who: [trait.ref.name],
       does: [
         {
           ref: trait.ref,
-          effects: [...(trait.text ? [{ text: trait.text }] : []), ...trait.effects, ...trait.statuses.flatMap(({ effects }) => effects)],
+          effects: [
+            ...[...(trait.text ? [{ text: trait.text }] : []), ...trait.effects, ...(technology?.effects ?? [])],
+            ...trait.statuses.flatMap(({ effects }) => effects),
+          ],
         },
       ],
     };
@@ -43,7 +49,7 @@ export function leftForTraits({ points, affinities, rosters, battleAffinities }:
 }
 
 /** Every name of a faction can stand behind it. */
-const the = ({ name }: Ref) => `the ${name}`;
+export const the = ({ name }: Ref) => `the ${name}`;
 export const withTheFactions = (factions: Ref[]) => anyOf(factions.map(the));
 
 type ShutOut = TraitForSale["notWithAffinity"][number];
@@ -51,7 +57,8 @@ type ShutOut = TraitForSale["notWithAffinity"][number];
 /** What goes after the names of the affinities. */
 function whyNot({ why, era }: ShutOut): string {
   if (why === "never") return "never has it";
-  return why === "later" ? `cannot start with it, comes in Era\u00a0${era}` : "cannot have it";
+  if (why === "ownVersion") return `cannot start with it, researches a version of its own in Era\u00a0${era}`;
+  return why === "later" ? `researches it in Era\u00a0${era}` : "cannot have it";
 }
 
 /**
@@ -72,10 +79,8 @@ export function affinitiesInWords({ notWithAffinity, onlyWith }: TraitForSale, a
 }
 const namesOf = (some: ShutOut[]) => allOf(some.map(({ affinity }) => affinity.name));
 
-/** "It brings Serfdom and Beyond Biology, so you cannot buy Serfdom." */
-export function broughtInWords({ faction, brings }: CustomFactionAnswer["affinities"][number], traits: TraitForSale[]): string | undefined {
-  if (brings.length === 0) return undefined;
-  const isYours = ({ affinity, why }: ShutOut) => why === "alreadyYours" && affinity.key === faction.key;
-  const notForSale = traits.filter(({ notWithAffinity }) => notWithAffinity.some(isYours)).map(({ trait }) => trait.ref.name);
-  return `Brings ${allOf(brings.map(({ name }) => name))}${notForSale.length > 0 ? `, so you cannot buy ${anyOf(notForSale)}` : ""}.`;
-}
+/** The traits that nobody with this affinity can buy, because it brings the same. */
+export const broughtBy = (faction: Ref, traits: TraitForSale[]): Ref[] =>
+  traits
+    .filter(({ notWithAffinity }) => notWithAffinity.some(({ affinity, why }) => why === "alreadyYours" && affinity.key === faction.key))
+    .map(({ trait }) => trait.ref);

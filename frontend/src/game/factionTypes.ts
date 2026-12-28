@@ -617,11 +617,16 @@ export interface TraitForSale {
   notWith: Ref[];
   /**
    * Affinities that cannot. "alreadyYours": it brings the same; "later": it cannot start with the technology, but research it in `era`;
-   * "never": it cannot even do that; "forbidden": the game data only says no.
+   * "ownVersion": the same, but what it researches only has the same name; "never": it cannot even do that; "forbidden": the game data
+   * only says no.
    */
-  notWithAffinity: { affinity: Ref; why: "alreadyYours" | "later" | "never" | "forbidden"; era?: number }[];
+  notWithAffinity: { affinity: Ref; why: "alreadyYours" | "later" | "ownVersion" | "never" | "forbidden"; era?: number }[];
   /** The only affinities that can have it. Empty: all can. */
   onlyWith: Ref[];
-  /** What nobody with it can build, research or sign for the whole game. */
-  closes: Ref[];
+  /** What nobody with it can build, research or sign for the whole game. `onlyFor` are the few factions that could have it at all. */
+  closes: { thing: Ref; onlyFor: Ref[] }[];
+  /** What the game's lines say that it closes, and in the game data only the affinities in `closedFor` do. */
+  onlySaid: { words: string; closedFor: Ref[] }[];
+  /** What the technology that it gives brings, and no line of the trait says. */
+  technology?: { unlocks: Ref[]; effects: EffectLine[] };
 }

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { showPlace, usePlaceOfAddress } from "@/app/place";
@@ -5,16 +6,18 @@ import { useAddress } from "@/app/useAddress";
 import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
 import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
 import { FactionDot } from "@/game/FactionDot";
+import { EffectLines } from "@/game/GameText";
 import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
+import { allOf } from "@/game/words";
 import type { Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { nextSort, sorted, sortingFrom } from "@/parts/sorted";
 import tables from "../table.module.css";
 import { WhatItDoes } from "../Traits";
 import { isAmong, isTechnologyFromTheStart } from "../words";
-import { affinitiesInWords, pointsInWords, traitsOf, withTheFactions } from "./words";
+import { affinitiesInWords, pointsInWords, the, traitsOf, withTheFactions } from "./words";
 import styles from "./TraitTable.module.css";
 
 type Group = CustomFactionAnswer["groups"][number];
@@ -61,7 +64,7 @@ export function TraitTable({ answer, found, openKey }: TraitTableProps) {
             <th scope="col">Trait</th>
             <th scope="col">What it does</th>
             <th scope="col">Begins with it today</th>
-            <th scope="col">Not with</th>
+            <th scope="col">Limits</th>
             <th scope="col" aria-sort={isSorted ? (sorting.down ? "descending" : "ascending") : undefined}>
               {/* The third press brings the groups back. */}
               <button onClick={() => adjust({ sort: isSorted && sorting.down ? null : nextSort(byPoints, sorting) })}>
@@ -120,7 +123,7 @@ interface RowProps {
 }
 
 function Row({ choice, answer: { groups, affinities }, isOpen, isAlone }: RowProps) {
-  const { trait, factions, notWith, closes } = choice;
+  const { trait, factions, notWith, closes, onlySaid, technology } = choice;
   const from = useWhereFrom();
   const { ref } = trait;
   const group = groups.find(({ traits }) => traits.includes(choice))!;
@@ -140,9 +143,27 @@ function Row({ choice, answer: { groups, affinities }, isOpen, isAlone }: RowPro
       </th>
       <td className={styles.does}>
         <WhatItDoes trait={trait} />
+        {technology && technology.unlocks.length > 0 && (
+          <p>
+            Unlocks <Names things={technology.unlocks} />
+          </p>
+        )}
+        {technology && <EffectLines effects={technology.effects} />}
+        {onlySaid.map(({ words, closedFor }) => (
+          <p key={words}>
+            The game adds “{words}”, but in the file only the affinity of {withTheFactions(closedFor)} closes it. With another affinity: Not known.
+          </p>
+        ))}
         {closes.length > 0 && (
           <p className={styles.closes}>
-            Closes for the whole game: <Names things={closes} />
+            Closes for the whole game:{" "}
+            {closes.map(({ thing, onlyFor }, index) => (
+              <Fragment key={thing.key}>
+                {index > 0 && ", "}
+                <ThingLink thing={thing} />
+                {onlyFor.length > 0 && ` (only ${allOf(onlyFor.map(the))} have it)`}
+              </Fragment>
+            ))}
           </p>
         )}
       </td>
@@ -154,13 +175,13 @@ function Row({ choice, answer: { groups, affinities }, isOpen, isAlone }: RowPro
         ))}
         {factions.length === 0 && (isAlone || !hasNoFaction(group.traits)) && <p className="muted">No faction</p>}
       </td>
-      <td data-label="Not with" className={styles.not}>
+      <td className={styles.limits}>
         {affinitiesInWords(choice, affinities.map(({ faction }) => faction)).map((words) => (
           <p key={words}>{words}</p>
         ))}
         {notWith.length > 0 && (
           <p>
-            <Names things={notWith} />
+            Not with <Names things={notWith} />
           </p>
         )}
       </td>
