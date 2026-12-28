@@ -1,0 +1,43 @@
+.steps {
+  width: 100%;
+  border-spacing: 0;
+}
+
+.steps :is(th, td) {
+  padding: 4px 14px 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.steps thead {
+  color: var(--muted);
+}
+
+/* Many lines are longer than the column: where one begins stands out. */
+.losses li {
+  padding-left: 12px;
+  text-indent: -12px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+}
+
+.link:hover {
+  color: white;
+}
+
+@media (max-width: 850px) {
+  .steps :is(th, td) {
+    padding-right: 8px;
+  }
+
+  .steps tbody strong {
+    display: block;
+  }
+}

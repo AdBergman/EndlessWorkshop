@@ -62,7 +62,8 @@ class EquipmentReaderTest {
             "\"Strength\"                         | \"Appetite\"                         | how much",
             "2000}]}]}]}                          | 2500}]}]}]}                          | Rounding necessary"})
     void anItemWhoseBonusIsNotAPlainNumberIsLeftOut(String old, String changed, String reported) {
-        TestGameFile.change(file, "UPDATE records SET json = replace(json, ?, ?)", old, changed);
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, ?, ?)"
+                + " WHERE path = 'HeroEquipment_Descriptor/Bonus_Snuffer.json'", old, changed);
 
         GameData game = GameFile.read(file);
 

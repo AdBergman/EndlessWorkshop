@@ -15,6 +15,7 @@ import ewshop.core.Winning;
 import ewshop.core.Winning.ByMap;
 import ewshop.core.Winning.Cheaper;
 import ewshop.core.Winning.Condition;
+import ewshop.core.Winning.Difficulty;
 import ewshop.core.Winning.Monument;
 import ewshop.core.Winning.OtherWay;
 import ewshop.core.Winning.Pacifying;
@@ -103,15 +104,14 @@ final class WinningReader {
         whatCounts = export.sql(WHAT_COUNTS).query(String.class).stream().flatMap(path -> catalogue.at(path).stream()).sorted(Ref.BY_NAME).toList();
     }
 
-    Winning read(Things things, Cities cities, HeroRules heroes, WinningOver winningOver, List<Change> bribes) {
+    Winning read(Things things, Cities cities, HeroRules heroes, WinningOver winningOver, List<Change> bribes, List<Difficulty> difficulties) {
         var tidefalls = new TidefallReader(export, catalogue, texts);
         var speeds = new SpeedReader(export, catalogue, factions, texts);
         Optional<Ref> shared = Optional.ofNullable(catalogue.byKey().get(SHARED_VICTORY));
         bad.reportIfNone("treaty for a shared victory", shared.stream());
         return new Winning(tidefalls.reckoning(things), turnsToHold(), paths(things, cities, pacifying(winningOver, bribes)),
                 otherWays(), shared, tidefalls.maps(), tidefalls.deeds(things, heroes, winningOver),
-                new DifficultyReader(export, texts).read(), speeds.speeds(),
-                speeds.fixedPrices());
+                difficulties, speeds.speeds(), speeds.fixedPrices());
     }
 
     /** One number for all of them, so that the page can say it once. */

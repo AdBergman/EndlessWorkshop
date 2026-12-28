@@ -14,6 +14,7 @@ import smallArt from "@/parts/art/units-small.webp";
 import { Banner } from "@/parts/Banner";
 import { Chips } from "@/parts/Chips";
 import { DataTable } from "@/parts/DataTable";
+import { Fold } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import { PickedBar } from "@/parts/PickedBar";
 import { sorted, sortingFrom } from "@/parts/sorted";
@@ -24,12 +25,14 @@ import { useKept } from "@/parts/useKept";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { unitColumns, type RosterTab } from "./columns";
+import { fixedDefense, HowAFightWorks } from "./HowAFightWorks";
 import { firstEraOf, formsOf, treesOf, withPaths, type PathUnit } from "./paths";
 import { SpecializationTree } from "./SpecializationTree";
 import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
 import { UnitInspector } from "./UnitInspector";
 import { findUnits, fromOldAddress, noFaction, noFilters } from "./unitList";
+import own from "./UnitsPage.module.css";
 
 const mostCompared = 4;
 
@@ -49,7 +52,7 @@ export default function UnitsPage() {
   );
 }
 
-const nothingYet: UnitsAnswer = { units: [], classes: [], abilities: [], criticalDamagePercent: null, veterancy: null };
+const nothingYet: Omit<UnitsAnswer, "fight"> = { units: [], classes: [], abilities: [], criticalDamagePercent: null, veterancy: null };
 
 function Units() {
   const answer = useAnswer<UnitsAnswer>("/units");
@@ -127,6 +130,10 @@ function Units() {
             current: one === tab,
           }))}
         />
+        <p className={`muted ${own.sentence}`}>{fixedDefense}</p>
+        <Fold title="How a fight works">
+          {answer && <HowAFightWorks fight={answer.fight} criticalDamagePercent={criticalDamagePercent} units={units} />}
+        </Fold>
         {!onPhone && (
           <div className={styles.actions}>
             {!panel.covering && (
@@ -217,12 +224,15 @@ function Units() {
           onClear={() => changePicked(() => [])}
         />
       )}
-      <UnitComparison
-        units={units}
-        classes={classes}
-        abilities={abilitiesByKey}
-        criticalDamagePercent={criticalDamagePercent}
-      />
+      {answer && (
+        <UnitComparison
+          units={units}
+          classes={classes}
+          abilities={abilitiesByKey}
+          criticalDamagePercent={criticalDamagePercent}
+          fight={answer.fight}
+        />
+      )}
     </div>
   );
 }
