@@ -18,6 +18,11 @@
   font-size: var(--name-size);
 }
 
+.top a,
+.list li a {
+  font-size: var(--text-size);
+}
+
 .list li a {
   gap: 10px;
   scroll-margin-top: 100px;

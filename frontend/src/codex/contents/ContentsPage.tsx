@@ -6,6 +6,7 @@ import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, titled } from "@/components/Seo/routeSeo";
 import { isKind } from "@/game/kinds";
 import { SearchBox } from "@/parts/Toolbar";
+import { TakeAlong } from "@/parts/TakeAlong";
 import { countPlace } from "@/parts/thenToCount";
 import { CodexFrame } from "../CodexFrame";
 import { askedFor } from "./asked";
@@ -64,7 +65,11 @@ export default function ContentsPage() {
         {isTable && list ? (
           <KindList key={here} frame={frame} list={list} question={question} hits={hits} opensFirst={opensFirst} />
         ) : (
-          <CodexFrame {...frame} count={question && hits.found ? `${hits.found.all} found` : undefined}>
+          <CodexFrame
+            {...frame}
+            count={question && hits.found ? `${hits.found.all} found` : undefined}
+            whole={question && <TakeAlong name="found-in-the-codex" table="Found" />}
+          >
             {question ? <Hits hits={hits} question={question} list={here} opensFirst={opensFirst} onAll={() => adjust({ all: "1" })} /> : <Front />}
           </CodexFrame>
         )}

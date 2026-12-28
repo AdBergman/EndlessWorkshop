@@ -49,7 +49,7 @@ export function Hits({ hits: { answer, found, path, hasFailed, isOld }, question
       ),
       wraps: 200,
     },
-    { id: "kind", title: "What it is", place: "text", wraps: 180, cell: (row) => <WhatItIs {...row} /> },
+    { id: "kind", title: "What it is", place: "text", wraps: 180, cell: (row) => <WhatItIs found={row} /> },
     {
       id: "line",
       title: "What it says",
@@ -76,7 +76,7 @@ const nothingFound = (q: string, list?: string) =>
     ? `Nothing in ${list} is called “${q}”, and nothing says it.`
     : `Nothing in the game is called “${q}”, and nothing says it. Try a shorter word.`;
 
-const WhatItIs = ({ kind, faction, place, points }: Found) => (
+const WhatItIs = ({ found: { kind, faction, place, points } }: { found: Found }) => (
   <>
     <div>{kind}</div>
     {faction && (
