@@ -5,12 +5,10 @@ import { PlaceName } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, titled } from "@/components/Seo/routeSeo";
 import { isKind } from "@/game/kinds";
-import { Banner } from "@/parts/Banner";
+import { TitleLine } from "@/parts/TitleLine";
 import { SearchBox } from "@/parts/Toolbar";
 import { intoNames } from "@/parts/walkNames";
-import art from "@/parts/art/codex.webp";
-import smallArt from "@/parts/art/codex-small.webp";
-import { CodexTabs } from "../CodexTabs";
+import { codexTabs } from "../codexTabs";
 import type { CodexList } from "../lists";
 import { askedFor } from "./asked";
 import { listElsewhere } from "./contents";
@@ -45,8 +43,7 @@ export default function ContentsPage() {
   return (
     <main className={`page ${styles.page}`}>
       <Seo list={list} question={question} />
-      <Banner subject="Encyclopedia" title="Codex" art={art} smallArt={smallArt} />
-      <CodexTabs current="Contents" />
+      <TitleLine title="Codex" tabs={codexTabs("Contents")} />
       <div className={styles.content} onKeyDown={onKeyDown}>
         <SearchBox
           label={list ? `Search in ${list.name}` : "Search the Codex"}

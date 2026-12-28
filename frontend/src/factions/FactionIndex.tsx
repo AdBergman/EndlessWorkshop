@@ -11,10 +11,7 @@ import type { FactionsAnswer, MajorFactionLine } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { load } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
-import art from "@/parts/art/factions.webp";
-import smallArt from "@/parts/art/factions-small.webp";
-import { Banner } from "@/parts/Banner";
-import { Tabs } from "@/parts/Tabs";
+import { TitleLine } from "@/parts/TitleLine";
 import { BigDot } from "./BigDot";
 import { MinorIndex } from "./minor/MinorIndex";
 import { TreatyIndex } from "./treaties/TreatyIndex";
@@ -52,12 +49,11 @@ export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
     <main className="page">
       {/* The server has sent something for the other lists, and for a faction that could not be loaded. */}
       {notice ? <NotHere thing="faction" /> : <PageSeo {...seoOf(asked)} isThere={view === views.major && !children} />}
-      <Banner subject="Empires" title="Factions" art={art} smallArt={smallArt} />
+      <TitleLine
+        title="Factions"
+        tabs={{ label: "Views of the factions", tabs: Object.values(views).map((one) => ({ ...one, current: one === view })) }}
+      />
       <div className={styles.content}>
-        <Tabs
-          label="Views of the factions"
-          tabs={Object.values(views).map((one) => ({ ...one, current: one === view }))}
-        />
         {notice && <p role="alert">{notice}</p>}
         {children ??
           (view === views.minor ? (

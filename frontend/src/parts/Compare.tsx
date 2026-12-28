@@ -64,7 +64,6 @@ export function Compare<Thing>(props: CompareProps<Thing>) {
               {things.map((thing) => (
                 <th key={keyOf(thing)} scope="col">
                   <button onClick={() => onBaseline(keyOf(thing))}>
-                    {thing === baseline && "◆ "}
                     {nameOf(thing)}
                   </button>
                   <small>{about(thing)}</small>

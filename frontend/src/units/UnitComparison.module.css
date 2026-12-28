@@ -1,42 +1,6 @@
 .switches {
-  display: grid;
-  gap: 6px;
-}
-
-.switch {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: var(--note-size);
-}
-
-.switch span {
-  margin-right: auto;
-  white-space: nowrap;
-}
-
-.switch button {
-  flex: 0 1 40px;
-  min-width: 0;
-  padding: 8px 0;
-  color: var(--ink);
-}
-
-.switch [aria-pressed="true"] {
-  border-color: var(--orange);
-  background: var(--well);
-  color: var(--orange);
-}
-
-@media (min-width: 851px) {
-  .switches {
-    grid-template-columns: auto auto;
-    justify-content: space-between;
-    margin-top: 14px;
-  }
-
-  .switch button {
-    min-width: 40px;
-  }
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  margin-top: 8px;
 }

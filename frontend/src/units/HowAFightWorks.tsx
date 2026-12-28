@@ -57,7 +57,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
               const others = namesOf(against).filter((name) => name !== word);
               return (
                 <li key={word}>
-                  <button className={styles.link} onClick={() => onAgainst(against.find(({ name }) => name === word)?.key ?? heroes)}>
+                  <button className="link" onClick={() => onAgainst(against.find(({ name }) => name === word)?.key ?? heroes)}>
                     Against {word}
                   </button>
                   {allOf([word, ...others]).slice(word.length)}: {allOf(namesOf(by))}

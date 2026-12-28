@@ -9,10 +9,6 @@
   margin-inline: var(--pad);
 }
 
-.page > .tabs {
-  margin-block: 4px 16px;
-}
-
 .page > div select {
   width: auto;
 }
@@ -20,9 +16,5 @@
 @media (max-width: 850px) {
   .page {
     --place-top: 64px;
-  }
-
-  .page > .tabs {
-    margin-block: 0 12px;
   }
 }

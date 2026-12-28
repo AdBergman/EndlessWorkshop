@@ -112,8 +112,9 @@ main.page {
   background: none;
 }
 
-/* What stands in a line of names says itself that it leads somewhere. */
-:where(.page nav) a {
+/* What stands in a line of names says itself that it leads somewhere, and so does a whole row or card. */
+:where(.page nav) a,
+:where(.page) a:where(:has(strong, small)) {
   text-decoration: none;
 }
 

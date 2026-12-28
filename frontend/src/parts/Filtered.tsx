@@ -79,7 +79,7 @@ export function Filtered({ title, tabs, filters, search, more, others = [], onCh
   );
   return (
     <>
-      <TitleLine title={title} tabs={tabs}>
+      <TitleLine title={title} isCount tabs={tabs}>
         {on.length > 0 && (
           <ul aria-label="Filters that are on" className={styles.on}>
             {on.map(({ name, words }) => (

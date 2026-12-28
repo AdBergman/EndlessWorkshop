@@ -21,7 +21,7 @@ import { useKept } from "@/parts/useKept";
 import { useOpened } from "@/parts/useOpened";
 import { rowClass, unitColumns, unknown } from "./columns";
 import { HowAFightWorks } from "./HowAFightWorks";
-import { LevelChoice } from "./LevelChoice";
+import { LevelChoice } from "./NumberChoice";
 import { areWholeLines, eraOf, firstEraOf, inLines, stepInLine, strokesUnder, withPaths, type PathUnit } from "./paths";
 import { Strokes } from "./Strokes";
 import { takenRows } from "./taken";

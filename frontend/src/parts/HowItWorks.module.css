@@ -21,11 +21,16 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--orange);
+  color: var(--head);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
 }
 
-.line > p button:hover {
-  color: white;
+.line > p button:hover,
+.how:hover,
+.parts summary:hover {
+  color: var(--orange-soft);
 }
 
 .beside {
@@ -33,16 +38,13 @@
 }
 
 .how {
+  flex: none;
   margin-block: -2px;
   padding: 2px 0;
   border: 0;
   background: none;
-  color: var(--orange);
+  color: var(--head);
   white-space: nowrap;
-}
-
-.how:hover {
-  color: white;
 }
 
 /* Open too: it is a line of words, not a button of the toolbar. */
@@ -69,15 +71,12 @@ button.how[aria-expanded] {
   order: 1;
   flex-basis: 100%;
   grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 14px 26px;
+  gap: 24px 32px;
   margin-top: 8px;
-  padding: 14px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--raised);
+  padding-block: 8px 16px;
   color: var(--ink);
-  font-size: var(--note-size);
-  line-height: 1.45;
+  font-size: var(--text-size);
+  line-height: 1.5;
 }
 
 .parts[hidden] {
@@ -97,13 +96,13 @@ button.how[aria-expanded] {
 }
 
 .first {
-  font-size: var(--text-size);
-  font-weight: 550;
+  max-width: 75ch;
+  color: var(--head);
 }
 
 .parts h2 {
-  font-family: inherit;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
+  font-size: var(--name-size);
 }
 
 .parts table {
@@ -124,16 +123,16 @@ button.how[aria-expanded] {
 }
 
 .parts summary {
-  color: var(--orange);
   cursor: pointer;
-}
-
-.parts summary:hover {
-  color: white;
 }
 
 .parts summary h2 {
   display: inline;
+}
+
+/* What is open says it with its text, and with the mark before it. */
+.how[aria-expanded="true"] {
+  color: inherit;
 }
 
 .parts :is(p, ul) + :is(p, ul) {

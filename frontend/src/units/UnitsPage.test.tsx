@@ -335,7 +335,7 @@ describe("the units page", () => {
 
   it("shows all units at a level of veterancy, which stands in the address", async () => {
     const router = await openAt("/units?faction=Faction_Lantern&open=Unit_Beacon");
-    const ofTable = (level: number) => within(screen.getByRole("group", { name: "Veterancy level" })).getByRole("button", { name: `${level}` });
+    const ofTable = (level: number) => within(screen.getByRole("group", { name: "Veterancy" })).getByRole("button", { name: `${level}` });
     await click(ofTable(2));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&open=Unit_Beacon&veterancy=2");
     // The levels add up: at level 2 it has 10% and 15% more health than without any.
@@ -650,22 +650,22 @@ describe("the units page", () => {
     const values = (title: string) => within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
     expect(values("Health")).toEqual(["38.75", "77.5+38.75", "Not known"]);
     expect(compared().getByText(/How the game rounds is not in its files/)).toBeInTheDocument();
-    await click(numberOf("Veterancy level", 0));
+    await click(numberOf("Veterancy", 0));
     expect(values("Health")).toEqual(["31", "62+31", "Not known"]);
     expect(router.state.location.search).toBe("?compare=Unit_Spark%2CUnit_Beacon%2CUnit_Lighthouse&at=1");
-    await click(numberOf("Veterancy level", 1));
+    await click(numberOf("Veterancy", 1));
     await click(compared().getByRole("button", { name: "Close" }));
     expect(router.state.location.search).toBe("?veterancy=1");
   });
 
   it("has no switch for the level when nothing is known of it, and none that an address has made up", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon&veterancy=7");
-    expect(numberOf("Veterancy level", 0)).toHaveAttribute("aria-pressed", "true");
+    expect(numberOf("Veterancy", 0)).toHaveAttribute("aria-pressed", "true");
     cleanup();
     forgetAll();
     answers.mockImplementation(() => Response.json({ ...answer, veterancy: null }));
     await openAt("/units?compare=Unit_Spark,Unit_Beacon&veterancy=2");
-    expect(compared().queryByRole("group", { name: "Veterancy level" })).not.toBeInTheDocument();
+    expect(compared().queryByRole("group", { name: "Veterancy" })).not.toBeInTheDocument();
     expect(compared().getByRole("row", { name: /^Health/ })).toHaveTextContent("Health3162+31");
   });
 

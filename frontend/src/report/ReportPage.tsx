@@ -5,10 +5,8 @@ import { Loading } from "@/game/Answer";
 import { useExtraOrFailure } from "@/game/load";
 import type { InfoAnswer } from "@/game/types";
 import { WithoutPreviews } from "@/game/WithoutPreviews";
-import art from "@/parts/art/codex.webp";
-import smallArt from "@/parts/art/codex-small.webp";
-import { Banner } from "@/parts/Banner";
 import { Tabs } from "@/parts/Tabs";
+import { TitleLine } from "@/parts/TitleLine";
 import { Choosing } from "./Choosing";
 import { Cities } from "./Cities";
 import { nameEmpires } from "./empires";
@@ -29,7 +27,7 @@ export default function ReportPage() {
   return (
     <main className={styles.main}>
       <div className="page">
-        <Banner subject="Your match" title="Game report" art={art} smallArt={smallArt} />
+        <TitleLine title="Game report" />
         {!loaded && <WithoutReport reading={reading} />}
       </div>
       {loaded && (

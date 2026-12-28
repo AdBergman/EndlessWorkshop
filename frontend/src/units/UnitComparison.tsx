@@ -14,7 +14,7 @@ import { HowItWorks } from "@/parts/HowItWorks";
 import { OpenedList } from "@/parts/Opened";
 import { AbilitySigns } from "./AbilitySigns";
 import { HowAFightWorks } from "./HowAFightWorks";
-import { LevelChoice } from "./LevelChoice";
+import { LevelChoice, NumberChoice } from "./NumberChoice";
 import { firstEraOf, wholePrice, type PathUnit } from "./paths";
 import { critical } from "./columns";
 import { abilitiesOf, noComparison } from "./unitList";
@@ -90,35 +90,14 @@ export function UnitComparison({ units, levels, level, gained, onLevel, ...known
     >
       <div className={styles.switches}>
         <LevelChoice levels={levels} chosen={level} onChoose={onLevel} />
-        <Switch
+        <NumberChoice
           label="Prices in Era"
-          values={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
+          numbers={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
           chosen={era}
           onChoose={(one) => adjust({ at: `${one}` })}
         />
       </div>
     </Compare>
-  );
-}
-
-interface SwitchProps {
-  label: string;
-  values: number[];
-  chosen: number;
-  onChoose: (value: number) => void;
-}
-
-/** One number for all units that are compared. */
-function Switch({ label, values, chosen, onChoose }: SwitchProps) {
-  return (
-    <div role="group" aria-label={label} className={styles.switch}>
-      <span aria-hidden="true">{label}</span>
-      {values.map((one) => (
-        <button key={one} aria-pressed={one === chosen} onClick={() => onChoose(one)}>
-          {one}
-        </button>
-      ))}
-    </div>
   );
 }
 

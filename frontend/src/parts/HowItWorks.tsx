@@ -60,7 +60,7 @@ interface PartProps {
 }
 
 export function Part({ title, isFolded, isWide, children }: PartProps) {
-  const heading = <h2 className="kicker">{title}</h2>;
+  const heading = <h2>{title}</h2>;
   return (
     <section className={isWide ? styles.wide : undefined}>
       {isFolded ? (
