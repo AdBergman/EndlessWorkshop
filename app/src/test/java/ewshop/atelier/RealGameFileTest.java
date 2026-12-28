@@ -230,7 +230,15 @@ class RealGameFileTest {
                 treaties.stream().filter(one -> !one.effects().isEmpty()).count());
 
         assertThat(treaties).filteredOn(one -> !one.notCertain().isEmpty()).extracting(one -> one.ref().name())
-                .containsExactly("Coral Siphon", "Share Coral Exploitation", "Unjustified War");
+                .containsExactly("Unjustified War");
+        assertThat(treaties).filteredOn(Treaty::turnsNotKnown).extracting(one -> one.ref().name()).containsExactly("Keep your Called");
+        assertThat(treaties).filteredOn(one -> one.tribute().isPresent()).hasSize(2);
+        assertThat(treaties).filteredOn(one -> !one.opinions().isEmpty()).hasSize(12);
+        assertThat(treaties.stream().flatMap(one -> one.effects().stream()).flatMap(line -> line.really().stream())).extracting(EffectLine.Amount::amount)
+                .containsExactly("+5 Dust for you and −5 Dust for the other empire per Coral that the non-Aspect empire exploits",
+                        "+2 Dust and +2 Influence for each of you per Coral that the non-Aspect empire exploits");
+        assertThat(game.treaties().discounts()).extracting(one -> one.from().name() + " " + one.percent()).containsExactly(
+                "Rhetorician 50", "Treaty cost reduction 50", "Cordial Puppeteers 100");
         assertThat(treaties).hasSameSizeAs(listed(Kind.TREATY)).noneMatch(one -> one.text().isEmpty());
         assertThat(treaties.stream().flatMap(one -> Stream.of(one.conditions(), one.instead()).flatMap(List::stream)).map(Treaty.Condition::text))
                 .noneMatch(this::isRaw);

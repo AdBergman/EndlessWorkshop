@@ -55,7 +55,7 @@ export function ForMyFaction({ faction, children }: { faction: Named; children: 
 export function NothingSays({ question, onReset }: { question: string; onReset: () => void }) {
   return (
     <p className={styles.nothing}>
-      Nothing in this table says “{question.trim()}”. <button onClick={() => thenToCount(onReset)}>Reset</button>
+      Nothing found for “{question.trim()}”. <button onClick={() => thenToCount(onReset)}>Reset</button>
     </p>
   );
 }

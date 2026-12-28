@@ -48,10 +48,15 @@
   background: var(--surface-open);
 }
 
-/* Those that the faction of the reader can never have. The reason stays easy to read. */
+/* Those that are never for the faction of the reader. The reason stays easy to read, and the rest is not below 4.5:1, small print included. */
 .closed > :not(.needs) > *,
 .closed > .needs p:not(:first-child) {
-  opacity: 0.6;
+  opacity: 0.72;
+}
+
+.closed.open > :not(.needs) > *,
+.closed.open > .needs p:not(:first-child) {
+  opacity: 0.86;
 }
 
 @media (max-width: 850px) {

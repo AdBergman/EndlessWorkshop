@@ -6,7 +6,7 @@ export const treaties: TreatiesAnswer = {
     {
       "ref": {
         "kind": "treaty",
-        "key": "Treaty_Cold_Porridge",
+        "key": "Declaration_UnjustifiedWar",
         "name": "Cold Porridge"
       },
       "text": [
@@ -15,6 +15,7 @@ export const treaties: TreatiesAnswer = {
         }
       ],
       "signedByBoth": false,
+      "turnsNotKnown": false,
       "toPropose": {
         "paidIn": {
           "kind": "term",
@@ -42,6 +43,22 @@ export const treaties: TreatiesAnswer = {
         }
       ],
       "effects": [ ],
+      "opinions": [
+        {
+          "whose": "theirs",
+          "revoked": false,
+          "from": 1,
+          "change": -60,
+          "turns": 9
+        },
+        {
+          "whose": "others",
+          "revoked": false,
+          "from": 1,
+          "change": -25,
+          "turns": 11
+        }
+      ],
       "notCertain": [ ]
     },
     {
@@ -68,6 +85,7 @@ export const treaties: TreatiesAnswer = {
       ],
       "signedByBoth": true,
       "turns": 12,
+      "turnsNotKnown": false,
       "toPropose": {
         "paidIn": {
           "kind": "term",
@@ -80,7 +98,7 @@ export const treaties: TreatiesAnswer = {
         "highest": 0,
         "changes": [ ]
       },
-      "toCancel": {
+      "toRevoke": {
         "paidIn": {
           "kind": "term",
           "key": "GameInfluence",
@@ -191,6 +209,15 @@ export const treaties: TreatiesAnswer = {
           ]
         }
       ],
+      "opinions": [
+        {
+          "whose": "both",
+          "revoked": false,
+          "from": 1,
+          "change": 7,
+          "turns": 10
+        }
+      ],
       "notCertain": [ ]
     },
     {
@@ -205,6 +232,7 @@ export const treaties: TreatiesAnswer = {
         }
       ],
       "signedByBoth": true,
+      "turnsNotKnown": false,
       "truce": 4,
       "toPropose": {
         "paidIn": {
@@ -245,7 +273,7 @@ export const treaties: TreatiesAnswer = {
           "amountNotKnown": false
         },
         {
-          "text": "you lead the war score by some share",
+          "text": "your war score is higher than theirs",
           "side": "proposer",
           "mustNot": false,
           "factions": [ ],
@@ -260,7 +288,45 @@ export const treaties: TreatiesAnswer = {
         "Truce"
       ],
       "ends": [ ],
-      "effects": [ ],
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+1.5 Loud Bell per Coral"
+            }
+          ],
+          "really": {
+            "amount": "+1.5 Dust for you and −3 Influence for the other empire per Coral that the non-Aspect empire exploits"
+          }
+        },
+        {
+          "text": [
+            {
+              "text": "+50% for the one who has the trait "
+            },
+            {
+              "text": "Sweet Talk",
+              "link": {
+                "kind": "trait",
+                "key": "Trait_Reed_Flattery",
+                "name": "Sweet Talk"
+              }
+            }
+          ]
+        }
+      ],
+      "opinions": [ ],
+      "tribute": {
+        "paidIn": {
+          "kind": "term",
+          "key": "GameDust",
+          "name": "Copper"
+        },
+        "base": 60,
+        "perPoint": 4,
+        "tidefallsPlus": 1,
+        "most": 900
+      },
       "notCertain": [
         "Not certain if it is possible in a truce: its rule forbids it, but it has a price for that."
       ]
@@ -268,7 +334,7 @@ export const treaties: TreatiesAnswer = {
     {
       "ref": {
         "kind": "treaty",
-        "key": "Treaty_Polite_Nod",
+        "key": "Declaration_Compliment",
         "name": "Polite Nod"
       },
       "text": [
@@ -277,6 +343,7 @@ export const treaties: TreatiesAnswer = {
         }
       ],
       "signedByBoth": false,
+      "turnsNotKnown": true,
       "toPropose": {
         "paidIn": {
           "kind": "term",
@@ -289,7 +356,7 @@ export const treaties: TreatiesAnswer = {
         "highest": 0,
         "changes": [ ]
       },
-      "toCancel": {
+      "toRevoke": {
         "paidIn": {
           "kind": "term",
           "key": "GameInfluence",
@@ -307,8 +374,58 @@ export const treaties: TreatiesAnswer = {
       "notIn": [ ],
       "ends": [ ],
       "effects": [ ],
+      "opinions": [
+        {
+          "whose": "both",
+          "revoked": false,
+          "from": 1,
+          "change": 4,
+          "turns": 5
+        },
+        {
+          "whose": "both",
+          "revoked": false,
+          "from": 3,
+          "change": 8,
+          "turns": 5
+        },
+        {
+          "whose": "theirs",
+          "revoked": true,
+          "from": 1,
+          "change": -5,
+          "turns": 9
+        }
+      ],
       "notCertain": [
         "How much is not clear from the data."
+      ]
+    }
+  ],
+  "discounts": [
+    {
+      "from": {
+        "kind": "status",
+        "key": "Status_Wide_Awake",
+        "name": "Wide Awake"
+      },
+      "percent": 20,
+      "turns": 8,
+      "only": [ ]
+    },
+    {
+      "from": {
+        "kind": "trait",
+        "key": "Trait_Owl_Stare",
+        "name": "Stare"
+      },
+      "percent": 100,
+      "only": [
+        {
+          "kind": "treaty",
+          "key": "Declaration_UnjustifiedWar",
+          "name": "Cold Porridge"
+        }
       ]
     }
   ],

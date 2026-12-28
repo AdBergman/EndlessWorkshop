@@ -1,7 +1,23 @@
 import { treaties } from "@/game/answers/treaties";
 import type { Treaty, TreatyCondition, TreatyPrice } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
-import { alsoIn, endsOfPrice, forEveryPrice, lowestOpinionFor, sharedByPrices, sharedStart, whoInWords, withoutStart } from "./words";
+import { textInWords } from "../words";
+import {
+  alsoIn,
+  closedInWords,
+  conditionInWords,
+  discountsInWords,
+  endsOfPrice,
+  forEveryPrice,
+  howLong,
+  lowestOpinionFor,
+  neverInWords,
+  opinionsInWords,
+  sharedByPrices,
+  sharedStart,
+  whoInWords,
+  withoutStart,
+} from "./words";
 
 const [porridge, , bell] = treaties.treaties;
 const owl: Ref = { kind: "majorFaction", key: "Owl", name: "Owl Court" };
@@ -59,7 +75,7 @@ describe("the price of a treaty", () => {
 
   it("does not repeat what holds for all of them", () => {
     const changes = (...some: string[]) => some.map((text) => ({ text, factions: [] }));
-    const one = { toPropose: price({}), toCancel: price({ highest: 9, most: 90, changes: changes("at night", "tides") }) };
+    const one = { toPropose: price({}), toRevoke: price({ highest: 9, most: 90, changes: changes("at night", "tides") }) };
     const other = { toPropose: price({ highest: 7, most: 90, changes: changes("tides") }) };
     expect(sharedByPrices([one, other] as Treaty[])).toEqual({ changes: ["tides"], most: 90, paidIn: "Shells" });
     expect(sharedByPrices([{ toPropose: price({}) }] as Treaty[])).toEqual({ changes: [] });
@@ -97,4 +113,70 @@ it("says when a treaty can be had outside of peace too", () => {
   expect(alsoIn({ notIn: [] })).toBe("Also in a war or a truce");
   expect(alsoIn({ notIn: ["War", "Truce"] })).toBeUndefined();
   expect(alsoIn({ notIn: ["Peace"] })).toBeUndefined();
+});
+
+it("says how long one lasts, or that nobody knows", () => {
+  expect(howLong({ turns: 30, turnsNotKnown: false })).toBe("30 turns");
+  expect(howLong({ turnsNotKnown: true })).toBe("How long: Not known");
+  expect(howLong({ turnsNotKnown: false })).toBe("No set end");
+  expect(howLong({ turnsNotKnown: false, truce: 4 })).toBeUndefined();
+});
+
+describe("a condition", () => {
+  const opinion = { ...asks("proposer", true), text: "your public opinion about the other empire is not Frosty", belowOpinion: -30 };
+  const horn: Ref = { kind: "technology", key: "Horn", name: "Horn" };
+  const hum: Ref = { kind: "trait", key: "Hum", name: "Hum" };
+  const lost: Ref = { kind: "quest", key: "Lost", name: "A Lost Slipper" };
+  const words = (condition: TreatyCondition) => textInWords(conditionInWords(condition));
+
+  it("says from where on an opinion is good enough", () => {
+    expect(words(opinion)).toBe("your public opinion about the other empire is −30 or higher");
+    expect(words({ ...opinion, mustNot: false, text: "your opinion is Frosty" })).toBe("your opinion is Frosty (below −30)");
+  });
+
+  it("asks only the one who proposes for a technology", () => {
+    expect(conditionInWords({ ...asks("proposer", false), thing: horn, text: "you have researched Horn" })).toEqual([
+      { text: "Horn", link: horn },
+      { text: " researched by the one who proposes" },
+    ]);
+  });
+
+  it("closes a treaty for a faction, with how others get what it asks for", () => {
+    const never = (condition: TreatyCondition, signedByBoth = false) => textInWords(neverInWords({ signedByBoth }, condition));
+    const trait = { ...asks("proposer", false), thing: hum };
+    expect(never({ ...trait, givenBy: [{ ref: horn, era: 4, factions: [owl] }] })).toBe(
+      "Never yours to declare: only with the trait Hum, which the Owl Court get from Horn in Era\u00a04",
+    );
+    expect(never({ ...trait, factions: [reed], givenBy: [{ ref: lost, factions: [owl] }] })).toBe(
+      "Never yours to declare: only with the trait Hum, which the Reed Folk begin with and the Owl Court get from the quest A Lost Slipper",
+    );
+    expect(never({ ...trait, mustNot: true }, true)).toBe("Never yours to sign: you have the trait Hum");
+    expect(never(asks("proposer", true, owl, reed))).toBe("Never yours to declare: its rule shuts out the Owl Court or the Reed Folk");
+    expect(never(asks("proposer", false, reed))).toBe("Never yours to declare: only for the Reed Folk");
+  });
+});
+
+it("counts what is closed, and what still reaches the reader", () => {
+  expect(closedInWords(22, 3, 3)).toBe("3 of the 22 treaties are never yours to propose, and their rows say why. Others can still declare all of them to you.");
+  expect(closedInWords(22, 10, 4)).toContain("Others can still declare 4 of them to you; the other 6 are muted.");
+  expect(closedInWords(22, 1, 1)).toBe("1 of the 22 treaties is never yours to propose, and its row says why. Others can still declare it to you.");
+  expect(closedInWords(22, 2, 0)).toContain("They are muted.");
+});
+
+it("says whose public opinion changes, and for how long", () => {
+  const [, loan, , nod] = treaties.treaties;
+  expect(opinionsInWords(porridge.opinions)).toEqual(["Public opinion of you: −60 for 9 turns with them, −25 for 11 turns with all others"]);
+  expect(opinionsInWords(loan.opinions)).toEqual(["Public opinion of each other: +7 for 10 turns"]);
+  expect(opinionsInWords(nod.opinions)).toEqual([
+    "Public opinion of each other: +4 for 5 turns, +8 for 5 turns from the 3rd recent one on",
+    "When you revoke it: −5 for 9 turns with them",
+  ]);
+  expect(opinionsInWords(bell.opinions)).toEqual([]);
+});
+
+it("names what makes treaties cheaper, but not for one that costs nothing", () => {
+  const [awake, stare] = treaties.discounts;
+  const words = (...some: typeof treaties.discounts) => textInWords(discountsInWords(some, treaties.treaties));
+  expect(words(awake, stare)).toBe("Discounts: 20% off all with the status Wide Awake for 8 turns; 100% off Cold Porridge with the trait Stare");
+  expect(words({ ...stare, only: [treaties.treaties[1].ref] })).toBe("");
 });

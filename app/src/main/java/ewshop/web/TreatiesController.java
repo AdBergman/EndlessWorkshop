@@ -13,10 +13,10 @@ class TreatiesController {
 
     TreatiesController(GameData game) {
         Treaties read = game.treaties();
-        treaties = new TreatiesAnswer(read.all(), read.lowestOpinion(), read.highestOpinion());
+        treaties = new TreatiesAnswer(read.all(), read.discounts(), read.lowestOpinion(), read.highestOpinion());
     }
 
-    record TreatiesAnswer(List<Treaty> treaties, int lowestOpinion, int highestOpinion) {}
+    record TreatiesAnswer(List<Treaty> treaties, List<Treaty.Discount> discounts, int lowestOpinion, int highestOpinion) {}
 
     /** Everything that the table of treaties shows. */
     @GetMapping("/api/game/treaties")

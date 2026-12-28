@@ -439,6 +439,8 @@ export interface CouncilEffect {
 export interface TreatiesAnswer {
   /** By name. */
   treaties: Treaty[];
+  /** What makes them cheaper, those for all treaties first. */
+  discounts: TreatyDiscount[];
   /** That an empire can have about another one. */
   lowestOpinion: number;
   highestOpinion: number;
@@ -450,13 +452,15 @@ export interface Treaty {
   text?: Text;
   /** The other empire has to agree. Otherwise it is a declaration. */
   signedByBoth: boolean;
-  /** Turns until it ends by itself. Absent: it does not. */
+  /** Turns until it ends by itself. Absent: it does not, or `turnsNotKnown`. */
   turns?: number;
+  /** The game data says two things about how long it lasts: so many turns, and only a moment. */
+  turnsNotKnown: boolean;
   /** It ends a war, and the truce after that has so many turns. */
   truce?: number;
   toPropose: TreatyPrice;
-  /** Absent: nobody can cancel it. */
-  toCancel?: TreatyPrice;
+  /** Absent: nobody can revoke it. */
+  toRevoke?: TreatyPrice;
   /** What must hold first. */
   conditions: TreatyCondition[];
   /** Any one of them lets you do without the conditions. */
@@ -469,8 +473,43 @@ export interface Treaty {
   ends: Ref[];
   /** Only those that can be right. */
   effects: EffectLine[];
+  /** What it does to public opinion. */
+  opinions: OpinionChange[];
+  /** What the empire that surrenders pays with it. */
+  tribute?: Tribute;
   /** What the game data leaves open or says twice in different ways, in whole sentences. */
   notCertain: string[];
+}
+
+export interface OpinionChange {
+  /** "theirs": what the other empire thinks of you; "others": what every other empire does; "both": what the two think of each other. */
+  whose: "both" | "others" | "theirs";
+  /** It comes when somebody revokes the treaty, not when it begins. */
+  revoked: boolean;
+  /** 1, or how many of them there must have been of late for this change instead of a smaller one. */
+  from: number;
+  change: number;
+  turns: number;
+}
+
+/** `base`, and `perPoint` for each point between the two war scores, all of it times the Tidefalls so far plus `tidefallsPlus`. */
+export interface Tribute {
+  paidIn: Ref;
+  base: number;
+  perPoint: number;
+  tidefallsPlus: number;
+  most: number;
+}
+
+export interface TreatyDiscount {
+  /** What brings it: a councilor, a trait or a status. */
+  from: Ref;
+  /** 100: they are free. */
+  percent: number;
+  /** Absent: it does not end by itself. */
+  turns?: number;
+  /** The treaties that it is for. Empty: all of them. */
+  only: Ref[];
 }
 
 export type Relation = "Peace" | "Truce" | "War";

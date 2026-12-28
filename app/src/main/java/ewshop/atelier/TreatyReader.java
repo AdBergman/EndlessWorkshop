@@ -9,6 +9,7 @@ import ewshop.core.Things;
 import ewshop.core.Treaties;
 import ewshop.core.Treaty;
 import ewshop.core.Treaty.Condition;
+import ewshop.core.Treaty.Discount;
 import ewshop.core.Treaty.Giver;
 import ewshop.core.Treaty.Side;
 import java.math.BigDecimal;
@@ -25,13 +26,32 @@ import org.jspecify.annotations.Nullable;
 final class TreatyReader {
     private static final String FACTS = """
             SELECT path, json ->> '$.IsBilateral' AS bilateral, json ->> '$.IsTemporary' AS temporary, json ->> '$.Duration' AS duration,
-                   json ->> '$.TargetDiplomaticState' AS brings
+                   json ->> '$.IsInstant' AS instant, json ->> '$.TargetDiplomaticState' AS brings
             FROM records WHERE path IN (SELECT path FROM derived_fields WHERE field = 'treatyPrice')
             """;
     private static final String TRUCE = "SELECT json ->> '$.TruceDuration' FROM records WHERE category = 'DiplomacySettingsDefinitionCollection'";
     private static final String OPINIONS = """
             SELECT path, json ->> '$.RangeMin' AS lowest, json ->> '$.RangeMax' AS highest, json ->> '$.RangeMaxType' AS withoutHighest FROM records
             WHERE category = 'PublicOpinionStateDefinitionCollection' AND lowest IS NOT NULL AND highest IS NOT NULL AND withoutHighest IS NOT NULL
+            """;
+    private static final String TRIBUTE = """
+            SELECT price.value ->> '$.numbers.base' AS base, price.value ->> '$.numbers.perPoint' AS per_point,
+                   price.value ->> '$.numbers.tidefallsPlus' AS tidefalls_plus, price.value ->> '$.numbers.most' AS most
+            FROM derived_fields prices, json_each(prices.value) price
+            WHERE prices.field = 'basePrices' AND price.value ->> '$.price' = 'surrender' AND price.value ->> '$.currency' = 'Dust'
+                AND base IS NOT NULL AND per_point IS NOT NULL AND tidefalls_plus IS NOT NULL AND most IS NOT NULL
+            """;
+
+    /** Who has them: a councilor, a trait or a status. What nobody has is left out, and so is what has no page. */
+    private static final String DISCOUNTS = """
+            SELECT giver.from_path AS giver, change.value ->> '$.value' AS factor, lasts.value ->> '$.turns' AS turns,
+                   change.value ->> '$.target.names' AS only
+            FROM derived_fields change
+            JOIN edges giver ON giver.to_path = change.path AND giver.proof = 'proven'
+            LEFT JOIN derived_fields lasts ON lasts.path = giver.from_path AND lasts.field = 'statusDuration'
+            WHERE change.field = 'costModifier' AND change.value ->> '$.kind' = 'diplomatic' AND change.value ->> '$.operation' = 'multiply'
+                AND factor IS NOT NULL AND only IS NOT NULL
+            ORDER BY json_array_length(only) > 0, factor, giver
             """;
 
     /** The file numbers the relations between two empires. The export writes this one as a word where a treaty forbids it. */
@@ -42,7 +62,7 @@ final class TreatyReader {
     private static final String PUBLIC_OPINION = "publicOpinion";
 
     private record Facts(String path, @Nullable Integer bilateral, @Nullable Integer temporary, @Nullable Integer duration,
-                         @Nullable Integer brings) {}
+                         @Nullable Integer instant, @Nullable Integer brings) {}
 
     /**
      * Such as Very Low.
@@ -52,6 +72,10 @@ final class TreatyReader {
     private record Opinion(String path, int lowest, int highest, int withoutHighest) {}
 
     private record Change(String type, String plain) {}
+
+    private record Paid(BigDecimal base, BigDecimal perPoint, int tidefallsPlus, BigDecimal most) {}
+
+    private record Cheaper(String giver, BigDecimal factor, @Nullable Integer turns, String only) {}
 
     private record Amount(BigDecimal base, BigDecimal perOpinion, BigDecimal lowest, BigDecimal highest, @Nullable BigDecimal most,
                           List<Change> changes) {}
@@ -79,6 +103,9 @@ final class TreatyReader {
     private final Map<String, Forbidden> forbidden;
     private final Map<String, Opinion> opinions;
     private final Optional<Integer> truce;
+    private final OpinionChanges opinionChanges;
+    private final Optional<Treaty.Tribute> tribute;
+    private final List<Cheaper> discounts;
 
     TreatyReader(Export export, Catalogue catalogue, Factions factions, EffectReader effects) {
         this.catalogue = catalogue;
@@ -103,6 +130,12 @@ final class TreatyReader {
         truce = export.sql(TRUCE).query(Integer.class).stream().filter(turns -> turns != null).findFirst();
         bad.reportIfNone("treaty that brings a truce of so many turns",
                 facts.values().stream().filter(this::bringsATruce).flatMap(_ -> truce.stream()));
+        opinionChanges = new OpinionChanges(export);
+        tribute = export.sql(TRIBUTE).query(Paid.class).stream()
+                .map(paid -> new Treaty.Tribute(catalogue.withKey("GameDust"), paid.base, paid.perPoint, paid.tidefallsPlus, paid.most)).findFirst();
+        bad.reportIfNone("price of a surrender", tribute.stream());
+        discounts = export.sql(DISCOUNTS).query(Cheaper.class).list();
+        bad.reportIfNone("discount on treaties", discounts.stream());
     }
 
     Treaties read(Things things) {
@@ -115,8 +148,15 @@ final class TreatyReader {
         bad.reportIfNone("faction that pays another price for a treaty",
                 read.stream().flatMap(treaty -> treaty.toPropose().changes().stream()).filter(change -> !change.factions().isEmpty()));
         bad.reportIfNone("public opinion that an empire can have", opinions.values().stream());
-        return new Treaties(read, opinions.values().stream().mapToInt(Opinion::lowest).min().orElse(0),
+        return new Treaties(read, discounts.stream().flatMap(one -> discount(one, read).stream()).toList(), opinions.values().stream().mapToInt(Opinion::lowest).min().orElse(0),
                 opinions.values().stream().mapToInt(Opinion::highest).max().orElse(0));
+    }
+
+    private Optional<Discount> discount(Cheaper one, List<Treaty> treaties) {
+        List<String> keys = List.of(Json.read(one.only, String[].class));
+        return catalogue.at(one.giver).map(giver -> new Discount(giver, BigDecimal.ONE.subtract(one.factor).movePointRight(2).intValueExact(),
+                Optional.ofNullable(one.turns), treaties.stream().map(Treaty::ref).filter(treaty -> keys.contains(treaty.key())).toList()))
+                .filter(found -> found.only().isEmpty() == keys.isEmpty());
     }
 
     private Treaty treaty(String path, Thing thing) {
@@ -124,20 +164,25 @@ final class TreatyReader {
         List<String> notIn = forbidden.get(path).relations;
         Prices price = prices.get(path);
         Facts fact = facts.get(path);
+        boolean endsByItself = fact.temporary == 1;
+        boolean isOver = fact.instant == 1;
         return Treaty.builder()
                 .ref(thing.ref())
                 .text(thing.text())
                 .signedByBoth(fact.bilateral == 1)
-                .turns(fact.temporary == 1 ? Optional.of(fact.duration) : Optional.empty())
+                .turns(endsByItself && !isOver ? Optional.of(fact.duration) : Optional.empty())
+                .turnsNotKnown(endsByItself && isOver)
                 .truce(bringsATruce(fact) ? truce : Optional.empty())
                 .toPropose(price(path, "$.use", price.use))
-                .toCancel(price.canCancel ? Optional.of(price(path, "$.cancel", price.cancel)) : Optional.empty())
+                .toRevoke(price.canCancel ? Optional.of(price(path, "$.cancel", price.cancel)) : Optional.empty())
                 .conditions(conditions(path, "$.conditions", asked.conditions))
                 .instead(conditions(path, "$.orElse", asked.orElse))
                 .eitherWay(asked.eitherWay)
                 .notIn(notIn)
                 .ends(catalogue.pages(termLinks.getOrDefault(path, Map.of()), "$.ends[%d]", asked.ends.size()))
                 .effects(thing.effects())
+                .opinions(opinionChanges.of(path))
+                .tribute(tribute.filter(_ -> asked.conditions.stream().anyMatch(one -> one.type.equals(WAR_SCORE))))
                 .notCertain(notCertain(path, notIn, price.use))
                 .build();
     }
@@ -149,9 +194,6 @@ final class TreatyReader {
     /** What only a running game can tell. A reader who does not find it on the page would think that nobody looked. */
     private List<String> notCertain(String path, List<String> notIn, Amount price) {
         var sentences = new ArrayList<String>();
-        if (path.equals(EffectReader.TURNED_ROUND)) {
-            sentences.add("Not certain who gets the Dust.");
-        }
         if (effects.isUnclear(path)) {
             sentences.add("How much is not clear from the data.");
         }
@@ -174,14 +216,17 @@ final class TreatyReader {
         return IntStream.range(0, all.size()).mapToObj(index -> condition(all.get(index), links, list + "[" + index + "]")).toList();
     }
 
+    /** The game's own help says what the war score has to be. The file only has the name of a number for how much. */
     private Condition condition(Asked asked, Map<String, String> links, String place) {
         List<Way> ways = asked.givenBy == null ? List.of() : asked.givenBy;
         String record = links.get(place + ".records[0]");
-        return new Condition(asked.plain, Json.word(Side.values(), asked.side), catalogue.at(record), asked.absent, factions(asked.factions),
+        boolean isWarScore = asked.type.equals(WAR_SCORE);
+        String text = isWarScore ? "your war score is " + (asked.absent ? "lower" : "higher") + " than theirs" : asked.plain;
+        return new Condition(text, Json.word(Side.values(), asked.side), catalogue.at(record), asked.absent, factions(asked.factions),
                 IntStream.range(0, ways.size())
                         .mapToObj(way -> new Giver(catalogue.page(links.get(place + ".givenBy[" + way + "].key")),
                                 Optional.ofNullable(ways.get(way).era), factions(ways.get(way).factions))).toList(),
-                asked.type.equals(PUBLIC_OPINION) ? Optional.of(endOfOpinion(record)) : Optional.empty(), asked.type.equals(WAR_SCORE));
+                asked.type.equals(PUBLIC_OPINION) ? Optional.of(endOfOpinion(record)) : Optional.empty(), isWarScore);
     }
 
     /** A page can only say "below" of the lowest one. */

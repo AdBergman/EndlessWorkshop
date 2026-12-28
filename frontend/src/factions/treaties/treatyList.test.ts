@@ -1,7 +1,7 @@
 import { treaties } from "@/game/answers/treaties";
 import type { Treaty, TreatyCondition } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
-import { groupsOf, whyNever } from "./treatyList";
+import { canBeDeclaredTo, findTreaties, groupsOf, whyNever } from "./treatyList";
 
 const owl: Ref = { kind: "majorFaction", key: "Owl", name: "Owl Court" };
 const reed: Ref = { kind: "majorFaction", key: "Reed", name: "Reed Folk" };
@@ -43,11 +43,41 @@ describe("what a faction can never use", () => {
   });
 });
 
+it("can still be declared to a faction that can never declare it, unless its rule is about the other side too", () => {
+  const conditions = [condition({ factions: [reed] })];
+  const reaches = (some: Partial<Treaty>) => canBeDeclaredTo({ ...porridge, ...some }, owl);
+  expect(reaches({ conditions })).toBe(true);
+  expect(reaches({ conditions, signedByBoth: true })).toBe(false);
+  expect(reaches({ conditions: [...conditions, condition({ side: "other", mustNot: true, factions: [owl] })] })).toBe(false);
+  expect(reaches({ conditions: [...conditions, condition({ side: "other", factions: [reed] })] })).toBe(false);
+});
+
+it.each([
+  ["12 turns", ["Lamp Loan"]],
+  ["free", ["Lamp Loan", "Polite Nod"]],
+  ["propose 40", ["Loud Bell"]],
+  ["cannot be revoked", ["Cold Porridge", "Loud Bell"]],
+  ["both sides sign", ["Lamp Loan", "Loud Bell"]],
+  ["how long not known", ["Polite Nod"]],
+  ["truce of 4 turns", ["Loud Bell"]],
+  ["-60", ["Cold Porridge"]],
+  ["tribute", ["Loud Bell"]],
+  ["researched by the one who proposes", ["Lamp Loan"]],
+])("finds what a row or its heading says: %s", (words, found) => {
+  expect(findTreaties(treaties, words).found.map(({ ref }) => ref.name)).toEqual(found);
+});
+
 it("groups the treaties by when one can use them and who decides, with what a group shares", () => {
   expect(groupsOf(treaties.treaties).map(({ treaties, ...group }) => ({ ...group, names: treaties.map(({ ref }) => ref.name) }))).toEqual([
-    { title: "In peace, both sides sign", names: ["Lamp Loan"], isFreeToPropose: true, isForever: false, truce: undefined },
-    { title: "In peace, you decide alone", names: ["Cold Porridge", "Polite Nod"], isFreeToPropose: false, isForever: false, truce: undefined },
-    { title: "During a war", names: ["Loud Bell"], isFreeToPropose: false, isForever: true, truce: 4 },
+    { title: "In peace, both sides sign", names: ["Lamp Loan"], isFreeToPropose: true, isForever: false, shared: ["all free to propose"] },
+    { title: "In peace, you decide alone", names: ["Cold Porridge", "Polite Nod"], isFreeToPropose: false, isForever: false, shared: [] },
+    {
+      title: "During a war",
+      names: ["Loud Bell"],
+      isFreeToPropose: false,
+      isForever: true,
+      shared: ["none can be revoked", "each brings a truce of 4 turns"],
+    },
   ]);
   expect(groupsOf([loan])).toHaveLength(1);
 });
