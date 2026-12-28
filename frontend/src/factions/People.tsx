@@ -1,8 +1,8 @@
 import type { MajorFactionAnswer, Population } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
+import { Names } from "@/game/Names";
 import { NotKnown } from "@/game/NotKnown";
 import { Opened } from "./Buildings";
-import { Names } from "./Names";
 import { AllEffects } from "./Traits";
 import { bonusesStay, eatsInWords, numberInWords, workInWords } from "./words";
 import styles from "./People.module.css";

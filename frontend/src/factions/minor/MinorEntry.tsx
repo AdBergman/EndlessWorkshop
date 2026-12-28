@@ -1,3 +1,4 @@
+import { titleId } from "@/app/place";
 import type { FactionsAnswer, MinorFactionAnswer, MinorFactionLine } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
@@ -5,7 +6,6 @@ import { FactionEntry } from "../FactionEntry";
 import entry from "../FactionEntry.module.css";
 import texts from "../FactionTexts.module.css";
 import type { Part } from "../parts";
-import { titleId } from "../place";
 import { Rows } from "../Rows";
 import { waysFrom } from "../views";
 import { stagesOf } from "./stages";

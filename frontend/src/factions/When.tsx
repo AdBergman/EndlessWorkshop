@@ -1,5 +1,5 @@
+import { PlaceLink } from "@/app/PlaceLink";
 import type { MajorFactionAnswer, UnitRow } from "@/game/factionTypes";
-import { PlaceLink } from "./PlaceLink";
 import { gaugePlace } from "./parts";
 import { numberInWords } from "./words";
 

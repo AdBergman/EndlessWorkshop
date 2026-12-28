@@ -1,6 +1,6 @@
 import { Fragment } from "react";
-import { ThingLink } from "@/game/ThingLink";
-import type { Ref } from "@/game/types";
+import { ThingLink } from "./ThingLink";
+import type { Ref } from "./types";
 
 /** Links in a row, with commas between them. */
 export function Names({ things, between = ", " }: { things: Ref[]; between?: string }) {

@@ -48,7 +48,6 @@ INSERT INTO quest_thing VALUES
     ('FactionTrait/Trait_Fast.json',              'trait',       'Fasting',       'public'),
     ('CourtesanDefinition/Notable_Candle.json',   'notable',     'Aunt Candle',   'public'),
     ('CouncilorEffectDefinitions/Council_Candle.json', 'councilorEffect', 'Candlelight', 'public'),
-    ('VictoryPath/Path_Lamps.json',               'victoryPath', 'The Lit Way',   'public'),
     ('NarrativeEvent/Event_Storm.json',           'narrativeEvent', 'The Long Storm', 'public'),
     ('NarrativeEvent/Event_Visit.json',           'narrativeEvent', 'A Visit',    'public'),
     ('NarrativeEvent/Event_Clear.json',           'narrativeEvent', 'Look Up',    'public'),
@@ -90,7 +89,6 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "Moon", "state": "rendered", "text": "+1 Moon"},
         {"kind": "propertyEffect", "key": "MoonCount", "state": "unrendered", "text": "+1", "words": "1 more on a count that nobody sees"}]'),
     ('CouncilSeatDefinition/Seat_Oil.json',     'visibility', '{"visibility": "public"}'),
-    ('VictoryPath/Path_Lamps.json', 'victoryPath', '{"keyBeatTraits": ["Trait_Lantern_Shoes"]}'),
     ('RpnDefinition/Rule_Copper.json', 'ruleForm', '{"inputs": [], "steps": {"count": "EraLevel", "from": 1, "values": [100, 200, 400], "lastHolds": true}}'),
     ('RpnDefinition/Rule_Oil.json', 'ruleForm', '{"inputs": [], "steps": {"count": "RecessCount", "from": 0, "values": [-5, -10], "lastHolds": false}}');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
