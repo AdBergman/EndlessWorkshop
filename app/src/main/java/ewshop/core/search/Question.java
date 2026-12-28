@@ -20,7 +20,7 @@ record Question(String phrase, List<Word> words) {
     private static final int MOST_LETTERS_WITHIN_A_WORD = 3;
     /** They ask, and do not say for what. */
     private static final Set<String> SMALL_WORDS = Set.copyOf(Words.of(
-            "vs versus against how do does i get to what is are where the a an of for more can").each());
+            "vs versus against how do does i get gives to what is are where the a an of for more can").each());
 
     /**
      * @param beginning with the space before it

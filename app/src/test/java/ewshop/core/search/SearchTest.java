@@ -71,7 +71,7 @@ class SearchTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"how do i get copper", "how to get copper", "copper where", "what is copper", "how do i get coper", "more copper for herons",
+    @ValueSource(strings = {"how do i get copper", "how to get copper", "what gives copper", "copper where", "what is copper", "how do i get coper", "more copper for herons",
             "copper vs herons", "copper versus herons", "copper against herons"})
     void smallWordsAreLeftOutWhenNothingHasThem(String typed) {
         add(Kind.TRAIT, "Frugal", "+5 Copper from Herons");
