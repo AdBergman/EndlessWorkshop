@@ -132,7 +132,7 @@ final class ApprovalReader {
 
     /** Of a status that comes in steps, one takes the place of another. */
     private static final String OTHER_STEPS =
-            "SELECT DISTINCT to_key FROM edges WHERE from_key = :key AND to_category = from_category AND proof = 'proven'";
+            "SELECT DISTINCT to_key FROM edges WHERE from_key IN (:keys) AND to_category = from_category AND proof = 'proven'";
 
     private record StepRow(String scale, String title, int starts, int ends, @Nullable String effect) {}
 
@@ -291,9 +291,8 @@ final class ApprovalReader {
 
     /** What an event gives for a time stands with the events. Nothing gives the other steps of it. */
     private List<Loss> losses(Things things, List<Outcome> forATime) {
-        Set<String> fromEvents = forATime.stream().flatMap(outcome -> outcome.things().stream()).map(Ref::key).distinct()
-                .flatMap(key -> Stream.concat(Stream.of(key), export.sql(OTHER_STEPS).param("key", key).query(String.class).stream()))
-                .collect(toSet());
+        Set<String> fromEvents = forATime.stream().flatMap(outcome -> outcome.things().stream()).map(Ref::key).collect(toSet());
+        fromEvents.addAll(export.sql(OTHER_STEPS).param("keys", Set.copyOf(fromEvents)).query(String.class).list());
         return things.byKey().values().stream()
                 .filter(thing -> thing.listed() && TAKE_SOME.contains(thing.ref().kind()) && !fromEvents.contains(thing.ref().key()))
                 .map(thing -> new Loss(thing.ref(), thing.effects().stream().filter(ApprovalReader::takesSome).toList()))
