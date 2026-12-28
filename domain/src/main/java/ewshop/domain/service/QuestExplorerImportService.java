@@ -4,7 +4,6 @@ import ewshop.domain.command.QuestExplorerEntryImportSnapshot;
 import ewshop.domain.command.QuestExplorerImportMetadata;
 import ewshop.domain.model.results.ImportResult;
 import ewshop.domain.repository.QuestExplorerRepository;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +19,6 @@ public class QuestExplorerImportService {
     }
 
     @Transactional
-    @CacheEvict(value = "questExplorer", allEntries = true)
     public ImportResult importQuestExplorer(
             QuestExplorerImportMetadata metadata,
             List<QuestExplorerEntryImportSnapshot> snapshots

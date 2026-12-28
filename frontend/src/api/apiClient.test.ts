@@ -46,7 +46,6 @@ describe("apiClient contract", () => {
         ["getCodexIdentities", () => apiClient.getCodexIdentities(), "/api/codex/identities"],
         ["getCodexCategory", () => apiClient.getCodexCategory("minor factions"), "/api/codex?category=minor%20factions"],
         ["getCodexSummary", () => apiClient.getCodexSummary(), "/api/codex/summary"],
-        ["getQuestExplorer", () => apiClient.getQuestExplorer(), "/api/quests/explorer"],
         ["getDataFreshness", () => apiClient.getDataFreshness(), "/api/data-freshness"],
     ])("fetches %s from the expected read endpoint", async (_name, callClient, expectedUrl) => {
         const payload = [{ id: "payload" }];

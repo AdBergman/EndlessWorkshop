@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 final class Catalogue {
     /**
      * A page: public, with a finished name, not from an archive and really used by the game. Listed: a player can also meet it or get it.
+     * A rule of battle that never does anything is not listed.
      * A quest has its own title in questFlow; what has no questFlow is only a chapter of one. Every quest with a name has a page, so that old
      * links open. An event has one if it can come and opens a window; the game answers the others itself.
      */
@@ -41,6 +42,9 @@ final class Catalogue {
                     WHEN 'sources' THEN mark.value ->> '$.state' = 'notFound'
                     WHEN 'councilorSources' THEN mark.value ->> '$.state' = 'notFound'
                     WHEN 'questStartReasons' THEN mark.value ->> '$.reachable' = 'no'
+                    WHEN 'battleEffects' THEN (
+                        SELECT min(coalesce(part.value ->> '$.never', effect.value ->> '$.never', 0))
+                        FROM json_each(mark.value, '$.groups') part, json_each(part.value, '$.effects') effect)
                     WHEN 'skillUse' THEN mark.value ->> '$.usesPerBattle' IS NULL AND json_array_length(mark.value, '$.attackOf') = 0
                     END) AS listed
             FROM named
@@ -95,7 +99,7 @@ final class Catalogue {
 
     Catalogue(Export export, RichText names) {
         export.needs("visibility", "displayText", "recordKind", "questFlow", "narrativeEvent", "eraEffect", "abilityParts", "sources",
-                "councilorSources", "questStartReasons", "skillUse");
+                "battleEffects", "councilorSources", "questStartReasons", "skillUse");
         for (String sql : List.of(NAMED, TERMS)) {
             export.sql(sql).query(Named.class).stream().forEach(named -> kindOf(named).ifPresent(kind ->
                     names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name)))));

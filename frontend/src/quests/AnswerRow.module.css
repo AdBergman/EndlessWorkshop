@@ -1,0 +1,27 @@
+.row {
+  position: relative;
+}
+
+.row:hover {
+  background: var(--surface-hover);
+}
+
+.end {
+  display: block;
+}
+
+/* All of the row leads to the quest. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.link:focus-visible {
+  outline: 0;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}

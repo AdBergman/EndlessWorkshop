@@ -8,11 +8,7 @@ const fonts = "https://fonts.googleapis.com/css2?family=Audiowide&family=Inter:w
 /** What the pages that are not rebuilt yet still need around them: their colours and their size. */
 export default function OldPage({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const [name, hue] = pathname.startsWith("/codex")
-    ? ["app app--codex", "neutral"]
-    : pathname.startsWith("/quests")
-      ? ["app app--quests", "gold"]
-      : ["app", "orange"];
+  const [name, hue] = pathname.startsWith("/codex") ? ["app app--codex", "neutral"] : ["app", "orange"];
   return (
     <div className={name} data-ew-hue={hue}>
       <link rel="stylesheet" href={fonts} />

@@ -3,10 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AppRoutes } from "./App";
 import { apiClient } from "@/api/apiClient";
-import { payload as questPayload } from "@/features/quests/testUtils/questExplorerPageFixtures";
 import { useCodexStore } from "@/stores/codexStore";
-import { useFactionSelectionStore } from "@/stores/factionSelectionStore";
-import { useQuestStore } from "@/stores/questStore";
 import { useTechStore } from "@/stores/techStore";
 import type { CodexEntry } from "@/types/dataTypes";
 
@@ -18,7 +15,6 @@ vi.mock("@/api/apiClient", () => ({
         getCodexIdentities: vi.fn().mockResolvedValue([]),
         getCodexCategory: vi.fn(),
         getCodexSummary: vi.fn(),
-        getQuestExplorer: vi.fn(),
         getDataFreshness: vi.fn(),
     },
 }));
@@ -38,9 +34,7 @@ const codexEntries: CodexEntry[] = [
 describe("App route data hydration", () => {
     beforeEach(() => {
         useCodexStore.getState().reset();
-        useQuestStore.getState().reset();
         useTechStore.getState().reset();
-        useFactionSelectionStore.getState().reset();
 
         mockedApiClient.getTechs.mockReset();
         mockedApiClient.getUnits.mockReset();
@@ -48,7 +42,6 @@ describe("App route data hydration", () => {
         mockedApiClient.getCodexIdentities.mockReset();
         mockedApiClient.getCodexCategory.mockReset();
         mockedApiClient.getCodexSummary.mockReset();
-        mockedApiClient.getQuestExplorer.mockReset();
         mockedApiClient.getDataFreshness.mockReset();
 
         mockedApiClient.getTechs.mockResolvedValue([]);
@@ -59,7 +52,6 @@ describe("App route data hydration", () => {
         mockedApiClient.getCodexSummary.mockResolvedValue([
             { exportKind: "naturalwonders", count: 1 },
         ]);
-        mockedApiClient.getQuestExplorer.mockResolvedValue(questPayload);
         mockedApiClient.getDataFreshness.mockResolvedValue({
             available: false,
             latestImportAtUtc: null,
@@ -74,9 +66,9 @@ describe("App route data hydration", () => {
         });
     });
 
-    function renderFromInfoRoute() {
+    function renderAt(address = "/info") {
         return render(
-            <MemoryRouter initialEntries={["/info"]}>
+            <MemoryRouter initialEntries={[address]}>
                 <AppRoutes />
             </MemoryRouter>
         );
@@ -85,7 +77,7 @@ describe("App route data hydration", () => {
     it("loads codex summary data on the first Codex navigation instead of rendering a permanent empty result", async () => {
         const user = userEvent.setup();
 
-        renderFromInfoRoute();
+        renderAt();
 
         await user.click(screen.getByRole("link", { name: "Codex" }));
 
@@ -106,16 +98,5 @@ describe("App route data hydration", () => {
         expect(screen.getByLabelText("Wonders overview")).toHaveTextContent("Sunken Arch");
         expect(mockedApiClient.getCodexCategory).toHaveBeenCalledWith("naturalwonders");
         expect(mockedApiClient.getCodex).not.toHaveBeenCalled();
-    });
-
-    it("loads quest explorer data on the first Quests navigation", async () => {
-        const user = userEvent.setup();
-
-        renderFromInfoRoute();
-
-        await user.click(screen.getByRole("link", { name: "Quests" }));
-
-        expect(await screen.findByRole("heading", { name: "Archive of the First Tide" })).toBeInTheDocument();
-        expect(mockedApiClient.getQuestExplorer).toHaveBeenCalledTimes(1);
     });
 });

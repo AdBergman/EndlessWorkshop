@@ -1,0 +1,65 @@
+.back {
+  color: var(--gold);
+}
+
+.back + ul {
+  margin-top: 12px;
+}
+
+.group {
+  margin: 12px 0 6px;
+  padding: 13px 0 0 8px;
+  border-top: 1px solid var(--line);
+}
+
+.story > p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.story .chapter {
+  gap: 9px;
+  padding: 2px 4px 2px 0;
+  color: var(--name);
+  font: 700 15px/1.25 var(--serif);
+}
+
+.story .open {
+  --mark: #3a3122;
+
+  color: var(--title);
+}
+
+.road {
+  margin: 8px 0 2px 46px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* The steps of the open chapter hang on its line. */
+.story li ol {
+  margin: 0 0 6px 18px;
+  padding-left: 18px;
+  border-left: 1px solid #6b5a37;
+  list-style: none;
+}
+
+.story ol {
+  list-style: none;
+}
+
+.story li ol a {
+  gap: 9px;
+}
+
+.story li ol strong {
+  color: var(--text);
+}
+
+.story li ol span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

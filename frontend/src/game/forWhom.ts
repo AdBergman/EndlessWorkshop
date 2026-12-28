@@ -1,16 +1,15 @@
 import { isFor } from "./isFor";
 import { useExtra } from "./load";
 import type { InfoAnswer, Ref } from "./types";
+import { allOf, anyOf } from "./words";
 
-const and = new Intl.ListFormat("en-GB");
-const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
 const withArticle = (factions: Ref[]) => factions.map(({ name }) => `the ${name}`);
 
 /** "the Last Lords and the Tahuks". */
-export const theFactions = (factions: Ref[]) => and.format(withArticle(factions));
+export const theFactions = (factions: Ref[]) => allOf(withArticle(factions));
 
 /** "the Last Lords or the Tahuks". */
-export const oneOfTheFactions = (factions: Ref[]) => or.format(withArticle(factions));
+export const oneOfTheFactions = (factions: Ref[]) => anyOf(withArticle(factions));
 
 /**
  * The factions that a game can be played with, to say whom these things are for in as few names as possible. Undefined while they are on the
@@ -22,7 +21,7 @@ export const useFactions = (things: { onlyFor: Ref[] }[]): Ref[] | undefined =>
 const othersThan = (onlyFor: Ref[], all: Ref[]) => all.filter((faction) => !isFor({ onlyFor }, faction));
 
 /** Who cannot have something that most can have. Empty: only a few have it, or all of them, or nobody knows yet who there is. */
-function exceptionsOf(onlyFor: Ref[], all: Ref[] = []): Ref[] {
+export function exceptionsOf(onlyFor: Ref[], all: Ref[] = []): Ref[] {
   const others = othersThan(onlyFor, all);
   return others.length < onlyFor.length ? others : [];
 }

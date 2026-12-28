@@ -1,6 +1,6 @@
 import type { Both, UnitDifference } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
-import { allOf } from "./words";
+import { allOf } from "@/game/words";
 
 /** The other values, in the words of the page of the units. */
 const values: [keyof UnitDifference, string][] = [

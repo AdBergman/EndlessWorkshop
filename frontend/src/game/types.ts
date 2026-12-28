@@ -56,6 +56,9 @@ export interface Ref {
   name: string;
 }
 
+/** Where the server says that a thing opens. Null for a kind that opens in the Codex. */
+export type Openings = { thing: Ref; address: string | null }[];
+
 /** What a City can give. */
 export type YieldKind = "approval" | "dust" | "food" | "fortification" | "industry" | "influence" | "science";
 
@@ -99,6 +102,7 @@ export interface EffectLine {
 export interface Change {
   /** It saves where less has to be paid, "-15 Industry cost", and takes where more has to be paid or there is less of it. */
   how: "gives" | "saves" | "takes";
+  /** Empty where it takes what is no yield, such as a Friend of a Hero. */
   of: YieldKind[];
 }
 
@@ -124,10 +128,7 @@ export interface Preview {
   ref: Ref;
   /** What opens in its place: for a higher level of a District, and for the key of an old link. Absent: it opens itself. */
   page?: Ref;
-  /**
-   * Known for units, heroes, technologies, districts and improvements; there absent means none. Of any other kind we do not
-   * know it yet, also where it has one.
-   */
+  /** Its own, or the only one that can have it. Absent: it belongs to nobody, or to several. */
   faction?: Ref;
   text?: Text;
   /** At most six. */
@@ -139,19 +140,54 @@ export interface Preview {
   never?: EffectLine[];
 }
 
-/** GET /api/game/search?q=: at most twenty things, the best first. */
+/**
+ * What a list of the Codex holds. A reason of public opinion is a status for the file, and `ref.kind` says so, but it stands in a list of its
+ * own: a player who looks for a status does not mean it.
+ */
+export type ListKind = Kind | "publicOpinion";
+
+/** Who can have a status. A settlement is a City or a Camp. */
+export type StatusOn =
+  | "army"
+  | "empire"
+  | "haven"
+  | "hero"
+  | "observatory"
+  | "population"
+  | "publicOpinion"
+  | "settlement"
+  | "territory"
+  | "unit";
+
+/**
+ * GET /api/game/search?q=: the best hits first. Things that would look the same are one hit, and so is one action that the file has twice.
+ * - `kind=trait` or `kind=status,ability` leaves only these. Without `q` it is the whole list of these kinds, by name.
+ * - `most=100` hits at once, 20 if nothing is said and never more than 500. `from=100` goes on after the first 100.
+ */
 export interface SearchAnswer {
   /** The question as it was typed. */
   q: string;
+  /** How many hits there are for this question and these kinds. */
+  all: number;
+  /** For this question, whatever `kind` says: how many hits of each kind, the most first. */
+  kinds: { kind: ListKind; count: number }[];
   hits: Hit[];
 }
 
 export interface Hit {
   ref: Ref;
-  /** Known for the same kinds as in a Preview. */
+  /** As in a Preview. */
   faction?: Ref;
+  /** What a trait costs in a faction of your own. A faction can have another trait with the same name, and that one has none. */
+  points?: number;
   /** Of a quest that belongs to a story. The steps of a chapter have the same name, and only this tells them apart. */
   place?: QuestPlace;
+  /**
+   * Of a status: who can have it. There are two called Immobile, one for an army on the map and one for a unit in a battle. A hit with
+   * "publicOpinion" stands in the list of that name.
+   */
+  on?: StatusOn;
+  inBattle?: true;
   /**
    * The words that match, or if the name matches, the first thing the game says about it. Of a quest or an event these are the words on
    * its buttons: "Hunt Down / Ensnare". Absent: it says nothing.

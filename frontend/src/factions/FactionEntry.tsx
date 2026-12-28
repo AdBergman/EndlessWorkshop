@@ -7,10 +7,10 @@ import { Answer, Loading } from "@/game/Answer";
 import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { useAnswer } from "@/game/load";
 import type { Ref, Text } from "@/game/types";
+import { textInWords } from "@/game/words";
 import { FactionNav, type FactionNavProps } from "./FactionNav";
 import { PartOfPage } from "./Part";
 import type { Part } from "./parts";
-import { textInWords } from "./words";
 import styles from "./FactionEntry.module.css";
 
 interface FactionEntryProps<Faction> {
@@ -36,7 +36,7 @@ export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
       <PageSeo
         title={`${ref.name} | ${publicRouteSeo.factions.title}`}
         description={textInWords(summary).replace(/\s+/g, " ")}
-        path={addressOf(ref) ?? ""}
+        path={addressOf(ref)}
       />
       <Answer
         key={path}

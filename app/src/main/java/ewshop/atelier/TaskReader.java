@@ -164,7 +164,7 @@ final class TaskReader {
                         OutcomeReader.Found.in(quest.path(), version.conditionalRewards(), place + ".conditionalRewards", quest.links()),
                         OutcomeReader.Found.in(quest.path(), version.hiddenRewards(), place + ".hiddenRewards", quest.links()))
                         .flatMap(List::stream).toList(),
-                        Conditions.of(version.picks())).map(outcome -> withItsHero(outcome, quest))))
+                        Conditions.of(version.picks())).map(outcome -> inTheWordsOfAQuest(withItsHero(outcome, quest)))))
                 .build();
     }
 
@@ -173,6 +173,11 @@ final class TaskReader {
         Optional<Ref> hero = outcome.sort() == Sort.HERO_JOINS && outcome.things().isEmpty()
                 ? catalogue.at(worldHeroes.get(quest.path())) : Optional.empty();
         return hero.map(who -> outcome.toBuilder().things(List.of(who)).where(Optional.empty()).build()).orElse(outcome);
+    }
+
+    /** What comes from an event that the quest sets off has the words of events. The player only sees the quest. */
+    private static Outcome inTheWordsOfAQuest(Outcome outcome) {
+        return outcome.toBuilder().where(outcome.where().map(where -> where.replace("the event picked", "the quest picks"))).build();
     }
 
     private static boolean holdsAlways(Completion completion) {

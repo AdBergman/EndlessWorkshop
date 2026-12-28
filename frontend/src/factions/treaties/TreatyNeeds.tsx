@@ -1,6 +1,6 @@
 import type { Treaty, TreatyCondition } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
-import { textInWords } from "../words";
+import { textInWords } from "@/game/words";
 import { conditionLines, neverInWords, whoInWords } from "./words";
 import styles from "./TreatyNeeds.module.css";
 

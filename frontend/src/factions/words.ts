@@ -1,5 +1,6 @@
-import type { ActionNumber, FactionAction, FactionTrait, ForOthers, MajorFactionLine, Population, TechnologyRow } from "@/game/factionTypes";
-import type { EffectLine, Ref, Source, Text } from "@/game/types";
+import type { ActionNumber, FactionTrait, ForOthers, MajorFactionLine, Population, TechnologyRow } from "@/game/factionTypes";
+import type { EffectLine, Ref, Source } from "@/game/types";
+import { allOf, textInWords, turns } from "@/game/words";
 
 /** From the easiest to the hardest. No answer says the order; a word that is not here comes last. */
 const difficulties = ["Beginner", "Advanced", "Expert"];
@@ -15,16 +16,7 @@ export function byDifficulty(factions: MajorFactionLine[]) {
 /** Such a trait is a technology that is known from the first turn. It stands in "You start with". */
 export const isTechnologyFromTheStart = ({ gives }: FactionTrait) => gives.some(({ kind }) => kind === "technology");
 
-export const textInWords = (text: Text) => text.map((piece) => piece.text ?? "").join("").trim();
 export const lineInWords = (line: EffectLine) => textInWords(line.text);
-
-/** "1,000" for a number, and a rule of the game as it is. */
-export const numberInWords = (amount: string | number) => (Number.isNaN(Number(amount)) ? `${amount}` : Number(amount).toLocaleString("en"));
-
-const and = new Intl.ListFormat("en-GB");
-export const allOf = (words: string[]) => and.format(words);
-const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
-export const anyOf = (words: string[]) => or.format(words);
 
 export const isAmong = (factions: { key: string }[], { key }: { key: string }) => factions.some((one) => one.key === key);
 
@@ -70,25 +62,6 @@ export function oneOfInWords({ sources: [source] }: TechnologyRow, all: Technolo
   if (byAnswer.length < 2 || new Set(answers).size < answers.length) return undefined;
   return `only one of the ${["two", "three", "four"][byAnswer.length - 2] ?? byAnswer.length}`;
 }
-
-export const turns = (amount: string | number) => `${amount} ${Number(amount) === 1 ? "turn" : "turns"}`;
-
-/** "500 Influence", "Free", or for a price that rises "75 Influence, +50 for each Divine Population". */
-export function actionPrice({ costs }: FactionAction): string {
-  if (costs.every(({ amount }) => amount === "0")) return "Free";
-  return costs
-    .map(({ amount, currency, rises }) => {
-      if (!rises || rises.times || rises.by.some(({ per }) => !per)) return `${numberInWords(amount)} ${currency.name}`;
-      return [
-        `${numberInWords(rises.base)} ${currency.name}`,
-        ...rises.by.map((part) => `+${numberInWords(part.amount)} for each ${part.per}`),
-        ...(rises.most ? [`at most ${numberInWords(rises.most)}`] : []),
-      ].join(", ");
-    })
-    .join(" · ");
-}
-
-export const actionWait = ({ cooldown }: FactionAction) => (cooldown ? `again after ${turns(cooldown)}` : undefined);
 
 /**
  * "150 Damage", "Range 1, +1 for each level of the Wish", or "Eternal Sunshine Duration: 10 turns".

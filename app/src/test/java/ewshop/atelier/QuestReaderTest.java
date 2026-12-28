@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Ref;
+import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Quest;
 import ewshop.core.quest.Task;
@@ -267,6 +268,16 @@ class QuestReaderTest {
                 assertThat(text.orElse("")).doesNotContain("picked"));
     }
 
+    /** The event has no window. For the player it is the quest that picks. */
+    @Test
+    void whatAnEventBringsForAQuestHasTheWordsOfTheQuest() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.answers[0].effects[0].on', json(?)) WHERE path LIKE ?",
+                "{\"plain\": \"the settlement of yours the event picked\"}", "%Event_Echo%");
+
+        assertThat(outcomes(GameFile.read(file), "Quest_Marsh_1").flatMap(outcome -> outcome.where().stream()))
+                .contains("the settlement of yours the quest picks");
+    }
+
     /** Only a loss, although the Notable is a gift. */
     @Test
     void aNotableWhoOnlyTakesIsNoGain() {
@@ -277,12 +288,32 @@ class QuestReaderTest {
                 .singleElement().satisfies(outcome -> assertThat(outcome.gain()).contains(false));
     }
 
-    /** "Songs at most Echo" keeps one number of the game below another, and "at most 3" is a rule for the player. */
+    /** The tooltip of the trait only praises. */
+    @Test
+    void whatATraitTakesFromAHeroForGoodIsALossToo() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE key = 'Event_Storm'",
+                "\"SimulationEventEffect_LootEquipment\"", "\"SimulationEventEffect_ApplyLoneWolfOnHero\"");
+        TestGameFile.change(file, "UPDATE derived_links SET to_path = ? WHERE path LIKE '%/Event_Storm.json' AND place = ?",
+                "HeroTrait_Definition/HeroTrait_Drowsy.json", "$.answers[0].effects[0].records[0].key");
+
+        Event.Choice answer = GameFile.read(file).quests().events().stream().filter(event -> event.ref().key().equals("Event_Storm"))
+                .findFirst().orElseThrow().answers().getFirst();
+
+        assertThat(answer.costs()).isTrue();
+        assertThat(answer.gives().shown()).singleElement().satisfies(outcome -> {
+            assertThat(outcome.mixed()).isTrue();
+            assertThat(outcome.does()).extracting(EffectLine::words)
+                    .containsExactly("+1 Warmth", "This Hero is Drowsy and cannot have a Pillow.");
+        });
+    }
+
+    /** "Songs at most Echo" keeps one number of the game below another, and "at most 3" is a rule for the player. A whole sum is no sentence. */
     @Test
     void aRuleBetweenTwoNumbersOfTheGameIsNoLine() {
         TestGameFile.change(file, "UPDATE derived_fields SET value = ? WHERE field = 'tooltipLines' AND path LIKE '%Council_Candle%'", """
                 [{"kind": "propertyEffect", "key": "Songs", "state": "rule", "text": "Songs at most Echo"},
-                 {"kind": "propertyEffect", "key": "Naps", "state": "rule", "text": "Naps at most 3"}]""");
+                 {"kind": "propertyEffect", "key": "Naps", "state": "rule", "text": "Naps at most 3"},
+                 {"kind": "propertyEffect", "key": "Hums", "state": "rule", "words": "+(((-0.5) × (the larger of 0 and Naps)) × 100)% Hums"}]""");
 
         assertThat(outcomes(GameFile.read(file), "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS))
                 .singleElement().satisfies(outcome -> assertThat(outcome.does()).extracting(EffectLine::words).containsExactly("Naps at most 3"));

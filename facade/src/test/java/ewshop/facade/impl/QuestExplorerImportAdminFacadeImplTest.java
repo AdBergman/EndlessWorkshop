@@ -6,7 +6,6 @@ import ewshop.domain.model.quest.QuestExplorer;
 import ewshop.domain.model.results.ImportResult;
 import ewshop.domain.repository.QuestExplorerRepository;
 import ewshop.domain.service.QuestExplorerImportService;
-import ewshop.domain.service.QuestExplorerReadService;
 import ewshop.facade.dto.importing.quests.QuestExplorerImportBatchDto;
 import ewshop.facade.dto.importing.quests.QuestExplorerImportEntryDto;
 import ewshop.facade.dto.importing.quests.QuestExplorerImportLoreViewDto;
@@ -24,8 +23,7 @@ class QuestExplorerImportAdminFacadeImplTest {
     void importQuestExplorerCollectsEntryMappingErrorsAndImportsValidSnapshots() {
         InMemoryQuestExplorerRepository repository = new InMemoryQuestExplorerRepository();
         QuestExplorerImportAdminFacadeImpl facade = new QuestExplorerImportAdminFacadeImpl(
-                new QuestExplorerImportService(repository),
-                new QuestExplorerReadService(repository)
+                new QuestExplorerImportService(repository)
         );
         QuestExplorerImportBatchDto file = batch(List.of(validEntry("Quest_A", 1), invalidEntry("Quest_B", 2)));
 

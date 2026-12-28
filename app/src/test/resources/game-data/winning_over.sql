@@ -60,6 +60,7 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('ElderCourtesanDefinition/Notable_Elder_Bog.json', '/PartnerEffect/serializableElementName', 'PartnerEffectDefinition/Partner_Tap.json'),
     ('ElderCourtesanDefinition/Notable_Elder_Bog.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
     ('ElderCourtesanDefinition/Notable_Elder_Bog.json', '/Faction/serializableElementName', 'MinorFactionDefinition/Minor_Bog.json');
+UPDATE edges SET to_key = replace(substr(to_path, instr(to_path, '/') + 1), '.json', '') WHERE json_pointer LIKE '/Faction/%' AND to_key IS NULL;
 INSERT INTO derived_fields (path, field, value)
     SELECT 'PartnerEffectDefinition/Partner_Tap.json', field, value FROM derived_fields
         WHERE path = 'PartnerEffectDefinition/Partner_Hum.json' AND field = 'tooltipLines'

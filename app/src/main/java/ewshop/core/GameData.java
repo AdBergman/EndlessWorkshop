@@ -1,12 +1,20 @@
 package ewshop.core;
 
+import static java.util.stream.Collectors.toSet;
+
 import ewshop.core.codex.Facts;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.WinningOver;
+import ewshop.core.quest.Quest;
+import ewshop.core.quest.Quest.Group;
 import ewshop.core.quest.Quests;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+import lombok.With;
 
 /**
  * Everything the site knows about one version of the game. Read once at the start, never changed.
@@ -17,7 +25,21 @@ import java.util.Map;
  * @param oldHeroes the keys of all heroes that the old Codex had, also of those that nobody meets
  * @param leftOut the records and fields that could not be read, and why
  */
-public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
+public record GameData(GameVersion version, @With Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
                        Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
                        Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, List<Yield.Kind>> noUseFor,
-                       List<OldBuilding> oldBuildings, List<String> oldHeroes, List<String> leftOut) {}
+                       List<OldBuilding> oldBuildings, List<String> oldHeroes, List<String> leftOut) {
+
+    /** Only everything together tells who owns a trait or a skill, and what no player can reach. */
+    public GameData withOwnersAndReach() {
+        return withThings(things.withoutInLists(outOfReach()).ownedBy(Owners.of(this)));
+    }
+
+    /** Skills that no hero can learn, and quests of the tutorial, which is a game of its own. */
+    private Set<Ref> outOfReach() {
+        Set<Ref> learned = heroes.skills().stream().map(HeroSkill::ref).collect(toSet());
+        return Stream.concat(
+                things.byKey().values().stream().map(Thing::ref).filter(ref -> ref.kind() == Kind.HERO_SKILL && !learned.contains(ref)),
+                quests.quests().stream().filter(quest -> quest.group().equals(Optional.of(Group.TUTORIAL))).map(Quest::ref)).collect(toSet());
+    }
+}

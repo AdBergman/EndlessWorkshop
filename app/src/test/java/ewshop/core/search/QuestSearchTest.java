@@ -50,7 +50,7 @@ class QuestSearchTest {
     @CsvSource(delimiter = '|', value = {
             "fishing rod        | The Long Storm: reward 0: Fishing Rod",
             "20 soup            | A Visit: reward 0: Soup",
-            "songs              | A Visit: reward 0: -1 Songs"})
+            "songs              | A Visit: reward 0: \u22121 Songs"})
     void whatAnAnswerGivesOrTakesIsFound(String typed, String expected) {
         assertThat(events(typed)).first().isEqualTo(expected);
     }
