@@ -5,6 +5,7 @@ import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
 import type { Kind } from "@/game/types";
+import { InsteadOfPage } from "@/parts/InsteadOfPage";
 import { addressOf, contentsAddress, entryAddress } from "./addresses";
 import { pages } from "./pages";
 import { firstSection, openingOf } from "./sections";
@@ -154,7 +155,7 @@ function Codex() {
 function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false, part = "" } = {}) {
   return (
     // The key gives every page its own place for waiting and failing.
-    <Answer key={`${seoKey ?? "admin"} ${part}`} of="page">
+    <Answer key={`${seoKey ?? "admin"} ${part}`} of="page" isWholePage>
       {seoKey && !writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
       <Arrival />
@@ -164,14 +165,13 @@ function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = fal
 
 function NoSuchPage() {
   return (
-    <main className="page" style={{ padding: "60px var(--pad)" }}>
-      <h1>There is no page here</h1>
+    <InsteadOfPage title="There is no page here">
       <p>The address may have a slip in it.</p>
-      <p>
-        <Link to={contentsAddress()}>Open the Codex</Link>
-      </p>
+      <Link to={contentsAddress()} className="main-action">
+        Open the Codex
+      </Link>
       <Arrival />
-    </main>
+    </InsteadOfPage>
   );
 }
 

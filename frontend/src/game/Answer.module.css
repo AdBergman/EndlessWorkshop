@@ -1,7 +1,28 @@
 .loading,
 .failed {
-  padding: 35px 16px;
-  text-align: center;
+  padding: 20px 10px;
+}
+
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* Under the title of the page. */
+:is(main, .wholePage) > :is(.loading, .failed) {
+  padding: 20px var(--pad);
+}
+
+/* Under a name in a small box. */
+strong + .loading {
+  padding: 0;
+}
+
+/* The footer stays where it will be. */
+.wholePage {
+  min-height: calc(100dvh - var(--header-height));
 }
 
 .loading {
@@ -9,13 +30,10 @@
   animation: appear 0s 300ms both;
 }
 
-/* For the code of the whole page, whose footer stays where it will be. */
-.loading:has(+ footer) {
-  min-height: calc(100dvh - var(--header-height));
-}
-
-.failed button {
-  margin-left: 8px;
+@media (max-width: 850px) {
+  .failed button {
+    min-height: 44px;
+  }
 }
 
 @keyframes appear {

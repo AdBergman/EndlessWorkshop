@@ -25,16 +25,8 @@
   outline: 0;
 }
 
-.main {
-  display: inline-block;
+.part > p + a {
   margin-top: 16px;
-  padding: 7px 14px;
-  border-radius: 5px;
-  text-decoration: none;
-}
-
-.page .main:hover {
-  color: var(--on-orange);
 }
 
 .mod {
@@ -149,10 +141,6 @@
   .mod,
   .steps {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .main {
-    padding: 10px 14px;
   }
 
   .screenshots figure:nth-child(n + 2) {

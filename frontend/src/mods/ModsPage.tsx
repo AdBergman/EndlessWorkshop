@@ -137,7 +137,7 @@ export default function ModsPage() {
 
 function Download({ from, isMain, children }: { from: string; isMain?: true; children: ReactNode }) {
   return (
-    <a href={from} target="_blank" rel="noreferrer" className={isMain && `main-action ${styles.main}`}>
+    <a href={from} target="_blank" rel="noreferrer" className={isMain && "main-action"}>
       {children}
     </a>
   );
