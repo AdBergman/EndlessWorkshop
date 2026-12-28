@@ -1,6 +1,6 @@
 import type { MajorFactionAnswer } from "@/game/factionTypes";
+import { Names } from "@/game/Names";
 import type { Ref } from "@/game/types";
-import { Names } from "./Names";
 import { Heading } from "./Part";
 import type { Part } from "./parts";
 import styles from "./CannotHave.module.css";

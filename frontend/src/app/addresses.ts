@@ -14,8 +14,13 @@ const codexCategories: Partial<Record<Kind, string>> = {
   status: "statuses",
   trait: "traits",
   treaty: "diplomatictreaties",
-  victoryCondition: "victoryconditions",
-  victoryPath: "victorypaths",
+};
+
+/** Kinds with a place on the page Winning. The place of "Bringer of Peace" is "deed-" and its key. */
+const placesOnWinning: Partial<Record<Kind, string>> = {
+  deed: "deed",
+  victoryCondition: "condition",
+  victoryPath: "path",
 };
 
 /** All the units that a technology opens. */
@@ -32,6 +37,8 @@ export function addressOf({ kind, key }: Ref): string | undefined {
   if (kind === "technology") return `/tech?open=${safeKey}`;
   if (kind === "district" || kind === "extractor" || kind === "improvement" || kind === "resource") return `/cities?open=${safeKey}`;
   if (kind === "quest") return `/quests/${safeKey}`;
+  const place = placesOnWinning[kind];
+  if (place) return `/codex?view=winning#${place}-${safeKey}`;
   const category = codexCategories[kind];
   return category && `/codex?category=${category}&entry=${safeKey}`;
 }

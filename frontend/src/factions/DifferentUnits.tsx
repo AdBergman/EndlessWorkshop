@@ -1,8 +1,8 @@
 import { Fragment, type ReactNode } from "react";
 import { Costs } from "@/game/Costs";
 import type { Both, MajorFactionAnswer, UnitDifference, UnitsCompared } from "@/game/factionTypes";
+import { Names } from "@/game/Names";
 import type { Cost, Ref } from "@/game/types";
-import { Names } from "./Names";
 import { differencesInWords, namesOf, numbersInWords } from "./unitDifferences";
 import { When } from "./When";
 import styles from "./DifferentUnits.module.css";

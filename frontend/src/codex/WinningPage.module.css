@@ -1,0 +1,83 @@
+.content {
+  /* What was jumped to stands below the header. */
+  --place-top: calc(var(--header-height) + 14px);
+
+  padding: 0 var(--pad) 60px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.content :is([id^="path-"], [id^="condition-"], [id^="deed-"], [id^="difficulty-"], [id^="speed-"], h2) {
+  scroll-margin-top: var(--place-top);
+}
+
+.content :is(h2, h3, h4, th):focus {
+  outline: 0;
+}
+
+/* The one that somebody was led to. */
+.content :is(h3, h4, th):focus {
+  color: var(--gold);
+}
+
+/* Links in the texts of the game. */
+.content section a {
+  border-bottom: 1px solid #51626f;
+  color: inherit;
+}
+
+.content section a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.content small {
+  display: block;
+  font-size: 13px;
+}
+
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding-top: 12px;
+  font-size: 15px;
+}
+
+.heading {
+  margin: 28px 0 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #33424f;
+  font-size: 25px;
+}
+
+.heading span {
+  margin-left: 3px;
+  font: 400 14px system-ui, sans-serif;
+}
+
+.notes {
+  max-width: 900px;
+  margin-top: 10px;
+  color: #cfdae4;
+}
+
+@media (max-width: 850px) {
+  .content {
+    padding-bottom: 30px;
+  }
+
+  .jumps {
+    gap: 0 14px;
+    font-size: 14.5px;
+  }
+
+  .jumps a {
+    padding: 6px 0;
+  }
+
+  .heading {
+    margin-top: 24px;
+    font-size: 22px;
+  }
+}

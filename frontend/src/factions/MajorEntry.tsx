@@ -1,3 +1,4 @@
+import { titleId } from "@/app/place";
 import { openPopup } from "@/app/usePopup";
 import type { MajorFactionAnswer, MajorFactionLine } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
@@ -7,7 +8,6 @@ import { BigDot } from "./BigDot";
 import { FactionEntry } from "./FactionEntry";
 import { linksOf } from "./linksOf";
 import { partsOf } from "./partsOf";
-import { titleId } from "./place";
 import { waysFrom } from "./views";
 import styles from "./FactionEntry.module.css";
 

@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
+import { PlaceLink } from "@/app/PlaceLink";
 import type { MajorFactionAnswer } from "@/game/factionTypes";
 import type { LinkTo } from "@/game/LinkOnThisPage";
 import type { Ref } from "@/game/types";
-import { PlaceLink } from "./PlaceLink";
 
 const actionKinds: Ref["kind"][] = ["action", "constructionAction", "factionAction"];
 

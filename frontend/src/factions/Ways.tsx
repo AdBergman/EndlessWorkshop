@@ -1,9 +1,9 @@
 import { Fragment } from "react";
+import { PlaceLink } from "@/app/PlaceLink";
 import type { FactionTrait } from "@/game/factionTypes";
 import { answerInWords, wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { Source } from "@/game/types";
-import { PlaceLink } from "./PlaceLink";
 
 interface WaysProps {
   sources: Source[];
