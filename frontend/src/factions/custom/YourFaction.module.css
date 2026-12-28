@@ -37,6 +37,11 @@
   margin-left: 6px;
 }
 
+/* On a phone, in the line with the sum. */
+.mine {
+  margin-left: auto;
+}
+
 .mine[aria-pressed="true"] {
   border-color: var(--gold);
   background: #292822;

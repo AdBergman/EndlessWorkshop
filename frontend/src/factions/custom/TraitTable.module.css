@@ -22,6 +22,17 @@
   width: 88px;
 }
 
+/* One line: the headings of the groups stay right under it. */
+.table thead th {
+  white-space: nowrap;
+}
+
+@media (min-width: 851px) and (max-width: 1100px) {
+  .table thead th:nth-child(4) {
+    width: 164px;
+  }
+}
+
 .table thead button {
   padding: 0;
   border: 0;
@@ -44,7 +55,7 @@
 .table .group th {
   position: sticky;
   z-index: 1;
-  top: calc(var(--header-height) + 38px);
+  top: calc(var(--header-height) + 36px);
   background: var(--surface-head);
   color: var(--muted);
 }

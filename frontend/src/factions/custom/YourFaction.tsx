@@ -62,7 +62,7 @@ export function YourFaction({ answer, own }: YourFactionProps) {
           <p>
             Affinity {affinity ? pointsInWords(affinity.points) : "not chosen"} · Units {pointsInWords(cost.units)} · Battle Affinity{" "}
             {pointsInWords(cost.battleAffinity)} · Traits {pointsInWords(cost.traits)}
-            {cost.givenBack < 0 && `, of which ${pointsInWords(cost.givenBack)}`} —{" "}
+            {cost.givenBack < 0 && cost.givenBack !== cost.traits && `, of which ${pointsInWords(cost.givenBack)}`} —{" "}
             <strong className={cost.left < 0 ? styles.tooMany : undefined} aria-live={onPhone ? undefined : "polite"}>
               {usedInWords(cost)}
             </strong>

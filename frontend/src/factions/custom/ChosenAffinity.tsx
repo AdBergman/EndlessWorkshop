@@ -20,7 +20,7 @@ export function ChosenAffinity({ affinity, answer }: { affinity: Affinity; answe
     <section className={styles.chosen} aria-label="Your affinity">
       <div>
         <h2>
-          <FactionDot faction={faction} /> <ThingLink thing={faction} /> <span className="muted">{pointsInWords(points)} points</span>
+          <FactionDot faction={faction} /> <ThingLink thing={faction} /> <small>{pointsInWords(points)} points</small>
         </h2>
         {text && (
           <p>
