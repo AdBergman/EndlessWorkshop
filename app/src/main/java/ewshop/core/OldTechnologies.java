@@ -1,16 +1,10 @@
 package ewshop.core;
 
 import static ewshop.core.OldFactions.letters;
-import static java.nio.charset.StandardCharsets.UTF_8;
 
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Properties;
-import java.util.stream.Collectors;
 
 /**
  * Finds the technology that a saved build or an old link means. They hold a key, or a name if they are from before February 2026. Several
@@ -20,7 +14,7 @@ import java.util.stream.Collectors;
  */
 public record OldTechnologies(List<Technology> technologies, List<Ref> factions) {
     /** The keys that the game has dropped, or that only this site had, and the names they had. */
-    private static final Map<String, String> NAMES_OF_DROPPED_KEYS = readNamesOfDroppedKeys();
+    private static final Map<String, String> NAMES_OF_DROPPED_KEYS = SavedList.read("names-of-dropped-keys.properties");
 
     public static OldTechnologies of(GameData game) {
         return new OldTechnologies(game.technologies().technologies(), game.things().majorFactions());
@@ -29,16 +23,6 @@ public record OldTechnologies(List<Technology> technologies, List<Ref> factions)
     /** @param saved its key, also without "Faction_" and in small letters, or the word that the site used before */
     public Optional<Ref> faction(String saved) {
         return new OldFactions(factions).find(saved);
-    }
-
-    private static Map<String, String> readNamesOfDroppedKeys() {
-        var names = new Properties();
-        try (var file = new InputStreamReader(OldTechnologies.class.getResourceAsStream("names-of-dropped-keys.properties"), UTF_8)) {
-            names.load(file);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        return names.stringPropertyNames().stream().collect(Collectors.toUnmodifiableMap(key -> key, names::getProperty));
     }
 
     /** The name of a technology whose key is gone. Empty for every other key, and for a name. */
