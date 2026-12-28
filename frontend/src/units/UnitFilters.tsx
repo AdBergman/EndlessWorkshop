@@ -1,6 +1,8 @@
 import { useAddress } from "@/app/useAddress";
 import { erasToChoose, readEra } from "@/game/eras";
 import { MyGameButton } from "@/game/MyGameButton";
+import { SearchNotes } from "@/game/SearchNotes";
+import type { SearchResult } from "@/game/sentences";
 import type { Unit } from "@/game/unitTypes";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox, TypedInput, type Option } from "@/parts/Toolbar";
@@ -11,15 +13,15 @@ import { stepInWords } from "./words";
 interface UnitFiltersProps {
   units: Unit[];
   /** What passes the filters. Undefined while the units are on the way. */
-  found?: Unit[];
+  result?: SearchResult<Unit>;
 }
 
 /** The filters that are not needed every time, folded behind one button. */
 const more = ["tier", ...limits.map((limit) => limit.id)];
 
 /** Every filter stands in the address and nowhere else. */
-export function UnitFilters({ units, found }: UnitFiltersProps) {
-  const { params, adjust } = useAddress();
+export function UnitFilters({ units, result }: UnitFiltersProps) {
+  const { params, adjust, go } = useAddress();
   const value = (name: string) => params.get(name) ?? "";
   const options = {
     faction: factionOptions(units),
@@ -30,58 +32,77 @@ export function UnitFilters({ units, found }: UnitFiltersProps) {
   const choice = (name: keyof typeof options, label: string, all: string) => (
     <Choice label={label} all={all} options={options[name]} value={value(name)} onChange={(chosen) => adjust({ [name]: chosen })} />
   );
-  const chosen = (["faction", "era", "class", "tier"] as const).map((name) => ({
-    name,
-    words: options[name].find((option) => option.value === value(name))?.name,
-  }));
+  const wordsOf = (name: keyof typeof options) => options[name].find((option) => option.value === value(name))?.name;
+  const chosen = (["faction", "era", "class", "tier"] as const).map((name) => ({ name, words: wordsOf(name) }));
   const numbered = limits.map(({ id, title }) => ({ name: id, words: value(id) && `${title} ${value(id)}` }));
   const shared = units.flatMap(relatedTo).find((ref) => ref.key === value("with"))?.name;
 
+  const era = readEra(params.get("era"));
+  const faction = value("faction") && (kindInWords[value("faction")] ?? `in ${wordsOf("faction")}`);
+
   return (
-    <FilterLine
-      search={
-        <SearchBox
-          label="Search units and abilities"
-          placeholder="Search units, abilities, technologies…"
-          value={value("q")}
-          onChange={(q) => adjust({ q })}
+    <>
+      <FilterLine
+        search={
+          <SearchBox
+            label="Search units and abilities"
+            placeholder="Names and what they do: against flying"
+            value={value("q")}
+            onChange={(q) => adjust({ q })}
+          />
+        }
+        choices={
+          <>
+            {choice("faction", "Faction", "All factions")}
+            {choice("era", "Era", "All Eras")}
+            {choice("class", "Class", "All classes")}
+          </>
+        }
+        more={
+          <>
+            {choice("tier", "Step", "All steps")}
+            {limits.map((limit) => (
+              <label key={limit.id}>
+                {limit.title}{" "}
+                <TypedInput
+                  type="number"
+                  min="0"
+                  placeholder="Any"
+                  value={value(limit.id)}
+                  onChange={(amount) => adjust({ [limit.id]: amount })}
+                />
+              </label>
+            ))}
+          </>
+        }
+        moreOn={more.filter(value).length}
+        onClearMore={() => adjust(Object.fromEntries(more.map((name) => [name, null])))}
+        filters={[...chosen, ...numbered, { name: "with", words: shared, chipOnly: true }]}
+        onRemove={(name) => adjust({ [name]: null })}
+        onReset={() => adjust({ ...noFilters, sort: null })}
+        count={result && countInWords(result.found, units.length, era !== undefined)}
+      >
+        <MyGameButton />
+      </FilterLine>
+      {result && (
+        <SearchNotes
+          result={result}
+          inside={[faction, era && `by Era ${era}`].filter(Boolean).join(" ")}
+          all="units"
+          onShowMore={() => go({ faction: null, era: null })}
+          onNarrow={({ kind, key }) => adjust({ [kind === "unitClass" ? "class" : "with"]: key })}
         />
-      }
-      choices={
-        <>
-          {choice("faction", "Faction", "All factions")}
-          {choice("era", "Era", "All Eras")}
-          {choice("class", "Class", "All classes")}
-        </>
-      }
-      more={
-        <>
-          {choice("tier", "Step", "All steps")}
-          {limits.map((limit) => (
-            <label key={limit.id}>
-              {limit.title}{" "}
-              <TypedInput
-                type="number"
-                min="0"
-                placeholder="Any"
-                value={value(limit.id)}
-                onChange={(amount) => adjust({ [limit.id]: amount })}
-              />
-            </label>
-          ))}
-        </>
-      }
-      moreOn={more.filter(value).length}
-      onClearMore={() => adjust(Object.fromEntries(more.map((name) => [name, null])))}
-      filters={[...chosen, ...numbered, { name: "with", words: shared, chipOnly: true }]}
-      onRemove={(name) => adjust({ [name]: null })}
-      onReset={() => adjust({ ...noFilters, sort: null })}
-      count={found && countInWords(found, units.length, readEra(params.get("era")) !== undefined)}
-    >
-      <MyGameButton />
-    </FilterLine>
+      )}
+    </>
   );
 }
+
+/** What the faction filter can say beside a faction, for "not …". */
+const kindInWords: Record<string, string> = {
+  [allMajor]: "in a major faction",
+  [allMinor]: "in a minor faction",
+  [noFaction]: "among those without a faction",
+};
 
 const eraOptions = Array.from({ length: erasToChoose }, (_, index) => ({ value: `${index + 1}`, name: `By Era ${index + 1}` }));
 

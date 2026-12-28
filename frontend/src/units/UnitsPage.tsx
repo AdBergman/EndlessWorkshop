@@ -26,7 +26,7 @@ import { firstEraOf, withPaths } from "./paths";
 import { UnitComparison } from "./UnitComparison";
 import { UnitFilters } from "./UnitFilters";
 import { UnitInspector } from "./UnitInspector";
-import { fromOldAddress, matchingUnits, noFilters, pathFactions } from "./unitList";
+import { findUnits, fromOldAddress, noFilters, pathFactions } from "./unitList";
 
 const mostCompared = 4;
 
@@ -78,10 +78,12 @@ function Units({ compact, setCompact }: UnitsProps) {
   };
   const onOpen = (unit: Ref) => panel.open(unit.key);
 
-  const oneFaction = units.some((unit) => unit.faction?.key === params.get("faction"));
   const era = readEra(params.get("era"));
   const columns = tab.id === "paths" ? [] : unitColumns(tab.id, { abilities: abilitiesByKey, era, picked, onPick, onOpen });
-  const rows = sorted(matchingUnits(units, params), columns, sorting);
+  const result = findUnits(units, params, { classes, abilities: abilitiesByKey });
+  const rows = sorted(result.found, columns, sorting);
+  // It would say the same in every row.
+  const leftOut = params.has("faction") && rows.every((unit) => unit.faction?.key === params.get("faction")) ? "faction" : "";
 
   const isFirstForm = (unit: Unit) => unit.faction?.key === pathFaction?.key && !unit.evolvesFrom;
   const firstShown = tab.id === "paths" ? units.find(isFirstForm) : rows[0];
@@ -136,7 +138,7 @@ function Units({ compact, setCompact }: UnitsProps) {
           </div>
         )}
       </div>
-      {tab.id !== "paths" && <UnitFilters units={units} found={answer && rows} />}
+      {tab.id !== "paths" && <UnitFilters units={units} result={answer && result} />}
       {!onPhone && (
         <Chosen
           units={units.filter((unit) => picked.includes(unit.ref.key))}
@@ -158,8 +160,7 @@ function Units({ compact, setCompact }: UnitsProps) {
         ) : (
           <DataTable
             label="Unit archive"
-            // It would say the same in every row.
-            columns={columns.filter((column) => !(oneFaction && column.id === "faction"))}
+            columns={columns.filter((column) => column.id !== leftOut)}
             rows={rows}
             rowKey={(unit) => unit.ref.key}
             sorting={sorting}

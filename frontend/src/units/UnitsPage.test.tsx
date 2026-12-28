@@ -127,6 +127,40 @@ describe("the units page", () => {
     expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
   });
 
+  it("finds a unit by what it does, shows the sentence, and narrows to what says it", async () => {
+    const router = await openAt("/units?q=range+everybody");
+    expect(shownUnits()).toEqual(["Compare Spark Lantern Guild"]);
+    await act(async () => userEvent.hover(button("Kindle (1)")));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("+1 Range on everybody");
+
+    await act(async () => userEvent.clear(screen.getByLabelText("Search units and abilities")));
+    await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "dark seen"));
+    await click(button("Torchbearer (10)"));
+    expect(router.state.location.search).toBe("?q=dark+seen&class=Class_Torch");
+  });
+
+  it("looks outside the faction and the Era for what is not there, and says so", async () => {
+    const router = await openAt("/units?faction=Faction_Reed&era=3&q=kindle,+heron");
+    expect(shownUnits()).toEqual(["Compare Heron Reed Folk", "Compare Spark Lantern Guild"]);
+    expect(screen.getByRole("status")).toHaveTextContent("kindle: not in Reed Folk by Era 3, shown from all units");
+    // Now the rows differ in it.
+    expect(headings()).toContain("Faction");
+
+    // The other filters are strict.
+    await act(async () => router.navigate("/units?faction=Faction_Reed&tier=2&q=kindle"));
+    expect(shownUnits()).toEqual([]);
+  });
+
+  it("says how many more a search finds outside the filters, and shows them", async () => {
+    const router = await openAt("/units?faction=Faction_Reed&q=dark+seen");
+    expect(shownUnits()).toEqual(["Compare Heron Reed Folk"]);
+    await click(button("Show the 9 outside these filters"));
+    expect(router.state.location.search).toBe("?q=dark+seen");
+    expect(shownUnits()).toHaveLength(10);
+    await act(async () => router.navigate(-1));
+    expect(shownUnits()).toHaveLength(1);
+  });
+
   it("shows what can be had by an Era, and says how many units have no fixed one", async () => {
     const router = await openAt("/units");
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Era"), "By Era 1"));
