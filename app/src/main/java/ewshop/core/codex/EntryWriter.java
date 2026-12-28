@@ -56,6 +56,7 @@ final class EntryWriter {
 
     private final Things things;
     private final Facts facts;
+    private final Map<Ref, People> people;
     private final Map<Ref, List<Relation>> about;
     private final Map<Ref, List<Relation>> from;
     private final Map<Ref, List<Ref>> withoutEffect;
@@ -65,6 +66,7 @@ final class EntryWriter {
     EntryWriter(GameData game) {
         things = game.things();
         facts = game.codex();
+        people = People.of(game);
         List<Relation> relations = relations(game);
         about = relations.stream().collect(groupingBy(Relation::of));
         from = relations.stream().collect(groupingBy(Relation::by));
@@ -108,6 +110,7 @@ final class EntryWriter {
                 .lore(thing.lore())
                 .status(status)
                 .active(Optional.ofNullable(facts.actives().get(ref)))
+                .people(Optional.ofNullable(people.get(ref)))
                 .points(Optional.ofNullable(facts.points().get(ref)))
                 .era(Optional.ofNullable(facts.eras().get(ref)))
                 .ruleOfBattle(facts.rulesOfBattle().contains(ref))

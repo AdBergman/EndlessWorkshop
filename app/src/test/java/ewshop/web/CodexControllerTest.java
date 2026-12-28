@@ -27,6 +27,7 @@ class CodexControllerTest {
         AnswerFile.isUpToDate("thingTrait", "ThingAnswer", "codexTypes", thing("Trait_Reed_Flattery").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingAction", "ThingAnswer", "codexTypes", thing("Act_Hush").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingCouncil", "ThingAnswer", "codexTypes", thing("Council_Oil").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingPopulation", "ThingAnswer", "codexTypes", thing("Population_Owls").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingTerm", "ThingAnswer", "codexTypes", thing("GameDust").getResponse().getContentAsString());
     }
 
@@ -59,6 +60,22 @@ class CodexControllerTest {
                     "who": [{"kind": "unit", "key": "Unit_Drifter", "name": "Drifter"}]
                   }]
                 }""");
+    }
+
+    /** The Owls come from a minor faction, and the Wicks are only of the Lantern Guild, whose number stands there. */
+    @Test
+    void aPopulationSaysWhatItNeedsAndWhatEnoughOfItBrings() {
+        assertThat(thing("Population_Owls")).bodyJson().satisfies(owls -> {
+            assertThat(owls).extractingPath("$.people.of.eats.amount").isEqualTo(8);
+            assertThat(owls).extractingPath("$.people.baseFoodCost").isEqualTo(80);
+            assertThat(owls).extractingPath("$.people.of.collection[*].at").asArray().containsExactly("2", "6");
+            assertThat(owls).extractingPath("$.people.otherMeals").asArray().isNotEmpty();
+        });
+        assertThat(thing("Population_Wicks")).bodyJson().satisfies(wicks -> {
+            assertThat(wicks).extractingPath("$.people.of.collection[*].at").asArray().containsExactly("2");
+            assertThat(wicks).extractingPath("$.people.otherMeals").asArray().isEmpty();
+        });
+        assertThat(thing("Status_Dazzled")).bodyJson().doesNotHavePath("$.people");
     }
 
     /** The ability itself ends what it gives, so nobody takes it away. */

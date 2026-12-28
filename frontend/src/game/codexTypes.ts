@@ -1,3 +1,4 @@
+import type { OtherMeal, Population } from "./factionTypes";
 import type { Active, EffectLine, Kind, ListKind, Ref, StatusOn, Text } from "./types";
 
 /**
@@ -22,6 +23,8 @@ export interface ThingAnswer {
   status?: StatusFacts;
   /** How an ability is used in a battle. Absent: it always works. */
   active?: Active;
+  /** Only for a population: what it needs, and what enough of it brings. */
+  people?: People;
   /** What a trait costs in a faction of the player's own. */
   points?: number;
   /** That an Era effect comes with. */
@@ -54,6 +57,15 @@ export interface ThingAnswer {
   /** For a word of the game: whose texts link to it. Never say more than that. */
   namedIn?: Ref[];
   sameName?: SameName[];
+}
+
+export interface People {
+  /** The same as on the page of its faction. */
+  of: Population;
+  /** What the first one costs a City. Absent: no Food makes it, or the file does not say. */
+  baseFoodCost?: number;
+  /** The factions with which it does not eat Food. Empty for the people that only one faction has. */
+  otherMeals: OtherMeal[];
 }
 
 export interface StatusFacts {

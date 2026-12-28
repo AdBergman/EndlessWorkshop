@@ -8,7 +8,6 @@ import ewshop.core.codex.Entry;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
 /** Finds what the record of a thing says beside its entry in the Codex. It is written when it is asked for. */
@@ -16,6 +15,7 @@ import org.springframework.stereotype.Component;
 class AllFacts {
     private final Map<String, Function<Entry, Facts>> byKey = new HashMap<>();
     private final HeroFacts heroes;
+    private final PopulationFacts populations;
 
     AllFacts(GameData game, Addresses addresses) {
         var names = new Names(addresses);
@@ -47,11 +47,7 @@ class AllFacts {
             resource.extractor().ifPresent(extractor -> add(extractor.ref(), _ -> resources.of(extractor, resource.ref())));
         });
 
-        var populations = new PopulationFacts(game.codex().baseFoodCost(), game.noUseFor(), game.winningOver().otherMeals(), names, words);
-        game.majorFactions().forEach(faction -> faction.populations().forEach(people -> add(people.ref(), _ -> populations.of(people, faction))));
-        Stream.concat(game.minorFactions().stream().flatMap(faction -> faction.populations().stream()), game.codex().peopleOfNoFaction().stream())
-                .forEach(people -> add(people.ref(), _ -> populations.of(people)));
-
+        populations = new PopulationFacts(names, words);
         var winning = new WinningFacts(game.winning(), names, words);
         game.winning().paths().forEach(path -> {
             add(path.ref(), _ -> winning.of(path));
@@ -66,6 +62,9 @@ class AllFacts {
     Facts of(Entry entry) {
         if (EntryPage.isASkillOfHeroes(entry)) {
             return heroes.ofSkills(entry.whoHas().orElseThrow().stream().filter(who -> who.kind() == Kind.HERO_SKILL).toList());
+        }
+        if (entry.people().isPresent()) {
+            return populations.of(entry.people().orElseThrow());
         }
         return byKey.getOrDefault(entry.ref().key(), _ -> Facts.NONE).apply(entry);
     }

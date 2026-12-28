@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { AppRoutes } from "@/app/App";
 import { effects } from "@/game/answers/effects";
 import { thingCouncil } from "@/game/answers/thingCouncil";
+import { thingPopulation } from "@/game/answers/thingPopulation";
 import { thingStatus } from "@/game/answers/thingStatus";
 import { thingTerm } from "@/game/answers/thingTerm";
 import { thingTrait } from "@/game/answers/thingTrait";
@@ -65,6 +66,17 @@ describe("an entry of the Codex", () => {
   it("stands beside the old Codex, which keeps its addresses", async () => {
     await openAt(`/codex?entry=${thingStatus.ref.key}`);
     expect(screen.getByText("The old Codex")).toBeInTheDocument();
+  });
+
+  it("says of a population what it needs, and what enough of it brings", async () => {
+    has(thingPopulation);
+    await openAt(entryOf(thingPopulation.ref));
+
+    expect(screen.getByText(/^Eats 8 Soup each turn\. Base food cost: 80 Soup\. Not every faction feeds them: with the Lantern Guild/)).toBeInTheDocument();
+    const steps = within(under(/What enough of them bring/)).getAllByRole("listitem");
+    expect(steps[0]).toHaveTextContent("With 2+1 Lamp Cap");
+    expect(under(/What enough of them bring/)).toHaveTextContent("With 6the Lantern Guild: 5Opens Long Perch");
+    expect(screen.queryByRole("heading", { name: /What it opens/ })).not.toBeInTheDocument();
   });
 
   it("says of a status what it does, how it ends, and what brings it to whom", async () => {

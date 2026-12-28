@@ -3,8 +3,7 @@ package ewshop.encyclopedia;
 import static java.util.stream.Collectors.joining;
 
 import ewshop.core.Ref;
-import ewshop.core.Yield;
-import ewshop.core.faction.MajorFaction;
+import ewshop.core.codex.People;
 import ewshop.core.faction.Population;
 import ewshop.core.faction.Step;
 import ewshop.core.faction.WinningOver.OtherMeal;
@@ -12,7 +11,6 @@ import ewshop.encyclopedia.Facts.Fact;
 import ewshop.encyclopedia.Names.Named;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -20,37 +18,19 @@ import java.util.stream.Stream;
 class PopulationFacts {
     private static final String COUNTED = "The numbers count your whole empire. A bonus you have reached stays, even if you fall below the number later.";
 
-    private final Map<Ref, Integer> baseFoodCost;
-    private final Map<String, List<Yield.Kind>> noUseFor;
-    private final String otherMeals;
     private final Names names;
     private final GameWords words;
 
-    /** @param noUseFor the yields that are worth nothing to a faction, by its key */
-    PopulationFacts(Map<Ref, Integer> baseFoodCost, Map<String, List<Yield.Kind>> noUseFor, List<OtherMeal> otherMeals, Names names, GameWords words) {
-        this.baseFoodCost = baseFoodCost;
-        this.noUseFor = noUseFor;
-        this.otherMeals = inWords(otherMeals);
+    PopulationFacts(Names names, GameWords words) {
         this.names = names;
         this.words = words;
     }
 
-    /** Of the people that only this faction has. */
-    Facts of(Population people, MajorFaction faction) {
-        return of(people, !noUseFor.getOrDefault(faction.ref().key(), List.of()).contains(Yield.Kind.FOOD), "");
-    }
-
-    /** Of people that can live with many factions. */
-    Facts of(Population people) {
-        return of(people, true, otherMeals);
-    }
-
-    /** @param food it makes them grow */
-    private Facts of(Population people, boolean food, String otherMeals) {
+    Facts of(People entry) {
+        Population people = entry.of();
         var numbers = new ArrayList<>(List.of(new Fact("Eats", meal(people).orElse("Not known"))));
-        Optional.ofNullable(baseFoodCost.get(people.ref())).filter(_ -> food).ifPresent(cost -> numbers.add(new Fact("Base food cost",
-                cost + (people.eats() == null ? "" : " " + people.eats().of().name()))));
-        String below = Stream.of(work(people), otherMeals).filter(sentence -> !sentence.isEmpty()).collect(joining(" "));
+        entry.baseFoodCost().ifPresent(cost -> numbers.add(new Fact("Base food cost", cost + (people.eats() == null ? "" : " " + people.eats().of().name()))));
+        String below = Stream.of(work(people), inWords(entry.otherMeals())).filter(sentence -> !sentence.isEmpty()).collect(joining(" "));
         List<Html> steps = people.collection().stream().map(this::step).toList();
         return Facts.builder().numbers(numbers).below(below.isEmpty() ? Html.NOTHING : Html.styled("p", "muted", Html.text(below)))
                 .parts(List.of(
@@ -80,7 +60,7 @@ class PopulationFacts {
         return step.exceptions().stream().map(other -> " (" + ForWhom.names(other.factions()) + ": " + other.at() + ")").collect(joining());
     }
 
-    /** The same as {@code otherMealsInWords} in {@code frontend/src/factions/minor/words.ts}. */
+    /** The same as {@code otherMealsInWords} in {@code frontend/src/game/populationWords.ts}. */
     private static String inWords(List<OtherMeal> meals) {
         List<String> each = meals.stream().map(meal -> "with the " + meal.faction().name() + " each "
                 + meal.into().map(what -> "turns into " + what.name())

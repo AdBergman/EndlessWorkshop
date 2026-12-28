@@ -19,6 +19,7 @@ import lombok.Builder;
  * @param onlyADraft           all that the game has about it is a text that it marks as not finished
  * @param effects              what it does
  * @param never                lines of its tooltip that never happen by the rules of the game
+ * @param people               what a population needs and brings
  * @param points               what a trait costs in a faction that the player puts together
  * @param era                  that an Era effect comes with
  * @param ruleOfBattle         nobody has this ability: the game applies it to every unit
@@ -37,7 +38,7 @@ import lombok.Builder;
  */
 @Builder(toBuilder = true)
 public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, boolean onlyADraft, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
-                    Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<Integer> points, Optional<Integer> era,
+                    Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<People> people, Optional<Integer> points, Optional<Integer> era,
                     boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Ref>> whoHas, Optional<CouncilPeople> council,
                     Optional<List<Cause>> broughtBy, Optional<List<Cause>> spreadBy, Optional<Origin> origin, Optional<List<Cause>> takenAwayBy,
                     Optional<List<Brought>> brings, Optional<List<Ref>> neededBy, Optional<List<Ref>> takesTheEffectOf,

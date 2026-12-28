@@ -2,10 +2,10 @@ import type { MajorFactionAnswer, Population } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
 import { NotKnown } from "@/game/NotKnown";
+import { bonusesStay, eatsInWords, workInWords } from "@/game/populationWords";
 import { numberInWords } from "@/game/words";
 import { Opened } from "./Buildings";
 import { AllEffects } from "./Traits";
-import { bonusesStay, eatsInWords, workInWords } from "./words";
 import styles from "./People.module.css";
 
 interface PeopleProps {
