@@ -71,6 +71,25 @@ export const approval: Approval = {
           "of": "approval",
           "amount": -4
         }
+      ],
+      "exceptions": [
+        {
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Owl",
+            "name": "Owl Court"
+          },
+          "each": [
+            {
+              "of": "approval",
+              "amount": -4
+            },
+            {
+              "of": "dust",
+              "amount": 2
+            }
+          ]
+        }
       ]
     },
     {
@@ -81,7 +100,8 @@ export const approval: Approval = {
           "of": "science",
           "amount": 3
         }
-      ]
+      ],
+      "exceptions": [ ]
     },
     {
       "name": "Sofa Guests",
@@ -91,7 +111,8 @@ export const approval: Approval = {
           "of": "approval",
           "amount": -7
         }
-      ]
+      ],
+      "exceptions": [ ]
     }
   ],
   "cityCap": {
@@ -102,14 +123,33 @@ export const approval: Approval = {
       {
         "adds": 1,
         "deed": {
-          "kind": "deed",
-          "key": "Deed_First",
-          "name": "First Light"
+          "ref": {
+            "kind": "deed",
+            "key": "Deed_First",
+            "name": "First Light"
+          },
+          "text": [
+            {
+              "text": "Be the first to light 12 Beacons."
+            }
+          ],
+          "tidefall": 1,
+          "effects": [ ],
+          "protectorateSlots": 1,
+          "heroes": {
+            "amount": 2,
+            "fromLevel": 8,
+            "toLevel": 8
+          }
         },
         "factions": [ ]
       },
       {
-        "gauge": "Oil Level",
+        "gauge": {
+          "name": "Oil Level",
+          "at": 4,
+          "unit": "Jars"
+        },
         "factions": [
           {
             "kind": "majorFaction",
@@ -120,6 +160,7 @@ export const approval: Approval = {
       },
       {
         "adds": -1,
+        "territories": 1,
         "factions": [
           {
             "kind": "majorFaction",
@@ -151,5 +192,22 @@ export const approval: Approval = {
     ]
   },
   "losses": [ ],
-  "fromEvents": [ ]
+  "fromEvents": [ ],
+  "overthrow": {
+    "after": 6,
+    "lasts": 3,
+    "inCities": [
+      {
+        "of": "food",
+        "percent": -30
+      },
+      {
+        "of": "science",
+        "percent": -30
+      }
+    ],
+    "gives": 45,
+    "givesFor": 8
+  },
+  "fromFactions": [ ]
 };
