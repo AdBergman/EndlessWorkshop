@@ -155,6 +155,7 @@ final class FightReader {
                 .guardShield(guardShield())
                 .retreatHealth(percent(numbers.added(EVERY_UNIT, "BattleRetreatDamage")))
                 .commandPostHealth(inText("%BattleVictoryTypeAttritionDescription", LOST_HEALTH).map(Integer::valueOf).orElse(null))
+                .minorFactionHealth(percent(numbers.added("EmpireTypeDescriptors/Tag_Empire_Minor.json", "BattleAttritionDamage")))
                 .mostRounds(inText("%NestedTooltipGameplay_GameBattle_Description", MOST_ROUNDS).orElse(null))
                 .outlooks(outlooks())
                 .computer(difficulties.stream().map(one -> new ByDifficulty(one.name(), one.yourUnits(), one.theirUnits())).toList())

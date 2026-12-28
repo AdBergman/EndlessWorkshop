@@ -26,6 +26,8 @@ class CodexControllerTest {
         AnswerFile.isUpToDate("thingStatus", "ThingAnswer", "codexTypes", thing("Status_Dazzled").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingTrait", "ThingAnswer", "codexTypes", thing("Trait_Reed_Flattery").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingAction", "ThingAnswer", "codexTypes", thing("Act_Hush").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingCouncil", "ThingAnswer", "codexTypes", thing("Council_Oil").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingPopulation", "ThingAnswer", "codexTypes", thing("Population_Owls").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingTerm", "ThingAnswer", "codexTypes", thing("GameDust").getResponse().getContentAsString());
     }
 
@@ -44,13 +46,15 @@ class CodexControllerTest {
                   },
                   "broughtBy": [{
                     "by": {"kind": "ability", "key": "Ability_Flash", "name": "Sudden Flash"},
-                    "reaches": ["target", "enemiesBesideIt"], "lasts": "round",
-                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark"}]
+                    "reaches": ["target", "enemiesBesideDefender"], "lasts": "round",
+                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark",
+                             "faction": {"kind": "majorFaction", "key": "Faction_Lantern", "name": "Lantern Guild"}}]
                   }],
                   "spreadBy": [{
                     "by": {"kind": "ability", "key": "Ability_Flash", "name": "Sudden Flash"},
                     "reaches": ["alliesBesideTarget"], "lasts": "round",
-                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark"}]
+                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark",
+                             "faction": {"kind": "majorFaction", "key": "Faction_Lantern", "name": "Lantern Guild"}}]
                   }],
                   "takenAwayBy": [{
                     "by": {"kind": "ability", "key": "Ability_Mirror", "name": "Hand Mirror"},
@@ -58,6 +62,44 @@ class CodexControllerTest {
                     "who": [{"kind": "unit", "key": "Unit_Drifter", "name": "Drifter"}]
                   }]
                 }""");
+    }
+
+    /** The Owls come from a minor faction, and the Wicks are only of the Lantern Guild, whose number stands there. */
+    @Test
+    void aPopulationSaysWhatItNeedsAndWhatEnoughOfItBrings() {
+        assertThat(thing("Population_Owls")).bodyJson().satisfies(owls -> {
+            assertThat(owls).extractingPath("$.people.of.eats.amount").isEqualTo(8);
+            assertThat(owls).extractingPath("$.people.baseFoodCost").isEqualTo(80);
+            assertThat(owls).extractingPath("$.people.of.collection[*].at").asArray().containsExactly("2", "6");
+            assertThat(owls).extractingPath("$.people.otherMeals").asArray().isNotEmpty();
+        });
+        assertThat(thing("Population_Wicks")).bodyJson().satisfies(wicks -> {
+            assertThat(wicks).extractingPath("$.people.of.collection[*].at").asArray().containsExactly("2");
+            assertThat(wicks).extractingPath("$.people.otherMeals").asArray().isEmpty();
+        });
+        assertThat(thing("Status_Dazzled")).bodyJson().doesNotHavePath("$.people");
+    }
+
+    @Test
+    void aDepositLeadsToItsResourceAndItsExtractor() {
+        assertThat(names("Deposit_Honey", "$.brings[*].ref.key")).containsExactlyInAnyOrder("Resource_Honey", "Extractor_Honey");
+    }
+
+    /** The first text is for the owner of the City, the other one for everybody else. */
+    @Test
+    void theGameExplainsOneWordOnlyInAWindow() {
+        assertThat(thing("CityWindow_Fortification")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
+                {
+                  "ref": {"kind": "term", "key": "CityWindow_Fortification", "name": "Shutters"},
+                  "text": [{"text": "The Shutters of your City keep the moths out.\\nA closed one costs no Copper.\\nKnock before you open the Shutters of a City."}]
+                }""");
+    }
+
+    @Test
+    void aNotableAndAnEffectSayWhatKindOfCouncilorTheyAre() {
+        assertThat(thing("Council_Oil")).bodyJson().extractingPath("$.councilor").isEqualTo("Keeper of the Oil");
+        assertThat(thing("Notable_Elder_Marsh")).bodyJson().extractingPath("$.councilor").isEqualTo("Keeper of the Oil");
+        assertThat(thing("Trait_Anybody")).bodyJson().doesNotHavePath("$.councilor");
     }
 
     /** The ability itself ends what it gives, so nobody takes it away. */
@@ -87,6 +129,7 @@ class CodexControllerTest {
     @Test
     void whatNoPlayerGetsFromSomebodyHasAReason() {
         assertThat(thing("Status_Night_Shift")).bodyJson().extractingPath("$.status.setByTheGame").isEqualTo(true);
+        assertThat(thing("Status_Night_Shift")).bodyJson().extractingPath("$.status.fromMonsoons").isEqualTo(true);
         assertThat(thing("Rule_Fog")).bodyJson().extractingPath("$.ruleOfBattle").isEqualTo(true);
         assertThat(thing("Ability_Flash")).bodyJson().doesNotHavePath("$.ruleOfBattle");
         assertThat(thing("Trait_Anybody")).bodyJson().extractingPath("$.points").isEqualTo(15);

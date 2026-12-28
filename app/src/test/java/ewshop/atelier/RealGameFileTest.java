@@ -29,10 +29,13 @@ import ewshop.core.Treaty;
 import ewshop.core.Unit;
 import ewshop.core.Yield;
 import ewshop.core.codex.Codex;
+import ewshop.core.codex.CouncilPeople;
 import ewshop.core.codex.Does;
 import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Origin;
+import ewshop.core.codex.Relation.Reach;
+import ewshop.core.codex.Owner;
 import ewshop.core.faction.FactionAction;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
@@ -134,7 +137,10 @@ class RealGameFileTest {
         assertThat(approval.losses().stream().filter(loss -> loss.lines().isEmpty())).as("Corruption").hasSize(1);
         assertThat(approval.overthrow()).isNotNull();
         assertThat(approval.fromFactions()).isNotEmpty();
-        assertThat(approval.vocations()).flatExtracting(Vocation::exceptions).isNotEmpty();
+        assertThat(approval.vocations()).flatExtracting(Vocation::exceptions).anyMatch(one -> one.own().isPresent());
+        assertThat(approval.noneByWater()).isNotEmpty();
+        assertThat(approval.cityCap().changes()).flatExtracting(change -> change.gauge().stream().toList())
+                .allMatch(gauge -> gauge.unit().isPresent());
         assertThat(approval.cityCap().changes()).anyMatch(change -> change.territories().isPresent()).anyMatch(change -> change.gauge().isPresent())
                 .anyMatch(change -> change.deed().isPresent());
     }
@@ -185,7 +191,9 @@ class RealGameFileTest {
             "%NestedTooltipGameplay_GameRebellion_Description           | rebel Armies are regularly formed, consuming Population",
             "%RevolutionEmpireNotificationDataDescription               | ejected from their seats and all Decrees have been revoked",
             "%NestedTooltipGameplay_GameEmpireApproval_Unstable_Description | Council seats locked",
-            "%NestedTooltipGameplay_GameWar_Description                 | the more War Fatigue they suffer"})
+            "%NestedTooltipGameplay_GameWar_Description                 | the more War Fatigue they suffer",
+            "%Effect_Sandshaper_HateWater_Override                      | production near River or Lake Tiles",
+            "%NestedTooltipBattle_BattleAttackOfOpportunity_Description | moves away from the Zone of Control"})
     void aTextThatAPageRepeatsIsStillThere(String key, String words) {
         assertThat(export.sql("SELECT text FROM texts WHERE text_key = ? AND ordinal = 0").param(key).query(String.class).single()
                 .replaceAll("<[^>]*>|\\[\\w+] ", "")).contains(words);
@@ -294,6 +302,30 @@ class RealGameFileTest {
     }
 
     @Test
+    void everyRandomNotableOfTheCouncilIsThere() {
+        int pools = export.sql("SELECT count(*) FROM derived_fields found, json_each(found.value, '$.random') WHERE field = 'councilorSources'").query(Integer.class).single();
+        Collection<CouncilPeople> people = game.codex().council().values();
+        System.out.printf("random Notables: %d, heroes without a page: %d%n", pools, people.stream().mapToInt(one -> one.heroes().size()).sum());
+
+        assertThat(people.stream().flatMap(one -> one.random().stream())).hasSize(pools).hasSizeGreaterThan(50);
+        assertThat(people.stream().flatMap(one -> one.heroes().stream())).isNotEmpty().doesNotHaveDuplicates();
+    }
+
+    /** What the site says of these is written in its words, so it has to stay true: of the last ones the game's text names only the enemies. */
+    @Test
+    void anAbilityThatReachesOthersInAnotherWaySaysSoItself() {
+        assertThat(textsReaching(Reach.ENEMIES_BESIDE_DEFENDER)).isNotEmpty()
+                .allSatisfy(text -> assertThat(text).contains("When attacking:", "When defending:", "to adjacent enemy Units"));
+        assertThat(textsReaching(Reach.BESIDE_NEW_TILE)).isNotEmpty()
+                .allSatisfy(text -> assertThat(text).contains("on an empty Tile:", "Teleports to", "to adjacent enemy Units").doesNotContain("friendly"));
+    }
+
+    private List<String> textsReaching(Reach reach) {
+        return game.codex().relations().stream().filter(one -> one.reaches().contains(reach)).map(one -> game.things().find(one.by().key()).orElseThrow())
+                .map(thing -> thing.effects().stream().map(line -> words(line.text())).collect(Collectors.joining("\n"))).toList();
+    }
+
+    @Test
     void theEquipmentIsComplete() {
         Equipment all = game.equipment();
         System.out.printf("items: %d, with a bonus %d, with neither bonus nor ability %d, with loot %d in %d places%n", all.items().size(),
@@ -366,9 +398,15 @@ class RealGameFileTest {
             assertThat(slowed.spreadBy().orElseThrow()).extracting(cause -> cause.by().name()).containsExactly("Fear of God");
         });
         assertThat(named(entries, "Serfdom", Kind.TRAIT)).filteredOn(one -> one.points().isEmpty()).singleElement().satisfies(serfdom -> {
-            assertThat(serfdom.whoHas().orElseThrow()).extracting(Ref::name).contains("Last Lords");
+            assertThat(serfdom.whoHas().orElseThrow()).extracting(Owner::name).contains("Last Lords");
             assertThat(serfdom.neededBy().orElseThrow()).extracting(Ref::name).contains("Lord's Estate");
         });
+
+        assertThat(named(entries, "Fortification", Kind.TERM)).singleElement().satisfies(word ->
+                assertThat(word.text().map(EffectLine::words).orElseThrow()).contains("represents the defensive strength of its walls", "take damage equal to"));
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.RESOURCE_DEPOSIT).isNotEmpty().allSatisfy(deposit ->
+                assertThat(deposit.brings().orElseThrow()).extracting(one -> one.ref().kind()).containsExactlyInAnyOrder(Kind.RESOURCE, Kind.EXTRACTOR));
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.COUNCILOR_EFFECT).allMatch(one -> one.councilor().isPresent());
 
         List<EffectRow> effects = EffectRow.all(game, codex);
         System.out.printf("effects: %s%n", effects.stream().collect(Collectors.groupingBy(EffectRow::group, TreeMap::new, Collectors.counting())));

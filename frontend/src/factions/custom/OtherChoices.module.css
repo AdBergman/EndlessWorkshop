@@ -1,0 +1,51 @@
+/* As wide as all the parts under it. */
+.choices {
+  grid-column: 1 / -1;
+}
+
+.choices table {
+  table-layout: fixed;
+}
+
+.choices thead th:first-child {
+  width: 15%;
+}
+
+.choices thead th:nth-child(3) {
+  width: 18%;
+}
+
+.choices thead th:last-child {
+  width: 28%;
+}
+
+.choices td > small {
+  display: block;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .choices :is(table, tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+
+  .choices thead {
+    display: none;
+  }
+
+  .choices tbody tr {
+    padding-block: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .choices tr > :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .choices tr > td::before {
+    color: var(--muted);
+    content: attr(data-label) ": ";
+  }
+}

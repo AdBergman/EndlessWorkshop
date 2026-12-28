@@ -5,7 +5,6 @@ import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.EffectLine;
 import ewshop.core.Kind;
-import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.faction.MajorFaction.Explained;
 import ewshop.core.faction.MajorFaction.Gauge;
@@ -15,12 +14,15 @@ import ewshop.core.faction.MajorFaction.PriceRule;
 import ewshop.core.faction.Rise;
 import ewshop.core.faction.Rise.Part;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -43,6 +45,8 @@ final class FactionSystemReader {
             """;
     private static final String UNIT = "/SerializableGaugePropertyOverride";
     private static final String LOST = "/SerializableNotificationLossUIMapperName";
+    /** Some gauges name what they count only in the text of a step: "Reach {0} Ruins across Saiadha". */
+    private static final Pattern IN_A_STEP = Pattern.compile("^Reach \\{0} (\\p{Lu}\\p{L}+)");
 
     /** The glossary of battles is left out: its words can name a faction without belonging to it. */
     private static final String GENERAL_TERMS = "SELECT DISTINCT from_path FROM edges WHERE from_category = 'StaticDataTooltipDefinition_Game'";
@@ -82,7 +86,7 @@ final class FactionSystemReader {
     private final Map<String, BasePrice[]> prices;
     private final Map<String, Map<String, String>> priceLinks;
     private final List<Ref> forcers;
-    private final List<Explained> terms;
+    private final Map<Ref, List<Explained>> terms;
 
     FactionSystemReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, NamesWithoutPage names, StepReader steps) {
         this.catalogue = catalogue;
@@ -103,9 +107,9 @@ final class FactionSystemReader {
                 .flatMap(List::stream).toList();
         bad.reportIfNone("faction that can force a treaty", forcers.stream());
         Set<String> general = Set.copyOf(export.sql(GENERAL_TERMS).query(String.class).list());
-        terms = catalogue.listed(Kind.TERM).stream().filter(entry -> general.contains(entry.path()))
+        terms = termsOfOne(catalogue.listed(Kind.TERM).stream().filter(entry -> general.contains(entry.path()))
                 .map(entry -> new Explained(entry.ref(), texts.read(entry.description()))).filter(term -> term.text().isPresent())
-                .sorted(Comparator.comparing(Explained::ref, Ref.BY_NAME)).toList();
+                .sorted(Comparator.comparing(Explained::ref, Ref.BY_NAME)).toList());
     }
 
     /** @param traits the paths of what the faction begins with. A gauge hangs on its affinity */
@@ -115,7 +119,9 @@ final class FactionSystemReader {
 
     private Gauge gauge(String path) {
         Map<String, String> words = gaugeWords.getOrDefault(path, Map.of());
-        return new Gauge(names.name(path), names.text(path), texts.plain(words.get(UNIT)).orElse(null), texts.read(words.get(LOST)), steps.of(path));
+        String unit = texts.plain(words.get(UNIT)).or(() -> words.values().stream().sorted().map(IN_A_STEP::matcher).filter(Matcher::find)
+                .map(word -> word.group(1)).findFirst()).orElse(null);
+        return new Gauge(names.name(path), names.text(path), unit, texts.read(words.get(LOST)), steps.of(path));
     }
 
     List<String> gaugePaths(List<String> traits) {
@@ -167,14 +173,26 @@ final class FactionSystemReader {
     }
 
     /** The words that the game explains with this faction and with no other. */
-    List<Explained> termsOf(Ref faction, List<Ref> all) {
-        return terms.stream().filter(term -> namedIn(term.text().orElseThrow(), all).equals(List.of(faction))).toList();
+    List<Explained> termsOf(Ref faction) {
+        return terms.getOrDefault(faction, List.of());
+    }
+
+    private Map<Ref, List<Explained>> termsOfOne(List<Explained> terms) {
+        Map<Ref, Pattern> names = catalogue.listed(Kind.MAJOR_FACTION).stream().map(Catalogue.Entry::ref)
+                .collect(toMap(faction -> faction, FactionSystemReader::nameOf));
+        Map<Ref, List<Explained>> ofOne = new HashMap<>();
+        for (Explained term : terms) {
+            String words = EffectLine.words(term.text().orElseThrow());
+            List<Ref> named = names.keySet().stream().filter(faction -> names.get(faction).matcher(words).find()).toList();
+            if (named.size() == 1) {
+                ofOne.computeIfAbsent(named.getFirst(), _ -> new ArrayList<>()).add(term);
+            }
+        }
+        return ofOne;
     }
 
     /** One of the Tahuks is a Tahuk. */
-    private static List<Ref> namedIn(List<Piece> text, List<Ref> all) {
-        String words = EffectLine.words(text);
-        return all.stream().filter(faction -> Pattern.compile("(?<!\\p{L})" + Pattern.quote(faction.name().replaceFirst("s$", "")) + "s?(?!\\p{L})")
-                .matcher(words).find()).toList();
+    private static Pattern nameOf(Ref faction) {
+        return Pattern.compile("(?<!\\p{L})" + Pattern.quote(faction.name().replaceFirst("s$", "")) + "s?(?!\\p{L})");
     }
 }

@@ -1,5 +1,6 @@
-import { use, type CSSProperties } from "react";
+import { Fragment, use, type CSSProperties } from "react";
 import { textIcon } from "./icons";
+import { promisedInVain, ruledOut } from "./never";
 import { StatusMentions } from "./statusMentions";
 import { ThingLink } from "./ThingLink";
 import type { EffectLine, Piece, Text } from "./types";
@@ -49,6 +50,8 @@ interface EffectLinesProps {
 
 /** What a thing does, line by line. */
 export function EffectLines({ effects, never }: EffectLinesProps) {
+  const impossible = ruledOut(never);
+  const inVain = promisedInVain(never);
   return (
     <>
       <ul className={styles.effects}>
@@ -67,23 +70,47 @@ export function EffectLines({ effects, never }: EffectLinesProps) {
       {effects.some((line) => line.really) && (
         <small className={styles.note}>This amount comes from the game's own rules; not yet seen in play.</small>
       )}
-      {never && (
+      {impossible.length > 0 && (
         <div className="muted">
           {neverHappens}:
-          <EffectLines effects={never} />
+          <EffectLines effects={impossible} />
         </div>
+      )}
+      {inVain.length > 0 && (
+        <small className={styles.note}>
+          <InVain lines={inVain} />
+        </small>
       )}
     </>
   );
 }
 
+/** What only the tooltip says. */
+export function InVain({ lines }: { lines: EffectLine[] }) {
+  return (
+    <>
+      The game's text says “
+      {lines.map(({ text }, index) => (
+        <Fragment key={index}>
+          {index > 0 && (isHeading(lines[index - 1]) ? " " : ", ")}
+          <GameText text={text} />
+        </Fragment>
+      ))}
+      ”; its data has no such effect.
+    </>
+  );
+}
+
+const isHeading = ({ text }: EffectLine) => text.at(-1)?.text?.endsWith(":");
+
 /** What a line says, with the right amount instead of a wrong one, or behind the words that leave it open. */
 export function RightLine({ line: { text, really } }: { line: EffectLine }) {
   if (!really) return <GameText text={text} />;
-  if (!really.leftOpen) return <>{really.of ? `${really.of}: ${really.amount}` : really.amount}</>;
+  const amount = withMinus(really.amount);
+  if (!really.leftOpen) return <>{really.of ? `${really.of}: ${amount}` : amount}</>;
   return (
     <>
-      <GameText text={text} /> {really.of ? `${really.of}, ${really.amount}` : really.amount}
+      <GameText text={text} /> {really.of ? `${really.of}, ${amount}` : amount}
     </>
   );
 }

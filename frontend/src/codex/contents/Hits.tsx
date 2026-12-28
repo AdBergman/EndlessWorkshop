@@ -11,30 +11,22 @@ import { useMarks } from "@/parts/useMarks";
 import { names, walkNames } from "@/parts/walkNames";
 import { allFound, nameOfPlace, type Found } from "@/search/found";
 import { byName, type CodexList } from "../lists";
+import { most, type Asked } from "./asked";
 import { KindNav } from "./KindNav";
-import { most, useHits } from "./useHits";
+import { useHits } from "./useHits";
 import styles from "./Hits.module.css";
 
 interface HitsProps {
-  /** Empty for a whole list. */
-  question: string;
-  list?: CodexList;
+  asked: Asked;
   /** Somebody has pressed Enter after these words. */
   opensFirst: boolean;
-  /** Also those after the first hundred. */
-  isAll: boolean;
   onAll: () => void;
-  /** Of the traits only those that a player's own faction can have. */
-  isForOwn: boolean;
-  onForOwn: () => void;
 }
 
 /** What a search finds, the best first, or the whole list of a kind by name. */
-export function Hits({ question, list, opensFirst, isAll, onAll, isForOwn, onForOwn }: HitsProps) {
-  const isTraits = list?.kinds[0] === "trait";
-  const isFiltered = isTraits && isForOwn;
-  const { answer: whole, path, hasFailed, isOld } = useHits({ question, kinds: list?.kinds, isAll: isAll || isFiltered });
-  const answer = whole && isFiltered ? forOwn(whole) : whole;
+export function Hits({ asked, opensFirst, onAll }: HitsProps) {
+  const { question, list } = asked;
+  const { answer, path, hasFailed, isOld } = useHits(asked);
   const rows = useRef<HTMLUListElement>(null);
   const showAll = useShowAll(rows, answer?.hits.length ?? 0, onAll);
   useStartOfList();
@@ -43,15 +35,15 @@ export function Hits({ question, list, opensFirst, isAll, onAll, isForOwn, onFor
   }, [opensFirst, isOld]);
   return (
     <div className={styles.page}>
-      <KindNav question={question} list={list} answer={whole} />
+      <KindNav question={question} list={list} answer={answer} />
       <section aria-labelledby={titleId}>
         <h2 id={titleId} tabIndex={-1}>
           <Title question={answer?.q || question} list={list} count={answer?.all} />
         </h2>
-        {isTraits && (
-          <button aria-pressed={isForOwn} onClick={onForOwn}>
-            For a faction of your own
-          </button>
+        {list?.kinds[0] === "trait" && (
+          <p>
+            <Link to="/factions?view=custom">Traits for a custom faction</Link>
+          </p>
         )}
         <p role="status" className="heard">
           {answer && !isOld && `${answer.all} found`}
@@ -59,13 +51,13 @@ export function Hits({ question, list, opensFirst, isAll, onAll, isForOwn, onFor
         {hasFailed || !answer ? (
           path && (
             <Answer key={path} of="search">
-              <Asked path={path} />
+              <OnItsWay path={path} />
             </Answer>
           )
         ) : (
           <div aria-busy={isOld} className={styles.found}>
             <Rows answer={answer} list={list} place={rows} />
-            {answer.all === 0 && <p>{nothingFound(answer.q, isFiltered || !!whole?.all || !!list)}</p>}
+            {answer.all === 0 && <p>{nothingFound(answer.q, !!list)}</p>}
             {answer.all > answer.hits.length && <Rest answer={answer} onAll={showAll} />}
           </div>
         )}
@@ -73,11 +65,6 @@ export function Hits({ question, list, opensFirst, isAll, onAll, isForOwn, onFor
     </div>
   );
 }
-
-const forOwn = (answer: SearchAnswer): SearchAnswer => {
-  const hits = answer.hits.filter(({ points }) => points !== undefined);
-  return { ...answer, hits, all: hits.length };
-};
 
 const nothingFound = (q: string, isInPart: boolean) =>
   isInPart ? `Nothing here is called “${q}”, and nothing says it.` : `Nothing in the game is called “${q}”, and nothing says it. Try a shorter word.`;
@@ -122,7 +109,7 @@ function useShowAll(rows: RefObject<HTMLUListElement | null>, count: number, onA
 }
 
 /** Shows that the search is on its way, and tells the Answer around it when it has failed. */
-function Asked({ path }: { path: string }) {
+function OnItsWay({ path }: { path: string }) {
   useAnswer(path);
   return <Loading of="search" />;
 }

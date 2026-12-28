@@ -4,6 +4,8 @@ import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { AppRoutes } from "@/app/App";
 import { effects } from "@/game/answers/effects";
+import { thingCouncil } from "@/game/answers/thingCouncil";
+import { thingPopulation } from "@/game/answers/thingPopulation";
 import { thingStatus } from "@/game/answers/thingStatus";
 import { thingTerm } from "@/game/answers/thingTerm";
 import { thingTrait } from "@/game/answers/thingTrait";
@@ -66,17 +68,50 @@ describe("an entry of the Codex", () => {
     expect(screen.getByText("The old Codex")).toBeInTheDocument();
   });
 
+  it("says whose skill it is where the skill has the name of its ability", async () => {
+    const skill = (key: string, faction?: string) => ({
+      kind: "heroSkill" as const,
+      key,
+      name: flash.ref.name,
+      faction: faction ? { kind: "majorFaction" as const, key: faction, name: faction } : undefined,
+    });
+    has({ ...flash, whoHas: [skill("Skill_1", "Lanterns"), skill("Skill_2", "Moths")] });
+    await openAt(entryOf(flash.ref));
+    expect(await screen.findByText("A Hero's skill")).toBeInTheDocument();
+    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) · Lanterns and Moths");
+  });
+
+  it("does not say that a skill is only of one faction where a class has it too", async () => {
+    const lanterns = { kind: "majorFaction", key: "Lanterns", name: "Lanterns" } as const;
+    const skill = { kind: "heroSkill", name: flash.ref.name } as const;
+    has({ ...flash, whoHas: [{ ...skill, key: "Skill_1" }, { ...skill, key: "Skill_2", faction: lanterns }] });
+    await openAt(entryOf(flash.ref));
+    expect(await screen.findByText("A Hero's skill")).toBeInTheDocument();
+    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) · Lanterns and others");
+  });
+
+  it("says of a population what it needs, and what enough of it brings", async () => {
+    has(thingPopulation);
+    await openAt(entryOf(thingPopulation.ref));
+
+    expect(screen.getByText(/^Eats 8 Soup each turn\. Base food cost: 80 Soup\. Not every faction feeds them: with the Lantern Guild/)).toBeInTheDocument();
+    const steps = within(under(/What enough of them bring/)).getAllByRole("listitem");
+    expect(steps[0]).toHaveTextContent("With 2+1 Lamp Cap");
+    expect(under(/What enough of them bring/)).toHaveTextContent("With 6the Lantern Guild: 5Opens Long Perch");
+    expect(screen.queryByRole("heading", { name: /What it opens/ })).not.toBeInTheDocument();
+  });
+
   it("says of a status what it does, how it ends, and what brings it to whom", async () => {
     await openAt(entryOf(thingStatus.ref));
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Dazzled");
     expect(screen.getByText("Negative status · on a Unit, in battle")).toBeInTheDocument();
     expect(screen.getByText(/It ends with the Battle Round/)).toHaveTextContent(
-      "It ends with the Battle Round. It also ends at the end of the round, if it is not dark. Shaded makes immune.",
+      "It ends with the Battle Round. Shaded makes immune.",
     );
     await waitFor(() => expect(document.title).toBe("Dazzled · Status | Endless Legend 2"));
-    expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashon the target and adjacent enemies, for the Battle RoundUnitsSpark");
+    expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashwhen attacking: on the target; when defending: on enemy Units beside it, for the Battle RoundUnitsSpark");
     expect(under(/^What spreads it/)).toHaveTextContent("Only from a Unit that has it already.");
-    expect(under(/^What takes it away/)).toHaveTextContent("Hand Mirrorfrom itself and adjacent friends");
+    expect(under(/^What takes it away/)).toHaveTextContent("Hand Mirrorfrom itself and friendly Units beside it");
     expect(under(/^Together with others/)).toHaveTextContent("No effect while the Unit hasDazzled, badly");
   });
 
@@ -114,6 +149,7 @@ describe("an entry of the Codex", () => {
         { ref: other("A"), says: [{ text: [{ text: "Nobody blinks." }] }] },
         { ref: other("B"), saysNothingElse: true, whoHas: [{ kind: "hero", key: "Hero_Ember", name: "Ember" }] },
         { ref: other("C", "status"), on: "unit", inBattle: true, origin: "nothing" },
+        { ref: other("E"), onlyADraft: true },
       ],
     });
     await openAt(entryOf(flash.ref));
@@ -121,7 +157,8 @@ describe("an entry of the Codex", () => {
     expect(under(/^The same name/)).toHaveTextContent(
       "AbilityNobody blinks." +
         "AbilityThe game says the same about it.Who has it: Ember" +
-        "Status on a Unit, in battleThe game says nothing about it.Nothing in the game's files gives it.",
+        "Status on a Unit, in battleThe game says nothing about it.Nothing in the game's files gives it." +
+        "AbilityNot known: the game's own text is a draft.",
     );
   });
 
@@ -131,6 +168,13 @@ describe("an entry of the Codex", () => {
     expect(await screen.findByText("Status · on an Empire · 3 turns")).toBeInTheDocument();
     expect(screen.getByText("The game says nothing about it.")).toBeInTheDocument();
     expect(under(/^What brings it/)).toHaveTextContent("Nothing in the game's files gives it.");
+  });
+
+  it("does not say that the game is silent where it has a draft", async () => {
+    has({ ref: thingStatus.ref, onlyADraft: true, brings: [{ ref: flash.ref, onlyADraft: true }] });
+    await openAt(entryOf(thingStatus.ref));
+    expect(await screen.findAllByText("Not known: the game's own text is a draft.")).toHaveLength(2);
+    expect(screen.queryByText("The game says nothing about it.")).not.toBeInTheDocument();
   });
 
   it("says a name once, says how many have it, and brings the rest with a press", async () => {
@@ -158,6 +202,28 @@ describe("an entry of the Codex", () => {
     await screen.findByRole("heading", { level: 1 });
     expect(under(/^What brings it/)).toHaveTextContent(`${thingTrait.ref.name} (Reed Folk)`);
     expect(under(/^What brings it/)).toHaveTextContent("Night Watch (until something takes it away)");
+  });
+
+  it("says who has an effect in the Council without a page of their own", async () => {
+    has(thingCouncil);
+    await openAt(entryOf(thingCouncil.ref));
+
+    expect(screen.getByText(`Kind of Councilor: ${thingCouncil.councilor}`)).toBeInTheDocument();
+    const who = under(/^Who has it 5$/);
+    expect(who).toHaveTextContent("A random Notable of the Owl Court can have it from Era 1 on, but only in an empire with their affinity.");
+    expect(who).toHaveTextContent("A random Notable can have it from Era 3 on.");
+    expect(who).toHaveTextContent("The Slipperer has it, a Hero from the quest Afraid of the Dark (answer “Light a candle”).");
+    expect(screen.getByRole("link", { name: "Afraid of the Dark" })).toHaveAttribute("href", "/quests/Quest_Dark");
+  });
+
+  it("says which random Notables cannot have an effect in the Council", async () => {
+    const [{ of: owls }] = thingCouncil.council!.random;
+    has({ ref: thingCouncil.ref, council: { random: [{ era: 2, notOf: owls }], heroes: [] } });
+    await openAt(entryOf(thingCouncil.ref));
+
+    expect(under(/^Who has it$/)).toHaveTextContent(
+      "A random Notable can have it from Era 2 on, but not one of the Owl Court in an empire with their affinity.",
+    );
   });
 
   it("says which answer brings something", async () => {

@@ -3,6 +3,7 @@ package ewshop.core;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.codex.Facts;
+import ewshop.core.faction.CustomFaction;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.WinningOver;
@@ -29,7 +30,7 @@ import lombok.With;
  */
 public record GameData(GameVersion version, @With Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
                        Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
-                       Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, String> statusWords,
+                       CustomFaction customFaction, Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, String> statusWords,
                        Approval approval, Map<String, List<Yield.Kind>> noUseFor, List<OldBuilding> oldBuildings, List<String> oldHeroes,
                        List<String> leftOut) {
 

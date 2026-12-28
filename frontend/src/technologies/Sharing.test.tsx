@@ -167,7 +167,8 @@ describe("a shared plan", () => {
   it("opens in its order, names what is gone, and changes nothing", async () => {
     keep("myGame", { faction: reed });
     await openAt("/tech?share=old");
-    expect(screen.getByRole("heading", { name: "A shared plan: Bright · Lantern Guild" })).toBeInTheDocument();
+    // The view of a shared plan is loaded on its own.
+    expect(await screen.findByRole("heading", { name: "A shared plan: Bright · Lantern Guild" })).toBeInTheDocument();
     expect(screen.getByText("Made on 3 November 2025.")).toBeInTheDocument();
     expect(rows()).toEqual([
       "Era 1 You start with Rope",
@@ -220,6 +221,9 @@ describe("a shared plan", () => {
     await openAt(`/tech?faction=${lantern.key}&order=Tech_Rope+Tech_Lens+Tech_Rope`);
     expect(screen.getByRole("heading", { name: "From your game · Lantern Guild" })).toBeInTheDocument();
     expect(screen.getByText("It holds this more than once: Rope. Here it stands once.")).toBeInTheDocument();
+    // The game is over: nothing in it is missing, and what came early did come.
+    expect(screen.getByText("Ground Lens came before Era 2.")).toBeInTheDocument();
+    expect(screen.queryByText(/still missing before/)).not.toBeInTheDocument();
     await click("Keep it");
     expect(plans()[0].name).toBe("Lantern Guild game");
   });

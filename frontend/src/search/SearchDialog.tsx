@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { contentsAddress } from "@/app/addresses";
+import type { StepToThing } from "@/app/whereFrom";
 import { FactionDot } from "@/game/FactionDot";
 import { SiteUpdated } from "@/game/load";
 import { useMarks } from "@/parts/useMarks";
@@ -33,10 +34,10 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     box.current?.focus();
   }, []);
 
-  const open = (one: Found | undefined) => {
+  const open = (one: Found | undefined, q: string) => {
     if (!one) return;
     dialog.current?.close();
-    navigate(one.address);
+    navigate(one.address, { state: stepTo(one, q) });
   };
 
   /** The list on the screen may still be the one for fewer letters, so this waits for the answer to what is typed now. */
@@ -44,7 +45,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     ask(question).then(
       (best) => {
         const isStillTyped = dialog.current?.open && box.current?.value.trim() === question;
-        if (isStillTyped) open(allFound(best)[0]);
+        if (isStillTyped) open(allFound(best)[0], best.q);
       },
       () => undefined, // useSearch asked the same and shows it.
     );
@@ -61,7 +62,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const onKey = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
       if (error) tryAgain();
-      if (chosen >= 0) open(rows[chosen]);
+      if (answer && chosen >= 0) open(rows[chosen], answer.q);
       else if (question.length >= fewestLetters) void openBest();
     } else if (event.key === "ArrowDown" && rows.length > 0) {
       choose(chosen + 1);
@@ -103,10 +104,10 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
         {error ? <Failed error={error} /> : isFirstOnItsWay && <Searching />}
         {answer && (rows.length > 0 ? <Keys /> : `Nothing found for “${answer.q}”.`)}
       </p>
-      {rows.length > 0 && (
-        <div ref={list} id={listId} role="listbox" aria-label="Found" aria-busy={answer?.q !== question} className={styles.list}>
+      {answer && rows.length > 0 && (
+        <div ref={list} id={listId} role="listbox" aria-label="Found" aria-busy={answer.q !== question} className={styles.list}>
           {rows.map((one, row) => (
-            <Row key={one.key} id={rowId(row)} found={one} chosen={row === chosen} onOpen={closeUnlessBeside} />
+            <Row key={one.key} id={rowId(row)} found={one} q={answer.q} chosen={row === chosen} onOpen={closeUnlessBeside} />
           ))}
         </div>
       )}
@@ -121,10 +122,23 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Row({ id, found, chosen, onOpen }: { id: string; found: Found; chosen: boolean; onOpen: (event: MouseEvent) => void }) {
+/** The entry of the Codex then has all that this finds beside it. */
+const stepTo = ({ thing }: Found, q: string): StepToThing | undefined =>
+  thing && { thing, from: { name: `“${q}”`, address: contentsAddress({ q }), steps: 0 } };
+
+interface RowProps {
+  id: string;
+  found: Found;
+  /** What it is an answer to. */
+  q: string;
+  chosen: boolean;
+  onOpen: (event: MouseEvent) => void;
+}
+
+function Row({ id, found, q, chosen, onOpen }: RowProps) {
   const { name, address, kind, faction, place, line } = found;
   return (
-    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={address} tabIndex={-1} onClick={onOpen}>
+    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={address} state={stepTo(found, q)} tabIndex={-1} onClick={onOpen}>
       <span className={styles.name}>
         <strong>{name}</strong>
         {faction && (

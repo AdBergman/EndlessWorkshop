@@ -2,6 +2,7 @@ package ewshop.core.codex;
 
 import ewshop.core.Active;
 import ewshop.core.Ref;
+import ewshop.core.faction.Population;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,9 +16,16 @@ import java.util.Set;
  * @param does                 what an ability does in a battle; not here when it does none of it
  * @param points               what a trait costs in a faction that the player puts together
  * @param eras                 that an Era effect comes with
+ * @param council              who has an effect in the Council and no page of their own
+ * @param councilors           the kind of Councilor that an effect makes, such as Economic Councilor, by the key of the effect
  * @param notInTheStandardGame ways to win that the settings of the standard game do not have
  * @param sameAction           the file has several entries for one action of the player: the one that stands for all, by each of them
+ * @param vision               how far a unit sees, in tiles
+ * @param baseFoodCost         what the first of a population costs a City. Not here for one that no Food makes
+ * @param peopleOfNoFaction    the populations that no faction begins with or brings
+ * @param drafts               the game has a text about these, and marks it as not finished. Nobody can say whether it is true
  */
 public record Facts(Map<Ref, Status> statuses, List<Relation> relations, Set<Ref> named, Set<Ref> rulesOfBattle, Map<Ref, Active> actives,
-                    Map<Ref, Set<Does>> does, Map<Ref, Integer> points, Map<Ref, Integer> eras, Set<Ref> notInTheStandardGame,
-                    Map<Ref, Ref> sameAction) {}
+                    Map<Ref, Set<Does>> does, Map<Ref, Integer> points, Map<Ref, Integer> eras, Map<Ref, CouncilPeople> council,
+                    Map<String, String> councilors, Set<Ref> notInTheStandardGame, Map<Ref, Ref> sameAction, Map<Ref, Integer> vision, Map<Ref, Integer> baseFoodCost,
+                    List<Population> peopleOfNoFaction, Set<Ref> drafts) {}

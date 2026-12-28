@@ -1,6 +1,6 @@
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
-import { cheapestOrder, eraAt, nextEra, priceAt, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd } from "./plan";
+import { beforeTheirEra, cheapestOrder, eraAt, nextEra, priceAt, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd } from "./plan";
 import { repairInWords } from "./planWords";
 
 const refOf = (name: string, kind: Ref["kind"] = "technology"): Ref => ({ kind, key: `Key_${name}`, name });
@@ -124,6 +124,15 @@ describe("what is wrong in a plan", () => {
 
   it("leaves out what the faction begins with, if an old plan has it", () => {
     expect(stepsOf(plan("Shovel", "Bucket"), rules)).toHaveLength(1);
+  });
+
+  it("names what came before its Era in a game that was played, and counts what is gone today before it says so", () => {
+    const early = (...names: string[]) => beforeTheirEra(stepsOf(plan(...names), rules), rules).map(({ era, technology }) => `${technology.name} ${era}`);
+    expect(early("Bucket", "Lamp", "Engine", "Rope", "Ladder", "Canal")).toEqual(["Lamp 2", "Engine 3"]);
+    expect(early("Lamp", "Bucket")).toEqual(["Lamp 2"]);
+    // The first one counted in that game, as the player had it. Today nothing is known of it.
+    expect(stepOf("Lamp", "Abacus", "Bucket", "Lamp").warnings).toMatchObject([{ kind: "early", has: 2 }]);
+    expect(early("Abacus", "Bucket", "Lamp")).toEqual([]);
   });
 
   it("puts the Era that is furthest away into the total", () => {

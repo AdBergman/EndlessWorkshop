@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import type { Titled } from "@/app/titles";
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
 import { enterInspector } from "./enterInspector";
@@ -10,7 +9,7 @@ import type { Panel } from "./usePanel";
 interface InspectorProps {
   /** What it shows: "Unit". */
   kind: string;
-  panel: Panel<Titled>;
+  panel: Panel<{ ref: { key: string; name: string } }>;
   children: ReactNode;
 }
 

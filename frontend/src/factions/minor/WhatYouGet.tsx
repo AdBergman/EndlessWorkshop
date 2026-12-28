@@ -4,6 +4,7 @@ import { forWhom, theFactions } from "@/game/forWhom";
 import { EffectLines, RightLine } from "@/game/GameText";
 import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
+import { bonusesStay, otherMealsInWords, workInWords } from "@/game/populationWords";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { numberInWords } from "@/game/words";
@@ -11,10 +12,9 @@ import { Opened } from "../Buildings";
 import { Rows, type Row } from "../Rows";
 import { AllEffects } from "../Traits";
 import { Ways } from "../Ways";
-import { bonusesStay, lineInWords, workInWords } from "../words";
+import { lineInWords } from "../words";
 import { CountsItsOwn } from "./CountsItsOwn";
 import { Needs } from "./Needs";
-import { otherMealsInWords } from "./words";
 import styles from "./WhatYouGet.module.css";
 
 interface WhatYouGetProps {

@@ -45,7 +45,7 @@ import java.util.stream.Stream;
 record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, GameWords words) {
 
     SiteTexts(GameData game, Codex codex, Addresses addresses) {
-        this(game, codex, addresses, new Names(addresses), new GameWords(addresses));
+        this(game, codex, addresses, new Names(addresses), new GameWords(addresses, game.codex().drafts()));
     }
 
     private static Html head(Html kicker, String name) {
@@ -163,6 +163,15 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
                         treaty.text().map(words::text).orElse(Html.NOTHING), words.effects(treaty.effects(), List.of())))).toList())));
     }
 
+    /** The groups of the game, with the points of each trait. */
+    Html customFaction() {
+        return Html.all(head(Html.link(Section.FACTIONS.address, "Factions"), "Custom faction"), Html.all(game.customFaction().groups().stream()
+                .map(group -> Parts.part(group.faction().map(Ref::name).orElse(group.title()), group.traits().size(), Parts.rows(group.traits().stream()
+                        .map(choice -> Parts.row(link(choice.trait().ref()), choice.points() + " points", Html.all(
+                                choice.trait().text().map(words::text).orElse(Html.NOTHING), words.effects(choice.trait().effects(), List.of()))))
+                        .toList()))).toList()));
+    }
+
     Html events() {
         return Html.all(head(Html.link(Section.QUESTS.address, "Quests"), "Events"), Parts.part("From A to Z", game.quests().events().size(),
                 Parts.rows(game.quests().events().stream().map(event -> Parts.row(link(event.ref()), "", Html.text(
@@ -201,8 +210,16 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
         Html others = Parts.rows(game.winning().otherWays().stream().map(way -> Parts.row(Html.text(way.name()), "", way.text().map(words::text).orElse(Html.NOTHING)))
                 .toList());
         return Html.all(head(Html.link(Section.CODEX.address, "Codex"), "Winning"), Html.all(game.winning().paths().stream().map(path -> pathOf(path, goals)).toList()),
-                Parts.part("Other ways", 0, others), Parts.part("Deeds", game.winning().deeds().size(), Parts.rows(game.winning().deeds().stream()
+                Parts.part("Other ways", 0, others, anyAsksForInfluence() ? Html.NOTHING
+                        : Html.tag("p", Html.text("There is no victory by Influence: none of these ways to win asks for it."))), Parts.part("Deeds", game.winning().deeds().size(), Parts.rows(game.winning().deeds().stream()
                         .map(deed -> Parts.row(Html.text(deed.ref().name()), "", deed.text() == null ? Html.NOTHING : words.text(deed.text()))).toList())));
+    }
+
+    /** Many look for a victory by Influence. The page says the same: OtherWays.tsx. */
+    private boolean anyAsksForInfluence() {
+        return Stream.concat(game.winning().paths().stream().flatMap(path -> path.conditions().stream()).flatMap(goal -> Stream.ofNullable(goal.text())),
+                        game.winning().otherWays().stream().flatMap(way -> way.text().stream()))
+                .map(GameWords::plain).anyMatch(says -> says.contains("Influence"));
     }
 
     private Html pathOf(Path path, WinningFacts goals) {

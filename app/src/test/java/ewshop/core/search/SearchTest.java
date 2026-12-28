@@ -2,6 +2,9 @@ package ewshop.core.search;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.core.Building;
+import ewshop.core.District;
+import ewshop.core.District.Level;
 import ewshop.core.EffectLine;
 import ewshop.core.Gift;
 import ewshop.core.Kind;
@@ -42,6 +45,7 @@ class SearchTest {
     private final List<Thing> things = new ArrayList<>();
     private final List<Unit> units = new ArrayList<>();
     private final List<Technology> technologies = new ArrayList<>();
+    private final List<District> districts = new ArrayList<>();
     private final List<Quest> quests = new ArrayList<>();
     private final Map<Ref, Status> statuses = new HashMap<>();
     private final Map<Ref, List<Ref>> broughtBy = new HashMap<>();
@@ -186,12 +190,14 @@ class SearchTest {
     void aHigherLevelLeadsToItsDistrictAndStandsThereOnce() {
         add(Kind.DISTRICT, "Lantern Works");
         Ref works = things.getFirst().ref();
-        things.add(new Thing(new Ref(Kind.DISTRICT, "Works_2", "Grand Lantern Works"), true, Optional.of(works), Optional.empty(), Optional.empty(),
-                Optional.empty(), List.of(), List.of()));
+        districts.add(new District(Building.builder().ref(works).build(), Optional.empty(), List.of(), List.of(), List.of(), List.of(
+                new Level(2, "Grand Lantern Works", List.of(), List.of()), new Level(3, null, List.of(), List.of()))));
 
         assertThat(hits("grand lantern")).extracting(Search.Hit::ref)
                 .containsExactly(new Ref(Kind.DISTRICT, works.key(), "Grand Lantern Works"));
+        assertThat(found("grand lantern works")).containsExactly("Grand Lantern Works: Level 2 of Lantern Works");
         assertThat(namesFor("lantern works")).containsExactly("Lantern Works");
+        assertThat(search().find("", Set.of("district"), 0, 20).hits()).extracting(hit -> hit.ref().name()).containsExactly("Lantern Works");
     }
 
     @Test
@@ -283,7 +289,7 @@ class SearchTest {
         add(Kind.STATUS, "Damp");
         add(Kind.STATUS, "Dampened");
         Ref damp = things.getFirst().ref();
-        things.forEach(thing -> statuses.put(thing.ref(), new Status(Status.On.UNIT, false, true, Optional.empty(), false, Optional.empty(), false,
+        things.forEach(thing -> statuses.put(thing.ref(), new Status(Status.On.UNIT, false, true, Optional.empty(), false, Optional.empty(), false, false,
                 Optional.empty(), Optional.empty())));
         broughtBy.put(damp, List.of(new Ref(Kind.QUEST, "Rain", "Rain"), new Ref(Kind.NARRATIVE_EVENT, "Mist", "Mist"),
                 new Ref(Kind.NARRATIVE_EVENT, "Fog", "Fog")));
@@ -437,8 +443,9 @@ class SearchTest {
     }
 
     private Search search() {
-        return new Search(Things.of(things), units, technologies, new Quests(quests, List.of(), List.of()),
-                new Facts(statuses, List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Set.of(), sameAction),
+        return new Search(Things.of(things), units, technologies, districts, new Quests(quests, List.of(), List.of()),
+                new Facts(statuses, List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Map.of(), Map.of(), Set.of(), sameAction,
+                        Map.of(), Map.of(), List.of(), Set.of()),
                 status -> broughtBy.getOrDefault(status, List.of()));
     }
 

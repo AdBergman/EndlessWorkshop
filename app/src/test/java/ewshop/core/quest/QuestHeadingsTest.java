@@ -27,7 +27,11 @@ class QuestHeadingsTest {
     }
 
     private static Quest step(String key, String name, int step, String... after) {
-        return quest(key, name).group(Optional.of(Group.STORY)).place(Optional.of(new Place(REED, 2, step, List.of(after), false))).build();
+        return ofTheStory(key, name, step, after).build();
+    }
+
+    private static Quest.QuestBuilder ofTheStory(String key, String name, int step, String... after) {
+        return quest(key, name).group(Optional.of(Group.STORY)).place(Optional.of(new Place(REED, 2, step, List.of(after), false)));
     }
 
     private static Quest awakening(String key, String next) {
@@ -48,6 +52,14 @@ class QuestHeadingsTest {
     private static String description(Answer... answers) {
         Quest quest = quest("Q", "Rope").answers(List.of(answers)).build();
         return new QuestHeadings(new Quests(List.of(quest), List.of(), List.of())).of(quest).description();
+    }
+
+    private static String ofEvent(String... answers) {
+        List<Event.Choice> choices = Stream.of(answers)
+                .map(word -> new Event.Choice(word, Optional.empty(), List.of(), List.of(), List.of(), null, false, false)).toList();
+        var event = new Event(new Ref(Kind.NARRATIVE_EVENT, "E", "Storm"), Event.Moment.TURN_BEGINS, List.of(), List.of(), List.of(), Optional.empty(), false,
+                List.of(), choices, List.of(), List.of());
+        return new QuestHeadings(new Quests(List.of(), List.of(), List.of())).of(event).description();
     }
 
     private static Answer answer(String word, String... objectives) {
@@ -99,6 +111,28 @@ class QuestHeadingsTest {
         assertThat(description(answer(null, "Dig\nhere"))).isEqualTo("Objective: Dig here. What it gives and leads to.");
         assertThat(description(answer(null, "Dig", "Fish", "Dig"))).isEqualTo("One of 2 objectives: Dig; Fish. What it gives and leads to.");
         assertThat(description(answer(null, (String) null))).isEqualTo("Quest: what it asks for, gives and leads to.");
+    }
+
+    @Test
+    void questsThatAskForTheSameSayWhereTheyStand() {
+        Quest first = ofTheStory("A", "Rope", 1).answers(List.of(answer(null, "Dig"))).build();
+        Quest second = ofTheStory("B", "Rope", 2).answers(List.of(answer(null, "Dig"))).build();
+        Quest world = quest("C", "Net").group(Optional.of(Group.CURIOSITY)).answers(List.of(answer(null, "Dig"))).build();
+        Quest another = quest("D", "Knot").group(Optional.of(Group.HERO)).answers(List.of(answer(null, "Dig"))).build();
+        Quest alone = quest("E", "Bell").answers(List.of(answer(null, "Ring"))).build();
+        var headings = new QuestHeadings(new Quests(List.of(first, second, world, another, alone), List.of(), List.of()));
+
+        assertThat(Stream.of(first, second, world, another, alone).map(headings::of).map(Heading::description)).containsExactly(
+                "Reed Folk, chapter 2, step 1. Objective: Dig. What it gives and leads to.",
+                "Reed Folk, chapter 2, step 2. Objective: Dig. What it gives and leads to.",
+                "Net, World Quest. Objective: Dig. What it gives and leads to.", "Knot, World Quest. Objective: Dig. What it gives and leads to.",
+                "Objective: Ring. What it gives and leads to.");
+    }
+
+    @Test
+    void anEventAsksForNothing() {
+        assertThat(ofEvent("Hide", "Dance")).isEqualTo("Answers: Hide or Dance. What each answer brings.");
+        assertThat(ofEvent("Look up")).isEqualTo("Answer: Look up. What it brings.");
     }
 
     @Test

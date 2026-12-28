@@ -1,3 +1,4 @@
+import type { OtherMeal, Population } from "./factionTypes";
 import type { Active, EffectLine, Kind, ListKind, Ref, StatusOn, Text } from "./types";
 
 /**
@@ -11,6 +12,8 @@ export interface ThingAnswer {
   faction?: Ref;
   /** What the game says about it. */
   text?: Text;
+  /** All that the game has about it is a text that it marks as not finished. */
+  onlyADraft?: true;
   effects?: EffectLine[];
   /** Lines of its tooltip that never happen by the rules of the game. */
   never?: EffectLine[];
@@ -20,6 +23,10 @@ export interface ThingAnswer {
   status?: StatusFacts;
   /** How an ability is used in a battle. Absent: it always works. */
   active?: Active;
+  /** Only for a population: what it needs, and what enough of it brings. */
+  people?: People;
+  /** What a Notable or an effect in the Council is there: "Economic Councilor". It works in any seat. */
+  councilor?: string;
   /** What a trait costs in a faction of the player's own. */
   points?: number;
   /** That an Era effect comes with. */
@@ -29,7 +36,9 @@ export interface ThingAnswer {
   /** A way to win that the settings of the standard game do not have. */
   notInTheStandardGame?: true;
   /** What a player can get stands first by kind: classes, units, abilities, heroes, skills, items, factions. */
-  whoHas?: Ref[];
+  whoHas?: Owner[];
+  /** Only for what somebody does in the Council: who can do it, too, and has no page. */
+  council?: CouncilPeople;
   broughtBy?: Cause[];
   /** Only from one who has it to others: no way to get it. */
   spreadBy?: Cause[];
@@ -52,6 +61,21 @@ export interface ThingAnswer {
   sameName?: SameName[];
 }
 
+/** Who or what has a thing. */
+export interface Owner extends Ref {
+  /** Whose skill, trait or unit it is. Absent: of no faction alone. */
+  faction?: Ref;
+}
+
+export interface People {
+  /** The same as on the page of its faction. */
+  of: Population;
+  /** What the first one costs a City. Absent: no Food makes it, or the file does not say. */
+  baseFoodCost?: number;
+  /** The factions with which it does not eat Food. Empty for the people that only one faction has. */
+  otherMeals: OtherMeal[];
+}
+
 export interface StatusFacts {
   on: StatusOn;
   inBattle?: true;
@@ -64,6 +88,8 @@ export interface StatusFacts {
   ends?: StatusEnd[];
   /** The game brings it by a rule of its own. */
   setByTheGame?: true;
+  /** "Some Monsoons give it to the armies of Minor Factions." */
+  fromMonsoons?: true;
   /** The same status in a stronger form: whoever has one of these gets nothing from this one. */
   noEffectWhile?: Ref[];
   /** Whoever has one of these good ones gets nothing from this bad one. */
@@ -94,7 +120,11 @@ export type Reach =
   | "alliesOfTarget"
   | "enemiesOfTarget"
   | "alliesBesideTarget"
-  | "enemiesBesideTarget";
+  | "enemiesBesideTarget"
+  /** The enemies beside the unit when it defends. The others get it when it attacks. */
+  | "enemiesBesideDefender"
+  /** Everybody beside the empty Tile to which the unit teleports. */
+  | "besideNewTile";
 
 export interface Cause {
   by: Ref;
@@ -114,24 +144,42 @@ export interface Cause {
   /** It can also not come: by chance, or because more must hold. */
   notAlways?: true;
   /** Who has the ability or the trait that brings it. */
-  who?: Ref[];
+  who?: Owner[];
   /** Why nobody has it, as in the entry of the ability itself. */
   origin?: ThingAnswer["origin"];
   /** Nobody has it either: the game applies it to every unit. */
   ruleOfBattle?: true;
 }
 
+export interface CouncilPeople {
+  /** Notables whom the game makes up. It draws what they do in the Council; how likely each is, is not known. */
+  random: RandomNotables[];
+  /** Who come with a quest and stand in no list. Without an answer every answer brings them. */
+  heroes: { name: string; quest: Ref; answer?: string }[];
+}
+
+export interface RandomNotables {
+  /** The first one. In every later one it is possible, too. */
+  era: number;
+  /** Only Notables of this faction, and only in an empire with its affinity. */
+  of?: Ref;
+  /** Not the Notables of this faction in an empire with its affinity, but all others. */
+  notOf?: Ref;
+}
+
 export interface Brought {
   ref: Ref;
   /** Only where nothing else says it: of statuses, abilities, traits and what somebody does in the Council. */
   effects?: EffectLine[];
+  /** As in the entry of it. */
+  onlyADraft?: true;
   reaches?: Reach[];
   lasts?: "round" | "battle";
   /** It brings a status only to more units, from one that has it already. */
   onlySpread?: true;
 }
 
-/** What tells the other thing from this one. Neither `says` nor `saysNothingElse`: the game has no words about it. */
+/** What tells the other thing from this one. Neither `says` nor `saysNothingElse` nor `onlyADraft`: the game has no words about it. */
 export interface SameName {
   ref: Ref;
   faction?: Ref;
@@ -142,6 +190,8 @@ export interface SameName {
   says?: EffectLine[];
   /** All that the game says about the other one it also says about this one. */
   saysNothingElse?: true;
+  /** As in the entry of it. */
+  onlyADraft?: true;
   /** From here on only without `says`: then who has the other one, or what brings it, tells the two apart. */
   whoHas?: Ref[];
   broughtBy?: Ref[];
@@ -181,8 +231,9 @@ export interface EffectRow {
   lasts?: ("round" | "battle")[];
   /** Something in the battle can end it before that. Its entry says what. */
   endsEarlier?: true;
-  /** All that the game says. Without text, effects and never, the game says nothing about it. */
+  /** All that the game says. Without text, onlyADraft, effects and never, the game says nothing about it. */
   text?: Text;
+  onlyADraft?: true;
   effects?: EffectLine[];
   /** Lines of its tooltip that never happen by the rules of the game. */
   never?: EffectLine[];

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
@@ -20,7 +20,6 @@ import { Tabs } from "@/parts/Tabs";
 import { usePanel } from "@/parts/usePanel";
 import { PlanView } from "./PlanView";
 import { Research } from "./Research";
-import { GamePlan, SavedPlan } from "./SharedPlanView";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
 import { WithInspector } from "./WithInspector";
 import own from "./TechnologiesPage.module.css";
@@ -35,6 +34,10 @@ export default function TechnologiesPage() {
     </main>
   );
 }
+
+// Loaded when somebody opens a link to a plan: most visitors never do.
+const SavedPlan = lazy(async () => ({ default: (await import("./SharedPlanView")).SavedPlan }));
+const GamePlan = lazy(async () => ({ default: (await import("./SharedPlanView")).GamePlan }));
 
 const buildings = "/cities";
 const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };

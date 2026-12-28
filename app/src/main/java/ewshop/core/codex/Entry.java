@@ -16,13 +16,17 @@ import lombok.Builder;
  * What the Codex says about one thing. A part without anything in it is not there.
  *
  * @param text                 what the game says about it; the tale stands apart
+ * @param onlyADraft           all that the game has about it is a text that it marks as not finished
  * @param effects              what it does
  * @param never                lines of its tooltip that never happen by the rules of the game
+ * @param people               what a population needs and brings
+ * @param councilor            what a Notable or an effect in the Council is there, such as Economic Councilor. It works in any seat
  * @param points               what a trait costs in a faction that the player puts together
  * @param era                  that an Era effect comes with
  * @param ruleOfBattle         nobody has this ability: the game applies it to every unit
  * @param notInTheStandardGame a way to win that the settings of the standard game do not have
  * @param whoHas               it
+ * @param council              who else has this effect in the Council, without a page of their own
  * @param broughtBy            what gives it, by itself or after an answer
  * @param spreadBy             what only brings it to more units, from one that has it
  * @param origin               why nothing stands there that has it or gives it
@@ -34,12 +38,12 @@ import lombok.Builder;
  * @param sameName             other things that are called the same
  */
 @Builder(toBuilder = true)
-public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
-                    Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<Integer> points, Optional<Integer> era,
-                    boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Ref>> whoHas, Optional<List<Cause>> broughtBy,
-                    Optional<List<Cause>> spreadBy, Optional<Origin> origin, Optional<List<Cause>> takenAwayBy, Optional<List<Brought>> brings,
-                    Optional<List<Ref>> neededBy, Optional<List<Ref>> takesTheEffectOf, Optional<List<Ref>> namedIn,
-                    Optional<List<Same>> sameName) {
+public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, boolean onlyADraft, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
+                    Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<People> people, Optional<String> councilor,
+                    Optional<Integer> points, Optional<Integer> era, boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Owner>> whoHas, Optional<CouncilPeople> council,
+                    Optional<List<Cause>> broughtBy, Optional<List<Cause>> spreadBy, Optional<Origin> origin, Optional<List<Cause>> takenAwayBy,
+                    Optional<List<Brought>> brings, Optional<List<Ref>> neededBy, Optional<List<Ref>> takesTheEffectOf,
+                    Optional<List<Ref>> namedIn, Optional<List<Same>> sameName) {
 
     /** Only of a kind that a player gets from somewhere. The page has the words for these. */
     public enum Origin {
@@ -64,14 +68,15 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
      * @see Relation
      */
     public record Cause(Ref by, Optional<String> answer, Optional<String> stance, Optional<When> when, Optional<List<Reach>> reaches,
-                        Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Ref>> who,
+                        Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Owner>> who,
                         Optional<Origin> origin, boolean ruleOfBattle) {}
 
     /**
      * @param effects    what a status, an ability, a trait or an effect in the Council does. The rest has a page that says it
      * @param onlySpread it brings the status only to more units, from one that has it already
      */
-    public record Brought(Ref ref, Optional<List<EffectLine>> effects, Optional<List<Reach>> reaches, Optional<Lasts> lasts, boolean onlySpread) {}
+    public record Brought(Ref ref, Optional<List<EffectLine>> effects, boolean onlyADraft, Optional<List<Reach>> reaches, Optional<Lasts> lasts,
+                          boolean onlySpread) {}
 
     /**
      * What tells it from the thing of the entry. Who has it, and the rest below, stands there only where the words do not.
@@ -83,5 +88,5 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
      */
     @Builder
     public record Same(Ref ref, Optional<Ref> faction, Optional<Status.On> on, boolean inBattle, Optional<List<EffectLine>> says,
-                       boolean saysNothingElse, Optional<List<Ref>> whoHas, Optional<List<Ref>> broughtBy, Optional<Origin> origin) {}
+                       boolean saysNothingElse, boolean onlyADraft, Optional<List<Ref>> whoHas, Optional<List<Ref>> broughtBy, Optional<Origin> origin) {}
 }

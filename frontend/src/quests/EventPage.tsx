@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
+import { NotHere } from "@/components/Seo/NotHere";
 import PageSeo from "@/components/Seo/PageSeo";
 import { Answer } from "@/game/Answer";
 import type { EventAnswer, EventChoice, EventsAnswer } from "@/game/eventTypes";
@@ -37,6 +38,7 @@ export function EventPage({ eventKey }: { eventKey: string }) {
         of="event"
         failed={(tryAgain, { status }) => (
           <Frame name={name}>
+            {status === 404 && <NotHere thing="event" />}
             <Failed of="event" status={status} tryAgain={tryAgain} all={<Link to={eventsAddress()}>All events</Link>} />
           </Frame>
         )}

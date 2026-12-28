@@ -108,6 +108,9 @@ describe("the list of all factions", () => {
   it("also stands at an address that no faction has", async () => {
     await openAt("/factions/Faction_Nobody");
     expect(screen.getByRole("alert")).toHaveTextContent("No faction has this address");
+    expect(document.title).toBe("No such faction | Endless Legend 2");
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
     expect(groups()).toHaveLength(2);
     expect(answers).toHaveBeenCalledTimes(1);
   });
@@ -279,12 +282,12 @@ describe("what a faction is", () => {
   it("has traits, with what the game hides, gets wrong or does not explain", async () => {
     reedFolk.traits.push({ ref: { kind: "trait", key: "Trait_Odd", name: "Odd Smell" }, effects: [], gives: [], statuses: [] });
     await openAt("/factions/Faction_Reed");
-    expect(beside("Whispers")).toBe("They hear everything.+2 EarsAdds an effect to Reed Torch:+1 Whisper per Moth");
+    expect(beside("Whispers")).toBe("They hear everything.+2 EarsAdds an effect to Reed Torch:+1 Whisper per MothThe game does not show this:+3 Moss on Beds");
     expect(beside("Moss Beds")).toBe("The game does not show this:+3 Moss on Beds");
     expect(beside("Cold Feet")).toContain("+10 Moss per Boot on Beds, +5 Damp per Boot on BedsThe game's tooltip says: 15 Moss per Boot");
     // This tooltip has no amount, so nothing is wrong in it.
     expect(beside("Late Supper")).toBe(
-      "After a late Supper: Say, 4 per CourseThis amount comes from the game's own rules; not yet seen in play.",
+      "After a late Supper: +4 Say per CourseThis amount comes from the game's own rules; not yet seen in play.",
     );
     expect(beside("Cold Feet")).toContain("Sulking−1 Songs");
     expect(beside("Odd Smell")).toBe("Not known");

@@ -168,6 +168,14 @@ export const majorFaction: MajorFactionAnswer = {
             }
           ],
           "under": true
+        },
+        {
+          "text": [
+            {
+              "text": "+3 Moss on Beds"
+            }
+          ],
+          "notInTooltip": true
         }
       ],
       "gives": [ ],
@@ -190,7 +198,7 @@ export const majorFaction: MajorFactionAnswer = {
         {
           "text": [
             {
-              "text": "- 2 Songs"
+              "text": "-2 Songs on Beds"
             }
           ]
         },
@@ -243,8 +251,7 @@ export const majorFaction: MajorFactionAnswer = {
             }
           ],
           "really": {
-            "of": "Say",
-            "amount": "4 per Course",
+            "amount": "+4 Say per Course",
             "leftOpen": true
           }
         }

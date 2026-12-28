@@ -7,6 +7,7 @@ import ewshop.core.Things;
 import ewshop.core.Units;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
+import ewshop.core.faction.Population;
 import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.WinningOver;
 import ewshop.core.faction.WinningOver.Change;
@@ -17,11 +18,12 @@ final class FactionReader {
     private final MajorFactionReader major;
     private final MinorFactionReader minor;
     private final WinningOverReader winningOver;
+    private final PopulationReader populations;
 
     FactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, EffectReader effects,
                   CostReader costs, TraitReader traits, NamesWithoutPage names, StoryReader stories) {
         var steps = new StepReader(export, catalogue, factions, effects);
-        var populations = new PopulationReader(export, catalogue, factions, sources, steps);
+        populations = new PopulationReader(export, catalogue, factions, sources, steps);
         var rises = new RiseReader(export, catalogue, texts);
         var actions = new FactionActionReader(export, catalogue, texts, effects, costs, rises);
         major = new MajorFactionReader(export, catalogue, texts, factions, effects, traits, names,
@@ -37,6 +39,10 @@ final class FactionReader {
 
     List<MinorFaction> minor(Things things, Units units, Heroes heroes, Cities cities) {
         return minor.read(things, units, heroes, cities);
+    }
+
+    List<Population> peopleOfNoFaction(Things things) {
+        return populations.ofNoFaction(things);
     }
 
     WinningOver winningOver(Heroes heroes) {

@@ -120,7 +120,7 @@ class BuildingFacts {
 
     /** What it does, then its Era, whom it is for and its price. */
     private static List<String> description(Entry entry, Building building, Optional<Integer> era, Optional<String> price, Optional<String> whom) {
-        String does = GameWords.sentences(entry.effects().orElse(List.of()));
+        String does = SearchResult.whatItDoes(entry);
         String brings = building.givesUnits().stream().map(army -> "Comes with " + army.amount() + " × " + army.unit().name() + ".").collect(joining(" "));
         String kind = KindNames.of(entry.ref().kind()).one();
         String eraAndOwner = Stream.of(era.map(number -> "Era " + number), entry.faction().map(owner -> "only for the " + owner.name()).or(() -> whom))

@@ -140,6 +140,18 @@ export const words: WordsAnswer = {
     {
       "ref": {
         "kind": "term",
+        "key": "CityWindow_Fortification",
+        "name": "Shutters"
+      },
+      "text": [
+        {
+          "text": "The Shutters of your City keep the moths out.\nA closed one costs no Copper.\nKnock before you open the Shutters of a City."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
         "key": "GameFood",
         "name": "Soup"
       }

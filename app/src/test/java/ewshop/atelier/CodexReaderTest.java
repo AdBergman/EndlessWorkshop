@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.GameData;
 import ewshop.core.Ref;
+import ewshop.core.codex.CouncilPeople;
+import ewshop.core.codex.CouncilPeople.RandomNotables;
 import ewshop.core.codex.Relation;
 import ewshop.core.codex.Relation.Way;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -55,7 +58,9 @@ class CodexReaderTest {
             "DELETE FROM edges WHERE from_category IN ('MonsoonThemeDefinitions', 'PublicOpinionEffectEventDefinition') | status that the game sets by itself",
             "DELETE FROM edges WHERE from_category = 'UnitAbilityEventDefinition'            | status that an ability brings when something happens",
             "UPDATE edges SET json_pointer = 'x' WHERE from_category = 'ActionTypeUIMappers' | action that has to be unlocked",
-            "UPDATE edges SET proof = 'x' WHERE to_category = 'PublicOpinionStatusDefinition' | opinion of a faction from the start"})
+            "UPDATE edges SET proof = 'x' WHERE to_category = 'PublicOpinionStatusDefinition' | opinion of a faction from the start",
+            "UPDATE records SET json = replace(json, 'VisionRange', 'Sight')                 | Vision Range of a unit",
+            "UPDATE records SET json = replace(json, 'BaseFoodCost', 'Price')                | Food that a population costs"})
     void somethingThatIsGoneFromTheFileIsReported(String change, String reported) {
         TestGameFile.change(file, change);
 
@@ -102,6 +107,54 @@ class CodexReaderTest {
 
         assertThat(turns(game, "Wide Awake", "Wide Hat")).containsExactly(Optional.of(3));
         assertThat(turns(game, "Night Shift", "Wide Hat")).containsExactly(Optional.empty());
+    }
+
+    /** Pike has a page, so his relation says it. The Slipperer has none. */
+    @Test
+    void whoHasAnEffectInTheCouncilWithoutAPageIsRead() {
+        GameData game = GameFile.read(file);
+
+        Ref owls = game.things().find("Faction_Owl").orElseThrow().ref();
+        assertThat(council(game, "Candlelight")).isEqualTo(new CouncilPeople(List.of(new RandomNotables(2, Optional.empty(), Optional.of(owls))), List.of()));
+        assertThat(council(game, "Oil for All").random()).containsExactly(new RandomNotables(1, Optional.of(owls), Optional.empty()),
+                new RandomNotables(3, Optional.empty(), Optional.empty()));
+        assertThat(council(game, "Oil for All").heroes()).singleElement().satisfies(hero -> {
+            assertThat(hero.name()).isEqualTo("The Slipperer");
+            assertThat(hero.quest().name()).isEqualTo("Afraid of the Dark");
+            assertThat(hero.answer()).contains("Light a candle");
+        });
+    }
+
+    @ParameterizedTest(name = "{2}")
+    @CsvSource(delimiter = '|', value = {
+            "This Era or later | Only this Era | does not know the Eras Only this Era",
+            "both              | none          | has no words for",
+            "\"empireHas\": true | \"empireHas\": false | has no words for"})
+    void aRandomNotableWhoseRuleIsNewIsReportedAndNotSaid(String word, String other, String reported) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = 'councilorSources' AND key = 'Council_Oil'",
+                word, other);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Council_Oil", reported);
+        assertThat(game.codex().council()).hasSize(1);
+    }
+
+    /** One of the two factions of the rule is another one, or two factions begin with what it asks for. */
+    @ParameterizedTest
+    @ValueSource(strings = {"UPDATE derived_links SET to_path = 'FactionAffinity/Affinity_Reed.json' WHERE place = '$.random[0].factions.empireTrait'",
+            "UPDATE derived_links SET to_path = 'FactionTrait/Trait_No_Guests.json' WHERE place LIKE '$.random[0].factions.%'"})
+    void aRuleThatIsNotAboutOneFactionIsReportedAndNotSaid(String change) {
+        TestGameFile.change(file, change);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).hasSize(2).allSatisfy(what -> assertThat(what).contains("does not name one faction"));
+        assertThat(game.codex().council()).isEmpty();
+    }
+
+    private static CouncilPeople council(GameData game, String effect) {
+        return game.codex().council().entrySet().stream().filter(one -> one.getKey().name().equals(effect)).findFirst().orElseThrow().getValue();
     }
 
     private static Stream<Optional<Integer>> turns(GameData game, String status, String giver) {

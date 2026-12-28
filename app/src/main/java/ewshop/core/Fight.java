@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
  * @param guardShield       for every unit of an army that guards and is attacked
  * @param retreatHealth     what every unit of a defender loses that retreats, of its highest Health
  * @param commandPostHealth the same for every unit of an army that has lost its Command Post
+ * @param minorFactionHealth what the file has for a minor faction in the place of that number
  * @param mostRounds        of a battle, in the words of the game: "five"
  * @param outlooks          what the game calls a battle before it begins, the best one first
  * @param computer          what changes with the difficulty, the easiest first
@@ -28,7 +29,8 @@ public record Fight(@Nullable StrikingBack strikingBack, @Nullable Charge charge
                     @Nullable Integer higherDamage, @Nullable Integer securedDefense, @Nullable Integer forestDefense,
                     @Nullable Integer riverDefense, @Nullable Surrounded surrounded, @Nullable BesideEnemy besideEnemy,
                     @Nullable Integer defendingDefense, @Nullable Wounded wounded, @Nullable Integer guardShield, @Nullable Integer retreatHealth,
-                    @Nullable Integer commandPostHealth, @Nullable String mostRounds, List<String> outlooks, List<ByDifficulty> computer) {
+                    @Nullable Integer commandPostHealth, @Nullable Integer minorFactionHealth, @Nullable String mostRounds, List<String> outlooks,
+                    List<ByDifficulty> computer) {
 
     /** @param times in a round of a battle */
     public record StrikingBack(int times, int percent) {}

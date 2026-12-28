@@ -11,6 +11,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Status;
 import ewshop.testing.TestGameFile;
 import java.util.List;
@@ -30,7 +31,7 @@ class EntryPageTest {
     private final Codex codex = Codex.of(game);
     private final Addresses addresses = new Addresses(game, AddressesTest.oldAddresses());
     private final AllFacts facts = new AllFacts(game, addresses);
-    private final EntryPage pages = new EntryPage(addresses, facts, 321);
+    private final EntryPage pages = new EntryPage(addresses, facts, new GameWords(addresses, game.codex().drafts()), 321);
 
     private String page(String key) {
         return pages.of(entry(key)).code();
@@ -93,6 +94,8 @@ class EntryPageTest {
                 "What brings it Nothing in the game&#39;s files gives it. Either the game sets it itself, or it is not used.");
         assertThat(words("Ability_Lost")).contains("The game says nothing about it.",
                 "Who has it Not known. Something in the game&#39;s files names it, and they do not say how a player comes by it.");
+        assertThat(words("Status_Dazzled_2")).contains("Not known: the game&#39;s own text is a draft.").doesNotContain("40 lamps", "says nothing about it");
+        assertThat(words("Ability_Lost")).contains("Dazzled, badly on the target, until the Battle ends Not known: the game&#39;s own text is a draft.");
         assertThat(pages.of(entry("Status_Night_Shift").toBuilder().broughtBy(Optional.empty()).build()).code())
                 .contains("<h2>What brings it</h2><p>The game brings it by a rule of its own.</p>");
     }
@@ -109,7 +112,22 @@ class EntryPageTest {
 
     private static Entry.Cause cause(Ref by, Optional<String> answer, int turns, boolean forGood, List<Ref> who) {
         return new Entry.Cause(by, answer, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(turns), forGood, false,
-                Optional.of(who).filter(all -> !all.isEmpty()), Optional.empty(), false);
+                Optional.of(who.stream().map(one -> Owner.of(one, Optional.empty())).toList()).filter(all -> !all.isEmpty()), Optional.empty(), false);
+    }
+
+    /** On the page, and in what a search shows. */
+    @Test
+    void whoHasAnEffectInTheCouncilWithoutAPageIsSaid() {
+        assertThat(words("Council_Oil")).contains("can have it from Era 1 on, but only in an empire with their affinity.",
+                "A random Notable can have it from Era 3 on.", "The Slipperer has it, a Hero from the quest Afraid of the Dark (answer “Light a candle”).");
+        assertThat(words("Council_Oil")).contains("Kind of Councilor: Keeper of the Oil");
+        assertThat(page("Council_Oil")).contains("<h2>Who has it <small>5</small></h2>",
+                "<p>A random Notable of the <a href=\"/factions/Faction_Owl\">Owl Court</a> can have it");
+
+        Entry candle = entry("Council_Candle").toBuilder().whoHas(Optional.empty()).effects(entry("Council_Candle").effects().map(all -> all.subList(0, 1))).build();
+        assertThat(result(candle).description()).contains(" A random Notable can have it from Era 2 on, but not one of the Owl Court");
+        assertThat(isThin(candle)).isFalse();
+        assertThat(isThin(candle.toBuilder().council(Optional.empty()).build())).isTrue();
     }
 
     @Test
@@ -152,12 +170,23 @@ class EntryPageTest {
 
     @Test
     void aWrongAmountIsCorrectedAndAnOpenOneCompleted() {
-        var wrong = new EffectLine(text("+1 Hold"), false, Optional.of(new Amount(Optional.of("Hold"), "3 per Wit")));
+        var wrong = new EffectLine(text("+1 Hold"), false, Optional.of(new Amount(Optional.of("Hold"), "-3 per Wit")));
         var open = new EffectLine(text("When pulling:"), false, Optional.of(new Amount(Optional.empty(), "2 per Wit", true)));
 
         assertThat(pages.of(rope().effects(Optional.of(List.of(wrong, open))).build()).code())
-                .contains("<li>Hold: 3 per Wit<small class=\"note\">The game&#39;s tooltip says: +1 Hold</small></li>", "<li>When pulling: 2 per Wit</li>",
+                .contains("<li>Hold: −3 per Wit<small class=\"note\">The game&#39;s tooltip says: +1 Hold</small></li>", "<li>When pulling: 2 per Wit</li>",
                         "This amount comes from the game&#39;s own rules; not yet seen in play.");
+    }
+
+    @Test
+    void whatOnlyTheTextPromisesStandsApartFromWhatTheRulesRuleOut() {
+        List<EffectLine> never = List.of(new EffectLine(text("Can pull again"), false, Optional.empty()),
+                new EffectLine(text("When pulling:"), false, Optional.empty()).ofNoEffect(),
+                new EffectLine(text("Applies Knotted"), true, Optional.empty()).ofNoEffect());
+
+        assertThat(pages.of(rope().never(Optional.of(never)).build()).code()).contains(
+                "By the game&#39;s rules this never happens:<ul><li>Can pull again</li></ul>",
+                "The game&#39;s text says “When pulling: Applies Knotted”; its data has no such effect.");
     }
 
     @Test
@@ -171,11 +200,21 @@ class EntryPageTest {
 
     @Test
     void thingsOfOneNameStandOnceAndALongListOpensWithAPress() {
-        var names = IntStream.rangeClosed(1, 9).mapToObj(i -> new Ref(Kind.UNIT, "Unit_" + i, "Moth " + Math.max(i, 2))).toList();
+        var names = IntStream.rangeClosed(1, 9).mapToObj(i -> new Owner(Kind.UNIT, "Unit_" + i, "Moth " + Math.max(i, 2), Optional.empty())).toList();
 
         assertThat(pages.of(rope().ref(new Ref(Kind.ABILITY, "Ability_Rope", "Rope")).whoHas(Optional.of(names)).build()).code())
                 .contains("<h2>Who has it <small>9</small></h2>", ">Moth 2</a><span class=\"muted\"> (2)</span>, ",
                         ">Moth 7</a> and <details><summary>2 more</summary> <a href=\"/encyclopedia/units/moth-8/unit-8\">Moth 8</a> and <a ");
+    }
+
+    /** The names of Units mostly say it. */
+    @Test
+    void aSkillAndATraitOfTheSameNameSayWhoseTheyAre() {
+        Optional<Ref> reeds = Optional.of(new Ref(Kind.MAJOR_FACTION, "Faction_Reed", "Reed Folk"));
+        List<Owner> who = Stream.of(Kind.HERO_SKILL, Kind.TRAIT, Kind.UNIT).map(kind -> new Owner(kind, "Rope_" + kind, "Rope", reeds)).toList();
+
+        assertThat(TAGS.matcher(pages.of(rope().ref(new Ref(Kind.ABILITY, "Ability_Rope", "Rope")).whoHas(Optional.of(who)).build()).code()).replaceAll(""))
+                .contains("A Hero&#39;s skill (Reed Folk)", "A Trait (Reed Folk)", "A Unit").doesNotContain("A Unit (");
     }
 
     @ParameterizedTest
@@ -199,11 +238,50 @@ class EntryPageTest {
         assertThat(result(status).title()).isEqualTo("Holding on to the end of a rope in the wind | Endless Legend 2");
     }
 
+    private static EffectLine line(String words) {
+        return new EffectLine(text(words), false, Optional.empty());
+    }
+
+    private static Entry.Same sameName(Kind kind, String says) {
+        return Entry.Same.builder().ref(new Ref(kind, "Other_Rope", "Rope")).faction(Optional.empty()).on(Optional.empty()).says(Optional.of(List.of(line(says))))
+                .whoHas(Optional.empty()).broughtBy(Optional.empty()).origin(Optional.empty()).build();
+    }
+
+    private String description(Kind kind, String text, List<String> lines, Entry.Same... others) {
+        Status status = entry("Status_Dazzled").status().orElseThrow();
+        return SearchResult.of(rope().ref(new Ref(kind, "Rope", "Rope")).status(Optional.of(status).filter(_ -> kind == Kind.STATUS))
+                .text(Optional.ofNullable(text).map(EntryPageTest::text)).effects(Optional.of(lines.stream().map(EntryPageTest::line).toList()))
+                .sameName(Optional.of(List.of(others))).build(), Facts.NONE).description();
+    }
+
+    @Test
+    void aFormulaStandsOnThePageAndNotInASearch() {
+        String formula = "+(level of the Rope × Knots for each level) Hold";
+        Entry.Same word = sameName(Kind.TERM, "A Rope is a long thing. Some are longer.");
+
+        assertThat(description(Kind.STATUS, "This Lamp is on a Rope.", List.of("Hold ×(1 + Knots ÷ 2)"))).isEqualTo("Negative Status: This Lamp is on a Rope.");
+        assertThat(description(Kind.STATUS, "This Lamp is on a Rope.", List.of("-(5 - what helps) Hold"), word)).isEqualTo("Negative Status: A Rope is a long thing.");
+        assertThat(description(Kind.DISTRICT, null, List.of(formula, "+3 Light"), sameName(Kind.TRAIT, "+1 Hold per Rope Level on Long Ropes")))
+                .isEqualTo("+1 Hold per Rope Level. +3 Light.");
+        assertThat(description(Kind.DISTRICT, null, List.of(), word)).isEqualTo("A Rope is a long thing.");
+        assertThat(description(Kind.TRAIT, "They tie.", List.of(formula))).isEqualTo("They tie.");
+        assertThat(description(Kind.TRAIT, "They tie.", List.of("Hold ×0.5", "+3 Light (each)"), word)).isEqualTo("Hold ×0.5. +3 Light (each).");
+    }
+
+    @Test
+    void theTextOfAStatusStandsBeforeItsNumbersButNeverInsteadOfThem() {
+        assertThat(description(Kind.STATUS, "This Lamp is on a Rope.", List.of("+3 Light"))).isEqualTo("Negative Status: This Lamp is on a Rope. +3 Light.");
+        assertThat(description(Kind.STATUS, "This Lamp is on a Rope. ".repeat(8), List.of("+3 Light"))).isEqualTo("Negative Status: +3 Light.");
+    }
+
     @Test
     void aPageIsThinWithAtMostOneLineAndNobodyElseOnIt() {
         assertThat(isThin(entry("Rule_Fog"))).isTrue();
         assertThat(isThin(rope().text(Optional.of(text("Holds."))).build())).isTrue();
         assertThat(isThin(rope().text(Optional.of(text("Holds. Until it does not."))).build())).isFalse();
+        assertThat(isThin(rope().text(Optional.of(text("Allows you to climb up."))).build())).isFalse();
+        assertThat(isThin(rope().text(Optional.of(text("Adds 5 Climbing on Moths"))).build())).isTrue();
+        assertThat(isThin(rope().text(Optional.of(text("−10 Fog on every Lamp"))).build())).isTrue();
         assertThat(isThin(entry("Status_Dazzled"))).isFalse();
         assertThat(isThin(entry("GameDust"))).isFalse();
     }

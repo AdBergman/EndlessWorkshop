@@ -1,8 +1,9 @@
-import { use, type ReactNode } from "react";
+import { lazy, use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
+import { NotHere } from "@/components/Seo/NotHere";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, viewSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -21,7 +22,14 @@ import { views } from "./views";
 import { byDifficulty } from "./words";
 import styles from "./FactionIndex.module.css";
 
+/** Loaded when somebody opens its tab. It asks for its data at the same time, so that the one does not wait for the other. */
+const CustomIndex = lazy(async () => {
+  void load("/custom-faction");
+  return { default: (await import("./custom/CustomIndex")).CustomIndex };
+});
+
 interface FactionIndexProps {
+  /** Why these lists stand here: no faction has the address. */
   notice?: string;
   /** Shows the minor factions, whatever the address says. */
   isMinor?: boolean;
@@ -29,19 +37,21 @@ interface FactionIndexProps {
   children?: ReactNode;
 }
 
-/** The lists of the page: the factions that a player can choose, on one screen, those that players meet in villages, and the treaties. */
+/**
+ * The lists of the page: the factions that a player can choose, on one screen, those that players meet in villages, the treaties, and what a
+ * player can put a faction together from.
+ */
 export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
   const { params } = useAddress();
   const asked = isMinor ? "minor" : params.get("view");
-  const view = asked === "minor" || asked === "treaties" ? views[asked] : views.major;
-  // The table of the treaties itself goes to the row of the address, once it has loaded.
-  const row = view === views.treaties ? params.get("open") : null;
+  const view = asked === "minor" || asked === "treaties" || asked === "custom" ? views[asked] : views.major;
+  // The tables of the treaties and of the traits go to the row of the address themselves, once they have loaded.
+  const row = view === views.treaties || view === views.custom ? params.get("open") : null;
   usePlaceOfAddress(!row, row);
-  const seo = view === views.minor ? viewSeo.minorFactions : view === views.treaties ? viewSeo.treaties : publicRouteSeo.factions;
   return (
     <main className="page">
-      {/* The server has sent something for the other two lists, and for a faction that could not be loaded. */}
-      <PageSeo {...seo} isThere={view === views.major && !children} />
+      {/* The server has sent something for the other lists, and for a faction that could not be loaded. */}
+      {notice ? <NotHere thing="faction" /> : <PageSeo {...seoOf(asked)} isThere={view === views.major && !children} />}
       <Banner subject="Empires" title="Factions" art={art} smallArt={smallArt} />
       <div className={styles.content}>
         <Tabs
@@ -54,6 +64,10 @@ export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
             <MinorIndex />
           ) : view === views.treaties ? (
             <TreatyIndex />
+          ) : view === views.custom ? (
+            <Answer of="traits">
+              <CustomIndex />
+            </Answer>
           ) : (
             <Answer of="factions">
               <Factions />
@@ -62,6 +76,12 @@ export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
       </div>
     </main>
   );
+}
+
+function seoOf(view: string | null) {
+  if (view === "minor") return viewSeo.minorFactions;
+  if (view === "treaties") return viewSeo.treaties;
+  return view === "custom" ? viewSeo.customFaction : publicRouteSeo.factions;
 }
 
 function Factions() {

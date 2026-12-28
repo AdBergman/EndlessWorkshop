@@ -7,6 +7,7 @@ import ewshop.core.Ref;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Same;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Status;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +24,7 @@ record Namesakes(Function<String, Optional<Entry>> codex, Addresses addresses, A
 
     /** @return that the other says and does nothing that the thing of the entry does not say and do as well */
     static boolean addsNothing(Same other, Entry entry) {
-        List<Ref> who = entry.whoHas().orElse(List.of());
+        List<Ref> who = Owner.refs(entry.whoHas().orElse(List.of()));
         List<Ref> causes = entry.broughtBy().stream().flatMap(List::stream).map(Cause::by).toList();
         return other.saysNothingElse() && Listing.of(other.ref().kind()).equals(Listing.of(entry.ref().kind()))
                 && other.faction().equals(entry.faction()) && isOnTheSame(other, entry)
@@ -40,10 +41,11 @@ record Namesakes(Function<String, Optional<Entry>> codex, Addresses addresses, A
         if (!facts.of(entry).isEmpty()) {
             return entry.ref();
         }
+        // The address without a key in it is the oldest one, and people find it today. So it is never given up for another.
         List<Entry> same = others(entry).filter(other -> seenFrom(other, entry).filter(it -> addsNothing(it, other)).isPresent()).toList();
         List<Entry> sayMore = same.stream().filter(other -> seenFrom(entry, other).filter(it -> addsNothing(it, entry)).isEmpty()).toList();
-        Stream<Ref> best = sayMore.isEmpty() ? Stream.concat(Stream.of(entry), same.stream()).map(Entry::ref) : sayMore.stream().map(Entry::ref);
-        // The address without a key in it is the oldest one.
+        List<Ref> all = Stream.concat(Stream.of(entry), same.stream()).map(Entry::ref).toList();
+        Stream<Ref> best = sayMore.isEmpty() || all.stream().anyMatch(addresses::isWithoutAKey) ? all.stream() : sayMore.stream().map(Entry::ref);
         return best.min(comparing((Ref ref) -> addresses.of(ref).length()).thenComparing(addresses::of)).orElseThrow();
     }
 

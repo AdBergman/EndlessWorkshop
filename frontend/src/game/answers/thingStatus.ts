@@ -61,14 +61,19 @@ export const thingStatus: ThingAnswer = {
       },
       "reaches": [
         "target",
-        "enemiesBesideIt"
+        "enemiesBesideDefender"
       ],
       "lasts": "round",
       "who": [
         {
           "kind": "unit",
           "key": "Unit_Spark",
-          "name": "Spark"
+          "name": "Spark",
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          }
         }
       ]
     }
@@ -88,7 +93,12 @@ export const thingStatus: ThingAnswer = {
         {
           "kind": "unit",
           "key": "Unit_Spark",
-          "name": "Spark"
+          "name": "Spark",
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          }
         }
       ]
     }

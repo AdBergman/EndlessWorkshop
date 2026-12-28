@@ -123,13 +123,13 @@ describe("the search of the Codex", () => {
   });
 
   it("shows the first hundred, and goes on at the next one", async () => {
-    find = (question) => ({ q: "trait", all: 130, kinds: [], hits: many(130).slice(0, Number(question.get("most"))) });
-    const address = await openAt("/codex?view=contents&q=trait");
+    find = (question) => ({ q: "some", all: 130, kinds: [], hits: many(130).slice(0, Number(question.get("most"))) });
+    const address = await openAt("/codex?view=contents&q=some");
     await userEvent.click(await screen.findByRole("button", { name: "Show 30 more" }));
     await waitFor(() => expect(hits()).toHaveLength(130));
     expect(document.activeElement).toHaveTextContent("Trait 100");
     // Whoever comes back finds as many.
-    expect(address()).toBe("/codex?view=contents&q=trait&all=1");
+    expect(address()).toBe("/codex?view=contents&q=some&all=1");
   });
 });
 
@@ -140,9 +140,17 @@ describe("the list of a kind", () => {
     await waitFor(() => expect(hits()).toEqual(["Action Hero", "AI Friend", "Zealous"]));
     expect(asked[0].toString()).toBe("kind=trait&most=500");
     expect(rows().find((row) => row.textContent?.startsWith("Zealous"))).toHaveTextContent("Zealous" + "For a faction of your own" + "−5 points");
+  });
 
-    await userEvent.click(screen.getByRole("button", { name: "For a faction of your own" }));
-    expect(hits()).toEqual(["Action Hero", "Zealous"]);
+  it("leads to the traits for a custom faction, which were once a part of this list", async () => {
+    find = () => ({ q: "", all: 3, kinds: [], hits: aFew });
+    await openAt("/codex?view=contents&kind=trait");
+    expect(await screen.findByRole("link", { name: "Traits for a custom faction" })).toHaveAttribute("href", "/factions?view=custom");
+  });
+
+  it("sends the old address of that part there", async () => {
+    const address = await openAt("/codex?view=contents&kind=trait&own=1");
+    expect(address()).toBe("/factions?view=custom");
   });
 
   it("is on the page that the kind has, but the search finds units here too", async () => {

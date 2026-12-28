@@ -166,6 +166,7 @@ Backend and frontend CI should pass before dependency changes are merged:
 - `frontend npm test -- --run`
 - `frontend npx tsc --noEmit --project tsconfig.json`
 - `frontend npm run build`
+- `frontend npm run sizes`, after the build: how much script a page loads. Its limits stand in `frontend/scripts/checkSizes.mjs`
 - Docker build for runtime-affecting changes
 
 CI also runs on every push to `main`, so the merged result is tested.

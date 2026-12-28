@@ -6,11 +6,15 @@ import static java.util.stream.Collectors.joining;
 import ewshop.core.Active;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.codex.CouncilPeople;
+import ewshop.core.codex.CouncilPeople.HeroOfAQuest;
+import ewshop.core.codex.CouncilPeople.RandomNotables;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Brought;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Origin;
 import ewshop.core.codex.Entry.Same;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Relation.Lasts;
 import ewshop.core.codex.Relation.Reach;
 import ewshop.core.codex.Relation.When;
@@ -115,13 +119,14 @@ final class EntryWords {
             case ALLIES -> "all friends";
             case ENEMIES -> "all enemies";
             case ALLIES_BESIDE_IT -> "adjacent friends";
-            case ENEMIES_BESIDE_IT -> "adjacent enemies";
+            case ENEMIES_BESIDE_IT, ENEMIES_BESIDE_DEFENDER -> "adjacent enemies";
             case ATTACKER -> "the attacker";
             case TARGET -> "the target";
             case ALLIES_OF_TARGET -> "all friends of the target";
             case ENEMIES_OF_TARGET -> "all enemies of the target";
             case ALLIES_BESIDE_TARGET -> "the target's friends beside it";
             case ENEMIES_BESIDE_TARGET -> "the target's enemies beside it";
+            case BESIDE_NEW_TILE -> "all Units beside the empty Tile it teleports to";
         };
     }
 
@@ -150,7 +155,7 @@ final class EntryWords {
     static String onlyWhen(Cause cause, Optional<Status> status) {
         return withCommas(cause.answer().map(answer -> "“" + answer + "”"), cause.stance().map(stance -> "in the stance " + stance),
                 cause.when().map(when -> when == When.SIGNED ? "when signed" : "when cancelled"),
-                cause.who().map(who -> String.join(", ", who.stream().map(Ref::name).toList())),
+                cause.who().map(who -> String.join(", ", who.stream().map(Owner::name).toList())),
                 cause.turns().filter(turns -> !status.flatMap(Status::turns).equals(Optional.of(turns))).map(EntryWords::turns),
                 Optional.of("until something takes it away").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
                 Optional.of("not always").filter(_ -> cause.notAlways()));
@@ -220,6 +225,32 @@ final class EntryWords {
             default -> brings.stream().anyMatch(brought -> brought.ref().kind() != Kind.STATUS) ? "What it brings"
                     : brings.size() == 1 ? "The status it brings" : "The statuses it brings";
         };
+    }
+
+    /** A sentence about one thing, which is a link on a page. */
+    record Sentence(String before, Optional<Ref> thing, String after) {
+        String plain() {
+            return before + thing.map(Ref::name).orElse("") + after;
+        }
+    }
+
+    /** Who has an effect in the Council and no page: "A random Notable can have it from Era 3 on." */
+    static List<Sentence> withoutAPage(CouncilPeople people) {
+        return Stream.concat(people.random().stream().map(EntryWords::random), people.heroes().stream().map(EntryWords::ofAQuest)).toList();
+    }
+
+    private static Sentence random(RandomNotables notables) {
+        String from = " can have it from Era " + notables.era() + " on";
+        if (notables.of().isPresent()) {
+            return new Sentence("A random Notable of the ", notables.of(), from + ", but only in an empire with their affinity.");
+        }
+        return notables.notOf().isEmpty() ? new Sentence("A random Notable" + from + ".", Optional.empty(), "")
+                : new Sentence("A random Notable" + from + ", but not one of the ", notables.notOf(), " in an empire with their affinity.");
+    }
+
+    private static Sentence ofAQuest(HeroOfAQuest hero) {
+        return new Sentence(hero.name() + " has it, a Hero from the quest ", Optional.of(hero.quest()),
+                hero.answer().map(answer -> " (answer “" + answer + "”).").orElse("."));
     }
 
     /** Why nothing stands there that "gives" it, or "has" it. */

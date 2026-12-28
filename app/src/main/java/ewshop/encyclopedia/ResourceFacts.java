@@ -20,9 +20,9 @@ record ResourceFacts(Names names, GameWords words) {
     Facts of(Resource resource) {
         Optional<String> price = resource.extractor().map(Extractor::costs).flatMap(Prices::first);
         List<Html> makers = Stream.concat(
-                resource.extractor().stream().map(extractor -> maker(extractor.ref(), price.orElse(""), words.whatItDoes(extractor.effects(), List.of()))),
+                resource.extractor().stream().map(extractor -> maker(extractor.ref(), price.orElse(""), words.whatItDoes(extractor.ref(), extractor.effects(), List.of()))),
                 resource.givenBy().stream().map(giver -> maker(giver.ref(), giver.faction().map(Ref::name).orElse(KindNames.of(giver.ref().kind()).one()),
-                        words.whatItDoes(giver.effects(), List.of())))).toList();
+                        words.whatItDoes(giver.ref(), giver.effects(), List.of())))).toList();
         return Facts.builder().numbers(Stream.concat(Stream.of(new Fact("Group", group(resource.group()))),
                         price.stream().map(first -> new Fact("Its extractor", first))).toList())
                 .onlyATale(true).heading(Optional.of("As a Resource Booster:").filter(_ -> !resource.booster().isEmpty()))

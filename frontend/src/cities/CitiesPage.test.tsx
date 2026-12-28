@@ -917,6 +917,8 @@ describe("how Approval works", () => {
     );
     expect(part("What lowers it")).toBe(
       "Growth: −4 for each of your Bakers, −7 for each of your Sofa Guests. Poets cost nothing." +
+        "For the Owl Court: −2 more for each Night Owls among your Bakers." +
+        "For the Reed Folk a tile beside a River or Lake gives no Approval, nor any other yield." +
         "Attic beside Lamp Post: −6.Locked Out: −80 Approval.Some events: −1 or −4 for 5 turns." +
         "War Fatigue and a lack of Dust: how much they take is Not known." +
         "4 Bakers and nothing that raises Approval: 35 − 16 = 19, Grumpy.",
@@ -930,7 +932,7 @@ describe("how Approval works", () => {
     expect(part("What to do, and what it costs")).toContain(
       "Move one of your Bakers to the Poets: +4 Approval and +3 Science, but −5 Food." +
         "Before other bonuses, and only while the Poets have a free slot." +
-        "For the Owl Court: one of your Bakers to the Poets +4 Approval and +3 Science, but −2 Dust.",
+        "For the Owl Court: one of your Bakers to the Poets +4 Approval (+6 for each Night Owls) and +3 Science, but −2 Dust.",
     );
     expect(part("If it stays low")).toContain(
       "stays there for 6 turns at Normal speed, all Councilors lose their seats, all Decrees end, and every City has −30% Food and Science for 3 turns." +
@@ -950,7 +952,12 @@ describe("how Approval works", () => {
 
   it("counts for a faction with what its people give there", async () => {
     await openAt("/cities?helps=approval&faction=Faction_Owl");
-    expect(part("What to do, and what it costs")).toContain("Move one of your Bakers to the Poets: +4 Approval and +3 Science, but −2 Dust.");
+    expect(part("What to do, and what it costs")).toContain(
+      "Move one of your Bakers to the Poets: +4 Approval (+6 for each Night Owls) and +3 Science, but −2 Dust.",
+    );
+    // The example counts with people who cost less than their own.
+    expect(part("What lowers it")).toContain("−2 more for each Night Owls among your Bakers.");
+    expect(part("What lowers it")).not.toMatch(/nothing that raises Approval|Reed Folk/);
   });
 
   it("folds what costs Approval, with how many there are", async () => {
@@ -1003,7 +1010,7 @@ describe("how Approval works", () => {
 
   it("leaves out what is not known, and never says a wrong number", async () => {
     const cityCap = { start: null, first: null, further: null, changes: [] };
-    const nothing = { start: null, steps: [], vocations: [], cityCap, losses: [], fromEvents: [], overthrow: null, fromFactions: [] };
+    const nothing = { start: null, steps: [], vocations: [], cityCap, losses: [], fromEvents: [], overthrow: null, fromFactions: [], noneByWater: [] };
     others["/api/game/approval"] = nothing satisfies Approval;
     await openAt("/cities?helps=approval");
     expect(part("What lowers it")).toBe("Attic beside Lamp Post: −6.War Fatigue and a lack of Dust: how much they take is Not known.");

@@ -6,6 +6,7 @@ import com.jayway.jsonpath.JsonPath;
 import ewshop.core.PageHead;
 import ewshop.testing.SiteTest;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -70,7 +71,8 @@ class SitePagesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"/factions?view=minor,/factions.html,Minor factions", "/factions?view=treaties,/factions.html,Treaties", "/quests?view=events,/quests.html,Events",
+    @CsvSource({"/factions?view=minor,/factions.html,Minor factions", "/factions?view=treaties,/factions.html,Treaties",
+            "/factions?view=custom,/factions.html,Custom faction", "/quests?view=events,/quests.html,Events",
             "/codex?view=words,/codex.html,Words", "/codex?view=effects,/codex.html,Abilities and statuses",
             "/codex?view=winning,/codex.html,Winning"})
     void aListHasItsNamesAndTheWordsOfTheBrowser(String address, String file, String name) throws IOException {
@@ -84,10 +86,32 @@ class SitePagesTest {
                 "\"" + head.description().orElseThrow() + "\"");
     }
 
+    @Test
+    void thePageAboutWinningSaysThatNoneIsByInfluence() {
+        assertThat(at("/codex?view=winning").content()).contains("There is no victory by Influence: none of these ways to win asks for it.");
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"/factions", "/factions?view=else", "/quests", "/codex", "/codex?entry=Unit_Heron", "/units", "/factions/Faction_Moon"})
+    @ValueSource(strings = {"/factions", "/factions?view=else", "/quests", "/codex", "/codex?entry=Unit_Heron", "/units", "/quests/events", "/quests/events/",
+            "/quests/events/Event_Storm/more"})
     void everyOtherAddressKeepsThePageAsItIs(String address) {
         assertThat(at(address)).isNull();
+    }
+
+    /** The html file is sent all the same, for the page says it in the browser too. */
+    @ParameterizedTest
+    @CsvSource({"/factions/Faction_Moon, faction, /factions.html, /factions", "/factions/no-such-thing/, faction, /factions.html, /factions",
+            "/quests/Story_Moon, quest, /quests.html, /quests", "/quests/Story_Moon/Branch_A/step-2, quest, /quests.html, /quests",
+            "/quests/events/Event_Moon, event, /quests.html, /quests?view=events", "/quests/events/no%20event/more, event, /quests.html, /quests?view=events"})
+    void anUnknownNameIsNotFoundAndNotForASearch(String address, String thing, String file, String all) {
+        var answer = site.get().uri(URI.create(address)).exchange();
+        PageHead head = (PageHead) answer.getRequest().getAttribute(PageHead.IN_REQUEST);
+
+        assertThat(answer).hasStatus(404).hasForwardedUrl(file);
+        assertThat(head.title()).isEqualTo("No such " + thing + " | Endless Legend 2");
+        assertThat(head.listed()).isFalse();
+        assertThat(head.address()).isEmpty();
+        assertThat(head.content()).contains("<h1>No " + thing + " has this address</h1>", "href=\"" + all + "\"");
     }
 
     /** An old link to a quest by its key leads on, whatever view it names. */

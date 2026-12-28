@@ -97,6 +97,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Entry.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Cause.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Brought.class, OnlyWhenTrue.class)
+                .addMixIn(Entry.Same.class, OnlyWhenTrue.class)
                 .addMixIn(EffectRow.class, OnlyWhenTrue.class)
                 .addMixIn(Status.class, OnlyWhenTrue.class);
     }
@@ -111,6 +112,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean italic();
         @JsonInclude(Include.NON_DEFAULT) boolean under();
         @JsonInclude(Include.NON_DEFAULT) boolean notInTooltip();
+        @JsonInclude(Include.NON_DEFAULT) boolean noSuchEffect();
         @JsonInclude(Include.NON_DEFAULT) boolean leftOpen();
         @JsonInclude(Include.NON_DEFAULT) boolean ofClass();
         @JsonInclude(Include.NON_DEFAULT) boolean around();
@@ -141,9 +143,12 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean notInTheStandardGame();
         @JsonInclude(Include.NON_DEFAULT) boolean notAlways();
         @JsonInclude(Include.NON_DEFAULT) boolean onlySpread();
+        @JsonInclude(Include.NON_DEFAULT) boolean onlyADraft();
+        @JsonInclude(Include.NON_DEFAULT) boolean saysNothingElse();
         @JsonInclude(Include.NON_DEFAULT) boolean other();
         @JsonInclude(Include.NON_DEFAULT) boolean inBattle();
         @JsonInclude(Include.NON_DEFAULT) boolean setByTheGame();
+        @JsonInclude(Include.NON_DEFAULT) boolean fromMonsoons();
         @JsonInclude(Include.NON_DEFAULT) int more();
         @JsonInclude(Include.NON_DEFAULT) int moreLines();
     }

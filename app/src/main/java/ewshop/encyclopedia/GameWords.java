@@ -5,14 +5,21 @@ import static java.util.stream.Collectors.joining;
 import ewshop.core.EffectLine;
 import ewshop.core.EffectLine.Amount;
 import ewshop.core.Piece;
+import ewshop.core.Ref;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Prints what the game says, with its links. Icons are left out: their words stand beside them. */
-record GameWords(Addresses addresses) {
+/**
+ * Prints what the game says, with its links. Icons are left out: their words stand beside them.
+ *
+ * @param drafts the game has a text about these, and marks it as not finished
+ */
+record GameWords(Addresses addresses, Set<Ref> drafts) {
+    private static final Pattern A_FORMULA = Pattern.compile("[+−×-]\\(");
     private static final Pattern ONLY_A_NAME = Pattern.compile("(?U)\\s*\\p{Lu}\\w+(?: \\p{Lu}\\w+)*\\s*");
 
     Html text(List<Piece> text) {
@@ -46,17 +53,34 @@ record GameWords(Addresses addresses) {
 
     /** What a thing does, line by line, and what its tooltip only promises. */
     Html effects(List<EffectLine> lines, List<EffectLine> never) {
-        Html does = lines.isEmpty() ? Html.NOTHING : Html.tag("ul", lines.stream().map(this::line).toList());
+        Html does = lines.isEmpty() ? Html.NOTHING : Html.tag("ul", Formulas.asSentences(lines).stream().map(this::line).toList());
+        Html counts = Html.all(Formulas.in(lines).stream().map(formula -> Html.styled("p", "note", Html.text("The game counts: " + formula))).toList());
         Html ownRules = lines.stream().noneMatch(line -> line.really().isPresent()) ? Html.NOTHING
                 : Html.styled("p", "note", Html.text("This amount comes from the game's own rules; not yet seen in play."));
-        Html notTrue = never.isEmpty() ? Html.NOTHING
-                : Html.styled("div", "never", Html.text("By the game's rules this never happens:"), effects(never, List.of()));
-        return Html.all(does, ownRules, notTrue);
+        List<EffectLine> impossible = never.stream().filter(line -> !line.noSuchEffect()).toList();
+        Html notTrue = impossible.isEmpty() ? Html.NOTHING
+                : Html.styled("div", "never", Html.text("By the game's rules this never happens:"), effects(impossible, List.of()));
+        return Html.all(does, counts, ownRules, notTrue, inVain(never.stream().filter(EffectLine::noSuchEffect).toList()));
+    }
+
+    private Html inVain(List<EffectLine> lines) {
+        if (lines.isEmpty()) {
+            return Html.NOTHING;
+        }
+        Html says = text(lines.getFirst().text());
+        for (int index = 1; index < lines.size(); index++) {
+            says = Html.all(says, Html.text(lines.get(index - 1).endsWithColon() ? " " : ", "), text(lines.get(index).text()));
+        }
+        return Html.styled("p", "note", Html.text("The game's text says “"), says, Html.text("”; its data has no such effect."));
     }
 
     /** The same for one of several, where nothing would look like a mistake. */
-    Html whatItDoes(List<EffectLine> lines, List<EffectLine> never) {
-        return lines.isEmpty() && never.isEmpty() ? Html.styled("p", "muted", Html.text("The game says nothing about it.")) : effects(lines, never);
+    Html whatItDoes(Ref thing, List<EffectLine> lines, List<EffectLine> never) {
+        return lines.isEmpty() && never.isEmpty() ? nothingAbout(thing) : effects(lines, never);
+    }
+
+    Html nothingAbout(Ref thing) {
+        return Html.styled("p", "muted", Html.text(drafts.contains(thing) ? "Not known: the game's own text is a draft." : "The game says nothing about it."));
     }
 
     private Html line(EffectLine line) {
@@ -68,7 +92,7 @@ record GameWords(Addresses addresses) {
 
     private static String right(Amount amount) {
         String between = amount.leftOpen() ? ", " : ": ";
-        return amount.of().map(of -> of + between).orElse("") + amount.amount();
+        return amount.of().map(of -> of + between).orElse("") + EntryWords.withMinus(amount.amount());
     }
 
     /** The same as a line of plain words, for the results of a search. */
@@ -77,6 +101,40 @@ record GameWords(Addresses addresses) {
         String says = really.filter(amount -> !amount.leftOpen()).map(GameWords::right)
                 .orElseGet(() -> plain(line.text()) + really.map(amount -> " " + right(amount)).orElse(""));
         return says.strip();
+    }
+
+    /** "+(level of the District × Population slots for each level) Population slot": right, and nothing for the result of a search. */
+    static boolean isAFormula(EffectLine line) {
+        return A_FORMULA.matcher(plain(line)).find();
+    }
+
+    /** Each with a stop. What stands under a heading stays with it. */
+    static List<String> apart(List<EffectLine> lines) {
+        var apart = new ArrayList<String>();
+        for (EffectLine line : lines) {
+            String says = withAStop(plain(line));
+            if (line.under() && !apart.isEmpty()) {
+                apart.add(apart.removeLast() + " " + says);
+            } else {
+                apart.add(says);
+            }
+        }
+        return apart;
+    }
+
+    /** "When Targeting a Unit with Encircled: Applies Marked." for each line under the heading. */
+    static List<String> eachWithItsHeading(List<EffectLine> lines) {
+        var each = new ArrayList<String>();
+        String heading = "";
+        for (EffectLine line : lines) {
+            String says = withAStop(plain(line));
+            if (line.endsWithColon()) {
+                heading = says;
+            } else {
+                each.add(line.under() ? (heading + " " + says).strip() : says);
+            }
+        }
+        return each;
     }
 
     /** All of them in one text, each with a stop. */

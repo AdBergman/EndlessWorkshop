@@ -3,6 +3,7 @@ import { EffectLines } from "@/game/GameText";
 import { kindOf } from "@/game/statusWords";
 import { ThingLink } from "@/game/ThingLink";
 import type { ListKind, Ref } from "@/game/types";
+import { SaysNothing } from "../SaysNothing";
 import { NamesInLine } from "./NamesByKind";
 import { Part } from "./Part";
 import { whatBringsIt, whyNobodyHasIt } from "./words";
@@ -38,11 +39,11 @@ export function SameName({ thing }: { thing: ThingAnswer }) {
 
 const isAction = (kind: ListKind) => kind === "action" || kind === "factionAction" || kind === "constructionAction";
 
-function WhatIsDifferent({ ref, says, saysNothingElse, whoHas, broughtBy, origin }: Other) {
+function WhatIsDifferent({ ref, says, saysNothingElse, onlyADraft, whoHas, broughtBy, origin }: Other) {
   if (says) return <EffectLines effects={says} />;
   return (
     <>
-      <p className="muted">{saysNothingElse ? "The game says the same about it." : "The game says nothing about it."}</p>
+      {saysNothingElse ? <p className="muted">The game says the same about it.</p> : <SaysNothing onlyADraft={onlyADraft} />}
       {whoHas && <Names title="Who has it" things={whoHas} />}
       {broughtBy && <Names title={whatBringsIt(ref.kind)} things={broughtBy} />}
       {origin && <p>{whyNobodyHasIt(origin)}</p>}

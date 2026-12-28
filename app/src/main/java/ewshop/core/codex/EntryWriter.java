@@ -56,6 +56,7 @@ final class EntryWriter {
 
     private final Things things;
     private final Facts facts;
+    private final Map<Ref, People> people;
     private final Map<Ref, List<Relation>> about;
     private final Map<Ref, List<Relation>> from;
     private final Map<Ref, List<Ref>> withoutEffect;
@@ -65,6 +66,7 @@ final class EntryWriter {
     EntryWriter(GameData game) {
         things = game.things();
         facts = game.codex();
+        people = People.of(game);
         List<Relation> relations = relations(game);
         about = relations.stream().collect(groupingBy(Relation::of));
         from = relations.stream().collect(groupingBy(Relation::by));
@@ -102,16 +104,20 @@ final class EntryWriter {
         Optional<Status> status = Optional.ofNullable(facts.statuses().get(ref));
         return Entry.builder().ref(ref).faction(thing.faction())
                 .text(textOf(thing))
+                .onlyADraft(isOnlyADraft(thing))
                 .effects(some(withLinksToStatuses(thing)))
                 .never(thing.neverHappens())
                 .lore(thing.lore())
                 .status(status)
                 .active(Optional.ofNullable(facts.actives().get(ref)))
+                .people(Optional.ofNullable(people.get(ref)))
+                .councilor(councilor(ref, fromIt))
                 .points(Optional.ofNullable(facts.points().get(ref)))
                 .era(Optional.ofNullable(facts.eras().get(ref)))
                 .ruleOfBattle(facts.rulesOfBattle().contains(ref))
                 .notInTheStandardGame(facts.notInTheStandardGame().contains(ref))
-                .whoHas(some(by(toIt, Way.HAS)))
+                .whoHas(some(owners(toIt)))
+                .council(Optional.ofNullable(facts.council().get(ref)))
                 .broughtBy(some(causes(toIt, Way.GIVES)))
                 .spreadBy(some(causes(toIt, Way.SPREADS)))
                 .origin(origin(ref, status, toIt))
@@ -121,6 +127,12 @@ final class EntryWriter {
                 .takesTheEffectOf(some(inOrder(withoutEffect.getOrDefault(ref, List.of()).stream())))
                 .namedIn(some(List.copyOf(namedIn.getOrDefault(ref, Set.of()))))
                 .sameName(some(sameName(thing))).build();
+    }
+
+    /** A Notable has it from the effect that he brings. */
+    private Optional<String> councilor(Ref ref, List<Relation> fromIt) {
+        Stream<Ref> brought = ref.kind() == Kind.NOTABLE ? fromIt.stream().map(Relation::of) : Stream.of();
+        return Stream.concat(Stream.of(ref), brought).flatMap(effect -> Stream.ofNullable(facts.councilors().get(effect.key()))).findFirst();
     }
 
     private static Optional<List<Piece>> textOf(Thing thing) {
@@ -147,6 +159,10 @@ final class EntryWriter {
         return inOrder(relations.stream().filter(one -> one.way() == way).map(Relation::by));
     }
 
+    private List<Owner> owners(List<Relation> toIt) {
+        return by(toIt, Way.HAS).stream().map(ref -> Owner.of(ref, things.find(ref.key()).flatMap(Thing::faction))).toList();
+    }
+
     private List<Cause> causes(List<Relation> relations, Way way) {
         return relations.stream().filter(one -> one.way() == way).sorted(comparing(Relation::by, IN_ORDER)).map(this::cause).distinct().toList();
     }
@@ -155,7 +171,7 @@ final class EntryWriter {
         boolean isHeld = HELD.contains(one.by().kind());
         List<Relation> toIt = isHeld ? about.getOrDefault(one.by(), List.of()) : List.of();
         return new Cause(one.by(), one.answer(), one.stance(), one.when(), some(one.reaches()), one.lasts(), one.turns(), one.forGood(),
-                one.notAlways(), some(by(toIt, Way.HAS)), isHeld ? origin(one.by(), Optional.empty(), toIt) : Optional.empty(),
+                one.notAlways(), some(owners(toIt)), isHeld ? origin(one.by(), Optional.empty(), toIt) : Optional.empty(),
                 facts.rulesOfBattle().contains(one.by()));
     }
 
@@ -167,9 +183,9 @@ final class EntryWriter {
     }
 
     private Brought brought(Relation one) {
-        List<EffectLine> does = EXPLAINED_WHERE_NAMED.contains(one.of().kind())
-                ? things.find(one.of().key()).map(Thing::effects).orElse(List.of()) : List.of();
-        return new Brought(one.of(), some(does), some(one.reaches()), one.lasts(), one.way() == Way.SPREADS);
+        Optional<Thing> explained = things.find(one.of().key()).filter(thing -> EXPLAINED_WHERE_NAMED.contains(thing.ref().kind()));
+        List<EffectLine> does = explained.map(Thing::effects).orElse(List.of());
+        return new Brought(one.of(), some(does), explained.filter(this::isOnlyADraft).isPresent(), some(one.reaches()), one.lasts(), one.way() == Way.SPREADS);
     }
 
     private List<Same> sameName(Thing thing) {
@@ -186,9 +202,13 @@ final class EntryWriter {
         List<Relation> toIt = !says.isEmpty() || WITH_A_PAGE.contains(ref.kind()) ? List.of() : about.getOrDefault(ref, List.of());
         return Same.builder().ref(ref).faction(other.faction())
                 .on(status.map(Status::on)).inBattle(status.filter(Status::inBattle).isPresent())
-                .says(some(says)).saysNothingElse(says.isEmpty() && !lines.isEmpty())
+                .says(some(says)).saysNothingElse(says.isEmpty() && !lines.isEmpty()).onlyADraft(isOnlyADraft(other))
                 .whoHas(some(by(toIt, Way.HAS))).broughtBy(some(by(toIt, Way.GIVES)))
                 .origin(says.isEmpty() ? origin(ref, status, toIt) : Optional.empty()).build();
+    }
+
+    private boolean isOnlyADraft(Thing thing) {
+        return facts.drafts().contains(thing.ref()) && linesOf(thing).isEmpty() && thing.never().isEmpty();
     }
 
     private static List<EffectLine> linesOf(Thing thing) {
