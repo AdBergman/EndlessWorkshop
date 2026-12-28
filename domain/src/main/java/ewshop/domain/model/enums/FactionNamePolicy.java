@@ -86,22 +86,6 @@ public final class FactionNamePolicy {
         return MINOR_FACTION_ALIASES.getOrDefault(value, humanizeFactionKey(value));
     }
 
-    public static String bestEffortMajorDisplayName(String raw) {
-        try {
-            return canonicalMajorDisplayName(raw);
-        } catch (IllegalArgumentException ignored) {
-            return null;
-        }
-    }
-
-    public static String bestEffortMinorDisplayName(String raw) {
-        try {
-            return canonicalMinorDisplayName(raw);
-        } catch (IllegalArgumentException ignored) {
-            return null;
-        }
-    }
-
     private static String trimToNull(String raw) {
         if (raw == null) return null;
         String value = raw.trim();

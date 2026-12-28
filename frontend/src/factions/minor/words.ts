@@ -1,6 +1,7 @@
 import type { FactionAction, OtherMeal, Population, Step, WinningOver } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
-import { allOf, isAmong, mealOf, numberInWords, theFactions } from "../words";
+import { allOf, numberInWords } from "@/game/words";
+import { isAmong, mealOf, theFactions } from "../words";
 
 /** How many of a people this step asks for. Some factions need fewer. */
 export const neededFor = ({ at, exceptions }: Step, faction?: { key: string }) =>

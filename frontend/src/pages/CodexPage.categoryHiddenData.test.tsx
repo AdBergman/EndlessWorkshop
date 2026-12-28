@@ -40,7 +40,7 @@ describe("CodexPage hidden and promoted data categories", () => {
 
 
 
-    it("hides Quests from top-level navigation while keeping search and direct routes available", async () => {
+    it("does not list Quests, and still finds them", async () => {
         const user = userEvent.setup();
         const entries: CodexEntry[] = [
             {
@@ -94,56 +94,6 @@ describe("CodexPage hidden and promoted data categories", () => {
 
         expect(await screen.findByRole("button", { name: /a fragile dawn/i })).toBeInTheDocument();
         expect(screen.queryByLabelText("Codex category index")).not.toBeInTheDocument();
-
-        cleanup();
-        useCodexStore.setState({
-            entries,
-            entriesByKey: buildEntriesByKey(entries),
-            entriesByKind: {
-                quests: entries.filter((entry) => entry.exportKind === "quests"),
-                abilities: entries.filter((entry) => entry.exportKind === "abilities"),
-            },
-            entriesByKindKey: buildEntriesByKindKey(entries),
-            loading: false,
-            error: null,
-        });
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=quests"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "All Quests" })).toBeInTheDocument();
-        expect(screen.getByRole("complementary", { name: /quest archive filters/i })).toBeInTheDocument();
-        expect(within(getCategoryToolbar()).queryByRole("button", { name: /quests/i })).not.toBeInTheDocument();
-
-        cleanup();
-        useCodexStore.setState({
-            entries,
-            entriesByKey: buildEntriesByKey(entries),
-            entriesByKind: {
-                quests: entries.filter((entry) => entry.exportKind === "quests"),
-                abilities: entries.filter((entry) => entry.exportKind === "abilities"),
-            },
-            entriesByKindKey: buildEntriesByKindKey(entries),
-            loading: false,
-            error: null,
-        });
-
-        render(
-            <MemoryRouter initialEntries={["/codex?category=quests&entry=FactionQuest_LastLord_Chapter01_Step01"]}>
-                <Routes>
-                    <Route path="/codex" element={<CodexPage />} />
-                </Routes>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByRole("heading", { name: "A Fragile Dawn" })).toBeInTheDocument();
-        expect(screen.getByLabelText("Selected codex entry")).toBeInTheDocument();
-        expect(within(getCategoryToolbar()).queryByRole("button", { name: /quests/i })).not.toBeInTheDocument();
     });
 
     it("opens a hidden rich-search result through its canonical category route", async () => {

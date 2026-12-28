@@ -146,7 +146,7 @@ links.
 Rich feature pages own rich domain views:
 - `/tech` owns the tech planner/tree and tech spreadsheet concepts
 - `/units` owns unit comparison, unit cards, evolution, and future table views
-- `/quests` owns Quest Explorer Lore/Strategy semantics
+- `/quests` owns quests, stories and events: what their answers ask for and give, and what is said in them
 - `/summary` owns imported game summary/report surfaces
 
 Do not force Codex to become the rich object model for every domain. Prefer:
@@ -154,18 +154,6 @@ Do not force Codex to become the rich object model for every domain. Prefer:
 ```txt
 Codex entry -> generic detail -> optional strategy panel -> link to rich page
 ```
-
-## Quest Explorer
-
-Quest Explorer has its own semantic authority:
-
-1. `docs/quest_explorer_canonical_semantics_v1.md`
-2. live `quest_explorer.v3` export topology
-3. current implementation and tests as behavior evidence
-4. archived/historical docs only as context
-
-Do not infer Quest Explorer semantics from old "step/choice/path" language when
-it conflicts with the canonical document.
 
 ## SVG Icons And Art
 
@@ -225,5 +213,4 @@ Backend/API contract changes:
 - `frontend/README.md`: frontend commands and boundaries
 - `docs/frontend/frontend-architecture-guidelines.md`: detailed frontend rules
 - `docs/frontend/frontend-refactor-backlog.md`: frontend cleanup backlog
-- `docs/quest_explorer_canonical_semantics_v1.md`: Quest Explorer source of truth
 - `docs/future-art-asset-action-plan.md`: future non-SVG art work

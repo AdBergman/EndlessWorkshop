@@ -1,6 +1,6 @@
 import type { ClergyView, FactionAction, Stance } from "@/game/factionTypes";
 import type { EffectLine, Text } from "@/game/types";
-import { numberInWords, textInWords } from "./words";
+import { numberInWords, textInWords } from "@/game/words";
 
 export type Form = Stance["forms"][number];
 

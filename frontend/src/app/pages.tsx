@@ -34,7 +34,7 @@ export const pages = {
     void load("/winning");
     return import("@/codex/WinningPage");
   },
-  quests: () => old(import("@/pages/QuestExplorerPage")),
+  quests: () => import("@/quests/QuestsPage"),
   summary: () => old(import("@/components/GameSummary/GameSummaryPage")),
   mods: () => old(import("@/pages/ModsPage")),
   info: () => old(import("@/components/InfoPage/InfoPage")),

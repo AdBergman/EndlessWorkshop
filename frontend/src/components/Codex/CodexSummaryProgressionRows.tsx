@@ -9,7 +9,6 @@ import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRend
 import type { CodexEntry } from "@/types/dataTypes";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import type {
-    QuestArchiveLink,
     TechArchiveMetadataItem,
 } from "./CodexSummaryDetailViewModel";
 
@@ -17,102 +16,6 @@ type ProgressionRowProps = {
     entry: CodexEntry;
     onSelectEntry: (entry: CodexListItem) => void;
 };
-
-type QuestArchiveRowProps = ProgressionRowProps & {
-    preview: string;
-    questArchiveLinkOverflowCount: number;
-    questArchivePreviewLines: string[];
-    visibleQuestArchiveLinks: QuestArchiveLink[];
-};
-
-export function QuestArchiveRow({
-    entry,
-    onSelectEntry,
-    preview,
-    questArchiveLinkOverflowCount,
-    questArchivePreviewLines,
-    visibleQuestArchiveLinks,
-}: QuestArchiveRowProps) {
-    return (
-        <div
-            key={entry.entryKey}
-            className="codex-summaryList__item codex-summaryList__item--questArchive"
-        >
-            <button
-                type="button"
-                className="codex-summaryList__entryButton codex-summaryList__entryButton--quest"
-                onClick={() => onSelectEntry(entry)}
-            >
-                <span className="codex-summaryList__titleLine">
-                    <span className="codex-summaryList__titleIdentity">
-                        <span className="codex-summaryList__name">
-                            {renderCodexLabel(getCodexEntryLabel(entry))}
-                        </span>
-                    </span>
-                </span>
-                <span className="codex-summaryList__description">
-                    {preview
-                        ? renderDescriptionLine(formatCodexMajorFactionText(preview))
-                        : "No public description has been added for this entry yet."}
-                </span>
-                {questArchivePreviewLines.length > 0 ? (
-                    <span
-                        className="codex-summaryList__questSignals"
-                        aria-label="Quest archive preview"
-                    >
-                        {questArchivePreviewLines.map((line, index) => (
-                            <span
-                                className="codex-summaryList__questSignal"
-                                key={`${entry.entryKey}-quest-signal-${index}`}
-                            >
-                                {renderDescriptionLine(formatCodexMajorFactionText(line))}
-                            </span>
-                        ))}
-                    </span>
-                ) : null}
-            </button>
-
-            {visibleQuestArchiveLinks.length > 0 ? (
-                <div
-                    className="codex-summaryList__grantedAbilityLinks codex-summaryList__questLinks"
-                    aria-label="Exact quest links"
-                >
-                    <span className="codex-summaryList__grantedAbilityLinksLabel">
-                        Links:
-                    </span>
-                    <span className="codex-summaryList__grantedAbilityLinkList">
-                        {visibleQuestArchiveLinks.map((link, index) => (
-                            <span
-                                className="codex-summaryList__grantedAbilityLinkItem"
-                                key={`${entry.entryKey}-${link.entry.entryKey}`}
-                            >
-                                {index > 0 ? (
-                                    <span
-                                        className="codex-summaryList__grantedAbilitySeparator"
-                                        aria-hidden="true"
-                                    >
-                                        ·
-                                    </span>
-                                ) : null}
-                                <CodexInlineEntityLink
-                                    entry={link.entry}
-                                    onSelect={(linkedEntry) => onSelectEntry(linkedEntry)}
-                                >
-                                    {renderCodexLabel(link.label)}
-                                </CodexInlineEntityLink>
-                            </span>
-                        ))}
-                        {questArchiveLinkOverflowCount > 0 ? (
-                            <span className="codex-summaryList__grantedAbilityOverflow">
-                                +{questArchiveLinkOverflowCount} more
-                            </span>
-                        ) : null}
-                    </span>
-                </div>
-            ) : null}
-        </div>
-    );
-}
 
 type TechArchiveRowProps = ProgressionRowProps & {
     techArchiveMetadata: TechArchiveMetadataItem[];

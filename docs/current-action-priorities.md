@@ -145,13 +145,8 @@ Current rules:
 - Heroes and equipment are no Codex categories any more: they have the page
   `/heroes`, and their old addresses lead there. In the Codex they stay in the
   search and as links.
-- Quests are hidden from top-level Codex browsing because repeated titles are
-  not safe identity and Codex should not recreate Quest Explorer. Quest Codex
-  records remain searchable/direct-linkable, and `/codex?category=quests` still
-  works intentionally. If Quests return to top-level Codex, the current
-  direction is encyclopedia-style Questline entries backed by exporter-provided
-  source-truth metadata. The dedicated `/quests` route remains the route-owned
-  Quest Explorer.
+- Quests are no Codex category any more: they have the page `/quests`, and their
+  old addresses lead there. In the Codex they stay in the search and as links.
 - Units use compact Unit Archive mode: Class/Faction/Tier rail plus stat-grid
   comparison rows, Faction/Class/Tier metadata, and compact exact granted
   ability links where references resolve. Rich evolution-chain UI remains
@@ -188,22 +183,6 @@ Current rules:
   Admin Import path and populated target APIs.
 - No `EW-CODEX-UI-006` ticket is currently defined.
 
-## P0 - Quest Documentation Cleanup Only
-
-Owner: EWShop.
-
-Status: completed for the current documentation pass.
-
-Current result:
-
-1. `docs/quest-explorer/README.md` is the current entry point.
-2. `docs/quest_explorer_canonical_semantics_v1.md` remains semantic authority.
-3. Active Quest design/architecture notes carry canonical-semantics caveats.
-4. Historical Quest design notes, handoff notes, contract baselines, and bundle
-   artifacts live under `docs/archive/quest-explorer/`.
-5. No Quest Explorer UI, adapter, route, or exporter contract changes are
-   implied by this cleanup.
-
 ## P0 - Routing And SEO Documentation Cleanup
 
 Owner: EWShop.
@@ -220,59 +199,6 @@ Current result:
 4. `docs/frontend/public-route-contract.md` remains the active public route
    ownership matrix.
 5. No implementation change is needed from the current doc cleanup.
-
-## P1 - Codex Links For Quest Strategy View
-
-Owner: EWShop frontend, with DB exporter/backend as data-quality follow-up.
-
-Status: initial Strategy implementation is already in place. Quest requirement
-and reward display models preserve reference metadata, the frontend has an exact
-Quest-to-Codex resolver, and Strategy requirement/reward rows can show compact
-Codex preview links when they resolve.
-
-Actionable next items:
-
-1. Keep the current exact-key rule: prefer `codexEntryKey`, then typed
-   `referenceKind/referenceKey`, then reward `assetKind/assetKey`.
-2. Do not infer links from titles or prose.
-3. Prefer exact exported metadata for richer Codex preview content; current
-   local Codex metadata is broad enough that follow-up work should be driven by
-   product review rather than by the old population-only blocker.
-4. Keep the current frontend reward icon rule bounded: use known economy and
-   strategic resource icons, and use Codex entry icons only after an exact
-   Strategy reward reference resolves.
-5. Do not expand Codex links into Lore until Strategy has been reviewed in the
-   browser.
-
-Jira-style status:
-
-- `QX-CODEX-001`: Done - exact Quest Codex reference resolver exists in
-  `frontend/src/features/quests/questCodexReference.ts`.
-- `QX-CODEX-002`: Done - Strategy reward Codex links/previews are wired through
-  `QuestRewardMeta`.
-- `QX-CODEX-003`: Done - Strategy requirement Codex links/previews are wired
-  through requirement display models and `InlineMetaList`.
-- `QX-CODEX-004`: Done - tests cover unresolved references, formula-only
-  rewards, and no fake links.
-- `QX-CODEX-005`: Done for desktop hover/focus - compact Codex previews exist
-  for resolved Strategy references.
-- `QX-CODEX-006`: Done - browser review of current Strategy Codex link UX
-  found and fixed exact `ArmyAction` refs staying plain; `Build Bridge`,
-  Hydromatic Laboratory, and Mukag Monsoon Festival now expose Codex links in
-  the checked Strategy page.
-- `QX-CODEX-007`: Done - compact Codex previews dismiss on outside click/tap
-  and Escape.
-- `QX-CODEX-008`: P1 - verify resolver kind coverage with future real data,
-  especially `MinorFaction` and other less common reference kinds not present
-  in the current quest export.
-- `QX-CODEX-009`: Done for current Strategy rows - reward SVG markers use known
-  economy/strategic resource icons and exact Codex entry icons where available.
-- `QX-CODEX-010`: Future - consider explicit exporter-provided reward icon or
-  resource metadata after the current DB exporter metadata request settles; do
-  not open a new backend request for this yet.
-- `QX-CODEX-011`: P2 - after product review, improve tooltip content to prefer
-  structured facts/sections over plain description preview lines where it
-  clearly improves Strategy readability.
 
 ## P2 - Local Visual Polish Only Where We Are Working
 
