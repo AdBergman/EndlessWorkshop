@@ -40,13 +40,17 @@ export interface Filters {
   q: string;
   field: string;
   faction?: Named;
+  /** Only what no other faction has. */
+  isOwn?: boolean;
 }
 
+const isOnlyFor = ({ onlyFor }: Technology, faction?: Named) => onlyFor.length === 1 && onlyFor[0].key === faction?.key;
+
 /** The field stays as it is, but what a faction does not have is looked for in the others. */
-export const findTechnologies = (technologies: Technology[], { q, field, faction }: Filters): SearchResult<Technology> =>
+export const findTechnologies = (technologies: Technology[], { q, field, faction, isOwn }: Filters): SearchResult<Technology> =>
   search(
     q,
-    technologies.filter((technology) => !field || technology.field === field),
+    technologies.filter((technology) => (!field || technology.field === field) && (!isOwn || isOnlyFor(technology, faction))),
     (technology) => isFor(technology, faction),
     whatToRead,
   );

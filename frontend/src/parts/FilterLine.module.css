@@ -6,6 +6,11 @@
   text-align: right;
 }
 
+/* As high as a chip. */
+.coming {
+  height: 29.5px;
+}
+
 /* With another filter in the line a long count takes two lines, so that the search keeps its room. */
 .always ~ .count {
   max-width: 165px;
@@ -61,7 +66,6 @@
     text-align: left;
   }
 
-  /* As high as a chip. */
   .coming {
     height: 36px;
   }

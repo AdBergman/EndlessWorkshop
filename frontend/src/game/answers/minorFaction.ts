@@ -24,7 +24,8 @@ export const minorFaction: MinorFactionAnswer = {
           "text": "Brings a cup."
         }
       ]
-    ]
+    ],
+    "attacksFirst": false
   },
   "introduction": [
     {
@@ -140,7 +141,8 @@ export const minorFaction: MinorFactionAnswer = {
           "by": [
             {
               "amount": 20,
-              "per": "choir"
+              "per": "choir",
+              "perEra": false
             }
           ]
         },
@@ -176,11 +178,13 @@ export const minorFaction: MinorFactionAnswer = {
           "by": [
             {
               "amount": 30,
-              "per": "Moon"
+              "per": "Moon",
+              "perEra": true
             },
             {
               "amount": 10,
-              "per": "songs sung"
+              "per": "songs sung",
+              "perEra": false
             }
           ],
           "times": "mood"
@@ -321,6 +325,7 @@ export const minorFaction: MinorFactionAnswer = {
           ]
         }
       ],
+      "work": [ ],
       "collection": [
         {
           "number": 1,

@@ -4,17 +4,15 @@ import { addressOf } from "@/app/addresses";
 import { Hint } from "@/parts/Hint";
 import { Answer } from "./Answer";
 import { EffectLines, GameText } from "./GameText";
+import { LinkOnThisPage } from "./LinkOnThisPage";
 import { load } from "./load";
 import type { Preview, Ref } from "./types";
 
 /** The name of a thing, with a preview. A link if the thing has a page, plain text if not. */
 export function ThingLink({ thing, children = thing.name }: { thing: Ref; children?: ReactNode }) {
   const address = addressOf(thing);
-  return (
-    <Hint content={<ThingPreview thing={thing} />}>
-      {address ? <Link to={address}>{children}</Link> : <span>{children}</span>}
-    </Hint>
-  );
+  const usual = address ? <Link to={address}>{children}</Link> : <span>{children}</span>;
+  return <Hint content={<ThingPreview thing={thing} />}>{use(LinkOnThisPage)(thing, children) ?? usual}</Hint>;
 }
 
 function ThingPreview({ thing }: { thing: Ref }) {

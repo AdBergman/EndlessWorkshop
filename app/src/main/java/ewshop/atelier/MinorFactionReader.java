@@ -40,8 +40,9 @@ import org.jspecify.annotations.Nullable;
 
 /** Puts together the factions that players meet in villages. */
 final class MinorFactionReader {
+    private static final String HOSTILE = "Hostile";
     /** The file says it only with a tag. The game's glossary has a word with the same end. The peaceful factions come first. */
-    private static final List<String> TEMPERS = List.of("Peaceful", "Hostile");
+    private static final List<String> TEMPERS = List.of("Peaceful", HOSTILE);
     private static final String TEMPER_TAG = "Tag_MinorFaction_Affinity_";
     private static final String TEMPER_WORD = "GameMinorFaction";
 
@@ -149,7 +150,7 @@ final class MinorFactionReader {
         if (lines.isEmpty()) {
             throw new IllegalStateException("has a temper that the game does not explain");
         }
-        return new Temper(word.ref(), lines.size() > 1 ? lines.subList(1, lines.size()) : lines);
+        return new Temper(word.ref(), lines.size() > 1 ? lines.subList(1, lines.size()) : lines, words.getFirst().equals(TEMPER_WORD + HOSTILE));
     }
 
     /** The two traits of a minor faction do the same, and only one of them can be had today: that is one entry. */
