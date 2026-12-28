@@ -50,6 +50,8 @@ export interface Fight {
   retreatHealth: number | null;
   /** The same for every unit of an army that has lost its Command Post. */
   commandPostHealth: number | null;
+  /** What the file has for a minor faction in the place of that number. */
+  minorFactionHealth: number | null;
   /** The word of the game: "five". */
   mostRounds: string | null;
   /** What the game calls a battle before it begins, the best one first. */

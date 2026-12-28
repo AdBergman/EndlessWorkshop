@@ -23,6 +23,7 @@ import lombok.Builder;
  * @param ruleOfBattle         nobody has this ability: the game applies it to every unit
  * @param notInTheStandardGame a way to win that the settings of the standard game do not have
  * @param whoHas               it
+ * @param council              who else has this effect in the Council, without a page of their own
  * @param broughtBy            what gives it, by itself or after an answer
  * @param spreadBy             what only brings it to more units, from one that has it
  * @param origin               why nothing stands there that has it or gives it
@@ -36,10 +37,10 @@ import lombok.Builder;
 @Builder(toBuilder = true)
 public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
                     Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<Integer> points, Optional<Integer> era,
-                    boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Ref>> whoHas, Optional<List<Cause>> broughtBy,
-                    Optional<List<Cause>> spreadBy, Optional<Origin> origin, Optional<List<Cause>> takenAwayBy, Optional<List<Brought>> brings,
-                    Optional<List<Ref>> neededBy, Optional<List<Ref>> takesTheEffectOf, Optional<List<Ref>> namedIn,
-                    Optional<List<Same>> sameName) {
+                    boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Ref>> whoHas, Optional<CouncilPeople> council,
+                    Optional<List<Cause>> broughtBy, Optional<List<Cause>> spreadBy, Optional<Origin> origin, Optional<List<Cause>> takenAwayBy,
+                    Optional<List<Brought>> brings, Optional<List<Ref>> neededBy, Optional<List<Ref>> takesTheEffectOf,
+                    Optional<List<Ref>> namedIn, Optional<List<Same>> sameName) {
 
     /** Only of a kind that a player gets from somewhere. The page has the words for these. */
     public enum Origin {

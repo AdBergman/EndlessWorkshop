@@ -48,7 +48,21 @@ class ApprovalReaderTest {
         assertThat(approval().vocations()).flatExtracting(Vocation::exceptions).singleElement().satisfies(one -> {
             assertThat(one.faction().name()).isEqualTo("Owl Court");
             assertThat(one.each()).containsExactly(new Amount(Yield.Kind.APPROVAL, -4), new Amount(Yield.Kind.DUST, 2));
+            assertThat(one.own()).get().satisfies(own -> {
+                assertThat(own.people().name()).isEqualTo("Night Owls");
+                assertThat(own.approval()).as("for those who bake, and not for the poets").isEqualTo(-2);
+            });
         });
+    }
+
+    @Test
+    void aFactionGetsNothingFromATileBesideWater() {
+        assertThat(approval().noneByWater()).extracting(Ref::name).containsExactly("Reed Folk");
+
+        TestGameFile.change(file, "UPDATE records SET json = replace(json, 'InfluenceProduced', 'NoiseProduced') WHERE path LIKE '%/Wet_Feet.json'");
+        GameData game = GameFile.read(file);
+        assertThat(game.approval().noneByWater()).as("only when it is every yield").isEmpty();
+        assertThat(game.leftOut()).singleElement().asString().contains("nothing beside water");
     }
 
     @Test

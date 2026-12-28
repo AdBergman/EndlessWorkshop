@@ -29,6 +29,7 @@ import ewshop.core.Treaty;
 import ewshop.core.Unit;
 import ewshop.core.Yield;
 import ewshop.core.codex.Codex;
+import ewshop.core.codex.CouncilPeople;
 import ewshop.core.codex.Does;
 import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
@@ -134,7 +135,10 @@ class RealGameFileTest {
         assertThat(approval.losses().stream().filter(loss -> loss.lines().isEmpty())).as("Corruption").hasSize(1);
         assertThat(approval.overthrow()).isNotNull();
         assertThat(approval.fromFactions()).isNotEmpty();
-        assertThat(approval.vocations()).flatExtracting(Vocation::exceptions).isNotEmpty();
+        assertThat(approval.vocations()).flatExtracting(Vocation::exceptions).anyMatch(one -> one.own().isPresent());
+        assertThat(approval.noneByWater()).isNotEmpty();
+        assertThat(approval.cityCap().changes()).flatExtracting(change -> change.gauge().stream().toList())
+                .allMatch(gauge -> gauge.unit().isPresent());
         assertThat(approval.cityCap().changes()).anyMatch(change -> change.territories().isPresent()).anyMatch(change -> change.gauge().isPresent())
                 .anyMatch(change -> change.deed().isPresent());
     }
@@ -185,7 +189,9 @@ class RealGameFileTest {
             "%NestedTooltipGameplay_GameRebellion_Description           | rebel Armies are regularly formed, consuming Population",
             "%RevolutionEmpireNotificationDataDescription               | ejected from their seats and all Decrees have been revoked",
             "%NestedTooltipGameplay_GameEmpireApproval_Unstable_Description | Council seats locked",
-            "%NestedTooltipGameplay_GameWar_Description                 | the more War Fatigue they suffer"})
+            "%NestedTooltipGameplay_GameWar_Description                 | the more War Fatigue they suffer",
+            "%Effect_Sandshaper_HateWater_Override                      | production near River or Lake Tiles",
+            "%NestedTooltipBattle_BattleAttackOfOpportunity_Description | moves away from the Zone of Control"})
     void aTextThatAPageRepeatsIsStillThere(String key, String words) {
         assertThat(export.sql("SELECT text FROM texts WHERE text_key = ? AND ordinal = 0").param(key).query(String.class).single()
                 .replaceAll("<[^>]*>|\\[\\w+] ", "")).contains(words);
@@ -291,6 +297,16 @@ class RealGameFileTest {
         assertThat(all.hirePrices()).isNotNull();
         assertThat(Stream.concat(all.councilorEffects().stream().map(CouncilorEffect::seat),
                 all.skills().stream().flatMap(skill -> skill.active().stream()).map(Active::use))).noneMatch(this::isRaw);
+    }
+
+    @Test
+    void everyRandomNotableOfTheCouncilIsThere() {
+        int pools = export.sql("SELECT count(*) FROM derived_fields found, json_each(found.value, '$.random') WHERE field = 'councilorSources'").query(Integer.class).single();
+        Collection<CouncilPeople> people = game.codex().council().values();
+        System.out.printf("random Notables: %d, heroes without a page: %d%n", pools, people.stream().mapToInt(one -> one.heroes().size()).sum());
+
+        assertThat(people.stream().flatMap(one -> one.random().stream())).hasSize(pools).hasSizeGreaterThan(50);
+        assertThat(people.stream().flatMap(one -> one.heroes().stream())).isNotEmpty().doesNotHaveDuplicates();
     }
 
     @Test

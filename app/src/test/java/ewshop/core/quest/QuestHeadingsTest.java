@@ -50,6 +50,14 @@ class QuestHeadingsTest {
         return new QuestHeadings(new Quests(List.of(quest), List.of(), List.of())).of(quest).description();
     }
 
+    private static String ofEvent(String... answers) {
+        List<Event.Choice> choices = Stream.of(answers)
+                .map(word -> new Event.Choice(word, Optional.empty(), List.of(), List.of(), List.of(), null, false, false)).toList();
+        var event = new Event(new Ref(Kind.NARRATIVE_EVENT, "E", "Storm"), Event.Moment.TURN_BEGINS, List.of(), List.of(), List.of(), Optional.empty(), false,
+                List.of(), choices, List.of(), List.of());
+        return new QuestHeadings(new Quests(List.of(), List.of(), List.of())).of(event).description();
+    }
+
     private static Answer answer(String word, String... objectives) {
         return new Answer(Optional.ofNullable(word), Arrays.stream(objectives).map(objective -> task(objective, null)).toList(), Optional.empty());
     }
@@ -99,6 +107,12 @@ class QuestHeadingsTest {
         assertThat(description(answer(null, "Dig\nhere"))).isEqualTo("Objective: Dig here. What it gives and leads to.");
         assertThat(description(answer(null, "Dig", "Fish", "Dig"))).isEqualTo("One of 2 objectives: Dig; Fish. What it gives and leads to.");
         assertThat(description(answer(null, (String) null))).isEqualTo("Quest: what it asks for, gives and leads to.");
+    }
+
+    @Test
+    void anEventAsksForNothing() {
+        assertThat(ofEvent("Hide", "Dance")).isEqualTo("Answers: Hide or Dance. What each answer brings.");
+        assertThat(ofEvent("Look up")).isEqualTo("Answer: Look up. What it brings.");
     }
 
     @Test

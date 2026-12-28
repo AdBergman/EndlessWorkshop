@@ -60,12 +60,14 @@ final class CodexReader {
     private final Catalogue catalogue;
     private final ActiveReader actives;
     private final TraitReader traits;
+    private final CouncilReader council;
 
-    CodexReader(Export export, Catalogue catalogue, ActiveReader actives, TraitReader traits) {
+    CodexReader(Export export, Catalogue catalogue, ActiveReader actives, TraitReader traits, CouncilReader council) {
         this.export = export;
         this.catalogue = catalogue;
         this.actives = actives;
         this.traits = traits;
+        this.council = council;
     }
 
     Facts read() {
@@ -79,6 +81,7 @@ final class CodexReader {
                 battle.rulesOfBattle(), actives(), does(battle.relations()), byRef(points.stream()),
                 byRef(export.field("eraEffect", EraEffect.class).entrySet().stream().filter(effect -> effect.getValue().era != null)
                         .map(effect -> new Numbered(effect.getKey(), effect.getValue().era))),
+                council.read(),
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
                         .map(Catalogue.Entry::ref).collect(toSet()),
                 sameActions());

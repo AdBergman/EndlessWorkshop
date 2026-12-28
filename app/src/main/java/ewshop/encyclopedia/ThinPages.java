@@ -19,7 +19,7 @@ final class ThinPages {
     private static long linesOf(Entry entry) {
         long sentences = Stream.of(entry.text(), entry.lore()).flatMap(Optional::stream).map(GameWords::plain)
                 .flatMap(SearchResult::sentencesOf).count();
-        return sentences + entry.effects().map(List::size).orElse(0) + entry.never().map(List::size).orElse(0);
+        return sentences + entry.council().map(people -> EntryWords.withoutAPage(people).size()).orElse(0) + entry.effects().map(List::size).orElse(0) + entry.never().map(List::size).orElse(0);
     }
 
     /** Another thing of the same name does not count: that says nothing about either of them. */
