@@ -1,61 +1,10 @@
-.first {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.noButton {
-  flex: none;
-  width: 34px;
-}
-
-.condition {
+.under {
   display: block;
-  margin-top: 2px;
-  font-size: var(--note-size);
 }
 
-/* At most three lines. The details have all of them. */
-.gives {
-  display: -webkit-box;
-  margin-block: 6px;
-  overflow: hidden;
-  line-height: 18px;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-/* The answer to "Helps with" is never cut off. What else the technology does gets the line under it. */
-.help {
-  margin-top: 6px;
-  line-height: 18px;
-}
-
-.help ~ .gives {
-  margin-top: 0;
-  -webkit-line-clamp: 1;
-}
-
-.gives:empty {
-  height: 0;
-}
-
-/* Whoever goes through the links with the keyboard sees each of them. */
-.gives:has(:focus-visible) {
-  display: block;
-  overflow: visible;
-}
-
-/* There is room for more air than the table leaves when it is narrow. */
-@media (min-width: 851px) {
-  .first {
-    padding-left: 6px;
-  }
-
-  .help,
-  .gives {
-    margin-left: 9px;
-  }
+.byEra {
+  margin-left: 12px;
+  color: var(--orange-soft);
 }
 
 @media (max-width: 850px) {
@@ -64,18 +13,19 @@
     display: none;
   }
 
-  .first {
-    gap: 10px;
+  /* Beside the price, not behind it. */
+  .plan.plan {
+    margin-left: 14px;
+  }
+}
+
+/* Room for the name, its picture and what it is in one line. What was asked for comes first. */
+@container list (min-width: 1200px) {
+  [data-key]:not([data-keys] *) > .unlocks.unlocks {
+    min-width: 280px;
   }
 
-  /* Under the name, also where a button stands before it. */
-  .besideButton {
-    padding-left: 44px;
-  }
-
-  .help,
-  .gives {
-    margin-block: 0;
-    color: var(--ink);
+  [data-key]:not([data-keys] *) > .asked.asked {
+    min-width: 370px;
   }
 }

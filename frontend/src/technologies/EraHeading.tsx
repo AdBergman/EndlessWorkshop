@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { GameText } from "@/game/GameText";
-import { science } from "@/game/plan/words";
+import { technologies } from "@/game/plan/planWords";
 import type { EraStart } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { phone, useMedia } from "@/parts/useMedia";
 import styles from "./EraHeading.module.css";
+import { Science } from "./Science";
 
 interface EraHeadingProps {
   era: number;
@@ -17,22 +18,39 @@ interface EraHeadingProps {
   price?: number;
   /** For a reader who has said how many technologies they have. Undefined while the Era is not open for them. */
   nextPrice?: number;
+  /** So many more that reader needs before it opens. */
+  missing?: number;
   /** How many of its technologies are in the plan. */
   planned?: number;
+  /** For the first Era that the plan does not open: so many more it would need. */
+  short?: number;
   children?: ReactNode;
 }
 
 /** What all technologies of an Era share, said once. "How research works" says how to read it. */
-export function EraHeading({ era, amount, start, price, nextPrice, planned = 0, children }: EraHeadingProps) {
+export function EraHeading({ era, amount, start, price, nextPrice, missing, planned = 0, short, children }: EraHeadingProps) {
   const onPhone = useMedia(phone);
-  const facts = [
+  const facts: ReactNode[] = [
+    !onPhone && technologies(amount),
     ...(nextPrice !== undefined
-      ? [`your next one: ${science(nextPrice)}`]
-      : [start && `${onPhone ? "" : "opens "}after ${start.technologies} technologies`, price !== undefined && `from ${science(price)}`]),
-    planned > 0 && `${planned} in the plan`,
-  ].filter(Boolean);
+      ? [<>your next one costs <Science amount={nextPrice} /></>]
+      : [
+          price !== undefined && <>from <Science amount={price} /></>,
+          start && (onPhone ? `after ${start.technologies}` : `opens after ${technologies(start.technologies)}`),
+          missing && `you need ${missing} more`,
+        ]),
+    planned > 0 && `${planned} in my plan`,
+    short && (onPhone ? `plan ${short} short` : `my plan is ${short} short`),
+  ];
   return (
-    <GroupHeading title={`Era ${era}`} amount={amount} note={facts.join(" · ")}>
+    <GroupHeading
+      title={`Era ${era}`}
+      note={
+        <span className={styles.facts}>
+          {facts.map((fact, index) => fact && <span key={index}>{fact} </span>)}
+        </span>
+      }
+    >
       {children}
     </GroupHeading>
   );
@@ -52,8 +70,8 @@ export function EraExtras({ era, brings, onAddAll }: EraExtrasProps) {
     <div className={styles.extras}>
       {brings.length > 0 && <Brings era={era} brings={brings} />}
       {onAddAll && (
-        <button className="quiet" aria-label={`Add all of Era ${era}`} onClick={onAddAll}>
-          Add all
+        <button className="link" aria-label={`Add all of Era ${era}`} onClick={onAddAll}>
+          Add all to my plan
         </button>
       )}
     </div>
@@ -68,12 +86,11 @@ function Brings({ era, brings }: Pick<EraExtrasProps, "era" | "brings">) {
   return (
     <details className={styles.brings}>
       <summary>Era {era} brings</summary>
-      {parts.map((part, index) => (
-        <span key={index}>
-          {index > 0 && " · "}
-          {part}
-        </span>
-      ))}
+      <ul>
+        {parts.map((part, index) => (
+          <li key={index}>{part}</li>
+        ))}
+      </ul>
     </details>
   );
 }

@@ -8,11 +8,10 @@ import { readList, type PlanList } from "./planLists";
 interface DownloadCsvProps {
   plan: WorkedOut;
   factions: MajorFaction[];
-  className?: string;
 }
 
 /** Saves the list on the screen as a file for a spreadsheet. */
-export function DownloadCsv({ plan, factions, className }: DownloadCsvProps) {
+export function DownloadCsv({ plan, factions }: DownloadCsvProps) {
   const list = readList(useAddress().params);
   const [failed, setFailed] = useState<PlanList>();
   const download = async () => {
@@ -29,8 +28,8 @@ export function DownloadCsv({ plan, factions, className }: DownloadCsvProps) {
   };
   return (
     <span>
-      <button className={className} onClick={download}>
-        Download CSV
+      <button className="link" onClick={download}>
+        Save as CSV
       </button>
       <span role="status">{failed === list && " The file could not be made, because its values could not be loaded."}</span>
     </span>

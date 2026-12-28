@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { cities } from "@/game/answers/cities";
 import { info } from "@/game/answers/info";
 import { technologies as backendAnswer } from "@/game/answers/technologies";
+import { units } from "@/game/answers/units";
 import { pictureOf } from "@/game/helpsWith";
 import { forgetAll } from "@/game/load";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
@@ -55,7 +56,9 @@ let answers: (path: string) => Promise<Response>;
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
-  answers = async (path) => Response.json(path === "/api/game/cities" ? cities : path === "/api/game/info" ? info : answer);
+  localStorage.setItem("filtersOpen", "true");
+  const game: Record<string, unknown> = { "/api/game/technologies": answer, "/api/game/cities": cities, "/api/game/info": info, "/api/game/units": units };
+  answers = async (path) => Response.json(game[path]);
   vi.stubGlobal("fetch", (path: string) => answers(path));
 });
 
@@ -72,55 +75,59 @@ async function openAt(address: string) {
 
 const wordsOf = (element: Element | null) => element?.textContent?.replaceAll("\u00a0", " ").replace(/\s+/g, " ");
 const click = (name: string) => act(async () => userEvent.click(screen.getByRole("button", { name })));
+/** With how many each would leave. */
 const buttons = () => within(screen.getByRole("group", { name: "Helps with" })).getAllByRole("button").map((one) => one.textContent);
-/** Headings, and under them each technology with what it opens and gives. */
-const list = () =>
-  within(screen.getByRole("table", { name: "Technologies" }))
-    .getAllByRole("row")
-    .slice(1)
-    .map((row) => {
-      const name = row.querySelector("[data-opens]");
-      return name ? `${name.textContent}: ${wordsOf(row.lastElementChild)}` : wordsOf(row);
-    });
+const choose = (name: string) =>
+  act(async () => userEvent.click(within(screen.getByRole("group", { name: "Helps with" })).getByRole("button", { name: new RegExp(`^${name}`) })));
+/** The row that a name opens. */
+const rowOf = (name: string) => [...document.querySelectorAll("[data-opens]")].find((one) => one.textContent === name)!.closest("tr")!;
+/** Headings, and under them each technology with how it helps, what else it opens, and what else it gives. */
+const list = () => {
+  const rows = within(screen.getByRole("table", { name: "Technologies" })).getAllByRole("row");
+  const titles = [...rows[0].children].map((one) => one.textContent ?? "");
+  return rows.slice(1).map((row) => {
+    const name = row.querySelector("[data-opens]");
+    const cells = ["Helps with", "Unlocks", "Gives", "Also"].flatMap((title) => row.children[titles.findIndex((one) => one.startsWith(title))] ?? []);
+    return name ? [name.textContent, ...cells.map((cell) => wordsOf(cell)?.trim())].join(" | ") : wordsOf(row);
+  });
+};
 /** What is bold and green. */
 const answersIn = (name: string) =>
-  [...screen.getByRole("button", { name }).closest("tr")!.querySelectorAll("[class*=helps]")].map(wordsOf);
+  [...rowOf(name).querySelectorAll("[class*=helps]")].map(wordsOf);
 
 describe("Helps with", () => {
   it("shows what gives some, with the reason and the price of a building first, and last what only saves some", async () => {
     const router = await openAt("/tech");
-    await click("Dust");
+    await choose("Dust");
     expect(router.state.location.search).toBe("?helps=dust");
     expect(list()).toEqual([
       expect.stringMatching(/^Era 1/),
-      "Posts: Build Lamp Post (from 40 Labour · Copper, by a rule) +4 Copper per Level · +3 Copper on Capital" +
-        "Build Soup Kitchen · +1 Soup on Capital",
+      "Posts | Lamp Post from 40 Labour and Copper, by a rule+4 Copper per Level+3 Copper on Capital | Soup Kitchen improvement+1 Soup on Capital",
       expect.stringMatching(/^Era 2/),
-      "Exchange: Converter: Moonlighting Labour becomes Copper.",
-      ...[3, 4, 5, 6].map((era) => expect.stringMatching(new RegExp(`^Era ${era} 0`))),
-      "Saves Dust 1",
-      "Thrift: −20% Copper cost on Posts",
+      "Exchange | Moonlighting converter Labour becomes Copper. | ",
+      "Makes something cost less Dust",
+      "Thrift | −20% Copper cost on Posts | ",
     ]);
     expect(answersIn("Posts")).toEqual(["+4 Copper per Level", "+3 Copper on Capital"]);
     expect(answersIn("Thrift")).toEqual([]);
     // It does not stand under its Era.
-    expect(screen.getByRole("button", { name: "Thrift" }).closest("tr")).toHaveTextContent("Era 2, from 44 Science");
+    expect(wordsOf(rowOf("Thrift"))).toMatch(/^ThriftEra 2.*44 ?Science/);
 
-    await click("Dust");
+    await choose("Dust");
     expect(router.state.location.search).toBe("");
   });
 
   it("takes what a neighbour of a District adds", async () => {
     await openAt("/tech?helps=food");
     expect(answersIn("Posts")).toEqual(["Each Bog +1 Food", "+1 Soup on Capital"]);
-    expect(buttons()).toContain("Food");
+    expect(buttons()).toContain("Food 2");
   });
 
   it("has no button for what a faction cannot use, and leaves such lines out", async () => {
     await openAt(`/tech?faction=${owl.key}&helps=food`);
-    expect(buttons()).toEqual(["Dust", "Industry", "Science", "Influence", "Approval"]);
+    expect(buttons().map((one) => one?.replace(/ \d+$/, ""))).toEqual(["Dust", "Industry", "Science", "Influence", "Approval"]);
     // The address asks for something that is not there, so nothing is filtered.
-    expect(list()).toContain("Posts: Build Soup Kitchen, Lamp Post · +3 Copper on Capital");
+    expect(list()).toContain("Posts | Soup Kitchen improvementLamp Post District | +3 Copper on Capital");
     expect(list().join()).toContain("Thrift");
   });
 

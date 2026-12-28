@@ -1,32 +1,34 @@
-import type { ComponentProps } from "react";
 import type { Named } from "@/game/named";
+import { useExtra } from "@/game/load";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
+import type { UnitsAnswer } from "@/game/unitTypes";
 import { WithoutRow } from "@/game/WithoutRow";
 import { Opened } from "@/parts/Opened";
 import type { Opened as OpenedThing } from "@/parts/useOpened";
-import { TechnologyDetails } from "./TechnologyDetails";
+import { useHowResearchWorks } from "./HowResearchWorks";
+import { hasMore, TechnologyDetails, type TechnologyDetailsProps } from "./TechnologyDetails";
 
-type Details = ComponentProps<typeof TechnologyDetails>;
-
-interface OpenedTechnologyProps extends Pick<Details, "technologies" | "cities" | "plan"> {
+interface OpenedTechnologyProps extends Pick<TechnologyDetailsProps, "technologies" | "cities" | "plan" | "said" | "note"> {
   opened: OpenedThing<Technology>;
   factions: MajorFaction[];
   faction?: Named;
-  /** What is shown does not stand in the table. */
-  outsideFilters?: boolean;
 }
 
 /** The details of the open technology, for the table that has its row. */
-export function OpenedTechnology({ opened, faction, outsideFilters = false, ...rest }: OpenedTechnologyProps) {
+export function OpenedTechnology({ opened, faction: named, ...rest }: OpenedTechnologyProps) {
   const { shown, gone, open } = opened;
+  const units = useExtra<UnitsAnswer>(shown && "/units");
+  const explained = useHowResearchWorks();
+  const faction = rest.factions.find(({ key }) => key === named?.key);
   return (
-    <Opened kind="Technology" opened={opened}>
+    <Opened kind="Technology" opened={opened} inPlaces={shown && hasMore({ technology: shown, faction, ...rest }) ? 3 : 2}>
       {shown && (
         <TechnologyDetails
           technology={shown}
-          faction={rest.factions.find(({ key }) => key === faction?.key)}
-          outsideFilters={outsideFilters}
+          units={units}
+          faction={faction}
+          explained={explained}
           onOpen={({ key }) => open(key)}
           {...rest}
         />

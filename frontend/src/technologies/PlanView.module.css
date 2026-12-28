@@ -1,31 +1,15 @@
-.tools {
+.begin {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 32px 80px;
+  padding: 8px 10px 0;
 }
 
-.tools button {
-  padding: 6px 11px;
+.begin section {
+  min-width: 280px;
 }
 
-.tools [aria-pressed="true"] {
-  border-color: var(--orange);
-  background: var(--well);
-  color: var(--orange);
-}
-
-.tools small {
-  font-size: var(--note-size);
-}
-
-@media (max-width: 850px) {
-  .tools {
-    margin-bottom: 8px;
-  }
-
-  .tools button {
-    padding-block: 9px;
-  }
+.begin h2 {
+  padding: 0 0 6px 10px;
+  font-size: var(--name-size);
 }

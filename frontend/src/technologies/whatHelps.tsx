@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Player } from "@/game/buildings/forPlayer";
 import { Helping } from "@/game/buildings/Helping";
 import { linesOf, neighbourLinesOf, ranks, rowLine, type RowLine } from "@/game/buildings/linesOf";
@@ -6,10 +7,10 @@ import { GameText } from "@/game/GameText";
 import { GiftName } from "@/game/GiftName";
 import { pictureOf } from "@/game/helpsWith";
 import type { Gift, Technology, Unlock } from "@/game/technologyTypes";
-import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine, YieldKind } from "@/game/types";
-import { Dotted } from "./Dotted";
 import { findBuilding, priceOf } from "./openedBuildings";
+import styles from "./Facts.module.css";
+import { Fact } from "./Unlocks";
 
 /** What a reader is short of, and what has to be known to say what gives some. */
 export interface Question {
@@ -29,12 +30,34 @@ export function whatHelps({ effects, unlocks, gives }: Technology, question: Que
   const { kind } = question;
   return [
     ...unlocks.flatMap((unlock) => helpOfUnlock(unlock, question)),
-    ...effects.map((line) => ({ of: line, ...rowLine(line, kind) })).filter(isHelp),
+    ...effects
+      .map((line) => ({ of: line, ...rowLine(line, kind) }))
+      .filter(isHelp)
+      .map((help) => ({ ...help, content: <UnderNames>{help.content}</UnderNames> })),
     ...gives.flatMap((gift) =>
-      gift.dust && kind === "dust" ? { of: gift, rank: ranks.gives, content: <Helping><GiftName gift={gift} /></Helping> } : [],
+      gift.dust && kind === "dust"
+        ? {
+            of: gift,
+            rank: ranks.gives,
+            content: (
+              <UnderNames>
+                <Helping>
+                  <GiftName gift={gift} />
+                </Helping>
+              </UnderNames>
+            ),
+          }
+        : [],
     ),
   ].sort((a, b) => a.rank - b.rank);
 }
+
+/** A line of its own, where the names beside it have pictures. */
+const UnderNames = ({ children }: { children: ReactNode }) => (
+  <div className={styles.fact}>
+    <div>{children}</div>
+  </div>
+);
 
 const isHelp = ({ rank }: RowLine) => rank <= ranks.saves;
 
@@ -42,15 +65,20 @@ const isHelp = ({ rank }: RowLine) => rank <= ranks.saves;
 export const isSaver = (help: Help[]) => help.length > 0 && help.every(({ rank }) => rank === ranks.saves);
 
 function helpOfUnlock(unlock: Unlock, { kind, player, cities }: Question): Help[] {
-  const { opens, thing, name, text = [] } = unlock;
+  const { opens, thing, text = [] } = unlock;
   if (opens === "conversion") {
     // "Industry will be converted into Dust": what a City gets stands last.
     if (text.findLast((piece) => piece.icon)?.icon !== pictureOf(kind)) return [];
     const words = text.slice(text.findIndex((piece) => piece.icon));
     const content = (
-      <>
-        <span className="muted">Converter:</span> {name} <Helping><GameText text={words} /></Helping>
-      </>
+      <Fact unlock={unlock}>
+        <span className={styles.kind}>converter</span>
+        <div>
+          <Helping>
+            <GameText text={words} />
+          </Helping>
+        </div>
+      </Fact>
     );
     return [{ of: unlock, rank: ranks.gives, content }];
   }
@@ -61,10 +89,12 @@ function helpOfUnlock(unlock: Unlock, { kind, player, cities }: Question): Help[
     .sort((a, b) => a.rank - b.rank);
   if (lines.length === 0) return [];
   const content = (
-    <>
-      <span className="muted">Build</span> <ThingLink thing={building.ref} /> <span className="muted">({priceOf(building)})</span>{" "}
-      <Dotted parts={lines.map(({ content }) => content)} />
-    </>
+    <Fact unlock={unlock}>
+      <span className={styles.kind}>{priceOf(building)}</span>
+      {lines.map(({ content }, index) => (
+        <div key={index}>{content}</div>
+      ))}
+    </Fact>
   );
   return [{ of: unlock, rank: lines[0].rank, content }];
 }

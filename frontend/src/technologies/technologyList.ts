@@ -39,26 +39,54 @@ export interface Filters {
   faction?: MajorFaction;
   /** Only what no other faction has. */
   isOwn?: boolean;
+  era?: number;
+  /** What has to be there before it. */
+  needs?: Need;
   /** What they shall help with. */
   question?: Question;
 }
 
+export type Need = keyof typeof isNeeded;
+
+const isNeeded = {
+  nothing: ({ era, requires, excludes }: Technology) => era !== undefined && requires.length + excludes.length === 0,
+  technology: ({ requires }: Technology) => requires.length > 0,
+  choice: ({ excludes }: Technology) => excludes.length > 0,
+  quest: ({ era }: Technology) => era === undefined,
+};
+
+/** What can be asked for, in the order of the page. */
+export const needs: { value: Need; name: string; words: string }[] = [
+  { value: "nothing", name: "Only its Era", words: "Needs only its Era" },
+  { value: "technology", name: "Another technology", words: "Needs another technology" },
+  { value: "choice", name: "A choice between two", words: "A choice between two" },
+  { value: "quest", name: "A quest", words: "Needs a quest" },
+];
+
 const isOnlyFor = ({ onlyFor }: Technology, faction?: Ref) => onlyFor.length === 1 && onlyFor[0].key === faction?.key;
 
-/** The field stays as it is, but what a faction does not have is looked for in the others. */
+/** All filters stay as they are, but what a faction does not have is looked for in the others. */
 export function findTechnologies(technologies: Technology[], filters: Filters): SearchResult<Technology> {
-  const { q, field, faction, isOwn, question } = filters;
+  const { q, field, faction, isOwn, era, needs, question } = filters;
   return search(
     q,
     technologies.filter(
       (technology) =>
         (!field || technology.field === field) &&
         (!isOwn || isOnlyFor(technology, faction)) &&
+        (!era || technology.era === era) &&
+        (!needs || isNeeded[needs](technology)) &&
         (!question || whatHelps(technology, question).length > 0),
     ),
     (technology) => isFor(technology, faction),
     whatToRead,
   );
+}
+
+/** How many would be left with a choice in one filter, together with the others. */
+export function amountWith(technologies: Technology[], filters: Filters, choice: Partial<Filters>): number {
+  const { faction } = { ...filters, ...choice };
+  return findTechnologies(technologies, { ...filters, ...choice }).found.filter((technology) => isFor(technology, faction)).length;
 }
 
 const whatToRead = ({ ref, unlocks, gives, effects }: Technology): Searchable => ({

@@ -1,8 +1,11 @@
 .failed {
-  margin-bottom: 10px;
-  font-size: var(--note-size);
+  padding: 4px 10px 10px;
 }
 
 .failed button {
   margin-left: 4px;
+}
+
+.words {
+  padding: 8px var(--pad) 48px;
 }
