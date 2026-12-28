@@ -5,7 +5,8 @@ import java.util.Optional;
 import lombok.Builder;
 
 /**
- * A hero that a player can get. Names repeat: only the faction or the key tells two of the same name apart.
+ * A hero. Some that only a quest gives are marked as internal in the game file, and are not here. Names repeat: only the faction or the key
+ * tells two of the same name apart.
  *
  * @param faction   empty for a hero of the world
  * @param heroClass its name, such as Archer. A unit class is something else

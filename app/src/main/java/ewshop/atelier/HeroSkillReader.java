@@ -26,17 +26,19 @@ import org.jspecify.annotations.Nullable;
 final class HeroSkillReader {
     /** A skill gives the hero an ability. If that is one to use in a battle, the ability names it. */
     private static final String USED_IN_BATTLE = """
-            SELECT gives.path AS skill, times.value ->> '$.words' AS words,
-                   reach.value ->> '$.range' AS range, reach.value ->> '$.useUnitRange' AS own_range
+            SELECT gives.path AS skill, used.to_path AS battle_skill
             FROM derived_fields kind
             JOIN derived_links gives ON gives.path = kind.path AND gives.field = 'gives'
-            JOIN edges used ON used.from_path = gives.to_path AND used.proof = 'proven' AND used.json_pointer LIKE '%BattleSkillReference%'
-            JOIN derived_fields times ON times.path = used.to_path AND times.field = 'skillUse'
-            JOIN derived_fields reach ON reach.path = used.to_path AND reach.field = 'battleSkillRange'
+            JOIN edges used ON used.from_path = gives.to_path AND used.proof = 'proven' AND used.to_path IS NOT NULL
+                AND used.json_pointer LIKE '%BattleSkillReference%'
             WHERE kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'heroSkill'
             """;
 
-    private record Used(String skill, String words, int range, boolean ownRange) {}
+    private record Used(String skill, String battleSkill) {}
+
+    private record SkillUse(@Nullable String words) {}
+
+    private record BattleSkillRange(int range, boolean useUnitRange) {}
 
     /** @param places where it stands. Many skills stand in the trees of several factions, each time with the same level */
     private record Learned(List<Place> places, List<String> requires, List<String> replacedBy) {}
@@ -51,9 +53,10 @@ final class HeroSkillReader {
     private final Map<String, Learned> learned;
     private final Map<String, Map<String, String>> links;
     private final Map<String, List<Used>> used;
+    private final Map<String, SkillUse> uses;
+    private final Map<String, BattleSkillRange> ranges;
 
     HeroSkillReader(Export export, Catalogue catalogue, Map<String, String> classNames) {
-        export.needs("skillUse", "battleSkillRange");
         this.catalogue = catalogue;
         this.classNames = classNames;
         bad = export.bad();
@@ -65,6 +68,8 @@ final class HeroSkillReader {
         }
         used = export.sql(USED_IN_BATTLE).query(Used.class).stream().collect(groupingBy(Used::skill));
         bad.reportIfNone("hero skill that is used in a battle", used.values().stream());
+        uses = export.field("skillUse", SkillUse.class);
+        ranges = export.field("battleSkillRange", BattleSkillRange.class);
     }
 
     /** @param trees those of the heroes. A skill in no other tree is not there: nobody can learn it */
@@ -94,7 +99,10 @@ final class HeroSkillReader {
         if (all.size() > 1) {
             throw new IllegalStateException("is used in a battle in more than one way");
         }
-        return all.stream().findFirst().map(one -> new Active(one.words, one.ownRange ? Optional.empty() : Optional.of(one.range)));
+        return all.stream().map(Used::battleSkill).findFirst().map(skill -> {
+            BattleSkillRange reach = ranges.get(skill);
+            return new Active(uses.get(skill).words, reach.useUnitRange ? Optional.empty() : Optional.of(reach.range));
+        });
     }
 
     /** @param skills those that could be read */

@@ -24,9 +24,10 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('EquipmentDefinition/Equipment_Rod.json', '/serializationData/19/Data', 'UnitAbility/Ability_Upkeep.json');
 
 -- The second hero who comes with a Snuffer has no page. The Crate lies in two places on the map; the Chest only comes with a quest.
+-- The Thimble names the same table as the Chest, and is too small for anything in it.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('EquipmentDefinition/Equipment_Snuffer.json', 'sources', '{"state": "found", "era": null, "from": [
-        {"kind": "heroGear", "key": "Hero_Ember"}, {"kind": "heroGear", "key": "Hero_Secret"}, {"kind": "ability", "key": "Ability_Swing"},
+        {"kind": "heroGear", "key": "Hero_Ember"}, {"kind": "heroGear", "key": "Hero_Secret"}, {"kind": "ability", "key": "Ability_Swing", "oneOf": true},
         {"kind": "lootTable", "key": "Loot_Crate", "foundIn": [{"place": "curiosity", "key": null}]},
         {"kind": "lootTable", "key": "Loot_Cellar", "foundIn": [{"place": "fortress", "key": "Cellar_1"}, {"place": "fortress", "key": "Cellar_2"}]},
         {"kind": "lootTable", "key": "Loot_Army", "foundIn": [
@@ -34,12 +35,14 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "hidden": []}'),
     ('EquipmentDefinition/Equipment_Rod.json', 'sources', '{"state": "found", "era": null, "from": [
         {"kind": "lootTable", "key": "Loot_Crate", "foundIn": [{"place": "curiosity", "key": null}]},
-        {"kind": "lootTable", "key": "Loot_Chest", "foundIn": [{"place": "curiosity", "key": null}]}], "hidden": []}'),
+        {"kind": "lootTable", "key": "Loot_Chest", "foundIn": [{"place": "curiosity", "key": null}]},
+        {"kind": "quest", "key": "Quest_Dark", "when": "completion", "oneOf": true}], "hidden": []}'),
     ('EquipmentDefinition/Equipment_Firefly.json', 'sources', '{"state": "found", "era": null, "from": [
         {"kind": "profile", "key": null}], "hidden": []}'),
-    ('CollectibleDefinition/Crate_On_Sand.json',    'curiosity', '{"comes": "world", "holds": [{"table": "Loot_Crate"}]}'),
-    ('CollectibleDefinition/Crate_On_Grass.json',   'curiosity', '{"comes": "world", "holds": [{"table": "Loot_Crate"}]}'),
-    ('CollectibleDefinition/Chest_Of_A_Quest.json', 'curiosity', '{"comes": "story", "holds": [{"table": "Loot_Chest"}]}'),
+    ('CollectibleDefinition/Crate_On_Sand.json',    'curiosity', '{"comes": "world", "holds": [{"table": "Loot_Crate", "most": 1}]}'),
+    ('CollectibleDefinition/Crate_On_Grass.json',   'curiosity', '{"comes": "world", "holds": [{"table": "Loot_Crate", "most": 2}]}'),
+    ('CollectibleDefinition/Chest_Of_A_Quest.json', 'curiosity', '{"comes": "story", "holds": [{"table": "Loot_Chest", "most": 1}]}'),
+    ('CollectibleDefinition/Thimble.json',          'curiosity', '{"comes": "story", "holds": [{"table": "Loot_Chest", "most": 0}]}'),
     ('DungeonContentDefinition/Cellar_1.json', 'fortress', '{"type": "Cellar", "dangerLevel": 2}'),
     ('DungeonContentDefinition/Cellar_2.json', 'fortress', '{"type": "Cellar", "dangerLevel": 2}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
@@ -56,6 +59,8 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('EquipmentDefinition/Equipment_Snuffer.json', 'sources', '$.from[5].foundIn[2].key', 'LesserFactionDefinition/Rats.json'),
     ('EquipmentDefinition/Equipment_Rod.json', 'sources', '$.from[0].key', 'CollectibleLootTable/Loot_Crate.json'),
     ('EquipmentDefinition/Equipment_Rod.json', 'sources', '$.from[1].key', 'CollectibleLootTable/Loot_Chest.json'),
+    ('EquipmentDefinition/Equipment_Rod.json', 'sources', '$.from[2].key', 'QuestDefinition/Quest_Dark.json'),
+    ('CollectibleDefinition/Thimble.json',          'curiosity', '$.holds[0].table', 'CollectibleLootTable/Loot_Chest.json'),
     ('CollectibleDefinition/Crate_On_Sand.json',    'curiosity', '$.holds[0].table', 'CollectibleLootTable/Loot_Crate.json'),
     ('CollectibleDefinition/Crate_On_Grass.json',   'curiosity', '$.holds[0].table', 'CollectibleLootTable/Loot_Crate.json'),
     ('CollectibleDefinition/Chest_Of_A_Quest.json', 'curiosity', '$.holds[0].table', 'CollectibleLootTable/Loot_Chest.json'),

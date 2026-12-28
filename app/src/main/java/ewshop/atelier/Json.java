@@ -1,6 +1,10 @@
 package ewshop.atelier;
 
+import static java.util.stream.Collectors.toMap;
+
 import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -13,8 +17,11 @@ final class Json {
 
     /** One of our own words for a word of the export. */
     static <E extends Enum<E>> E word(E[] all, String word) {
-        return Arrays.stream(all).filter(one -> one.toString().equals(word)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("The site does not know the word " + word));
+        return word(Arrays.stream(all).collect(toMap(E::toString, one -> one)), word);
+    }
+
+    static <T> T word(Map<String, T> ours, String word) {
+        return Optional.ofNullable(ours.get(word)).orElseThrow(() -> new IllegalArgumentException("The site does not know the word " + word));
     }
 
     static <T> T read(String value, Class<T> type) {

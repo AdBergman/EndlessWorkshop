@@ -59,8 +59,8 @@ export const heroes: HeroesAnswer = {
       "traits": [
         {
           "kind": "trait",
-          "key": "HeroTrait_Stubborn",
-          "name": "Stubborn"
+          "key": "HeroTrait_Drowsy",
+          "name": "Drowsy"
         }
       ],
       "councilorEffect": {
@@ -273,8 +273,8 @@ export const heroes: HeroesAnswer = {
     {
       "ref": {
         "kind": "trait",
-        "key": "HeroTrait_Stubborn",
-        "name": "Stubborn"
+        "key": "HeroTrait_Drowsy",
+        "name": "Drowsy"
       },
       "effects": [
         {
@@ -438,8 +438,8 @@ export const heroes: HeroesAnswer = {
           "skills": [
             {
               "kind": "heroSkill",
-              "key": "Skill_Calm",
-              "name": "Calm"
+              "key": "Skill_Hum",
+              "name": "Idle Hum"
             },
             {
               "kind": "heroSkill",
@@ -465,8 +465,8 @@ export const heroes: HeroesAnswer = {
     {
       "ref": {
         "kind": "heroSkill",
-        "key": "Skill_Calm",
-        "name": "Calm"
+        "key": "Skill_Hum",
+        "name": "Idle Hum"
       },
       "level": 0,
       "effects": [

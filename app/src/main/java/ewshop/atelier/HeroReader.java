@@ -30,6 +30,12 @@ import org.jspecify.annotations.Nullable;
 
 /** Reads the heroes. This is the only place that knows how the export writes one. */
 final class HeroReader {
+    /** The names in {@link Numbers}, by those that the game has inside. */
+    static final Map<String, String> NUMBERS = Map.of(
+            "HealthPoints", "health", "DamageMin", "damageMin", "DamageMax", "damageMax", "DamageReductionFlat", "defense",
+            "Focus", "criticalChance", "LandSpeed", "movement", "Strength", "might", "Dexterity", "determination",
+            "Intellect", "intuition", "Constitution", "resilience");
+
     private static final String PARTS = """
             SELECT hero.path AS hero, substr(link.json_pointer, 2, instr(substr(link.json_pointer, 2), '/') - 1) AS part, link.to_path AS target
             FROM derived_fields hero JOIN edges link ON link.from_path = hero.path AND link.proof = 'proven' AND link.to_path IS NOT NULL
@@ -61,8 +67,6 @@ final class HeroReader {
 
     private record Stat(String property, BigDecimal value, BigDecimal withGear, BigDecimal perLevel) {}
 
-    private record AttackRange(int tiles) {}
-
     private record HirePrices(List<Row> table) {
         HirePrices {
             if (!table.stream().map(Row::hiredBefore).toList().equals(IntStream.range(0, table.size()).boxed().toList())) {
@@ -88,7 +92,6 @@ final class HeroReader {
     private final Map<String, Map<String, String>> gear;
     private final Map<String, Object[]> trees;
     private final Map<String, Map<String, String>> treeLinks;
-    private final Map<String, AttackRange> ranges;
     private final Map<String, HirePrices> hirePrices;
 
     HeroReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, AbilityReader abilities) {
@@ -109,7 +112,6 @@ final class HeroReader {
         gear = export.links("heroStart");
         trees = export.field("heroSkillTrees", Object[].class);
         treeLinks = export.links("heroSkillTrees");
-        ranges = export.field("attackRange", AttackRange.class);
         hirePrices = export.field("hirePrice", HirePrices.class);
     }
 
@@ -141,7 +143,7 @@ final class HeroReader {
                 .start(numbers(start, Stat::value))
                 .withGear(numbers(start, Stat::withGear))
                 .perLevel(growth(start))
-                .range(ranges.get(path).tiles)
+                .range(abilities.range(path).orElseThrow())
                 .gear(catalogue.pages(gear.get(path), "$.gear[%d]", start.gear.size()))
                 .traits(parts(path, "Traits").stream().map(catalogue::page).toList())
                 .councilorEffect(catalogue.page(parts(path, "CouncilorEffect").getFirst()))
@@ -156,41 +158,41 @@ final class HeroReader {
         return parts.get(path).stream().filter(part -> part.part.equals(wanted)).map(Part::target).toList();
     }
 
-    /** The game calls the four attributes Strength, Dexterity, Intellect and Constitution inside. */
     private static Numbers numbers(Start start, Function<Stat, BigDecimal> number) {
-        Map<String, BigDecimal> all = byProperty(start, number);
+        Map<String, BigDecimal> all = byName(start, number);
         return Numbers.builder()
-                .health(whole(all, "HealthPoints"))
-                .damageMin(whole(all, "DamageMin"))
-                .damageMax(whole(all, "DamageMax"))
-                .defense(whole(all, "DamageReductionFlat"))
-                .criticalChance(get(all, "Focus").doubleValue())
-                .movement(whole(all, "LandSpeed"))
-                .might(whole(all, "Strength"))
-                .determination(whole(all, "Dexterity"))
-                .intuition(whole(all, "Intellect"))
-                .resilience(whole(all, "Constitution"))
+                .health(whole(all, "health"))
+                .damageMin(whole(all, "damageMin"))
+                .damageMax(whole(all, "damageMax"))
+                .defense(whole(all, "defense"))
+                .criticalChance(get(all, "criticalChance").doubleValue())
+                .movement(whole(all, "movement"))
+                .might(whole(all, "might"))
+                .determination(whole(all, "determination"))
+                .intuition(whole(all, "intuition"))
+                .resilience(whole(all, "resilience"))
                 .build();
     }
 
     private static Growth growth(Start start) {
-        Map<String, BigDecimal> all = byProperty(start, Stat::perLevel);
-        if (whole(all, "DamageMin") != whole(all, "DamageMax")) {
+        Map<String, BigDecimal> all = byName(start, Stat::perLevel);
+        if (whole(all, "damageMin") != whole(all, "damageMax")) {
             throw new IllegalStateException("grows in another way than the site can say");
         }
-        return new Growth(whole(all, "HealthPoints"), whole(all, "DamageMin"));
+        return new Growth(whole(all, "health"), whole(all, "damageMin"));
     }
 
-    private static Map<String, BigDecimal> byProperty(Start start, Function<Stat, BigDecimal> number) {
-        return Stream.concat(start.stats.stream(), start.attributes.stream()).collect(toMap(Stat::property, number));
+    private static Map<String, BigDecimal> byName(Start start, Function<Stat, BigDecimal> number) {
+        return Stream.concat(start.stats.stream(), start.attributes.stream()).filter(stat -> NUMBERS.containsKey(stat.property))
+                .collect(toMap(stat -> NUMBERS.get(stat.property), number));
     }
 
-    private static int whole(Map<String, BigDecimal> all, String property) {
-        return get(all, property).intValueExact();
+    private static int whole(Map<String, BigDecimal> all, String name) {
+        return get(all, name).intValueExact();
     }
 
-    private static BigDecimal get(Map<String, BigDecimal> all, String property) {
-        return Optional.ofNullable(all.get(property)).orElseThrow(() -> new IllegalStateException("has no " + property));
+    private static BigDecimal get(Map<String, BigDecimal> all, String name) {
+        return Optional.ofNullable(all.get(name)).orElseThrow(() -> new IllegalStateException("has no " + name));
     }
 
     /** The game explains each of them on the page of an ability that every hero has. */

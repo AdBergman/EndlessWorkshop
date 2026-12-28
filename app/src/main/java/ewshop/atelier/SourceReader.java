@@ -10,7 +10,6 @@ import ewshop.core.Source.Opens;
 import ewshop.core.Source.Way;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -50,13 +49,22 @@ final class SourceReader {
     }
 
     private record Route(String kind, @Nullable Integer era, @Nullable String opens, @Nullable Integer step, @Nullable String when,
-                         @Nullable Object drawn, @Nullable List<String> factions, @Nullable List<Found> foundIn) {
+                         @Nullable Object drawn, @Nullable Boolean oneOf, @Nullable String scenario, @Nullable List<String> factions,
+                         @Nullable List<Found> foundIn) {
+        /**
+         * Some ways are only in a scenario, such as the tutorial, and some only for factions that players make. Without this, "for nobody" would
+         * turn into "for all of them".
+         */
+        boolean isForAFactionOfTheGame() {
+            return scenario == null && (factions == null || !factions.isEmpty());
+        }
+
         boolean isLoot() {
             return kind.equals("lootTable");
         }
     }
 
-    private record Found(String place) {}
+    private record Found(String place, @Nullable String key) {}
 
     /**
      * @param where  what kind of place gives it, in the words of the export
@@ -78,11 +86,21 @@ final class SourceReader {
         this.catalogue = catalogue;
         this.factions = factions;
         sources = export.field("sources", Sources.class);
+        reportWhatIsGone(export.bad());
         links = export.links("sources");
         names = export.sql(NAMES).query(Name.class).stream()
                 .flatMap(name -> texts.plain(name.title).map(words -> new Name(name.path, words)).stream())
                 .collect(toMap(Name::path, Name::title));
         skills = export.sql(SKILLS).query(Skill.class).stream().collect(toMap(Skill::ability, Skill::skill));
+    }
+
+    /** Each way may lack these. Without them, a way would seem to be for everybody, or certain. */
+    private void reportWhatIsGone(BadRecords bad) {
+        List<Route> all = sources.values().stream().flatMap(found -> found.used().stream()).toList();
+        bad.reportIfNone("way that is only for some factions", all.stream().filter(route -> route.factions != null));
+        bad.reportIfNone("way that only some versions of a quest have", all.stream().filter(route -> route.drawn != null));
+        bad.reportIfNone("way that gives one of several things", all.stream().filter(route -> route.oneOf != null));
+        bad.reportIfNone("unit in the army that a faction begins with", all.stream().filter(route -> "startingArmy".equals(route.when)));
     }
 
     Availability of(String path) {
@@ -133,17 +151,17 @@ final class SourceReader {
 
     /** The factions that one of its ways works for. A way that names no faction works for all of them. */
     private List<String> reachedBy(String path) {
-        return Stream.ofNullable(sources.get(path)).flatMap(found -> found.used().stream())
+        return Stream.ofNullable(sources.get(path)).flatMap(found -> found.used().stream()).filter(Route::isForAFactionOfTheGame)
                 .flatMap(route -> (route.factions == null ? factions.major() : route.factions).stream()).distinct().toList();
     }
 
     private List<Source> ways(String path, List<Route> routes, String list) {
-        return IntStream.range(0, routes.size()).filter(index -> isForAFactionOfTheGame(routes.get(index)) && !routes.get(index).isLoot())
+        return IntStream.range(0, routes.size()).filter(index -> routes.get(index).isForAFactionOfTheGame() && !routes.get(index).isLoot())
                 .mapToObj(index -> source(routes.get(index), list + "[" + index + "]", links.getOrDefault(path, Map.of())))
                 .filter(SourceReader::saysSomething).distinct().toList();
     }
 
-    /** The export names two heroes for what they wear and says that no player sees them. */
+    /** The export marks some heroes as internal, also when a quest gives them. They have no page, and the way would say nothing. */
     private static boolean saysSomething(Source source) {
         return source.way() != Way.HERO_GEAR || source.from().isPresent();
     }
@@ -157,13 +175,8 @@ final class SourceReader {
 
     private static LootTable lootTable(List<Found> found, String place, Map<String, String> links) {
         return new LootTable(links.get(place + ".key"), found.stream().map(Found::place).distinct().toList(),
-                IntStream.range(0, found.size()).mapToObj(index -> links.get(place + ".foundIn[" + index + "].key"))
-                        .filter(Objects::nonNull).toList());
-    }
-
-    /** Some ways are only for factions that players make. Without this, "for nobody" would turn into "for all of them". */
-    private static boolean isForAFactionOfTheGame(Route route) {
-        return route.factions == null || !route.factions.isEmpty();
+                IntStream.range(0, found.size()).filter(index -> found.get(index).key != null)
+                        .mapToObj(index -> links.get(place + ".foundIn[" + index + "].key")).toList());
     }
 
     private Source source(Route route, String place, Map<String, String> links) {
@@ -173,7 +186,7 @@ final class SourceReader {
         Optional<Ref> from = Stream.of(key, links.get(place + ".pathMapper")).flatMap(path -> catalogue.at(path).stream()).findFirst();
         return new Source(isSkill ? Way.HERO_SKILL : way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
                 Optional.ofNullable(route.opens).map(word -> Json.word(Opens.values(), word)),
-                era(route.era), Optional.ofNullable(route.step), route.drawn != null,
+                era(route.era), Optional.ofNullable(route.step), route.drawn != null, route.oneOf != null && route.oneOf,
                 route.factions == null ? List.of() : factions.onlyFor(route.factions));
     }
 

@@ -257,6 +257,8 @@ export interface Source {
   step?: number;
   /** Only in some versions of the quest. */
   sometimes: boolean;
+  /** It gives one of several things, so perhaps another. Say "can give", never "gives". */
+  oneOfSeveral?: true;
   /** Only for these factions of the game. Empty: for all of them. Factions that players make are not counted. */
   onlyFor: Ref[];
 }

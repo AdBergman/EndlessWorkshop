@@ -24,12 +24,13 @@ final class LootReader {
                 UNION SELECT to_path FROM derived_links WHERE field = 'fortress' AND place = '$.type')
             """;
 
+    /** Some Curiosities name a table and are too small for anything in it. */
     private static final String CURIOSITIES = """
-            SELECT holds.to_path AS loot_table, names.title, curiosity.value ->> '$.comes' AS comes
-            FROM derived_links holds
-            JOIN derived_fields curiosity ON curiosity.path = holds.path AND curiosity.field = 'curiosity'
-            JOIN names ON names.path = holds.path AND names.visibility = 'public' AND names.title IS NOT NULL
-            WHERE holds.field = 'curiosity' AND holds.place LIKE '$.holds[%].table'
+            SELECT held.to_path AS loot_table, names.title, curiosity.value ->> '$.comes' AS comes
+            FROM derived_fields curiosity, json_each(curiosity.value, '$.holds') holds
+            JOIN derived_links held ON held.path = curiosity.path AND held.field = 'curiosity' AND held.place = '$.holds[' || holds.key || '].table'
+            JOIN names ON names.path = curiosity.path AND names.visibility = 'public' AND names.title IS NOT NULL
+            WHERE curiosity.field = 'curiosity' AND holds.value ->> '$.most' > 0
             """;
 
     private record Name(String path, String title) {}
@@ -55,6 +56,7 @@ final class LootReader {
         curiosities = export.sql(CURIOSITIES).query(Curiosity.class).stream().collect(groupingBy(Curiosity::lootTable));
         fortresses = export.field("fortress", Fortress.class);
         fortressLinks = export.links("fortress");
+        bad.reportIfNone("name of a Fortress", fortressLinks.values().stream().filter(link -> names.containsKey(link.get("$.type"))));
     }
 
     /** By the path of the table. */
