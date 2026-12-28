@@ -98,7 +98,8 @@ final class ResourceReader {
         List<Priced> priced = Stream.of(
                 units.units().stream().map(unit -> new Priced(unit.ref(), unit.costs())),
                 buildings.stream().map(one -> new Priced(one.ref(), one.costs())),
-                extractors.values().stream().map(entry -> new Priced(entry.ref(), costs.of(entry.path(), Purpose.BUILD, 0))))
+                extractors.values().stream().flatMap(entry -> bad.leaveOutIfBad(entry.path(), "price of an extractor",
+                        () -> new Priced(entry.ref(), costs.of(entry.path(), Purpose.BUILD, 0))).stream()))
                 .flatMap(all -> all).sorted(comparing(Priced::ref, comparing(Ref::kind).thenComparing(Ref.BY_NAME))).toList();
         return catalogue.all().stream()
                 .filter(entry -> entry.listed() && resources.containsKey(entry.path()) && group(entry.path()).isPresent())

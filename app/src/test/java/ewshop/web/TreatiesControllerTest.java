@@ -52,6 +52,37 @@ class TreatiesControllerTest {
         assertThat(treaty("Polite Nod")).doesNotContainKeys("onlyIf", "notWhile", "ends").containsEntry("effects", List.of());
     }
 
+    /** The pact of the Polite Nod has a number of turns too, but it does not end after them. */
+    @Test
+    void aTreatySaysWhoSignsItAndHowLongItLasts() {
+        assertThat(treaty("Lamp Loan")).containsEntry("signedByBoth", true).containsEntry("turns", 12);
+        assertThat(treaty("Polite Nod")).containsEntry("signedByBoth", false).doesNotContainKey("turns");
+        assertThat(treaty("Cold Porridge")).containsEntry("notIn", List.of("War", "Truce"));
+    }
+
+    @Test
+    void thePriceOfATreatyStandsInNumbersToo() {
+        assertThat(treaty("Lamp Loan")).containsEntry("toCancel", Map.of("base", 3, "perOpinion", 0.25, "lowest", 1, "highest", 28, "most", 90,
+                "changes", List.of("twice as much at night")));
+        assertThat(treaty("Cold Porridge")).doesNotContainKey("toCancel")
+                .containsEntry("toPropose", Map.of("base", 7, "perOpinion", 0, "lowest", 7, "highest", 7, "changes", List.of()));
+    }
+
+    @Test
+    void aConditionSaysWhomItAsksAndWhoCanMeetIt() {
+        Object loan = treaty("Lamp Loan");
+        assertThat(JsonPath.<List<String>>read(loan, "$.conditions[*].text"))
+                .containsExactly("you have researched Lamp Lighting", "the other empire does not have the trait Stare");
+        assertThat(JsonPath.<List<String>>read(loan, "$.conditions[*].side")).containsExactly("proposer", "other");
+        assertThat(JsonPath.<List<Boolean>>read(loan, "$.conditions[*].mustNot")).containsExactly(false, true);
+        assertThat(JsonPath.<List<String>>read(loan, "$.conditions[*].thing.name")).containsExactly("Ground Lens", "Stare");
+        assertThat(JsonPath.<List<String>>read(loan, "$.conditions[*].factions[*].name")).containsExactly("Owl Court");
+        assertThat(JsonPath.<List<String>>read(loan, "$.instead[*].givenBy[*].ref.name")).containsExactly("Twin Mirror", "A Lost Slipper");
+        assertThat(JsonPath.<List<Integer>>read(loan, "$.instead[*].givenBy[*].era")).containsExactly(3);
+        assertThat(JsonPath.<List<String>>read(loan, "$.instead[*].givenBy[*].factions[*].name")).containsExactly("Lantern Guild", "Reed Folk");
+        assertThat(treaty("Lamp Loan")).containsEntry("eitherWay", true);
+    }
+
     private Map<String, Object> treaty(String name) {
         return JsonPath.<List<Map<String, Object>>>read(json, "$.treaties[?(@.ref.name == '" + name + "')]").getFirst();
     }

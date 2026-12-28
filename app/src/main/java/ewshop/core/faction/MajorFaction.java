@@ -41,16 +41,26 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
 
     public record Explained(Ref ref, Optional<List<Piece>> text) {}
 
-    /** @param gives what it hands over that has a page, such as a technology. With no text, line and gift, what it does is not known */
-    public record Trait(Ref ref, Optional<List<Piece>> text, List<EffectLine> effects, List<Ref> gives) {}
+    /**
+     * @param gives    what it hands over that has a page, such as a technology. With no text, line and gift, what it does is not known
+     * @param statuses those that its lines name, with what they do in a battle
+     */
+    public record Trait(Ref ref, Optional<List<Piece>> text, List<EffectLine> effects, List<Ref> gives, List<Status> statuses) {}
 
-    public record Gauge(String name, Optional<List<Piece>> text, List<Step> steps) {}
+    public record Status(Ref ref, List<EffectLine> effects) {}
+
+    /**
+     * @param unit of what its steps count, such as Territories. Null when the game file has no word for it
+     * @param lost what the game says when the empire falls below a step; empty when it says nothing
+     */
+    public record Gauge(String name, Optional<List<Piece>> text, @Nullable String unit, Optional<List<Piece>> lost, List<Step> steps) {}
 
     /**
      * @param text      a whole sentence with the thing, the amount and the currency
+     * @param rises     the numbers of the sentence, for a price that is higher each time
      * @param changedBy what this faction can have that makes it higher or lower
      */
-    public record PriceRule(String text, List<PriceChange> changedBy) {}
+    public record PriceRule(String text, Optional<Rise> rises, List<PriceChange> changedBy) {}
 
     /** @param amount below 0 when it lowers the price. Null when it is not one number: then the game file does not say how much */
     public record PriceChange(Ref by, How how, @Nullable BigDecimal amount) {}

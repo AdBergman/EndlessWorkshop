@@ -3,7 +3,9 @@ package ewshop.core.faction;
 import ewshop.core.EffectLine;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -26,14 +28,27 @@ public record Stance(String name, List<Form> forms) {
      * What the clergy thinks of an action.
      *
      * @param clergy             the game's word for it, such as Tolerated
-     * @param then               what the Cities of the empire get for doing it
+     * @param priceTimes         what this stance does to the price of the action: 0.5 is half of it. Empty when it leaves it alone
+     * @param then               what follows for doing it
      * @param councilEventChance how often an event in the Council follows, as a fraction: 0.5 is 50%. Empty for never
      */
-    public record View(Ref action, String clergy, List<Aftermath> then, Optional<Double> councilEventChance) {}
+    public record View(Ref action, String clergy, Optional<BigDecimal> priceTimes, List<Aftermath> then, Optional<Double> councilEventChance) {}
 
     /**
+     * @param on    whom it reaches
      * @param turns empty for one that does not end
      * @param text  what the game says about the status. Some have only this, and no line for an effect
      */
-    public record Aftermath(Ref status, Optional<Integer> turns, Optional<List<Piece>> text, List<EffectLine> effects) {}
+    public record Aftermath(Ref status, Reach on, Optional<Integer> turns, Optional<List<Piece>> text, List<EffectLine> effects) {}
+
+    public enum Reach {
+        /** All Cities and Camps of the empire that did it. The file knows no other. */
+        SETTLEMENTS;
+
+        /** The word for it in answers and in the export. */
+        @Override
+        public String toString() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
 }

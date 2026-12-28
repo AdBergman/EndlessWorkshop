@@ -5,12 +5,20 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The people of a faction.
  *
- * @param effects    of each one in a City
- * @param collection what the empire gets for having so many of them
- * @param madeBy     the actions and Districts that make them
+ * @param explainedBy the trait with its name, which says what it is about
+ * @param eats        every turn, in a City of the faction that it belongs to. Null when the game file does not say
+ * @param effects     of each one in a City
+ * @param collection  what the empire gets for having so many of them
+ * @param madeBy      the actions and Districts that make them
  */
-public record Population(Ref ref, Optional<List<Piece>> text, List<EffectLine> effects, List<Step> collection, List<Ref> madeBy) {}
+public record Population(Ref ref, Optional<List<Piece>> text, Optional<Ref> explainedBy, @Nullable Food eats, List<EffectLine> effects,
+                         List<Step> collection, List<Ref> madeBy) {
+
+    /** @param of Food, or Dust for a faction whose people do not eat */
+    public record Food(int amount, Ref of) {}
+}
