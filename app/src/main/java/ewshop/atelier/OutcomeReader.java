@@ -117,7 +117,7 @@ final class OutcomeReader {
     /** Their amount says it. */
     private static final Set<Sort> COUNTED = Set.of(Sort.AMOUNT, Sort.POPULATION, Sort.EXPERIENCE, Sort.HEALTH);
     private static final Pattern MORE = Pattern.compile("\\+\\d|\\b(Gains|Adds)\\b");
-    private static final Pattern LESS = Pattern.compile("-\\d|\\b(Loses|Minimizes)\\b");
+    private static final Pattern LESS = Pattern.compile("-\\d|\\b(Loses|Minimizes|cannot)\\b");
     /** Of these less is better. */
     private static final Pattern BURDEN = Pattern.compile("(?i)\\b(cost|upkeep|consumption|penalty|odds)\\b");
     private static final int LINES = 3;
@@ -133,6 +133,14 @@ final class OutcomeReader {
             UNION ALL
             SELECT from_path, to_path FROM edges
             WHERE json_pointer LIKE '/CouncilorEffect/%' AND proof = 'proven' AND to_path IS NOT NULL
+            """;
+
+    /** What a trait does to a Hero besides its lines, such as whom he cannot have any more. The sentence stands with the effect of the trait. */
+    private static final String SENTENCES = """
+            SELECT trait.from_path AS trait, texts.text FROM edges trait
+            JOIN derived_fields effect ON effect.path = trait.to_path AND effect.field = 'displayText'
+            JOIN texts ON texts.text_key = effect.value ->> '$.description' AND texts.ordinal = 0 AND texts.unfinished = 0
+            WHERE trait.from_category = 'HeroTrait_Definition' AND trait.proof = 'proven'
             """;
 
     /**
@@ -183,6 +191,8 @@ final class OutcomeReader {
 
     private record Behind(String path, String target) {}
 
+    private record Sentence(String trait, String text) {}
+
     private record Polarity(String polarity) {}
 
     private record Duration(@Nullable Integer turns, String mode) {}
@@ -213,9 +223,10 @@ final class OutcomeReader {
     /** The way to win for each trait that belongs to one. */
     private final Map<String, Ref> victoryPaths;
     private final Set<String> attackers;
+    private final Map<String, EffectLine> sentences;
 
-    OutcomeReader(Export export, Catalogue catalogue, NamesWithoutPage names, EffectReader effects, TraitReader traits, Factions factions,
-                  Map<String, EventFlow> events, Things things) {
+    OutcomeReader(Export export, Catalogue catalogue, RichText texts, NamesWithoutPage names, EffectReader effects, TraitReader traits,
+                  Factions factions, Map<String, EventFlow> events, Things things) {
         this.catalogue = catalogue;
         this.names = names;
         this.effects = effects;
@@ -233,6 +244,10 @@ final class OutcomeReader {
         victoryPaths = victoryPaths(export);
         attackers = Set.copyOf(export.sql(ATTACKERS).query(String.class).list());
         bad.reportIfNone("army that an event sends against somebody", attackers.stream());
+        sentences = export.sql(SENTENCES).query(Sentence.class).stream().flatMap(one -> texts.read(one.text).stream()
+                .map(text -> Map.entry(one.trait, new EffectLine(text, false, Optional.empty()))))
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
+        bad.reportIfNone("sentence about what a trait does to a Hero", sentences.values().stream());
     }
 
     private Map<String, Ref> victoryPaths(Export export) {
@@ -445,10 +460,15 @@ final class OutcomeReader {
             case TRAIT -> thingAt(path).map(_ -> traits.read(path, things)).map(Trait::effects).orElseGet(() -> effects.appliedByTrait(path));
             case EMPIRE_EFFECT -> effects.shownBy(path);
             case PRICE_CHANGE -> effects.linesOf(List.of(path));
-            case NOTABLE_JOINS, NOTABLE_LOST -> thingAt(behind.get(path)).map(Thing::effects).orElse(List.of());
+            case NOTABLE_JOINS, NOTABLE_LOST -> linesAt(behind.get(path));
+            case HERO_TRAIT -> Stream.concat(linesAt(path).stream(), Stream.ofNullable(sentences.get(path))).toList();
             case AMOUNT, POPULATION, ARMY, ENEMY_ARMY, OTHER_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
-            default -> thingAt(path).map(Thing::effects).orElse(List.of());
+            default -> linesAt(path);
         };
+    }
+
+    private List<EffectLine> linesAt(@Nullable String path) {
+        return thingAt(path).map(Thing::effects).orElse(List.of());
     }
 
     /** The first ones, and every loss among the others: nobody should learn of it only on another page. */
