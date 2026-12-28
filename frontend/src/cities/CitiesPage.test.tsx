@@ -197,7 +197,7 @@ describe("Helps with", () => {
     expect(button("Dust")).toHaveAttribute("aria-pressed", "true");
     expect(lines().map((line) => line?.replace(/1,200.*|from 40.*|No price.*/, ""))).toEqual([
       "Era 1",
-      expect.stringMatching(/^Soup Kitchen\+2 Copper on Reed Torch · −15% Copper cost on Lamp Posts Districts · \+15% Soup/),
+      expect.stringMatching(/^Soup KitchenOnly Reed Folk\+2 Copper on Reed Torch · −15% Copper cost on Lamp Posts Districts · \+15% Soup/),
       "Era 2",
       "Wax Vault+9 dust · +1 food",
       "Moth Shrine+5 dust · +2 industry",
@@ -614,7 +614,7 @@ describe("what stands beside a District", () => {
       "Attic | Lamp Post or Reed Torch | +1 Dust",
       "Lamp Post | Lamp Post or Reed Torch | −2 Food",
       "Lamp Post | Bog | +1 Food each",
-      "Reed Torch | Pond or Deep Pond | +3 Food each",
+      "Reed TorchOnly Reed Folk | Pond or Deep Pond | +3 Food each",
     ]);
   });
 

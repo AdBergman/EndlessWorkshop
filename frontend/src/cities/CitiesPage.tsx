@@ -201,7 +201,7 @@ function Cities() {
       <div className={`${styles.workspace} ${own.workspace} ${isGrid ? own.manyColumns : ""} ${panel.isOpen ? styles.withPanel : ""}`}>
         {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
         {isGrid && !isOneByOne && (
-          <NeighbourGrid {...shared} grid={grid} empty={answer ? "No neighbour changes what these Districts give." : "Loading cities"} />
+          <NeighbourGrid {...shared} grid={grid} faction={faction} empty={answer ? "No neighbour changes what these Districts give." : "Loading cities"} />
         )}
         {isGrid && isOneByOne && (
           <div>

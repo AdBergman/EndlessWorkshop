@@ -120,7 +120,9 @@ export function DistrictInspector(props: DistrictInspectorProps) {
             {helping.map(({ improvement, lines, era }) => (
               <li key={improvement.ref.key}>
                 {link(improvement.ref)}{" "}
-                {!faction && improvement.onlyFor.length === 1 && <FactionDot faction={improvement.onlyFor[0]} />}
+                {!faction && improvement.onlyFor.length === 1 && (
+                  <FactionDot faction={improvement.onlyFor[0]} says={`Only ${improvement.onlyFor[0].name}`} />
+                )}
                 {lines.map(({ text }, index) => (
                   <Fragment key={index}>
                     {index > 0 && " · "}
