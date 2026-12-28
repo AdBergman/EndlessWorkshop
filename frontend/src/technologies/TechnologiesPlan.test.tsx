@@ -242,6 +242,8 @@ describe("the plan", () => {
       "Twin Mirror Era 3 · Shutters",
       "Talking to Owls From a quest · Company",
     ]);
+    await press("{Enter}");
+    expect(keptNames()).toEqual(["Rope", "Soap"]);
     await press("snuffer{Enter}");
     expect(keptNames()).toEqual(["Rope", "Twin Mirror", "Soap"]);
     expect(within(screen.getByRole("table")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();

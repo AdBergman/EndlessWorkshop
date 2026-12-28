@@ -2,6 +2,7 @@ import { GameText } from "@/game/GameText";
 import type { Named } from "@/game/named";
 import type { EraStart } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
+import { isFor } from "./technologyList";
 import { openingInWords, science } from "./words";
 import styles from "./EraHeading.module.css";
 
@@ -48,7 +49,7 @@ export function EraHeading(props: EraHeadingProps) {
 
 /** What begins with an Era for a faction, beside its technologies. */
 function Brings({ start, faction }: { start: EraStart; faction: Named }) {
-  const brings = start.brings.filter(({ onlyFor }) => onlyFor.length === 0 || onlyFor.some((one) => one.key === faction.key));
+  const brings = start.brings.filter((one) => isFor(one, faction));
   if (brings.length === 0) return null;
   const parts = brings.flatMap(({ thing, effects }) =>
     // A unit or a District has a page of its own that says what it does.

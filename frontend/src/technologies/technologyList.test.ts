@@ -1,13 +1,13 @@
 import { technologies as backendAnswer } from "@/game/answers/technologies";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
-import { factionsOf, forWhom, inPageOrder, matching, startingOf, usualPrice } from "./technologyList";
+import { factionsOf, findTechnologies, forWhom, inPageOrder, startingOf, usualPrice } from "./technologyList";
 
 const all = inPageOrder(backendAnswer.technologies);
 const named = (name: string) => all.find((technology) => technology.ref.name === name)!;
 const names = (technologies: Technology[]) => technologies.map((technology) => technology.ref.name);
 const [lantern, reed] = factionsOf(all);
-const search = (q: string, faction?: Ref) => matching(all, { q, field: "", faction });
+const search = (q: string, faction?: Ref) => findTechnologies(all, { q, field: "", faction });
 
 describe("the list of technologies", () => {
   it("goes through the Eras, and ends with what quests give", () => {
@@ -36,28 +36,17 @@ describe("the list of technologies", () => {
 
 describe("the search", () => {
   it("finds a technology by its name, by what it opens, and by one of its lines", () => {
-    expect(names(search("lens ground").technologies)).toEqual(["Ground Lens"]);
-    expect(names(search("soup").technologies)).toEqual(["Rope"]);
-    expect(names(search("silver snuffer").technologies)).toEqual(["Twin Mirror"]);
-    expect(names(search("light lamp").technologies)).toEqual(["Ground Lens"]);
+    expect(names(search("lens ground").found)).toEqual(["Ground Lens"]);
+    expect(names(search("soup").found)).toEqual(["Rope"]);
+    expect(names(search("silver snuffer").found)).toEqual(["Twin Mirror"]);
+    expect(names(search("light lamp").found)).toEqual(["Ground Lens"]);
     // These two words stand in two lines, and no line says both.
-    expect(names(search("strangers light").technologies)).toEqual([]);
+    expect(names(search("strangers light").found)).toEqual([]);
   });
 
-  it("takes a comma for or", () => {
-    expect(names(search("mirror, soup").technologies)).toEqual(["Rope", "Twin Mirror"]);
-    expect(names(search(" , ").technologies)).toHaveLength(5);
-  });
-
-  it("looks among the other factions for what a faction does not have, and says so", () => {
-    const { technologies, fromOthers, moreOfOthers } = search("soup, mirror", reed);
-    expect(names(technologies)).toEqual(["Rope", "Twin Mirror"]);
-    expect([fromOthers, moreOfOthers]).toEqual([["mirror"], 0]);
-  });
-
-  it("counts what else the other factions have", () => {
-    const { technologies, fromOthers, moreOfOthers } = search("lamp", reed);
-    expect(names(technologies)).toEqual(["Rope"]);
-    expect([fromOthers, moreOfOthers]).toEqual([[], 2]);
+  it("looks among the other factions for what a faction does not have, and in no other field", () => {
+    expect(search("soup, mirror", reed)).toMatchObject({ found: [named("Rope"), named("Twin Mirror")], onlyOutside: ["mirror"], more: 0 });
+    expect(search("lamp", reed)).toMatchObject({ found: [named("Rope")], onlyOutside: [], more: 2 });
+    expect(findTechnologies(all, { q: "mirror", field: named("Rope").field, faction: reed }).found).toEqual([]);
   });
 });

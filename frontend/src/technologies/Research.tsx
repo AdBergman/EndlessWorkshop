@@ -4,7 +4,9 @@ import { erasToChoose, placeOfEra } from "@/game/eras";
 import { MyGameButton } from "@/game/MyGameButton";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
-import type { TechnologiesAnswer } from "@/game/technologyTypes";
+import { SearchNotes } from "@/game/SearchNotes";
+import type { SearchResult } from "@/game/sentences";
+import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import { DataTable } from "@/parts/DataTable";
 import { FilterLine } from "@/parts/FilterLine";
@@ -14,8 +16,7 @@ import { EraHeading } from "./EraHeading";
 import { EraLine } from "./EraLine";
 import { placeOnTop } from "./eraPlace";
 import { eraAt, priceAt } from "./plan";
-import styles from "./Research.module.css";
-import { isFor, startingOf, usualPrice, type Filters, type Found } from "./technologyList";
+import { isFor, startingOf, usualPrice, type Filters } from "./technologyList";
 import type { OpenPlan } from "./usePlans";
 
 const allEras = Array.from({ length: erasToChoose }, (_, index) => index + 1);
@@ -25,7 +26,7 @@ interface ResearchProps extends TechnologiesAnswer {
   isThere: boolean;
   factions: Ref[];
   filters: Filters;
-  found: Found;
+  result: SearchResult<Technology>;
   /** Undefined without a faction. */
   plan?: OpenPlan;
   openKey?: string;
@@ -36,13 +37,13 @@ interface ResearchProps extends TechnologiesAnswer {
 
 /** Everything that can be researched, Era by Era. */
 export function Research(props: ResearchProps) {
-  const { isThere, technologies, priceLists, eras, factions, filters, found, plan, openKey, onOpen, layout } = props;
+  const { isThere, technologies, priceLists, eras, factions, filters, result, plan, openKey, onOpen, layout } = props;
   const { q, field, faction } = filters;
   const { adjust } = useAddress();
   const [{ technologies: mine }] = useMyGame();
   // What is left of the list moves, so the reader stays at the Era that is at the top now.
   const filter = (changes: AddressChanges) => adjust(changes, placeOnTop());
-  const rows = found.technologies;
+  const rows = result.found;
 
   const ofFaction = technologies.filter((technology) => isFor(technology, faction));
   const usualPrices = new Map(allEras.map((era) => [era, usualPrice(ofFaction, era)]));
@@ -118,19 +119,12 @@ export function Research(props: ResearchProps) {
         <MyGameButton />
       </FilterLine>
       <EraLine isThere={isThere} eras={eras} plan={plan} filters={[faction?.key, field, q].join()} />
-      {faction && (found.fromOthers.length > 0 || found.moreOfOthers > 0) && (
-        <p className={styles.note} role="status">
-          {found.fromOthers.map((part) => `${part}: not for ${faction.name}, shown from all factions. `)}
-          {found.moreOfOthers > 0 && (
-            <>
-              {found.moreOfOthers} more for other factions:{" "}
-              <button className="quiet" onClick={() => filter({ faction: null })}>
-                show
-              </button>
-            </>
-          )}
-        </p>
-      )}
+      <SearchNotes
+        result={result}
+        inside={`for ${faction?.name}`}
+        all="factions"
+        onShowMore={() => filter({ faction: null })}
+      />
       {layout(
         <DataTable
           label="Technologies"
