@@ -53,7 +53,10 @@ beforeEach(() => {
   };
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 /** As App has it. */
 const WithMyGame = () => (
@@ -291,6 +294,29 @@ describe("the units page", () => {
     act(() => screen.getByLabelText("Search units and abilities").focus());
     await press("{ArrowDown}");
     expect(screen.getByLabelText("Search units and abilities")).toHaveFocus();
+  });
+
+  it("keeps the row in its place while the panel makes the table narrow, and wide again", async () => {
+    // jsdom draws nothing: a row is 40 pixels high, and 60 beside the panel.
+    const isNarrow = () => screen.queryByRole("complementary") !== null;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => (isNarrow() ? 900 : 1300));
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(500);
+    vi.spyOn(HTMLTableRowElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLTableRowElement) {
+      const height = isNarrow() ? 60 : 40;
+      return { top: this.rowIndex * height - (this.closest("div")?.scrollTop ?? 0), height } as DOMRect;
+    });
+    await openAt("/units");
+    await click(button("Close inspector"));
+    const box = name("Moss").closest("tr")!.closest("div")!;
+    box.scrollTop = 100;
+    const place = () => name("Moss").closest("tr")!.getBoundingClientRect().top;
+    const before = place();
+    await click(name("Moss"));
+    expect(isNarrow()).toBe(true);
+    expect([place(), box.scrollTop]).toEqual([before, 100 + name("Moss").closest("tr")!.rowIndex * 20]);
+    await press("{Escape}");
+    expect(isNarrow()).toBe(false);
+    expect([place(), box.scrollTop]).toEqual([before, 100]);
   });
 
   it("goes back one step only, however often the same name was pressed", async () => {
