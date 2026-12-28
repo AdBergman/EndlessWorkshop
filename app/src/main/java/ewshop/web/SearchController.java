@@ -20,8 +20,8 @@ class SearchController {
     private final Search search;
     private final QuestSearch questSearch;
 
-    SearchController(GameData game) {
-        search = new Search(game.things(), game.units().units(), game.quests(), game.codex());
+    SearchController(GameData game, Search search) {
+        this.search = search;
         questSearch = new QuestSearch(game.quests());
     }
 

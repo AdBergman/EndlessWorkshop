@@ -1,6 +1,7 @@
 package ewshop.core.codex;
 
 import ewshop.core.GameData;
+import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Treaty;
 import ewshop.core.codex.Relation.Way;
@@ -76,6 +77,13 @@ final class Consequences {
 
     private static Stream<Relation> of(Treaty treaty) {
         return Stream.of(treaty.conditions(), treaty.instead()).flatMap(List::stream).filter(condition -> !condition.mustNot())
-                .flatMap(condition -> condition.thing().stream()).map(thing -> Relation.of(thing, Way.NEEDS, treaty.ref()));
+                .flatMap(condition -> condition.thing().stream().flatMap(thing -> Stream.concat(
+                        Stream.of(Relation.of(thing, Way.NEEDS, treaty.ref())),
+                        giversOf(condition).map(giver -> Relation.of(thing, Way.GIVES, giver)))));
+    }
+
+    /** What a quest gives stands with the quest already, and there with its answer. */
+    private static Stream<Ref> giversOf(Treaty.Condition condition) {
+        return condition.givenBy().stream().map(Treaty.Giver::ref).filter(giver -> giver.kind() != Kind.QUEST);
     }
 }

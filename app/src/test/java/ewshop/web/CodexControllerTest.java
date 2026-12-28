@@ -99,6 +99,7 @@ class CodexControllerTest {
     void aTraitSaysWhoHasItAndWhatNeedsIt() {
         assertThat(names("Trait_Reed_Feet", "$.whoHas[*].name")).containsExactly("Reed Folk");
         assertThat(names("Trait_Reed_Flattery", "$.neededBy[*].name")).contains("Lamp Loan").doesNotContain("Polite Nod");
+        assertThat(names("Trait_Reed_Flattery", "$.broughtBy[*].by.name")).contains("Twin Mirror");
     }
 
     @Test

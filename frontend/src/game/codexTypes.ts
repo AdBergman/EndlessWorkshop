@@ -1,4 +1,4 @@
-import type { Active, EffectLine, Ref, Text } from "./types";
+import type { Active, EffectLine, ListKind, Ref, Text } from "./types";
 
 /**
  * GET /api/game/things/{key}: what the Codex says about one thing. Every key answers that has a page or stands in a list; an old key answers
@@ -126,4 +126,21 @@ export interface SameName {
   faction?: Ref;
   /** The first line about it, to tell the two apart. */
   says?: Text;
+}
+
+/** GET /api/game/codex: the front. */
+export interface CodexAnswer {
+  /**
+   * How many rows the list of each kind has, wherever that list stands: Units on their own page, Traits in the Codex (`search?kind=trait`),
+   * abilities and statuses side by side. Several kinds in one list simply add up. `quest` counts the quests of the stories without the roads
+   * after a failure, and the others. `ability` has the 23 rules of battle in it.
+   */
+  kinds: { kind: ListKind; count: number }[];
+  /** The words that the texts of the game explain most often, the first the most often. */
+  startWith: Ref[];
+}
+
+/** GET /api/game/words: the words that the game explains, by name, with everything it says about them. */
+export interface WordsAnswer {
+  words: { ref: Ref; text?: Text }[];
 }

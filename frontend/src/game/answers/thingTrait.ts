@@ -21,6 +21,13 @@ export const thingTrait: ThingAnswer = {
         "key": "Story_Reed_2_Loud",
         "name": "Bang the Drum"
       }
+    },
+    {
+      "by": {
+        "kind": "technology",
+        "key": "Tech_Mirror",
+        "name": "Twin Mirror"
+      }
     }
   ],
   "neededBy": [

@@ -1,0 +1,187 @@
+import type { WordsAnswer } from "../codexTypes";
+
+/** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
+export const words: WordsAnswer = {
+  "words": [
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameDust",
+        "name": "Copper"
+      },
+      "text": [
+        {
+          "text": "Swept up by every "
+        },
+        {
+          "text": "wick",
+          "link": {
+            "kind": "term",
+            "key": "BattleWick",
+            "name": "Wick"
+          }
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "BattleCriticalStrike",
+        "name": "Flash"
+      },
+      "text": [
+        {
+          "text": "Is brighter: 140% of the most light it can give."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameMinorFactionPeaceful",
+        "name": "Gentle"
+      },
+      "text": [
+        {
+          "text": "A word for choirs.\nOpens the door.\nBrings a cup."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "BattleGlare",
+        "name": "Glare"
+      },
+      "text": [
+        {
+          "text": "Only the Lantern Guild can do it."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameMinorFactionHostile",
+        "name": "Grumpy"
+      },
+      "text": [
+        {
+          "text": "Does not."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameHandshake",
+        "name": "Handshake"
+      },
+      "text": [
+        {
+          "text": "Between the Lantern Guild and the Reed Folk."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameScience",
+        "name": "Ideas"
+      }
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameIndustry",
+        "name": "Labour"
+      }
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameDistrictLevel",
+        "name": "Level"
+      }
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameWhisper",
+        "name": "Murmur"
+      },
+      "text": [
+        {
+          "text": "The Reed Folk talk like this near a "
+        },
+        {
+          "text": "wick",
+          "link": {
+            "kind": "term",
+            "key": "BattleWick",
+            "name": "Wick"
+          }
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameInfluence",
+        "name": "Say"
+      }
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameFood",
+        "name": "Soup"
+      }
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "GameVerdict",
+        "name": "Verdict"
+      },
+      "text": [
+        {
+          "text": "Two Owl Courts never reach the same one."
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "term",
+        "key": "BattleWick",
+        "name": "Wick"
+      },
+      "text": [
+        {
+          "text": "Burns",
+          "bold": true
+        },
+        {
+          "text": " for "
+        },
+        {
+          "text": " ",
+          "icon": "Flame"
+        },
+        {
+          "text": "flames",
+          "italic": true
+        },
+        {
+          "text": ".\nNever in fog."
+        }
+      ]
+    }
+  ]
+};
