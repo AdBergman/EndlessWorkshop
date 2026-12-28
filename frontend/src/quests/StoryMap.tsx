@@ -1,11 +1,12 @@
 import type { Outcomes, QuestRoad, QuestStep } from "@/game/questTypes";
+import { anyOf } from "@/game/words";
 import { AnswerRow } from "./AnswerRow";
 import { ChapterMark } from "./ChapterMark";
 import { endingsOf, type ChapterHead } from "./chapters";
 import { alikeInAll, isEmpty } from "./gives";
 import { OutcomeWithCondition } from "./Outcomes";
 import { StepLink } from "./StepLink";
-import { anyOf, inSentence, lossesFirst, placeInWords, sameOfAll, stopInWords, waitInWords } from "./words";
+import { inSentence, lossesFirst, placeInWords, sameOfAll, stopInWords, waitInWords } from "./words";
 import styles from "./StoryMap.module.css";
 
 interface StoryMapProps {

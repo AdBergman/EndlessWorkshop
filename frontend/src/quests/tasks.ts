@@ -1,7 +1,6 @@
 import type { QuestTask } from "@/game/questTypes";
 import type { Text } from "@/game/types";
-import { textInWords } from "@/game/words";
-import { anyOf } from "./words";
+import { anyOf, textInWords } from "@/game/words";
 
 interface TaskGroup {
   /** What stands over them: how or when the game picks one of them. Absent: there is only this one. */

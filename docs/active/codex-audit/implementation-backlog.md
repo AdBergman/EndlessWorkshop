@@ -169,7 +169,7 @@ Evidence:
 Proposed solution: design/product decision doc comparing "Codex detail
 enrichment", "small `/factions` route", and "defer until art/icon contracts".
 
-Result: recorded `docs/active/codex-faction-strategy-profile-decision.md`.
+Result: recorded `codex-faction-strategy-profile-decision.md` (removed; factions have the page `/factions` now).
 Chosen path is to improve the existing Codex Faction category as the
 strategy/profile surface. A new `/factions` route is deferred, waiting for
 art/icon contracts is rejected for the next slice, and adding more raw related

@@ -1,10 +1,6 @@
 import type { Outcome, QuestAmount, QuestAnswer, QuestGroup, QuestPlace, QuestRow, QuestStop, QuestStoryAnswer, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
 import type { Piece, Ref, Text } from "@/game/types";
-import { allOf } from "@/game/words";
-
-const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
-/** "Trust or Sanction". */
-export const anyOf = (words: string[]) => or.format(words);
+import { allOf, anyOf } from "@/game/words";
 
 /** The road that a step stands on: "after Trust". Empty as long as there is only one. */
 export const roadInWords = ({ after, afterFailure }: QuestPlace) =>

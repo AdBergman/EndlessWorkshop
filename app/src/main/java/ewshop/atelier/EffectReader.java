@@ -110,11 +110,6 @@ final class EffectReader {
 
     /** The game's tooltip of a population leaves out what it eats. Anywhere else such a line is an effect like any other. */
     private static final Set<String> WHAT_A_POPULATION_EATS = Set.of("PopulationFoodConsumption", "PopulationMoneyConsumption");
-    /**
-     * Coral Siphon. Its text says that it takes Dust from the other empire, and its two lines in the file say that it gives it. Only a running
-     * game can tell, so nobody sees the lines.
-     */
-    static final String TURNED_ROUND = "TreatyDefinition/Declaration_FactionQuest_Aspect_Chapter06AStep02.json";
     private static final String UNDER_THE_LINE_BEFORE = "[DoubleArrow]";
 
     /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
@@ -155,6 +150,7 @@ final class EffectReader {
         }
     }
 
+    private final Catalogue catalogue;
     private final RichText texts;
     private final YieldReader yields;
     private final Map<String, Line[]> lines;
@@ -163,9 +159,11 @@ final class EffectReader {
     private final Map<String, List<Applied>> applied;
     private final Map<String, List<Applied>> appliedByTraits;
     private final Map<String, List<Given>> given;
+    private final CoralIncome coral;
 
-    EffectReader(Export export, RichText texts, YieldReader yields) {
+    EffectReader(Export export, Catalogue catalogue, RichText texts, YieldReader yields) {
         export.needs("gives", "battleEffects");
+        this.catalogue = catalogue;
         this.texts = texts;
         this.yields = yields;
         lines = export.field("tooltipLines", Line[].class);
@@ -179,6 +177,7 @@ final class EffectReader {
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
         export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
+        coral = new CoralIncome(export, texts);
     }
 
     /** The amounts stand on the ability. A hero skill has the tooltip of the ability it gives. */
@@ -221,10 +220,40 @@ final class EffectReader {
 
     /** @return nothing for a hero: the lines there are the numbers that a sum starts from, not what the hero has or does */
     List<EffectLine> of(String path, Kind kind) {
-        if (kind == Kind.HERO || path.equals(TURNED_ROUND)) {
+        if (kind == Kind.HERO) {
             return List.of();
         }
-        Set<String> hidden = kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of();
+        List<EffectLine> found = firstLines(path, kind == Kind.POPULATION ? WHAT_A_POPULATION_EATS : Set.of());
+        if (kind != Kind.TREATY) {
+            return found;
+        }
+        return coral.of(path).map(income -> linesOf(path, income)).orElseGet(() -> found.stream().filter(line -> !namesATreaty(line)).toList());
+    }
+
+    /** A treaty about Coral, with the words of its tooltip behind the right ones. */
+    private List<EffectLine> linesOf(String treaty, Amount income) {
+        List<EffectLine> tooltip = EffectLine.withoutRepeats(given(treaty).stream().flatMap(gift -> shownBy(gift.target).stream()).toList());
+        Stream<EffectLine> raises = coral.raisesOf(treaty).stream().flatMap(raise -> catalogue.at(raise.giver()).stream()
+                .flatMap(giver -> split("+%d%% for the one who has the %s <a=%s>%s</a>".formatted(raise.percent(), giver.kind(), giver.key(), giver.name()))
+                        .stream()));
+        return Stream.concat(tooltip.stream().limit(1).map(line -> line.really(income)), raises).toList();
+    }
+
+    /** The lines of this treaty do not say what it gives, or how much. */
+    boolean isUnclear(String treaty) {
+        List<EffectLine> found = coral.of(treaty).isPresent() ? List.of() : firstLines(treaty, Set.of());
+        return !found.isEmpty() && found.stream().allMatch(this::namesATreaty);
+    }
+
+    /**
+     * Instead of what one gives: "+2 Share Coral Exploitation". Shared Research has "Deeper Collaboration Cost Modifier" and the other way round,
+     * so such a line can even be wrong.
+     */
+    private boolean namesATreaty(EffectLine line) {
+        return catalogue.listed(Kind.TREATY).stream().anyMatch(treaty -> line.words().contains(treaty.ref().name()));
+    }
+
+    private List<EffectLine> firstLines(String path, Set<String> hidden) {
         return Stream.of(linesAt(tooltips.get(path), hidden), linesAt(path, hidden), linesOfItsEffects(path, hidden))
                 .filter(found -> !found.isEmpty()).findFirst().orElse(List.of());
     }

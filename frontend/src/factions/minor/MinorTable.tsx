@@ -8,9 +8,9 @@ import { GroupHeading } from "@/parts/GroupHeading";
 import { Opened } from "../Buildings";
 import tables from "../table.module.css";
 import { AllEffects } from "../Traits";
-import { usualOf } from "../words";
+import { isAmong, usualOf } from "../words";
 import { Needs } from "./Needs";
-import { isAmong, neededFor, needsInWords } from "./words";
+import { neededFor, needsInWords } from "./words";
 import styles from "./MinorTable.module.css";
 
 interface MinorTableProps {

@@ -16,6 +16,7 @@ import { Banner } from "@/parts/Banner";
 import { Tabs } from "@/parts/Tabs";
 import { BigDot } from "./BigDot";
 import { MinorIndex } from "./minor/MinorIndex";
+import { TreatyIndex } from "./treaties/TreatyIndex";
 import { views } from "./views";
 import { byDifficulty } from "./words";
 import styles from "./FactionIndex.module.css";
@@ -28,11 +29,14 @@ interface FactionIndexProps {
   children?: ReactNode;
 }
 
-/** The lists of all factions: those that a player can choose, on one screen, and those that players meet in villages. */
+/** The lists of the page: the factions that a player can choose, on one screen, those that players meet in villages, and the treaties. */
 export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
   const { params } = useAddress();
-  const view = isMinor || params.get("view") === "minor" ? views.minor : views.major;
-  usePlaceOfAddress(true);
+  const asked = isMinor ? "minor" : params.get("view");
+  const view = asked === "minor" || asked === "treaties" ? views[asked] : views.major;
+  // The table of the treaties itself goes to the row of the address, once it has loaded.
+  const row = view === views.treaties ? params.get("open") : null;
+  usePlaceOfAddress(!row, row);
   return (
     <main className="page">
       <PageSeo {...publicRouteSeo.factions} />
@@ -46,6 +50,8 @@ export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
         {children ??
           (view === views.minor ? (
             <MinorIndex />
+          ) : view === views.treaties ? (
+            <TreatyIndex />
           ) : (
             <Answer of="factions">
               <Factions />

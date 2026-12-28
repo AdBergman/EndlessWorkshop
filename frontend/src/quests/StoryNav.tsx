@@ -2,7 +2,7 @@ import { FactionDot } from "@/game/FactionDot";
 import { useExtra } from "@/game/load";
 import type { QuestsAnswer, QuestStep, QuestStoryAnswer, QuestStop } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
-import { textInWords } from "@/game/words";
+import { anyOf, textInWords } from "@/game/words";
 import { SideNav, small } from "@/parts/SideNav";
 import { useMedia } from "@/parts/useMedia";
 import { ChapterMark } from "./ChapterMark";
@@ -10,7 +10,6 @@ import { chaptersOf, flatSteps, type Chapter } from "./chapters";
 import { useQuestInView } from "./partInBook";
 import { StepLink } from "./StepLink";
 import { StoryLink } from "./StoryLink";
-import { anyOf } from "./words";
 import styles from "./StoryNav.module.css";
 
 interface StoryNavProps {

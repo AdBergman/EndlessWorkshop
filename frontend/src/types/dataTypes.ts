@@ -107,24 +107,6 @@ export interface CodexKindSummary {
     count: number;
 }
 
-export interface RichFaction {
-    factionKey: string;
-    publicDisplayName: string;
-    lore: string | null;
-    factionKind: string | null;
-    affinityKey: string | null;
-    affinityType: string | null;
-    traitKeys: string[];
-    populationKeys: string[];
-    unitKeys: string[];
-    baseUnitKeys: string[];
-    heroKeys: string[];
-    gatedTechnologyKeys: string[];
-    startingFactionQuestKey: string | null;
-    specificQuestKeys: string[];
-    protectorateTraitKeys: string[];
-}
-
 export enum Faction {
     KIN = "KIN",
     LORDS = "LORDS",

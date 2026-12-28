@@ -8,6 +8,9 @@ export const numberInWords = (amount: string | number) => (Number.isNaN(Number(a
 
 const and = new Intl.ListFormat("en-GB");
 export const allOf = (words: string[]) => and.format(words);
+const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
+/** "Trust or Sanction". */
+export const anyOf = (words: string[]) => or.format(words);
 
 export const turns = (amount: string | number) => `${amount} ${Number(amount) === 1 ? "turn" : "turns"}`;
 

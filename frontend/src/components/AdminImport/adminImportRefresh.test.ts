@@ -1,13 +1,8 @@
 import { refreshStoresAfterAdminImport } from "./adminImportRefresh";
 import { useCodexStore } from "@/stores/codexStore";
-import { useFactionStore } from "@/stores/factionStore";
 import { useQuestStore } from "@/stores/questStore";
 import { useTechStore } from "@/stores/techStore";
 import { useUnitStore } from "@/stores/unitStore";
-
-vi.mock("@/stores/factionStore", () => ({
-    useFactionStore: { getState: vi.fn() },
-}));
 
 vi.mock("@/stores/unitStore", () => ({
     useUnitStore: { getState: vi.fn() },
@@ -29,14 +24,12 @@ type MockedStoreHook = {
     getState: ReturnType<typeof vi.fn>;
 };
 
-const mockedFactionGetState = (useFactionStore as unknown as MockedStoreHook).getState;
 const mockedUnitGetState = (useUnitStore as unknown as MockedStoreHook).getState;
 const mockedTechGetState = (useTechStore as unknown as MockedStoreHook).getState;
 const mockedCodexGetState = (useCodexStore as unknown as MockedStoreHook).getState;
 const mockedQuestGetState = (useQuestStore as unknown as MockedStoreHook).getState;
 
 describe("refreshStoresAfterAdminImport", () => {
-    const refreshFactions = vi.fn();
     const refreshUnits = vi.fn();
     const refreshTechs = vi.fn();
     const loadEntries = vi.fn();
@@ -46,13 +39,11 @@ describe("refreshStoresAfterAdminImport", () => {
     beforeEach(() => {
         vi.clearAllMocks();
 
-        mockedFactionGetState.mockReturnValue({ refreshFactions });
         mockedUnitGetState.mockReturnValue({ refreshUnits });
         mockedTechGetState.mockReturnValue({ refreshTechs });
         mockedCodexGetState.mockReturnValue({ loadEntries, loadIdentities });
         mockedQuestGetState.mockReturnValue({ refreshQuestExplorer });
 
-        refreshFactions.mockResolvedValue(undefined);
         refreshUnits.mockResolvedValue(undefined);
         refreshTechs.mockResolvedValue(undefined);
         loadEntries.mockResolvedValue(undefined);
@@ -61,7 +52,6 @@ describe("refreshStoresAfterAdminImport", () => {
     });
 
     it.each([
-        ["factions", refreshFactions],
         ["units", refreshUnits],
         ["techs", refreshTechs],
         ["quests", refreshQuestExplorer],
@@ -90,7 +80,6 @@ describe("refreshStoresAfterAdminImport", () => {
     it("allows unknown modules as a no-op", async () => {
         await expect(refreshStoresAfterAdminImport("unknown")).resolves.toEqual({ ok: true });
 
-        expect(refreshFactions).not.toHaveBeenCalled();
         expect(refreshUnits).not.toHaveBeenCalled();
         expect(refreshTechs).not.toHaveBeenCalled();
         expect(loadEntries).not.toHaveBeenCalled();

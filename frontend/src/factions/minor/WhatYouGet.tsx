@@ -9,10 +9,10 @@ import { Opened } from "../Buildings";
 import { Rows, type Row } from "../Rows";
 import { AllEffects } from "../Traits";
 import { Ways } from "../Ways";
-import { bonusesStay, lineInWords, workInWords } from "../words";
+import { bonusesStay, lineInWords, theFactions, workInWords } from "../words";
 import { CountsItsOwn } from "./CountsItsOwn";
 import { Needs } from "./Needs";
-import { otherMealsInWords, theFactions } from "./words";
+import { otherMealsInWords } from "./words";
 import styles from "./WhatYouGet.module.css";
 
 interface WhatYouGetProps {

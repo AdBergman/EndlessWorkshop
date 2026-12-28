@@ -1,0 +1,8 @@
+.needs > p + p {
+  margin-top: 4px;
+}
+
+.shutsOut,
+.never {
+  color: var(--worse);
+}

@@ -1,11 +1,9 @@
 import { useCodexStore } from "@/stores/codexStore";
-import { useFactionStore } from "@/stores/factionStore";
 import { useQuestStore } from "@/stores/questStore";
 import { useTechStore } from "@/stores/techStore";
 import { useUnitStore } from "@/stores/unitStore";
 
 export type AdminImportModuleId =
-    | "factions"
     | "units"
     | "techs"
     | "codex"
@@ -23,9 +21,6 @@ export async function refreshStoresAfterAdminImport(
 ): Promise<AdminImportRefreshResult> {
     try {
         switch (moduleId as AdminImportModuleId) {
-            case "factions":
-                await useFactionStore.getState().refreshFactions();
-                break;
             case "units":
                 await useUnitStore.getState().refreshUnits();
                 break;

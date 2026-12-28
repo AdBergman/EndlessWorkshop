@@ -7,14 +7,14 @@ import { NotKnown } from "@/game/NotKnown";
 import type { QuestAnswer, QuestAnswerOption, QuestPrice, QuestStoryAnswer, QuestTask } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref, Text } from "@/game/types";
-import { actionPrice, actionWait, numberInWords, textInWords } from "@/game/words";
+import { actionPrice, actionWait, anyOf, numberInWords, textInWords } from "@/game/words";
 import { flatSteps } from "./chapters";
 import { KeptFold } from "./KeptFold";
 import { AllValues } from "./Outcomes";
 import { Rewards } from "./Rewards";
 import { StepLink } from "./StepLink";
 import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, withHiddenConditions } from "./tasks";
-import { anyOf, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
+import { numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
 import styles from "./AnswerCard.module.css";
 
 interface AnswerCardProps {
