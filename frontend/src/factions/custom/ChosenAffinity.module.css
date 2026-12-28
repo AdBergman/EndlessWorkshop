@@ -1,0 +1,38 @@
+/* What it does on the left, what comes and goes with it on the right. */
+.chosen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 32px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.chosen h2 {
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+
+.chosen h2 small {
+  font-weight: 400;
+}
+
+.remark {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.chosen dl > div {
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 850px) {
+  .chosen {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+}

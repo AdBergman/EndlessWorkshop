@@ -3,37 +3,52 @@ import { titleOfRow } from "@/app/titles";
 import { useAddress } from "@/app/useAddress";
 import { PageIsThere } from "@/components/Seo/PageSeo";
 import { TabTitle } from "@/components/Seo/TabTitle";
-import type { CustomFactionAnswer } from "@/game/factionTypes";
+import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
 import { load, useExtra } from "@/game/load";
 import { SearchNotes } from "@/game/SearchNotes";
 import { allOf } from "@/game/words";
 import { countOf } from "@/parts/countOf";
+import { thenToCount } from "@/parts/thenToCount";
 import { ListNote, NothingSays, SearchedList } from "../SearchedList";
+import { ChosenAffinity } from "./ChosenAffinity";
 import { OtherChoices } from "./OtherChoices";
-import { TraitTable } from "./TraitTable";
+import { costOf, isShown, ownFactionOf } from "./ownFaction";
+import { LinkToRow, TraitTable } from "./TraitTable";
 import { findTraits, leftForTraits, rangeOf, traitsOf } from "./words";
+import { SumBar, YourFaction } from "./YourFaction";
 
 /** What a player can put a faction together from, and what each part costs. */
 export function CustomIndex() {
   const answer = useExtra<CustomFactionAnswer>("/custom-faction");
+  const { params } = useAddress();
   return (
     <SearchedList
       of="traits"
       label="Search traits and what they do"
       example="Names and what they do: Dust"
-      count={(question) => answer && countOf(findTraits(answer, question).found.length, traitsOf(answer).length, "traits")}
+      filter="show"
+      count={(question) => answer && countOf(shownOf(answer, params, findTraits(answer, question).found).length, traitsOf(answer).length, "traits")}
     >
       {(question, onReset) => <Custom question={question} onReset={onReset} />}
     </SearchedList>
   );
 }
 
+/** Those that the filter of the address leaves. */
+function shownOf(answer: CustomFactionAnswer, params: URLSearchParams, found: TraitForSale[]): TraitForSale[] {
+  const own = ownFactionOf(answer, params);
+  const { left } = costOf(answer, own);
+  return found.filter((choice) => isShown(params.get("show"), choice, own, left));
+}
+
 function Custom({ question, onReset }: { question: string; onReset: () => void }) {
   const answer = use(load<CustomFactionAnswer>("/custom-faction"));
   const { params } = useAddress();
+  const own = ownFactionOf(answer, params);
   const { points, affinities, rosters, battleAffinities, forTheComputer } = answer;
   const openKey = params.get("open");
   const result = findTraits(answer, question);
+  const shown = shownOf(answer, params, result.found);
   const traits = traitsOf(answer);
   const refs = traits.map(({ trait }) => trait);
   const opened = refs.find(({ ref }) => ref.key === openKey);
@@ -62,11 +77,21 @@ function Custom({ question, onReset }: { question: string; onReset: () => void }
         {givingBack.length > 0 && ` Only ${allOf(givingBack)} gives points back.`}
       </ListNote>
       <OtherChoices answer={answer} />
-      {result.found.length > 0 ? (
-        <TraitTable answer={answer} found={result.found} openKey={openKey} />
-      ) : (
-        <NothingSays question={question} onReset={onReset} />
-      )}
+      <LinkToRow openKey={openKey} traits={refs.map(({ ref }) => ref)}>
+        <YourFaction answer={answer} own={own} />
+        {own.affinity && <ChosenAffinity affinity={own.affinity} answer={answer} />}
+        {result.found.length === 0 ? (
+          <NothingSays question={question} onReset={onReset} />
+        ) : shown.length === 0 ? (
+          <ListNote>
+            {params.get("show") === "mine" ? "No trait of yours is here." : "Nothing here fits, by our count."}{" "}
+            <button onClick={() => thenToCount(onReset)}>Show all</button>
+          </ListNote>
+        ) : (
+          <TraitTable answer={answer} found={shown} own={own} openKey={openKey} />
+        )}
+      </LinkToRow>
+      <SumBar answer={answer} own={own} />
     </>
   );
 }

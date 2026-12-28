@@ -6,6 +6,7 @@
 --   Borrowed Stare      stands for the Stare of the Owl Court, whose affinity brings that one along
 --   A Chair at the Top  opens a seat in the Council for which the Owl Court has to finish a quest
 --   Sleepy              only says how the computer plays
+-- The Lantern Guild opens the Twin Mirror. The Reed Folk close the Lamp Post, with its next level, and have a Soup Kitchen of their own.
 CREATE TEMP TABLE part (path TEXT, title TEXT, description TEXT, place TEXT, points INTEGER, windows TEXT);
 INSERT INTO part VALUES
     ('FactionTraitCustom/Trait_Boots.json',   'Heavy Boots',        NULL,                       'FactionTraitCategory_Kitchen', 5,  '["empire", "lobby", "customFaction"]'),
@@ -41,7 +42,11 @@ INSERT INTO records (path, json) VALUES
     ('FactionAffinity/Affinity_Lantern.json', '{"Cost": 20, "IsAvailableForCustomFaction": true}'),
     ('FactionAffinity/Affinity_Reed.json',    '{"Cost": 10, "IsAvailableForCustomFaction": true}'),
     ('FactionAffinity/Affinity_Owl.json',     '{"Cost": 15, "IsAvailableForCustomFaction": true}'),
-    ('DistrictDefinition/District_Post.json', '{"FactionTraitPrerequisites": [{"Operator": 1, "FactionTrait": {"serializableElementName": "Trait_NoLamps"}}]}'),
+    ('DistrictDefinition/District_Post.json', '{"FactionTraitPrerequisites": [{"Operator": 1, "FactionTrait": {"serializableElementName": "Trait_NoLamps"}},
+        {"Operator": 1, "FactionTrait": {"serializableElementName": "Affinity_Reed"}}]}'),
+    ('TechnologyDefinition/Tech_Mirror.json', '{"FactionTraitPrerequisites": [{"Operator": 0, "FactionTrait": {"serializableElementName": "Affinity_Lantern"}}]}'),
+    ('ImprovementDefinition/Improvement_Soup.json', '{"FactionTraitPrerequisites": [{"Operator": 1, "FactionTrait": {"serializableElementName": "Affinity_Reed"}}]}'),
+    ('ImprovementDefinition/Improvement_Reed_Soup.json', '{"FactionTraitPrerequisites": [{"Operator": 0, "FactionTrait": {"serializableElementName": "Affinity_Reed"}}]}'),
     ('ProtectorateTrait/Trait_Choir_1.json',  '{"FactionTraitPrerequisites": [{"Operator": 1, "FactionTrait": {"serializableElementName": "Trait_NoLamps"}}]}'),
     ('ProtectorateTrait/Trait_Choir_2.json',  '{"FactionTraitPrerequisites": [{"Operator": 0, "FactionTrait": {"serializableElementName": "Trait_NoLamps"}}]}'),
     ('PopulationDefinition/Population_Wicks.json', '{"CustomFactionCost": 0, "IsAvailableForCustomFaction": true}'),
@@ -71,6 +76,10 @@ INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
     ('FactionDefinition/Faction_Lantern.json', '/TraitReferences/31/serializableElementName', 'FactionTrait/Trait_Lantern_Battle.json', NULL),
     ('FactionTraitCustom/Trait_Boots.json',    '/serializationData/SerializationNodes/9/Data', 'Descriptor/Effect_Boots.json', NULL),
     ('DistrictDefinition/District_Post.json',  '/FactionTraitPrerequisites/0/FactionTrait/serializableElementName', 'FactionTraitCustom/Trait_NoLamps.json', 'Trait_NoLamps'),
+    ('DistrictDefinition/District_Post.json',  '/FactionTraitPrerequisites/1/FactionTrait/serializableElementName', 'FactionAffinity/Affinity_Reed.json', 'Affinity_Reed'),
+    ('TechnologyDefinition/Tech_Mirror.json',  '/FactionTraitPrerequisites/0/FactionTrait/serializableElementName', 'FactionAffinity/Affinity_Lantern.json', 'Affinity_Lantern'),
+    ('ImprovementDefinition/Improvement_Soup.json',      '/FactionTraitPrerequisites/0/FactionTrait/serializableElementName', 'FactionAffinity/Affinity_Reed.json', 'Affinity_Reed'),
+    ('ImprovementDefinition/Improvement_Reed_Soup.json', '/FactionTraitPrerequisites/0/FactionTrait/serializableElementName', 'FactionAffinity/Affinity_Reed.json', 'Affinity_Reed'),
     ('ProtectorateTrait/Trait_Choir_1.json',   '/FactionTraitPrerequisites/0/FactionTrait/serializableElementName', 'FactionTraitCustom/Trait_NoLamps.json', 'Trait_NoLamps'),
     ('ProtectorateTrait/Trait_Choir_2.json',   '/FactionTraitPrerequisites/0/FactionTrait/serializableElementName', 'FactionTraitCustom/Trait_NoLamps.json', 'Trait_NoLamps');
 INSERT INTO derived_fields (path, field, value) VALUES
@@ -93,6 +102,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"effect": "SimulationEventEffect_ApplyDescriptor", "shown": true, "textKey": "%AfterTheQuest", "records": [{"key": "Tag_Dream"}]}]}]');
 INSERT INTO texts (text_key, text) VALUES ('%AfterTheQuest', 'Ask nicely three times');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('DistrictDefinition/District_Post_2.json', 'factionGate', '$.excluded.Faction_Reed.unlockedBy[0].key', 'DistrictDefinition/District_Post.json'),
     ('FactionTraitCustom/Trait_NoLamps.json',  'gives', '$[0].effects[0].records[0].key', 'ImprovementDefinition/Improvement_Soup.json'),
     ('FactionTraitCustom/Trait_AtOnce.json',   'gives', '$[0].effects[0].records[0].key', 'TechnologyDefinition/Tech_Rope.json'),
     ('FactionTraitCustom/Trait_Mirrors.json',  'gives', '$[0].effects[0].records[0].key', 'TechnologyDefinition/Tech_Mirror.json'),

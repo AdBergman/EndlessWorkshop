@@ -5,9 +5,10 @@ import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
-import { AllEffects, WhatItDoes } from "../Traits";
+import { WhatItDoes } from "../Traits";
 import { isAmong } from "../words";
-import { broughtBy, pointsInWords, traitsOf, withTheFactions } from "./words";
+import { Brings } from "./Brings";
+import { pointsInWords, withTheFactions } from "./words";
 import styles from "./OtherChoices.module.css";
 
 /** What a faction is put together from beside its traits. */
@@ -29,11 +30,10 @@ export function OtherChoices({ answer }: { answer: CustomFactionAnswer }) {
           </thead>
           <tbody>
             {affinities.map((affinity) => {
-              const { faction, points, text, effects, brings } = affinity;
+              const { faction, points, text, brings } = affinity;
               const units = rosters.find((roster) => roster.faction.key === faction.key);
               const battle = battleAffinities.find((one) => one.faction?.key === faction.key);
               const allowed = rosters.filter(({ onlyFor, notFor }) => isAmong(onlyFor, faction) || (onlyFor.length === 0 && !isAmong(notFor, faction)));
-              const notForSale = broughtBy(faction, traitsOf(answer));
               return (
                 <tr key={faction.key}>
                   <th scope="row">
@@ -41,16 +41,9 @@ export function OtherChoices({ answer }: { answer: CustomFactionAnswer }) {
                   </th>
                   <td data-label="Affinity">
                     <strong>{pointsInWords(points)} points.</strong> {text && <GameText text={text} />}
-                    <AllEffects effects={effects} />
                     {brings.length > 0 && (
                       <small>
-                        Brings <Names things={brings} />
-                        {notForSale.length > 0 && (
-                          <>
-                            , so you cannot buy <Names things={notForSale} />
-                          </>
-                        )}
-                        .
+                        Brings <Brings affinity={affinity} answer={answer} />
                       </small>
                     )}
                     {allowed.length === 1 && <small>Its only Units: {allowed[0].ref.name}</small>}
@@ -74,7 +67,7 @@ export function OtherChoices({ answer }: { answer: CustomFactionAnswer }) {
       </div>
       <Part title="What an affinity does not bring">
         <p>The traits of its faction. You buy them one by one, in the table below.</p>
-        <p className="muted">An affinity also opens and closes technologies and Districts. They are not listed here yet.</p>
+        <p className="muted">Choose an affinity to see all that it does, opens and closes.</p>
       </Part>
       <Part title="Population and Leader">
         <p>
