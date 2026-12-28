@@ -8,6 +8,21 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   scrollbar-color: #405567 #111b26;
+  animation: goes-on linear both;
+  animation-timeline: scroll(self inline);
+}
+
+/* Many systems show no scrollbar until somebody scrolls, so the right edge fades until the last column is in view. A table with room for
+   all its columns has nothing to scroll, and then the browser leaves this out. So does an older browser. */
+@keyframes goes-on {
+  from,
+  99% {
+    mask-image: linear-gradient(to left, rgb(0 0 0 / 35%), #000 70px);
+  }
+
+  to {
+    mask-image: none;
+  }
 }
 
 .box table {
@@ -97,11 +112,6 @@
 .box tbody tr.group {
   --row: var(--surface-head);
   color: var(--muted);
-}
-
-/* Many systems show no scrollbar until somebody scrolls, so the edge itself says that there is more. */
-.goesOn {
-  mask-image: linear-gradient(to left, rgb(0 0 0 / 35%), #000 70px);
 }
 
 .name {

@@ -68,7 +68,6 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const openRow = useRef<HTMLTableRowElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
-  const [goesOn, look] = useGoesOn(box);
   const onPhone = useMedia(phone);
   const columns = props.columns.filter(({ leavesBelow = 0, place }) => width >= leavesBelow || (onPhone && place));
 
@@ -111,7 +110,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const allShares = columns.reduce((sum, column) => sum + shareOf(column), 0);
   // The roles are written out because a table that is laid out as blocks loses its own.
   return (
-    <div ref={box} className={`${styles.box} ${compact ? styles.compact : ""} ${goesOn ? styles.goesOn : ""}`} onScroll={look}>
+    <div ref={box} className={`${styles.box} ${compact ? styles.compact : ""}`}>
       <table role="table" aria-label={label} style={{ "--all-shares": allShares } as CSSProperties}>
         <thead role="rowgroup" className={hideTitles ? styles.heard : undefined}>
           <tr role="row">
@@ -153,18 +152,6 @@ function useWidth(element: RefObject<HTMLElement | null>): number {
     return () => observer.disconnect();
   }, [element]);
   return width;
-}
-
-/** Whether there are more columns to the right of what is in view, and the function that looks again. */
-function useGoesOn(element: RefObject<HTMLElement | null>): [boolean, () => void] {
-  const [goesOn, setGoesOn] = useState(false);
-  const look = () => {
-    const { scrollWidth, clientWidth, scrollLeft } = element.current!;
-    // A width can have parts of a pixel.
-    setGoesOn(scrollWidth - clientWidth - scrollLeft > 1);
-  };
-  useLayoutEffect(look);
-  return [goesOn, look];
 }
 
 /** The cells of a row. Neighbours that say the same about not being known are one cell. */
