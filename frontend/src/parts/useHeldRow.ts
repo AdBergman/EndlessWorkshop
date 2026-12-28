@@ -48,5 +48,7 @@ export function useHeldRow(box: RefObject<HTMLDivElement | null>, columnsWidth?:
   return {
     onPress: (target: Element) => hold(target.closest("tr, td") ?? held.current?.row),
     onScroll: () => hold(openRow() ?? held.current?.row),
+    /** The rows are brought somewhere else on purpose. */
+    letGo: () => void (held.current = undefined),
   };
 }
