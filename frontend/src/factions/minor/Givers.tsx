@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import type { JoiningPrice } from "@/game/factionTypes";
+import { forWhom } from "@/game/forWhom";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
-import { whoHasIt } from "./words";
+import { isAmong } from "../words";
 import styles from "./Givers.module.css";
 
 interface ChangesProps {
@@ -44,6 +45,7 @@ export function Giver({ by, era }: { by: Ref; era?: number }) {
 }
 
 export function Who({ onlyFor, factions }: { onlyFor: Ref[]; factions: Ref[] }) {
-  const who = whoHasIt(onlyFor, factions);
+  // Only of those that it is about here.
+  const who = forWhom(onlyFor.filter((one) => isAmong(factions, one)), factions);
   return who && <span className="muted"> ({who})</span>;
 }

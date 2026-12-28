@@ -66,12 +66,13 @@ function Units() {
   const abilitiesByKey = new Map(abilities.map((ability) => [ability.ref.key, ability]));
   const isKnown = (key: string) => units.some((unit) => unit.ref.key === key);
   const picked = pickedKeys.filter(isKnown);
+  const isFull = picked.length === mostCompared;
 
   const onPick = (unit: Unit) => {
     const { key } = unit.ref;
     const others = (keys: string[]) => keys.filter((other) => other !== key && isKnown(other));
     if (picked.includes(key)) return () => changePicked(others);
-    return picked.length < mostCompared ? () => changePicked((keys) => [...others(keys), key].slice(-mostCompared)) : undefined;
+    return !isFull ? () => changePicked((keys) => [...others(keys), key].slice(-mostCompared)) : undefined;
   };
   const onOpen = (unit: Ref) => panel.open(unit.key);
 
@@ -145,6 +146,7 @@ function Units() {
       <UnitFilters units={units} result={answer && result} />
       {!onPhone && (
         <Chosen
+          isFull={isFull}
           units={units.filter((unit) => picked.includes(unit.ref.key))}
           onRemove={(unit) => onPick(unit)?.()}
           onClear={() => changePicked(() => [])}
@@ -210,7 +212,7 @@ function Units() {
       {onPhone && (
         <PickedBar
           count={picked.length}
-          isFull={picked.length === mostCompared}
+          isFull={isFull}
           onCompare={compare}
           onClear={() => changePicked(() => [])}
         />
@@ -234,12 +236,14 @@ const tabs: { id: RosterTab | "paths"; name: string; short: string }[] = [
 
 interface ChosenProps {
   units: Unit[];
+  /** No more can be ticked. */
+  isFull: boolean;
   onRemove: (unit: Unit) => void;
   onClear: () => void;
 }
 
 /** The units picked for a comparison. They stay when the filters change. */
-function Chosen({ units, onRemove, onClear }: ChosenProps) {
+function Chosen({ units, isFull, onRemove, onClear }: ChosenProps) {
   if (units.length === 0) return null;
   return (
     <Chips
@@ -250,8 +254,9 @@ function Chosen({ units, onRemove, onClear }: ChosenProps) {
         onRemove: () => onRemove(unit),
       }))}
     >
-      <button className="quiet" onClick={() => thenToCount(onClear)}>
-        Clear all
+      <small aria-live="polite">{isFull && `${mostCompared} is the most, so the other boxes are grey.`}</small>
+      <button className={isFull ? undefined : "quiet"} onClick={() => thenToCount(onClear)}>
+        {isFull ? "Begin anew" : "Clear all"}
       </button>
     </Chips>
   );
