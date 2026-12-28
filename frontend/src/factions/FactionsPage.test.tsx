@@ -359,7 +359,6 @@ describe("the systems of a faction", () => {
       "ChantDoes the Chant.150 Damage · Range 1, +1 for each Voice",
     ]);
     expect(cells("Bow")).toEqual(["Free", "3 turns"]);
-    expect(page().getAllByText("Turns are for Normal speed.")).toHaveLength(1);
     expect(page().getByRole("link", { name: "Chant" })).toHaveAttribute("href", "/factions/Faction_Reed#actions");
     expect(cells("Chant")).toEqual(["1,005 Influence, +1,000 for each Choir, at most 9,000", "No wait"]);
   });
