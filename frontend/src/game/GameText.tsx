@@ -40,7 +40,7 @@ export function EffectLines({ effects }: { effects: EffectLine[] }) {
         {effects.map((line, index) => (
           <li key={index} className={line.under ? styles.under : undefined}>
             <RightLine line={line} />
-            {line.really && (
+            {line.really && !line.really.leftOpen && (
               <small className={styles.note}>
                 The game's tooltip says:{" "}
                 <GameText text={line.text.map((piece) => ({ ...piece, text: piece.text?.replaceAll("\n", " · ") }))} />
@@ -56,8 +56,13 @@ export function EffectLines({ effects }: { effects: EffectLine[] }) {
   );
 }
 
-/** What a line says, with the right amount where the game's tooltip has a wrong one. */
+/** What a line says, with the right amount instead of a wrong one, or behind the words that leave it open. */
 export function RightLine({ line: { text, really } }: { line: EffectLine }) {
   if (!really) return <GameText text={text} />;
-  return <>{really.of ? `${really.of}: ${really.amount}` : really.amount}</>;
+  if (!really.leftOpen) return <>{really.of ? `${really.of}: ${really.amount}` : really.amount}</>;
+  return (
+    <>
+      <GameText text={text} /> {really.of ? `${really.of}, ${really.amount}` : really.amount}
+    </>
+  );
 }

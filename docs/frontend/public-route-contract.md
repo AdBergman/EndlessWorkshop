@@ -8,6 +8,8 @@ routes, and hard `404`s from drifting into each other.
 | Route | Owner | Behavior |
 | --- | --- | --- |
 | `/` | SPA shell | Forwards to `index.html`. |
+| `/factions` | SPA shell | Forwards to `factions.html`: all factions that a player can choose. Minor factions and treaties still open in `/codex`. |
+| `/factions/{factionKey}` | SPA shell | Forwards to `factions.html`. One faction; `#traits`, `#actions` and the other sections are places on its page, and `level` and `stance` stay frontend-owned. The page says when there is no such faction; anything below it is a hard `404`. |
 | `/tech` | SPA shell | Forwards to `tech.html`; `open={technologyKey}` opens a technology, `#era-{1..6}` is an Era on the page, and `view=plan`, `faction`, `field` and `q` stay frontend-owned. A reader's plans are kept in the browser, not in the address. |
 | `/tech?share={uuid}` | SPA shell | Opens a saved build, to read and to keep. On any other address `share` leads here. Links are never taken back: old and new builds both open. |
 | `/tech?order={keys}` | SPA shell | Opens the order of a game report in the same way: technology keys with a space between them, for the faction key in `faction`. |

@@ -24,6 +24,7 @@ describe("publicRouteSeo", () => {
 
         expect(PUBLIC_ROUTE_SEO.map((route) => route.path)).toEqual([
             "/",
+            "/factions",
             "/tech",
             "/units",
             "/heroes",
@@ -51,6 +52,7 @@ describe("publicRouteSeo", () => {
         const indexablePaths = INDEXABLE_PUBLIC_ROUTE_SEO.map((route) => route.path);
 
         expect(indexablePaths).toEqual([
+            "/factions",
             "/tech",
             "/units",
             "/heroes",

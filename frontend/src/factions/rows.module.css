@@ -1,0 +1,55 @@
+/* Names on the left, what is said about them on the right. */
+.rows > div {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 20px;
+  padding: 8px 0;
+  border-top: 1px solid #1f2b37;
+}
+
+.rows > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rows dt {
+  color: #f3e0bb;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.rows dt small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.rows dd {
+  line-height: 1.5;
+}
+
+.rows dd > p {
+  max-width: 860px;
+}
+
+small.hidden {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.status {
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+
+@media (max-width: 850px) {
+  .rows > div {
+    display: block;
+  }
+
+  .rows dt small {
+    display: inline;
+  }
+}

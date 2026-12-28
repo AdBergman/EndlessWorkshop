@@ -110,6 +110,7 @@ class FactionsControllerTest {
 
         assertThat(all(REED, feet + ".effects[*].text[0].text")).containsExactly("Applies Sulking to everybody", "- 2 Songs", "15 Moss per ");
         assertThat(all(REED, feet + ".effects[*].really.amount")).containsExactly("+10 Moss per Boot on Beds, +5 Damp per Boot on Beds");
+        assertThat(all(REED, feet + ".effects[*].really.leftOpen")).isEmpty();
         assertThat(JsonPath.<Map<String, Object>>read(json(REED), "$.traits[4].effects[1]")).doesNotContainKey("really");
     }
 
@@ -121,6 +122,7 @@ class FactionsControllerTest {
         assertThat(all(REED, supper + ".effects[*].text[*].text")).containsExactly("After a late Supper:");
         assertThat(all(REED, supper + ".effects[*].really.of")).containsExactly("Say");
         assertThat(all(REED, supper + ".effects[*].really.amount")).containsExactly("4 per Course");
+        assertThat(all(REED, supper + ".effects[*].really.leftOpen")).containsExactly(true);
     }
 
     @Test
@@ -164,6 +166,54 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.stances[0].forms[1].actions[*].priceTimes")).isEmpty();
     }
 
+    /** Hush leaves a status on a village. What asks for that status comes from Hush, and the Yawns stay with the stance. Wave leaves nothing. */
+    @Test
+    void whatAStanceDoesThroughAnActionStandsWithTheAction() throws IOException {
+        String hush = "$.stances[0].forms[0].actions[?(@.action.name == 'Hush')]";
+        String wave = "$.stances[0].forms[0].actions[?(@.action.name == 'Wave')]";
+
+        assertThat(all(REED, hush + ".gives[*].text[*].text")).containsExactly("+3 Naps on Village", "+4 Dreams on Village");
+        assertThat(all(REED, hush + ".where")).containsExactly("settlement");
+        assertThat(all(REED, wave + ".gives[*].text[*].text")).containsExactly("+2 Hands");
+        assertThat(all(REED, wave + ".where")).isEmpty();
+        assertThat(all(REED, "$.stances[0].forms[1].actions[*].gives[*].text[*].text")).isEmpty();
+    }
+
+    /** What the Big Fire adds to the damage has a line of its own. The game has no word for the fourth number, so nobody could tell what it is. */
+    @Test
+    void anActionSaysItsNumbersThatItsTextLeavesOut() throws IOException {
+        assertThat(all(LANTERN, "$.actions[0].numbers[*].unit")).containsExactly("damage", "range");
+        assertThat(this.<Integer>all(LANTERN, "$.actions[0].numbers[*].amount.base")).containsExactly(150, 1);
+        assertThat(all(LANTERN, "$.actions[0].numbers[*].amount.by[*].per")).containsExactly("level of the Fire");
+        assertThat(all(REED, "$.actions[0].numbers[*].unit")).containsExactly("turns", "percent");
+        assertThat(all(REED, "$.actions[0].numbers[*].name")).containsExactly("Length of a Hush", "Chance that somebody snores");
+        assertThat(this.<Integer>all(REED, "$.actions[0].numbers[*].amount.base")).containsExactly(5, 100);
+        assertThat(this.<Integer>all(REED, "$.actions[0].numbers[*].amount.by[*].amount")).containsExactly(5, -20);
+    }
+
+    /** The third level of the Moth House is only for the Owl Court. What the Lantern Guild does grows with nothing. */
+    @Test
+    void theLevelGoesOnlyAsHighAsTheFactionCanGet() throws IOException {
+        assertThat(JsonPath.<Integer>read(json(REED), "$.highestLevel")).isEqualTo(2);
+        assertThat(JsonPath.<Map<String, Object>>read(json(LANTERN), "$")).doesNotContainKey("highestLevel");
+    }
+
+    /** Written by hand: "+1 Shoes" for a left and a right one, and "+2 Jars" without what is counted. The Laces are right. */
+    @Test
+    void aLineThatSaysTooLittleSaysTheWholeAmount() throws IOException {
+        String shoes = "$.traits[?(@.ref.name == 'New Shoes')].effects[*]";
+
+        assertThat(all(LANTERN, shoes + ".text[*].text")).containsExactly("Comes with:", "+1 Shoes", "+2 Jars", "+4 Laces");
+        assertThat(all(LANTERN, shoes + ".really.amount")).containsExactly("+1 Left Shoe, +1 Right Shoe", "+2 Jars per Shelf");
+    }
+
+    /** "Three Knocks" leads to the other two quests of its chapter. */
+    @Test
+    void aChapterSaysWhatComesAfterEachOtherAndWhatOnlyInstead() throws IOException {
+        assertThat(all(REED, "$.story.chapters[2].steps[0][*].name")).containsExactly("Three Knocks");
+        assertThat(all(REED, "$.story.chapters[2].steps[1][*].name")).containsExactly("Somebody Is There", "Nobody Is There");
+    }
+
     /** The story leads to Hushed before it leads to Loud. A third form of Hushed can never come, and neither can an old copy of a quest. */
     @Test
     void theLaterFormsOfAStanceBelongToTheFirst() throws IOException {
@@ -187,7 +237,8 @@ class FactionsControllerTest {
     /** A rule without a number is left out, and so is "+0 Dew on Beds" that the game hides. */
     @Test
     void theAffinitySaysWhatItDoesAndWhatTheGameHides() throws IOException {
-        assertThat(all(REED, "$.affinityEffects[*].text[*].text")).containsExactly("+2 Songs at Dusk", "+1 Damp if it rains");
+        assertThat(all(REED, "$.affinityEffects[*].text[*].text"))
+                .containsExactly("The Reed Folk cannot shout.", "+2 Songs at Dusk", "+1 Damp if it rains");
         assertThat(all(REED, "$.affinityEffects[?(@.notInTooltip == true)].text[*].text")).containsExactly("+1 Damp if it rains");
     }
 
@@ -208,11 +259,19 @@ class FactionsControllerTest {
         assertThat(JsonPath.<Map<String, Object>>read(json(LANTERN), "$")).doesNotContainKey("beforeTheStances");
     }
 
+    /** The Signal Fire of the Lantern Guild is paid at once. */
+    @Test
+    void theGameSaysHowAProjectIsPaid() throws IOException {
+        assertThat(all(REED, "$.howProjectsArePaid[*].text")).containsExactly("All Ideas of an evening go into it.");
+        assertThat(JsonPath.<Map<String, Object>>read(json(LANTERN), "$")).doesNotContainKey("howProjectsArePaid");
+    }
+
     @Test
     void aStanceSaysWhatItDoesAndWhatTheClergyThinksOfEachAction() throws IOException {
         String form = "$.stances[0].forms[0]";
 
-        assertThat(all(REED, form + ".effects[*].text[0].text")).containsExactly("+1 Lamp Cap", "-10% Labour cost on ");
+        assertThat(all(REED, form + ".effects[*].text[0].text"))
+                .containsExactly("+1 Lamp Cap", "+1 Yawns on Beds", "+2 Yawns where nobody hushes", "-10% Labour cost on ");
         assertThat(all(REED, form + ".actions[*].action.name")).containsExactly("Hush", "Wave");
         assertThat(all(REED, form + ".actions[*].clergy")).containsExactly("Applauded", "Shrugged At");
         assertThat(all(REED, form + ".actions[*].then[*].status.name")).containsExactly("Sulking");
@@ -223,6 +282,7 @@ class FactionsControllerTest {
         assertThat(this.<Double>all(REED, form + ".actions[*].councilEventChance")).containsExactly(0.25);
         assertThat(all(REED, "$.stances[0].forms[1].actions[*].councilEventChance")).isEmpty();
         assertThat(all(REED, "$.stances[1].forms[0].actions[*].clergy")).containsExactly("Frowned Upon", "Applauded");
+        assertThat(all(REED, "$.stances[*].forms[*].actions[?(@.forbidden == true)].clergy")).containsExactly("Frowned Upon");
     }
 
     /** The Ground Lens would lower it too, but the Reed Folk cannot have it. "2 more for each one after the first": without any it is 1. */
@@ -288,8 +348,9 @@ class FactionsControllerTest {
      */
     @Test
     void whatMostFactionsCanHaveAndThisOneCannotIsCounted() throws IOException {
-        assertThat(JsonPath.<Integer>read(json(REED), "$.cannotHave.count")).isEqualTo(2);
-        assertThat(all(REED, "$.cannotHave.buildings[*].name")).containsExactly("Lamp Post", "Long Perch");
+        assertThat(JsonPath.<Integer>read(json(REED), "$.cannotHave.count")).isEqualTo(1);
+        assertThat(all(REED, "$.cannotHave.buildings[*].name")).containsExactly("Lamp Post");
+        assertThat(all(REED, "$.cannotHave.openedByPeoples[*].name")).containsExactly("Long Perch");
         assertThat(all(REED, "$.cannotHave.technologies[*].name")).isEmpty();
         assertThat(JsonPath.<Integer>read(json(LANTERN), "$.cannotHave.count")).isZero();
     }
@@ -313,9 +374,10 @@ class FactionsControllerTest {
     void theStoryHasItsChaptersAndNotHowItEnds() throws IOException {
         assertThat(all(REED, "$.story.starts[*].speed")).containsExactly("Night");
         assertThat(this.<Integer>all(REED, "$.story.starts[*].turn")).containsExactly(5);
-        assertThat(this.<Integer>all(REED, "$.story.chapters[*].number")).containsExactly(1, 2);
-        assertThat(all(REED, "$.story.chapters[0].quests[*].key")).containsExactly("Story_Reed_1");
-        assertThat(all(REED, "$.story.chapters[1].quests[*].name")).containsExactly("Hush Now", "Bang the Drum");
+        assertThat(this.<Integer>all(REED, "$.story.chapters[*].number")).containsExactly(1, 2, 3);
+        assertThat(all(REED, "$.story.chapters[0].steps[*][*].key")).containsExactly("Story_Reed_1");
+        assertThat(all(REED, "$.story.chapters[1].steps[0][*].name")).containsExactly("Bang the Drum", "Hush Now");
+        assertThat(this.<Object>all(REED, "$.story.chapters[1].steps[*]")).hasSize(1);
         assertThat(all(REED, "$.story.sideQuests[*].key")).containsExactly("Side_Reed_1");
     }
 

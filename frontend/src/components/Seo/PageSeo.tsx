@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import {
     DEFAULT_IMAGE_URL,
@@ -17,6 +17,11 @@ type PageSeoProps = {
     children?: ReactNode;
     jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 };
+
+/** What the server has sent in the head. Search engines read it before any script runs. After that the page writes its own, and only one may stay. */
+const sent = document.head.querySelectorAll(
+    'title, meta:is([name="description"], [name="robots"], [name^="twitter:"], [property^="og:"]), link[rel="canonical"], script[type="application/ld+json"]'
+);
 
 function buildCanonicalUrl(path: string): string {
     if (!path || path === "/") {
@@ -38,6 +43,7 @@ export default function PageSeo({
 }: PageSeoProps) {
     const canonicalUrl = buildCanonicalUrl(path);
     const jsonLdNodes = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+    useEffect(() => sent.forEach((tag) => tag.remove()), []);
 
     return (
         <Helmet prioritizeSeoTags>

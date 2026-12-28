@@ -1,0 +1,107 @@
+.entry {
+  /* What was jumped to stands below the header, and in a small window below the line with the two lists. */
+  --place-top: calc(var(--header-height) + 14px);
+
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
+  gap: 44px;
+  padding: 0 var(--pad) 60px;
+}
+
+.entry article {
+  min-width: 0;
+  max-width: 1090px;
+  font-size: 14.5px;
+}
+
+/* Links in the texts of the game. */
+.entry article a {
+  border-bottom: 1px solid #51626f;
+  color: inherit;
+}
+
+.entry article a:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.head {
+  --sign: 52px;
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.head h1 {
+  font-size: 38px;
+}
+
+.head h1:focus {
+  outline: 0;
+}
+
+.quote {
+  color: var(--muted);
+  font: italic 16px/1.4 var(--serif);
+}
+
+.play {
+  flex: none;
+  margin-left: auto;
+}
+
+.head .mine {
+  border-color: #a68e60;
+  background: #292822;
+  color: var(--gold);
+}
+
+.summary {
+  max-width: 860px;
+  margin-top: 12px;
+  color: #eef3f6;
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1100px) {
+  .entry {
+    --place-top: calc(var(--header-height) + 68px);
+
+    display: block;
+  }
+}
+
+@media (max-width: 850px) {
+  .entry {
+    padding-bottom: 30px;
+  }
+
+  .head {
+    --sign: 40px;
+
+    flex-wrap: wrap;
+    gap: 11px;
+    padding-top: 14px;
+  }
+
+  .head > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .head h1 {
+    font-size: 29px;
+  }
+
+  .play {
+    width: 100%;
+  }
+
+  .summary {
+    margin-top: 10px;
+    font-size: 15.5px;
+  }
+}
