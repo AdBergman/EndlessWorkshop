@@ -266,7 +266,7 @@ class SearchTest {
         List<Ref> abilities = Stream.of("Infantry", "Long Beak II", "Patience").map(name -> new Ref(Kind.ABILITY, "Ability_" + name, name)).toList();
         units.add(Unit.builder().ref(things.getFirst().ref()).unitClass(infantry).era(Optional.of(3)).abilities(abilities).build());
 
-        assertThat(found("heron")).containsExactly("Heron: Heavy Infantry · Era 3 · Long Beak II, Patience");
+        assertThat(found("heron")).containsExactly("Heron: Heavy Infantry; Era 3; Long Beak II, Patience");
         assertThat(found("shallow")).containsExactly("Heron: It waits in the shallow water.");
     }
 
@@ -279,7 +279,7 @@ class SearchTest {
         technologies.add(technology(0).unlocks(List.of(bridge)).gives(List.of(Gift.ofDust("40"))).effects(List.of(line("+2 Copper", false))).build());
         technologies.add(technology(1).build());
 
-        assertThat(found("dry")).containsExactly("Dry Feet: Unlocks Plank Bridge · Gives 40 Dust · +2 Copper", "Dry Hands: Nobody knows why.");
+        assertThat(found("dry")).containsExactly("Dry Feet: Unlocks Plank Bridge; Gives 40 Dust; +2 Copper", "Dry Hands: Nobody knows why.");
     }
 
     private Technology.TechnologyBuilder technology(int thing) {
