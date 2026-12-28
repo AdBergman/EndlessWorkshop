@@ -72,7 +72,7 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
   {
     name: "The game",
     rows: [
-      { name: "Words", address: inCodex("term"), icon: "M4 6h16M4 12h16M4 18h9", kinds: ["term"] },
+      { name: "Words", address: "/codex?view=words", icon: "M4 6h16M4 12h16M4 18h9", kinds: ["term"] },
       {
         name: "Ways to win",
         address: "/codex?view=winning",

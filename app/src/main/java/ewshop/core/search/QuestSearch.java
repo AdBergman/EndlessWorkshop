@@ -39,7 +39,7 @@ public final class QuestSearch {
     private record Subject(Entry entry, List<Spot> spots, Predicate<String> isFor) {
         static Subject of(Ref ref, Optional<Ref> faction, List<Passage> passages, Predicate<String> isFor) {
             String about = ref.name() + faction.map(of -> " " + of.name()).orElse("");
-            return new Subject(new Entry(ref, faction, Optional.empty(), Words.of(ref.name()), Words.of(about),
+            return new Subject(new Entry(ref, faction, Optional.empty(), Words.of(ref.name()), Words.of(about), Optional.empty(),
                     passages.stream().map(Passage::line).toList()), passages.stream().map(Passage::spot).toList(), isFor);
         }
 
