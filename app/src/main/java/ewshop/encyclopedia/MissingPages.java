@@ -10,6 +10,7 @@ import ewshop.core.quest.Quest;
 import ewshop.core.search.Search;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /** What a visitor reads where nothing stands any more, or never did. The best way on stands first. */
@@ -56,7 +57,7 @@ class MissingPages {
 
     /** @param name what the address seems to be about. A button to a search that finds nothing is worse than none */
     PageHead neverThere(Optional<String> name) {
-        Html toItsName = name.filter(words -> !search.find(words).isEmpty())
+        Html toItsName = name.filter(words -> search.find(words, Set.of(), 0, 1).all() > 0)
                 .map(words -> Html.button(Addresses.address("/codex?q={name}", words), "Search for \"" + words + "\"")).orElse(Html.NOTHING);
         return page("Page not found", "There is no page here", "The address may have a slip in it.", toItsName, toAll(Section.CODEX));
     }

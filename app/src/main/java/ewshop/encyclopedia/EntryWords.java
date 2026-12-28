@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.joining;
 
 import ewshop.core.Active;
@@ -130,11 +131,16 @@ final class EntryWords {
         return lasts == Lasts.ROUND ? "for the Battle Round" : "until the Battle ends";
     }
 
-    /** What has to be so for a quest, an event, a treaty or an action to bring it: "“Loot”, 3 turns". */
-    static String onlyWhen(Cause cause, Optional<Integer> usualTurns) {
+    /**
+     * What has to be so for a quest, an event, a trait or an action to bring it: "“Loot”, 3 turns", and of a trait who has it. How long a status
+     * stays is only worth a word where the status itself says something else.
+     */
+    static String onlyWhen(Cause cause, Optional<Status> status) {
         return withCommas(cause.answer().map(answer -> "“" + answer + "”"), cause.stance().map(stance -> "in the stance " + stance),
                 cause.when().map(when -> when == When.SIGNED ? "when signed" : "when cancelled"),
-                cause.turns().filter(turns -> !usualTurns.equals(Optional.of(turns))).map(EntryWords::turns),
+                cause.who().map(who -> String.join(", ", who.stream().map(Ref::name).toList())),
+                cause.turns().filter(turns -> !status.flatMap(Status::turns).equals(Optional.of(turns))).map(EntryWords::turns),
+                Optional.of("until something takes it away").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
                 Optional.of("not always").filter(_ -> cause.notAlways()));
     }
 
@@ -144,7 +150,7 @@ final class EntryWords {
                 : Optional.of("It stays until something takes it away.").filter(_ -> status.forGood());
         List<End> ends = status.ends().orElse(List.of());
         List<String> said = Stream.concat(usual.stream(), ends.stream().map(end -> end(end, usual.isPresent()))).toList();
-        boolean known = !said.isEmpty() || status.turns().isPresent() || broughtBy.stream().anyMatch(cause -> cause.turns().isPresent());
+        boolean known = !said.isEmpty() || status.turns().isPresent() || broughtBy.stream().anyMatch(cause -> cause.forGood() || cause.turns().isPresent());
         return known ? said : List.of("How long it stays: Not known.");
     }
 

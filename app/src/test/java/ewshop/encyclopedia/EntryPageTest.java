@@ -82,7 +82,23 @@ class EntryPageTest {
                 "What brings it Nothing in the game&#39;s files gives it. Either the game sets it itself, or it is not used.");
         assertThat(words("Ability_Lost")).contains("The game says nothing about it.",
                 "Who has it Not known. Something in the game&#39;s files names it, and they do not say how a player comes by it.");
-        assertThat(words("Status_Night_Shift")).contains("What brings it The game brings it by a rule of its own.");
+        assertThat(pages.of(entry("Status_Night_Shift").toBuilder().broughtBy(Optional.empty()).build()).code())
+                .contains("<h2>What brings it</h2><p>The game brings it by a rule of its own.</p>");
+    }
+
+    @Test
+    void aCauseSaysWhatHasToBeSoAndWhoHasIt() {
+        Entry status = entry("Status_Night_Shift").toBuilder().broughtBy(Optional.of(List.of(
+                cause(new Ref(Kind.QUEST, "Quest_Rope", "Pull"), Optional.of("Together"), 2, false, List.of()),
+                cause(new Ref(Kind.TRAIT, "Trait_Rope", "Holders"), Optional.empty(), 5, true, List.of(new Ref(Kind.UNIT, "Unit_Spark", "Spark")))))).build();
+
+        assertThat(TAGS.matcher(pages.of(status).code()).replaceAll("")).contains("Pull (“Together”, 2 turns)",
+                "Holders (Spark, until something takes it away)", "In quotes: the answer that brings it.");
+    }
+
+    private static Entry.Cause cause(Ref by, Optional<String> answer, int turns, boolean forGood, List<Ref> who) {
+        return new Entry.Cause(by, answer, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(turns), forGood, false,
+                Optional.of(who).filter(all -> !all.isEmpty()));
     }
 
     @Test

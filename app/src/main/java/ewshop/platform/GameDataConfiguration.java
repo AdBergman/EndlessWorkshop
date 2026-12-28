@@ -28,7 +28,7 @@ class GameDataConfiguration {
 
     @Bean
     Search search(GameData game) {
-        return new Search(game.things(), game.units().units(), game.quests());
+        return new Search(game.things(), game.units().units(), game.quests(), game.codex());
     }
 
     /** Started from the IDE there is no build time. Then every start is a new version, because the code may have changed. */

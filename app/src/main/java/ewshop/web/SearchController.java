@@ -1,7 +1,6 @@
 package ewshop.web;
 
 import ewshop.core.GameData;
-import ewshop.core.Ref;
 import ewshop.core.quest.EventRow;
 import ewshop.core.quest.QuestRow;
 import ewshop.core.search.QuestSearch;
@@ -15,23 +14,26 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 class SearchController {
+    /** A question without an end would be the whole game file. */
+    private static final int MOST_HITS = 500;
+
     private final Search search;
     private final QuestSearch questSearch;
-    private final Set<Ref> notInTheStandardGame;
 
     SearchController(GameData game, Search search) {
         this.search = search;
         questSearch = new QuestSearch(game.quests());
-        notInTheStandardGame = game.codex().notInTheStandardGame();
     }
 
     /** @param q the question as it was typed: answers can overtake each other, and the browser has to know which one this is */
-    record SearchAnswer(String q, List<Search.Hit> hits) {}
+    record SearchAnswer(String q, int all, List<Search.Count> kinds, List<Search.Hit> hits) {}
 
+    /** @param kind without a question this is the whole list of these kinds */
     @GetMapping("/api/game/search")
-    SearchAnswer search(@RequestParam(defaultValue = "") String q) {
-        // Their pages cannot say that yet, and Winning has only those of the standard game.
-        return new SearchAnswer(q, search.find(q).stream().filter(hit -> !notInTheStandardGame.contains(hit.ref())).toList());
+    SearchAnswer search(@RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "") Set<String> kind,
+                        @RequestParam(defaultValue = "0") int from, @RequestParam(defaultValue = "20") int most) {
+        Search.Found found = search.find(q, kind, Math.max(from, 0), Math.clamp(most, 0, MOST_HITS));
+        return new SearchAnswer(q, found.all(), found.kinds(), found.hits());
     }
 
     record QuestSearchAnswer(String q, Hits<QuestRow> quests, Hits<EventRow> events) {}

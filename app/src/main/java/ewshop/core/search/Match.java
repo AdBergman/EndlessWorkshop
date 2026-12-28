@@ -12,7 +12,12 @@ record Match(Entry entry, Fit fit, Optional<Line> line) {
         WHOLE_NAME, START_OF_NAME, WORDS_IN_NAME, INSIDE_NAME,
         /** "Lantern unit" or "Lantern infantry": at least one word is only there. */
         KIND_OR_FACTION,
-        SIDE_BY_SIDE_IN_A_LINE, WORDS_IN_A_LINE
+        SIDE_BY_SIDE_IN_A_LINE, WORDS_IN_A_LINE;
+
+        /** The words begin like those that were typed, and they are about the thing itself. */
+        boolean isGood() {
+            return this == WHOLE_NAME || this == START_OF_NAME || this == WORDS_IN_NAME || this == KIND_OR_FACTION;
+        }
     }
 
     /** Of the lines the short ones come first: they say little else. */
@@ -20,6 +25,6 @@ record Match(Entry entry, Fit fit, Optional<Line> line) {
             .thenComparing(match -> match.fit.compareTo(Fit.KIND_OR_FACTION) > 0 ? match.line.orElseThrow().text().length() : 0);
 
     static Match of(Entry entry, Fit fit) {
-        return new Match(entry, fit, entry.lines().stream().findFirst());
+        return new Match(entry, fit, entry.firstWords());
     }
 }

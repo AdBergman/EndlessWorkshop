@@ -13,13 +13,22 @@ export const thingTrait: ThingAnswer = {
         "kind": "quest",
         "key": "Side_Reed_1",
         "name": "A Lost Slipper"
-      }
+      },
+      "forGood": true
     },
     {
       "by": {
         "kind": "quest",
         "key": "Story_Reed_2_Loud",
         "name": "Bang the Drum"
+      },
+      "forGood": true
+    },
+    {
+      "by": {
+        "kind": "technology",
+        "key": "Tech_Mirror",
+        "name": "Twin Mirror"
       }
     }
   ],

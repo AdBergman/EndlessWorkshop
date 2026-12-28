@@ -139,9 +139,8 @@ class EntryPage {
 
     private Html whatBringsIt(Entry entry) {
         String title = EntryWords.whatBringsIt(entry.ref().kind());
-        Optional<Integer> turns = entry.status().flatMap(Status::turns);
         if (entry.broughtBy().isPresent()) {
-            return part(title, entry.broughtBy().get().size(), causes(entry.broughtBy().get(), turns, "on"));
+            return part(title, entry.broughtBy().get().size(), causes(entry.broughtBy().get(), entry.status(), "on"));
         }
         if (entry.status().filter(Status::setByTheGame).isPresent()) {
             return part(title, 0, Html.tag("p", Html.text("The game brings it by a rule of its own.")));
@@ -157,18 +156,18 @@ class EntryPage {
 
     private Html whatTakesItAway(Entry entry) {
         return entry.takenAwayBy().map(causes -> part("What takes it away", causes.size(),
-                causes(causes, entry.status().flatMap(Status::turns), "from"))).orElse(Html.NOTHING);
+                causes(causes, entry.status(), "from"))).orElse(Html.NOTHING);
     }
 
     /** An ability has a row of its own with everybody who has it. Of the others the names are enough. */
-    private Html causes(List<Cause> causes, Optional<Integer> usualTurns, String on) {
+    private Html causes(List<Cause> causes, Optional<Status> status, String on) {
         List<Html> rows = causes.stream().filter(EntryPage::isAnAbility).sorted(comparing(EntryPage::rank))
                 .map(cause -> row(Html.link(addresses.of(cause.by()), cause.by().name()), EntryWords.howItComes(on, cause), whoHas(cause))).toList();
         List<Cause> others = causes.stream().filter(not(EntryPage::isAnAbility)).toList();
         boolean answers = others.stream().anyMatch(cause -> cause.answer().isPresent());
         return Html.all(rows.isEmpty() ? Html.NOTHING : Html.styled("ul", "rows", Html.all(rows)),
                 others.isEmpty() ? Html.NOTHING
-                        : names.byKind(others.stream().map(cause -> new Named(cause.by(), EntryWords.onlyWhen(cause, usualTurns))).toList()),
+                        : names.byKind(others.stream().map(cause -> new Named(cause.by(), EntryWords.onlyWhen(cause, status))).toList()),
                 answers ? Html.styled("p", "note", Html.text("In quotes: the answer that brings it.")) : Html.NOTHING);
     }
 

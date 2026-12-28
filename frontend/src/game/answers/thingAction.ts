@@ -7,6 +7,11 @@ export const thingAction: ThingAnswer = {
     "key": "Act_Hush",
     "name": "Hush"
   },
+  "faction": {
+    "kind": "majorFaction",
+    "key": "Faction_Reed",
+    "name": "Reed Folk"
+  },
   "text": [
     {
       "text": "Everybody is quiet."

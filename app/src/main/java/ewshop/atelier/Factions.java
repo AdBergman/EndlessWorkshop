@@ -29,6 +29,10 @@ final class Factions {
             FROM derived_fields gate, json_each(gate.value, '$.factions') faction
             WHERE gate.field = 'factionGate'
             GROUP BY gate.path HAVING sum(faction.value) = 1
+            UNION
+            SELECT from_path, to_key FROM edges
+            WHERE from_category IN ('ElderCourtesanDefinition', 'QuestNotableDefinition') AND proof = 'proven' AND json_pointer LIKE '/Faction/%'
+                AND to_category IN ('FactionDefinition', 'MinorFactionDefinition')
             """;
 
     private static final String OPEN_TO = """
