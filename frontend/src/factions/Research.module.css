@@ -22,14 +22,6 @@
   font-size: 12.5px;
 }
 
-.unseen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 @media (max-width: 850px) {
   .table th[scope="rowgroup"] {
     margin-bottom: 5px;

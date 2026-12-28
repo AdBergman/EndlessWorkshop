@@ -1,5 +1,5 @@
 import { lazy, useEffect, type ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -131,7 +131,11 @@ function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = fal
 function NoSuchPage() {
   return (
     <main className="page" style={{ padding: "60px var(--pad)" }}>
-      <h1>There is no such page</h1>
+      <h1>There is no page here</h1>
+      <p>The address may have a slip in it.</p>
+      <p>
+        <Link to="/codex">Open the Codex</Link>
+      </p>
       <Arrival />
     </main>
   );

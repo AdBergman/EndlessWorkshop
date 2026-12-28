@@ -1,8 +1,7 @@
 import type { Ref } from "@/game/types";
-import { risingPrice, whoHasIt } from "./words";
+import { risingPrice } from "./words";
 
 const ref = (kind: Ref["kind"], name: string): Ref => ({ kind, key: name, name });
-const [reeds, lanterns, owls] = ["Reeds", "Lanterns", "Owls"].map((name) => ref("majorFaction", name));
 const say = ref("term", "Say");
 const part = (amount: number, per: string, perEra = false) => ({ amount, per, perEra });
 
@@ -26,17 +25,5 @@ describe("risingPrice", () => {
     expect(risingPrice({ amount: "1200", currency: say })).toBe("1,200 Say");
     const rises = { base: 0, by: [part(1, "Moth"), part(2, "Moon"), part(3, "Song")] };
     expect(risingPrice({ amount: "by the moths", currency: say, rises }, "one before")).toBe("by the moths Say");
-  });
-});
-
-describe("whoHasIt", () => {
-  it("names the few, whether they have it or not", () => {
-    const all = [reeds, lanterns, owls];
-    expect(whoHasIt([], all)).toBeUndefined();
-    expect(whoHasIt(all, all)).toBeUndefined();
-    expect(whoHasIt([reeds, owls], all)).toBe("not for the Lanterns");
-    expect(whoHasIt([owls], all)).toBe("only for the Owls");
-    // The Owls have it, but here it is only about the others.
-    expect(whoHasIt([reeds, owls], [reeds, lanterns])).toBe("only for the Reeds");
   });
 });

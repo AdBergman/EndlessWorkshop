@@ -12,6 +12,7 @@ import ewshop.core.Thing;
 import ewshop.testing.AnswerFile;
 import ewshop.testing.TestGameFile;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -38,7 +39,7 @@ class AddressesTest {
     }
 
     private static Map.Entry<String, OldAddress> old(String address, String key) {
-        return Map.entry(address, new OldAddress(key, Optional.empty()));
+        return Map.entry(address, new OldAddress(key));
     }
 
     private String of(String key) {
@@ -66,8 +67,10 @@ class AddressesTest {
             "Unit_Heron,    /encyclopedia/units/heron/unit-heron",
             "Trait_Choir_1, /encyclopedia/traits/evensong/trait-choir-1",
             "GameDust,      /encyclopedia/words/copper/gamedust",
+            "Skill_Swing,   /heroes?open=Skill_Swing", "Tree_Net,      /heroes?open=Tree_Net",
+            "Attack_Poke,   /codex?entry=Attack_Poke",
             "District_Post, /encyclopedia/districts/lamp-post/district-post"})
-    void everyOtherThingHasItsKeyInItsAddress(String key, String address) {
+    void everyOtherThingHasItsKeyInItsAddressOrStandsOnTheSite(String key, String address) {
         assertThat(of(key)).isEqualTo(address);
     }
 
@@ -108,6 +111,16 @@ class AddressesTest {
             "heroes/old-wickman/hero-nobody-else, Hero_Nobody"})
     void anAddressLeadsToItsThingByTheListThenByTheKeyThenByTheName(String address, String key) {
         assertThat(addresses.thingAt(address)).map(Ref::key).contains(key);
+    }
+
+    /** The word has another address of its own, though the old one has the same name. */
+    @Test
+    void anOldAddressCanStandForSomethingThatOnlyAHandCouldFind() {
+        var old = new HashMap<>(oldAddresses());
+        old.put("districts/copper", new OldAddress("District_Copper", Optional.of("GameDust"), Optional.empty()));
+        var addresses = new Addresses(game, old);
+
+        assertThat(addresses.thingAt("districts/copper")).map(addresses::of).contains("/encyclopedia/words/copper/gamedust");
     }
 
     @ParameterizedTest

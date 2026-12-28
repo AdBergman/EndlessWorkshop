@@ -200,8 +200,9 @@ function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer
             ))}
         </p>
       ))}
-      {/* On a phone the page may be scrolled down to this hero. The skills begin at their top. */}
-      <Link className={styles.allSkills} to={skillsAddress(hero)} onClick={() => window.scrollTo(0, 0)}>
+      {/* On a phone the page may be scrolled down to this hero. The skills begin at their top, but only after the step: before it, the
+          browser would keep the top as the place to go back to. */}
+      <Link className={styles.allSkills} to={skillsAddress(hero)} onClick={() => setTimeout(() => window.scrollTo(0, 0))}>
         What these {own.length} skills do
       </Link>
     </InspectorSection>

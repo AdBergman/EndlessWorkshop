@@ -1,4 +1,5 @@
 import type { Joining, WinningOver } from "@/game/factionTypes";
+import { theFactions } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
@@ -6,7 +7,7 @@ import type { Ref } from "@/game/types";
 import type { Row } from "../Rows";
 import { BribeSkill } from "./BribeSkill";
 import { Giver, PriceChanges, Who } from "./Givers";
-import { isAmong, theFactions } from "../words";
+import { isAmong } from "../words";
 import { risingPrice } from "./words";
 import styles from "./Givers.module.css";
 

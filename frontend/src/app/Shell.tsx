@@ -8,6 +8,7 @@ import { MyGame } from "./MyGame";
 import { morePages, openingOf, sectionAt, sections } from "./sections";
 import { usePlaceOfWindow } from "./usePlaceOfWindow";
 import { closePopup, usePopup } from "./usePopup";
+import { useWayBack } from "./useWayBack";
 import styles from "./Shell.module.css";
 
 /** Header, navigation and footer around every page. */
@@ -15,6 +16,7 @@ export function Shell() {
   const isKept = useIsKept();
   const hasMoved = useStartOfPage();
   usePlaceOfWindow();
+  useWayBack();
   return (
     <>
       <Header />
@@ -57,7 +59,7 @@ function useStartOfPage() {
 
 /**
  * Stands after what a page has, because its code can come later than its address. The link that leads to a page is mostly gone then, and
- * whoever pressed it goes on at the title. The first page of a window begins as every page does.
+ * whoever pressed it goes on at the title; going back, useWayBack() finds the link itself. The first page of a window begins as every page does.
  */
 export function Arrival() {
   const hasMoved = useOutletContext<RefObject<boolean>>();
