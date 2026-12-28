@@ -52,7 +52,7 @@ class HeroesControllerTest {
     @Test
     void whatHeroesShareStandsOnceWithWhatItDoes() {
         assertThat(names("heroes", "Hero_Ember", "$.traits[*].name")).containsExactly("Drowsy", "Warm Home");
-        assertThat(all("$.traits[*].effects[*].text[0].text")).containsExactly("+1 Warmth", "+2 ");
+        assertThat(all("$.traits[*].effects[*].text[0].text")).containsExactly("+1 Warmth", "This Hero is ", "+2 ");
         assertThat(names("heroes", "Hero_Ember", "$.abilities[*].name")).containsExactly("Blinding Glare", "Glow");
         assertThat(all("$.abilities[*].ref.name")).containsExactly("Blinding Glare", "Glow");
         assertThat(all("$.classes[*].name")).containsExactly("Fisher", "Lamplighter");
@@ -69,6 +69,13 @@ class HeroesControllerTest {
     void aLineOfATraitSaysWhatItGives() {
         assertThat(all("$.traits[?(@.ref.name == 'Warm Home')].effects[*].change.of[*]")).containsExactly("dust");
         assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].effects[*].change")).isEmpty();
+    }
+
+    /** Its tooltip only has the first of them. */
+    @Test
+    void aTraitSaysWhatTheHeroCannotHave() {
+        assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].effects[1].text[*].text"))
+                .containsExactly("This Hero is ", "Drowsy", " and cannot have a Pillow.");
     }
 
     @Test

@@ -1,5 +1,8 @@
 package ewshop.atelier;
 
+import static java.util.stream.Collectors.toMap;
+
+import ewshop.core.EffectLine;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
@@ -8,9 +11,20 @@ import ewshop.core.Things;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** Puts together what a tooltip shows of everything that has a page. */
 final class ThingReader {
+    /** What a trait does to a Hero besides its lines, such as whom he cannot have any more. The sentence stands with the effect of the trait. */
+    private static final String SENTENCES = """
+            SELECT trait.from_path AS trait, texts.text FROM edges trait
+            JOIN derived_fields effect ON effect.path = trait.to_path AND effect.field = 'displayText'
+            JOIN texts ON texts.text_key = effect.value ->> '$.description' AND texts.ordinal = 0 AND texts.unfinished = 0
+            WHERE trait.from_category = 'HeroTrait_Definition' AND trait.proof = 'proven'
+            """;
+
+    private record Sentence(String trait, String text) {}
+
     private final Catalogue catalogue;
     private final RichText texts;
     private final SourceReader sources;
@@ -18,6 +32,7 @@ final class ThingReader {
     private final BadRecords bad;
     private final Levels levels;
     private final Map<String, TargetText> targets;
+    private final Map<String, String> sentences;
 
     ThingReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, EffectReader effects, Levels levels) {
         this.catalogue = catalogue;
@@ -27,6 +42,8 @@ final class ThingReader {
         this.levels = levels;
         bad = export.bad();
         targets = export.field("targetText", TargetText.class);
+        sentences = export.sql(SENTENCES).query(Sentence.class).stream().collect(toMap(Sentence::trait, Sentence::text, (first, _) -> first));
+        bad.reportIfNone("sentence about what a trait does to a Hero", sentences.values().stream());
     }
 
     Things read() {
@@ -36,7 +53,12 @@ final class ThingReader {
 
     private Thing thing(Catalogue.Entry entry) {
         return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), textOf(entry), texts.read(entry.lore()),
-                effects.of(entry.path(), entry.ref().kind()), effects.never(entry.path()));
+                Stream.concat(effects.of(entry.path(), entry.ref().kind()).stream(), sentenceOf(entry).stream()).toList(),
+                effects.never(entry.path()));
+    }
+
+    private Optional<EffectLine> sentenceOf(Catalogue.Entry trait) {
+        return texts.read(sentences.get(trait.path())).map(text -> new EffectLine(text, false, Optional.empty()));
     }
 
     /** What a deed or a victory asks for has a hole in the game's text. The export has filled it where the number is the same in every game. */

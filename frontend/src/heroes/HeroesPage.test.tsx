@@ -109,7 +109,7 @@ describe("the heroes", () => {
     const cells = within(button("Wick").closest("tr")!);
     expect([cells.getByText("6"), cells.getAllByText("4")[0], cells.getByText("2")].map((one) => one.tagName)).toEqual(["STRONG", "TD", "SPAN"]);
     // What an attribute gets from a trait stands in its number.
-    expect(rowOf("Ember").cells[2]).toBe("Haven: +2 Copper per Hero Level");
+    expect(rowOf("Ember").cells[2]).toBe("Haven: +2 Copper per Hero Level · This Hero is Drowsy and cannot have a Pillow.");
   });
 
   it("are found by all that the row says, and the row shows what was found", async () => {
@@ -317,7 +317,7 @@ describe("the inspector of a hero", () => {
     await openAt("/heroes?open=Hero_Ember&class=Fisher");
     expect(inspector().getByText("Outside the current filters")).toBeInTheDocument();
     expect(section("Traits")).toBe(
-      "Drowsy+1 WarmthWarm Home+2 Copper per Hero Level on HavenAttributes, Health and Damage above already count Drowsy." +
+      "Drowsy+1 WarmthThis Hero is Drowsy and cannot have a Pillow.Warm Home+2 Copper per Hero Level on HavenAttributes, Health and Damage above already count Drowsy." +
         "A Hero needs level 7 to build a Haven.",
     );
     await click(button("Wick"));

@@ -8,7 +8,7 @@ import { lineInWords, startsWith, waysInWords } from "./words";
 /** A hero with what the answer says about its parts elsewhere. */
 export interface KnownHero extends Hero {
   councilor?: CouncilorEffect;
-  /** Its traits that say more than the attributes do. What a Haven gives stands first. */
+  /** What its traits say besides the attributes, which have columns of their own. What a Haven gives stands first. */
   tellingTraits: HeroTrait[];
   /** The place of its kind of Councilor among all kinds. */
   councilorPlace: number;
@@ -17,8 +17,7 @@ export interface KnownHero extends Hero {
 export function knownHeroes({ heroes, councilorEffects, traits, attributes, rules }: HeroesAnswer): KnownHero[] {
   const kinds = kindsOfCouncilor({ councilorEffects, heroes, rules });
   // An attribute is known by its name: "+2 Might".
-  const isAttribute = ({ effects }: HeroTrait) =>
-    effects.every((line) => attributes.some(({ ref }) => lineInWords(line).endsWith(` ${ref.name}`)));
+  const isAttribute = (line: EffectLine) => attributes.some(({ ref }) => lineInWords(line).endsWith(` ${ref.name}`));
   return heroes.map((hero) => {
     const councilor = councilorEffects.find(({ ref }) => ref.key === hero.councilorEffect.key);
     return {
@@ -27,7 +26,8 @@ export function knownHeroes({ heroes, councilorEffects, traits, attributes, rule
       councilorPlace: councilor ? kinds.indexOf(councilor.seat) : kinds.length,
       tellingTraits: hero.traits
         .flatMap(({ key }) => traits.filter(({ ref }) => ref.key === key))
-        .filter((trait) => !isAttribute(trait))
+        .map((trait) => ({ ...trait, effects: trait.effects.filter((line) => !isAttribute(line)) }))
+        .filter(({ effects }) => effects.length > 0)
         .sort((a, b) => Number(isOnHaven(b)) - Number(isOnHaven(a))),
     };
   });
