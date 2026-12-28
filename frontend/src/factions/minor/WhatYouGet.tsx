@@ -1,36 +1,50 @@
 import { Fragment } from "react";
-import type { HeroRow, MinorFactionAnswer, UnitRow } from "@/game/factionTypes";
+import type { FactionsAnswer, HeroRow, MinorFactionAnswer, UnitRow } from "@/game/factionTypes";
 import { EffectLines, RightLine } from "@/game/GameText";
+import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import { Opened } from "../Buildings";
 import { Rows, type Row } from "../Rows";
 import { AllEffects } from "../Traits";
 import { Ways } from "../Ways";
-import { bonusesStay, eatsInWords, numberInWords, workInWords } from "../words";
-import { theFactions } from "./words";
+import { bonusesStay, lineInWords, numberInWords, workInWords } from "../words";
+import { CountsItsOwn } from "./CountsItsOwn";
+import { Needs } from "./Needs";
+import { otherMealsInWords, theFactions } from "./words";
 import styles from "./WhatYouGet.module.css";
 
 interface WhatYouGetProps {
   faction: MinorFactionAnswer;
-  /** How many factions a player can choose. */
-  factions: number;
-  /** Every Elder does the same as a partner. */
-  isPartnerLikeAll: boolean;
+  /** What it shares with the others. */
+  answer: FactionsAnswer;
 }
 
 /** What a minor faction gives to the empire that it joins, losses among it. */
-export function WhatYouGet({ faction, factions, isPartnerLikeAll }: WhatYouGetProps) {
+export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll } }: WhatYouGetProps) {
   const { alliance, populations, buildings, units, elder, heroes } = faction;
+  const [{ faction: mine }] = useMyGame();
+  const { otherMeals, countsItsOwn } = winningOver;
+  const myMeal = otherMeals.find((meal) => meal.faction.key === mine?.key);
+  const isCounting = alliance.some(({ effects }) => effects.some((line) => countsItsOwn && lineInWords(line).includes(countsItsOwn)));
   const rows: Row[] = [
     {
       title: "As your Protectorate",
-      content: alliance.map(({ traits, effects }, index) => (
-        <Fragment key={index}>
-          <strong className={styles.name}>{traits.map(({ name }) => name).join(", ")}</strong>
-          <EffectLines effects={effects} />
-        </Fragment>
-      )),
+      content: (
+        <>
+          {alliance.map(({ traits, effects }, index) => (
+            <Fragment key={index}>
+              <strong className={styles.name}>{traits.map(({ name }) => name).join(", ")}</strong>
+              <EffectLines effects={effects} />
+            </Fragment>
+          ))}
+          {isCounting && countsItsOwn && (
+            <small>
+              <CountsItsOwn words={countsItsOwn} />
+            </small>
+          )}
+        </>
+      ),
     },
     ...populations.flatMap((people, index): Row[] => [
       {
@@ -39,7 +53,7 @@ export function WhatYouGet({ faction, factions, isPartnerLikeAll }: WhatYouGetPr
         content: (
           <>
             {people.effects.length > 0 ? <AllEffects effects={people.effects} /> : <NotKnown />}
-            <p className="muted">{eatsInWords(people)}</p>
+            <Needs people={people} other={myMeal} />
           </>
         ),
       },
@@ -48,7 +62,7 @@ export function WhatYouGet({ faction, factions, isPartnerLikeAll }: WhatYouGetPr
         note: exceptions.map((other) => `${other.at} for ${theFactions(other.factions)}`).join(", "),
         content: (
           <>
-            {opens.length > 0 && <Opened things={opens} buildings={buildings} others={factions} isSentence />}
+            {opens.length > 0 && <Opened things={opens} buildings={buildings} others={major.length} isSentence />}
             <AllEffects effects={effects} />
           </>
         ),
@@ -63,8 +77,17 @@ export function WhatYouGet({ faction, factions, isPartnerLikeAll }: WhatYouGetPr
             {elder.ref.name}, {elder.asCouncilor.ref.name}
           </strong>
           <EffectLines effects={elder.asCouncilor.effects} />
+          <p className="muted">
+            {elder.comesWithIt ? (
+              "Comes with the Protectorate."
+            ) : (
+              <>
+                How you get one: <NotKnown />
+              </>
+            )}
+          </p>
           <small>
-            As a partner{isPartnerLikeAll && ", like every Elder"}:{" "}
+            As a partner{sameForAll.asPartner && ", like every Elder"}:{" "}
             {elder.asPartner.effects.map((line, index) => (
               <Fragment key={index}>
                 {index > 0 && " · "}
@@ -83,7 +106,7 @@ export function WhatYouGet({ faction, factions, isPartnerLikeAll }: WhatYouGetPr
   return (
     <>
       <p className={styles.lead}>
-        {bonusesStay} {workInWords(populations)}
+        {[bonusesStay, workInWords(populations), !mine && populations.length > 0 && otherMealsInWords(otherMeals)].filter(Boolean).join(" ")}
       </p>
       <Rows rows={rows} />
     </>

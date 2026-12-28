@@ -42,5 +42,8 @@ function OneFaction({ factionKey }: { factionKey: string }) {
   if (majorLine) return <MajorEntry line={majorLine} path={path} factions={major} />;
   const minorLine = minor.find(isIt);
   if (minorLine) return <MinorEntry line={minorLine} path={path} answer={answer} />;
-  return <FactionIndex notice="No faction has this address. These are all of them:" />;
+  // The keys of the minor factions begin with another word than those of the major ones.
+  const kindOf = (key: string) => key.split("_")[0];
+  const isMinor = minor.some(({ ref }) => kindOf(ref.key) === kindOf(factionKey));
+  return <FactionIndex isMinor={isMinor} notice={`No ${isMinor ? "minor " : ""}faction has this address. These are all of them:`} />;
 }

@@ -15,6 +15,7 @@ import ewshop.core.faction.Step;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -92,9 +93,18 @@ final class PopulationReader {
     /** Those that come with a minor faction. They are most of what it is, so without one of them it cannot be shown. */
     List<Population> comingWith(Ref minorFaction, Things things) {
         return all.stream().filter(people -> people.givers.stream().anyMatch(giver -> giver.isThing(minorFaction)))
+                .peek(this::reportIfDustIsAnotherNumber)
                 .map(people -> read(people, things, true, steps::forAll)
                         .orElseThrow(() -> new IllegalStateException("cannot show its " + people.entry.ref().name())))
                 .toList();
+    }
+
+    /** The page says once for all of them that who has no Food pays the same number of Dust. */
+    private void reportIfDustIsAnotherNumber(People people) {
+        Map<String, Integer> numbers = eats.getOrDefault(people.entry.path(), Map.of());
+        if (!Objects.equals(numbers.get(FOOD), numbers.get(DUST))) {
+            bad.report(people.entry.path() + " costs another number of Dust than of Food, and the site says that it is the same.");
+        }
     }
 
     /** How the people of a minor faction come to the others. */

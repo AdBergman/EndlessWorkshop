@@ -204,6 +204,8 @@ class FactionReaderTest {
             "/serializationData/%                    | effect of the affinity of a faction",
             "/MinorEmpireDescriptors/%               | is not either peaceful or hostile",
             "/Descriptors/%                          | Food that a population eats",
+            "/DescriptorReferences/%                 | skill that makes a bribe cheaper",
+            "/Localization                           | word for the villages that a Protectorate counts",
             "/PartnerEffect/%                        | has no Elder"})
     void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {
         TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ?", pointer);
@@ -265,6 +267,8 @@ class FactionReaderTest {
             "costModifier      | BribeVillage                   | change of the price for a bribe",
             "costModifier      | Assimilation                   | change of the price for an assimilation",
             "costModifier      | `\"value\"`                    | change of a price",
+            "costModifier      | RebuildVillage                 | change of the price for rebuilding a village",
+            "targetText        | `\"text\"`                     | what one has to do for a Protectorate Slot",
             "productionCost    | `\"words\"`                    | price for rebuilding a village",
             "ruleForm          | `\"inputs\"`                   | inputs",
             "gives             | `\"ActionType\"`               | action that a trait forbids",
@@ -402,6 +406,28 @@ class FactionReaderTest {
 
         assertThat(major(GameFile.read(file), "Faction_Lantern").populations().getFirst().eats())
                 .satisfies(eats -> assertThat(eats.amount() + " " + eats.of().name()).isEqualTo("5 Copper"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', value = {
+            "UPDATE records SET json = replace(json, 'PopulationCadaverConversionRate', 'Renamed') | turn into something else",
+            "UPDATE records SET json = replace(json, 'Tag_Population_Native', 'Renamed')            | the people of others eat nothing",
+            "UPDATE records SET json = replace(json, 'MinorFactionRelation', 'Renamed')            | villages that a Protectorate counts",
+            "UPDATE texts SET text = replace(text, '<a=', '<b=')                                    | word about a bribe that costs nothing",
+            "UPDATE derived_links SET field = 'renamed' WHERE to_path LIKE 'ElderCourtesan%'        | trait of a Protectorate that brings the Elder"})
+    void whatTheSiteSaysOnceForAllMinorFactionsIsReportedWhenItIsGone(String change, String reported) {
+        TestGameFile.change(file, change);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+    }
+
+    /** The page of a minor faction says one number, and that who has no Food pays the same in Copper. */
+    @Test
+    void whenThePeopleOfOthersCostAnotherNumberOfCopperThatIsReported() {
+        TestGameFile.change(file, "UPDATE records SET json = json_set(json, '$.Effects[0].PropertyEffects[1].ConstantStack[0].RawValue', 9000) "
+                + "WHERE path = 'Descriptor/Effect_Supper.json'");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("Population_Owls", "another number of Dust");
     }
 
     /** The site knows what it means that a trait adds a number. At anything else the words of the game stay, and the log says so. */

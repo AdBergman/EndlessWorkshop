@@ -55,7 +55,7 @@ const listed = "/factions?view=minor";
 
 describe("the list of the minor factions", () => {
   it("says what each one gives, those that attack nobody first", async () => {
-    list.minor[1].unitClasses = [ref("unitClass", "Drums")];
+    Object.assign(list.minor[1], { units: [ref("unit", "Drummer"), ref("unit", "Mighty Drummer")], unitClasses: [ref("unitClass", "Drums")] });
     await openAt("/factions");
     await press(page().getByRole("link", { name: "Minor factions" }));
     expect(rows()).toEqual([
@@ -63,9 +63,13 @@ describe("the list of the minor factions", () => {
       ["Gentle 1 Opens the door."],
       ["Marsh Choir", "+4 Songs", "+2 Songs", "+1 Lamp Cap", ""],
       ["Grumpy 1 Does not."],
-      ["Bog Drummers", "+2 Noise", "−1 Copper on Reed Torch+2 Naps on LoafersWhat it eats is not known", "With 6: +1 Lamp Cap", "Drums"],
+      ["Bog Drummers", "+2 Noise", "−1 Copper on Reed Torch+2 Naps on LoafersWhat it eats is not known", "With 6: +1 Lamp Cap", "DrummerDrums"],
     ]);
-    expect(page().getByText(/Each of their people/)).toHaveTextContent("Each of their people eats 8 Soup each turn. “on Loafers”: only while it works as one.");
+    expect(page().getByText(/Each of their people/)).toHaveTextContent(
+      "Each of their people eats 8 Soup each turn. Not every faction feeds them: with the Lantern Guild each eats nothing, with the Owl Court " +
+        "each costs as much Copper instead and with the Reed Folk each turns into Copper. “on Loafers”: only while it works as one. " +
+        "“Quiet Villages” counts only the Villages of the same minor faction.",
+    );
     expect(page().getByText("2 minor factions")).toBeInTheDocument();
   });
 
@@ -86,11 +90,21 @@ describe("the list of the minor factions", () => {
     expect(names()).toEqual(["Bog Drummers"]);
 
     await act(async () => userEvent.type(box, "x"));
-    expect(page().getByText(/^No minor faction gives/)).toHaveTextContent("No minor faction gives “grumpy napsx”.");
-    await press(within(page().getByText(/^No minor faction gives/)).getByRole("button", { name: "Reset" }));
+    const nothing = page().getByText(/^Nothing in this table/);
+    expect(nothing).toHaveTextContent("Nothing in this table says “grumpy napsx”.");
+    await press(within(nothing).getByRole("button", { name: "Reset" }));
     expect(names()).toHaveLength(2);
     expect(router.state.location.search).toBe("?view=minor");
     expect(page().getByText("2 minor factions")).toHaveFocus();
+  });
+
+  it.each([
+    ["mighty drummer", "Bog Drummers"],
+    ["labour", "Marsh Choir"],
+  ])("finds units, and what a price is paid in: %s", async (words, name) => {
+    list.minor[1].units = [ref("unit", "Drummer"), ref("unit", "Mighty Drummer")];
+    await openAt(`${listed}&q=${words}`);
+    expect(names()).toEqual([name]);
   });
 
   it("says once what it takes to get one, as long as it is the same for all", async () => {
@@ -108,12 +122,22 @@ describe("the list of the minor factions", () => {
   });
 
   it.each([
-    ["Faction_Owl", "Owl Court", "Owl Court: You can neither bribe nor parley."],
+    ["Faction_Owl", "Owl Court", "Owl Court: You can neither bribe nor parley. You have no Protectorate Slot, unless you win the Deed First Light."],
     ["Faction_Reed", "Reed Folk", "Reed Folk: Other people cannot live in your cities."],
   ])("says what the faction of the reader cannot do: %s", async (key, name, words) => {
     playing(key, name);
     await openAt(listed);
     expect(page().getByText(/You can neither|in your cities/)).toHaveTextContent(words);
+  });
+
+  it.each([
+    ["Faction_Lantern", "eats nothing with the Lantern Guild (Embers)."],
+    ["Faction_Owl", "costs 8 Copper each turn with the Owl Court."],
+    ["Faction_Reed", "turns into Copper with the Reed Folk (Moss Beds)."],
+  ])("says what their people need with the faction of the reader: %s", async (key, words) => {
+    playing(key, "Mine");
+    await openAt(listed);
+    expect(page().getByText(/Each of their people/)).toHaveTextContent(`Each of their people ${words} “on Loafers”`);
   });
 
   it("counts for the faction of the reader, which may need fewer", async () => {
@@ -133,30 +157,44 @@ describe("the page of a minor faction", () => {
     expect(page().queryByText(/City beside them/)).toBeNull();
 
     expect(beside("As your Protectorate")).toBe("Evensong+4 Songs");
+    expect(page().getByText(/^A bonus you have reached/)).toHaveTextContent(/Not every faction feeds them: with the Lantern Guild each eats nothing, /);
     expect(beside("Each of its people")).toBe("+2 SongsEats 8 Soup each turn");
     expect(beside("With 2 in your empire")).toBe("+1 Lamp Cap");
     expect(beside("With 6 in your empire")).toBe("Opens Long Perch (65 Labour)Gives 2 Drifters, once");
     expect(page().getByText("With 6 in your empire")).toHaveTextContent("With 6 in your empire 5 for the Lantern Guild");
     expect(beside("Its Elder in your Council")).toBe(
-      "Mother Midge, Oil for All+5 Warm Nights+3 Copper on Reed Torch−10% Soup consumptionAs a partner, like every Elder: +3 Songs",
+      "Mother Midge, Oil for All+5 Warm Nights+3 Copper on Reed Torch−10% Soup consumptionComes with the Protectorate.As a partner, like every Elder: +3 Songs",
     );
     expect([beside("Its units"), beside("Its Hero")]).toEqual(["None", "None"]);
     expect(page().getByRole("heading", { name: "Lore" }).closest("section")).toHaveTextContent("Nobody has heard them twice.");
   });
 
+  it("says for the faction of the reader what its people need, and what is not known about its Elder", async () => {
+    marshChoir.alliance[0].effects[0].text = [{ text: "+4 Songs per Quiet Villages" }];
+    marshChoir.elder.comesWithIt = false;
+    playing("Faction_Owl", "Owl Court");
+    await openAt("/factions/Minor_Marsh");
+    expect(beside("Each of its people")).toBe("+2 SongsCosts 8 Copper each turn with the Owl Court");
+    expect(page().queryByText(/Not every faction feeds them/)).toBeNull();
+    expect(beside("As your Protectorate")).toBe("Evensong+4 Songs per Quiet Villages“Quiet Villages” counts only the Villages of the same minor faction.");
+    expect(beside("Its Elder in your Council")).toContain("How you get one: Not known");
+  });
+
   it("says each way to get it, with its price and who cannot take it", async () => {
     await openAt("/factions/Minor_Marsh");
     expect(beside("By its quest")).toBe(
-      "The Third Voice. Free, and pacifies all its Villages in the Territory. Parley with one of them to get it. If you attack one, the running quest fails.",
+      "The Third Voice. Free, and pacifies all its Villages in the Territory. Parley with one of them to get it. If you attack one, the quest fails; " +
+        "if you bribe or destroy one there yourself, it ends.",
     );
     expect(beside("By a bribe")).toBe(
       "Pacifies one Village and gives you one of its units. 40 Copper in Era 1, 30 more in each later Era, 10 more for each Village bribed before." +
-        "25% less with Sweet Talk (only for the Reed Folk)25% less with Twin Mirror, Era 3 (only for the Lantern Guild)" +
-        "Where it is free, the game says: “Oil has run into this Village, so a word is enough.”",
+        "25% less with Sweet Talk, from Quest A Lost Slipper (only for the Reed Folk)25% less with Twin Mirror, Era 3 (only for the Lantern Guild)" +
+        "Free for the Reed Folk where Copper has reached the VillageIdle Hum, a skill of the Heroes Ember (Lantern Guild), Old Pike: +1 Range on everybody",
     );
     expect(beside("By force")).toBe(
-      "Pacifies one Village: attack it, then rebuild it. That costs 50 Labour in Era 1, 50 more in each later Era. " +
-        "The only way for the Owl Court: they can neither bribe nor parley.",
+      "Pacifies one Village: attack it, then rebuild it from a City. That is only possible in your own Territories. " +
+        "It costs 50 Labour in Era 1, 50 more in each later Era. The only way for the Owl Court: they can neither bribe nor parley." +
+        "Free with Sweet Talk, from Quest A Lost Slipper (only for the Reed Folk)",
     );
     expect(beside("Assimilation")).toBe(
       "The first is free, then 20 Say, 40, 60 …You get its trait, its units, and its people: one for each pacified Village." +
@@ -164,7 +202,7 @@ describe("the page of a minor faction", () => {
     );
     expect(beside("A free Protectorate Slot")).toBe(
       "Each one takes a slot. You get them:1 from the start (not for the Owl Court)2 with Sweet Talk (only for the Reed Folk)" +
-        "1 with Twin Mirror, Era 3 (only for the Lantern Guild)1 with the Deed First Light",
+        "1 with Twin Mirror, Era 3 (only for the Lantern Guild)1 with the Deed First Light: Be the first to light 12 Beacons.",
     );
     expect(beside("Who cannot have its people")).toBe("They cannot live in the cities of the Reed Folk (Whispers).");
     expect(page().getByText("Prices are the same for all 2 minor factions.")).toBeInTheDocument();
@@ -177,7 +215,7 @@ describe("the page of a minor faction", () => {
     delete list.sameForAll.joining;
     await openAt("/factions/Minor_Marsh");
     expect(beside("By a bribe")).toContain("What it costs is not known. Not for the Moth.");
-    expect(beside("By force")).toContain("What that costs is not known.");
+    expect(beside("By force")).toContain("What it costs is not known.");
     expect(beside("Assimilation")).toContain("What it costs is not known.");
     expect(page().queryByText(/Prices are the same/)).toBeNull();
   });

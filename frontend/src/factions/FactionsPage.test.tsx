@@ -6,7 +6,7 @@ import { AppRoutes } from "@/app/App";
 import { factions } from "@/game/answers/factions";
 import { info } from "@/game/answers/info";
 import { majorFaction } from "@/game/answers/majorFaction";
-import type { BuildingRow, FactionAction, MajorFactionAnswer, TechnologyRow, UnitRow } from "@/game/factionTypes";
+import type { BuildingRow, FactionAction, MajorFactionAnswer, TechnologyRow, UnitRow, UnitsCompared } from "@/game/factionTypes";
 import { forgetAll } from "@/game/load";
 import type { EffectLine, Ref, Source } from "@/game/types";
 
@@ -110,6 +110,13 @@ describe("the list of all factions", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("No faction has this address");
     expect(groups()).toHaveLength(2);
     expect(answers).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the minor factions for the address of one that is not there", async () => {
+    await openAt("/factions/Minor_Moth");
+    expect(screen.getByRole("alert")).toHaveTextContent("No minor faction has this address. These are all of them:");
+    expect(await page().findByRole("link", { name: "Marsh Choir" })).toBeInTheDocument();
+    expect(page().getByRole("link", { name: "Minor factions" })).toHaveAttribute("aria-current", "page");
   });
 });
 
@@ -313,6 +320,22 @@ describe("what a faction is", () => {
 });
 
 describe("a version of another faction", () => {
+  const labour: Ref = { kind: "term", key: "GameIndustry", name: "Labour" };
+  const compared: UnitsCompared = {
+    different: [
+      {
+        unit: { kind: "unit", key: "Owl_Heron", name: "Heron" },
+        health: { here: 40, there: 44 },
+        comes: { here: { fromTheStart: false, era: 2 }, there: { fromTheStart: false, era: 3 } },
+        costs: {
+          here: [{ purpose: "recruit", amount: 90, currency: labour, fromEra: 3 }],
+          there: [{ purpose: "recruit", amount: 150, currency: labour, fromEra: 3 }],
+        },
+      },
+    ],
+    onlyHere: [{ kind: "unit", key: "Owl_Judge", name: "Judge" }],
+    onlyThere: [],
+  };
   /** What the server says about the Owl Court, a version of the Reed Folk. */
   const owlCourt = (): MajorFactionAnswer => {
     const { versions, traits, actions, units } = reedFolk;
@@ -321,12 +344,13 @@ describe("a version of another faction", () => {
     return {
       ...reedFolk,
       ref: { kind: "majorFaction", key: "Faction_Owl", name: "Owl Court" },
-      versions: [{ faction: reedFolk.ref, isTheOriginal: true, onlyHere: onlyThere, onlyThere: onlyHere }],
+      versions: [{ faction: reedFolk.ref, isTheOriginal: true, onlyHere: onlyThere, onlyThere: onlyHere, units: compared }],
       traits: [...traits.filter(({ ref }) => !onlyHere.some(({ key }) => key === ref.key)), stare],
       actions: actions.slice(0, 1).map((action) => ({ ...action, ref: { ...action.ref, key: "Owl_Hush" } })),
       gauges: [{ name: "Silence", unit: "Nights", steps: [2, 1000].map((at, number) => ({ number, at: `${at}`, exceptions: [], opens: [], effects: [] })) }],
       cannotHave: { count: 0, technologies: [], buildings: [], openedByPeoples: [] },
-      units: units.map((unit) => ({ ...unit, health: 40 })),
+      startsWith: [{ kind: "unit", key: units[0].ref.key, name: "Heron" }],
+      units: units.map((unit) => ({ ...unit, era: 2 })),
     };
   };
   const rowOf = (name: string) => [...page().getByRole("rowheader", { name }).closest("tr")!.querySelectorAll("td")].map(wordsOf);
@@ -346,7 +370,29 @@ describe("a version of another faction", () => {
     expect(rowOf("Cannot have")).toEqual(["Nothing that most others have", "Lamp PostAlso what other peoples open, 1 in number"]);
 
     await press(page().getByText("1 of 1 units differ"));
-    expect(rowOf("Heron")).toEqual(["40 Health", "44 Health"]);
+    expect(page().getByText("1 of 1 units differ").closest("summary")).toHaveTextContent(
+      "1 of 1 units differ: 1 has less Health, 1 comes earlier; also another price (1). Only the Owl Court have the Judge.",
+    );
+    // In the words of the list of its units.
+    expect(rowOf("Heron")).toEqual([
+      "40 Health · Era 2, and one at the start · 90 Labour in Era 3",
+      "44 Health · Era 3 · 150 Labour in Era 3",
+    ]);
+    expect(page().queryByText(/are all different/)).toBeNull();
+  });
+
+  it("says where the people, technologies and buildings are when none of them is shared", async () => {
+    const own = (one: { ref: Ref }) => ({ ...one, ref: { ...one.ref, name: `Owl ${one.ref.name}` } });
+    const [people, technology, building] = [factions.minor[0].populations[0], majorFaction.technologies[0], majorFaction.buildings[0]];
+    Object.assign(reedFolk, { populations: [people], technologies: [technology], buildings: [building], sharedBuildings: [] });
+    const owls = { ...owlCourt(), populations: [own(people)], technologies: [own(technology)], buildings: [own(building)] };
+    answers.mockImplementation((key) => Response.json(key === "Faction_Owl" ? owls : reedFolk));
+    await openAt("/factions/Faction_Owl");
+    const words = page().getByText(/are all different/);
+    expect(words).toHaveTextContent("Those of the Owl Court stand below: Population and Research and buildings.");
+    expect(within(words).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/factions/Faction_Owl#population", "/factions/Faction_Owl#research",
+    ]);
   });
 
   it("has its traits when the original cannot be loaded", async () => {

@@ -58,6 +58,7 @@ export const minorFaction: MinorFactionAnswer = {
       "key": "Elder_Marsh",
       "name": "Mother Midge"
     },
+    "comesWithIt": true,
     "asCouncilor": {
       "ref": {
         "kind": "councilorEffect",
@@ -184,6 +185,11 @@ export const minorFaction: MinorFactionAnswer = {
               "kind": "trait",
               "key": "Trait_Reed_Flattery",
               "name": "Sweet Talk"
+            },
+            "quest": {
+              "kind": "quest",
+              "key": "Side_Reed_1",
+              "name": "A Lost Slipper"
             },
             "onlyFor": [
               {

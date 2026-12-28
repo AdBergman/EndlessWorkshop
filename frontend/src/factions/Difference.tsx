@@ -4,9 +4,10 @@ import { addressOf } from "@/app/addresses";
 import type { FactionTrait, FactionVersion, MajorFactionAnswer } from "@/game/factionTypes";
 import { LinkOnThisPage } from "@/game/LinkOnThisPage";
 import { load } from "@/game/load";
-import { differentUnits } from "./differentUnits";
+import { DifferentUnits } from "./DifferentUnits";
 import { linksOf } from "./linksOf";
 import { Names } from "./Names";
+import { PlaceLink } from "./PlaceLink";
 import { WhatItDoes } from "./Traits";
 import tables from "./table.module.css";
 import { allOf, isTechnologyFromTheStart, numberInWords } from "./words";
@@ -19,7 +20,7 @@ interface DifferenceProps {
 }
 
 /** What is different in a version of another faction, beside that one. Its traits stand here and nowhere else on the page. */
-export function Difference({ faction, original: { faction: { key }, onlyHere, onlyThere } }: DifferenceProps) {
+export function Difference({ faction, original: { faction: { key }, onlyHere, onlyThere, units } }: DifferenceProps) {
   const other = use(load<MajorFactionAnswer>(`/factions/${encodeURIComponent(key)}`));
   const isOneOf = (some: { key: string }[]) => (trait: FactionTrait) => some.some((one) => one.key === trait.ref.key);
   const both = faction.traits.filter((trait) => !isOneOf(onlyHere)(trait));
@@ -71,7 +72,13 @@ export function Difference({ faction, original: { faction: { key }, onlyHere, on
           {row("Cannot have", <Closed faction={faction} />, <Closed faction={other} />)}
         </tbody>
       </table>
-      <Units faction={faction} other={other} />
+      {units && <DifferentUnits units={units} faction={faction} other={other} />}
+      {isNothingShared(faction, other) && (
+        <p className={styles.after}>
+          Their own people, technologies and buildings are all different. Those of the {faction.ref.name} stand below:{" "}
+          <PlaceLink id="population">Population</PlaceLink> and <PlaceLink id="research">Research and buildings</PlaceLink>.
+        </p>
+      )}
     </>
   );
 }
@@ -79,6 +86,14 @@ export function Difference({ faction, original: { faction: { key }, onlyHere, on
 /** The same action has the same name in both, and a key of its own. */
 const onlyIn = ({ actions }: MajorFactionAnswer, other: MajorFactionAnswer) =>
   actions.map(({ ref }) => ref).filter(({ name }) => !other.actions.some(({ ref }) => ref.name === name));
+
+/** Of what is special to them. They share what everybody has. */
+function isNothingShared(faction: MajorFactionAnswer, other: MajorFactionAnswer) {
+  const kinds = ({ populations, technologies, buildings, sharedBuildings }: MajorFactionAnswer) =>
+    [populations, technologies, [...buildings, ...sharedBuildings]].map((some) => some.map(({ ref }) => ref.name));
+  const others = kinds(other);
+  return kinds(faction).every((names, index) => names.length > 0 && !names.some((name) => others[index].includes(name)));
+}
 
 function Gauges({ faction: { gauges } }: { faction: MajorFactionAnswer }) {
   if (gauges.length === 0) return "None";
@@ -112,42 +127,5 @@ function Closed({ faction: { cannotHave: { buildings, technologies, openedByPeop
       <Names things={things} />
       {openedByPeoples.length > 0 && <small>Also what other peoples open, {openedByPeoples.length} in number</small>}
     </>
-  );
-}
-
-function Units({ faction, other }: { faction: MajorFactionAnswer; other: MajorFactionAnswer }) {
-  const { units, sentence, onlyHere, onlyThere } = differentUnits(faction.units, other.units);
-  const missing = [
-    onlyHere.length > 0 && `Only the ${faction.ref.name} have the ${allOf(onlyHere)}.`,
-    onlyThere.length > 0 && `Only the ${other.ref.name} have the ${allOf(onlyThere)}.`,
-  ].filter(Boolean);
-  if (units.length === 0) return <p className={styles.units}>{["Their units are the same.", ...missing].join(" ")}</p>;
-  return (
-    <details className={styles.units}>
-      <summary>
-        <strong>
-          {units.length} of {faction.units.length} units differ
-        </strong>
-        : {sentence}. {missing.join(" ")}
-      </summary>
-      <table className={styles.pairs} aria-label="Units that differ">
-        <thead>
-          <tr>
-            <th scope="col">Unit</th>
-            <th scope="col">{faction.ref.name}</th>
-            <th scope="col">{other.ref.name}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {units.map(({ name, here, there }) => (
-            <tr key={name}>
-              <th scope="row">{name}</th>
-              <td>{here}</td>
-              <td>{there}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </details>
   );
 }

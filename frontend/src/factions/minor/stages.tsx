@@ -1,8 +1,10 @@
 import type { Joining, WinningOver } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
+import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { Names } from "../Names";
 import type { Row } from "../Rows";
+import { BribeSkill } from "./BribeSkill";
 import { Giver, PriceChanges, Who } from "./Givers";
 import { isAmong, risingPrice, theFactions } from "./words";
 import styles from "./Givers.module.css";
@@ -24,7 +26,7 @@ export interface Stage {
 
 /** What it takes to get a minor faction, one stage after the other. */
 export function stagesOf({ joining, winningOver, factions, quests }: StagesProps): Stage[] {
-  const { cannotBribe, cannotParley, rebuilding, freeBribe, protectorateSlots } = winningOver;
+  const { cannotBribe, cannotParley, rebuilding, freeBribe, bribeSkills, protectorateSlots } = winningOver;
   const [bribe, assimilation] = (["bribe", "assimilation"] as const).map((way) => joining.prices.find((price) => price.way === way));
   const onlyByForce = cannotBribe.filter((one) => isAmong(cannotParley, one));
   const notFor = (some: Ref[]) => {
@@ -44,7 +46,7 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
             </>
           )}
           <strong>Free, and pacifies all its Villages in the Territory.</strong> Parley with one of them to get it. If you attack one, the
-          running quest fails.{notFor(cannotParley)}
+          quest fails; if you bribe or destroy one there yourself, it ends.{notFor(cannotParley)}
         </>
       ),
     },
@@ -55,11 +57,18 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
           <strong>Pacifies one Village and gives you one of its units.</strong>{" "}
           {bribe ? `${risingPrice(bribe, "Village bribed before")}.` : "What it costs is not known."}
           {notFor(cannotBribe)}
-          {bribe && <PriceChanges changes={bribe.changedBy} factions={factions.filter((one) => !isAmong(cannotBribe, one))} />}
-          {freeBribe && (
-            <p className="muted">
-              Where it is free, the game says: “<GameText text={freeBribe} />”
-            </p>
+          {bribe && (
+            <PriceChanges changes={bribe.changedBy} factions={factions.filter((one) => !isAmong(cannotBribe, one))}>
+              {freeBribe && (
+                <li>
+                  Free {freeBribe.onlyFor.length > 0 && `for ${theFactions(freeBribe.onlyFor)} `}where <ThingLink thing={freeBribe.where} /> has
+                  reached the Village
+                </li>
+              )}
+              {bribeSkills.map((skill) => (
+                <BribeSkill key={skill.skill.key} {...skill} />
+              ))}
+            </PriceChanges>
           )}
         </>
       ),
@@ -68,9 +77,10 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
       title: "By force",
       content: (
         <>
-          <strong>Pacifies one Village:</strong> attack it, then rebuild it.{" "}
-          {rebuilding ? `That costs ${risingPrice(rebuilding)}.` : "What that costs is not known."}
+          <strong>Pacifies one Village:</strong> attack it, then rebuild it from a City. That is only possible in your own
+          Territories. {rebuilding ? `It costs ${risingPrice(rebuilding)}.` : "What it costs is not known."}
           {onlyByForce.length > 0 && ` The only way for ${theFactions(onlyByForce)}: they can neither bribe nor parley.`}
+          {rebuilding && <PriceChanges changes={rebuilding.changedBy} factions={factions} />}
         </>
       ),
     },
@@ -94,9 +104,15 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
         <>
           Each one takes a slot. You get them:
           <ul className={styles.slots}>
-            {protectorateSlots.map(({ amount, by, era, onlyFor }, index) => (
+            {protectorateSlots.map(({ amount, by, fromTheStart, era, asks, onlyFor }, index) => (
               <li key={index}>
-                <strong>{amount}</strong> {by ? <Giver by={by} era={era} /> : "from the start"}
+                <strong>{amount}</strong> {fromTheStart && (by ? "more from the start, " : "from the start")}
+                {by && <Giver by={by} era={era} />}
+                {asks && (
+                  <>
+                    : <GameText text={asks} />
+                  </>
+                )}
                 <Who onlyFor={onlyFor} factions={factions} />
               </li>
             ))}

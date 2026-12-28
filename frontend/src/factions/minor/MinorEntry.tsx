@@ -68,14 +68,15 @@ export function MinorEntry({ line, answer, path }: MinorEntryProps) {
   );
 }
 
-function partsOf(faction: MinorFactionAnswer, { major, minor, winningOver, sameForAll }: FactionsAnswer): Part[] {
+function partsOf(faction: MinorFactionAnswer, answer: FactionsAnswer): Part[] {
+  const { major, minor, winningOver, sameForAll } = answer;
   const { joining, quests, introduction } = faction;
   const stages = stagesOf({ joining, quests, winningOver, factions: major.map(({ ref }) => ref) });
   return [
     {
       id: "gets",
       title: "What you get",
-      content: <WhatYouGet faction={faction} factions={major.length} isPartnerLikeAll={!!sameForAll.asPartner} />,
+      content: <WhatYouGet faction={faction} answer={answer} />,
     },
     {
       id: "takes",

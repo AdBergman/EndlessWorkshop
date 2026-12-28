@@ -1,9 +1,7 @@
 import type { CSSProperties } from "react";
 import type { MajorFactionAnswer, UnitRow } from "@/game/factionTypes";
 import { ThingLink } from "@/game/ThingLink";
-import { PlaceLink } from "./PlaceLink";
-import { gaugePlace } from "./parts";
-import { numberInWords } from "./words";
+import { When } from "./When";
 import styles from "./Units.module.css";
 
 interface Form {
@@ -84,31 +82,5 @@ function Forms({ forms, step, before, faction }: FormsProps) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/** From when on it can be had: "from the start", "Era 2, and one at the start", or the step of a gauge that opens it. */
-function When({ unit: { ref, fromTheStart, era }, faction: { startsWith, gauges } }: { unit: UnitRow; faction: MajorFactionAnswer }) {
-  if (fromTheStart) return "from the start";
-  const atTheStart = startsWith.filter(({ key }) => key === ref.key).length;
-  const andAtTheStart = atTheStart > 0 && `, and ${atTheStart === 1 ? "one" : atTheStart} at the start`;
-  if (era) {
-    return (
-      <>
-        Era {era}
-        {andAtTheStart}
-      </>
-    );
-  }
-  const [step] = gauges.flatMap(({ name, unit, steps }, index) =>
-    steps
-      .filter(({ opens }) => opens.some(({ key }) => key === ref.key))
-      .map(({ at }) => ({ place: gaugePlace(index), words: `${name}, ${numberInWords(at)}${unit ? ` ${unit}` : ""}` })),
-  );
-  return (
-    <>
-      {step ? <PlaceLink id={step.place}>{step.words}</PlaceLink> : "no fixed Era"}
-      {andAtTheStart}
-    </>
   );
 }

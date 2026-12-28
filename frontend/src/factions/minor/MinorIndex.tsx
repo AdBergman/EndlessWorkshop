@@ -12,11 +12,12 @@ import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { countPlace, thenToCount } from "@/parts/thenToCount";
 import { SearchBox, Toolbar } from "@/parts/Toolbar";
 import { Rows } from "../Rows";
-import { mealOf, usualOf, workInWords } from "../words";
+import { usualOf, workInWords } from "../words";
+import { CountsItsOwn } from "./CountsItsOwn";
 import { findMinorFactions } from "./minorList";
 import { MinorTable } from "./MinorTable";
 import { stagesOf } from "./stages";
-import { isAmong } from "./words";
+import { isAmong, needsInWords, noSlotYet, otherMealsInWords, withWhom } from "./words";
 import styles from "./MinorIndex.module.css";
 
 /** The minor factions in one table, with what each of them gives. */
@@ -54,7 +55,8 @@ function MinorFactions({ question, onReset }: { question: string; onReset: () =>
   const { major, minor, winningOver, sameForAll } = answer;
   const result = findMinorFactions(minor, question);
   const peoples = minor.flatMap(({ populations }) => populations);
-  const meal = usualOf(peoples.map(mealOf));
+  const myMeal = winningOver.otherMeals.find((meal) => meal.faction.key === mine?.key);
+  const need = usualOf(peoples.flatMap((people) => needsInWords(people, myMeal) ?? []));
   const work = workInWords(peoples);
   const stages = sameForAll.joining ? stagesOf({ joining: sameForAll.joining, winningOver, factions: major.map(({ ref }) => ref) }) : [];
   return (
@@ -71,14 +73,16 @@ function MinorFactions({ question, onReset }: { question: string; onReset: () =>
       )}
       {mine && <WhatIsClosed faction={mine} answer={answer} />}
       <p className={styles.note}>
-        {meal && `Each of their people eats ${meal}. `}
-        {work}
+        {[need && `Each of their people ${need}${withWhom(myMeal)}.`, !mine && otherMealsInWords(winningOver.otherMeals), work]
+          .filter(Boolean)
+          .join(" ")}{" "}
+        {winningOver.countsItsOwn && <CountsItsOwn words={winningOver.countsItsOwn} />}
       </p>
       {result.found.length > 0 ? (
         <MinorTable answer={answer} found={result.found} faction={mine} />
       ) : (
         <p className={styles.nothing}>
-          No minor faction gives “{question.trim()}”. <button onClick={() => thenToCount(onReset)}>Reset</button>
+          Nothing in this table says “{question.trim()}”. <button onClick={() => thenToCount(onReset)}>Reset</button>
         </p>
       )}
     </>
@@ -93,6 +97,7 @@ function WhatIsClosed({ faction, answer: { major, winningOver, sameForAll } }: {
   const closed = [
     sameForAll.joining && !isAmong(sameForAll.joining.populationFor, me) && "Other people cannot live in your cities.",
     noBribe && noParley ? "You can neither bribe nor parley." : noBribe ? "You cannot bribe." : noParley && "You cannot parley.",
+    noSlotYet(winningOver.protectorateSlots, me),
   ].filter(Boolean);
   if (closed.length === 0) return null;
   return (

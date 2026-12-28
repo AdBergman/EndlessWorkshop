@@ -37,6 +37,12 @@
   color: #f0a48c;
 }
 
+/* The class of its units, under the first of them. */
+.table td:last-child small {
+  display: block;
+  font-size: 13px;
+}
+
 .building a {
   color: var(--gold);
 }

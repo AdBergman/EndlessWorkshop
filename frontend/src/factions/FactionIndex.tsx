@@ -22,14 +22,16 @@ import styles from "./FactionIndex.module.css";
 
 interface FactionIndexProps {
   notice?: string;
+  /** Shows the minor factions, whatever the address says. */
+  isMinor?: boolean;
   /** What stands there instead of the factions. */
   children?: ReactNode;
 }
 
 /** The lists of all factions: those that a player can choose, on one screen, and those that players meet in villages. */
-export function FactionIndex({ notice, children }: FactionIndexProps) {
+export function FactionIndex({ notice, isMinor, children }: FactionIndexProps) {
   const { params } = useAddress();
-  const view = params.get("view") === "minor" ? views.minor : views.major;
+  const view = isMinor || params.get("view") === "minor" ? views.minor : views.major;
   usePlaceOfAddress(true);
   return (
     <main className="page">

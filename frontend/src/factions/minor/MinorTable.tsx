@@ -3,12 +3,14 @@ import { addressOf } from "@/app/addresses";
 import type { FactionsAnswer, MinorFactionLine } from "@/game/factionTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
+import { ThingLink } from "@/game/ThingLink";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Opened } from "../Buildings";
 import tables from "../table.module.css";
 import { AllEffects } from "../Traits";
-import { eatsInWords, mealOf, usualOf } from "../words";
-import { isAmong, neededFor } from "./words";
+import { usualOf } from "../words";
+import { Needs } from "./Needs";
+import { isAmong, neededFor, needsInWords } from "./words";
 import styles from "./MinorTable.module.css";
 
 interface MinorTableProps {
@@ -19,9 +21,10 @@ interface MinorTableProps {
 }
 
 /** What each minor faction gives, those that attack nobody first. */
-export function MinorTable({ answer: { minor, tempers, major, sameForAll }, found, faction }: MinorTableProps) {
+export function MinorTable({ answer: { minor, tempers, major, winningOver, sameForAll }, found, faction }: MinorTableProps) {
   const peoples = minor.flatMap(({ populations }) => populations);
-  const meal = usualOf(peoples.map(mealOf));
+  const myMeal = winningOver.otherMeals.find((meal) => meal.faction.key === faction?.key);
+  const need = usualOf(peoples.flatMap((people) => needsInWords(people, myMeal) ?? []));
   const first = usualOf(peoples.flatMap(({ collection }) => collection.slice(0, 1)).map((step) => neededFor(step, faction)));
   const me = major.find(({ ref }) => ref.key === faction?.key)?.ref;
   const isClosed = me && sameForAll.joining && !isAmong(sameForAll.joining.populationFor, me);
@@ -51,7 +54,7 @@ export function MinorTable({ answer: { minor, tempers, major, sameForAll }, foun
                 />
               </th>
             </tr>
-            {rows.map(({ ref, alliance, populations, buildings, unitClasses }) => (
+            {rows.map(({ ref, alliance, populations, buildings, units, unitClasses }) => (
               <tr key={ref.key}>
                 <th scope="row">
                   <strong>
@@ -67,7 +70,7 @@ export function MinorTable({ answer: { minor, tempers, major, sameForAll }, foun
                   {populations.map((people) => (
                     <div key={people.ref.key}>
                       {people.effects.length > 0 ? <AllEffects effects={people.effects} /> : <NotKnown />}
-                      {mealOf(people) !== meal && <p>{eatsInWords(people)}</p>}
+                      {needsInWords(people, myMeal) !== need && <Needs people={people} other={myMeal} />}
                     </div>
                   ))}
                 </td>
@@ -82,7 +85,10 @@ export function MinorTable({ answer: { minor, tempers, major, sameForAll }, foun
                     ) : null,
                   )}
                 </td>
-                <td data-label="Units">{unitClasses.map(({ name }) => name).join(", ")}</td>
+                <td data-label="Units">
+                  {units.length > 0 && <ThingLink thing={units[0]} />}
+                  <small>{unitClasses.map(({ name }) => name).join(", ")}</small>
+                </td>
               </tr>
             ))}
           </tbody>
