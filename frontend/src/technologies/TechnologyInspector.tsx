@@ -1,5 +1,8 @@
+import { playerOf, type Player } from "@/game/buildings/forPlayer";
+import { Gives as Lines } from "@/game/buildings/Gives";
+import type { CitiesAnswer } from "@/game/cityTypes";
 import { FactionDot } from "@/game/FactionDot";
-import { EffectLines, GameText } from "@/game/GameText";
+import { GameText } from "@/game/GameText";
 import { GiftName } from "@/game/GiftName";
 import { HowToGetIt } from "@/game/HowToGetIt";
 import { isFor } from "@/game/isFor";
@@ -10,8 +13,9 @@ import type { OpenPlan } from "@/game/plan/usePlans";
 import { science } from "@/game/plan/words";
 import type { Technology } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
-import type { Ref } from "@/game/types";
+import type { MajorFaction, Ref } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { OpenedBuilding } from "./OpenedBuilding";
 import { OpensAndGives } from "./OpensAndGives";
 import { forWhom } from "./technologyList";
 import { UnitGains } from "./UnitGains";
@@ -22,8 +26,10 @@ interface TechnologyInspectorProps {
   technology: Technology;
   /** Of all factions. */
   technologies: Technology[];
+  /** Undefined while they are on the way, and when they could not be loaded. */
+  cities?: CitiesAnswer;
   factions: Ref[];
-  faction?: Named;
+  faction?: MajorFaction;
   /** The reader's own for the faction. */
   plan?: OpenPlan;
   /** Said when the technology is not in the table beside it. */
@@ -32,13 +38,14 @@ interface TechnologyInspectorProps {
 }
 
 export function TechnologyInspector(props: TechnologyInspectorProps) {
-  const { technology, technologies, factions, faction, plan, outsideFilters, onOpen } = props;
+  const { technology, technologies, cities, factions, faction, plan, outsideFilters, onOpen } = props;
   const { ref, era, unlocks, requires, excludes, sources, lore } = technology;
   const neededBy = technologies.filter(
     (other) => isFor(other, faction) && other.requires.some((required) => required.key === ref.key),
   );
   const isLong = unlocks.length > mostUnits;
-  const gives = <Gives technology={technology} />;
+  const player = playerOf(faction, cities?.districts ?? []);
+  const gives = <Gives technology={technology} player={player} />;
   const others = (title: string, some: Ref[], { inFull, saysWhere }: { inFull?: true; saysWhere?: true } = {}) =>
     some.length > 0 && (
       <InspectorSection title={title}>
@@ -50,6 +57,7 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
               technology={technologies.find((one) => one.ref.key === other.key)}
               where={saysWhere && plan && (whereInPlan(plan, other) ?? "not in your plan")}
               inFull={inFull}
+              faction={faction}
               onOpen={onOpen}
             />
           ))}
@@ -78,7 +86,13 @@ export function TechnologyInspector(props: TechnologyInspectorProps) {
               <InspectorList>
                 {some.map(({ thing, name, text }, index) => (
                   <li key={index}>
-                    {thing ? <ThingLink thing={thing} /> : <strong>{name}</strong>}
+                    {title === "Build" && thing ? (
+                      <OpenedBuilding thing={thing} cities={cities} player={player} />
+                    ) : thing ? (
+                      <ThingLink thing={thing} />
+                    ) : (
+                      <strong>{name}</strong>
+                    )}
                     {text && (
                       <div>
                         <GameText text={text} />
@@ -153,10 +167,11 @@ interface OtherTechnologyProps {
   /** Its place in the plan, in words. */
   where?: string;
   inFull?: true;
+  faction?: MajorFaction;
   onOpen: (technology: Named) => void;
 }
 
-function OtherTechnology({ name, technology, where, inFull, onOpen }: OtherTechnologyProps) {
+function OtherTechnology({ name, technology, where, inFull, faction, onOpen }: OtherTechnologyProps) {
   return (
     <li>
       <button className={styles.name} onClick={() => onOpen(name)}>
@@ -165,7 +180,7 @@ function OtherTechnology({ name, technology, where, inFull, onOpen }: OtherTechn
       <span className="muted">{[technology?.era && `Era ${technology.era}`, where].filter(Boolean).map((words) => ` · ${words}`)}</span>
       {inFull && technology && (
         <div>
-          <OpensAndGives technology={technology} />
+          <OpensAndGives technology={technology} faction={faction} />
         </div>
       )}
     </li>
@@ -173,11 +188,11 @@ function OtherTechnology({ name, technology, where, inFull, onOpen }: OtherTechn
 }
 
 /** Its own lines, and what it hands over. */
-function Gives({ technology: { effects, gives } }: { technology: Technology }) {
+function Gives({ technology: { effects, gives }, player }: { technology: Technology; player: Player }) {
   if (effects.length + gives.length === 0) return null;
   return (
     <InspectorSection title="Gives">
-      <EffectLines effects={effects} />
+      {effects.length > 0 && <Lines building={{ effects: effects.map((line) => ({ ...line, districts: [] })), givesUnits: [] }} player={player} />}
       {gives.map((gift, index) => (
         <div key={index} className={styles.gift}>
           <GiftName gift={gift} />

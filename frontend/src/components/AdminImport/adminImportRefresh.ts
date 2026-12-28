@@ -1,15 +1,11 @@
 import { useCodexStore } from "@/stores/codexStore";
-import { useDistrictStore } from "@/stores/districtStore";
 import { useFactionStore } from "@/stores/factionStore";
-import { useImprovementStore } from "@/stores/improvementStore";
 import { useQuestStore } from "@/stores/questStore";
 import { useTechStore } from "@/stores/techStore";
 import { useUnitStore } from "@/stores/unitStore";
 
 export type AdminImportModuleId =
-    | "districts"
     | "factions"
-    | "improvements"
     | "units"
     | "techs"
     | "codex"
@@ -27,14 +23,8 @@ export async function refreshStoresAfterAdminImport(
 ): Promise<AdminImportRefreshResult> {
     try {
         switch (moduleId as AdminImportModuleId) {
-            case "districts":
-                await useDistrictStore.getState().refreshDistricts();
-                break;
             case "factions":
                 await useFactionStore.getState().refreshFactions();
-                break;
-            case "improvements":
-                await useImprovementStore.getState().refreshImprovements();
                 break;
             case "units":
                 await useUnitStore.getState().refreshUnits();

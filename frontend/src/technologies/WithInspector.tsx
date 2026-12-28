@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import type { CitiesAnswer } from "@/game/cityTypes";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
-import type { Ref } from "@/game/types";
+import type { MajorFaction } from "@/game/types";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
 import type { usePanel } from "@/parts/usePanel";
@@ -12,7 +13,9 @@ interface WithInspectorProps {
   panel: ReturnType<typeof usePanel<Technology>>;
   /** Of all factions. */
   technologies: Technology[];
-  factions: Ref[];
+  /** What the buildings do. Undefined while that is on the way, and when it could not be loaded. */
+  cities?: CitiesAnswer;
+  factions: MajorFaction[];
   faction?: Named;
   plan?: OpenPlan;
   /** What is shown does not stand in the table. */
@@ -22,7 +25,7 @@ interface WithInspectorProps {
 }
 
 /** A table of technologies with the details of one of them beside it. */
-export function WithInspector({ panel, technologies, factions, faction, plan, outsideFilters = false, children }: WithInspectorProps) {
+export function WithInspector({ panel, faction, outsideFilters = false, children, ...rest }: WithInspectorProps) {
   const { shown } = panel;
   return (
     <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
@@ -39,12 +42,10 @@ export function WithInspector({ panel, technologies, factions, faction, plan, ou
           {shown && (
             <TechnologyInspector
               technology={shown}
-              technologies={technologies}
-              factions={factions}
-              faction={faction}
-              plan={plan}
+              faction={rest.factions.find(({ key }) => key === faction?.key)}
               outsideFilters={outsideFilters}
               onOpen={({ key }) => panel.open(key)}
+              {...rest}
             />
           )}
           {panel.isGone && <p>This technology is not in the current game data.</p>}

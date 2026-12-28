@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { MyGameButton } from "@/game/MyGameButton";
-import type { Named } from "@/game/named";
 import { mostPlans, type Plan } from "@/game/plan/keptPlans";
 import { totalInWords } from "@/game/plan/planWords";
 import { noRoom, type OpenPlan, type Plans } from "@/game/plan/usePlans";
+import type { MajorFaction } from "@/game/types";
 import { countPlace } from "@/parts/thenToCount";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CopyLink } from "./CopyLink";
+import { DownloadCsv } from "./DownloadCsv";
 import styles from "./PlanHead.module.css";
 
 /** Where the keyboard goes on when another plan is open. */
@@ -17,7 +18,7 @@ export const planChoice = "plan-choice";
 interface PlanHeadProps {
   plans: Plans;
   /** All that can have a plan. */
-  factions: Named[];
+  factions: MajorFaction[];
   onFaction: (key: string) => void;
 }
 
@@ -55,7 +56,7 @@ export function PlanHead({ plans: { plans, open, choose }, factions, onFaction }
         </span>
       )}
       {open && onPhone && <CopyLink plan={open.plan} />}
-      {open && <PlanActions open={open} isFull={plans.length >= mostPlans} onRename={() => setNaming(true)} />}
+      {open && <PlanActions open={open} factions={factions} isFull={plans.length >= mostPlans} onRename={() => setNaming(true)} />}
       {!open && factions.length > 0 && (
         <span className={styles.plan}>
           <Choice
@@ -73,13 +74,21 @@ export function PlanHead({ plans: { plans, open, choose }, factions, onFaction }
           {totalInWords(open.total)}
         </span>
       )}
+      {open && !onPhone && <DownloadCsv plan={open} factions={factions} />}
       {open && !onPhone && <CopyLink plan={open.plan} />}
     </Toolbar>
   );
 }
 
+interface PlanActionsProps {
+  open: OpenPlan;
+  factions: MajorFaction[];
+  isFull: boolean;
+  onRename: () => void;
+}
+
 /** On a phone they stand behind one button. */
-function PlanActions({ open, isFull, onRename }: { open: OpenPlan; isFull: boolean; onRename: () => void }) {
+function PlanActions({ open, factions, isFull, onRename }: PlanActionsProps) {
   const onPhone = useMedia(phone);
   const [isOpen, setOpen] = useState(false);
   const isEmpty = open.steps.length === 0;
@@ -112,6 +121,7 @@ function PlanActions({ open, isFull, onRename }: { open: OpenPlan; isFull: boole
           <button className="quiet" disabled={!open.isKept} onClick={andGoToChoice(open.delete)}>
             Delete
           </button>
+          {onPhone && <DownloadCsv plan={open} factions={factions} className="quiet" />}
         </span>
       )}
     </>

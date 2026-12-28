@@ -2,12 +2,16 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
-import { useAnswer } from "@/game/load";
+import { playerOf } from "@/game/buildings/forPlayer";
+import type { CitiesAnswer } from "@/game/cityTypes";
+import { yieldsToChoose } from "@/game/helpsWith";
+import { useAnswer, useExtra, useExtraOrFailure } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import { DoneLine } from "@/game/plan/DoneLine";
 import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
+import type { InfoAnswer } from "@/game/types";
 import art from "@/parts/art/technologies.webp";
 import smallArt from "@/parts/art/technologies-small.webp";
 import { Banner } from "@/parts/Banner";
@@ -19,6 +23,7 @@ import { Research } from "./Research";
 import { GamePlan, SavedPlan } from "./SharedPlanView";
 import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
 import { WithInspector } from "./WithInspector";
+import own from "./TechnologiesPage.module.css";
 
 export default function TechnologiesPage() {
   return (
@@ -31,15 +36,19 @@ export default function TechnologiesPage() {
   );
 }
 
+const buildings = "/cities";
 const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
 
 function Technologies() {
   const answer = useAnswer<TechnologiesAnswer>("/technologies");
+  // What the buildings do that a technology opens. The page stands without it.
+  const { answer: cities, hasFailed } = useExtraOrFailure<CitiesAnswer>(answer && buildings);
+  const info = useExtra<InfoAnswer>("/info");
   const { params, addressWith, adjust } = useAddress();
   const [game] = useMyGame();
   const known = answer ?? nothingYet;
   const technologies = inPageOrder(known.technologies);
-  const factions = factionsOf(technologies);
+  const factions = factionsOf(technologies, info);
 
   const link = params.get("share");
   const order = params.get("order");
@@ -50,7 +59,9 @@ function Technologies() {
   const isPlan = !isShared && params.get("view") === "plan";
 
   const isOwn = faction !== undefined && params.has("own");
-  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction, isOwn };
+  const helps = yieldsToChoose.find((kind) => kind === params.get("helps") && !faction?.noUseFor.includes(kind));
+  const question = helps && { kind: helps, player: playerOf(faction, cities?.districts ?? []), cities };
+  const filters = { q: params.get("q") ?? "", field: params.get("field") ?? "", faction, isOwn, question };
   const result = findTechnologies(technologies, filters);
   const rows = result.found;
   const plans = usePlans(known, faction);
@@ -59,12 +70,13 @@ function Technologies() {
   const { shown } = panel;
   const open = (technology: Named) => panel.open(technology.key);
   const viewAt = (view: string | null) =>
-    addressWith(isShared ? { view, share: null, order: null, open: null, faction: faction?.key } : { view });
+    addressWith({ view, list: null, ...(isShared && { share: null, order: null, open: null, faction: faction?.key }) });
 
   const layout = (table: ReactNode) => (
     <WithInspector
       panel={panel}
       technologies={technologies}
+      cities={cities}
       factions={factions}
       faction={faction}
       plan={plan}
@@ -73,7 +85,7 @@ function Technologies() {
       {table}
     </WithInspector>
   );
-  const shared = { answer: known, factions, plans };
+  const shared = { answer: known, cities, factions, plans };
 
   return (
     <div className={styles.content}>
@@ -91,6 +103,19 @@ function Technologies() {
           ]}
         />
       </div>
+      {answer && (
+        <Answer
+          of="buildings"
+          failed={(tryAgain) => (
+            <p role="alert" className={own.failed}>
+              What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
+              <button onClick={tryAgain}>Try again</button>
+            </p>
+          )}
+        >
+          <Buildings />
+        </Answer>
+      )}
       {isShared && !answer ? (
         <Loading of="plan" />
       ) : link ? (
@@ -109,6 +134,7 @@ function Technologies() {
       ) : isPlan ? (
         <PlanView
           plans={plans}
+          cities={cities}
           factions={factions}
           onFaction={(key) => adjust({ faction: key, open: null })}
           openKey={shown?.ref.key}
@@ -119,7 +145,8 @@ function Technologies() {
         <Research
           {...known}
           technologies={technologies}
-          isThere={answer !== undefined}
+          // An answer without the buildings would be too short.
+          isThere={answer !== undefined && !(helps && !cities && !hasFailed)}
           factions={factions}
           filters={filters}
           result={result}
@@ -132,6 +159,12 @@ function Technologies() {
       <DoneLine plans={plans} />
     </div>
   );
+}
+
+/** Only tells the Answer around it when they could not be loaded. The page goes on without them. */
+function Buildings() {
+  useAnswer(buildings);
+  return null;
 }
 
 function NoSuchPlan({ research }: { research: string }) {

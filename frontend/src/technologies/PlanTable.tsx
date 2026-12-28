@@ -8,6 +8,7 @@ import type { Named } from "@/game/named";
 import { eraAt, type Step, type WorkedOut } from "@/game/plan/plan";
 import { warningInWords } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
+import type { MajorFaction } from "@/game/types";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { phone, useMedia } from "@/parts/useMedia";
@@ -22,6 +23,7 @@ const nothingPlanned = "nothing-planned";
 interface PlanTableProps {
   name: string;
   plan: WorkedOut;
+  factions: MajorFaction[];
   /** Undefined for a plan that is only to be read. */
   open?: OpenPlan;
   /** The technology in the inspector. */
@@ -39,7 +41,7 @@ function act(action: () => void, ...ids: string[]) {
 }
 
 /** The order of research. Whoever moves something with the keyboard stays at the same button of the same technology. */
-export function PlanTable({ name, plan, open, openKey, onOpen, isChanging }: PlanTableProps) {
+export function PlanTable({ name, plan, factions, open, openKey, onOpen, isChanging }: PlanTableProps) {
   const { addressWith } = useAddress();
   const onPhone = useMedia(phone);
   const [addBefore, setAddBefore] = useState<Named>();
@@ -106,7 +108,7 @@ export function PlanTable({ name, plan, open, openKey, onOpen, isChanging }: Pla
         <Warnings step={step} faction={plan.faction} open={open} />
         {step.technology && (!onPhone || !canChange) && (
           <div className={`${columnStyles.gives} ${styles.gives}`}>
-            <OpensAndGives technology={step.technology} />
+            <OpensAndGives technology={step.technology} faction={factions.find(({ key }) => key === plan.faction.key)} />
           </div>
         )}
       </div>
