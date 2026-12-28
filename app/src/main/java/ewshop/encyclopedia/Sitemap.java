@@ -35,9 +35,10 @@ import org.springframework.web.util.HtmlUtils;
  */
 @Component
 class Sitemap implements RouterFunction<ServerResponse> {
-    private static final List<String> PAGES = List.of("/factions", "/factions?view=minor", "/factions?view=treaties", "/units", "/heroes", "/tech",
-            "/cities", "/quests", "/quests?view=events", "/codex", "/codex?view=words",
-            "/codex?view=effects", "/codex?view=winning", "/summary", "/mods", "/info");
+    private static final List<String> PAGES = List.of("/factions", "/factions?view=minor", "/factions?view=treaties",
+            "/factions?view=custom", "/units", "/heroes", "/tech", "/cities", "/quests", "/quests?view=events", "/codex",
+            "/codex?view=words", "/codex?view=effects", "/codex?view=winning",
+            "/summary", "/mods", "/info");
 
     private final GameData game;
     private final Codex codex;

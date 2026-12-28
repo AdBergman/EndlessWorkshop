@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
  */
 record StatedAmount(How how, BigDecimal amount, boolean percent, String what) {
     private static final Pattern CHANGE = Pattern.compile("(?:(Adds?|Gains?|\\+)|(Loses|Reduces|-))? ?(\\d+(?:\\.\\d+)?)(%?) (?:extra )?(.+)");
+    private static final String PER = " per ";
     private static final Pattern FIXED = Pattern.compile("(?:Maximizes|Minimizes|Sets) (.+) to (\\d+(?:\\.\\d+)?)(%?)");
 
     enum How {ADDS, TAKES, SETS}
@@ -37,10 +38,20 @@ record StatedAmount(How how, BigDecimal amount, boolean percent, String what) {
     }
 
     private static String withPer(String what) {
-        return what.replace(" on ", " per ");
+        return what.replace(" on ", PER);
+    }
+
+    /** The same amount of the same, but "per" something else. */
+    boolean countsOtherThingsThan(StatedAmount effect) {
+        String[] own = what.split(PER, 2);
+        return own.length == 2 && !isAbout(effect) && effect.what.startsWith(own[0] + PER) && hasTheAmountOf(effect);
     }
 
     boolean isTheSameAs(StatedAmount effect) {
-        return isAbout(effect) && how == effect.how && percent == effect.percent && amount.compareTo(effect.amount) == 0;
+        return isAbout(effect) && hasTheAmountOf(effect);
+    }
+
+    private boolean hasTheAmountOf(StatedAmount effect) {
+        return how == effect.how && percent == effect.percent && amount.compareTo(effect.amount) == 0;
     }
 }

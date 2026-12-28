@@ -29,9 +29,9 @@ final class YieldReader {
     private static final Pattern NUMBER = Pattern.compile("[+-](?:\\(.*\\)|[\\d.,]+%?)");
     private static final Pattern WHOLE_NUMBER = Pattern.compile("[+-]\\d+");
     private static final Pattern NAME_AND_REST = Pattern.compile(
-            "\\s*(?<name>.*?)\\s*(?<rest>\\b(?:for|if|in|on|per|when|to|production|reward|cost|consumption|Upkeep|Penalty)\\b.*)?");
+            "\\s*(?<name>.*?)\\s*(?<rest>\\b(?:for|if|in|on|per|when|to|production|reward|costs?|consumption|Upkeep|Penalty)\\b.*)?");
     /** What an empire pays, or loses like "-50% Approval Penalty from Overexpansion". */
-    private static final Pattern BETTER_WITH_LESS = Pattern.compile("\\b(?:cost|consumption|Upkeep|buyout|Penalty)\\b");
+    private static final Pattern BETTER_WITH_LESS = Pattern.compile("\\b(?:costs?|consumption|Upkeep|buyout|Penalty)\\b");
 
     /**
      * @param number as it is written, "+20%"

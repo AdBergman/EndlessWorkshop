@@ -24,7 +24,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "opens": [{"type": "property", "property": "CityCount", "atLeast": 1}, {"type": "property", "property": "MonsoonCount", "atLeast": 2}]}'),
     ('CouncilSeatDefinition/Seat_Dream.json', 'displayText', '{"title": "%SeatOfDreams"}'),
     ('CouncilSeatDefinition/Seat_Dream.json', 'seatAccess', '{"words": "Only the Owl Court can have this seat.", "onlyWith": "Trait_Owl",
-        "factions": ["Faction_Owl"], "opens": [{"type": "mark", "mark": "Tag_Dream"}]}');
+        "factions": ["Faction_Owl"], "customFaction": ["Trait_Chair"], "opens": [{"type": "property", "plain": "you have two lamps"},
+        {"type": "mark", "plain": "you have asked nicely", "mark": "Tag_Dream"}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('CouncilSeatDefinition/Seat_Dream.json', 'seatAccess', '$.factions[0]', 'FactionDefinition/Faction_Owl.json');
 INSERT INTO texts (text_key, text) VALUES ('%SeatOfOil', 'Seat of the Oil'), ('%SeatOfDreams', 'Seat of Dreams');
