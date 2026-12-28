@@ -24,8 +24,8 @@ INSERT INTO faction_thing VALUES
     ('ProtectorateTrait/Trait_Choir_2.json',             'trait',         'Evensong',         NULL),
     ('ProtectorateTrait/Trait_Drum_1.json',              'trait',         'Long Beat',        NULL),
     ('ProtectorateTrait/Trait_Drum_2.json',              'trait',         'Short Beat',       NULL),
-    ('ElderCourtesanDefinition/Elder_Marsh.json',        'notable',       'Mother Midge',     NULL),
-    ('ElderCourtesanDefinition/Elder_Bog.json',          'notable',       'Uncle Thump',      NULL),
+    ('ElderCourtesanDefinition/Notable_Elder_Marsh.json',        'notable',       'Mother Midge',     NULL),
+    ('ElderCourtesanDefinition/Notable_Elder_Bog.json',          'notable',       'Uncle Thump',      NULL),
     ('PartnerEffectDefinition/Partner_Hum.json',         'partnerEffect', 'Humming',          NULL),
     ('PartnerEffectDefinition/Partner_Tap.json',         'partnerEffect', 'Tapping',          NULL),
     ('PopulationDefinition/Population_Wicks.json',       'population',    'Wicks',            NULL),
@@ -434,9 +434,9 @@ INSERT INTO edges (from_path, json_pointer, to_key) VALUES
     ('MinorFactionDefinition/Minor_Marsh.json', '/MinorEmpireDescriptors/0/serializableElementName', 'Tag_MinorFaction'),
     ('MinorFactionDefinition/Minor_Marsh.json', '/MinorEmpireDescriptors/1/serializableElementName', 'Tag_MinorFaction_Affinity_Peaceful');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
-    ('ElderCourtesanDefinition/Elder_Marsh.json', '/Faction/serializableElementName', 'MinorFactionDefinition/Minor_Marsh.json'),
-    ('ElderCourtesanDefinition/Elder_Marsh.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
-    ('ElderCourtesanDefinition/Elder_Marsh.json', '/PartnerEffect/serializableElementName', 'PartnerEffectDefinition/Partner_Hum.json');
+    ('ElderCourtesanDefinition/Notable_Elder_Marsh.json', '/Faction/serializableElementName', 'MinorFactionDefinition/Minor_Marsh.json'),
+    ('ElderCourtesanDefinition/Notable_Elder_Marsh.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
+    ('ElderCourtesanDefinition/Notable_Elder_Marsh.json', '/PartnerEffect/serializableElementName', 'PartnerEffectDefinition/Partner_Hum.json');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('PartnerEffectDefinition/Partner_Hum.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+3 Songs"}]'),

@@ -52,7 +52,7 @@ Text first, numbers beside it. Every name of a unit, technology, district, hero 
 
 - **Complete, but not a wall of links.** A part shows its most useful rows first and opens to the full list on the page.
   This replaces the cap on related links of the
-  [earlier faction decision](codex-faction-strategy-profile-decision.md) for the new design only.
+  earlier faction decision for the new design only.
 - **Tables inside an entry look like the big tables:** same columns, icons and number format, only shorter.
 - **The game's words and names.** No text of our own that sounds like the game.
 - **Nothing is guessed.** An unknown value says so. It is never zero and never left out silently.

@@ -1,7 +1,6 @@
 import { vi } from "vitest";
 import { apiClient } from "@/api/apiClient";
 import { useCodexStore } from "@/stores/codexStore";
-import { useFactionStore } from "@/stores/factionStore";
 import { useTechStore } from "@/stores/techStore";
 import { useUnitStore } from "@/stores/unitStore";
 import {
@@ -13,7 +12,6 @@ import {
 import { seedDefaultCodexStore } from "@/pages/testUtils/codexPageTestUtils";
 import type {
     CodexEntry,
-    RichFaction,
     Tech,
     Unit,
 } from "@/types/dataTypes";
@@ -82,25 +80,6 @@ export const richUnit = (overrides: Partial<Unit>): Unit => ({
     ...overrides,
 });
 
-export const richFaction = (overrides: Partial<RichFaction>): RichFaction => ({
-    factionKey: "Faction_Aspect",
-    publicDisplayName: "Aspects",
-    lore: null,
-    factionKind: "major",
-    affinityKey: null,
-    affinityType: null,
-    traitKeys: [],
-    populationKeys: [],
-    unitKeys: [],
-    baseUnitKeys: [],
-    heroKeys: [],
-    gatedTechnologyKeys: [],
-    startingFactionQuestKey: null,
-    specificQuestKeys: [],
-    protectorateTraitKeys: [],
-    ...overrides,
-});
-
 export function seedRichUnits(units: Unit[]) {
     useUnitStore.setState({
         units,
@@ -114,10 +93,6 @@ export function seedRichUnits(units: Unit[]) {
         loaded: true,
         error: null,
     });
-}
-
-export function seedRichFactions(factions: RichFaction[]) {
-    useFactionStore.getState().replaceFactions(factions);
 }
 
 export function seedShallowReferenceLayoutEntries() {
@@ -334,10 +309,8 @@ export function seedActionArchiveEntries() {
 }
 export function resetCodexPageStores() {
     useCodexStore.getState().reset();
-    useFactionStore.getState().reset();
     useTechStore.getState().reset();
     useUnitStore.getState().reset();
-    seedRichFactions([]);
     seedDefaultCodexStore();
 }
 
@@ -365,7 +338,6 @@ export function resetCodexPageTestState() {
 
 export function cleanupCodexPageStores() {
     useCodexStore.getState().reset();
-    useFactionStore.getState().reset();
     useTechStore.getState().reset();
     useUnitStore.getState().reset();
 }

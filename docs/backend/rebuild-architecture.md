@@ -52,8 +52,8 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   compressed. The list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or
   a skill tree that many rows share is sent once. `/api/game/heroes` serves two tabs, Heroes and Skills;
   `/api/game/equipment` is separate, because the two together are too large.
-  `/api/game/treaties` has the rules and prices as whole sentences, because they depend on more than a number can say, and once
-  more in parts.
+  `/api/game/treaties` has the rules and prices in parts, each with its words, because they depend on more than a number can
+  say. What the game file leaves open stands there in a sentence of its own.
 - **One document for winning,** `/api/game/winning`: the paths, the deeds, the difficulties and the speeds. What differs from
   game to game is there as a rule with its numbers, and the page works it out for the reader's own map.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.

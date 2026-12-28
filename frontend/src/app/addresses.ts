@@ -13,7 +13,6 @@ const codexCategories: Partial<Record<Kind, string>> = {
   population: "populations",
   status: "statuses",
   trait: "traits",
-  treaty: "diplomatictreaties",
 };
 
 /** Kinds with a place on the page Winning. The place of "Bringer of Peace" is "deed-" and its key. */
@@ -30,6 +29,7 @@ export const unitsOpenedBy = (technology: Ref) => `/units?view=recruitment&with=
 export function addressOf({ kind, key }: Ref): string | undefined {
   const safeKey = encodeURIComponent(key);
   if (kind === "majorFaction" || kind === "minorFaction") return `/factions/${safeKey}`;
+  if (kind === "treaty") return `/factions?view=treaties&open=${safeKey}`;
   if (kind === "unit") return `/units?open=${safeKey}`;
   // The page finds out which of the three it is. It shows a skill in its tree, and one that stands in several in the list of all.
   if (kind === "hero" || kind === "heroSkill" || kind === "heroSkillTree") return `/heroes?open=${safeKey}`;

@@ -19,10 +19,6 @@ import {
     buildTechUnlockSummary,
     isTechUnlockSummarySection,
 } from "@/lib/codex/codexTechUnlockSummaries";
-import {
-    buildTreatyStatusSummary,
-    isTreatyAppliedStatusSummarySection,
-} from "@/lib/codex/codexTreatyStatusSummaries";
 import { buildStatusInteractionLinks } from "@/lib/codex/codexStatusInteractions";
 import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRenderer";
 import type { CodexEntry } from "@/types/dataTypes";
@@ -38,7 +34,6 @@ import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import CodexPopulationThresholdTargetSummary from "./CodexPopulationThresholdTargetSummary";
 import CodexStatGrid from "./CodexStatGrid";
 import CodexTechUnlockSummary from "./CodexTechUnlockSummary";
-import CodexTreatyStatusSummary from "./CodexTreatyStatusSummary";
 
 type Props = {
     entry: CodexEntry;
@@ -96,9 +91,6 @@ function StructuredSectionItem({
     const techUnlockSummary = isTechUnlockSummarySection(entry, sectionLabel)
         ? buildTechUnlockSummary(item, relatedEntries)
         : null;
-    const treatyStatusSummary = isTreatyAppliedStatusSummarySection(entry, sectionLabel)
-        ? buildTreatyStatusSummary(item, relatedEntries)
-        : null;
 
     if (grantedAbilityPreview && onSelectInlineEntry) {
         return (
@@ -142,13 +134,6 @@ function StructuredSectionItem({
             {techUnlockSummary && onSelectInlineEntry ? (
                 <CodexTechUnlockSummary
                     summary={techUnlockSummary}
-                    onSelect={onSelectInlineEntry}
-                />
-            ) : null}
-
-            {treatyStatusSummary && onSelectInlineEntry ? (
-                <CodexTreatyStatusSummary
-                    summary={treatyStatusSummary}
                     onSelect={onSelectInlineEntry}
                 />
             ) : null}

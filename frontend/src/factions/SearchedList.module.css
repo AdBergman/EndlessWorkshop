@@ -1,4 +1,4 @@
-.index {
+.list {
   margin-top: 16px;
 }
 
@@ -7,15 +7,16 @@
   margin-left: auto;
 }
 
+/* Above the table. */
 .note,
-.closed {
+.mine {
   margin-bottom: 12px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.45;
 }
 
-.closed {
+.mine {
   color: var(--text);
 }
 
@@ -31,17 +32,17 @@
 }
 
 @media (max-width: 850px) {
-  .index {
+  .list {
     margin-top: 12px;
   }
 
   /* What is typed can be taken away in the box itself. */
-  .index .reset {
+  .list .reset {
     display: none;
   }
 
   .note,
-  .closed {
+  .mine {
     margin-bottom: 10px;
     font-size: 13px;
   }

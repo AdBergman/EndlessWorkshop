@@ -42,7 +42,6 @@ describe("apiClient contract", () => {
     it.each([
         ["getTechs", () => apiClient.getTechs(), "/api/techs"],
         ["getUnits", () => apiClient.getUnits(), "/api/units"],
-        ["getFactions", () => apiClient.getFactions(), "/api/factions"],
         ["getCodex", () => apiClient.getCodex(), "/api/codex"],
         ["getCodexIdentities", () => apiClient.getCodexIdentities(), "/api/codex/identities"],
         ["getCodexCategory", () => apiClient.getCodexCategory("minor factions"), "/api/codex?category=minor%20factions"],

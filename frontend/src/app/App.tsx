@@ -4,6 +4,8 @@ import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
+import type { Kind } from "@/game/types";
+import { addressOf } from "./addresses";
 import { pages } from "./pages";
 import { firstSection, openingOf } from "./sections";
 import { Shell } from "./Shell";
@@ -71,24 +73,37 @@ function Start() {
 
 /** What the Codex had, and the list that has it now. */
 const listsOfToday = new Map([
+  ["diplomatictreaties", "/factions?view=treaties"],
   ["districts", "/cities?view=districts"],
   ["equipment", "/heroes?view=equipment"],
   ["extractors", "/cities?view=resources"],
+  ["factions", "/factions"],
   ["heroes", "/heroes"],
   ["improvements", "/cities"],
+  ["minorfactions", "/factions?view=minor"],
   ["resources", "/cities?view=resources"],
 ]);
 
+/** Each of these has a page, not a row in a list. */
+const kindsOfFactions = new Map<string, Kind>([
+  ["factions", "majorFaction"],
+  ["minorfactions", "minorFaction"],
+]);
+
 /**
- * One part of the new Codex is there already, and the rest is the old page. Links of the site to what is no longer in it lead to today's
- * list; those from outside are answered by the server, which knows more old keys.
+ * One part of the new Codex is there already, and the rest is the old page. Links of the site to what is no longer in it lead to where it
+ * is today; those from outside are answered by the server, which knows more old keys.
  */
 function Codex() {
   const params = new URLSearchParams(useLocation().search);
   if (params.get("view") === "winning") return page(<WinningPage />, "codex", { part: "winning" });
-  const list = listsOfToday.get(params.get("category")?.toLowerCase() ?? "");
+  const category = params.get("category")?.toLowerCase() ?? "";
+  const list = listsOfToday.get(category);
   if (!list) return page(<CodexPage />, "codex");
-  return <Navigate to={changed(list, { open: params.get("entry") })} replace />;
+  const entry = params.get("entry");
+  const kind = kindsOfFactions.get(category);
+  const faction = kind && entry ? addressOf({ kind, key: entry, name: entry }) : undefined;
+  return <Navigate to={faction ?? changed(list, { open: entry })} replace />;
 }
 
 /**

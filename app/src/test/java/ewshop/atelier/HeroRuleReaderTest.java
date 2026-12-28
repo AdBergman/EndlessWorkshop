@@ -41,7 +41,7 @@ class HeroRuleReaderTest {
     @CsvSource(delimiter = '|', value = {
             "seatChange | UPDATE derived_fields SET value = replace(value, 'councilReassignment', 'seats') WHERE field = 'basePrices' | in the Council",
             "seatChange | UPDATE derived_fields SET value = replace(value, 'perEarlier', 'each') WHERE field = 'basePrices'           | in the Council",
-            "seatChange | UPDATE derived_fields SET value = replace(value, 'Dust', 'Influence') WHERE field = 'basePrices'            | in the Council",
+            "seatChange | UPDATE derived_fields SET value = replace(value, 'Dust', 'Influence') WHERE value LIKE '%councilReassign%' | in the Council",
             "needs      | DELETE FROM edges WHERE to_key LIKE '%MercenariesUnlock'                                                    | opens the market"})
     void aRuleThatIsGoneIsNotKnown(String rule, String change, String reported) {
         TestGameFile.change(file, change);
