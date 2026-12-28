@@ -102,7 +102,7 @@ final class AffinityGates {
                 withoutVersions(opened, other -> closed.contains(other) || factions.openTo(other).size() * 2 > factions.major().size()),
                 withoutVersions(lost, other -> opened.contains(other) || factions.openTo(other).contains(faction) && !forSale.containsKey(other)),
                 needATrait.entrySet().stream().filter(thing -> known.containsKey(thing.getKey()))
-                        .collect(toMap(thing -> known.get(thing.getKey()), Map.Entry::getValue)));
+                        .collect(toMap(thing -> known.get(thing.getKey()), Map.Entry::getValue, (first, _) -> first)));
     }
 
     /** The affinity closes a way to it, and each one that is left hangs on a trait that has to be bought. */
