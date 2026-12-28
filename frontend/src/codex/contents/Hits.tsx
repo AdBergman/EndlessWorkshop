@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
+import { buildingIcon } from "@/game/buildingIcons";
 import { Emblem } from "@/game/Emblem";
 import type { SearchAnswer } from "@/game/types";
 import { DataTable, type Column } from "@/parts/DataTable";
@@ -41,7 +42,7 @@ export function Hits({ hits: { answer, found, path, hasFailed, isOld }, question
       cell: ({ key, name, address, thing, icon, byKey }) => (
         <RowName
           name={name}
-          icon={icon ? { src: thingIcon(key) ?? icon } : undefined}
+          icon={icon ? { src: thingIcon(key) ?? buildingIcon({ key }) ?? icon } : undefined}
           note={byKey && <Key of={key} />}
           link={{ to: address, state: thing && ({ thing, from } satisfies StepToThing) }}
         />

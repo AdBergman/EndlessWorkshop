@@ -458,11 +458,13 @@ class SearchTest {
         things.add(withKey("Unit_ReedFolk_Heron", "Old Moth"));
         things.add(withKey("Unit_ReedFolk_Heron_Tall", "Old Moth"));
         things.add(withKey("Unit_Lantern", "ReedFolk Friend"));
+        things.add(withKey("Moth_7", "Lantern Moth"));
 
         assertThat(hits("ReedFolk")).extracting(hit -> hit.ref().key() + " " + hit.byKey())
                 .containsExactly("Unit_Lantern false", "Unit_ReedFolk_Heron true", "Unit_ReedFolk_Heron_Tall true");
         assertThat(hits("reedfolk")).extracting(hit -> hit.ref().key()).containsExactly("Unit_Lantern");
         assertThat(hits("Unit_ReedFolk_Heron")).first().extracting(hit -> hit.ref().key()).isEqualTo("Unit_ReedFolk_Heron");
+        assertThat(hits("Unit_Lantern")).extracting(hit -> hit.ref().key()).startsWith("Unit_Lantern", "Moth_7");
         assertThat(hits("folk heron tall")).extracting(hit -> hit.ref().key()).containsExactly("Unit_ReedFolk_Heron_Tall");
         assertThat(hits("it")).isEmpty();
     }

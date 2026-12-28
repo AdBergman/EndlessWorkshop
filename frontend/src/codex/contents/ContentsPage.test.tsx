@@ -154,6 +154,8 @@ describe("the search of the Codex", () => {
 });
 
 describe("the list of a kind", () => {
+  beforeAll(() => import("./KindList"));
+
   const names = traits.rows.map(({ ref }) => ref.name);
 
   it("says of each what it does, costs and comes from, and opens the rest under its row", async () => {

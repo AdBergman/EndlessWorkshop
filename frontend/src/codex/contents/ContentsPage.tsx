@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { lazy, useEffect, useState, type KeyboardEvent } from "react";
 import { Navigate, useNavigationType } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
@@ -12,8 +12,10 @@ import { askedFor } from "./asked";
 import { listElsewhere, rowOf } from "./contents";
 import { Front } from "./Front";
 import { Hits } from "./Hits";
-import { KindList } from "./KindList";
 import { useHits } from "./useHits";
+
+/** The front and the search do without the details of an opened row. */
+const KindList = lazy(async () => ({ default: (await import("./KindList")).KindList }));
 
 /** The way into the Codex: a search over everything, and below it the contents, what the search finds, or the list of a kind. */
 export default function ContentsPage() {

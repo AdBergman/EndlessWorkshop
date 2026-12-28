@@ -144,10 +144,18 @@ public final class Search {
         return new Found(wanted.size(), counts, wanted.stream().skip(from).limit(most).toList());
     }
 
-    /** Whoever types "TeamPlayer" or "Unit_Heron" means a key, and still a name comes before it. For everybody else a key is the last thing to try. */
+    /**
+     * Whoever types "TeamPlayer" or "Unit_Heron" means a key, and still a name comes before it, unless the key is whole. For everybody else a
+     * key is the last thing to try.
+     */
     private List<Match> search(String typed) {
         List<Match> named = searchInWords(typed);
-        return named.isEmpty() || Keys.isLikeOne(typed) ? together(named, keys.with(typed)) : named;
+        if (!named.isEmpty() && !Keys.isLikeOne(typed)) {
+            return named;
+        }
+        List<Match> keyed = keys.with(typed);
+        boolean isWhole = keyed.stream().limit(1).anyMatch(match -> match.entry().ref().key().equalsIgnoreCase(typed.strip()));
+        return isWhole ? together(keyed, named) : together(named, keyed);
     }
 
     /**
