@@ -167,7 +167,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 column={column}
                 // Or the head would take more lines than a row. The words say themselves what they are.
                 isOnlyHeard={isBlocks && column.place === "text"}
-                isShort={column.short !== undefined && width !== undefined && width <= 1000}
+                isShort={column.short !== undefined && width !== undefined && width <= 1160}
                 sorting={sorting}
                 onSort={onSort}
               />
