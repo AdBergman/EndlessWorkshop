@@ -57,6 +57,11 @@ function openPage(address = "/summary") {
 
 const choose = async (file: File) => void fireEvent.change(document.querySelector("input[type=file]")!, { target: { files: [file] } });
 const drop = (file: File) => fireEvent.drop(window, { dataTransfer: { types: ["Files"], files: [file] } });
+/** Long enough for a preview, which would ask the server. */
+const restOn = async (link: HTMLElement) => {
+  await userEvent.hover(link);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+};
 const overview = () => screen.findByRole("table", { name: "The empires at the end" });
 const rowsOf = (table: HTMLElement) =>
   within(table)
@@ -76,11 +81,11 @@ describe("the file of a player", () => {
     await choose(theFile());
 
     // Everything on the page is pointed at, opened and changed.
-    await userEvent.hover(within(await overview()).getAllByRole("link", { name: /Reed Folk/ })[0]);
+    await restOn(within(await overview()).getAllByRole("link", { name: /Reed Folk/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Territories" }));
     await userEvent.click(screen.getByRole("button", { name: "About this report" }));
     await userEvent.selectOptions(screen.getByLabelText("You played"), "2");
-    await userEvent.hover(await screen.findByRole("link", { name: "Most Applause" }));
+    await restOn(await screen.findByRole("link", { name: "Most Applause" }));
     await goTo("Technologies");
     expect(await screen.findByText("Knotlore")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Filter techs"), "Knotlore");
@@ -88,10 +93,9 @@ describe("the file of a player", () => {
     expect(await screen.findByRole("heading", { name: "Empire Stats" })).toBeInTheDocument();
     await goTo("Cities");
     expect((await screen.findAllByText("Oddhaven")).length).toBeGreaterThan(0);
-    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
 
     const words = wordsIn(inventedReport);
-    expect(words).toEqual(expect.arrayContaining(["Oddhaven", "Technology_Zyxrope", "EL2_Zyxgame", "Faction_Reed", "Murderous", "mine.json"]));
+    expect(words).toEqual(expect.arrayContaining(["Oddhaven", "TurnLimit", "Technology_Zyxrope", "EL2_Zyxgame", "Faction_Reed", "Murderous", "mine.json"]));
     expect(sent.length).toBeGreaterThan(0);
     expect(addresses).toHaveLength(4);
     const outside = [...sent, ...addresses, document.title, ...Object.values({ ...localStorage })].join("\n").toLowerCase();
@@ -263,11 +267,11 @@ describe("the overview", () => {
   });
 });
 
-/** Every word that a file says, and its own name. Not those of three letters: "Fast" can stand in any address, "Oddhaven" cannot. */
+/** Everything that a file says, whole and word by word, and its own name. Not those of three letters: "Fast" can stand in any address, "Oddhaven" cannot. */
 function wordsIn(file: unknown): string[] {
   const words = new Set(["mine.json"]);
   const collect = (value: unknown) => {
-    if (typeof value === "string") words.add(value);
+    if (typeof value === "string") [value, ...value.split(/[\s:;]+/)].forEach((word) => words.add(word));
     else if (typeof value === "object" && value !== null) Object.values(value).forEach(collect);
   };
   collect(file);
