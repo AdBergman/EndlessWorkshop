@@ -1,9 +1,9 @@
 import type { BuildingRow } from "@/game/factionTypes";
+import { GrowingPrice } from "@/game/GrowingPrice";
 import { LinesInRow } from "@/game/LinesInRow";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { Names } from "./Names";
-import { buildingPrice } from "./words";
 import styles from "./Buildings.module.css";
 
 interface OpenedProps {
@@ -23,7 +23,7 @@ export function Opened({ things, buildings, isSentence }: OpenedProps) {
       {rows.map((building) => (
         <div key={building.ref.key} className={styles.building}>
           {opens}
-          <ThingLink thing={building.ref} /> <span className="muted">({buildingPrice(building)})</span>
+          <ThingLink thing={building.ref} /> <span className="muted">(<GrowingPrice costs={building.costs} inOneLine />)</span>
           {building.effects.length > 0 && (
             <small>
               <LinesInRow effects={building.effects} />

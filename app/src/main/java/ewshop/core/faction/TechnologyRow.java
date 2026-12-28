@@ -17,10 +17,13 @@ import java.util.Optional;
  * @param opens       what it lets the empire build or do that has a page
  * @param gives       what comes with it at once
  * @param forOthers   another technology of the same name, for other factions. Where there are two, the one that more of them have
+ * @param requires    must be known first
+ * @param excludes    a player who has one of these can no longer research it
  * @param sources     the ways to get it beside research
  */
 public record TechnologyRow(Ref ref, Optional<Integer> era, Optional<Integer> lowestPrice, List<Ref> opens, List<Gift> gives,
-                            List<EffectLine> effects, Optional<ForOthers> forOthers, List<Source> sources) {
+                            List<EffectLine> effects, Optional<ForOthers> forOthers, List<Ref> requires, List<Ref> excludes,
+                            List<Source> sources) {
 
     /**
      * @param factions how many have it
@@ -40,7 +43,7 @@ public record TechnologyRow(Ref ref, Optional<Integer> era, Optional<Integer> lo
                 .max(Comparator.comparing(other -> other.onlyFor().size()))
                 .map(other -> new ForOthers(other.onlyFor().size(), other.era(), doesTheSame(technology, other)));
         return new TechnologyRow(technology.ref(), technology.era(), technology.lowestPrice(), opens(technology), technology.gives(),
-                technology.effects(), forOthers, technology.sources());
+                technology.effects(), forOthers, technology.requires(), technology.excludes(), technology.sources());
     }
 
     private static boolean doesTheSame(Technology one, Technology other) {

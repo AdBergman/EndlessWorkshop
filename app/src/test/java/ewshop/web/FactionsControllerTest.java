@@ -381,6 +381,19 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.sharedBuildings")).isEmpty();
     }
 
+    @Test
+    void aTechnologySaysWhatItNeedsAndWhatItShutsOut() throws IOException {
+        assertThat(all(LANTERN, "$.technologies[2].requires[*].name")).containsExactly("Rope");
+        assertThat(all(LANTERN, "$.technologies[*].excludes[*].name")).containsExactly("Twin Mirror", "Ground Lens");
+    }
+
+    /** One Reed Torch makes the next one dearer. The game says so among its effects. */
+    @Test
+    void whatTheNextBuildingOfAKindCostsStandsInItsPriceOnly() throws IOException {
+        assertThat(this.<Integer>all(REED, "$.buildings[0].costs[*].grows.by[*].amount")).containsExactly(3);
+        assertThat(this.<String>all(REED, "$.buildings[0].effects[*].text[*].text")).noneMatch(text -> text.contains("cost"));
+    }
+
     /** What the page says about a technology or a people would name it only, and the reader would have to look it up. */
     @Test
     void aBuildingThatOthersHaveTooIsToldWhereTheFactionOpensIt() throws IOException {

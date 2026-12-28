@@ -288,6 +288,10 @@ export interface TechnologyRow {
    * Where there are two, this is the one that more of them have. Absent: nobody else has this name.
    */
   forOthers?: { factions: number; era?: number; same: boolean };
+  /** Must be known first. */
+  requires: Ref[];
+  /** A player who has one of these can no longer research it. */
+  excludes: Ref[];
   /** The ways to get it beside research. */
   sources: Source[];
 }

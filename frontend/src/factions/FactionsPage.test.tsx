@@ -266,7 +266,7 @@ describe("what a faction is", () => {
   it("says what a technology of its own opens where the trait has no words", async () => {
     const rope = reedFolk.traits.find(({ gives }) => gives.length > 0)!;
     rope.effects = [];
-    reedFolk.technologies = [{ ref: rope.gives[0], era: 1, opens: [ref("improvement", "Hammock")], gives: [], effects: [], sources: [] }];
+    reedFolk.technologies = [{ ref: rope.gives[0], era: 1, opens: [ref("improvement", "Hammock")], gives: [], effects: [], requires: [], excludes: [], sources: [] }];
     await openAt("/factions/Faction_Reed");
     expect(beside("Rope")).toBe("Opens Hammock");
   });
@@ -325,6 +325,8 @@ describe("what only one faction has", () => {
     opens: [],
     gives: [],
     effects: [],
+    requires: [],
+    excludes: [],
     sources: [],
     ...more,
   });
@@ -424,6 +426,34 @@ describe("what only one faction has", () => {
     expect(wordsOf(page().getByRole("link", { name: "Young Eel" }).closest("li"))).toBe("Young Eel Singer · a Hero of the Marsh Choir · Quest The Well");
     expect(page().getByRole("link", { name: "The Well" })).toHaveAttribute("href", "/quests/The%20Well");
     expect(page().getByRole("link", { name: /^Council seats/ })).toHaveAttribute("href", "/heroes?faction=Faction_Reed");
+  });
+
+  it("says what a technology needs, what it shuts out, and that a quest gives only one of several", async () => {
+    const answered = (answer: string) => ({ sources: [quest("The Fork", { answer })] });
+    reedFolk.technologies = [
+      technology("Left", undefined, answered("Go left")),
+      technology("Right", undefined, answered("Go right")),
+      technology("Map", undefined, { sources: [quest("The Shop", { answer: "Pay" })] }),
+      technology("Paddle", 2, { requires: [ref("technology", "Boat"), ref("technology", "Tree")], excludes: [ref("technology", "Sail")] }),
+    ];
+    reedFolk.buildings = [];
+    await openAt("/factions/Faction_Reed");
+    // The first cell of an Era is its heading.
+    expect(research().map((cells) => cells.at(-3))).toEqual([
+      "PaddlePrerequisite: Boat, TreeExclusive with Sail",
+      "LeftQuest The Fork, if you answer Go left: only one of the two",
+      "RightQuest The Fork, if you answer Go right: only one of the two",
+      "MapQuest The Shop, if you answer Pay",
+    ]);
+  });
+
+  it("says what the next building of a kind costs, in the words of Cities", async () => {
+    const nest = building("Nest", { costs: [{ purpose: "build", amount: 30, currency: industry, grows: { from: 30, by: [{ amount: 30, per: "Nest", itself: true }] } }] });
+    reedFolk.technologies = [technology("Twigs", 1, { opens: [nest.ref] })];
+    reedFolk.buildings = [nest, { ...nest, ref: ref("improvement", "Old Nest"), sources: [quest("The Tree", { answer: "Climb" })] }];
+    await openAt("/factions/Faction_Reed");
+    expect(research()[0].at(-1)).toBe("Nest (30 Sweat, +30 per Nest)+2 Naps · +1 Yawn");
+    expect(research()[1][1]).toBe("Old Nest30 Sweat, +30 per NestQuest The Tree, if you answer Climb");
   });
 
   it("has technologies by Era, with their price, what they open, and what others know by the same name", async () => {

@@ -211,7 +211,7 @@ final class MajorFactionReader {
         List<String> givers = Stream.concat(traits.stream(), systems.gaugePaths(traits).stream()).toList();
         List<TechnologyRow> ownTechnologies = TechnologyRow.of(faction, technologies.technologies());
         List<Building> own = cities.buildings().stream().filter(building -> building.onlyFor().equals(List.of(faction))).toList();
-        List<BuildingRow> ownBuildings = BuildingRow.of(own, things);
+        List<BuildingRow> ownBuildings = BuildingRow.of(own, cities, things);
         List<Population> people = populations.onlyOf(faction, things);
         Map<String, String> head = heads.getOrDefault(entry.path(), Map.of());
         return MajorFaction.builder()
@@ -246,7 +246,8 @@ final class MajorFactionReader {
                 .heroes(HeroRow.of(faction, heroes.heroes()))
                 .technologies(ownTechnologies)
                 .buildings(ownBuildings)
-                .sharedBuildings(BuildingRow.of(openedBy(ownTechnologies, people, cities).filter(building -> !own.contains(building)).toList(), things))
+                .sharedBuildings(BuildingRow.of(openedBy(ownTechnologies, people, cities).filter(building -> !own.contains(building)).toList(),
+                        cities, things))
                 .cannotHave(cannotHave(faction, technologies, cities, ownTechnologies, ownBuildings))
                 .populations(people)
                 .story(stories.storyOf(faction, traits))

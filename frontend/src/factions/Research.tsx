@@ -1,10 +1,12 @@
 import type { BuildingRow, FactionTrait, MajorFactionAnswer, TechnologyRow } from "@/game/factionTypes";
 import { EffectLines } from "@/game/GameText";
 import { GiftName } from "@/game/GiftName";
+import { GrowingPrice } from "@/game/GrowingPrice";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
+import type { Ref } from "@/game/types";
 import { Opened } from "./Buildings";
-import { buildingPrice, fromScience, othersInWords, usualOf } from "./words";
+import { fromScience, oneOfInWords, othersInWords, usualOf } from "./words";
 import { Ways } from "./Ways";
 import styles from "./Research.module.css";
 
@@ -50,6 +52,7 @@ export function Research({ place, faction, others }: ResearchProps) {
                   )}
                   <Technology
                     technology={technology}
+                    technologies={technologies}
                     usualPrice={price}
                     traits={traits}
                     others={others}
@@ -73,7 +76,9 @@ export function Research({ place, faction, others }: ResearchProps) {
                   <strong>
                     <ThingLink thing={building.ref} />
                   </strong>
-                  <small>{buildingPrice(building)}</small>
+                  <small>
+                    <GrowingPrice costs={building.costs} inOneLine />
+                  </small>
                   <small>{building.sources.length > 0 ? <Ways sources={building.sources} traits={traits} /> : "From the start"}</small>
                 </th>
                 <td className={styles.gives}>{building.effects.length > 0 ? <EffectLines effects={building.effects} /> : <NotKnown />}</td>
@@ -96,14 +101,18 @@ function notByResearch({ buildings, technologies, populations }: MajorFactionAns
 
 interface TechnologyProps {
   technology: TechnologyRow;
+  /** All in the table. */
+  technologies: TechnologyRow[];
   usualPrice?: number;
   traits: FactionTrait[];
   others: number;
   buildings: BuildingRow[];
 }
 
-function Technology({ technology, usualPrice, traits, others, buildings }: TechnologyProps) {
-  const { ref, era, lowestPrice, effects, gives, opens, forOthers, sources } = technology;
+function Technology({ technology, technologies, usualPrice, traits, others, buildings }: TechnologyProps) {
+  const { ref, era, lowestPrice, effects, gives, opens, forOthers, requires, excludes, sources } = technology;
+  const oneOf = oneOfInWords(technology, technologies);
+  const names = (some: Ref[]) => some.map(({ name }) => name).join(", ");
   const isKnown = traits.some(({ gives }) => gives.some(({ key }) => key === ref.key));
   return (
     <>
@@ -117,8 +126,11 @@ function Technology({ technology, usualPrice, traits, others, buildings }: Techn
           <small>
             {era !== undefined && "Also: "}
             <Ways sources={sources} traits={traits} />
+            {oneOf && `: ${oneOf}`}
           </small>
         )}
+        {requires.length > 0 && <small>Prerequisite: {names(requires)}</small>}
+        {excludes.length > 0 && <small>Exclusive with {names(excludes)}</small>}
         {forOthers && <small>{othersInWords(forOthers, others)}</small>}
       </th>
       <td className={styles.gives}>

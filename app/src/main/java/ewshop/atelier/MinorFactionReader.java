@@ -200,6 +200,6 @@ final class MinorFactionReader {
     /** Its people bring it with one of their steps. */
     private static List<BuildingRow> broughtBy(List<Population> people, Cities cities, Things things) {
         List<Ref> opened = people.stream().flatMap(Population::opens).toList();
-        return BuildingRow.of(cities.buildings().stream().filter(building -> opened.contains(building.ref())).toList(), things);
+        return BuildingRow.of(cities.buildings().stream().filter(building -> opened.contains(building.ref())).toList(), cities, things);
     }
 }

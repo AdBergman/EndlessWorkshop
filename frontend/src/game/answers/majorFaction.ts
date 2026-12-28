@@ -697,6 +697,8 @@ export const majorFaction: MajorFactionAnswer = {
         }
       ],
       "effects": [ ],
+      "requires": [ ],
+      "excludes": [ ],
       "sources": [
         {
           "way": "quest",
@@ -755,17 +757,6 @@ export const majorFaction: MajorFactionAnswer = {
             {
               "text": " Soup for each adjacent Pond or Deep Pond",
               "icon": "FoodColored"
-            }
-          ]
-        },
-        {
-          "text": [
-            {
-              "text": "+3 Moths cost on "
-            },
-            {
-              "text": "Reed Torch",
-              "bold": true
             }
           ]
         }
