@@ -31,10 +31,10 @@ function Known({ thing, more }: WithoutRowProps) {
   const preview = use(load<Preview>(`/things/${encodeURIComponent(thing)}/preview`));
   const { ref, page, text } = preview;
 
-  const [path, search] = (addressOf(page ?? ref) ?? "").split("?");
+  const [path, search] = addressOf(page ?? ref).split("?");
   const wanted = Object.fromEntries(new URLSearchParams(search));
   // It opens on another page, or on this one by another key or in another list. The filters of this page stay.
-  if (path && path !== pathname) return <Navigate to={`${path}?${search ?? ""}`} replace />;
+  if (path !== pathname) return <Navigate to={`${path}?${search ?? ""}`} replace />;
   if (Object.entries(wanted).some(([name, value]) => params.get(name) !== value)) return <Navigate to={addressWith(wanted)} replace />;
   return (
     <>

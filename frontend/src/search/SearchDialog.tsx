@@ -13,8 +13,7 @@ import styles from "./SearchDialog.module.css";
 interface Found {
   key: string;
   name: string;
-  /** Absent: it has no page yet. */
-  address?: string;
+  address: string;
   /** What it is: "Unit". */
   kind: string;
   faction?: Ref;
@@ -63,8 +62,6 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
   const open = (one: Found | undefined) => {
     if (!one) return;
-    // The row says that it has no page yet.
-    if (!one.address) return setChosenKey(one.key);
     dialog.current?.close();
     navigate(one.address);
   };
@@ -143,9 +140,10 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
 function Row({ id, found, chosen, onOpen }: { id: string; found: Found; chosen: boolean; onOpen: () => void }) {
   const { name, address, kind, faction, place, line } = found;
-  const option = { id, role: "option", "aria-selected": chosen, className: styles.row };
-  const content = (
-    <>
+  // With Ctrl or Cmd the page opens in another tab, and the list stays for the next one.
+  const onClick = (event: MouseEvent) => event.ctrlKey || event.metaKey || onOpen();
+  return (
+    <Link id={id} role="option" aria-selected={chosen} className={styles.row} to={address} tabIndex={-1} onClick={onClick}>
       <span className={styles.name}>
         <strong>{name}</strong>
         {faction && (
@@ -157,24 +155,7 @@ function Row({ id, found, chosen, onOpen }: { id: string; found: Found; chosen: 
         {place && <small>{nameOfPlace(place)}</small>}
       </span>
       {line && <small className={styles.line}>{line}</small>}
-      <span className={styles.kind}>
-        {kind}
-        {!address && <small>No page yet</small>}
-      </span>
-    </>
-  );
-  if (!address) {
-    return (
-      <div {...option} aria-disabled="true">
-        {content}
-      </div>
-    );
-  }
-  // With Ctrl or Cmd the page opens in another tab, and the list stays for the next one.
-  const onClick = (event: MouseEvent) => event.ctrlKey || event.metaKey || onOpen();
-  return (
-    <Link {...option} to={address} tabIndex={-1} onClick={onClick}>
-      {content}
+      <span className={styles.kind}>{kind}</span>
     </Link>
   );
 }

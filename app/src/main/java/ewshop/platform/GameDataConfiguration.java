@@ -2,6 +2,8 @@ package ewshop.platform;
 
 import ewshop.atelier.GameFile;
 import ewshop.core.GameData;
+import ewshop.core.codex.Codex;
+import ewshop.core.search.Search;
 import java.nio.file.Path;
 import java.time.Instant;
 import org.springframework.beans.factory.ObjectProvider;
@@ -16,6 +18,17 @@ class GameDataConfiguration {
     @Bean
     GameData gameData(@Value("${ewshop.game-data-file}") Path file) {
         return GameFile.read(file);
+    }
+
+    /** Several addresses answer from it, and it holds an entry for every thing. */
+    @Bean
+    Codex codex(GameData game) {
+        return Codex.of(game);
+    }
+
+    @Bean
+    Search search(GameData game) {
+        return new Search(game.things(), game.units().units(), game.quests(), game.codex());
     }
 
     /** Started from the IDE there is no build time. Then every start is a new version, because the code may have changed. */

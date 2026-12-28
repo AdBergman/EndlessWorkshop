@@ -3,6 +3,49 @@ import type { SearchAnswer } from "../types";
 /** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
 export const search: SearchAnswer = {
   "q": "light",
+  "all": 13,
+  "kinds": [
+    {
+      "kind": "quest",
+      "count": 3
+    },
+    {
+      "kind": "technology",
+      "count": 2
+    },
+    {
+      "kind": "councilorEffect",
+      "count": 1
+    },
+    {
+      "kind": "deed",
+      "count": 1
+    },
+    {
+      "kind": "majorFaction",
+      "count": 1
+    },
+    {
+      "kind": "resource",
+      "count": 1
+    },
+    {
+      "kind": "term",
+      "count": 1
+    },
+    {
+      "kind": "trait",
+      "count": 1
+    },
+    {
+      "kind": "unit",
+      "count": 1
+    },
+    {
+      "kind": "victoryCondition",
+      "count": 1
+    }
+  ],
   "hits": [
     {
       "ref": {
@@ -22,6 +65,11 @@ export const search: SearchAnswer = {
         "key": "Story_Reed_1",
         "name": "Lights Out"
       },
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Reed",
+        "name": "Reed Folk"
+      },
       "place": {
         "faction": {
           "kind": "majorFaction",
@@ -40,6 +88,11 @@ export const search: SearchAnswer = {
         "key": "Story_Reed_1_Next",
         "name": "Lights Out"
       },
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Reed",
+        "name": "Reed Folk"
+      },
       "place": {
         "faction": {
           "kind": "majorFaction",
@@ -57,6 +110,11 @@ export const search: SearchAnswer = {
         "kind": "trait",
         "key": "Trait_Lantern_Units",
         "name": "First Lights"
+      },
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Lantern",
+        "name": "Lantern Guild"
       },
       "line": "Two of them are up already"
     },

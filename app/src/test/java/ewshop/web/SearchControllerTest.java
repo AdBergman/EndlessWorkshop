@@ -35,6 +35,8 @@ class SearchControllerTest {
         assertThat(search(" Lamp  OIL?")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {
                   "q": " Lamp  OIL?",
+                  "all": 1,
+                  "kinds": [{"kind": "resource", "count": 1}],
                   "hits": [{
                     "ref": {"kind": "resource", "key": "Resource_Oil", "name": "Lamp Oil"},
                     "line": "Light ×2 for each Lamp"
@@ -44,13 +46,33 @@ class SearchControllerTest {
 
     @Test
     void aQuestionIsNotNeeded() {
-        assertThat(site.get().uri("/api/game/search")).hasStatusOk().bodyJson().isStrictlyEqualTo("{\"q\": \"\", \"hits\": []}");
+        assertThat(site.get().uri("/api/game/search")).hasStatusOk().bodyJson().isStrictlyEqualTo("{\"q\": \"\", \"all\": 0, \"kinds\": [], \"hits\": []}");
         assertThat(site.get().uri("/api/game/search/quests")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {"q": "", "quests": {"found": 0, "hits": []}, "events": {"found": 0, "hits": []}}""");
     }
 
+    /** The button of an empire and the order of an army are one action, and a trait belongs to the only faction that begins with it. */
+    @Test
+    void theListOfAKindIsTheSearchWithoutAQuestion() {
+        assertThat(site.get().uri("/api/game/search?kind=factionAction,action&from=1&most=2")).hasStatusOk().bodyJson().satisfies(json -> {
+            assertThat(json).extractingPath("$.all").isEqualTo(5);
+            assertThat(json).extractingPath("$.hits[*].ref.name").asArray().containsExactly("Hush", "Medal");
+        });
+        assertThat(site.get().uri("/api/game/search?q=first lights&kind=trait")).bodyJson()
+                .extractingPath("$.hits[0].faction.name").isEqualTo("Lantern Guild");
+    }
+
+    /** What an empire thinks of another is a status for the file. */
+    @Test
+    void aReasonOfPublicOpinionIsNotAmongTheStatuses() {
+        assertThat(site.get().uri("/api/game/search?kind=publicOpinion")).bodyJson().extractingPath("$.hits[*].ref.name").asArray()
+                .containsExactly("Rumour");
+        assertThat(site.get().uri("/api/game/search?kind=status")).bodyJson().extractingPath("$.hits[*].ref.name").asArray()
+                .contains("Dazzled").doesNotContain("Rumour");
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"secret", "old status", "wickman", "second half", "never comes", "longest nap"})
+    @ValueSource(strings = {"secret", "old status", "wickman", "second half", "never comes"})
     void whatAPlayerCannotMeetIsNotFound(String hidden) {
         assertThat(search(hidden)).hasStatusOk().bodyJson().extractingPath("$.hits").asArray().isEmpty();
     }

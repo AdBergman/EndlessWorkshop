@@ -41,7 +41,7 @@ function openSearch() {
 const type = (keys: string) => userEvent.type(screen.getByRole("combobox"), keys);
 const isAsked = (question: string) => waitFor(() => expect(owed.has(question)).toBe(true));
 const answer = (question: string, ...hits: Hit[]) =>
-  act(async () => owed.get(question)?.(Response.json({ q: question, hits } satisfies SearchAnswer)));
+  act(async () => owed.get(question)?.(Response.json({ q: question, all: hits.length, kinds: [], hits } satisfies SearchAnswer)));
 const names = () => screen.queryAllByRole("option").map((row) => row.querySelector("strong")?.textContent);
 const chosen = () => screen.getByRole("combobox").getAttribute("aria-activedescendant");
 
@@ -118,18 +118,6 @@ describe("the search over all sections", () => {
 
     await answer("moss", unit("Moss"));
     expect(address()).toBe("/units?open=Moss");
-  });
-
-  it("stays when the best hit has no page yet, and points at it", async () => {
-    const address = openSearch();
-    await type("first");
-    await isAsked("first");
-    await answer("first", { ref: { kind: "terrain", key: "Terrain_First", name: "First Dune" } }, unit("Firstling"));
-    await type("{Enter}");
-    const dune = await screen.findByRole("option", { selected: true });
-    expect(dune).toHaveTextContent("First DuneTerrainNo page yet");
-    expect(dune).toHaveAttribute("aria-disabled", "true");
-    expect(address()).toBe("/start");
   });
 
   it("forgets an Enter when more is typed", async () => {

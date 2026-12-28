@@ -25,6 +25,8 @@ import ewshop.core.Treaty;
 import ewshop.core.Unit;
 import ewshop.core.Yield;
 import ewshop.core.codex.Codex;
+import ewshop.core.codex.Does;
+import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Origin;
 import ewshop.core.faction.FactionAction;
@@ -38,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
@@ -268,6 +271,11 @@ class RealGameFileTest {
             assertThat(serfdom.whoHas().orElseThrow()).extracting(Ref::name).contains("Last Lords");
             assertThat(serfdom.neededBy().orElseThrow()).extracting(Ref::name).contains("Lord's Estate");
         });
+
+        List<EffectRow> effects = EffectRow.all(game, codex);
+        System.out.printf("effects: %s%n", effects.stream().collect(Collectors.groupingBy(EffectRow::group, TreeMap::new, Collectors.counting())));
+        assertThat(effects).extracting(EffectRow::group).contains(EffectRow.Group.values());
+        assertThat(effects.stream().flatMap(row -> row.does().stream()).flatMap(Set::stream)).contains(Does.values());
     }
 
     private static List<Entry> named(List<Entry> entries, String name, Kind kind) {

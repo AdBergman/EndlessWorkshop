@@ -32,6 +32,7 @@ class CodexReaderTest {
             "battleEffects    | \"addStatus\"    | called addStatus",
             "battleEffects    | \"removeStatus\" | called removeStatus",
             "battleEffects    | \"receivers\"    | has no",
+            "battleEffects    | \"teleport\"     | called teleport",
             "traitWindows     | \"customFaction\" | price of a trait",
             "statusScope      | \"receiver\"     | Status_Dazzled",
             "statusPolarity   | \"polarity\"     | Status_Dazzled",

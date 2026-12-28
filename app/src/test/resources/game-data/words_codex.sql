@@ -13,6 +13,7 @@ INSERT INTO codex_thing VALUES
     ('StatusDefinition/Status_Night_Shift.json',           'status',           'Night Shift',  'Somebody has to.'),
     ('StatusDefinition/Status_Forgotten.json',             'status',           'Forgotten',    'Nobody remembers.'),
     ('StatusDefinition/Status_Rumour.json',                'status',           'Rumour',       NULL),
+    ('ActionTypeUIMappers/Action_Medal.json',              'action',           'Medal',        NULL),
     ('EndGameConditionUIMappers/Win_Light.json',           'victoryCondition', 'Every Lamp Lit', NULL),
     ('EndGameConditionUIMappers/Win_Nap.json',             'victoryCondition', 'Longest Nap',  NULL);
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' title', title FROM codex_thing;
@@ -41,13 +42,15 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"event": {"plain": "when defending"}, "mainTarget": {"code": 1}, "effects": [
             {"kind": "addStatus", "receivers": {"code": 32}, "lasts": "round", "records": [{"key": "Status_Dazzled"}]}]},
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "never": true, "effects": [
-            {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]}]}]}'),
+            {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]},
+            {"kind": "summon", "receivers": {"code": 1}}]}]}'),
     ('BattleAbility/Part_Pass.json',    'battleEffects', '{"groups": [
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "onlyIf": {"conditions": [{"plain": "the target is dazzled"}]}, "effects": [
             {"kind": "addStatus", "receivers": {"code": 8}, "lasts": "round", "records": [{"key": "Status_Dazzled"}]}]}]}'),
     ('BattleAbility/Part_Mirror.json',  'battleEffects', '{"groups": [
         {"event": {"plain": "when the round begins"}, "mainTarget": {"code": 1}, "effects": [
-            {"kind": "removeStatus", "receivers": {"code": 9}, "records": [{"key": "Status_Dazzled"}]}]}]}'),
+            {"kind": "removeStatus", "receivers": {"code": 9}, "records": [{"key": "Status_Dazzled"}]},
+            {"kind": "push", "receivers": {"code": 1}}, {"kind": "teleport", "receivers": {"code": 1}}]}]}'),
     ('BattleAbility/Part_Hat.json',     'battleEffects', '{"groups": [
         {"event": {"plain": "when the round begins"}, "mainTarget": {"code": 1}, "effects": [
             {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Shaded"}]}]},
@@ -55,7 +58,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
             {"kind": "removeStatus", "receivers": {"code": 1}, "records": [{"key": "Status_Shaded"}]}]}]}'),
     ('BattleAbility/Part_Lost.json',    'battleEffects', '{"groups": [
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "effects": [
-            {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]}]}]}'),
+            {"kind": "addStatus", "receivers": {"code": 1}, "lasts": "battle", "records": [{"key": "Status_Dazzled_2"}]},
+            {"kind": "trueDamage", "receivers": {"code": 1}}, {"kind": "summon", "receivers": {"code": 1}}]}]}'),
     ('BattleAbility/Part_Common.json',  'battleEffects', '{"groups": [
         {"event": {"plain": "at the end of the round"}, "mainTarget": {"code": 1},
          "onlyIf": {"conditions": [{"plain": "this Unit is dazzled"}, {"plain": "it is not dark", "not": true}]}, "effects": [
@@ -90,7 +94,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('StatusDefinition/Status_Night_Shift.json',          'statusScope',    '{"receiver": "MajorEmpire"}'),
     ('StatusDefinition/Status_Night_Shift.json',          'statusDuration', '{"turns": 5, "mode": "finite"}'),
     ('FactionTrait/Trait_Anybody.json',                   'traitWindows',   '{"windows": ["customFaction"]}'),
-    ('EndGameConditionUIMappers/Win_Light.json',          'victoryCondition', '{"condition": "Win_Light"}');
+    ('EndGameConditionUIMappers/Win_Light.json',          'victoryCondition', '{"condition": "Win_Light"}'),
+    ('ActionTypeUIMappers/Action_Medal.json', 'sameAction', '[{"path": "EmpireActionDefinition/Act_Medal.json", "key": "Act_Medal", "basis": "gameCode"}]'),
+    ('EmpireActionDefinition/Act_Medal.json', 'sameAction', '[{"path": "ActionTypeUIMappers/Action_Medal.json", "key": "Action_Medal", "basis": "gameCode"}]');
 INSERT OR REPLACE INTO records (path, json) VALUES ('FactionTrait/Trait_Anybody.json', '{"Cost": 15}');
 
 -- Most statuses are for a camp, are good and end when something else says so.

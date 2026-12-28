@@ -28,7 +28,7 @@ export function TreatyTable({ answer, found, sharedChanges, faction, openKey }: 
   const linkTo: LinkTo = (thing, words) =>
     thing.kind === "treaty" ? (
       // The page itself goes to another row. Only the one that is there already needs a push.
-      <Link to={addressOf(thing) ?? ""} onClick={() => thing.key === openKey && showPlace(thing.key)}>
+      <Link to={addressOf(thing)} onClick={() => thing.key === openKey && showPlace(thing.key)}>
         {words}
       </Link>
     ) : undefined;

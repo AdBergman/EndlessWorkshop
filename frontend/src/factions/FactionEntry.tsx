@@ -36,7 +36,7 @@ export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
       <PageSeo
         title={`${ref.name} | ${publicRouteSeo.factions.title}`}
         description={textInWords(summary).replace(/\s+/g, " ")}
-        path={addressOf(ref) ?? ""}
+        path={addressOf(ref)}
       />
       <Answer
         key={path}
