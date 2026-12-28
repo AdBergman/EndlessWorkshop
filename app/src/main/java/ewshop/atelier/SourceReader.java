@@ -117,8 +117,12 @@ final class SourceReader {
     }
 
     Availability of(String path) {
-        Sources found = Optional.ofNullable(sources.get(path)).orElseThrow(() -> new IllegalStateException("does not say how to get it"));
+        Sources found = sourcesOf(path);
         return new Availability(isTheStart(found.era), era(found.era), ways(path, found.used(), found.usedList()));
+    }
+
+    private Sources sourcesOf(String path) {
+        return Optional.ofNullable(sources.get(path)).orElseThrow(() -> new IllegalStateException("does not say how to get it"));
     }
 
     /** The first Era for each faction, if it is not the same for all. */
@@ -173,19 +177,24 @@ final class SourceReader {
         return route.factions == null ? factions.major() : route.factions;
     }
 
+    /** Some things, such as what a councilor does, say nothing about it: then nothing keeps a faction from them. */
+    boolean canBeHadBy(Ref faction, String path) {
+        return Stream.of(factions.openTo(path), reachedBy(path)).allMatch(some -> some.isEmpty() || some.contains(faction.key()));
+    }
+
     List<Giver> givers(String path) {
-        if (!sources.containsKey(path)) {
-            return List.of();
-        }
-        List<Route> routes = sources.get(path).used();
-        String list = sources.get(path).usedList();
+        Sources found = sourcesOf(path);
+        List<Route> routes = found.used();
+        String list = found.usedList();
         return IntStream.range(0, routes.size()).filter(index -> routes.get(index).isForAFactionOfTheGame())
                 .mapToObj(index -> giver(routes.get(index), list + "[" + index + "]", links.getOrDefault(path, Map.of()))).toList();
     }
 
     private Giver giver(Route route, String place, Map<String, String> links) {
         List<Ref> closedBy = route.closedBy == null ? List.of() : catalogue.pages(links, place + ".closedBy[%d]", route.closedBy.size());
-        return new Giver(route.kind, catalogue.at(links.get(place + ".key")), worksFor(route), closedBy);
+        List<String> worksFor = Optional.ofNullable(route.factions)
+                .orElseThrow(() -> new IllegalStateException("does not say for whom " + place + " is"));
+        return new Giver(route.kind, catalogue.at(links.get(place + ".key")), worksFor, closedBy);
     }
 
     private List<Source> ways(String path, List<Route> routes, String list) {

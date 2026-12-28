@@ -114,14 +114,31 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.actions[*].cooldown")).isEmpty();
     }
 
-    /** The story leads to Hushed before it leads to Loud. An old copy of a quest that also leads to Loud can never be reached. */
+    /** The story leads to Hushed before it leads to Loud. A third form of Hushed can never come, and neither can an old copy of a quest. */
     @Test
     void theLaterFormsOfAStanceBelongToTheFirst() throws IOException {
         assertThat(all(REED, "$.stances[*].name")).containsExactly("Hushed", "Loud");
-        assertThat(all(REED, "$.stances[0].forms[0].openedBy[*].name")).containsExactly("Lights Out", "Hush Now");
-        assertThat(all(REED, "$.stances[0].forms[1].openedBy[*].name")).containsExactly("Hush Now");
-        assertThat(all(REED, "$.stances[1].forms[*].openedBy[*].name")).containsExactly("Lights Out");
+        assertThat(all(REED, "$.stances[0].forms[0].openedBy[*].quest.name")).containsExactly("Lights Out", "Hush Now");
+        assertThat(all(REED, "$.stances[0].forms[1].openedBy[*].quest.name")).containsExactly("Hush Now");
+        assertThat(this.<Object>all(REED, "$.stances[0].forms[*]")).hasSize(2);
+        assertThat(all(REED, "$.stances[1].forms[*].openedBy[*].quest.name")).containsExactly("Lights Out");
         assertThat(all(LANTERN, "$.stances[*].name")).isEmpty();
+    }
+
+    /** "Hush Now" asks nothing on its first way, so what was picked before it counts. On its other way the game draws one of two outcomes. */
+    @Test
+    void aFormSaysWhichAnswerLeadsToIt() throws IOException {
+        assertThat(all(REED, "$.stances[0].forms[0].openedBy[*].answer")).containsExactly("Blow it out", "Blow it out");
+        assertThat(this.<Boolean>all(REED, "$.stances[0].forms[0].openedBy[*].sometimes")).containsExactly(false, false);
+        assertThat(all(REED, "$.stances[0].forms[1].openedBy[*].answer")).containsExactly("Sit in the dark");
+        assertThat(this.<Boolean>all(REED, "$.stances[0].forms[1].openedBy[*].sometimes")).containsExactly(true);
+    }
+
+    @Test
+    void beforeTheFirstStanceTheGameSaysWhatCannotBeDone() throws IOException {
+        assertThat(JsonPath.<String>read(json(REED), "$.beforeTheStances.title")).isEqualTo("Undecided");
+        assertThat(all(REED, "$.beforeTheStances.text[*].text")).containsExactly("Nobody may do anything yet.");
+        assertThat(JsonPath.<Map<String, Object>>read(json(LANTERN), "$")).doesNotContainKey("beforeTheStances");
     }
 
     @Test
@@ -133,16 +150,20 @@ class FactionsControllerTest {
         assertThat(all(REED, form + ".actions[*].clergy")).containsExactly("Applauded", "Shrugged At");
         assertThat(all(REED, form + ".actions[*].then[*].status.name")).containsExactly("Sulking");
         assertThat(this.<Integer>all(REED, form + ".actions[*].then[*].turns")).containsExactly(4);
+        assertThat(all(REED, form + ".actions[*].then[*].text[*].text")).containsExactly("It passes.");
         assertThat(all(REED, form + ".actions[*].then[*].effects[*].text[0].text")).containsExactly("-1 Songs");
         assertThat(this.<Double>all(REED, form + ".actions[*].councilEventChance")).containsExactly(0.25);
         assertThat(all(REED, "$.stances[0].forms[1].actions[*].councilEventChance")).isEmpty();
         assertThat(all(REED, "$.stances[1].forms[0].actions[*].clergy")).containsExactly("Frowned Upon", "Applauded");
     }
 
+    /** The Ground Lens would lower it too, but the Reed Folk cannot have it. */
     @Test
-    void aPriceThatOnlyOneFactionPaysNamesWhatChangesIt() throws IOException {
+    void aPriceThatOnlyOneFactionPaysNamesWhatChangesItAndByHowMuch() throws IOException {
         assertThat(all(REED, "$.prices[*].text")).containsExactly("A Reed Torch costs 3 Copper to blow out.");
-        assertThat(all(REED, "$.prices[0].changedBy[*].name")).containsExactly("Sulking");
+        assertThat(all(REED, "$.prices[0].changedBy[*].by.name")).containsExactly("Sulking");
+        assertThat(all(REED, "$.prices[0].changedBy[*].how")).containsExactly("share");
+        assertThat(this.<Double>all(REED, "$.prices[0].changedBy[*].amount")).containsExactly(-0.5);
         assertThat(all(LANTERN, "$.prices[*].text")).isEmpty();
     }
 
@@ -183,11 +204,14 @@ class FactionsControllerTest {
         assertThat(all(REED, "$.buildings[1].effects[*].text[0].text")).hasSize(4);
     }
 
-    /** The Soup Kitchen is closed to the Reed Folk too, but they have their own. The Tall Lamp Post is only a level of the Lamp Post. */
+    /**
+     * The Soup Kitchen is closed to the Reed Folk too, but they have their own. The Tall Lamp Post is only a level of the Lamp Post. The Long
+     * Perch is closed to nobody, but only the Night Owls bring it, and they do not live with the Reed Folk.
+     */
     @Test
     void whatMostFactionsCanHaveAndThisOneCannotIsCounted() throws IOException {
-        assertThat(JsonPath.<Integer>read(json(REED), "$.cannotHave.count")).isEqualTo(1);
-        assertThat(all(REED, "$.cannotHave.buildings[*].name")).containsExactly("Lamp Post");
+        assertThat(JsonPath.<Integer>read(json(REED), "$.cannotHave.count")).isEqualTo(2);
+        assertThat(all(REED, "$.cannotHave.buildings[*].name")).containsExactly("Lamp Post", "Long Perch");
         assertThat(all(REED, "$.cannotHave.technologies[*].name")).isEmpty();
         assertThat(JsonPath.<Integer>read(json(LANTERN), "$.cannotHave.count")).isZero();
     }
@@ -224,11 +248,12 @@ class FactionsControllerTest {
         assertThat(all(LANTERN, "$.versions[*].faction.name")).isEmpty();
     }
 
-    /** Its two traits have the same name and do the same: a player sees it once. */
+    /** Its two traits have the same name and do the same: a player sees it once, and the rule for when it gives one or both. */
     @Test
     void whatAMinorFactionGivesToItsAllyStandsOnce() throws IOException {
         assertThat(all(MARSH, "$.alliance[*].traits[*].key")).containsExactly("Trait_Choir_1");
         assertThat(all(MARSH, "$.alliance[*].effects[*].text[0].text")).containsExactly("+4 Songs");
+        assertThat(JsonPath.<String>read(json(MARSH), "$.allianceRule")).isEqualTo("Won over, it sings one of its songs. As a guest it sings both.");
         assertThat(JsonPath.<String>read(json(MARSH), "$.elder.ref.name")).isEqualTo("Mother Midge");
         assertThat(all(MARSH, "$.elder.councilEffects[*].ref.name")).containsExactly("Oil for All", "Humming");
         assertThat(all(MARSH, "$.elder.councilEffects[*].effects[*].text[0].text")).containsExactly("+5 Warm Nights", "+3 Songs");

@@ -144,6 +144,14 @@ export const majorFaction: MajorFactionAnswer = {
     }
   ],
   "gauges": [ ],
+  "beforeTheStances": {
+    "title": "Undecided",
+    "text": [
+      {
+        "text": "Nobody may do anything yet."
+      }
+    ]
+  },
   "stances": [
     {
       "name": "Hushed",
@@ -151,14 +159,22 @@ export const majorFaction: MajorFactionAnswer = {
         {
           "openedBy": [
             {
-              "kind": "quest",
-              "key": "Story_Reed_1_Next",
-              "name": "Lights Out"
+              "quest": {
+                "kind": "quest",
+                "key": "Story_Reed_1_Next",
+                "name": "Lights Out"
+              },
+              "answer": "Blow it out",
+              "sometimes": false
             },
             {
-              "kind": "quest",
-              "key": "Story_Reed_2_Quiet",
-              "name": "Hush Now"
+              "quest": {
+                "kind": "quest",
+                "key": "Story_Reed_2_Quiet",
+                "name": "Hush Now"
+              },
+              "answer": "Blow it out",
+              "sometimes": false
             }
           ],
           "effects": [
@@ -197,6 +213,11 @@ export const majorFaction: MajorFactionAnswer = {
                     "name": "Sulking"
                   },
                   "turns": 4,
+                  "text": [
+                    {
+                      "text": "It passes."
+                    }
+                  ],
                   "effects": [
                     {
                       "text": [
@@ -224,9 +245,13 @@ export const majorFaction: MajorFactionAnswer = {
         {
           "openedBy": [
             {
-              "kind": "quest",
-              "key": "Story_Reed_2_Quiet",
-              "name": "Hush Now"
+              "quest": {
+                "kind": "quest",
+                "key": "Story_Reed_2_Quiet",
+                "name": "Hush Now"
+              },
+              "answer": "Sit in the dark",
+              "sometimes": true
             }
           ],
           "effects": [ ],
@@ -246,6 +271,11 @@ export const majorFaction: MajorFactionAnswer = {
                     "name": "Sulking"
                   },
                   "turns": 2,
+                  "text": [
+                    {
+                      "text": "It passes."
+                    }
+                  ],
                   "effects": [
                     {
                       "text": [
@@ -277,9 +307,13 @@ export const majorFaction: MajorFactionAnswer = {
         {
           "openedBy": [
             {
-              "kind": "quest",
-              "key": "Story_Reed_1_Next",
-              "name": "Lights Out"
+              "quest": {
+                "kind": "quest",
+                "key": "Story_Reed_1_Next",
+                "name": "Lights Out"
+              },
+              "answer": "Hit the drum",
+              "sometimes": false
             }
           ],
           "effects": [ ],
@@ -358,9 +392,13 @@ export const majorFaction: MajorFactionAnswer = {
       "text": "A Reed Torch costs 3 Copper to blow out.",
       "changedBy": [
         {
-          "kind": "status",
-          "key": "Status_Sulk",
-          "name": "Sulking"
+          "by": {
+            "kind": "status",
+            "key": "Status_Sulk",
+            "name": "Sulking"
+          },
+          "how": "share",
+          "amount": -0.5
         }
       ]
     }
@@ -520,13 +558,18 @@ export const majorFaction: MajorFactionAnswer = {
     }
   ],
   "cannotHave": {
-    "count": 1,
+    "count": 2,
     "technologies": [ ],
     "buildings": [
       {
         "kind": "district",
         "key": "District_Post",
         "name": "Lamp Post"
+      },
+      {
+        "kind": "improvement",
+        "key": "Improvement_Perch",
+        "name": "Long Perch"
       }
     ]
   },

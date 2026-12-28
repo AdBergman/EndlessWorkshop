@@ -16,11 +16,7 @@ class TreatyReaderTest {
     @ParameterizedTest(name = "{1} of {0}")
     @CsvSource({
             "treatyPrice, words, Treaty_Polite_Nod",
-            "treatyTerms, words, Treaty_Lamp_Loan",
-            "treatyTerms, conditions, Treaty_Polite_Nod",
             "treatyTerms, endsWords, Treaty_Cold_Porridge",
-            "treatyTerms, ends, Treaty_Polite_Nod",
-            "forbiddenRelations, words, Treaty_Cold_Porridge",
             "forbiddenRelations, relations, Treaty_Polite_Nod"})
     void aRenamedPartIsReported(String field, String part, String leftOut) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?",

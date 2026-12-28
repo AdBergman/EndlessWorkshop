@@ -17,6 +17,7 @@ export const minorFaction: MinorFactionAnswer = {
       "text": "Nobody has heard them twice."
     }
   ],
+  "allianceRule": "Won over, it sings one of its songs. As a guest it sings both.",
   "alliance": [
     {
       "traits": [

@@ -21,8 +21,11 @@ final class StepReader {
     }
 
     List<Step> of(String path) {
-        return effects.given(path).stream().filter(gift -> gift.step() != null)
-                .collect(groupingBy(Given::step, TreeMap::new, toList())).values().stream().map(this::step).toList();
+        List<Given> gifts = effects.given(path);
+        if (gifts.stream().anyMatch(gift -> gift.step() == null)) {
+            throw new IllegalStateException("has a step without a number");
+        }
+        return gifts.stream().collect(groupingBy(Given::step, TreeMap::new, toList())).values().stream().map(this::step).toList();
     }
 
     private Step step(List<Given> gifts) {

@@ -12,6 +12,7 @@ import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Technologies;
+import ewshop.core.Technology;
 import ewshop.core.Things;
 import ewshop.core.Units;
 import ewshop.core.faction.BuildingRow;
@@ -34,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -78,7 +80,6 @@ final class MajorFactionReader {
     private final RichText texts;
     private final Factions factions;
     private final EffectReader effects;
-    private final DistrictIndex districts;
     private final NamesWithoutPage names;
     private final FactionSystemReader systems;
     private final FactionActionReader actions;
@@ -92,14 +93,13 @@ final class MajorFactionReader {
     private final Map<String, Windows> windows;
     private final Set<String> characters;
 
-    MajorFactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects, DistrictIndex districts,
+    MajorFactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects,
                        NamesWithoutPage names, FactionSystemReader systems, FactionActionReader actions, StanceReader stances,
                        PopulationReader populations, StoryReader stories) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.effects = effects;
-        this.districts = districts;
         this.names = names;
         this.systems = systems;
         this.actions = actions;
@@ -143,13 +143,14 @@ final class MajorFactionReader {
 
         List<Form> stances = read.stream().flatMap(faction -> faction.stances().stream()).flatMap(stance -> stance.forms().stream()).toList();
         bad.reportIfNone("stance of a faction", stances.stream());
-        bad.reportIfNone("effect of a stance", stances.stream().flatMap(form -> form.effects().stream()));
+        bad.reportIfNone("time before the first stance", read.stream().flatMap(faction -> faction.beforeTheStances().stream()));
         bad.reportIfNone("answer of the clergy to an action", stances.stream().flatMap(form -> form.actions().stream())
                 .flatMap(view -> view.then().stream()));
 
         List<PriceRule> prices = read.stream().flatMap(faction -> faction.prices().stream()).toList();
         bad.reportIfNone("price that only one faction pays", prices.stream());
-        bad.reportIfNone("change of a price that only one faction pays", prices.stream().flatMap(price -> price.changedBy().stream()));
+        bad.reportIfNone("change of a price that only one faction pays, with its amount", prices.stream()
+                .flatMap(price -> price.changedBy().stream()).filter(change -> change.amount() != null));
 
         List<Population> people = read.stream().flatMap(faction -> faction.populations().stream()).toList();
         bad.reportIfNone("population of one faction", people.stream());
@@ -185,16 +186,17 @@ final class MajorFactionReader {
                 .playedByTheComputer(traits.stream().filter(characters::contains)
                         .flatMap(path -> bad.leaveOutIfBad(path, "character for the computer", () -> explained(path, things)).stream()).toList())
                 .gauges(systems.gaugesOf(traits))
+                .beforeTheStances(stances.before(givers))
                 .stances(stances.of(givers, things))
                 .actions(actions.of(givers, things))
-                .prices(systems.pricesOf(traits))
+                .prices(systems.pricesOf(faction, traits))
                 .terms(systems.termsOf(faction, things.majorFactions()))
                 .ownSeats(systems.seatsOf(faction))
                 .units(UnitRow.of(faction, units.units()))
                 .heroes(HeroRow.of(faction, heroes.heroes()))
                 .technologies(ownTechnologies)
                 .buildings(ownBuildings)
-                .cannotHave(cannotHave(faction, ownTechnologies, ownBuildings))
+                .cannotHave(cannotHave(faction, technologies, cities, ownTechnologies, ownBuildings))
                 .populations(populations.onlyOf(faction, things))
                 .story(stories.storyOf(faction, traits))
                 .versions(versionsOf(entry))
@@ -237,6 +239,9 @@ final class MajorFactionReader {
         List<Ref> gives = effects.given(path).stream().flatMap(gift -> catalogue.at(gift.target()).stream())
                 .filter(gift -> GIFTS.contains(gift.kind())).distinct().toList();
         var thing = things.find(trait.key()).orElseThrow();
+        if (thing.text().isEmpty() && thing.effects().isEmpty() && gives.isEmpty()) {
+            bad.report(path + " is a trait that the game shows, and the file does not say what it does.");
+        }
         return new Trait(trait, thing.text(), EffectLine.underTheirHeadings(thing.effects()), gives);
     }
 
@@ -246,19 +251,21 @@ final class MajorFactionReader {
     }
 
     /** Most factions can have it, and this one has nothing else under its name. */
-    private CannotHave cannotHave(Ref faction, List<TechnologyRow> technologies, List<BuildingRow> buildings) {
-        Set<String> own = Stream.concat(technologies.stream().map(TechnologyRow::ref), buildings.stream().map(BuildingRow::ref)).map(Ref::name)
+    private CannotHave cannotHave(Ref faction, Technologies technologies, Cities cities, List<TechnologyRow> ownTechnologies,
+                                  List<BuildingRow> ownBuildings) {
+        Set<String> own = Stream.concat(ownTechnologies.stream().map(TechnologyRow::ref), ownBuildings.stream().map(BuildingRow::ref)).map(Ref::name)
                 .collect(toSet());
-        Stream<Catalogue.Entry> allBuildings = Stream.concat(districts.all().stream(), catalogue.listed(Kind.IMPROVEMENT).stream());
-        return new CannotHave(closedTo(faction, own, catalogue.listed(Kind.TECHNOLOGY).stream()), closedTo(faction, own, allBuildings));
+        return new CannotHave(
+                closedTo(faction, own, technologies.technologies(), Technology::ref, Technology::onlyFor),
+                closedTo(faction, own, cities.buildings(), Building::ref, Building::onlyFor));
     }
 
-    private List<Ref> closedTo(Ref faction, Set<String> own, Stream<Catalogue.Entry> things) {
-        return things.filter(thing -> isForMost(factions.openTo(thing.path())) && !factions.openTo(thing.path()).contains(faction.key()))
-                .map(Catalogue.Entry::ref).filter(thing -> !own.contains(thing.name())).sorted(Ref.BY_NAME).toList();
+    private <T> List<Ref> closedTo(Ref faction, Set<String> own, List<T> things, Function<T, Ref> ref, Function<T, List<Ref>> onlyFor) {
+        return things.stream().filter(thing -> isForMost(onlyFor.apply(thing)) && !onlyFor.apply(thing).contains(faction))
+                .map(ref).filter(thing -> !own.contains(thing.name())).sorted(Ref.BY_NAME).toList();
     }
 
-    private boolean isForMost(List<String> open) {
+    private boolean isForMost(List<Ref> open) {
         return open.size() * 2 > factions.major().size();
     }
 

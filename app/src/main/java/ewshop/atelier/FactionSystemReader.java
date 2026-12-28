@@ -8,8 +8,11 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.faction.MajorFaction.Explained;
 import ewshop.core.faction.MajorFaction.Gauge;
+import ewshop.core.faction.MajorFaction.How;
+import ewshop.core.faction.MajorFaction.PriceChange;
 import ewshop.core.faction.MajorFaction.PriceRule;
 import ewshop.core.faction.MajorFaction.Seat;
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -38,12 +41,13 @@ final class FactionSystemReader {
     private record Changer(boolean internal) {}
 
     /** @param inUse something in the game brings this change */
-    private record Change(boolean inUse, List<Changer> givenBy) {}
+    private record Change(boolean inUse, String type, @Nullable BigDecimal value, List<Changer> givenBy) {}
 
     private record BasePrice(String words, @Nullable List<Object> givenBy, @Nullable List<Change> changedBy) {}
 
     private final Catalogue catalogue;
     private final RichText texts;
+    private final SourceReader sources;
     private final NamesWithoutPage names;
     private final StepReader steps;
     private final BadRecords bad;
@@ -53,9 +57,10 @@ final class FactionSystemReader {
     private final Map<String, SeatAccess> seats;
     private final List<Explained> terms;
 
-    FactionSystemReader(Export export, Catalogue catalogue, RichText texts, NamesWithoutPage names, StepReader steps) {
+    FactionSystemReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, NamesWithoutPage names, StepReader steps) {
         this.catalogue = catalogue;
         this.texts = texts;
+        this.sources = sources;
         this.names = names;
         this.steps = steps;
         bad = export.bad();
@@ -82,10 +87,11 @@ final class FactionSystemReader {
         return traits.stream().flatMap(trait -> gauges.getOrDefault(trait, List.of()).stream()).map(GaugeOf::gauge).distinct().toList();
     }
 
-    List<PriceRule> pricesOf(List<String> traits) {
+    /** @param traits the paths of what the faction begins with. One of them gives the price */
+    List<PriceRule> pricesOf(Ref faction, List<String> traits) {
         return prices.keySet().stream().sorted().flatMap(path -> IntStream.range(0, prices.get(path).length)
                 .filter(index -> isGivenBy(traits, path, index)).boxed()
-                .flatMap(index -> bad.leaveOutIfBad(path, "price of a faction", () -> price(path, index)).stream())).toList();
+                .flatMap(index -> bad.leaveOutIfBad(path, "price of a faction", () -> price(faction, path, index)).stream())).toList();
     }
 
     private boolean isGivenBy(List<String> traits, String path, int index) {
@@ -98,18 +104,20 @@ final class FactionSystemReader {
         return priceLinks.getOrDefault(path, Map.of());
     }
 
-    private PriceRule price(String path, int index) {
+    private PriceRule price(Ref faction, String path, int index) {
         BasePrice price = prices.get(path)[index];
         List<Change> changes = Optional.ofNullable(price.changedBy).orElse(List.of());
-        List<Ref> changedBy = IntStream.range(0, changes.size()).filter(change -> changes.get(change).inUse).boxed()
-                .flatMap(change -> changers(changes.get(change), linksOf(path), "$[" + index + "].changedBy[" + change + "]"))
+        List<PriceChange> changedBy = IntStream.range(0, changes.size()).filter(change -> changes.get(change).inUse).boxed()
+                .flatMap(change -> changes(faction, changes.get(change), linksOf(path), "$[" + index + "].changedBy[" + change + "]"))
                 .distinct().toList();
         return new PriceRule(price.words, changedBy);
     }
 
-    private Stream<Ref> changers(Change change, Map<String, String> links, String place) {
+    /** Two factions can pay the same price, and only one of them has what lowers it. */
+    private Stream<PriceChange> changes(Ref faction, Change change, Map<String, String> links, String place) {
         return IntStream.range(0, change.givenBy.size()).filter(giver -> !change.givenBy.get(giver).internal)
-                .mapToObj(giver -> catalogue.at(links.get(place + ".givenBy[" + giver + "].key"))).flatMap(Optional::stream);
+                .mapToObj(giver -> links.get(place + ".givenBy[" + giver + "].key")).filter(path -> sources.canBeHadBy(faction, path))
+                .flatMap(path -> catalogue.at(path).stream()).map(by -> new PriceChange(by, Json.word(How.values(), change.type), change.value));
     }
 
     List<Seat> seatsOf(Ref faction) {

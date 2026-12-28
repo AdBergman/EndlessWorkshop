@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.toSet;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import ewshop.atelier.EffectReader.Given;
 import ewshop.core.Piece;
 import ewshop.core.Things;
@@ -32,8 +33,13 @@ final class FactionActionReader {
 
     private record StateRule(String state) {}
 
-    /** @param resources no action costs one so far, and the site would not say it */
-    private record Definition(@Nullable Amount money, @Nullable Amount influence, List<Object> resources, @Nullable Amount cooldown,
+    /**
+     * The file writes a null for a price that an action does not have. One that is not there at all is missing, not free.
+     *
+     * @param resources no action costs one so far, and the site would not say it
+     */
+    private record Definition(@JsonProperty(required = true) @Nullable Amount money, @JsonProperty(required = true) @Nullable Amount influence,
+                              @JsonProperty(required = true) @Nullable Amount cooldown, List<Object> resources,
                               @Nullable Project project, List<StateRule> factionStates) {}
 
     /** @param opinion the export's word for what the clergy thinks of the action while the empire is in this state */
@@ -56,10 +62,7 @@ final class FactionActionReader {
         Map<String, Map<String, String>> links = export.links("factionAction");
         definitions.forEach((path, action) -> bad.leaveOutIfBad(path, "states of a faction action",
                 () -> inStates(path, action.factionStates, links.getOrDefault(path, Map.of()))).ifPresent(found -> states.put(path, found)));
-        bad.reportIfNone("faction action that costs Dust", definitions.values().stream().filter(one -> one.money != null));
-        bad.reportIfNone("faction action that costs Influence", definitions.values().stream().filter(one -> one.influence != null));
         bad.reportIfNone("faction action that is a project", definitions.values().stream().filter(one -> one.project != null));
-        bad.reportIfNone("faction action that needs a rest", definitions.values().stream().filter(one -> one.cooldown != null));
     }
 
     /**
@@ -80,7 +83,8 @@ final class FactionActionReader {
         return states.keySet().stream().filter(action -> isRuledBy(given, action)).flatMap(action -> states.get(action).stream()).toList();
     }
 
-    private Set<String> givenBy(List<String> givers) {
+    /** The paths of everything that the traits and gauges of a faction give, the state of an empire included. */
+    Set<String> givenBy(List<String> givers) {
         return givers.stream().flatMap(giver -> effects.given(giver).stream()).map(Given::target).filter(Objects::nonNull)
                 .collect(toSet());
     }

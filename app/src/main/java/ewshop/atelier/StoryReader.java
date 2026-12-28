@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
 import ewshop.core.Ref;
+import ewshop.core.faction.Stance;
 import ewshop.core.faction.Story;
 import ewshop.core.faction.Story.Chapter;
 import ewshop.core.faction.Story.Start;
@@ -18,9 +19,27 @@ import org.jspecify.annotations.Nullable;
 
 /** Reads the quests of the factions, as far as their pages name them. */
 final class StoryReader {
+    /**
+     * What puts an empire into a state: an answer in a quest, and one of the outcomes that the answer can have. The game draws one of those
+     * that are possible. A quest with a single answer asks nothing; then the answer before it is the one that led there.
+     */
     private static final String STATES = """
-            SELECT path AS quest, place, to_path AS state FROM derived_links
-            WHERE field = 'questFlow' AND to_category = 'EmpireFactionStateDefinition'
+            WITH answers AS (
+                SELECT quest.path, choice.key AS number, '$.choices[' || choice.key || ']' AS place, button.text,
+                       choice.value ->> '$.steps' AS outcomes
+                FROM derived_fields quest JOIN json_each(quest.value, '$.choices') choice
+                LEFT JOIN texts button ON button.text_key = choice.value ->> '$.buttons[0].key' AND button.ordinal = 0 AND button.unfinished = 0
+                WHERE quest.field = 'questFlow')
+            SELECT state.path AS quest, state.to_path AS state, answers.number AS answer, outcome.key AS outcome,
+                   coalesce(answers.text, earlier.text) AS words, coalesce(outcome.value ->> '$.onlyIf.never', 0) AS never,
+                   (SELECT count(*) FROM json_each(answers.outcomes) other WHERE other.value ->> '$.onlyIf.never' IS NULL) AS possible
+            FROM derived_links state
+            JOIN answers ON answers.path = state.path
+            JOIN json_each(answers.outcomes) outcome ON state.place LIKE answers.place || '.steps[' || outcome.key || ']%'
+            LEFT JOIN derived_links led ON led.field = 'questFlow' AND led.to_path = state.path
+                AND led.place LIKE '$.choices[%].next' AND led.place NOT LIKE '%.steps[%'
+            LEFT JOIN answers earlier ON earlier.path = led.path AND led.place = earlier.place || '.next'
+            WHERE state.field = 'questFlow' AND state.to_category = 'EmpireFactionStateDefinition'
             """;
 
     /**
@@ -41,7 +60,11 @@ final class StoryReader {
 
     private record Begin(List<Turn> turns) {}
 
-    private record StateRow(String quest, String place, String state) {}
+    /**
+     * @param never    this outcome waits for something that the game does not have
+     * @param possible how many outcomes the answer can have
+     */
+    private record StateRow(String quest, String state, int answer, int outcome, @Nullable String words, boolean never, int possible) {}
 
     private record Quest(String path, Ref ref, Flow flow) {
         private static final Comparator<Quest> IN_ORDER = Comparator.comparing((Quest quest) -> quest.chapter().number)
@@ -53,15 +76,16 @@ final class StoryReader {
     }
 
     /**
-     * A quest that puts an empire into a state.
+     * What puts an empire into a state.
      *
-     * @param place the choice in the quest, in the order of the game
+     * @param answer in the quest, in the order of the game
      */
-    record Opening(int chapter, int index, String place, Ref quest) {
+    record Opening(int chapter, int index, int answer, int outcome, Stance.Opening toPage) {
         static final Comparator<Opening> IN_ORDER = Comparator.comparing(Opening::chapter).thenComparing(Opening::index)
-                .thenComparing(Opening::place);
+                .thenComparing(Opening::answer).thenComparing(Opening::outcome);
     }
 
+    private final RichText texts;
     private final NamesWithoutPage names;
     private final BadRecords bad;
     /** Those that a player can reach. The file also has old copies, and pages of the journal that no quest leads to. */
@@ -71,7 +95,8 @@ final class StoryReader {
     private final Map<String, Map<String, String>> beginLinks;
     private final Map<String, List<StateRow>> byState;
 
-    StoryReader(Export export, Catalogue catalogue, NamesWithoutPage names) {
+    StoryReader(Export export, Catalogue catalogue, RichText texts, NamesWithoutPage names) {
+        this.texts = texts;
         this.names = names;
         bad = export.bad();
         starting = export.field("questStartReasons", Starting.class);
@@ -79,7 +104,10 @@ final class StoryReader {
                 .ifPresent(ref -> quests.put(path, new Quest(path, ref, flow))));
         begins = export.field("questStarts", Begin.class);
         beginLinks = export.links("questStarts");
-        byState = export.sql(STATES).query(StateRow.class).stream().collect(groupingBy(StateRow::state));
+        byState = export.sql(STATES).query(StateRow.class).stream().filter(row -> quests.containsKey(row.quest)).collect(groupingBy(StateRow::state));
+        List<StateRow> ways = byState.values().stream().flatMap(List::stream).toList();
+        bad.reportIfNone("answer that leads to a stance", ways.stream().filter(way -> way.words != null));
+        bad.reportIfNone("way to a stance that can never come", ways.stream().filter(StateRow::never));
         bad.reportIfNone("quest that belongs to a tutorial or another scenario",
                 quests.values().stream().filter(quest -> quest.flow.story.scenario != null));
         bad.reportIfNone("quest that only comes after a failure", quests.keySet().stream().filter(this::comesOnlyAfterAFailure));
@@ -133,13 +161,19 @@ final class StoryReader {
         return onePerName(quests.values().stream().filter(quest -> minorFaction.key().equals(quest.flow.story.minorFaction)).toList());
     }
 
-    /** The quests with a choice that puts the empire into this state, in the order of the story. */
+    /** What puts the empire into this state, in the order of the story. */
     List<Opening> openingsOf(String state) {
-        return byState.getOrDefault(state, List.of()).stream().filter(row -> quests.containsKey(row.quest))
+        return byState.getOrDefault(state, List.of()).stream().filter(row -> !row.never)
                 .map(row -> opening(row, quests.get(row.quest))).sorted(Opening.IN_ORDER).toList();
     }
 
-    private static Opening opening(StateRow row, Quest quest) {
-        return new Opening(quest.chapter().number, quest.chapter().index, row.place, quest.ref);
+    /** The story has a place for this state, and no player can get there. That is no gap in the file. */
+    boolean neverLeadsTo(String state) {
+        return byState.containsKey(state) && byState.get(state).stream().allMatch(StateRow::never);
+    }
+
+    private Opening opening(StateRow row, Quest quest) {
+        return new Opening(quest.chapter().number, quest.chapter().index, row.answer, row.outcome,
+                new Stance.Opening(quest.ref, texts.plain(row.words), row.possible > 1));
     }
 }

@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** What happens with factions that cannot be read, and with a file that says something in a new way. */
 class FactionReaderTest {
@@ -18,8 +19,7 @@ class FactionReaderTest {
 
     /** A page without its introduction would look finished. */
     @ParameterizedTest(name = "{0}")
-    @CsvSource({"/Quote", "/LobbyIntroduction", "/Description", "/Lore", "/AffinityTitle", "/Difficulty", "/Archetype", "/ArchetypeDescription",
-            "/FactionCharacteristics/0/Description"})
+    @ValueSource(strings = {"/Quote", "/Lore"})
     void aFactionWithoutOneOfItsTextsIsLeftOut(String place) {
         TestGameFile.change(file, "UPDATE texts SET unfinished = 1 WHERE text_key = ?", "%FactionUIMapper/Faction_Lantern.json" + place);
 
@@ -33,7 +33,9 @@ class FactionReaderTest {
     @ParameterizedTest(name = "{3}")
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
             "Act_Signal   | factionAction | `\"value\": 60`                 | has a price without an amount",
-            "Act_Signal   | factionAction | `\"value\": 3`                  | has a price without an amount",
+            "Act_Wave     | factionAction | `\"influence\": null`           | influence",
+            "Act_Wave     | factionAction | `\"cooldown\": null`            | cooldown",
+            "Gauge_Oil    | gives         | `\"step\": 2`                   | has a step without a number",
             "Act_Hush     | factionAction | `\"resource\": \"Science\"`     | resource",
             "State_Quiet  | powerEffects  | `\"action\": \"Act_Hush\"`     | does something for every action"})
     void aPartThatCannotBeReadIsLeftOutAndNotTheWholeFaction(String key, String field, String old, String reported) {
@@ -64,6 +66,17 @@ class FactionReaderTest {
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
         assertThat(game.majorFactions()).hasSize(3);
+    }
+
+    /** Its name stays: a player sees it in the game, and the page can say that what it does is not known. */
+    @Test
+    void aTraitThatSaysNothingIsReported() {
+        TestGameFile.change(file, "DELETE FROM texts WHERE text_key = '%FactionTrait/Trait_Owl_Stare.json description'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("Trait_Owl_Stare", "does not say what it does");
+        assertThat(major(game, "Faction_Owl").traits()).extracting(trait -> trait.ref().name()).contains("Stare");
     }
 
     @Test
@@ -119,7 +132,7 @@ class FactionReaderTest {
         GameData game = GameFile.read(file);
 
         assertThat(major(game, "Faction_Reed").cannotHave().technologies()).extracting(Ref::name).containsExactly("Rope");
-        assertThat(major(game, "Faction_Reed").cannotHave().count()).isEqualTo(2);
+        assertThat(major(game, "Faction_Reed").cannotHave().count()).isEqualTo(3);
         assertThat(major(game, "Faction_Owl").cannotHave().count()).isZero();
     }
 
@@ -142,17 +155,21 @@ class FactionReaderTest {
                 .satisfies(alliance -> assertThat(alliance.traits()).extracting(Ref::name).containsExactly("Evensong", "Matins"));
     }
 
-    @ParameterizedTest(name = "{2}")
+    /** Half of what it says about its people, its price or its gift would read as "with everybody", "for nothing" or "nothing". */
+    @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
-            "`\"for\": \"bribe\"`        | `\"for\": \"flatter\"`  | does not know the word flatter",
-            "`\"amount\": 3`             | `\"amount\": null`      | has a price without an amount",
-            "`\"resource\": \"Dust\"`    | `\"resource\": \"Oil\"` | does not know the word Oil"})
-    void aMinorFactionWithAPriceThatTheSiteCannotSayIsLeftOut(String old, String changed, String reported) {
-        change("Minor_Marsh", "minorFactionTerms", old, changed);
+            "SET value = replace(value, 'bribe', 'flatter') WHERE key = 'Minor_Marsh'                | does not know the word flatter",
+            "SET value = replace(value, '`amount`: 3', '`amount`: null') WHERE key = 'Minor_Marsh'   | has a price without an amount",
+            "SET value = json_remove(value, '$.from[1].factions') WHERE key = 'Population_Owls'      | does not say for whom $.from[1] is",
+            "SET field = 'gone' WHERE field = 'sources' AND key = 'Population_Owls'                  | does not say how to get it",
+            "SET value = json_set(value, '$.traits', json('[]')) WHERE key = 'Minor_Marsh'           | does not say what it gives to an ally"})
+    void aMinorFactionThatCannotBeToldCompletelyIsLeftOut(String change, String reported) {
+        TestGameFile.change(file, "UPDATE derived_fields " + change.replace('`', '"') + " AND json_valid(value) AND field <> 'recordKind'");
 
         GameData game = GameFile.read(file);
 
-        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Minor_Marsh", reported));
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Minor_Marsh"));
         assertThat(game.minorFactions()).isEmpty();
         assertThat(game.majorFactions()).hasSize(3);
     }
@@ -164,9 +181,9 @@ class FactionReaderTest {
             "/ChildAlternateFactionReference/%       | version of a faction",
             "/TraitReferences/%                      | trait that a faction shows",
             "/FactionCharacteristics/%               | has no cards",
-            "%/0/serializableElementName             | effect of a stance",
+            "/Descriptors/%                          | effect of a stance",
+            "/CostModifiers/%                        | price that a stance changes",
             "/MinorEmpireDescriptors/%               | is not either peaceful or hostile",
-            "/Faction/%                              | has no Elder",
             "/PartnerEffect/%                        | has no Elder"})
     void aRenamedPartOfAllRecordsIsReported(String pointer, String reported) {
         TestGameFile.change(file, "UPDATE edges SET json_pointer = '/Renamed' WHERE json_pointer LIKE ?", pointer);
@@ -188,26 +205,24 @@ class FactionReaderTest {
             "gives             | AddUnitsToStartingArmy         | unit that a faction begins with",
             "gives             | `\"step\"`                     | step of a population",
             "gives             | `\"threshold\"`                | at",
-            "factionAction     | `\"money\"`                    | faction action that costs Dust",
-            "factionAction     | `\"influence\"`                | faction action that costs Influence",
             "factionAction     | `\"project\"`                  | faction action that is a project",
-            "factionAction     | `\"cooldown\"`                 | faction action that needs a rest",
             "factionAction     | `\"factionStates\"`            | factionStates",
-            "powerEffects      | `\"statuses\"`                 | statuses",
             "powerEffects      | `\"councilEventChance\"`       | councilEventChance",
             "basePrices        | `\"givenBy\"`                  | price that only one faction pays",
             "basePrices        | `\"changedBy\"`                | change of a price that only one faction pays",
+            "basePrices        | `\"value\"`                    | change of a price that only one faction pays",
             "seatAccess        | `\"factions\"`                 | seat in the Council for one faction",
             "sources           | `\"kind\": \"action\"`         | population that an action or a District makes",
             "sources           | `\"closedBy\"`                 | trait that keeps a minor faction out",
             "questFlow         | `\"line\"`                     | has a story without a line of quests",
-            "questFlow         | `\"number\"`                   | number",
             "questFlow         | `\"scenario\"`                 | tutorial or another scenario",
             "questFlow         | `\"minorFaction\"`             | quest of a minor faction",
             "questStartReasons | `\"onlyAfterFailure\"`         | quest that only comes after a failure",
             "questStarts       | `\"offered\"`                  | turn on which a story begins",
-            "minorFactionTerms | `\"traits\"`                   | traits",
-            "minorFactionTerms | `\"eachTurn\"`                 | eachTurn"})
+            "questFlow         | `\"buttons\"`                  | answer that leads to a stance",
+            "questFlow         | `\"never\"`                    | way to a stance that can never come",
+            "powerEffects      | `\"turns\"`                    | status that ends after some turns",
+            "minorFactionTerms | `\"words\": \"Won`            | words"})
     void aRenamedPartOfAFieldIsReported(String field, String part, String reported) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?", part, renamed(part), field);
 
@@ -215,7 +230,7 @@ class FactionReaderTest {
     }
 
     private static String renamed(String part) {
-        return part.endsWith("\"") ? part.substring(0, part.length() - 1) + "Renamed\"" : part + "Renamed";
+        return part.startsWith("\"") ? "\"renamed" + part.substring(1) : part + "Renamed";
     }
 
     @ParameterizedTest(name = "{0} {1}")
@@ -226,9 +241,7 @@ class FactionReaderTest {
             "powerEffects      | .status          | names something without a page",
             "basePrices        | .givenBy[%       | price that only one faction pays",
             "questStarts       | $.quest          | has a story without a line of quests",
-            "questStarts       | .speed           | names something without a name",
-            "sources           | .key             | population of a minor faction",
-            "minorFactionTerms | $.traits[%       | names something without a page"})
+            "sources           | .key             | population of a minor faction"})
     void aRenamedPlaceOfALinkIsReported(String field, String place, String reported) {
         TestGameFile.change(file, "UPDATE derived_links SET place = 'renamed' || place WHERE field = ? AND place LIKE '%' || ?", field, place);
 

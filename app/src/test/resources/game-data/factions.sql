@@ -11,24 +11,25 @@ INSERT INTO faction_thing VALUES
     ('FactionTrait/Trait_Reed_Whisper.json',             'trait',         'Whispers',         'They hear everything.'),
     ('FactionTrait/Trait_Reed_Dark.json',                'trait',         'Dark Nights',      NULL),
     ('FactionTrait/Trait_Reed_Moody.json',               'trait',         'Moody',            'Never says why.'),
-    ('FactionTrait/Trait_Owl_Stare.json',                'trait',         'Stare',            NULL),
+    ('FactionTrait/Trait_Owl_Stare.json',                'trait',         'Stare',            'Nobody looks away first.'),
     ('ProtectorateTrait/Trait_Choir_1.json',             'trait',         'Evensong',         NULL),
     ('ProtectorateTrait/Trait_Choir_2.json',             'trait',         'Evensong',         NULL),
     ('ElderCourtesanDefinition/Elder_Marsh.json',        'notable',       'Mother Midge',     NULL),
     ('PartnerEffectDefinition/Partner_Hum.json',         'partnerEffect', 'Humming',          NULL),
     ('CouncilSeatDefinition/Seat_Lamp.json',             'other',         'Seat of the Lamp', NULL),
     ('CouncilSeatDefinition/Seat_Table.json',            'other',         'Seat at the Table', NULL),
-    ('PopulationDefinition/Population_Wicks.json',       'population',    'Wicks',            'Thin, and never cold.'),
+    ('PopulationDefinition/Population_Wicks.json',       'population',    'Wicks',            NULL),
     ('PopulationDefinition/Population_Embers.json',      'population',    'Embers',           NULL),
     ('EmpireActionDefinition/Act_Signal.json',           'factionAction', 'Signal Fire',      'Calls somebody in.'),
     ('EmpireActionDefinition/Act_Hush.json',             'factionAction', 'Hush',             'Everybody is quiet.'),
     ('EmpireActionDefinition/Act_Wave.json',             'factionAction', 'Wave',             'Somebody waves back.'),
     ('EmpireActionDefinition/Act_Medal.json',            'factionAction', 'Medal',            'Nobody gets one.'),
-    ('EmpireFactionStateDefinition/State_Start.json',    'other',         'Undecided',        NULL),
+    ('EmpireFactionStateDefinition/State_Start.json',    'other',         'Undecided',        'Nobody may do anything yet.'),
     ('EmpireFactionStateDefinition/State_Quiet.json',    'other',         'Hushed',            NULL),
     ('EmpireFactionStateDefinition/State_Quiet_2.json',  'other',         'Hushed',            NULL),
+    ('EmpireFactionStateDefinition/State_Quiet_3.json',  'other',         'Hushed',            NULL),
     ('EmpireFactionStateDefinition/State_Loud.json',     'other',         'Loud',             NULL),
-    ('StatusDefinition/Status_Sulk.json',                'status',        'Sulking',          NULL),
+    ('StatusDefinition/Status_Sulk.json',                'status',        'Sulking',          'It passes.'),
     ('GameSpeedDefinition/Speed_Nap.json',               'other',         'Nap',              NULL),
     ('GameSpeedDefinition/Speed_Night.json',             'other',         'Night',            NULL);
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' title', title FROM faction_thing;
@@ -37,6 +38,10 @@ INSERT INTO derived_fields (path, field, value)
     SELECT path, 'recordKind', json_object('kind', kind) FROM faction_thing
     UNION ALL SELECT path, 'visibility', '{"visibility": "public"}' FROM faction_thing
     UNION ALL SELECT path, 'displayText', json_object('title', '%' || path || ' title', 'description', '%' || path || ' description') FROM faction_thing;
+
+-- What the game says about its peoples is no description.
+INSERT INTO texts (text_key, text) VALUES ('%Wicks lore', 'Thin, and never cold.');
+UPDATE derived_fields SET value = json_set(value, '$.lore', '%Wicks lore') WHERE field = 'displayText' AND path LIKE '%/Population_Wicks.json';
 
 -- What the game says about a faction on its screens stands on the mapper of the faction.
 CREATE TEMP TABLE head (place TEXT, lantern TEXT, reed TEXT, owl TEXT);
@@ -149,7 +154,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('EmpireActionDefinition/Act_Hush.json', 'factionAction', '{"money": null, "influence": null, "resources": [], "cooldown": null,
         "project": {"resource": "Science", "amount": {"words": "12 + 2 × Moths"}}, "factionStates": [
             {"factionState": "State_Start", "state": "Tolerated"}, {"factionState": "State_Quiet", "state": "Encouraged"},
-            {"factionState": "State_Quiet_2", "state": "Encouraged"}, {"factionState": "State_Loud", "state": "Forbidden"}]}'),
+            {"factionState": "State_Quiet_2", "state": "Encouraged"}, {"factionState": "State_Loud", "state": "Forbidden"},
+            {"factionState": "State_Quiet_3", "state": "Encouraged"}]}'),
     ('EmpireActionDefinition/Act_Wave.json', 'factionAction', '{"money": {"value": 20}, "influence": null, "resources": [], "cooldown": null,
         "project": null, "factionStates": [
             {"factionState": "State_Start", "state": "Tolerated"}, {"factionState": "State_Quiet", "state": "Tolerated"},
@@ -161,6 +167,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"action": "Act_Hush", "statuses": [{"status": "Status_Sulk", "turns": 4}], "councilEventChance": 0.25}]'),
     ('EmpireFactionStateDefinition/State_Quiet_2.json', 'powerEffects', '[
         {"action": "Act_Hush", "statuses": [{"status": "Status_Sulk", "turns": 2}], "councilEventChance": 0}]'),
+    ('EmpireFactionStateDefinition/State_Quiet_3.json', 'powerEffects', '[]'),
     ('EmpireFactionStateDefinition/State_Loud.json', 'powerEffects', '[{"action": "Act_Wave", "statuses": [], "councilEventChance": 0}]'),
     ('StatusDefinition/Status_Sulk.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "-1 Songs"}]');
@@ -215,8 +222,20 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('QuestDefinition/Story_Reed_1_Next.json',  'questFlow', '$.choices[0].steps[0].rewards[0].records[0]', 'EmpireFactionStateDefinition/State_Quiet.json'),
     ('QuestDefinition/Story_Reed_1_Next.json',  'questFlow', '$.choices[1].steps[0].rewards[0].records[0]', 'EmpireFactionStateDefinition/State_Loud.json'),
     ('QuestDefinition/Story_Reed_2_Quiet.json', 'questFlow', '$.choices[0].steps[0].rewards[0].records[0]', 'EmpireFactionStateDefinition/State_Quiet.json'),
+    ('QuestDefinition/Story_Reed_2_Quiet.json', 'questFlow', '$.choices[0].steps[1].rewards[0].records[0]', 'EmpireFactionStateDefinition/State_Quiet_3.json'),
     ('QuestDefinition/Story_Reed_2_Quiet.json', 'questFlow', '$.choices[1].steps[0].rewards[0].records[0]', 'EmpireFactionStateDefinition/State_Quiet_2.json'),
+    ('QuestDefinition/Story_Reed_1_Next.json',  'questFlow', '$.choices[0].next', 'QuestDefinition/Story_Reed_2_Quiet.json'),
     ('QuestDefinition/Story_Reed_Old.json',     'questFlow', '$.choices[0].steps[0].rewards[0].records[0]', 'EmpireFactionStateDefinition/State_Loud.json');
+-- The first choice has two buttons. The second quest asks nothing for its first way, so the button before it counts; one outcome of that way can
+-- never come. For its other way the game draws one of two outcomes.
+INSERT INTO texts (text_key, text) VALUES ('%Blow', 'Blow it out'), ('%Drum', 'Hit the drum'), ('%Sit', 'Sit in the dark');
+UPDATE derived_fields SET value = json_set(value, '$.choices', json('[{"buttons": [{"key": "%Blow"}], "steps": [{}]}, {"buttons": [{"key": "%Drum"}], "steps": [{}]}]'))
+    WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Reed_1_Next.json';
+UPDATE derived_fields SET value = json_set(value, '$.choices', json('[{"buttons": [], "steps": [{}, {"onlyIf": {"never": true}}]},
+    {"buttons": [{"key": "%Sit"}], "steps": [{}, {"onlyIf": {"plain": "Only at night"}}]}]'))
+    WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Reed_2_Quiet.json';
+UPDATE derived_fields SET value = json_set(value, '$.choices', json('[{"buttons": [], "steps": [{}]}]'))
+    WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Reed_Old.json';
 -- In a Nap the game chooses by itself.
 INSERT INTO derived_fields (path, field, value)
     SELECT 'FactionAffinity/' || column1 || '.json', 'questStarts', '{"turns": [{"speed": "Speed_Nap", "choice": "hidden", "turn": 0},
@@ -227,18 +246,21 @@ INSERT INTO derived_links (path, field, place, to_path)
     UNION ALL SELECT path, 'questStarts', '$.turns[0].speed', 'GameSpeedDefinition/Speed_Nap.json' FROM derived_fields WHERE field = 'questStarts'
     UNION ALL SELECT path, 'questStarts', '$.turns[1].speed', 'GameSpeedDefinition/Speed_Night.json' FROM derived_fields WHERE field = 'questStarts';
 
--- What a Reed Torch costs is a price that only the Reed Folk pay. Of what could change it, one is never in the game and one has a name for nobody.
+-- What a Reed Torch costs is a price that only the Reed Folk pay. Of what could change it, one is never in the game, one has a name for nobody,
+-- and one is a technology that only the Lantern Guild can have.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('Descriptor/Tag_Reed.json', 'basePrices', '[{"price": "torch", "words": "A Reed Torch costs 3 Copper to blow out.",
         "givenBy": [{"kind": "trait", "key": "Trait_Reed_Dark"}], "changedBy": [
-            {"inUse": true, "givenBy": [{"key": "Status_Sulk", "internal": false}, {"key": "Status_Inner", "internal": true}]},
-            {"inUse": false, "givenBy": [{"key": "Tech_Wick", "internal": false}]}]}]'),
+            {"inUse": true, "type": "share", "value": -0.5, "givenBy": [{"key": "Status_Sulk", "internal": false}, {"key": "Status_Inner", "internal": true}]},
+            {"inUse": false, "type": "add", "value": 2, "givenBy": [{"key": "Tech_Wick", "internal": false}]},
+            {"inUse": true, "type": "add", "value": -1, "givenBy": [{"key": "Tech_Lens", "internal": false}]}]}]'),
     ('CouncilSeatDefinition/Seat_Lamp.json', 'seatAccess', '{"words": "Only the Lantern Guild can have this seat.", "factions": ["Faction_Lantern"]}'),
     ('CouncilSeatDefinition/Seat_Table.json', 'seatAccess', '{"words": "Everybody sits here.", "factions": null}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('Descriptor/Tag_Reed.json', 'basePrices', '$[0].givenBy[0].key', 'FactionTrait/Trait_Reed_Dark.json'),
     ('Descriptor/Tag_Reed.json', 'basePrices', '$[0].changedBy[0].givenBy[0].key', 'StatusDefinition/Status_Sulk.json'),
-    ('Descriptor/Tag_Reed.json', 'basePrices', '$[0].changedBy[1].givenBy[0].key', 'TechnologyDefinition/Tech_Wick.json');
+    ('Descriptor/Tag_Reed.json', 'basePrices', '$[0].changedBy[1].givenBy[0].key', 'TechnologyDefinition/Tech_Wick.json'),
+    ('Descriptor/Tag_Reed.json', 'basePrices', '$[0].changedBy[2].givenBy[0].key', 'TechnologyDefinition/Tech_Lens.json');
 
 -- The glossary. A word belongs to a faction if its text names that one alone, once or several of them. A word of battles never does.
 CREATE TEMP TABLE word (path TEXT, title TEXT, description TEXT);
@@ -272,7 +294,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+4 Songs"}]'),
     ('ProtectorateTrait/Trait_Choir_2.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "+4 Songs"}]'),
-    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '{"traits": ["Trait_Choir_1", "Trait_Choir_2"], "prices": [
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '{"words": "Won over, it sings one of its songs. As a guest it sings both.",
+        "traits": ["Trait_Choir_1", "Trait_Choir_2"], "prices": [
         {"for": "assimilation", "resource": "Influence", "eachTurn": false, "amount": null, "words": "20 per choir"},
         {"for": "cohabitation", "resource": "Influence", "eachTurn": true, "amount": 3},
         {"for": "bribe", "resource": "Dust", "eachTurn": false, "words": "30 × songs"}]}');

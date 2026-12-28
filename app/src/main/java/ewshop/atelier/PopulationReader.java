@@ -7,8 +7,8 @@ import ewshop.core.Things;
 import ewshop.core.faction.Population;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
 
 /** Reads the people of the factions. */
 final class PopulationReader {
@@ -26,14 +26,12 @@ final class PopulationReader {
         }
     }
 
-    private final RichText texts;
     private final StepReader steps;
     private final BadRecords bad;
     /** The people that a faction begins with come first. */
     private final List<People> all;
 
-    PopulationReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, StepReader steps) {
-        this.texts = texts;
+    PopulationReader(Export export, Catalogue catalogue, SourceReader sources, StepReader steps) {
         this.steps = steps;
         bad = export.bad();
         all = catalogue.listed(Kind.POPULATION).stream()
@@ -45,12 +43,14 @@ final class PopulationReader {
 
     /** Those that no other faction can have. The record of a faction does not name all of them. */
     List<Population> onlyOf(Ref faction, Things things) {
-        return populations(people -> people.reach().equals(List.of(faction.key())), things);
+        return all.stream().filter(people -> people.reach().equals(List.of(faction.key()))).flatMap(people -> read(people, things).stream()).toList();
     }
 
-    /** Those that come with a minor faction. */
+    /** Those that come with a minor faction. They are most of what it is, so without one of them it cannot be shown. */
     List<Population> comingWith(Ref minorFaction, Things things) {
-        return populations(people -> people.givers.stream().anyMatch(giver -> giver.isThing(minorFaction)), things);
+        return all.stream().filter(people -> people.givers.stream().anyMatch(giver -> giver.isThing(minorFaction)))
+                .map(people -> read(people, things).orElseThrow(() -> new IllegalStateException("cannot show its " + people.entry.ref().name())))
+                .toList();
     }
 
     /** How the people of a minor faction come to the others. */
@@ -58,15 +58,14 @@ final class PopulationReader {
         return all.stream().flatMap(people -> people.givers.stream()).filter(giver -> giver.isThing(minorFaction)).toList();
     }
 
-    private List<Population> populations(Predicate<People> wanted, Things things) {
-        return all.stream().filter(wanted)
-                .flatMap(people -> bad.leaveOutIfBad(people.entry.path(), "population", () -> population(people, things)).stream()).toList();
+    private Optional<Population> read(People people, Things things) {
+        return bad.leaveOutIfBad(people.entry.path(), "population", () -> population(people, things));
     }
 
     private Population population(People people, Things things) {
         List<Ref> madeBy = people.givers.stream().filter(giver -> MAKES_THEM.contains(giver.kind())).flatMap(giver -> giver.thing().stream())
                 .distinct().toList();
         var thing = things.find(people.entry.ref().key()).orElseThrow();
-        return new Population(thing.ref(), texts.read(people.entry.description()), thing.effects(), steps.of(people.entry.path()), madeBy);
+        return new Population(thing.ref(), thing.text(), thing.effects(), steps.of(people.entry.path()), madeBy);
     }
 }

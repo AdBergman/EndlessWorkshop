@@ -57,6 +57,8 @@ export interface MajorFactionAnswer {
   /** Its character when the computer plays it, in the game's words. */
   playedByTheComputer: ExplainedRef[];
   gauges: Gauge[];
+  /** What the game says about the actions until the first stance: none of them can be done yet. Absent: it has no stances. */
+  beforeTheStances?: { title: string; text: Text };
   stances: Stance[];
   actions: FactionAction[];
   /** Prices that only it pays. */
@@ -85,7 +87,7 @@ export interface ExplainedRef {
   text?: Text;
 }
 
-/** Without text, effects and gives: the game does not say what it does. */
+/** Without text, effects and gives: what it does is not known. The game data has no words for it. */
 export interface FactionTrait extends ExplainedRef {
   effects: EffectLine[];
   gives: Ref[];
@@ -110,10 +112,13 @@ export interface Step {
 /** An attitude that the story puts the empire into. */
 export interface Stance {
   name: string;
-  /** What it does at first, and then what later chapters make of it. */
+  /** What it does at first, and then what later chapters make of it. A form that the game has, but that can never come, is not here. */
   forms: {
-    /** The quests with a choice that leads to it. */
-    openedBy: Ref[];
+    /**
+     * What leads to it. `answer` is what the player picks in this quest or, where the quest asks nothing, picked in the one before it.
+     * Absent: nothing was asked. `sometimes`: the game draws one of several outcomes, and this is one of them.
+     */
+    openedBy: { quest: Ref; answer?: string; sometimes: boolean }[];
     effects: EffectLine[];
     actions: ClergyView[];
   }[];
@@ -124,11 +129,8 @@ export interface ClergyView {
   action: Ref;
   /** The game's word for it: "Tolerated". */
   clergy: string;
-  /**
-   * What the cities of the empire get for doing it. Without turns it does not end. Without effects the game does not say what the status
-   * does.
-   */
-  then: { status: Ref; turns?: number; effects: EffectLine[] }[];
+  /** What the cities of the empire get for doing it. Without turns it does not end. Some have no effects, and only the text says what they do. */
+  then: { status: Ref; turns?: number; text?: Text; effects: EffectLine[] }[];
   /** How often an event in the Council follows, as a fraction: 0.5 is 50%. Absent: never. */
   councilEventChance?: number;
 }
@@ -145,8 +147,11 @@ export interface FactionAction {
 export interface PriceRule {
   /** A whole sentence with the thing, the amount and the currency. */
   text: string;
-  /** What makes it higher or lower. */
-  changedBy: Ref[];
+  /**
+   * What this faction can have that makes it higher or lower. A `share` of -0.25 is 25% less; `add` is added to the amount in the sentence.
+   * The amount is null when it is not one number: then it is not known.
+   */
+  changedBy: { by: Ref; how: "add" | "share" | "times" | "other"; amount: number | null }[];
 }
 
 /** The fields are those of a Unit. */
@@ -222,6 +227,8 @@ export interface MinorFactionAnswer {
   /** Peaceful or Hostile, as a word of the glossary. */
   temper: Ref;
   introduction: Text;
+  /** When the empire it joins gets one of its traits and when both: a sentence, ready to print. */
+  allianceRule: string;
   alliance: Alliance[];
   /** Its Elder, and what he or she does as a councilor and as a partner. */
   elder: { ref: Ref; councilEffects: { ref: Ref; effects: EffectLine[] }[] };
@@ -254,7 +261,7 @@ export interface Treaty {
   effects: EffectLine[];
 }
 
-/** What it gives to the empire it joins. Two traits that do the same are one entry; whether the game then counts both is not known. */
+/** What a trait for the empire it joins does. Two traits that do the same are one entry; what they come to together is not known. */
 export interface Alliance {
   /** More than one only where the same effect has several names. */
   traits: Ref[];

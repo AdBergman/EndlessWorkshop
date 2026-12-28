@@ -64,7 +64,8 @@ final class MinorFactionReader {
     private record TermPrice(@JsonProperty("for") String way, String resource, boolean eachTurn, @Nullable String words,
                              @Nullable BigDecimal amount) {}
 
-    private record Terms(List<String> traits, List<TermPrice> prices) {}
+    /** @param words when it gives one of its traits, and when both */
+    private record Terms(String words, List<String> traits, List<TermPrice> prices) {}
 
     private final Catalogue catalogue;
     private final RichText texts;
@@ -106,6 +107,9 @@ final class MinorFactionReader {
         String path = entry.path();
         Ref faction = entry.ref();
         List<Population> people = populations.comingWith(faction, things);
+        if (people.isEmpty()) {
+            throw new IllegalStateException("has no people that come with it");
+        }
         List<String> temper = tempers.getOrDefault(path, List.of());
         if (temper.size() != 1) {
             throw new IllegalStateException("is not either peaceful or hostile, but " + temper);
@@ -114,6 +118,7 @@ final class MinorFactionReader {
                 .ref(faction)
                 .temper(catalogue.withKey(temper.getFirst()))
                 .introduction(texts.read(entry.lore()).orElseThrow(() -> new IllegalStateException("has no introduction")))
+                .allianceRule(terms.get(path).words)
                 .alliance(alliance(path, things))
                 .elder(elder(path, things))
                 .joining(joining(path, faction))
@@ -125,9 +130,12 @@ final class MinorFactionReader {
                 .build();
     }
 
-    /** Which of its two traits the game takes first is a draw. Where both do the same, that means nothing to a player, and one entry says it. */
+    /** Most have two traits with the same effect. They are one entry; the file does not say what the effect comes to when an empire has both. */
     private List<Alliance> alliance(String path, Things things) {
         List<Ref> traits = catalogue.pages(termLinks.get(path), "$.traits[%d]", terms.get(path).traits.size());
+        if (traits.isEmpty()) {
+            throw new IllegalStateException("does not say what it gives to an ally");
+        }
         Map<List<EffectLine>, List<Ref>> byEffects = traits.stream()
                 .collect(groupingBy(trait -> things.find(trait.key()).orElseThrow().effects(), LinkedHashMap::new, toList()));
         return byEffects.entrySet().stream().map(same -> new Alliance(onePerName(same.getValue()), same.getKey())).toList();
