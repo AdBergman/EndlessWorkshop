@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 @SiteTest
 class QuestsControllerTest {
+    private static final String REED = "/stories/Faction_Reed";
     private static final String GIVES = "$.answers[0].gives";
 
     @Autowired MockMvcTester site;
@@ -38,11 +39,13 @@ class QuestsControllerTest {
     void theFrontendHasTheseAnswers() throws IOException {
         AnswerFile.isUpToDate("quest", "QuestAnswer", "questTypes", json("/Story_Reed_1_Next"));
         AnswerFile.isUpToDate("questWithATask", "QuestAnswer", "questTypes", json("/Story_Reed_2_Loud"));
+        AnswerFile.isUpToDate("questStory", "QuestStoryAnswer", "questTypes", json(REED));
     }
 
     @Test
-    void whatIsNoQuestIsNotFound() {
+    void whatHasNoStoryOrNoPageIsNotFound() {
         assertThat(site.get().uri("/api/game/quests/Unit_Heron")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(site.get().uri("/api/game/quests/stories/Minor_Marsh")).hasStatus(HttpStatus.NOT_FOUND);
     }
 
     /** Its export calls it internal. */
@@ -83,9 +86,30 @@ class QuestsControllerTest {
     }
 
     @Test
-    void aQuestSaysWhereTheRoadsMeet() throws IOException {
+    void theRoadsOfAStoryPartAndMeetAgain() throws IOException {
+        assertThat(this.<String>all(REED, "$.steps[*].quest.key")).containsExactly("Story_Reed_1", "Story_Reed_1_Next", "Story_Reed_3");
+        assertThat(this.<String>all(REED, "$.steps[1].roads[*].after[*]")).containsExactly("Blow it out", "Hit the drum");
+        assertThat(this.<String>all(REED, "$.steps[1].roads[*].steps[*].quest.name")).containsExactly("Hush Now", "Bang the Drum");
+        assertThat(this.<String>all(REED, "$.steps[2].roads[*].steps[*].quest.name")).containsExactly("Somebody Is There", "Nobody Is There");
+        assertThat(this.<Map<String, Object>>one(REED, "$")).containsEntry("chapters", 3).containsEntry("quests", 7).containsEntry("choices", 3);
         assertThat(this.<String>one("/Story_Reed_1_Next", "$.meets.quest.key")).isEqualTo("Story_Reed_3");
         assertThat(json("/Story_Reed_3")).doesNotContain("\"meets\"");
+    }
+
+    @Test
+    void whoFailsGetsARoadOfHisOwn() throws IOException {
+        assertThat(this.<String>all(REED, "$.afterFailure[*].of.quest.name")).containsExactly("Bang the Drum");
+        assertThat(this.<String>all(REED, "$.afterFailure[*].steps[*].quest.name")).containsExactly("Barefoot");
+        assertThat(this.<String>one("/Story_Reed_2_Loud", "$.answers[0].tasks[0].ifItFails.quest.name")).isEqualTo("Barefoot");
+        assertThat(this.<String>all("/Story_Reed_2_Loud", "$.answers[0].tasks[0].failsWhen[*]")).containsExactly("You turn the light on");
+    }
+
+    /** Nobody is asked whether the court takes a break. */
+    @Test
+    void aStepCanBeLeftOut() throws IOException {
+        assertThat(this.<String>all("/stories/Faction_Owl", "$.steps[*].quest.name"))
+                .containsExactly("Court Is in Session", "Court Takes a Break", "Court Has Decided");
+        assertThat(this.<String>all("/stories/Faction_Owl", "$.steps[?(@.canBeSkipped)].quest.name")).containsExactly("Court Takes a Break");
     }
 
     /** One of its two events comes on a clear evening and the other one on a cloudy one, so it waits for neither. */

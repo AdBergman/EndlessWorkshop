@@ -260,3 +260,34 @@ export type SpeakerRole =
   | "notable"
   | "councilor"
   | "person";
+
+/** GET /api/game/quests/stories/{faction}: the map of a story, with all that its rows print, and without the talk. */
+export interface QuestStoryAnswer {
+  faction: Ref;
+  /** When the first quest comes. At a speed that is not here the game never asks. */
+  starts: { speed: string; turn: number }[];
+  /** How many chapters and quests it has on all roads together, without those after a failure, and in how many quests one answers. */
+  chapters: number;
+  quests: number;
+  choices: number;
+  steps: QuestStep[];
+  /** The roads that only those see who fail. `of` is the quest that was not done. */
+  afterFailure: { of: QuestStop; steps: QuestStep[] }[];
+}
+
+export interface QuestStep {
+  quest: Ref;
+  place: QuestPlace;
+  /** The story can also pass it by, and no answer decides that. */
+  canBeSkipped?: true;
+  comes?: QuestWait;
+  answers: QuestAnswerOption[];
+  /** The roads that part here. The next step in the same list is where they meet again; without a next one they never do. */
+  roads: QuestRoad[];
+}
+
+/** `after`: the answers that lead onto it. No steps: it leads at once to where the roads meet. */
+export interface QuestRoad {
+  after: string[];
+  steps: QuestStep[];
+}
