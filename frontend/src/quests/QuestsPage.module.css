@@ -13,16 +13,6 @@
   margin-block: 4px 16px;
 }
 
-/* Only heard. */
-.page > .unseen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 .page > div select {
   width: auto;
 }

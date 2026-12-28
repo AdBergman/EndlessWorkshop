@@ -1,5 +1,6 @@
+import { theFactions } from "@/game/forWhom";
 import type { Outcome, QuestAmount, QuestAnswer, QuestGroup, QuestPlace, QuestRow, QuestStop, QuestStoryAnswer, QuestTask, QuestWait, TalkPage } from "@/game/questTypes";
-import type { Piece, Ref, Text } from "@/game/types";
+import type { Piece, Text } from "@/game/types";
 import { allOf, anyOf } from "@/game/words";
 
 /** The road that a step stands on: "after Trust". Empty as long as there is only one. */
@@ -79,9 +80,8 @@ export const kindInWords = (quest: Pick<QuestAnswer, "group" | "minorFaction"> |
 
 /** Who gets it: "Only for the Tahuks". Undefined: everybody. */
 export function forWhomInWords({ onlyFor, notFor }: Pick<TalkPage, "onlyFor" | "notFor">): string | undefined {
-  const names = (factions: Ref[]) => allOf(factions.map(({ name }) => name));
-  if (onlyFor.length > 0) return `Only for the ${names(onlyFor)}`;
-  return notFor.length > 0 ? `Not for the ${names(notFor)}` : undefined;
+  if (onlyFor.length > 0) return `Only for ${theFactions(onlyFor)}`;
+  return notFor.length > 0 ? `Not for ${theFactions(notFor)}` : undefined;
 }
 
 /** The same for two outcomes that bring the same. */
@@ -89,8 +89,6 @@ export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, only
 
 /** Losses first: nobody should find them after the answer. */
 export const lossesFirst = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => Number(b.gain === false) - Number(a.gain === false));
-
-export const capital = (words: string) => words[0].toUpperCase() + words.slice(1);
 
 /** Who can get a quest: "Reed Folk and a faction of your own". */
 export const ownersInWords = ({ factions, customFaction }: Pick<QuestRow, "factions" | "customFaction">) =>

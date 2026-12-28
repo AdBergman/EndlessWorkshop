@@ -5,7 +5,7 @@ import { FactionDot } from "@/game/FactionDot";
 import { useAnswer } from "@/game/load";
 import { useMyGame, type MyGame as Game } from "@/game/myGame";
 import type { InfoAnswer } from "@/game/types";
-import { sections } from "./sections";
+import { sections, type Section } from "./sections";
 import { useAddress, type AddressChanges } from "./useAddress";
 import { usePopup } from "./usePopup";
 import styles from "./MyGame.module.css";
@@ -67,7 +67,10 @@ function Choices() {
     keep((before) => ({ ...before, ...change }));
     changePage?.(game, { ...game, ...change });
   };
-  const pages = sections.filter((section) => section.startFilters).map((section) => section.name);
+  const namesOf = (some: Section[]) => inWords.format(some.map((section) => section.name));
+  const withFaction = sections.filter((section) => section.startFilters);
+  const withEra = withFaction.filter(({ startFilters, startPlace }) => startFilters?.({ era: 1 }).era || startPlace?.({ era: 1 }));
+  const others = withFaction.filter((section) => !withEra.includes(section));
   return (
     <>
       <Choice title="My faction" className={styles.factions}>
@@ -94,8 +97,8 @@ function Choices() {
         ))}
       </Choice>
       <small>
-        {inWords.format(pages)} {pages.length > 1 ? "open" : "opens"} with these{changePage && ", and this page follows"}. Links from
-        others stay as they are. Kept in this browser only.
+        {namesOf(withEra)} open with these{others.length > 0 && `, ${namesOf(others)} with the faction`}
+        {changePage && ", and this page follows"}. Links from others stay as they are. Kept in this browser only.
       </small>
       <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined, technologies: undefined })}>
         Clear

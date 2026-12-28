@@ -260,7 +260,7 @@ describe("pages that not everybody sees", () => {
     expect(words()).not.toMatch(/owls|others/);
 
     await act(async () => userEvent.selectOptions(readAs(), "A faction of your own"));
-    expectInOrder("Not for the Reed Folk and Owl Court", "We others.", "Who?");
+    expectInOrder("Not for the Reed Folk and the Owl Court", "We others.", "Who?");
   });
 
   it("need no choice of a faction where everybody sees the same", async () => {

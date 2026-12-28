@@ -9,8 +9,9 @@ import type { Outcome, QuestAmount } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine, Kind, Ref, Text } from "@/game/types";
 import { allOf, turns } from "@/game/words";
+import { capitalized } from "@/parts/capitalized";
 import { CanGet } from "./canGet";
-import { amountInWords, capital, conditionOf, numberOf, plain, valueInEra, withoutLinks } from "./words";
+import { amountInWords, conditionOf, numberOf, plain, valueInEra, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
 
 /** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
@@ -117,7 +118,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "notableLost":
       return { what: name ? <>Lost for good: {name} as a Notable</> : `Lost for good: ${where ?? "a Notable"}` };
     case "councilorLost":
-      return { what: `${capital(where ?? "a councilor")} loses the seat` };
+      return { what: `${capitalized(where ?? "a councilor")} loses the seat` };
     case "unitDies":
       return { what: `1 Unit ${where ? `of ${where} ` : ""}dies` };
     case "health":
@@ -125,7 +126,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "settlement":
       return { what: "A new Camp or City", small: [where && `at ${where}`] };
     case "tileSterile":
-      return { what: `${capital(where ?? "a tile")} becomes sterile` };
+      return { what: `${capitalized(where ?? "a tile")} becomes sterile` };
     case "pacification":
       return { what: `Pacifies ${where}` };
     case "vision":

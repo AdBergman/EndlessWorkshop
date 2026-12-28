@@ -1,8 +1,8 @@
 import { technologies as backendAnswer } from "@/game/answers/technologies";
 import { startingOf } from "@/game/plan/plan";
 import type { Technology } from "@/game/technologyTypes";
-import type { MajorFaction, Ref } from "@/game/types";
-import { factionsOf, findTechnologies, forWhom, inPageOrder, usualPrice } from "./technologyList";
+import type { MajorFaction } from "@/game/types";
+import { factionsOf, findTechnologies, inPageOrder, usualPrice } from "./technologyList";
 
 const all = inPageOrder(backendAnswer.technologies);
 const named = (name: string) => all.find((technology) => technology.ref.name === name)!;
@@ -20,12 +20,6 @@ describe("the list of technologies", () => {
     expect(names(startingOf(all, reed))).toEqual(["Rope"]);
     const rope = { ...named("Rope"), sources: [{ way: "trait" as const, sometimes: false, onlyFor: [lantern] }] };
     expect(startingOf([rope], reed)).toEqual([]);
-  });
-
-  it("says for whom a technology is in as few names as it can", () => {
-    const four = ["Ants", "Bees", "Cats", "Dogs"].map((name): Ref => ({ kind: "majorFaction", key: name, name }));
-    const words = (onlyFor: Ref[]) => forWhom({ ...named("Rope"), onlyFor }, four);
-    expect([words([]), words(four.slice(0, 2)), words(four.slice(0, 3))]).toEqual(["All", "Ants, Bees", "All but Dogs"]);
   });
 
   it("takes the price that most of an Era have for the price of the Era", () => {

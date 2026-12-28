@@ -25,7 +25,7 @@ export function AnswerRow({ step, answer: { word, tasks }, gives, nothing, id, g
   const others = tasks.length > 0 && otherTasksInWords(tasks);
   const link = (children: ReactNode) => (
     <StepLink stop={step} id={id} className={styles.link}>
-      <span className={styles.unseen}>{placeInWords(step.place)},</span> {children}
+      <span className="heard">{placeInWords(step.place)},</span> {children}
     </StepLink>
   );
   const objective = <Objective task={tasks.at(0)} isAnswer={word !== undefined} />;

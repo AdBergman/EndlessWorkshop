@@ -54,7 +54,7 @@ function AllOfThem() {
         />
       </div>
       <QuestFilters isEvents={isEvents} isSearching={isSearching} />
-      <p className={isNothing ? undefined : styles.unseen}>
+      <p className={isNothing ? undefined : "heard"}>
         <span role="status">
           {found && (isNothing ? "No quest or event has these words." : `Quests: ${found.quests.found}. Events: ${found.events.found}.`)}
         </span>{" "}

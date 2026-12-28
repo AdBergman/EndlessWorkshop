@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider, type InitialEntry } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { DataTable, type Column } from "./DataTable";
+import { keptBefore } from "./forReload";
 import { forgetPlaces } from "./useListPlace";
 
 beforeEach(forgetPlaces);
@@ -61,6 +62,19 @@ describe("a list that was scrolled", () => {
     await go(-2);
     await go(-1);
     expect(box().scrollTop).toBe(300);
+  });
+
+  it("is where the reader left it after loading the window again", async () => {
+    const { go } = await openAt("/list");
+    await go("/list?q=b");
+    scrollTo(300);
+    window.dispatchEvent(new Event("pagehide"));
+    const kept = () => new Map(keptBefore<[string, { top: number }][]>("lists")).values().toArray();
+    vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type: "navigate" } as unknown as PerformanceEntry]);
+    expect(kept()).toEqual([]);
+    vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type: "reload" } as unknown as PerformanceEntry]);
+    expect(kept()).toContainEqual({ top: 300, left: 0 });
+    vi.restoreAllMocks();
   });
 
   it("is where the reader left it after Back to other filters", async () => {

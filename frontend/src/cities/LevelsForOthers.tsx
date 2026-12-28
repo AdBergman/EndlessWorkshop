@@ -7,6 +7,6 @@ export const LevelsForOthers = ({ steps }: { steps: LevelForOthers[] }) =>
   steps.map(({ number, need, of }, index) => (
     <p key={index} className={styles.rule}>
       Level {number} with {needInWords(need)} beside it: {allOf(of.map(({ name }) => name))}
-      {need.notConfirmed && ". Not certain, the game data does not say it"}
+      {need.notConfirmed && ". Not certain, the game's data does not say it"}
     </p>
   ));

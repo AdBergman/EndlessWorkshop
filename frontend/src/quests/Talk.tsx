@@ -99,7 +99,7 @@ function Page({ page, onlyIf, last }: { page: TalkPage; onlyIf?: string; last?: 
     <div className={look.filter(Boolean).join(" ")}>
       {(!goesOn || forWhom || onlyIf) && (
         <div className={styles.by}>
-          {!goesOn && <strong className={isNarrator ? styles.unseen : undefined}>{speakerInWords(page) ?? "Narrator"}</strong>} {forWhom && <small>{forWhom}</small>}
+          {!goesOn && <strong className={isNarrator ? "heard" : undefined}>{speakerInWords(page) ?? "Narrator"}</strong>} {forWhom && <small>{forWhom}</small>}
           {onlyIf && (
             <details>
               <summary>Not always said</summary>

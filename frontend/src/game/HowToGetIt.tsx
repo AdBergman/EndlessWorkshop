@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { forWhom, useFactions } from "./forWhom";
 import { answerInWords, sourcesOf, wayOf } from "./sources";
 import { ThingLink } from "./ThingLink";
 import type { Ref, Source } from "./types";
@@ -33,6 +34,7 @@ export function HowToGetIt({ title = "How to get it", thing, sharing, more }: Ho
 }
 
 function SourceLine({ source, faction }: { source: Source; faction?: Ref }) {
+  const factions = useFactions([source]);
   // That a unit of the Tahuks is for the Tahuks goes without saying.
   const isForOthers = source.onlyFor.some((other) => other.key !== faction?.key);
   const details = [
@@ -42,7 +44,7 @@ function SourceLine({ source, faction }: { source: Source; faction?: Ref }) {
     source.opens === "build" && "lets you recruit it",
     source.opens === "evolution" && "lets you specialize into it",
     source.opens === "research" && "lets you research it",
-    isForOthers && `only for ${source.onlyFor.map((other) => other.name).join(", ")}`,
+    isForOthers && forWhom(source.onlyFor, factions),
     source.sometimes && "in some versions of the quest",
   ].filter(Boolean);
   const name = source.from ? <ThingLink thing={source.from} /> : source.name;

@@ -37,7 +37,7 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
 
       {booster.length > 0 && (
         <InspectorSection title="As a Resource Booster">
-          <Gives building={boosterOf(resource)} player={player} />
+          <Gives building={{ ...boosterOf(resource), onlyFor: [] }} player={player} />
           {boosterInWords(resourceRules) && <p className={styles.rule}>{boosterInWords(resourceRules)}</p>}
         </InspectorSection>
       )}
@@ -66,7 +66,7 @@ export function ResourceInspector({ resource, answer, player, trading, outsideFi
             </li>
           ))}
         </InspectorList>
-        {!extractor && givenBy.length === 0 && <p className="muted">Nothing in the current game data</p>}
+        {!extractor && givenBy.length === 0 && <p className="muted">Nothing by the game's data</p>}
       </InspectorSection>
 
       <InspectorSection title="Marketplace">

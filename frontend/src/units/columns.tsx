@@ -4,7 +4,7 @@ import { unitClassIcon } from "@/game/icons";
 import { isUnlock, sourceInWords, sourcesOf } from "@/game/sources";
 import type { Ability, Ref } from "@/game/types";
 import type { Combat, Unit } from "@/game/unitTypes";
-import { damage } from "@/game/unitWords";
+import { damage, stepInWords } from "@/game/unitWords";
 import { NameCell, type Column } from "@/parts/DataTable";
 import { eraOf, type PathUnit } from "./paths";
 import { abilitiesOf } from "./unitList";
@@ -17,7 +17,7 @@ const faction: Column<PathUnit> = {
   id: "faction",
   title: "Faction",
   place: "top",
-  wraps: 120,
+  wraps: 105,
   sortValue: (unit) => unit.faction?.name,
   cell: (unit) =>
     unit.faction && (
@@ -33,6 +33,7 @@ const unitClass: Column<PathUnit> = {
   title: "Class",
   // The first to go: the icon beside the name says it too.
   leavesBelow: 933,
+  wraps: 92,
   sortValue: (unit) => unit.unitClass.name,
   cell: (unit) => unit.unitClass.name,
 };
@@ -40,13 +41,17 @@ const unitClass: Column<PathUnit> = {
 const step: Column<PathUnit> = {
   id: "tier",
   title: "Step",
+  wraps: 100,
+  // The inspector and the tree say it too.
+  leavesBelow: 820,
   sortValue: (unit) => unit.tier,
-  cell: (unit) => unit.tier || "Base",
+  cell: (unit) => stepInWords(unit.tier),
 };
 
 const era: Column<PathUnit> = {
   id: "era",
   title: "Era",
+  wraps: 65,
   place: "value",
   sortValue: eraOf,
   cell: (unit) => <ShortEra unit={unit} />,
@@ -128,7 +133,7 @@ const recruitment = (chosenEra: number | undefined): Column<PathUnit>[] => [
     id: "from",
     title: "From",
     wraps: 100,
-    leavesBelow: 880,
+    leavesBelow: 930,
     sortValue: (unit) => unit.evolvesFrom?.name,
     cell: (unit) => unit.evolvesFrom?.name,
   },
@@ -136,6 +141,7 @@ const recruitment = (chosenEra: number | undefined): Column<PathUnit>[] => [
     id: "upkeep",
     title: "Upkeep",
     numeric: true,
+    lowestFirst: true,
     place: "value",
     sortValue: (unit) => unit.upkeep,
     cell: (unit) => unit.upkeep,
@@ -191,7 +197,7 @@ export function unitColumns(tab: RosterTab, needs: ColumnNeeds): Column<PathUnit
       ),
     },
     faction,
-    { ...unitClass, ...(tab === "recruitment" && { leavesBelow: 1100 }) },
+    { ...unitClass, ...(tab === "recruitment" && { leavesBelow: 1160 }) },
     ...ownColumns[tab],
   ];
 }

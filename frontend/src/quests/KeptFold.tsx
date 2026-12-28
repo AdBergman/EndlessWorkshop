@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
+import { keepForReload, keptBefore } from "@/parts/forReload";
 
-/** The folds that are open, each with its address. They are here until the site is closed. */
-const opened = new Set<string>();
+/** The folds that are open, each with its address. They are here until the window is closed. */
+const opened = new Set(keptBefore<string[]>("folds"));
+keepForReload("folds", () => [...opened]);
 
 interface KeptFoldProps {
   /** Not twice on one page. */

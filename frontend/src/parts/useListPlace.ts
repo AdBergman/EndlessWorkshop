@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import { changed } from "@/app/useAddress";
+import { keepForReload, keptBefore } from "./forReload";
 import { showGroup, showStart } from "./groupPlace";
 import { names } from "./walkNames";
 
@@ -8,14 +9,15 @@ import { names } from "./walkNames";
 const besideTheList = { open: null, compare: null, at: null, view: null, pets: null };
 
 /** Where every step of the history left its list. */
-const places = new Map<string, { top: number; left: number }>();
+const places = new Map(keptBefore<[string, { top: number; left: number }][]>("lists"));
+keepForReload("lists", () => [...places]);
 
 /** For tests: the next window has no history. */
 export const forgetPlaces = () => places.clear();
 
 /**
  * Back finds a list where it was left. With another sorting or other filters it starts at its top, or at the place that the address
- * names. On a phone the page scrolls, and there the browser itself finds the way back.
+ * names. On a phone the page scrolls: there the browser itself finds the way back, and usePlaceOfWindow() after loading again.
  * @param isMeasured the rows are as high as they will be
  * @param letGo called when the rows have moved because of this
  */
@@ -44,7 +46,7 @@ export function useListPlace(box: RefObject<HTMLDivElement | null>, isMeasured: 
         box.current.scrollTop = place.top;
         box.current.scrollLeft = place.left;
       } else {
-        // A window that is loaded again: on a phone the browser finds the old place.
+        // The place of the page itself is not ours in a window that has just come.
         if (!isBack || !isFirst) showStart(box.current);
         showGroup(hash.slice(1));
         // Whoever follows a link to a row finds it in view. After that only the reader scrolls.

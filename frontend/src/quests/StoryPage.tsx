@@ -151,7 +151,7 @@ function Chapters({ heads, first: { quest, place } }: { heads: ChapterHead[]; fi
     <nav aria-label="Chapters" className={styles.chapters}>
       {firsts.map(({ id, number }) => (
         <PlaceLink key={id} id={id} aria-current={number === current?.number ? "location" : undefined}>
-          <span className={styles.unseen}>Chapter</span> <ChapterMark number={number} />
+          <span className="heard">Chapter</span> <ChapterMark number={number} />
         </PlaceLink>
       ))}
       {read}

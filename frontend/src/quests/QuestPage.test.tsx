@@ -11,7 +11,6 @@ import { questWithATask } from "@/game/answers/questWithATask";
 import { forgetAll } from "@/game/load";
 import type { Outcome, QuestAnswer, QuestAnswerOption, QuestStep, QuestStoryAnswer, QuestTask } from "@/game/questTypes";
 
-vi.mock("@/pages/QuestExplorerPage", () => ({ default: () => <main>The old page</main> }));
 
 /** What the server says about one quest. */
 const answers = vi.fn<(key: string) => Response>();
@@ -428,22 +427,15 @@ describe("a quest that cannot be shown as usual", () => {
     expect(page().getByText(/Give … something/)).toBeInTheDocument();
   });
 
+  it("opens at the address of a step on the old page", async () => {
+    await openAt("/quests/Story_Reed_1_Next/Branch_A/step-1?mode=strategy");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
+    expect(answer("Blow it out")).toBeInTheDocument();
+  });
+
   it("says so when there is none with this address", async () => {
     await openAt("/quests/Quest_Nobody");
 
     expect(page().getByRole("alert")).toHaveTextContent("No quest has this address. All quests");
-  });
-});
-
-describe("the old page", () => {
-  it("still opens at the oldest addresses", async () => {
-    await openAt("/quests?quest=Story_Reed_3");
-    expect(screen.getByText("The old page")).toBeInTheDocument();
-  });
-
-  it("is not needed for a copied address of a step", async () => {
-    await openAt("/quests/Story_Reed_1_Next/Branch_A/step-1?mode=strategy");
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
-    expect(answer("Blow it out")).toBeInTheDocument();
   });
 });

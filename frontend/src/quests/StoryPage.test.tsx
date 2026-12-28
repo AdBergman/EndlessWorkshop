@@ -9,7 +9,6 @@ import { questStory } from "@/game/answers/questStory";
 import { forgetAll } from "@/game/load";
 import type { Outcome, QuestStoryAnswer } from "@/game/questTypes";
 
-vi.mock("@/pages/QuestExplorerPage", () => ({ default: () => <main>The old page</main> }));
 
 /** What the server says about the story of a faction. */
 const stories = vi.fn<(key: string) => Response>();

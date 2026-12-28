@@ -1,3 +1,8 @@
+/* It is only heard. */
+.lists > h2 {
+  outline: none;
+}
+
 .lists h3 {
   margin: 26px 0 8px;
   font-size: 21px;
@@ -9,15 +14,6 @@
 
 .lists h3 small {
   font: 14px system-ui, sans-serif;
-}
-
-/* The tab says it already. */
-.title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 .events {

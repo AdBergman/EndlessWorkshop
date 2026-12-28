@@ -8,6 +8,7 @@ import type { EventChoice, EventRow, EventsAnswer } from "@/game/eventTypes";
 import { load, useExtra } from "@/game/load";
 import type { Outcome, QuestsAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
+import { capitalized } from "@/parts/capitalized";
 import { phone, useMedia } from "@/parts/useMedia";
 import { eventsAddress } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
@@ -15,7 +16,7 @@ import { canGet, chosenOf, filtersOf, forWhom, groupsOfEvents, momentInWords } f
 import { KeptFold } from "./KeptFold";
 import { OutcomeLine } from "./Outcomes";
 import { StepLink } from "./StepLink";
-import { capital, lossesFirst } from "./words";
+import { lossesFirst } from "./words";
 import foldBox from "./foldBox.module.css";
 import styles from "./AllEvents.module.css";
 
@@ -39,13 +40,14 @@ function Lists() {
   const { possible, never } = chosenOf(events, filters);
   return (
     <section aria-labelledby={titleId} className={styles.lists}>
-      <h2 id={titleId} tabIndex={-1} className={styles.title}>
-        Events
+      <h2 id={titleId} tabIndex={-1}>
+        {/* The tab says it already. */}
+        <span className="heard">Events</span>
       </h2>
       {groupsOfEvents(possible).map(({ moment, events }) => (
         <section key={moment ?? "others"}>
           <h3>
-            {moment ? capital(momentInWords({ moment })) : "On other occasions"} <small>{events.length}</small>
+            {moment ? capitalized(momentInWords({ moment })) : "On other occasions"} <small>{events.length}</small>
           </h3>
           <List events={events} faction={faction} sayMoment={!moment} />
         </section>

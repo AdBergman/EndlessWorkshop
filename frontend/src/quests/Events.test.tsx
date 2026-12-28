@@ -79,7 +79,7 @@ describe("all events", () => {
     expect(groups()).toEqual(["At the start of a turn 2", "On other occasions 1"]);
     expect(page().getByText("3 events")).toBeInTheDocument();
     expect(answersIn("The Long Storm")).toEqual([
-      "Hide Not for the Lantern Guild and Reed Folk · not always offeredCatches moths, too. Fishing Rod · Equipment",
+      "Hide Not for the Lantern Guild and the Reed Folk · not always offeredCatches moths, too. Fishing Rod · Equipment",
       "Dance −1 Songs Sulking · a loss · 5 turns · the settlement of the eventAn enemy army appears: HeronCatches moths, too. Fishing Rod · Equipment",
     ]);
     expect(wordsOf(rowOf("A Visit"))).toMatch(/^A Visitwhen the Influence of a Doomwraith on a City or Camp of yours is fullOnly for the Reed Folk/);
@@ -111,7 +111,7 @@ describe("all events", () => {
 
     await choose("Reed Folk");
     expect(page().queryByText(/^Never for/)).not.toBeInTheDocument();
-    expect(answersIn("The Long Storm")[0]).toMatch(/^Hide Not for the Lantern Guild and Reed Folk/);
+    expect(answersIn("The Long Storm")[0]).toMatch(/^Hide Not for the Lantern Guild and the Reed Folk/);
     expect(page().queryByText("Only for the Reed Folk")).not.toBeInTheDocument();
 
     await press(page().getByRole("link", { name: "Quests" }));
@@ -138,7 +138,7 @@ describe("an event", () => {
     expect(page().getByRole("heading", { level: 1, name: "The Long Storm" })).toHaveFocus();
     expect(page().getByText(/now everybody looks at you/)).toBeInTheDocument();
     expect(card("Hide")).toBe(
-      "HideUnder the table, all of you.Not for the Lantern Guild and Reed Folk.Not always offered: only if you have not learned to hide yet and you have a table." +
+      "HideUnder the table, all of you.Not for the Lantern Guild and the Reed Folk.Not always offered: only if you have not learned to hide yet and you have a table." +
         "What it doesCatches moths, too. Fishing Rod · Equipment",
     );
     expect(card("Dance")).toMatch(/An enemy army appears: Heron/);

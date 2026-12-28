@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { LootPlace } from "@/game/equipmentTypes";
+import { forWhom, useFactions } from "@/game/forWhom";
 import { isFor } from "@/game/isFor";
 import { answerInWords, wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
@@ -20,6 +21,7 @@ interface WhereFromProps {
 
 /** The section of the inspector with every place and every way that can give an item. */
 export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
+  const factions = useFactions(item.sources);
   const heroes = item.sources.filter(({ way }) => way === "heroGear");
   const others = item.sources.filter(({ way }) => way !== "heroGear" && way !== "worldHero");
   // What the chosen faction can have stands first.
@@ -49,8 +51,8 @@ export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
         )}
         {heroes.length <= 3 && heroes.map(({ from }) => <li key={from?.key}>{from && <ThingLink thing={from} />} comes with it</li>)}
         {/* Some quests stand twice in the game's file, one for each story of a faction. */}
-        {[...new Map(ways.map((source) => [wayInWords(source, faction).join(), source]))].map(([words, source]) => (
-          <Way key={words} source={source} faction={faction} />
+        {[...new Map(ways.map((source) => [wayInWords(source, faction, factions).join(), source]))].map(([words, source]) => (
+          <Way key={words} words={wayInWords(source, faction, factions)} from={source.from} />
         ))}
       </InspectorList>
       {item.loot.length > 0 && <small className={styles.note}>The game's data does not say how likely each is.</small>}
@@ -77,7 +79,7 @@ function Enemies({ battle: { against, names } }: { battle: Battle }) {
 }
 
 /** The kind of way, its name, and what has to be known of it. */
-function wayInWords(source: Source, faction: Ref | undefined): [string, string | undefined, ...string[]] {
+function wayInWords(source: Source, faction: Ref | undefined, factions: Ref[] | undefined): [string, string | undefined, ...string[]] {
   const { way, from, name, era, onlyFor, sometimes, oneOfSeveral } = source;
   const details = [
     era && `Era ${era}`,
@@ -86,20 +88,19 @@ function wayInWords(source: Source, faction: Ref | undefined): [string, string |
     answerInWords(source),
     sometimes && "not in every version of it",
     // A chosen faction knows that it is meant.
-    onlyFor.length > 0 && (!faction || !isFor(source, faction)) && `only for ${onlyFor.map((one) => one.name).join(", ")}`,
+    onlyFor.length > 0 && (!faction || !isFor(source, faction)) && forWhom(onlyFor, factions),
   ].filter((words) => typeof words === "string");
   return [wayOf(source), from?.name ?? name, ...details];
 }
 
-function Way({ source, faction }: { source: Source; faction?: Ref }) {
-  const [way, name, ...details] = wayInWords(source, faction);
+function Way({ words: [way, name, ...details], from }: { words: ReturnType<typeof wayInWords>; from?: Ref }) {
   return (
     <li>
       <span className="muted">
         {way}
         {name && ": "}
       </span>
-      {source.from ? <ThingLink thing={source.from} /> : name}
+      {from ? <ThingLink thing={from} /> : name}
       {details.length > 0 && <span className="muted"> · {details.join(" · ")}</span>}
     </li>
   );
