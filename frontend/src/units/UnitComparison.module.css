@@ -179,6 +179,8 @@
 /* ---- three or four ---- */
 
 .several {
+  /* Holds the words that are only heard, or they make the page wider. */
+  position: relative;
   overflow-x: auto;
 }
 
