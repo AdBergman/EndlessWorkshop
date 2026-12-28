@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Player } from "@/game/buildings/forPlayer";
 import { linesOf, neighbourLinesOf } from "@/game/buildings/linesOf";
-import type { Building, CitiesAnswer, District, Resource } from "@/game/cityTypes";
+import type { CitiesAnswer, District, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { GrowingPrice } from "@/game/GrowingPrice";
 import type { Named } from "@/game/named";
@@ -12,7 +12,6 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { BuildingName } from "./BuildingName";
 import {
   asDistrictEntry,
-  asEntries,
   inEras,
   inOrder,
   isSaver,
@@ -39,7 +38,7 @@ interface ImprovementsTableProps {
   player: Player;
   plan?: OpenPlan;
   /** What passes the filters. */
-  found: Building[];
+  found: Entry[];
   /** The Districts that help, where somebody asks what helps. */
   districts: District[];
   openKey?: string;
@@ -108,7 +107,7 @@ export function ImprovementsTable(props: ImprovementsTableProps) {
     rows: entries.map(rowOf),
   });
 
-  const entries = inOrder(asEntries(found), filters, player);
+  const entries = inOrder(found, filters, player);
   const districtEntries = inOrder(districts.map(asDistrictEntry), filters, player);
   const boosters = helps ? findResources(answer?.resources ?? [], filters).found : [];
   const groups = [

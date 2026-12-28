@@ -8,7 +8,7 @@ import type { Kind } from "@/game/types";
 import { addressOf } from "./addresses";
 import { pages } from "./pages";
 import { firstSection, openingOf } from "./sections";
-import { Shell } from "./Shell";
+import { Arrival, Shell } from "./Shell";
 import { changed } from "./useAddress";
 import "./theme.css";
 
@@ -108,6 +108,7 @@ function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = fal
     <Answer key={seoKey ?? "admin"} of="page">
       {seoKey && !writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
+      <Arrival />
     </Answer>
   );
 }
@@ -116,6 +117,7 @@ function NoSuchPage() {
   return (
     <main className="page" style={{ padding: "60px var(--pad)" }}>
       <h1>There is no such page</h1>
+      <Arrival />
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { phone, useMedia } from "@/parts/useMedia";
 import { FactionDot } from "./FactionDot";
 import type { Named } from "./named";
 import type { Ref } from "./types";
@@ -10,13 +11,22 @@ interface NameAndDotProps {
   onOpen: (thing: Named) => void;
 }
 
-/** The name in a row, which opens the details. */
+/** The name in a row, which opens the details. A finger cannot point at the dot, so a phone has its words under the name. */
 export function NameAndDot({ thing, dot, onOpen }: NameAndDotProps) {
   const only = dot && thing.onlyFor.length === 1 ? thing.onlyFor[0] : undefined;
+  const onPhone = useMedia(phone);
   return (
-    <span className={styles.name}>
-      <button id={`name-${thing.ref.key}`} data-opens onClick={() => onOpen(thing.ref)}>{thing.ref.name}</button>
-      {only && <FactionDot faction={only} says={`Only ${only.name}`} />}
-    </span>
+    <>
+      <span className={styles.name}>
+        <button id={`name-${thing.ref.key}`} data-opens onClick={() => onOpen(thing.ref)}>{thing.ref.name}</button>
+        {only && !onPhone && <FactionDot faction={only} says={`Only ${only.name}`} />}
+      </span>
+      {only && onPhone && (
+        <small className={styles.only}>
+          <FactionDot faction={only} />
+          Only {only.name}
+        </small>
+      )}
+    </>
   );
 }

@@ -6,6 +6,7 @@ import type { Hero, HeroAttribute } from "@/game/heroTypes";
 import { Lore } from "@/game/Lore";
 import type { Ref } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
+import { fromPanel } from "@/parts/usePanel";
 import styles from "./HeroInspector.module.css";
 import { usualStart, type KnownItem } from "./itemList";
 import { bonusesOf, typeOf } from "./itemWords";
@@ -109,7 +110,7 @@ function UsualStart({ item: { ref, heroClass }, usual, attributes }: UsualStartP
         "it."
       ) : (
         <>
-          <Link to={addressWith({ open: usual.ref.key })}>{usual.ref.name}</Link>
+          <Link to={addressWith({ open: usual.ref.key })} state={fromPanel}>{usual.ref.name}</Link>
           {numbers.some(Boolean) && `: ${numbers.filter(Boolean).join(", ")}`}
         </>
       )}

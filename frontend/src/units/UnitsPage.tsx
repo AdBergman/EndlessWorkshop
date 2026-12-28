@@ -8,6 +8,7 @@ import { NothingFound } from "@/game/NothingFound";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
+import { WithoutRow } from "@/game/WithoutRow";
 import art from "@/parts/art/units.webp";
 import smallArt from "@/parts/art/units-small.webp";
 import { Banner } from "@/parts/Banner";
@@ -109,10 +110,6 @@ function Units() {
       view: "paths",
       open: panel.covering ? null : unit.ref.key,
     });
-  const sort = (column: string) => {
-    const down = sorting?.column === column && !sorting.down;
-    adjust({ sort: down ? `-${column}` : column });
-  };
 
   const noSuchEra = params.has("era") && !era ? { era: null } : undefined;
   const translated = noSuchEra ?? (answer && fromOldAddress(params, units));
@@ -171,7 +168,7 @@ function Units() {
             rows={rows}
             rowKey={(unit) => unit.ref.key}
             sorting={sorting}
-            onSort={sort}
+            onSort={(sort) => adjust({ sort })}
             openKey={shown?.ref.key}
             pickedKeys={picked}
             compact={compact}
@@ -188,36 +185,27 @@ function Units() {
             }
           />
         )}
-        {panel.isOpen && (
-          <Inspector
-            kind="Unit"
-            shownKey={shown?.ref.key ?? ""}
-            covering={panel.covering}
-            openButton={panel.openButton}
-            onBack={panel.onBack}
-            onClose={panel.onClose}
-          >
-            {shown && (
-              <UnitInspector
-                unit={shown}
-                units={units}
-                classes={classes}
-                abilities={abilitiesByKey}
-                criticalDamagePercent={criticalDamagePercent}
-                veterancy={veterancy}
-                era={era}
-                gettingFirst={tab.id === "recruitment" || tab.id === "paths"}
-                outsideFilters={!rows.includes(shown)}
-                picked={picked.includes(shown.ref.key)}
-                onPick={onPick(shown)}
-                onOpen={onOpen}
-                onShowSharing={showSharing}
-                onShowTree={tab.id === "paths" ? undefined : () => showTree(shown)}
-              />
-            )}
-            {panel.isGone && <p>This unit is not in the current game data.</p>}
-          </Inspector>
-        )}
+        <Inspector kind="Unit" panel={panel}>
+          {shown && (
+            <UnitInspector
+              unit={shown}
+              units={units}
+              classes={classes}
+              abilities={abilitiesByKey}
+              criticalDamagePercent={criticalDamagePercent}
+              veterancy={veterancy}
+              era={era}
+              gettingFirst={tab.id === "recruitment" || tab.id === "paths"}
+              outsideFilters={!rows.includes(shown)}
+              picked={picked.includes(shown.ref.key)}
+              onPick={onPick(shown)}
+              onOpen={onOpen}
+              onShowSharing={showSharing}
+              onShowTree={tab.id === "paths" ? undefined : () => showTree(shown)}
+            />
+          )}
+          {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} />}
+        </Inspector>
       </div>
       {onPhone && (
         <PickedBar

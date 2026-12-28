@@ -1,8 +1,10 @@
 import { limitInWords, oneOf } from "@/game/buildings/words";
 import type { Building, CitiesAnswer } from "@/game/cityTypes";
 import { nameOfYield } from "@/game/helpsWith";
+import { forWhom, theFactions } from "@/game/forWhom";
 import { isFor } from "@/game/isFor";
 import type { MajorFaction, Ref } from "@/game/types";
+import { capitalized } from "@/parts/capitalized";
 import { eraOf, erasOf, type Dated } from "./cityList";
 
 type Limit = NonNullable<Building["limit"]>;
@@ -31,23 +33,22 @@ const and = new Intl.ListFormat("en-GB");
 export const allOf = (names: string[]) => and.format(names);
 /** "no Bridge, Foundation or Haven". */
 export const noneOf = (names: string[]) => `no ${oneOf.format(names)}`;
-export const ofFactions = (factions: Ref[]) => `for the ${and.format(factions.map((faction) => faction.name))}`;
 
 /** Of a chosen faction, or of all of them: who cannot have a building, nor a version of it. Of what a single one has, the row says that. */
 export function notForInWords(building: Building, versions: Building[], factions: MajorFaction[], faction?: MajorFaction): string | undefined {
-  const without = (faction ? [faction] : building.onlyFor.length > 1 ? factions : []).filter(
-    (one) => ![building, ...versions].some((version) => isFor(version, one)),
-  );
-  return without.length > 0 ? `Not for ${without.map((one) => one.name).join(", ")}` : undefined;
+  const canHave = (one: MajorFaction) => [building, ...versions].some((version) => isFor(version, one));
+  if (faction) return canHave(faction) ? undefined : `Not for ${theFactions([faction])}`;
+  if (building.onlyFor.length < 2 || factions.every(canHave)) return undefined;
+  return capitalized(forWhom(factions.filter(canHave), factions));
 }
 
 /** "Era 1 for the Kin of Sheredyn": who can have it in another Era than most. A chosen faction sees its own Era. */
 export const otherErasInWords = (building: Building, faction?: MajorFaction): string[] =>
-  faction ? [] : erasOf(building).slice(1).map(({ era, factions }) => `Era ${era} ${ofFactions(factions)}`);
+  faction ? [] : erasOf(building).slice(1).map(({ era, factions }) => `Era ${era} for ${theFactions(factions)}`);
 
-/** In place of the ways to unlock it, when there is none: it needs none, or a faction cannot have it. */
-export const noWayInWords = (building: Building, faction: MajorFaction | undefined, fromTheStart: string): string =>
-  building.sources.length === 0 && isFor(building, faction) ? fromTheStart : `Not for the ${faction?.name}`;
+/** There is no way to unlock it, because it needs none. Without a way for a faction that cannot have it, its name says that already. */
+export const isFromTheStart = (building: Building, faction: MajorFaction | undefined): boolean =>
+  building.sources.length === 0 && isFor(building, faction);
 
 /** "4 Districts", "1 Matriarch's Eye". */
 export const needInWords = ({ amount, of }: { amount: number; of?: Ref }) =>

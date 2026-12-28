@@ -5,6 +5,7 @@ import { Gives } from "@/game/buildings/Gives";
 import { oneOf, secondInWords } from "@/game/buildings/words";
 import type { CitiesAnswer, District } from "@/game/cityTypes";
 import { FactionDot } from "@/game/FactionDot";
+import { whoHas } from "@/game/forWhom";
 import { EffectLines, GameText } from "@/game/GameText";
 import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
@@ -53,7 +54,8 @@ export function DistrictInspector(props: DistrictInspectorProps) {
       {words}
     </button>
   );
-  const noUse = ` · of no use to the ${faction?.name}`;
+  // Of a District that is not for the faction at all, the heading says so once.
+  const noUse = isFor(building, faction) && ` · of no use to the ${faction?.name}`;
 
   return (
     <>
@@ -61,7 +63,7 @@ export function DistrictInspector(props: DistrictInspectorProps) {
         {standsFor && <small>In place of {link(standsFor)}</small>}
         {versions.map(({ building: version }) => (
           <small key={version.ref.key}>
-            {version.onlyFor.map((one) => one.name).join(", ")}: {link(version.ref)} in its place
+            {whoHas(version.onlyFor, factions)}: {link(version.ref)} in its place
           </small>
         ))}
         <DistrictPrice building={building} notInPrices={notInPrices} />
@@ -153,7 +155,7 @@ export function DistrictInspector(props: DistrictInspectorProps) {
               </summary>
               <ul>
                 {others.map(({ text }, index) => (
-                  <li key={index}>{text ? <GameText text={text} /> : "One more rule, the game data has no words for it"}</li>
+                  <li key={index}>{text ? <GameText text={text} /> : "One more rule, the game's data has no words for it"}</li>
                 ))}
               </ul>
             </details>

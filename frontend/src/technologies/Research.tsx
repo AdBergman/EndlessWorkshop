@@ -48,7 +48,7 @@ export function Research(props: ResearchProps) {
   const { isThere, technologies, priceLists, eras, factions, filters, result, plan, openKey, onOpen, layout } = props;
   const { q, field, faction, isOwn, question } = filters;
   const helps = question && nameOfYield(question.kind);
-  const { adjust } = useAddress();
+  const { adjust, go } = useAddress();
   const onPhone = useMedia(phone);
   const [game] = useMyGame();
   // Every faction starts with other ones, so it counts for a chosen one only.
@@ -154,7 +154,7 @@ export function Research(props: ResearchProps) {
         result={result}
         inside={`for ${faction?.name}`}
         all="factions"
-        onShowMore={() => filter({ faction: null, own: null })}
+        onShowMore={() => go({ faction: null, own: null }, undefined, placeOnTop())}
       />
       {layout(
         <DataTable

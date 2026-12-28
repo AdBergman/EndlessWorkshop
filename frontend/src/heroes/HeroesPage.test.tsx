@@ -53,7 +53,7 @@ const rowOf = (name: string) => {
 const inspector = () => within(screen.getByRole("complementary", { name: "Hero inspector" }));
 const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
-const notListed = "A few more heroes come only from quests. The game's files mark them as internal, so they are not listed.";
+const notListed = "A few more heroes come only from quests. The game's data marks them as internal, so they are not listed.";
 
 describe("the heroes", () => {
   it("stand in groups by how the chosen faction gets them, the starting hero first", async () => {
@@ -231,7 +231,6 @@ describe("the heroes", () => {
   it("sort inside their groups", async () => {
     const router = await openAt("/heroes?faction=Faction_Lantern");
     await click(button(/^Strength/));
-    await click(button(/^Strength/));
     expect(router.state.location.search).toContain("sort=-might");
     expect(shown().slice(0, 3)).toEqual(["Lantern Guild 4", "Ember", "Wick"]);
     await click(button(/^Hero/));
@@ -248,7 +247,7 @@ describe("the heroes", () => {
     expect(rules).toContain("First Light: 2 Heroes, level 8. Be the first to light 12 Beacons.");
     expect(rules).toContain(
       "10 Dust if you have hired none, 40 after one, plus 4 for each level above 1, before discounts. " +
-        "Upkeep: 10 Dust more a turn at level 1, 4 more for each level.",
+        "Upkeep: 10 Dust more each turn at level 1, 4 more for each level.",
     );
     expect(rules).toContain("Seat of the Oil: 2");
     expect(rules).toContain("Seat of Dreams: Only the Owl Court can have this seat.");
@@ -308,7 +307,7 @@ describe("the inspector of a hero", () => {
   it("says when the game's file has far less Damage than for every other hero", async () => {
     await openAt("/heroes?open=Rush");
     expect(inspector().getByText(/^Without gear/)).toHaveTextContent(
-      "Without gear the Damage is 2–5 in the game's file, every other Hero's 7–21. Not yet seen in play.",
+      "Without gear the Damage is 2–5 in the game's data, every other Hero's 7–21. Not yet seen in play.",
     );
     await click(button("Ember"));
     expect(inspector().queryByText(/^Without gear/)).not.toBeInTheDocument();
@@ -333,7 +332,7 @@ describe("the inspector of a hero", () => {
     const ways = section("How to get it");
     expect(ways).toContain("Mercenary · 10 Dust at level 1 if you have hired none, and 10 Dust more Upkeep each turn");
     expect(ways).toContain("Hero Draft · for the Lantern Guild, and where their Population lives");
-    expect(ways).toContain("only for Lantern Guild");
+    expect(ways).toContain("only for the Lantern Guild");
   });
 
   it("prints the right amount first where the tooltip of the game has a wrong one", async () => {

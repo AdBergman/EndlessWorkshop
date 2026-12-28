@@ -28,7 +28,7 @@
   }
 }
 
-.box:has(thead.heard) {
+.box:has(thead:global(.heard)) {
   --head: 0px;
 }
 
@@ -113,10 +113,6 @@
 
 .box thead b {
   font-weight: inherit;
-}
-
-.short {
-  display: none;
 }
 
 /* The heading of a group of rows. */
@@ -273,19 +269,6 @@
   .box :is(th, td) {
     --air: 4px;
   }
-
-  .short {
-    display: inline;
-  }
-
-  /* Only heard. */
-  .box thead .long {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 
 /* The names keep off the edge of the box. A phone has its own edge. */
@@ -321,6 +304,7 @@
     align-items: center;
     row-gap: 3px;
     padding: 7px min(8px, 5vw - 11px);
+    overflow-wrap: anywhere;
     border-bottom: 1px solid #23303e;
     background: var(--row);
   }
@@ -335,16 +319,6 @@
     row-gap: 0;
     min-height: var(--head);
     padding-block: 4px;
-  }
-
-  /* The titles of words are only heard, or the head would take more lines than a row. The words say themselves what they are. A
-     title that sorts is seen while the keyboard is at it. */
-  .box thead .text:not(:focus-within) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   /* The end of the first line. */
@@ -463,15 +437,6 @@
     content: " · ";
   }
 
-  /* That line has said it already. A screen reader still finds the cell. */
-  .box tr:has(> .value.shared) > .unknown:not(.shared) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
   .box .name {
     gap: 8px;
   }
@@ -496,14 +461,4 @@
     margin-block: -6px;
     padding-block: 6px;
   }
-}
-
-/* After the rules for a phone, which place the titles too. */
-.box thead.heard {
-  position: absolute;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
