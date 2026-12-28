@@ -165,7 +165,11 @@ describe("the heroes", () => {
     expect(rules).toContain("Seat of the Oil: 2");
     expect(rules).toContain("Seat of Dreams: Only the Owl Court can have this seat.");
     expect(rules).toContain("otherwise 15 Dust, and 25 more each time.");
-    expect(rules).toContain("Strength Adds 2 lamps.");
+    expect(rules).toContain(
+      "Strength Damage: 1 to the lowest and 2 to the highest per StrengthThe game's tooltip says: Adds 2 lamps." +
+        "This amount comes from the game's own rules; not yet seen in play.",
+    );
+    expect(rules).toContain("Warmth Adds 8 blankets.");
   });
 });
 

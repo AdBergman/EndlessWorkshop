@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { GameText } from "@/game/GameText";
+import { EffectLines, GameText } from "@/game/GameText";
 import type { Draft, HeroesAnswer, HeroRules, Seat } from "@/game/heroTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Text } from "@/game/types";
@@ -28,7 +28,7 @@ export function HowHeroesWork({ rules, hirePrices, attributes }: Rules) {
         )}
         <Mercenaries {...mercenaries} prices={hirePrices} />
         <Part title="Council">
-          <p>A Councilor stays on the map and can still lead an army.</p>
+          <p>A Hero in the Council stays on the map.</p>
           {seats && <Seats seats={seats} />}
           <p>
             Changes are free when a Monsoon starts
@@ -37,11 +37,14 @@ export function HowHeroesWork({ rules, hirePrices, attributes }: Rules) {
         </Part>
         <Part title="Attributes">
           <ul>
-            {attributes.map(({ ref, text }) => (
-              <li key={ref.key}>
-                <strong>{ref.name}</strong> {text && <GameText text={ownLinesOf(text, attributes.map((other) => other.text ?? []))} />}
-              </li>
-            ))}
+            {attributes.map(({ ref, text = [], really }) => {
+              const own = ownLinesOf(text, attributes.map((other) => other.text ?? []));
+              return (
+                <li key={ref.key}>
+                  <strong>{ref.name}</strong> {really ? <EffectLines effects={[{ text: own, really }]} /> : <GameText text={own} />}
+                </li>
+              );
+            })}
           </ul>
           {havenLevel !== null && <p>A Hero needs level {havenLevel} to build a Haven.</p>}
         </Part>
