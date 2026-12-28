@@ -92,11 +92,26 @@ export const cities: CitiesAnswer = {
         "costs": [
           {
             "purpose": "build",
-            "rule": "40 + 10 × Lamp Posts",
+            "rule": "40 + 10 × Lamp Posts + 3 × Districts built + change to the District cost, at most 900",
             "currency": {
               "kind": "term",
               "key": "GameIndustry",
               "name": "Labour"
+            },
+            "grows": {
+              "from": 40,
+              "by": [
+                {
+                  "amount": 10,
+                  "per": "Lamp Post",
+                  "itself": true
+                },
+                {
+                  "amount": 3,
+                  "per": "District",
+                  "itself": true
+                }
+              ]
             }
           },
           {
@@ -348,6 +363,16 @@ export const cities: CitiesAnswer = {
               "kind": "resource",
               "key": "Resource_Moth",
               "name": "Moths"
+            },
+            "grows": {
+              "from": 6,
+              "by": [
+                {
+                  "amount": 3,
+                  "per": "Reed Torch",
+                  "itself": true
+                }
+              ]
             }
           }
         ],
@@ -389,6 +414,27 @@ export const cities: CitiesAnswer = {
       ],
       "placement": [ ],
       "levels": [ ]
+    }
+  ],
+  "notInPrices": [
+    {
+      "name": "Attic",
+      "district": {
+        "kind": "district",
+        "key": "District_HeroDen",
+        "name": "Attic"
+      }
+    },
+    {
+      "name": "Reed Torch",
+      "district": {
+        "kind": "district",
+        "key": "District_Torch",
+        "name": "Reed Torch"
+      }
+    },
+    {
+      "name": "Town Hall"
     }
   ],
   "levelWeights": [

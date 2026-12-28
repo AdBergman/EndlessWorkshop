@@ -19,7 +19,8 @@ class CostReaderTest {
 
     private CostReader costs() {
         var export = new Export(database, new BadRecords());
-        return new CostReader(export, new Catalogue(export, new RichText(Token.read(export), Map.of())));
+        var catalogue = new Catalogue(export, new RichText(Token.read(export), Map.of()));
+        return new CostReader(export, catalogue, new GrowthReader(export, catalogue));
     }
 
     @Test
@@ -27,7 +28,7 @@ class CostReaderTest {
         assertThat(costs.of("DistrictDefinition/District_Post.json", Purpose.BUILD, 0))
                 .allSatisfy(price -> assertThat(price.amount()).isEmpty())
                 .extracting(price -> price.rule().orElseThrow() + " " + price.currency().name())
-                .containsExactly("40 + 10 × Lamp Posts Labour", "5 × Moths Copper");
+                .containsExactly("40 + 10 × Lamp Posts + 3 × Districts built + change to the District cost, at most 900 Labour", "5 × Moths Copper");
     }
 
     @Test

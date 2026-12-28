@@ -4,6 +4,8 @@ import type { Cost, EffectLine, Ref, Source, Text } from "./types";
 export interface CitiesAnswer {
   /** By name. The higher levels are inside, and are no Districts of their own. */
   districts: District[];
+  /** The Districts that do not count as a "District" when a price grows, by name. */
+  notInPrices: { name: string; district?: Ref }[];
   /** The Districts that count as more than one neighbour when another District levels up, by name. */
   levelWeights: LevelWeight[];
   improvements: Building[];

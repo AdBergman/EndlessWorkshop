@@ -180,6 +180,21 @@ export interface Cost {
   amount?: number;
   /** For a price that depends on what the player has built, in the game's words: "40 + 10 × Lamp Posts". No unit has one today. */
   rule?: string;
+  /**
+   * The parts of a price that grows: the next one costs from, and each amount once for every District it counts. Only the Districts of
+   * the same City count. So the first three cost from, from + a and from + 2a, where a is the sum of the amounts with itself.
+   * Absent: it does not grow, or its rule is of another form; then print rule. A highest price and what a trait changes are only in rule.
+   */
+  grows?: {
+    from: number;
+    by: {
+      amount: number;
+      /** One of what is counted: "District", "Food District", "Altar". */
+      per: string;
+      /** The District with this price counts too. */
+      itself: boolean;
+    }[];
+  };
   /** A resource or a term, such as Industry or Dust. */
   currency: Ref;
   /**

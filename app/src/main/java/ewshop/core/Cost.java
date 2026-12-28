@@ -9,9 +9,11 @@ import java.util.Optional;
  * @param rule     the game's own words, such as "40 + 10 × Lamp Posts"
  * @param currency a resource, or a term such as Industry
  * @param fromEra  the price holds from this Era until the next one in the same currency; empty when it is the same in every Era
+ * @param grows    the parts of a price that grows; empty for one that does not, or whose rule is of another form
  * @param notConfirmed the game's data has this price, but it looks like a leftover, and nobody has seen it in the game
  */
-public record Cost(Purpose purpose, Optional<Integer> amount, Optional<String> rule, Ref currency, Optional<Integer> fromEra, boolean notConfirmed) {
+public record Cost(Purpose purpose, Optional<Integer> amount, Optional<String> rule, Ref currency, Optional<Integer> fromEra,
+                   Optional<Growth> grows, boolean notConfirmed) {
 
     public enum Purpose {
         /** The price of a District, an improvement or an extractor. */
@@ -27,12 +29,25 @@ public record Cost(Purpose purpose, Optional<Integer> amount, Optional<String> r
         }
     }
 
+    /**
+     * The price of the next one: {@code from}, and each part once for every District it counts. Only the Districts of the same City count.
+     * What an effect changes and the highest price are not here; the words of the rule have them.
+     */
+    public record Growth(int from, List<Part> by) {
+
+        /**
+         * @param per    what is counted, such as "District" or "Food District"
+         * @param itself the District with this price counts too, so that the second one costs this much more
+         */
+        public record Part(int amount, String per, boolean itself) {}
+    }
+
     public static Cost of(Purpose purpose, int amount, Ref currency) {
-        return new Cost(purpose, Optional.of(amount), Optional.empty(), currency, Optional.empty(), false);
+        return new Cost(purpose, Optional.of(amount), Optional.empty(), currency, Optional.empty(), Optional.empty(), false);
     }
 
     public Cost butNotConfirmed() {
-        return new Cost(purpose, amount, rule, currency, fromEra, true);
+        return new Cost(purpose, amount, rule, currency, fromEra, grows, true);
     }
 
     /**

@@ -34,9 +34,15 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('ImprovementDefinition/Improvement_Soup.json',  'sources', '$.from[0].key', 'TechnologyDefinition/Tech_Rope.json'),
     ('ImprovementDefinition/Improvement_Perch.json', 'sources', '$.from[0].key', 'PopulationDefinition/Population_Owls.json');
 
--- The price of a District can grow with what the player has built. Then the file has a rule in words, and no number.
+-- The price of a District can grow with what the player has built. Then the file has a rule in words, and no number. The settlement counts
+-- the Districts with a tag. The Reed Torch has the tag of the Lamp Post, and counts as one; the Attic counts nowhere.
 INSERT INTO derived_fields (path, field, value) VALUES
-    ('DistrictDefinition/District_Post.json', 'productionCost', '{"type": "Production", "words": "40 + 10 × Lamp Posts"}'),
+    ('DistrictDefinition/District_Post.json', 'productionCost', '{"type": "Production", "formula": "Price_Post",
+        "words": "40 + 10 × Lamp Posts + 3 × Districts built + change to the District cost, at most 900"}'),
+    ('RpnDefinition/Price_Post.json', 'ruleForm', '{"inputs": [{"property": "PostCount", "atelierWord": "Lamp Posts"},
+        {"property": "DistrictCountAnyDistricts", "word": "Districts", "atelierWord": "Districts built"},
+        {"property": "PostCost", "word": "Lamp Post Cost", "atelierWord": "change to the District cost"},
+        {"property": "NobodyCounts", "word": "Clouds"}, {"variable": "Weather"}]}'),
     ('DistrictDefinition/District_Post.json', 'instantCosts',
         '[{"field": "MoneyInstantCostDefinition", "constant": -1, "words": "Copper: 5 × Moths"}]'),
     ('DistrictDefinition/District_Torch.json', 'productionCost', '{"type": "Production", "value": -1}'),
@@ -50,20 +56,29 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ImprovementDefinition/Improvement_Soup.json', 'uniqueness', '{"value": "onePerCity"}'),
     ('ImprovementDefinition/Improvement_Perch.json', 'uniqueness', '{"value": "onePerEmpire"}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('DistrictDefinition/District_Post.json',    'productionCost', '$.formula', 'RpnDefinition/Price_Post.json'),
     ('DistrictDefinition/District_Torch.json',   'resourceCosts', '$[0].resource', 'ExoticResourcesDefinition/Resource_Moth.json'),
     ('ExtractorDefinition/Extractor_Honey.json', 'resourceCosts', '$[0].resource', 'ResourceDefinition/Resource_Oil.json');
+
+INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
+    ('SettlementDescriptor/Counts.json', '/Effects/0/PropertyEffects/0/TargetProperty', NULL, 'PostCount'),
+    ('SettlementDescriptor/Counts.json', '/Effects/0/Path/Validations/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post.json', 'Tag_Post'),
+    ('SettlementDescriptor/Counts.json', '/Effects/1/PropertyEffects/0/TargetProperty', NULL, 'DistrictCountAnyDistricts'),
+    ('SettlementDescriptor/Counts.json', '/Effects/1/Path/Validations/0/serializableElementName', 'Descriptor/Effect_Post.json', 'Effect_Post');
 
 -- The Lamp Post makes the Soup Kitchen cheaper, and says so twice. The Reed Torch makes the next Reed Torch dearer.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('DistrictDefinition/District_Post.json', 'priceChanges', '[{"modifier": "Modifier_Soup", "ofItself": false}]'),
-    ('DistrictDefinition/District_Torch.json', 'priceChanges', '[{"modifier": "Modifier_Torch", "ofItself": true}]'),
+    ('DistrictDefinition/District_Torch.json', 'priceChanges', '[{"modifier": "Modifier_Torch", "ofItself": true, "addsUp": true,
+        "operation": "add", "value": 3.0, "resources": ["Resource_Moth"]}]'),
     ('CostModifierDefinition/Modifier_Soup.json', 'tooltipLines', '[
         {"kind": "costModifier", "key": "%9", "state": "rendered", "text": "-10% Labour cost on <b>Soup Kitchen</b>"}]'),
     ('CostModifierDefinition/Modifier_Torch.json', 'tooltipLines', '[
         {"kind": "costModifier", "key": "%9", "state": "rendered", "text": "+3 Moths cost on <b>Reed Torch</b>"}]');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('DistrictDefinition/District_Post.json',  'priceChanges', '$[0].modifier', 'CostModifierDefinition/Modifier_Soup.json'),
-    ('DistrictDefinition/District_Torch.json', 'priceChanges', '$[0].modifier', 'CostModifierDefinition/Modifier_Torch.json');
+    ('DistrictDefinition/District_Torch.json', 'priceChanges', '$[0].modifier', 'CostModifierDefinition/Modifier_Torch.json'),
+    ('DistrictDefinition/District_Torch.json', 'priceChanges', '$[0].resources[0]', 'ExoticResourcesDefinition/Resource_Moth.json');
 
 -- The effects. The second level of the Lamp Post gives the same once more, in the same words.
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES

@@ -99,10 +99,22 @@ class CitiesControllerTest {
 
     @Test
     void aGrowingPriceIsTheRuleInTheGamesWords() {
-        assertThat(names("District_Post", "$.building.costs[*].rule")).containsExactly("40 + 10 × Lamp Posts", "5 × Moths");
+        assertThat(names("District_Post", "$.building.costs[*].rule"))
+                .containsExactly("40 + 10 × Lamp Posts + 3 × Districts built + change to the District cost, at most 900", "5 × Moths");
         assertThat(names("District_Post", "$.building.costs[*].amount")).isEmpty();
         assertThat(names("District_Torch", "$.priceChanges[*].text[0].text")).hasSize(1);
         assertThat(names("District_Torch", "$.building.effects[*]")).isEmpty();
+    }
+
+    @Test
+    void aGrowingPriceHasItsPartsAndSaysWhetherTheThingItselfCounts() {
+        assertThat(names("District_Post", "$.building.costs[*].grows.from")).containsExactly(40);
+        assertThat(names("District_Post", "$.building.costs[*].grows.by[*].per")).containsExactly("Lamp Post", "District");
+        assertThat(names("District_Torch", "$.building.costs[*].grows.from")).containsExactly(6);
+        assertThat(names("District_Torch", "$.building.costs[*].grows.by[*].amount")).containsExactly(3);
+        assertThat(names("District_Torch", "$.building.costs[*].amount")).containsExactly(6);
+        assertThat(JsonPath.<List<String>>read(json, "$.notInPrices[*].name")).containsExactly("Attic", "Reed Torch", "Town Hall");
+        assertThat(JsonPath.<List<String>>read(json, "$.notInPrices[*].district.name")).containsExactly("Attic", "Reed Torch");
     }
 
     @Test

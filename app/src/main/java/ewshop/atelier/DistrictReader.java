@@ -10,6 +10,7 @@ import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Building;
 import ewshop.core.Cities.LevelWeight;
+import ewshop.core.Cities.NamedDistrict;
 import ewshop.core.District;
 import ewshop.core.District.Level;
 import ewshop.core.District.Neighbours;
@@ -112,6 +113,7 @@ final class DistrictReader {
     private final Factions factions;
     private final EffectReader effects;
     private final BuildingReader buildings;
+    private final GrowthReader growth;
     private final BadRecords bad;
     private final Set<String> higherLevels;
     private final Map<String, List<Step>> steps;
@@ -121,13 +123,15 @@ final class DistrictReader {
     private final Map<String, Weight> weights;
     private final Map<String, String> titles;
 
-    DistrictReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects, BuildingReader buildings) {
+    DistrictReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects, BuildingReader buildings,
+                   GrowthReader growth) {
         export.needs("priceChanges", "levelUp");
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.effects = effects;
         this.buildings = buildings;
+        this.growth = growth;
         bad = export.bad();
         higherLevels = export.links("levelUp").values().stream().flatMap(links -> Stream.ofNullable(links.get("$.next"))).collect(toSet());
         steps = export.sql(STEPS).query(Step.class).stream().collect(groupingBy(Step::path));
@@ -140,9 +144,7 @@ final class DistrictReader {
     }
 
     List<District> read() {
-        List<District> districts = catalogue.all().stream()
-                .filter(entry -> entry.listed() && entry.ref().kind() == Kind.DISTRICT && !higherLevels.contains(entry.path()))
-                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "district", () -> district(entry)).stream())
+        List<District> districts = firstLevels().flatMap(entry -> bad.leaveOutIfBad(entry.path(), "district", () -> district(entry)).stream())
                 .sorted(comparing(district -> district.building().ref(), Ref.BY_NAME)).toList();
         if (districts.stream().allMatch(district -> district.levels().isEmpty())) {
             bad.report("No District has a second level, so the site cannot read them any more.");
@@ -153,16 +155,34 @@ final class DistrictReader {
         return districts;
     }
 
-    /**
-     * Some have no page, such as the City Hall; one whose name is not finished is a leftover. What a trait changes is left out where no
-     * faction with that trait can have the District.
-     */
-    List<LevelWeight> levelWeights() {
-        return weights.entrySet().stream().filter(one -> !higherLevels.contains(one.getKey()) && texts.plain(titles.get(one.getKey())).isPresent())
-                .flatMap(one -> bad.leaveOutIfBad(one.getKey(), "level weight", () -> levelWeights(one.getKey(), one.getValue())).stream())
-                .flatMap(List::stream).sorted(comparing(LevelWeight::name)).toList();
+    private Stream<Catalogue.Entry> firstLevels() {
+        return catalogue.all().stream()
+                .filter(entry -> entry.listed() && entry.ref().kind() == Kind.DISTRICT && !higherLevels.contains(entry.path()));
     }
 
+    /** The Districts with a page, and of those without one the ones that the page names because of their level weight. */
+    List<NamedDistrict> notInPrices() {
+        Stream<NamedDistrict> withPage = firstLevels().filter(entry -> !growth.countsAsBuilt(entry.path()))
+                .map(entry -> new NamedDistrict(entry.ref().name(), Optional.of(entry.ref())));
+        Stream<NamedDistrict> withoutPage = weights.keySet().stream()
+                .filter(path -> catalogue.listedAt(path).isEmpty() && !growth.countsAsBuilt(path) && !levelWeights(path).isEmpty())
+                .map(path -> new NamedDistrict(texts.plain(titles.get(path)).orElseThrow(), Optional.empty()));
+        return Stream.concat(withPage, withoutPage).sorted(comparing(NamedDistrict::name)).toList();
+    }
+
+    List<LevelWeight> levelWeights() {
+        return weights.keySet().stream().flatMap(path -> levelWeights(path).stream()).sorted(comparing(LevelWeight::name)).toList();
+    }
+
+    /** One whose name is not finished is a leftover. */
+    private List<LevelWeight> levelWeights(String path) {
+        if (higherLevels.contains(path) || texts.plain(titles.get(path)).isEmpty()) {
+            return List.of();
+        }
+        return bad.leaveOutIfBad(path, "level weight", () -> levelWeights(path, weights.get(path))).orElse(List.of());
+    }
+
+    /** What a trait changes is left out where no faction with that trait can have the District. */
     private List<LevelWeight> levelWeights(String path, Weight weight) {
         Stream<LevelWeight> forAll = weight.weight == 1 ? Stream.empty()
                 : Stream.of(levelWeight(path, weight.weight, List.of(), weight.sentence));

@@ -5,14 +5,18 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
+ * @param notInPrices   the Districts that do not count when a price grows with the Districts of the City, by name
  * @param levelWeights  the Districts that count as more than one neighbour when another one levels up, by name
  * @param resourceRules what holds for every resource
  */
-public record Cities(List<District> districts, List<LevelWeight> levelWeights, List<Building> improvements, List<Resource> resources,
-                     ResourceRules resourceRules) {
+public record Cities(List<District> districts, List<NamedDistrict> notInPrices, List<LevelWeight> levelWeights, List<Building> improvements,
+                     List<Resource> resources, ResourceRules resourceRules) {
+
+    /** @param district empty for one that has no page, such as the City Hall */
+    public record NamedDistrict(String name, Optional<Ref> district) {}
 
     /**
-     * @param district empty for one that has no page, such as the City Hall
+     * @param district empty for one that has no page
      * @param weight   it counts as so many
      * @param text     the game's own sentence for it
      */

@@ -1,6 +1,7 @@
 package ewshop.atelier;
 
 import ewshop.core.Cost;
+import ewshop.core.Cost.Growth;
 import ewshop.core.Cost.Purpose;
 import ewshop.core.Ref;
 import java.math.BigDecimal;
@@ -34,16 +35,20 @@ final class CostReader {
     private record Resource(BigDecimal amount) {}
 
     private final Catalogue catalogue;
+    private final GrowthReader growth;
     private final Map<String, EraPrices> byEra;
     private final Map<String, Production> production;
+    private final Map<String, Map<String, String>> productionLinks;
     private final Map<String, Instant[]> instant;
     private final Map<String, Resource[]> resources;
     private final Map<String, Map<String, String>> resourceLinks;
 
-    CostReader(Export export, Catalogue catalogue) {
+    CostReader(Export export, Catalogue catalogue, GrowthReader growth) {
         this.catalogue = catalogue;
+        this.growth = growth;
         byEra = export.field("unitEraCosts", EraPrices.class);
         production = export.field("productionCost", Production.class);
+        productionLinks = export.links("productionCost");
         instant = export.field("instantCosts", Instant[].class);
         resources = export.field("resourceCosts", Resource[].class);
         resourceLinks = export.links("resourceCosts");
@@ -60,13 +65,13 @@ final class CostReader {
         for (Instant cost : atOnce) {
             if (cost.words != null || cost.constant > 0) {
                 String price = cost.words != null ? withoutCurrency(cost.words) : String.valueOf(cost.constant);
-                besides.add(cost(purpose, price, catalogue.withKey(PAID_AT_ONCE.get(cost.field))));
+                besides.add(cost(purpose, price, catalogue.withKey(PAID_AT_ONCE.get(cost.field)), Optional.empty()));
             }
         }
         Resource[] paid = resources.getOrDefault(path, new Resource[0]);
         for (int index = 0; index < paid.length; index++) {
             String resource = resourceLinks.get(path).get("$[" + index + "].resource");
-            besides.add(Cost.of(purpose, paid[index].amount.intValueExact(), catalogue.at(resource).orElseThrow()));
+            besides.add(ofResource(path, purpose, paid[index].amount.intValueExact(), catalogue.at(resource).orElseThrow()));
         }
         boolean doubtful = purpose == Purpose.RECRUIT && Arrays.stream(atOnce).anyMatch(CostReader::isOfAnEvolution);
         besides.forEach(cost -> costs.add(doubtful ? cost.butNotConfirmed() : cost));
@@ -82,19 +87,26 @@ final class CostReader {
         Ref industry = catalogue.withKey(INDUSTRY);
         if (byEra.containsKey(path)) {
             return byEra.get(path).prices.stream()
-                    .map(price -> new Cost(purpose, Optional.of(price.price), Optional.empty(), industry, Optional.of(price.fromEra), false)).toList();
+                    .map(price -> new Cost(purpose, Optional.of(price.price), Optional.empty(), industry, Optional.of(price.fromEra),
+                            Optional.empty(), false)).toList();
         }
         Production cost = production.get(path);
         if (cost == null || cost.value != null && cost.value <= 0) {
             return List.of();
         }
-        return List.of(cost(purpose, cost.words != null ? cost.words : cost.value.toString(), industry));
+        String price = cost.words != null ? cost.words : cost.value.toString();
+        String formula = productionLinks.getOrDefault(path, Map.of()).get("$.formula");
+        return List.of(cost(purpose, price, industry, growth.of(path, formula, price)));
     }
 
-    private static Cost cost(Purpose purpose, String price, Ref currency) {
+    private Cost ofResource(String path, Purpose purpose, int amount, Ref resource) {
+        return new Cost(purpose, Optional.of(amount), Optional.empty(), resource, Optional.empty(), growth.ofItself(path, amount, resource), false);
+    }
+
+    private static Cost cost(Purpose purpose, String price, Ref currency, Optional<Growth> grows) {
         return price.matches("\\d+")
                 ? Cost.of(purpose, Integer.parseInt(price), currency)
-                : new Cost(purpose, Optional.empty(), Optional.of(price), currency, Optional.empty(), false);
+                : new Cost(purpose, Optional.empty(), Optional.of(price), currency, Optional.empty(), grows, false);
     }
 
     private static String withoutCurrency(String words) {
