@@ -56,6 +56,23 @@ describe("My game", () => {
     expect(kept()).toEqual({ faction: lantern, era: 1 });
   });
 
+  it("says when the browser could not save it, until it can", async () => {
+    await openAt("/units");
+    await press(headerButton());
+    const full = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await press(panel().getByRole("button", { name: "Era 1" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Your browser could not save your last changes.");
+    expect(headerButton()).toHaveTextContent("Era 1");
+
+    full.mockRestore();
+    await press(panel().getByRole("button", { name: "Lantern Guild" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(kept()).toEqual({ faction: lantern, era: 1 });
+  });
+
   it("writes its filters into the link to Units and into the first page of the site", async () => {
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/");

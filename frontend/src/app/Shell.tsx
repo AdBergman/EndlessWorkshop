@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useMyGame } from "@/game/myGame";
+import { useIsKept } from "@/parts/useKept";
 import { SearchDialog } from "@/search/SearchDialog";
 import { MyGame } from "./MyGame";
 import { morePages, openingOf, sectionAt, sections } from "./sections";
@@ -9,9 +10,15 @@ import styles from "./Shell.module.css";
 
 /** Header, navigation and footer around every page. */
 export function Shell() {
+  const isKept = useIsKept();
   return (
     <>
       <Header />
+      {!isKept && (
+        <p role="alert" className={`page ${styles.notKept}`}>
+          Your browser could not save your last changes. They are lost when you close or reload this page.
+        </p>
+      )}
       <Outlet />
       <footer className={`page ${styles.footer}`}>
         <nav aria-label="More pages">

@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { technologies as backendAnswer } from "@/game/answers/technologies";
@@ -304,6 +304,23 @@ describe("the plans of a reader", () => {
     keep(lantern, "Rope", "Twine");
     await click(button("Add Soap to the plan"));
     expect(keptNames()).toEqual(["Rope", "Twine", "Soap"]);
+  });
+
+  it("stay while the page is open, also when the browser saves nothing", async () => {
+    const full = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    await openAt(research);
+    await click(button("Add Rope to the plan"));
+    // To another page and back.
+    cleanup();
+    await openAt(research);
+    expect(button("Rope, place 1 in the plan, remove")).toBeInTheDocument();
+    expect(kept()).toEqual([]);
+
+    full.mockRestore();
+    await click(button("Add Soap to the plan"));
+    expect(keptNames()).toEqual(["Rope", "Soap"]);
   });
 
   it.each(["{", "null", "7", '[{"faction":7}]', '{"plans":[]}', '[{"faction":{"key":"Faction_Lantern","name":"L"},"technologies":{"a":1}}]'])(
