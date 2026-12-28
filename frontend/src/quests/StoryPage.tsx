@@ -16,6 +16,7 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { bookAddress, storyAddress, type QuestState, type StoryState } from "./addresses";
 import { ChapterMark } from "./ChapterMark";
 import { flatSteps, headsOf, withRoads, type ChapterHead } from "./chapters";
+import { Failed } from "./Failed";
 import { GroupFolds } from "./GroupFolds";
 import { KeptFold } from "./KeptFold";
 import { StoryChoice } from "./StoryChoice";
@@ -37,15 +38,7 @@ export function StoryPage({ factionKey }: { factionKey: string }) {
       of="story"
       failed={(tryAgain, { status }) => (
         <Frame faction={faction} isDone>
-          {status === 404 ? (
-            <p role="alert">
-              No story has this address. <Link to="/quests">All quests</Link>
-            </p>
-          ) : (
-            <p role="alert">
-              The story could not be loaded. <button onClick={tryAgain}>Try again</button>
-            </p>
-          )}
+          <Failed of="story" status={status} tryAgain={tryAgain} />
         </Frame>
       )}
     >

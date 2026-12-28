@@ -11,17 +11,20 @@ interface RewardsProps {
   /** Whose story it is. */
   faction?: Ref;
   /** Every task of the quest pacifies, and the page says it once. */
-  pacifies: boolean;
+  pacifies?: boolean;
+  /** It belongs to an event. Much of that takes something. */
+  ofEvent?: true;
 }
 
 /** What an answer or one of its tasks brings, and apart from it what the game does not show. */
-export function Rewards({ gives: { shown, notShown }, faction, pacifies }: RewardsProps) {
+export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent }: RewardsProps) {
+  const [title, nothing] = ofEvent ? ["What it does", "Nothing"] : pacifies ? ["Rewards, besides the Pacification", "None"] : ["Rewards", "No reward"];
   const others = shown.filter(({ sort }) => !(pacifies && sort === "pacification"));
   return (
     <div className={styles.rewards}>
-      <h3 className="kicker">{pacifies ? "Rewards, besides the Pacification" : "Rewards"}</h3>
+      <h3 className="kicker">{title}</h3>
       <OutcomeList outcomes={others} faction={faction} />
-      {others.length + notShown.length === 0 && <p className="muted">{pacifies ? "None" : "No reward"}</p>}
+      {others.length + notShown.length === 0 && <p className="muted">{nothing}</p>}
       {notShown.length > 0 && (
         <>
           <p className={styles.notShown}>The game does not show this:</p>

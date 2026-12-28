@@ -31,7 +31,7 @@ export const startInWords = (starts: QuestStoryAnswer["starts"]) =>
 export const waitInWords = ({ fromTurn, onlyIf }: QuestWait) =>
   `Comes ${[fromTurn && `from turn ${fromTurn}`, onlyIf.length > 0 && `if ${allOf(onlyIf)}`].filter(Boolean).join(", ")}`;
 
-const plain = (number: number) => `${number < 0 ? "−" : ""}${Math.abs(number).toLocaleString("en")}`;
+export const plain = (number: number) => `${number < 0 ? "−" : ""}${Math.abs(number).toLocaleString("en")}`;
 /** With a sign, for what is given or taken. */
 export const signed = (number: number) => `${number < 0 ? "" : "+"}${plain(number)}`;
 
@@ -69,8 +69,8 @@ export function conditionOf({ onlyIf }: Outcome): string | undefined {
   return onlyIf.text && `If ${onlyIf.text}`;
 }
 
-/** Whose page of a talk it is: "Only for the Tahuks". Undefined: everybody sees it. */
-export function forWhomInWords({ onlyFor, notFor }: TalkPage): string | undefined {
+/** Who gets it: "Only for the Tahuks". Undefined: everybody. */
+export function forWhomInWords({ onlyFor, notFor }: Pick<TalkPage, "onlyFor" | "notFor">): string | undefined {
   const names = (factions: Ref[]) => allOf(factions.map(({ name }) => name));
   if (onlyFor.length > 0) return `Only for the ${names(onlyFor)}`;
   return notFor.length > 0 ? `Not for the ${names(notFor)}` : undefined;
@@ -81,6 +81,8 @@ export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, only
 
 /** Losses first: nobody should find them after the answer. */
 export const lossesFirst = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => Number(b.gain === false) - Number(a.gain === false));
+
+export const capital = (words: string) => words[0].toUpperCase() + words.slice(1);
 
 /** Who can get a quest: "Reed Folk and a faction of your own". */
 export const ownersInWords = ({ factions, customFaction }: Pick<QuestRow, "factions" | "customFaction">) =>

@@ -26,6 +26,8 @@ routes, and hard `404`s from drifting into each other.
 | `/quests?faction={factionKey}` | SPA shell | The story of a faction as a map, and its canonical address. `#chapter-{number}` and `#{questKey}` are places on it. |
 | `/quests/{key}` | SPA shell | One quest: its answers with tasks and rewards, and where each leads. The canonical address of a quest. |
 | `/quests/{key}?mode=lore` | SPA shell | What is said in the quest and in all that follow it. The address goes along with what the reader opens. Other modes are the quest itself. |
+| `/quests?view=events` | SPA shell | All events, by what lets them come. `faction={factionKey}` puts away those that it never gets, `stays` and `takes` keep those that give something that stays or take something, and `#{eventKey}` is a place on it. |
+| `/quests/events/{key}` | SPA shell | One event: what its answers do and when it can come. Its canonical address, also with `mode=lore`, which shows what is said in it. `/quests/events` leads to the list. |
 | `/quests/{key}/...` | redirect | Copied branch/step URLs of the old page. Temporary redirect to `/quests/{key}`; `mode=lore` stays. `/quests/events/{key}` is an event and stays. |
 | `/quests?quest={key}` | redirect | Temporary redirect to `/quests/{key}`; `mode=lore` stays. |
 | `/mods` | SPA shell | Forwards to `mods.html`. |

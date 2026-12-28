@@ -45,119 +45,15 @@
   font-size: 15px;
 }
 
-.page {
-  margin-top: 14px;
-  padding-left: 16px;
-  border-left: 2px solid #3a5468;
-  font: 18px/1.6 var(--serif);
-  /* Somebody screams without a space. */
-  overflow-wrap: anywhere;
-}
-
-.page:focus,
-.objective:focus {
-  outline: 0;
-}
-
-.goesOn {
-  margin-top: 0;
-  padding-top: 10px;
-}
-
-.leader {
-  border-color: #a6803c;
-}
-
-.narrator {
-  border-color: transparent;
-  color: #d5dde3;
-  font-style: italic;
-}
-
-.by {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  color: var(--muted);
-  font: 13px/1.6 system-ui, sans-serif;
-}
-
-.by strong {
-  color: var(--gold);
-}
-
-.by summary,
-.other summary {
-  width: fit-content;
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.by summary:hover,
-.other summary:hover {
-  color: var(--gold);
-}
-
-.other {
-  margin: 8px 0 0 18px;
-}
-
-.other > p {
-  margin-top: 6px;
-  font-size: 13.5px;
-}
-
-.answers,
-.versions {
-  margin-block: 22px;
-  border-radius: 6px;
-}
-
-.answers {
-  padding: 16px 18px 18px;
-  border: 1px solid #5c5236;
-  background: linear-gradient(135deg, #51cdbd1f, transparent 55%), #09181b;
-}
-
-.answers div,
-.versions div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 9px;
-}
-
-.answers button {
-  padding: 8px 13px;
-  font: 18px/1.4 var(--serif);
-}
-
-.versions p {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.versions button {
-  min-height: 0;
-  padding: 7px 11px;
-  font-size: 14.5px;
-  text-align: left;
-}
-
-.answers button[aria-pressed="true"],
-.versions button[aria-pressed="true"] {
-  border-color: #a68e60;
-  background: linear-gradient(#3a3122, #292822);
-  color: var(--title);
-}
-
 .objective {
   margin: 20px 0;
   padding: 10px 0;
   border-block: 1px solid var(--line);
   font-size: 15px;
+}
+
+.objective:focus {
+  outline: 0;
 }
 
 .objective > :first-child {
@@ -173,29 +69,8 @@
   color: var(--muted);
 }
 
-.unseen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 @media (max-width: 850px) {
-  .page {
-    padding-left: 14px;
-    font-size: 17px;
-  }
-
   .part h2 {
     font-size: 24px;
-  }
-
-  .answers button {
-    min-height: 44px;
-  }
-
-  .versions button {
-    min-height: 44px;
   }
 }

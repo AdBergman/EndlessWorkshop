@@ -9,7 +9,7 @@ import type { Outcome, QuestAmount } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind, Ref } from "@/game/types";
 import { allOf, turns } from "@/game/words";
-import { amountInWords, conditionOf, numberOf, valueInEra } from "./words";
+import { amountInWords, capital, conditionOf, numberOf, plain, valueInEra } from "./words";
 import styles from "./Outcomes.module.css";
 
 /** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
@@ -24,11 +24,7 @@ const kindsOpened: Partial<Record<Kind, string>> = {
   improvement: "Improvement, can be built",
 };
 
-/**
- * The words for an outcome. Undefined for a sort that no quest has, and that has no words yet: it is left out, or its key
- * would stand on the screen.
- */
-function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) => ReactNode): Told | undefined {
+function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) => ReactNode): Told {
   const { sort, things, names, amount, level, where, does, text } = outcome;
   const name = things.length > 0 ? nameOf(things[0]) : names.at(0);
   const lines =
@@ -119,14 +115,21 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "notableJoins":
       return { what: lines ? <>In the Council: {lines}</> : name, small: [lines && name, "Notable"] };
     case "notableLost":
-      return { what: <>Lost for good: {name ?? where} as a Notable</> };
+      return { what: name ? <>Lost for good: {name} as a Notable</> : `Lost for good: ${where ?? "a Notable"}` };
+    case "councilorLost":
+      return { what: `${capital(where ?? "a councilor")} loses the seat` };
+    case "unitDies":
+      return { what: `1 Unit ${where ? `of ${where} ` : ""}dies` };
+    case "health":
+      return { what: `${much} Health`, small: [where] };
+    case "settlement":
+      return { what: "A new Camp or City", small: [where && `at ${where}`] };
+    case "tileSterile":
+      return { what: `${capital(where ?? "a tile")} becomes sterile` };
     case "pacification":
       return { what: `Pacifies ${where}` };
     case "vision":
       return { what: `You see ${where}` };
-    default:
-      console.warn(`No words for the outcome "${sort}"`);
-      return undefined;
   }
 }
 
@@ -173,7 +176,6 @@ interface OutcomeLineProps {
 export function OutcomeLine({ outcome, faction, nameOf = (thing) => <ThingLink thing={thing} /> }: OutcomeLineProps) {
   const [{ era }] = useMyGame();
   const told = tell(outcome, era, nameOf);
-  if (!told) return null;
   const { sort, things, gain, mixed, opens, moreLines, atStart, noUseFor } = outcome;
   const small = [
     ...(told.small ?? []),
@@ -229,7 +231,7 @@ export function AllValues({ amount }: { amount?: QuestAmount }) {
       {by.values.map((value, index) => (
         <span key={index}>
           {index > 0 && " · "}
-          {isNow(index) ? <strong>{value.toLocaleString("en")}</strong> : value.toLocaleString("en")}
+          {isNow(index) ? <strong>{plain(value)}</strong> : plain(value)}
         </span>
       ))}
     </small>

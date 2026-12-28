@@ -1,0 +1,140 @@
+.lists h3 {
+  margin: 26px 0 8px;
+  font-size: 21px;
+}
+
+.lists section:first-of-type h3 {
+  margin-top: 0;
+}
+
+.lists h3 small {
+  font: 14px system-ui, sans-serif;
+}
+
+/* The tab says it already. */
+.title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.filters {
+  display: flex;
+  gap: 9px;
+}
+
+.filters [aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #292822;
+  color: var(--gold);
+}
+
+.count {
+  margin-left: auto;
+}
+
+.events {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  list-style: none;
+}
+
+.events > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  padding: 10px 15px;
+}
+
+.events > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.events > li:hover {
+  background: var(--surface-hover);
+}
+
+.name {
+  padding-right: 14px;
+  font: 17px/1.3 var(--serif);
+}
+
+.name a {
+  color: var(--name);
+  scroll-margin-top: calc(var(--header-height) + 20px);
+}
+
+.name small {
+  display: block;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+
+/* All of an event leads to it. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.link:focus-visible {
+  outline: 0;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.answers {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 20px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  list-style: none;
+}
+
+/* Two stand under those of the other events, which have three. */
+.answers:not(:has(:nth-child(3))) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.answers a {
+  position: relative;
+  z-index: 1;
+}
+
+.answers p + p {
+  margin-top: 3px;
+}
+
+.word {
+  color: var(--title);
+  font: 17px/1.3 var(--serif);
+}
+
+@media (max-width: 850px) {
+  .events > li {
+    display: block;
+    min-height: 44px;
+    padding: 9px 11px;
+  }
+
+  .name {
+    padding: 0;
+  }
+
+  .words {
+    margin-top: 2px;
+    font-size: 14.5px;
+  }
+
+  .warning {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+}

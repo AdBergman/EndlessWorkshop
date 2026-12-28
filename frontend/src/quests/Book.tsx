@@ -1,21 +1,21 @@
-import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { Fragment } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { Answer, Loading } from "@/game/Answer";
 import { GameText } from "@/game/GameText";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
-import type { QuestAnswer, QuestStop, Talk, TalkPage } from "@/game/questTypes";
+import type { QuestAnswer, QuestStop, Talk } from "@/game/questTypes";
 import { textInWords } from "@/game/words";
-import { Choice, Toolbar } from "@/parts/Toolbar";
 import { bookAddress, type QuestState } from "./addresses";
-import { isSameSpeaker, linesOf, nextOf, readersOf, usualReader, versionsOf, type Line, type Reading, type Version } from "./reading";
+import { linesOf, nextOf, readersOfQuest, usualReader, versionsOf, type Reading, type Version } from "./reading";
 import { ChapterMark } from "./ChapterMark";
 import { partId } from "./partInBook";
 import { QuestSeo } from "./QuestSeo";
 import { Objective } from "./Row";
+import { Buttons, OtherCase, Pages, ReadAs } from "./Talk";
 import { otherTasksInWords } from "./tasks";
-import { forWhomInWords, inSentence, placeInWords, speakerInWords, stopInWords } from "./words";
+import { inSentence, placeInWords, stopInWords } from "./words";
 import styles from "./Book.module.css";
 
 interface BookProps {
@@ -50,8 +50,8 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const [{ faction: mine }] = useMyGame();
-  const readers = readersOf(quest);
-  const as = reading.as ?? usualReader(readers, mine?.key, quest);
+  const readers = readersOfQuest(quest);
+  const as = reading.as ?? usualReader(readers, mine?.key, !quest.factions);
 
   const isAsked = answers.length > 1;
   const picked = reading.picked[ref.key];
@@ -80,17 +80,12 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
       {addressOf(ref) === pathname && <QuestSeo quest={quest} />}
       <section id={partId(ref)} className={styles.part} aria-label={stopInWords({ quest: ref, place })}>
         <PartHead quest={quest} last={read.at(-1)} />
-        {readers.length > 0 && !read.some((one) => readersOf(one).length > 0) && (
-          <Toolbar>
-            <span aria-hidden="true">Read as:</span>
-            <Choice label="Read as" options={readers} value={as} onChange={readAs} />
-          </Toolbar>
-        )}
+        {!read.some((one) => readersOfQuest(one).length > 0) && <ReadAs readers={readers} as={as} onChange={readAs} />}
         <Pages lines={opening.lines} />
         {isAsked && (
           <Buttons
             title="What do you answer?"
-            className={styles.answers}
+            isAnswer
             options={answers.map(({ word }) => word)}
             pressed={answer}
             onPress={(index) => pick(index, 0)}
@@ -101,7 +96,7 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
             {versions.length > 1 && (
               <Buttons
                 title="What is said depends on the task that the game picks:"
-                className={styles.versions}
+                isAnswer={false}
                 options={versions.map(({ tasks }, index) => (
                   <Objective key={index} task={tasks.at(0)} isAnswer={isAsked} />
                 ))}
@@ -169,93 +164,6 @@ function PartHead({ quest: { ref, place, text }, last }: { quest: QuestAnswer; l
   );
 }
 
-interface ButtonsProps {
-  title: string;
-  className: string;
-  options: ReactNode[];
-  pressed?: number;
-  onPress: (index: number) => void;
-}
-
-/** What is said below them depends on them. */
-function Buttons({ title, className, options, pressed, onPress }: ButtonsProps) {
-  const box = useRef<HTMLElement>(null);
-  const isWaiting = useRef(false);
-  // The keyboard goes on with the first line that is new. Nothing scrolls: the reader is still at the end of the last one.
-  useEffect(() => {
-    const first = box.current?.nextElementSibling;
-    if (!isWaiting.current || !(first instanceof HTMLElement)) return;
-    isWaiting.current = false;
-    first.tabIndex = -1;
-    first.focus({ preventScroll: true });
-  }, [pressed]);
-  return (
-    <section ref={box} className={className} aria-label={title}>
-      <p className={className === styles.answers ? "kicker" : undefined}>{title}</p>
-      <div>
-        {options.map((option, index) => (
-          <button
-            key={index}
-            aria-pressed={index === pressed}
-            onClick={() => {
-              if (index === pressed) return;
-              isWaiting.current = true;
-              onPress(index);
-            }}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-const Pages = ({ lines }: { lines: Line[] }) =>
-  lines.map(({ page, onlyIf, others }, index) => (
-    <Fragment key={index}>
-      {page && <Page page={page} onlyIf={onlyIf} last={lines[index - 1]?.page} />}
-      {others.length > 0 && (
-        <details className={styles.other}>
-          <summary>Said in another case</summary>
-          {others.map((other, index) => (
-            <Fragment key={index}>
-              {other.onlyIf && <p className="muted">If {other.onlyIf}:</p>}
-              <Page page={other} />
-            </Fragment>
-          ))}
-        </details>
-      )}
-    </Fragment>
-  ));
-
-/** `last`: the page before it. The name of a speaker stands once, over all that he says in a row. */
-function Page({ page, onlyIf, last }: { page: TalkPage; onlyIf?: string; last?: TalkPage }) {
-  const { role } = page.by;
-  const isNarrator = role === "narrator";
-  const forWhom = forWhomInWords(page);
-  const goesOn = !!last && isSameSpeaker(last, page);
-  const look = [styles.page, isNarrator && styles.narrator, role === "leader" && styles.leader, goesOn && styles.goesOn];
-  return (
-    <div className={look.filter(Boolean).join(" ")}>
-      {(!goesOn || forWhom || onlyIf) && (
-        <div className={styles.by}>
-          {!goesOn && <strong className={isNarrator ? styles.unseen : undefined}>{speakerInWords(page) ?? "Narrator"}</strong>} {forWhom && <small>{forWhom}</small>}
-          {onlyIf && (
-            <details>
-              <summary>Not always said</summary>
-              Only if {onlyIf}.
-            </details>
-          )}
-        </div>
-      )}
-      <p>
-        <GameText text={page.text} />
-      </p>
-    </div>
-  );
-}
-
 interface OtherTalksProps {
   version: Version;
   of: "before" | "after";
@@ -267,10 +175,9 @@ interface OtherTalksProps {
 function OtherTalks({ version: { talk, others }, of, as, ruledOut }: OtherTalksProps) {
   const isOther = (other: Talk) => other[of].length > 0 && JSON.stringify(other[of]) !== JSON.stringify(talk?.[of]);
   return others.filter(isOther).map((other, index) => (
-    <details key={index} className={styles.other}>
-      <summary>Said in another case</summary>
+    <OtherCase key={index}>
       <Pages lines={linesOf(other[of], as, ruledOut).lines} />
-    </details>
+    </OtherCase>
   ));
 }
 

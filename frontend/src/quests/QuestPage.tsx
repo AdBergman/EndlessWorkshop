@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { titleId, usePlaceOfAddress } from "@/app/place";
+import { usePlaceOfAddress } from "@/app/place";
 import { Answer } from "@/game/Answer";
 import { GameText } from "@/game/GameText";
 import { useAnswer, useExtra } from "@/game/load";
@@ -11,12 +11,14 @@ import { bookAddress, isBook, type QuestState } from "./addresses";
 import { AnswerCard } from "./AnswerCard";
 import { Book } from "./Book";
 import { flatSteps, headsOf, nextStanceChoice } from "./chapters";
+import { Failed } from "./Failed";
 import { GroupNav } from "./GroupNav";
+import { AnswersFirst, PageHead, Said } from "./PageHead";
 import { QuestSeo } from "./QuestSeo";
 import { StepLink } from "./StepLink";
 import { Roads } from "./StoryMap";
 import { StoryNav } from "./StoryNav";
-import { inSentence, ownersInWords, placeInWords, roadInWords, sameOfAll, speakerInWords, stopInWords, waitInWords } from "./words";
+import { inSentence, ownersInWords, placeInWords, roadInWords, sameOfAll, stopInWords, waitInWords } from "./words";
 import foldBox from "./foldBox.module.css";
 import styles from "./QuestPage.module.css";
 
@@ -44,15 +46,7 @@ export function QuestPage({ questKey }: { questKey: string }) {
         of="quest"
         failed={(tryAgain, { status }) => (
           <Frame stop={stop}>
-            {status === 404 ? (
-              <p role="alert">
-                No quest has this address. <Link to="/quests">All quests</Link>
-              </p>
-            ) : (
-              <p role="alert">
-                The quest could not be loaded. <button onClick={tryAgain}>Try again</button>
-              </p>
-            )}
+            <Failed of="quest" status={status} tryAgain={tryAgain} />
           </Frame>
         )}
       >
@@ -96,7 +90,6 @@ interface FrameProps {
 function Frame({ stop, quest, children }: FrameProps) {
   const isPhone = useMedia(phone);
   const [params] = useSearchParams();
-  const { pathname, state } = useLocation();
   const isDialogue = isBook(params);
   const place = stop?.place;
   const story = useStory(place);
@@ -107,27 +100,7 @@ function Frame({ stop, quest, children }: FrameProps) {
       <article>
         {quest && !isDialogue && <QuestSeo quest={quest} />}
         {quest && !quest.reachable && <p className={styles.gone}>No player can reach this quest any more.</p>}
-        <header className={styles.head}>
-          <div>
-            <p className="kicker">{place ? placeLine(place, isPhone) : kindLine(quest)}</p>
-            <h1 id={titleId} tabIndex={-1}>
-              {stop?.quest.name ?? "Quest"}
-            </h1>
-          </div>
-          {quest && (
-            <nav aria-label="Parts of the quest" className={styles.parts}>
-              {/* In a book they are those of the quest that it has come to. */}
-              <Link to={pathname} state={withoutReading(state)} replace={!isDialogue} aria-current={isDialogue ? undefined : "page"}>
-                Objectives
-              </Link>
-              <Link to={{ search: "?mode=lore" }} state={isDialogue ? state : withoutReading(state)} replace={isDialogue} aria-current={isDialogue ? "page" : undefined}>
-                Dialogue
-              </Link>
-            </nav>
-          )}
-        </header>
-        {/* On a phone the answers go first: they are what somebody with two buttons in front of him came for. */}
-        {!isPhone && quest && !isDialogue && <Said quest={quest} />}
+        <PageHead kicker={place ? placeLine(place, isPhone) : kindLine(quest)} name={stop?.quest.name ?? "Quest"} answers={quest && "Objectives"} />
         {isDialogue && first && first.quest.key !== stop?.quest.key && (
           <p className={styles.beginning}>
             <Link to={bookAddress(first.quest)} state={{ quest: first.quest, place: first.place } satisfies QuestState}>
@@ -135,15 +108,11 @@ function Frame({ stop, quest, children }: FrameProps) {
             </Link>
           </p>
         )}
-        {children}
-        {isPhone && quest && !isDialogue && <Said quest={quest} />}
+        <AnswersFirst said={quest && !isDialogue && <WhatIsSaid quest={quest} />}>{children}</AnswersFirst>
       </article>
     </>
   );
 }
-
-/** What the next page is told: the quest of this address, without what was read. */
-const withoutReading = (state: QuestState | null) => state && { quest: state.quest, place: state.place };
 
 const useStory = (place: QuestPlace | undefined) =>
   useExtra<QuestStoryAnswer>(place && `/quests/stories/${encodeURIComponent(place.faction.key)}`);
@@ -155,20 +124,16 @@ const placeLine = (place: QuestPlace, isPhone: boolean) =>
 const kindLine = (quest: QuestAnswer | undefined) =>
   [(quest?.group && kinds[quest.group]) ?? "Quest", quest?.minorFaction?.name].filter(Boolean).join(" · ");
 
-/** What somebody says when the buttons appear: who has the game open sees that it is this window. Or what the chapter is about. */
-function Said({ quest: { question, text } }: { quest: QuestAnswer }) {
-  if (question.length === 0) {
-    return text ? (
+/** Where nobody says anything, what the chapter is about. */
+function WhatIsSaid({ quest: { question, text } }: { quest: QuestAnswer }) {
+  if (question.length > 0) return <Said question={question} />;
+  return (
+    text && (
       <p className={styles.about}>
         <GameText text={text} />
       </p>
-    ) : null;
-  }
-  return question.map((page, index) => (
-    <blockquote key={index} className={styles.said}>
-      “<GameText text={page.text} />” <cite>{speakerInWords(page)}</cite>
-    </blockquote>
-  ));
+    )
+  );
 }
 
 function Answers({ quest }: { quest: QuestAnswer }) {

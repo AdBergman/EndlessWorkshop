@@ -9,8 +9,8 @@
   margin-inline: var(--pad);
 }
 
-.page > :nth-child(2) {
-  margin-top: 16px;
+.page > .tabs {
+  margin-block: 4px 16px;
 }
 
 .page > div select {
@@ -22,7 +22,7 @@
     --place-top: calc(var(--header-height) + 64px);
   }
 
-  .page > :nth-child(2) {
-    margin-top: 12px;
+  .page > .tabs {
+    margin-block: 0 12px;
   }
 }

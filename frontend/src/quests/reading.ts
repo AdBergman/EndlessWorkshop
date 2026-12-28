@@ -1,4 +1,5 @@
 import type { QuestAnswer, QuestStop, QuestTask, Talk, TalkPage } from "@/game/questTypes";
+import type { Ref } from "@/game/types";
 import { textInWords } from "@/game/words";
 import type { Option } from "@/parts/Toolbar";
 import { speakerInWords } from "./words";
@@ -52,23 +53,28 @@ const isSaidAlike = (a: TalkPage, b: TalkPage) => isSameSpeaker(a, b) && textInW
 
 export const isSameSpeaker = (a: TalkPage, b: TalkPage) => a.by.role === b.by.role && speakerInWords(a) === speakerInWords(b);
 
-/** As whom a quest can be read. Empty: everybody sees the same pages. */
-export function readersOf({ factions, customFaction, opening, talks }: QuestAnswer): Option[] {
-  const pages = [opening, ...talks.flatMap(({ before, after }) => [before, after])].flat();
+/**
+ * As whom these pages can be read. Empty: everybody sees the same. Without `factions` everybody can get them, and all whom
+ * the pages do not name see the same. `others`: the words for one of those.
+ */
+export function readersOf(pages: TalkPage[], factions: Ref[] | null, others = factions ? undefined : "Another faction"): Option[] {
   const named = new Map(pages.flatMap(({ onlyFor, notFor }) => [...onlyFor, ...notFor]).map((faction) => [faction.key, faction]));
   if (named.size === 0) return [];
   const all = factions ?? [...named.values()].sort((a, b) => a.name.localeCompare(b.name));
-  return [
-    ...all.map(({ key, name }) => ({ value: key, name })),
-    ...(factions ? [] : [{ value: "", name: "Another faction" }]),
-    ...(factions && customFaction ? [{ value: "", name: "A faction of your own" }] : []),
-  ];
+  return [...all.map(({ key, name }) => ({ value: key, name })), ...(others ? [{ value: "", name: others }] : [])];
 }
 
-/** As whom it is read as long as nobody has chosen: as the player's own faction, if that can get it. */
-export function usualReader(readers: Option[], mine: string | undefined, { factions }: QuestAnswer): string {
+export const readersOfQuest = ({ factions, customFaction, opening, talks }: QuestAnswer) =>
+  readersOf(
+    [opening, ...talks.flatMap(({ before, after }) => [before, after])].flat(),
+    factions,
+    factions && customFaction ? "A faction of your own" : undefined,
+  );
+
+/** As whom they are read as long as nobody has chosen: as the player's own faction, if that can get them. */
+export function usualReader(readers: Option[], mine: string | undefined, isForAll: boolean): string {
   if (mine && readers.some(({ value }) => value === mine)) return mine;
-  return mine && !factions ? "" : (readers[0]?.value ?? "");
+  return mine && isForAll ? "" : (readers[0]?.value ?? "");
 }
 
 /** Tasks of an answer around which the same is said. */

@@ -79,7 +79,7 @@ describe("the way in to the quests", () => {
   it("has the story of every faction, and the other quests by where they come from", async () => {
     const router = await openAt("/quests");
 
-    expect(page().getAllByRole("link").slice(0, 3).map(wordsOf)).toEqual([
+    expect(page().getAllByRole("link", { name: /chapter/ }).map(wordsOf)).toEqual([
       "Lantern Guild2 chapters · 1 choice",
       "Owl Court1 chapter",
       "Reed Folk3 chapters · 3 choices",
