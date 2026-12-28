@@ -4,13 +4,14 @@ import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
+import { WithoutRow } from "@/game/WithoutRow";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
-import type { usePanel } from "@/parts/usePanel";
+import type { Panel } from "@/parts/usePanel";
 import { TechnologyInspector } from "./TechnologyInspector";
 
 interface WithInspectorProps {
-  panel: ReturnType<typeof usePanel<Technology>>;
+  panel: Panel<Technology>;
   /** Of all factions. */
   technologies: Technology[];
   /** What the buildings do. Undefined while that is on the way, and when it could not be loaded. */
@@ -30,27 +31,18 @@ export function WithInspector({ panel, faction, outsideFilters = false, children
   return (
     <div className={`${styles.workspace} ${panel.isOpen ? styles.withPanel : ""}`}>
       {children}
-      {panel.isOpen && (
-        <Inspector
-          kind="Technology"
-          shownKey={shown?.ref.key ?? ""}
-          covering={panel.covering}
-          openButton={panel.openButton}
-          onBack={panel.onBack}
-          onClose={panel.onClose}
-        >
-          {shown && (
-            <TechnologyInspector
-              technology={shown}
-              faction={rest.factions.find(({ key }) => key === faction?.key)}
-              outsideFilters={outsideFilters}
-              onOpen={({ key }) => panel.open(key)}
-              {...rest}
-            />
-          )}
-          {panel.isGone && <p>This technology is not in the current game data.</p>}
-        </Inspector>
-      )}
+      <Inspector kind="Technology" panel={panel}>
+        {shown && (
+          <TechnologyInspector
+            technology={shown}
+            faction={rest.factions.find(({ key }) => key === faction?.key)}
+            outsideFilters={outsideFilters}
+            onOpen={({ key }) => panel.open(key)}
+            {...rest}
+          />
+        )}
+        {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} />}
+      </Inspector>
     </div>
   );
 }

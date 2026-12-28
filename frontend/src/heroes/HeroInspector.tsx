@@ -144,7 +144,7 @@ function Numbers({ hero, heroes, attributes }: Pick<HeroInspectorProps, "hero" |
       </p>
       {start.damageMax < lowest && (
         <small className={styles.note}>
-          Without gear the Damage is {damage(start)} in the game's file, every other Hero's{" "}
+          Without gear the Damage is {damage(start)} in the game's data, every other Hero's{" "}
           {range(lowest, Math.max(...others.map(({ damageMax }) => damageMax)))}. Not yet seen in play.
         </small>
       )}

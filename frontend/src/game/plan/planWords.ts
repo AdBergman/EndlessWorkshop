@@ -51,7 +51,7 @@ export function warningInWords(warning: Warning, step: Step, factionName: string
     case "otherFaction":
       return `Not for the ${factionName}`;
     case "given":
-      return "It probably counts for the next Era, but the game data does not say so";
+      return "It probably counts for the next Era, but the game's data does not say so";
     case "exclusive":
       return `Exclusive with ${warning.other.name}, at place ${warning.place}: only one can be researched`;
     case "needs":

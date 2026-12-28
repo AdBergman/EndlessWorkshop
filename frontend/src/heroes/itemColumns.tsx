@@ -40,7 +40,6 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
     id: "range",
     title: "Range",
     numeric: true,
-    highestFirst: true,
     sortValue: (item) => item.range,
     cell: (item) => item.range,
   };
@@ -66,7 +65,6 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       title: name,
       short: shortName(name),
       numeric: true,
-      highestFirst: true,
       sortValue: ({ bonus }) => bonus[number],
       cell: (item) => bonusesOf(item, attributes).find((bonus) => bonus.number === number)?.amount,
     })),
@@ -102,7 +100,6 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       id: "sale",
       title: "Sells for",
       numeric: true,
-      highestFirst: true,
       place: "top",
       sortValue: ({ sale }) => sale?.dust,
       cell: ({ sale }) => {

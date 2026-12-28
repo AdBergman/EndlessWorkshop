@@ -4,12 +4,12 @@ import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import type { Unit } from "@/game/unitTypes";
+import { stepInWords } from "@/game/unitWords";
 import { countOf } from "@/parts/countOf";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox, TypedInput, type Option } from "@/parts/Toolbar";
 import { eraOf } from "./paths";
 import { allMajor, allMinor, limits, noFaction, noFilters, relatedTo } from "./unitList";
-import { stepInWords } from "./words";
 
 interface UnitFiltersProps {
   units: Unit[];

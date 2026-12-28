@@ -2,6 +2,7 @@ import type { Player } from "@/game/buildings/forPlayer";
 import { Gives } from "@/game/buildings/Gives";
 import type { Building } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
+import { whoHas } from "@/game/forWhom";
 import { Lore } from "@/game/Lore";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
@@ -51,7 +52,7 @@ export function ImprovementInspector(props: ImprovementInspectorProps) {
         )}
         {versions.map((version) => (
           <p key={version.ref.key} className={styles.difference}>
-            <OtherVersion building={version} words={version.onlyFor.map((one) => one.name).join(", ")} onOpen={onOpen} />:{" "}
+            <OtherVersion building={version} words={whoHas(version.onlyFor, factions)} onOpen={onOpen} />:{" "}
             <Difference version={version} common={improvement} />
           </p>
         ))}

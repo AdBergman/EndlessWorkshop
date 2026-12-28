@@ -22,10 +22,10 @@ export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Th
 
   const openKey = params.get("open");
   const shown = openKey ? rows?.find((row) => row.ref.key === openKey) : (!covering && isWanted && first) || undefined;
-  const isGone = openKey !== null && !shown && rows !== undefined;
+  const gone = openKey && !shown && rows ? openKey : undefined;
   // Its place is kept while the rows are on the way, or the table would jump when they come.
   const isComing = !rows && !covering && (isWanted || openKey !== null);
-  const isOpen = shown !== undefined || isGone || isComing;
+  const isOpen = shown !== undefined || gone !== undefined || isComing;
 
   const close = () => {
     setWanted(false);
@@ -33,8 +33,8 @@ export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Th
   };
   return {
     shown,
-    /** The address asks for something that is not there. */
-    isGone,
+    /** What the address asks for, when it is not there. */
+    gone,
     isOpen,
     open: (key: string) => {
       if (key === shown?.ref.key) {
@@ -43,7 +43,7 @@ export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Th
         enterInspector();
       } else {
         // The panel knows the way back to what it showed before.
-        go({ open: key }, { hasOneBefore: shown !== undefined });
+        go({ open: key }, shown && fromPanel);
       }
     },
     toggle: () => (isOpen ? close() : setWanted(true)),
@@ -55,4 +55,8 @@ export function usePanel<Thing extends Row>(rows: Thing[] | undefined, first: Th
   };
 }
 
-const hasOneBefore = (state: unknown) => (state as { hasOneBefore?: boolean } | null)?.hasOneBefore === true;
+export type Panel<Thing extends Row> = ReturnType<typeof usePanel<Thing>>;
+
+/** The state of a step from one panel to the next: the new one has a way back. For a link in a panel to what its page shows itself. */
+export const fromPanel = { hasOneBefore: true };
+const hasOneBefore = (state: unknown) => (state as Partial<typeof fromPanel> | null)?.hasOneBefore === true;

@@ -94,8 +94,14 @@ function find<Thing>(
   );
 }
 
-export const findImprovements = (improvements: Building[], filters: Filters, player: Player) =>
-  find(improvements, filters, player, (building) => ({ building }));
+/** What passes the filters, as rows, and everything is counted in rows. */
+export function findImprovements(improvements: Building[], filters: Filters, player: Player): SearchResult<Entry> {
+  const read = (building: Building) => ({ building });
+  const result = find(improvements, filters, player, read);
+  const found = asEntries(result.found);
+  const everywhere = result.more > 0 ? find(improvements, { q: filters.q, helps: filters.helps }, player, read).found : result.found;
+  return { ...result, found, more: asEntries(everywhere).length - found.length };
+}
 
 export const findDistricts = (districts: District[], filters: Filters, player: Player) =>
   find(districts, filters, player, (district) => ({
