@@ -113,5 +113,6 @@ describe("a window that is loaded again", () => {
     open("navigate");
     growTo(5000);
     expect(window.scrollY).toBe(0);
+    expect(history.scrollRestoration).toBe("auto");
   });
 });

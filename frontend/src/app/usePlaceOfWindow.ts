@@ -32,6 +32,8 @@ export function usePlaceOfWindow(): void {
     const { address, key } = stepOfHistory();
     let sought = left?.address === address && left.key === key ? left : undefined;
     const stopLooking = sought && lookFor(sought, () => (sought = undefined));
+    // An address that is typed again takes over what the window before it has set.
+    if (!sought) history.scrollRestoration = "auto";
     const forget = keepForReload("window", () => {
       history.scrollRestoration = "manual";
       // Whoever loads it again at once still wants the same place.
