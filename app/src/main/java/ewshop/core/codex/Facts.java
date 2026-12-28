@@ -2,6 +2,7 @@ package ewshop.core.codex;
 
 import ewshop.core.Active;
 import ewshop.core.Ref;
+import ewshop.core.faction.Population;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -18,7 +19,11 @@ import java.util.Set;
  * @param council              who has an effect in the Council and no page of their own
  * @param notInTheStandardGame ways to win that the settings of the standard game do not have
  * @param sameAction           the file has several entries for one action of the player: the one that stands for all, by each of them
+ * @param vision               how far a unit sees, in tiles
+ * @param baseFoodCost         what the first of a population costs a City. Not here for one that no Food makes
+ * @param peopleOfNoFaction    the populations that no faction begins with or brings
  */
 public record Facts(Map<Ref, Status> statuses, List<Relation> relations, Set<Ref> named, Set<Ref> rulesOfBattle, Map<Ref, Active> actives,
                     Map<Ref, Set<Does>> does, Map<Ref, Integer> points, Map<Ref, Integer> eras, Map<Ref, CouncilPeople> council,
-                    Set<Ref> notInTheStandardGame, Map<Ref, Ref> sameAction) {}
+                    Set<Ref> notInTheStandardGame, Map<Ref, Ref> sameAction, Map<Ref, Integer> vision, Map<Ref, Integer> baseFoodCost,
+                    List<Population> peopleOfNoFaction) {}

@@ -99,6 +99,13 @@ final class PopulationReader {
                 .toList();
     }
 
+    /** Such as one that only a hero of an event brings. */
+    List<Population> ofNoFaction(Things things) {
+        return all.stream().filter(people -> people.reach().size() != 1
+                        && people.givers.stream().flatMap(giver -> giver.thing().stream()).noneMatch(giver -> giver.kind() == Kind.MINOR_FACTION))
+                .flatMap(people -> read(people, things, true, steps::forAll).stream()).toList();
+    }
+
     /** The page says once for all of them that who has no Food pays the same number of Dust. */
     private void reportIfDustIsAnotherNumber(People people) {
         Map<String, Integer> numbers = eats.getOrDefault(people.entry.path(), Map.of());

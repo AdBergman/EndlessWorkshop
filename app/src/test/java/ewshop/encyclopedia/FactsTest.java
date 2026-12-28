@@ -9,6 +9,7 @@ import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
 import ewshop.testing.TestGameFile;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,8 @@ class FactsTest {
     private static final Ref OWLS = faction("Owl Court");
     private static final Ref GUILD = faction("Lantern Guild");
 
-    private final GameData game = GameFile.read(TestGameFile.create());
+    private final Path file = TestGameFile.create();
+    private final GameData game = GameFile.read(file);
     private final Codex codex = Codex.of(game);
     private final Addresses addresses = new Addresses(game, AddressesTest.oldAddresses());
     private final AllFacts facts = new AllFacts(game, addresses);
@@ -49,7 +51,8 @@ class FactsTest {
     void aUnitHasItsValuesInBoxesAndNotAsBonuses() {
         assertThat(page("Unit_Beacon")).contains("<div class=\"says\"><dl class=\"numbers\"><div><dt>Health</dt><dd>62</dd></div>"
                 + "<div><dt>Damage</dt><dd>11–14</dd></div><div><dt>Defense</dt><dd>7</dd></div><div><dt>Critical</dt><dd>None</dd></div>"
-                + "<div><dt>Range</dt><dd>6</dd></div><div><dt>Movement</dt><dd>2</dd></div><div><dt>Upkeep</dt><dd>Not known</dd></div>"
+                + "<div><dt>Range</dt><dd>6</dd></div><div><dt>Movement</dt><dd>2</dd></div>"
+                + "<div><dt>Vision Range</dt><dd>4</dd></div><div><dt>Upkeep</dt><dd>Not known</dd></div>"
                 + "<div><dt>Era</dt><dd>2</dd></div><div><dt>Class</dt><dd>Torchbearer</dd></div>"
                 + "<div><dt>To evolve</dt><dd>350 Copper · 5 Lamp Oil</dd></div></dl></div>");
         assertThat(words("Unit_Spark")).contains("Critical 15%", "Upkeep 1 Dust Era From the start", "To recruit from 100 Labour");
@@ -68,7 +71,7 @@ class FactsTest {
 
     @Test
     void whatNobodyKnowsAboutAUnitIsSaid() {
-        assertThat(words("Unit_Lighthouse")).contains("Range 6 Upkeep 9 Dust", "Health, Damage, Defense, Critical and Movement: Not known.")
+        assertThat(words("Unit_Lighthouse")).contains("Range 6 Vision Range 4 Upkeep 9 Dust", "Health, Damage, Defense, Critical and Movement: Not known.")
                 .doesNotContain("Health 0");
     }
 
@@ -97,6 +100,44 @@ class FactsTest {
         assertThat(words("Equipment_Rod")).contains("Sells for Not known").containsSubsequence("Open in Heroes", "Catches moths, too.");
         assertThat(words("Equipment_Firefly")).contains("It cannot be sold. An empire can have only one.",
                 "Profile it comes with your profile, from outside the game").doesNotContain("Sells for");
+    }
+
+    @Test
+    void aPopulationSaysWhatItEatsAndWhatEnoughOfThemBring() {
+        assertThat(words("Population_Owls")).containsSubsequence("Eats 8 Soup each turn Base food cost 80 Soup",
+                "Not every faction feeds them: with the Lantern Guild each eats nothing, with the Owl Court each costs as much Copper instead"
+                        + " and with the Reed Folk each turns into Copper.", "+2 Songs",
+                "What enough of them bring The numbers count your whole empire.", "With 2 +1 Lamp Cap With 6 (the Lantern Guild: 5) Opens Long Perch")
+                .doesNotContain("What it opens");
+        assertThat(SearchResult.of(entry("Population_Owls"), facts.of(entry("Population_Owls"))).description()).isEqualTo("+2 Songs. With 2: +1 Lamp Cap. With 6: opens Long Perch. Eats 8 Soup each turn.");
+        assertThat(words("Population_Embers")).contains("Eats Not known", "Made by Faction actions Signal Fire").doesNotContain("cost", "enough");
+    }
+
+    /** One faction has its people alone, so only its own number is said, and what others feed them is nobody's question. */
+    @Test
+    void thePopulationOfOneFactionHasTheNumberOfThisFaction() {
+        assertThat(words("Population_Wicks")).contains("Eats 4 Soup each turn Base food cost 70 Soup", "With 2 Opens Lamp Post").doesNotContain("Not every");
+    }
+
+    @Test
+    void aPopulationThatNoFactionBringsSaysTheSame() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'minorFaction', 'event') WHERE key = 'Population_Owls' AND field = 'sources'");
+
+        assertThat(changed("Population_Owls").description()).contains("With 6: opens Long Perch.", "Eats 8 Soup each turn.");
+    }
+
+    @Test
+    void whereNobodyEatsItIsNotSaidWhatAPopulationCostsOfFood() {
+        TestGameFile.change(file, "INSERT INTO derived_fields (path, field, value) SELECT 'FactionAffinity/Affinity_Lantern.json', field, value "
+                + "FROM derived_fields WHERE field = 'gives' AND path = 'FactionAffinity/Affinity_Owl.json'");
+
+        assertThat(changed("Population_Wicks").numbers()).containsExactly(new Facts.Fact("Eats", "5 Copper each turn"));
+    }
+
+    /** The facts of a thing after a change of the file. */
+    private Facts changed(String key) {
+        GameData changed = GameFile.read(file);
+        return new AllFacts(changed, addresses).of(Codex.of(changed).find(key).orElseThrow());
     }
 
     @Test

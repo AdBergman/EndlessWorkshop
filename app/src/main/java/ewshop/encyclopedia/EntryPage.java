@@ -55,7 +55,7 @@ class EntryPage {
     Html of(Entry entry) {
         Facts own = facts.of(entry);
         return Html.all(head(entry), whatItSays(entry, own), theWayIn(entry), Html.all(own.parts()), whoHasIt(entry), whatBringsIt(entry),
-                whatSpreadsIt(entry), whatItBrings(entry), whatNeedsIt(entry), whatTakesItAway(entry), togetherWithOthers(entry), namedIn(entry),
+                whatSpreadsIt(entry), whatItBrings(entry, own), whatNeedsIt(entry), whatTakesItAway(entry), togetherWithOthers(entry), namedIn(entry),
                 theSameName(entry),
                 entry.lore().or(() -> entry.text().filter(_ -> own.onlyATale())).map(tale -> Html.styled("p", "lore", words.text(tale))).orElse(Html.NOTHING));
     }
@@ -205,8 +205,12 @@ class EntryPage {
                         : cause.origin().map(why -> Html.styled("p", "muted", Html.text(EntryWords.whyNobodyHasIt(why)))).orElse(Html.NOTHING));
     }
 
-    private Html whatItBrings(Entry entry) {
+    private Html whatItBrings(Entry entry, Facts facts) {
         Kind kind = entry.ref().kind();
+        if (kind == Kind.POPULATION && !facts.parts().stream().allMatch(Html::isEmpty)) {
+            // How many of them it takes stands beside each.
+            return Html.NOTHING;
+        }
         List<Brought> own = entry.brings().orElse(List.of()).stream().filter(not(Brought::onlySpread)).toList();
         List<Brought> spread = entry.brings().orElse(List.of()).stream().filter(Brought::onlySpread).toList();
         List<Html> explained = own.stream().filter(one -> EXPLAINED_HERE.contains(one.ref().kind())).map(one -> brought(one, kind)).toList();
