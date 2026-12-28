@@ -85,6 +85,8 @@ class BuildControllerTest {
             "{\"selectedFaction\": \" \", \"techIds\": []}",
             "{\"selectedFaction\": \"Faction_Test\"}",
             "{\"selectedFaction\": \"Faction_Test\", \"techIds\": [null]}",
+            "{\"selectedFaction\": \"Faction_Test\", \"techIds\": [\"Tech\\u0000\"]}",
+            "{\"selectedFaction\": \"Faction_Test\", \"techIds\": [], \"name\": \"a\\u0000b\"}",
             "not json"})
     void aBrokenBuildIsRefusedAndNotSaved(String body) {
         assertThat(save(body)).hasStatus(400).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
