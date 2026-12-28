@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { Plan } from "@/game/plan/keptPlans";
-import styles from "./CopyLink.module.css";
+import { copyText } from "@/parts/copyText";
+import { LinkNews } from "@/parts/LinkNews";
 import { addressOfShared, contentOf, save, TooMany, useLinks } from "./links";
 
 /** What came of it. */
@@ -36,7 +37,7 @@ export function CopyLink({ plan }: { plan: Plan }) {
     say("Making the link", { isMaking: true });
     const known = linkTo(plan);
     const saving = known ? Promise.resolve(known) : save(plan);
-    const copying = copy(saving.then(addressOfShared));
+    const copying = copyText(saving.then(addressOfShared));
     try {
       const uuid = await saving;
       if (!known) remember(uuid, plan);
@@ -53,7 +54,7 @@ export function CopyLink({ plan }: { plan: Plan }) {
       <button ref={button} onClick={copyLink}>
         Copy link
       </button>
-      <div role="status" className={styles.news}>
+      <LinkNews link={news?.link} label="Link to this plan">
         {news?.words}
         {news?.isMade && ` ${whatItOpens(news.of, plan)}`}
         {news?.canTryAgain && (
@@ -67,10 +68,7 @@ export function CopyLink({ plan }: { plan: Plan }) {
             Try again
           </button>
         )}
-        {news?.link && (
-          <input readOnly aria-label="Link to this plan" value={news.link} autoFocus onFocus={(event) => event.target.select()} />
-        )}
-      </div>
+      </LinkNews>
     </>
   );
 }
@@ -80,16 +78,4 @@ function whatItOpens(shared: Plan, now: Plan): string {
   if (shared.id !== now.id) return `It opens “${shared.name}”, not the plan you see now.`;
   if (contentOf(shared) !== contentOf(now)) return "It opens the plan as it was before you changed it: copy it again for the new one.";
   return "It keeps this order; later changes need a new link.";
-}
-
-/** False when the browser does not allow it. */
-async function copy(text: Promise<string>): Promise<boolean> {
-  try {
-    // Safari allows it only at the press itself, so it gets the promise of the text at once.
-    const blob = text.then((words) => new Blob([words], { type: "text/plain" }));
-    await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
-    return true;
-  } catch {
-    return false;
-  }
 }

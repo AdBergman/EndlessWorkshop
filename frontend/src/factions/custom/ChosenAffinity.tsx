@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import type { CustomFactionAnswer, Lost } from "@/game/factionTypes";
+import type { CustomFactionAnswer, Lost, TraitForSale } from "@/game/factionTypes";
 import { FactionDot } from "@/game/FactionDot";
 import { GameText } from "@/game/GameText";
 import { allOfKind } from "@/game/kinds";
@@ -8,14 +8,24 @@ import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import rows from "../rows.module.css";
 import { AllEffects } from "../Traits";
+import { isAmong } from "../words";
 import { Brings } from "./Brings";
 import type { Affinity } from "./ownFaction";
 import { pointsInWords } from "./words";
 import styles from "./ChosenAffinity.module.css";
 
+interface ChosenAffinityProps {
+  affinity: Affinity;
+  /** That a player has taken. */
+  traits: TraitForSale[];
+  answer: CustomFactionAnswer;
+}
+
 /** All that the affinity does which a player has chosen. The table of all eight says only what each is about. */
-export function ChosenAffinity({ affinity, answer }: { affinity: Affinity; answer: CustomFactionAnswer }) {
+export function ChosenAffinity({ affinity, traits, answer }: ChosenAffinityProps) {
   const { faction, points, text, effects, brings, opens, closes, remark } = affinity;
+  const taken = traits.map(({ trait }) => trait.ref);
+  const lacks = remark?.some(({ link }) => link && !isAmong(taken, link));
   return (
     <section className={styles.chosen} aria-label="Your affinity">
       <div>
@@ -31,6 +41,7 @@ export function ChosenAffinity({ affinity, answer }: { affinity: Affinity; answe
         {remark && (
           <p className={styles.remark}>
             <GameText text={remark} />
+            {lacks && " Take them if you want them."}
           </p>
         )}
       </div>

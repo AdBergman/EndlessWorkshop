@@ -1,11 +1,14 @@
-import type { ComponentProps } from "react";
-import { useAddress } from "@/app/useAddress";
+import { useState, type ComponentProps } from "react";
+import { changed, useAddress } from "@/app/useAddress";
 import type { CustomFactionAnswer } from "@/game/factionTypes";
 import { Names } from "@/game/Names";
+import { copyText } from "@/parts/copyText";
+import { LinkNews } from "@/parts/LinkNews";
 import { PickedBar } from "@/parts/PickedBar";
 import { thenToCount } from "@/parts/thenToCount";
 import { Choice } from "@/parts/Toolbar";
 import {
+  chosenIn,
   conflictsIn,
   costOf,
   goneFrom,
@@ -117,16 +120,34 @@ const Field = (choice: ComponentProps<typeof Choice>) => (
 /** Stays at the lower edge while a player goes through the traits. */
 export function SumBar({ answer, own }: YourFactionProps) {
   const { params, adjust, go } = useAddress();
+  const [copied, setCopied] = useState<{ link: string; isDone: boolean }>();
   if (!hasBegun(own)) return null;
   const { used } = costOf(answer, own);
   const isMine = params.get("show") === "mine";
+  // The address has it all, so nothing has to be saved.
+  const link = window.location.origin + changed("/factions?view=custom", chosenIn(params));
+  // What was said is about the faction as it was.
+  const isSaid = copied?.link === link;
   return (
-    <PickedBar label="Points of your own faction" words={`${pointsInWords(used)} of ${answer.points} by our count`}>
-      <button className={styles.mine} aria-pressed={isMine} onClick={() => adjust({ show: isMine ? null : "mine" })}>
+    <PickedBar
+      label="Points of your own faction"
+      words={`${pointsInWords(used)} of ${answer.points} by our count`}
+      news={
+        <LinkNews link={isSaid && !copied.isDone ? link : undefined} label="Link to this faction">
+          {isSaid && (copied.isDone ? "Link copied. Later changes need a new link." : "Your browser did not copy the link, so here it is.")}
+        </LinkNews>
+      }
+    >
+      <button className={styles.button} aria-pressed={isMine} onClick={() => adjust({ show: isMine ? null : "mine" })}>
         Mine {own.traits.length}
       </button>
+      <button className={styles.button} onClick={async () => setCopied({ link, isDone: await copyText(Promise.resolve(link)) })}>
+        Copy link
+      </button>
       {/* A step of its own: Back brings it all back. */}
-      <button onClick={() => thenToCount(() => void go({ ...NOTHING_CHOSEN, show: null }))}>Clear</button>
+      <button className={styles.button} onClick={() => thenToCount(() => void go({ ...NOTHING_CHOSEN, show: null }))}>
+        Clear
+      </button>
     </PickedBar>
   );
 }

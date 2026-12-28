@@ -108,7 +108,7 @@ final class CustomFactionReader {
      */
     private static final Map<String, String> REMARKS = Map.of("Faction_AlternateNecrophage", """
             In the file the free Unit comes from <a=FactionTrait_AlternateNecrophage_Trait02>Fight or Die</a> and the free Population from \
-            <a=FactionTrait_AlternateNecrophage_Trait03>Sterile</a>. Take them if you want them.""");
+            <a=FactionTrait_AlternateNecrophage_Trait03>Sterile</a>.""");
 
     private static final Pattern SAYS_THAT_IT_CLOSES = Pattern.compile("Unable to build (.+)");
 

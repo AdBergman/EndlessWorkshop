@@ -7,14 +7,17 @@ interface PickedBarProps {
   words: string;
   /** Buttons. */
   children: ReactNode;
+  /** What one of the buttons has done, in a line below them. */
+  news?: ReactNode;
 }
 
 /** Stays at the lower edge while something is ticked. */
-export function PickedBar({ label, words, children }: PickedBarProps) {
+export function PickedBar({ label, words, children, news }: PickedBarProps) {
   return (
-    <section className={styles.bar} aria-label={label}>
+    <section className={news ? `${styles.bar} ${styles.withNews}` : styles.bar} aria-label={label}>
       <span aria-live="polite">{words}</span>
       {children}
+      {news}
     </section>
   );
 }

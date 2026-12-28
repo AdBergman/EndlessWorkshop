@@ -434,9 +434,33 @@ describe("a faction of one's own", () => {
     answer.affinities[2].remark = [{ text: "The free shoes come from " }, { text: boots.name, link: boots }, { text: "." }];
     await openAt(`${listed}&affinity=Faction_Reed`);
     const remark = page().getByText(/^The free shoes come from/);
-    expect(remark.closest("p")).toHaveTextContent("The free shoes come from Heavy Boots.");
+    expect(remark.closest("p")).toHaveTextContent("The free shoes come from Heavy Boots. Take them if you want them.");
     await press(within(remark.closest("p")!).getByRole("link", { name: "Heavy Boots" }));
     expect(rowOf("Heavy Boots")).toHaveAttribute("aria-current", "true");
+    await press(box("Heavy Boots"));
+    expect(remark.closest("p")).toHaveTextContent(/shoes come from Heavy Boots\.$/);
+  });
+
+  it("can be sent to a friend, without what else stands in the address", async () => {
+    const copied = vi.fn<(text: Promise<Blob>) => Promise<void>>().mockResolvedValue();
+    vi.stubGlobal("ClipboardItem", class { constructor(readonly data: Record<string, Promise<Blob>>) {} });
+    const write = ([{ data }]: { data: Record<string, Promise<Blob>> }[]) => copied(data["text/plain"]);
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { write } }));
+    const link = "/factions?view=custom&affinity=Faction_Owl&units=Faction_Lantern&battle=Faction_Lantern&take=Trait_Boots";
+    await openAt(`${link}&sort=points&show=mine&open=Trait_Boots`);
+    await press(inBar("Copy link"));
+    expect(await (await copied.mock.lastCall![0]).text()).toBe(window.location.origin + link);
+    const news = () => within(bar()!).getByRole("status");
+    expect(news()).toHaveTextContent("Link copied. Later changes need a new link.");
+    await press(box("Heavy Boots"));
+    expect(news()).toBeEmptyDOMElement();
+
+    copied.mockRejectedValue(new DOMException("Not now", "NotAllowedError"));
+    await press(inBar("Copy link"));
+    expect(news()).toHaveTextContent("Your browser did not copy the link, so here it is.");
+    const field = within(bar()!).getByRole<HTMLInputElement>("textbox", { name: "Link to this faction" });
+    expect(field).toHaveFocus();
+    expect(field.value).toContain("affinity=Faction_Owl");
   });
 
   it("has its sum at the lower edge as soon as something is chosen", async () => {
