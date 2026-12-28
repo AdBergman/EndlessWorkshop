@@ -5,6 +5,8 @@ describe("the pages of the site that a search finds", () => {
     ["win", ["Winning"]],
     ["how to win the game?", ["Winning"]],
     ["Victory", ["Winning"]],
+    ["win by influence", ["Winning"]],
+    ["influence victory", ["Winning"]],
     ["victory paths", ["Winning", "The paths to victory"]],
     ["day of reckoning", ["The paths to victory"]],
     ["diffic", ["Difficulty"]],
@@ -19,7 +21,12 @@ describe("the pages of the site that a search finds", () => {
   });
 
   // The last one is a page too, but the server knows it as a word of the game.
-  it.each(["wind", "sp", "movement speed", "how to", "game", "endless", "score victory", "approval failure", "cities", "many"])("not %s", (question) => {
+  it.each(["wind", "sp", "movement speed", "how to", "game", "endless", "won't rest", "approval failure", "cities", "many"])("not %s", (question) => {
     expect(sitePagesFor(question)).toEqual([]);
+  });
+
+  it("not where something in the game is called that", () => {
+    expect(sitePagesFor("victory gardens", true)).toEqual([]);
+    expect(sitePagesFor("victory", true).map(({ name }) => name)).toEqual(["Winning"]);
   });
 });

@@ -27,8 +27,19 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
     if (!place) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // One press closes one thing: a dialog or a panel under it stays.
+      event.stopPropagation();
+      event.preventDefault();
+      hide();
+    };
     window.addEventListener("scroll", hide, true);
-    return () => window.removeEventListener("scroll", hide, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
   }, [place]);
 
   return (

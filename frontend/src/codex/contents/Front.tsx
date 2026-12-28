@@ -27,6 +27,9 @@ export function Front() {
           </Link>
         ))}
       </p>
+      <p className={styles.icons}>
+        An icon on your Unit? <Link to="/codex?view=effects&show=icons">See all icons</Link>
+      </p>
       <div className={styles.groups}>
         {contents.map(({ name, rows }) => (
           <section key={name} aria-label={name}>

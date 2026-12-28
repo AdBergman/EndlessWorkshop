@@ -13,6 +13,8 @@ interface Words {
   beside: string[];
   /** Or one of these questions, whose words alone would mean something else. */
   questions?: string[];
+  /** One of these is enough, whatever stands beside it: "win by influence". */
+  withAnything?: string[];
 }
 
 const winning = "/codex?view=winning";
@@ -25,6 +27,7 @@ const sitePages: (SitePage & Words)[] = [
     line: "Every way to win a game, and what each of them asks for",
     words: ["win", "wins", "winning", "won", "victory", "victories"],
     beside: ["path", "paths", "way", "ways", "condition", "conditions", "goal", "goals", "type", "types"],
+    withAnything: ["win", "victory"],
   },
   {
     name: "The paths to victory",
@@ -75,12 +78,15 @@ const smallWords = /^(a|and|are|can|do|does|for|game|how|i|in|is|of|on|the|there
 /** A word can be typed without its end. Fewer than four letters begin too many others: "win" is not yet a winter. */
 const isTyped = (typed: string, word: string) => typed === word || (typed.length > 3 && word.startsWith(typed));
 
-export function sitePagesFor(question: string): SitePage[] {
+/** @param isAName something in the game is called exactly that, such as "Victory Gardens". Then a single word is not enough for a page */
+export function sitePagesFor(question: string, isAName = false): SitePage[] {
   const typed = question.toLowerCase().split(/[^a-z]+/).filter((word) => word && !smallWords.test(word));
   const fits = (word: string, words: string[]) => words.some((one) => isTyped(word, one));
   const isAsked = (questions: string[]) => typed.length > 1 && questions.some((one) => one.startsWith(typed.join(" ")));
   return sitePages.filter(
-    ({ words, beside, questions = [] }) =>
-      isAsked(questions) || (typed.some((word) => fits(word, words)) && typed.every((word) => fits(word, [...words, ...beside]))),
+    ({ words, beside, questions = [], withAnything = [] }) =>
+      isAsked(questions) ||
+      (!isAName && typed.some((word) => fits(word, withAnything))) ||
+      (typed.some((word) => fits(word, words)) && typed.every((word) => fits(word, [...words, ...beside]))),
   );
 }
