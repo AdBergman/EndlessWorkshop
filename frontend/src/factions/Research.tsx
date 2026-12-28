@@ -1,14 +1,11 @@
-import { Fragment } from "react";
 import type { BuildingRow, FactionTrait, MajorFactionAnswer, TechnologyRow } from "@/game/factionTypes";
 import { EffectLines } from "@/game/GameText";
 import { GiftName } from "@/game/GiftName";
 import { NotKnown } from "@/game/NotKnown";
-import { wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
-import type { Source } from "@/game/types";
 import { Opened } from "./Buildings";
-import { PlaceLink } from "./PlaceLink";
 import { buildingPrice, fromScience, othersInWords, usualOf } from "./words";
+import { Ways } from "./Ways";
 import styles from "./Research.module.css";
 
 interface ResearchProps {
@@ -77,7 +74,7 @@ export function Research({ place, faction, others }: ResearchProps) {
                     <ThingLink thing={building.ref} />
                   </strong>
                   <small>{buildingPrice(building)}</small>
-                  {building.sources.length > 0 ? <Ways sources={building.sources} traits={traits} /> : <small>From the start</small>}
+                  <small>{building.sources.length > 0 ? <Ways sources={building.sources} traits={traits} /> : "From the start"}</small>
                 </th>
                 <td className={styles.gives}>{building.effects.length > 0 ? <EffectLines effects={building.effects} /> : <NotKnown />}</td>
                 <td />
@@ -116,7 +113,12 @@ function Technology({ technology, usualPrice, traits, others, buildings }: Techn
         </strong>
         {lowestPrice !== undefined && lowestPrice !== usualPrice && <small>{fromScience(lowestPrice)}</small>}
         {isKnown && <small>You start with it</small>}
-        {!isKnown && sources.length > 0 && <Ways sources={sources} traits={traits} isBesideResearch={era !== undefined} />}
+        {!isKnown && sources.length > 0 && (
+          <small>
+            {era !== undefined && "Also: "}
+            <Ways sources={sources} traits={traits} />
+          </small>
+        )}
         {forOthers && <small>{othersInWords(forOthers, others)}</small>}
       </th>
       <td className={styles.gives}>
@@ -131,37 +133,4 @@ function Technology({ technology, usualPrice, traits, others, buildings }: Techn
       <td className={styles.opens}>{opens.length > 0 && <Opened things={opens} buildings={buildings} />}</td>
     </>
   );
-}
-
-interface WaysProps {
-  sources: Source[];
-  /** Those of the faction. They stand on this page. */
-  traits: FactionTrait[];
-  isBesideResearch?: boolean;
-}
-
-/** "Quest New Dawn". Two quests of the same name are one way for a reader. */
-function Ways({ sources, traits, isBesideResearch }: WaysProps) {
-  const nameOf = ({ way, from, name = from?.name }: Source) => `${way} ${name}`;
-  const once = sources.filter((source, index) => sources.findIndex((other) => nameOf(other) === nameOf(source)) === index);
-  return (
-    <small>
-      {isBesideResearch && "Also: "}
-      {once.map((source, index) => (
-        <Fragment key={index}>
-          {index > 0 && ", "}
-          {wayOf(source)} <Name source={source} traits={traits} />
-          {source.era && `, Era\u00a0${source.era}`}
-          {source.sometimes && ", in some versions of it"}
-          {source.opens === "research" && ", then it can be researched"}
-        </Fragment>
-      ))}
-    </small>
-  );
-}
-
-function Name({ source: { from, name }, traits }: { source: Source; traits: FactionTrait[] }) {
-  if (!from) return name;
-  if (traits.some(({ ref }) => ref.key === from.key)) return <PlaceLink id="traits">{from.name}</PlaceLink>;
-  return <ThingLink thing={from} />;
 }

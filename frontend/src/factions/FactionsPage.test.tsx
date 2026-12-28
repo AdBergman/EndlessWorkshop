@@ -252,7 +252,7 @@ describe("what a faction is", () => {
   it("starts with a hero, an army and technologies", async () => {
     const moth = { ref: ref("unit", "Moth"), unitClass: ref("unitClass", "Flying"), tier: 0, health: 30, fromTheStart: true };
     reedFolk.startsWith = [ref("hero", "Old Gran"), ref("unit", "Moth"), ref("unit", "Moth"), ref("unit", "Newt")];
-    reedFolk.heroes = [{ ref: ref("hero", "Old Gran"), heroClass: "Singer", unitClass: ref("unitClass", "Ranged"), health: 9, traits: [] }];
+    reedFolk.heroes = [{ ref: ref("hero", "Old Gran"), heroClass: "Singer", unitClass: ref("unitClass", "Ranged"), health: 9, traits: [], sources: [] }];
     reedFolk.units = [moth, { ...moth, ref: ref("unit", "Newt"), health: null }];
     await openAt("/factions/Faction_Reed");
     expect(beside("Hero")).toBe("Old Gran Singer, Ranged");
@@ -412,10 +412,17 @@ describe("what only one faction has", () => {
     expect(page().getByRole("link", { name: /^Damage, abilities and prices/ })).toHaveAttribute("href", "/units?faction=Faction_Reed");
   });
 
-  it("has heroes with their class", async () => {
-    reedFolk.heroes = [{ ref: ref("hero", "Old Gran"), heroClass: "Singer", unitClass: ref("unitClass", "Ranged"), health: 9, traits: [] }];
+  it("has heroes with their class, and says how one of another faction comes", async () => {
+    const hero = { heroClass: "Singer", unitClass: ref("unitClass", "Ranged"), health: 9, traits: [], sources: [quest("The Well")] };
+    reedFolk.heroes = [
+      { ...hero, ref: ref("hero", "Old Gran"), faction: reedFolk.ref },
+      { ...hero, ref: ref("hero", "Young Eel"), faction: ref("minorFaction", "Marsh Choir") },
+    ];
     await openAt("/factions/Faction_Reed");
+    expect(part("Heroes")).toContain("Heroes 2");
     expect(wordsOf(page().getByRole("link", { name: "Old Gran" }).closest("li"))).toBe("Old Gran Singer");
+    expect(wordsOf(page().getByRole("link", { name: "Young Eel" }).closest("li"))).toBe("Young Eel Singer · a Hero of the Marsh Choir · Quest The Well");
+    expect(page().getByRole("link", { name: "The Well" })).toHaveAttribute("href", "/quests/The%20Well");
     expect(page().getByRole("link", { name: /^Council seats/ })).toHaveAttribute("href", "/heroes?faction=Faction_Reed");
   });
 

@@ -28,7 +28,7 @@ export interface MajorFactionLine {
   difficulty: string;
   /** The faction that it is a version of. */
   variantOf?: Ref;
-  /** How many units and heroes are its own. */
+  /** How many units and heroes stand on its page. */
   units: number;
   heroes: number;
 }
@@ -90,6 +90,7 @@ export interface MajorFactionAnswer {
   ownSeats: { name: string; text: string }[];
   /** First forms first. */
   units: UnitRow[];
+  /** Its own, and then those of others that no one else can get. */
   heroes: HeroRow[];
   /** Those that no other faction has, by Era. */
   technologies: TechnologyRow[];
@@ -240,13 +241,17 @@ export interface UnitRow {
   era?: number;
 }
 
+/** The fields are those of a Hero. */
 export interface HeroRow {
   ref: Ref;
+  /** Whose it is. On the page of a faction that can be another one: then only this faction can get it, and `sources` says how. */
+  faction?: Ref;
   heroClass: string;
   unitClass: Ref;
   /** At level 1, without what the hero wears. */
   health: number;
   traits: Ref[];
+  sources: Source[];
 }
 
 export interface TechnologyRow {

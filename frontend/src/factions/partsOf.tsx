@@ -50,7 +50,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       title: "Heroes",
       count: heroes.length,
       more: { to: `/heroes?${chosen}`, words: "Council seats, skills and how to get them" },
-      content: <Heroes heroes={heroes} />,
+      content: <Heroes faction={faction} />,
     },
     technologies.length + buildings.length > 0 && {
       id: "research",
