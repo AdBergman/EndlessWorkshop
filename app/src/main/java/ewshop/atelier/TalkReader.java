@@ -1,5 +1,7 @@
 package ewshop.atelier;
 
+import static java.util.function.Predicate.not;
+
 import ewshop.atelier.Conditions.Condition;
 import ewshop.atelier.TalkPage.OnlyFor;
 import ewshop.atelier.TalkPage.OnlyWith;
@@ -22,6 +24,7 @@ import org.jspecify.annotations.Nullable;
 final class TalkReader {
     private static final String NARRATOR = "narrator";
     private static final String WITH_THE_BUTTONS = "choice";
+    private static final String THE_PAGE_NEEDS = " the page needs";
     /** A shorter sentence needs the one before it, so that somebody finds his own window again. */
     private static final int WORDS_OF_A_QUESTION = 8;
 
@@ -81,7 +84,15 @@ final class TalkReader {
         List<Condition> conditions = Conditions.of(page.onlyIf());
         return new Page(speaker(page), texts.read(page.key()).orElseThrow(), factions(page, false), factions(page, true),
                 Stream.ofNullable(page.onlyWith()).flatMap(List::stream).map(this::inTheSameGame).toList(),
-                conditions.isEmpty() ? Optional.empty() : Optional.of(new OnlyIf(Conditions.words(conditions))), insteadOf);
+                conditions.isEmpty() ? Optional.empty() : Optional.of(new OnlyIf(wordsOf(conditions))), insteadOf);
+    }
+
+    /** Whom a page is about, a player sees. Of a territory or an empire that it needs he does not know which one it is. */
+    private static Optional<String> wordsOf(List<Condition> conditions) {
+        List<String> known = conditions.stream().filter(not(Condition::isAMark)).map(Condition::plain)
+                .map(plain -> plain.replaceAll("the (\\w+) of yours" + THE_PAGE_NEEDS, "your $1").replace("Hero" + THE_PAGE_NEEDS, "Hero"))
+                .filter(plain -> !plain.contains(THE_PAGE_NEEDS)).toList();
+        return known.isEmpty() ? Optional.empty() : Optional.of(String.join(" and ", known));
     }
 
     private InTheSameGame inTheSameGame(OnlyWith with) {

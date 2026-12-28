@@ -80,8 +80,8 @@ public final class GameFile {
         var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
         var tasks = new TaskReader(export, catalogue, texts, spoken, outcomes);
         var talks = new TalkReader(catalogue, spoken);
-        Quests quests = new QuestReader(export, catalogue, flows, stories, talks, tasks, events).read(things.majorFactions(), factions,
-                things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
+        Quests quests = new QuestReader(export, catalogue, factions, flows, stories, talks, tasks, events).read(things.majorFactions(), things,
+                new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
                 factionReader.winningOver(heroes), new TreatyReader(export, catalogue).read(things), quests,

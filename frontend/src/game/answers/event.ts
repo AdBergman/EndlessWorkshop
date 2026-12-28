@@ -19,6 +19,10 @@ export const event: EventAnswer = {
   "broughtBy": [ ],
   "comes": {
     "fromTurn": 20,
+    "afterAnother": {
+      "least": 0,
+      "most": 9
+    },
     "onlyIf": [
       "you have a councilor with an Oil effect"
     ]

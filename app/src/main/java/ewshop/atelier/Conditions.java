@@ -3,6 +3,7 @@ package ewshop.atelier;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -19,6 +20,9 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
     /** The same for a trait. */
     private static final String NAMELESS_TRAIT = "a trait the game does not name";
 
+    /** What the game chooses by itself, and does not show beforehand. */
+    private static final Pattern A_PICK = Pattern.compile("the (quest picks|event picked)");
+
     /** The moment of an event is about an empire, and it always has to be the player's own. */
     private static final Set<String> ABOUT_THE_READER = Set.of("the empire is your empire", "the owner is your empire");
 
@@ -32,6 +36,14 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
      */
     record Condition(String type, String plain, Boolean absent, List<String> records, @Nullable List<String> factions,
                      @Nullable List<String> closedTo, @Nullable Boolean notChecked) {
+
+        static final String AFFINITY = "empireAffinity";
+
+        /** In a quest, also by a trait that a faction begins with. The same is asked of others: "the faction of the empire the quest picks". */
+        boolean asksWhomThePlayerPlays() {
+            return (type.equals(AFFINITY) || type.equals("empireFaction") || factions != null) && plain.contains("your empire")
+                    && !Boolean.TRUE.equals(notChecked);
+        }
 
         /** The keys of the factions, if the condition is about nothing else. */
         List<String> whomHePlays() {
@@ -48,6 +60,11 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
 
         boolean isAMark() {
             return plain.contains(MARK);
+        }
+
+        /** "The settlement the event picked is at most 9 tiles from the territory the event picked" names nothing that a player could look for. */
+        boolean isBetweenTwoPicks() {
+            return A_PICK.matcher(plain).results().count() > 1;
         }
     }
 
@@ -70,7 +87,8 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
     }
 
     /** A sentence without its beginning. Empty where it is about something without a name: it would say nothing. */
-    static Optional<String> words(String plain) {
-        return Optional.of(plain.startsWith(ONLY_IF) ? plain.substring(ONLY_IF.length()) : plain).filter(words -> !words.contains(NAMELESS_TRAIT));
+    static Optional<String> words(@Nullable String plain) {
+        return Optional.ofNullable(plain).map(words -> words.startsWith(ONLY_IF) ? words.substring(ONLY_IF.length()) : words)
+                .filter(words -> !words.contains(NAMELESS_TRAIT));
     }
 }
