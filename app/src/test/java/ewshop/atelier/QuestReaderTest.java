@@ -57,6 +57,17 @@ class QuestReaderTest {
         assertThat(GameFile.read(file).leftOut()).isEmpty();
     }
 
+    /** The name of an army can end with the word that the sentence says itself. */
+    @Test
+    void aSentenceDoesNotSayAWordTwice() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Use action \\\"Hush\\\" and pay', "
+                + "'Defeat the <b>Night Watch</b> <a=GameDust>Watch</a>') WHERE field = 'questFlow'");
+
+        assertThat(GameFile.read(file).quests().quests().stream().flatMap(quest -> quest.answers().stream()).flatMap(answer -> answer.tasks().stream())
+                .filter(task -> task.objective() != null).map(task -> EffectLine.words(task.objective()))).contains("Defeat the Night Watch")
+                .noneMatch(words -> words.contains("Watch Watch"));
+    }
+
     /** No answer would look wrong, only empty. */
     @ParameterizedTest
     @ValueSource(strings = {"opening", "chapter", "choice", "customFaction", "endings", "factions", "objective", "startDialog", "endDialog", "onlyIf",

@@ -31,6 +31,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -62,6 +63,8 @@ final class TaskReader {
             SELECT to_path AS quest, from_path AS hero FROM edges
             WHERE json_pointer LIKE '/RecruitmentQuest/%' AND proof = 'proven' AND to_path IS NOT NULL
             """;
+    /** "Defeat the <b>Guild's Army</b> <a=BattleArmy>Army</a>": the name in the sentence ends with the word that comes next. */
+    private static final Pattern WORD_TWICE = Pattern.compile(" (\\w+)</b> (<a=\\w+>\\1</a>)");
     /** The game gives such a small weight to a task that is only there when no other is possible. */
     private static final int WAY_OUT = 100;
 
@@ -144,8 +147,8 @@ final class TaskReader {
         Optional<Completion> completion = version.completion().stream().findFirst();
         boolean atOnce = completion.isEmpty() || completion.filter(TaskReader::holdsAlways).isPresent();
         return Task.builder()
-                .objective(completion.flatMap(what -> Optional.ofNullable(what.sentence())).flatMap(sentence -> texts.read(sentence.plain()))
-                        .orElse(null))
+                .objective(completion.flatMap(what -> Optional.ofNullable(what.sentence())).flatMap(sentence -> Optional.ofNullable(sentence.plain()))
+                        .flatMap(words -> texts.read(WORD_TWICE.matcher(words).replaceAll("</b> $2"))).orElse(null))
                 .atOnce(atOnce)
                 .numbers(List.of())
                 .story(TOLD.contains(version.objectiveState()) ? spoken.read(version.objective()) : Optional.empty())
