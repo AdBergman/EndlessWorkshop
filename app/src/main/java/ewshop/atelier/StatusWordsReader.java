@@ -74,19 +74,22 @@ final class StatusWordsReader {
         Map<String, String> byRules = byTheRulesOfBattle();
         var words = new TreeMap<String, String>();
         catalogue.all().stream().filter(entry -> entry.ref().kind() == Kind.STATUS && ofUnits.contains(entry.path())).forEach(entry ->
-                Optional.ofNullable(byRules.get(entry.ref().key())).or(() -> ofItsEffect(entry.path())).ifPresent(said -> words.put(entry.ref().key(), said)));
+                Optional.ofNullable(byRules.get(entry.ref().key())).or(() -> ofItsEffect(entry.path()))
+                        .ifPresent(said -> words.put(entry.ref().key(), said)));
         export.bad().reportIfNone("status that says what it does in few words", words.values().stream());
         return words;
     }
 
     private Map<String, String> byTheRulesOfBattle() {
         Map<String, String> hurt = export.sql(HURTS_EACH_ROUND).query(Hurts.class).stream().collect(toMap(Hurts::status,
-                one -> "-" + one.share.movePointRight(2).stripTrailingZeros().toPlainString() + "% of its highest Health each Round", (first, _) -> first));
+                one -> "-" + one.share.movePointRight(2).stripTrailingZeros().toPlainString() + "% of its highest Health each Round",
+                (first, _) -> first));
         export.bad().reportIfNone("rule about a status that hurts in each round", hurt.keySet().stream());
         Map<String, String> critical = export.sql(CERTAIN_CRITICAL_HIT).query(String.class).stream()
                 .collect(toMap(status -> status, _ -> "the next hit is a Critical Strike", (first, _) -> first));
         export.bad().reportIfNone("rule about a status that makes a hit critical", critical.keySet().stream());
-        return Stream.of(hurt, critical).flatMap(all -> all.entrySet().stream()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
+        return Stream.of(hurt, critical).flatMap(all -> all.entrySet().stream())
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
     }
 
     /** What it adds stands before what it takes away. */

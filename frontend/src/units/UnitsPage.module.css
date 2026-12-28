@@ -3,3 +3,10 @@
   margin-left: auto;
   font-size: 14px;
 }
+
+@media (max-width: 850px) {
+  .sentence {
+    margin-left: 0;
+    font-size: 13px;
+  }
+}

@@ -102,6 +102,9 @@ class RealGameFileTest {
     @Test
     void theWordsBehindAStatusAreReadyToPrint() {
         assertThat(game.statusWords().values()).hasSizeGreaterThan(50).noneMatch(RAW.asPredicate()).noneMatch(INNER_NAME.asPredicate());
+        assertThat(game.things().byKey().values().stream().filter(thing -> thing.ref().kind() == Kind.ABILITY).map(Thing::effects)
+                .filter(lines -> lines.stream().flatMap(line -> line.text().stream()).flatMap(piece -> piece.link().stream())
+                        .anyMatch(link -> game.statusWords().containsKey(link.key())))).hasSizeGreaterThan(50);
     }
 
     @Test

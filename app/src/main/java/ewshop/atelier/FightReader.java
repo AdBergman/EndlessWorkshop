@@ -165,7 +165,8 @@ final class FightReader {
             throw new IllegalStateException("is the mark of no class");
         }
         Optional<BigDecimal> damage = OneNumber.of(bonuses.stream().flatMap(bonus -> numbers.added(bonus.effect, DAMAGE).stream()));
-        return new ClassBonus(percent(damage.orElseThrow()), inOrder(bonuses.stream().map(bonus -> catalogue.page(bonus.byClass))), inOrder(against.stream()));
+        return new ClassBonus(percent(damage.orElseThrow()), inOrder(bonuses.stream().map(bonus -> catalogue.page(bonus.byClass))),
+                inOrder(against.stream()));
     }
 
     private static List<Ref> inOrder(Stream<Ref> classes) {

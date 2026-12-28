@@ -40,7 +40,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units }: HowAFigh
       </Part>
       {fight.classBonuses.length > 0 && (
         <Part title={bonus !== undefined ? `Class against class, ${signed(bonus)}% Damage` : "Class against class"}>
-          <ul>
+          <ul className={styles.list}>
             {fight.classBonuses.map(({ by, against, percent }) => (
               <li key={by[0].key + against[0]?.key}>
                 {and.format(by.map(({ name }) => name))} against {against.length > 0 ? and.format(against.map(({ name }) => name)) : "Heroes"}
@@ -94,7 +94,7 @@ function Ground(fight: Fight) {
   const change = (where: string, amount: number | null | undefined, of: string) =>
     amount != null && <li>{`${where}: ${signed(amount)}${of}`}</li>;
   return (
-    <ul>
+    <ul className={styles.list}>
       {change("Higher than its target", fight.higherDamage, "% Damage")}
       {change("On a District, a Resource Deposit or a Village", fight.securedDefense, " Defense")}
       {change("In a forest", fight.forestDefense, " Defense")}
@@ -114,7 +114,7 @@ function AgainstTheComputer({ computer }: Pick<Fight, "computer">) {
   return (
     <Part title="Against the computer">
       <p>Its Units grow with the difficulty and with every Tidefall:</p>
-      <ul>
+      <ul className={styles.list}>
         {growing.map(({ name, theirUnits }) => (
           <li key={name}>
             {name}: {inWords(theirUnits!)}, then {inWords(theirUnits!.eachTidefall!)} each time

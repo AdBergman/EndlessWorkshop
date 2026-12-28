@@ -33,6 +33,7 @@ final class ThingReader {
     private final Levels levels;
     private final Map<String, TargetText> targets;
     private final Map<String, String> sentences;
+    private final StatusNames statuses;
 
     ThingReader(Export export, Catalogue catalogue, RichText texts, SourceReader sources, EffectReader effects, Levels levels) {
         this.catalogue = catalogue;
@@ -43,6 +44,7 @@ final class ThingReader {
         bad = export.bad();
         targets = export.field("targetText", TargetText.class);
         sentences = export.sql(SENTENCES).query(Sentence.class).stream().collect(toMap(Sentence::trait, Sentence::text, (first, _) -> first));
+        statuses = new StatusNames(export, catalogue);
         bad.reportIfNone("sentence about what a trait does to a Hero", sentences.values().stream());
     }
 
@@ -53,7 +55,8 @@ final class ThingReader {
 
     private Thing thing(Catalogue.Entry entry) {
         return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), textOf(entry), texts.read(entry.lore()),
-                Stream.concat(effects.of(entry.path(), entry.ref().kind()).stream(), sentenceOf(entry).stream()).toList(),
+                Stream.concat(statuses.linkedIn(entry.path(), effects.of(entry.path(), entry.ref().kind())).stream(),
+                        sentenceOf(entry).stream()).toList(),
                 effects.never(entry.path()));
     }
 
