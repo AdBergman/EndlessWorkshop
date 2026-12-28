@@ -171,7 +171,7 @@ describe("the heroes", () => {
     expect(rules).toContain("Seat of Dreams: Only the Owl Court can have this seat.");
     expect(rules).toContain("otherwise 15 Dust, and 25 more each time.");
     expect(rules).toContain(
-      "Strength Damage: 1 to the lowest and 2 to the highest per StrengthThe game's tooltip says: Adds 2 lamps." +
+      "Strength Adds 2 lamps.By the game's rules, Damage: 1 to the lowest and 2 to the highest per Strength" +
         "This amount comes from the game's own rules; not yet seen in play.",
     );
     expect(rules).toContain("Warmth Adds 8 blankets.");
@@ -240,11 +240,11 @@ describe("the inspector of a hero", () => {
     expect(ways).toContain("only for Lantern Guild");
   });
 
-  it("prints the right amount first where the tooltip of the game has a wrong one", async () => {
+  it("prints the right amount where the tooltip of the game has a wrong one", async () => {
     await openAt("/heroes?open=Hero_Ember");
     expect(section("Abilities")).toBe(
       "Blinding GlareWhen looked at:" +
-        "Shield: 3 per Patience + 2 per WitThe game's tooltip says: Takes 3 extra Copper per Patience · Takes 1 extra Copper per Wit" +
+        "Takes 3 extra Copper per Patience\nTakes 1 extra Copper per WitBy the game's rules, Shield: 3 per Patience + 2 per Wit" +
         "Hats helpThe game's tooltip says: Ignores hats" +
         "This amount comes from the game's own rules; not yet seen in play.",
     );
