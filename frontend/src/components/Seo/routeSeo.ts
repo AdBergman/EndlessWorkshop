@@ -213,7 +213,7 @@ export const viewSeo = {
     },
     customFaction: {
         path: "/factions?view=custom",
-        title: titled("Custom faction, every trait and its points"),
+        title: titled("Custom faction, all traits and points"),
         description:
             "Every trait for a custom faction in Endless Legend 2: what it does and costs, what it cannot go with, and what an affinity brings.",
     },
