@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, useState, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
@@ -19,35 +19,27 @@ import { WithoutRow } from "@/game/WithoutRow";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
 import { Banner } from "@/parts/Banner";
-import { countOf } from "@/parts/countOf";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
 import { Tabs } from "@/parts/Tabs";
 import { thenToCount } from "@/parts/thenToCount";
-import { Choice } from "@/parts/Toolbar";
 import { useKept } from "@/parts/useKept";
-import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { CityFilters } from "./CityFilters";
 import { asDistrictEntry, asEntries, findDistricts, findImprovements, type Filters } from "./cityList";
 import { DistrictInspector } from "./DistrictInspector";
-import { levelsForOthers } from "./districtRules";
 import { DistrictsTable } from "./DistrictsTable";
 import { FromFactions } from "./FromFactions";
 import { HowApprovalWorks } from "./HowApprovalWorks";
 import { ImprovementInspector } from "./ImprovementInspector";
 import { ImprovementsTable } from "./ImprovementsTable";
 import { LevelRule } from "./LevelRule";
-import { LevelsForOthers } from "./LevelsForOthers";
-import { NeighbourFilters } from "./NeighbourFilters";
-import { NeighbourGrid, OneDistrict } from "./NeighbourGrid";
 import { ResourceFilters } from "./ResourceFilters";
 import { ResourceInspector } from "./ResourceInspector";
 import { findResources } from "./resourceList";
 import { ResourcesTable } from "./ResourcesTable";
-import { gridOf } from "./whatStandsBeside";
-import { allOf, boosterInWords, tradingInWords } from "./words";
+import { boosterInWords, tradingInWords } from "./words";
 import own from "./CitiesPage.module.css";
 
 export default function CitiesPage() {
@@ -61,6 +53,9 @@ export default function CitiesPage() {
   );
 }
 
+// Loaded when somebody opens its tab: most come for a list.
+const Neighbours = lazy(async () => ({ default: (await import("./Neighbours")).Neighbours }));
+
 const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
 
 /** The lists beside the first one, as they stand in the address. */
@@ -72,7 +67,7 @@ function Cities() {
   // Without the faction of the address the list would be another one for a moment.
   const answer = info && cities;
   const factions = info?.majorFactions ?? [];
-  const { params, addressWith, adjust } = useAddress();
+  const { params, addressWith } = useAddress();
   const { improvements = [], districts = [], resources = [] } = answer ?? {};
   const view = views.find((one) => one === params.get("view"));
 
@@ -89,12 +84,6 @@ function Cities() {
   const foundImprovements = findImprovements(improvements, filters, player);
   const foundDistricts = findDistricts(districts, filters, player);
   const foundResources = findResources(resources, filters);
-
-  // It has no room on a phone, which shows one District at a time.
-  const isOneByOne = useMedia(phone);
-  const grid = gridOf(foundDistricts.found, faction);
-  const one = foundDistricts.found.find(({ building }) => building.ref.key === params.get("district")) ?? grid.rows[0];
-  const untouched = foundDistricts.found.filter((district) => !grid.rows.includes(district));
 
   const panel = usePanel<Building | Resource>(
     answer && [...improvements, ...districts.map((district) => district.building), ...resources],
@@ -156,6 +145,52 @@ function Cities() {
     onOpen: open,
     empty: answer ? <Empty answer={answer} player={player} filters={filters} tabs={tabs} /> : "Loading cities",
   };
+  /** Every table stands beside the inspector. */
+  const layout = (table: ReactNode) => (
+    <div className={`${styles.workspace} ${isGrid ? own.manyColumns : ""} ${panel.isOpen ? styles.withPanel : ""}`}>
+      {table}
+      <Inspector kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"} panel={panel}>
+        {shownImprovement && (
+          <ImprovementInspector
+            // Or the focus would stay on a button of the one before it.
+            key={shownImprovement.ref.key}
+            improvement={shownImprovement}
+            improvements={improvements}
+            factions={factions}
+            player={player}
+            plan={plan}
+            outsideFilters={!foundImprovements.found.some(({ building, versions }) => [building, ...versions].includes(shownImprovement))}
+            onOpen={open}
+          />
+        )}
+        {answer && shownDistrict && (
+          <DistrictInspector
+            key={shownDistrict.building.ref.key}
+            district={shownDistrict}
+            answer={answer}
+            factions={factions}
+            player={player}
+            plan={plan}
+            outsideFilters={!foundDistricts.found.includes(shownDistrict)}
+            onOpen={open}
+          />
+        )}
+        {answer && shownResource && (
+          <ResourceInspector
+            key={shownResource.ref.key}
+            resource={shownResource}
+            answer={answer}
+            // The list of the resources says it above, unless the panel covers that.
+            trading={view === "resources" && !panel.covering ? undefined : tradingInWords(answer.resourceRules)}
+            player={player}
+            outsideFilters={!foundResources.found.includes(shownResource)}
+            onOpen={open}
+          />
+        )}
+        {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} />}
+      </Inspector>
+    </div>
+  );
   return (
     <div className={styles.content}>
       <div className={styles.head}>
@@ -163,22 +198,6 @@ function Cities() {
       </div>
       {view === "resources" && (
         <ResourceFilters filters={filters} amount={resources.length} result={answer && foundResources} />
-      )}
-      {isGrid && (
-        <NeighbourFilters
-          factions={factions}
-          filters={filters}
-          count={answer && (isOneByOne ? "" : countOf(grid.rows.length, districts.length, "Districts"))}
-        >
-          {isOneByOne && (
-            <Choice
-              label="What I build"
-              options={foundDistricts.found.map(({ building: { ref } }) => ({ value: ref.key, name: ref.name }))}
-              value={one?.building.ref.key ?? ""}
-              onChange={(key) => adjust({ district: key })}
-            />
-          )}
-        </NeighbourFilters>
       )}
       {(!view || view === "districts") && (
         <CityFilters
@@ -223,88 +242,27 @@ function Cities() {
           {aboutBoosters}
         </HowItWorks>
       )}
-      {isGrid && (
-        <HowItWorks
-          sentence={
-            <>
-              <strong>each</strong>: every one of them counts
-            </>
-          }
-          title="How neighbours work"
-        >
-          <Part title="What counts">
-            <p>Without "each" one is enough, and a second changes nothing.</p>
-            {!isOneByOne && <p>A row says what a District gets from what stands beside it, a column what a District does to those around it.</p>}
-          </Part>
-          {!isOneByOne && untouched.length > 0 && (
-            <Part title="Not in the table">
-              <p>No neighbour gives anything to {allOf(untouched.map(({ building }) => building.ref.name))}.</p>
-            </Part>
-          )}
-        </HowItWorks>
+      {isGrid ? (
+        <Answer of="neighbours">
+          <Neighbours {...shared} districts={answer?.districts} found={foundDistricts.found} layout={layout} />
+        </Answer>
+      ) : (
+        layout(
+          <>
+            {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
+            {view === "resources" && <ResourcesTable {...shared} answer={answer} found={foundResources.found} />}
+            {!view && (
+              <ImprovementsTable
+                {...shared}
+                answer={answer}
+                found={foundImprovements.found}
+                districts={filters.helps ? foundDistricts.found : []}
+                isNarrow={panel.isOpen && !panel.covering}
+              />
+            )}
+          </>,
+        )
       )}
-      <div className={`${styles.workspace} ${isGrid ? own.manyColumns : ""} ${panel.isOpen ? styles.withPanel : ""}`}>
-        {view === "districts" && <DistrictsTable {...shared} found={foundDistricts.found} />}
-        {isGrid && !isOneByOne && (
-          <NeighbourGrid {...shared} grid={grid} faction={faction} empty={answer ? "No neighbour changes what these Districts give." : "Loading cities"} />
-        )}
-        {isGrid && isOneByOne && (
-          <div>
-            <OneDistrict {...shared} district={one} sides={one ? grid.sidesOf(one) : []} />
-            {one && <LevelsForOthers steps={levelsForOthers(one, foundDistricts.found, faction)} />}
-          </div>
-        )}
-        {view === "resources" && <ResourcesTable {...shared} answer={answer} found={foundResources.found} />}
-        {!view && (
-          <ImprovementsTable
-            {...shared}
-            answer={answer}
-            found={foundImprovements.found}
-            districts={filters.helps ? foundDistricts.found : []}
-            isNarrow={panel.isOpen && !panel.covering}
-          />
-        )}
-        <Inspector kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"} panel={panel}>
-          {shownImprovement && (
-            <ImprovementInspector
-              // Or the focus would stay on a button of the one before it.
-              key={shownImprovement.ref.key}
-              improvement={shownImprovement}
-              improvements={improvements}
-              factions={factions}
-              player={player}
-              plan={plan}
-              outsideFilters={!foundImprovements.found.some(({ building, versions }) => [building, ...versions].includes(shownImprovement))}
-              onOpen={open}
-            />
-          )}
-          {answer && shownDistrict && (
-            <DistrictInspector
-              key={shownDistrict.building.ref.key}
-              district={shownDistrict}
-              answer={answer}
-              factions={factions}
-              player={player}
-              plan={plan}
-              outsideFilters={!foundDistricts.found.includes(shownDistrict)}
-              onOpen={open}
-            />
-          )}
-          {answer && shownResource && (
-            <ResourceInspector
-              key={shownResource.ref.key}
-              resource={shownResource}
-              answer={answer}
-              // The list of the resources says it above, unless the panel covers that.
-              trading={view === "resources" && !panel.covering ? undefined : tradingInWords(answer.resourceRules)}
-              player={player}
-              outsideFilters={!foundResources.found.includes(shownResource)}
-              onOpen={open}
-            />
-          )}
-          {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} />}
-        </Inspector>
-      </div>
       <DoneLine plans={plans} />
     </div>
   );

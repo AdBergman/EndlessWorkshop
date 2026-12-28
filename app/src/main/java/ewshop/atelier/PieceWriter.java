@@ -72,7 +72,7 @@ final class PieceWriter {
         String before = pieces.isEmpty() ? "" : pieces.getLast().text().orElse("");
         if (atNewWord && TOUCHING_WORDS.matcher(before + "|" + next).find()) {
             Piece last = pieces.removeLast();
-            pieces.add(new Piece(Optional.of(before + " "), last.icon(), last.link(), last.bold(), last.italic()));
+            pieces.add(last.withText(Optional.of(before + " ")));
         }
         atNewWord = false;
     }
@@ -82,7 +82,7 @@ final class PieceWriter {
             Piece last = pieces.removeLast();
             String text = SPACES_AT_THE_END.matcher(last.text().orElseThrow()).replaceFirst("");
             if (!text.isEmpty() || last.icon().isPresent()) {
-                pieces.add(new Piece(Optional.of(text).filter(left -> !left.isEmpty()), last.icon(), last.link(), last.bold(), last.italic()));
+                pieces.add(last.withText(Optional.of(text).filter(left -> !left.isEmpty())));
             }
         }
         return List.copyOf(pieces);

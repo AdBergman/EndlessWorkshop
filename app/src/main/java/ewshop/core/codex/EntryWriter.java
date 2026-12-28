@@ -11,6 +11,7 @@ import static java.util.stream.Collectors.toSet;
 import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Kind;
+import ewshop.core.LinkedNames;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
@@ -140,9 +141,8 @@ final class EntryWriter {
     }
 
     private List<EffectLine> withLinksToStatuses(Thing thing) {
-        var statuses = new StatusNames(from.getOrDefault(thing.ref(), List.of()).stream().map(Relation::of).filter(ref -> ref.kind() == Kind.STATUS)
-                .toList());
-        return thing.effects().stream().map(statuses::linkedIn).toList();
+        List<Relation> relations = from.getOrDefault(thing.ref(), List.of());
+        return new LinkedNames(relations.stream().map(Relation::of).filter(ref -> ref.kind() == Kind.STATUS).toList()).in(thing.effects());
     }
 
     /** Empty where the entry says what gives it, or why nothing has to. */

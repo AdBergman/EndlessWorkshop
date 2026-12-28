@@ -3,6 +3,7 @@ import type { ExplainedRef, FactionAction, Gauge } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
 import { numberInWords, actionPrice, actionWait } from "@/game/words";
+import part from "./Part.module.css";
 import { AllEffects } from "./Traits";
 import styles from "./Gauge.module.css";
 
@@ -19,12 +20,12 @@ export function GaugeSteps({ gauge: { name, text, unit, lost, steps }, actions, 
   return (
     <>
       {text && (
-        <p className={styles.lead}>
+        <p className={part.lead}>
           <GameText text={text} />
         </p>
       )}
       {counted && (
-        <p className={styles.lead}>
+        <p className={part.lead}>
           <GameText text={counted} />
         </p>
       )}
@@ -56,7 +57,7 @@ export function GaugeSteps({ gauge: { name, text, unit, lost, steps }, actions, 
         ))}
       </dl>
       {lost && (
-        <p className={styles.lead}>
+        <p className={part.lead}>
           A step can be lost again: <GameText text={lost} />
         </p>
       )}

@@ -6,9 +6,11 @@ import type { EffectLine, Ref } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
 import { turns } from "@/game/words";
 import { ActionHead } from "./Actions";
+import part from "./Part.module.css";
 import { growsWith, priceFor } from "./stanceForms";
+import tables from "./table.module.css";
 import { lineInWords, readCount } from "./words";
-import table from "./Actions.module.css";
+import actionStyles from "./Actions.module.css";
 import styles from "./StanceActions.module.css";
 
 /** The word of the glossary that says how these actions work: they are paid beside the research, and not in every season. */
@@ -31,19 +33,19 @@ export function StanceActions({ faction, actions }: StanceActionsProps) {
   const work = terms.find(({ ref }) => ref.key === howTheyWork)?.text;
   return (
     <>
-      <p className={table.lead}>For each stance: the price, what the clergy says, what the action gives, and what follows.</p>
+      <p className={part.lead}>For each stance: the price, what the clergy says, what the action gives, and what follows.</p>
       {work && (
-        <p className={table.lead}>
+        <p className={part.lead}>
           <GameText text={work} />
         </p>
       )}
       {howProjectsArePaid && (
-        <p className={table.lead}>
+        <p className={part.lead}>
           <GameText text={howProjectsArePaid} />
         </p>
       )}
       {beforeTheStances && (
-        <p className={table.lead}>
+        <p className={part.lead}>
           Before the first stance: “<GameText text={beforeTheStances.text} />”
         </p>
       )}
@@ -70,7 +72,7 @@ export function StanceActions({ faction, actions }: StanceActionsProps) {
           </div>
         )}
       </div>
-      <table className={`${table.table} ${styles.actions}`}>
+      <table className={`${tables.table} ${actionStyles.table} ${styles.actions}`}>
         <thead>
           <tr>
             <th scope="col">Action</th>

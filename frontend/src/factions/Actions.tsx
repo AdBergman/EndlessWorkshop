@@ -1,6 +1,8 @@
 import type { FactionAction } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { actionPrice, turns } from "@/game/words";
+import part from "./Part.module.css";
+import tables from "./table.module.css";
 import { actionNumber } from "./words";
 import styles from "./Actions.module.css";
 
@@ -8,8 +10,8 @@ import styles from "./Actions.module.css";
 export function Actions({ actions }: { actions: FactionAction[] }) {
   return (
     <>
-      <p className={styles.lead}>The price is paid each time.</p>
-      <table className={styles.table}>
+      <p className={part.lead}>The price is paid each time.</p>
+      <table className={`${tables.table} ${styles.table}`}>
         <thead>
           <tr>
             <th scope="col">Action</th>

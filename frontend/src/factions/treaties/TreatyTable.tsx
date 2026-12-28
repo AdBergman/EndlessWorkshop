@@ -51,7 +51,7 @@ export function TreatyTable({ answer, found, sharedChanges, faction, openKey }: 
           const isMixed = new Set(group.treaties.map(({ signedByBoth }) => signedByBoth)).size > 1;
           return (
             <tbody key={group.title}>
-              <tr className={styles.group}>
+              <tr className={tables.group}>
                 <th scope="rowgroup" colSpan={4}>
                   <GroupHeading title={group.title} amount={rows.length} note={group.shared.join(", ")} />
                 </th>

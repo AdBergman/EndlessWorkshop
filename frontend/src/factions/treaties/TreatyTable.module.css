@@ -2,13 +2,6 @@
   --cell-names: 82px;
 }
 
-/* The names of the columns stay in view, as in the list of the minor factions. */
-.table thead th {
-  position: sticky;
-  z-index: 1;
-  top: var(--header-height);
-}
-
 .table thead th:first-child {
   width: 13%;
 }
@@ -19,14 +12,6 @@
 
 .table thead th:nth-child(3) {
   width: 27%;
-}
-
-.table .group th {
-  position: sticky;
-  z-index: 1;
-  top: calc(var(--header-height) + 38px);
-  background: var(--surface-head);
-  color: var(--muted);
 }
 
 /* A link to a row brings it below the two lines that stay. */
@@ -60,27 +45,11 @@
 }
 
 @media (max-width: 850px) {
-  .table .group {
-    position: sticky;
-    z-index: 1;
-    top: var(--header-height);
-    background: var(--surface-head);
-  }
-
-  .table .group th {
-    position: static;
-    background: none;
-  }
-
   .table th[scope="row"] {
     scroll-margin-top: calc(var(--header-height) + 48px);
   }
 
   .table td:not(.needs) {
     padding-left: 0;
-  }
-
-  .table td::before {
-    font-size: 13px;
   }
 }
