@@ -20,18 +20,6 @@
   padding-left: 14px;
 }
 
-.right::before {
-  content: " · ";
-}
-
-.effects .right {
-  display: block;
-}
-
-.effects .right::before {
-  content: none;
-}
-
 /* Under a line, or under all of them. */
 small.note {
   display: block;

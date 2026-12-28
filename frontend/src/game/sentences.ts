@@ -1,4 +1,4 @@
-import type { EffectLine, Ref, Text } from "./types";
+import type { EffectLine, Ref } from "./types";
 
 /* The search of a page. It looks into the names of a thing, and into what the game's sentences say about it. */
 
@@ -127,9 +127,6 @@ export function sentencesOf(effects: EffectLine[]): EffectLine[][] {
 
 /** As a page prints it and as a reader types it: a phone has another apostrophe, and a page a real minus. */
 const plain = (text: string) => text.toLowerCase().replaceAll("’", "'").replaceAll("−", "-").replace(/[:·]/g, " ");
-/** With the right amount, which the page prints beside a wrong one. */
+/** With the right amount, which the page prints before a wrong one. */
 const textOf = ({ text, really }: EffectLine) =>
   [text.map((piece) => piece.text ?? "").join(""), really?.of, really?.amount].filter(Boolean).join(" ");
-
-/** The lines of a text behind each other. */
-export const onOneLine = (text: Text): Text => text.map((piece) => ({ ...piece, text: piece.text?.replaceAll("\n", " · ") }));

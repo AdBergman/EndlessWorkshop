@@ -186,7 +186,7 @@ final class EffectReader {
         Line[] tooltip = lines.getOrDefault(tooltips.get(event.trait), new Line[0]);
         if (tooltip.length == 2 && isShown(tooltip[0]) && !isShown(tooltip[1])) {
             lines.put(tooltips.get(event.trait),
-                    new Line[] {tooltip[0].saying(tooltip[0].text, new Amount(Optional.of(event.kind), event.amount))});
+                    new Line[] {tooltip[0].saying(tooltip[0].text, new Amount(Optional.of(event.kind), event.amount, true))});
         }
     }
 

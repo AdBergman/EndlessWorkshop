@@ -244,7 +244,8 @@ export const majorFaction: MajorFactionAnswer = {
           ],
           "really": {
             "of": "Say",
-            "amount": "4 per Course"
+            "amount": "4 per Course",
+            "leftOpen": true
           }
         }
       ],

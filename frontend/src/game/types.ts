@@ -78,13 +78,15 @@ export interface EffectLine {
   under?: true;
   /**
    * Only where the tooltip is wrong or leaves the amount open: the whole amount by the game's rules. The text then holds all lines of the
-   * tooltip about this amount. `RightLine` prints both.
+   * tooltip about this amount. Over a wrong one, print this one first, and the text small below it: "The game's tooltip says …".
    */
   really?: {
     /** What it is an amount of: "Shield: 8 per Determination + 4 per Might". Absent: amount is a whole sentence, "Defense reduces the damage". */
     of?: string;
     /** With its unit: "3% per Intuition". Never add a "%" where none stands. */
     amount: string;
+    /** The tooltip has no amount, "When winning a Battle:". Print the text first, and this behind it. */
+    leftOpen?: true;
   };
   /** The game applies this effect and hides it from the player. So far only in the answer for a faction. */
   notInTooltip?: true;

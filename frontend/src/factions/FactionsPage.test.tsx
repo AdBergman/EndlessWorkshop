@@ -276,6 +276,10 @@ describe("what a faction is", () => {
     expect(beside("Whispers")).toBe("They hear everything.+2 EarsAdds an effect to Reed Torch:+1 Whisper per Moth");
     expect(beside("Moss Beds")).toBe("The game does not show this:+3 Moss on Beds");
     expect(beside("Cold Feet")).toContain("+10 Moss per Boot on Beds, +5 Damp per Boot on BedsThe game's tooltip says: 15 Moss per Boot");
+    // This tooltip has no amount, so nothing is wrong in it.
+    expect(beside("Late Supper")).toBe(
+      "After a late Supper: Say, 4 per CourseThis amount comes from the game's own rules; not yet seen in play.",
+    );
     expect(beside("Cold Feet")).toContain("Sulking−1 Songs");
     expect(beside("Odd Smell")).toBe("Not known");
   });
@@ -447,20 +451,21 @@ describe("the systems of a faction", () => {
     expect(router.state.location.search).toBe("?stance=Loud");
   });
 
-  it("puts the stances side by side, and says how each comes about and what it can become", async () => {
+  it("says of each stance how it comes about, what is so in it alone, and what it can become", async () => {
     const [hushed, loud] = reedFolk.stances;
     const line = (text: string) => ({ text: [{ text }] });
     hushed.forms[0].effects = [line("+1 Lamp Cap"), line("-10% Labour cost"), line("+2 Yawns")];
     loud.forms[0].effects = [line("+3 Lamp Cap"), line("+2 Yawns")];
-    loud.forms[0].openedBy.unshift({ quest: { kind: "quest", key: "Quest_First", name: "First Light" }, sometimes: false });
+    // An answer that has the name of the stance itself needs no words.
+    loud.forms[0].openedBy = [
+      { quest: { kind: "quest", key: "Quest_First", name: "First Light" }, sometimes: false },
+      { quest: loud.forms[0].openedBy[0].quest, answer: "Loud", sometimes: false },
+      { quest: hushed.forms[1].openedBy[0].quest, answer: "Loud", sometimes: true },
+    ];
     hushed.forms[1].effects = [line("+4 Lamp Cap"), line("+2 Yawns")];
     await openAt("/factions/Faction_Reed");
-    expect(cells("Lamp Cap")).toEqual(["+1", "+3"]);
-    expect(cells("Labour cost")).toEqual(["−10%", "None"]);
-    expect(cells("Chosen in")).toEqual([
-      "“Blow it out” in Lights Out“Blow it out” in Hush Now",
-      "comes by itself with First Light“Hit the drum” in Lights Out",
-    ]);
+    expect(beside("Hushed")).toBe("after “Blow it out” in Lights Out, or after “Blow it out” in Hush Now+1 Lamp Cap · −10% Labour cost");
+    expect(beside("Loud")).toBe("comes by itself with First Light, or chosen in Lights Out, sometimes in Hush Now+3 Lamp Cap");
     expect(page().getByText(/The same in all of them/)).toHaveTextContent("+2 Yawns");
 
     const later = page().getByText("What a stance can become later in the story").closest("details");
