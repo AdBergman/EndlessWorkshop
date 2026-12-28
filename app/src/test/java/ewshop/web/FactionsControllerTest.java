@@ -329,7 +329,7 @@ class FactionsControllerTest {
         assertThat(this.<Boolean>all(LANTERN, "$.units[*].fromTheStart")).containsExactly(true, false, false);
         assertThat(all(LANTERN, "$.heroes[*].ref.name")).containsExactly("Ember");
         assertThat(this.<Integer>all(LANTERN, "$.heroes[*].health")).containsExactly(120);
-        assertThat(all(LANTERN, "$.heroes[0].traits[*].name")).containsExactly("Drowsy");
+        assertThat(all(LANTERN, "$.heroes[0].traits[*].name")).containsExactly("Drowsy", "Warm Home");
     }
 
     @Test
