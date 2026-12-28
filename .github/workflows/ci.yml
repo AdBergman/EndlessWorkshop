@@ -20,14 +20,6 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
-    # The old site keeps the visitors' builds in Postgres, and CopyBuildsTest copies them from there and back.
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_PASSWORD: invented
-        ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -48,9 +40,34 @@ jobs:
           cache: maven
 
       - name: Run backend tests
+        run: ./mvnw -B -T 4 test
+
+  # The old site keeps the visitors' builds in Postgres, and this test copies them from there and back. It has its own job, because
+  # beside a database in a container every test that writes an SQLite file takes five times as long.
+  copy-of-the-builds:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: invented
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Copy builds from Postgres and back
         env:
           TEST_POSTGRES: 'yes'
-        run: ./mvnw -B -T 4 test
+        run: ./mvnw -B -T 4 -pl app -am test -Dtest=CopyBuildsTest -Dsurefire.failIfNoSpecifiedTests=false
 
   frontend:
     runs-on: ubuntu-latest
