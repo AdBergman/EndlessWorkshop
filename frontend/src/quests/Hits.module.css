@@ -11,10 +11,6 @@
   margin-top: 28px;
 }
 
-.hits::highlight(found) {
-  background: #5c4a1e;
-}
-
 .quests {
   list-style: none;
 }

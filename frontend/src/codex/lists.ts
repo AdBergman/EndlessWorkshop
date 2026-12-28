@@ -8,6 +8,8 @@ import type { ListKind, Ref, SearchAnswer } from "@/game/types";
 export interface CodexList {
   name: string;
   path: string;
+  /** What stands in it. */
+  kinds: ListKind[];
   /** Of all abilities and statuses only these. */
   group?: EffectGroup;
 }
@@ -18,7 +20,7 @@ export interface RowOfList {
   negative?: true;
 }
 
-const listOf = (name: string, ...kinds: ListKind[]): CodexList => ({ name, path: `/search?kind=${kinds.join(",")}&most=500` });
+const listOf = (name: string, ...kinds: ListKind[]): CodexList => ({ name, path: `/search?kind=${kinds.join(",")}&most=500`, kinds });
 
 const groupNames: Record<EffectGroup, string> = {
   battleStatus: "Statuses in battle",
@@ -39,7 +41,7 @@ const shared: Partial<Record<ListKind, CodexList>> = {
   factionAction: actions,
   naturalWonder: places,
   pointOfInterest: places,
-  term: { name: "Words", path: "/words" },
+  term: { name: "Words", path: "/words", kinds: ["term"] },
   terrain: places,
 };
 
@@ -48,7 +50,7 @@ export function listWith(thing: ThingAnswer): CodexList | undefined {
   const { kind } = thing.ref;
   if (kind === "victoryCondition") return undefined;
   if (thing.status?.on === "publicOpinion") return listOfKind("publicOpinion");
-  if (kind === "ability" || kind === "status") return { name: groupNames[groupOf(thing)], path: "/effects", group: groupOf(thing) };
+  if (kind === "ability" || kind === "status") return { name: groupNames[groupOf(thing)], path: "/effects", kinds: [kind], group: groupOf(thing) };
   return listOfKind(kind);
 }
 
@@ -69,9 +71,11 @@ export function useRowsOf(list: CodexList | undefined): RowOfList[] | undefined 
   return useMemo(() => {
     if (!answer) return undefined;
     const rows: RowOfList[] = "words" in answer ? answer.words : "effects" in answer ? answer.effects.filter((row) => row.group === group) : answer.hits;
-    // The server puts capital letters before small ones, "AI" before "Action".
-    return rows.toSorted((a, b) => byName.compare(a.ref.name, b.ref.name));
+    return rows.toSorted(byName);
   }, [answer, group]);
 }
 
-const byName = new Intl.Collator("en");
+const names = new Intl.Collator("en");
+
+/** The server puts capital letters before small ones, "AI" before "Action". */
+export const byName = (a: RowOfList, b: RowOfList) => names.compare(a.ref.name, b.ref.name);

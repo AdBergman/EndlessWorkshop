@@ -1,0 +1,9 @@
+.tabs {
+  margin: 4px var(--pad) 16px;
+}
+
+@media (max-width: 850px) {
+  .tabs {
+    margin-block: 0 12px;
+  }
+}

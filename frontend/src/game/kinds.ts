@@ -42,6 +42,9 @@ const names: Record<ListKind, [one: string, all: string]> = {
   victoryPath: ["Path to victory", "Paths to victory"],
 };
 
+/** Whether a word of an address is one of them. */
+export const isKind = (word: string | null): word is ListKind => !!word && Object.hasOwn(names, word);
+
 /** "Anomaly". */
 export const oneOf = (kind: ListKind) => names[kind][0];
 

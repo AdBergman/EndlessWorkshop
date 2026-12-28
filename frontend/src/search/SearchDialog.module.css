@@ -49,6 +49,11 @@
   overscroll-behavior: contain;
 }
 
+.all {
+  padding: 14px 12px 0;
+  font-weight: 600;
+}
+
 /* The list still answers fewer letters than are typed. On a fast line nobody sees this. */
 .list[aria-busy="true"] {
   opacity: 0.55;

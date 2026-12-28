@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { addressOf, entryAddress, isInCodex } from "@/app/addresses";
+import { addressOf, contentsAddress, entryAddress, isInCodex } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName, type StepToThing } from "@/app/whereFrom";
@@ -114,7 +114,7 @@ function Unknown() {
       <h1>No such entry</h1>
       <p role="alert">This is not in the game any more, or has another name.</p>
       <p>
-        <Link to="/codex">The Codex</Link>
+        <Link to={contentsAddress()}>The Codex</Link>
       </p>
     </div>
   );
