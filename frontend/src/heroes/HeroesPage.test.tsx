@@ -91,7 +91,7 @@ describe("the heroes", () => {
     const [heroClass, council, traits, might, determination, intuition] = rowOf("Wick").cells;
     expect(heroClass).toBe("FisherTorchbearer");
     // A long list is cut short, and a loss has a real minus.
-    expect(council).toBe("Seat Warmer +1 Pillow · +2 Blankets and 3 more");
+    expect(council).toBe("Seat Warmer +1 Pillow · +2 Blankets and 4 more");
     // The Haven stands first, also when another trait does so in the game's data.
     expect(traits).toBe("Haven: +2 Copper per Hero Level · +10% Stories on Hero");
     expect([might, determination, intuition]).toEqual(["6", "4", "2"]);
@@ -99,14 +99,14 @@ describe("the heroes", () => {
     const cells = within(button("Wick").closest("tr")!);
     expect([cells.getByText("6"), cells.getAllByText("4")[0], cells.getByText("2")].map((one) => one.tagName)).toEqual(["STRONG", "TD", "SPAN"]);
     // What an attribute gets from a trait stands in its number.
-    expect(rowOf("Ember").cells[2]).toBe("");
+    expect(rowOf("Ember").cells[2]).toBe("Haven: +2 Copper per Hero Level");
   });
 
   it("are found by all that the row says, and the row shows what was found", async () => {
     const router = await openAt("/heroes?faction=Faction_Lantern");
     await type(box(), "slippers");
     expect(shown()).toEqual(["Lantern Guild 1", "Wick", notListed]);
-    expect(rowOf("Wick").cells[1]).toBe("Seat Warmer +1 Pillow · +2 Blankets · +4 Slippers and 2 more");
+    expect(rowOf("Wick").cells[1]).toBe("Seat Warmer +1 Pillow · +2 Blankets · +4 Slippers and 3 more");
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&q=slippers");
     await act(async () => userEvent.clear(box()));
     await type(box(), "seat fisher");
@@ -124,6 +124,26 @@ describe("the heroes", () => {
     expect(button("Remove the filter Oil for All")).toBeInTheDocument();
     expect(shown()).toContain("Ember");
     expect(shown()).not.toContain("Wick");
+  });
+
+  it("can be asked for what a player is short of, and mark the line that gives it", async () => {
+    const router = await openAt("/heroes");
+    await click(button("Science"));
+    expect(router.state.location.search).toBe("?helps=science");
+    expect(shown()).toEqual(["Lantern Guild 1", "Wick", notListed]);
+    // Also in a long list, and in no other line.
+    expect(rowOf("Wick").cells[1]).toBe("Seat Warmer +1 Pillow · +2 Blankets · +2 Dreams and 3 more");
+    const marked = () => [...button("Wick").closest("tr")!.querySelectorAll("[class*=helps]")].map(wordsOf);
+    expect(marked()).toEqual(["+2 Dreams"]);
+    // A Haven helps too.
+    await click(button("Dust"));
+    expect(marked()).toEqual(["Haven: +2 Copper per Hero Level"]);
+    await click(button("Dust"));
+    expect(screen.getByText("9 heroes")).toBeInTheDocument();
+    await click(button("Influence"));
+    expect(screen.getByText("No matches. Try fewer filters.")).toBeInTheDocument();
+    await click(button("Reset"));
+    expect(button("Influence")).toHaveAttribute("aria-pressed", "false");
   });
 
   it("filter by class, kind of Councilor and way, and say when the chosen faction has none", async () => {
@@ -234,7 +254,10 @@ describe("the inspector of a hero", () => {
   it("says of its traits only what is true for them", async () => {
     await openAt("/heroes?open=Hero_Ember&class=Fisher");
     expect(inspector().getByText("Outside the current filters")).toBeInTheDocument();
-    expect(section("Traits")).toBe("Drowsy+1 WarmthAttributes, Health and Damage above already count them.");
+    expect(section("Traits")).toBe(
+      "Drowsy+1 WarmthWarm Home+2 Copper per Hero Level on HavenAttributes, Health and Damage above already count Drowsy." +
+        "A Hero needs level 7 to build a Haven.",
+    );
     await click(button("Wick"));
     expect(inspector().queryByText("Outside the current filters")).not.toBeInTheDocument();
     expect(section("Traits")).toBe(

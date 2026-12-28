@@ -1,7 +1,8 @@
 import type { AddressChanges } from "@/app/useAddress";
 import type { CouncilorEffect, Hero, HeroesAnswer, HeroTrait } from "@/game/heroTypes";
+import { yieldsToChoose } from "@/game/helpsWith";
 import { search, type SearchResult } from "@/game/sentences";
-import type { EffectLine, Ref } from "@/game/types";
+import type { EffectLine, Ref, YieldKind } from "@/game/types";
 import { lineInWords, startsWith, waysInWords } from "./words";
 
 /** A hero with what the answer says about its parts elsewhere. */
@@ -67,15 +68,23 @@ export function factionsOf(heroes: Hero[]): Ref[] {
 }
 
 /** Every filter of the heroes in the address, empty. */
-export const noFilters: AddressChanges = { q: null, faction: null, class: null, council: null, way: null, with: null };
+export const noFilters: AddressChanges = { q: null, faction: null, class: null, council: null, way: null, helps: null, with: null };
+
+/** The yield that the player is short of. */
+export const helpsFrom = (params: URLSearchParams): YieldKind | undefined => yieldsToChoose.find((kind) => kind === params.get("helps"));
+
+const isHelping = ({ councilor, tellingTraits }: KnownHero, kind: YieldKind) =>
+  councilor?.saves.includes(kind) || [councilor, ...tellingTraits].some((one) => one?.yields.some(({ of }) => of === kind));
 
 /** What passes the filters. A faction is none of them: it only makes the groups. */
 export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction: Ref | undefined): SearchResult<KnownHero> {
   const [heroClass, council, way, shared] = ["class", "council", "way", "with"].map((name) => params.get(name));
+  const helps = helpsFrom(params);
   const passing = heroes.filter(
     (hero) =>
       (!heroClass || hero.heroClass === heroClass) &&
       (!council || hero.councilor?.seat === council) &&
+      (!helps || isHelping(hero, helps)) &&
       (!way || hero.sources.some((source) => source.way === way)) &&
       (!shared || partsOf(hero).some(({ key }) => key === shared)),
   );

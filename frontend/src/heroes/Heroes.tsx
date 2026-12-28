@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { FactionDot } from "@/game/FactionDot";
+import { yieldsToChoose } from "@/game/helpsWith";
+import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { Inspector } from "@/parts/Inspector";
@@ -10,7 +12,7 @@ import { usePanel } from "@/parts/usePanel";
 import { heroColumns } from "./columns";
 import { HeroFilters } from "./HeroFilters";
 import { HeroInspector } from "./HeroInspector";
-import { findHeroes, groupsOf, inPageOrder, knownHeroes, majorFactions, type HeroGroup, type KnownHero } from "./heroList";
+import { findHeroes, groupsOf, helpsFrom, inPageOrder, knownHeroes, majorFactions, type HeroGroup, type KnownHero } from "./heroList";
 import { EveryClass } from "./EveryClass";
 import styles from "./Heroes.module.css";
 import { HowHeroesWork } from "./HowHeroesWork";
@@ -27,12 +29,13 @@ export function Heroes({ answer, isThere }: HeroesProps) {
   const heroes = knownHeroes(answer);
   const factions = majorFactions(heroes);
   const faction = factions.find(({ key }) => key === params.get("faction"));
+  const helps = helpsFrom(params);
   const result = findHeroes(heroes, params, faction);
   const panel = usePanel(isThere ? heroes : undefined, false);
   const { shown } = panel;
 
   const sorting = sortingFrom(params.get("sort"));
-  const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, onOpen: ({ key }) => panel.open(key) });
+  const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => panel.open(key) });
   const groups = groupsOf(sorted(inPageOrder(result.found, faction), columns, sorting), faction);
   const own = faction && groups[0];
   const sort = (column: string) => adjust({ sort: sorting?.column === column && !sorting.down ? `-${column}` : column });
@@ -48,6 +51,9 @@ export function Heroes({ answer, isThere }: HeroesProps) {
       <div className={styles.about}>
         <span>Level 1 with the gear they come with, so that they compare.</span>
         {isThere && <HowHeroesWork {...answer} />}
+        <div className={styles.helps}>
+          <HelpsWithButtons kinds={yieldsToChoose} chosen={helps} onChoose={(kind) => adjust({ helps: kind })} />
+        </div>
       </div>
       <div className={`${page.workspace} ${panel.isOpen ? page.withPanel : ""}`}>
         <DataTable
@@ -108,14 +114,14 @@ function GroupHeading({ title, note, faction, heroes }: HeroGroup) {
 /** What nobody is, when only one filter can be the reason: "Archer". */
 function useMissing(): string | undefined {
   const { params } = useAddress();
-  const on = ["q", "class", "council", "way", "with"].filter((name) => params.get(name));
+  const on = ["q", "class", "council", "way", "helps", "with"].filter((name) => params.get(name));
   return on.length === 1 && (on[0] === "class" || on[0] === "council") ? (params.get(on[0]) ?? undefined) : undefined;
 }
 
 function Nobody(): ReactNode {
   const { params } = useAddress();
   const [heroClass, council] = [params.get("class"), params.get("council")];
-  if (!heroClass || !council || ["q", "way", "with"].some((name) => params.get(name))) return "No matches. Try fewer filters.";
+  if (!heroClass || !council || ["q", "way", "helps", "with"].some((name) => params.get(name))) return "No matches. Try fewer filters.";
   return (
     <>
       No {heroClass} is {/^[aeiou]/i.test(council) ? "an" : "a"} {council}. <EveryClass />

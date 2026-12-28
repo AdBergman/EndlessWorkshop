@@ -51,12 +51,19 @@ export function yieldsIn([first, ...rest]: Text): YieldKind[] {
   return found;
 }
 
-/** What a line adds, and what it only saves: "-25% Food consumption". A line that takes something away helps with nothing. */
-export function helpOf(line: Text): { gives: YieldKind[]; saves: YieldKind[] } {
-  const isLess = line[0]?.text?.trimStart().startsWith("-");
+/** What a line adds, what it only saves, "-25% Food consumption", and what it takes away or makes dearer. That helps with nothing. */
+export function helpOf(line: Text): { gives: YieldKind[]; saves: YieldKind[]; takes: YieldKind[] } {
+  const isLess = (line[0]?.text ?? "").trimStart().startsWith("-");
   const isPrice = line.some((piece) => isSpent.test(piece.text ?? ""));
   return {
     gives: !isLess && !isPrice ? yieldsIn(line) : [],
     saves: isLess && isPrice ? yieldsIn(line) : [],
+    takes: isLess !== isPrice ? yieldsIn(line) : [],
   };
+}
+
+/** The player is short of this yield, and the line gives some or saves some. */
+export function isHelping(line: Text, kind: YieldKind | undefined): boolean {
+  const { gives, saves } = helpOf(line);
+  return kind !== undefined && [...gives, ...saves].includes(kind);
 }

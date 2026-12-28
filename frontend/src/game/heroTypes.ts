@@ -132,9 +132,11 @@ export interface HeroAttribute {
 
 export interface HeroTrait {
   ref: Ref;
+  /** What it gives, as numbers, as for a building. */
+  yields: Yield[];
   effects: EffectLine[];
   /** The numbers of a hero with it have in them already what it adds. */
-  counted?: true;
+  counted: boolean;
 }
 
 export interface CouncilorEffect {

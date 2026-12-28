@@ -51,8 +51,8 @@ class HeroesControllerTest {
 
     @Test
     void whatHeroesShareStandsOnceWithWhatItDoes() {
-        assertThat(names("heroes", "Hero_Ember", "$.traits[*].name")).containsExactly("Drowsy");
-        assertThat(all("$.traits[*].effects[*].text[0].text")).containsExactly("+1 Warmth");
+        assertThat(names("heroes", "Hero_Ember", "$.traits[*].name")).containsExactly("Drowsy", "Warm Home");
+        assertThat(all("$.traits[*].effects[*].text[0].text")).containsExactly("+1 Warmth", "+2 ");
         assertThat(names("heroes", "Hero_Ember", "$.abilities[*].name")).containsExactly("Blinding Glare", "Glow");
         assertThat(all("$.abilities[*].ref.name")).containsExactly("Blinding Glare", "Glow");
         assertThat(all("$.classes[*].name")).containsExactly("Fisher", "Lamplighter");
@@ -63,6 +63,12 @@ class HeroesControllerTest {
     void aSeatHasTheNameThatPlayersSee() {
         assertThat(all("$.councilorEffects[*].seat")).containsExactly("Keeper of the Oil");
         assertThat(one("heroes", "Hero_Pike", "$.councilorEffect.name")).isEqualTo("Oil for All");
+    }
+
+    @Test
+    void whatATraitGivesStandsAsNumbersToo() {
+        assertThat(all("$.traits[?(@.ref.name == 'Warm Home')].yields[*].of")).containsExactly("dust");
+        assertThat(all("$.traits[?(@.ref.name == 'Drowsy')].yields[*]")).isEmpty();
     }
 
     @Test

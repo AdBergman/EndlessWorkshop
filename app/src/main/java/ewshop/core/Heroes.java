@@ -26,8 +26,11 @@ public record Heroes(List<Hero> heroes, List<HeroClass> classes, List<Attribute>
      */
     public record Attribute(String number, Ref ref, Optional<List<Piece>> text, Optional<EffectLine.Amount> really) {}
 
-    /** @param counted the numbers of a hero with it have in them already what it adds */
-    public record Trait(Ref ref, List<EffectLine> effects, boolean counted) {}
+    /**
+     * @param yields  what it gives, as numbers
+     * @param counted the numbers of a hero with it have in them already what it adds
+     */
+    public record Trait(Ref ref, List<Yield> yields, List<EffectLine> effects, boolean counted) {}
 
     /**
      * @param seat   the kind of Councilor that it makes of a hero, by the seat of that name, such as Defense Councilor. It works in any seat

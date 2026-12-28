@@ -1,6 +1,7 @@
 import { useAddress } from "@/app/useAddress";
 import { erasToChoose } from "@/game/eras";
 import { yieldsToChoose } from "@/game/helpsWith";
+import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
@@ -8,7 +9,6 @@ import type { MajorFaction } from "@/game/types";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox } from "@/parts/Toolbar";
 import { eraOf, type Dated, type Filters } from "./cityList";
-import { HelpsWith } from "./HelpsWith";
 
 interface CityFiltersProps {
   factions: MajorFaction[];
@@ -60,7 +60,7 @@ export function CityFilters({ factions, filters, all, amount, result, found }: C
           </>
         }
         always={
-          <HelpsWith
+          <HelpsWithButtons
             kinds={yieldsToChoose.filter((kind) => !faction?.noUseFor.includes(kind))}
             chosen={helps}
             onChoose={(kind) => adjust({ helps: kind })}

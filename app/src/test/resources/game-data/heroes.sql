@@ -7,6 +7,7 @@ INSERT INTO hero_thing VALUES
     ('HeroClassDefinition/HeroClass_Net.json',            'other',           'Fisher',          NULL, NULL, NULL),
     ('UnitClass_BaseClass_Hero/Class_Torch_Hero.json',    'other',           'Torchbearer',     NULL, NULL, NULL),
     ('HeroTrait_Definition/HeroTrait_Drowsy.json',      'trait',           'Drowsy',        NULL, NULL, NULL),
+    ('HeroTrait_Definition/HeroTrait_Warm_Home.json',   'trait',           'Warm Home',     NULL, NULL, NULL),
     ('CouncilorEffectDefinitions/Council_Oil.json',       'councilorEffect', 'Oil for All',     NULL, NULL, NULL),
     ('UnitAbility_Base/UnitAbility_Hero_StrengthTrad.json',     'ability',   'Strength', 'Adds 2 lamps.', NULL, NULL),
     ('UnitAbility_Base/UnitAbility_Hero_DexterityTrad.json',    'ability',   'Patience',        'Improves everything a little.', NULL, NULL),
@@ -78,6 +79,7 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('HeroDefinition_Lantern/Hero_Ember.json', '/Class/serializableElementName', 'HeroClassDefinition/HeroClass_Lamp.json'),
     ('HeroDefinition_Lantern/Hero_Ember.json', '/Traits/0/serializableElementName', 'HeroTrait_Definition/HeroTrait_Drowsy.json'),
+    ('HeroDefinition_Lantern/Hero_Ember.json', '/Traits/1/serializableElementName', 'HeroTrait_Definition/HeroTrait_Warm_Home.json'),
     ('HeroDefinition_Lantern/Hero_Ember.json', '/CouncilorEffect/serializableElementName', 'CouncilorEffectDefinitions/Council_Oil.json'),
     ('HeroDefinition_Lantern/Hero_Ember.json', '/OwnAbilityReferences/0/serializableElementName', 'UnitAbility/Ability_Glare.json'),
     ('HeroDefinition_World/Hero_Pike.json', '/Class/serializableElementName', 'HeroClassDefinition/HeroClass_Net.json'),
@@ -117,6 +119,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "quest", "key": "Quest_Dark", "when": "recruitment"}], "hidden": []}'),
     ('HeroTrait_Definition/HeroTrait_Drowsy.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Warmth", "state": "rendered", "text": "+1 Warmth"}]'),
+    ('HeroTrait_Definition/HeroTrait_Warm_Home.json', 'tooltipLines', '[
+        {"kind": "propertyEffect", "key": "Haven", "state": "rendered", "text": "+2 [DustColored] Copper per Hero Level on Haven"}]'),
     ('CouncilorEffectDefinitions/Council_Oil.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Oil", "state": "rendered", "text": "+5 Warm Nights"},
         {"kind": "propertyEffect", "key": "Money", "state": "rendered", "text": "+3 [DustColored] Copper on Reed Torch"},

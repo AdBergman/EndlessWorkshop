@@ -26,7 +26,7 @@ function hero(name: string, { start, withGear, ...differences }: Differences): H
 }
 
 const naps = ref("councilorEffect", "Long Naps");
-const warmHome = ref("trait", "Warm Home");
+const warmHome = ref("trait", "Warm Home", "HeroTrait_Warm_Home");
 const reader = ref("trait", "Reader");
 const tree = ref("heroSkillTree", "Both", "Tree_Both");
 const fisherTrees = [ref("heroSkillTree", "Tree of Nets", "Tree_Net"), tree];
@@ -48,17 +48,19 @@ export const invented: HeroesAnswer = {
   ],
   traits: [
     ...backendAnswer.traits,
-    { ref: reader, effects: lines("+10% Stories on Hero") },
-    { ref: warmHome, effects: lines("+2 Copper per Hero Level on Haven") },
+    { ref: reader, yields: [], effects: lines("+10% Stories on Hero"), counted: false },
   ],
   councilorEffects: [
     ...backendAnswer.councilorEffects,
     {
       ref: naps,
       seat: "Seat Warmer",
-      yields: [],
+      yields: [{ of: "science", amount: 2, districts: [] }],
       saves: [],
-      effects: lines("+1 Pillow", "+2 Blankets", "+3 Socks", "+4 Slippers", "-5 Alarms"),
+      effects: [
+        ...lines("+1 Pillow", "+2 Blankets", "+3 Socks", "+4 Slippers", "-5 Alarms"),
+        { text: [{ text: "+2 " }, { text: " Dreams", icon: "ScienceColored" }] },
+      ],
     },
   ],
   trees: [
