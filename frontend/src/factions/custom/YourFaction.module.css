@@ -46,6 +46,21 @@
 }
 
 @media (max-width: 850px) {
+  .line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  .line > span {
+    display: contents;
+  }
+
+  .line select {
+    width: 100%;
+    margin-left: 0;
+  }
+
   .filter {
     padding-block: 10px;
     margin-top: 0;

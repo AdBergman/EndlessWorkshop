@@ -1,10 +1,21 @@
+import type { ComponentProps } from "react";
 import { useAddress } from "@/app/useAddress";
 import type { CustomFactionAnswer } from "@/game/factionTypes";
 import { Names } from "@/game/Names";
 import { PickedBar } from "@/parts/PickedBar";
 import { thenToCount } from "@/parts/thenToCount";
 import { Choice } from "@/parts/Toolbar";
-import { conflictsIn, costOf, goneFrom, isLikeTheGames, oneOfTheseIsMissing, taking, traitsLike, usedInWords, type OwnFaction } from "./ownFaction";
+import {
+  conflictsIn,
+  costOf,
+  goneFrom,
+  isLikeTheGames,
+  NOTHING_CHOSEN,
+  oneOfTheseIsMissing,
+  theGames,
+  usedInWords,
+  type OwnFaction,
+} from "./ownFaction";
 import { pointsInWords } from "./words";
 import styles from "./YourFaction.module.css";
 
@@ -13,13 +24,13 @@ interface YourFactionProps {
   own: OwnFaction;
 }
 
-const hasBegun = ({ affinity, traits }: OwnFaction) => !!affinity || traits.length > 0;
+const hasBegun = ({ affinity, units, battleAffinity, traits }: OwnFaction) => !!(affinity ?? units ?? battleAffinity) || traits.length > 0;
 
-/** The affinity, what all of it costs, and what of it cannot be together. */
+/** What a player chooses beside the traits, what all of it costs, and what of it cannot be together. */
 export function YourFaction({ answer, own }: YourFactionProps) {
   const { params, adjust, go } = useAddress();
-  const { affinities } = answer;
-  const { affinity, traits } = own;
+  const { affinities, rosters, battleAffinities } = answer;
+  const { affinity, units, battleAffinity } = own;
   const cost = costOf(answer, own);
   const missing = oneOfTheseIsMissing(answer, own);
   const isLike = isLikeTheGames(answer, own);
@@ -27,30 +38,38 @@ export function YourFaction({ answer, own }: YourFactionProps) {
   return (
     <section className={styles.own} aria-label="Your own faction">
       <div className={styles.line}>
-        <span>
-          Affinity{" "}
-          <Choice
-            label="Affinity"
-            all="Choose one"
-            options={affinities.map(({ faction, points }) => ({ value: faction.key, name: `${faction.name}, ${pointsInWords(points)}` }))}
-            value={affinity?.faction.key ?? ""}
-            onChange={(key) => adjust({ affinity: key })}
-          />
-        </span>
-        <span>
-          Start as{" "}
-          <Choice
-            label="Start as"
-            all="a faction"
-            options={affinities.map(({ faction }) => ({ value: faction.key, name: faction.name }))}
-            value={isLike && affinity ? affinity.faction.key : ""}
-            onChange={(key) => {
-              const like = affinities.find(({ faction }) => faction.key === key);
-              // A step of its own, so that Back brings back what a player had ticked.
-              if (like) go({ affinity: key, take: taking(traitsLike(answer, like)), show: null });
-            }}
-          />
-        </span>
+        <Field
+          label="Affinity"
+          all="Choose one"
+          options={affinities.map(({ faction, points }) => ({ value: faction.key, name: `${faction.name}, ${pointsInWords(points)}` }))}
+          value={affinity?.faction.key ?? ""}
+          onChange={(key) => adjust({ affinity: key })}
+        />
+        <Field
+          label="Units"
+          all="Choose some"
+          options={rosters.map(({ ref, faction, points }) => ({ value: faction.key, name: `${faction.name}: ${ref.name}, ${pointsInWords(points)}` }))}
+          value={units?.faction.key ?? ""}
+          onChange={(key) => adjust({ units: key })}
+        />
+        <Field
+          label="Battle Affinity"
+          all="Choose one"
+          // Whether a player can choose one that a quest gives is Not known.
+          options={battleAffinities.flatMap(({ trait, faction, points }) =>
+            faction ? { value: faction.key, name: `${faction.name}: ${trait.ref.name}, ${pointsInWords(points)}` } : [],
+          )}
+          value={battleAffinity?.faction?.key ?? ""}
+          onChange={(key) => adjust({ battle: key })}
+        />
+        <Field
+          label="Start as"
+          all="a faction"
+          options={affinities.map(({ faction }) => ({ value: faction.key, name: faction.name }))}
+          value={isLike && affinity ? affinity.faction.key : ""}
+          // A step of its own, so that Back brings back what a player had ticked.
+          onChange={(key) => key && void go({ ...theGames(answer, key), show: null })}
+        />
       </div>
       {goneFrom(params, own).map((words) => (
         <p key={words}>{words}</p>
@@ -73,10 +92,10 @@ export function YourFaction({ answer, own }: YourFactionProps) {
               Choose one: <Names things={missing} />
             </p>
           )}
-          {conflictsIn(own).map(({ choice, words }) => (
+          {conflictsIn(own).map(({ words, without }) => (
             <p key={words} className={styles.conflict}>
               {words}{" "}
-              <button onClick={() => thenToCount(() => adjust({ take: taking(traits.filter((one) => one !== choice)) }))}>Take it out</button>
+              <button onClick={() => thenToCount(() => adjust(without))}>Take it out</button>
             </p>
           ))}
           <label className={styles.filter}>
@@ -88,6 +107,12 @@ export function YourFaction({ answer, own }: YourFactionProps) {
     </section>
   );
 }
+
+const Field = (choice: ComponentProps<typeof Choice>) => (
+  <span>
+    {choice.label} <Choice {...choice} />
+  </span>
+);
 
 /** Stays at the lower edge while a player goes through the traits. */
 export function SumBar({ answer, own }: YourFactionProps) {
@@ -101,7 +126,7 @@ export function SumBar({ answer, own }: YourFactionProps) {
         Mine {own.traits.length}
       </button>
       {/* A step of its own: Back brings it all back. */}
-      <button onClick={() => thenToCount(() => void go({ affinity: null, take: null, show: null }))}>Clear</button>
+      <button onClick={() => thenToCount(() => void go({ ...NOTHING_CHOSEN, show: null }))}>Clear</button>
     </PickedBar>
   );
 }

@@ -6,8 +6,8 @@ import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { WhatItDoes } from "../Traits";
-import { isAmong } from "../words";
 import { Brings } from "./Brings";
+import { goWith } from "./ownFaction";
 import { pointsInWords, withTheFactions } from "./words";
 import styles from "./OtherChoices.module.css";
 
@@ -33,7 +33,7 @@ export function OtherChoices({ answer }: { answer: CustomFactionAnswer }) {
               const { faction, points, text, brings } = affinity;
               const units = rosters.find((roster) => roster.faction.key === faction.key);
               const battle = battleAffinities.find((one) => one.faction?.key === faction.key);
-              const allowed = rosters.filter(({ onlyFor, notFor }) => isAmong(onlyFor, faction) || (onlyFor.length === 0 && !isAmong(notFor, faction)));
+              const allowed = rosters.filter((roster) => goWith(roster, faction));
               return (
                 <tr key={faction.key}>
                   <th scope="row">

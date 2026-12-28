@@ -232,6 +232,31 @@ describe("a faction of one's own", () => {
     expect(sum()).toContain("50 of 60 used, 10 left");
   });
 
+  it("has the Units of one faction and the Battle Affinity of another", async () => {
+    answer.battleAffinities[0].points = 20;
+    const router = await openAt(listed);
+    await choose("Units", "Lantern Guild: Lamp Crew, 10");
+    expect(sum()).toContain("Affinity not chosen · Units 10 · Battle Affinity 10");
+    await choose("Battle Affinity", "Lantern Guild: Night Eyes, 20");
+    expect(sum()).toContain("Units 10 · Battle Affinity 20 · Traits 0 — 30 of 60 used");
+    expect(router.state.location.search).toBe("?view=custom&units=Faction_Lantern&battle=Faction_Lantern");
+    expect(within(own().getByRole("combobox", { name: "Battle Affinity" })).queryByRole("option", { name: /Late Prize/ })).not.toBeInTheDocument();
+    await press(inBar("Clear"));
+    expect(router.state.location.search).toBe("?view=custom");
+  });
+
+  it("says which Units cannot go with its affinity, until the player takes them out", async () => {
+    await openAt(`${listed}&units=Faction_Reed&affinity=Faction_Lantern`);
+    expect(own().getByText(/^Bird Crew need the affinity of the Reed Folk/)).toBeInTheDocument();
+    await choose("Affinity", "Reed Folk, 10");
+    expect(own().queryByText(/^Bird Crew/)).not.toBeInTheDocument();
+    await choose("Units", "Lantern Guild: Lamp Crew, 10");
+    const conflict = own().getByText(/^Lamp Crew cannot go with the Reed Folk/);
+    await press(within(conflict).getByRole("button", { name: "Take it out" }));
+    expect(own().getByRole("combobox", { name: "Units" })).toHaveDisplayValue("Choose some");
+    expect(own().getByRole("combobox", { name: "Affinity" })).toHaveDisplayValue("Reed Folk, 10");
+  });
+
   it("can cost too much: that locks nothing", async () => {
     await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Anybody,Trait_Chair`);
     expect(sum()).toContain("65 of 60 used, 5 points too many");
@@ -291,6 +316,15 @@ describe("a faction of one's own", () => {
     expect(own().queryByText(/^Choose one:/)).not.toBeInTheDocument();
   });
 
+  it("has the Units and the Battle Affinity too when it starts as a faction of the game", async () => {
+    const router = await openAt(listed);
+    await choose("Start as", "Lantern Guild");
+    expect(router.state.location.search).toContain("affinity=Faction_Lantern&units=Faction_Lantern&battle=Faction_Lantern");
+    expect(own().getByRole("combobox", { name: "Start as" })).toHaveDisplayValue("Lantern Guild");
+    await choose("Units", "Reed Folk: Bird Crew, 10");
+    expect(own().getByRole("combobox", { name: "Start as" })).toHaveDisplayValue("a faction");
+  });
+
   it("can begin with the traits of a faction of the game, and Back brings the old ones back", async () => {
     trait("Anything Goes").factions = [affinity(1)];
     const router = await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Chair`);
@@ -347,17 +381,20 @@ describe("a faction of one's own", () => {
   });
 
   it("says what a link has that the game has not", async () => {
-    await openAt(`${listed}&affinity=Faction_Gone&take=Trait_Boots,Trait_Gone`);
+    await openAt(`${listed}&affinity=Faction_Gone&units=Faction_Gone&battle=Faction_Gone&take=Trait_Boots,Trait_Gone`);
     expect(own().getByText("The affinity of this link is not in the game any more.")).toBeInTheDocument();
+    expect(own().getByText("The Units of this link are not in the game any more.")).toBeInTheDocument();
+    expect(own().getByText("The Battle Affinity of this link is not in the game any more.")).toBeInTheDocument();
     expect(own().getByText("One trait of this link is not in the game any more.")).toBeInTheDocument();
     expect(ticked()).toEqual(["Take Heavy Boots"]);
   });
 
   it("stays when a link leads to another row", async () => {
-    const router = await openAt(`${listed}&affinity=Faction_Owl&take=Trait_Boots`);
+    const all = "affinity=Faction_Owl&units=Faction_Lantern&battle=Faction_Lantern&take=Trait_Boots";
+    const router = await openAt(`${listed}&${all}`);
     await press(within(rowOf("Rope at Once")).getByRole("link", { name: "No Lamps" }));
     expect(rowOf("No Lamps")).toHaveAttribute("aria-current", "true");
-    expect(router.state.location.search).toContain("take=Trait_Boots");
+    expect(router.state.location.search).toContain(all);
     expect(ticked()).toEqual(["Take Heavy Boots"]);
   });
 
