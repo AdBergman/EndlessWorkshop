@@ -101,7 +101,7 @@ export interface Unit {
   era?: number;
   costs: Cost[];
   abilities: Ref[];
-  /** Every way to get it. */
+  /** Every way to get it, but for evolving: that is evolvesFrom. */
   sources: Source[];
   lore?: Text;
 }
