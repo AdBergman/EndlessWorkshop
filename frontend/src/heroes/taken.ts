@@ -51,7 +51,7 @@ export const itemRows = (
 ): CsvValue[][] => [
   [
     ...["Key", "Item", "Type", "Class", "Rarity", "Defense", ...attributes.map(({ ref }) => ref.name), "Health", "Lowest Damage"],
-    ...["Highest Damage", "Critical %", "Move", "Range", "Abilities", "What it does", "Where it can come from", "Sells for (Dust)"],
+    ...["Highest Damage", "Critical %", "Move", "Range", "Abilities", "What it does", "Where from", "Sells for (Dust)"],
   ],
   ...items.map((item) => {
     const { ref, heroClass, bonus, range, does, sale } = item;

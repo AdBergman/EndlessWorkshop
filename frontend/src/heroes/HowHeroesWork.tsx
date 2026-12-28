@@ -5,11 +5,12 @@ import type { Text } from "@/game/types";
 import { Part } from "@/parts/HowItWorks";
 import { counted, lineInWords } from "./words";
 
-type Rules = Pick<HeroesAnswer, "rules" | "hirePrices" | "attributes">;
+type Rules = Pick<HeroesAnswer, "rules" | "hirePrices" | "attributes" | "classes">;
 
 /** What is the same for all heroes, said once. What the game's data does not say is left out. */
-export function HowHeroesWork({ rules, hirePrices, attributes }: Rules) {
+export function HowHeroesWork({ rules, hirePrices, attributes, classes }: Rules) {
   const { drafts, mercenaries, seats, seatChange, havenLevel } = rules;
+  const described = classes.filter(({ text }) => text);
   return (
     <>
       {drafts && (
@@ -45,6 +46,18 @@ export function HowHeroesWork({ rules, hirePrices, attributes }: Rules) {
         </ul>
         {havenLevel !== null && <p>A Hero needs level {havenLevel} to build a Haven.</p>}
       </Part>
+      {described.length > 0 && (
+        <Part title="Classes">
+          <p>The game says of them:</p>
+          <ul>
+            {described.map(({ name, text = [] }) => (
+              <li key={name}>
+                <strong>{name}</strong> <GameText text={text} />
+              </li>
+            ))}
+          </ul>
+        </Part>
+      )}
     </>
   );
 }

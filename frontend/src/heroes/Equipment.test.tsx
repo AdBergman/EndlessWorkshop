@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { statusWords } from "@/game/answers/statusWords";
+import { units } from "@/game/answers/units";
 import type { EquipmentAnswer, Item } from "@/game/equipmentTypes";
 import type { Hero } from "@/game/heroTypes";
 import { forgetAll } from "@/game/load";
@@ -16,9 +17,11 @@ let equipment: EquipmentAnswer | undefined;
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
+  // As for a reader who has left them open.
+  localStorage.setItem("filtersOpen", "true");
   equipment = inventedItems;
   vi.stubGlobal("fetch", async (path: string) => {
-    const wanted = path === "/api/game/equipment" ? equipment : invented;
+    const wanted = { "/api/game/equipment": equipment, "/api/game/units": units, "/api/game/heroes": invented }[path];
     return wanted ? Response.json(wanted) : new Response("", { status: 503 });
   });
 });
@@ -39,10 +42,12 @@ async function openAt(address: string) {
 
 const click = (target: Element) => act(async () => userEvent.click(target));
 const type = (text: string) => act(async () => userEvent.type(screen.getByRole("searchbox"), text));
-const choose = (label: string, name: string) => act(async () => userEvent.selectOptions(screen.getByLabelText(label), name));
+/** One of the filters at the left. */
+const choose = (title: string, name: string) =>
+  click(within(screen.getByRole("group", { name: title })).getByRole("button", { name: new RegExp(`^${name}`) }));
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 /** An icon stands between two spaces. */
-const wordsOf = (element: Element) => element.textContent?.replaceAll("  ", " ");
+const wordsOf = (element: Element) => element.textContent?.replaceAll(/ {2}|\u00a0/g, " ").trim();
 /** Every line of the table: the heading of a group, or only the name of an item. */
 const shown = () =>
   within(screen.getByRole("table", { name: "Equipment" }))
@@ -56,7 +61,9 @@ const rowOf = (name: string) => {
   return Object.fromEntries(cells.map((cell) => [cell.dataset.title, wordsOf(cell)]));
 };
 const details = () => within(screen.getByRole("region", { name: "Item details" }));
-const section = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
+const fact = (title: string) => wordsOf(details().getByText(title, { selector: "dt" }).nextElementSibling!);
+/** What it does, one of the list in the middle. */
+const does = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("li")!);
 
 const tab = "/heroes?view=equipment";
 const bows = ["Bows 2 for Fishers only", "All with Counts as a light: At night:Shines"];
@@ -73,7 +80,7 @@ describe("the equipment", () => {
       Response.json({ "/api/game/equipment": withStatus(inventedItems), "/api/game/statuses": statusWords }[path] ?? invented),
     );
     await openAt(`${tab}&open=Bottled%20Flash`);
-    expect(section("What it does")).toContain("Makes Dazzled (+30% Critical, −20% Flames)");
+    expect(does("Splash")).toContain("Makes Dazzled (+30% Critical, −20% Flames)");
     expect(button("Bottled Flash").closest("tr")).toHaveTextContent("Makes Dazzled");
     expect(button("Bottled Flash").closest("tr")).not.toHaveTextContent("Critical");
   });
@@ -81,7 +88,7 @@ describe("the equipment", () => {
   it("stands by type, the best first, and last what the chosen faction cannot get by itself", async () => {
     await openAt(`${tab}&faction=Faction_Lantern`);
     expect(shown()).toEqual([
-      "One-handed weapons 1 for Lamplighters only · most start with Silver Snuffer",
+      "One-handed weapons 1 for Lamplighters only; most start with Silver Snuffer",
       "Silver Snuffer",
       ...bows,
       "Fishing Rod",
@@ -97,9 +104,9 @@ describe("the equipment", () => {
     expect(screen.getByText("6 items, 1 pet")).toBeInTheDocument();
   });
 
-  it("says before the table that items cannot be bought", async () => {
+  it("says below the table that items cannot be bought", async () => {
     await openAt(tab);
-    expect(screen.getByText("Items cannot be bought, and a sold one is gone")).toBeInTheDocument();
+    expect(screen.getByText(/^You cannot buy an item, and one that you sell is gone\./)).toBeInTheDocument();
   });
 
   it("leaves for a class what it can wear: its own weapons, and what is for every class", async () => {
@@ -107,7 +114,7 @@ describe("the equipment", () => {
     await choose("Class", "Lamplighters");
     expect(router.state.location.search).toBe("?view=equipment&class=Lamplighter");
     expect(shown().slice(0, -1)).toEqual([
-      "One-handed weapons 1 for Lamplighters only · most start with Silver Snuffer",
+      "One-handed weapons 1 for Lamplighters only; most start with Silver Snuffer",
       "Silver Snuffer",
       "Armor 1 for every class",
       "Tin Coat",
@@ -118,6 +125,15 @@ describe("the equipment", () => {
     await choose("Class", "Fishers");
     expect(shown()).toContain("Eel Rod");
     expect(shown()).not.toContain("Silver Snuffer");
+  });
+
+  it("can be narrowed to one type, also to the pets, which then stand open", async () => {
+    const router = await openAt(tab);
+    await choose("Kind", "Armor");
+    expect(router.state.location.search).toBe("?view=equipment&type=armor");
+    expect(shown()).toEqual(["Armor 1 for every class", "Tin Coat"]);
+    await choose("Kind", "Pets");
+    expect(shown()).toContain("Firefly");
   });
 
   it("names what most of a class start with, and nothing where no item has more than half of them", () => {
@@ -134,7 +150,7 @@ describe("the equipment", () => {
     const router = await openAt(tab);
     expect(shown()).not.toContain("Firefly");
     await click(button("Show them"));
-    expect(rowOf("Firefly")).toMatchObject({ "Where it can come from": "Profile", "Sells for": "Cannot be sold" });
+    expect(rowOf("Firefly")).toMatchObject({ "Where from": "Profile", "Sells for": "Cannot be sold" });
     expect(router.state.location.search).toBe("?view=equipment&pets=shown");
     await click(button("Hide them"));
     expect(shown()).not.toContain("Firefly");
@@ -154,30 +170,31 @@ describe("the equipment", () => {
       Range: "",
       // It has no column of its own.
       "What it does": "+1 Move",
-      "Where it can come from": "Curiosity Crate · Fortress, danger 2 · After battles and 3 more",
+      "Where from": "Curiosity CrateFortress, danger 2After battlesand 3 more",
       "Sells for": "10 Dust",
     });
     // What has to be used stands there by its name, and only a consumable with all its words.
     expect(rowOf("Silver Snuffer")).toMatchObject({
       Strength: "+2",
-      "What it does": "Active Blinding Glare grows with Patience, Wit ",
-      "Where it can come from": "Curiosity Crate · Fortress, danger 1 or 2 · After battles and 2 more",
+      "What it does": "Blinding GlareActive, grows with Patience and Wit",
+      "Where from": "Curiosity CrateFortress, danger 1 or 2After battlesand 2 more",
     });
-    expect(rowOf("Bottled Flash")["What it does"]).toBe("Splash When thrown:Wets 3 Tiles");
+    expect(rowOf("Bottled Flash")["What it does"]).toBe("SplashWhen thrown:Wets 3 Tiles");
     expect(rowOf("Fishing Rod")).toMatchObject({ Range: "3", "Sells for": "Not known" });
   });
 
   it("says once what all of a type do, and again where that heading does not stand", async () => {
     await openAt(`${tab}&faction=Faction_Lantern`);
-    expect(rowOf("Eel Rod")["What it does"]).toBe("Steady Hand When waiting:Adds 1 Fish");
+    expect(rowOf("Eel Rod")["What it does"]).toBe("Steady HandWhen waiting:Adds 1 Fish");
     expect(rowOf("Reed Rod")).toMatchObject({
-      "What it does": "Counts as a light At night:ShinesActive Splash grows with Strength ",
-      "Where it can come from": "Only from quests of Reed Folk",
+      "What it does": "Counts as a lightAt night:ShinesSplashActive, grows with Strength",
+      "Where from": "Only from quests of Reed Folk",
     });
     await choose("Faction", "Reed Folk");
-    expect(rowOf("Reed Rod")).toMatchObject({ "What it does": "Active Splash grows with Strength ", "Where it can come from": "Quest: Low Water" });
-    await choose("Faction", "All factions");
-    expect(rowOf("Reed Rod")["Where it can come from"]).toBe("Quest of the Reed Folk: Low Water");
+    expect(rowOf("Reed Rod")).toMatchObject({ "What it does": "SplashActive, grows with Strength", "Where from": "Quest: Low Water" });
+    // Pressed again it goes away.
+    await choose("Faction", "Reed Folk");
+    expect(rowOf("Reed Rod")["Where from"]).toBe("Quest of the Reed Folk: Low Water");
   });
 
   it("is sorted by a number with the highest first", async () => {
@@ -194,7 +211,7 @@ describe("the equipment", () => {
   it("is found by what it does, and the row shows the right amount without the wrong one", async () => {
     await openAt(tab);
     await type("shield");
-    expect(rowOf("Silver Snuffer")["What it does"]).toBe("Active Blinding Glare When looked at:Shield: 3 per Patience + 2 per WitHats help");
+    expect(rowOf("Silver Snuffer")["What it does"]).toBe("Blinding GlareWhen looked at:Shield: 3 per Patience + 2 per WitHats help");
     await click(button(/^Blinding Glare/));
     expect(button("Remove the filter Blinding Glare")).toBeInTheDocument();
     expect(screen.getByText("1 of 6 items")).toBeInTheDocument();
@@ -249,21 +266,30 @@ describe("the details of an item", () => {
   it("compares it with what most heroes of its class start with", async () => {
     await openAt(`${tab}&open=Equipment_Snuffer`);
     expect(details().getByText("Most Lamplighters start with it.")).toBeInTheDocument();
-    expect(details().getByText(/One-handed weapon,/)).toHaveTextContent("Uncommon · One-handed weapon, for Lamplighters only");
-    expect(section("Sells for")).toBe("50 Dust before the bonuses of your empire. You cannot buy it back.");
+    expect(fact("Worn by")).toBe("Lamplighters only");
+    // They stand in the row above.
+    expect(details().queryByText("Adds")).not.toBeInTheDocument();
+    expect(details().queryByText("Sells for")).not.toBeInTheDocument();
+  });
+
+  it("says also what the row would say where the filters hide the row", async () => {
+    await openAt(`${tab}&type=armor&open=Equipment_Snuffer`);
+    expect(details().getByText("Outside the current filters")).toBeInTheDocument();
+    expect(details().getByText("Uncommon one-handed weapon")).toBeInTheDocument();
+    expect([fact("Adds"), fact("Sells for")]).toEqual(["+10 Defense, +2 Strength", "50 Dust"]);
   });
 
   it("says what gives it for sure, after which answer of a quest, and for whom", async () => {
     await openAt(`${tab}&faction=Faction_Lantern&open=Tin Coat`);
-    expect(section("Where it can come from")).toBe(
-      "In a Curiosity named Crate · 5 items can come from it" +
-        "In a Fortress of danger level 2 (Old Cellar) · 2 items can come from it" +
+    expect(fact("Where from")).toBe(
+      "In a Curiosity named Crate, one of 5 items" +
+        "In a Fortress of danger level 2 (Old Cellar), one of 2 items" +
         // Two places of the answer with the same items.
-        "After a battle with Lantern Guild, Marsh Choir, Rats or Owls · 2 items can come from it" +
+        "After a battle with Lantern Guild, Marsh Choir, Rats or Owls, one of 2 items" +
         "4 heroes come with it" +
-        "Quest: Dry Feet · if you answer Trust" +
-        "Technology: Tailors · Era 2 · gives it" +
-        "Quest: High Water · not in every version of it · only for the Reed Folk" +
+        "Quest: Dry Feet, if you answer Trust" +
+        "Technology: Tailors, Era 2, gives it" +
+        "Quest: High Water, not in every version of it, only for the Reed Folk" +
         "The game's data does not say how likely each is.",
     );
     await click(details().getByRole("link", { name: "4 heroes" }));
@@ -272,8 +298,8 @@ describe("the details of an item", () => {
 
   it("names the hero who comes with it, and leads to the skill that makes it", async () => {
     const router = await openAt(`${tab}&open=Equipment_Snuffer`);
-    expect(section("Where it can come from")).toContain("Ember comes with it");
-    expect(section("Where it can come from")).toContain("Hero skill: Lantern Swing · can give it");
+    expect(fact("Where from")).toContain("Ember comes with it");
+    expect(fact("Where from")).toContain("Hero skill: Lantern Swing, can give it");
     await click(details().getByRole("link", { name: "Lantern Swing" }));
     expect(router.state.location.search).toContain("view=skills");
   });
@@ -281,15 +307,15 @@ describe("the details of an item", () => {
   it("leads to that hero, and Back leads to the item again", async () => {
     const router = await openAt(`${tab}&open=Equipment_Snuffer`);
     await click(details().getByRole("link", { name: "Ember" }));
-    expect(screen.getByRole("region", { name: "Hero details" })).toBeInTheDocument();
+    expect(button("Ember")).toHaveAttribute("aria-expanded", "true");
     await act(async () => router.navigate(-1));
-    expect(details().getByRole("heading", { level: 2, name: "Silver Snuffer" })).toBeInTheDocument();
+    expect(button("Silver Snuffer")).toHaveAttribute("aria-expanded", "true");
   });
 
   it("prints the right amount first, and what the tooltip says below it", async () => {
     await openAt(`${tab}&open=Equipment_Snuffer`);
-    expect(section("What it does")).toBe(
-      "Blinding GlareActive once in a battle; up to 2 tiles away · grows with Patience, WitWhen looked at:" +
+    expect(does("Blinding Glare")).toBe(
+      "Blinding Glare Active, once in a battle; up to 2 tiles away, grows with Patience and WitWhen looked at:" +
         "Shield: 3 per Patience + 2 per WitThe game's tooltip says: Takes 3 extra Copper per Patience; Takes 1 extra Copper per Wit" +
         "Hats helpThe game's tooltip says: Ignores hats" +
         "This amount comes from the game's own rules; not yet seen in play." +

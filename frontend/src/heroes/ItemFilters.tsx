@@ -65,7 +65,9 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
   // Of all items: the filter is on, also when the search finds nothing that has it.
   const ability = items.flatMap(({ abilities }) => abilities).find(({ key }) => key === value("with"))?.name;
   const [type, rarity, heroClass] = ["type", "rarity", "class"].map(wordsOf);
-  const inside = [rarity?.toLowerCase(), type?.toLowerCase(), ability && `with ${ability}`, heroClass && `for ${heroClass}`].filter(Boolean).join(" ");
+  const inside = [rarity?.toLowerCase(), type?.toLowerCase(), ability && `with ${ability}`, heroClass && `for ${heroClass}`]
+    .filter(Boolean)
+    .join(" ");
   const petsAmong = (some: KnownItem[]) => some.filter((item) => item.type === "pet").length;
   const pets = petsAmong(result?.found ?? []);
   const title =

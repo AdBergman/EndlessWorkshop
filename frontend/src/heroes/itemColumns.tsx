@@ -97,6 +97,7 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       title: "Sells for",
       numeric: true,
       wraps: 76,
+      leavesBelow: hasKeys ? 860 : undefined,
       place: "top",
       sortValue: ({ sale }) => sale?.dust,
       cell: ({ sale }) => {

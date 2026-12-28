@@ -37,7 +37,7 @@ export function ItemDetails({ item, raw, items, heroes, attributes, loot, factio
   const facts: [string, ReactNode][] = [
     // Else they stand in the row above.
     ["Adds", outsideFilters && numbers],
-    ["Sells for", outsideFilters && typeof sale?.dust === "number" && `${sale.dust.toLocaleString("en")} Dust`],
+    ["Sells for", outsideFilters && priceInWords(sale)],
     ["Where from", <WhereFrom item={item} items={items} loot={loot} faction={faction} />],
     ["Worn by", heroClass ? `${plural(heroClass)} only` : "Every class"],
     ["At the start", heroClass && <UsualStart item={item} usual={usualStart(items, heroes, item)} attributes={attributes} />],
@@ -84,6 +84,9 @@ export function ItemDetails({ item, raw, items, heroes, attributes, loot, factio
     </WithStatusWords>
   );
 }
+
+const priceInWords = (sale: Item["sale"]) =>
+  !sale ? "It cannot be sold." : sale.dust === null ? "Not known. It can be sold." : `${sale.dust.toLocaleString("en")} Dust`;
 
 const numbersOf = (item: KnownItem, attributes: HeroAttribute[]) =>
   [...bonusesOf(item, attributes).map(({ amount, name }) => `${amount} ${name}`), item.range && `Range ${item.range}`].filter(Boolean).join(", ");

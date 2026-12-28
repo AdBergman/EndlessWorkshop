@@ -94,6 +94,7 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
       id: "ways",
       title: "How to get",
       wraps: 110,
+      leavesBelow: hasKeys ? 860 : undefined,
       place: "text",
       cell: (hero) => inLines(waysInWords(hero, faction)),
     },

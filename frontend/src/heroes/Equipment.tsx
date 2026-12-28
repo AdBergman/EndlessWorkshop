@@ -20,7 +20,8 @@ import { HowEquipmentWorks } from "./HowEquipmentWorks";
 import { itemColumns } from "./itemColumns";
 import { ItemDetails } from "./ItemDetails";
 import { ItemFilters } from "./ItemFilters";
-import { findItems, groupsOfItems, itemsFor, itemsInPageOrder, noItemFilters, sharedBy, usualStart, type ItemGroup, type KnownItem } from "./itemList";
+import { findItems, groupsOfItems, itemsFor, itemsInPageOrder, noItemFilters, sharedBy, usualStart } from "./itemList";
+import type { ItemGroup, KnownItem } from "./itemList";
 import { itemTypes } from "./itemWords";
 import { NotListed } from "./NotListed";
 import { PanelLinks } from "./PanelLinks";
@@ -112,6 +113,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
     };
   };
 
+  const nothing = <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} />;
   return (
     <ItemFilters
       answer={heroesAnswer}
@@ -151,7 +153,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
             </PanelLinks>
           </Opened>
         }
-        empty={isReady ? <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} /> : "Loading equipment"}
+        empty={isReady ? nothing : "Loading equipment"}
       />
       {rows.length > 0 && (
         <Notes>
