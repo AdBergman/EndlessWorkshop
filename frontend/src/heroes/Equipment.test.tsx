@@ -195,7 +195,7 @@ describe("the inspector of an item", () => {
     expect(section("Sells for")).toBe("50 Dust before the bonuses of your empire. You cannot buy it back.");
   });
 
-  it("says what gives it for sure and what only can, and for whom", async () => {
+  it("says what gives it for sure, after which answer of a quest, and for whom", async () => {
     await openAt(`${tab}&faction=Faction_Lantern&open=Tin Coat`);
     expect(section("Where it can come from")).toBe(
       "In a Curiosity named Crate · 5 items can come from it" +
@@ -203,7 +203,7 @@ describe("the inspector of an item", () => {
         // Two places of the answer with the same items.
         "After a battle with Lantern Guild, Marsh Choir, Rats or Owls · 2 items can come from it" +
         "4 heroes come with it" +
-        "Quest: Dry Feet · gives it" +
+        "Quest: Dry Feet · if you answer Trust" +
         "Technology: Tailors · Era 2 · gives it" +
         "Quest: High Water · not in every version of it · only for Reed Folk" +
         "The game's data does not say how likely each is.",

@@ -70,7 +70,7 @@ export const inventedItems: EquipmentAnswer = {
       loot: [1, 2, 3, 5],
       sources: [
         quest("High Water", { onlyFor: [reeds], sometimes: true }),
-        quest("Dry Feet", { onlyFor: [lanterns] }),
+        quest("Dry Feet", { onlyFor: [lanterns], answer: "Trust" }),
         { way: "technology", from: ref("technology", "Tailors"), era: 2, sometimes: false, onlyFor: [] },
         ...["One", "Two", "Three", "Four"].map((name): Source => ({ way: "heroGear", from: ref("hero", name), sometimes: false, onlyFor: [] })),
       ],

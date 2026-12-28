@@ -1,6 +1,6 @@
 import type { Item, LootPlace } from "@/game/equipmentTypes";
 import { isFor } from "@/game/isFor";
-import { wayOf } from "@/game/sources";
+import { answerInWords, wayOf } from "@/game/sources";
 import type { Ref, Source } from "@/game/types";
 import { oneOf } from "./itemWords";
 
@@ -32,12 +32,13 @@ export const worldHeroesOf = (sources: Source[]) =>
 
 const nameOf = ({ from, name }: Source) => from?.name ?? name;
 
-/** "Quest: The Long Way", and without a chosen faction "Quest of the Last Lords: The Long Way". */
+/** "Quest: The Long Way, if you answer Trust", and without a chosen faction "Quest of the Last Lords: The Long Way". */
 function sourceInRow(source: Source, faction: Ref | undefined): string {
   const [owner, ...others] = source.onlyFor;
   const whose = owner && others.length === 0 && !faction ? ` of the ${owner.name}` : "";
   const name = nameOf(source);
-  return `${wayOf(source)}${whose}${name ? `: ${name}` : ""}`;
+  const answer = source.answer ? `, ${answerInWords(source)}` : "";
+  return `${wayOf(source)}${whose}${name ? `: ${name}` : ""}${answer}`;
 }
 
 export interface Battle {

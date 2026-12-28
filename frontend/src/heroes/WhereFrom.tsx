@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { LootPlace } from "@/game/equipmentTypes";
 import { isFor } from "@/game/isFor";
-import { wayOf } from "@/game/sources";
+import { answerInWords, wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref, Source } from "@/game/types";
 import { Hint } from "@/parts/Hint";
@@ -79,10 +79,11 @@ function Enemies({ battle: { against, names } }: { battle: Battle }) {
 /** The kind of way, its name, and what has to be known of it. */
 function wayInWords(source: Source, faction: Ref | undefined): [string, string | undefined, ...string[]] {
   const { way, from, name, era, onlyFor, sometimes, oneOfSeveral } = source;
-  const gives = oneOfSeveral ? "can give it" : ["quest", "technology"].includes(way) && !sometimes && "gives it";
   const details = [
     era && `Era ${era}`,
-    gives,
+    // Never of a quest: an earlier answer can lead past the step that gives it, and the game's data does not say so.
+    oneOfSeveral ? "can give it" : way === "technology" && !sometimes && "gives it",
+    answerInWords(source),
     sometimes && "not in every version of it",
     // A chosen faction knows that it is meant.
     onlyFor.length > 0 && (!faction || !isFor(source, faction)) && `only for ${onlyFor.map((one) => one.name).join(", ")}`,
