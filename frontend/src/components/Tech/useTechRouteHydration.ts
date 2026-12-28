@@ -109,7 +109,7 @@ export function useTechRouteHydration({ setEra, setImportToast }: UseTechRouteHy
         setImportToast(formatImportedTechToast(resolvedTechKeys.length, incomingTechKeys.length, missingCount));
         window.setTimeout(() => setImportToast(null), missingCount > 0 ? 4500 : 2500);
 
-        navigate(location.pathname + location.search, { replace: true, state: null });
+        navigate("/tech?view=old", { replace: true, state: null });
     }, [
         techsByKey,
         location.state,

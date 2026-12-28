@@ -1,0 +1,18 @@
+.field {
+  flex: none;
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  text-align: center;
+  appearance: textfield;
+}
+
+.field::-webkit-inner-spin-button {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .field {
+    height: 40px;
+  }
+}

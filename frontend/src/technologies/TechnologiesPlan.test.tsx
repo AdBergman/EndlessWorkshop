@@ -1,0 +1,335 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { technologies as backendAnswer } from "@/game/answers/technologies";
+import { forgetAll } from "@/game/load";
+import { MyGameContext, useKeptGame } from "@/game/myGame";
+import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
+import TechnologiesPage from "./TechnologiesPage";
+
+const lantern = { key: "Faction_Lantern", name: "Lantern Guild" };
+const reed = { key: "Faction_Reed", name: "Reed Folk" };
+
+/** The answer of the backend, with more technologies of the first Era. Only the Reed Folk begin with the Rope. */
+const [rope, ...others] = [...backendAnswer.technologies].sort((a, b) => +(b.ref.name === "Rope") - +(a.ref.name === "Rope"));
+const forReed: Technology = { ...rope, sources: [{ way: "trait", sometimes: false, onlyFor: [{ kind: "majorFaction", ...reed }] }] };
+const more = ["Candle", "Soap", "Twine"].map((name) => ({ ...rope, ref: { ...rope.ref, key: `Tech_${name}`, name }, sources: [], unlocks: [] }));
+const answer: TechnologiesAnswer = { ...backendAnswer, technologies: [...others, forReed, ...more] };
+
+beforeEach(() => {
+  forgetAll();
+  localStorage.clear();
+  vi.stubGlobal("fetch", async () => Response.json(answer));
+  // jsdom has no dialogs.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+function Page() {
+  return (
+    <MyGameContext value={useKeptGame()}>
+      <TechnologiesPage />
+    </MyGameContext>
+  );
+}
+
+async function openAt(address: string) {
+  const router = createMemoryRouter([{ path: "/tech", element: <Page /> }], { initialEntries: [address] });
+  await act(async () => render(<RouterProvider router={router} />));
+  return router;
+}
+
+const technologyOf = (name: string) => {
+  const { key } = answer.technologies.find((technology) => technology.ref.name === name)!.ref;
+  return { key, name };
+};
+/** A plan as an earlier visit has left it. */
+const keep = (faction: typeof lantern, ...names: string[]) =>
+  localStorage.setItem("plans", JSON.stringify([{ id: 1, name: `${faction.name} plan`, faction, technologies: names.map(technologyOf) }]));
+const kept = (): { name: string; faction: { name: string }; technologies: { name: string }[] }[] => JSON.parse(localStorage.getItem("plans") ?? "[]");
+const keptNames = (index = 0) => kept()[index]?.technologies.map(({ name }) => name);
+
+const click = (target: Element) => act(async () => userEvent.click(target));
+const press = (keys: string) => act(async () => userEvent.keyboard(keys));
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const place = (name: string) => screen.getByRole("spinbutton", { name: `Place of ${name}` });
+const said = () => screen.getAllByRole("status").map((line) => line.textContent).join("");
+const wordsOf = (element: Element | null | undefined) => element?.textContent?.replaceAll("\u00a0", " ");
+/** The headings and the names of the plan, one after the other. */
+const order = () =>
+  within(screen.getByRole("table"))
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => wordsOf(row.querySelector("[data-opens]") ?? row));
+const rowOf = (name: string) => within(screen.getByRole("table")).getByRole("button", { name }).closest("tr")!;
+
+const research = `/tech?faction=${lantern.key}`;
+const plan = `${research}&view=plan`;
+
+describe("adding to the plan", () => {
+  it("gives a technology the next place, says what it costs, and takes it out again", async () => {
+    await openAt(research);
+    await click(button("Add Soap to the plan"));
+    await click(button("Add Rope to the plan"));
+    expect(button("Rope, place 2 in the plan, remove")).toHaveAttribute("aria-pressed", "true");
+    expect(said()).toContain("Rope is place 2 of 2 · 26 Science, 13 more");
+    expect(screen.getByRole("link", { name: "Plan (2)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "In this plan: 1 more until Era 3" })).toBeInTheDocument();
+
+    await click(button("Soap, place 1 in the plan, remove"));
+    expect(keptNames()).toEqual(["Rope"]);
+    await click(button("Undo"));
+    expect(keptNames()).toEqual(["Soap", "Rope"]);
+    expect(said()).toContain("Undone · 26 Science");
+  });
+
+  it("adds a whole Era", async () => {
+    await openAt(research);
+    await click(button("Add all of Era 1"));
+    expect(keptNames()).toEqual(["Candle", "Rope", "Soap", "Twine"]);
+    expect(said()).toContain("4 added: 67 Science.");
+    expect(screen.getByRole("rowheader", { name: /^Era 1/ })).toHaveTextContent("4 in the plan");
+    await click(button("Add all of Era 1"));
+    expect(said()).toContain("All of them are in the plan already.");
+  });
+
+  it("adds only what the reader sees, and leaves a pair to the reader", async () => {
+    keep(lantern, "Twin Mirror");
+    await openAt(`${research}&q=lens, soap`);
+    await click(button("Add all of Era 2"));
+    expect(keptNames()).toEqual(["Twin Mirror"]);
+    expect(said()).toContain("Left out: Ground Lens or Twin Mirror, only one can be researched.");
+    await click(button("Add all of Era 1"));
+    expect(keptNames()).toEqual(["Twin Mirror", "Soap"]);
+  });
+
+  it("offers the cheapest order after it", async () => {
+    keep(lantern, "Rope", "Soap", "Twine");
+    await openAt(research);
+    await click(button("Add Ground Lens to the plan"));
+    await click(within(screen.getByRole("navigation", { name: "Views of the technologies" })).getByRole("link", { name: /^Plan/ }));
+    await click(button("Cheapest order"));
+    expect(keptNames()).toEqual(["Rope", "Soap", "Ground Lens", "Twine"]);
+    expect(said()).toMatch(/^Cheapest order: \d+ Science, \d+ less/);
+  });
+
+  it("does not offer what the faction begins with, or cannot have", async () => {
+    await openAt(`/tech?faction=${reed.key}&q=rope, mirror`);
+    expect(screen.getByRole("img", { name: "You start with it" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /to the plan$/ })).not.toBeInTheDocument();
+  });
+
+  it("works from the inspector too", async () => {
+    await openAt(`${research}&open=${technologyOf("Twin Mirror").key}`);
+    const inspector = within(screen.getByRole("complementary", { name: "Technology inspector" }));
+    expect(wordsOf(inspector.getByRole("heading", { name: "Prerequisite" }).closest("section"))).toContain("Rope · Era 1 · not in your plan");
+    await click(inspector.getByRole("button", { name: "+ Add to plan" }));
+    expect(inspector.getByText("Place 1: 57 Science")).toBeInTheDocument();
+    await click(inspector.getByRole("button", { name: "Remove from plan" }));
+    expect(keptNames()).toEqual([]);
+  });
+});
+
+describe("the plan", () => {
+  it("shows the order with its prices, and where an Era begins", async () => {
+    keep(lantern, "Rope", "Soap", "Ground Lens");
+    await openAt(plan);
+    expect(order()).toEqual(["Era 1", "Rope", "Soap", "Era 2 begins", "Ground Lens", "Era 3 begins"]);
+    expect(wordsOf(rowOf("Ground Lens"))).toMatch(/4470/);
+    expect(screen.getByText("3 technologies · 70 Science")).toBeInTheDocument();
+  });
+
+  it("says what the faction starts with", async () => {
+    await openAt(`/tech?faction=${reed.key}&view=plan`);
+    expect(screen.getByRole("rowheader", { name: /^Era 1/ })).toHaveTextContent("You start with Rope");
+    expect(screen.getByText(/^Nothing planned yet/)).toBeInTheDocument();
+  });
+
+  it("moves a technology to the place that is typed", async () => {
+    keep(lantern, "Rope", "Soap", "Twine", "Candle");
+    await openAt(plan);
+    await click(place("Candle"));
+    await press("2{Enter}");
+    expect(keptNames()).toEqual(["Rope", "Candle", "Soap", "Twine"]);
+    expect(said()).toContain("Candle is now place 2 of 4");
+    expect(place("Candle")).toHaveFocus();
+    await press("9{Enter}");
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine", "Candle"]);
+    await press("1{Escape}");
+    expect(place("Candle")).toHaveValue(4);
+    await press("1");
+    await click(button("Sort by Era"));
+    expect(keptNames()).toEqual(["Rope", "Soap", "Twine", "Candle"]);
+  });
+
+  it("keeps the keyboard at the button that moves or removes", async () => {
+    keep(lantern, "Rope", "Soap", "Twine");
+    await openAt(plan);
+    button("Move Twine up").focus();
+    await press("{Enter}");
+    expect(keptNames()).toEqual(["Rope", "Twine", "Soap"]);
+    expect(button("Move Twine up")).toHaveFocus();
+    await press("{Enter}");
+    // At the top there is only the way down.
+    expect(button("Move Twine down")).toHaveFocus();
+    await press("{Enter}");
+    expect(keptNames()).toEqual(["Rope", "Twine", "Soap"]);
+
+    button("Remove Twine").focus();
+    await press("{Enter}");
+    expect(button("Remove Soap")).toHaveFocus();
+    await press("{Enter}");
+    expect(button("Remove Rope")).toHaveFocus();
+    await press("{Enter}");
+    expect(screen.getByText(/^Nothing planned yet/)).toHaveFocus();
+  });
+
+  it("warns in words, stops nothing, and puts it right with one press", async () => {
+    keep(lantern, "Twin Mirror");
+    await openAt(plan);
+    expect(rowOf("Twin Mirror")).toHaveTextContent("Needs Rope first");
+    expect(rowOf("Twin Mirror")).toHaveTextContent("Era 3 opens at 3, here you have 0");
+    expect(screen.getByText("1 technology · 57 Science + 3 technologies still missing before Era 3")).toBeInTheDocument();
+    await click(button("Add it before"));
+    expect(within(rowOf("Twin Mirror")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();
+    expect(keptNames()).toEqual(["Rope", "Twin Mirror"]);
+    await click(button("Move Rope down"));
+    await click(button("Move it before"));
+    expect(keptNames()).toEqual(["Rope", "Twin Mirror"]);
+    expect(rowOf("Twin Mirror")).not.toHaveTextContent("Needs");
+  });
+
+  it("counts one of two that exclude each other", async () => {
+    keep(lantern, "Ground Lens", "Rope", "Twin Mirror");
+    await openAt(plan);
+    expect(rowOf("Twin Mirror")).toHaveTextContent("Exclusive with Ground Lens, at place 1: only one can be researched");
+    expect(screen.getByRole("link", { name: "Plan (2)" })).toBeInTheDocument();
+    await click(within(rowOf("Twin Mirror")).getByRole("button", { name: "Remove Ground Lens" }));
+    expect(keptNames()).toEqual(["Rope", "Twin Mirror"]);
+    expect(place("Twin Mirror")).toHaveValue(2);
+  });
+
+  it("keeps the name of a technology that is gone", async () => {
+    localStorage.setItem("plans", JSON.stringify([{ faction: lantern, technologies: [{ key: "Tech_Abacus", name: "Abacus" }, technologyOf("Rope")] }]));
+    await openAt(plan);
+    expect(screen.getByText("No longer in the game: Abacus")).toBeInTheDocument();
+    expect(place("Rope")).toHaveValue(1);
+  });
+
+  it("adds between two rows", async () => {
+    keep(lantern, "Rope", "Soap");
+    await openAt(plan);
+    await click(button("Add a technology before Soap"));
+    const dialog = within(screen.getByRole("dialog", { name: "Add a technology before Soap" }));
+    expect(dialog.getAllByRole("listitem").map(wordsOf)).toEqual([
+      "Candle Era 1 · Trade",
+      "Twine Era 1 · Trade",
+      "Ground Lens Era 2 · Wonder",
+      "Twin Mirror Era 3 · Shutters",
+      "Talking to Owls From a quest · Company",
+    ]);
+    await press("snuffer{Enter}");
+    expect(keptNames()).toEqual(["Rope", "Twin Mirror", "Soap"]);
+    expect(within(screen.getByRole("table")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("the plans of a reader", () => {
+  it("are one for each faction, and none is lost by a change of the faction", async () => {
+    keep(lantern, "Rope");
+    await openAt(research);
+    const choose = (name: string) => act(async () => userEvent.selectOptions(screen.getByLabelText("Faction"), name));
+    await choose("Reed Folk");
+    await click(button("Add Soap to the plan"));
+    expect(kept().map((one) => one.name)).toEqual(["Reed Folk plan", "Lantern Guild plan"]);
+    await choose("Lantern Guild");
+    expect(button("Rope, place 1 in the plan, remove")).toBeInTheDocument();
+    expect([keptNames(0), keptNames(1)]).toEqual([["Soap"], ["Rope"]]);
+  });
+
+  it("can be named, begun, chosen and deleted, and a deleted one comes back", async () => {
+    keep(lantern, "Rope");
+    const router = await openAt(plan);
+    await click(button("Rename"));
+    await press("Fast light{Enter}");
+    expect(button("Rename")).toHaveFocus();
+    await click(button("New"));
+    expect(screen.getByRole("combobox", { name: "Plan" })).toHaveDisplayValue("Lantern Guild plan");
+    expect(button("New")).toBeDisabled();
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Plan" }), "Fast light"));
+    expect(order()).toContain("Rope");
+    await click(button("Delete"));
+    expect(kept().map(({ name }) => name)).toEqual(["Lantern Guild plan"]);
+    await click(button("Undo"));
+    expect(kept().map(({ name }) => name)).toEqual(["Fast light", "Lantern Guild plan"]);
+    expect(router.state.location.search).toContain(lantern.key);
+  });
+
+  it("can be opened without a faction in the address", async () => {
+    keep(reed, "Soap");
+    const router = await openAt("/tech?view=plan");
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Plan" }), "Reed Folk plan"));
+    expect(router.state.location.search).toBe(`?view=plan&faction=${reed.key}`);
+    expect(order()).toContain("Soap");
+  });
+
+  it("follow what another tab does, and Undo does not touch that", async () => {
+    await openAt(research);
+    await click(button("Add Rope to the plan"));
+    keep(lantern, "Rope", "Twine");
+    act(() => void window.dispatchEvent(new StorageEvent("storage", { key: "plans" })));
+    expect(button("Twine, place 2 in the plan, remove")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+  });
+
+  it("lose nothing that another tab has added while this one slept", async () => {
+    keep(lantern, "Rope");
+    await openAt(research);
+    // No event: a browser does not send it to a page that it has put to sleep.
+    keep(lantern, "Rope", "Twine");
+    await click(button("Add Soap to the plan"));
+    expect(keptNames()).toEqual(["Rope", "Twine", "Soap"]);
+  });
+
+  it.each(["{", "null", "7", '[{"faction":7}]', '{"plans":[]}', '[{"faction":{"key":"Faction_Lantern","name":"L"},"technologies":{"a":1}}]'])(
+    "start afresh from %s",
+    async (text) => {
+      localStorage.setItem("plans", text);
+      await openAt(research);
+      await click(button("Add Rope to the plan"));
+      expect(keptNames()).toEqual(["Rope"]);
+    },
+  );
+});
+
+describe("how many technologies I have", () => {
+  const amount = () => screen.getByRole("spinbutton", { name: /^I have/ });
+
+  it("says my next price in each open Era and what is missing for the next one, and is kept", async () => {
+    await openAt(research);
+    await click(amount());
+    await press("2");
+    const heading = (era: number) => screen.getByRole("rowheader", { name: new RegExp(`^Era ${era}`) });
+    expect(heading(1)).toHaveTextContent("your next one: 17 Science");
+    expect(heading(2)).toHaveTextContent("your next one: 44 Science");
+    expect(heading(3)).toHaveTextContent("opens once you have 3 technologies");
+    expect(screen.getByText(/1 more until Era 3$/, { selector: "span" })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("myGame")!)).toEqual({ technologies: 2 });
+    await act(async () => userEvent.clear(amount()));
+    expect(heading(1)).toHaveTextContent("from 13 Science, rises with each");
+  });
+
+  it.each(["-3", "0", "1.5", "4000", '"11"', "{}"])("does not believe %s", async (number) => {
+    localStorage.setItem("myGame", `{"technologies":${number}}`);
+    await openAt(research);
+    expect(amount()).toHaveValue(null);
+  });
+});

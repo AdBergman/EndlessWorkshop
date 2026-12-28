@@ -19,18 +19,22 @@ export function changed(address: string, changes: AddressChanges): string {
 export function useAddress() {
   const location = useLocation();
   const navigate = useNavigate();
-  const addressWith = (changes: AddressChanges) => changed(location.pathname + location.search, changes);
+  /** The place on the page, "#era-2", stays as it is unless another one is given. */
+  const addressWith = (changes: AddressChanges, place = location.hash) =>
+    changed(location.pathname + location.search, changes) + place;
 
   return {
     params: new URLSearchParams(location.search),
+    place: location.hash,
     /** What go() gave to the present step. */
     stepState: location.state as unknown,
     addressWith,
     /** For opening something: a new step, so Back undoes it. */
-    go: (changes: AddressChanges, stepState?: unknown) => navigate(addressWith(changes), { state: stepState }),
+    go: (changes: AddressChanges, stepState?: unknown, place?: string) =>
+      navigate(addressWith(changes, place), { state: stepState }),
     /** For filters and typing: the same step, so Back does not walk through every letter. */
-    adjust: (changes: AddressChanges) =>
-      navigate(addressWith(changes), { replace: true, state: location.state }),
+    adjust: (changes: AddressChanges, place?: string) =>
+      navigate(addressWith(changes, place), { replace: true, state: location.state }),
     /** The step before, like the button of the browser. */
     back: () => navigate(-1),
   };

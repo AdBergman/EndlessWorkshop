@@ -1,0 +1,16 @@
+.line {
+  line-height: 1.35;
+}
+
+/* What it says comes first; the keyboard is here only to go on from here. */
+.line:focus {
+  outline: none;
+}
+
+.line button {
+  flex: none;
+}
+
+.line button:last-child {
+  margin-left: auto;
+}

@@ -1,0 +1,93 @@
+.first {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.noButton {
+  flex: none;
+  width: 34px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--name);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.name button:hover,
+tr[aria-current] .name button {
+  color: var(--gold);
+}
+
+.condition {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+/* At most three lines. The inspector has all of them. */
+.gives {
+  display: -webkit-box;
+  margin-block: 6px;
+  overflow: hidden;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Every row has some. In gold they would outshine the names. */
+.gives a {
+  color: inherit;
+}
+
+.gives a:hover {
+  color: var(--gold);
+}
+
+/* There is room for more air than the table leaves when it is narrow. */
+@media (min-width: 851px) {
+  .first {
+    padding-left: 6px;
+  }
+
+  .gives {
+    margin-left: 9px;
+  }
+}
+
+@media (max-width: 850px) {
+  .name button {
+    margin-block: -6px;
+    padding-block: 6px;
+  }
+
+  /* A line of its own would say it. */
+  .all {
+    display: none;
+  }
+
+  .first {
+    gap: 10px;
+  }
+
+  /* Under the name, also where a button stands before it. */
+  .besideButton {
+    padding-left: 44px;
+  }
+
+  .gives {
+    margin-block: 0;
+    color: var(--text);
+  }
+}
