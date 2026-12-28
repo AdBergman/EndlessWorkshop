@@ -61,7 +61,7 @@ function Gone() {
       }}
     >
       <p>This old address leads to nothing today. Search for the name.</p>
-      <SearchBox label="Name" placeholder="Name" value={name} onChange={setName} autoFocus />
+      <SearchBox label="Name" value={name} onChange={setName} autoFocus />
       <button>Search</button>
     </form>
   );

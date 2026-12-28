@@ -9,6 +9,11 @@
   animation: appear 0s 300ms both;
 }
 
+/* For the code of the whole page, whose footer stays where it will be. */
+.loading:has(+ footer) {
+  min-height: calc(100dvh - var(--header-height));
+}
+
 .failed button {
   margin-left: 8px;
 }

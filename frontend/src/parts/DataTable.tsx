@@ -43,6 +43,8 @@ export interface RowGroup<Row> {
   /** Also the id of its heading, for links to it. */
   id: string;
   heading: ReactNode;
+  /** A line of its own under the heading. It goes away with the rows, while the heading stays in view. */
+  under?: ReactNode;
   rows: Row[];
 }
 
@@ -123,13 +125,20 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           </tr>
         </thead>
         {groups ? (
-          groups.map(({ id, heading, rows }) => (
+          groups.map(({ id, heading, under, rows }) => (
             <tbody key={id} role="rowgroup">
               <tr role="row" className={styles.group}>
                 <th id={id} role="rowheader" scope="rowgroup" colSpan={columns.length} tabIndex={-1}>
                   {heading}
                 </th>
               </tr>
+              {under && (
+                <tr role="row" className={`${styles.group} ${styles.under}`}>
+                  <td role="cell" colSpan={columns.length}>
+                    {under}
+                  </td>
+                </tr>
+              )}
               {rows.map(rowOf)}
             </tbody>
           ))

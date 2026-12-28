@@ -1,6 +1,9 @@
 /* A table that is short of room has less air between its columns, and one with many columns always. */
 .box {
   --air: var(--column-air, 13px);
+  /* What stays in view above the rows: the head, and under it the heading of a group. */
+  --head: 42px;
+  --group: 34px;
   container-type: inline-size;
   min-height: 320px;
   max-height: 100%;
@@ -23,6 +26,14 @@
   to {
     mask-image: none;
   }
+}
+
+.box:has(thead.heard) {
+  --head: 0px;
+}
+
+.box:not(:has(.group)) {
+  --group: 0px;
 }
 
 .box table {
@@ -146,6 +157,17 @@
   color: var(--gold);
 }
 
+/* Every row has some. In gold they would outshine the names. A line further down would be cut off. */
+.box table a {
+  color: inherit;
+  text-decoration: underline 1px var(--muted);
+  text-underline-offset: 3px;
+}
+
+.box table a:hover {
+  color: var(--gold);
+}
+
 .empty {
   padding: 35px;
   text-align: center;
@@ -154,7 +176,7 @@
 @media (min-width: 851px) {
   /* What a link or the keyboard brings into view is not under the head. */
   .box {
-    scroll-padding-top: 45px;
+    scroll-padding-top: calc(var(--head) + var(--group) + 3px);
   }
 
   .box table {
@@ -166,11 +188,6 @@
     padding: 0 var(--air);
     border-bottom: 1px solid #23303e;
     background: var(--row);
-  }
-
-  /* A page whose headings say little makes them low. */
-  .box .group th {
-    height: var(--group-height, 48px);
   }
 
   .box .numeric {
@@ -194,8 +211,8 @@
   .box thead th {
     position: sticky;
     top: 0;
-    z-index: 2;
-    height: 42px;
+    z-index: 3;
+    height: var(--head);
   }
 
   .box :is(th, td):first-child {
@@ -204,8 +221,23 @@
     z-index: 1;
   }
 
+  .box .group th {
+    top: var(--head);
+    z-index: 2;
+    height: 34px;
+  }
+
+  .box .under td {
+    height: 34px;
+  }
+
+  /* Its lines would cover the rows. */
+  .box .group th:has([open]) {
+    position: static;
+  }
+
   .box thead th:first-child {
-    z-index: 3;
+    z-index: 4;
   }
 
   .box tr.open > :first-child {
@@ -268,6 +300,7 @@
 /* On a phone every row is a block of two or three lines, and so is the head. The page scrolls, not the table. */
 @media (max-width: 850px) {
   .box {
+    --head: 55px;
     max-height: none;
     overflow: visible;
   }
@@ -294,11 +327,13 @@
 
   /* What a link or the keyboard brings into view is not under the head, and not under a bar at the lower edge. */
   .box tbody :is(tr, th, input, button) {
-    scroll-margin-block: calc(var(--header-height) + 75px) 75px;
+    scroll-margin-block: calc(var(--header-height) + var(--head) + var(--group) + 20px) 75px;
   }
 
   .box thead tr {
+    align-content: center;
     row-gap: 0;
+    min-height: var(--head);
     padding-block: 4px;
   }
 
@@ -328,11 +363,25 @@
   }
 
   .box tbody tr.group {
-    display: block;
+    position: sticky;
+    top: calc(var(--header-height) + var(--head));
+    z-index: 2;
+    align-content: center;
+    min-height: 34px;
   }
 
-  .box tr.group > th {
-    display: block;
+  .box tr.group::before {
+    display: none;
+  }
+
+  .box tbody tr.under {
+    position: static;
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  .box tr.group > * {
+    flex: 1;
   }
 
   .box .first {
@@ -371,6 +420,10 @@
     flex-basis: 100%;
     color: var(--muted);
     font-size: 13px;
+  }
+
+  .box .text a:not(:hover) {
+    color: var(--text);
   }
 
   .box .wide {

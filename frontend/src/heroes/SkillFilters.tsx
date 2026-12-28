@@ -3,12 +3,12 @@ import type { Hero, HeroClass } from "@/game/heroTypes";
 import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
+import { countOf } from "@/parts/countOf";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import styles from "./SkillFilters.module.css";
 import { factionOptions, heroesOf, type LearnedSkill } from "./skillList";
-import { counted } from "./words";
 
 interface SkillFiltersProps {
   heroes: Hero[];
@@ -48,7 +48,7 @@ export function SkillFilters({ heroes, classes, faction, heroClass, who, all, re
         search={
           <SearchBox
             label="Search skills and what they do"
-            placeholder="Names and what they do: Shield"
+            example="Names and what they do: Shield"
             value={params.get("q") ?? ""}
             // An open skill that comes back while somebody types would take the keyboard.
             onChange={(q) => adjust({ q, open: null })}
@@ -63,7 +63,7 @@ export function SkillFilters({ heroes, classes, faction, heroClass, who, all, re
         filters={[{ name: "faction", words: factions.find(({ value }) => value === faction)?.name }]}
         onRemove={(name) => choose({ [name]: null })}
         onReset={() => choose({ q: null, faction: null, class: null })}
-        count={result && `${result.found.length} of ${counted(all, "skill")}`}
+        count={result && countOf(result.found.length, all, "skills")}
       >
         <MyGameButton />
       </FilterLine>

@@ -3,9 +3,9 @@ import type { Hero, HeroClass } from "@/game/heroTypes";
 import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
+import { countOf } from "@/parts/countOf";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox } from "@/parts/Toolbar";
-import { phone, useMedia } from "@/parts/useMedia";
 import { majorFactions } from "./heroList";
 import { noItemFilters, type KnownItem } from "./itemList";
 import { rarities, rarityOf } from "./itemWords";
@@ -23,7 +23,6 @@ interface ItemFiltersProps {
 /** Every filter stands in the address and nowhere else. */
 export function ItemFilters({ heroes, classes, all, result }: ItemFiltersProps) {
   const { params, go, adjust } = useAddress();
-  const onPhone = useMedia(phone);
   const value = (name: string) => params.get(name) ?? "";
   const filters = [
     { name: "faction", label: "Faction", all: "All factions", options: majorFactions(heroes).map(({ key, name }) => ({ value: key, name })) },
@@ -42,7 +41,7 @@ export function ItemFilters({ heroes, classes, all, result }: ItemFiltersProps) 
         search={
           <SearchBox
             label="Search equipment and what it does"
-            placeholder={onPhone ? "Name or effect" : "Names and what they do: Shield"}
+            example="Names and what they do: Shield"
             value={value("q")}
             onChange={(q) => adjust({ q })}
           />
@@ -53,7 +52,7 @@ export function ItemFilters({ heroes, classes, all, result }: ItemFiltersProps) 
         filters={[...filters.map((filter) => ({ name: filter.name, words: wordsOf(filter) })), { name: "with", words: ability, chipOnly: true }]}
         onRemove={(name) => adjust({ [name]: null })}
         onReset={() => adjust({ ...noItemFilters, sort: null })}
-        count={result && [found < all ? `${found} of ${counted(all, "item")}` : counted(all, "item"), value("q") && pets > 0 && counted(pets, "pet")].filter(Boolean).join(", ")}
+        count={result && `${countOf(found, all, "items")}${value("q") && pets > 0 ? `, ${counted(pets, "pet")}` : ""}`}
       >
         <MyGameButton />
       </FilterLine>

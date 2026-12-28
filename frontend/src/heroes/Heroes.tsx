@@ -6,10 +6,12 @@ import { HelpsWithButtons } from "@/game/HelpsWithButtons";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
+import { GroupHeading } from "@/parts/GroupHeading";
 import { HowItWorks } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import page from "@/parts/TablePage.module.css";
+import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import { heroColumns } from "./columns";
@@ -17,7 +19,6 @@ import { HeroFilters } from "./HeroFilters";
 import { HeroInspector } from "./HeroInspector";
 import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
 import { EveryClass } from "./EveryClass";
-import styles from "./Heroes.module.css";
 import { HowHeroesWork } from "./HowHeroesWork";
 import { NotListed } from "./NotListed";
 
@@ -36,6 +37,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const panel = usePanel(isThere ? heroes : undefined, false);
   const { shown } = panel;
   const openKey = params.get("open");
+  const onPhone = useMedia(phone);
 
   const sorting = sortingFrom(params.get("sort"));
   const columns = heroColumns({ ...answer, heroes, faction, foundIn: result.foundIn, helps, onOpen: ({ key }) => panel.open(key) });
@@ -63,7 +65,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
           label="Heroes"
           columns={columns}
           rows={result.found}
-          groups={result.found.length > 0 ? rowGroups(groups, own) : undefined}
+          groups={result.found.length > 0 ? rowGroups(groups, own, onPhone) : undefined}
           rowKey={(hero) => hero.ref.key}
           sorting={sorting}
           onSort={sort}
@@ -72,7 +74,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
         />
         {panel.isOpen && (
           <Inspector
-            label="Hero inspector"
+            kind="Hero"
             shownKey={shown?.ref.key ?? ""}
             covering={panel.covering}
             openButton={panel.openButton}
@@ -89,11 +91,17 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
 }
 
 /** Only the group of the chosen faction stays when the filters empty it: that is an answer too. */
-function rowGroups(groups: HeroGroup[], own: HeroGroup | undefined): RowGroup<KnownHero>[] {
+function rowGroups(groups: HeroGroup[], own: HeroGroup | undefined, onPhone: boolean): RowGroup<KnownHero>[] {
   return [
     ...groups
       .filter((group) => group.heroes.length > 0 || group === own)
-      .map((group) => ({ id: group.id, rows: group.heroes, heading: <GroupHeading {...group} /> })),
+      .map(({ note, ...group }) => ({
+        id: group.id,
+        rows: group.heroes,
+        heading: <Heading {...group} note={onPhone ? undefined : note} />,
+        // There the heading has room for one line only.
+        under: onPhone && note,
+      })),
     {
       id: "not-listed",
       rows: [],
@@ -102,15 +110,20 @@ function rowGroups(groups: HeroGroup[], own: HeroGroup | undefined): RowGroup<Kn
   ];
 }
 
-function GroupHeading({ title, note, faction, heroes }: HeroGroup) {
+function Heading({ title, note, faction, heroes }: HeroGroup) {
   const missing = useMissing();
+  const nobody = heroes.length === 0 && `${missing ? `no ${missing}` : "none"} among them`;
   return (
-    <>
-      {faction && <FactionDot faction={faction} />}
-      <strong className={styles.group}>{title}</strong> {heroes.length}
-      {note && ` ${note}`}
-      {heroes.length === 0 && ` · ${missing ? `no ${missing}` : "none"} among them`}
-    </>
+    <GroupHeading
+      title={
+        <>
+          {faction && <FactionDot faction={faction} />}
+          {title}
+        </>
+      }
+      amount={heroes.length}
+      note={nobody || note}
+    />
   );
 }
 

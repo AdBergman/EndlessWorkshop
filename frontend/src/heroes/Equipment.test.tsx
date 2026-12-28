@@ -56,24 +56,24 @@ const inspector = () => within(screen.getByRole("complementary", { name: "Item i
 const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
 const tab = "/heroes?view=equipment";
-const bows = "Bows 2 · for Fishers only · all with Counts as a light: At night: Shines";
+const bows = ["Bows 2 for Fishers only", "All with Counts as a light: At night: Shines"];
 
 describe("the equipment", () => {
   it("stands by type, the best first, and last what the chosen faction cannot get by itself", async () => {
     await openAt(`${tab}&faction=Faction_Lantern`);
     expect(shown()).toEqual([
-      "One-handed weapons 1 · for Lamplighters only · most start with Silver Snuffer",
+      "One-handed weapons 1 for Lamplighters only · most start with Silver Snuffer",
       "Silver Snuffer",
-      bows,
+      ...bows,
       "Fishing Rod",
       "Eel Rod",
-      "Armor 1 · for every class",
+      "Armor 1 for every class",
       "Tin Coat",
-      "Consumables 1 · for every class",
+      "Consumables 1 for every class",
       "Bottled Flash",
       "Only from quests of other factions 1",
       "Reed Rod",
-      "Pets 1 · only a look, from your player profile; they cannot be sold Show them",
+      "Pets 1 only a look, from your player profile; they cannot be sold Show them",
     ]);
     expect(screen.getByText("6 items")).toBeInTheDocument();
   });

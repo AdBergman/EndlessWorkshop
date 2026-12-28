@@ -8,13 +8,13 @@
 .leads button {
   padding: 2px 0;
   border: 0;
-  border-bottom: 1px solid currentColor;
-  border-radius: 0;
   background: none;
-  color: var(--gold);
+  color: var(--text);
   font-size: 13px;
+  text-decoration: underline 1px var(--muted);
+  text-underline-offset: 3px;
 }
 
 .leads button:hover {
-  color: white;
+  color: var(--gold);
 }

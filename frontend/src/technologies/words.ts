@@ -1,4 +1,4 @@
-import type { EraStart, Technology, Unlock } from "@/game/technologyTypes";
+import type { Technology, Unlock } from "@/game/technologyTypes";
 
 /* What the row and the inspector of a technology both say. */
 
@@ -38,10 +38,4 @@ export function questInWords({ era, priceList, sources }: Technology): string | 
   if (priceList === undefined) return "A quest gives it finished";
   const quest = sources.find((source) => source.opens === "research");
   return `Can be researched after the quest ${quest?.from?.name ?? quest?.name ?? ""}`.trim();
-}
-
-/** "opens once you have 8 technologies, your two starting ones included". The first Era is open from the start. */
-export function openingInWords({ technologies }: EraStart, startingOnes: number | undefined): string {
-  const whose = startingOnes === undefined ? "the" : startingOnes === 2 ? "your two" : "your";
-  return `opens once you have ${technologies} technologies, ${whose} starting ones included`;
 }

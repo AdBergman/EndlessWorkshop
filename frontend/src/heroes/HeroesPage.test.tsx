@@ -164,7 +164,7 @@ describe("the heroes", () => {
     expect(screen.getByText(/No Lamplighter is a Seat Warmer\./)).toBeInTheDocument();
     await click(button("Show every class"));
     // Its button is gone, and the keyboard is at the new count.
-    expect(screen.getByText("1 hero, 1 of the Lantern Guild")).toHaveFocus();
+    expect(screen.getByText("1 of 9 heroes, 1 of the Lantern Guild")).toHaveFocus();
     expect(shown()).toContain("Wick");
     await click(button("Reset"));
     await choose("Way to get them", "Quest");
@@ -195,7 +195,7 @@ describe("the heroes", () => {
 
   it("keep the group of the chosen faction when a filter empties it", async () => {
     await openAt("/heroes?faction=Faction_Reed&council=Seat+Warmer");
-    expect(shown().slice(0, 2)).toEqual(["Reed Folk 0 · no Seat Warmer among them", "For every faction 1"]);
+    expect(shown().slice(0, 2)).toEqual(["Reed Folk 0 no Seat Warmer among them", "For every faction 1"]);
   });
 
   it("sort inside their groups", async () => {

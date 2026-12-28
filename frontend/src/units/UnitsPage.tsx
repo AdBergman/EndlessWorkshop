@@ -40,7 +40,7 @@ const readKeys = (kept: unknown) =>
 export default function UnitsPage() {
   return (
     <main className={`page ${styles.page}`}>
-      <Banner subject="Military" title="Unit archive" art={art} smallArt={smallArt} />
+      <Banner subject="Military" title="Units" art={art} smallArt={smallArt} />
       <Answer of="units">
         <Units />
       </Answer>
@@ -166,7 +166,7 @@ function Units() {
           />
         ) : (
           <DataTable
-            label="Unit archive"
+            label="Units"
             columns={columns.filter((column) => column.id !== leftOut)}
             rows={rows}
             rowKey={(unit) => unit.ref.key}
@@ -190,7 +190,7 @@ function Units() {
         )}
         {panel.isOpen && (
           <Inspector
-            label="Unit inspector"
+            kind="Unit"
             shownKey={shown?.ref.key ?? ""}
             covering={panel.covering}
             openButton={panel.openButton}

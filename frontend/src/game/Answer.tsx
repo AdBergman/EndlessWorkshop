@@ -1,4 +1,4 @@
-import { Component, Suspense, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { forgetFailed, LoadFailed, SiteUpdated } from "./load";
 import styles from "./Answer.module.css";
 
@@ -20,11 +20,40 @@ export function Answer({ of, failed, children }: AnswerProps) {
     forgetFailed();
     setAttempt(attempt + 1);
   };
+  const isAgain = attempt > 0;
   return (
-    <Failure key={attempt} of={of} failed={failed} tryAgain={tryAgain}>
-      <Suspense fallback={<Loading of={of} />}>{children}</Suspense>
+    <Failure key={attempt} of={of} failed={failed} tryAgain={tryAgain} isAgain={isAgain}>
+      <Suspense fallback={<Loading of={of} />}>
+        {isAgain && <GoOn at="h1, h2, h3" />}
+        {children}
+      </Suspense>
     </Failure>
   );
+}
+
+/**
+ * Stands before what comes after "Try again". The button is gone, and whoever pressed it goes on at the first heading that
+ * comes, or at the one that it stands under. Not whoever is somewhere else by now: only a script brings the keyboard to a
+ * heading.
+ */
+function GoOn({ at }: { at: string }) {
+  const here = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const place = here.current;
+    const focused = document.activeElement;
+    if (!place || !(focused === document.body || focused instanceof HTMLHeadingElement)) return;
+    const all = [...document.querySelectorAll<HTMLElement>(at)];
+    const isAfter = (one: HTMLElement) => (place.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING) > 0;
+    const coming = all.filter((one) => isAfter(one) && place.parentElement?.contains(one));
+    const above = all.filter((one) => !isAfter(one)).reverse();
+    // One in a closed fold does not take the focus.
+    [...coming, ...above].find((one) => {
+      if (one instanceof HTMLHeadingElement) one.tabIndex = -1;
+      one.focus();
+      return document.activeElement === one;
+    });
+  }, [at]);
+  return <span ref={here} hidden />;
 }
 
 export function Loading({ of }: { of: string }) {
@@ -39,6 +68,8 @@ interface FailureProps {
   of: string;
   failed?: AnswerProps["failed"];
   tryAgain: () => void;
+  /** The reader has asked for it more than once. */
+  isAgain: boolean;
   children: ReactNode;
 }
 
@@ -57,11 +88,16 @@ class Failure extends Component<FailureProps, { error: Error | null }> {
     const { error } = this.state;
     if (!error) return this.props.children;
     if (error instanceof LoadFailed) {
-      const { of, failed, tryAgain } = this.props;
-      return (typeof failed === "function" ? failed(tryAgain, error) : failed) ?? (
-        <p className={styles.failed} role="alert">
-          The {of} could not be loaded. <button onClick={tryAgain}>Try again</button>
-        </p>
+      const { of, failed, tryAgain, isAgain } = this.props;
+      return (
+        <>
+          {isAgain && <GoOn at="[role=alert] button" />}
+          {(typeof failed === "function" ? failed(tryAgain, error) : failed) ?? (
+            <p className={styles.failed} role="alert">
+              The {of} could not be loaded. <button onClick={tryAgain}>Try again</button>
+            </p>
+          )}
+        </>
       );
     }
     const words = error instanceof SiteUpdated ? "The site was updated." : "This page could not be shown.";

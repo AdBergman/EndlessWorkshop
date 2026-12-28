@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import type { EquipmentAnswer } from "@/game/equipmentTypes";
@@ -9,13 +8,13 @@ import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ability } from "@/game/types";
 import { WithoutRow } from "@/game/WithoutRow";
 import { DataTable } from "@/parts/DataTable";
+import { GroupHeading } from "@/parts/GroupHeading";
 import { HowItWorks } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import page from "@/parts/TablePage.module.css";
 import { phone, useMedia } from "@/parts/useMedia";
 import { usePanel } from "@/parts/usePanel";
-import styles from "./Heroes.module.css";
 import { HowEquipmentWorks } from "./HowEquipmentWorks";
 import { itemColumns } from "./itemColumns";
 import { ItemFilters } from "./ItemFilters";
@@ -90,22 +89,38 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
           hideTitles={onPhone}
           columns={columns}
           rows={result.found}
-          groups={groups.map((group) => ({
-            id: group.id,
-            rows: group.type === "pet" && !areUnfolded && !areWanted ? [] : group.items,
-            heading:
-              group.type === "pet" ? (
-                <PetsHeading {...group}>
-                  {!areWanted && (
-                    <button className="quiet" aria-expanded={areUnfolded} onClick={() => adjust({ pets: areUnfolded ? null : "shown" })}>
-                      {areUnfolded ? "Hide them" : "Show them"}
-                    </button>
+          groups={groups.map((group) => {
+            const isFolded = group.type === "pet" && !areUnfolded && !areWanted;
+            // The items of other factions stand together whatever their type is.
+            const sharedHere = (group.type && shared.get(group.type)) ?? [];
+            const note =
+              group.type === "pet"
+                ? aboutPets(group.items)
+                : group.type && <ForWhom {...group} start={usualStart(items, heroes, group.items[0])} />;
+            return {
+              id: group.id,
+              rows: isFolded ? [] : group.items,
+              heading: (
+                <GroupHeading title={group.title} amount={group.items.length} note={onPhone ? undefined : note}>
+                  {group.type === "pet" && !areWanted && (
+                    <>
+                      {" "}
+                      <button className="quiet" aria-expanded={areUnfolded} onClick={() => adjust({ pets: areUnfolded ? null : "shown" })}>
+                        {areUnfolded ? "Hide them" : "Show them"}
+                      </button>
+                    </>
                   )}
-                </PetsHeading>
-              ) : (
-                <Heading {...group} start={usualStart(items, heroes, group.items[0])} shared={group.type && shared.get(group.type)} />
+                </GroupHeading>
               ),
-          }))}
+              // The heading stays in view, so it has one line only.
+              under: ((onPhone && note) || sharedHere.length > 0) && (
+                <>
+                  {onPhone && note}
+                  <AllWith abilities={sharedHere} />
+                </>
+              ),
+            };
+          })}
           rowKey={(item) => item.ref.key}
           sorting={sorting}
           onSort={sort}
@@ -114,7 +129,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
         />
         {panel.isOpen && (
           <Inspector
-            label="Item inspector"
+            kind="Item"
             shownKey={shown?.ref.key ?? ""}
             covering={panel.covering}
             openButton={panel.openButton}
@@ -140,46 +155,36 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
   );
 }
 
-interface HeadingProps extends ItemGroup {
-  start?: KnownItem;
-  shared?: Ability[];
-}
-
-/** "One-handed weapons 19 · for Defenders only · most start with Short Sword". */
-function Heading({ title, type, items, start, shared = [] }: HeadingProps) {
+/** "for Defenders only · most start with Short Sword". */
+function ForWhom({ items, start }: ItemGroup & { start?: KnownItem }) {
   const { addressWith } = useAddress();
   const { heroClass } = items[0];
   return (
     <>
-      <strong className={styles.group}>{title}</strong> {items.length}
-      {type && ` · for ${heroClass ? `${plural(heroClass)} only` : "every class"}`}
-      {heroClass && type && start && (
+      for {heroClass ? `${plural(heroClass)} only` : "every class"}
+      {heroClass && start && (
         <>
           {" "}
           · most start with <Link to={addressWith({ open: start.ref.key })}>{start.ref.name}</Link>
         </>
       )}
-      {shared.map(({ ref, effects }) => (
-        <span key={ref.key}>
-          {" "}
-          · all with {ref.name}
-          {effects.length > 0 && ": "}
-          <LinesInRow effects={effects} />
-        </span>
-      ))}
     </>
   );
 }
 
-function PetsHeading({ title, items, children }: ItemGroup & { children: ReactNode }) {
-  const areOnlyALook = items.every(
+const AllWith = ({ abilities }: { abilities: Ability[] }) =>
+  abilities.map(({ ref, effects }) => (
+    <div key={ref.key}>
+      All with {ref.name}
+      {effects.length > 0 && ": "}
+      <LinesInRow effects={effects} />
+    </div>
+  ));
+
+function aboutPets(pets: KnownItem[]): string | undefined {
+  const areOnlyALook = pets.every(
     ({ sale, does, bonus, sources }) =>
       !sale && does.length === 0 && Object.keys(bonus).length === 0 && sources.every(({ way }) => way === "profile"),
   );
-  return (
-    <>
-      <strong className={styles.group}>{title}</strong> {items.length} {areOnlyALook && "·"}{" "}
-      {areOnlyALook && "only a look, from your player profile; they cannot be sold"} {children}
-    </>
-  );
+  return areOnlyALook ? "only a look, from your player profile; they cannot be sold" : undefined;
 }
