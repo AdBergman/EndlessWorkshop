@@ -32,12 +32,25 @@ vi.mock("@/components/InfoPage/InfoPage", async () => {
     };
 });
 
+vi.mock("@/report/ReportPage", async () => {
+    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+
+    function MockReportRoute() {
+        const location = useLocation();
+        return <main data-testid="route-report">{`${location.pathname}${location.search}`}</main>;
+    }
+
+    return {
+        default: MockReportRoute,
+    };
+});
+
 vi.mock("@/components/GameSummary/GameSummaryPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
     function MockSummaryRoute() {
         const location = useLocation();
-        return <main data-testid="route-summary">{`${location.pathname}${location.search}`}</main>;
+        return <main data-testid="route-old-summary">{`${location.pathname}${location.search}`}</main>;
     }
 
     return {
@@ -184,7 +197,9 @@ describe("the addresses of the site", () => {
         ["/quests/Quest_A", "route-quests"],
         ["/codex?category=quests", "route-quests", "/quests"],
         ["/codex?category=quests&entry=Quest_A", "route-quests", "/quests/Quest_A"],
-        ["/summary", "route-summary"],
+        ["/summary", "route-report"],
+        ["/summary?view=cities", "route-report"],
+        ["/summary?old=1", "route-old-summary"],
         ["/mods", "route-mods"],
         ["/info", "route-info"],
         ["/admin/import?admin=1", "route-admin-import"],

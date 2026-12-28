@@ -71,11 +71,16 @@ export const sections: Section[] = [
     prepare: pages.codex,
     icon: "M12 6C9 4 5 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15",
   },
+  {
+    name: "Game report",
+    address: "/summary",
+    prepare: pages.summary,
+    icon: "M3 3v18h18M6 16l4-6 4 3 6-8",
+  },
 ];
 
 /** Pages beside the game data. In the footer, and in the menu of a phone. */
 export const morePages = [
-  { name: "Summary", address: "/summary", prepare: pages.summary },
   { name: "Mods", address: "/mods", prepare: pages.mods },
   { name: "Info", address: "/info", prepare: pages.info },
 ];

@@ -150,7 +150,7 @@ p.notKept {
   font-size: 13px;
 }
 
-@media (min-width: 1051px) and (max-width: 1400px) {
+@media (min-width: 1151px) and (max-width: 1599px) {
   .header {
     padding-inline: 2vw;
   }
@@ -170,7 +170,7 @@ p.notKept {
   }
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 1150px) {
   .menuButton {
     display: block;
     order: 3;

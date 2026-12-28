@@ -22,7 +22,8 @@ const WinningPage = lazy(pages.winning);
 const ContentsPage = lazy(pages.contents);
 const EntryPage = lazy(pages.entry);
 const QuestsPage = lazy(pages.quests);
-const SummaryPage = lazy(pages.summary);
+const ReportPage = lazy(pages.summary);
+const OldSummaryPage = lazy(pages.oldSummary);
 const ModsPage = lazy(pages.mods);
 const InfoPage = lazy(pages.info);
 const AdminImportPage = lazy(pages.adminImport);
@@ -57,7 +58,7 @@ export function AppRoutes() {
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={<Codex />} />
           <Route path="quests/:key?/*" element={page(<QuestsPage />, "quests", { writesItsHead: true })} />
-          <Route path="summary" element={page(<SummaryPage />, "summary")} />
+          <Route path="summary" element={<GameReport />} />
           <Route path="mods" element={page(<ModsPage />, "mods")} />
           <Route path="info" element={page(<InfoPage />, "info")} />
           <Route path="admin/import" element={page(<AdminImportPage />)} />
@@ -71,6 +72,12 @@ export function AppRoutes() {
 function Start() {
   const [game] = useMyGame();
   return <Navigate to={openingOf(firstSection, game)} replace />;
+}
+
+/** Until the owner has seen both, the old page is still there. No link leads to it. */
+function GameReport() {
+  const isOld = new URLSearchParams(useLocation().search).get("old") === "1";
+  return isOld ? page(<OldSummaryPage />, "summary", { part: "old" }) : page(<ReportPage />, "summary");
 }
 
 /** What the Codex had, and the list that has it now. */
