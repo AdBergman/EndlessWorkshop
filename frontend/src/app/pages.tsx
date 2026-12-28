@@ -36,7 +36,12 @@ export const pages = {
     return import("@/codex/WinningPage");
   },
   quests: () => import("@/quests/QuestsPage"),
-  summary: () => old(import("@/components/GameSummary/GameSummaryPage")),
+  summary: () => {
+    void load("/info");
+    return import("@/report/ReportPage");
+  },
+  /** The game report as it was, to be looked at beside the new one: "/summary?old=1". */
+  oldSummary: () => old(import("@/components/GameSummary/GameSummaryPage")),
   mods: () => old(import("@/pages/ModsPage")),
   info: () => old(import("@/components/InfoPage/InfoPage")),
   adminImport: () => old(import("@/components/AdminImport/AdminImportPage")),
