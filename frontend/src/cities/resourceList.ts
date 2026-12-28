@@ -10,7 +10,7 @@ import type { Filters, Player } from "./cityList";
 
 /** For what a City is short of, a resource helps with its Resource Booster. */
 export function findResources(resources: Resource[], { q, helps }: Filters): SearchResult<Resource> {
-  const helping = resources.filter(({ booster }) => !helps || booster.some(({ text }) => helpOf(text).gives.includes(helps)));
+  const helping = resources.filter(({ booster }) => !helps || booster.some((line) => helpOf(line, helps) === "gives"));
   return search(
     q,
     helping,

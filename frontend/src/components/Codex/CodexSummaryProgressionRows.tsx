@@ -5,13 +5,11 @@ import {
     type CodexListItem,
 } from "@/lib/codex/codexPresentation";
 import type { CodexTechUnlockSummary as TechUnlockSummary } from "@/lib/codex/codexTechUnlockSummaries";
-import type { CodexGrantedAbilityPreview as GrantedAbilityPreview } from "@/lib/codex/codexGrantedAbilityPreviews";
 import { renderDescriptionLine } from "@/lib/descriptionLine/descriptionLineRenderer";
 import type { CodexEntry } from "@/types/dataTypes";
 import CodexInlineEntityLink from "./CodexInlineEntityLink";
 import type {
     DiplomacyArchiveMetadataItem,
-    EquipmentArchiveMetadataItem,
     QuestArchiveLink,
     TechArchiveMetadataItem,
 } from "./CodexSummaryDetailViewModel";
@@ -108,117 +106,6 @@ export function QuestArchiveRow({
                         {questArchiveLinkOverflowCount > 0 ? (
                             <span className="codex-summaryList__grantedAbilityOverflow">
                                 +{questArchiveLinkOverflowCount} more
-                            </span>
-                        ) : null}
-                    </span>
-                </div>
-            ) : null}
-        </div>
-    );
-}
-
-type EquipmentArchiveRowProps = ProgressionRowProps & {
-    equipmentArchiveMetadata: EquipmentArchiveMetadataItem[];
-    equipmentEffectPreviewLines: string[];
-    equipmentGrantedAbilityOverflowCount: number;
-    visibleEquipmentGrantedAbilityPreviews: GrantedAbilityPreview[];
-};
-
-export function EquipmentArchiveRow({
-    entry,
-    equipmentArchiveMetadata,
-    equipmentEffectPreviewLines,
-    equipmentGrantedAbilityOverflowCount,
-    onSelectEntry,
-    visibleEquipmentGrantedAbilityPreviews,
-}: EquipmentArchiveRowProps) {
-    return (
-        <div
-            key={entry.entryKey}
-            className="codex-summaryList__item codex-summaryList__item--equipmentArchive"
-        >
-            <button
-                type="button"
-                className="codex-summaryList__entryButton codex-summaryList__entryButton--equipment"
-                onClick={() => onSelectEntry(entry)}
-            >
-                <span className="codex-summaryList__titleLine">
-                    <span className="codex-summaryList__titleIdentity">
-                        <span className="codex-summaryList__name">
-                            {renderCodexLabel(getCodexEntryLabel(entry))}
-                        </span>
-                    </span>
-                    {equipmentArchiveMetadata.length > 0 ? (
-                        <span
-                            className="codex-summaryList__metadata codex-summaryList__metadata--equipment"
-                            aria-label="Equipment metadata"
-                        >
-                            {equipmentArchiveMetadata.map((item) => (
-                                <span
-                                    key={`${item.key}-${item.value}`}
-                                    className="codex-summaryList__metadataText"
-                                >
-                                    {item.value}
-                                </span>
-                            ))}
-                        </span>
-                    ) : null}
-                </span>
-
-                <span
-                    className="codex-summaryList__equipmentEffects"
-                    aria-label="Equipment effect preview"
-                >
-                    {equipmentEffectPreviewLines.length > 0 ? (
-                        equipmentEffectPreviewLines.map((line, index) => (
-                            <span
-                                className="codex-summaryList__equipmentEffectLine"
-                                key={`${entry.entryKey}-equipment-preview-${index}`}
-                            >
-                                {renderDescriptionLine(formatCodexMajorFactionText(line))}
-                            </span>
-                        ))
-                    ) : visibleEquipmentGrantedAbilityPreviews.length === 0 ? (
-                        <span className="codex-summaryList__statusFallback">
-                            No public equipment effects exported yet.
-                        </span>
-                    ) : null}
-                </span>
-            </button>
-
-            {visibleEquipmentGrantedAbilityPreviews.length > 0 ? (
-                <div
-                    className="codex-summaryList__grantedAbilityLinks"
-                    aria-label="Granted abilities"
-                >
-                    <span className="codex-summaryList__grantedAbilityLinksLabel">
-                        Grants:
-                    </span>
-                    <span className="codex-summaryList__grantedAbilityLinkList">
-                        {visibleEquipmentGrantedAbilityPreviews.map((grantedPreview, index) => (
-                            <span
-                                className="codex-summaryList__grantedAbilityLinkItem"
-                                key={`${entry.entryKey}-${grantedPreview.ability.entryKey}`}
-                            >
-                                {index > 0 ? (
-                                    <span
-                                        className="codex-summaryList__grantedAbilitySeparator"
-                                        aria-hidden="true"
-                                    >
-                                        ·
-                                    </span>
-                                ) : null}
-                                <CodexInlineEntityLink
-                                    entry={grantedPreview.ability}
-                                    onSelect={(ability) => onSelectEntry(ability)}
-                                >
-                                    {renderCodexLabel(grantedPreview.label)}
-                                </CodexInlineEntityLink>
-                            </span>
-                        ))}
-                        {equipmentGrantedAbilityOverflowCount > 0 ? (
-                            <span className="codex-summaryList__grantedAbilityOverflow">
-                                +{equipmentGrantedAbilityOverflowCount} more
                             </span>
                         ) : null}
                     </span>

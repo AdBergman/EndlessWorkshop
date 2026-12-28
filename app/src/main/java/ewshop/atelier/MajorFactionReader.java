@@ -328,7 +328,7 @@ final class MajorFactionReader {
         }
         String amount = applied.stream().filter(effect -> own.stream().noneMatch(said -> isAbout(said, effect, SIGN)))
                 .map(EffectLine::words).collect(joining(", "));
-        return new EffectLine(line.text(), line.under(), Optional.of(new Amount(Optional.empty(), amount)));
+        return line.really(new Amount(Optional.empty(), amount));
     }
 
     /** A line of a tooltip leaves out where the effect happens when the heading above has said it. */

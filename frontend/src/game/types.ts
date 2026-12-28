@@ -90,6 +90,14 @@ export interface EffectLine {
   };
   /** The game applies this effect and hides it from the player. So far only in the answer for a faction. */
   notInTooltip?: true;
+  /** What it does to the yields of an empire. Absent: it is about something else. */
+  change?: Change;
+}
+
+export interface Change {
+  /** It saves where less has to be paid, "-15 Industry cost", and takes where more has to be paid or there is less of it. */
+  how: "gives" | "saves" | "takes";
+  of: YieldKind[];
 }
 
 /** GET /api/game/info: what is true for the whole game. */

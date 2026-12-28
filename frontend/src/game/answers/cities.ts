@@ -33,7 +33,13 @@ export const cities: CitiesAnswer = {
                 "icon": "DustColored"
               }
             ],
-            "districts": [ ]
+            "districts": [ ],
+            "change": {
+              "how": "gives",
+              "of": [
+                "dust"
+              ]
+            }
           }
         ],
         "givesUnits": [ ],
@@ -162,7 +168,13 @@ export const cities: CitiesAnswer = {
                 }
               }
             ],
-            "districts": [ ]
+            "districts": [ ],
+            "change": {
+              "how": "gives",
+              "of": [
+                "dust"
+              ]
+            }
           },
           {
             "text": [
@@ -352,7 +364,13 @@ export const cities: CitiesAnswer = {
                   "text": " Copper",
                   "icon": "DustColored"
                 }
-              ]
+              ],
+              "change": {
+                "how": "gives",
+                "of": [
+                  "dust"
+                ]
+              }
             }
           ]
         },
@@ -400,7 +418,13 @@ export const cities: CitiesAnswer = {
                     "name": "Level"
                   }
                 }
-              ]
+              ],
+              "change": {
+                "how": "gives",
+                "of": [
+                  "dust"
+                ]
+              }
             }
           ]
         }
@@ -737,7 +761,13 @@ export const cities: CitiesAnswer = {
               "icon": "FoodColored"
             }
           ],
-          "districts": [ ]
+          "districts": [ ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "food"
+            ]
+          }
         },
         {
           "text": [
@@ -755,7 +785,13 @@ export const cities: CitiesAnswer = {
               "key": "District_Torch",
               "name": "Reed Torch"
             }
-          ]
+          ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "dust"
+            ]
+          }
         },
         {
           "text": [
@@ -790,7 +826,13 @@ export const cities: CitiesAnswer = {
               "key": "District_Torch",
               "name": "Reed Torch"
             }
-          ]
+          ],
+          "change": {
+            "how": "saves",
+            "of": [
+              "dust"
+            ]
+          }
         }
       ],
       "givesUnits": [ ],

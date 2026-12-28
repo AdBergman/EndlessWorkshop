@@ -11,7 +11,9 @@ import ewshop.core.Building.Limit;
 import ewshop.core.Building.Line;
 import ewshop.core.Cost.Purpose;
 import ewshop.core.EffectLine;
+import ewshop.core.EffectLine.How;
 import ewshop.core.Ref;
+import ewshop.core.Yield;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
@@ -99,12 +101,16 @@ final class BuildingReader {
                 .costs(costs.of(path, Purpose.BUILD, 0))
                 .yields(Stream.concat(effects.stream(), neighbours.stream())
                         .flatMap(line -> yields.in(line, districts.namedIn(line)).stream()).toList())
-                .saves(effects.stream().flatMap(line -> yields.savedBy(line).stream()).distinct().toList())
-                .effects(effects.stream().map(line -> new Line(line.text(), line.under(), districts.namedIn(line))).toList())
+                .saves(effects.stream().flatMap(BuildingReader::savedBy).distinct().toList())
+                .effects(effects.stream().map(line -> new Line(line.text(), line.under(), districts.namedIn(line), line.change())).toList())
                 .givesUnits(armies(path))
                 .sources(available.ways())
                 .lore(texts.read(entry.lore()))
                 .build();
+    }
+
+    private static Stream<Yield.Kind> savedBy(EffectLine line) {
+        return line.change().filter(change -> change.how() == How.SAVES).stream().flatMap(change -> change.of().stream());
     }
 
     private Optional<Ref> standsFor(String path, Ref faction) {

@@ -82,7 +82,13 @@ export const minorFaction: MinorFactionAnswer = {
               "text": " Copper on Reed Torch",
               "icon": "DustColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "gives",
+            "of": [
+              "dust"
+            ]
+          }
         },
         {
           "text": [
@@ -93,7 +99,13 @@ export const minorFaction: MinorFactionAnswer = {
               "text": " Soup consumption",
               "icon": "FoodColored"
             }
-          ]
+          ],
+          "change": {
+            "how": "saves",
+            "of": [
+              "food"
+            ]
+          }
         }
       ]
     },

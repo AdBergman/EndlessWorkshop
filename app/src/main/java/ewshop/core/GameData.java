@@ -11,9 +11,10 @@ import java.util.Map;
  *
  * @param noUseFor the yields that are worth nothing to a faction, by its key
  * @param oldBuildings what an old address of the Codex can name
+ * @param oldHeroes the keys of all heroes that the old Codex had, also of those that nobody meets
  * @param leftOut the records and fields that could not be read, and why
  */
 public record GameData(GameVersion version, Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
                        Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
                        List<Treaty> treaties, Map<String, List<Yield.Kind>> noUseFor, List<OldBuilding> oldBuildings,
-                       List<String> leftOut) {}
+                       List<String> oldHeroes, List<String> leftOut) {}

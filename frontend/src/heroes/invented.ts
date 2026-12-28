@@ -26,7 +26,7 @@ function hero(name: string, { start, withGear, ...differences }: Differences): H
 }
 
 const naps = ref("councilorEffect", "Long Naps");
-const warmHome = ref("trait", "Warm Home");
+const warmHome = ref("trait", "Warm Home", "HeroTrait_Warm_Home");
 const reader = ref("trait", "Reader");
 const tree = ref("heroSkillTree", "Both", "Tree_Both");
 const fisherTrees = [ref("heroSkillTree", "Tree of Nets", "Tree_Net"), tree];
@@ -41,24 +41,27 @@ export const invented: HeroesAnswer = {
     hero("Wick", { faction: lanterns, sources: [market], councilorEffect: naps, traits: [reader, warmHome], trees: fisherTrees, withGear: { might: 6, intuition: 2 } }),
     hero("Amber", { faction: lanterns, sources: [draft], drawnWithPopulation: true, trees: fisherTrees }),
     hero("Bulrush", { faction: reeds, sources: [quest("A Gift", lanterns)] }),
-    hero("Sedge", { faction: reeds, heroClass: "Lamplighter", sources: [draft], drawnWithPopulation: true }),
+    hero("Sedge", { faction: reeds, heroClass: "Lamplighter", gear: [ref("equipment", "Silver Snuffer", "Equipment_Snuffer")], sources: [draft], drawnWithPopulation: true }),
     hero("Rush", { faction: reeds, start: { damageMin: 2, damageMax: 5 }, sources: [quest("Low Water", reeds), quest("High Water", reeds)] }),
     hero("Fenn", { faction: moss, sources: [market, draft] }),
     hero("Loam", { faction: moss, sources: [market, draft], drawnWithPopulation: true }),
   ],
   traits: [
     ...backendAnswer.traits,
-    { ref: reader, effects: lines("+10% Stories on Hero") },
-    { ref: warmHome, effects: lines("+2 Copper per Hero Level on Haven") },
+    { ref: reader, effects: lines("+10% Stories on Hero"), counted: false },
   ],
   councilorEffects: [
     ...backendAnswer.councilorEffects,
     {
       ref: naps,
       seat: "Seat Warmer",
-      yields: [],
-      saves: [],
-      effects: lines("+1 Pillow", "+2 Blankets", "+3 Socks", "+4 Slippers", "-5 Alarms"),
+      yields: [{ of: "science", amount: 2, districts: [] }],
+      effects: [
+        ...lines("+1 Pillow", "+2 Blankets"),
+        { text: [{ text: "+3 " }, { text: " Soup", icon: "FoodColored" }], change: { how: "gives", of: ["food"] } },
+        ...lines("+4 Slippers", "-5 Alarms"),
+        { text: [{ text: "+2 " }, { text: " Dreams", icon: "ScienceColored" }], change: { how: "gives", of: ["science"] } },
+      ],
     },
   ],
   trees: [

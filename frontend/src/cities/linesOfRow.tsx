@@ -1,7 +1,7 @@
 import type { Building, District } from "@/game/cityTypes";
 import { GameText } from "@/game/GameText";
 import { helpOf, yieldsIn } from "@/game/helpsWith";
-import type { Text, YieldKind } from "@/game/types";
+import type { EffectLine, YieldKind } from "@/game/types";
 import { isOfUse, type Player } from "./cityList";
 import { isOfUseToo } from "./districtRules";
 import { FromNeighbour } from "./FromNeighbour";
@@ -12,11 +12,12 @@ import { UnitsOnce } from "@/game/UnitsOnce";
 /** What helps stands first, then what has a number. */
 const ranks = { gives: 0, saves: 1, number: 2, words: 3 };
 
-export function rowLine(text: Text, helps?: YieldKind): RowLine {
+export function rowLine(line: EffectLine, helps?: YieldKind): RowLine {
+  const { text } = line;
   const content = <GameText text={text} />;
-  const help = helpOf(text);
-  if (helps && help.gives.includes(helps)) return { content: <strong className={styles.helps}>{content}</strong>, rank: ranks.gives };
-  if (helps && help.saves.includes(helps)) return { content, rank: ranks.saves };
+  const help = helpOf(line, helps);
+  if (help === "gives") return { content: <strong className={styles.helps}>{content}</strong>, rank: ranks.gives };
+  if (help === "saves") return { content, rank: ranks.saves };
   return { content, rank: text.some((piece) => /\d/.test(piece.text ?? "")) ? ranks.number : ranks.words };
 }
 
@@ -28,8 +29,8 @@ export function linesOf(
 ): RowLine[] {
   return [
     ...effects
-      .filter((line) => isOfUse(player, line.districts, yieldsIn(line.text)))
-      .map((line) => rowLine(line.text, helps)),
+      .filter((line) => isOfUse(player, line.districts, yieldsIn(line)))
+      .map((line) => rowLine(line, helps)),
     ...givesUnits.map(({ unit, amount }) => ({ content: <UnitsOnce unit={unit} amount={amount} />, rank: ranks.number })),
   ];
 }

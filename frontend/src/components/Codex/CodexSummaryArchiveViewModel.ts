@@ -21,7 +21,6 @@ import {
 import type { CodexEntry } from "@/types/dataTypes";
 import {
     MAX_DIPLOMACY_SIGNAL_LINES,
-    MAX_EQUIPMENT_EFFECT_PREVIEW_LINES,
     MAX_POPULATION_THRESHOLD_PREVIEW_LINES,
     MAX_POPULATION_WORKER_PREVIEW_LINES,
     MAX_QUEST_PREVIEW_LINES,
@@ -33,8 +32,6 @@ import {
     STATUS_ARCHIVE_EXCLUDED_SECTIONS,
     STATUS_ARCHIVE_PRIMARY_SECTIONS,
     type DiplomacyArchiveMetadataItem,
-    type HeroArchiveMetadataItem,
-    type HeroFactionIdentity,
     type PopulationArchivePreviewLine,
     type PopulationFactionIdentity,
     type QuestArchiveLink,
@@ -208,18 +205,6 @@ export function getStatusArchiveEffectPreviewLines(entry: CodexEntry): string[] 
     return [];
 }
 
-export function getEquipmentArchiveEffectPreviewLines(entry: CodexEntry): string[] {
-    if (entry.exportKind.trim().toLowerCase() !== "equipment") return [];
-
-    const parsed = parseCodexStructuredDescription(entry);
-    const effectsSection = parsed.sections.find((section) =>
-        section.label.trim().toLowerCase() === "effects"
-    );
-    const effectLines = effectsSection ? getStructuredSectionPreviewLines(effectsSection) : [];
-
-    return effectLines.slice(0, MAX_EQUIPMENT_EFFECT_PREVIEW_LINES);
-}
-
 export function getTechArchiveEffectPreviewLines(entry: CodexEntry): string[] {
     if (entry.exportKind.trim().toLowerCase() !== "tech") return [];
 
@@ -336,63 +321,6 @@ export function getVictoryConditionArchivePreviewLines(entry: CodexEntry): Victo
     );
 
     return lines.slice(0, MAX_VICTORY_CONDITION_PREVIEW_LINES);
-}
-
-export function getHeroClassMetadata(entry: CodexEntry): HeroArchiveMetadataItem[] {
-    if (entry.exportKind.trim().toLowerCase() !== "heroes") return [];
-
-    const items: HeroArchiveMetadataItem[] = [];
-    const seenValues = new Set<string>();
-
-    const addValue = (key: string, value: string) => {
-        const trimmedValue = value.trim();
-        if (!trimmedValue) return;
-
-        const normalizedValue = `${key}:${trimmedValue}`.toLowerCase();
-        if (seenValues.has(normalizedValue)) return;
-
-        seenValues.add(normalizedValue);
-        items.push({ key, value: trimmedValue });
-    };
-
-    getCodexFactValues(entry, "Class").forEach((value) => addValue("class", value));
-
-    return items;
-}
-
-export function getHeroFactionIdentity(entry: CodexEntry, relatedEntries: readonly CodexEntry[]): HeroFactionIdentity | null {
-    if (entry.exportKind.trim().toLowerCase() !== "heroes") return null;
-
-    const relatedFaction = relatedEntries.find((relatedEntry) => {
-        const relatedKind = relatedEntry.exportKind.trim().toLowerCase();
-        return relatedKind === "factions" || relatedKind === "minorfactions";
-    });
-    if (relatedFaction) {
-        return {
-            label: getCodexEntryLabel(relatedFaction),
-            iconPath: getFactionIconPath(relatedFaction.entryKey),
-        };
-    }
-
-    const fallbackFaction = getCodexFactValues(entry, "Faction")[0]?.trim();
-    return fallbackFaction ? { label: fallbackFaction, iconPath: null } : null;
-}
-
-export function getHeroGrantedAbilityLinks(entry: CodexEntry, relatedEntries: readonly CodexEntry[]): CodexEntry[] {
-    if (entry.exportKind.trim().toLowerCase() !== "heroes") return [];
-
-    const seenKeys = new Set<string>();
-    const abilityLinks: CodexEntry[] = [];
-
-    for (const relatedEntry of relatedEntries) {
-        if (relatedEntry.exportKind.trim().toLowerCase() !== "abilities") continue;
-        if (seenKeys.has(relatedEntry.entryKey)) continue;
-
-        seenKeys.add(relatedEntry.entryKey);
-        abilityLinks.push(relatedEntry);
-    }
-
-    return abilityLinks;
 }
 
 export function getUnitArchiveMetadata(entry: CodexEntry): UnitArchiveMetadataItem[] {

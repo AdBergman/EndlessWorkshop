@@ -103,3 +103,12 @@
   border-color: var(--gold);
   color: var(--gold);
 }
+
+.used {
+  display: block;
+  font-size: 12.5px;
+}
+
+.active {
+  color: var(--moss);
+}
