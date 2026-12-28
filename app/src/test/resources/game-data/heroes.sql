@@ -66,10 +66,10 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"line": 3, "says": "hats do not help", "effects": ["Hats help"]}]}'),
     ('UnitAbility/Ability_Glare.json', 'abilityEffects', '{"parts": [{"type": "battleSkill", "key": "Active_Glare"}]}'),
     ('ActiveSkillDefinition/Active_Glare.json', 'battleEffects', '{"groups": [{"effects": [
-        {"kind": "heal", "amount": {"plain": "1 per Wit"}}, {"kind": "endMovement"},
-        {"kind": "shield", "amount": {"plain": "3 per Patience + 2 per Wit", "terms": [
+        {"kind": "heal", "receivers": {"code": 1}, "amount": {"plain": "1 per Wit"}}, {"kind": "endMovement", "receivers": {"code": 1}},
+        {"kind": "shield", "receivers": {"code": 1}, "amount": {"plain": "3 per Patience + 2 per Wit", "terms": [
             {"value": 2, "stat": "intuition"}, {"value": 3, "stat": "determination"}]}}]},
-        {"never": true, "effects": [{"kind": "refreshSkill"}]}]}');
+        {"never": true, "effects": [{"kind": "refreshSkill", "receivers": {"code": 16}}]}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitAbility/Ability_Glare.json', 'abilityEffects', '$.parts[0].key', 'ActiveSkillDefinition/Active_Glare.json');
 
@@ -158,9 +158,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ActiveSkillDefinition/Active_Wide_Swing.json', 'battleSkillRange', '{"useUnitRange": true, "range": 7}'),
     ('ActiveSkillDefinition/Active_Glare.json', 'skillUse', '{"words": "Once in a battle", "usesPerBattle": 1, "attackOf": []}'),
     ('ActiveSkillDefinition/Active_Glare.json', 'battleSkillRange', '{"useUnitRange": false, "range": 2}'),
-    ('ActiveSkillDefinition/Active_Swing.json', 'battleEffects', '{"groups": [{"effects": [{"kind": "addStatus"}]}]}'),
+    ('ActiveSkillDefinition/Active_Swing.json', 'battleEffects', '{"groups": [{"effects": [{"kind": "addStatus", "receivers": {"code": 1}}]}]}'),
     ('ActiveSkillDefinition/Active_Wide_Swing.json', 'battleEffects', '{"groups": [{"effects": [
-        {"kind": "damage", "amount": {"plain": "1 per Hero Level", "terms": [{"value": 1, "stat": "heroLevel"}]}}]}]}');
+        {"kind": "damage", "receivers": {"code": 1}, "amount": {"plain": "1 per Hero Level", "terms": [{"value": 1, "stat": "heroLevel"}]}}]}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('Heroskill_Definition/Skill_Swing.json',      'heroSkill', '$.places[0].tree', 'HeroSkillTree_Base_Definition/Tree_Nobody.json'),
     ('Heroskill_Definition/Skill_Swing.json',      'heroSkill', '$.places[1].tree', 'HeroSkillTree_Base_Definition/Tree_Lantern.json'),
@@ -179,7 +179,7 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('Heroskill_Definition/Skill_Hum.json',       'gives', '$[0].effects[0].records[0].key', 'UnitAbility/Ability_Kindle.json'),
     ('Heroskill_Definition/Skill_Lost.json',       'gives', '$[0].effects[0].records[0].key', 'UnitAbility/Ability_Kindle.json');
 INSERT INTO derived_fields (path, field, value)
-    SELECT path, 'gives', '[{"list": "Effects", "effects": [{"effect": "ApplyUnitAbilityOnHero", "records": [{"key": "one"}]}]}]'
+    SELECT path, 'gives', '[{"list": "Effects", "effects": [{"effect": "SimulationEventEffect_ApplyUnitAbilityOnHero", "records": [{"key": "one"}]}]}]'
     FROM hero_thing WHERE kind = 'heroSkill';
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('UnitAbility/Ability_Swing.json', '/BattleSkillReference/serializableElementName', 'ActiveSkillDefinition/Active_Swing.json'),

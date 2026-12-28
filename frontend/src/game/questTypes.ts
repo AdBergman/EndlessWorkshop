@@ -35,7 +35,8 @@ export interface QuestAnswer {
   /** In the story of a faction. */
   place?: QuestPlace;
   /**
-   * Who can get it. Null: it comes to whoever plays, as long as it is `reachable`. Empty, with `customFaction`: only a faction of the player's own.
+   * Who can get it, without those whom all its tasks rule out. Null: it comes to whoever plays, as long as it is `reachable`. Empty, with
+   * `customFaction`: only a faction of the player's own.
    */
   factions: Ref[] | null;
   /** A faction that the player puts together can get it, too. */
@@ -81,6 +82,13 @@ export interface QuestStop {
 /** All of `onlyIf` must hold. The words stand after "if". */
 export interface QuestWait {
   fromTurn?: number;
+  /** Of a quest in a story: not before so many turns after that chapter began. `quest` is its first one. */
+  afterChapter?: { turns: number; chapter: number; quest: Ref };
+  /**
+   * Of an event: after some other events it cannot come for a while. It depends on the other event whether that is `least` turns, which can be 0,
+   * or `most`, or something between.
+   */
+  afterAnother?: { least: number; most: number };
   onlyIf: string[];
 }
 
@@ -173,7 +181,7 @@ export interface Outcomes {
  * | `unitAbility`, `unitAbilityEnds` | `where` is the class of units, if not all have it |
  * | `heroJoins` | the Hero |
  * | `notableLost` | without things and names, `where` says who |
- * | `health` | a share of the whole |
+ * | `health` | with `percent` a share of the whole, otherwise points |
  */
 export interface Outcome {
   sort: OutcomeSort;
@@ -199,11 +207,14 @@ export interface Outcome {
   forGood?: true;
   /** True for a gain, false for a loss. Absent: the file does not tell, so no colour. Never look at a sign instead. */
   gain?: boolean;
-  /** The lines are good and bad: `gain` is only about the status as a whole, and its lines have no colour. */
+  /** Some lines are good and some are bad. `gain` is then about the thing as a whole, or absent, and the lines have no colour of their own. */
   mixed?: true;
-  /** The first lines of what it does, at most three. */
+  /**
+   * What it does: all of it where the thing has no page (a Notable, an effect without a name), otherwise the first three lines and every loss after
+   * them.
+   */
   does: EffectLine[];
-  /** How many there are after those. */
+  /** How many lines are not here. None of them is a loss. */
   moreLines?: number;
   /** What the game says about it, where it has no lines. Of a trait that only opens something: what it says about that. */
   text?: Text;
@@ -279,8 +290,13 @@ export interface TalkPage {
   onlyFor: Ref[];
   /** Those who play one of these do not see it. */
   notFor: Ref[];
-  /** The words stand after "if". */
-  onlyIf?: string;
+  /** Only when an empire in the same game plays this faction. `other`: the player's own does not count. Empty: in every game. */
+  onlyWith: { faction: Ref; other?: true }[];
+  /**
+   * What else must hold. The words stand after "only if", never after "if" alone: there can be more that the game does not name. Without them it
+   * waits for something of which nothing can be said, but not everybody sees it.
+   */
+  onlyIf?: { text?: string };
   /** The places, from 0, of other pages of the same talk. Of all these only one is seen. */
   insteadOf: number[];
 }

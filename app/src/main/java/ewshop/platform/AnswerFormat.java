@@ -1,5 +1,6 @@
 package ewshop.platform;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import ewshop.core.Ability;
@@ -14,9 +15,13 @@ import ewshop.core.Item;
 import ewshop.core.Piece;
 import ewshop.core.Source;
 import ewshop.core.Yield;
+import ewshop.core.codex.Entry;
+import ewshop.core.codex.Status;
 import ewshop.core.quest.Amount;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
+import ewshop.core.quest.Outcomes;
+import ewshop.core.quest.Page;
 import ewshop.core.quest.Place;
 import ewshop.core.quest.Quest;
 import ewshop.core.quest.QuestRow;
@@ -83,10 +88,20 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Event.class, OnlyWhenTrue.class)
                 .addMixIn(Event.Choice.class, OnlyWhenTrue.class)
                 .addMixIn(Outcome.class, OnlyWhenTrue.class)
-                .addMixIn(Outcome.OnlyIf.class, OnlyWhenTrue.class);
+                .addMixIn(Outcome.OnlyIf.class, OnlyWhenTrue.class)
+                .addMixIn(Page.InTheSameGame.class, OnlyWhenTrue.class)
+                .addMixIn(Outcomes.class, WithoutUnsaid.class)
+                .addMixIn(Entry.class, OnlyWhenTrue.class)
+                .addMixIn(Entry.Cause.class, OnlyWhenTrue.class)
+                .addMixIn(Entry.Brought.class, OnlyWhenTrue.class)
+                .addMixIn(Status.class, OnlyWhenTrue.class);
     }
 
     /** For what is seldom true. Texts are most of an answer, and few pieces are bold. */
+    private interface WithoutUnsaid {
+        @JsonIgnore List<Outcome> unsaid();
+    }
+
     private interface OnlyWhenTrue {
         @JsonInclude(Include.NON_DEFAULT) boolean bold();
         @JsonInclude(Include.NON_DEFAULT) boolean italic();
@@ -116,6 +131,13 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean once();
         @JsonInclude(Include.NON_DEFAULT) boolean lasting();
         @JsonInclude(Include.NON_DEFAULT) boolean costs();
+        @JsonInclude(Include.NON_DEFAULT) boolean ruleOfBattle();
+        @JsonInclude(Include.NON_DEFAULT) boolean notInTheStandardGame();
+        @JsonInclude(Include.NON_DEFAULT) boolean notAlways();
+        @JsonInclude(Include.NON_DEFAULT) boolean onlySpread();
+        @JsonInclude(Include.NON_DEFAULT) boolean other();
+        @JsonInclude(Include.NON_DEFAULT) boolean inBattle();
+        @JsonInclude(Include.NON_DEFAULT) boolean setByTheGame();
         @JsonInclude(Include.NON_DEFAULT) int more();
         @JsonInclude(Include.NON_DEFAULT) int moreLines();
     }

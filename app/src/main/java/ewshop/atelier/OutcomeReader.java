@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -118,7 +118,11 @@ final class OutcomeReader {
     private static final Set<Sort> COUNTED = Set.of(Sort.AMOUNT, Sort.POPULATION, Sort.EXPERIENCE, Sort.HEALTH);
     private static final Pattern MORE = Pattern.compile("\\+\\d|\\b(Gains|Adds)\\b");
     private static final Pattern LESS = Pattern.compile("-\\d|\\b(Loses|Minimizes)\\b");
+    /** Of these less is better. */
+    private static final Pattern BURDEN = Pattern.compile("(?i)\\b(cost|upkeep|consumption|penalty|odds)\\b");
     private static final int LINES = 3;
+    private static final String IS = "is ";
+    private static final String AN_EMPIRE = "the empire the quest picks";
     /** Their lines say everything that they do. */
     private static final Set<Sort> ONLY_LINES = Set.of(Sort.STATUS, Sort.STATUS_ENDS, Sort.EMPIRE_EFFECT);
 
@@ -252,12 +256,13 @@ final class OutcomeReader {
                 all.stream().filter(one -> SORTS.get(wordOf(one)) == Sort.STATUS_ENDS).flatMap(one -> one.keys.stream()).collect(toSet()), picks);
         var shown = new ArrayList<Outcome>();
         var notShown = new ArrayList<Outcome>();
+        var unsaid = new ArrayList<Outcome>();
         for (Found one : all) {
             boolean told = one.effect.shown() || Boolean.TRUE.equals(one.effect.notice());
-            outcome(one, together).filter(outcome -> told || decidesSomething(outcome) && !isStaging(one, outcome, together))
-                    .ifPresent((told ? shown : notShown)::add);
+            outcome(one, together).ifPresent(outcome ->
+                    (told ? shown : decidesSomething(outcome) && !isStaging(one, outcome, together) ? notShown : unsaid).add(outcome));
         }
-        return new Outcomes(withoutTheOtherCase(shown), withoutTheOtherCase(notShown));
+        return new Outcomes(withoutTheOtherCase(shown), withoutTheOtherCase(notShown), withoutTheOtherCase(unsaid));
     }
 
     /** The file says it once for a faction and once for all others. Where both get the same, everybody does. */
@@ -286,10 +291,11 @@ final class OutcomeReader {
         return IntStream.range(0, event.answers().size()).boxed().flatMap(index -> {
             EventFlow.Choice answer = event.answers().get(index);
             String place = "$.answers[" + index + "]";
-            List<String> conditions = Stream.of(event.trigger().onlyIf(), event.trigger().picks(), answer.onlyIf())
-                    .flatMap(some -> Conditions.of(some).stream()).filter(condition -> !condition.isAMark()).map(Condition::plain).toList();
-            var onlyIf = conditions.isEmpty() ? null : new Effect.OnlyIf(String.join(" and ", conditions),
-                    conditions.size() == 1 ? whomHePlays(answer.onlyIf(), place, links) : List.of());
+            List<Condition> conditions = Stream.of(event.trigger().onlyIf(), event.trigger().picks(), answer.onlyIf())
+                    .flatMap(some -> Conditions.of(some).stream()).filter(condition -> !condition.isAMark()).toList();
+            List<Condition> clear = conditions.stream().filter(not(Condition::isBetweenTwoPicks)).toList();
+            var onlyIf = conditions.isEmpty() ? null : new Effect.OnlyIf(Conditions.words(clear).orElse(null),
+                    clear.size() == 1 ? whomHePlays(answer.onlyIf(), place, links) : List.of());
             List<Effect> effects = answer.effects().stream().map(effect -> effect.hiddenAnd(onlyIf)).toList();
             return Found.in(found.records.getFirst(), effects, place + ".effects", links).stream();
         });
@@ -328,6 +334,8 @@ final class OutcomeReader {
         Effect effect = found.effect;
         List<EffectLine> does = does(sort, found.records);
         List<Ref> things = CURRENCIES.containsKey(word) ? List.of(catalogue.withKey(CURRENCIES.get(word))) : thingsOf(found);
+        boolean hasAPage = !things.isEmpty() && things.stream().noneMatch(thing -> thing.kind() == Kind.NOTABLE);
+        List<EffectLine> first = hasAPage ? firstOf(does) : does;
         List<Ref> opens = sort == Sort.TRAIT ? opens(found.records.getFirst(), together.given) : List.of();
         Optional<Amount> amount = amount(sort, found);
         return Optional.of(Outcome.builder()
@@ -343,9 +351,9 @@ final class OutcomeReader {
                 .turns(turns(sort, found))
                 .forGood(isForGood(sort, found) && !together.ended.containsAll(found.keys))
                 .gain(gain(sort, found, amount, does))
-                .mixed((sort == Sort.STATUS || sort == Sort.STATUS_ENDS) && does.stream().anyMatch(says(MORE)) && does.stream().anyMatch(says(LESS)))
-                .does(firstOf(does))
-                .moreLines(does.size() - firstOf(does).size())
+                .mixed(does.stream().anyMatch(OutcomeReader::isGain) && does.stream().anyMatch(OutcomeReader::isLoss))
+                .does(first)
+                .moreLines(does.size() - first.size())
                 .text(does.isEmpty() && EXPLAINED.contains(sort) ? textOf(things).or(() -> textOf(opens)) : Optional.empty())
                 .opens(opens)
                 .counts(found.records.stream().flatMap(path -> Stream.ofNullable(victoryPaths.get(path))).findFirst())
@@ -370,11 +378,13 @@ final class OutcomeReader {
                 .mapToObj(found.records::get).flatMap(path -> catalogue.at(path).stream()).toList();
     }
 
-    /** "the Hero the quest picks", and "the Hero the quest picks is Pryzja" is a condition. */
+    /** "the Hero the quest picks", and "the Hero the quest picks is Pryzja" is a condition. Of an empire it is only known what it has. */
     private static String reached(Effect.Target target, List<Condition> picks) {
-        String is = target.plain() + " is ";
-        return picks.stream().filter(condition -> !condition.absent() && !condition.records().isEmpty()).map(Condition::plain)
-                .filter(plain -> plain.startsWith(is)).map(plain -> plain.substring(is.length())).findFirst().orElse(target.plain());
+        List<String> known = picks.stream().filter(condition -> !condition.absent() && !condition.records().isEmpty()).map(Condition::plain)
+                .filter(plain -> plain.startsWith(target.plain() + " ")).map(plain -> plain.substring(target.plain().length() + 1)).toList();
+        return known.stream().filter(plain -> plain.startsWith(IS)).map(plain -> plain.substring(IS.length())).findFirst()
+                .or(() -> known.stream().filter(_ -> target.plain().equals(AN_EMPIRE)).map("the empire that "::concat).findFirst())
+                .orElse(target.plain());
     }
 
     private List<Ref> noUseFor(Sort sort, Found found, List<EffectLine> does) {
@@ -441,12 +451,39 @@ final class OutcomeReader {
         };
     }
 
+    /** The first ones, and every loss among the others: nobody should learn of it only on another page. */
     private static List<EffectLine> firstOf(List<EffectLine> lines) {
-        return EffectLine.withoutHeadingAtTheEnd(lines.stream().limit(LINES).toList());
+        var shown = new TreeSet<Integer>();
+        int heading = -1;
+        for (int index = 0; index < lines.size(); index++) {
+            EffectLine line = lines.get(index);
+            if (line.endsWithColon()) {
+                heading = index;
+            } else if (index < LINES || isLoss(line)) {
+                shown.add(index);
+                if (heading >= 0 && line.under()) {
+                    shown.add(heading);
+                }
+            }
+        }
+        return shown.stream().map(lines::get).toList();
     }
 
-    private static Predicate<EffectLine> says(Pattern pattern) {
-        return line -> pattern.matcher(line.words()).find();
+    /** What a line does to a yield is known. For everything else, such as Might or Titanium, its words say it. */
+    private static boolean isLoss(EffectLine line) {
+        return line.change().map(change -> change.how() == How.TAKES).orElseGet(() -> says(isBurden(line) ? MORE : LESS, line));
+    }
+
+    private static boolean isGain(EffectLine line) {
+        return line.change().map(change -> change.how() != How.TAKES).orElseGet(() -> says(isBurden(line) ? LESS : MORE, line));
+    }
+
+    private static boolean isBurden(EffectLine line) {
+        return says(BURDEN, line);
+    }
+
+    private static boolean says(Pattern pattern, EffectLine line) {
+        return pattern.matcher(line.words()).find();
     }
 
     private Optional<Thing> thingAt(@Nullable String path) {
@@ -511,6 +548,9 @@ final class OutcomeReader {
     }
 
     private Optional<Boolean> gain(Sort sort, Found found, Optional<Amount> amount, List<EffectLine> does) {
+        if (sort == Sort.NOTABLE_JOINS && takesOnly(does)) {
+            return Optional.of(false);
+        }
         if (GAINS.contains(sort)) {
             return Optional.of(true);
         }
@@ -524,9 +564,14 @@ final class OutcomeReader {
             case PRICE_CHANGE -> amount.map(Amount::takesAway);
             case STATUS -> isGood(found.records.getFirst());
             case STATUS_ENDS -> isGood(found.records.getFirst()).map(good -> !good);
-            case TRAIT, EMPIRE_EFFECT -> isGood(does);
+            case TRAIT, EMPIRE_EFFECT -> takesOnly(does) ? Optional.of(false) : isGood(does);
             default -> Optional.empty();
         };
+    }
+
+    private static boolean takesOnly(List<EffectLine> lines) {
+        List<EffectLine> saying = lines.stream().filter(not(EffectLine::endsWithColon)).toList();
+        return !saying.isEmpty() && saying.stream().allMatch(OutcomeReader::isLoss);
     }
 
     /** Only where all lines say the same. */

@@ -1,0 +1,129 @@
+import type { Active, EffectLine, Ref, Text } from "./types";
+
+/**
+ * GET /api/game/things/{key}: what the Codex says about one thing. Every key answers that has a page or stands in a list; an old key answers
+ * with what took its place. A part without anything in it is not there. The page has the words for every part.
+ */
+export interface ThingAnswer {
+  ref: Ref;
+  /** What opens in its place: for a higher level of a District, and for the key of an old link. */
+  page?: Ref;
+  faction?: Ref;
+  /** What the game says about it. */
+  text?: Text;
+  effects?: EffectLine[];
+  /** Lines of its tooltip that never happen by the rules of the game. */
+  never?: EffectLine[];
+  /** The tale of it. */
+  lore?: Text;
+  /** Only for a status. */
+  status?: StatusFacts;
+  /** How an ability is used in a battle. Absent: it always works. */
+  active?: Active;
+  /** What a trait costs in a faction of the player's own. */
+  points?: number;
+  /** That an Era effect comes with. */
+  era?: number;
+  /** Nobody has this ability: the game applies it to every Unit. */
+  ruleOfBattle?: true;
+  /** A way to win that the settings of the standard game do not have. */
+  notInTheStandardGame?: true;
+  /** What a player can get stands first by kind: classes, units, abilities, heroes, skills, items, factions. */
+  whoHas?: Ref[];
+  broughtBy?: Cause[];
+  /** Only from one who has it to others: no way to get it. */
+  spreadBy?: Cause[];
+  /**
+   * Only for abilities, notables, statuses and traits, where nothing stands that has it or gives it. "nothing": "Nothing in the game's files
+   * gives it. Either the game sets it itself, or it is not used." "notKnown": something in the files names it, and they do not say how a player
+   * comes by it.
+   */
+  origin?: "nothing" | "notKnown";
+  /** How a status ends by itself stands in `status`. */
+  takenAwayBy?: Cause[];
+  /** What comes with it, or what it brings about. */
+  brings?: Brought[];
+  /** What cannot be had or done without it. */
+  neededBy?: Ref[];
+  /** For a status in a battle: whoever has this one gets nothing from these. */
+  takesTheEffectOf?: Ref[];
+  /** For a word of the game: whose texts link to it. Never say more than that. */
+  namedIn?: Ref[];
+  sameName?: SameName[];
+}
+
+export interface StatusFacts {
+  on: "army" | "empire" | "haven" | "hero" | "observatory" | "population" | "publicOpinion" | "settlement" | "territory" | "unit";
+  inBattle?: true;
+  /** For whoever has it, as a whole. It gives the word and the colour of the icon, never the colour of a line: some have lines of both sorts. */
+  good: boolean;
+  turns?: number;
+  /** It stays until something takes it away. Without this and without turns, what brings it says how long. */
+  forGood?: true;
+  /** What ends it earlier in a battle. */
+  ends?: StatusEnd[];
+  /** The game brings it by a rule of its own. */
+  setByTheGame?: true;
+  /** The same status in a stronger form: whoever has one of these gets nothing from this one. */
+  noEffectWhile?: Ref[];
+  /** Whoever has one of these good ones gets nothing from this bad one. */
+  immuneWith?: Ref[];
+}
+
+export interface StatusEnd {
+  /** "at the end of the round" */
+  when: string;
+  /** All of this must hold, in words. */
+  onlyIf: string[];
+  /** Who loses it. With "itself", "this Unit" in the words is the one that has the status, otherwise the one that acts. */
+  on: Reach;
+}
+
+/** Who gets a status in a battle, seen from the unit that has the ability. */
+export type Reach =
+  | "itself"
+  | "allies"
+  | "enemies"
+  | "alliesBesideIt"
+  | "enemiesBesideIt"
+  | "attacker"
+  | "target"
+  | "alliesOfTarget"
+  | "enemiesOfTarget"
+  | "alliesBesideTarget"
+  | "enemiesBesideTarget";
+
+export interface Cause {
+  by: Ref;
+  /** The answer of a quest or an event that brings it. Absent: nothing is asked. */
+  answer?: string;
+  /** Only in this attitude of the faction. */
+  stance?: string;
+  /** For a treaty. */
+  when?: "signed" | "cancelled";
+  reaches?: Reach[];
+  /** In a battle: "for this Battle Round", or "until the Battle ends or something takes it away". */
+  lasts?: "round" | "battle";
+  turns?: number;
+  /** It can also not come: by chance, or because more must hold. */
+  notAlways?: true;
+  /** Who has the ability that brings it. */
+  who?: Ref[];
+}
+
+export interface Brought {
+  ref: Ref;
+  /** Only where nothing else says it: of statuses, abilities, traits and what somebody does in the Council. */
+  effects?: EffectLine[];
+  reaches?: Reach[];
+  lasts?: "round" | "battle";
+  /** It brings a status only to more units, from one that has it already. */
+  onlySpread?: true;
+}
+
+export interface SameName {
+  ref: Ref;
+  faction?: Ref;
+  /** The first line about it, to tell the two apart. */
+  says?: Text;
+}

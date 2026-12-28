@@ -18,11 +18,15 @@ import ewshop.core.quest.Outcome.Sort;
 import ewshop.core.quest.Quest;
 import ewshop.core.OldTechnologies;
 import ewshop.core.Piece;
+import ewshop.core.Ref;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Treaty;
 import ewshop.core.Unit;
 import ewshop.core.Yield;
+import ewshop.core.codex.Codex;
+import ewshop.core.codex.Entry;
+import ewshop.core.codex.Entry.Origin;
 import ewshop.core.faction.FactionAction;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
@@ -243,6 +247,31 @@ class RealGameFileTest {
         assertThat(treaties.stream().flatMap(one -> Stream.of(one.conditions(), one.instead()).flatMap(List::stream)).map(Treaty.Condition::text))
                 .noneMatch(this::isRaw);
         assertThat(treaties.stream().flatMap(one -> one.toPropose().changes().stream()).map(Treaty.Change::text)).noneMatch(this::isRaw);
+    }
+
+    @Test
+    void theCodexIsComplete() {
+        Codex codex = Codex.of(game);
+        List<Entry> entries = game.things().byKey().values().stream().filter(Thing::listed)
+                .map(thing -> codex.find(thing.ref().key()).orElseThrow()).toList();
+        System.out.printf("codex: %d entries, nothing gives %d, not known what gives %d, by a rule of the battle %d%n", entries.size(),
+                entries.stream().filter(one -> one.origin().equals(Optional.of(Origin.NOTHING))).count(),
+                entries.stream().filter(one -> one.origin().equals(Optional.of(Origin.NOT_KNOWN))).count(),
+                entries.stream().filter(Entry::ruleOfBattle).count());
+
+        assertThat(entries).filteredOn(one -> one.ref().kind() == Kind.STATUS).allMatch(one -> one.status().isPresent());
+        assertThat(named(entries, "Slowed II", Kind.STATUS)).singleElement().satisfies(slowed -> {
+            assertThat(slowed.broughtBy().orElseThrow()).filteredOn(cause -> cause.by().kind() == Kind.ABILITY).hasSize(7);
+            assertThat(slowed.spreadBy().orElseThrow()).extracting(cause -> cause.by().name()).containsExactly("Fear of God");
+        });
+        assertThat(named(entries, "Serfdom", Kind.TRAIT)).filteredOn(one -> one.points().isEmpty()).singleElement().satisfies(serfdom -> {
+            assertThat(serfdom.whoHas().orElseThrow()).extracting(Ref::name).contains("Last Lords");
+            assertThat(serfdom.neededBy().orElseThrow()).extracting(Ref::name).contains("Lord's Estate");
+        });
+    }
+
+    private static List<Entry> named(List<Entry> entries, String name, Kind kind) {
+        return entries.stream().filter(one -> one.ref().kind() == kind && one.ref().name().equals(name)).toList();
     }
 
     private static int sum(List<MajorFaction> factions, ToIntFunction<MajorFaction> count) {

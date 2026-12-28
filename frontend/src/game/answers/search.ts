@@ -69,6 +69,14 @@ export const search: SearchAnswer = {
     },
     {
       "ref": {
+        "kind": "councilorEffect",
+        "key": "Council_Candle",
+        "name": "Candlelight"
+      },
+      "line": "+1 Songs"
+    },
+    {
+      "ref": {
         "kind": "technology",
         "key": "Tech_Lens",
         "name": "Ground Lens"

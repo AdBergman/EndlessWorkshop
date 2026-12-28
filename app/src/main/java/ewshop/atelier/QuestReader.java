@@ -16,6 +16,7 @@ import ewshop.core.quest.Answer;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcomes;
 import ewshop.core.quest.Place;
+import ewshop.core.quest.Quest.AfterChapter;
 import ewshop.core.quest.Quest.Ending;
 import ewshop.core.quest.Quest.Group;
 import ewshop.core.quest.Quest.Wait;
@@ -30,7 +31,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 
 /** Puts together the quests and the stories that they tell. */
 final class QuestReader {
@@ -40,6 +43,7 @@ final class QuestReader {
     private static final Map<String, Boolean> ENDINGS = Map.of("failed", true, "cancelled", false);
 
     private final Catalogue catalogue;
+    private final Factions factions;
     private final QuestFlows quests;
     private final StoryReader stories;
     private final TaskReader tasks;
@@ -50,9 +54,10 @@ final class QuestReader {
     /** The events that bring a quest, by its path. */
     private final Map<String, List<QuestFlows.Opened>> openedBy;
 
-    QuestReader(Export export, Catalogue catalogue, QuestFlows quests, StoryReader stories, TalkReader talks,
+    QuestReader(Export export, Catalogue catalogue, Factions factions, QuestFlows quests, StoryReader stories, TalkReader talks,
                 TaskReader tasks, Map<String, EventFlow> events) {
         this.catalogue = catalogue;
+        this.factions = factions;
         this.quests = quests;
         this.stories = stories;
         this.tasks = tasks;
@@ -63,19 +68,20 @@ final class QuestReader {
         openedBy = quests.reachable().flatMap(quest -> quest.answers().flatMap(quest::opened)).collect(groupingBy(QuestFlows.Opened::quest));
     }
 
-    Quests read(List<Ref> factions, Factions factionsOfTheGame, Things things, List<Event> events) {
-        List<Tale> tales = factions.stream().flatMap(faction -> stories.firstOf(factionsOfTheGame.traitsOf(faction.key())).stream()
+    Quests read(List<Ref> majorFactions, Things things, List<Event> events) {
+        List<Tale> tales = majorFactions.stream().flatMap(faction -> stories.firstOf(factions.traitsOf(faction.key())).stream()
                 .flatMap(first -> bad.leaveOutIfBad(first.path(), "story", () -> roads.tale(faction, first)).stream())).toList();
         Map<String, ewshop.core.quest.Quest> read = quests.all().flatMap(quest -> bad.leaveOutIfBad(quest.path(), "quest", () -> quest(quest, things))
                 .map(done -> Map.entry(quest.path(), done)).stream()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first,
                 LinkedHashMap::new));
         List<QuestStory> told = tales.stream().flatMap(tale -> bad.leaveOutIfBad(tale.nodes().getFirst().quest().path(), "story of a faction",
-                () -> story(tale, read, factionsOfTheGame)).stream()).toList();
+                () -> story(tale, read)).stream()).toList();
         return new Quests(read.values().stream().sorted(comparing(ewshop.core.quest.Quest::ref, Ref.BY_NAME)).toList(), told, events);
     }
 
     private ewshop.core.quest.Quest quest(Quest quest, Things things) {
         QuestFlow flow = quest.flow();
+        List<String> whoGetsIt = factionsOf(quest);
         List<List<Joined>> joined = quest.answers().map(answer -> tasks.read(quest, answer, roads::stop)).toList();
         boolean asks = flow.choices().size() > 1;
         return ewshop.core.quest.Quest.builder()
@@ -84,8 +90,9 @@ final class QuestReader {
                 .group(groupOf(quest))
                 .text(things.find(quest.ref().key()).orElseThrow().text())
                 .place(roads.placeOf(quest))
-                .factions(flow.story().factions() == null ? null : flow.story().factions().stream().map(catalogue::withKey).toList())
-                .customFaction(Boolean.TRUE.equals(flow.story().customFaction()))
+                .factions(whoGetsIt == null ? null : whoGetsIt.stream().map(catalogue::withKey).toList())
+                .customFaction(flow.story().factions() == null ? whoGetsIt != null && isPossibleForACustomFaction(quest)
+                        : Boolean.TRUE.equals(flow.story().customFaction()))
                 .minorFaction(Optional.ofNullable(flow.story().minorFaction()).map(catalogue::withKey))
                 .comes(waitOf(quest))
                 .question(asks ? talks.question(flow.windows(), flow.opening()) : List.of())
@@ -138,11 +145,64 @@ final class QuestReader {
         Optional<Integer> fromTurn = waiting.stream()
                 .flatMap(event -> Stream.ofNullable(event.pause())).flatMap(pause -> Stream.ofNullable(pause.fromStart()))
                 .min(Integer::compare).filter(turn -> turn > 1);
-        return Optional.of(new Wait(fromTurn, conditions.getFirst().stream().filter(one -> conditions.stream().allMatch(all -> all.contains(one)))
-                .toList()));
+        List<String> always = conditions.getFirst().stream().filter(one -> conditions.stream().allMatch(all -> all.contains(one))).toList();
+        return Optional.of(new Wait(fromTurn, afterChapter(quest, waiting), Optional.empty(), always));
     }
 
-    private QuestStory story(Tale tale, Map<String, ewshop.core.quest.Quest> read, Factions factions) {
+    /** The events that open the chapters of a story are of one kind, and one waits for the other. */
+    private Optional<AfterChapter> afterChapter(Quest quest, List<EventFlow> waiting) {
+        Optional<EventFlow.After> after = waiting.stream().flatMap(event -> event.afterItsOwnKind().stream())
+                .filter(own -> own.turns() > 0).min(comparing(EventFlow.After::turns));
+        return after.flatMap(own -> roads.placeOf(quest).flatMap(place -> quests.reachable()
+                .filter(other -> isOpenedBy(own.category(), other.path()))
+                .flatMap(other -> roads.placeOf(other).stream()
+                        .filter(earlier -> earlier.faction().equals(place.faction()) && earlier.chapter() < place.chapter())
+                        .map(earlier -> new AfterChapter(own.turns(), earlier.chapter(), other.ref())))
+                .max(comparing(AfterChapter::chapter))));
+    }
+
+    private boolean isOpenedBy(String kindOfEvent, String quest) {
+        return openedBy.getOrDefault(quest, List.of()).stream().flatMap(opened -> Stream.ofNullable(events.get(opened.event())))
+                .anyMatch(event -> event.afterItsOwnKind().filter(own -> own.category().equals(kindOfEvent)).isPresent());
+    }
+
+    /** Null when it comes to whoever plays. */
+    private @Nullable List<String> factionsOf(Quest quest) {
+        List<String> told = quest.flow().story().factions();
+        List<String> everybody = told == null ? factions.major() : told;
+        List<String> possible = everybody.stream().filter(faction -> isPossibleFor(faction, quest)).toList();
+        return told == null && (!quest.reachable() || possible.size() == everybody.size()) ? null : possible;
+    }
+
+    /** The file says who can start a quest. A task can still ask for a faction or its affinity, and without any task the quest never comes. */
+    private boolean isPossibleFor(String faction, Quest quest) {
+        return quest.answers().anyMatch(answer -> quest.versions(answer).stream()
+                .anyMatch(version -> whomItAsksFor(quest, answer, version).allMatch(asked -> asked.factions.contains(faction) != asked.absent)));
+    }
+
+    /** What a task asks of the faction that is played. */
+    private record Asked(List<String> factions, boolean absent, boolean byAffinity) {}
+
+    private Stream<Asked> whomItAsksFor(Quest quest, int answer, int version) {
+        String place = "$.choices[%d].steps[%d].picks.conditions[%%d].records[0]".formatted(answer, version);
+        Conditions picks = quest.flow().choices().get(answer).steps().get(version).picks();
+        List<Condition> all = picks == null ? List.of() : picks.conditions();
+        return IntStream.range(0, all.size()).boxed().filter(index -> all.get(index).asksWhomThePlayerPlays()).map(index -> {
+            Condition condition = all.get(index);
+            boolean byAffinity = condition.type().equals(Condition.AFFINITY);
+            List<String> whom = byAffinity ? factions.withTrait(quest.links().get(place.formatted(index)))
+                    : Optional.ofNullable(condition.factions()).orElse(condition.records());
+            return new Asked(whom, condition.absent(), byAffinity);
+        });
+    }
+
+    /** A faction of the player's own has the affinity of another one, but it never is that faction. */
+    private boolean isPossibleForACustomFaction(Quest quest) {
+        return quest.answers().anyMatch(answer -> quest.versions(answer).stream()
+                .anyMatch(version -> whomItAsksFor(quest, answer, version).allMatch(asked -> asked.absent || asked.byAffinity)));
+    }
+
+    private QuestStory story(Tale tale, Map<String, ewshop.core.quest.Quest> read) {
         List<Node> all = tale.nodes().stream().flatMap(Node::all).toList();
         return new QuestStory(tale.faction(), stories.startsOf(factions.traitsOf(tale.faction().key())),
                 (int) all.stream().map(node -> node.quest().chapter().number()).distinct().count(), all.size(),

@@ -71,6 +71,10 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 - **A line that never happens** by the rules of the game stands apart from the effects of an ability or a skill, in `never`, and the page
   says so.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
+- **The Codex** has one answer for everything with a key, `/api/game/things/{key}`: what it is and does, who has it, what gives it, needs
+  it and takes it away. Only a field that means such a relation counts; that something names another thing is none. Where nothing gives
+  an ability or a status, `origin` says whether the file is silent or names it without saying how a player gets it. Things with a page
+  of their own have only their basics here.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one.
   `/api/game/search/quests?q=` looks in all that stands on a player's screen in a quest or an event: names, buttons, tasks, what an
