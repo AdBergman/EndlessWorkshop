@@ -23,8 +23,8 @@ describe("the lines of a game", () => {
   });
 
   it("have a dash each as long as there are some, and one again after that", () => {
-    const five = dashesOf(...Array<string>(5).fill("Faction_Mukag"));
-    expect(new Set(five).size).toBe(4);
-    expect(five[4]).toBe(five[0]);
+    const six = dashesOf(...Array<string>(6).fill("Faction_Mukag"));
+    expect(new Set(six).size).toBe(4);
+    expect(six.slice(4)).toEqual(six.slice(0, 2));
   });
 });
