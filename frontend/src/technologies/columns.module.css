@@ -31,15 +31,6 @@
   overflow: visible;
 }
 
-/* Every row has some. In gold they would outshine the names. */
-.gives a {
-  color: inherit;
-}
-
-.gives a:hover {
-  color: var(--gold);
-}
-
 /* There is room for more air than the table leaves when it is narrow. */
 @media (min-width: 851px) {
   .first {

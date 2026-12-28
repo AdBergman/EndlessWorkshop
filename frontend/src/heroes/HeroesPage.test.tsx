@@ -134,7 +134,7 @@ describe("the heroes", () => {
     expect(screen.getByText(/No Lamplighter is a Seat Warmer\./)).toBeInTheDocument();
     await click(button("Show every class"));
     // Its button is gone, and the keyboard is at the new count.
-    expect(screen.getByText("1 hero, 1 of the Lantern Guild")).toHaveFocus();
+    expect(screen.getByText("1 of 9 heroes, 1 of the Lantern Guild")).toHaveFocus();
     expect(shown()).toContain("Wick");
     await click(button("Reset"));
     await choose("Way to get them", "Quest");

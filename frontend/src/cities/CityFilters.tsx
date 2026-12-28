@@ -4,6 +4,7 @@ import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import type { MajorFaction } from "@/game/types";
+import { countOf } from "@/parts/countOf";
 import { FilterLine } from "@/parts/FilterLine";
 import { SearchBox } from "@/parts/Toolbar";
 import { eraOf, factionAndEraInWords, type Dated, type Filters } from "./cityList";
@@ -49,7 +50,7 @@ export function CityFilters({ factions, filters, all, amount, result, found }: C
         filters={factionAndEraInWords(filters)}
         onRemove={(name) => adjust({ [name]: null })}
         onReset={() => adjust({ q: null, faction: null, era: null, helps: null })}
-        count={result && `${found.length} of ${amount} ${all}${withoutEraInWords(found, filters)}`}
+        count={result && countOf(found.length, amount, all) + withoutEraInWords(found, filters)}
       >
         <MyGameButton />
       </FilterLine>

@@ -5,11 +5,11 @@ import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import { wayOf } from "@/game/sources";
 import type { Ref, Source } from "@/game/types";
+import { countOf } from "@/parts/countOf";
 import { FilterLine } from "@/parts/FilterLine";
 import { Choice, SearchBox } from "@/parts/Toolbar";
 import { kindsOfCouncilor, noFilters, partsOf, type KnownHero } from "./heroList";
 import styles from "./HeroFilters.module.css";
-import { counted } from "./words";
 
 const ways: Source["way"][] = ["market", "draw", "quest"];
 
@@ -56,7 +56,7 @@ export function HeroFilters({ answer, factions, result, own }: HeroFiltersProps)
         filters={[...chosen, { name: "with", words: shared, chipOnly: true }]}
         onRemove={(name) => adjust({ [name]: null })}
         onReset={() => adjust({ ...noFilters, sort: null })}
-        count={result && `${counted(result.found.length, "hero", "heroes")}${own ? `, ${own.amount} of the ${own.name}` : ""}`}
+        count={result && `${countOf(result.found.length, answer.heroes.length, "heroes")}${own ? `, ${own.amount} of the ${own.name}` : ""}`}
       >
         <MyGameButton />
       </FilterLine>

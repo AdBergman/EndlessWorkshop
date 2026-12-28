@@ -2,17 +2,6 @@
   line-height: 18px;
 }
 
-.ways a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-underline-offset: 3px;
-}
-
-.ways a:hover {
-  color: var(--gold);
-}
-
 /* It begins with who. The inspector has the whole sentence. */
 .builtBy {
   display: -webkit-box;
@@ -26,11 +15,5 @@
 @media (min-width: 851px) {
   .title {
     display: none;
-  }
-}
-
-@media (max-width: 850px) {
-  .ways a {
-    color: var(--text);
   }
 }

@@ -98,7 +98,7 @@ describe("My game", () => {
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/units");
     expect(router.state.location.search).toBe("");
-    expect(screen.getByText("5 of 5 units")).toBeInTheDocument();
+    expect(screen.getByText("5 units")).toBeInTheDocument();
   });
 
   it("translates an old address as for everybody else, and offers the way back to My game", async () => {

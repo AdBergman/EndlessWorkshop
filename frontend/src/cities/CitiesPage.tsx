@@ -18,6 +18,7 @@ import type { InfoAnswer, Ref } from "@/game/types";
 import art from "@/parts/art/cities.webp";
 import smallArt from "@/parts/art/cities-small.webp";
 import { Banner } from "@/parts/Banner";
+import { countOf } from "@/parts/countOf";
 import { HowItWorks, Part } from "@/parts/HowItWorks";
 import { Inspector } from "@/parts/Inspector";
 import styles from "@/parts/TablePage.module.css";
@@ -165,7 +166,7 @@ function Cities() {
         <NeighbourFilters
           factions={factions}
           filters={filters}
-          count={answer && (isOneByOne ? "" : `${grid.rows.length} of ${districts.length} Districts`)}
+          count={answer && (isOneByOne ? "" : countOf(grid.rows.length, districts.length, "Districts"))}
         >
           {isOneByOne && (
             <Choice
@@ -248,7 +249,7 @@ function Cities() {
         )}
         {panel.isOpen && (
           <Inspector
-            label="City inspector"
+            kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"}
             shownKey={shown?.ref.key ?? ""}
             covering={panel.covering}
             openButton={panel.openButton}

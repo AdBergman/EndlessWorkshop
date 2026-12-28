@@ -12,6 +12,7 @@ import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
+import { countOf } from "@/parts/countOf";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { FilterLine } from "@/parts/FilterLine";
 import { GroupHeading } from "@/parts/GroupHeading";
@@ -124,7 +125,7 @@ export function Research(props: ResearchProps) {
         ]}
         onRemove={(name) => filter({ [name]: null })}
         onReset={() => filter({ q: null, faction: null, field: null })}
-        count={isThere ? `${rows.length} ${rows.length === 1 ? "technology" : "technologies"}` : undefined}
+        count={isThere ? countOf(rows.length, technologies.length, "technologies") : undefined}
       >
         <MyGameButton />
       </FilterLine>

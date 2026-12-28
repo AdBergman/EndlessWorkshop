@@ -64,7 +64,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
         />
         {panel.isOpen && (
           <Inspector
-            label="Hero inspector"
+            kind="Hero"
             shownKey={shown?.ref.key ?? ""}
             covering={panel.covering}
             openButton={panel.openButton}

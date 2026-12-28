@@ -56,7 +56,7 @@ describe("the technologies page", () => {
       "From quests 1",
       expect.stringMatching(/^\+Talking to Owls/),
     ]);
-    expect(screen.getByText("4 technologies")).toBeInTheDocument();
+    expect(screen.getByText("4 of 5 technologies")).toBeInTheDocument();
   });
 
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {
@@ -118,6 +118,8 @@ describe("the technologies page", () => {
     const router = await openAt("/tech?faction=Faction_Lantern#era-2");
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     await click(nameIn("Twin Mirror"));
+    // It leads somewhere only after a second one.
+    expect(inspector().queryByRole("button", { name: "← Back" })).not.toBeInTheDocument();
     // The place stays, so Back does not move the table.
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern&open=Tech_Mirror#era-2");
     expect(section("Prerequisite")).toBe("Rope · Era 1 · you start with it");

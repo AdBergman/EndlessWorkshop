@@ -87,7 +87,7 @@ const press = (keys: string) => act(async () => userEvent.keyboard(keys));
 /** Names repeat in the panel, so those of the table or the tree are asked for. */
 const name = (words: string) => screen.getAllByRole("button", { name: words }).find((one) => one.closest("table") && !one.closest("aside"))!;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const table = () => within(screen.getByRole("table", { name: "Unit archive" }));
+const table = () => within(screen.getByRole("table", { name: "Units" }));
 const headings = () => table().getAllByRole("columnheader").map((heading) => heading.textContent?.replace(/ [↑↓]$/, ""));
 /** Prices are kept on one line by spaces that do not break. */
 const wordsOf = (element: Element) => element.textContent?.replaceAll("\u00a0", " ");
@@ -187,7 +187,7 @@ describe("the units page", () => {
     expect(screen.getByText("3 of 10 units, 2 with no fixed Era")).toBeInTheDocument();
 
     await act(async () => userEvent.selectOptions(screen.getByLabelText("Era"), "All Eras"));
-    expect(screen.getByText("10 of 10 units")).toBeInTheDocument();
+    expect(screen.getByText("10 units")).toBeInTheDocument();
   });
 
   it("shows the prices of the chosen Era, and of a path all steps together", async () => {

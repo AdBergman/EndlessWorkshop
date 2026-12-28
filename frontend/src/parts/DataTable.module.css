@@ -157,6 +157,17 @@
   color: var(--gold);
 }
 
+/* Every row has some. In gold they would outshine the names. A line further down would be cut off. */
+.box table a {
+  color: inherit;
+  text-decoration: underline 1px var(--muted);
+  text-underline-offset: 3px;
+}
+
+.box table a:hover {
+  color: var(--gold);
+}
+
 .empty {
   padding: 35px;
   text-align: center;
@@ -405,6 +416,10 @@
     flex-basis: 100%;
     color: var(--muted);
     font-size: 13px;
+  }
+
+  .box .text a:not(:hover) {
+    color: var(--text);
   }
 
   .box .wide {

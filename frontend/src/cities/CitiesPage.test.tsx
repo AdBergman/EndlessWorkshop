@@ -121,7 +121,7 @@ const onPhone = () =>
 const lines = () => within(table()).getAllByRole("row").slice(1).map(wordsOf);
 const row = (name: string) => wordsOf(within(table()).getByRole("button", { name }).closest("tr")!);
 const count = () => document.querySelector("main [aria-live]")?.textContent;
-const inspector = () => within(screen.getByRole("complementary", { name: "City inspector" }));
+const inspector = () => within(screen.getByRole("complementary", { name: /^(Improvement|District|Resource|City) inspector$/ }));
 const section = (title: string) => wordsOf(inspector().getByRole("heading", { name: title }).closest("section")!)?.slice(title.length);
 
 describe("the list of improvements", () => {
@@ -136,7 +136,7 @@ describe("the list of improvements", () => {
       "With a Population 1",
       "Long PerchOne per Empire · Not for Reed Folk2 Drifters, once65 LabourUnlocked by Night Owls Population",
     ]);
-    expect(count()).toBe("3 of 3 improvements");
+    expect(count()).toBe("3 improvements");
   });
 
   it("shows a faction only its own version", async () => {
@@ -209,7 +209,7 @@ describe("Helps with", () => {
       "Moth TrapNothing",
     ]);
     await click(button("Dust"));
-    expect(count()).toBe("7 of 7 improvements");
+    expect(count()).toBe("7 improvements");
   });
 
   it("leaves out what a faction has no use for, and what needs Districts it cannot have", async () => {
@@ -396,7 +396,7 @@ describe("the list of resources", () => {
       "Luxury 1",
       "Night Honey−1 Supper eaten · +2 SongsIts Extractor 25 Labour · 2 Lamp OilStarts at 50 Dust",
     ]);
-    expect(count()).toBe("2 of 2 resources");
+    expect(count()).toBe("2 resources");
     await click(button("How resources work"));
     expect(screen.getByText(`${backendAnswer.resourceRules.booster} Its price changes with the game speed.`)).toBeVisible();
   });
@@ -420,7 +420,7 @@ describe("the list of resources", () => {
   it("says it again in a panel that covers the list", async () => {
     onPhone();
     await openAt("/cities?view=resources&open=Resource_Honey");
-    const panel = within(screen.getByRole("dialog", { name: "City inspector" }));
+    const panel = within(screen.getByRole("dialog", { name: /^(Improvement|District|Resource|City) inspector$/ }));
     expect(panel.getByText(/^You pay 2 times the Marketplace's price/)).toBeInTheDocument();
   });
 

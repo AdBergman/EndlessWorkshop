@@ -29,7 +29,7 @@ export function WithInspector({ panel, technologies, factions, faction, plan, ou
       {children}
       {panel.isOpen && (
         <Inspector
-          label="Technology inspector"
+          kind="Technology"
           shownKey={shown?.ref.key ?? ""}
           covering={panel.covering}
           openButton={panel.openButton}
