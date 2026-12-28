@@ -105,4 +105,16 @@ describe("a table beside a panel", () => {
     view.rerender(<Table columnsWidth={400} />);
     expect(scrolledTo(view)).toBe(400);
   });
+
+  it("does not take a row under the head of the table for one in view", () => {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({ scrollPaddingTop: "20px" } as CSSStyleDeclaration);
+    const view = render(<Table open={0} columnsWidth={900} />);
+    const box = view.getByTestId("box");
+    box.scrollTop = 200;
+    box.dispatchEvent(new Event("scroll", { bubbles: true }));
+    view.rerender(<Table columnsWidth={400} />);
+    // Row 22 is the first below the head, and stays 20 under the edge.
+    expect(scrolledTo(view)).toBe(420);
+    vi.restoreAllMocks();
+  });
 });

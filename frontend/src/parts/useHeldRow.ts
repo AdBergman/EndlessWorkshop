@@ -14,8 +14,10 @@ export function useHeldRow(box: RefObject<HTMLDivElement | null>, columnsWidth?:
   const topOf = (row: Element) => row.getBoundingClientRect().top - box.current!.getBoundingClientRect().top;
   const openRow = () => box.current!.querySelector("[aria-current]");
   const hold = (wanted: Element | null | undefined) => {
-    const isInView = wanted && topOf(wanted) + wanted.getBoundingClientRect().height > 0 && topOf(wanted) < box.current!.clientHeight;
-    const row = isInView ? wanted : [...box.current!.querySelectorAll("tbody tr")].find((one) => topOf(one) >= 0);
+    // The head and the heading of a group stay in view above the rows and cover some.
+    const covered = parseFloat(getComputedStyle(box.current!).scrollPaddingTop) || 0;
+    const isInView = wanted && topOf(wanted) + wanted.getBoundingClientRect().height > covered && topOf(wanted) < box.current!.clientHeight;
+    const row = isInView ? wanted : [...box.current!.querySelectorAll("tbody tr")].find((one) => topOf(one) > covered - 1);
     if (!row) return void (held.current = undefined);
     const [last, top] = [held.current, topOf(row)];
     // A browser scrolls by whole pixels. Taking the place that comes of it for the wanted one would move the row a little each time.
