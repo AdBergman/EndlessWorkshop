@@ -15,10 +15,10 @@ import { Opened } from "@/parts/Opened";
 import { Switch } from "@/parts/Switch";
 import { TakeAlong } from "@/parts/TakeAlong";
 import { SearchBox } from "@/parts/Toolbar";
+import { useLater } from "@/parts/useLater";
 import { useMarks } from "@/parts/useMarks";
 import { useOpened } from "@/parts/useOpened";
 import { CodexFrame } from "../CodexFrame";
-import { EntryInRow } from "../entry/EntryInRow";
 import { groupNames } from "../lists";
 import { Waiting } from "../Waiting";
 import { effectColumns } from "./effectColumns";
@@ -28,6 +28,8 @@ import { useOpenGroups } from "./useOpenGroups";
 import styles from "./EffectsPage.module.css";
 
 const path = "/effects";
+// What an open row says: most readers look at the list first.
+const loadDetails = () => import("../entry/EntryInRow");
 const nothingYet: EffectRow[] = [];
 
 /** All abilities and statuses in one list, because a player who sees an icon cannot know which of the two it is. */
@@ -43,6 +45,7 @@ export default function EffectsPage() {
   const { isOpen, toggle } = useOpenGroups(filters, groups[0]?.group);
   const opened = useOpened(answer && rows);
   const { shown, gone } = opened;
+  const Details = useLater(loadDetails, answer !== undefined)?.EntryInRow;
   const place = useRef<HTMLDivElement>(null);
   useMarks(place, filters.question);
 
@@ -125,17 +128,19 @@ export default function EffectsPage() {
                 hasKeys
                 openKey={shown?.ref.key}
                 opened={
-                  <Opened kind={shown ? oneOf(shown.ref.kind) : "Entry"} opened={opened} inPlaces={2}>
-                    {shown && (
-                      <EntryInRow
-                        key={shown.ref.key}
-                        thing={shown.ref}
-                        list={placeName}
-                        above={isInTable ? { names: [], saysLines: true, saysNever: true } : undefined}
-                      />
-                    )}
-                    {gone && <WithoutRow key={gone} thing={gone} />}
-                  </Opened>
+                  Details && (
+                    <Opened kind={shown ? oneOf(shown.ref.kind) : "Entry"} opened={opened} inPlaces={2}>
+                      {shown && (
+                        <Details
+                          key={shown.ref.key}
+                          thing={shown.ref}
+                          list={placeName}
+                          above={isInTable ? { names: [], saysLines: true, saysNever: true } : undefined}
+                        />
+                      )}
+                      {gone && <WithoutRow key={gone} thing={gone} />}
+                    </Opened>
+                  )
                 }
                 empty={empty}
               />
