@@ -1,14 +1,14 @@
 import { titleId } from "@/app/place";
 import { openPopup } from "@/app/usePopup";
+import { emblemOf } from "@/game/emblems";
 import type { MajorFactionAnswer, MajorFactionLine } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
-import { BigDot } from "./BigDot";
+import { Icon } from "@/parts/Icon";
 import { FactionEntry } from "./FactionEntry";
 import { linksOf } from "./linksOf";
 import { partsOf } from "./partsOf";
-import { waysFrom } from "./views";
 import styles from "./FactionEntry.module.css";
 
 interface MajorEntryProps {
@@ -21,24 +21,24 @@ interface MajorEntryProps {
 /** The page of a faction that a player can choose. */
 export function MajorEntry({ line, factions, path }: MajorEntryProps) {
   const { ref, difficulty, archetype, variantOf, summary } = line;
+  const emblem = emblemOf(ref);
   return (
     <FactionEntry<MajorFactionAnswer>
       line={line}
       path={path}
-      navigation={{ ways: waysFrom.major, groups: [{ factions: factions.map(({ ref }) => ref) }] }}
-      head={(faction) => (
+      groups={[{ factions: factions.map(({ ref }) => ref) }]}
+      head={
         <>
           <header className={styles.head}>
-            <BigDot faction={ref} />
+            {emblem && <Icon {...emblem} />}
             <div>
-              <p className="kicker">
-                {difficulty} · {archetype}
-                {variantOf && ` · A version of the ${variantOf.name}`}
-              </p>
               <h1 id={titleId} tabIndex={-1}>
                 {ref.name}
               </h1>
-              <p className={styles.quote}>{faction && `“${faction.quote}”`}</p>
+              <p>
+                {archetype}, difficulty {difficulty}
+                {variantOf && `, a version of the ${variantOf.name}`}
+              </p>
             </div>
             <Play faction={ref} />
           </header>
@@ -46,7 +46,7 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
             <GameText text={summary} />
           </p>
         </>
-      )}
+      }
       partsOf={(faction) => partsOf(faction, factions.length - 1)}
       linksOf={linksOf}
     />
@@ -56,16 +56,6 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
 /** Sets the faction of My game, and leaves the Era alone. A second press does not take it back, it shows where that is done. */
 function Play({ faction: { key, name } }: { faction: Ref }) {
   const [{ faction }, keep] = useMyGame();
-  if (faction?.key === key) {
-    return (
-      <button className={`${styles.play} ${styles.mine}`} onClick={() => openPopup("my-game")}>
-        ◆ Your faction
-      </button>
-    );
-  }
-  return (
-    <button className={styles.play} onClick={() => keep((before) => ({ ...before, faction: { key, name } }))}>
-      I play the {name}
-    </button>
-  );
+  if (faction?.key === key) return <button onClick={() => openPopup("my-game")}>Your faction</button>;
+  return <button onClick={() => keep((before) => ({ ...before, faction: { key, name } }))}>I play the {name}</button>;
 }

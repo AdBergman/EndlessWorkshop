@@ -1,0 +1,8 @@
+.mine {
+  padding: 4px 10px 8px;
+}
+
+.mine strong {
+  color: var(--head);
+  font-weight: 600;
+}

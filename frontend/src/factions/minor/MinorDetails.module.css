@@ -1,0 +1,16 @@
+.picture {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.lore {
+  margin-top: 14px;
+  font: italic 400 var(--text-size)/1.5 var(--serif);
+}
+
+.page {
+  margin-top: 18px;
+}

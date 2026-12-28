@@ -10,7 +10,6 @@ import { allOf, numberInWords } from "@/game/words";
 import { DifferentUnits } from "./DifferentUnits";
 import { linksOf } from "./linksOf";
 import { WhatItDoes } from "./Traits";
-import tables from "./table.module.css";
 import { isTechnologyFromTheStart } from "./words";
 import styles from "./Difference.module.css";
 
@@ -39,7 +38,7 @@ export function Difference({ faction, original: { faction: { key }, onlyHere, on
   );
   return (
     <>
-      <table className={`${tables.table} ${styles.table}`} aria-labelledby="traits">
+      <table className={styles.table} aria-labelledby="traits">
         <thead>
           <tr>
             <td />
@@ -77,7 +76,8 @@ export function Difference({ faction, original: { faction: { key }, onlyHere, on
       {isNothingShared(faction, other) && (
         <p className={styles.after}>
           Their own people, technologies and buildings are all different. Those of the {faction.ref.name} stand below:{" "}
-          <PlaceLink id="population">Population</PlaceLink> and <PlaceLink id="research">Research and buildings</PlaceLink>.
+          <PlaceLink id="population">Population</PlaceLink>, <PlaceLink id="research">Research</PlaceLink> and{" "}
+          <PlaceLink id="buildings">Buildings</PlaceLink>.
         </p>
       )}
     </>
@@ -100,9 +100,7 @@ function Gauges({ faction: { gauges } }: { faction: MajorFactionAnswer }) {
   if (gauges.length === 0) return "None";
   return gauges.map(({ name, unit, steps }) => (
     <p key={name}>
-      <strong>{name}</strong>
-      <br />
-      {allOf(steps.map(({ at }) => numberInWords(at)))} {unit}
+      <strong>{name}</strong> {allOf(steps.map(({ at }) => numberInWords(at)))} {unit}
     </p>
   ));
 }

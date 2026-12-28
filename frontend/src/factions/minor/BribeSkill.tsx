@@ -20,7 +20,7 @@ export function BribeSkill({ skill, effects, heroes }: WinningOver["bribeSkills"
       :{" "}
       {(does.length > 0 ? does : effects).map((line, index) => (
         <span key={index}>
-          {index > 0 && " · "}
+          {index > 0 && ", "}
           <RightLine line={line} />
         </span>
       ))}

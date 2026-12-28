@@ -9,7 +9,9 @@ import { SearchNotes } from "@/game/SearchNotes";
 import { allOf } from "@/game/words";
 import { countOf } from "@/parts/countOf";
 import { thenToCount } from "@/parts/thenToCount";
+import { TitleLine } from "@/parts/TitleLine";
 import { ListNote, NothingSays, SearchedList } from "../SearchedList";
+import { views, type ViewProps } from "../views";
 import { ChosenAffinity } from "./ChosenAffinity";
 import { OtherChoices } from "./OtherChoices";
 import { costOf, isShown, ownFactionOf } from "./ownFaction";
@@ -18,10 +20,12 @@ import { findTraits, leftForTraits, rangeOf, traitsOf } from "./words";
 import { SumBar, YourFaction } from "./YourFaction";
 
 /** What a player can put a faction together from, and what each part costs. */
-export function CustomIndex() {
+export function CustomIndex({ tabs }: ViewProps) {
   const answer = useExtra<CustomFactionAnswer>("/custom-faction");
   const { params } = useAddress();
   return (
+    <>
+    <TitleLine title={views.custom.name} tabs={tabs} />
     <SearchedList
       of="traits"
       label="Search traits and what they do"
@@ -31,6 +35,7 @@ export function CustomIndex() {
     >
       {(question, onReset) => <Custom question={question} onReset={onReset} />}
     </SearchedList>
+    </>
   );
 }
 

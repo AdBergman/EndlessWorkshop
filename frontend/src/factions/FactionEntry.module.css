@@ -1,78 +1,80 @@
 .entry {
-  /* What was jumped to stands below the header, and in a small window below the line with the two lists. */
+  /* About 75 letters. */
+  --column: 650px;
+  /* What was jumped to does not stand at the very edge, and in a small window it stands below the line with the two lists. */
   --place-top: 14px;
-
+  /* The tables are parts of a text here. Their heads go by with it. */
+  --head-position: static;
   display: grid;
-  grid-template-columns: 212px minmax(0, 1fr);
-  gap: 44px;
+  grid-template-columns: 262px minmax(0, 1fr);
+  gap: 48px;
   padding: 0 var(--pad) 60px;
 }
 
 .entry article {
   min-width: 0;
-  max-width: 1090px;
-  font-size: var(--note-size);
-}
-
-/* Links in the texts of the game. */
-.entry article a {
-  border-bottom: 1px solid var(--rule);
-  color: inherit;
-}
-
-.entry article a:hover {
-  border-color: var(--orange);
-  color: var(--orange);
+  padding-top: 26px;
 }
 
 .head {
-  --sign: 52px;
-
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-top: 20px;
+  gap: 20px;
+}
+
+.head > i {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+
+.head > div {
+  flex: 1;
+  min-width: 0;
 }
 
 .head h1 {
-  font-size: var(--title-size);
+  overflow-wrap: break-word;
 }
 
 .head h1:focus {
   outline: 0;
 }
 
-.quote {
+.head p {
+  margin-top: 4px;
   color: var(--muted);
-  /* It comes a moment later than the name. */
-  min-height: 1.4em;
-  font: italic var(--text-size)/1.4 var(--serif);
 }
 
-.play {
+.head > button {
   flex: none;
-  margin-left: auto;
 }
 
-.head .mine {
-  border-color: var(--orange);
-  background: var(--well);
-  color: var(--orange);
-}
-
+/* In a word how it plays. */
 .summary {
-  max-width: 860px;
-  margin-top: 12px;
-  color: var(--ink);
-  font-size: var(--text-size);
-  line-height: 1.5;
+  max-width: var(--column);
+  margin-top: 18px;
+  font: var(--name-size)/1.55 var(--serif);
+}
+
+.key {
+  margin-top: 48px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
+
+.failed {
+  margin-top: 24px;
 }
 
 @media (max-width: 1100px) {
   .entry {
     --place-top: 68px;
-
     display: block;
+  }
+
+  .entry article {
+    padding-top: 18px;
   }
 }
 
@@ -82,32 +84,21 @@
   }
 
   .head {
-    --sign: 40px;
-
     flex-wrap: wrap;
-    gap: 11px;
-    padding-top: 14px;
+    gap: 12px 14px;
   }
 
-  .head > div {
-    flex: 1;
-    min-width: 0;
+  .head > i {
+    width: 48px;
+    height: 48px;
   }
 
   .head h1 {
     font-size: var(--part-size);
   }
 
-  .quote {
-    min-height: 2.8em;
-  }
-
-  .play {
-    width: 100%;
-  }
-
-  .summary {
-    margin-top: 10px;
-    font-size: var(--text-size);
+  /* Under the name, as high as a finger. */
+  .head > button {
+    min-height: 41px;
   }
 }

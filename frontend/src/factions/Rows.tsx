@@ -10,10 +10,10 @@ export interface Row {
   content: ReactNode;
 }
 
-/** Names on the left, what is said about them on the right. */
-export function Rows({ rows }: { rows: Row[] }) {
+/** Names at the left, and what is said about them at the right. */
+export function Rows({ rows, id }: { rows: Row[]; id?: string }) {
   return (
-    <dl className={styles.rows}>
+    <dl id={id} tabIndex={id ? -1 : undefined} className={styles.rows}>
       {rows.map(({ title, note, id, content }, index) => (
         <div key={index}>
           <dt id={id} tabIndex={id ? -1 : undefined}>
