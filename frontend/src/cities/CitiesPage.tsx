@@ -247,55 +247,46 @@ function Cities() {
             isNarrow={panel.isOpen && !panel.covering}
           />
         )}
-        {panel.isOpen && (
-          <Inspector
-            kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"}
-            shownKey={shown?.ref.key ?? ""}
-            covering={panel.covering}
-            openButton={panel.openButton}
-            onBack={panel.onBack}
-            onClose={panel.onClose}
-          >
-            {shownImprovement && (
-              <ImprovementInspector
-                // Or the focus would stay on a button of the one before it.
-                key={shownImprovement.ref.key}
-                improvement={shownImprovement}
-                improvements={improvements}
-                factions={factions}
-                player={player}
-                plan={plan}
-                outsideFilters={!foundImprovements.found.includes(shownImprovement)}
-                onOpen={open}
-              />
-            )}
-            {answer && shownDistrict && (
-              <DistrictInspector
-                key={shownDistrict.building.ref.key}
-                district={shownDistrict}
-                answer={answer}
-                factions={factions}
-                player={player}
-                plan={plan}
-                outsideFilters={!foundDistricts.found.includes(shownDistrict)}
-                onOpen={open}
-              />
-            )}
-            {answer && shownResource && (
-              <ResourceInspector
-                key={shownResource.ref.key}
-                resource={shownResource}
-                answer={answer}
-                // The list of the resources says it above, unless the panel covers that.
-                trading={view === "resources" && !panel.covering ? undefined : tradingInWords(answer.resourceRules)}
-                player={player}
-                outsideFilters={!foundResources.found.includes(shownResource)}
-                onOpen={open}
-              />
-            )}
-            {panel.isGone && openKey && <WithoutRow key={openKey} thing={openKey} />}
-          </Inspector>
-        )}
+        <Inspector kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"} panel={panel}>
+          {shownImprovement && (
+            <ImprovementInspector
+              // Or the focus would stay on a button of the one before it.
+              key={shownImprovement.ref.key}
+              improvement={shownImprovement}
+              improvements={improvements}
+              factions={factions}
+              player={player}
+              plan={plan}
+              outsideFilters={!foundImprovements.found.includes(shownImprovement)}
+              onOpen={open}
+            />
+          )}
+          {answer && shownDistrict && (
+            <DistrictInspector
+              key={shownDistrict.building.ref.key}
+              district={shownDistrict}
+              answer={answer}
+              factions={factions}
+              player={player}
+              plan={plan}
+              outsideFilters={!foundDistricts.found.includes(shownDistrict)}
+              onOpen={open}
+            />
+          )}
+          {answer && shownResource && (
+            <ResourceInspector
+              key={shownResource.ref.key}
+              resource={shownResource}
+              answer={answer}
+              // The list of the resources says it above, unless the panel covers that.
+              trading={view === "resources" && !panel.covering ? undefined : tradingInWords(answer.resourceRules)}
+              player={player}
+              outsideFilters={!foundResources.found.includes(shownResource)}
+              onOpen={open}
+            />
+          )}
+          {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} />}
+        </Inspector>
       </div>
       <DoneLine plans={plans} />
     </div>

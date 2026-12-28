@@ -21,6 +21,7 @@ import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, typ
 import { EveryClass } from "./EveryClass";
 import { HowHeroesWork } from "./HowHeroesWork";
 import { NotListed } from "./NotListed";
+import { PanelLinks } from "./PanelLinks";
 
 interface HeroesProps {
   answer: HeroesAnswer;
@@ -36,7 +37,6 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const helps = helpsFrom(params);
   const panel = usePanel(isThere ? heroes : undefined, false);
   const { shown } = panel;
-  const openKey = params.get("open");
   const onPhone = useMedia(phone);
 
   const sorting = sortingFrom(params.get("sort"));
@@ -72,19 +72,12 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
           openKey={shown?.ref.key}
           empty={isThere ? <Nobody heroes={heroes} tabs={tabs} /> : "Loading heroes"}
         />
-        {panel.isOpen && (
-          <Inspector
-            kind="Hero"
-            shownKey={shown?.ref.key ?? ""}
-            covering={panel.covering}
-            openButton={panel.openButton}
-            onBack={panel.onBack}
-            onClose={panel.onClose}
-          >
+        <Inspector kind="Hero" panel={panel}>
+          <PanelLinks>
             {shown && <HeroInspector hero={shown} heroes={heroes} answer={answer} outsideFilters={!result.found.includes(shown)} />}
-            {panel.isGone && openKey && <WithoutRow key={openKey} thing={openKey} more={NotListed} />}
-          </Inspector>
-        )}
+            {panel.gone && <WithoutRow key={panel.gone} thing={panel.gone} more={NotListed} />}
+          </PanelLinks>
+        </Inspector>
       </div>
     </>
   );

@@ -664,9 +664,24 @@ describe("the units page", () => {
     expect(router.state.location.search).toBe(now);
   });
 
-  it("says so when the unit of a link is gone", async () => {
+  it("offers a search when the unit of a link is gone, and the keys lead from there to the table", async () => {
+    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : Response.json(answer)));
     await openAt("/units?open=Unit_Candle");
-    expect(inspector().getByText("This unit is not in the current game data.")).toBeInTheDocument();
+    const box = inspector().getByRole("searchbox", { name: "Name" });
+    expect(box).toHaveFocus();
+    await press("x{Escape}");
+    expect(box).toHaveFocus();
+    await act(async () => userEvent.clear(box));
+    await press("{Escape}");
+    expect(name("Beacon")).toHaveFocus();
+  });
+
+  it("has the keyboard in a panel that covers the page, also before its answer is there", async () => {
+    onPhone();
+    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Promise(() => undefined) : Response.json(answer)));
+    await openAt("/units?open=Unit_Candle");
+    expect(screen.getByText("Loading entry")).toBeInTheDocument();
+    expect(document.querySelector("[data-inspector]")).toHaveFocus();
   });
 
   it("can be used while the units are on the way", async () => {

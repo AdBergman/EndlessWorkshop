@@ -189,9 +189,12 @@ describe("the technologies page", () => {
     expect(answers).not.toHaveBeenCalledWith("/api/game/units");
   });
 
-  it("says so when the technology of a link is gone", async () => {
+  it("offers a search when the technology of a link is gone", async () => {
+    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Candle");
-    expect(inspector().getByText("This technology is not in the current game data.")).toBeInTheDocument();
+    expect(inspector().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
+    await click(inspector().getByRole("button", { name: "Close inspector" }));
+    expect(document.querySelector("tbody [data-opens]")).toHaveFocus();
   });
 
   it("can be used while the technologies are on the way", async () => {

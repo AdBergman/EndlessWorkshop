@@ -261,6 +261,16 @@ describe("the inspector of an item", () => {
     expect(router.state.location.search).toContain("view=skills");
   });
 
+  it("leads to that hero, who has a way back, and an address alone has none", async () => {
+    await openAt(`${tab}&open=Equipment_Snuffer`);
+    const back = () => screen.queryByRole("button", { name: "← Back" });
+    expect(back()).not.toBeInTheDocument();
+    await click(inspector().getByRole("link", { name: "Ember" }));
+    expect(screen.getByRole("complementary", { name: "Hero inspector" })).toBeInTheDocument();
+    await click(back()!);
+    expect(inspector().getByRole("heading", { level: 2, name: "Silver Snuffer" })).toBeInTheDocument();
+  });
+
   it("prints the right amount first, and what the tooltip says below it", async () => {
     await openAt(`${tab}&open=Equipment_Snuffer`);
     expect(section("What it does")).toBe(
