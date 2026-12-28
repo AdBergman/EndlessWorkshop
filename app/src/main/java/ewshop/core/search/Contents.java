@@ -10,7 +10,6 @@ import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
-import ewshop.core.codex.Status;
 import ewshop.core.quest.QuestStory;
 import ewshop.core.search.Search.Count;
 import java.util.ArrayList;
@@ -40,7 +39,7 @@ public record Contents(List<Count> kinds, List<Ref> startWith) {
         return new Contents(kinds.stream().sorted(comparing(Count::kind)).toList(), wordsToStartWith(game));
     }
 
-    /** These have pages of their own, or in the Codex a list with more than names. */
+    /** These have pages of their own. */
     private static Map<Kind, Integer> onOtherPages(GameData game) {
         var rows = new EnumMap<Kind, Integer>(Kind.class);
         rows.put(Kind.MAJOR_FACTION, game.majorFactions().size());
@@ -55,13 +54,7 @@ public record Contents(List<Count> kinds, List<Ref> startWith) {
         game.cities().buildings().stream().filter(building -> !building.sharesTheRowOfTheCommonOne()).forEach(building -> rows.merge(building.ref().kind(), 1, Integer::sum));
         rows.put(Kind.QUEST, game.quests().stories().stream().mapToInt(QuestStory::quests).sum() + game.quests().outsideTheStories().size());
         rows.put(Kind.NARRATIVE_EVENT, game.quests().events().size());
-        rows.put(Kind.ABILITY, (int) listed(game).filter(thing -> thing.ref().kind() == Kind.ABILITY).count());
-        rows.put(Kind.STATUS, (int) listed(game).filter(thing -> thing.ref().kind() == Kind.STATUS && !isAnOpinion(thing, game)).count());
         return rows;
-    }
-
-    private static boolean isAnOpinion(Thing status, GameData game) {
-        return game.codex().statuses().get(status.ref()).on() == Status.On.PUBLIC_OPINION;
     }
 
     private static List<Ref> wordsToStartWith(GameData game) {
