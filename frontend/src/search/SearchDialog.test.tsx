@@ -95,7 +95,8 @@ describe("the search over all sections", () => {
     const address = openSearch();
     await type("first");
     await isAsked("first");
-    await answer("first", backendAnswer.hits[2], unit("Firstling"));
+    const deed = backendAnswer.hits.find((hit) => hit.ref.kind === "deed")!;
+    await answer("first", deed, unit("Firstling"));
     await type("{Enter}");
     expect(await screen.findByRole("option", { selected: true })).toHaveTextContent("No page yet");
     expect(address()).toBe("/start");
