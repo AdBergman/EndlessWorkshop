@@ -1,3 +1,5 @@
+import type { Player } from "@/game/buildings/forPlayer";
+import { Gives } from "@/game/buildings/Gives";
 import type { Building } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { Lore } from "@/game/Lore";
@@ -6,9 +8,8 @@ import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
-import { versionsOf, type Player } from "./cityList";
+import { versionsOf } from "./cityList";
 import { different } from "./districtRules";
-import { Gives } from "./Gives";
 import { Difference } from "./Versions";
 import { WaysToUnlock } from "./WaysToUnlock";
 import styles from "./CityInspector.module.css";

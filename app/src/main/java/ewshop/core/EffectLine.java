@@ -40,7 +40,7 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
     public enum How {
         /** "+2 Dust". */
         GIVES,
-        /** Less has to be paid: "-15 Industry cost on Improvement", "-25% Food consumption". */
+        /** Less has to be paid or is lost: "-15 Industry cost on Improvement", "-50% Approval Penalty from Overexpansion". */
         SAVES,
         /** There is less of it, "-1 Dust per Moth", or more has to be paid, "+50% Influence cost on Foundation". */
         TAKES;

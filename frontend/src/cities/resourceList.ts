@@ -1,10 +1,11 @@
+import type { Player } from "@/game/buildings/forPlayer";
 import type { Building, Resource } from "@/game/cityTypes";
 import { helpOf } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { search, type SearchResult } from "@/game/sentences";
 import type { Kind, Ref } from "@/game/types";
 import type { Unit } from "@/game/unitTypes";
-import type { Filters, Player } from "./cityList";
+import type { Filters } from "./cityList";
 
 /* The resources, and what is paid with them. */
 

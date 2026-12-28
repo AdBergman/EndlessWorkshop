@@ -4,10 +4,9 @@ import { amountAsText } from "@/game/helpsWith";
 import type { Named } from "@/game/named";
 import type { YieldKind } from "@/game/types";
 import { Hint } from "@/parts/Hint";
-import type { Player } from "./cityList";
-import { neighboursOf, secondInWords } from "./districtRules";
-import { oneOf } from "./words";
-import styles from "./FromNeighbour.module.css";
+import { neighboursOf, type Player } from "./forPlayer";
+import styles from "./lines.module.css";
+import { oneOf, secondInWords } from "./words";
 
 interface FromNeighbourProps {
   /** The District that gets it. */

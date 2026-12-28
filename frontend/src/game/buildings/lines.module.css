@@ -7,6 +7,17 @@
   font-weight: 600;
 }
 
+.units {
+  line-height: 1.5;
+}
+
+.useless {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .link {
   padding: 0;
   border: 0;

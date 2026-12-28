@@ -1,0 +1,8 @@
+.failed {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.failed button {
+  margin-left: 4px;
+}

@@ -1,4 +1,8 @@
 import { Fragment, type ReactNode } from "react";
+import { isOfUseToo, neighboursOf, type Player } from "@/game/buildings/forPlayer";
+import { FromNeighbour } from "@/game/buildings/FromNeighbour";
+import { Gives } from "@/game/buildings/Gives";
+import { oneOf, secondInWords } from "@/game/buildings/words";
 import type { CitiesAnswer, District } from "@/game/cityTypes";
 import { FactionDot } from "@/game/FactionDot";
 import { EffectLines, GameText } from "@/game/GameText";
@@ -11,15 +15,13 @@ import type { MajorFaction } from "@/game/types";
 import { InspectorList, InspectorSection } from "@/parts/Inspector";
 import { BuildingHeading } from "./BuildingHeading";
 import { Change } from "./Change";
-import { asDistrictEntry, type Player } from "./cityList";
-import { builderOf, givesTo, hasUsualPlace, improvementsFor, isOfUseToo, levelsOf, levelsForOthers, neighboursOf, perLevel, secondInWords } from "./districtRules";
+import { asDistrictEntry } from "./cityList";
+import { builderOf, givesTo, hasUsualPlace, improvementsFor, levelsOf, levelsForOthers, perLevel } from "./districtRules";
 import { DistrictPrice } from "./DistrictPrice";
-import { FromNeighbour } from "./FromNeighbour";
-import { Gives } from "./Gives";
 import { LevelLine } from "./LevelLine";
 import { LevelsForOthers } from "./LevelsForOthers";
 import { WaysToUnlock } from "./WaysToUnlock";
-import { eraInWords, fromLevelInWords, oneOf } from "./words";
+import { eraInWords, fromLevelInWords } from "./words";
 import styles from "./CityInspector.module.css";
 
 interface DistrictInspectorProps {

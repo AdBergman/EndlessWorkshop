@@ -2,17 +2,26 @@ import { act, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { cities } from "@/game/answers/cities";
+import { info } from "@/game/answers/info";
 import { technologies as backendAnswer } from "@/game/answers/technologies";
 import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import TechnologiesPage from "./TechnologiesPage";
 
 const answers = vi.fn<(path: string) => Response | Promise<Response>>();
+const game: Record<string, unknown> = {
+  "/api/game/technologies": backendAnswer,
+  "/api/game/cities": cities,
+  "/api/game/info": info,
+  "/api/game/units": units,
+};
+const answerOf = (path: string) => Response.json(game[path]);
 
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
-  answers.mockReset().mockImplementation((path) => Response.json(path === "/api/game/units" ? units : backendAnswer));
+  answers.mockReset().mockImplementation(answerOf);
   vi.stubGlobal("fetch", async (path: string) => answers(path));
 });
 
@@ -142,7 +151,7 @@ describe("the technologies page", () => {
     expect(section("Gives")).toBe("Strangers offer to carry the lampChoose 1 of 5 Heroes, level 2 to 4Gives Silver Snuffer");
 
     await click(inspector().getByRole("button", { name: "Rope" }));
-    expect(section("Build")).toBe("Soup Kitchen");
+    expect(section("Build")).toBe("Soup Kitchen · 80 Labour · one in each City−1 Supper eaten+2 Songs");
     expect(section("Order")).toBe("Dim the LampsThe army waits in the dark.");
     expect(section("Converter")).toBe("Wax WorksTurns Labour into candles.");
     expect(section("Needed by")).toBe("Twin Mirror · Era 3");
@@ -153,18 +162,31 @@ describe("the technologies page", () => {
 
   it("says what a unit gains by it, and leaves its name when that cannot be loaded", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    answers.mockImplementation((path) => (path === "/api/game/units" ? new Response(null, { status: 503 }) : Response.json(backendAnswer)));
+    answers.mockImplementation((path) => (path === "/api/game/units" ? new Response(null, { status: 503 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Lens");
     expect(section("Specialize into")).toBe("BeaconWhat they gain could not be loaded. Try again");
-    answers.mockImplementation(() => Response.json(units));
+    answers.mockImplementation(answerOf);
     await click(inspector().getByRole("button", { name: "Try again" }));
     expect(inspector().getByRole("heading", { name: "Specialize into" })).toHaveFocus();
     expect(section("Specialize into")).toMatch(/^Beacon from Spark · 350 Copper · 5 Lamp Oil\+31 Health/);
   });
 
+  it("keeps the names of the buildings when what they do cannot be loaded, and says so", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    answers.mockImplementation((path) => (path === "/api/game/cities" ? new Response(null, { status: 503 }) : answerOf(path)));
+    await openAt("/tech?open=Tech_Rope");
+    expect(screen.getByRole("alert")).toHaveTextContent("What the buildings do could not be loaded. Try again");
+    expect(section("Build")).toBe("Soup Kitchen");
+    answers.mockImplementation(answerOf);
+    await click(button("Try again"));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(section("Build")).toContain("+2 Songs");
+  });
+
   it("does not ask for the units before somebody looks at a technology that has some", async () => {
     await openAt("/tech");
-    expect(answers).toHaveBeenCalledTimes(1);
+    expect(answers).toHaveBeenCalled();
+    expect(answers).not.toHaveBeenCalledWith("/api/game/units");
   });
 
   it("says so when the technology of a link is gone", async () => {
@@ -174,7 +196,7 @@ describe("the technologies page", () => {
 
   it("can be used while the technologies are on the way", async () => {
     let arrive = (_: Response) => {};
-    answers.mockImplementation(() => new Promise((resolve) => (arrive = resolve)));
+    answers.mockImplementation((path) => (path === "/api/game/technologies" ? new Promise((resolve) => (arrive = resolve)) : answerOf(path)));
     await openAt("/tech");
     expect(screen.getByText("Loading technologies")).toBeInTheDocument();
     await type(screen.getByLabelText(/^Search technologies/), "soup");

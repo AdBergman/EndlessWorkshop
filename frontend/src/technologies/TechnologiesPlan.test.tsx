@@ -1,6 +1,8 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { cities } from "@/game/answers/cities";
+import { info } from "@/game/answers/info";
 import { technologies as backendAnswer } from "@/game/answers/technologies";
 import { forgetAll } from "@/game/load";
 import { MyGameContext, useKeptGame } from "@/game/myGame";
@@ -19,7 +21,9 @@ const answer: TechnologiesAnswer = { ...backendAnswer, technologies: [...others,
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
-  vi.stubGlobal("fetch", async () => Response.json(answer));
+  vi.stubGlobal("fetch", async (path: string) =>
+    Response.json(path === "/api/game/cities" ? cities : path === "/api/game/info" ? info : answer),
+  );
   // jsdom has no dialogs. A browser moves the focus to the first thing in it.
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
