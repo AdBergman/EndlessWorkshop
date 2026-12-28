@@ -33,7 +33,8 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
   const name = things.length > 0 ? nameOf(things[0]) : names.at(0);
   const lines =
     does.length > 0 ? (
-      <LinesInRow effects={does} />
+      // Only the outcome as a whole says whether it is a gain. A line has no colour of its own here.
+      <LinesInRow effects={does.map((line) => ({ ...line, change: undefined }))} />
     ) : (
       text && (
         <span className={styles.sentence}>

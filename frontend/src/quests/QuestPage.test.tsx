@@ -241,6 +241,16 @@ describe("the rewards", () => {
     expect(notShown).toContain("You lend a lamp. You hope. Sweet Talk · Trait, for good · opens Lamp Loan · as soon as the quest begins");
   });
 
+  it("has no colour for a single line, because only the whole is a gain or a loss", async () => {
+    const answer = structuredClone(questWithATask.answers[0]);
+    for (const { does } of answer.gives!.shown) for (const line of does) line.change = { how: "takes", of: ["food"] };
+    await openWith(answer);
+
+    const awake = page().getAllByRole("listitem").find((item) => item.textContent?.includes("Wide Awake"));
+    expect(wordsOf(awake)).toContain("−2 Naps");
+    expect(awake?.querySelector("[class*=loss]")).toBeNull();
+  });
+
   it("names the pieces of which one comes", async () => {
     await openAt("/quests/Story_Reed_2_Loud");
 
