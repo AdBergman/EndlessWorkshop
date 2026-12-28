@@ -583,6 +583,7 @@ describe("the units page", () => {
     expect(screen.getAllByRole("table", { name: /^Specialization Tree/ }).map((tree) => tree.getAttribute("aria-label"))).toEqual(
       ["Growers", "Lantern Guild", "Pruners", "Reed Folk", "units without a faction"].map((name) => `Specialization Tree of ${name}`),
     );
+    expect(screen.getByRole("heading", { level: 2, name: "Growers 3" })).toBeInTheDocument();
     const cost = "Whole path 700 Copper · 10 Lamp Oil";
     expect(treeOf("Growers")).toEqual([
       ["Seed", "Fern", cost],
@@ -602,6 +603,7 @@ describe("the units page", () => {
     expect(screen.getByText("2 of 10 units, 1 with no fixed Era")).toBeInTheDocument();
     expect(screen.getAllByRole("table", { name: /^Specialization Tree/ })).toHaveLength(1);
     expect(treeOf("Lantern Guild")[0]).toContain("Beacon");
+    expect(screen.getByRole("heading", { level: 2, name: "Lantern Guild 2 of 3" })).toBeInTheDocument();
 
     await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "kindle"));
     expect(screen.getByText("Muted: outside the filters")).toBeInTheDocument();

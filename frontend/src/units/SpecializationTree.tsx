@@ -25,7 +25,8 @@ interface SpecializationTreeProps {
 /** What every base form can become: a table for each faction, in which each form stands once. */
 export function SpecializationTree(props: SpecializationTreeProps) {
   const { trees, passing, era, openKey } = props;
-  const muted = trees.flatMap(formsOf).filter((unit) => !passing.includes(unit));
+  const isMuted = (unit: PathUnit) => !passing.includes(unit);
+  const muted = trees.flatMap(formsOf).filter(isMuted);
   const isTooLate = (unit: PathUnit) => era !== undefined && (eraOf(unit) ?? 0) > era;
   const box = useRef<HTMLDivElement>(null);
 
@@ -36,7 +37,7 @@ export function SpecializationTree(props: SpecializationTreeProps) {
         <section key={faction?.key ?? ""}>
           <h2>
             {faction && <FactionDot faction={faction} />}
-            {faction?.name ?? "No faction"}
+            {faction?.name ?? "No faction"} <span className="muted">{amountIn(formsOf({ faction, steps, rows }), isMuted)}</span>
           </h2>
           {/* The roles are written out because a table that is laid out as blocks loses its own. */}
           <table role="table" aria-label={`Specialization Tree of ${faction?.name ?? "units without a faction"}`}>
@@ -79,6 +80,11 @@ export function SpecializationTree(props: SpecializationTreeProps) {
       ))}
     </TableBox>
   );
+}
+
+function amountIn(forms: PathUnit[], isMuted: (unit: PathUnit) => boolean): string {
+  const passing = forms.filter((unit) => !isMuted(unit)).length;
+  return passing < forms.length ? `${passing} of ${forms.length}` : String(passing);
 }
 
 type FormProps = Pick<SpecializationTreeProps, "era" | "picked" | "onPick" | "onOpen"> & { unit: PathUnit };

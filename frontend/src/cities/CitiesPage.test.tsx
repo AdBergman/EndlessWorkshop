@@ -162,6 +162,13 @@ describe("the list of improvements", () => {
     expect(lines().at(-1)).toBe("1 more need a foreign Population");
   });
 
+  it("says on a phone in words what only that faction has, because nobody can point at a colour there", async () => {
+    onPhone();
+    await openAt(`/cities?faction=${reed.key}`);
+    expect(row("Soup Kitchen")).toMatch(/^Soup KitchenOnly Reed Folk/);
+    expect(within(table()).queryByRole("img", { name: "Only Reed Folk" })).not.toBeInTheDocument();
+  });
+
   it("starts with the newest Era of those that are asked for", async () => {
     answer = more(shrine);
     await openAt(`/cities?faction=${lantern.key}&era=2`);

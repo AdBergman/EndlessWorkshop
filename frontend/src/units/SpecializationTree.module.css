@@ -14,7 +14,12 @@
 }
 
 .box h2 {
-  padding: 14px 12px 8px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 40px;
+  padding: 12px 12px 8px;
+  background: #101a25;
   color: var(--name);
   font: 600 16px/1.25 system-ui, sans-serif;
 }
@@ -35,9 +40,14 @@
   text-align: left;
 }
 
+.box h2 span {
+  font-weight: 400;
+}
+
+/* Under the name of the faction. */
 .box th {
   position: sticky;
-  top: 0;
+  top: 40px;
   z-index: 1;
   height: 38px;
   background: var(--surface-head);
@@ -94,9 +104,9 @@
 }
 
 @media (min-width: 851px) {
-  /* What the keyboard brings into view is not under the head. */
+  /* What the keyboard brings into view is not under the two heads. */
   .box {
-    scroll-padding-top: 38px;
+    scroll-padding-top: 78px;
   }
 
   .box :is(th, td):not(:last-child) {
@@ -113,6 +123,10 @@
   .box {
     max-height: none;
     overflow: visible;
+  }
+
+  .box h2 {
+    top: var(--header-height);
   }
 
   .box :is(table, tbody, tr, td) {
@@ -132,7 +146,7 @@
     height: auto;
     min-height: 48px;
     padding: 6px 9px 6px calc(9px + 22px * var(--step));
-    scroll-margin-block: calc(var(--header-height) + 8px) 75px;
+    scroll-margin-block: calc(var(--header-height) + 48px) 75px;
   }
 
   .box .gap {
@@ -157,11 +171,10 @@
   .form button {
     margin-block: -6px;
     padding-block: 6px;
-    /* Not under a bar at the lower edge. */
-    scroll-margin-bottom: 75px;
   }
 
-  .form input {
-    scroll-margin-bottom: 75px;
+  /* Neither under the name of the faction nor under a bar at the lower edge. */
+  .form :is(button, input) {
+    scroll-margin-block: calc(var(--header-height) + 48px) 75px;
   }
 }
