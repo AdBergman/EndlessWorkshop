@@ -42,17 +42,18 @@ export function AnswerCard({ quest, answer: { word, tasks, gives }, story, pacif
           What has to be done: <NotKnown />
         </p>
       )}
-      {groups.map(({ says, tasks }, index) => (
+      {groups.map(({ says, word: before, onlyIf, tasks }, index) => (
         <div key={index} className={index > 0 ? styles.later : undefined}>
           {index === 0 && <h3 className="kicker">Objective</h3>}
-          {says && tasks.length > 1 && <p className={styles.says}>{says}</p>}
+          {says && <p className={styles.says}>{says}</p>}
           <ul className={tasks.length > 1 ? styles.several : undefined}>
             {tasks.map((task, index) => (
               <li key={index} className={task.gives && styles.withRewards}>
                 <div>
                   <Task
                     task={task}
-                    says={tasks.length === 1 ? says : undefined}
+                    before={before}
+                    openCondition={onlyIf}
                     isStorySaid={task !== first && textOf(task) === textOf(first)}
                     faction={faction}
                     isAnswer={word !== undefined}
@@ -97,8 +98,10 @@ const textOf = ({ story }: QuestTask) => textInWords(story ?? []);
 
 interface TaskProps {
   task: QuestTask;
-  /** When it is this one, if there are others. */
-  says?: string;
+  /** One word before the objective. */
+  before?: string;
+  /** When it is this one of several. Other conditions stand in a fold. */
+  openCondition?: string;
   /** The task above it has the same sentence of the story. */
   isStorySaid: boolean;
   faction?: Ref;
@@ -106,7 +109,7 @@ interface TaskProps {
   isAnswer: boolean;
 }
 
-function Task({ task, says, isStorySaid, faction, isAnswer }: TaskProps) {
+function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: TaskProps) {
   const { atOnce, action, price, numbers, onlyIf, failsWhen } = task;
   const story = isStorySaid ? undefined : task.story;
   const objective = objectiveOf(task);
@@ -125,9 +128,10 @@ function Task({ task, says, isStorySaid, faction, isAnswer }: TaskProps) {
   return (
     <>
       <p className={styles.objective}>
-        {says && <span className={styles.says}>{says} </span>}
+        {before && <span className={styles.says}>{before} </span>}
         {objective ? <GameText text={objective} /> : <NotKnown />}
       </p>
+      {openCondition && <p className={styles.note}>Only if {openCondition}.</p>}
       {numbers.length > 0 && (
         <p className={styles.note}>
           <strong>{ladderInWords(task)}</strong>

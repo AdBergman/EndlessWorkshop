@@ -157,7 +157,7 @@ describe("a task", () => {
     const words = wordsOf(page().getByRole("article"));
 
     expect(words).toContain("The game picks one of these 2 when the quest begins:Stand at the door");
-    expect(words).toContain("If the map has no place for it: Wait");
+    expect(words).toContain("If the map has no place for it:Wait");
     expect(words).toContain("An enemy army appears: 2 × Heron, 2 Units that the game picks");
     expect(page().getAllByText("The story ends here.")).toHaveLength(1);
   });
@@ -166,7 +166,7 @@ describe("a task", () => {
     await openAt("/quests/Story_Reed_3_Shut");
     const words = wordsOf(page().getByRole("article"));
 
-    expect(words).toContain("If the Marsh Choir is awake: Tell the Marsh Choir");
+    expect(words).toContain("Tell the Marsh ChoirOnly if the Marsh Choir is awake.");
     expect(words).toContain("Otherwise: Go to bed");
     expect(words).toContain("No reward");
   });

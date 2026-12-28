@@ -5,6 +5,10 @@ import { anyOf } from "./words";
 interface TaskGroup {
   /** What stands over them: how or when the game picks one of them. Absent: there is only this one. */
   says?: string;
+  /** One word before the only task. */
+  word?: string;
+  /** When it is this one, where that decides which one comes. */
+  onlyIf?: string;
   tasks: QuestTask[];
 }
 
@@ -18,10 +22,12 @@ export function groupsOf(tasks: QuestTask[]): TaskGroup[] {
   const otherwise = tasks.filter(({ instead }) => instead === "otherwise");
   const groups: TaskGroup[] = [
     ...(otherwise.length > 0
-      ? usual.map((task) => ({ says: task.onlyIf.length > 0 ? `If ${anyOf(task.onlyIf)}:` : undefined, tasks: [task] }))
+      ? usual.map((task) => ({ onlyIf: task.onlyIf.length > 0 ? anyOf(task.onlyIf) : undefined, tasks: [task] }))
       : [{ says: usual.length > 1 ? `The game picks one of these ${usual.length} when the quest begins:` : undefined, tasks: usual }]),
     { says: "If the map has no place for it:", tasks: noPlace },
-    { says: otherwise.length > 1 ? `Otherwise the game picks one of these ${otherwise.length}:` : "Otherwise:", tasks: otherwise },
+    otherwise.length > 1
+      ? { says: `Otherwise the game picks one of these ${otherwise.length}:`, tasks: otherwise }
+      : { word: "Otherwise:", tasks: otherwise },
   ];
   return groups.filter((group) => group.tasks.length > 0);
 }
