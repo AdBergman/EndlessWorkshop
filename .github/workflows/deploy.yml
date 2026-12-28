@@ -18,14 +18,16 @@ concurrency:
   group: deploy-main
   cancel-in-progress: false
 
+env:
+  GO: ${{ inputs.go }}
+
 jobs:
   test-gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Require the owner's go
-        env:
-          GO: ${{ inputs.go }}
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ] || [ "$GO" != "$(date -u +%F)" ]; then
             echo "::error::The new site is released only from main and only on the day on which the owner says so."
@@ -40,6 +42,15 @@ jobs:
         run: |
           if grep -q 'jdbc:postgresql' app/src/main/resources/application-prod.yml; then
             echo "::error::The program still needs the old database, so it cannot run on the server yet (EW-54)."
+            exit 1
+          fi
+
+      # A release from live would start the old site without the builds of the new one. The checklist has the commit that refuses it.
+      - name: Require that live releases nothing any more
+        run: |
+          git fetch -q --depth 1 origin live
+          if ! git show FETCH_HEAD:.github/workflows/deploy.yml | grep -q 'The new site is on the server'; then
+            echo "::error::The branch live can still release the old site. It has to refuse first, the checklist says how."
             exit 1
           fi
 
@@ -83,10 +94,30 @@ jobs:
   build-and-deploy:
     needs: test-gate
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production # the owner approves it on GitHub, and it holds the settings of the server
     env:
       IMAGE: calmbreakfast/ew-shop:${{ github.sha }} # never :latest, that stays the last image from the branch live
 
     steps:
+      # Once more, because "Re-run failed jobs" on another day begins here.
+      - name: Require the owner's go
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ] || [ "$GO" != "$(date -u +%F)" ]; then
+            echo "::error::The new site is released only from main and only on the day on which the owner says so."
+            exit 1
+          fi
+
+      - name: Require the settings of the server
+        env:
+          LIGHTSAIL_ADDRESS: ${{ secrets.LIGHTSAIL_ADDRESS }}
+          LIGHTSAIL_USER: ${{ secrets.LIGHTSAIL_USER }}
+          LIGHTSAIL_HOST_KEY: ${{ secrets.LIGHTSAIL_HOST_KEY }}
+        run: |
+          for name in LIGHTSAIL_ADDRESS LIGHTSAIL_USER LIGHTSAIL_HOST_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::The secret $name is missing. Nothing has changed."; exit 1; fi
+          done
+
       - name: Checkout code
         uses: actions/checkout@v7
 

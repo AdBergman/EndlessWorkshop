@@ -15,9 +15,11 @@ up() {
   mkdir -p "$work/bin"
   docker network create --subnet "$net.0/24" "$name" > /dev/null
 
-  [ -f "$work/server.key" ] || openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=neon" -keyout "$work/server.key" -out "$work/server.crt" 2> /dev/null
+  [ -f "$work/server.key" ] || openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=neon" \
+    -keyout "$work/server.key" -out "$work/server.crt" 2> /dev/null
   docker create --name "$name-neon" --network "$name" --ip "$net.2" -e POSTGRES_PASSWORD=invented postgres:17-alpine \
-    sh -c 'chown postgres /server.*; chmod 600 /server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/server.crt -c ssl_key_file=/server.key' > /dev/null
+    sh -c 'chown postgres /server.*; chmod 600 /server.key
+      exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/server.crt -c ssl_key_file=/server.key' > /dev/null
   docker cp -q "$work/server.crt" "$name-neon:/server.crt"
   docker cp -q "$work/server.key" "$name-neon:/server.key"
   docker start "$name-neon" > /dev/null
@@ -29,7 +31,7 @@ up() {
 
   docker build -q -t "$name/server" . > /dev/null
   docker run -d --name "$name-server" --network "$name" --ip "$net.4" --privileged --cgroupns private --hostname server \
-    --memory=909m --memory-swap=2957m --cpus=2 -e REGISTRY="$registry" -v "$name-docker:/var/lib/docker" \
+    --memory=909m --memory-swap=2957m --cpus=2 --tmpfs /run -e REGISTRY="$registry" -v "$name-docker:/var/lib/docker" \
     -p 127.0.0.1:12222:22 -p 127.0.0.1:18080:80 "$name/server" > /dev/null
   reach
   echo "Ready. The site is at http://127.0.0.1:18080. For ssh: PATH=$work/bin:\$PATH SERVER=practice"
@@ -46,9 +48,19 @@ push() {
 # ssh and scp that know the practice server, for the scripts of the release. Nothing of the owner's own settings is read or changed.
 reach() {
   [ -f "$work/key" ] || ssh-keygen -q -t ed25519 -N '' -f "$work/key"
-  docker exec -i "$name-server" sh -c 'd=/home/visitor-of-the-server/.ssh; mkdir -p $d; cat > $d/authorized_keys; chown -R visitor-of-the-server $d' < "$work/key.pub"
-  printf 'Host practice\n  HostName 127.0.0.1\n  Port 12222\n  User visitor-of-the-server\n  IdentityFile %s\n  IdentitiesOnly yes\n  UserKnownHostsFile %s\n  StrictHostKeyChecking accept-new\n  LogLevel ERROR\n' \
-    "$work/key" "$work/known_hosts" > "$work/config"
+  docker exec -i "$name-server" sh -c 'd=/home/visitor-of-the-server/.ssh; mkdir -p $d; cat > $d/authorized_keys
+    chown -R visitor-of-the-server $d' < "$work/key.pub"
+  cat > "$work/config" << END
+Host practice
+  HostName 127.0.0.1
+  Port 12222
+  User visitor-of-the-server
+  IdentityFile $work/key
+  IdentitiesOnly yes
+  UserKnownHostsFile $work/known_hosts
+  StrictHostKeyChecking accept-new
+  LogLevel ERROR
+END
   local program
   for program in ssh scp; do
     printf '#!/bin/sh\nexec /usr/bin/%s -F "%s" "$@"\n' "$program" "$work/config" > "$work/bin/$program"

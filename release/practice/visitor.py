@@ -38,7 +38,8 @@ def main(address):
     if left:
         away.append((left[0], time.time() - left[0], left[1]))
     print(f"Visitor: {seen} times, away {len(away)} times, {sum(seconds for _, seconds, _ in away):.1f} s in all"
-          + "".join(f"; {seconds:.1f} s from {time.strftime('%H:%M:%S', time.localtime(start))} with {sorted(statuses)}" for start, seconds, statuses in away)
+          + "".join(f"; {seconds:.1f} s from {time.strftime('%H:%M:%S', time.localtime(start))} with {sorted(statuses)}"
+                    for start, seconds, statuses in away)
           + ("; STILL AWAY" if left else ""))
 
 
