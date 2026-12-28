@@ -1,0 +1,13 @@
+.under {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.negative {
+  color: var(--worse);
+}
+
+.title {
+  font-weight: 400;
+}

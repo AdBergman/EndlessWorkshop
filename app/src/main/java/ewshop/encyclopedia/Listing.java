@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 
 /** The lists of the encyclopedia. The old one had two or three kinds in one sometimes, and their words in the addresses are still its words. */
 enum Listing {
-    ABILITIES("abilities", "Abilities", CODEX, Kind.ABILITY),
+    ABILITIES("abilities", "Abilities", CODEX, "/codex?view=effects&kind=ability", Kind.ABILITY),
     ACTIONS("actions", "Actions", CODEX, Kind.ACTION, Kind.CONSTRUCTION_ACTION, Kind.FACTION_ACTION),
     COMPANION_EFFECTS("partnereffects", "Companion effects", CODEX, Kind.PARTNER_EFFECT),
     COUNCIL_EFFECTS("counciloreffects", "Council effects", CODEX, Kind.COUNCILOR_EFFECT),
@@ -33,7 +33,7 @@ enum Listing {
     POPULATIONS("populations", "Populations", CODEX, Kind.POPULATION),
     QUESTS_OF_THE_GAME("quests", "Quests", QUESTS, Kind.QUEST),
     RESOURCES("resources", "Resources", CITIES, "/cities?view=resources", Kind.RESOURCE),
-    STATUSES("bonuses", "Statuses and price changes", CODEX, Kind.STATUS, Kind.COST_MODIFIER),
+    STATUSES("bonuses", "Statuses and price changes", CODEX, "/codex?view=effects&kind=status", Kind.STATUS, Kind.COST_MODIFIER),
     TECHNOLOGIES_OF_THE_GAME("tech", "Technologies", TECHNOLOGIES, Kind.TECHNOLOGY),
     TRAITS("traits", "Traits", CODEX, Kind.TRAIT),
     TREATIES("diplomatictreaties", "Treaties", FACTIONS, "/factions?view=treaties", Kind.TREATY),

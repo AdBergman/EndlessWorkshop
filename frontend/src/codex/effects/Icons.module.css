@@ -1,0 +1,85 @@
+/* As a player sees them: many beside each other, so that one is found by its look. */
+.icons {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-top: 0;
+  background: var(--surface);
+  list-style: none;
+}
+
+.icons li {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  /* The lines at the edge lie on the border around all of them. */
+  margin: 0 -1px -1px 0;
+}
+
+.icons a {
+  --icon-size: 30px;
+
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 100%;
+  min-height: 53px;
+  padding: 6px 12px;
+  color: var(--name);
+  font-size: 14px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.icons a:hover {
+  background: var(--surface-hover);
+  color: var(--gold);
+}
+
+.icons a:focus-visible {
+  outline-offset: -2px;
+}
+
+.who {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.who span + span::before {
+  content: " · ";
+}
+
+.others {
+  padding: 9px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.others a {
+  color: var(--name);
+}
+
+@media (max-width: 1220px) {
+  .icons {
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .icons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .icons a {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 0;
+    padding: 8px 3px 7px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .others {
+    line-height: 1.9;
+  }
+}
