@@ -3,7 +3,7 @@
 --   Rope             for everybody, and everybody begins with it; opens something to build, a conversion without a page, and an action that the
 --                    file names by its title only
 --   Twin Mirror      in Era 3 with the price list of Era 2; needs Rope; gives a choice of Heroes and an item
---   Endless Wick     given by a quest, finished: open to nobody by itself, without an Era, and its price is never paid
+--   Endless Wick     given by one answer in a quest, finished: open to nobody by itself, without an Era, and its price is never paid
 --   Talking to Owls  researched, but only after a quest that the game keeps quiet about; gives Dust by a rule
 INSERT INTO derived_fields (path, field, value) VALUES
     ('TechnologyDefinition/Tech_Lens.json',   'quadrant', '{"quadrant": "Discovery", "code": 8}'),
@@ -29,7 +29,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "trait", "key": "Trait_Rope", "factions": ["Faction_Lantern", "Faction_Reed", "Faction_Owl"]}]}'),
     ('TechnologyDefinition/Tech_Mirror.json', 'sources', '{"state": "notLocked", "era": 3, "from": [], "hidden": []}'),
     ('TechnologyDefinition/Tech_Wick.json',   'sources', '{"state": "found", "era": null, "hidden": [], "from": [
-        {"kind": "quest", "key": "Quest_Dark", "factions": ["Faction_Reed"]}]}'),
+        {"kind": "quest", "key": "Quest_Dark", "choice": "A", "factions": ["Faction_Reed"]}]}'),
     ('TechnologyDefinition/Tech_Owl.json',    'sources', '{"state": "hidden", "era": null, "from": [], "hidden": [
         {"kind": "quest", "key": "Quest_Dark", "opens": "research", "factions": ["Faction_Lantern"]}]}');
 INSERT INTO derived_links (path, field, place, to_path) VALUES

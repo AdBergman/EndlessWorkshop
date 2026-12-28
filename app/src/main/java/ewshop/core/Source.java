@@ -11,12 +11,13 @@ import java.util.Optional;
  * @param opens     what the way opens; empty when it gives the thing itself
  * @param era       the first Era of this way; empty from the start, and for what does not come with an Era
  * @param step      which step of a gauge or a population
+ * @param answer    what the player has to answer in the quest, in the words of the button; empty where that does not matter
  * @param sometimes only in some versions of the quest
  * @param oneOfSeveral it gives one of several things, so perhaps another
  * @param onlyFor   the factions of the game this way works for; an empty list means all of them. Factions that players make are not counted
  */
 public record Source(Way way, Optional<Ref> from, Optional<String> name, Optional<Opens> opens, Optional<Integer> era,
-                     Optional<Integer> step, boolean sometimes, boolean oneOfSeveral, List<Ref> onlyFor) {
+                     Optional<Integer> step, Optional<String> answer, boolean sometimes, boolean oneOfSeveral, List<Ref> onlyFor) {
 
     public enum Way {
         ABILITY,

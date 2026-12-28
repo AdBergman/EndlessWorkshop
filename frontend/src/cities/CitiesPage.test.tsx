@@ -8,7 +8,7 @@ import { technologies } from "@/game/answers/technologies";
 import { units as unitsAnswer } from "@/game/answers/units";
 import type { Building, BuildingLine, CitiesAnswer, Yield } from "@/game/cityTypes";
 import { forgetAll } from "@/game/load";
-import type { YieldKind } from "@/game/types";
+import type { Source, YieldKind } from "@/game/types";
 import CitiesPage from "./CitiesPage";
 import neighbourStyles from "./NeighbourGrid.module.css";
 
@@ -137,6 +137,19 @@ describe("the list of improvements", () => {
       "Long PerchOne per Empire · Not for Reed Folk2 Drifters, once65 LabourUnlocked by Night Owls Population",
     ]);
     expect(count()).toBe("3 of 3 improvements");
+  });
+
+  it("says which answer in a quest unlocks a building", async () => {
+    const by = (answer: string): Source => ({
+      way: "quest",
+      from: { kind: "quest", key: `Quest_${answer}`, name: "Lights Out" },
+      answer,
+      sometimes: false,
+      onlyFor: [],
+    });
+    answer = more({ ...shrine, sources: [by("Sleep"), by("Read"), by("Read")] });
+    await openAt("/cities");
+    expect(row("Moth Shrine")).toMatch(/Unlocked by Quest Lights Out, if you answer Sleep, Quest Lights Out, if you answer Read$/);
   });
 
   it("shows a faction only its own version", async () => {

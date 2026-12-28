@@ -1,0 +1,131 @@
+.note {
+  display: none;
+}
+
+.units {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #101a25;
+}
+
+/* Each list begins one column further to the right than the one that it stands in. */
+.columns,
+.units > ul {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+}
+
+.units li,
+.units li > ul {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.units li > ul {
+  grid-column-start: 2;
+  border-left: 1px solid #23303e;
+}
+
+.units ul {
+  list-style: none;
+}
+
+.columns {
+  background: var(--surface-head);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.columns span,
+.unit {
+  padding: 9px 13px;
+}
+
+.units li {
+  border-top: 1px solid #23303e;
+}
+
+.units li li:first-child {
+  border-top: 0;
+}
+
+.unit {
+  line-height: 1.35;
+}
+
+.unit strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.units .unit strong a {
+  border: 0;
+  color: var(--name);
+}
+
+.units .unit strong a:hover {
+  color: var(--gold);
+}
+
+.unit small {
+  display: block;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 850px) {
+  .note {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  .units {
+    border: 0;
+    background: none;
+  }
+
+  .columns {
+    display: none;
+  }
+
+  .units > ul,
+  .units li,
+  .units li > ul {
+    display: block;
+  }
+
+  .units li > ul {
+    margin-left: 4px;
+    padding-left: 12px;
+  }
+
+  .units > ul > li {
+    padding: 6px 0;
+  }
+
+  .units li li {
+    border: 0;
+  }
+
+  .unit {
+    padding: 2px 0;
+  }
+
+  .unit small {
+    display: inline;
+    margin-left: 4px;
+  }
+
+  /* The line above says it once. For a screen reader it stays. */
+  .health {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

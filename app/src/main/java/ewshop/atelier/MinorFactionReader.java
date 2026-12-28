@@ -2,16 +2,16 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.partitioningBy;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toMap;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ewshop.atelier.SourceReader.Giver;
-import ewshop.core.Building;
 import ewshop.core.Cities;
 import ewshop.core.EffectLine;
 import ewshop.core.Heroes;
 import ewshop.core.Kind;
+import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Things;
 import ewshop.core.Units;
@@ -22,8 +22,8 @@ import ewshop.core.faction.MinorFaction.Alliance;
 import ewshop.core.faction.MinorFaction.CouncilEffect;
 import ewshop.core.faction.MinorFaction.Elder;
 import ewshop.core.faction.MinorFaction.Joining;
-import ewshop.core.faction.MinorFaction.Opened;
 import ewshop.core.faction.MinorFaction.Price;
+import ewshop.core.faction.MinorFaction.Temper;
 import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.Population;
 import ewshop.core.faction.UnitRow;
@@ -35,14 +35,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /** Puts together the factions that players meet in villages. */
 final class MinorFactionReader {
-    /** The file says it only with a tag. The game's glossary has the word for it. */
-    private static final Map<String, String> TEMPERS = Map.of(
-            "Tag_MinorFaction_Affinity_Peaceful", "GameMinorFactionPeaceful",
-            "Tag_MinorFaction_Affinity_Hostile", "GameMinorFactionHostile");
+    /** The file says it only with a tag. The game's glossary has a word with the same end. The peaceful factions come first. */
+    private static final List<String> TEMPERS = List.of("Peaceful", "Hostile");
+    private static final String TEMPER_TAG = "Tag_MinorFaction_Affinity_";
+    private static final String TEMPER_WORD = "GameMinorFaction";
 
     private static final String TAGS = """
             SELECT from_path AS faction, to_key AS tag FROM edges
@@ -50,18 +51,17 @@ final class MinorFactionReader {
             """;
 
     private static final String ELDERS = """
-            SELECT faction.to_path AS faction, faction.from_path AS elder, effect.to_path AS effect
+            SELECT faction.to_path AS faction, faction.from_path AS elder, effect.to_path AS effect,
+                effect.json_pointer LIKE '/PartnerEffect/%' AS asPartner
             FROM edges faction
             JOIN edges effect ON effect.from_path = faction.from_path AND effect.proof = 'proven' AND effect.to_path IS NOT NULL
                 AND (effect.json_pointer LIKE '/CouncilorEffect/%' OR effect.json_pointer LIKE '/PartnerEffect/%')
             WHERE faction.from_category = 'ElderCourtesanDefinition' AND faction.json_pointer LIKE '/Faction/%' AND faction.proof = 'proven'
-            ORDER BY effect.id
             """;
-    private static final int COUNCILOR_AND_PARTNER = 2;
 
     private record Tag(String faction, String tag) {}
 
-    private record ElderEffect(String faction, String elder, String effect) {}
+    private record ElderEffect(String faction, String elder, String effect, boolean asPartner) {}
 
     /** @param words the rule for a price that grows; without it there is an amount */
     private record TermPrice(@JsonProperty("for") String way, String resource, boolean eachTurn, @Nullable String words,
@@ -79,7 +79,6 @@ final class MinorFactionReader {
     private final StoryReader stories;
     private final BadRecords bad;
     private final Map<String, List<String>> tempers;
-    private final Map<String, String> temperTexts;
     private final Map<String, List<ElderEffect>> elders;
     private final Map<String, Terms> terms;
     private final Map<String, Map<String, String>> termLinks;
@@ -95,11 +94,8 @@ final class MinorFactionReader {
         this.populations = populations;
         this.stories = stories;
         bad = export.bad();
-        tempers = export.sql(TAGS).query(Tag.class).stream().filter(tag -> TEMPERS.containsKey(tag.tag))
-                .collect(groupingBy(Tag::faction, mapping(tag -> TEMPERS.get(tag.tag), toList())));
-        temperTexts = catalogue.listed(Kind.TERM).stream()
-                .filter(term -> TEMPERS.containsValue(term.ref().key()) && term.description() != null)
-                .collect(toMap(term -> term.ref().key(), Catalogue.Entry::description));
+        tempers = export.sql(TAGS).query(Tag.class).stream().filter(tag -> TEMPERS.stream().anyMatch(temper -> tag.tag.equals(TEMPER_TAG + temper)))
+                .collect(groupingBy(Tag::faction, mapping(tag -> TEMPER_WORD + tag.tag.substring(TEMPER_TAG.length()), toList())));
         elders = export.sql(ELDERS).query(ElderEffect.class).stream().collect(groupingBy(ElderEffect::faction));
         terms = export.field("minorFactionTerms", Terms.class);
         termLinks = export.links("minorFactionTerms");
@@ -108,6 +104,7 @@ final class MinorFactionReader {
     List<MinorFaction> read(Things things, Units units, Heroes heroes, Cities cities) {
         List<MinorFaction> read = catalogue.listed(Kind.MINOR_FACTION).stream().sorted(Comparator.comparing(Catalogue.Entry::ref, Ref.BY_NAME))
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "minor faction", () -> faction(entry, things, units, heroes, cities)).stream())
+                .sorted(Comparator.comparing(faction -> TEMPERS.indexOf(faction.temper().ref().key().substring(TEMPER_WORD.length()))))
                 .toList();
         bad.reportIfNone("population of a minor faction", read.stream().flatMap(one -> one.populations().stream()));
         bad.reportIfNone("building of a minor faction", read.stream().flatMap(one -> one.buildings().stream()));
@@ -125,15 +122,9 @@ final class MinorFactionReader {
         if (people.isEmpty()) {
             throw new IllegalStateException("has no people that come with it");
         }
-        List<String> temper = tempers.getOrDefault(path, List.of());
-        if (temper.size() != 1) {
-            throw new IllegalStateException("is not either peaceful or hostile, but " + temper);
-        }
         return MinorFaction.builder()
                 .ref(faction)
-                .temper(catalogue.withKey(temper.getFirst()))
-                .temperText(texts.read(temperTexts.get(temper.getFirst()))
-                        .orElseThrow(() -> new IllegalStateException("has a temper that the game does not explain")))
+                .temper(temper(path))
                 .introduction(texts.read(entry.lore()).orElseThrow(() -> new IllegalStateException("has no introduction")))
                 .alliance(alliance(path, things))
                 .elder(elder(path, things))
@@ -144,6 +135,21 @@ final class MinorFactionReader {
                 .populations(people)
                 .quests(stories.questsOf(faction))
                 .build();
+    }
+
+    /** The first of several lines only says what kind of word it is. */
+    private Temper temper(String path) {
+        List<String> words = tempers.getOrDefault(path, List.of());
+        if (words.size() != 1) {
+            throw new IllegalStateException("is not either peaceful or hostile, but " + words);
+        }
+        Catalogue.Entry word = catalogue.listed(Kind.TERM).stream().filter(term -> term.ref().key().equals(words.getFirst()))
+                .findFirst().orElseThrow(() -> new IllegalStateException("has a temper that the game has no word for"));
+        List<List<Piece>> lines = Stream.ofNullable(word.description()).flatMap(String::lines).flatMap(line -> texts.read(line).stream()).toList();
+        if (lines.isEmpty()) {
+            throw new IllegalStateException("has a temper that the game does not explain");
+        }
+        return new Temper(word.ref(), lines.size() > 1 ? lines.subList(1, lines.size()) : lines);
     }
 
     /** The two traits of a minor faction do the same, and only one of them can be had today: that is one entry. */
@@ -164,11 +170,14 @@ final class MinorFactionReader {
 
     private Elder elder(String path, Things things) {
         List<ElderEffect> found = elders.getOrDefault(path, List.of());
-        if (found.size() != COUNCILOR_AND_PARTNER) {
+        Map<Boolean, List<CouncilEffect>> asPartner = found.stream().collect(partitioningBy(ElderEffect::asPartner, mapping(one -> {
+            Ref effect = catalogue.page(one.effect);
+            return new CouncilEffect(effect, things.find(effect.key()).orElseThrow().effects());
+        }, toList())));
+        if (asPartner.get(false).size() != 1 || asPartner.get(true).size() != 1) {
             throw new IllegalStateException("has no Elder with one effect as a councilor and one as a partner, but " + found);
         }
-        return new Elder(catalogue.page(found.getFirst().elder), found.stream().map(one -> catalogue.page(one.effect))
-                .map(effect -> new CouncilEffect(effect, things.find(effect.key()).orElseThrow().effects())).toList());
+        return new Elder(catalogue.page(found.getFirst().elder), asPartner.get(false).getFirst(), asPartner.get(true).getFirst());
     }
 
     private Joining joining(String path, Ref faction) {
@@ -189,11 +198,8 @@ final class MinorFactionReader {
     }
 
     /** Its people bring it with one of their steps. */
-    private static List<Opened> broughtBy(List<Population> people, Cities cities, Things things) {
-        List<Ref> opened = people.stream().flatMap(population -> population.collection().stream()).flatMap(step -> step.opens().stream()).toList();
-        Map<Ref, Building> buildings = cities.buildings().stream().filter(building -> opened.contains(building.ref()))
-                .collect(toMap(Building::ref, building -> building));
-        return BuildingRow.of(List.copyOf(buildings.values()), things).stream()
-                .map(row -> new Opened(row.ref(), row.era(), buildings.get(row.ref()).costs(), row.effects(), row.givesUnits())).toList();
+    private static List<BuildingRow> broughtBy(List<Population> people, Cities cities, Things things) {
+        List<Ref> opened = people.stream().flatMap(Population::opens).toList();
+        return BuildingRow.of(cities.buildings().stream().filter(building -> opened.contains(building.ref())).toList(), cities, things);
     }
 }

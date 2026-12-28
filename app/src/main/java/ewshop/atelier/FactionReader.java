@@ -16,18 +16,18 @@ final class FactionReader {
     private final MinorFactionReader minor;
     private final WinningOverReader winningOver;
 
-    FactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, EffectReader effects,
-                  CostReader costs) {
+    FactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, SourceReader sources, QuestAnswers answers,
+                  EffectReader effects, CostReader costs) {
         var names = new NamesWithoutPage(export, texts);
-        var steps = new StepReader(catalogue, effects);
+        var steps = new StepReader(export, catalogue, factions, effects);
         var populations = new PopulationReader(export, catalogue, factions, sources, steps);
-        var stories = new StoryReader(export, catalogue, texts, names);
+        var stories = new StoryReader(export, catalogue, names, answers);
         var rises = new RiseReader(export, catalogue, texts);
         var actions = new FactionActionReader(export, catalogue, texts, effects, costs, rises);
         major = new MajorFactionReader(export, catalogue, texts, factions, effects, names,
                 new FactionSystemReader(export, catalogue, texts, sources, names, steps), actions,
                 new StanceReader(export, catalogue, names, effects, actions, stories), populations, stories);
-        winningOver = new WinningOverReader(export, catalogue, factions, sources, stories, rises);
+        winningOver = new WinningOverReader(export, catalogue, texts, factions, sources, stories, rises);
         minor = new MinorFactionReader(export, catalogue, texts, factions, costs, rises, winningOver, populations, stories);
     }
 
