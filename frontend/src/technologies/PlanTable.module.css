@@ -114,6 +114,7 @@ tr:nth-child(2) .first .addHere {
   .buttons button {
     width: 41px;
     min-height: 41px;
+    margin-block: 0;
     border-color: var(--button-line);
   }
 }
