@@ -142,6 +142,15 @@ final class OutcomeReader {
         }
     }
 
+    /**
+     * What the effects of one answer have to do with each other.
+     *
+     * @param given the keys of all that they bring
+     * @param ended the keys of what they take away again
+     * @param picks what the game looks for before
+     */
+    private record Together(Set<String> given, Set<String> ended, List<Condition> picks) {}
+
     private record Behind(String path, String target) {}
 
     private record Polarity(String polarity) {}
@@ -208,13 +217,14 @@ final class OutcomeReader {
      */
     Outcomes read(List<Found> found, List<Condition> picks) {
         List<Found> all = found.stream().flatMap(this::withWhatItSetsOff).toList();
-        Set<String> given = all.stream().flatMap(one -> Stream.concat(one.keys.stream(), one.records.stream().flatMap(this::openedByTechnology)))
-                .collect(toSet());
+        var together = new Together(
+                all.stream().flatMap(one -> Stream.concat(one.keys.stream(), one.records.stream().flatMap(this::openedByTechnology))).collect(toSet()),
+                all.stream().filter(one -> SORTS.get(wordOf(one)) == Sort.STATUS_ENDS).flatMap(one -> one.keys.stream()).collect(toSet()), picks);
         var shown = new ArrayList<Outcome>();
         var notShown = new ArrayList<Outcome>();
         for (Found one : all) {
             boolean told = one.effect.shown() || Boolean.TRUE.equals(one.effect.notice());
-            outcome(one, given, picks).filter(outcome -> told || decidesSomething(outcome)).ifPresent((told ? shown : notShown)::add);
+            outcome(one, together).filter(outcome -> told || decidesSomething(outcome)).ifPresent((told ? shown : notShown)::add);
         }
         return new Outcomes(shown, notShown);
     }
@@ -257,8 +267,12 @@ final class OutcomeReader {
         };
     }
 
-    private Optional<Outcome> outcome(Found found, Set<String> given, List<Condition> picks) {
-        String word = found.effect.effect().replaceFirst("^" + EVENT_EFFECT, "");
+    private static String wordOf(Found found) {
+        return found.effect.effect().replaceFirst("^" + EVENT_EFFECT, "");
+    }
+
+    private Optional<Outcome> outcome(Found found, Together together) {
+        String word = wordOf(found);
         if (found.effect.reachesNothing() || SETS_THE_SCENE.contains(word)) {
             return Optional.empty();
         }
@@ -270,7 +284,7 @@ final class OutcomeReader {
         Effect effect = found.effect;
         List<EffectLine> does = does(sort, found.records);
         List<Ref> things = CURRENCIES.containsKey(word) ? List.of(catalogue.withKey(CURRENCIES.get(word))) : thingsOf(found);
-        List<Ref> opens = sort == Sort.TRAIT ? opens(found.records.getFirst(), given) : List.of();
+        List<Ref> opens = sort == Sort.TRAIT ? opens(found.records.getFirst(), together.given) : List.of();
         Optional<Amount> amount = amount(sort, found);
         return Optional.of(Outcome.builder()
                 .sort(sort)
@@ -280,17 +294,17 @@ final class OutcomeReader {
                 .amount(amount.filter(many -> sort != Sort.ARMY || !many.value().equals(Optional.of(BigDecimal.ONE))))
                 .level(Optional.ofNullable(effect.level()).map(level -> amount(level, found.level)))
                 .more(Optional.ofNullable(effect.openUnits()).orElse(0))
-                .where(Optional.ofNullable(effect.on()).map(target -> reached(target, picks)).or(() -> unitsOf(found)))
+                .where(Optional.ofNullable(effect.on()).map(target -> reached(target, together.picks)).or(() -> unitsOf(found)))
                 .turns(turns(sort, found))
-                .forGood(isForGood(sort, found))
+                .forGood(isForGood(sort, found) && !together.ended.containsAll(found.keys))
                 .gain(gain(sort, found, amount))
-                .mixed(sort == Sort.STATUS && does.stream().anyMatch(says(MORE)) && does.stream().anyMatch(says(LESS)))
+                .mixed((sort == Sort.STATUS || sort == Sort.STATUS_ENDS) && does.stream().anyMatch(says(MORE)) && does.stream().anyMatch(says(LESS)))
                 .does(firstOf(does))
                 .moreLines(does.size() - firstOf(does).size())
                 .text(does.isEmpty() && EXPLAINED.contains(sort) ? textOf(things).or(() -> textOf(opens)) : Optional.empty())
                 .opens(opens)
                 .counts(found.records.stream().flatMap(path -> Stream.ofNullable(victoryPaths.get(path))).findFirst())
-                .onlyIf(Optional.ofNullable(effect.onlyIf()).map(condition -> onlyIf(condition, given)))
+                .onlyIf(Optional.ofNullable(effect.onlyIf()).map(condition -> onlyIf(condition, together.given)))
                 .atStart(found.atStart)
                 .build());
     }

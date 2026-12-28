@@ -170,6 +170,13 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": []
         {"effect": "SimulationEventEffect_GiveVision", "shown": false, "on": {"plain": "the army the quest makes"}}]}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Story_Reed_2_Loud.json';
 
+-- A Hero is awake only as long as he looks for the slipper.
+UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": [], "steps": [{"hiddenRewards": [
+        {"effect": "SimulationEventEffect_ApplyStatus", "shown": false, "permanent": true, "when": "start", "records": [
+            {"field": "StatusDefinition", "key": "Status_Wide_Awake"}]},
+        {"effect": "SimulationEventEffect_RemoveStatus", "shown": false, "records": [{"field": "StatusDefinition", "key": "Status_Wide_Awake"}]}]}]}]}')
+    WHERE field = 'questFlow' AND path = 'QuestDefinition/Side_Reed_2.json';
+
 -- Two answers that never meet again.
 UPDATE derived_fields SET value = json_patch(value, '{"opening": "Ask", "choices": [
     {"buttons": [{"key": "%Door"}], "steps": [{"next": "Story_Reed_3_Open", "rewards": [

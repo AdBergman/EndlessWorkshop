@@ -139,7 +139,85 @@ export const quests: QuestsAnswer = {
           ],
           "gives": {
             "shown": [ ],
-            "notShown": [ ]
+            "notShown": [
+              {
+                "sort": "status",
+                "things": [
+                  {
+                    "kind": "status",
+                    "key": "Status_Wide_Awake",
+                    "name": "Wide Awake"
+                  }
+                ],
+                "names": [ ],
+                "gain": true,
+                "mixed": true,
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "+4 Songs"
+                      }
+                    ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "-2 Naps"
+                      }
+                    ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "+1 Yawns"
+                      }
+                    ]
+                  }
+                ],
+                "moreLines": 1,
+                "opens": [ ],
+                "atStart": true
+              },
+              {
+                "sort": "statusEnds",
+                "things": [
+                  {
+                    "kind": "status",
+                    "key": "Status_Wide_Awake",
+                    "name": "Wide Awake"
+                  }
+                ],
+                "names": [ ],
+                "gain": false,
+                "mixed": true,
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "+4 Songs"
+                      }
+                    ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "-2 Naps"
+                      }
+                    ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "+1 Yawns"
+                      }
+                    ]
+                  }
+                ],
+                "moreLines": 1,
+                "opens": [ ]
+              }
+            ]
           }
         }
       ]

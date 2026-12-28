@@ -219,6 +219,15 @@ class QuestsControllerTest {
         assertThat(this.<String>one("/Story_Reed_2_Loud", GIVES + ".shown[0].where")).isEqualTo("Old Pike");
     }
 
+    /** The file calls the status one without an end, and the end of the task takes it away. */
+    @Test
+    void whatTheTaskTakesAwayAgainIsNotForGood() throws IOException {
+        assertThat(this.<String>all("/Side_Reed_2", GIVES + ".notShown[*].sort")).containsExactly("status", "statusEnds");
+        assertThat(this.<Boolean>all("/Side_Reed_2", GIVES + ".notShown[*].mixed")).containsExactly(true, true);
+        assertThat(this.<Boolean>all("/Side_Reed_2", GIVES + ".notShown[*].atStart")).containsExactly(true);
+        assertThat(this.<Boolean>all("/Side_Reed_2", GIVES + ".notShown[*].forGood")).isEmpty();
+    }
+
     @Test
     void aRewardThatWaitsForWhatTheAnswerGivesSaysSo() throws IOException {
         assertThat(this.<Boolean>all("/Story_Reed_2_Loud", GIVES + ".shown[*].onlyIf.had")).containsExactly(true);
