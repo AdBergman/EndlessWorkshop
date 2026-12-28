@@ -7,7 +7,7 @@ import type { Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import { OpenedList } from "@/parts/Opened";
 import { isOwn, payers } from "./resourceList";
-import styles from "./CityDetails.module.css";
+import styles from "./details.module.css";
 
 /** So many of a kind stand open, and the rest is folded. */
 const mostOpen = 6;
@@ -33,7 +33,7 @@ export function PaysFor({ resource, answer, buildings, player, onOpen }: PaysFor
       ) : (
         // An Extractor is found with what it digs up.
         <button
-          className={styles.link}
+          className="link"
           onClick={() => onOpen(answer.resources.find(({ extractor }) => extractor?.ref.key === thing.key)?.ref ?? thing)}
         >
           {thing.name}
@@ -53,7 +53,7 @@ export function PaysFor({ resource, answer, buildings, player, onOpen }: PaysFor
         </h4>
         <OpenedList>{inOrder.slice(0, mostOpen).map(entry)}</OpenedList>
         {all.length > mostOpen && (
-          <details className={styles.folded}>
+          <details>
             <summary>{all.length - mostOpen} more</summary>
             <OpenedList>{inOrder.slice(mostOpen).map(entry)}</OpenedList>
           </details>
@@ -70,5 +70,5 @@ function OwnerOf({ thing, buildings, units }: { thing: Ref; buildings: Building[
       ? [units?.find((unit) => unit.ref.key === thing.key)?.faction]
       : buildings.find((building) => building.ref.key === thing.key)?.onlyFor;
   const [owner, ...others] = owners ?? [];
-  return owner && others.length === 0 && <span className="muted"> · {owner.name}</span>;
+  return owner && others.length === 0 && <span className="muted">, {owner.name}</span>;
 }

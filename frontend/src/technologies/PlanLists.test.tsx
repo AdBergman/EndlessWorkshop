@@ -72,8 +72,8 @@ afterEach(() => {
   localStorage.clear();
 });
 
-// The page loads it when it is opened. No test waits for that.
-beforeAll(() => import("./PlanView"));
+// The page loads the one when it is opened, and the other once the list stands. No test waits for that.
+beforeAll(() => Promise.all([import("./PlanView"), import("./OpenedTechnology")]));
 
 async function openAt(address: string) {
   const router = createMemoryRouter([{ path: "/tech", element: <TechnologiesPage /> }], { initialEntries: [address] });

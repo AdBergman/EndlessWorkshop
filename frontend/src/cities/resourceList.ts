@@ -56,15 +56,13 @@ export function isOwn({ faction }: Player, buildings: Building[], units: Unit[] 
   };
 }
 
-/** "23 units · 2 Extractors". For a faction only what it can have, as soon as it is known whose the units are. */
-export function paidInWords({ usedBy }: Resource, player: Player, buildings: Building[], units?: Unit[]): string {
+/** "23 units", "2 Extractors". For a faction only what it can have, as soon as it is known whose the units are. */
+export function paidInWords({ usedBy }: Resource, player: Player, buildings: Building[], units?: Unit[]): string[] {
   const isPaid = isOwn(player, buildings, units);
-  return payers
-    .flatMap(({ kind, one, many }) => {
-      const all = usedBy.filter((thing) => thing.kind === kind);
-      const isUnknown = kind === "unit" && player.faction && !units;
-      const amount = (isUnknown ? all : all.filter(isPaid)).length;
-      return amount > 0 ? `${amount} ${amount === 1 ? one : many}${isUnknown ? " of all factions" : ""}` : [];
-    })
-    .join(" · ");
+  return payers.flatMap(({ kind, one, many }) => {
+    const all = usedBy.filter((thing) => thing.kind === kind);
+    const isUnknown = kind === "unit" && player.faction && !units;
+    const amount = (isUnknown ? all : all.filter(isPaid)).length;
+    return amount > 0 ? `${amount} ${amount === 1 ? one : many}${isUnknown ? " of all factions" : ""}` : [];
+  });
 }

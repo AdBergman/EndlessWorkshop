@@ -1,10 +1,11 @@
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import { use, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
 import { CopyButton } from "./CopyButton";
 import { Icon } from "./Icon";
 import { Key } from "./Key";
 import styles from "./Opened.module.css";
+import { StandsAlone } from "./standsAlone";
 import type { Opened as OpenedThing } from "./useOpened";
 
 interface OpenedProps {
@@ -44,12 +45,21 @@ export function Opened({ kind, opened, inPlaces, hidesKey, className = "", style
   );
 }
 
-/** The icon of a thing without a picture, large: how it looks. */
-export const Drawing = (icon: ComponentProps<typeof Icon>) => (
-  <div className={styles.drawing}>
-    <Icon {...icon} />
-  </div>
+/** The icon of a thing without a picture, large: how it looks. Its place stays free where the game has none. */
+export const Drawing = (icon: Partial<ComponentProps<typeof Icon>>) => (
+  <div className={styles.drawing}>{icon.src && <Icon {...icon} src={icon.src} />}</div>
 );
+
+/** Over the places of details that stand alone. In a table the name stands in the row above. */
+export function NameAlone({ name, isOutside }: { name: string; isOutside: boolean }) {
+  if (!use(StandsAlone)) return null;
+  return (
+    <div className={styles.name}>
+      <h2>{name}</h2>
+      {isOutside && <small>Outside the current filters</small>}
+    </div>
+  );
+}
 
 /** The game's own key, and everything the data has of a thing, as it is. */
 export function ForModders({ thing }: { thing: { ref: { key: string } } }) {

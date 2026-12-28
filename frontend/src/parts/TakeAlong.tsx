@@ -18,7 +18,7 @@ interface TakeAlongProps {
   saving?: ReactNode;
 }
 
-/** For who makes mods or a spreadsheet: the keys, and the table as it stands now. */
+/** For who makes mods or a spreadsheet: the keys, and the table as it stands now. Its words are shorter where the line has little room. */
 export function TakeAlong({ name, table, rows = () => rowsOf(table), saving }: TakeAlongProps) {
   const [shows, toggle] = useShowsKeys();
   return (
@@ -26,15 +26,19 @@ export function TakeAlong({ name, table, rows = () => rowsOf(table), saving }: T
       <Switch isOn={shows} onToggle={toggle}>
         Show keys
       </Switch>
-      <CopyButton text={() => withTabs(rows())}>Copy the table</CopyButton>
-      {saving ?? (
-        <button className="link" onClick={() => saveAs(`${name}.csv`, toCsv(rows()))}>
-          Save as CSV
-        </button>
-      )}
+      <CopyButton text={() => withTabs(rows())}>
+        Copy <span className={styles.more}>the table</span>
+      </CopyButton>
+      {saving ?? <SaveButton onSave={() => saveAs(`${name}.csv`, toCsv(rows()))} />}
     </div>
   );
 }
+
+export const SaveButton = ({ onSave }: { onSave: () => void }) => (
+  <button className="link" onClick={onSave}>
+    <span className={styles.more}>Save as</span> CSV
+  </button>
+);
 
 /** Cells with a tab between them, as every spreadsheet takes them. */
 const withTabs = (rows: CsvValue[][]) => rows.map((row) => row.map((cell) => `${cell ?? ""}`.replace(/\s+/g, " ")).join("\t")).join("\n");
