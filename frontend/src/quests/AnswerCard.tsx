@@ -10,6 +10,7 @@ import type { Ref, Text } from "@/game/types";
 import { actionPrice, actionWait, numberInWords, textInWords } from "@/game/words";
 import { flatSteps } from "./chapters";
 import { KeptFold } from "./KeptFold";
+import { AllValues } from "./Outcomes";
 import { Rewards } from "./Rewards";
 import { StepLink } from "./StepLink";
 import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, withHiddenConditions } from "./tasks";
@@ -157,22 +158,23 @@ const StoryText = ({ text }: { text?: Text }) =>
 
 const nameless: Partial<Record<QuestPrice["what"], string>> = { hero: "Hero", units: "Unit" };
 
-/** What has to be brought or paid. */
+/** What one has no longer when the task is done. */
 function Price({ price }: { price: QuestPrice[] }) {
   const [{ era }] = useMyGame();
-  const isForEra = price.some(({ amount }) => amount && valueInEra(amount, era) !== undefined);
   return (
     <p className={styles.note}>
-      To bring:{" "}
+      You give away:{" "}
       {price.map(({ what, of, amount }, index) => (
         <span key={index}>
-          {index > 0 && " · "}
+          {/* Below one that has a line with its Eras, the next begins a new line. */}
+          {index > 0 && !price[index - 1].amount?.by && " · "}
           <strong>
             {amount && numberOf(amount, era)} {of ? <ThingLink thing={of} /> : nameless[what]}
           </strong>
+          {amount && valueInEra(amount, era) !== undefined && ` in Era\u00a0${era}`}
+          <AllValues amount={amount} />
         </span>
       ))}
-      {isForEra && ` in Era\u00a0${era}`}
     </p>
   );
 }
@@ -188,12 +190,19 @@ function ActionPrice({ action, faction }: { action: Ref; faction: Ref }) {
   return <p className={styles.note}>{found ? [`Each time ${actionPrice(found)}`, ...(opened ?? []), actionWait(found)].filter(Boolean).join(" · ") : "\u00a0"}</p>;
 }
 
-function Failure({ task: { ifItFails }, quest }: { task: QuestTask; quest: QuestAnswer }) {
+function Failure({ task: { ifItFails, failsWhen }, quest }: { task: QuestTask; quest: QuestAnswer }) {
   if (!ifItFails) return null;
   return (
-    <p className={styles.note}>
-      If it fails: {ifItFails.quest.key === quest.ref.key ? "the same step comes again" : <StepLink stop={ifItFails}>{stopInWords(ifItFails, quest.place)} ›</StepLink>}
-    </p>
+    <>
+      {failsWhen.length === 0 && !quest.endsWhen.some(({ failed }) => failed) && (
+        <p className={styles.note}>
+          What makes it fail: <NotKnown />
+        </p>
+      )}
+      <p className={styles.note}>
+        If it fails: {ifItFails.quest.key === quest.ref.key ? "the same step comes again" : <StepLink stop={ifItFails}>{stopInWords(ifItFails, quest.place)} ›</StepLink>}
+      </p>
+    </>
   );
 }
 

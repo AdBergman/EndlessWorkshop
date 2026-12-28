@@ -1,4 +1,4 @@
-import type { Outcome, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
+import type { Outcome, QuestPlace, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 import { givesOf } from "./gives";
 import { inOneWord } from "./words";
@@ -9,6 +9,9 @@ export interface ChapterHead {
   id: string;
   number: number;
   name: string;
+  /** The words on the buttons that lead onto its road, if the road begins with it. */
+  after: string[];
+  place: QuestPlace;
 }
 
 /** Steps with the same chapter and name that follow each other. */
@@ -47,10 +50,10 @@ export function chaptersOf(steps: QuestStep[]): Chapter[] {
 export function headsOf(steps: QuestStep[], place = "chapter"): Map<string, ChapterHead> {
   const seen = new Map<number, number>();
   return new Map(
-    chaptersOf(steps).map(({ number, name, steps: [first] }) => {
+    chaptersOf(steps).map(({ number, name, after, steps: [first] }) => {
       const times = (seen.get(number) ?? 0) + 1;
       seen.set(number, times);
-      return [first.quest.key, { id: `${place}-${number}${times > 1 ? `-${times}` : ""}`, number, name }];
+      return [first.quest.key, { id: `${place}-${number}${times > 1 ? `-${times}` : ""}`, number, name, after, place: first.place }];
     }),
   );
 }
@@ -59,19 +62,21 @@ export function headsOf(steps: QuestStep[], place = "chapter"): Map<string, Chap
 export const withRoads = (steps: QuestStep[]): QuestStep[] => steps.flatMap((step) => [step, ...step.roads.flatMap((road) => withRoads(road.steps))]);
 
 /**
- * What only this road brings at its end, for roads that never meet. Nothing if its end is its first step: that stands
- * right below.
+ * What a road brings at its end, once for each ending, for roads that never meet: who takes one ending does not get the others.
+ * Nothing where all roads end alike, or where the end is the first step: that stands right below.
  */
-export function lastRewards(road: QuestRoad, others: QuestRoad[]): Outcome[] {
+export function endingsOf(road: QuestRoad, others: QuestRoad[]): Outcome[][] {
+  const inWords = (outcomes: Outcome[]) => outcomes.map(inOneWord).sort().join();
   const ofRoad = ({ steps }: QuestRoad) =>
     endsOf(steps)
       .flatMap(({ answers }) => answers.flatMap(givesOf))
       // When it comes makes no difference here.
-      .flatMap(({ shown }) => shown.map((outcome) => ({ ...outcome, atStart: undefined })));
+      .map(({ shown }) => shown.map((outcome) => ({ ...outcome, atStart: undefined })));
+  const allOf = (road: QuestRoad) => new Map(ofRoad(road).map((outcomes) => [inWords(outcomes), outcomes]));
   if (endsOf(road.steps).every(({ quest }) => quest.key === road.steps[0].quest.key)) return [];
-  const elsewhere = new Set(others.flatMap((other) => ofRoad(other).map(inOneWord)));
-  const own = new Map(ofRoad(road).map((outcome) => [inOneWord(outcome), outcome]));
-  return [...own].filter(([words]) => !elsewhere.has(words)).map(([, outcome]) => outcome);
+  const own = allOf(road);
+  const isAlike = (other: QuestRoad) => [...allOf(other).keys()].sort().join() === [...own.keys()].sort().join();
+  return others.every(isAlike) ? [] : [...own.values()];
 }
 
 /** The last steps of a road, one for each that it parts into. */

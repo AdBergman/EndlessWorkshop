@@ -13,8 +13,14 @@ interface SideList {
   content: ReactNode;
 }
 
+interface SideNavProps {
+  lists: SideList[];
+  /** What else stands in the line of a small window, at its end. */
+  children?: ReactNode;
+}
+
 /** Where else a reader can go: beside the page, and in a small window as a line of buttons above it. */
-export function SideNav({ lists }: { lists: SideList[] }) {
+export function SideNav({ lists, children }: SideNavProps) {
   const isSmall = useMedia(small);
   if (!isSmall) return <aside className={styles.side}>{lists.map(({ id, content }) => <div key={id}>{content}</div>)}</aside>;
   return (
@@ -22,6 +28,7 @@ export function SideNav({ lists }: { lists: SideList[] }) {
       {lists.map((list) => (
         <Popup key={list.id} {...list} />
       ))}
+      {children}
     </div>
   );
 }

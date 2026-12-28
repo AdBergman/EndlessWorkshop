@@ -35,10 +35,11 @@ export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent
   );
 }
 
-/** Those with the same condition stand together under it. */
+/** Those with the same condition stand together under it, and first those that everybody gets: below a condition they would seem to be part of it. */
 function OutcomeList({ outcomes, faction }: { outcomes: Outcome[]; faction?: Ref }) {
   const sorted = lossesFirst(outcomes);
-  return [...new Set(sorted.map(conditionOf))].map((condition = "") => (
+  const conditions = [...new Set(sorted.map((outcome) => conditionOf(outcome) ?? ""))].toSorted((a, b) => Number(!!a) - Number(!!b));
+  return conditions.map((condition) => (
     <div key={condition}>
       {condition && <p className={styles.condition}>{condition}:</p>}
       <ul>

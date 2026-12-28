@@ -11,9 +11,11 @@ import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestsAnswer, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
+import { SideNav } from "@/parts/SideNav";
 import { Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { bookAddress, storyAddress, type QuestState, type StoryState } from "./addresses";
+import { CanGet, isAmong } from "./canGet";
 import { ChapterMark } from "./ChapterMark";
 import { flatSteps, headsOf, withRoads, type ChapterHead } from "./chapters";
 import { Failed } from "./Failed";
@@ -21,8 +23,9 @@ import { GroupFolds } from "./GroupFolds";
 import { KeptFold } from "./KeptFold";
 import { StoryChoice } from "./StoryChoice";
 import { StoryMap } from "./StoryMap";
-import { inSentence, placeInWords, startInWords } from "./words";
+import { anyOf, inSentence, placeInWords, roadInWords, startInWords } from "./words";
 import foldBox from "./foldBox.module.css";
+import nav from "./StoryNav.module.css";
 import styles from "./StoryPage.module.css";
 
 /** The map of a story: every step on every road, with the answers, their tasks and their rewards. */
@@ -66,7 +69,9 @@ function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
               <span className="kicker">Objective</span>
               <span className="kicker">Rewards</span>
             </div>
-            <StoryMap steps={story.steps} heads={heads} />
+            <CanGet value={isAmong([story.faction])}>
+              <StoryMap steps={story.steps} heads={heads} />
+            </CanGet>
           </>
         ) : (
           <>
@@ -114,23 +119,55 @@ function Frame({ faction, isDone, beside, children }: FrameProps) {
   );
 }
 
-/** The numbers of the chapters, and the way into the book. They stay in view, and the one that is read is lit. */
+/** The chapters, and the way into the book. They stay in view, and the one that is read is lit. */
 function Chapters({ heads, first: { quest, place } }: { heads: ChapterHead[]; first: QuestStep }) {
   const isPhone = useMedia(phone);
   const inView = usePartInView(heads.map(({ id }) => id));
-  const current = heads.find(({ id }) => id === inView)?.number;
-  // On several roads a chapter is there more than once. The number leads to the first.
+  const current = heads.find(({ id }) => id === inView);
+  const read = (
+    <Link className={styles.read} to={bookAddress(quest)} state={{ quest, place } satisfies QuestState} aria-label="Read it from the beginning">
+      {isPhone ? "Read ›" : "Read it from the beginning"}
+    </Link>
+  );
+  // On a phone the roads stand one below the other, and the same chapter on another road is far away. So the list has all.
+  if (isPhone) {
+    return (
+      <SideNav
+        lists={[
+          {
+            id: "chapters",
+            label: current && [`Chapter ${current.number}`, roadInWords(current.place)].filter(Boolean).join(", "),
+            content: (
+              <nav aria-label="Chapters" className={nav.story}>
+                <ol>
+                  {heads.map(({ id, number, name, after }) => (
+                    <li key={id}>
+                      {after.length > 0 && <p className={nav.road}>after {anyOf(after)}</p>}
+                      <PlaceLink id={id} className={id === inView ? `${nav.chapter} ${nav.open}` : nav.chapter} aria-current={id === inView ? "location" : undefined}>
+                        <ChapterMark number={number} /> <span>{name}</span>
+                      </PlaceLink>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            ),
+          },
+        ]}
+      >
+        {read}
+      </SideNav>
+    );
+  }
+  // Side by side they are all in view at the first of them.
   const firsts = heads.filter(({ number }, index) => heads.findIndex((head) => head.number === number) === index);
   return (
     <nav aria-label="Chapters" className={styles.chapters}>
       {firsts.map(({ id, number }) => (
-        <PlaceLink key={id} id={id} aria-current={number === current ? "location" : undefined}>
+        <PlaceLink key={id} id={id} aria-current={number === current?.number ? "location" : undefined}>
           <span className={styles.unseen}>Chapter</span> <ChapterMark number={number} />
         </PlaceLink>
       ))}
-      <Link className={styles.read} to={bookAddress(quest)} state={{ quest, place } satisfies QuestState} aria-label="Read it from the beginning">
-        {isPhone ? "Read ›" : "Read it from the beginning"}
-      </Link>
+      {read}
     </nav>
   );
 }
@@ -170,7 +207,9 @@ function AfterFailure({ story }: { story: QuestStoryAnswer }) {
             <section key={quest.key} aria-label={words}>
               <p>{words}</p>
               <p className="muted">What makes it fail: {reasons.length > 0 ? reasons.join(" · ") : <NotKnown />}</p>
-              <StoryMap steps={steps} heads={headsOf(steps, `after-${quest.key}`)} />
+              <CanGet value={isAmong([story.faction])}>
+                <StoryMap steps={steps} heads={headsOf(steps, `after-${quest.key}`)} />
+              </CanGet>
             </section>
           );
       })}

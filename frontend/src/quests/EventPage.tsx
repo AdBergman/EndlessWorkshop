@@ -13,7 +13,8 @@ import type { Ref } from "@/game/types";
 import { allOf } from "@/game/words";
 import { SideNav } from "@/parts/SideNav";
 import { bookAddress, eventsAddress, isBook, type QuestState } from "./addresses";
-import { comesInWords, forWhom } from "./events";
+import { CanGet } from "./canGet";
+import { canGet, comesInWords, forWhom } from "./events";
 import { Failed } from "./Failed";
 import { AnswersFirst, PageHead, Said } from "./PageHead";
 import { linesOf, readersOf, usualReader, type Reading } from "./reading";
@@ -126,7 +127,9 @@ function Answers({ event }: { event: EventAnswer }) {
     <>
       <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
         {answers.map((answer, index) => (
-          <Card key={index} answer={answer} />
+          <CanGet key={index} value={(faction) => canGet(event, faction) && canGet(answer, faction)}>
+            <Card answer={answer} />
+          </CanGet>
         ))}
       </div>
       <div className={styles.facts}>

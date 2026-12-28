@@ -1,7 +1,7 @@
 import type { Outcomes, QuestRoad, QuestStep } from "@/game/questTypes";
 import { AnswerRow } from "./AnswerRow";
 import { ChapterMark } from "./ChapterMark";
-import { lastRewards, type ChapterHead } from "./chapters";
+import { endingsOf, type ChapterHead } from "./chapters";
 import { alikeInAll, isEmpty } from "./gives";
 import { OutcomeWithCondition } from "./Outcomes";
 import { StepLink } from "./StepLink";
@@ -120,19 +120,20 @@ interface RoadProps extends Omit<StoryMapProps, "steps"> {
 
 function Road({ road, others, heads, meets }: RoadProps) {
   const words = anyOf(road.after);
-  const own = meets ? [] : lastRewards(road, others);
+  const endings = meets ? [] : endingsOf(road, others);
   return (
     <section aria-label={`After ${words}`}>
       <p className={styles.after}>
         after <strong>{words}</strong>
       </p>
-      {own.length > 0 && (
+      {endings.length > 0 && (
         <div className={styles.own}>
-          <p>Only on this road:</p>
+          <p>At the end of this road:</p>
           <ul>
-            {own.map((outcome, index) => (
+            {endings.map((outcomes, index) => (
               <li key={index}>
-                <OutcomeWithCondition outcome={outcome} />
+                {index > 0 && "or "}
+                {outcomes.length > 0 ? <InOneLine outcomes={outcomes} /> : "No reward"}
               </li>
             ))}
           </ul>

@@ -21,14 +21,17 @@ export function groupsOf(tasks: QuestTask[]): TaskGroup[] {
   const usual = tasks.filter(({ instead }) => !instead);
   const noPlace = tasks.filter(({ instead }) => instead === "noPlace");
   const otherwise = tasks.filter(({ instead }) => instead === "otherwise");
+  // "Otherwise" needs a condition above it.
+  const isOpen = usual.some(({ onlyIf }) => onlyIf.length > 0);
+  const without = isOpen ? "Otherwise" : noOther;
   const groups: TaskGroup[] = [
     ...(otherwise.length > 0
       ? usual.map((task) => ({ onlyIf: task.onlyIf.length > 0 ? anyOf(task.onlyIf) : undefined, tasks: [task] }))
       : [{ says: usual.length > 1 ? `The game picks one of these ${usual.length} when the quest begins:` : undefined, tasks: usual }]),
     { says: "If the map has no place for it:", tasks: noPlace },
     otherwise.length > 1
-      ? { says: `Otherwise the game picks one of these ${otherwise.length}:`, tasks: otherwise }
-      : { word: "Otherwise:", tasks: otherwise },
+      ? { says: `${without}${isOpen ? "" : ","} the game picks one of these ${otherwise.length}:`, tasks: otherwise }
+      : { word: `${without}:`, tasks: otherwise },
   ];
   return groups.filter((group) => group.tasks.length > 0);
 }
@@ -49,6 +52,16 @@ export function objectiveOf({ objective, action }: QuestTask): Text | null {
   });
 }
 
+export const taskInWords = ({ objective }: QuestTask) => textInWords(objective ?? []);
+
+/** What tells a task from others with the same words: when it comes. Undefined where the file does not say it. */
+export function caseInWords({ onlyIf, instead }: QuestTask): string | undefined {
+  if (onlyIf.length > 0) return `If ${anyOf(onlyIf)}`;
+  return instead === "otherwise" ? noOther : undefined;
+}
+
+const noOther = "If the game cannot give that one";
+
 /** What stands instead of an objective where there is nothing to do. */
 export function atOnceInWords({ onlyIf }: QuestTask, isAnswer: boolean): string {
   if (isAnswer) return "No task: your answer decides at once.";
@@ -61,8 +74,8 @@ export function atOnceInWords({ onlyIf }: QuestTask, isAnswer: boolean): string 
  */
 export function otherTasksInWords([first, ...others]: QuestTask[]): string {
   const highest = first.numbers.at(-1);
-  const objective = textInWords(first.objective ?? []);
-  const isOther = others.some((task) => task.gives || task.last !== first.last || textInWords(task.objective ?? []) !== objective);
+  const objective = taskInWords(first);
+  const isOther = others.some((task) => task.gives || task.last !== first.last || taskInWords(task) !== objective);
   const canEnd = others.some(({ last }) => last !== first.last);
   return [
     highest && `or up to ${highest.number.toLocaleString("en")}`,

@@ -57,6 +57,11 @@
   list-style: none;
 }
 
+.task {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
 .different li + li {
   margin-top: 4px;
   padding-top: 4px;
@@ -95,15 +100,9 @@
   }
 }
 
-/* A finger opens the quest, wherever it lands. */
 @media (max-width: 850px) {
   .row {
     align-content: center;
     min-height: 44px;
-  }
-
-  .rewards a {
-    border: 0;
-    pointer-events: none;
   }
 }

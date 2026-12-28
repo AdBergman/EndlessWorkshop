@@ -34,7 +34,7 @@
   display: grid;
 }
 
-.chapters .read {
+.read {
   align-content: center;
   margin-left: 14px;
   padding: 0 14px;
@@ -44,7 +44,7 @@
   font-size: 14.5px;
 }
 
-.chapters .read:hover {
+.read:hover {
   background: var(--surface-open);
 }
 
@@ -110,7 +110,7 @@
     order: 2;
   }
 
-  /* The title goes, and only the chapters stay in view. */
+  /* The title goes, and only the line with the chapters stays in view. */
   .head {
     display: contents;
   }
@@ -126,24 +126,14 @@
     font-size: 14px;
   }
 
-  .chapters {
-    position: sticky;
-    z-index: 3;
-    top: var(--header-height);
+  .head > :last-child {
     order: 1;
-    gap: 0;
-    margin: 6px calc(var(--pad) * -1) 0;
-    padding-inline: calc(var(--pad) - 4px);
-    border-bottom: 1px solid var(--line);
-    background: var(--ground);
+    margin-top: 6px;
   }
 
-  .chapters a {
-    padding: 5px clamp(2px, 1.2vw, 5px);
-  }
-
-  .chapters .read {
-    margin: 6px 0 6px auto;
+  .read {
+    flex: none;
+    margin-left: auto;
     padding: 0 12px;
   }
 

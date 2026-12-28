@@ -9,7 +9,7 @@ import { quests } from "@/game/answers/quests";
 import { questStory } from "@/game/answers/questStory";
 import { questWithATask } from "@/game/answers/questWithATask";
 import { forgetAll } from "@/game/load";
-import type { QuestAnswer, QuestAnswerOption, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
+import type { Outcome, QuestAnswer, QuestAnswerOption, QuestStep, QuestStoryAnswer, QuestTask } from "@/game/questTypes";
 
 vi.mock("@/pages/QuestExplorerPage", () => ({ default: () => <main>The old page</main> }));
 
@@ -172,7 +172,7 @@ describe("a task", () => {
 
     expect(page().getByRole("link", { name: "Hush" })).toBeInTheDocument();
     expect(words).toContain("Give … something for the noise.");
-    expect(words).toContain("To bring: 50 Copper · 100 to 400 Lamp Oil · Unit");
+    expect(words).toContain("You give away: 50 Copper · 100 to 400 Lamp OilEra 1 to 3: 100 · 200 · 400 Unit");
     expect(words).toContain("You turn the light on.");
     expect(page().getByText(/^If it fails:/)).toHaveTextContent("If it fails: Chapter 2, step 1, after a failure ›");
   });
@@ -217,6 +217,21 @@ describe("a task", () => {
     expect(words).toContain("No reward");
   });
 
+  it("does not say otherwise where no condition stands above it", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    const bed: QuestTask = { ...task, objective: [{ text: "Go to bed" }], onlyIf: [], instead: "otherwise" };
+    await openWith({ tasks: [{ ...task, onlyIf: [] }, bed] });
+
+    expect(wordsOf(page().getByRole("article"))).toContain("If the game cannot give that one: Go to bed");
+  });
+
+  it("says that nobody knows what makes it fail", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    await openWith({ tasks: [{ ...task, failsWhen: [] }] });
+
+    expect(page().getByText(/^What makes it fail:/)).toHaveTextContent("What makes it fail: Not known");
+  });
+
   it("keeps the long conditions of several tasks behind a press", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, onlyIf: ["it is dark", "it is late"] }, { ...task, objective: [{ text: "Go home" }] }] });
@@ -258,6 +273,8 @@ describe("a task", () => {
   });
 });
 
+const learned: Outcome = { sort: "experience", things: [], names: [], amount: { value: 40 }, gain: true, does: [], opens: [] };
+
 describe("the rewards", () => {
   /** The lines of what the game shows, and of what it does not. */
   const lines = () => {
@@ -271,7 +288,7 @@ describe("the rewards", () => {
 
     expect(shown).toMatch(/^Rewards−1 Songs Sulking · a loss · 3 turns · Old Pike−1 Night Owls Population your capital\+4 Songs/);
     expect(shown).toContain("−2 Naps · +1 Yawns Wide Awake · a gain on the whole · 8 turns · and 1 more");
-    expect(shown).toContain("If you already have it: +300 Copper");
+    expect(shown).toContain("If you already have it, instead: +300 Copper");
     expect(notShown).toMatch(/^−1 Songs Sulking · a loss · for good/);
     expect(notShown).toContain("You lend a lamp. You hope. Sweet Talk · Trait, for good · opens Lamp Loan · as soon as the quest begins");
   });
@@ -285,14 +302,37 @@ describe("the rewards", () => {
     expect(page().queryByText(/whose side it takes/)).not.toBeInTheDocument();
   });
 
-  it("has no colour for a single line, because only the whole is a gain or a loss", async () => {
+  it("says of a line among gains that it is a loss, and not only with a colour", async () => {
     const answer = structuredClone(questWithATask.answers[0]);
-    for (const { does } of answer.gives!.shown) for (const line of does) line.change = { how: "takes", of: ["food"] };
+    const awake = answer.gives!.shown.find(({ mixed }) => mixed)!;
+    awake.does[0].change = { how: "gives", of: ["food"] };
+    awake.does[1].change = { how: "takes", of: ["food"] };
     await openWith(answer);
 
-    const awake = page().getAllByRole("listitem").find((item) => item.textContent?.includes("Wide Awake"));
-    expect(wordsOf(awake)).toContain("−2 Naps");
-    expect(awake?.querySelector("[class*=loss]")).toBeNull();
+    expect(lines().shown).toContain("+4 Songs · −2 Naps (a loss) · +1 Yawns Wide Awake · a gain on the whole");
+    expect(page().getByText(/−2 Naps/).closest("[class*=loss]")).toBeInTheDocument();
+    expect(page().getByText(/\+4 Songs/).closest("[class*=loss]")).not.toBeInTheDocument();
+  });
+
+  it("has those that everybody gets above those with a condition", async () => {
+    const [loss] = questWithATask.answers[0].gives!.shown;
+    await openWith({ gives: { shown: [{ ...loss, onlyIf: { text: "it is dark", factions: [] } }, learned], notShown: [] } });
+
+    expect(lines().shown).toMatch(/^Rewards\+40 ExperienceIf it is dark:−1 Songs/);
+  });
+
+  it("are of no use only to somebody who can get them", async () => {
+    const noUseFor = quests.stories.map(({ faction }) => faction);
+    await openWith({ gives: { shown: [{ ...learned, noUseFor }], notShown: [] } });
+
+    expect(lines().shown).toBe("Rewards+40 Experience does nothing for the Reed Folk");
+  });
+
+  it("do not say it of somebody whom the condition leaves out", async () => {
+    const [reed] = questWithATask.factions!;
+    await openWith({ gives: { shown: [{ ...learned, noUseFor: [reed], onlyIf: { factions: [reed], not: true } }], notShown: [] } });
+
+    expect(lines().shown).toBe("RewardsNot for the Reed Folk:+40 Experience");
   });
 
   it("names the pieces of which one comes", async () => {

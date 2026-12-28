@@ -12,6 +12,7 @@ import { countOf } from "@/parts/countOf";
 import { Choice, Toolbar } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { eventsAddress } from "./addresses";
+import { CanGet, isAmong } from "./canGet";
 import { canGet, fits, forWhom, groupsOfEvents, momentInWords } from "./events";
 import { KeptFold } from "./KeptFold";
 import { OutcomeLine } from "./Outcomes";
@@ -117,7 +118,7 @@ function List({ events, faction, sayMoment }: ListProps) {
               {sayMoment && <small>{momentInWords(event)}</small>}
               <small>{forWhom({ onlyFor, notFor: [] }, faction)}</small>
             </p>
-            {isPhone ? <InShort answers={answers} /> : <Choices answers={answers} faction={faction} />}
+            {isPhone ? <InShort answers={answers} /> : <Choices event={event} faction={faction} />}
           </li>
         );
       })}
@@ -125,19 +126,21 @@ function List({ events, faction, sayMoment }: ListProps) {
   );
 }
 
-const Choices = ({ answers, faction }: { answers: EventChoice[]; faction?: Ref }) => (
+const Choices = ({ event, faction }: { event: EventRow; faction?: Ref }) => (
   <ul className={styles.answers}>
-    {answers.map((answer, index) => (
+    {event.answers.map((answer, index) => (
       <li key={index}>
         <p>
           <span className={styles.word}>{answer.word}</span>{" "}
           <small>{[forWhom(answer, faction), answer.onlyIf.length > 0 && "not always offered"].filter(Boolean).join(" · ")}</small>
         </p>
-        {lossesFirst(answer.gives.shown).map((outcome, index) => (
-          <p key={index}>
-            <OutcomeLine outcome={outcome} />
-          </p>
-        ))}
+        <CanGet value={faction ? isAmong([faction]) : (one) => canGet(event, one) && canGet(answer, one)}>
+          {lossesFirst(answer.gives.shown).map((outcome, index) => (
+            <p key={index}>
+              <OutcomeLine outcome={outcome} />
+            </p>
+          ))}
+        </CanGet>
       </li>
     ))}
   </ul>
@@ -154,7 +157,7 @@ const InShort = ({ answers }: { answers: EventChoice[] }) => (
     {answers.flatMap(({ word, gives }) =>
       gives.shown.filter(isWarned).map((outcome, index) => (
         <p key={`${word} ${index}`} className={styles.warning}>
-          {word}: <OutcomeLine outcome={outcome} nameOf={({ name }) => name} />
+          {word}: <OutcomeLine outcome={outcome} isPlain />
         </p>
       )),
     )}

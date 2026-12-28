@@ -64,7 +64,7 @@ export function sameOfAll<T>(tasks: QuestTask[], of: (task: QuestTask) => T): T 
 export function conditionOf({ onlyIf }: Outcome): string | undefined {
   // Who has it already gets something else instead, and that one says so.
   if (!onlyIf || onlyIf.had === false) return undefined;
-  if (onlyIf.had) return "If you already have it";
+  if (onlyIf.had) return "If you already have it, instead";
   if (onlyIf.factions.length > 0) return `${onlyIf.not ? "Not for" : "Only for"} the ${allOf(onlyIf.factions.map(({ name }) => name))}`;
   return onlyIf.text && `If ${onlyIf.text}`;
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { GameText } from "@/game/GameText";
@@ -7,9 +7,10 @@ import { LinesInRow } from "@/game/LinesInRow";
 import { useMyGame } from "@/game/myGame";
 import type { Outcome, QuestAmount } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
-import type { Kind, Ref } from "@/game/types";
+import type { EffectLine, Kind, Ref, Text } from "@/game/types";
 import { allOf, turns } from "@/game/words";
-import { amountInWords, capital, conditionOf, numberOf, plain, valueInEra } from "./words";
+import { CanGet } from "./canGet";
+import { amountInWords, capital, conditionOf, numberOf, plain, valueInEra, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
 
 /** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
@@ -24,22 +25,21 @@ const kindsOpened: Partial<Record<Kind, string>> = {
   improvement: "Improvement, can be built",
 };
 
-function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) => ReactNode): Told {
+function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) => ReactNode, asRead: (text: Text) => Text): Told {
   const { sort, things, names, amount, level, where, does, text } = outcome;
   const name = things.length > 0 ? nameOf(things[0]) : names.at(0);
   const lines =
     does.length > 0 ? (
-      // Only the outcome as a whole says whether it is a gain. A line has no colour of its own here.
-      <LinesInRow effects={does.map((line) => ({ ...line, change: undefined }))} />
+      <LinesInRow effects={does.map((line) => lineOf(outcome, { ...line, text: asRead(line.text) }))} />
     ) : (
       text && (
         <span className={styles.sentence}>
-          <GameText text={text} />
+          <GameText text={asRead(text)} />
         </span>
       )
     );
   /** What it does stands before its name: a name alone tells nothing. */
-  const withLines = (...small: ReactNode[]): Told => (lines ? { what: lines, small: [name, ...small] } : { what: name, small });
+  const withLines = (...small: ReactNode[]): Told => (lines ? { what: lines, small: [name, moodOf(outcome), ...small] } : { what: name, small });
   const much = amount && amountInWords(amount, era);
 
   switch (sort) {
@@ -62,7 +62,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
         small: [!name && "which one: Not known", where],
       };
     case "status":
-      return withLines(moodOf(outcome), lasts(outcome), where);
+      return withLines(lasts(outcome), where);
     case "statusEnds":
     case "unitAbilityEnds":
       return { what: <>{name ?? "A status"} ends</>, small: [where, lines && <>no longer: {lines}</>] };
@@ -70,7 +70,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return withLines("Trait, for good", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
     case "empireEffect":
     case "priceChange":
-      return { what: lines, small: [where] };
+      return { what: lines, small: [moodOf(outcome), where] };
     case "equipment":
       return outcome.oneOf ? { what: `One of ${things.length} pieces of equipment` } : withLines("Equipment");
     case "technology":
@@ -133,7 +133,16 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
   }
 }
 
-/** A status that is good or bad only as a whole says which. Its lines alone would not. */
+/**
+ * The colour of a line. What is a loss as a whole has one colour already. In all else a line that takes something is a loss
+ * among gains, and says so.
+ */
+function lineOf({ gain, mixed }: Outcome, line: EffectLine): EffectLine {
+  if (line.change?.how !== "takes" || (gain === false && !mixed)) return { ...line, change: undefined };
+  return { ...line, text: [...line.text, { text: " (a loss)" }] };
+}
+
+/** What is good or bad only as a whole says which. Its lines alone would not. */
 function moodOf({ gain, mixed }: Outcome): string | undefined {
   if (mixed) return gain ? "a gain on the whole" : "a loss on the whole";
   return gain === false ? "a loss" : undefined;
@@ -165,29 +174,38 @@ function unitsOf({ things, names, more }: Outcome, nameOf: (thing: Ref) => React
   ));
 }
 
+/** Its condition can leave a faction out. */
+const isFor = ({ onlyIf }: Outcome, faction: Ref) =>
+  !onlyIf || onlyIf.factions.length === 0 || onlyIf.factions.some(({ key }) => key === faction.key) !== !!onlyIf.not;
+
 interface OutcomeLineProps {
   outcome: Outcome;
   /** Whose story it is: its page has what a stance changes. */
   faction?: Ref;
-  nameOf?: (thing: Ref) => ReactNode;
+  /** Only words, where a press anywhere opens the quest. */
+  isPlain?: boolean;
 }
 
 /** One thing that an answer brings, in a line. A loss has its minus or its word, and not only a colour. */
-export function OutcomeLine({ outcome, faction, nameOf = (thing) => <ThingLink thing={thing} /> }: OutcomeLineProps) {
+export function OutcomeLine({ outcome, faction, isPlain }: OutcomeLineProps) {
   const [{ era }] = useMyGame();
-  const told = tell(outcome, era, nameOf);
-  const { sort, things, gain, mixed, opens, moreLines, atStart, noUseFor } = outcome;
+  const nameOf = (thing: Ref) => (isPlain ? thing.name : <ThingLink thing={thing} />);
+  const told = tell(outcome, era, nameOf, isPlain ? withoutLinks : (text) => text);
+  const { sort, things, gain, mixed, opens, moreLines, atStart, noUseFor = [] } = outcome;
+  const canGet = use(CanGet);
+  const withoutUse = noUseFor.filter((faction) => canGet(faction) && isFor(outcome, faction));
   const small = [
     ...(told.small ?? []),
     opens.length > 0 && <>opens {allNames(opens, nameOf)}</>,
     atStart && "as soon as the quest begins",
-    noUseFor && `does nothing for the ${allOf(noUseFor.map(({ name }) => name))}`,
+    withoutUse.length > 0 && `does nothing for the ${allOf(withoutUse.map(({ name }) => name))}`,
     moreLines && things[0]?.kind !== "unit" && `and ${moreLines} more`,
     sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>{"What\u00a0it\u00a0changes\u00a0›"}</Link>,
   ].filter(Boolean);
   return (
     <>
-      <span className={mixed || gain === undefined ? styles.what : gain ? styles.gain : styles.loss}>{told.what}</span>
+      {/* Only a loss has a colour: green beside white looked better than what the file is only silent about. */}
+      <span className={gain === false && !mixed ? styles.loss : styles.what}>{told.what}</span>
       {small.map((part, index) => (
         <small key={index}>
           {index > 0 && " · "}
@@ -200,12 +218,12 @@ export function OutcomeLine({ outcome, faction, nameOf = (thing) => <ThingLink t
 }
 
 /** The same where nothing else says when it comes. */
-export function OutcomeWithCondition({ outcome }: Pick<OutcomeLineProps, "outcome">) {
+export function OutcomeWithCondition({ outcome, isPlain }: Pick<OutcomeLineProps, "outcome" | "isPlain">) {
   const condition = conditionOf(outcome);
   return (
     <>
       {condition && <small>{condition}: </small>}
-      <OutcomeLine outcome={outcome} />
+      <OutcomeLine outcome={outcome} isPlain={isPlain} />
     </>
   );
 }

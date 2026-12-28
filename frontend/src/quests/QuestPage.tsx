@@ -10,6 +10,7 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { bookAddress, isBook, type QuestState } from "./addresses";
 import { AnswerCard } from "./AnswerCard";
 import { Book } from "./Book";
+import { CanGet, isAmong } from "./canGet";
 import { flatSteps, headsOf, nextStanceChoice } from "./chapters";
 import { Failed } from "./Failed";
 import { GroupNav } from "./GroupNav";
@@ -146,9 +147,11 @@ function Answers({ quest }: { quest: QuestAnswer }) {
   return (
     <>
       <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
-        {answers.map((answer, index) => (
-          <AnswerCard key={index} quest={quest} answer={answer} story={story} pacifies={pacifies} />
-        ))}
+        <CanGet value={isAmong(quest.factions)}>
+          {answers.map((answer, index) => (
+            <AnswerCard key={index} quest={quest} answer={answer} story={story} pacifies={pacifies} />
+          ))}
+        </CanGet>
       </div>
       <div className={styles.facts}>
         <Meets quest={quest} />

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { Outcomes, QuestAnswerOption, QuestStep } from "@/game/questTypes";
+import type { QuestAnswerOption, QuestStep } from "@/game/questTypes";
+import type { Given } from "./gives";
 import { Objective, Row } from "./Row";
 import { StepLink } from "./StepLink";
 import { otherTasksInWords } from "./tasks";
@@ -10,7 +11,7 @@ interface AnswerRowProps {
   step: QuestStep;
   answer: QuestAnswerOption;
   /** What it brings, once for each task that brings something else. */
-  gives: Outcomes[];
+  gives: Given[];
   /** The words for a reward that is empty. */
   nothing?: string;
   /** The place of the step on the page. */

@@ -1,6 +1,7 @@
 import type { Outcomes, QuestAnswerOption, QuestRow } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
+import { CanGet, isAmong } from "./canGet";
 import { groups, questsOf, stepInWords, type GroupOfQuests } from "./groups";
 import { KeptFold } from "./KeptFold";
 import { Objective, Row } from "./Row";
@@ -89,7 +90,11 @@ function Table({ group, quests, faction }: TableProps) {
                 (words) => words && <small key={words}>{words}</small>,
               )}
             </p>
-            {onPhone ? <p className={styles.short}>{inShort(quest.answers)}</p> : <Lines quest={quest} ofVillages={ofVillages} />}
+            {onPhone ? <p className={styles.short}>{inShort(quest.answers)}</p> : (
+              <CanGet value={isAmong(faction ? [faction] : quest.factions)}>
+                <Lines quest={quest} ofVillages={ofVillages} />
+              </CanGet>
+            )}
           </li>
         ))}
       </ul>
