@@ -11,6 +11,7 @@ import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Same;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Status;
 import ewshop.core.codex.Status.On;
 import ewshop.testing.TestGameFile;
@@ -65,7 +66,7 @@ class NamesakesTest {
     @Test
     void theOneThatSaysMoreStandsForTheOther() {
         Entry first = entry(FIRST, "Pull it.", seen(SECOND).whoHas(Optional.of(List.of(SPARK))).build());
-        Entry second = add(entry(SECOND, "Pull it.", seen(FIRST).build()).toBuilder().whoHas(Optional.of(List.of(SPARK))).build());
+        Entry second = add(entry(SECOND, "Pull it.", seen(FIRST).build()).toBuilder().whoHas(Optional.of(List.of(Owner.of(SPARK, Optional.empty())))).build());
 
         assertThat(namesakes.mainOf(first)).isEqualTo(SECOND);
         assertThat(namesakes.mainOf(second)).isEqualTo(SECOND);
@@ -77,7 +78,7 @@ class NamesakesTest {
         Ref today = new Ref(Kind.TRAIT, "Trait_Choir_2", "Evensong");
         Ref other = new Ref(Kind.TRAIT, "Trait_Choir_1", "Evensong");
         Entry first = entry(today, "Sing.", seen(other).whoHas(Optional.of(List.of(SPARK))).build());
-        Entry second = add(entry(other, "Sing.", seen(today).build()).toBuilder().whoHas(Optional.of(List.of(SPARK))).build());
+        Entry second = add(entry(other, "Sing.", seen(today).build()).toBuilder().whoHas(Optional.of(List.of(Owner.of(SPARK, Optional.empty())))).build());
 
         assertThat(namesakes.mainOf(first)).isEqualTo(today);
         assertThat(namesakes.mainOf(second)).isEqualTo(other);

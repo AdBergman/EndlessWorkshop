@@ -14,6 +14,7 @@ import ewshop.core.codex.Entry.Brought;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Origin;
 import ewshop.core.codex.Entry.Same;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Relation.Lasts;
 import ewshop.core.codex.Relation.Reach;
 import ewshop.core.codex.Relation.When;
@@ -153,7 +154,7 @@ final class EntryWords {
     static String onlyWhen(Cause cause, Optional<Status> status) {
         return withCommas(cause.answer().map(answer -> "“" + answer + "”"), cause.stance().map(stance -> "in the stance " + stance),
                 cause.when().map(when -> when == When.SIGNED ? "when signed" : "when cancelled"),
-                cause.who().map(who -> String.join(", ", who.stream().map(Ref::name).toList())),
+                cause.who().map(who -> String.join(", ", who.stream().map(Owner::name).toList())),
                 cause.turns().filter(turns -> !status.flatMap(Status::turns).equals(Optional.of(turns))).map(EntryWords::turns),
                 Optional.of("until something takes it away").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
                 Optional.of("not always").filter(_ -> cause.notAlways()));

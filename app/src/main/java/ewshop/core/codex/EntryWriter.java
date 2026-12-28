@@ -116,7 +116,7 @@ final class EntryWriter {
                 .era(Optional.ofNullable(facts.eras().get(ref)))
                 .ruleOfBattle(facts.rulesOfBattle().contains(ref))
                 .notInTheStandardGame(facts.notInTheStandardGame().contains(ref))
-                .whoHas(some(by(toIt, Way.HAS)))
+                .whoHas(some(owners(toIt)))
                 .council(Optional.ofNullable(facts.council().get(ref)))
                 .broughtBy(some(causes(toIt, Way.GIVES)))
                 .spreadBy(some(causes(toIt, Way.SPREADS)))
@@ -159,6 +159,10 @@ final class EntryWriter {
         return inOrder(relations.stream().filter(one -> one.way() == way).map(Relation::by));
     }
 
+    private List<Owner> owners(List<Relation> toIt) {
+        return by(toIt, Way.HAS).stream().map(ref -> Owner.of(ref, things.find(ref.key()).flatMap(Thing::faction))).toList();
+    }
+
     private List<Cause> causes(List<Relation> relations, Way way) {
         return relations.stream().filter(one -> one.way() == way).sorted(comparing(Relation::by, IN_ORDER)).map(this::cause).distinct().toList();
     }
@@ -167,7 +171,7 @@ final class EntryWriter {
         boolean isHeld = HELD.contains(one.by().kind());
         List<Relation> toIt = isHeld ? about.getOrDefault(one.by(), List.of()) : List.of();
         return new Cause(one.by(), one.answer(), one.stance(), one.when(), some(one.reaches()), one.lasts(), one.turns(), one.forGood(),
-                one.notAlways(), some(by(toIt, Way.HAS)), isHeld ? origin(one.by(), Optional.empty(), toIt) : Optional.empty(),
+                one.notAlways(), some(owners(toIt)), isHeld ? origin(one.by(), Optional.empty(), toIt) : Optional.empty(),
                 facts.rulesOfBattle().contains(one.by()));
     }
 

@@ -15,6 +15,7 @@ import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Brought;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Same;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Status;
 import ewshop.encyclopedia.EntryWords.Sentence;
 import ewshop.encyclopedia.Names.Named;
@@ -107,7 +108,7 @@ class EntryPage {
         }
         boolean ofHeroes = isASkillOfHeroes(entry);
         Section section = ofHeroes ? Section.HEROES : Listing.of(entry.ref().kind()).orElseThrow().section;
-        Ref shown = ofHeroes ? whoHas(entry).findFirst().orElseThrow() : entry.ref();
+        Ref shown = ofHeroes ? whoHas(entry).findFirst().orElseThrow().ref() : entry.ref();
         return wayIn(addresses.onTheSiteOrInTheCodex(shown), section, section.reason.formatted(units));
     }
 
@@ -118,10 +119,10 @@ class EntryPage {
     /** An ability that a hero learns. The skill has the same name and says nothing else, so this is its page too. */
     static boolean isASkillOfHeroes(Entry entry) {
         return entry.ref().kind() == Kind.ABILITY && whoHas(entry).anyMatch(who -> who.kind() == Kind.HERO_SKILL)
-                && whoHas(entry).map(Ref::kind).allMatch(OF_HEROES::contains);
+                && whoHas(entry).map(Owner::kind).allMatch(OF_HEROES::contains);
     }
 
-    private static Stream<Ref> whoHas(Entry entry) {
+    private static Stream<Owner> whoHas(Entry entry) {
         return entry.whoHas().stream().flatMap(List::stream);
     }
 
@@ -130,7 +131,7 @@ class EntryPage {
         Set<Ref> said = Stream.concat(entry.faction().stream(), causes(entry.broughtBy()).map(Cause::by)).collect(toSet());
         // The page of a skill that heroes learn says which of them can.
         boolean learned = isASkillOfHeroes(entry);
-        List<Ref> others = whoHas(entry).filter(who -> !said.contains(who) && !(learned && who.kind() == Kind.HERO_SKILL)).toList();
+        List<Owner> others = whoHas(entry).filter(who -> !said.contains(who.ref()) && !(learned && who.kind() == Kind.HERO_SKILL)).toList();
         Optional<String> origin = entry.origin().filter(_ -> isAsked(entry) && entry.points().isEmpty()).map(why -> EntryWords.origin(why, "has"));
         List<Html> withoutAPage = entry.council().map(EntryWords::withoutAPage).orElse(List.of()).stream().map(this::sentence).toList();
         if (others.isEmpty() && withoutAPage.isEmpty() && entry.points().isEmpty() && !entry.ruleOfBattle() && origin.isEmpty()) {
@@ -139,7 +140,7 @@ class EntryPage {
         String alone = entry.faction().isEmpty() && others.isEmpty() ? "A" : "Also a";
         int named = others.size() + entry.council().map(people -> people.heroes().size()).orElse(0);
         return part("Who has it", named,
-                others.isEmpty() ? Html.NOTHING : names.byKind(Named.all(others), entry.ref().name(), Names.MOST),
+                others.isEmpty() ? Html.NOTHING : names.byKind(Named.having(others), entry.ref().name(), Names.MOST),
                 Html.all(withoutAPage),
                 entry.points().map(points -> Html.tag("p", Html.text(alone + " faction of your own can have it, for "
                         + EntryWords.withMinus(String.valueOf(points)) + " points."))).orElse(Html.NOTHING),
@@ -201,7 +202,7 @@ class EntryPage {
     }
 
     private Html whoHas(Cause cause) {
-        return cause.who().map(who -> names.byKind(Named.all(who), cause.by().name(), Names.MOST)).orElseGet(() ->
+        return cause.who().map(who -> names.byKind(Named.having(who), cause.by().name(), Names.MOST)).orElseGet(() ->
                 cause.ruleOfBattle() ? Html.tag("p", Html.text("A rule of battle: every Unit has it."))
                         : cause.origin().map(why -> Html.styled("p", "muted", Html.text(EntryWords.whyNobodyHasIt(why)))).orElse(Html.NOTHING));
     }
@@ -255,7 +256,7 @@ class EntryPage {
 
     private Html theSameName(Entry entry) {
         // An ability is often called like the skill that has it or the status that it brings, and that one stands above already.
-        Set<Ref> said = Stream.of(whoHas(entry), entry.neededBy().stream().flatMap(List::stream), causes(entry.broughtBy()).map(Cause::by),
+        Set<Ref> said = Stream.of(whoHas(entry).map(Owner::ref), entry.neededBy().stream().flatMap(List::stream), causes(entry.broughtBy()).map(Cause::by),
                 entry.brings().stream().flatMap(List::stream).map(Brought::ref)).flatMap(refs -> refs).collect(toSet());
         List<Html> others = entry.sameName().orElse(List.of()).stream().filter(other -> !said.contains(other.ref()) && !Namesakes.addsNothing(other, entry))
                 .map(this::sameName).toList();

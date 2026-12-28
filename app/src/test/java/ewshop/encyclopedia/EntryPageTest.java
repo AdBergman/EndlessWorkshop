@@ -11,6 +11,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.Owner;
 import ewshop.core.codex.Status;
 import ewshop.testing.TestGameFile;
 import java.util.List;
@@ -111,7 +112,7 @@ class EntryPageTest {
 
     private static Entry.Cause cause(Ref by, Optional<String> answer, int turns, boolean forGood, List<Ref> who) {
         return new Entry.Cause(by, answer, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(turns), forGood, false,
-                Optional.of(who).filter(all -> !all.isEmpty()), Optional.empty(), false);
+                Optional.of(who.stream().map(one -> Owner.of(one, Optional.empty())).toList()).filter(all -> !all.isEmpty()), Optional.empty(), false);
     }
 
     /** On the page, and in what a search shows. */
@@ -199,11 +200,21 @@ class EntryPageTest {
 
     @Test
     void thingsOfOneNameStandOnceAndALongListOpensWithAPress() {
-        var names = IntStream.rangeClosed(1, 9).mapToObj(i -> new Ref(Kind.UNIT, "Unit_" + i, "Moth " + Math.max(i, 2))).toList();
+        var names = IntStream.rangeClosed(1, 9).mapToObj(i -> new Owner(Kind.UNIT, "Unit_" + i, "Moth " + Math.max(i, 2), Optional.empty())).toList();
 
         assertThat(pages.of(rope().ref(new Ref(Kind.ABILITY, "Ability_Rope", "Rope")).whoHas(Optional.of(names)).build()).code())
                 .contains("<h2>Who has it <small>9</small></h2>", ">Moth 2</a><span class=\"muted\"> (2)</span>, ",
                         ">Moth 7</a> and <details><summary>2 more</summary> <a href=\"/encyclopedia/units/moth-8/unit-8\">Moth 8</a> and <a ");
+    }
+
+    /** The names of Units mostly say it. */
+    @Test
+    void aSkillAndATraitOfTheSameNameSayWhoseTheyAre() {
+        Optional<Ref> reeds = Optional.of(new Ref(Kind.MAJOR_FACTION, "Faction_Reed", "Reed Folk"));
+        List<Owner> who = Stream.of(Kind.HERO_SKILL, Kind.TRAIT, Kind.UNIT).map(kind -> new Owner(kind, "Rope_" + kind, "Rope", reeds)).toList();
+
+        assertThat(TAGS.matcher(pages.of(rope().ref(new Ref(Kind.ABILITY, "Ability_Rope", "Rope")).whoHas(Optional.of(who)).build()).code()).replaceAll(""))
+                .contains("A Hero&#39;s skill (Reed Folk)", "A Trait (Reed Folk)", "A Unit").doesNotContain("A Unit (");
     }
 
     @ParameterizedTest

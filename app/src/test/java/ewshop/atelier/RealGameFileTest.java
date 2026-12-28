@@ -34,6 +34,7 @@ import ewshop.core.codex.Does;
 import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Origin;
+import ewshop.core.codex.Owner;
 import ewshop.core.faction.FactionAction;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
@@ -382,7 +383,7 @@ class RealGameFileTest {
             assertThat(slowed.spreadBy().orElseThrow()).extracting(cause -> cause.by().name()).containsExactly("Fear of God");
         });
         assertThat(named(entries, "Serfdom", Kind.TRAIT)).filteredOn(one -> one.points().isEmpty()).singleElement().satisfies(serfdom -> {
-            assertThat(serfdom.whoHas().orElseThrow()).extracting(Ref::name).contains("Last Lords");
+            assertThat(serfdom.whoHas().orElseThrow()).extracting(Owner::name).contains("Last Lords");
             assertThat(serfdom.neededBy().orElseThrow()).extracting(Ref::name).contains("Lord's Estate");
         });
 

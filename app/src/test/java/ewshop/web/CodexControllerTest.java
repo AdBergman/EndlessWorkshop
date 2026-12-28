@@ -47,12 +47,14 @@ class CodexControllerTest {
                   "broughtBy": [{
                     "by": {"kind": "ability", "key": "Ability_Flash", "name": "Sudden Flash"},
                     "reaches": ["target", "enemiesBesideIt"], "lasts": "round",
-                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark"}]
+                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark",
+                             "faction": {"kind": "majorFaction", "key": "Faction_Lantern", "name": "Lantern Guild"}}]
                   }],
                   "spreadBy": [{
                     "by": {"kind": "ability", "key": "Ability_Flash", "name": "Sudden Flash"},
                     "reaches": ["alliesBesideTarget"], "lasts": "round",
-                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark"}]
+                    "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark",
+                             "faction": {"kind": "majorFaction", "key": "Faction_Lantern", "name": "Lantern Guild"}}]
                   }],
                   "takenAwayBy": [{
                     "by": {"kind": "ability", "key": "Ability_Mirror", "name": "Hand Mirror"},

@@ -40,7 +40,7 @@ import lombok.Builder;
 @Builder(toBuilder = true)
 public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, boolean onlyADraft, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
                     Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<People> people, Optional<String> councilor,
-                    Optional<Integer> points, Optional<Integer> era, boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Ref>> whoHas, Optional<CouncilPeople> council,
+                    Optional<Integer> points, Optional<Integer> era, boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Owner>> whoHas, Optional<CouncilPeople> council,
                     Optional<List<Cause>> broughtBy, Optional<List<Cause>> spreadBy, Optional<Origin> origin, Optional<List<Cause>> takenAwayBy,
                     Optional<List<Brought>> brings, Optional<List<Ref>> neededBy, Optional<List<Ref>> takesTheEffectOf,
                     Optional<List<Ref>> namedIn, Optional<List<Same>> sameName) {
@@ -68,7 +68,7 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
      * @see Relation
      */
     public record Cause(Ref by, Optional<String> answer, Optional<String> stance, Optional<When> when, Optional<List<Reach>> reaches,
-                        Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Ref>> who,
+                        Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Owner>> who,
                         Optional<Origin> origin, boolean ruleOfBattle) {}
 
     /**

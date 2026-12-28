@@ -36,7 +36,7 @@ export interface ThingAnswer {
   /** A way to win that the settings of the standard game do not have. */
   notInTheStandardGame?: true;
   /** What a player can get stands first by kind: classes, units, abilities, heroes, skills, items, factions. */
-  whoHas?: Ref[];
+  whoHas?: Owner[];
   /** Only for what somebody does in the Council: who can do it, too, and has no page. */
   council?: CouncilPeople;
   broughtBy?: Cause[];
@@ -59,6 +59,12 @@ export interface ThingAnswer {
   /** For a word of the game: whose texts link to it. Never say more than that. */
   namedIn?: Ref[];
   sameName?: SameName[];
+}
+
+/** Who or what has a thing. */
+export interface Owner extends Ref {
+  /** Whose skill, trait or unit it is. Absent: of no faction alone. */
+  faction?: Ref;
 }
 
 export interface People {
@@ -132,7 +138,7 @@ export interface Cause {
   /** It can also not come: by chance, or because more must hold. */
   notAlways?: true;
   /** Who has the ability or the trait that brings it. */
-  who?: Ref[];
+  who?: Owner[];
   /** Why nobody has it, as in the entry of the ability itself. */
   origin?: ThingAnswer["origin"];
   /** Nobody has it either: the game applies it to every unit. */

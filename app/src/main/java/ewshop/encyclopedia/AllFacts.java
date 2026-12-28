@@ -5,6 +5,7 @@ import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.Owner;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -61,7 +62,7 @@ class AllFacts {
 
     Facts of(Entry entry) {
         if (EntryPage.isASkillOfHeroes(entry)) {
-            return heroes.ofSkills(entry.whoHas().orElseThrow().stream().filter(who -> who.kind() == Kind.HERO_SKILL).toList());
+            return heroes.ofSkills(entry.whoHas().orElseThrow().stream().filter(who -> who.kind() == Kind.HERO_SKILL).map(Owner::ref).toList());
         }
         if (entry.people().isPresent()) {
             return populations.of(entry.people().orElseThrow());
