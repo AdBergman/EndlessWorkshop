@@ -41,10 +41,6 @@ spring:
       static-locations:
         - classpath:/static/
 
-h2:
-  tcp:
-    url: jdbc:h2:tcp://localhost:9092/mem:ewshop
-
 logging:
   level:
     org.springframework.boot.autoconfigure: warn

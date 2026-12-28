@@ -94,12 +94,6 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- H2 for local dev/testing -->
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-        </dependency>
-
         <!-- Springdoc OpenAPI (not managed by Boot BOM) -->
         <dependency>
             <groupId>org.springdoc</groupId>
