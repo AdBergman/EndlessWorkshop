@@ -63,6 +63,8 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   `/api/game/quests/stories/{faction}` is the map of a story: its steps in order, the roads that part and meet again, and what
   each row prints, without the talk. What an answer brings is an `Outcome` in both. Whether that is a gain or a loss stands in
   `gain` and is never read from a sign; what happens although the game does not show it stands apart, in `notShown`.
+  `/api/game/events` has every event that a player can get, with what each answer brings, and `/api/game/events/{key}` adds the
+  talk. An event without a window has no page: the game answers it itself, and what it brings stands with the answer that sets it off.
 - **A tooltip** is one small request, `/api/game/things/{key}/preview`.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one.

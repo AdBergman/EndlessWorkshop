@@ -178,6 +178,8 @@ export interface Outcome {
   level?: QuestAmount;
   /** Units of the army that the game picks itself. */
   more?: number;
+  /** The factions to which it is worth nothing: Food for the Last Lords. */
+  noUseFor?: Ref[];
   /** Whom or what it reaches, in words. Absent: the whole empire. */
   where?: string;
   turns?: number;

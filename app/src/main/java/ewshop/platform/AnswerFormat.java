@@ -15,6 +15,7 @@ import ewshop.core.Piece;
 import ewshop.core.Source;
 import ewshop.core.Yield;
 import ewshop.core.quest.Amount;
+import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Place;
 import ewshop.core.quest.Quest;
@@ -79,6 +80,8 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Task.class, OnlyWhenTrue.class)
                 .addMixIn(Amount.class, OnlyWhenTrue.class)
                 .addMixIn(Amount.Table.class, OnlyWhenTrue.class)
+                .addMixIn(Event.class, OnlyWhenTrue.class)
+                .addMixIn(Event.Choice.class, OnlyWhenTrue.class)
                 .addMixIn(Outcome.class, OnlyWhenTrue.class)
                 .addMixIn(Outcome.OnlyIf.class, OnlyWhenTrue.class);
     }
@@ -110,6 +113,9 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean mixed();
         @JsonInclude(Include.NON_DEFAULT) boolean atStart();
         @JsonInclude(Include.NON_DEFAULT) boolean not();
+        @JsonInclude(Include.NON_DEFAULT) boolean once();
+        @JsonInclude(Include.NON_DEFAULT) boolean lasting();
+        @JsonInclude(Include.NON_DEFAULT) boolean costs();
         @JsonInclude(Include.NON_DEFAULT) int more();
         @JsonInclude(Include.NON_DEFAULT) int moreLines();
     }

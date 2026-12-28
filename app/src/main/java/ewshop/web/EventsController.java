@@ -1,0 +1,42 @@
+package ewshop.web;
+
+import static java.util.stream.Collectors.toMap;
+
+import ewshop.core.GameData;
+import ewshop.core.quest.Event;
+import ewshop.core.quest.EventRow;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/game/events")
+class EventsController {
+    private final EventsAnswer index;
+    private final Map<String, Event> events;
+
+    EventsController(GameData game) {
+        index = new EventsAnswer(game.quests().events().stream().map(EventRow::of).toList());
+        events = game.quests().events().stream().collect(toMap(event -> event.ref().key(), event -> event));
+    }
+
+    record EventsAnswer(List<EventRow> events) {}
+
+    /** All that a player can get, without the talk. */
+    @GetMapping
+    EventsAnswer events() {
+        return index;
+    }
+
+    @GetMapping("/{key}")
+    Event event(@PathVariable String key) {
+        return Optional.ofNullable(events.get(key))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "The game data has no event with this key."));
+    }
+}

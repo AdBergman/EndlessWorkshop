@@ -11,6 +11,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Things;
+import ewshop.core.Yield;
 import ewshop.core.faction.MajorFaction.Trait;
 import ewshop.core.quest.Amount;
 import ewshop.core.quest.Amount.Count;
@@ -93,6 +94,8 @@ final class OutcomeReader {
     /** By the export's word for the effect. A resource is a record of its own. */
     private static final Map<String, String> CURRENCIES = Map.of("_AddOrRemoveMoney", "GameDust", "_AddOrRemoveInfluence", "GameInfluence",
             "_AddResearch", "GameScience", "_AddFoodStock", "GameFood");
+    private static final Map<String, Yield.Kind> YIELDS = Map.of("_AddOrRemoveMoney", Yield.Kind.DUST, "_AddOrRemoveInfluence",
+            Yield.Kind.INFLUENCE, "_AddResearch", Yield.Kind.SCIENCE, "_AddFoodStock", Yield.Kind.FOOD);
     private static final Map<String, Count> COUNTS = Map.of("EraLevel", Count.ERA, "RecessCount", Count.TIDEFALLS);
     private static final Map<String, Boolean> POLARITIES = Map.of("Bonus", true, "Malus", false);
     private static final Map<String, Boolean> OWNERS = Map.of("player", true, "enemy", false);
@@ -107,6 +110,8 @@ final class OutcomeReader {
     private static final Set<Sort> LOSSES = Set.of(Sort.ENEMY_ARMY, Sort.UNIT_DIES, Sort.NOTABLE_LOST, Sort.COUNCILOR_LOST, Sort.TILE_STERILE);
     /** What the game explains in a sentence where it has no lines for it. */
     private static final Set<Sort> EXPLAINED = Set.of(Sort.TRAIT, Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK);
+    /** One army is what a player expects, so only another number is said. */
+    private static final Set<Sort> ARMIES = Set.of(Sort.ARMY, Sort.ENEMY_ARMY);
     /** Their amount says it. */
     private static final Set<Sort> COUNTED = Set.of(Sort.AMOUNT, Sort.POPULATION, Sort.EXPERIENCE, Sort.HEALTH);
     private static final Pattern MORE = Pattern.compile("\\+\\d|\\b(Gains|Adds)\\b");
@@ -218,7 +223,8 @@ final class OutcomeReader {
     Outcomes read(List<Found> found, List<Condition> picks) {
         List<Found> all = found.stream().flatMap(this::withWhatItSetsOff).toList();
         var together = new Together(
-                all.stream().flatMap(one -> Stream.concat(one.keys.stream(), one.records.stream().flatMap(this::openedByTechnology))).collect(toSet()),
+                all.stream().flatMap(one -> Stream.concat(one.keys.stream(), one.records.stream().flatMap(this::openedByTechnology)))
+                        .collect(toSet()),
                 all.stream().filter(one -> SORTS.get(wordOf(one)) == Sort.STATUS_ENDS).flatMap(one -> one.keys.stream()).collect(toSet()), picks);
         var shown = new ArrayList<Outcome>();
         var notShown = new ArrayList<Outcome>();
@@ -291,9 +297,10 @@ final class OutcomeReader {
                 .things(things)
                 .names(namesOf(sort, found))
                 .oneOf(Boolean.TRUE.equals(effect.oneOf()))
-                .amount(amount.filter(many -> sort != Sort.ARMY || !many.value().equals(Optional.of(BigDecimal.ONE))))
+                .amount(amount.filter(many -> !ARMIES.contains(sort) || !many.value().equals(Optional.of(BigDecimal.ONE))))
                 .level(Optional.ofNullable(effect.level()).map(level -> amount(level, found.level)))
                 .more(Optional.ofNullable(effect.openUnits()).orElse(0))
+                .noUseFor(Optional.ofNullable(YIELDS.get(word)).map(this::factionsThatDoNotUse).filter(some -> !some.isEmpty()))
                 .where(Optional.ofNullable(effect.on()).map(target -> reached(target, together.picks)).or(() -> unitsOf(found)))
                 .turns(turns(sort, found))
                 .forGood(isForGood(sort, found) && !together.ended.containsAll(found.keys))
@@ -329,6 +336,10 @@ final class OutcomeReader {
         String is = target.plain() + " is ";
         return picks.stream().filter(condition -> !condition.absent() && !condition.records().isEmpty()).map(Condition::plain)
                 .filter(plain -> plain.startsWith(is)).map(plain -> plain.substring(is.length())).findFirst().orElse(target.plain());
+    }
+
+    private List<Ref> factionsThatDoNotUse(Yield.Kind yield) {
+        return factions.major().stream().filter(faction -> factions.noUseFor(faction).contains(yield)).map(catalogue::withKey).toList();
     }
 
     private Optional<String> unitsOf(Found found) {

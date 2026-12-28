@@ -42,6 +42,9 @@ INSERT INTO quest_thing VALUES
     ('StatusDefinition/Status_Wide_Awake.json',   'status',      'Wide Awake',    'public'),
     ('CourtesanDefinition/Notable_Candle.json',   'notable',     'Aunt Candle',   'public'),
     ('VictoryPath/Path_Lamps.json',               'victoryPath', 'The Lit Way',   'public'),
+    ('NarrativeEvent/Event_Storm.json',           'narrativeEvent', 'The Long Storm', 'public'),
+    ('NarrativeEvent/Event_Visit.json',           'narrativeEvent', 'A Visit',    'public'),
+    ('NarrativeEvent/Event_Clear.json',           'narrativeEvent', 'Look Up',    'public'),
     ('EmpireBonusDescriptor/Mark_Lamp.json',      'other',       NULL,            'public'),
     ('EmpireBonusDescriptor/Bonus_Moon.json',     'other',       NULL,            'public');
 INSERT INTO texts (text_key, text) SELECT '%' || path || ' title', title FROM quest_thing WHERE title IS NOT NULL;
@@ -87,7 +90,8 @@ INSERT INTO texts (text_key, text) VALUES
     ('%Reed_1 task', 'Get enough <b>Wicks</b> together.'), ('%Loud task', 'Give {0} something for the noise.'),
     ('%Dusk', 'It gets dark.'), ('%Dusk Reed', 'It gets dark, at last.'), ('%Dusk Other', 'It gets dark already?'), ('%Dusk Draft', '[TBD] Dusk'),
     ('%Hello', 'Is this {0}, or am I early?'), ('%Knock', 'We have come about the light. It has been on all night, and people talk.'),
-    ('%Well', 'Well?');
+    ('%Well', 'Well?'), ('%Rumble', 'It rumbles again, and now everybody looks at you.'), ('%Hide', 'Hide'), ('%Hide says', 'Under the table, all of you.'),
+    ('%Dance', 'Dance'), ('%Hidden', 'It is <b>dark</b> down here.'), ('%Feed', 'Feed them'), ('%Feed says', 'They will not leave before.');
 UPDATE texts SET unfinished = 1 WHERE text_key = '%Dusk Draft';
 
 -- A number that rises, a talk before and after, and pages of which only one is seen.
@@ -244,9 +248,40 @@ UPDATE derived_fields SET value = json_patch(value, '{
             "records": [{"field": "NarrativeEventDefinition", "key": "Event_Echo"}]}]}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Quest_Marsh_1.json';
 
--- The events. Only the first has a window; the game answers the others itself.
+-- The events. The first two open a window; the game answers the others itself, although one of them has a name.
 INSERT INTO derived_fields (path, field, value) VALUES
-    ('NarrativeEvent/Event_Storm.json', 'narrativeEvent', '{"opening": "Storm"}'),
+    ('NarrativeEvent/Event_Storm.json', 'narrativeEvent', '{"opening": "Storm", "wait": {"fromStart": 20},
+        "trigger": {
+            "onlyIf": {"plain": "Only if all of it is so", "conditions": [
+                {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "factions": ["Faction_Owl"]},
+                {"type": "self", "plain": "the empire is your empire"},
+                {"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name"}]},
+            "picks": {"plain": "Only if you have a councilor with an Oil effect", "conditions": [
+                {"type": "councilor", "plain": "you have a councilor with an Oil effect"}]}},
+        "answers": [
+            {"title": "%Hide", "description": "%Hide says", "dialog": "Under", "onlyIf": {"plain": "Only if both are so", "conditions": [
+                    {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "factions": ["Faction_Owl"]},
+                    {"type": "faction", "plain": "you do not play the Lantern Guild", "absent": true, "records": ["Faction_Lantern"]},
+                    {"type": "count", "plain": "you have a table"}]},
+                "effects": [{"effect": "SimulationEventEffect_LootEquipment", "records": [{"field": "EquipmentReference", "key": "Equipment_Rod"}]}]},
+            {"title": "%Never", "onlyIf": {"plain": "Never", "never": true, "conditions": []}},
+            {"title": "%Dance", "effects": [
+                {"effect": "SimulationEventEffect_ApplyStatus", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}],
+                    "on": {"plain": "the settlement of the event"}, "turns": 5},
+                {"effect": "SimulationEventEffectNarrativeSpawner_SpawnArmy", "armyOf": "enemy", "amount": {"value": 1},
+                    "records": [{"field": "SpecificUnit", "key": "Unit_Heron"}]}]}],
+        "windows": {
+            "Storm": [{"key": "%Dusk", "side": "narrator", "kind": "text"}, {"key": "%Rumble", "side": "narrator", "kind": "choice"}],
+            "Under": [{"key": "%Hidden", "side": "left", "kind": "text", "speaker": {"dependsOn": "councilor"}}]}}'),
+    ('NarrativeEvent/Event_Visit.json', 'narrativeEvent', '{"opening": "Visit", "again": "afterOthers",
+        "trigger": {"event": "SimulationEvent_TormentedGaugeMaxReached", "raisedBy": {"factions": ["Faction_Reed"]},
+            "onlyIf": {"plain": "Only if you play the Reed Folk", "conditions": [
+                {"type": "faction", "plain": "you play the Reed Folk", "records": ["Faction_Reed"]}]}},
+        "answers": [{"title": "%Feed", "description": "%Feed says", "effects": [
+            {"effect": "SimulationEventEffect_AddFoodStock", "amount": {"value": -20}, "on": {"plain": "your capital"}},
+            {"effect": "SimulationEventEffect_ApplyStatus", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}],
+                "on": {"plain": "the territory of the settlement of the event"}}]}],
+        "windows": {"Visit": [{"key": "%Well", "side": "narrator", "kind": "choice"}]}}'),
     ('NarrativeEvent/Event_Clear.json', 'narrativeEvent', '{"trigger": {"onlyIf": {"plain": "Only if at least 1 Tidefall has come and the sky is clear",
         "conditions": [{"type": "property", "plain": "at least 1 Tidefall has come"}, {"type": "sky", "plain": "the sky is clear"},
             {"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name"}]}}, "wait": {"fromStart": 10}}'),
@@ -272,7 +307,7 @@ INSERT INTO usual VALUES
     ('hiddenRewards', 'records', '[]'), ('answers', 'effects', '[]'), ('effects', 'shown', 'true'), ('effects', 'records', '[]'),
     ('conditions', 'absent', 'false'), ('conditions', 'records', '[]'), ('parameters', 'records', '[]');
 UPDATE derived_fields SET value = json_patch('{"choices": [], "windows": {}}', value) WHERE field = 'questFlow';
-UPDATE derived_fields SET value = json_patch('{"trigger": {}, "answers": []}', value) WHERE field = 'narrativeEvent';
+UPDATE derived_fields SET value = json_patch('{"trigger": {"event": "SimulationEvent_TurnBegin"}, "again": "once", "answers": [], "windows": {}}', value) WHERE field = 'narrativeEvent';
 CREATE TEMP TABLE gap AS
     SELECT said.path, said.field, part.fullkey || '.' || usual.name AS place, usual.value,
         row_number() OVER (PARTITION BY said.path ORDER BY part.id, usual.name) AS number

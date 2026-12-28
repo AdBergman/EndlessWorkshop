@@ -1043,9 +1043,6 @@ export const questStory: QuestStoryAnswer = {
                               }
                             ],
                             "names": [ ],
-                            "amount": {
-                              "value": 1
-                            },
                             "more": 2,
                             "gain": false,
                             "does": [ ],

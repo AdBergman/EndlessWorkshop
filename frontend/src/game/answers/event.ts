@@ -1,0 +1,187 @@
+import type { EventAnswer } from "../eventTypes";
+
+/** Written by a backend test from its invented game file. Do not edit; see AnswerFile.java. */
+export const event: EventAnswer = {
+  "ref": {
+    "kind": "narrativeEvent",
+    "key": "Event_Storm",
+    "name": "The Long Storm"
+  },
+  "moment": "turnBegins",
+  "onlyFor": [ ],
+  "notFor": [
+    {
+      "kind": "majorFaction",
+      "key": "Faction_Owl",
+      "name": "Owl Court"
+    }
+  ],
+  "broughtBy": [ ],
+  "comes": {
+    "fromTurn": 20,
+    "onlyIf": [
+      "you have a councilor with an Oil effect"
+    ]
+  },
+  "once": true,
+  "question": [
+    {
+      "by": {
+        "role": "narrator"
+      },
+      "text": [
+        {
+          "text": "It rumbles again, and now everybody looks at you."
+        }
+      ],
+      "onlyFor": [ ],
+      "notFor": [ ],
+      "insteadOf": [ ]
+    }
+  ],
+  "answers": [
+    {
+      "word": "Hide",
+      "says": "Under the table, all of you.",
+      "onlyIf": [
+        "you have a table"
+      ],
+      "onlyFor": [ ],
+      "notFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        }
+      ],
+      "gives": {
+        "shown": [
+          {
+            "sort": "equipment",
+            "things": [
+              {
+                "kind": "equipment",
+                "key": "Equipment_Rod",
+                "name": "Fishing Rod"
+              }
+            ],
+            "names": [ ],
+            "gain": true,
+            "does": [ ],
+            "text": [
+              {
+                "text": "Catches moths, too."
+              }
+            ],
+            "opens": [ ]
+          }
+        ],
+        "notShown": [ ]
+      },
+      "lasting": true
+    },
+    {
+      "word": "Dance",
+      "onlyIf": [ ],
+      "onlyFor": [ ],
+      "notFor": [ ],
+      "gives": {
+        "shown": [
+          {
+            "sort": "status",
+            "things": [
+              {
+                "kind": "status",
+                "key": "Status_Sulk",
+                "name": "Sulking"
+              }
+            ],
+            "names": [ ],
+            "where": "the settlement of the event",
+            "turns": 5,
+            "gain": false,
+            "does": [
+              {
+                "text": [
+                  {
+                    "text": "-1 Songs"
+                  }
+                ]
+              }
+            ],
+            "opens": [ ]
+          },
+          {
+            "sort": "enemyArmy",
+            "things": [
+              {
+                "kind": "unit",
+                "key": "Unit_Heron",
+                "name": "Heron"
+              }
+            ],
+            "names": [ ],
+            "gain": false,
+            "does": [ ],
+            "opens": [ ]
+          }
+        ],
+        "notShown": [ ]
+      },
+      "costs": true
+    }
+  ],
+  "opening": [
+    {
+      "by": {
+        "role": "narrator"
+      },
+      "text": [
+        {
+          "text": "It gets dark."
+        }
+      ],
+      "onlyFor": [ ],
+      "notFor": [ ],
+      "insteadOf": [ ]
+    },
+    {
+      "by": {
+        "role": "narrator"
+      },
+      "text": [
+        {
+          "text": "It rumbles again, and now everybody looks at you."
+        }
+      ],
+      "onlyFor": [ ],
+      "notFor": [ ],
+      "insteadOf": [ ]
+    }
+  ],
+  "after": [
+    [
+      {
+        "by": {
+          "role": "councilor"
+        },
+        "text": [
+          {
+            "text": "It is "
+          },
+          {
+            "text": "dark",
+            "bold": true
+          },
+          {
+            "text": " down here."
+          }
+        ],
+        "onlyFor": [ ],
+        "notFor": [ ],
+        "insteadOf": [ ]
+      }
+    ],
+    [ ]
+  ]
+};

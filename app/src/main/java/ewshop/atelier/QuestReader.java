@@ -13,6 +13,7 @@ import ewshop.atelier.TaskReader.Joined;
 import ewshop.core.Ref;
 import ewshop.core.Things;
 import ewshop.core.quest.Answer;
+import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcomes;
 import ewshop.core.quest.Place;
 import ewshop.core.quest.Quest.Ending;
@@ -50,21 +51,21 @@ final class QuestReader {
     /** The events that bring a quest, by its path. */
     private final Map<String, List<QuestFlows.Opened>> openedBy;
 
-    QuestReader(Export export, Catalogue catalogue, QuestFlows quests, StoryReader stories, SpokenTexts texts, TaskReader tasks,
-                Map<String, EventFlow> events) {
+    QuestReader(Export export, Catalogue catalogue, QuestFlows quests, StoryReader stories, SpokenTexts texts, TalkReader talks,
+                TaskReader tasks, Map<String, EventFlow> events) {
         this.catalogue = catalogue;
         this.quests = quests;
         this.stories = stories;
         this.texts = texts;
         this.tasks = tasks;
-        talks = new TalkReader(catalogue, texts);
+        this.talks = talks;
         bad = export.bad();
         roads = new QuestRoads(quests, texts);
         this.events = events;
         openedBy = quests.reachable().flatMap(quest -> quest.answers().flatMap(quest::opened)).collect(groupingBy(QuestFlows.Opened::quest));
     }
 
-    Quests read(List<Ref> factions, Factions factionsOfTheGame, Things things) {
+    Quests read(List<Ref> factions, Factions factionsOfTheGame, Things things, List<Event> events) {
         List<Tale> tales = factions.stream().flatMap(faction -> stories.firstOf(factionsOfTheGame.traitsOf(faction.key())).stream()
                 .flatMap(first -> bad.leaveOutIfBad(first.path(), "story", () -> roads.tale(faction, first)).stream())).toList();
         Map<String, ewshop.core.quest.Quest> read = quests.all().flatMap(quest -> bad.leaveOutIfBad(quest.path(), "quest", () -> quest(quest, things))
@@ -72,7 +73,7 @@ final class QuestReader {
                 LinkedHashMap::new));
         List<QuestStory> told = tales.stream().flatMap(tale -> bad.leaveOutIfBad(tale.nodes().getFirst().quest().path(), "story of a faction",
                 () -> story(tale, read, factionsOfTheGame)).stream()).toList();
-        return new Quests(read.values().stream().sorted(comparing(ewshop.core.quest.Quest::ref, Ref.BY_NAME)).toList(), told);
+        return new Quests(read.values().stream().sorted(comparing(ewshop.core.quest.Quest::ref, Ref.BY_NAME)).toList(), told, events);
     }
 
     private ewshop.core.quest.Quest quest(Quest quest, Things things) {

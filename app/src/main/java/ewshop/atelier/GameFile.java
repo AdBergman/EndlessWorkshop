@@ -79,7 +79,9 @@ public final class GameFile {
         bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
         var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
         var tasks = new TaskReader(export, catalogue, texts, spoken, outcomes);
-        Quests quests = new QuestReader(export, catalogue, flows, stories, spoken, tasks, events).read(things.majorFactions(), factions, things);
+        var talks = new TalkReader(catalogue, spoken);
+        Quests quests = new QuestReader(export, catalogue, flows, stories, spoken, talks, tasks, events).read(things.majorFactions(), factions,
+                things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment,
                 factionReader.major(things, units, heroes, technologies, cities), factionReader.minor(things, units, heroes, cities),
                 factionReader.winningOver(), new TreatyReader(export, catalogue).read(things), quests, factions.noUseFor(),

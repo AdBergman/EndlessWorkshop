@@ -16,6 +16,7 @@ import lombok.Builder;
  * @param oneOf    only one of the things, by chance
  * @param level    of a Hero who joins, or of those who come with an army
  * @param more     units of the army that the game picks itself
+ * @param noUseFor the factions to which it is worth nothing, such as Food for who never eats; empty for nearly everything
  * @param where    whom or what it reaches, in words; empty for the whole empire
  * @param turns    until it ends
  * @param forGood  it never ends
@@ -31,7 +32,8 @@ import lombok.Builder;
  */
 @Builder(toBuilder = true)
 public record Outcome(Sort sort, List<Ref> things, List<String> names, boolean oneOf, Optional<Amount> amount, Optional<Amount> level,
-                      int more, Optional<String> where, Optional<Integer> turns, boolean forGood, Optional<Boolean> gain, boolean mixed,
+                      int more, Optional<List<Ref>> noUseFor, Optional<String> where, Optional<Integer> turns, boolean forGood,
+                      Optional<Boolean> gain, boolean mixed,
                       List<EffectLine> does, int moreLines, Optional<List<Piece>> text, List<Ref> opens, Optional<Ref> counts,
                       Optional<OnlyIf> onlyIf, boolean atStart) {
 
