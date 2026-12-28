@@ -284,7 +284,7 @@ describe("what a faction is", () => {
     expect(beside("Cold Feet")).toContain("+10 Moss per Boot on Beds, +5 Damp per Boot on BedsThe game's tooltip says: 15 Moss per Boot");
     // This tooltip has no amount, so nothing is wrong in it.
     expect(beside("Late Supper")).toBe(
-      "After a late Supper: Say, 4 per CourseThis amount comes from the game's own rules; not yet seen in play.",
+      "After a late Supper: +4 Say per CourseThis amount comes from the game's own rules; not yet seen in play.",
     );
     expect(beside("Cold Feet")).toContain("Sulking−1 Songs");
     expect(beside("Odd Smell")).toBe("Not known");

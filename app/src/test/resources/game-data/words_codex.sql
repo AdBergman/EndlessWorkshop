@@ -100,11 +100,12 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('PublicOpinionStatusDefinition/Grudge.json',         'statusScope',    '{"receiver": "DiplomaticAmbassy"}'),
     ('StatusDefinition/Status_Night_Shift.json',          'statusScope',    '{"receiver": "MajorEmpire"}'),
     ('StatusDefinition/Status_Night_Shift.json',          'statusDuration', '{"turns": 5, "mode": "finite"}'),
-    ('FactionTrait/Trait_Anybody.json',                   'traitWindows',   '{"windows": ["customFaction"]}'),
+    ('FactionTrait/Trait_Anybody.json',                   'traitWindows',   '{"windows": ["lobby", "customFaction"]}'),
     ('EndGameConditionUIMappers/Win_Light.json',          'victoryCondition', '{"condition": "Win_Light"}'),
     ('ActionTypeUIMappers/Action_Medal.json', 'sameAction', '[{"path": "EmpireActionDefinition/Act_Medal.json", "key": "Act_Medal", "basis": "gameCode"}]'),
     ('EmpireActionDefinition/Act_Medal.json', 'sameAction', '[{"path": "ActionTypeUIMappers/Action_Medal.json", "key": "Action_Medal", "basis": "gameCode"}]');
-INSERT OR REPLACE INTO records (path, json) VALUES ('FactionTrait/Trait_Anybody.json', '{"Cost": 15}');
+INSERT OR REPLACE INTO records (path, json) VALUES
+    ('FactionTrait/Trait_Anybody.json', '{"Cost": 15, "Category": {"serializableElementName": "FactionTraitCategory_Kitchen"}}');
 
 -- Most statuses are for a camp, are good and end when something else says so.
 WITH every AS (SELECT path, category FROM derived_fields WHERE field = 'recordKind' AND value ->> '$.kind' = 'status')

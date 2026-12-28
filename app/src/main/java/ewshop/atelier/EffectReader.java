@@ -82,11 +82,13 @@ final class EffectReader {
             ORDER BY gives.path, list.key, effect.key, link.place
             """;
 
-    /** What the affinity and the traits of a faction apply to its empire. */
+    /** What the affinity and the traits of a faction apply to its empire, also of a faction that a player puts together. */
     private static final String APPLIED_BY_TRAITS = """
             SELECT from_path AS path, 'serializationData' AS place, to_path AS target FROM edges
             WHERE proof = 'proven' AND json_pointer LIKE '/serializationData/%' AND from_path IN (
-                SELECT to_path FROM edges WHERE from_category = 'FactionDefinition' AND proof = 'proven')
+                SELECT to_path FROM edges WHERE from_category = 'FactionDefinition' AND proof = 'proven'
+                UNION SELECT shown.path FROM derived_fields shown, json_each(shown.value, '$.windows') window
+                    WHERE shown.field = 'traitWindows' AND window.value = 'customFaction')
             ORDER BY id
             """;
 
@@ -98,6 +100,20 @@ final class EffectReader {
                 json_each(list.value, '$.effects') effect
             WHERE event.category = 'SimulationEventEffectsDefinition' AND trait.proof = 'proven' AND trait.json_pointer LIKE '/serializationData/%'
                 AND effect.value ->> '$.amount.words' IS NOT NULL
+            """;
+
+    /**
+     * A trait of a custom faction can open a seat in the Council that a faction of the game gets by a quest, and the game shows what that quest
+     * asks for. The trait gives the mark of the quest at once, so only the rest has to come.
+     */
+    private static final String OPENS_A_SEAT = """
+            SELECT trait.to_path AS trait, mark.to_path AS mark, group_concat(rest.value ->> '$.plain', ' and ') AS rest
+            FROM derived_fields seat
+            JOIN derived_links trait ON trait.path = seat.path AND trait.field = 'seatAccess' AND trait.place LIKE '$.customFaction[%'
+            JOIN derived_links mark ON mark.path = seat.path AND mark.field = 'seatAccess' AND mark.place LIKE '$.opens[%].mark',
+                json_each(seat.value, '$.opens') rest
+            WHERE seat.field = 'seatAccess' AND mark.place <> '$.opens[' || rest.key || '].mark'
+            GROUP BY trait.to_path, mark.to_path
             """;
 
     private static final String HIDDEN_GIFTS = """
@@ -121,6 +137,7 @@ final class EffectReader {
     /** Such as LampOilStock. Atelier has to write it into a line of its own where the game has no word for a number. */
     private static final Pattern NAME_FROM_INSIDE_THE_GAME = Pattern.compile("\\b\\p{Lu}[\\p{Ll}\\d]+\\p{Lu}");
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
+    private static final Pattern ONE_NUMBER = Pattern.compile("\\d+(\\.\\d+)?( per [^+]+)?");
     private static final Pattern NOTHING = Pattern.compile("[+-]0%? ");
     /** "+1 Movement Points on Outside of battle". In its own lines the game says "Movement Points outside battle". */
     private static final Pattern OUTSIDE_BATTLE = Pattern.compile("( on| if)? Outside of battle\\b");
@@ -129,7 +146,18 @@ final class EffectReader {
 
     private record Applied(String path, String place, String target) {}
 
-    private record AtAnEvent(String trait, String kind, String amount) {}
+    private record AtAnEvent(String trait, String kind, String amount) {
+        /** "+4 Influence per Era". A sum stands behind its word, "Influence, 4 + 2 per Era". */
+        Amount gain() {
+            String[] parts = amount.split(" ", 2);
+            if (!ONE_NUMBER.matcher(amount).matches()) {
+                return new Amount(Optional.of(kind), amount, true);
+            }
+            return new Amount(Optional.empty(), "+" + parts[0] + " " + kind + (parts.length > 1 ? " " + parts[1] : ""), true);
+        }
+    }
+
+    private record Seat(String trait, String mark, @Nullable String rest) {}
 
     /**
      * @param step      of a population or a gauge; null for what is given at once
@@ -139,7 +167,12 @@ final class EffectReader {
      * @param target    what is given, or the record that says what it does
      */
     record Given(String path, @Nullable Integer step, @Nullable String threshold, @Nullable String rule, String effect, @Nullable String text,
-                 @Nullable String target) {}
+                 @Nullable String target) {
+
+        Given saying(String text) {
+            return new Given(path, step, threshold, rule, effect, text, target);
+        }
+    }
 
     /**
      * @param words  what Atelier writes instead of the text
@@ -185,6 +218,7 @@ final class EffectReader {
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
         export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
+        export.sql(OPENS_A_SEAT).query(Seat.class).stream().filter(seat -> seat.rest != null).forEach(this::sayWhenItOpens);
         coral = new CoralIncome(export, texts);
     }
 
@@ -214,8 +248,13 @@ final class EffectReader {
         Line[] tooltip = lines.getOrDefault(tooltips.get(event.trait), new Line[0]);
         if (tooltip.length == 2 && isShown(tooltip[0]) && !isShown(tooltip[1])) {
             lines.put(tooltips.get(event.trait),
-                    new Line[] {tooltip[0].saying(tooltip[0].text, new Amount(Optional.of(event.kind), event.amount, true))});
+                    new Line[] {tooltip[0].saying(tooltip[0].text, event.gain())});
         }
+    }
+
+    private void sayWhenItOpens(Seat seat) {
+        given.computeIfPresent(seat.trait, (_, gifts) -> gifts.stream()
+                .map(gift -> seat.mark.equals(gift.target) ? gift.saying("It opens once " + seat.rest + ".") : gift).toList());
     }
 
     private void sayTheWholeAmounts(String tooltip, Map<Integer, String> amounts) {
@@ -242,8 +281,8 @@ final class EffectReader {
     private List<EffectLine> linesOf(String treaty, Amount income) {
         List<EffectLine> tooltip = EffectLine.withoutRepeats(given(treaty).stream().flatMap(gift -> shownBy(gift.target).stream()).toList());
         Stream<EffectLine> raises = coral.raisesOf(treaty).stream().flatMap(raise -> catalogue.at(raise.giver()).stream()
-                .flatMap(giver -> split("+%d%% for the one who has the %s <a=%s>%s</a>".formatted(raise.percent(), giver.kind(), giver.key(), giver.name()))
-                        .stream()));
+                .flatMap(giver -> split("+%d%% for the one who has the %s <a=%s>%s</a>"
+                        .formatted(raise.percent(), giver.kind(), giver.key(), giver.name())).stream()));
         return Stream.concat(tooltip.stream().limit(1).map(line -> line.really(income)), raises).toList();
     }
 

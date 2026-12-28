@@ -113,7 +113,7 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "trait",
-      "count": 23
+      "count": 35
     },
     {
       "kind": "treaty",

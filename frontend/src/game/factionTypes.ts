@@ -586,3 +586,42 @@ export interface Joining {
   /** The traits that keep its people out. */
   closedBy: Ref[];
 }
+
+/** GET /api/game/custom-faction: what a player can put a faction together from. An affinity is named after the faction that has it. */
+export interface CustomFactionAnswer {
+  /** That a faction may cost. */
+  points: number;
+  /** By name; a player takes one. `brings` are traits that come with it for nothing. Without `text` the game says nothing about it. */
+  affinities: { faction: Ref; points: number; text?: Text; brings: Ref[] }[];
+  /** The Units of a faction. `onlyFor` are the only affinities that can have them, `notFor` those that cannot; both empty: all can. */
+  rosters: { ref: Ref; faction: Ref; points: number; onlyFor: Ref[]; notFor: Ref[] }[];
+  /** Without a faction a quest gives it, and the game data does not say whether a player can choose it. Those are last. */
+  battleAffinities: { trait: FactionTrait; faction?: Ref; points: number }[];
+  /** That its Cities can begin with. `points` is the most that one of them costs. */
+  populations: { count: number; points: number };
+  /** What the game says about the quests of such a faction. */
+  noQuests?: Text;
+  /** Of traits, in the order of the game. Those for the affinity of one faction come last. */
+  groups: { title: string; faction?: Ref; traits: TraitForSale[] }[];
+  /** Traits that say how the computer plays the faction. */
+  forTheComputer: Ref[];
+}
+
+export interface TraitForSale {
+  trait: FactionTrait;
+  /** Below 0 when it gives points back. */
+  points: number;
+  /** The factions of the game that begin with it. */
+  factions: Ref[];
+  /** Other traits that cannot go with it. */
+  notWith: Ref[];
+  /**
+   * Affinities that cannot. "alreadyYours": it brings the same; "later": it cannot start with the technology, but research it in `era`;
+   * "never": it cannot even do that; "forbidden": the game data only says no.
+   */
+  notWithAffinity: { affinity: Ref; why: "alreadyYours" | "later" | "never" | "forbidden"; era?: number }[];
+  /** The only affinities that can have it. Empty: all can. */
+  onlyWith: Ref[];
+  /** What nobody with it can build, research or sign for the whole game. */
+  closes: Ref[];
+}
