@@ -1,5 +1,7 @@
 # Codex Lab | Prototype record and roadmap
 
+**Superseded on 2026-12-28.** The owner did not want this look released. The design is described in [DESIGN.md](../../DESIGN.md); this page is a record.
+
 Owner direction, 27 December 2026. This is the design track for the Endless Legend II rewrite. The [live Codex baseline](codex-premium-ui-design-baseline.md) still describes production. The earlier plan to keep all UI and CSS no longer applies to the rewrite. The [data handoff](https://github.com/AdBergman/ew-data/blob/main/HANDOFF.md) governs data readiness and cutover.
 
 ## Product decisions

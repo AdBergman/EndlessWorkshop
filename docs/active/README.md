@@ -56,7 +56,7 @@ index, then select the smallest relevant doc set for the task type.
 | Backend documentation/architecture review | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/documentation-guidelines.md` | `docs/backend/backend-documentation-and-agent-rules-review-2026-08-17.md` |
 | Frontend implementation | `docs/frontend/frontend-architecture-guidelines.md` | Route/component-specific docs |
 | Rewrite and prototype review | [Codex Lab roadmap](codex-lab-roadmap.md) | Live Codex baseline for comparison |
-| Visual/Codex UI polish | `docs/active/codex-premium-ui-design-baseline.md` | Current priorities, relevant category docs |
+| Anything a visitor sees | [`DESIGN.md`](../../DESIGN.md) | `docs/frontend/frontend-architecture-guidelines.md` |
 | Docs cleanup | `docs/documentation-guidelines.md` | This active README |
 
 ## Current Priorities
@@ -76,28 +76,28 @@ index, then select the smallest relevant doc set for the task type.
   - Status: active process source of truth.
 
 - `docs/active/codex-premium-ui-design-baseline.md`
-  - Purpose: accepted Codex premium UI direction and visual guardrails.
-  - Read when: doing Codex visual/UI work.
-  - Status: active design baseline.
+  - Purpose: the look of the Codex before the rebuild.
+  - Read when: looking up how the old site worked.
+  - Status: superseded on 2026-12-28 by [`DESIGN.md`](../../DESIGN.md).
 
 - `docs/active/codex-landing-evolution-review.md`
   - Purpose: release-pragmatic landing direction that preserves validated
     retrieval behavior and records the production-style landing baseline.
   - Read when: planning Codex landing polish before release.
-  - Status: active design direction.
+  - Status: record; the look follows [`DESIGN.md`](../../DESIGN.md) since 2026-12-28.
 
 - `docs/active/codex-spiritual-parent-review.md`
   - Purpose: Codex product-identity direction that reframes earlier Imperial
     Atlas exploration into Research Atlas.
   - Read when: making Codex visual/product identity decisions.
-  - Status: active design direction.
+  - Status: record; the look follows [`DESIGN.md`](../../DESIGN.md) since 2026-12-28.
 
 - `docs/active/codex-product-experience-review.md`
   - Purpose: product-level Codex UX review across landing, category overview,
     and entry detail experiences.
   - Read when: prioritizing future Codex UX work or checking which reusable
     Codex experience is weakest.
-  - Status: active product experience review.
+  - Status: record; the look follows [`DESIGN.md`](../../DESIGN.md) since 2026-12-28.
 
 - `docs/active/codex-audit/README.md`
   - Purpose: comprehensive 2026-08-18 Codex category inventory, quality audit,
@@ -339,14 +339,18 @@ indexed by `docs/active/db-exporter-ewshop-handoff-ledger.md`.
 
 ## Visual / UX
 
+- [`DESIGN.md`](../../DESIGN.md)
+  - Purpose: how the site looks and why; the only design guide.
+  - Read when: before any change to what a visitor sees.
+  - Status: active source of truth.
+
 - [Codex Lab prototypes and roadmap](codex-lab-roadmap.md)
 - [Codex Lab page types and the faction entry](codex-lab-faction-entry.md)
   - Read for the rewrite, prototype reviews and the distinction from live UI work.
 
 - `docs/active/codex-premium-ui-design-baseline.md`
-  - Purpose: Codex visual/product direction.
-  - Read when: doing Codex UI polish or category surface work.
-  - Status: active design baseline.
+  - Purpose: the look of the Codex before the rebuild.
+  - Status: superseded on 2026-12-28 by [`DESIGN.md`](../../DESIGN.md).
 
 - `docs/active/codex-premium-ui-ticket-plan.md`
   - Purpose: Codex UI ticket history and remaining framing.

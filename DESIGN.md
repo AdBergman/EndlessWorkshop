@@ -1,0 +1,110 @@
+---
+name: Endless Workshop
+description: A companion site for Endless Legend 2, for 4X veterans and modders. Dense tables, the game's own art, and room to read.
+colors:
+  ground: "#0c0a08"
+  raised: "#151210"
+  well: "#201c19"
+  rule: "#37322e"
+  ink: "#e6e0d7"
+  head: "#f7efe0"
+  muted: "#b3ada4"
+  orange: "#ff7f32"
+  orange-soft: "#ffa468"
+  on-orange: "#140b06"
+  food: "#88c03f"
+  industry: "#f27a60"
+  dust: "#e3b847"
+  science: "#53beec"
+  influence: "#b974fd"
+  approval: "#f0529d"
+  fortification: "#dc5361"
+typography:
+  title: { fontFamily: Georgia, fontSize: 40px, fontWeight: 700, lineHeight: 1.12 }
+  part: { fontFamily: Georgia, fontSize: 24px, fontWeight: 700, lineHeight: 1.25 }
+  name: { fontFamily: Georgia, fontSize: 18px, fontWeight: 700, lineHeight: 1.25 }
+  text: { fontFamily: system-ui, fontSize: 16px, lineHeight: 1.5 }
+  small: { fontFamily: system-ui, fontSize: 14px, lineHeight: 1.4 }
+  wordmark: { fontFamily: Audiowide, fontSize: 24px }
+rounded: { sm: 5px }
+spacing: { xs: 4px, sm: 8px, md: 16px, lg: 24px, xl: 32px, xxl: 48px }
+---
+
+# The design of Endless Workshop
+
+The owner chose this direction on 28 December 2026, after comparing six working prototypes. **It is the only guide for how the
+site looks**; every older design document is history. The site is being moved to it part by part: where a page still looks
+different, this page is right. The values in use are in `frontend/src/app/theme.css`. Change both together.
+
+It is our own design. [Hallmark](https://github.com/Nutlope/hallmark) (MIT) shaped the prototype it grew from and stays a useful
+checklist, together with Anthropic's
+[frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md). Where they disagree with this
+page, this page wins.
+
+## Who it is for
+
+4X veterans who look something up in the middle of a turn, and modders who need exact values and the game's own keys. They want
+many things at once, sorted and compared. Dense is good. Crowded is not: the difference is alignment, few sizes and room between
+the rows.
+
+## The rules
+
+1. **The table is the page.** Full width, all columns, sortable by its heads, numbers aligned right. No box around it.
+2. **A press on a row opens its details directly under that row.** No detail panel at the side. One row is open at a time, its
+   address can be shared, and the row that was pressed does not move.
+3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom. Between the
+   bar and the table stands one line: the title with its count and what belongs to the whole table. The first row begins
+   within 170 px of the top at 1440 x 900.
+4. **The left side is for filters**, and it is closed at first. Closed it takes no room. What is on also stands in the title, with an
+   x to take it off, so nobody wonders where the rows went. On pages made for reading, such as quests and factions, chapters may stand there.
+5. **The factions are a dropdown in the bar**, in the same style as its buttons.
+6. **What changes every row belongs to the table**, such as veterancy, and never to a single unit.
+7. **"Good against" is a filter and a line in the opened row**, never a row of icons at the top.
+8. **The game's own art carries the page**: its icons, faction emblems, unit pictures. Where the game files have no picture, show the name
+   alone and say so.
+9. **Modders:** the key is hidden until "Show keys" is on, and stands in every opened row with a copy button. Every table can be copied
+   and saved as CSV. Tables are real HTML tables.
+10. **Never invent.** A missing value is shown as missing. No calculated result whose rule is not confirmed.
+
+## Colour
+
+Warm near-black and cream, with one orange. Orange means "here you are" and "this one is better", and nothing else; at most one thing in
+view is filled with it. The colours of Food, Industry, Dust, Science, Influence, Approval and Fortification belong to the icons and
+the numbers of those resources. The colour of a faction appears on its emblem and its upgrade lines. Never colour alone: a
+better value is also said in words for a screen reader.
+
+## Type
+
+Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
+others:** 40, 24, 18, 16 and 14 px. Text and table cells are 16; 14 is for column heads and notes. Lines of text are at most 75 characters long.
+Text that is spoken in a quest stands upright, not in italics.
+
+## Parts
+
+- **Bar:** gear and wordmark, small dark buttons, the current page in orange, a thin orange line under it, the faction dropdown and the
+  search at the right. Below 1100 px the menu is one button.
+- **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
+  the right for keys, copy and CSV.
+- **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same
+  from one step to the next is muted.
+- **Opened row:** picture or large icon at the left, what it does in the middle, price, source and uses at the right.
+- **Compare:** two large pictures with the numbers between them, the better one in orange.
+
+## Never
+
+These made an earlier version look generated, and it was thrown away for it.
+
+- Painted banners or any generated picture.
+- A small line of capitals over a title, or labels in spaced capitals.
+- A box around everything, a box in a box, rows of cards of the same size.
+- Diamonds, dots or drawn symbols in place of the real emblems and icons; generic line icons.
+- Facts strung together with middle dots; arrows glued to links.
+- Rows of dropdowns and pills above a table.
+- Text below 14 px, or table text at 14 px.
+
+## Before a page is done
+
+- Look at it beside the old site at 1440 and 390 px. If the old one is better at anything, repair that first.
+- Every size and colour comes from `theme.css`. Contrast is at least 4.5:1.
+- The keyboard reaches everything and the focus is seen; Esc closes what is open. No sideways scrolling of the page on a phone.
+- The owner has seen it. No reviewer, person or agent, replaces that.

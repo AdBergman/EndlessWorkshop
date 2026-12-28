@@ -9,9 +9,8 @@ export (read-only) and `site.sqlite` (saved builds only).
 
 - **Read [docs/backend/rebuild-architecture.md](docs/backend/rebuild-architecture.md) first** for backend work. New code
   follows it. Old code keeps its own rules until the page that replaces it is done.
-- **The look and behaviour** come from the Codex Lab prototype: `docs/active/codex-lab-roadmap.md`,
-  `docs/active/codex-lab-faction-entry.md` and `prototypes/codex-lab`. It replaces the older UI documents. Its sample data
-  is not a source of facts.
+- **The look** is described in [DESIGN.md](DESIGN.md), and nowhere else. Read it before any change to what a visitor sees. The Codex Lab
+  prototype and the older UI documents are history.
 - **Order:** database, backend, serving the frontend, then improving the look.
 - **Never invent a game fact.** A missing value is shown as missing, never as 0. A wrong or missing value is fixed in
   Atelier, not worked around here.

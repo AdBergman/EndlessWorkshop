@@ -110,7 +110,7 @@ DB Exporter archived historical context:
 
 Owner: EWShop frontend/product.
 
-Status: active next Codex implementation direction.
+Status: superseded on 2026-12-28. The look of the whole site follows [DESIGN.md](../DESIGN.md).
 
 Start here, in order:
 
