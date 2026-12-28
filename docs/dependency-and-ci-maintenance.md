@@ -88,7 +88,10 @@ These settings are not fully represented by files in the repository:
 
 - Enable Dependabot alerts.
 - Enable Dependabot security updates.
-- Keep deploy secrets available only to the manual deploy workflow on `main`.
+- Keep deploy secrets available only to the manual deploy workflow.
+- The release needs these secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `LIGHTSAIL_SSH_KEY`, `LIGHTSAIL_ADDRESS`, `LIGHTSAIL_USER`,
+  `LIGHTSAIL_HOST_KEY` (one line of the server's public host key: type and key), `SERVICE_INSTANCE_ID`, `OTLP_METRICS_URL`, `OTLP_AUTH_HEADER`.
+  The branch `live` also needs the `NEON_*` secrets and `ADMIN_TOKEN`.
 - Do not grant broad repository write permissions to workflows unless a workflow
   explicitly needs them.
 
@@ -167,22 +170,30 @@ CI also runs on every push to `main`, so the merged result is tested.
 
 ## Releasing To Production
 
-Merging to `main` does not deploy. A release is a separate, manual step by the
-maintainer; agents start one only when explicitly asked.
+Merging to `main` does not deploy. A release is a separate, manual step on the
+owner's word; agents start one only when explicitly asked.
 
-1. Check that CI is green on the `main` commit to release.
-2. In GitHub, open Actions > Build & Deploy EWShop > Run workflow and keep the
-   branch on `main`, or run `gh workflow run deploy.yml --ref main`.
-3. Wait for the run to finish. It repeats the test gate, builds and pushes the
-   image, deploys it, and rolls back if the deploy smoke checks fail.
+Until the new site is released, the live site is the branch `live`, with its own
+copy of the workflow: `gh workflow run deploy.yml --ref live`.
 
-A release ships everything on `main` at that moment, not one selected PR. Runs
-started from any other branch or tag fail before anything is built. To see what
-is live, check the commit of the latest successful Build & Deploy EWShop run.
-To undo a release, revert the change on `main` and release again.
+For `main`:
 
-After a successful deploy the workflow deletes old images on the server. It keeps
-the running one and the 5 newest unused ones.
+1. Check that CI is green on the commit to release, and go through
+   [the checklist](backend/backend-deploy-smoke-checklist.md).
+2. `gh workflow run deploy.yml --ref main -f go=<today in UTC, 2026-12-31>`.
+   Without the day of the owner's word it refuses before anything is built.
+3. Wait for the run to finish. It repeats the tests, builds and pushes the image
+   and runs `release/server.sh switch` on the server, which copies and compares
+   the saved builds, checks the new site, and goes back by itself when something
+   is wrong.
+
+A release ships everything on `main` at that moment, not one selected change. To
+see what is live, check the commit of the latest successful run. To undo a later
+release, revert the change on `main` and release again. The way back to the old
+site is `release/on-server.sh back`.
+
+After a release the five newest images stay on the server, and every image that
+a container still has.
 
 ## Runtime Version Policy
 

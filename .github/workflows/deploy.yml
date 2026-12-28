@@ -1,11 +1,15 @@
 name: Build & Deploy EWShop
 
-# main is being rebuilt on SQLite and cannot be released yet. Urgent fixes go to
-# the branch live, and are released from there:
+# Pushing never deploys. The new site on main is released only on the owner's word, with the day on which it was given:
+#   gh workflow run deploy.yml --ref main -f go=2026-12-31
+# Until then the live site is the branch live. Urgent fixes go there and are released with its own copy of this file:
 #   gh workflow run deploy.yml --ref live
-# Pushing never deploys.
 on:
   workflow_dispatch:
+    inputs:
+      go:
+        description: "The day on which the owner said: release the new site. It must be today (UTC), like 2026-12-31"
+        required: true
 
 permissions:
   contents: read
@@ -19,14 +23,25 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Require live
-        if: github.ref != 'refs/heads/live'
+      - name: Require the owner's go
+        env:
+          GO: ${{ inputs.go }}
         run: |
-          echo "::error::Releases run from live until the rebuild on main is finished, not from $GITHUB_REF_NAME."
-          exit 1
+          if [ "$GITHUB_REF" != refs/heads/main ] || [ "$GO" != "$(date -u +%F)" ]; then
+            echo "::error::The new site is released only from main and only on the day on which the owner says so."
+            exit 1
+          fi
 
       - name: Checkout code
         uses: actions/checkout@v7
+
+      # EW-54 takes the old database out of the program, and this step with it.
+      - name: Refuse half a new site
+        run: |
+          if grep -q 'jdbc:postgresql' app/src/main/resources/application-prod.yml; then
+            echo "::error::The program still needs the old database, so it cannot run on the server yet (EW-54)."
+            exit 1
+          fi
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -68,259 +83,44 @@ jobs:
   build-and-deploy:
     needs: test-gate
     runs-on: ubuntu-latest
+    env:
+      IMAGE: calmbreakfast/ew-shop:${{ github.sha }} # never :latest, that stays the last image from the branch live
 
     steps:
-      # 1. Checkout the repo
       - name: Checkout code
         uses: actions/checkout@v7
 
-      # 2. Set up Docker Build
       - name: Set up Docker
         uses: docker/setup-buildx-action@v4
 
-      # 3. Log in to Docker Hub
       - name: Log in to Docker Hub
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      # 4. Build & Push Docker image
-      - name: Build & Push Docker image
-        run: |
-          IMAGE_NAME=calmbreakfast/ew-shop
-          TAG=latest
-          echo "Building Docker image $IMAGE_NAME:$TAG..."
-          docker build -t $IMAGE_NAME:$TAG .
-          echo "Pushing Docker image to Docker Hub..."
-          docker push $IMAGE_NAME:$TAG
+      - name: Build and push the image
+        run: docker build -t "$IMAGE" . && docker push "$IMAGE"
 
-      # 5. Set up SSH agent for Lightsail
       - name: Set up SSH
         uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
 
-      # 6. Deploy safely to Lightsail (stop old → start new → rollback if needed)
-      - name: Deploy to Lightsail via SSH
+      - name: Say where the server is
+        env:
+          ADDRESS: ${{ secrets.LIGHTSAIL_ADDRESS }}
+          LOGIN: ${{ secrets.LIGHTSAIL_USER }}
+          HOST_KEY: ${{ secrets.LIGHTSAIL_HOST_KEY }}
         run: |
-          ssh -o StrictHostKeyChecking=no ubuntu@3.65.107.28 << EOF
-            set -euo pipefail
+          mkdir -p ~/.ssh
+          printf 'Host ew-shop\n  HostName %s\n  User %s\n' "$ADDRESS" "$LOGIN" >> ~/.ssh/config
+          echo "$ADDRESS $HOST_KEY" >> ~/.ssh/known_hosts
 
-            IMAGE_NAME=calmbreakfast/ew-shop
-            TAG=latest
-            CONTAINER_NAME=ewshop-app
-            BACKUP_CONTAINER=\${CONTAINER_NAME}-backup
-            HOST_SEO_DIR=/var/lib/ewshop/generated-seo
-            CONTAINER_SEO_DIR=/app/generated-seo
-
-            rollback() {
-              echo "❌ New container failed deploy smoke. Collecting logs..."
-              docker logs \$CONTAINER_NAME || true
-              docker rm -f \$CONTAINER_NAME || true
-
-              echo "Rolling back to previous version..."
-              if docker ps -a --format '{{.Names}}' | grep -q "^\$BACKUP_CONTAINER\$"; then
-                docker rename \$BACKUP_CONTAINER \$CONTAINER_NAME
-                docker start \$CONTAINER_NAME
-                echo "✅ Rollback complete. Old container restored."
-              else
-                echo "⚠️ No backup container found, manual restore needed."
-              fi
-              exit 1
-            }
-
-            expect_http_status() {
-              path="\$1"
-              expected_status="\$2"
-              label="\$3"
-              method="\${4:-GET}"
-              body="\${5:-}"
-              response_file="\$(mktemp)"
-
-              if [ "\$method" = "POST" ]; then
-                status="\$(curl -sS -o "\$response_file" -w "%{http_code}" -X POST "http://127.0.0.1:8080\$path" -H 'Content-Type: application/json' --data "\$body" || true)"
-              else
-                status="\$(curl -sS -o "\$response_file" -w "%{http_code}" "http://127.0.0.1:8080\$path" || true)"
-              fi
-
-              if [ "\$status" != "\$expected_status" ]; then
-                echo "❌ \$label expected HTTP \$expected_status but got \$status"
-                cat "\$response_file" || true
-                return 1
-              fi
-
-              echo "✅ \$label returned HTTP \$status"
-              return 0
-            }
-
-            expect_http_not_200() {
-              path="\$1"
-              label="\$2"
-              response_file="\$(mktemp)"
-              status="\$(curl -sS -o "\$response_file" -w "%{http_code}" "http://127.0.0.1:8080\$path" || true)"
-
-              if [ "\$status" = "200" ]; then
-                echo "❌ \$label is public in prod"
-                cat "\$response_file" || true
-                return 1
-              fi
-
-              echo "✅ \$label is not public in prod (HTTP \$status)"
-              return 0
-            }
-
-            expect_http_header_contains() {
-              path="\$1"
-              expected_status="\$2"
-              header_name="\$3"
-              expected_value="\$4"
-              label="\$5"
-              headers_file="\$(mktemp)"
-              response_file="\$(mktemp)"
-              status="\$(curl -sS -D "\$headers_file" -o "\$response_file" -w "%{http_code}" "http://127.0.0.1:8080\$path" || true)"
-
-              if [ "\$status" != "\$expected_status" ]; then
-                echo "❌ \$label expected HTTP \$expected_status but got \$status"
-                cat "\$response_file" || true
-                return 1
-              fi
-
-              if ! grep -iq "^\$header_name:.*\$expected_value" "\$headers_file"; then
-                echo "❌ \$label expected header \$header_name containing '\$expected_value'"
-                cat "\$headers_file" || true
-                return 1
-              fi
-
-              echo "✅ \$label returned HTTP \$status with \$header_name containing '\$expected_value'"
-              return 0
-            }
-
-            wait_for_health() {
-              for attempt in \$(seq 1 30); do
-                if expect_http_status "/actuator/health" "200" "Actuator health"; then
-                  return 0
-                fi
-                echo "Waiting for health check... attempt \$attempt/30"
-                sleep 2
-              done
-              return 1
-            }
-
-            smoke_saved_build_roundtrip() {
-              response_file="\$(mktemp)"
-              status="\$(curl -sS -o "\$response_file" -w "%{http_code}" -X POST "http://127.0.0.1:8080/api/builds" -H 'Content-Type: application/json' --data '{"name":"Deploy smoke","selectedFaction":"Tahuk","techIds":["stoneworking"]}' || true)"
-
-              if [ "\$status" != "200" ]; then
-                echo "❌ Saved build POST expected HTTP 200 but got \$status"
-                cat "\$response_file" || true
-                return 1
-              fi
-
-              uuid="\$(sed -n 's/.*"uuid":"\([^"]*\)".*/\1/p' "\$response_file")"
-              if [ -z "\$uuid" ]; then
-                echo "❌ Saved build POST did not return a uuid"
-                cat "\$response_file" || true
-                return 1
-              fi
-
-              expect_http_status "/api/builds/\$uuid" "200" "Saved build GET"
-            }
-
-            run_deploy_smoke() {
-              wait_for_health &&
-              expect_http_status "/api/techs" "200" "Tech API" &&
-              expect_http_status "/api/units" "200" "Units API" &&
-              expect_http_status "/api/districts" "200" "Districts API" &&
-              expect_http_status "/api/improvements" "200" "Improvements API" &&
-              smoke_saved_build_roundtrip &&
-              expect_http_status "/tech" "200" "Tech SPA shell" &&
-              expect_http_status "/units" "200" "Units SPA shell" &&
-              expect_http_status "/codex" "200" "Codex SPA shell" &&
-              expect_http_status "/quests" "200" "Quest SPA shell" &&
-              expect_http_status "/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01?mode=strategy" "200" "Quest direct deep link shell" &&
-              expect_http_status "/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01/Branch_Pious/step-2?mode=strategy" "200" "Quest nested copied URL shell" &&
-              expect_http_status "/summary" "200" "Summary SPA shell" &&
-              expect_http_status "/info" "200" "Info SPA shell" &&
-              expect_http_header_contains "/tech" "200" "Cache-Control" "no-cache" "Tech shell cache policy" &&
-              expect_http_header_contains "/quests/FactionQuest_KinOfSheredyn_Chapter02_Step01/Branch_Pious/step-2?mode=strategy" "200" "Cache-Control" "no-cache" "Nested Quest shell cache policy" &&
-              expect_http_status "/codex/Ability_Blossom" "404" "Non-public Codex path" &&
-              expect_http_status "/sitemap.xml" "200" "Sitemap" &&
-              expect_http_status "/encyclopedia/units/archer" "200" "Encyclopedia page" &&
-              expect_http_status "/encyclopedia/factions/last-lords" "301" "Encyclopedia address that leads on" &&
-              expect_http_status "/encyclopedia/tech/not-a-real-smoke-page" "404" "Missing encyclopedia page" &&
-              expect_http_status "/api/saved-tech-builds" "404" "Stale saved-build API path" "POST" '{"name":"Stale smoke","selectedFaction":"Tahuk","techIds":["stoneworking"]}' &&
-              expect_http_not_200 "/v3/api-docs" "OpenAPI docs" &&
-              expect_http_not_200 "/swagger-ui.html" "Swagger UI"
-            }
-
-            echo "Pulling latest image from Docker Hub..."
-            docker pull \$IMAGE_NAME:\$TAG
-
-            echo "Ensuring persistent SEO output directory exists..."
-            sudo mkdir -p \$HOST_SEO_DIR
-
-            # Backup running container (if any)
-            if docker ps -a --format '{{.Names}}' | grep -q "^\$CONTAINER_NAME\$"; then
-              echo "Stopping and backing up existing container..."
-              docker rm -f \$BACKUP_CONTAINER || true
-              docker stop \$CONTAINER_NAME || true
-              docker rename \$CONTAINER_NAME \$BACKUP_CONTAINER || true
-            fi
-
-            echo "Starting new container..."
-            if docker run -d \
-              --name \$CONTAINER_NAME \
-              -p 8080:8080 \
-              --restart=unless-stopped \
-              -v \$HOST_SEO_DIR:\$CONTAINER_SEO_DIR \
-              -e SPRING_PROFILES_ACTIVE=prod \
-              -e SEO_OUTPUT_DIR=\$CONTAINER_SEO_DIR \
-              -e JAVA_OPTS="-Xms256m -Xmx512m -XX:MaxMetaspaceSize=192m" \
-              -e DB_HOST=${{ secrets.NEON_DB_HOST }} \
-              -e DB_PORT=${{ secrets.NEON_DB_PORT }} \
-              -e DB_NAME=${{ secrets.NEON_DB_NAME }} \
-              -e DB_USER=${{ secrets.NEON_DB_USER }} \
-              -e DB_PASSWORD=${{ secrets.NEON_DB_PASSWORD }} \
-              -e ADMIN_TOKEN=${{ secrets.ADMIN_TOKEN }} \
-              -e SERVICE_INSTANCE_ID=${{ secrets.SERVICE_INSTANCE_ID }} \
-              -e OTLP_METRICS_ENABLED=true \
-              -e OTLP_METRICS_URL="${{ secrets.OTLP_METRICS_URL }}" \
-              -e OTLP_AUTH_HEADER="${{ secrets.OTLP_AUTH_HEADER }}" \
-              -e DB_SSLMODE=require \
-              -e DB_CHANNEL_BINDING=require \
-              \$IMAGE_NAME:\$TAG; then
-
-              echo "✅ New container started successfully!"
-              echo "Running deploy smoke checks..."
-              run_deploy_smoke || rollback
-
-              echo "Cleaning up old backup..."
-              docker rm \$BACKUP_CONTAINER || true
-              echo "SEO output is persisted at \$HOST_SEO_DIR and mounted to \$CONTAINER_SEO_DIR."
-              echo "✅ Deployment complete!"
-
-              # Every deploy leaves the previous image behind untagged. Keep the 5 newest of
-              # those and delete the rest, so they cannot fill the disk. Images in use are
-              # never deleted, and a failed cleanup does not fail the deploy.
-              echo "Removing old images..."
-              docker images -a -q --no-trunc --filter dangling=true | tail -n +6 | xargs -r docker rmi \
-                || echo "⚠️ Old image cleanup failed. The deploy itself succeeded."
-              df -h /
-            else
-              echo "❌ Failed to start new container."
-              docker logs \$CONTAINER_NAME || true
-
-              echo "Rolling back to previous version..."
-              docker rm \$CONTAINER_NAME || true
-
-              if docker ps -a --format '{{.Names}}' | grep -q "^\$BACKUP_CONTAINER\$"; then
-                docker rename \$BACKUP_CONTAINER \$CONTAINER_NAME
-                docker start \$CONTAINER_NAME
-                echo "✅ Rollback complete. Old container restored."
-              else
-                echo "⚠️ No backup container found, manual restore needed."
-              fi
-              exit 1
-            fi
-          EOF
+      # server.sh goes back by itself when something is wrong. It works on when the line to the server is cut.
+      - name: Switch the site
+        env:
+          SERVICE_INSTANCE_ID: ${{ secrets.SERVICE_INSTANCE_ID }}
+          OTLP_METRICS_URL: ${{ secrets.OTLP_METRICS_URL }}
+          OTLP_AUTH_HEADER: ${{ secrets.OTLP_AUTH_HEADER }}
+        run: release/on-server.sh switch

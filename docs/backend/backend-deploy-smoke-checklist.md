@@ -1,78 +1,71 @@
-# Backend Deploy Smoke Checklist
+# Checklist for a release
 
-Status: active backend deploy/runtime smoke guidance.
-Date: 2026-08-17
+What `release/server.sh` checks by itself, and what a person still looks at. Keep it aligned with that script. How a release is started is in
+[dependency-and-ci-maintenance.md](../dependency-and-ci-maintenance.md).
 
-## Purpose
+## The commands
 
-Use this checklist when changing backend runtime configuration, Docker images,
-production/staging profiles, route forwarding, generated SEO behavior, saved
-build endpoints, public API availability, admin/docs exposure, compression, or
-deploy workflow smoke checks.
+Each is `release/on-server.sh <command>`, run on a computer whose `ssh ew-shop` reaches the server.
 
-This document reflects the behavior currently protected by
-`.github/workflows/deploy.yml`. Keep the workflow and this checklist aligned.
+| Command | What it does | Run a second time |
+| --- | --- | --- |
+| `switch` | Puts `$IMAGE` in the place of the running site. The workflow runs it | Starts the same image again, with the checks. The site is away for one start |
+| `back` | Puts the old site with its Neon database back and copies the new builds there | Only the copy runs again. It adds what is missing |
+| `game <file>` | Lets the site read another file of `game/`. `release/send-game-file.sh` sends a new one and runs it | Says that the site reads this file already |
+| `restore <backup>` | Puts a backup from `site/backups/` in the place of `site.sqlite`, then adds every build that only the replaced file has | The same again, with the file that runs now as the replaced one |
 
-## Current Deploy Smoke
+- One command works at a time. A second one says so and does nothing.
+- A line that is cut ends nothing. The command goes on, and `ewshop-release/last.log` on the server has what it said.
+- When the server itself goes down in the middle, the site may stay away. The next command, whichever it is, first goes back to the site from before.
 
-The production deploy workflow is started manually (see Releasing To Production
-in `docs/dependency-and-ci-maintenance.md`).
-It starts the new container, waits for health, runs
-smoke checks against `http://127.0.0.1:8080`, and rolls back if any required
-check fails.
+## Once, before the first release
 
-Required checks:
+On the server: the file `ewshop-release/settings` in the home folder, as described at the top of `release/server.sh`; python3; enough free disk
+(5 GB). Then `release/send-game-file.sh <file>`: the old site does not notice.
 
-| Area | Expected behavior |
+On GitHub: the secrets listed in [dependency-and-ci-maintenance.md](../dependency-and-ci-maintenance.md).
+
+## What the script checks
+
+Before anything changes, it stops when the game file is missing, the image cannot be fetched, or one saved build is different after the first copy.
+
+After the start of the new site, one fault brings the site from before back:
+
+| | |
 | --- | --- |
-| Health | `GET /actuator/health` returns HTTP 200. |
-| Core read API | `GET /api/techs` returns HTTP 200. |
-| Core read API | `GET /api/units` returns HTTP 200. |
-| Core read API | `GET /api/districts` returns HTTP 200. |
-| Core read API | `GET /api/improvements` returns HTTP 200. |
-| Saved builds | `POST /api/builds` returns HTTP 200 and a `uuid`; `GET /api/builds/{uuid}` returns HTTP 200. |
-| SPA shell | `GET /tech`, `/units`, `/codex`, `/quests`, `/summary`, and `/info` return HTTP 200. |
-| Quest deep links | `GET /quests/{key}` returns the SPA shell with HTTP 200, and an old address with more behind the key answers `302` to it. |
-| Shell cache policy | `GET /tech` and `/quests/{key}` include `Cache-Control` containing `no-cache`. |
-| Stale public paths | `GET /codex/Ability_Blossom` returns HTTP 404. |
-| Generated SEO miss | `GET /encyclopedia/tech/not-a-real-smoke-page` returns HTTP 404. |
-| Stale saved-build path | `POST /api/saved-tech-builds` returns HTTP 404. |
-| API docs exposure | `/v3/api-docs` is not public in production. |
-| Swagger exposure | `/swagger-ui.html` is not public in production. |
+| Start | `/actuator/health` is 200 within 180 s, and the container has not started twice |
+| Answers and pages | Ten answers of `/api/game`, every page of the menu, the sitemap, one page of the encyclopedia, one that leads on (301), three addresses that must be 404, no API documentation. The exact list is `check_pages` |
+| Caching | Browsers ask again for a page every time |
+| A new build | Can be saved and opened |
+| Every saved build | Opens, with the name, the faction and the technologies in the order in which they were saved |
 
-## Additional Runtime Checks To Consider Locally
+Then it only reports: the game version, how much of the game data could not be read (above 0 is a warning of the run), the newest nightly
+backup, the free disk space.
 
-Production and staging config enable response compression for JSON, HTML, CSS,
-JavaScript, SVG, and XML. When changing compression or heavy read endpoints,
-verify compression with an `Accept-Encoding: gzip` request against a heavy JSON
-endpoint such as `/api/codex`.
+## What a person looks at
 
-When changing import history or data-freshness behavior, verify
-`GET /api/data-freshness` returns successfully in the target environment.
+**In the log of the run:** the number of builds is what you expect; "0 steps not found" or not many more than last time; the time the site was
+away; no warning. A backup of last night exists. The links of builds with something to look at are in the newest `.private.log` on the server.
 
-When changing generated SEO persistence, verify:
+**In a browser, on a computer and on a phone:** the start page and each page of the menu; one build link from before the release; save a build and
+open its link; five old addresses from a search engine; the sitemap at the public address, because the script does not see the proxy.
 
-- `SEO_OUTPUT_DIR` points at the mounted container path.
-- The host mount exists.
-- Regenerated pages and `sitemap.xml` survive container restart or redeploy.
+**After 10, 30 and 60 minutes:** the site has not started again, and its memory is below 600 MB. **The next day:** the nightly backup is there and has all builds.
 
-When changing generated SEO analytics, deploy the renderer and use **Regenerate
-SEO pages** in `/admin/import` (or the authenticated
-`POST /api/admin/seo/regenerate`) to update the persisted HTML. Redeploy alone
-does not rewrite existing pages. Check `/encyclopedia`, one category page, and
-one entity page for exactly one Cloudflare Web Analytics beacon using the same
-site token as the SPA shells. In a browser without analytics blocking, confirm
-that the beacon loads and its POST to `cloudflareinsights.com/cdn-cgi/rum`
-succeeds. Missing entry-page beacons can hide external arrivals while later SPA
-page views are recorded with an internal referrer; past missing events cannot
-be recovered by regenerating HTML.
+**Once a week:** the date of the newest nightly backup, and whether the site's log warns that there were more builds before.
 
-## Change Discipline
+## When something is wrong
 
-- Do not weaken deploy smoke to make a deployment pass without recording the
-  product/runtime reason.
-- Add smoke checks only for stable, production-critical behavior.
-- Keep smoke checks fast and deterministic.
-- Prefer focused unit/integration tests for detailed behavior. Smoke checks
-  should prove the deployed container is alive, correctly routed, and exposing
-  the right public surface.
+- **Go back** when builds are lost or do not open, when the site does not stay up, or when most pages fail: `release/on-server.sh back`. Everything else
+  is corrected on `main` and released.
+- **`site.sqlite` is damaged or builds are missing:** `restore` with the newest good backup; the number of builds is in its name. The replaced file is
+  always kept as `site/bad-<time>/`.
+- **The replaced file cannot be read:** `restore` says so and the site runs with the backup alone. Then, on a copy of that file, `sqlite3 .recover`
+  makes a new file. Look at builds without all their steps first, then add the rest with `CopyBuilds`, whose class says how to start it.
+- **Never put a backup in place by hand.** Browsers remember the last 50 links of a visitor, and newer builds would be gone.
+
+## Keep to this
+
+- Do not weaken a check to make a release pass without writing down why.
+- Add a check only for what would send visitors away. Everything finer belongs into a test.
+- A change of `release/` is tried on the practice server first: [release/practice/README.md](../../release/practice/README.md).
