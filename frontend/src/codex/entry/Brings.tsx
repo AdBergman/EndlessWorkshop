@@ -1,8 +1,10 @@
-import type { Brought, ThingAnswer } from "@/game/codexTypes";
+import type { Brought, EffectsAnswer, ThingAnswer } from "@/game/codexTypes";
 import { EffectLines } from "@/game/GameText";
+import { useExtra } from "@/game/load";
 import { ThingLink } from "@/game/ThingLink";
-import type { Kind } from "@/game/types";
+import type { Kind, Ref } from "@/game/types";
 import { SaysNothing } from "../SaysNothing";
+import { plainLines } from "../plainLines";
 import { NamesByKind, NamesInLine } from "./NamesByKind";
 import { Part } from "./Part";
 import { howItComes, whatItBrings, whomItReaches } from "./words";
@@ -20,20 +22,24 @@ export function Brings({ thing: { ref, brings = [] } }: { thing: ThingAnswer }) 
   const spread = brings.filter(({ onlySpread }) => onlySpread);
   const rows = own.filter(({ ref }) => withLines.includes(ref.kind));
   const names = own.filter(({ ref }) => !withLines.includes(ref.kind));
+  // Whether a status is bad stands only in the list of all, which is often there already: it is the list beside an ability.
+  const statuses = useExtra<EffectsAnswer>(brings.some(({ ref }) => ref.kind === "status") ? "/effects" : undefined)?.effects;
+  const statusOf = (thing: Ref) => statuses?.find((row) => row.ref.key === thing.key);
+  const isBad = (thing: Ref) => statuses && !!statusOf(thing)?.negative;
   return (
     <>
       {own.length > 0 && (
         <Part title={whatItBrings(ref.kind, own)} count={ref.kind === "notable" ? undefined : own.length}>
           <ul className={styles.rows}>
             {rows.map((one) => (
-              <Row key={one.ref.key} {...one} seat={ref.kind === "notable" ? seats[one.ref.kind] : undefined} />
+              <Row key={one.ref.key} {...one} isBad={isBad(one.ref)} endsEarlier={statusOf(one.ref)?.endsEarlier} seat={ref.kind === "notable" ? seats[one.ref.kind] : undefined} />
             ))}
           </ul>
           {names.length > 0 && <NamesByKind things={names} of={ref.name} />}
         </Part>
       )}
       {spread.length > 0 && (
-        <Part title="What it spreads" count={spread.length} note={`To ${whomItReaches(spread[0].reaches ?? [])}, if the target has it already.`}>
+        <Part title="What it spreads" count={spread.length} note={`To ${whomItReaches(spread[0].reaches ?? [], isBad(spread[0].ref))}, if the target has it already.`}>
           <NamesInLine things={spread} most={12} />
         </Part>
       )}
@@ -41,15 +47,21 @@ export function Brings({ thing: { ref, brings = [] } }: { thing: ThingAnswer }) 
   );
 }
 
-function Row({ ref: thing, effects, onlyADraft, seat, ...how }: Brought & { seat?: string }) {
+interface RowProps extends Brought {
+  isBad?: boolean;
+  endsEarlier?: true;
+  seat?: string;
+}
+
+function Row({ ref: thing, effects, onlyADraft, seat, isBad, ...how }: RowProps) {
   return (
     <li>
       <div>
         {seat && <small>{seat}</small>}
         <ThingLink thing={thing} />
-        <small>{howItComes(how)}</small>
+        <small>{howItComes(how, isBad)}</small>
       </div>
-      {effects ? <EffectLines effects={effects} /> : <SaysNothing onlyADraft={onlyADraft} />}
+      {effects ? <EffectLines effects={plainLines(effects, isBad)} /> : <SaysNothing onlyADraft={onlyADraft} />}
     </li>
   );
 }

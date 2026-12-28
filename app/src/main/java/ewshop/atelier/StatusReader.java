@@ -37,6 +37,11 @@ final class StatusReader {
                 ('PublicOpinionEffectEventDefinition', 'FactionTrait_Common', 'EmpireReadinessDefinition', 'MonsoonThemeDefinitions')
             """;
 
+    private static final String FROM_MONSOONS = """
+            SELECT DISTINCT to_path FROM edges
+            WHERE proof = 'proven' AND to_path IS NOT NULL AND from_category = 'MonsoonThemeDefinitions' AND json_pointer LIKE '/MinorEmpireArmyStatus/%'
+            """;
+
     private static final Map<String, On> RECEIVERS = Map.ofEntries(Map.entry("Army", On.ARMY), Map.entry("DiplomaticAmbassy", On.PUBLIC_OPINION),
             Map.entry("Hero", On.HERO), Map.entry("HeroUnit", On.HERO), Map.entry("MajorEmpire", On.EMPIRE), Map.entry("Observatory", On.OBSERVATORY),
             Map.entry("PartnerDen", On.HAVEN), Map.entry("Population", On.POPULATION), Map.entry("Settlement", On.SETTLEMENT),
@@ -66,6 +71,7 @@ final class StatusReader {
     private final Map<String, Scope> scopes;
     private final Map<String, List<String>> keptOff;
     private final Set<String> setByTheGame;
+    private final Set<String> fromMonsoons;
 
     StatusReader(Export export, Catalogue catalogue, BattleStatusReader battle) {
         this.catalogue = catalogue;
@@ -78,6 +84,8 @@ final class StatusReader {
         bad.reportIfNone("status that keeps another one off", keptOff.values().stream());
         setByTheGame = Set.copyOf(export.sql(SET_BY_THE_GAME).query(String.class).list());
         bad.reportIfNone("status that the game sets by itself", setByTheGame.stream());
+        fromMonsoons = Set.copyOf(export.sql(FROM_MONSOONS).query(String.class).list());
+        bad.reportIfNone("status from a Monsoon", fromMonsoons.stream());
         bad.reportIfNone("status of a battle", scopes.keySet().stream().filter(StatusReader::isInBattle));
     }
 
@@ -95,7 +103,7 @@ final class StatusReader {
         boolean inBattle = isInBattle(entry.path());
         List<String> others = inBattle ? keptOff.getOrDefault(entry.path(), List.of()).stream().distinct().toList() : List.of();
         return new Status(Json.word(RECEIVERS, scopes.get(entry.path()).receiver), inBattle, isGood(entry.path()),
-                Optional.ofNullable(duration.turns), Json.word(IS_FOR_GOOD, duration.mode), ends, setByTheGame,
+                Optional.ofNullable(duration.turns), Json.word(IS_FOR_GOOD, duration.mode), ends, setByTheGame, fromMonsoons.contains(entry.path()),
                 named(entry, others.stream().filter(other -> isGood(other) == isGood(entry.path())).toList()),
                 named(entry, others.stream().filter(other -> isGood(other) != isGood(entry.path())).toList()));
     }

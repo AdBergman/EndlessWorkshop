@@ -1,5 +1,4 @@
-import { useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { phone, useMedia } from "./useMedia";
+import { useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject } from "react";
 import styles from "./Toolbar.module.css";
 
 /** The line of filters above a table. */
@@ -10,6 +9,7 @@ export function Toolbar({ children }: { children: ReactNode }) {
 interface TypedInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> {
   value: string;
   onChange: (text: string) => void;
+  ref?: Ref<HTMLInputElement>;
 }
 
 /**
@@ -37,9 +37,9 @@ export function TypedInput({ value, onChange, ...rest }: TypedInputProps) {
 
 interface SearchBoxProps {
   label: string;
-  /** What can be typed: "Names and what they do: Shield". A phone has no room for it. */
+  /** What can be typed: "Names and what they do: Shield". */
   example?: string;
-  /** What a phone says instead. */
+  /** What stands there instead in a box without room for that. */
   short?: string;
   value: string;
   onChange: (text: string) => void;
@@ -50,16 +50,33 @@ interface SearchBoxProps {
 }
 
 export function SearchBox({ label, example, short = "Name or effect", ...input }: SearchBoxProps) {
-  const onPhone = useMedia(phone);
+  const box = useRef<HTMLInputElement>(null);
+  const hasRoom = useHasRoom(box, example);
   return (
     <label className={styles.search}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <circle cx="10" cy="10" r="7" />
         <path d="m15 15 6 6" />
       </svg>
-      <TypedInput type="search" aria-label={label} placeholder={example && onPhone ? short : (example ?? label)} {...input} />
+      <TypedInput ref={box} type="search" aria-label={label} placeholder={hasRoom ? (example ?? label) : short} {...input} />
     </label>
   );
+}
+
+/** Whether a hint can be read to its end. The filters beside a box leave it more room or less. */
+function useHasRoom(box: RefObject<HTMLInputElement | null>, words = "") {
+  const [hasRoom, setHasRoom] = useState(true);
+  useLayoutEffect(() => {
+    const pen = document.createElement("canvas").getContext?.("2d");
+    if (!box.current || !pen || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(([{ target, contentRect }]) => {
+      pen.font = getComputedStyle(target).font;
+      setHasRoom(pen.measureText(words).width <= contentRect.width);
+    });
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [box, words]);
+  return hasRoom;
 }
 
 export interface Option {

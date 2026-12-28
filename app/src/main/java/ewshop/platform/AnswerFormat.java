@@ -148,6 +148,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean other();
         @JsonInclude(Include.NON_DEFAULT) boolean inBattle();
         @JsonInclude(Include.NON_DEFAULT) boolean setByTheGame();
+        @JsonInclude(Include.NON_DEFAULT) boolean fromMonsoons();
         @JsonInclude(Include.NON_DEFAULT) int more();
         @JsonInclude(Include.NON_DEFAULT) int moreLines();
     }

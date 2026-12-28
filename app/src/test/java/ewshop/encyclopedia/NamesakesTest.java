@@ -110,6 +110,6 @@ class NamesakesTest {
     }
 
     private static Status status(On on, boolean inBattle) {
-        return new Status(on, inBattle, false, Optional.empty(), false, Optional.empty(), false, Optional.empty(), Optional.empty());
+        return new Status(on, inBattle, false, Optional.empty(), false, Optional.empty(), false, false, Optional.empty(), Optional.empty());
     }
 }

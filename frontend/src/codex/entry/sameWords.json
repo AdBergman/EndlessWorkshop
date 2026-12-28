@@ -1,0 +1,112 @@
+{
+  "ends": [
+    {
+      "says": "It ends with the Battle Round.",
+      "causes": { "Flash": "round" }
+    },
+    {
+      "says": "It stays until the Battle ends or something takes it away.",
+      "causes": { "Flash": "battle" }
+    },
+    {
+      "says": "It ends with the Battle Round (Glare: with the Battle).",
+      "causes": { "Flash": "round", "Glare": "battle" }
+    },
+    {
+      "says": "It ends with the Battle (Flash: with the Battle Round).",
+      "causes": { "Flash": "round", "Glare": "battle", "Gleam": "battle" }
+    },
+    {
+      "says": "How long it stays: Not known.",
+      "causes": {}
+    },
+    {
+      "says": "It ends at the latest when the enemy's Battle Round ends.",
+      "ends": [{ "on": "itself", "when": "at the end of the round", "onlyIf": ["it is not the turn of this Unit's empire"] }],
+      "causes": { "Flash": "round" }
+    },
+    {
+      "says": "It ends for all friendly Units after the first hit, and at the latest with this Unit's own Battle Round.",
+      "ends": [
+        { "on": "itself", "when": "at the end of the round", "onlyIf": ["it is the turn of this Unit's empire"] },
+        { "on": "target", "when": "when defending", "onlyIf": ["this Unit is the target"] },
+        { "on": "itself", "when": "after the hit", "onlyIf": [] }
+      ],
+      "causes": { "Flash": "battle" }
+    },
+    {
+      "says": "It ends when this Unit's next Battle Round begins, or earlier when something takes it away.",
+      "ends": [{ "on": "itself", "when": "at the start of the round", "onlyIf": ["it is the turn of this Unit's empire"] }],
+      "causes": { "Flash": "battle" }
+    },
+    {
+      "says": "It ends when one of this Unit's own Battle Rounds begins. After an attack it holds for the whole next one.",
+      "ends": [
+        {
+          "on": "itself",
+          "when": "at the start of the round",
+          "onlyIf": ["it is the turn of this Unit's empire", "this Unit does not have the effect of Dazzled"]
+        }
+      ],
+      "causes": { "Flash": "battle" }
+    },
+    {
+      "says": "It stays as long as an enemy Unit stands beside this Unit.",
+      "ends": [{ "on": "itself", "when": "when a move ends, after the hit", "onlyIf": ["no enemy Unit stands beside this Unit"] }],
+      "causes": { "Flash": "battle" }
+    },
+    {
+      "says": "It stays as long as 3 or more enemy Units stand beside this Unit.",
+      "ends": [
+        {
+          "on": "itself",
+          "when": "when leaving a zone",
+          "onlyIf": ["this Unit is the one acting", "the number of enemy Units beside this Unit is at most 2"]
+        }
+      ],
+      "causes": { "Flash": "battle" }
+    },
+    {
+      "says": "It stays as long as a friendly Unit with the status Lamplight stands beside this Unit.",
+      "ends": [
+        {
+          "on": "attacker",
+          "when": "when leaving a zone",
+          "onlyIf": ["the acting Unit is not its own target", "no friendly Unit beside the acting Unit has the status Lamplight"]
+        }
+      ],
+      "causes": {}
+    },
+    {
+      "says": "It ends with the Battle Round, or earlier with a hit that uses it.",
+      "ends": [{ "on": "target", "when": "after the hit", "onlyIf": ["this Unit is the one acting"] }],
+      "causes": { "Flash": "round" }
+    },
+    {
+      "says": "It ends with the Battle Round.",
+      "ends": [{ "on": "itself", "when": "when the unit leaves a tile", "onlyIf": ["this Unit is the one acting"] }],
+      "causes": { "Flash": "round" }
+    },
+    {
+      "says": "",
+      "ends": [{ "on": "itself", "when": "when the unit leaves a tile", "onlyIf": ["this Unit is the one acting"] }],
+      "causes": {}
+    }
+  ],
+  "reaches": [
+    { "says": "on itself and friendly Units beside it", "reaches": ["itself", "alliesBesideIt"], "good": true },
+    { "says": "on enemy Units beside it", "reaches": ["enemiesBesideIt"], "good": false },
+    { "says": "on the target and enemy Units beside the target", "reaches": ["target", "alliesBesideTarget"], "good": false },
+    { "says": "on the target and friendly Units beside the target", "reaches": ["target", "alliesBesideTarget"], "good": true },
+    {
+      "says": "when attacking: on the target; when defending: on enemy Units beside it",
+      "reaches": ["target", "enemiesBesideDefender"],
+      "good": false
+    },
+    {
+      "says": "on all Units beside the empty Tile it teleports to (the game's text says: only enemy Units)",
+      "reaches": ["besideNewTile"],
+      "good": false
+    }
+  ]
+}

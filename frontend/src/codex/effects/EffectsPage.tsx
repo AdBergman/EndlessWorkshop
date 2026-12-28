@@ -30,9 +30,7 @@ export default function EffectsPage() {
       <Banner subject="Codex" title="Abilities and statuses" art={art} smallArt={smallArt} />
       <CodexTabs current="Abilities and statuses" />
       <Answer of="abilities and statuses">
-        <PlaceName value="Abilities and statuses">
-          <Effects />
-        </PlaceName>
+        <Effects />
       </Answer>
     </main>
   );
@@ -74,7 +72,11 @@ function Effects() {
                 {groupNames[group]} <small>{rows.length}</small>
               </button>
             </h2>
-            {isOpen(group) && <Group rows={rows} />}
+            {isOpen(group) && (
+              <PlaceName value={filters.question ? `“${filters.question}”` : "Abilities and statuses"}>
+                <Group rows={rows} />
+              </PlaceName>
+            )}
           </section>
         ))}
         {groups.length === 0 && (

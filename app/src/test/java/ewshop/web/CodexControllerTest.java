@@ -46,7 +46,7 @@ class CodexControllerTest {
                   },
                   "broughtBy": [{
                     "by": {"kind": "ability", "key": "Ability_Flash", "name": "Sudden Flash"},
-                    "reaches": ["target", "enemiesBesideIt"], "lasts": "round",
+                    "reaches": ["target", "enemiesBesideDefender"], "lasts": "round",
                     "who": [{"kind": "unit", "key": "Unit_Spark", "name": "Spark",
                              "faction": {"kind": "majorFaction", "key": "Faction_Lantern", "name": "Lantern Guild"}}]
                   }],
@@ -129,6 +129,7 @@ class CodexControllerTest {
     @Test
     void whatNoPlayerGetsFromSomebodyHasAReason() {
         assertThat(thing("Status_Night_Shift")).bodyJson().extractingPath("$.status.setByTheGame").isEqualTo(true);
+        assertThat(thing("Status_Night_Shift")).bodyJson().extractingPath("$.status.fromMonsoons").isEqualTo(true);
         assertThat(thing("Rule_Fog")).bodyJson().extractingPath("$.ruleOfBattle").isEqualTo(true);
         assertThat(thing("Ability_Flash")).bodyJson().doesNotHavePath("$.ruleOfBattle");
         assertThat(thing("Trait_Anybody")).bodyJson().extractingPath("$.points").isEqualTo(15);

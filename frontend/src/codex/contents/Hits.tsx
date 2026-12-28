@@ -11,24 +11,22 @@ import { useMarks } from "@/parts/useMarks";
 import { names, walkNames } from "@/parts/walkNames";
 import { allFound, nameOfPlace, type Found } from "@/search/found";
 import { byName, type CodexList } from "../lists";
+import { most, type Asked } from "./asked";
 import { KindNav } from "./KindNav";
-import { most, useHits } from "./useHits";
+import { useHits } from "./useHits";
 import styles from "./Hits.module.css";
 
 interface HitsProps {
-  /** Empty for a whole list. */
-  question: string;
-  list?: CodexList;
+  asked: Asked;
   /** Somebody has pressed Enter after these words. */
   opensFirst: boolean;
-  /** Also those after the first hundred. */
-  isAll: boolean;
   onAll: () => void;
 }
 
 /** What a search finds, the best first, or the whole list of a kind by name. */
-export function Hits({ question, list, opensFirst, isAll, onAll }: HitsProps) {
-  const { answer, path, hasFailed, isOld } = useHits({ question, kinds: list?.kinds, isAll });
+export function Hits({ asked, opensFirst, onAll }: HitsProps) {
+  const { question, list } = asked;
+  const { answer, path, hasFailed, isOld } = useHits(asked);
   const rows = useRef<HTMLUListElement>(null);
   const showAll = useShowAll(rows, answer?.hits.length ?? 0, onAll);
   useStartOfList();
@@ -53,7 +51,7 @@ export function Hits({ question, list, opensFirst, isAll, onAll }: HitsProps) {
         {hasFailed || !answer ? (
           path && (
             <Answer key={path} of="search">
-              <Asked path={path} />
+              <OnItsWay path={path} />
             </Answer>
           )
         ) : (
@@ -111,7 +109,7 @@ function useShowAll(rows: RefObject<HTMLUListElement | null>, count: number, onA
 }
 
 /** Shows that the search is on its way, and tells the Answer around it when it has failed. */
-function Asked({ path }: { path: string }) {
+function OnItsWay({ path }: { path: string }) {
   useAnswer(path);
   return <Loading of="search" />;
 }

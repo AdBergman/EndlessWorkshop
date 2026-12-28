@@ -58,7 +58,6 @@ export function EffectFilterLine({ result, all }: { result: SearchResult<EffectR
           <SearchBox
             label="Search abilities and statuses"
             example="Names and what they do: against Flying, heal"
-            short="Name, or what it does"
             value={params.get("q") ?? ""}
             onChange={(q) => adjust({ q }, "")}
           />
