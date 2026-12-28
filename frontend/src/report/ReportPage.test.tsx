@@ -112,6 +112,23 @@ describe("the file of a player", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("moves the keyboard in the same step in which the message or the report comes", async () => {
+    openPage();
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => {
+      if (document.querySelector("[role=alert], main p[tabindex]")) seen.push(document.activeElement!.textContent.slice(0, 20));
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    await choose(fileWith(""));
+    await screen.findByRole("alert");
+    expect(seen[0]).toBe("Choose a file");
+    seen.length = 0;
+    await choose(theFile());
+    await overview();
+    observer.disconnect();
+    expect(seen.find((words) => words !== "Choose a file")).toBe("Lantern Guild (you) ");
+  });
+
   it("does not hide the parts that are there behind one that is not", async () => {
     const router = openPage("/summary?view=cities");
     await choose(theFile({ cityBreakdown: "nothing" }));
