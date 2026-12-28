@@ -63,7 +63,8 @@ class EntryPage {
     private Html head(Entry entry) {
         Html kind = Html.link(Listing.of(entry.ref().kind()).orElseThrow().address(), EntryWords.kindLine(entry));
         Html faction = entry.faction().map(owner -> Html.all(Html.text(" · "), Html.link(addresses.of(owner), owner.name()))).orElse(Html.NOTHING);
-        return Html.tag("header", Html.styled("p", "kicker", kind, faction), Html.tag("h1", Html.text(entry.ref().name())));
+        Html councilor = entry.councilor().map(one -> Html.styled("p", "muted", Html.text("Kind of Councilor: " + one))).orElse(Html.NOTHING);
+        return Html.tag("header", Html.styled("p", "kicker", kind, faction), Html.tag("h1", Html.text(entry.ref().name())), councilor);
     }
 
     private Html whatItSays(Entry entry, Facts own) {

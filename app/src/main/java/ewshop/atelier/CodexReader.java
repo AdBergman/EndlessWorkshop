@@ -109,7 +109,7 @@ final class CodexReader {
                 battle.rulesOfBattle(), actives(), does(battle.relations()), byRef(points.stream()),
                 byRef(export.field("eraEffect", EraEffect.class).entrySet().stream().filter(effect -> effect.getValue().era != null)
                         .map(effect -> new Numbered(effect.getKey(), effect.getValue().era))),
-                council.read(),
+                council.read(), CouncilReader.kindsOfCouncilor(export),
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
                         .map(Catalogue.Entry::ref).collect(toSet()),
                 sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction, drafts());

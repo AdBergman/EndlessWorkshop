@@ -111,6 +111,7 @@ final class EntryWriter {
                 .status(status)
                 .active(Optional.ofNullable(facts.actives().get(ref)))
                 .people(Optional.ofNullable(people.get(ref)))
+                .councilor(councilor(ref, fromIt))
                 .points(Optional.ofNullable(facts.points().get(ref)))
                 .era(Optional.ofNullable(facts.eras().get(ref)))
                 .ruleOfBattle(facts.rulesOfBattle().contains(ref))
@@ -126,6 +127,12 @@ final class EntryWriter {
                 .takesTheEffectOf(some(inOrder(withoutEffect.getOrDefault(ref, List.of()).stream())))
                 .namedIn(some(List.copyOf(namedIn.getOrDefault(ref, Set.of()))))
                 .sameName(some(sameName(thing))).build();
+    }
+
+    /** A Notable has it from the effect that he brings. */
+    private Optional<String> councilor(Ref ref, List<Relation> fromIt) {
+        Stream<Ref> brought = ref.kind() == Kind.NOTABLE ? fromIt.stream().map(Relation::of) : Stream.of();
+        return Stream.concat(Stream.of(ref), brought).flatMap(effect -> Stream.ofNullable(facts.councilors().get(effect.key()))).findFirst();
     }
 
     private static Optional<List<Piece>> textOf(Thing thing) {

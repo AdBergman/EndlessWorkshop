@@ -25,6 +25,8 @@ export interface ThingAnswer {
   active?: Active;
   /** Only for a population: what it needs, and what enough of it brings. */
   people?: People;
+  /** What a Notable or an effect in the Council is there: "Economic Councilor". It works in any seat. */
+  councilor?: string;
   /** What a trait costs in a faction of the player's own. */
   points?: number;
   /** That an Era effect comes with. */

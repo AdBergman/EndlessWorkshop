@@ -78,6 +78,13 @@ class CodexControllerTest {
         assertThat(thing("Status_Dazzled")).bodyJson().doesNotHavePath("$.people");
     }
 
+    @Test
+    void aNotableAndAnEffectSayWhatKindOfCouncilorTheyAre() {
+        assertThat(thing("Council_Oil")).bodyJson().extractingPath("$.councilor").isEqualTo("Keeper of the Oil");
+        assertThat(thing("Notable_Elder_Marsh")).bodyJson().extractingPath("$.councilor").isEqualTo("Keeper of the Oil");
+        assertThat(thing("Trait_Anybody")).bodyJson().doesNotHavePath("$.councilor");
+    }
+
     /** The ability itself ends what it gives, so nobody takes it away. */
     @Test
     void whatEndsAStatusByItselfDoesNotTakeItAway() {

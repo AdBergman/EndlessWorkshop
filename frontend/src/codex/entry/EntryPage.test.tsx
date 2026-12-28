@@ -186,6 +186,7 @@ describe("an entry of the Codex", () => {
     has(thingCouncil);
     await openAt(entryOf(thingCouncil.ref));
 
+    expect(screen.getByText(`Kind of Councilor: ${thingCouncil.councilor}`)).toBeInTheDocument();
     const who = under(/^Who has it 5$/);
     expect(who).toHaveTextContent("A random Notable of the Owl Court can have it from Era 1 on, but only in an empire with their affinity.");
     expect(who).toHaveTextContent("A random Notable can have it from Era 3 on.");

@@ -119,6 +119,7 @@ class EntryPageTest {
     void whoHasAnEffectInTheCouncilWithoutAPageIsSaid() {
         assertThat(words("Council_Oil")).contains("can have it from Era 1 on, but only in an empire with their affinity.",
                 "A random Notable can have it from Era 3 on.", "The Slipperer has it, a Hero from the quest Afraid of the Dark (answer “Light a candle”).");
+        assertThat(words("Council_Oil")).contains("Kind of Councilor: Keeper of the Oil");
         assertThat(page("Council_Oil")).contains("<h2>Who has it <small>5</small></h2>",
                 "<p>A random Notable of the <a href=\"/factions/Faction_Owl\">Owl Court</a> can have it");
 

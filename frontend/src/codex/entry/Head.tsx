@@ -8,7 +8,7 @@ import styles from "./Head.module.css";
 
 /** What it is, its picture and its name. All but the name and the kind can come later. */
 export function Head({ thing }: { thing: ThingAnswer }) {
-  const { ref, faction, status } = thing;
+  const { ref, faction, status, councilor } = thing;
   return (
     <header className={styles.head}>
       <EffectIcon thing={ref} isNegative={status && !status.good} />
@@ -23,6 +23,7 @@ export function Head({ thing }: { thing: ThingAnswer }) {
             <ThingLink thing={faction} />
           </p>
         )}
+        {councilor && <p className={styles.faction}>Kind of Councilor: {councilor}</p>}
       </div>
     </header>
   );

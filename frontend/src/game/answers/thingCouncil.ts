@@ -50,6 +50,7 @@ export const thingCouncil: ThingAnswer = {
       }
     }
   ],
+  "councilor": "Keeper of the Oil",
   "whoHas": [
     {
       "kind": "hero",
