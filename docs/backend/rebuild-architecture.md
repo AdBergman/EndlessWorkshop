@@ -48,10 +48,10 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 
 **A page asks for what it shows.** Nothing is loaded for the whole site at the start.
 
-- **One complete list per tab** for units, heroes, equipment, technologies, cities and treaties, up to about 35 KB
-  compressed. The list holds everything its inspector shows, so opening, comparing and filtering ask for nothing. A text or
-  a skill tree that many rows share is sent once. `/api/game/heroes` serves two tabs, Heroes and Skills;
-  `/api/game/equipment` is separate, because the two together are too large.
+- **One complete list per tab** for units, heroes, equipment, technologies, cities and treaties, at most 36 KB compressed
+  (`RealAnswerSizesTest` weighs every list and every faction). The list holds everything its inspector shows, so opening,
+  comparing and filtering ask for nothing. A text or a skill tree that many rows share is sent once. `/api/game/heroes`
+  serves two tabs, Heroes and Skills; `/api/game/equipment` is separate, because the two together are too large.
   `/api/game/treaties` has the rules and prices in parts, each with its words, because they depend on more than a number can
   say. What the game file leaves open stands there in a sentence of its own.
 - **One document for winning,** `/api/game/winning`: the paths, the deeds, the difficulties and the speeds. What differs from
