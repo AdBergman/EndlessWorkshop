@@ -10,6 +10,7 @@ import ewshop.core.codex.CouncilPeople;
 import ewshop.core.codex.CouncilPeople.HeroOfAQuest;
 import ewshop.core.codex.CouncilPeople.RandomNotables;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.Entry.Asking;
 import ewshop.core.codex.Entry.Brought;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Origin;
@@ -168,6 +169,10 @@ final class EntryWords {
         String atMost = status.flatMap(Status::ends).isPresent() ? "at most " : "";
         return withCommas(brought.reaches().map(reaches -> onWhom("on", reaches, isBad(status))),
                 brought.lasts().map(lasts -> atMost + lasting(lasts)));
+    }
+
+    static String how(Asking asking) {
+        return asking.words().orElse(asking.by().getFirst().by().kind() == Kind.QUEST ? "A quest asks for it" : "An effect is about it");
     }
 
     static boolean isBad(Optional<Status> status) {

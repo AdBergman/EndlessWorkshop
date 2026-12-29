@@ -428,7 +428,8 @@ export const cities: CitiesAnswer = {
             }
           ]
         }
-      ]
+      ],
+      "inFiles": "values"
     },
     {
       "building": {
@@ -542,99 +543,6 @@ export const cities: CitiesAnswer = {
       ],
       "placement": [ ],
       "levels": [ ]
-    }
-  ],
-  "notInPrices": [
-    {
-      "name": "Attic",
-      "district": {
-        "kind": "district",
-        "key": "District_HeroDen",
-        "name": "Attic"
-      }
-    },
-    {
-      "name": "Reed Torch",
-      "district": {
-        "kind": "district",
-        "key": "District_Torch",
-        "name": "Reed Torch"
-      }
-    },
-    {
-      "name": "Town Hall"
-    }
-  ],
-  "levelWeights": [
-    {
-      "name": "Attic",
-      "district": {
-        "kind": "district",
-        "key": "District_HeroDen",
-        "name": "Attic"
-      },
-      "weight": 4,
-      "onlyFor": [ ],
-      "text": [
-        {
-          "text": "This "
-        },
-        {
-          "text": "thing",
-          "link": {
-            "kind": "term",
-            "key": "BattleWick",
-            "name": "Wick"
-          }
-        },
-        {
-          "text": " counts as 4 things."
-        }
-      ]
-    },
-    {
-      "name": "Lamp Post",
-      "district": {
-        "kind": "district",
-        "key": "District_Post",
-        "name": "Lamp Post"
-      },
-      "weight": 2,
-      "onlyFor": [
-        {
-          "kind": "majorFaction",
-          "key": "Faction_Lantern",
-          "name": "Lantern Guild"
-        }
-      ],
-      "text": [
-        {
-          "text": "Counts as 2 things."
-        }
-      ]
-    },
-    {
-      "name": "Town Hall",
-      "weight": 2,
-      "onlyFor": [
-        {
-          "kind": "majorFaction",
-          "key": "Faction_Owl",
-          "name": "Owl Court"
-        }
-      ],
-      "text": [
-        {
-          "text": "Counts as 2 things."
-        }
-      ]
-    }
-  ],
-  "notForLevels": [
-    {
-      "kind": "district",
-      "key": "District_Torch",
-      "name": "Reed Torch"
     }
   ],
   "improvements": [
@@ -919,7 +827,8 @@ export const cities: CitiesAnswer = {
         {
           "text": "Open until the pot is empty."
         }
-      ]
+      ],
+      "inFiles": "values"
     }
   ],
   "resources": [
@@ -949,7 +858,8 @@ export const cities: CitiesAnswer = {
           "key": "Unit_Beacon",
           "name": "Beacon"
         }
-      ]
+      ],
+      "inFiles": "onlyAskedFor"
     },
     {
       "ref": {
@@ -1056,7 +966,101 @@ export const cities: CitiesAnswer = {
           ]
         }
       ],
-      "usedBy": [ ]
+      "usedBy": [ ],
+      "inFiles": "values"
+    }
+  ],
+  "notInPrices": [
+    {
+      "name": "Attic",
+      "district": {
+        "kind": "district",
+        "key": "District_HeroDen",
+        "name": "Attic"
+      }
+    },
+    {
+      "name": "Reed Torch",
+      "district": {
+        "kind": "district",
+        "key": "District_Torch",
+        "name": "Reed Torch"
+      }
+    },
+    {
+      "name": "Town Hall"
+    }
+  ],
+  "levelWeights": [
+    {
+      "name": "Attic",
+      "district": {
+        "kind": "district",
+        "key": "District_HeroDen",
+        "name": "Attic"
+      },
+      "weight": 4,
+      "onlyFor": [ ],
+      "text": [
+        {
+          "text": "This "
+        },
+        {
+          "text": "thing",
+          "link": {
+            "kind": "term",
+            "key": "BattleWick",
+            "name": "Wick"
+          }
+        },
+        {
+          "text": " counts as 4 things."
+        }
+      ]
+    },
+    {
+      "name": "Lamp Post",
+      "district": {
+        "kind": "district",
+        "key": "District_Post",
+        "name": "Lamp Post"
+      },
+      "weight": 2,
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        }
+      ],
+      "text": [
+        {
+          "text": "Counts as 2 things."
+        }
+      ]
+    },
+    {
+      "name": "Town Hall",
+      "weight": 2,
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Owl",
+          "name": "Owl Court"
+        }
+      ],
+      "text": [
+        {
+          "text": "Counts as 2 things."
+        }
+      ]
+    }
+  ],
+  "notForLevels": [
+    {
+      "kind": "district",
+      "key": "District_Torch",
+      "name": "Reed Torch"
     }
   ],
   "resourceRules": {

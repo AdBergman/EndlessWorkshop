@@ -2,7 +2,10 @@ package ewshop.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.testing.AnswerFile;
 import ewshop.testing.SiteTest;
+import java.io.IOException;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -84,9 +87,60 @@ class ThingControllerTest {
     }
 
     @Test
+    void theFrontendHasTheAnswer() throws IOException {
+        AnswerFile.isUpToDate("thingInTheFiles", "InTheFilesAnswer", "codexTypes", files("Status_Night_Shift").getResponse().getContentAsString());
+    }
+
+    /** The first number is the same in the words, "+1,200 Yawns", and the game hides the last one. */
+    @Test
+    void theFilesSayWhatTheWordsSayInAnotherWay() {
+        assertThat(files("Status_Night_Shift")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
+                {"values": [
+                  {"what": "Songs", "how": "addsAShare", "value": "-0.2"},
+                  {"what": "Light", "how": "subtracts", "value": "0.5 × min((OwlCount - 1), LampCount)"}]}""");
+        assertThat(files("Status_Dazzled")).hasStatus(404);
+    }
+
+    /** Or a reader would open something and find nothing in it. */
+    @Test
+    void aThingSaysWhetherTheFilesHaveMore() {
+        assertThat(site.get().uri("/api/game/things/Status_Night_Shift")).bodyJson().extractingPath("$.inFiles").isEqualTo("values");
+        assertThat(site.get().uri("/api/game/things/Resource_Oil")).bodyJson().extractingPath("$.inFiles").isEqualTo("onlyAskedFor");
+        assertThat(site.get().uri("/api/game/things/Status_Dazzled")).bodyJson().doesNotHavePath("$.inFiles");
+    }
+
+    /** The effect has no line. What the ability does not say of it is not told either. */
+    @Test
+    void theFilesSayWhatASentenceOfTheThingSays() {
+        assertThat(files("Ability_Bully_Low")).hasStatusOk().bodyJson().extractingPath("$.values").asArray().containsExactly(
+                Map.of("what", "Hurt", "how", "adds", "value", "0.25"), Map.of("what", "Hurt", "how", "adds", "value", "0.03 × Rank"));
+        assertThat(files("Ability_Bully")).hasStatus(404);
+    }
+
+    @Test
+    void theRuleBehindAPriceAndARewardHasTheNamesOfTheFile() {
+        assertThat(files("Story_Reed_1")).bodyJson().extractingPath("$.values").asArray().containsExactly(
+                Map.of("what", "Rule_Copper", "how", "sets", "value", "25 + (75 × (EraLevel ^ 2)) - OwlCount"));
+        assertThat(files("District_Post")).bodyJson().extractingPath("$.values").asArray()
+                .contains(Map.of("what", "Modifier_Soup", "how", "multiplies", "value", "0.9"));
+    }
+
+    /** Its own page is for players, so what asks for it stands here. */
+    @Test
+    void whatAsksForAThingWithAPageStandsWithTheFiles() {
+        assertThat(files("Resource_Oil")).bodyJson().extractingPath("$.askedForBy[*].by[*].by.key").asArray().contains("Story_Reed_2_Loud");
+        assertThat(files("Hero_Pike")).bodyJson().extractingPath("$.askedForBy[*].words").asArray().contains("If the Hero the quest picks is Old Pike");
+    }
+
+    @Test
     void anUnknownKeyIsNotFound() {
+        assertThat(files("Unit_Secret")).hasStatus(404);
         assertThat(preview("Unit_Secret")).hasStatus(404).hasContentType(MediaType.APPLICATION_PROBLEM_JSON).bodyJson()
                 .extractingPath("$.detail").isEqualTo("The game data has nothing with this key.");
+    }
+
+    private MvcTestResult files(String key) {
+        return site.get().uri("/api/game/things/{key}/files", key).exchange();
     }
 
     private MvcTestResult preview(String key) {

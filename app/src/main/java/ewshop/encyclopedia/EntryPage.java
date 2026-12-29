@@ -59,7 +59,8 @@ class EntryPage {
     Html of(Entry entry) {
         Facts own = facts.of(entry);
         return Html.all(head(entry), theWayIn(entry), whatItSays(entry, own), Html.all(own.parts()), whoHasIt(entry), whatBringsIt(entry),
-                whatSpreadsIt(entry), whatItBrings(entry, own), whatNeedsIt(entry), whatTakesItAway(entry), togetherWithOthers(entry), namedIn(entry),
+                whatSpreadsIt(entry), whatItBrings(entry, own), whatNeedsIt(entry), whatCannotBeWithIt(entry),
+                whatTakesItAway(entry), whatDependsOnIt(entry), togetherWithOthers(entry), namedIn(entry),
                 theSameName(entry),
                 entry.lore().or(() -> entry.text().filter(_ -> own.onlyATale())).map(tale -> Html.styled("p", "lore", words.text(tale))).orElse(Html.NOTHING));
     }
@@ -251,6 +252,17 @@ class EntryPage {
                 names.byKind(Named.all(needing)))).orElse(Html.NOTHING);
     }
 
+    private Html whatCannotBeWithIt(Entry entry) {
+        return entry.notWith().map(closed -> part("Not with this " + KindNames.of(entry.ref().kind()).one().toLowerCase(Locale.ROOT), closed.size(),
+                names.byKind(Named.all(closed)))).orElse(Html.NOTHING);
+    }
+
+    private Html whatDependsOnIt(Entry entry) {
+        return entry.askedForBy().map(asking -> part("What depends on it", asking.stream().mapToInt(one -> one.by().size()).sum(),
+                Html.all(asking.stream().map(one -> Html.all(Html.styled("p", "muted", Html.text(EntryWords.how(one) + ":")),
+                        causes(one.by(), Optional.empty(), "on"))).toList()))).orElse(Html.NOTHING);
+    }
+
     private Html togetherWithOthers(Entry entry) {
         Html without = entry.status().flatMap(Status::noEffectWhile).map(others -> together("No effect while the Unit has", others)).orElse(Html.NOTHING);
         Html takes = entry.takesTheEffectOf().map(others -> together("Takes away the effect of", others)).orElse(Html.NOTHING);
@@ -270,6 +282,7 @@ class EntryPage {
     private Html theSameName(Entry entry) {
         // An ability is often called like the skill that has it or the status that it brings, and that one stands above already.
         Set<Ref> said = Stream.of(whoHas(entry).map(Owner::ref), entry.neededBy().stream().flatMap(List::stream), causes(entry.broughtBy()).map(Cause::by),
+                entry.askedForBy().stream().flatMap(List::stream).flatMap(one -> one.by().stream()).map(Cause::by),
                 entry.brings().stream().flatMap(List::stream).map(Brought::ref)).flatMap(refs -> refs).collect(toSet());
         List<Html> others = entry.sameName().orElse(List.of()).stream().filter(other -> !said.contains(other.ref()) && !Namesakes.addsNothing(other, entry))
                 .map(this::sameName).toList();

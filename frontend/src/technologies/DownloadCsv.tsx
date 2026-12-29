@@ -21,7 +21,7 @@ export function DownloadCsv({ plan, factions }: DownloadCsvProps) {
       // Loaded at the press: most visitors never save a file.
       const { fileOf } = await import("./planCsv");
       const { name, text } = await fileOf(list, plan, factions.find(({ key }) => key === plan.faction.key));
-      saveAs(name, text);
+      await saveAs(name, text);
     } catch (error) {
       console.error(error);
       setFailed(list);

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { CouncilPeople, RandomNotables, ThingAnswer } from "@/game/codexTypes";
 import { ThingLink } from "@/game/ThingLink";
-import { NamesByKind } from "./NamesByKind";
+import { NamesByKind } from "@/game/NamesByKind";
 import { Part } from "./Part";
 import { useIsNamed } from "./rowAbove";
 import { originInWords } from "./words";

@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Link, Outlet, useLocation, useNavigationType, useOutletContext } from "react-router-dom";
+import { useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
+import type { InfoAnswer } from "@/game/types";
 import { isTyping } from "@/parts/isTyping";
 import { useIsKept } from "@/parts/useKept";
 import { SearchDialog } from "@/search/SearchDialog";
@@ -16,6 +18,7 @@ import styles from "./Shell.module.css";
 export function Shell() {
   const isKept = useIsKept();
   const hasMoved = useStartOfPage();
+  const info = useExtra<InfoAnswer>("/info");
   usePlaceOfWindow();
   useWayBack();
   return (
@@ -36,6 +39,7 @@ export function Shell() {
           ))}
         </nav>
         <small>Endless Workshop is a fan project and is not affiliated with Amplitude Games.</small>
+        {info && <small>Data of game version {info.gameVersion}</small>}
       </footer>
     </>
   );

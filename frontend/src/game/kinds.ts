@@ -50,3 +50,9 @@ export const oneOf = (kind: ListKind) => names[kind][0];
 
 /** "Anomalies". */
 export const allOfKind = (kind: ListKind) => names[kind][1];
+
+/** "A Hero's skill", "An Ability". */
+export function aThingOf(kind: ListKind): string {
+  if (kind === "equipment") return "A piece of equipment";
+  return `${/^[AEIO]/.test(oneOf(kind)) ? "An" : "A"} ${oneOf(kind)}`;
+}

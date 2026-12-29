@@ -33,6 +33,8 @@ import lombok.Builder;
  * @param takenAwayBy          only from others. How a status ends by itself stands with the status
  * @param brings               what comes with it, with what that does
  * @param neededBy             what cannot be had or done without it
+ * @param notWith              what cannot be had or done with it
+ * @param askedForBy           what is different when it is there, by how that is said
  * @param takesTheEffectOf     whoever has it gets nothing from these
  * @param namedIn              the texts that link to a word of the game. That says nothing about what the two have to do with each other
  * @param sameName             other things that are called the same
@@ -42,7 +44,8 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
                     Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<People> people, Optional<String> councilor,
                     Optional<Integer> points, Optional<Integer> era, boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Owner>> whoHas, Optional<CouncilPeople> council,
                     Optional<List<Cause>> broughtBy, Optional<List<Cause>> spreadBy, Optional<Origin> origin, Optional<List<Cause>> takenAwayBy,
-                    Optional<List<Brought>> brings, Optional<List<Ref>> neededBy, Optional<List<Ref>> takesTheEffectOf,
+                    Optional<List<Brought>> brings, Optional<List<Ref>> neededBy, Optional<List<Ref>> notWith,
+                    Optional<List<Asking>> askedForBy, Optional<List<Ref>> takesTheEffectOf,
                     Optional<List<Ref>> namedIn, Optional<List<Same>> sameName) {
 
     /** Only of a kind that a player gets from somewhere. The page has the words for these. */
@@ -70,6 +73,12 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
     public record Cause(Ref by, Optional<String> answer, Optional<String> stance, Optional<When> when, Optional<List<Reach>> reaches,
                         Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Owner>> who,
                         Optional<Origin> origin, boolean ruleOfBattle) {}
+
+    /**
+     * @param words the condition, the same for all of them. Empty for the task or the reward of a quest, and for the reach of an effect: then
+     *              either all of them are quests, or none is
+     */
+    public record Asking(Optional<String> words, List<Cause> by) {}
 
     /**
      * @param effects    what a status, an ability, a trait or an effect in the Council does. The rest has a page that says it

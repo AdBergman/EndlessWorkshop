@@ -1,0 +1,8 @@
+.asking + .asking {
+  margin-top: 20px;
+}
+
+.asking > p {
+  margin-bottom: 4px;
+  color: var(--head);
+}

@@ -1,11 +1,11 @@
 import type { OtherMeal, Population } from "./factionTypes";
-import type { Active, EffectLine, Kind, ListKind, Ref, StatusOn, Text } from "./types";
+import type { Active, EffectLine, Filed, Kind, ListKind, Ref, StatusOn, Text } from "./types";
 
 /**
  * GET /api/game/things/{key}: what the Codex says about one thing. Every key answers that has a page or stands in a list; an old key answers
  * with what took its place. A part without anything in it is not there. The page has the words for every part.
  */
-export interface ThingAnswer {
+export interface ThingAnswer extends Filed {
   ref: Ref;
   /** What opens in its place: for a higher level of a District, and for the key of an old link. */
   page?: Ref;
@@ -54,6 +54,10 @@ export interface ThingAnswer {
   brings?: Brought[];
   /** What cannot be had or done without it. */
   neededBy?: Ref[];
+  /** What cannot be had or done with it. */
+  notWith?: Ref[];
+  /** What is different when it is there, by the condition. An `effects` line of theirs mostly says what. */
+  askedForBy?: Asking[];
   /** For a status in a battle: whoever has this one gets nothing from these. */
   takesTheEffectOf?: Ref[];
   /** For a word of the game: whose texts link to it. Never say more than that. */
@@ -149,6 +153,33 @@ export interface Cause {
   origin?: ThingAnswer["origin"];
   /** Nobody has it either: the game applies it to every unit. */
   ruleOfBattle?: true;
+}
+
+export interface Asking {
+  /**
+   * "If the target has the status Encircled". Absent for what no condition says: then either all of them are quests, or none is, and an
+   * effect of each is about it.
+   */
+  words?: string;
+  by: Cause[];
+}
+
+/**
+ * GET /api/game/things/{key}/files: what somebody who makes mods asks besides, about anything with a key. Only for a thing with a page of its own
+ * does it say what asks for it: of all others the entry does.
+ */
+export interface InTheFilesAnswer {
+  /** The numbers that the words on the page say in another way. Absent: there is none. */
+  values?: FileValue[];
+  askedForBy?: Asking[];
+}
+
+export interface FileValue {
+  /** Its name in the file: the property that an effect changes, or the rule or the modifier of a price or an amount. */
+  what: string;
+  how: "adds" | "subtracts" | "multiplies" | "divides" | "addsAShare" | "sets" | "atMost";
+  /** "0.2", or a sum with the names of the file: "0.02 × VeterancyLevel". */
+  value: string;
 }
 
 export interface CouncilPeople {

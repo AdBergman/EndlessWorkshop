@@ -288,10 +288,10 @@ INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
     ('StatusDefinition/Status_Wave_Quiet.json', '/Descriptor/serializableElementName', 'Descriptor/Effect_Wave_Quiet.json', 'Effect_Wave_Quiet');
 INSERT INTO records (path, json) VALUES
     ('Descriptor/Effect_Hush_Quiet.json', '{"Effects": [
-        {"Path": {"Validations": []}, "PropertyEffects": [{"TargetProperty": "Yawns"}]},
-        {"Path": {"Validations": [{"serializableElementName": "Tag_Hushing", "Inverted": true}]}, "PropertyEffects": [{"TargetProperty": "Yawns"}]},
-        {"Path": {"Validations": [{"serializableElementName": "Tag_Hushing"}]}, "PropertyEffects": [{"TargetProperty": "Naps"}, {"TargetProperty": "Dreams"}]}]}'),
-    ('Descriptor/Effect_Wave_Quiet.json', '{"Effects": [{"Path": {"Validations": []}, "PropertyEffects": [{"TargetProperty": "Hands"}]}]}');
+        {"Path": {"Validations": []}, "PropertyEffects": [{"TargetProperty": "Yawns", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 1000}]}]},
+        {"Path": {"Validations": [{"serializableElementName": "Tag_Hushing", "Inverted": true}]}, "PropertyEffects": [{"TargetProperty": "Yawns", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 1000}]}]},
+        {"Path": {"Validations": [{"serializableElementName": "Tag_Hushing"}]}, "PropertyEffects": [{"TargetProperty": "Naps", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 1000}]}, {"TargetProperty": "Dreams", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 1000}]}]}]}'),
+    ('Descriptor/Effect_Wave_Quiet.json', '{"Effects": [{"Path": {"Validations": []}, "PropertyEffects": [{"TargetProperty": "Hands", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 1000}]}]}]}');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('StatusDefinition/Status_Hushing.json', 'statusScope', '{"receiver": "Settlement"}'),
     ('Descriptor/Effect_Hush_Quiet.json', 'tooltipLines', '[

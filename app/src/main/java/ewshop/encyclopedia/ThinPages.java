@@ -39,7 +39,8 @@ final class ThinPages {
     /** Another thing of the same name does not count: that says nothing about either of them. */
     private static boolean namesAnotherThing(Entry entry) {
         boolean related = Stream.of(entry.faction().map(List::of), entry.whoHas(), entry.broughtBy(), entry.spreadBy(), entry.takenAwayBy(), entry.brings(),
-                entry.neededBy(), entry.takesTheEffectOf(), entry.namedIn(), entry.status().flatMap(status -> status.noEffectWhile()),
+                entry.neededBy(), entry.notWith(), entry.askedForBy(), entry.takesTheEffectOf(), entry.namedIn(),
+                entry.status().flatMap(status -> status.noEffectWhile()),
                 entry.status().flatMap(status -> status.immuneWith())).flatMap(Optional::stream).mapToInt(Collection::size).sum() > 0;
         Stream<List<Piece>> texts = Stream.concat(Stream.of(entry.text(), entry.lore()).flatMap(Optional::stream),
                 entry.effects().stream().flatMap(List::stream).map(EffectLine::text));
