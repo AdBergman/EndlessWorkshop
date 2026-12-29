@@ -1,5 +1,5 @@
 /** The answers for the quests. The rules at the top of types.ts hold here too. */
-import type { EffectLine, Filed, Heading, Ref, Text } from "./types";
+import type { EffectLine, Heading, Ref, Text, ThingWithFiles } from "./types";
 
 /** GET /api/game/quests: the way in. */
 export interface QuestsAnswer {
@@ -25,7 +25,7 @@ export interface QuestRow {
 /**
  * GET /api/game/quests/{key}: everything of one quest, the talk included. Every quest with a name opens, also one that no player can reach.
  */
-export interface QuestAnswer extends Filed {
+export interface QuestAnswer extends ThingWithFiles {
   ref: Ref;
   heading: Heading;
   /** False: no player can reach this quest any more. It then has no `group` and no `place`. */

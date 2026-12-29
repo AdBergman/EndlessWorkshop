@@ -28,13 +28,13 @@ class EventsController {
     EventsController(GameData game, Codex codex) {
         index = new EventsAnswer(game.quests().events().stream().map(EventRow::of).toList());
         var headings = new QuestHeadings(game.quests());
-        events = game.quests().events().stream().collect(toMap(event -> event.ref().key(), event -> new EventAnswer(Filed.of(event, event.ref(), codex),
-                headings.of(event))));
+        events = game.quests().events().stream().collect(toMap(event -> event.ref().key(), event ->
+                new EventAnswer(ThingWithFiles.of(event, event.ref(), codex), headings.of(event))));
     }
 
     record EventsAnswer(List<EventRow> events) {}
 
-    record EventAnswer(@JsonUnwrapped Filed<Event> event, Heading heading) {}
+    record EventAnswer(@JsonUnwrapped ThingWithFiles<Event> event, Heading heading) {}
 
     /** All that a player can get, without the talk. */
     @GetMapping
