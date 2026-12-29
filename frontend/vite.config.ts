@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
+import { pxToRem } from './scripts/pxToRem.mjs';
 
 export default defineConfig(({ mode }) => {
     const isProduction = mode === 'production';
@@ -13,6 +14,7 @@ export default defineConfig(({ mode }) => {
                 '@': resolve(__dirname, 'src'),
             },
         },
+        css: { postcss: { plugins: [pxToRem] } },
         // base: isProduction ? './' : '/', // relative paths in production, root in dev //this broke in prod
         build: {
             rollupOptions: {

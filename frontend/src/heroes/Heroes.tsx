@@ -105,7 +105,6 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
               <AboutBold heroes={heroes} />
             </p>
           )}
-          {isOneList && <AboutBold heroes={heroes} />}
           <p>All numbers are for level 1 with starting gear.</p>
           <p>A Councilor works in any seat. An effect on Districts, Cities or Units counts for each one.</p>
           {answer.rules.havenLevel !== null && <p>A Hero needs level {answer.rules.havenLevel} to build a Haven.</p>}

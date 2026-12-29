@@ -3,7 +3,8 @@ import { useAddress } from "@/app/useAddress";
 import { allOf, turns } from "@/game/words";
 import { Filtered, type FilteredProps } from "@/parts/Filtered";
 import { HowItWorks } from "@/parts/HowItWorks";
-import { useMedia } from "@/parts/useMedia";
+import { inRem } from "@/parts/inRem";
+import { upTo, useMedia } from "@/parts/useMedia";
 import { AboutReport } from "./AboutReport";
 import { ChooseFile, Choosing, OrDrop, WhatIsWrong } from "./Choosing";
 import type { EmpireName } from "./empires";
@@ -22,7 +23,7 @@ export interface FrameNeeds {
 }
 
 /** Windows in which the title line of the example has no room for how else to open a file. On a phone nobody drops one. */
-const shortLine = "(min-width: 851px) and (max-width: 1130px)";
+const shortLine = `(width > ${inRem(850)}) and ${upTo(1130)}`;
 
 /**
  * Around every part of the report: its title line, what is wrong with the file, and at the foot what there is to know about it. The example

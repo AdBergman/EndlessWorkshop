@@ -1,6 +1,8 @@
 .hint {
   position: fixed;
   z-index: 20;
+  /* Where its word begins, but never out of the window. */
+  left: max(8px, min(var(--left), 100vw - 340px - 8px));
   width: max-content;
   max-width: min(340px, calc(100vw - 16px));
   padding: 12px 14px;

@@ -150,7 +150,7 @@ function SearchButton() {
   return (
     <>
       <button className="site-search" aria-label="Search all sections" aria-haspopup="dialog" onClick={open}>
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="8.5" cy="8.5" r="5.5" />
           <path d="m12.7 12.7 5 5" />
         </svg>

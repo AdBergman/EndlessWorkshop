@@ -33,7 +33,7 @@
 }
 
 /* Beside it a name and its yield would not fit into one line. */
-@container list (min-width: 851px) and (max-width: 1300px) {
+@container list (width > 850px) and (max-width: 1300px) {
   .beside {
     display: block;
   }

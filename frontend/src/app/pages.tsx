@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { load } from "@/game/load";
+import { forgetFailed, load } from "@/game/load";
 
 type Page = { default: ComponentType };
 
@@ -38,7 +38,8 @@ function page(code: () => Promise<Page>, ...answers: string[]): () => Promise<Pa
     // Without its data the page would only show "Loading" itself, and maybe for a moment.
     Promise.all([coming, ...data]).then(
       ([page]) => (there = page),
-      () => undefined,
+      // A click later asks again. By then whoever shows the failure already has said so, and keeps it.
+      () => setTimeout(forgetFailed),
     );
     return coming;
   };

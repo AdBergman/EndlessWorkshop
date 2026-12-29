@@ -10,7 +10,7 @@
 }
 
 /* One currency under the other. */
-@media (min-width: 851px) {
+@media (width > 850px) {
   .lines > span {
     display: block;
   }

@@ -20,7 +20,7 @@ td.gives {
 }
 
 /* What is paid besides the Industry hangs out at its right, so the amounts of Industry stand under each other, with the title over them. */
-@media (min-width: 851px) {
+@media (width > 850px) {
   .aligned {
     --besides: 52px;
     display: inline-grid;
@@ -74,7 +74,7 @@ td.gives {
 }
 
 /* In a narrow table the column with the limits is gone. */
-@container list (min-width: 861px) {
+@container list (width > 860px) {
   .onlyWithoutLimits {
     display: none;
   }
@@ -85,14 +85,14 @@ td.gives {
 }
 
 /* The words begin a little after the numbers before them. */
-@media (min-width: 851px) {
+@media (width > 850px) {
   tr > :is(.with, .limit) {
     padding-left: 20px;
   }
 }
 
 /* "+20 per Population District" in one line. */
-@container list (min-width: 1081px) {
+@container list (width > 1080px) {
   tr > .price.growing {
     min-width: 200px;
   }

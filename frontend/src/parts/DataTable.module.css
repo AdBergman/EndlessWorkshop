@@ -388,7 +388,7 @@
 }
 
 @container (max-width: 640px) {
-  .table .shared {
+  .table :is(.shared, .unknown) {
     white-space: normal;
   }
 
@@ -551,6 +551,10 @@
   text-overflow: ellipsis;
 }
 
+.blocks .top ~ .top {
+  padding-left: 12px;
+}
+
 .blocks .value {
   order: 2;
   width: calc(100% * var(--share) / var(--all-shares));
@@ -566,8 +570,10 @@
   font-size: inherit;
 }
 
+/* The next one goes to a line of its own before two lie over each other. */
 .blocks tbody .named {
-  width: 50%;
+  flex-basis: 50%;
+  width: auto;
 }
 
 .blocks tbody .named::before {
@@ -616,6 +622,10 @@
   margin-left: 4px;
 }
 
+.blocks thead .top {
+  overflow: visible;
+}
+
 /* A row with values that are not known says all of its values in one line of words. */
 .blocks tr:has(> .value.shared) > .value {
   width: auto;
@@ -659,7 +669,7 @@
   top: calc(var(--row-air, 10px) + 0.5lh - 6px);
 }
 
-@media (min-width: 1241px) {
+@media (width > 1240px) {
   .table:has(button[data-opens]) > table > * > tr:not(.group, .details) > :last-child {
     padding-right: 28px;
   }
@@ -683,4 +693,49 @@
 /* At the end of its first line, which has no less room by it. */
 .blocks > table > tbody > tr::after {
   margin: -6px -12px -4px 4px;
+}
+
+/* A title that sorts is as high as a finger needs it, over the edges of its head, which stays low. */
+@media (max-width: 850px) {
+  .box thead button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -6px;
+    left: -6px;
+    height: var(--finger);
+    translate: 0 -50%;
+  }
+
+  .blocks thead .top button::before {
+    right: 0;
+  }
+
+  /* Of two lines each reaches outwards, or one would take the taps of the other. */
+  .blocks:has(thead .value:not(:global(.heard))) thead button::before {
+    top: 0;
+    height: 35px;
+    translate: none;
+  }
+
+  .blocks:has(thead .value:not(:global(.heard))) thead :is(.first, .top) button::before {
+    top: auto;
+    bottom: 0;
+  }
+}
+
+/* A phone with very large letters. What stands beside a name goes under it before a word is broken. */
+@media (max-width: 320px) {
+  .blocks tr {
+    overflow-wrap: break-word;
+  }
+
+  .blocks tr:not(.group, .details) > .first {
+    min-width: min-content;
+    max-width: calc(100% + var(--hang));
+  }
+
+  .blocks .value:not(.named, .wraps) {
+    white-space: normal;
+  }
 }

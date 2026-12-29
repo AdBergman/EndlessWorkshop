@@ -45,6 +45,13 @@ tr[aria-current] .name {
   display: none;
 }
 
+/* No narrower than the longest word of a name, which would reach into the next column. */
+@container list (max-width: 1000px) {
+  .its {
+    grid-template-columns: 34px minmax(min-content, 1fr);
+  }
+}
+
 @container list (max-width: 769px) {
   .folded {
     display: block;

@@ -202,6 +202,8 @@ function columnsOf({ approval, answer, factions, player, onOpen }: ApprovalProps
   return shared.map((column): Column<Giver> => ({
     ...column,
     title: column.id === "name" ? "Source" : column.title,
+    // What a price can be here needs more room.
+    leavesBelow: column.id === "with" ? 950 : column.leavesBelow,
     cell: (row) => cells[column.id]?.(row) ?? column.cell(row),
     sortValue: column.sortValue && ((row) => valueOf(row, column.id) ?? column.sortValue!(row)),
   }));
