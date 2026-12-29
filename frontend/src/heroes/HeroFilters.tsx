@@ -53,7 +53,6 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, w
     filter("way", "Source", ways.map((way) => ({ value: way, name: wayOf({ way }) }))),
     filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
       note: "Own Heroes first, then the others available",
-      hidesNothing: true,
       count: (option) => result?.found.filter((hero) => hero.faction?.key === option).length ?? 0,
     }),
   ];

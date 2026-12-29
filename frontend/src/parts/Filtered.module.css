@@ -20,12 +20,12 @@
   color: var(--orange-soft);
 }
 
-/* Louder than the title it must not be, because nothing is gone. */
-.on .small {
+/* It stays on from page to page, so it is quieter than the title. */
+.on .faction {
   font: 400 var(--text-size)/1.25 var(--sans);
 }
 
-.on .small > i {
+.on .faction > i {
   width: 20px;
   height: 20px;
 }
@@ -228,7 +228,7 @@
   }
 
   .on + button,
-  :has(> h1) ~ button {
+  h1 ~ button {
     min-height: 41px;
   }
 }

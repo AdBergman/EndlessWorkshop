@@ -80,7 +80,7 @@ describe("the technologies page", () => {
       "From quests",
       "Talking to Owls",
     ]);
-    expect(title()).toBe("4 technologies of the Lantern Guild");
+    expect(title()).toBe("4 technologies");
     await click(button("Remove the filter Lantern Guild"));
     expect(title()).toMatch(/^All \d+ technologies$/);
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();

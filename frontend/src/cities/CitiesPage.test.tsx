@@ -184,7 +184,7 @@ describe("the list of improvements", () => {
   it("shows a faction only its own version, and says what needs others", async () => {
     await openAt("/cities");
     await click(filter("Faction", reed.name));
-    expect(title()).toBe("1 improvement of the Reed Folk");
+    expect(title()).toBe("1 improvement");
     expect(button("Remove the filter Reed Folk")).toBeInTheDocument();
     expect(cell("Soup Kitchen", "Improvement")).toBe("Soup Kitchen; Only Reed Folk");
     expect(cell("Soup Kitchen", "Effect")).toMatch(/^\+15% Soup in this City; /);
@@ -211,7 +211,7 @@ describe("the list of improvements", () => {
     expect(names()).toEqual(["Long Perch"]);
     await click(filter("Era", "No fixed Era"));
     await click(filter("Faction", "Minor factions"));
-    expect(title()).toBe("1 improvement of the minor factions");
+    expect(title()).toBe("1 improvement");
     expect(button("Remove the filter Minor factions")).toBeInTheDocument();
     expect(names()).toEqual(["Long Perch"]);
     // No other list has something of theirs.
@@ -261,14 +261,14 @@ describe("a search", () => {
   it("counts what stands in the list, on its tab and outside the filters too", async () => {
     const router = await openAt(`/cities?faction=${reed.key}&q=night`);
     const tab = () => wordsOf(tabs().getAllByRole("link")[0]);
-    expect(title()).toBe("1 improvement of the Reed Folk");
+    expect(title()).toBe("1 improvement");
     expect(tab()).toBe("Improvements (1)");
     await click(button("Show the 1 outside these filters"));
     expect(title()).toBe("All 2 improvements");
     expect(tab()).toBe("Improvements (2)");
     // The version of the Reed Folk would stand in the same row.
     await act(() => router.navigate(`/cities?faction=${owl.key}&q=soup`));
-    expect(title()).toBe("1 improvement of the Owl Court");
+    expect(title()).toBe("1 improvement");
     expect(screen.queryByText(/outside these filters/)).not.toBeInTheDocument();
   });
 
@@ -329,7 +329,7 @@ describe("the list of Districts", () => {
       helps: "dust",
       view: "districts",
     });
-    expect(title()).toBe("2 Districts of the Owl Court");
+    expect(title()).toBe("2 Districts");
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });
 
@@ -750,7 +750,7 @@ describe("Adjacency", () => {
     expect(title()).toBe("All 3 Districts");
     await click(filter("Faction", reed.name));
     expect(cells()).toEqual(["Attic | Reed Torch | +1 Dust", "Reed Torch; Only Reed Folk | Pond or Deep Pond | +3 Food each"]);
-    expect(title()).toBe("2 Districts of the Reed Folk");
+    expect(title()).toBe("2 Districts");
   });
 
   it("names the Districts without adjacency", async () => {

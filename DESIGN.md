@@ -119,9 +119,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   for the whole page ("Copy the table") has an orange one. No page sets this itself; `theme.css` does.
 - **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
   the right for keys, copy and CSV.
-  A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. A faction that cuts the list
-  down belongs to the title and stands under the count at 18 px, with its x: "79 technologies / of the Kin of Sheredyn" (`whose`). One that
-  hides nothing stands after the buttons at 16 px with its emblem (`hidesNothing`). It is never louder than the title.
+  A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. It is therefore short: the
+  faction stands after the buttons, at 16 px with its emblem and an x. Only Units, without subpages, says it in the title.
   The title of a list carries its count ("282 traits", "37 of 282 traits"), and no number stands beside the filters. The search field beside
   it does not move while somebody types: the title keeps the room of its longest count (`widest`), on a phone the lines.
 - **Nothing at an address:** "Page not found" or "Entry not found", one line, and "Search for ..." with the words of the address where that

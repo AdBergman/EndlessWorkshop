@@ -3,7 +3,6 @@ import type { AddressChanges } from "@/app/useAddress";
 import { Emblem } from "@/game/Emblem";
 import { erasToChoose } from "@/game/eras";
 import { nameOfYield, pictureOf, yieldsToChoose } from "@/game/helpsWith";
-import { theFactions } from "@/game/forWhom";
 import { textIcon } from "@/game/icons";
 import { MyGameButton } from "@/game/MyGameButton";
 import { readAmount, useMyGame } from "@/game/myGame";
@@ -43,7 +42,7 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
     {
       name: "faction",
       title: "Faction",
-      options: factions.map((one) => ({ value: one.key, name: one.name, whose: `of ${theFactions([one])}`, icon: <Emblem faction={one} /> })),
+      options: factions.map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })),
       count: countWith((key) => ({ faction: factions.find((one) => one.key === key) })),
     },
     ...(faction

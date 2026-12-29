@@ -101,7 +101,7 @@ describe("My game", () => {
     const link = header().getByRole("link", { name: "Tech" });
     expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern");
     await press(link);
-    await screen.findByRole("heading", { name: /^\d+ technologies of the Lantern Guild$/ });
+    await screen.findByRole("heading", { name: /^\d+ technologies$/ });
     await choose("Era 3");
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern#era-3");
     expect(within(screen.getByRole("table")).getByRole("button", { name: "Rope", expanded: false })).toBeInTheDocument();

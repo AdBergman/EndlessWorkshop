@@ -7,53 +7,9 @@
 }
 
 /* As wide as the longest title beside tabs, so a tab stands at the same place on every page that it leads to. */
-.withTabs .title,
+.withTabs h1,
 .line h1[data-widest] {
-  min-width: calc(11.15 * var(--part-size));
-}
-
-/* Whose it is stands under it, so that the tabs stay where they are with any name. Both together are no higher than a line with buttons. */
-.title:has(.off) {
-  max-width: calc(11.15 * var(--part-size));
-  margin-block: -8px;
-  line-height: 1.02;
-}
-
-.title:has(.off) h1 {
-  display: inline;
-  line-height: inherit;
-}
-
-.whose {
-  font-size: var(--name-size);
-}
-
-.whose::before {
-  content: "\A";
-  white-space: pre;
-}
-
-.off {
-  position: relative;
-  min-height: 0;
-  margin-block: -6px;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: 400 var(--part-size)/1 var(--sans);
-  vertical-align: -2px;
-}
-
-/* A finger needs more than the sign. */
-.off::after {
-  content: "";
-  position: absolute;
-  inset: -8px;
-}
-
-.off:hover {
-  color: var(--head);
+  min-width: 11.15em;
 }
 
 .line h1[data-widest]::after {
@@ -66,12 +22,9 @@
 
 /* The box stands under it: it needs the lines of the longest title, not its width. */
 @media (max-width: 850px) {
-  .title:has(> h1[data-widest]) {
-    width: 100%;
-  }
-
   .line h1[data-widest] {
     display: flow-root;
+    width: 100%;
     min-width: 0;
   }
 
@@ -95,13 +48,8 @@
   }
 
   /* The tabs stand under it. */
-  .withTabs .title {
+  .withTabs h1 {
     min-width: 0;
-  }
-
-  .title:has(.off) {
-    max-width: none;
-    margin-block: 0 4px;
   }
 
   /* A line ends before their menu, so that it stands at one place in all parts of a page. Beside the title is only what comes before it. */
@@ -110,8 +58,8 @@
     row-gap: 5px;
   }
 
-  .withMenu .title,
-  .withMenu .title ~ ul {
+  .withMenu h1,
+  .withMenu h1 ~ ul {
     order: -1;
   }
 
@@ -125,7 +73,7 @@
     row-gap: 8px;
   }
 
-  .tabsUnder .title {
+  .tabsUnder h1 {
     flex: 1 1 60%;
   }
 

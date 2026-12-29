@@ -16,8 +16,6 @@ export interface Filter {
   note?: string;
   /** The title of the page says it already: "24 units of the Tahuks". */
   isInTitle?: true;
-  /** It only says for whom the list is read, and everything stays in it: small, with its picture. */
-  hidesNothing?: true;
   options: FilterOption[];
   /** How much would be left with an option, together with the other filters. Asked only while the filters are open. Undefined: not known. */
   count?: (value: string) => number | undefined;
@@ -28,8 +26,6 @@ export interface FilterOption {
   name: string;
   /** In the title, where it stands without the name of its filter: "Good against Ranged". */
   words?: string;
-  /** Under the title, where it says of whom these are: "of the Kin of Sheredyn". */
-  whose?: string;
   icon?: ReactNode;
 }
 
@@ -52,7 +48,7 @@ export interface FilteredProps {
   /** What asks for something else than a choice, after them. */
   more?: ReactNode;
   /** What is on besides the choices, under its name in the address. Off without words. */
-  others?: (Pick<Filter, "name" | "hidesNothing"> & Pick<FilterOption, "icon"> & { words?: string | false })[];
+  others?: { name: string; words?: string | false; icon?: ReactNode }[];
   /** Where the filters stand, when that is not the address: useStep. */
   step?: Pick<OpenedAt, "params" | "filterBy">;
   /** For a page where a filter changes more than itself. */
@@ -79,13 +75,11 @@ export function Filtered(props: FilteredProps) {
   const isOpen = hasFilters && (isSmall ? over === "filters" : isKeptOpen);
   const isNavOpen = !!nav && (isSmall ? over === "nav" : !isNavClosed);
 
-  const takeOff = (name: string) => thenToCount(() => change({ [name]: null }));
-  const chosen = filters.flatMap(({ name, options, isInTitle, hidesNothing }) => {
+  const chosen = filters.map(({ name, options, isInTitle }) => {
     const option = options.find(({ value }) => value === params.get(name));
-    return option && !isInTitle ? { ...option, name, words: option.words ?? option.name, hidesNothing } : [];
+    return { name, words: !isInTitle && option && (option.words ?? option.name), icon: option?.icon };
   });
-  const [owner] = chosen.filter(({ whose }) => whose);
-  const on = [...chosen, ...others].flatMap(({ words, ...one }) => (words && one.name !== owner?.name ? { ...one, words } : []));
+  const on = [...chosen, ...others].flatMap(({ name, words, icon }) => (words ? { name, words, icon: name === "faction" && icon } : []));
   const all = isOpen && (
     <>
       {search}
@@ -108,21 +102,19 @@ export function Filtered(props: FilteredProps) {
   );
   return (
     <>
-      <TitleLine
-        title={title}
-        whose={owner?.whose ? { words: owner.whose, off: removes(owner.words), onOff: () => takeOff(owner.name) } : undefined}
-        isCount
-        widest={widest}
-        tabs={tabs}
-      >
+      <TitleLine title={title} isCount widest={widest} tabs={tabs}>
         {inLine}
         {on.length > 0 && (
           <ul aria-label="Filters that are on" className={styles.on}>
             {left && <li className={styles.left}>{left}</li>}
-            {on.map(({ name, words, icon, hidesNothing }) => (
+            {on.map(({ name, words, icon }) => (
               <li key={name}>
-                <button className={hidesNothing && styles.small} aria-label={removes(words)} onClick={() => takeOff(name)}>
-                  {hidesNothing && icon}
+                <button
+                  className={name === "faction" ? styles.faction : undefined}
+                  aria-label={`Remove the filter ${words}`}
+                  onClick={() => thenToCount(() => change({ [name]: null }))}
+                >
+                  {icon}
                   {words} <span>×</span>
                 </button>
               </li>
@@ -161,8 +153,6 @@ export function Filtered(props: FilteredProps) {
     </>
   );
 }
-
-const removes = (words: string) => `Remove the filter ${words}`;
 
 const isTrue = (kept: unknown) => kept === true;
 

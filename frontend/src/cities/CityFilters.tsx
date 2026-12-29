@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { Emblem } from "@/game/Emblem";
 import { erasToChoose } from "@/game/eras";
-import { theFactions } from "@/game/forWhom";
 import { nameOfYield, pictureOf } from "@/game/helpsWith";
 import { textIcon } from "@/game/icons";
 import { MyGameButton } from "@/game/MyGameButton";
@@ -78,8 +77,8 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
       name: "faction",
       title: "Faction",
       options: [
-        ...factions.map((one) => ({ value: one.key, name: one.name, whose: `of ${theFactions([one])}`, icon: <Emblem faction={one} /> })),
-        ...(knows("minor") ? [{ value: ofMinorFactions, name: "Minor factions", whose: "of the minor factions" }] : []),
+        ...factions.map(({ key, name }) => ({ value: key, name, icon: <Emblem faction={{ key }} /> })),
+        ...(knows("minor") ? [{ value: ofMinorFactions, name: "Minor factions" }] : []),
       ],
       // How many the minor factions bring is known only once somebody asks for them.
       count: (key) => (key === ofMinorFactions ? undefined : countWith({ ...filters, ofMinor: undefined, faction: factions.find((some) => some.key === key) })),
@@ -96,9 +95,7 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
       others={[
         { name: "q", words: q && `“${q}”` },
         // It hides nothing here, but what is counted is only for them.
-        ...(faction && !knows("faction")
-          ? [{ name: "faction", words: faction.name, icon: <Emblem faction={faction} />, hidesNothing: true as const }]
-          : []),
+        { name: "faction", words: !knows("faction") && faction && faction.name, icon: faction && <Emblem faction={faction} /> },
       ]}
       search={
         <>
