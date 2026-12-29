@@ -133,7 +133,7 @@ final class TechnologyReader {
         handedOver = export.sql(HANDED_OVER).query(HandedOver.class).stream().collect(groupingBy(HandedOver::technology));
         others = export.sql(OTHER_TECHNOLOGIES).query(Other.class).stream().collect(groupingBy(Other::technology));
         evolvedUnits = export.links("evolvesFrom").keySet();
-        cheaperResearch = export.sql(CHEAPER_RESEARCH).query(String.class).set();
+        cheaperResearch = Set.copyOf(export.sql(CHEAPER_RESEARCH).query(String.class).list());
         rules = new RuleTables(export);
         this.eras = eras;
     }
