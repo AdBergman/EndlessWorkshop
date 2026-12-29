@@ -13,3 +13,9 @@
   font-size: var(--note-size);
   line-height: 1.5;
 }
+
+/* A number and its icon stay together. */
+.amount,
+.amount span {
+  white-space: nowrap;
+}

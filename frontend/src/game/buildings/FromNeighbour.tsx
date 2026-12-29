@@ -39,7 +39,9 @@ export function FromNeighbour({ building, line, player, helps, onOpen, isUnderLa
         const district = index % 2 === 0 ? neighbours[index / 2].district : undefined;
         return onOpen && district ? link({ ...district, name: value }) : value;
       })}{" "}
-      <GameText text={amountAsText(of, amount)} />
+      <span className={styles.amount}>
+        <GameText text={amountAsText(of, amount)} />
+      </span>
     </span>
   );
   return each || onOpen ? words : <Hint content={onlyFirstInWords(oneOf.format(names))}>{words}</Hint>;
