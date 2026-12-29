@@ -1,9 +1,12 @@
-import { heroes } from "@/game/against";
+import { Fragment } from "react";
+import { goodAgainst, heroes, nobodysTarget } from "@/game/against";
+import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import type { PathUnit } from "@/game/units/paths";
 import type { Fight, UnitsAnswer } from "@/game/unitTypes";
 import type { UnitBonus } from "@/game/winningTypes";
-import { allOf, anyOf, signed } from "@/game/words";
+import { allOf, anyOf, article, signed } from "@/game/words";
+import { capitalized } from "@/parts/capitalized";
 import { FirstSentence, Part, Proof } from "@/parts/HowItWorks";
 import { phone, useMedia } from "@/parts/useMedia";
 import styles from "./HowAFightWorks.module.css";
@@ -67,6 +70,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
               );
             })}
           </ul>
+          <Spared {...fight} classes={units.map(({ unitClass }) => unitClass)} />
         </Part>
       )}
       <Part title="Where a Unit stands">
@@ -105,6 +109,34 @@ const namesOf = (classes: Ref[]) => classes.map(({ name }) => name);
 
 /** "Ranged" for Ranged and Flying Ranged. Undefined for Heroes, who are no class. */
 const commonName = (classes: Ref[]) => namesOf(classes).find((name) => classes.every((other) => other.name.includes(name))) ?? classes[0]?.name;
+
+/** "No class has a bonus against Cavalry": who has to fear it, and what a Hero can wear against it. */
+function Spared({ classBonuses, gearBonuses, classes }: Pick<Fight, "classBonuses" | "gearBonuses"> & { classes: Ref[] }) {
+  const spared = nobodysTarget(classes, classBonuses);
+  const names = [...new Set(namesOf(spared))].sort();
+  // What holds for Cavalry holds for Cavalry Ranged.
+  const widest = names.filter((name) => !names.some((other) => other !== name && name.includes(other)));
+  return widest.map((name) => {
+    const [target] = goodAgainst(spared.find((one) => one.name === name)!, classBonuses);
+    const foe = target && commonName(target.classes);
+    return (
+      <p key={name}>
+        No class has a bonus against {name}.
+        {foe && ` Keep ${foe} away from it: ${name} does ${target.percent}% more Damage to ${foe}.`}
+        {gearBonuses
+          .filter(({ against }) => namesOf(against).includes(name))
+          .map(({ item, heroClass, percent }) => (
+            <Fragment key={item.key}>
+              {" "}
+              {heroClass ? `${capitalized(article(heroClass))} ${heroClass} Hero` : "A Hero"} with{" "}
+              {/['’]s /.test(item.name) || "the "}
+              <ThingLink thing={item} /> does {percent}% more Damage to {name}.
+            </Fragment>
+          ))}
+      </p>
+    );
+  });
+}
 
 /** Whoever has a bonus against a class that also gets weaker with an enemy beside it. */
 function WhatHelpsMost({ classBonuses, besideEnemy }: Fight) {
