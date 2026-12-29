@@ -48,10 +48,12 @@ const cells = (table: string, row: string) =>
     .getAllByRole("cell")
     .map((cell) => cell.textContent);
 
-describe("Winning", () => {
+describe("Victory", () => {
   it("says what each goal asks for, and what helps to plan for it", async () => {
     await openAt(page);
-    expect(await screen.findByRole("heading", { name: "Two victory paths" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Victory" })).toBeInTheDocument();
+    // The paths first, then what holds for all of them.
+    expect(screen.getByRole("main")).toHaveTextContent(/Clear Sight.*Outlast.*Start.*Plan for all goals/);
     expect(under("Clear Sight")).toHaveTextContent("Research 2 lenses.These count: Ground Lens, Twin Mirror");
     expect(under("Good Company")).toHaveTextContent("Sing with about 25 choirs of your neighbours.Owl Court cannot Parley or Bribe");
     expect(under("Torchlight")).toHaveTextContent("Base price of all 3: 18 Moths at Normal speed");
@@ -96,7 +98,7 @@ describe("Winning", () => {
     winning.reckoning = null;
     winning.turnsToHold = null;
     await openAt(page);
-    expect(await screen.findByRole("heading", { name: "Two victory paths" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Victory" })).toBeInTheDocument();
     expect(under("Good Company")).toHaveTextContent("Sing with Not known choirs of your neighbours.");
     expect(under("Torchlight")).toHaveTextContent("Base price of all 3: Not known");
     expect(screen.getByText("Start").nextElementSibling).toHaveTextContent("Not known");

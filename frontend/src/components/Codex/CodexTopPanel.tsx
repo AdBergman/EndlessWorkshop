@@ -63,7 +63,7 @@ export default function CodexTopPanel({
                             Encyclopedia
                         </h2>
                         <p className="codex-header__winning">
-                            <Link to="/codex?view=winning">Winning</Link>: every way to win, the deeds, the difficulties and the game speeds
+                            <Link to="/codex?view=winning">Victory</Link>: every way to win, the deeds, the difficulties and the game speeds
                         </p>
                     </div>
                 ) : null}

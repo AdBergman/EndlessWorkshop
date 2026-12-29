@@ -3,10 +3,8 @@ import { useAddress } from "@/app/useAddress";
 import { canBe, choices, read, type Choice } from "./gameMap";
 import styles from "./YourMap.module.css";
 
-const and = new Intl.ListFormat("en-GB");
-
 /** For the goals that depend on the map. What a reader says about theirs stands in the address. */
-export function YourMap({ goals }: { goals: string[] }) {
+export function YourMap() {
   const { params, adjust } = useAddress();
   return (
     <div role="group" aria-label="Map" className={styles.map}>
@@ -19,10 +17,6 @@ export function YourMap({ goals }: { goals: string[] }) {
           onChange={(value) => adjust({ [choice.name]: value === choice.start ? null : `${value}` })}
         />
       ))}
-      <small>
-        For {and.format(goals)}. An estimate: the rounding, and whether Territories under water count, are not known. The Victory screen of
-        your game has the exact number.
-      </small>
     </div>
   );
 }

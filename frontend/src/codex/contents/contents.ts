@@ -67,7 +67,7 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
     name: "The game",
     rows: [
       row("Words", ["term"], { address: "/codex?view=words", note: "Glossary of the game" }),
-      row("Victory paths", ["victoryPath"], { address: "/codex?view=winning" }),
+      row("Victory", ["victoryPath"], { address: "/codex?view=winning" }),
       row("Deeds", ["deed"], { address: "/codex?view=winning#deeds", note: "Rewards for the first empire" }),
       {
         name: "Difficulty and speed",

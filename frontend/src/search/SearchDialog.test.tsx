@@ -122,7 +122,7 @@ describe("the search over all sections", () => {
     await type("how do I win");
     await isAsked("how do I win");
     await answer("how do I win", unit("Windmill"));
-    expect(names()).toEqual(["Winning", "Windmill"]);
+    expect(names()).toEqual(["Victory", "Windmill"]);
     expect(screen.getAllByRole("option")[0]).toHaveTextContent("Page");
 
     await type("{Enter}");
