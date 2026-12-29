@@ -66,7 +66,7 @@ class FactsTest {
                 "Abilities Glow Comes with its class When it burns: Adds 3 Flames", "Source Technology Ground Lens (Era 2)", "Costs more copper");
         assertThat(page("Unit_Beacon")).contains("<a href=\"/encyclopedia/units/lighthouse/unit-lighthouse\">Lighthouse</a>");
         // What every one of its class has comes after what is its own. The game says nothing about some.
-        assertThat(words("Unit_Spark")).contains("Abilities 3 Kindle +1 Range on everybody Sudden Flash The game says nothing about it. Glow Comes with its class");
+        assertThat(words("Unit_Spark")).contains("Abilities 3 Kindle +1 Range on everybody Sudden Flash No description Glow Comes with its class");
         assertThat(words("Unit_Drifter")).contains("Trait the game has no name for it", "Afraid of the Dark (only for the Reed Folk, not in every version of it)");
     }
 
