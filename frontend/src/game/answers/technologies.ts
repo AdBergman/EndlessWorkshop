@@ -121,7 +121,8 @@ export const technologies: TechnologiesAnswer = {
         {
           "text": "Bigger is brighter."
         }
-      ]
+      ],
+      "inFiles": "onlyAskedFor"
     },
     {
       "ref": {

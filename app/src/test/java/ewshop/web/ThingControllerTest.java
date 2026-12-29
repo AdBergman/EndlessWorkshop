@@ -132,6 +132,12 @@ class ThingControllerTest {
         assertThat(files("Hero_Pike")).bodyJson().extractingPath("$.askedForBy[*].words").asArray().contains("If the Hero the quest picks is Old Pike");
     }
 
+    /** The Storm has an answer for whoever has it, too. The game never offers that one. */
+    @Test
+    void aConditionThatNeverHoldsAsksForNothing() {
+        assertThat(files("Tech_Lens")).bodyJson().extractingPath("$.askedForBy[*].words").asArray().containsExactly("If you have not learned to hide yet");
+    }
+
     @Test
     void anUnknownKeyIsNotFound() {
         assertThat(files("Unit_Secret")).hasStatus(404);

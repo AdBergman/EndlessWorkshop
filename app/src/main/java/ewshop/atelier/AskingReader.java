@@ -18,13 +18,14 @@ import org.jspecify.annotations.Nullable;
 /** Reads what is different when a thing is there: a condition, a task or the reach of an effect names it. The words are those of the export. */
 final class AskingReader {
     /**
-     * Every condition stands in a list, and one of its fields names what it is about. Left out is what never happens or what the game does not
-     * look at, and what is only said in a talk. A part of a battle that does nothing but bring, spread or end the same status asks for it too,
-     * but that is told already.
+     * Every condition stands in a list, and one of its fields names what it is about. Left out is what never happens, by itself or
+     * because the whole list never holds, what the game does not look at, and what is only said in a talk. A part of a battle that does nothing
+     * but bring, spread or end the same status asks for it too, but that is told already.
      */
     private static final String CONDITIONS = """
             WITH named AS (
                 SELECT link.path, link.field, link.to_path, whole.value, link.place, instr(link.place, 'onditions[') AS list,
+                    substr(link.place, 1, nullif(instr(link.place, '.conditions['), 0) - 1) AS whole_list,
                     substr(link.place, 1, instr(link.place, ']')) AS part
                 FROM derived_links link JOIN derived_fields whole ON whole.path = link.path AND whole.field = link.field
                 WHERE link.field IN ('battleEffects', 'narrativeEvent', 'questFlow', 'treatyTerms') AND link.place LIKE '%onditions[%'
@@ -34,7 +35,8 @@ final class AskingReader {
                 SELECT named.*, json_extract(value, substr(place, 1, list + instr(substr(place, list), ']') - 1)) AS condition FROM named)
             SELECT DISTINCT path AS by, to_path AS of, condition ->> '$.plain' AS words, field = 'battleEffects' AS in_battle
             FROM asked
-            WHERE condition ->> '$.notChecked' IS NULL AND condition ->> '$.here' IS NULL
+            WHERE coalesce(condition ->> '$.notChecked', condition ->> '$.here', condition ->> '$.never',
+                    json_extract(value, whole_list || '.never')) IS NULL
                 AND (field <> 'treatyTerms' OR condition ->> '$.absent')
                 AND (field <> 'battleEffects' OR json_extract(value, part || '.never') IS NULL AND EXISTS (
                     SELECT 1 FROM json_each(json_extract(asked.value, asked.part || '.effects')) does
