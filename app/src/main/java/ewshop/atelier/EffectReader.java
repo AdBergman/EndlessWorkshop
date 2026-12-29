@@ -274,8 +274,10 @@ final class EffectReader {
 
     /** "+0.5 Population Buyout Cost" is a discount: the price is "1.5 - Population Buyout Cost". */
     private void sayWhatIsTakenOffACost() {
-        List<String> differences = lines.values().stream().flatMap(Stream::of).map(Line::text).filter(text -> text != null && text.contains(" - ")).toList();
-        lines.replaceAll((_, tooltip) -> Stream.of(tooltip).map(line -> Optional.ofNullable(line.text).map(MORE_COST::matcher).filter(Matcher::matches)
+        List<String> differences = lines.values().stream().flatMap(Stream::of).map(Line::text)
+                .filter(text -> text != null && text.contains(" - ")).toList();
+        lines.replaceAll((_, tooltip) -> Stream.of(tooltip).map(line -> Optional.ofNullable(line.text)
+                .map(MORE_COST::matcher).filter(Matcher::matches)
                 .filter(cost -> differences.stream().anyMatch(text -> text.contains(" - " + cost.group(1) + ")")))
                 .map(_ -> line.saying(line.text, new Amount(Optional.empty(), "-" + split(line.text).getFirst().words().substring(1))))
                 .orElse(line)).toArray(Line[]::new));
