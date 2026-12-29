@@ -101,8 +101,7 @@ export const caseOf = ({ onlyWith, onlyIf }: TalkPage): string | undefined =>
 /** The same for two outcomes that bring the same. */
 export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, onlyIf: conditionOf(outcome) });
 
-/** Losses first: nobody should find them after the answer. */
-export const lossesFirst = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => Number(b.gain === false) - Number(a.gain === false));
+export const isLoss = ({ gain }: Outcome) => gain === false;
 
 /** Who can get a quest: "Reed Folk and a faction of your own". A long list is shorter by those who cannot. */
 export function ownersInWords({ factions, customFaction }: Pick<QuestRow, "factions" | "customFaction">, all?: Ref[]): string {

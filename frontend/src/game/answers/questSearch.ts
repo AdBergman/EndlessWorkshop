@@ -30,7 +30,6 @@ export const questSearch: QuestSearchAnswer = {
                   "numbers": [ ],
                   "price": [ ],
                   "onlyIf": [ ],
-                  "where": [ ],
                   "last": true,
                   "failsWhen": [ ]
                 }
@@ -275,7 +274,6 @@ export const questSearch: QuestSearchAnswer = {
                   "numbers": [ ],
                   "price": [ ],
                   "onlyIf": [ ],
-                  "where": [ ],
                   "last": true,
                   "failsWhen": [ ]
                 }
@@ -415,7 +413,6 @@ export const questSearch: QuestSearchAnswer = {
                   "onlyIf": [
                     "the Marsh Choir is awake"
                   ],
-                  "where": [ ],
                   "last": true,
                   "failsWhen": [ ]
                 },
@@ -428,7 +425,6 @@ export const questSearch: QuestSearchAnswer = {
                   "numbers": [ ],
                   "price": [ ],
                   "onlyIf": [ ],
-                  "where": [ ],
                   "instead": "otherwise",
                   "last": true,
                   "failsWhen": [ ]

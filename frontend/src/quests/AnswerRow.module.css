@@ -6,10 +6,6 @@
   background: var(--raised);
 }
 
-.end {
-  display: block;
-}
-
 /* All of the row leads to the quest. */
 .link {
   color: inherit;

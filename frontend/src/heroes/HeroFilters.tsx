@@ -14,9 +14,10 @@ import { countOf } from "@/parts/countOf";
 import { Filtered, type Filter, type FilterOption } from "@/parts/Filtered";
 import { Icon } from "@/parts/Icon";
 import { SearchBox } from "@/parts/Toolbar";
-import { findHeroes, kindsOfCouncilor, noFilters, partsOf, type KnownHero } from "./heroList";
+import { findHeroes, kindsOfCouncilor, noFilters, partsOf, places, type KnownHero } from "./heroList";
 
 const ways: Source["way"][] = ["market", "draw", "quest"];
+const namesOfPlaces = { council: "In the Council", haven: "In a Haven", battle: "In battle" };
 
 interface HeroFiltersProps {
   answer: HeroesAnswer;
@@ -49,6 +50,7 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, o
     filter("class", "Class", answer.classes.map(({ name }) => ({ ...named(name), icon: iconWith(heroClassIcon(name)) }))),
     filter("council", "Kind of Councilor", kindsOfCouncilor(answer).map(named)),
     filter("helps", "Helps with", yieldsToChoose.map(yieldOption)),
+    filter("where", "Where it helps", places.map((place) => ({ value: place, name: namesOfPlaces[place] }))),
     filter("way", "How to get", ways.map((way) => ({ value: way, name: wayOf({ way }) }))),
     filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
       note: "Its own Heroes first, then who else can come to it",

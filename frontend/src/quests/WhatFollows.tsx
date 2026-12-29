@@ -25,7 +25,7 @@ export function WhatFollows({ quest: { ref, meets }, story }: { quest: QuestAnsw
           <p>These roads never meet again.</p>
           <div className={styles.ways} style={{ "--answers": roads.length } as CSSProperties}>
             {roads.map((road) => (
-              <Way key={road.after.join()} road={road} others={roads.filter((other) => other !== road)} />
+              <Way key={road.after.join()} road={road} roads={roads} />
             ))}
           </div>
           <details open={isOpen} onToggle={({ currentTarget: { open } }) => open !== isOpen && keep(() => open)}>
@@ -41,7 +41,7 @@ export function WhatFollows({ quest: { ref, meets }, story }: { quest: QuestAnsw
 const isTrue = (kept: unknown) => kept === true;
 
 /** A road that goes its own way to the end. */
-const Way = ({ road, others }: { road: QuestRoad; others: QuestRoad[] }) => (
+const Way = ({ road, roads }: { road: QuestRoad; roads: QuestRoad[] }) => (
   <div>
     <h3>After {anyOf(road.after)}</h3>
     {road.steps.length === 0 && <p>The story ends here.</p>}
@@ -52,6 +52,6 @@ const Way = ({ road, others }: { road: QuestRoad; others: QuestRoad[] }) => (
         </li>
       ))}
     </ol>
-    <Endings road={road} others={others} />
+    <Endings road={road} roads={roads} />
   </div>
 );

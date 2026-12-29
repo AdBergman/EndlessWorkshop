@@ -17,10 +17,13 @@ export function whereInWords({ loot, sources }: Item, places: LootPlace[], facti
     ...some("questCuriosity").map(({ names }) => `Curiosity of a quest: ${names.join(", ")}`),
     ...(some("fortress").length > 0 ? [`Fortress${levels.length > 0 ? `, danger ${oneOf(levels.map(String))}` : ""}`] : []),
     ...(some("battle").length > 0 ? ["After battles"] : []),
-    ...forUs.filter(({ way }) => way !== "heroGear" && way !== "heroSkill" && way !== "worldHero").map((source) => sourceInRow(source, faction)),
+    ...forUs
+      .filter(({ way }) => way !== "heroGear" && way !== "heroSkill" && way !== "worldHero")
+      .toSorted((a, b) => Number(!!a.oneOfSeveral) - Number(!!b.oneOfSeveral))
+      .map((source) => sourceInRow(source, faction)),
     ...(heroes.length > 1 ? [`${heroes.length} heroes come with it`] : heroes.map((hero) => `${nameOf(hero)} comes with it`)),
     ...worldHeroesOf(forUs).map((source) => sourceInRow(source, faction)),
-    ...(skills.length > 1 ? [`${skills.length} hero skills`] : skills.map((skill) => sourceInRow(skill, faction))),
+    ...(skills.length > 1 ? [`${skills.length} hero skills can give it`] : skills.map((skill) => sourceInRow(skill, faction))),
   ];
   // Some quests stand twice in the game's file, one for each story of a faction.
   return [...new Set(all)];
@@ -32,13 +35,17 @@ export const worldHeroesOf = (sources: Source[]) =>
 
 const nameOf = ({ from, name }: Source) => from?.name ?? name;
 
-/** "Quest: The Long Way, if you answer Trust", and without a chosen faction "Quest of the Last Lords: The Long Way". */
+/**
+ * "Quest: The Long Way, if you answer Trust", and without a chosen faction "Quest of the Last Lords: The Long Way". What gives one of several
+ * things is no sure way, and says so: "One of 38 from the quest The Long Way".
+ */
 function sourceInRow(source: Source, faction: Ref | undefined): string {
   const [owner, ...others] = source.onlyFor;
-  const whose = owner && others.length === 0 && !faction ? ` of the ${owner.name}` : "";
+  const whose = owner && others.length === 0 && !faction && owner.name;
   const name = nameOf(source);
   const answer = source.answer ? `, ${answerInWords(source)}` : "";
-  return `${wayOf(source)}${whose}${name ? `: ${name}` : ""}${answer}`;
+  if (source.oneOf) return `One of ${source.oneOf} from the ${wayOf(source).toLowerCase()} ${name}${whose ? ` (${whose})` : ""}${answer}`;
+  return `${wayOf(source)}${whose ? ` of the ${whose}` : ""}${name ? `: ${name}` : ""}${answer}${source.oneOfSeveral ? ", can give it" : ""}`;
 }
 
 export interface Battle {
