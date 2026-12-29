@@ -47,7 +47,7 @@ describe("My game", () => {
     await press(panel().getByRole("button", { name: "Lantern Guild" }));
     await press(panel().getByRole("button", { name: "Era 1" }));
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=1");
-    expect(headerButton()).toHaveAccessibleName("My faction: Lantern Guild · Era 1");
+    expect(headerButton()).toHaveAccessibleName("My faction: Lantern Guild, Era 1");
     expect(headerButton()).toHaveTextContent("Lantern GuildEra 1");
     expect(kept()).toEqual({ faction: lantern, era: 1 });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("2 units of the Lantern Guild");

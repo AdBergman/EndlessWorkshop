@@ -257,14 +257,14 @@ describe("a search", () => {
   it("counts what stands in the list, on its tab and outside the filters too", async () => {
     const router = await openAt(`/cities?faction=${reed.key}&q=night`);
     const tab = () => wordsOf(tabs().getAllByRole("link")[0]);
-    expect(title()).toBe("1 improvement for the Reed Folk");
+    expect(title()).toBe("1 for the Reed Folk");
     expect(tab()).toBe("Improvements (1)");
     await click(button("Show the 1 outside these filters"));
     expect(title()).toBe("All 2 improvements");
     expect(tab()).toBe("Improvements (2)");
     // The version of the Reed Folk would stand in the same row.
     await act(() => router.navigate(`/cities?faction=${owl.key}&q=soup`));
-    expect(title()).toBe("1 improvement for the Owl Court");
+    expect(title()).toBe("1 for the Owl Court");
     expect(screen.queryByText(/outside these filters/)).not.toBeInTheDocument();
   });
 
@@ -286,7 +286,7 @@ describe("what gives a yield", () => {
     expect(names()).toEqual(["Soup Kitchen", "Wax Vault", "Moth Shrine", "Arcade", "Districts 2", "Lamp Post", "Attic", "Saves Dust 1", "Moth Trap"]);
     // The line that was asked for comes first.
     expect(cell("Moth Shrine", "Gives")).toBe("+5 dust; +2 industry");
-    await click(button("Remove the filter Gives Dust"));
+    await click(button("Remove the filter Dust"));
     expect(title()).toBe("All 6 improvements");
   });
 
@@ -325,7 +325,7 @@ describe("the list of Districts", () => {
       helps: "dust",
       view: "districts",
     });
-    expect(title()).toBe("2 Districts for the Owl Court");
+    expect(title()).toBe("2 for the Owl Court");
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });
 
@@ -495,7 +495,7 @@ describe("the list of resources", () => {
     others["/api/game/units"] = unitsAnswer;
     await openAt(`/cities?view=resources&faction=${owl.key}`);
     expect(cell("Lamp Oil", "Pays for")).toBe("1 Extractor");
-    await click(button(`Remove the filter For the ${owl.name}`));
+    await click(button(`Remove the filter ${owl.name}`));
     expect(cell("Lamp Oil", "Pays for")).toBe("1 unit; 1 Extractor");
 
     cleanup();
@@ -982,7 +982,7 @@ describe("Approval, a page to read", () => {
     expect(within(takes).getByRole("link", { hidden: true })).toHaveAttribute("href", "/cities?open=Improvement_Moth+Shrine");
     await click(chapter("What raises it").getByRole("link", { name: /that give Approval$/ }));
     expect(router.state.location.search).toBe("?helps=approval");
-    expect(button("Remove the filter Gives Approval")).toBeInTheDocument();
+    expect(button("Remove the filter Approval")).toBeInTheDocument();
   });
 
   it("leaves out what is not known, and never says a wrong number", async () => {

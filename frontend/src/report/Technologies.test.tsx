@@ -1,7 +1,7 @@
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { inventedReport } from "./inventedReport";
-import { choose, onAPhone, openPage, rowsOf, server, startServer, theFile } from "./openReport";
+import { choose, onAPhone, openPage, rowsOf, server, startServer, theFile, whose } from "./openReport";
 
 const { techOrder, allStats } = inventedReport;
 
@@ -11,7 +11,6 @@ afterEach(() => vi.unstubAllGlobals());
 
 const ofOne = () => screen.findByRole("table", { name: "Technologies by turn" });
 const ofAll = () => screen.findByRole("table", { name: "Technologies of all empires" });
-const whose = (name: string) => userEvent.selectOptions(screen.getByLabelText("Whose technologies"), name);
 const search = async (words: string) => {
   await userEvent.clear(screen.getByLabelText(/^Names/));
   if (words) await userEvent.type(screen.getByLabelText(/^Names/), words);
@@ -35,7 +34,7 @@ describe("the technologies of one empire", () => {
       ["Not in today's game 1"],
       ["3", "Technology_Zyxmill", ""],
     ]);
-    expect(screen.getByText("3 technologies")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("3 technologies of Lantern Guild (you)");
     expect(screen.queryByRole("button", { name: "Technology_Zyxmill" })).not.toBeInTheDocument();
   });
 
@@ -71,13 +70,17 @@ describe("the technologies of one empire", () => {
     expect(await found()).toEqual(["3 Ground LensOnly Lantern Guild"]);
     await search("7");
     expect(screen.getByText('No technology matches "7".')).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /as a plan/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open as a plan" })).not.toBeInTheDocument();
+    // It stands in the title, and can be taken off there.
+    await userEvent.click(screen.getByRole("button", { name: "Remove the filter “7”" }));
+    expect(await found()).toHaveLength(3);
   });
 
   it("open as a plan with what the search leaves, in the order of the game", async () => {
     const router = await open();
     await ofOne();
     await search("3");
+    await userEvent.click(screen.getByRole("button", { name: "Open as a plan" }));
     // The other one is not in today's game: the plan names it, and does not count it.
     expect(screen.getByText("This puts your faction and these technologies into the address, which our server sees.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Open 1 of these 2 as a plan" }));
@@ -92,9 +95,10 @@ describe("the technologies of one empire", () => {
 
   it("say whose faction goes into the address, and count what the plan will count", async () => {
     const into = (which: string) => `This puts ${which} faction and these technologies into the address, which our server sees.`;
-    const offer = () => screen.getByRole("button", { name: /as a plan/ }).parentElement!.textContent;
+    const offer = () => screen.getByRole("button", { name: /^Open .*(\d|this one) as a plan$/ }).parentElement!.textContent;
     await open();
     await ofOne();
+    await userEvent.click(screen.getByRole("button", { name: "Open as a plan" }));
     // Of three one is no longer in the game.
     expect(offer()).toBe(`Open 1 of these 3 as a plan${into("your")} You start with 1 of them.`);
     // The plan shows the other one without a number: a quest gives it.
@@ -140,7 +144,7 @@ describe("the technologies of all empires", () => {
       ["Not in today's game 1"],
       ["Technology_Zyxmill", "3", "3", "–never", "–never"],
     ]);
-    expect(screen.getByText("– means never")).toBeInTheDocument();
+    expect(screen.getByText("The turn on which each empire had it. – means never.")).toBeInTheDocument();
     // Nothing of one is known, and that is not the same as nothing.
     expect(screen.getByText("The report does not say what they researched: Reed Folk 1.")).toBeInTheDocument();
 
@@ -152,19 +156,19 @@ describe("the technologies of all empires", () => {
   });
 
   it("say on a phone who had it first, and with whom", async () => {
-    onAPhone();
     const [mill, rope, lens, lamp] = techOrder.entries;
+    onAPhone();
     await open({ techOrder: { entries: [mill, rope, lens, lamp, { ...rope, empireIndex: 2 }, { ...lamp, empireIndex: 3 }, { ...lamp, empireIndex: 0, turn: 5 }] } });
     await ofOne();
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     await whose("All empires");
     const said = rowsOf(await ofAll()).filter(({ length }) => length > 1).map((cells) => `${/^(Rope|Ground Lens|Endless Wick|Tech.*)/.exec(cells[0])![0]}: ${cells.at(-1)}`);
     expect(said).toEqual([
-      "Rope: You 1, among the first",
-      "Ground Lens: You 3, first",
-      "Endless Wick: You 5 · first: Reed Folk 2 and 1 more, 4",
-      "Technology_Zyxmill: Lantern Guild (you) 3",
+      "Rope: You: turn 1, among the first",
+      "Ground Lens: You: turn 3, first",
+      "Endless Wick: You: turn 5First: Reed Folk 2 and 1 more, turn 4",
+      "Technology_Zyxmill: Lantern Guild (you): turn 3",
     ]);
-    expect(screen.queryByText("– means never")).not.toBeInTheDocument();
   });
 
   it("have every turn when an empire has one twice", async () => {
@@ -174,7 +178,7 @@ describe("the technologies of all empires", () => {
     expect(rowsOf(await ofAll())[1]).toEqual(["RopeIn the report: Knotlore", "1", "1, 5", "1", "2"]);
   });
 
-  it("say in the panel who had it when, and Back closes it", async () => {
+  it("say in an opened row who had it when, and Back closes it", async () => {
     const router = await open();
     await ofOne();
     await userEvent.click(screen.getByRole("button", { name: "Rope" }));
@@ -187,6 +191,10 @@ describe("the technologies of all empires", () => {
     expect(router.state.location.search).toBe("?view=technologies");
     await act(() => router.navigate(-1));
     expect(screen.queryByRole("region", { name: "Technology details" })).not.toBeInTheDocument();
+    // The row of all empires says it already.
+    await whose("All empires");
+    await userEvent.click(await screen.findByRole("button", { name: "Rope" }));
+    expect(within(details()).queryByRole("heading", { name: "In this game" })).not.toBeInTheDocument();
   });
 
   it("forget what was open and chosen when another report comes", async () => {
@@ -196,8 +204,7 @@ describe("the technologies of all empires", () => {
     await search("rope");
     await userEvent.click(screen.getByRole("button", { name: "Load another file" }));
     await choose(theFile({ gameId: "Second" }));
-    await screen.findByText("3 technologies");
-    expect(screen.getByLabelText("Whose technologies")).toHaveDisplayValue("Lantern Guild (you)");
+    await screen.findByRole("heading", { name: "3 technologies of Lantern Guild (you)" });
     expect(screen.getByLabelText(/^Names/)).toHaveValue("");
   });
 

@@ -46,11 +46,13 @@ export const unlocksColumn = <Row,>(of: (row: Row) => Technology | undefined, { 
   },
 });
 
-/** What it does by itself. */
+/** What it does by itself. In a narrow table it stands under what it opens. */
 export const givesColumn = <Row,>(of: (row: Row) => Technology | undefined, { faction }: CellNeeds): Column<Row> => ({
   id: "gives",
   title: "Gives",
   wraps: 190,
+  leavesBelow: 900,
+  foldsInto: "unlocks",
   place: "text",
   cell: (row) => {
     const technology = of(row);
@@ -72,7 +74,7 @@ function answerColumns(question: Question, { units, faction }: CellNeeds): Colum
     {
       id: "also",
       title: "Also",
-      wraps: 175,
+      wraps: 155,
       place: "text",
       cell: (technology) => {
         const said = whatHelps(technology, question).map(({ of }) => of);

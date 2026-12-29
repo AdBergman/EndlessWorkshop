@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useAddress, type AddressChanges } from "@/app/useAddress";
+import { useAddress, type AddressChanges, type OpenedAt } from "@/app/useAddress";
 import styles from "./Filtered.module.css";
 import type { Tab } from "./Tabs";
 import { thenToCount } from "./thenToCount";
@@ -29,7 +29,7 @@ export interface FilterOption {
   icon?: ReactNode;
 }
 
-interface FilteredProps {
+export interface FilteredProps {
   /** With how much is left: "24 of 212 units". */
   title: string;
   /** How much is left, where the title says something else. */
@@ -47,6 +47,8 @@ interface FilteredProps {
   more?: ReactNode;
   /** What is on besides the choices, under its name in the address. Off without words. */
   others?: { name: string; words?: string | false }[];
+  /** Where the filters stand, when that is not the address: useStep. */
+  step?: Pick<OpenedAt, "params" | "adjust">;
   /** For a page where a filter changes more than itself. */
   onChange?: (changes: AddressChanges) => void;
   onReset?: () => void;
@@ -57,8 +59,9 @@ interface FilteredProps {
 
 /** A list with its title line and its filters. These stand at the left, over the page in a small window, and are closed at first. */
 export function Filtered(props: FilteredProps) {
-  const { title, left, tabs, nav, inLine, filters = [], search, more, others = [], onChange, onReset, whole, children } = props;
-  const { params, adjust } = useAddress();
+  const { title, left, tabs, nav, inLine, filters = [], search, more, others = [], step, onChange, onReset, whole, children } = props;
+  const address = useAddress();
+  const { params, adjust } = step ?? address;
   const change = onChange ?? adjust;
   const isSmall = useMedia("(max-width: 1000px)");
   // Whoever works with them open finds them open. Over the page they would hide it.

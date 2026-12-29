@@ -1,0 +1,13 @@
+.wayOn {
+  padding: 2px var(--pad) 48px;
+}
+
+.wayOn :is(a, button) {
+  margin-top: 16px;
+}
+
+@media (max-width: 850px) {
+  .wayOn button {
+    min-height: 44px;
+  }
+}

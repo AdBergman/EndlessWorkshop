@@ -14,7 +14,6 @@ import { TakeAlong } from "@/parts/TakeAlong";
 import { useLater } from "@/parts/useLater";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
-import { useShowsKeys } from "@/parts/useShowsKeys";
 import { heroColumns } from "./columns";
 import { EveryClass } from "./EveryClass";
 import styles from "./HeroDetails.module.css";
@@ -44,7 +43,6 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
   const { shown, gone } = opened;
   const Details = useLater(loadDetails, isThere)?.HeroDetails;
   const onPhone = useMedia(phone);
-  const [hasKeys] = useShowsKeys();
 
   const sorting = sortingFrom(params.get("sort"));
   // Who sorts all of them looks for the best of all, not of each faction.
@@ -57,7 +55,6 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
     foundIn: result.foundIn,
     helps,
     onByFaction: isOneList ? () => adjust({ sort: null }) : undefined,
-    hasKeys,
     onOpen: ({ key }) => opened.open(key),
   });
   const inOrder = sorted(inPageOrder(result.found, faction, helps), columns, sorting);

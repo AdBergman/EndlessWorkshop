@@ -6,7 +6,7 @@ import type { Ability, Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { Hint } from "@/parts/Hint";
 import { RowName } from "@/parts/RowName";
-import { inLines, keysTake, shortName } from "./columns";
+import { inLines, shortName } from "./columns";
 import columnStyles from "./columns.module.css";
 import { placeIcon } from "./heroIcons";
 import { isOnlyForOthers, onlyFrom, type KnownItem } from "./itemList";
@@ -25,14 +25,13 @@ interface ColumnNeeds extends Pick<EquipmentAnswer, "loot"> {
   /** Where the search has found something. */
   foundIn: FoundIn[];
   onPhone: boolean;
-  hasKeys: boolean;
   /** Brings the groups back. Undefined where the rows stand in them. */
   onByType?: () => void;
   onOpen: (item: Ref) => void;
 }
 
 export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
-  const { shown, attributes, faction, loot, saidOf, foundIn, onPhone, hasKeys, onByType, onOpen } = needs;
+  const { shown, attributes, faction, loot, saidOf, foundIn, onPhone, onByType, onOpen } = needs;
   const numbers = [{ number: "defense" as const, name: "Defense" }, ...attributes.map(({ number, ref }) => ({ number, name: ref.name }))];
   /** A phone has no columns for the numbers. Elsewhere only those stand in words that have none. */
   const inWords = (item: KnownItem): Bonus[] => {
@@ -89,7 +88,7 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       id: "from",
       title: "Where from",
       wraps: 150,
-      leavesBelow: 900 + (hasKeys ? keysTake : 0),
+      leavesBelow: 900,
       cell: (item) => (isOnlyForOthers(item, faction) ? onlyFrom([item], ownersOf(item).join(", ")) : atMostThree(whereInWords(item, loot, faction))),
     },
     {
@@ -97,7 +96,6 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       title: "Sells for",
       numeric: true,
       wraps: 76,
-      leavesBelow: hasKeys ? 860 : undefined,
       place: "top",
       sortValue: ({ sale }) => sale?.dust,
       cell: ({ sale }) => {

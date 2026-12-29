@@ -31,6 +31,15 @@
   white-space: normal;
 }
 
+/* A key that stands under its name leaves the strokes free. */
+.unit + div {
+  padding: 0 0 5px 27px;
+}
+
+.later .unit + div {
+  padding-left: calc(2 * var(--step));
+}
+
 /* Only the first form of a line has the letters of a title. */
 tr:is(.later, .flat) .name [data-opens] {
   color: var(--ink);

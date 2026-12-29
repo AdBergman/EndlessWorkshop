@@ -4,30 +4,47 @@ import { Loading } from "@/game/Answer";
 import { useExtraOrFailure } from "@/game/load";
 import { NotKnown } from "@/game/NotKnown";
 import type { WinningAnswer } from "@/game/winningTypes";
+import { Facts, OpenedList } from "@/parts/Opened";
+import { EmpireLabel } from "./EmpireLabel";
+import type { EmpireName } from "./empires";
 import type { Report } from "./readReport";
 
 /** By what the game was won, and what else could have won it. The names are ours where we have one, and lead to Winning. */
-export function HowItEnded({ report: { wonBy, waysToWin } }: { report: Report }) {
+export function HowItEnded({ report: { wonBy, waysToWin, topScore }, names }: { report: Report; names: Map<number, EmpireName> }) {
   const { answer, hasFailed } = useExtraOrFailure<WinningAnswer>("/winning");
   if (!answer && !hasFailed) return <Loading of="ways to win" />;
+  const best = topScore === null ? undefined : names.get(topScore);
   return (
     <section>
       <h2>How it ended</h2>
-      <p>
-        Won by: {wonBy ? <Way word={wonBy} winning={answer} /> : <NotKnown />}.{" "}
-        {wonBy === "VictoryPath" ? "The report does not say which path, nor who won." : "The report does not say who won."}
-      </p>
-      <p>
-        Ways to win in this game:{" "}
-        {waysToWin === null && <NotKnown />}
-        {waysToWin?.length === 0 && "none were switched on"}
-        {waysToWin?.map((word, index) => (
-          <span key={word}>
-            {index > 0 && ", "}
-            <Way word={word} winning={answer} />
-          </span>
-        ))}
-      </p>
+      <Facts
+        facts={[
+          [
+            "Won by",
+            <>
+              {wonBy ? <Way word={wonBy} winning={answer} /> : <NotKnown />}{" "}
+              <small>{wonBy === "VictoryPath" ? "The report does not say which path, nor who won." : "The report does not say who won."}</small>
+            </>,
+          ],
+          ["Top score", best && <EmpireLabel empire={best} />],
+          [
+            "Ways to win",
+            waysToWin === null ? (
+              <NotKnown />
+            ) : waysToWin.length === 0 ? (
+              "None were switched on"
+            ) : (
+              <OpenedList>
+                {waysToWin.map((word) => (
+                  <li key={word}>
+                    <Way word={word} winning={answer} />
+                  </li>
+                ))}
+              </OpenedList>
+            ),
+          ],
+        ]}
+      />
     </section>
   );
 }

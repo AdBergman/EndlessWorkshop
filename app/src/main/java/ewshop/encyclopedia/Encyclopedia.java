@@ -68,7 +68,11 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
     }
 
     static boolean isReading(ServerRequest request) {
-        return READING.contains(request.method());
+        return isReading(request.method());
+    }
+
+    static boolean isReading(HttpMethod method) {
+        return READING.contains(method);
     }
 
     private static Optional<String> behindEncyclopedia(String path) {
@@ -134,7 +138,7 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
     }
 
     /** What to search for. Behind the name an address can have a key. */
-    private static Optional<String> nameIn(String address) {
+    static Optional<String> nameIn(String address) {
         String[] parts = address.split("/");
         return Optional.of(parts[Math.min(1, parts.length - 1)]).filter(name -> NAME.matcher(name).matches()).map(name -> name.replace('-', ' '));
     }

@@ -37,7 +37,8 @@ export function AnswerColumn({ quest, answer: { word, tasks, gives }, story, pac
   const [first] = tasks;
   return (
     <section className={styles.answer} aria-label={word}>
-      {word && <h2>{word}</h2>}
+      {/* The only answer has no word. What stands in it still belongs under a heading, for a screen reader. */}
+      <h2 className={word ? undefined : "heard"}>{word ?? "Objectives"}</h2>
       {tasks.length === 0 && (
         <p>
           What has to be done: <NotKnown />

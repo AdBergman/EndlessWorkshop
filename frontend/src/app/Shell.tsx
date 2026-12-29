@@ -9,6 +9,7 @@ import { morePages, openingOf, sectionAt, sections } from "./sections";
 import { usePlaceOfWindow } from "./usePlaceOfWindow";
 import { closePopup, usePopup } from "./usePopup";
 import { useWayBack } from "./useWayBack";
+import "./bar.css";
 import styles from "./Shell.module.css";
 
 /** Header, navigation and footer around every page. */
@@ -80,19 +81,19 @@ export function Header() {
   const menu = usePopup();
 
   return (
-    <header className={`page ${styles.bar}`}>
-      <Link to="/" className={styles.brand} aria-label="Endless Workshop">
+    <header className="page site-bar">
+      <Link to="/" className="site-brand" aria-label="Endless Workshop">
         <img src="/graphics/cog.svg" alt="" width="28" height="28" />
         <span>Endless Workshop</span>
       </Link>
-      <button ref={menu.button} className={styles.menuButton} aria-expanded={menu.isOpen} aria-controls="main-navigation" onClick={menu.toggle}>
+      <button ref={menu.button} className="site-menu" aria-expanded={menu.isOpen} aria-controls="main-navigation" onClick={menu.toggle}>
         Menu
       </button>
       <nav
         ref={menu.popup}
         id="main-navigation"
         aria-label="Main navigation"
-        className={`${styles.sections} ${menu.isOpen ? styles.open : ""}`}
+        className={menu.isOpen ? "site-sections open" : "site-sections"}
         onClick={menu.close}
       >
         {sections.map((section) => (
@@ -106,7 +107,7 @@ export function Header() {
           </Link>
         ))}
         {morePages.map((page) => (
-          <Link key={page.name} to={page.address} className={styles.more} {...prepareOnApproach(page)}>
+          <Link key={page.name} to={page.address} className="more" {...prepareOnApproach(page)}>
             {page.name}
           </Link>
         ))}
@@ -139,7 +140,7 @@ function SearchButton() {
   }, []);
   return (
     <>
-      <button className={styles.search} aria-label="Search all sections" aria-haspopup="dialog" onClick={open}>
+      <button className="site-search" aria-label="Search all sections" aria-haspopup="dialog" onClick={open}>
         <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="8.5" cy="8.5" r="5.5" />
           <path d="m12.7 12.7 5 5" />

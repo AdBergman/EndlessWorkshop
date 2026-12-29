@@ -1,19 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Loading } from "@/game/Answer";
 import { useExtraOrFailure } from "@/game/load";
-import type { InfoAnswer } from "@/game/types";
+import type { InfoAnswer, MajorFaction } from "@/game/types";
 import { WithoutPreviews } from "@/game/WithoutPreviews";
-import { Tabs } from "@/parts/Tabs";
-import { TitleLine } from "@/parts/TitleLine";
-import { Choosing } from "./Choosing";
+import { countPlace } from "@/parts/thenToCount";
 import { Cities } from "./Cities";
 import { nameEmpires } from "./empires";
 import { useLoadedReport, type LoadedReport } from "./loadedReport";
 import { Overview } from "./Overview";
-import { OverTime } from "./OverTime";
-import { ReportHead } from "./ReportHead";
+import { Match, ReportFrame } from "./ReportFrame";
+import { viewAt } from "./tabs";
 import { Technologies } from "./Technologies";
 import { useDrop, useReading, type FileReading } from "./useReading";
 import { WithoutReport } from "./WithoutReport";
@@ -25,91 +23,57 @@ export default function ReportPage() {
   const reading = useReading();
   const isOver = useDrop(reading.openFile);
   return (
-    <main className={styles.main}>
-      <div className="page">
-        <TitleLine title="Game report" />
-        {!loaded && <WithoutReport reading={reading} />}
-      </div>
-      {loaded && (
+    <main className="page">
+      {loaded ? (
         <WithoutPreviews value={true}>
           <Opened key={reading.amount} loaded={loaded} reading={reading} />
         </WithoutPreviews>
+      ) : (
+        <WithoutReport reading={reading} />
       )}
-      {isOver && (
-        <p className={`page ${styles.over}`}>
-          <strong>Drop the file to open it</strong>
-        </p>
-      )}
+      {isOver && <p className={styles.over}>Drop the file to open it</p>}
     </main>
   );
 }
 
-/** The tabs beside the first one, as they stand in the address. */
-const views = [
-  { id: "technologies", name: "Technologies", missing: "This report has no technologies." },
-  { id: "over-time", name: "Over time", missing: "This report has no numbers of the empires." },
-  {
-    id: "cities",
-    name: "Cities",
-    missing: "This report has no Cities. The mod leaves them out when no empire has one, or when it could not read them.",
-  },
-] as const;
-
 function Opened({ loaded, reading }: { loaded: LoadedReport; reading: FileReading }) {
-  const { report, you } = loaded;
-  const { params, addressWith } = useAddress();
-  const [isChoosing, setChoosing] = useState(false);
   const { answer, hasFailed } = useExtraOrFailure<InfoAnswer>("/info");
   useForgetStep(reading.amount > 0);
   // A moment, or the empires would change their names and their places.
-  if (!answer && !hasFailed) {
+  if (!answer && !hasFailed) return <Loading of="report" />;
+  return <Report loaded={loaded} reading={reading} factions={answer?.majorFactions ?? []} />;
+}
+
+/** What each part needs of the file, and what the page says without it. */
+const missingWords = {
+  overview: "This report has no numbers of the empires.",
+  technologies: "This report has no technologies.",
+  cities: "This report has no Cities. The mod leaves them out when no empire has one, or when it could not read them.",
+};
+
+function Report({ loaded, reading, factions }: { loaded: LoadedReport; reading: FileReading; factions: MajorFaction[] }) {
+  const { report, you } = loaded;
+  const view = viewAt(useAddress().params) ?? "overview";
+  const isNew = reading.amount > 0;
+  // Somebody has just opened it, and goes on at its title.
+  useLayoutEffect(() => {
+    if (isNew) document.getElementById(countPlace.id)?.focus({ preventScroll: true });
+  }, [isNew]);
+
+  const names = nameEmpires(report, factions, you);
+  const has = { overview: report.empires.length > 0, technologies: report.researched.length > 0, cities: report.cities.length > 0 };
+  const frame = { loaded, reading, names };
+  const shared = { report, names, you, factions, frame };
+  if (!has[view]) {
     return (
-      <div className={`page ${styles.content}`}>
-        <Loading of="report" />
-      </div>
+      <ReportFrame {...frame} title="Game report" inLine={view === "overview" && <Match loaded={loaded} />}>
+        <p className={styles.missing}>{missingWords[view]} The other parts show what it has.</p>
+      </ReportFrame>
     );
   }
-
-  const factions = answer?.majorFactions ?? [];
-  const names = nameEmpires(report, factions, you);
-  const hasNumbers = report.empires.length > 0;
-  const view = views.find(({ id }) => id === params.get("view"));
-  const has = { technologies: report.researched.length > 0, "over-time": hasNumbers, cities: report.cities.length > 0 };
-  const shared = { report, names, you, factions };
-  const isOpen = isChoosing || reading.problem !== undefined;
-  return (
-    <>
-      <div className={`page ${styles.content}`}>
-        <ReportHead
-          loaded={loaded}
-          names={names}
-          isNew={reading.amount > 0}
-          isChoosing={isOpen}
-          onChoose={() => {
-            reading.forgetProblem();
-            setChoosing(!isOpen);
-          }}
-        />
-        {isOpen && (
-          <div className={styles.choosing}>
-            <Choosing reading={reading} />
-          </div>
-        )}
-        <Tabs
-          label="Parts of the report"
-          tabs={[
-            { name: "Overview", address: addressWith({ view: null }), current: !view },
-            ...views.map(({ id, name }) => ({ name, address: addressWith({ view: id }), current: view?.id === id })),
-          ]}
-        />
-        {!view && (hasNumbers ? <Overview report={report} names={names} /> : <Missing words="This report has no numbers of the empires." />)}
-        {view && !has[view.id] && <Missing words={view.missing} />}
-        {view?.id === "technologies" && has.technologies && <Technologies {...shared} />}
-        {view?.id === "cities" && has.cities && <Cities {...shared} />}
-        {view?.id === "over-time" && hasNumbers && <OverTime {...shared} />}
-      </div>
-    </>
-  );
+  if (view === "technologies") return <Technologies {...shared} />;
+  if (view === "cities") return <Cities {...shared} />;
+  return <Overview {...shared} />;
 }
 
 /** What was open, chosen or typed belongs to the report before. */
@@ -120,8 +84,4 @@ function useForgetStep(isNew: boolean) {
   useEffect(() => {
     if (isNew) navigate(here.current, { replace: true, state: null });
   }, [isNew, navigate]);
-}
-
-function Missing({ words }: { words: string }) {
-  return <p className={styles.missing}>{words} The other parts show what it has.</p>;
 }

@@ -149,6 +149,19 @@
   text-underline-offset: 0.25em;
 }
 
+/* What another column has no room for. It must not widen the one that says it now. */
+.box [data-folded] {
+  white-space: normal;
+}
+
+[data-folded] > .key {
+  overflow-wrap: anywhere;
+}
+
+.first > [data-folded] {
+  font-size: var(--note-size);
+}
+
 .key:hover {
   color: var(--orange-soft);
 }
@@ -160,6 +173,11 @@
 
 .empty {
   padding: 32px 10px;
+}
+
+/* That it is loading, or has failed. */
+.empty > p {
+  padding: 0;
 }
 
 /* ---- as a table ---- */
@@ -305,13 +323,6 @@
 @container (max-width: 860px) {
   .table :is(th, td) {
     --air: 4px;
-  }
-}
-
-/* In the narrowest tables a long word of a key goes on in the next line, before the table is scrolled sideways. */
-@container (max-width: 860px) {
-  .key {
-    overflow-wrap: anywhere;
   }
 }
 

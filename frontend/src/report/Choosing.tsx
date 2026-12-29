@@ -46,11 +46,3 @@ export function Choosing({ reading: { problem, isExampleComing, openFile, openEx
     </>
   );
 }
-
-export function StaysHere() {
-  return (
-    <p>
-      <strong>The file stays on your computer.</strong> Your browser reads it; it is not sent to us or to anybody else.
-    </p>
-  );
-}

@@ -9,6 +9,8 @@ import type { Empire } from "./readReport";
 import { inEras, type Entry } from "./researched";
 import { notToday, TechnologyName, type TableProps } from "./TechnologyName";
 
+export const tableOfOne = "Technologies by turn";
+
 interface OfOneEmpireProps extends TableProps {
   entries: Entry[];
   /** Undefined when the report has no numbers of it. */
@@ -57,7 +59,7 @@ export function OfOneEmpire({ entries, empire, faction, question, openKey, opene
   };
   return (
     <DataTable
-      label="Technologies by turn"
+      label={tableOfOne}
       columns={onPhone ? [name, turn, gives] : isKnown ? [turn, name, gives] : [turn, name]}
       rows={groups.flatMap(({ rows }) => rows)}
       groups={eras || others.length > 0 ? groups : undefined}

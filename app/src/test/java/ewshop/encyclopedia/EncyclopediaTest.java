@@ -137,8 +137,8 @@ class EncyclopediaTest {
         assertThat(page.title()).isEqualTo("Page gone | Endless Legend 2");
         assertThat(page.listed()).isFalse();
         assertThat(page.address()).isEmpty();
-        assertThat(page.content()).isEqualTo("<header><h1>" + heading + "</h1></header><div class=\"says\"><p>" + text + "</p></div><p class=\"way-in\">"
-                + String.join("", buttons) + "</p>");
+        assertThat(page.content()).isEqualTo("<header><h1>" + heading + "</h1></header><div class=\"says\"><p>" + text + "</p></div><div class=\"way-in\">"
+                + String.join("", buttons) + "</div>");
     }
 
     @Test
@@ -172,9 +172,9 @@ class EncyclopediaTest {
         PageHead page = pageOf(get(address));
         assertThat(page.title()).isEqualTo("Page not found | Endless Legend 2");
         assertThat(page.listed()).isFalse();
-        assertThat(page.content()).contains("<h1>There is no page here</h1>", "<p>The address may have a slip in it.</p>", "<p class=\"way-in\">"
-                + "<a class=\"button\" href=\"/codex?q=" + name + "\">Search for &quot;" + name + "&quot;</a>"
-                + "<a class=\"button\" href=\"/codex\">Open the Codex</a></p>");
+        assertThat(page.content()).contains("<h1>There is no page here</h1>", "<p>The address may have a slip in it.</p>",
+                "<form action=\"/codex\" role=\"search\"><input type=\"search\" name=\"q\"", "value=\"" + name + "\"",
+                "<a class=\"button\" href=\"/codex\">Open the Codex</a>");
     }
 
     @ParameterizedTest
@@ -182,6 +182,6 @@ class EncyclopediaTest {
             "/encyclopedia/units/qqqqqqqq"})
     void aNameThatIsNoneOrFindsNothingIsNotRepeated(String address) {
         assertThat(get(address)).hasStatus(404);
-        assertThat(pageOf(get(address)).content()).contains("There is no page here").doesNotContain("Search for");
+        assertThat(pageOf(get(address)).content()).contains("There is no page here", "value=\"\"");
     }
 }

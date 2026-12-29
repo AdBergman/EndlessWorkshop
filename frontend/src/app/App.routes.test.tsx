@@ -20,7 +20,7 @@ vi.mock("@/technologies/TechnologiesPage", async () => {
     };
 });
 
-vi.mock("@/components/InfoPage/InfoPage", async () => {
+vi.mock("@/info/InfoPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
     function MockInfoRoute() {
@@ -162,7 +162,7 @@ vi.mock("@/codex/entry/EntryPage", async () => {
     };
 });
 
-vi.mock("@/pages/ModsPage", async () => {
+vi.mock("@/mods/ModsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
     function MockModsRoute() {

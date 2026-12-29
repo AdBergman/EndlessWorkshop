@@ -222,6 +222,19 @@ main.page {
   background: var(--orange-soft);
 }
 
+.page a.main-action {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+
+@media (max-width: 850px) {
+  .page a.main-action {
+    padding: 10px 14px;
+  }
+}
+
 .page .muted {
   color: var(--muted);
 }

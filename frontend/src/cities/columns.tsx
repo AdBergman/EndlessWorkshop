@@ -118,6 +118,8 @@ function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
     id: "with",
     title: "Comes with",
     wraps: 110,
+    leavesBelow: 900,
+    foldsInto: "name",
     place: "text",
     className: styles.with,
     cell: ({ entry }) =>
@@ -172,7 +174,7 @@ export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Colum
     {
       id: "gives",
       title: "Gives by itself",
-      wraps: 165,
+      wraps: 155,
       place: "text",
       className: styles.itself,
       cell: ({ entry }) => {
@@ -194,7 +196,7 @@ export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Colum
     {
       id: "neighbours",
       title: "From its neighbours",
-      wraps: 215,
+      wraps: 190,
       place: "text",
       className: styles.neighbours,
       cell: ({ entry }) =>
@@ -204,7 +206,7 @@ export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Colum
       id: "price",
       title: "Price",
       lowestFirst: true,
-      wraps: 130,
+      wraps: 125,
       place: "text",
       className: styles.price,
       sortValue: ({ entry }) => entry?.building.costs.map((cost) => firstPrice(cost).price)[0],
