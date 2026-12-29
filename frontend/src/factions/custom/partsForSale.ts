@@ -69,8 +69,8 @@ export function groupsOf({ affinities, rosters, battleAffinities, peoples, group
 
 /** What is so for a whole group of traits. */
 function noteOf(traits: TraitForSale[], faction?: Ref): string | undefined {
-  if (traits.every(({ trait }) => isTechnologyFromTheStart(trait))) return "you start with it, and without the trait you research it";
-  if (!faction) return traits.every(({ factions }) => factions.length === 0) ? "no faction of the game begins with one" : undefined;
+  if (traits.every(({ trait }) => isTechnologyFromTheStart(trait))) return "known from turn 1, otherwise to be researched";
+  if (!faction) return traits.every(({ factions }) => factions.length === 0) ? "not in any faction of the game" : undefined;
   const bound = traits.filter(({ onlyWith }) => onlyWith.length > 0);
   return bound.length > 0 ? `${bound.length} only for ${withTheFactions(bound[0].onlyWith)}, the others for any affinity` : "for any affinity";
 }
@@ -110,7 +110,7 @@ export function whatIsAgainst(part: PartForSale, own: OwnFaction): Against {
   if (battleAffinity) return locked(battleAffinity.faction ? [] : ["A quest gives it. Whether you can choose it is Not known"]);
   if (units) {
     if (!own.affinity || goWith(units, own.affinity.faction)) return locked([]);
-    return locked([units.onlyFor.length > 0 ? `Only with ${withTheFactions(units.onlyFor)}` : `Not with ${the(own.affinity.faction)}, your affinity`]);
+    return locked([units.onlyFor.length > 0 ? `Only with ${withTheFactions(units.onlyFor)}` : `Exclusive with ${the(own.affinity.faction)}, your affinity`]);
   }
   const before = conflictsIn(own).map(({ words }) => words);
   const after = conflictsIn({ ...own, affinity }).map(({ words }) => words);

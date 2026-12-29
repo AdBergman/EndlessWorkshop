@@ -7,7 +7,7 @@ import { the } from "./words";
 /** What a faction with the trait can never have. */
 export const Closes = ({ closes }: Pick<TraitForSale, "closes">) => (
   <p>
-    Closes for the whole game:{" "}
+    Not available for the whole game:{" "}
     {closes.map(({ thing, onlyFor }, index) => (
       <Fragment key={thing.key}>
         {index > 0 && ", "}

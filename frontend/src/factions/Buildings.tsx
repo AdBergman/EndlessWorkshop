@@ -21,7 +21,7 @@ export function Buildings({ faction, others }: BuildingsProps) {
     <>
       {buildings.length > 0 && (
         <section className={styles.group}>
-          <h3>Only the {faction.ref.name} have these</h3>
+          <h3>Unique</h3>
           <BuildingList
             isInColumns
             rows={byEra(buildings, eraOf)}
@@ -41,7 +41,7 @@ export function Buildings({ faction, others }: BuildingsProps) {
       )}
       {sharedBuildings.length > 0 && (
         <section className={styles.group}>
-          <h3>Others have these too</h3>
+          <h3>Shared with others</h3>
           <p>
             <Names things={sharedBuildings.map(({ ref }) => ref)} />
           </p>

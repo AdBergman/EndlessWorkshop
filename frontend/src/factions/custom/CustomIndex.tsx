@@ -10,6 +10,7 @@ import { Filtered } from "@/parts/Filtered";
 import { Opened } from "@/parts/Opened";
 import { sortingFrom } from "@/parts/sorted";
 import { TakeAlong } from "@/parts/TakeAlong";
+import { phone, useMedia } from "@/parts/useMedia";
 import { SearchBox } from "@/parts/Toolbar";
 import { useOpened } from "@/parts/useOpened";
 import { views, type ViewProps } from "../views";
@@ -23,7 +24,7 @@ import { MoreThanAPlayerHas, StartAs, SumInView, ToSortOut, YourParts } from "./
 import styles from "./YourFaction.module.css";
 
 const path = "/custom-faction";
-const shows: Record<string, string> = { mine: "What you have", fitting: "What fits" };
+const shows: Record<string, string> = { mine: "Your parts", fitting: "Fitting parts" };
 const noFilters = { q: null, group: null, show: null };
 
 /** What a player can put a faction together from, what each part costs, and what the own one comes to. */
@@ -48,6 +49,9 @@ export function CustomIndex({ tabs }: ViewProps) {
   const ofTheComputer = answer?.forTheComputer.find(({ key }) => key === gone);
   const hasFilters = !!only || !!show;
   const isBegun = hasBegun(params);
+  // In the title line of a phone it would push the table down.
+  const isPhone = useMedia(phone);
+  const startAs = answer && !isBegun && <StartAs answer={answer} own={own} />;
   const amount = found.length < parts.length ? `${found.length} of ${parts.length} parts` : `${parts.length} parts`;
   return (
     <>
@@ -64,15 +68,15 @@ export function CustomIndex({ tabs }: ViewProps) {
                   <ToSortOut answer={answer} own={own} />
                 </>
               ) : (
-                <StartAs answer={answer} own={own} />
+                !isPhone && startAs
               )}
             </LinkToRow>
           )
         }
         search={
           <SearchBox
-            label="Search parts and what they do"
-            example="Names and what they do: Dust"
+            label="Search parts by name or effect"
+            example="Name or effect: Dust"
             value={question}
             onChange={(q) => filterBy({ q })}
           />
@@ -80,7 +84,7 @@ export function CustomIndex({ tabs }: ViewProps) {
         filters={[
           {
             name: "group",
-            title: "What it is",
+            title: "Kind",
             options: groups.map(({ id, title }) => ({ value: id, name: title })),
             count: (group) => leftIn(group).length,
           },
@@ -103,6 +107,7 @@ export function CustomIndex({ tabs }: ViewProps) {
               groups={groups}
               shown={found}
               own={own}
+              start={isPhone && startAs}
               onTake={(part) => adjust(takingOf(part, own))}
               sorting={sortingFrom(params.get("sort"))}
               onSort={(sort) => adjust({ sort })}
@@ -114,7 +119,7 @@ export function CustomIndex({ tabs }: ViewProps) {
                   {gone && (
                     <p>
                       {ofTheComputer
-                        ? `${ofTheComputer.name} says how the computer plays a faction. These are the parts for a player.`
+                        ? `${ofTheComputer.name} says how the AI plays a faction. These are the parts for a player.`
                         : "The part of this address is not in the game any more. These are all of today."}
                     </p>
                   )}

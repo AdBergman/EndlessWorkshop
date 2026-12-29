@@ -1,6 +1,8 @@
+import { use } from "react";
 import type { Treaty, TreatyCondition } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { textInWords } from "@/game/words";
+import { TitleIsUnseen } from "@/parts/titleIsUnseen";
 import { conditionLines, neverInWords, whoInWords } from "./words";
 
 interface TreatyNeedsProps {
@@ -14,6 +16,8 @@ interface TreatyNeedsProps {
 /** What must hold before one can have a treaty, line by line. */
 export function TreatyNeeds({ treaty, closed, isForOthers }: TreatyNeedsProps) {
   const { conditions, eitherWay } = treaty;
+  // Without a title over it a dash says nothing.
+  const isUnderTitle = !use(TitleIsUnseen);
   const isSaid = (condition: TreatyCondition) =>
     closed.includes(condition) || closed.some(({ factions }) => factions.length > 0 && keys(factions) === keys(condition.factions));
   const left = conditions.filter((condition) => !isSaid(condition));
@@ -33,7 +37,7 @@ export function TreatyNeeds({ treaty, closed, isForOthers }: TreatyNeedsProps) {
           <GameText text={text} />
         </p>
       ))}
-      {conditions.length === 0 && <p className="muted">Needs nothing</p>}
+      {conditions.length === 0 && isUnderTitle && <p className="muted">–</p>}
     </>
   );
 }

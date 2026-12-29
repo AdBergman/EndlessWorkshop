@@ -6,7 +6,7 @@
   font-size: var(--part-size);
 }
 
-/* Over their columns, in the same order. */
+/* In the order of the columns. */
 .chosen {
   display: flex;
   gap: 8px;
@@ -124,17 +124,48 @@
   display: none;
 }
 
-/* One below the other, each under its name. */
 @media (max-width: 850px) {
-  /* Three long names go by in their own place. */
-  .chosen {
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
+  /* In one line with the title and the way out. */
+  .another {
+    margin-inline: -16px;
   }
 
-  .chosen button {
+  .another select {
+    width: 140px;
+  }
+
+  .chosen {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  /* Over their columns, and always in view, so the table does not say the names again. */
+  .headings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    width: 100%;
+  }
+
+  .headings > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .headings a {
+    min-width: 0;
+    color: var(--head);
+    font: 700 var(--name-size)/1.25 var(--serif);
+    text-decoration: none;
+  }
+
+  .headings button {
     flex: none;
+    min-width: 41px;
+    min-height: 41px;
+    border: 0;
+    background: none;
   }
 
   .choosing li {
@@ -154,7 +185,7 @@
   }
 
   .table > thead > tr > th {
-    padding: 16px 0 0;
+    padding: 0 0 12px;
   }
 
   .who i {
@@ -162,14 +193,14 @@
     height: 40px;
   }
 
-  .who h3 {
-    font-size: var(--part-size);
+  .table > tbody > tr {
+    padding-block: 12px;
+    border-top: 1px solid var(--rule);
   }
 
-  .table > tbody > tr {
-    margin-top: 20px;
-    padding-top: 12px;
-    border-top: 1px solid var(--rule);
+  .two > tbody:first-of-type > tr:first-child {
+    padding-top: 0;
+    border: 0;
   }
 
   .table > tbody > tr > * {
@@ -177,22 +208,32 @@
     border: 0;
   }
 
-  .table > tbody > tr > th {
-    font-size: var(--part-size);
-  }
-
   .table > tbody > tr > td {
-    margin-top: 10px;
-  }
-
-  .whose {
-    display: block;
-    margin-bottom: 4px;
-    color: var(--head);
-    font: 700 var(--name-size)/1.35 var(--serif);
+    margin-top: 8px;
   }
 
   .table > tbody > .shared:not(:first-child) {
-    margin-top: 10px;
+    padding-top: 0;
+    border: 0;
+  }
+
+  /* Two beside each other, each under its name in the head. */
+  .two > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+
+  .two > tbody > :is(.shared, .wide) > *,
+  .two > tbody > tr > th {
+    grid-column: 1 / -1;
+  }
+
+  /* One below the other, each with its name: three, and what has no room beside another. */
+  .table:not(.two) .whose,
+  .wide .whose {
+    display: block;
+    color: var(--head);
+    font: 700 var(--text-size)/1.5 var(--serif);
   }
 }

@@ -2,7 +2,11 @@ import type { ReactNode } from "react";
 import { keepsFocus } from "./keepsFocus";
 import { Tabs, type TabsProps } from "./Tabs";
 import { countPlace } from "./thenToCount";
+import { useMedia } from "./useMedia";
 import styles from "./TitleLine.module.css";
+
+/** Windows without room for a title and tabs in one line. The same width stands in the CSS module. */
+const isTooNarrow = "(max-width: 640px)";
 
 interface TitleLineProps {
   /** What the page has, with the number where it is known: "24 units". */
@@ -19,13 +23,18 @@ interface TitleLineProps {
 
 /** The only line between the bar and what a page is about. */
 export function TitleLine({ title, isCount, widest, tabs, children }: TitleLineProps) {
+  const isNarrow = useMedia(isTooNarrow);
+  const isUnder = isNarrow && !!tabs?.isUnderOnPhone;
+  const buttons = tabs && <Tabs {...tabs} />;
+  const classes = [styles.line, tabs && styles.withTabs, tabs?.isMenuOnPhone && styles.withMenu, isUnder && styles.tabsUnder];
   return (
-    <div className={[styles.line, tabs && styles.withTabs, tabs?.isMenuOnPhone && styles.withMenu].filter(Boolean).join(" ")}>
+    <div className={classes.filter(Boolean).join(" ")}>
       <h1 data-widest={widest} {...(isCount && { ...countPlace, "aria-live": "polite", ref: keepsFocus(countPlace.id) })}>
         {title}
       </h1>
-      {tabs && <Tabs {...tabs} />}
+      {!isUnder && buttons}
       {children}
+      {isUnder && buttons}
     </div>
   );
 }

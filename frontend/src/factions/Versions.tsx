@@ -38,7 +38,7 @@ export function Compared({ faction, original, traits }: ComparedProps) {
 export function Versions({ of: { versions } }: { of: MajorFactionAnswer }) {
   return versions.map(({ faction }) => (
     <p key={faction.key} className={rows.lead}>
-      There is a version of this faction, the {faction.name}: <Link to={`${addressOf(faction)}#traits`}>what is different there</Link>
+      There is a version of this faction, the {faction.name}: <Link to={`${addressOf(faction)}#traits`}>all differences</Link>
     </p>
   ));
 }

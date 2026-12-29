@@ -51,6 +51,8 @@ export interface Column<Row> {
   cell: (row: Row) => ReactNode;
   /** The words for a value that the game file does not say. Neighbours with the same words share one cell. */
   unknown?: (row: Row) => string | undefined;
+  /** The id of the column behind it whose room it takes as well, because that one has nothing to say of the row. */
+  takesOver?: (row: Row) => string | undefined;
 }
 
 export interface Sorting {
@@ -280,13 +282,13 @@ function useWidth(element: RefObject<HTMLElement | null>): number | undefined {
   return width;
 }
 
-/** The cells of a row. Neighbours that say the same about not being known are one cell. */
+/** The cells of a row. Neighbours that say the same about not being known are one cell, and one can take the room of the next. */
 function cellsOf<Row>(columns: Column<Row>[], row: Row) {
   const cells: { column: Column<Row>; unknown?: string; span: number }[] = [];
   for (const column of columns) {
     const unknown = column.unknown?.(row);
     const last = cells.at(-1);
-    if (last && unknown && last.unknown === unknown) last.span += 1;
+    if (last && ((unknown && last.unknown === unknown) || last.column.takesOver?.(row) === column.id)) last.span += 1;
     else cells.push({ column, unknown, span: 1 });
   }
   return cells;
@@ -295,7 +297,7 @@ function cellsOf<Row>(columns: Column<Row>[], row: Row) {
 function classOf<Row>({ numeric, wraps, place, className }: Column<Row>, first: boolean, isUnknown = false, span = 1): string {
   const classes = [
     first ? styles.first : styles[place ?? "wide"],
-    span > 1 ? styles.shared : numeric && styles.numeric,
+    isUnknown && span > 1 ? styles.shared : numeric && styles.numeric,
     isUnknown && styles.unknown,
     wraps && styles.wraps,
     className,

@@ -29,8 +29,8 @@ export function HowItCounts({ answer }: { answer: CustomFactionAnswer }) {
           {givingBack.length > 0 && ` Only ${allOf(givingBack)} gives points back.`}
         </p>
       </Part>
-      <Part title="What an affinity does not bring">
-        <p>The traits of its faction. You buy them one by one.</p>
+      <Part title="Affinity">
+        <p>An affinity does not bring the traits of its faction. You buy them one by one.</p>
       </Part>
       <Part title="Population and Leader">
         <p>
@@ -55,9 +55,9 @@ export function HowItCounts({ answer }: { answer: CustomFactionAnswer }) {
         </Part>
       )}
       <Amounts things={traitsOf(answer).map(({ trait }) => trait)} />
-      <Part title="For the computer">
+      <Part title="AI behavior">
         <p>
-          {forTheComputer.length} more traits say how the computer plays a faction: <Names things={forTheComputer} />.
+          {forTheComputer.length} more traits say how the AI plays a faction: <Names things={forTheComputer} />.
         </p>
       </Part>
     </Explained>

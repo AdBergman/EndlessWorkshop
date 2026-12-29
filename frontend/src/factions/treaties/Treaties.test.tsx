@@ -71,8 +71,8 @@ describe("the list of the treaties", () => {
     await press(page().getByRole("link", { name: "Treaties" }));
     await arrived();
     expect(rows()).toEqual([
-      ["Treaty", "What it does", "What it needs first", "To propose", "To revoke"],
-      ["In peace, both sides sign 1 all free to propose"],
+      ["Treaty", "Effect", "Requires", "Propose", "Revoke"],
+      ["Treaties 1 in peace, both sides sign, all free to propose"],
       [
         "Lamp Loan12 turns, Also in a truce",
         "You lend a lamp. You hope.+2 Vision on the lamp",
@@ -81,22 +81,22 @@ describe("the list of the treaties", () => {
         "Free",
         `3 ${paidIn}`,
       ],
-      ["In peace, you decide alone 2"],
+      ["Declarations 2 in peace, one side alone"],
       [
         "Cold PorridgeNo set end",
         "Served without a word.",
-        "Needs nothing",
+        "–",
         `7 ${paidIn}`,
         "Cannot be revoked",
       ],
       [
-        "Polite NodHow long: Not known, Also in a war or a truce",
+        "Polite NodDuration: Not known, Also in a war or a truce",
         "Nobody has to stop walking.",
-        "Needs nothing",
+        "–",
         "Free",
-        "Free to revoke",
+        "Free",
       ],
-      ["During a war 1 none can be revoked, each brings a truce of 4 turns"],
+      ["War 1 only during a war, none can be revoked, each brings a truce of 4 turns"],
       [
         "Loud Bell",
         "Everybody stops to listen.+1.5 Dust for you and −3 Influence for the other empire per Coral that the non-Aspect empire exploits" +
@@ -107,24 +107,27 @@ describe("the list of the treaties", () => {
       ],
     ]);
     expect(page().getByText("4 treaties")).toBeInTheDocument();
+    // The heading of the group says it, so it is only heard in the row.
+    expect(rowOf("Lamp Loan").children[3].firstElementChild).toHaveClass("heard");
+    expect(rowOf("Polite Nod").children[3].firstElementChild).not.toHaveClass("heard");
   });
 
   it("says under its row what follows from one, and what changes its prices", async () => {
     const [porridge, , bell] = answer.treaties;
     await openAt(listed);
     await open("Lamp Loan");
-    expect(section("What people think of it")).toBe("Public opinion of each other: +7 for 10 turns");
-    expect(fact("To revoke")).toBe(`3 ${porridge.toPropose.paidIn.name}28 at opinion 100, 1 at −100twice as much at night`);
+    expect(section("Public opinion")).toBe("Of each other: +7 for 10 turns");
+    expect(fact("Revoke")).toBe(`3 ${porridge.toPropose.paidIn.name}28 at opinion 100, 1 at −100twice as much at night`);
 
     await open("Cold Porridge");
-    expect(section("What people think of it")).toBe("Public opinion of you: −60 for 9 turns with them, −25 for 11 turns with all others");
-    expect(section("What it ends")).toBe("Ends your Lamp Loan with them");
+    expect(section("Public opinion")).toBe("Of you: −60 for 9 turns with them, −25 for 11 turns with all others");
+    expect(section("Ends")).toBe("Your Lamp Loan with them");
 
     await open("Loud Bell");
     expect(section("Tribute")).toContain(`60 ${bell.tribute!.paidIn.name} and 4 more for each point between the two war scores`);
-    expect(section("What it ends")).toBe("The war. The truce after it has 4 turns");
+    expect(section("Ends")).toBe("The war, with a truce of 4 turns after it");
     expect(section("Not certain")).toMatch(/^Not certain if it is possible in a truce|^If it is possible in a truce/);
-    expect(fact("To propose")).toContain("90 at opinion 100, 25 at −30twice as much during a truce");
+    expect(fact("Propose")).toContain("90 at opinion 100, 25 at −30twice as much during a truce");
 
     await act(async () => userEvent.keyboard("{Escape}"));
     expect(page().queryByRole("region", { name: "Treaty details" })).not.toBeInTheDocument();
@@ -134,8 +137,8 @@ describe("the list of the treaties", () => {
     Object.assign(answer.treaties[1], { opinions: [], ends: [], notCertain: [], tribute: undefined, truce: undefined });
     await openAt(listed);
     await open("Lamp Loan");
-    expect(details().getAllByRole("heading").map(wordsOf)).toContain("How its price changes");
-    expect(fact("To revoke")).toContain("28 at opinion 100, 1 at −100");
+    expect(details().getAllByRole("heading").map(wordsOf)).toContain("Price changes");
+    expect(fact("Revoke")).toContain("28 at opinion 100, 1 at −100");
   });
 
   it("says once what holds for every price", async () => {
@@ -164,7 +167,7 @@ describe("the list of the treaties", () => {
   it("says in the group for a war who decides, where that differs", async () => {
     Object.assign(answer.treaties[0], { notIn: ["Peace"], signedByBoth: false });
     await openAt(listed);
-    expect(wordsOf(rowOf("Cold Porridge").children[0])).toBe("Cold PorridgeNo set end, You decide alone");
+    expect(wordsOf(rowOf("Cold Porridge").children[0])).toBe("Cold PorridgeNo set end, One side alone");
     expect(wordsOf(rowOf("Loud Bell").children[0])).toBe("Loud BellBoth sides sign");
   });
 
@@ -191,7 +194,7 @@ describe("the list of the treaties", () => {
   it("can be only those for a war", async () => {
     await openAt(listed);
     await press(page().getByRole("button", { name: "Filters" }));
-    await press(page().getByRole("button", { name: "During a war 1" }));
+    await press(page().getByRole("button", { name: "War 1" }));
     expect(names()).toEqual(["Loud Bell"]);
     expect(page().getByRole("heading", { level: 1, name: "1 of 4 treaties" })).toBeInTheDocument();
   });
@@ -210,14 +213,14 @@ describe("the list of the treaties", () => {
     bell.signedByBoth = false;
     localStorage.setItem("myGame", JSON.stringify({ faction: owl }));
     await openAt(listed);
-    expect(page().getByText(/never yours to propose/)).toHaveTextContent(
-      "Owl Court: 3 of the 4 treaties are never yours to propose, and their rows say why. " +
+    expect(page().getByText(/You cannot propose/)).toHaveTextContent(
+      "Owl Court: You cannot propose 3 of the 4 treaties, their rows say why. " +
         "Others can still declare 1 of them to you, the other 2 are muted.",
     );
-    expect(needsOf("Cold Porridge")).toEqual(["Never yours to sign: you have the trait Stare"]);
-    expect(needsOf("Polite Nod")).toEqual(["Never yours to declare: only for the Reed Folk", "Only with the Reed Folk or the Lantern Guild"]);
+    expect(needsOf("Cold Porridge")).toEqual(["You cannot sign it: you have the trait Stare"]);
+    expect(needsOf("Polite Nod")).toEqual(["You cannot declare it: only for the Reed Folk", "Only with the Reed Folk or the Lantern Guild"]);
     expect(needsOf("Loud Bell")).toEqual([
-      "Never yours to declare: only with the trait Hum, which the Reed Folk begin with",
+      "You cannot declare it: only with the trait Hum, which the Reed Folk begin with",
       "Others can declare it to you",
     ]);
     expect(needsOf("Lamp Loan")[0]).toBe("One of you is not the Owl Court");
@@ -227,7 +230,7 @@ describe("the list of the treaties", () => {
   it("says nothing about a faction that can use all of them", async () => {
     localStorage.setItem("myGame", JSON.stringify({ faction: { key: "Faction_Reed", name: "Reed Folk" } }));
     await openAt(listed);
-    expect(page().queryByText(/never yours/i)).toBeNull();
+    expect(page().queryByText(/You cannot/)).toBeNull();
   });
 });
 
@@ -235,7 +238,7 @@ describe("the address of a treaty", () => {
   it("opens its row", async () => {
     await openAt(`${listed}&open=Declaration_Compliment`);
     expect(rowOf("Polite Nod")).toHaveAttribute("aria-current", "true");
-    expect(details().getByRole("heading", { name: "What people think of it" })).toBeInTheDocument();
+    expect(details().getByRole("heading", { name: "Public opinion" })).toBeInTheDocument();
   });
 
   it("is where a row leads that names another treaty", async () => {

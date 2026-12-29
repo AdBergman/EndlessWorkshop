@@ -61,7 +61,7 @@ function OfAffinity({ affinity, own }: { affinity: Affinity; own: OwnFaction }) 
   const lacks = remark?.some(({ link }) => link && !isAmong(taken, link));
   return (
     <>
-      <OpenedSection title="What it does">
+      <OpenedSection title="Effect">
         <AllEffects effects={effects} />
         {remark && (
           <p>
@@ -70,10 +70,10 @@ function OfAffinity({ affinity, own }: { affinity: Affinity; own: OwnFaction }) 
           </p>
         )}
       </OpenedSection>
-      <OpenedSection title="Opens">
+      <OpenedSection title="Unlocks">
         <ByKind things={opens.map((thing) => ({ thing }))} />
       </OpenedSection>
-      <OpenedSection title="Closes">
+      <OpenedSection title="Not available">
         <ByKind things={closes} />
       </OpenedSection>
     </>

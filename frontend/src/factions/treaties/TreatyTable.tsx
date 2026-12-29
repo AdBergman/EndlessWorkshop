@@ -25,6 +25,8 @@ interface TreatyTableProps {
 
 interface Row {
   treaty: Treaty;
+  /** What the heading of its group says for all of them, so that nobody has to see it again. */
+  isSaid: { free: boolean; forever: boolean };
   /** Its text, without the words that all texts of its group begin with. */
   text?: Treaty["text"];
   /** Who decides, where that is not so for the whole group. */
@@ -41,8 +43,9 @@ export function TreatyTable({ treaties, found, openKey, onOpen, opened, empty }:
       .filter((treaty) => found.includes(treaty))
       .map((treaty): Row => ({
         treaty,
+        isSaid: { free: group.isFreeToPropose, forever: group.isForever },
         text: treaty.text && withoutStart(treaty.text, start),
-        decides: isMixed ? (treaty.signedByBoth ? "Both sides sign" : "You decide alone") : undefined,
+        decides: isMixed ? (treaty.signedByBoth ? "Both sides sign" : "One side alone") : undefined,
       }));
     return { id: group.title, rows, heading: <GroupHeading title={group.title} amount={rows.length} note={group.shared.join(", ")} /> };
   });
@@ -85,7 +88,7 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
   },
   {
     id: "does",
-    title: "What it does",
+    title: "Effect",
     wraps: 270,
     place: "text",
     cell: ({ treaty: { effects }, text }) => (
@@ -97,7 +100,7 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
   },
   {
     id: "needs",
-    title: "What it needs first",
+    title: "Requires",
     wraps: 215,
     place: "text",
     className: styles.needs,
@@ -108,39 +111,40 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
   },
   {
     id: "propose",
-    title: "To propose",
+    title: "Propose",
     wraps: 110,
     leavesBelow: roomForPrices,
     foldsInto: "needs",
     place: "value",
-    cell: ({ treaty }) => (
-      <>
+    // Whoever hears the table or copies it does not have the heading of the group.
+    cell: ({ treaty, isSaid }) => (
+      <span className={isSaid.free ? "heard" : undefined}>
         <WithoutTitle>
-          <span className="muted">To propose: </span>
+          <span className="muted">Propose: </span>
         </WithoutTitle>
         {pricesInWords(treaty).toPropose.amount}
-      </>
+      </span>
     ),
   },
   {
     id: "revoke",
-    title: "To revoke",
+    title: "Revoke",
     wraps: 110,
     leavesBelow: roomForPrices,
     foldsInto: "needs",
     place: "value",
-    cell: ({ treaty }) => {
+    cell: ({ treaty, isSaid }) => {
       const { label, amount }: PriceLine = pricesInWords(treaty).toRevoke;
       return (
-        <>
-          {/* Without a price the words say it themselves: "Free to revoke". */}
+        <span className={isSaid.forever ? "heard" : undefined}>
+          {/* Without a price the words say it themselves: "Cannot be revoked". */}
           {label && (
             <WithoutTitle>
               <span className="muted">{label}: </span>
             </WithoutTitle>
           )}
           {treaty.toRevoke ? amount : <span className="muted">{amount}</span>}
-        </>
+        </span>
       );
     },
   },

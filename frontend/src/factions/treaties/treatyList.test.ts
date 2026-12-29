@@ -58,7 +58,7 @@ it.each([
   ["propose 40", ["Loud Bell"]],
   ["cannot be revoked", ["Cold Porridge", "Loud Bell"]],
   ["both sides sign", ["Lamp Loan", "Loud Bell"]],
-  ["how long not known", ["Polite Nod"]],
+  ["duration not known", ["Polite Nod"]],
   ["truce of 4 turns", ["Loud Bell"]],
   ["-60", ["Cold Porridge"]],
   ["tribute", ["Loud Bell"]],
@@ -69,14 +69,26 @@ it.each([
 
 it("groups the treaties by when one can use them and who decides, with what a group shares", () => {
   expect(groupsOf(treaties.treaties).map(({ treaties, ...group }) => ({ ...group, names: treaties.map(({ ref }) => ref.name) }))).toEqual([
-    { title: "In peace, both sides sign", names: ["Lamp Loan"], isFreeToPropose: true, isForever: false, shared: ["all free to propose"] },
-    { title: "In peace, you decide alone", names: ["Cold Porridge", "Polite Nod"], isFreeToPropose: false, isForever: false, shared: [] },
     {
-      title: "During a war",
+      title: "Treaties",
+      names: ["Lamp Loan"],
+      isFreeToPropose: true,
+      isForever: false,
+      shared: ["in peace, both sides sign", "all free to propose"],
+    },
+    {
+      title: "Declarations",
+      names: ["Cold Porridge", "Polite Nod"],
+      isFreeToPropose: false,
+      isForever: false,
+      shared: ["in peace, one side alone"],
+    },
+    {
+      title: "War",
       names: ["Loud Bell"],
       isFreeToPropose: false,
       isForever: true,
-      shared: ["none can be revoked", "each brings a truce of 4 turns"],
+      shared: ["only during a war", "none can be revoked", "each brings a truce of 4 turns"],
     },
   ]);
   expect(groupsOf([loan])).toHaveLength(1);

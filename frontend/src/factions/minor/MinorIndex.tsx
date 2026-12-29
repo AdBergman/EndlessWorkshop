@@ -45,8 +45,8 @@ export function MinorIndex({ tabs }: ViewProps) {
       tabs={tabs}
       search={
         <SearchBox
-          label="Search minor factions and what they give"
-          example="Names and what they give: Dust"
+          label="Search minor factions by name or effect"
+          example="Name or effect: Dust"
           value={question}
           onChange={(q) => filterBy({ q })}
         />
@@ -54,7 +54,7 @@ export function MinorIndex({ tabs }: ViewProps) {
       filters={[
         {
           name: "temper",
-          title: "How they meet strangers",
+          title: "Behavior",
           options: (answer?.tempers ?? []).map(({ ref }) => ({ value: ref.key, name: ref.name })),
           count: (value) => findMinorFactions(all, question, value).found.length,
         },
@@ -100,7 +100,7 @@ function SameForAll({ answer: { major, minor, winningOver, sameForAll } }: { ans
   return (
     <>
       <Notes>
-        {need && <p>{`Each of their people ${need}${withWhom(myMeal)}.`}</p>}
+        {need && <p>{`Each Population ${need}${withWhom(myMeal)}.`}</p>}
         <p>{[!mine && otherMealsInWords(winningOver.otherMeals), workInWords(peoples)].filter(Boolean).join(" ")}</p>
         {winningOver.countsItsOwn && (
           <p>
@@ -109,7 +109,7 @@ function SameForAll({ answer: { major, minor, winningOver, sameForAll } }: { ans
         )}
       </Notes>
       {stages.length > 0 && (
-        <Explained id="joining" title={`What it takes to get one, the same for all ${minor.length}`}>
+        <Explained id="joining" title={`Requirements, the same for all ${minor.length}`}>
           {stages.map(({ title, note, rows }) => (
             <Part key={title} title={note ? `${title} ${note}` : title} isWide>
               <Rows rows={rows} />
@@ -128,8 +128,8 @@ function WhatIsClosed({ answer: { major, winningOver, sameForAll } }: { answer: 
   if (!me) return null;
   const [noBribe, noParley] = [winningOver.cannotBribe, winningOver.cannotParley].map((some) => isAmong(some, me));
   const closed = [
-    sameForAll.joining && !isAmong(sameForAll.joining.populationFor, me) && "Other people cannot live in your cities.",
-    noBribe && noParley ? "You can neither bribe nor parley." : noBribe ? "You cannot bribe." : noParley && "You cannot parley.",
+    sameForAll.joining && !isAmong(sameForAll.joining.populationFor, me) && "Their Populations cannot live in your Cities.",
+    noBribe && noParley ? "You cannot bribe or parley." : noBribe ? "You cannot bribe." : noParley && "You cannot parley.",
     noSlotYet(winningOver.protectorateSlots, me),
   ].filter(Boolean);
   return closed.length > 0 && <ForMyFaction faction={me}>{closed.join(" ")}</ForMyFaction>;

@@ -40,7 +40,7 @@ export function StanceActions({ faction, actions }: StanceActionsProps) {
         <>
           <strong>{action.ref.name}</strong>
           <ActionText action={action} counted={counted} count={count} />
-          <small>{allOf(action.costs.map(({ amount, currency }) => `${amount} ${currency.name}`))}, before the stance</small>
+          <small>Base price: {allOf(action.costs.map(({ amount, currency }) => `${amount} ${currency.name}`))}</small>
         </>
       ),
     },
@@ -58,7 +58,7 @@ export function StanceActions({ faction, actions }: StanceActionsProps) {
   ];
   return (
     <>
-      <p className={rows.lead}>For each stance: the price, what the clergy says, what the action gives, and what follows.</p>
+      <p className={rows.lead}>A column for each stance: price, view of the clergy, effect and consequences.</p>
       {work && (
         <p className={rows.lead}>
           <GameText text={work} />
@@ -117,7 +117,7 @@ const Step = ({ name, isEnd, onPress, children }: StepProps) => (
   </button>
 );
 
-const places = { settlement: "In that City:", observatory: "On that Observatory:", population: "On those Populations:" };
+const places = { settlement: "Target City:", observatory: "Target Observatory:", population: "Target Populations:" };
 
 /** Where something holds that an action gives. */
 export const Where = ({ view: { where } }: { view: ClergyView }) => where && <p>{places[where]}</p>;
@@ -136,7 +136,7 @@ export function InStance({ view, action, count }: InStanceProps) {
     return (
       <div className={styles.view}>
         <strong>{clergy}</strong>
-        <p>You cannot use it</p>
+        <p>Not available</p>
       </div>
     );
   }
@@ -158,7 +158,7 @@ export function WhatFollows({ view: { then, councilEventChance } }: { view: Cler
     <div className={styles.view}>
       {lasting.map((amount) => (
         <div key={amount ?? 0} className={styles.follows}>
-          In all your Cities and Camps{amount !== undefined && `, for ${turns(amount)}`}:
+          All your Cities and Camps{amount !== undefined && `, ${turns(amount)}`}:
           <ul>
             {then
               .filter((one) => one.turns === amount)

@@ -26,7 +26,7 @@ export function Heroes({ faction: { ref: own, heroes } }: { faction: MajorFactio
       },
     },
     { id: "class", title: "Class", place: "top", cell: ({ heroClass }) => heroClass },
-    { id: "battle", title: "In battle", place: "value", cell: ({ unitClass }) => unitClass.name },
+    { id: "battle", title: "Unit class", place: "value", cell: ({ unitClass }) => unitClass.name },
     {
       id: "health",
       title: "Health",
@@ -35,7 +35,7 @@ export function Heroes({ faction: { ref: own, heroes } }: { faction: MajorFactio
       place: "value",
       cell: ({ health }) => health,
     },
-    { id: "ways", title: "How you get them", wraps: 260, place: "text", cell: (hero) => <Ways sources={sourcesOf(hero)} /> },
+    { id: "ways", title: "Source", wraps: 260, place: "text", cell: (hero) => <Ways sources={sourcesOf(hero)} /> },
   ];
   return <DataTable label="Heroes" columns={columns} rows={heroes} rowKey={({ ref }) => ref.key} hasKeys empty={null} />;
 }

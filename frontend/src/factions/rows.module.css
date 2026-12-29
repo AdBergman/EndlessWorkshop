@@ -6,9 +6,9 @@
 
 .rows > div {
   display: grid;
-  grid-template-columns: minmax(0, 230px) minmax(0, var(--column, 650px));
+  grid-template-columns: minmax(0, var(--row-title, 230px)) minmax(0, var(--column, 650px));
   gap: 4px 24px;
-  padding: 11px 0;
+  padding: var(--row-air, 11px) 0;
 }
 
 .rows > div + div {
@@ -17,7 +17,7 @@
 
 .rows dt {
   color: var(--head);
-  font: 700 var(--name-size)/1.35 var(--serif);
+  font: 700 var(--row-size, var(--name-size))/1.35 var(--serif);
   overflow-wrap: break-word;
 }
 
