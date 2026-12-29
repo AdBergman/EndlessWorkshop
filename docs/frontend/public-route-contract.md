@@ -3,7 +3,7 @@
 Status: active routing and SEO contract.
 
 This matrix keeps SPA routes, generated SEO routes, redirects of old addresses,
-admin routes, and hard `404`s from drifting into each other. Permanent redirects
+and hard `404`s from drifting into each other. Permanent redirects
 say `Cache-Control: no-cache`: a search engine hears "for good", and a browser
 asks again, because the next version of the game can have another answer.
 
@@ -48,7 +48,6 @@ asks again, because the next version of the game can have another answer.
 | `/quests?quest={key}` | redirect | Temporary redirect to `/quests/{key}`; `mode=lore` stays. |
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
-| `/admin/import` | SPA shell | Forwards to `index.html`; API access is protected separately. |
 | `/encyclopedia`, `/encyclopedia/{kind}` | page of the server | The front with all lists, and one list from A to Z. Written from the game data into `encyclopedia.html`, a page without a script. |
 | `/encyclopedia/factions`, `/encyclopedia/minorfactions`, `/encyclopedia/quests` | permanent redirect | `301` to `/factions`, `/factions?view=minor` and `/quests`, which have these lists. |
 | `/encyclopedia/{kind}/{name}`, `/encyclopedia/{kind}/{name}/{key}` | page of the server | The one address of a thing for search engines, with what the Codex says about it and a button that opens it on the site. What had one on the old site keeps it, everything else gets the form with the key, also the words of the game below `/encyclopedia/words`. A page that says next to nothing, or is about something that nobody can get, has `noindex` and is not in the sitemap. |

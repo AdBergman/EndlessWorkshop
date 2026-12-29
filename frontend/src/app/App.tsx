@@ -34,7 +34,6 @@ const ModsPage = lazy(pages.mods);
 const OldModsPage = lazy(pages.oldMods);
 const InfoPage = lazy(pages.info);
 const OldInfoPage = lazy(pages.oldInfo);
-const AdminImportPage = lazy(pages.adminImport);
 
 export default function App() {
   return (
@@ -70,7 +69,6 @@ export function AppRoutes() {
           <Route path="summary" element={<OrOld now={<ReportPage />} old={<OldSummaryPage />} seoKey="summary" />} />
           <Route path="mods" element={<OrOld now={<ModsPage />} old={<OldModsPage />} seoKey="mods" />} />
           <Route path="info" element={<OrOld now={<InfoPage />} old={<OldInfoPage />} seoKey="info" />} />
-          <Route path="admin/import" element={page(<AdminImportPage />)} />
           <Route path="*" element={<NoSuchPage />} />
         </Route>
       </Routes>
@@ -155,11 +153,11 @@ function Codex() {
  * @param writesItsHead the page has several addresses, and each of them its own title
  * @param part for a page that shares its address with another one
  */
-function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false, part = "" } = {}) {
+function page(content: ReactNode, seoKey: AppRouteSeoKey, { writesItsHead = false, part = "" } = {}) {
   return (
     // The key gives every page its own place for waiting and failing.
-    <Answer key={`${seoKey ?? "admin"} ${part}`} of="page" isWholePage>
-      {seoKey && !writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
+    <Answer key={`${seoKey} ${part}`} of="page" isWholePage>
+      {!writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
       <Arrival />
     </Answer>

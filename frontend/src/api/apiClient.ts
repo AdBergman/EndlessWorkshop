@@ -1,46 +1,5 @@
 import { Tech, Unit, Codex, CodexIdentityRecord, CodexKindSummary } from "@/types/dataTypes";
 
-export type SeoRegenerationResult = {
-    generatedCount: number;
-    generatedRoutes: string[];
-    skippedCount: number;
-    duplicateCount?: number;
-    skippedByReason: Record<string, number>;
-    missingReferenceAudit?: {
-        artifact: string;
-        unresolvedReferences: number;
-        resolutionPercentage: number;
-        topUnresolvedCategories: string[];
-        ownershipBuckets?: Array<{
-            classification: string;
-            unresolvedCount: number;
-            uniqueReferenceKeys: number;
-            percentageOfTotalUnresolved: number;
-            owner: string;
-        }>;
-        duplicateAliasImpact?: {
-            resolvedReferences: number;
-            uniqueReferenceKeys: number;
-            examples: string[];
-        };
-        presentButFilteredReasons?: Array<{
-            reason: string;
-            unresolvedCount: number;
-        }>;
-    };
-    exportKindCounts?: Record<
-        string,
-        {
-            generatedCount: number;
-            skippedCount: number;
-            duplicateCount: number;
-        }
-    >;
-    warnings: string[];
-    errors: string[];
-    sitemapUpdated: boolean;
-};
-
 export type DataFreshness = {
     available: boolean;
     latestImportAtUtc: string | null;
@@ -52,49 +11,6 @@ export type DataFreshness = {
     importedFileCount: number;
     importedKinds: string[];
     note: string | null;
-};
-
-export type AdminImportCounts = {
-    received: number;
-    inserted: number;
-    updated: number;
-    unchanged: number;
-    deleted: number;
-    failed: number;
-};
-
-export type AdminLatestImportFileResult = {
-    filename: string | null;
-    folder: string | null;
-    exportKind: string | null;
-    importKind: string | null;
-    status: string | null;
-    skipReason: string | null;
-    errorMessage: string | null;
-    counts: AdminImportCounts;
-    durationMs: number | null;
-    fileSha256Short: string | null;
-};
-
-export type AdminLatestImport = {
-    available: boolean;
-    runKey: string | null;
-    trigger: string | null;
-    status: string | null;
-    startedAtUtc: string | null;
-    completedAtUtc: string | null;
-    sourceLabel: string | null;
-    fileCount: number;
-    importedFileCount: number;
-    skippedFileCount: number;
-    failedFileCount: number;
-    counts: AdminImportCounts;
-    game: string | null;
-    gameVersion: string | null;
-    exporterVersion: string | null;
-    exportedAtUtc: string | null;
-    notes: string | null;
-    fileResults: AdminLatestImportFileResult[];
 };
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
@@ -124,19 +40,4 @@ export const apiClient = {
         fetcherJson<Codex[]>(`/codex?category=${encodeURIComponent(category)}`),
     getCodexSummary: () => fetcherJson<CodexKindSummary[]>("/codex/summary"),
     getDataFreshness: () => fetcherJson<DataFreshness>("/data-freshness"),
-
-    regenerateSeoPagesAdmin: (adminToken: string) =>
-        fetcherJson<SeoRegenerationResult>("/admin/seo/regenerate", {
-            method: "POST",
-            headers: {
-                "X-Admin-Token": adminToken,
-            },
-        }),
-
-    getLatestImportAdmin: (adminToken: string) =>
-        fetcherJson<AdminLatestImport>("/admin/import/latest", {
-            headers: {
-                "X-Admin-Token": adminToken,
-            },
-        }),
 };

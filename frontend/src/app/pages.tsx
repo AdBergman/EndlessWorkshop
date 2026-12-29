@@ -31,7 +31,6 @@ export const pages = {
   info: page(() => import("@/info/InfoPage")),
   /** Info as it was: "/info?old=1". */
   oldInfo: page(() => old(import("@/components/InfoPage/InfoPage"))),
-  adminImport: page(() => old(import("@/components/AdminImport/AdminImportPage"))),
 };
 
 /**

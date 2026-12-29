@@ -89,7 +89,7 @@ describe("useUnitStore", () => {
         expect(state.getUnitByKey("Unit_Shared")?.displayName).toBe("Second Unit");
     });
 
-    it("avoids duplicate unit loads until invalidated or refreshed", async () => {
+    it("avoids duplicate unit loads until invalidated", async () => {
         mockedApiClient.getUnits.mockResolvedValue([]);
 
         await useUnitStore.getState().loadUnits();
@@ -101,9 +101,5 @@ describe("useUnitStore", () => {
         await useUnitStore.getState().loadUnits();
 
         expect(mockedApiClient.getUnits).toHaveBeenCalledTimes(2);
-
-        await useUnitStore.getState().refreshUnits();
-
-        expect(mockedApiClient.getUnits).toHaveBeenCalledTimes(3);
     });
 });

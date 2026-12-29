@@ -102,7 +102,7 @@ alerts rather than dismissing them manually.
 
 ## Live Faction Rollout: Manual Data Refresh
 
-After deploying live-faction support, use the production Admin Import UI/API to
+After deploying live-faction support, use the production import API to
 import current game exports. Import rich `factions` before `tech`, then refresh
 `units`, `heroes`, `quest_explorer`, and affected Codex categories. Existing tech
 availability is stored at import time, so changing faction traits requires

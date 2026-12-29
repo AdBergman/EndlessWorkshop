@@ -19,7 +19,6 @@ type TechStore = {
     lastLoadedAt?: string;
 
     loadTechs: (opts?: LoadOptions) => Promise<void>;
-    refreshTechs: () => Promise<void>;
     invalidateTechs: () => void;
     reset: () => void;
 
@@ -146,10 +145,6 @@ export const useTechStore = create<TechStore>((set, get) => ({
         })();
 
         return inflightLoad;
-    },
-
-    refreshTechs: async () => {
-        await get().loadTechs({ force: true });
     },
 
     invalidateTechs: () => {

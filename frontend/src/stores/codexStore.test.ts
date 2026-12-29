@@ -778,7 +778,7 @@ describe("useCodexStore", () => {
     });
 
     it("publishes and auto-downloads a dev/admin-only diagnostics report when explicitly requested", async () => {
-        window.history.replaceState({}, "", "/admin/import?admin=1&codexDiagnostics=1");
+        window.history.replaceState({}, "", "/codex?admin=1&codexDiagnostics=1");
         const downloadClick = vi.fn();
         const appendSpy = vi.spyOn(document.body, "appendChild");
         const originalCreateObjectURL = URL.createObjectURL;
