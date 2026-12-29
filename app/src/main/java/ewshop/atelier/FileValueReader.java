@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -110,11 +111,17 @@ final class FileValueReader {
                         Stream.concat(Stream.of(entry.path()), battle.partsOf(entry.path())).flatMap(effects::behind)
                                 .flatMap(effect -> raw.getOrDefault(effect, List.of()).stream())
                                 .filter(one -> one.isSaidInAnotherWay(() -> sentences(entry)))
-                                .flatMap(one -> known.computeIfAbsent(one, this::value).stream()),
+                                .flatMap(one -> known.computeIfAbsent(one, this::value).stream())
+                                .filter(FileValueReader::changesSomething),
                         rules.getOrDefault(entry.path(), List.of()).stream()).distinct().toList()))
                 .filter(entry -> !entry.getValue().isEmpty()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
         export.bad().reportIfNone("number of an effect", known.values().stream().flatMap(Optional::stream));
         return all;
+    }
+
+    /** Some effects add 0, only to have a sentence beside them: "Unlocks Resource trade". */
+    private static boolean changesSomething(FileValue one) {
+        return !one.value().equals("0") || !Set.of(How.ADDS, How.SUBTRACTS, How.ADDS_A_SHARE).contains(one.how());
     }
 
     private Optional<FileValue> value(Raw one) {

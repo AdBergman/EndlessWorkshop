@@ -19,8 +19,7 @@ const operations: Record<FileValue["how"], string> = {
 export function InTheFiles({ of }: { of: string }) {
   const files = useAnswer<InTheFilesAnswer>(`/things/${encodeURIComponent(of)}/files`);
   if (!files) return <Loading of="values" />;
-  const { values = [], askedForBy = [], notWith = [] } = files;
-  if (values.length + askedForBy.length + notWith.length === 0) return <p>Nothing to add to the words of the page.</p>;
+  const { values = [], askedForBy = [] } = files;
   return (
     <>
       {values.length > 0 && (
@@ -32,19 +31,14 @@ export function InTheFiles({ of }: { of: string }) {
           ))}
         </ul>
       )}
-      {askedForBy.length > 0 && <h3 className="kicker">What depends on it</h3>}
+      {/* Without values the fold itself is called that. */}
+      {values.length > 0 && askedForBy.length > 0 && <h3 className="kicker">What depends on it</h3>}
       {askedForBy.map((asking, index) => (
         <div key={index} className={styles.asking}>
           <p>{askedInWords(asking)}</p>
           <NamesByKind things={asking.by.map(({ by }) => ({ ref: by }))} />
         </div>
       ))}
-      {notWith.length > 0 && (
-        <>
-          <h3 className="kicker">Not together with it</h3>
-          <NamesByKind things={notWith.map((ref) => ({ ref }))} />
-        </>
-      )}
     </>
   );
 }

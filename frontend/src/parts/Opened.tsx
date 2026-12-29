@@ -1,6 +1,7 @@
 import { use, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
+import type { Filed } from "@/game/types";
 import { CopyButton } from "./CopyButton";
 import { FoldedValues } from "./FoldedValues";
 import { Icon } from "./Icon";
@@ -62,8 +63,8 @@ export function NameAlone({ name, isOutside }: { name: string; isOutside: boolea
   );
 }
 
-/** The game's own key, everything the data has of a thing as it is, and the numbers in the game's files. */
-export function ForModders({ thing }: { thing: { ref: { key: string } } }) {
+/** The game's own key, everything the data has of a thing as it is, and what the game's files have besides, if anything. */
+export function ForModders({ thing }: { thing: Filed & { ref: { key: string } } }) {
   return (
     <div className={styles.forModders}>
       <code>
@@ -73,7 +74,7 @@ export function ForModders({ thing }: { thing: { ref: { key: string } } }) {
         <CopyButton text={() => thing.ref.key}>Copy the key</CopyButton>{" "}
         <CopyButton text={() => JSON.stringify(thing, null, 2)}>Copy its data</CopyButton>
       </p>
-      <FoldedValues key={thing.ref.key} of={thing.ref.key} />
+      {thing.inFiles && <FoldedValues key={thing.ref.key} of={thing.ref.key} has={thing.inFiles} />}
     </div>
   );
 }

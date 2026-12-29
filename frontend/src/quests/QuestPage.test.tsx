@@ -110,7 +110,6 @@ describe("a quest with a choice", () => {
   it("has its key at the end, for who makes mods", async () => {
     await openAt("/quests/Story_Reed_1_Next");
     expect(page().getByText("Story_Reed_1_Next")).toBeInTheDocument();
-    expect(page().getByText("Values in the game's files")).toBeInTheDocument();
   });
 
   it("has no task to do, says when it can be given, and names the next task", async () => {

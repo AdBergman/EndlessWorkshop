@@ -136,9 +136,10 @@ final class EntryWriter {
     }
 
     /** What asks for a thing with a page of its own stands here, because that page is for players. */
-    InTheFiles inTheFiles(Ref ref) {
+    Optional<InTheFiles> inTheFiles(Ref ref) {
         List<Relation> toIt = WITH_A_PAGE.contains(ref.kind()) ? about.getOrDefault(ref, List.of()) : List.of();
-        return new InTheFiles(Optional.ofNullable(facts.values().get(ref)), some(askedForBy(toIt)), some(by(toIt, Way.NOT_WITH)));
+        var found = new InTheFiles(Optional.ofNullable(facts.values().get(ref)), some(askedForBy(toIt)));
+        return Optional.of(found).filter(one -> one.values().isPresent() || one.askedForBy().isPresent());
     }
 
     /** What the entry names already is only worth a second word where the file has a sentence about it. */

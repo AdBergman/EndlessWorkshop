@@ -272,6 +272,7 @@ describe("an entry of the Codex", () => {
 
   it("has the numbers of the game's files for who opens them", async () => {
     const files = `/api/game/things/${thingStatus.ref.key}/files`;
+    has({ ...thingStatus, inFiles: "values" });
     await openAt(entryOf(thingStatus.ref));
     const fold = (await screen.findByText("Values in the game's files")).parentElement!;
     await userEvent.click(within(fold).getByText("Values in the game's files"));
@@ -282,6 +283,12 @@ describe("an entry of the Codex", () => {
     const rows = await within(fold).findAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual(["Songs add a share of -0.2", "Light subtract 0.5 × min((OwlCount - 1), LampCount)"]);
     expect(fold).toHaveTextContent("What depends on itIf the target has the status Dazzled, badlyAbilitiesUnkind Word");
+  });
+
+  it("does not offer them where there is nothing", async () => {
+    await openAt(entryOf(thingStatus.ref));
+    expect(await screen.findByRole("button", { name: "Copy the key" })).toBeInTheDocument();
+    expect(screen.queryByText("Values in the game's files")).not.toBeInTheDocument();
   });
 
   it("says that a key is not in the game, and that an answer did not come", async () => {

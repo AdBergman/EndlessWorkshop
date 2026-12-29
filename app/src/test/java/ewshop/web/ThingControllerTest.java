@@ -98,7 +98,15 @@ class ThingControllerTest {
                 {"values": [
                   {"what": "Songs", "how": "addsAShare", "value": "-0.2"},
                   {"what": "Light", "how": "subtracts", "value": "0.5 × min((OwlCount - 1), LampCount)"}]}""");
-        assertThat(files("Status_Dazzled")).hasStatusOk().bodyJson().isStrictlyEqualTo("{}");
+        assertThat(files("Status_Dazzled")).hasStatus(404);
+    }
+
+    /** Or a reader would open something and find nothing in it. */
+    @Test
+    void aThingSaysWhetherTheFilesHaveMore() {
+        assertThat(site.get().uri("/api/game/things/Status_Night_Shift")).bodyJson().extractingPath("$.inFiles").isEqualTo("values");
+        assertThat(site.get().uri("/api/game/things/Resource_Oil")).bodyJson().extractingPath("$.inFiles").isEqualTo("onlyAskedFor");
+        assertThat(site.get().uri("/api/game/things/Status_Dazzled")).bodyJson().doesNotHavePath("$.inFiles");
     }
 
     /** The effect has no line. What the ability does not say of it is not told either. */
@@ -106,7 +114,7 @@ class ThingControllerTest {
     void theFilesSayWhatASentenceOfTheThingSays() {
         assertThat(files("Ability_Bully_Low")).hasStatusOk().bodyJson().extractingPath("$.values").asArray().containsExactly(
                 Map.of("what", "Hurt", "how", "adds", "value", "0.25"), Map.of("what", "Hurt", "how", "adds", "value", "0.03 × Rank"));
-        assertThat(files("Ability_Bully")).bodyJson().isStrictlyEqualTo("{}");
+        assertThat(files("Ability_Bully")).hasStatus(404);
     }
 
     @Test

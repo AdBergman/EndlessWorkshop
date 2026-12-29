@@ -1008,5 +1008,6 @@ export const majorFaction: MajorFactionAnswer = {
         }
       ]
     }
-  ]
+  ],
+  "inFiles": "onlyAskedFor"
 };

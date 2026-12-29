@@ -85,7 +85,8 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   The export knows a picture only by a number of the game's own, so the browser finds the icon by the key, as it does for unit classes.
 - **For who makes mods** there is `/api/game/things/{key}/files`, asked for only when somebody opens it: each number that the words for
   a player say in another way (0.2 for 20%, the rule behind a price or a reward), with the names of the file, and of a thing with a page
-  of its own also `askedForBy` and `notWith`. It says nothing about what the page does not show, and it is not the raw record.
+  of its own also `askedForBy`. It says nothing about what the page does not show, and it is not the raw record. A thing for which there
+  is something says so with `inFiles` in its own answer (`Filed`), and only then does its page offer it.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one. It says how many hits there are, in all and by kind, and sends the part that `from=` and `most=`
   ask for. With `kind=` and no question it is the list of a kind: whatever has no page of its own has its list there. What the file has

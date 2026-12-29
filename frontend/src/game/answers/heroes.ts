@@ -205,7 +205,8 @@ export const heroes: HeroesAnswer = {
           "sometimes": false,
           "onlyFor": [ ]
         }
-      ]
+      ],
+      "inFiles": "onlyAskedFor"
     }
   ],
   "classes": [

@@ -1,11 +1,11 @@
 import type { OtherMeal, Population } from "./factionTypes";
-import type { Active, EffectLine, Kind, ListKind, Ref, StatusOn, Text } from "./types";
+import type { Active, EffectLine, Filed, Kind, ListKind, Ref, StatusOn, Text } from "./types";
 
 /**
  * GET /api/game/things/{key}: what the Codex says about one thing. Every key answers that has a page or stands in a list; an old key answers
  * with what took its place. A part without anything in it is not there. The page has the words for every part.
  */
-export interface ThingAnswer {
+export interface ThingAnswer extends Filed {
   ref: Ref;
   /** What opens in its place: for a higher level of a District, and for the key of an old link. */
   page?: Ref;
@@ -172,7 +172,6 @@ export interface InTheFilesAnswer {
   /** The numbers that the words on the page say in another way. Absent: there is none. */
   values?: FileValue[];
   askedForBy?: Asking[];
-  notWith?: Ref[];
 }
 
 export interface FileValue {

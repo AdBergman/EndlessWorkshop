@@ -24,7 +24,8 @@ public final class Codex {
         var writer = new EntryWriter(game);
         Map<String, Thing> things = game.things().byKey();
         return new Codex(things.entrySet().stream().collect(toUnmodifiableMap(Map.Entry::getKey, thing -> writer.write(thing.getValue()))),
-                things.entrySet().stream().collect(toUnmodifiableMap(Map.Entry::getKey, thing -> writer.inTheFiles(thing.getValue().ref()))));
+                things.entrySet().stream().flatMap(thing -> writer.inTheFiles(thing.getValue().ref()).stream().map(files -> Map.entry(thing.getKey(), files)))
+                        .collect(toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue)));
     }
 
     /** What gives a status, also after an answer. */
@@ -36,7 +37,12 @@ public final class Codex {
         return Optional.ofNullable(entries.get(key));
     }
 
+    /** Empty also for a thing about which the files say nothing more. */
     public Optional<InTheFiles> inTheFiles(String key) {
         return Optional.ofNullable(inTheFiles.get(key));
+    }
+
+    public Optional<InTheFiles.Has> has(Ref thing) {
+        return inTheFiles(thing.key()).map(files -> files.values().isPresent() ? InTheFiles.Has.VALUES : InTheFiles.Has.ONLY_ASKED_FOR);
     }
 }
