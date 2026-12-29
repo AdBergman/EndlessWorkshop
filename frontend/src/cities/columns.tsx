@@ -1,8 +1,7 @@
 import type { Player } from "@/game/buildings/forPlayer";
-import { linesOf, neighbourLinesOf, rowLine } from "@/game/buildings/linesOf";
+import { linesOf, neighbourLinesOf } from "@/game/buildings/linesOf";
 import type { Building, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
-import { GrowingPrice } from "@/game/GrowingPrice";
 import { nameOfYield } from "@/game/helpsWith";
 import type { Named } from "@/game/named";
 import { NoFixedEra } from "@/game/NoFixedEra";
@@ -13,14 +12,14 @@ import type { Column, Sorting } from "@/parts/DataTable";
 import { RowName } from "@/parts/RowName";
 import { sortingFrom } from "@/parts/sorted";
 import { BuildingName } from "./BuildingName";
-import { eraOf, traitsFor, type Entry, type Filters } from "./cityList";
+import { eraOf, type Entry, type Filters } from "./cityList";
 import { ComesWith } from "./ComesWith";
 import { builderOf } from "./districtRules";
 import { iconOfResource } from "./look";
 import { boosterOf } from "./resourceList";
 import { RowLines } from "./RowLines";
 import { Versions } from "./Versions";
-import { oncePer } from "./words";
+import { limitSaid } from "./words";
 import styles from "./columns.module.css";
 
 /** A building, or a Resource Booster where somebody asks what gives a yield. */
@@ -32,7 +31,7 @@ export interface Row {
 
 export const rowOf = (entry: Entry): Row => ({ key: entry.building.ref.key, entry });
 
-interface ColumnNeeds {
+export interface ColumnNeeds {
   factions: MajorFaction[];
   player: Player;
   helps?: YieldKind;
@@ -45,10 +44,17 @@ interface ColumnNeeds {
 const isIndustry = ({ currency }: Cost) => currency.key === "GameIndustry";
 const industryOf = ({ costs }: Building) => costs.find(isIndustry);
 
+/** Where there is something, but not for the faction. Without one a dash is enough. */
+export const nothingFor = (faction?: MajorFaction) => faction && `Nothing for the ${faction.name}`;
+
+export const givesAnything = ({ effects, givesUnits }: Building) => effects.length + givesUnits.length > 0;
+
+/** On a phone nothing stands there. */
+export const noPrice = <span className={`muted ${styles.onlyWide}`}>–</span>;
+
 /** What a row says of its building, column by column. */
-function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
+export function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
   const { faction } = player;
-  const nothing = faction ? `Nothing for the ${faction.name}` : "Nothing";
   const name = (title: string): Column<Row> => ({
     id: "name",
     title,
@@ -63,17 +69,17 @@ function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
   });
   const gives: Column<Row> = {
     id: "gives",
-    title: "Gives",
+    title: "Effect",
     wraps: 220,
     place: "text",
     className: styles.gives,
     cell: ({ entry, booster }) => {
-      if (booster) return <RowLines lines={linesOf(boosterOf(booster), player, helps)} isAsked={helps !== undefined} nothing={nothing} />;
+      if (booster) return <RowLines lines={linesOf(boosterOf(booster), player, helps)} isAsked={helps !== undefined} nothing={nothingFor(faction)} />;
       const { building, versions, district } = entry!;
       const lines = [...linesOf(building, player, helps), ...(district ? neighbourLinesOf(district, player, helps) : [])];
       return (
         <>
-          <RowLines lines={lines} isAsked={helps !== undefined} nothing={nothing} />
+          <RowLines lines={lines} isAsked={helps !== undefined} nothing={givesAnything(building) || district ? nothingFor(faction) : undefined} />
           <Versions of={building} versions={versions} />
         </>
       );
@@ -92,7 +98,7 @@ function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
     },
     cell: ({ entry }) => {
       const cost = entry && industryOf(entry.building);
-      if (!cost) return entry?.building.costs.length === 0 && <span className="muted">No price</span>;
+      if (!cost) return entry?.building.costs.length === 0 && noPrice;
       const { from, price } = firstPrice(cost);
       return (
         <>
@@ -116,7 +122,7 @@ function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
   };
   const comesWith: Column<Row> = {
     id: "with",
-    title: "Comes with",
+    title: "Unlocked by",
     wraps: 110,
     leavesBelow: 900,
     foldsInto: "name",
@@ -152,11 +158,11 @@ function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
   };
   const limit: Column<Row> = {
     id: "limit",
-    title: "Once per",
+    title: "Limit",
     // The details say it too.
     leavesBelow: 861,
     className: styles.limit,
-    cell: ({ entry }) => entry && oncePer(entry.building),
+    cell: ({ entry }) => entry && limitSaid(entry.building),
   };
   return { name, gives, industry, resources, comesWith, era, limit };
 }
@@ -164,57 +170,6 @@ function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
 export function improvementColumns(needs: ColumnNeeds): Column<Row>[] {
   const { name, gives, industry, resources, comesWith, era, limit } = columnsOf(needs);
   return [name("Improvement"), gives, industry, resources, comesWith, era, limit];
-}
-
-export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Column<Row>[] {
-  const { name, comesWith, era } = columnsOf({ helps, player, ...needs });
-  const isAsked = helps !== undefined;
-  return [
-    name("District"),
-    {
-      id: "gives",
-      title: "Gives by itself",
-      wraps: 155,
-      place: "text",
-      className: styles.itself,
-      cell: ({ entry }) => {
-        const lines = entry ? linesOf(entry.building, player, helps) : [];
-        const changed = (entry?.district && traitsFor(entry.district, player.faction)?.lines) ?? [];
-        return (
-          <>
-            {(lines.length > 0 || changed.length === 0) && <RowLines lines={lines} isAsked={isAsked} nothing="Nothing by itself" />}
-            {changed.length > 0 && (
-              <>
-                <div className="muted">With the {player.faction?.name}:</div>
-                <RowLines lines={changed.map((line) => rowLine(line, helps))} isAsked={isAsked} nothing="" />
-              </>
-            )}
-          </>
-        );
-      },
-    },
-    {
-      id: "neighbours",
-      title: "From its neighbours",
-      wraps: 190,
-      place: "text",
-      className: styles.neighbours,
-      cell: ({ entry }) =>
-        entry?.district && <RowLines lines={neighbourLinesOf(entry.district, player, helps)} isAsked={isAsked} nothing="Nothing from its neighbours" />,
-    },
-    {
-      id: "price",
-      title: "Price",
-      lowestFirst: true,
-      wraps: 125,
-      place: "text",
-      className: styles.price,
-      sortValue: ({ entry }) => entry?.building.costs.map((cost) => firstPrice(cost).price)[0],
-      cell: ({ entry }) => entry && <GrowingPrice costs={entry.building.costs} />,
-    },
-    comesWith,
-    era,
-  ];
 }
 
 /** By Era. Whoever asks what can be had by an Era finds the newest first, because most of the older ones are built by then. */

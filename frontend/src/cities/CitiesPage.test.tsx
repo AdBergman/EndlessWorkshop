@@ -142,15 +142,13 @@ const cell = (name: string, title: string) => row(name)[column(title)];
 const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 const details = () => within(screen.getByRole("region", { name: /^(Improvement|District|Resource|City) details$/ }));
 const section = (name: string) => wordsOf(details().getByRole("heading", { name }).closest("section")!)?.slice(name.length).trim();
-/** What stands beside a name at the right: "Needs", "For whom". */
+/** What stands beside a name at the right: "Unlocked by", "Faction". */
 const fact = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).nextElementSibling!);
 const rowAbove = () => document.querySelector("tr[aria-current]");
-/** Of the table of resources. */
-const use = "Booster, or what it pays for";
 const hasFact = (name: string) => details().queryByText(name, { selector: "dt" }) !== null;
 const filter = (group: string, name: string) => within(screen.getByRole("group", { name: group })).getByRole("button", { name: new RegExp(`^${name}( \\d+)?$`) });
 const openRow = () => wordsOf(table().querySelector("[data-opens][aria-expanded=true]")!);
-const tabs = () => within(screen.getByRole("navigation", { name: "What a City can build" }));
+const tabs = () => within(screen.getByRole("navigation", { name: "Parts of Cities" }));
 
 describe("the list of improvements", () => {
   it("has one row for a building and the version of one faction, by Era", async () => {
@@ -165,9 +163,9 @@ describe("the list of improvements", () => {
       "",
       "Rope",
       "1",
-      "City",
+      "One per City",
     ]);
-    expect(row("Long Perch")).toEqual(["Long Perch; Not for the Reed Folk", "2 Drifters, once", "65", "", "Night Owls Population", "not fixed", "Empire"]);
+    expect(row("Long Perch")).toEqual(["Long Perch; Not for the Reed Folk", "2 Drifters, once", "65", "", "Night Owls Population", "not fixed", "One per empire"]);
   });
 
   it("says which answer in a quest unlocks a building", async () => {
@@ -180,18 +178,18 @@ describe("the list of improvements", () => {
     });
     answer = more({ ...shrine, sources: [by("Sleep"), by("Read"), by("Read")] });
     await openAt("/cities");
-    expect(cell("Moth Shrine", "Comes with")).toBe("Quest Lights Out, if you answer Sleep; Quest Lights Out, if you answer Read");
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Quest Lights Out, if you answer Sleep; Quest Lights Out, if you answer Read");
   });
 
   it("shows a faction only its own version, and says what needs others", async () => {
     await openAt("/cities");
-    await click(filter("For whom", reed.name));
+    await click(filter("Faction", reed.name));
     expect(title()).toBe("1 improvement");
     expect(button("Remove the filter Reed Folk")).toBeInTheDocument();
     expect(cell("Soup Kitchen", "Improvement")).toBe("Soup Kitchen; Only Reed Folk");
-    expect(cell("Soup Kitchen", "Gives")).toMatch(/^\+15% Soup in this City; /);
-    expect(cell("Soup Kitchen", "Industry")).toBe("No price");
-    expect(cell("Soup Kitchen", "Comes with")).toBe("From the start");
+    expect(cell("Soup Kitchen", "Effect")).toMatch(/^\+15% Soup in this City; /);
+    expect(cell("Soup Kitchen", "Industry")).toBe("–");
+    expect(cell("Soup Kitchen", "Unlocked by")).toBe("From the start");
     expect(screen.getByText("1 more need a foreign Population.")).toBeInTheDocument();
   });
 
@@ -212,7 +210,7 @@ describe("the list of improvements", () => {
     await click(filter("Era", "No fixed Era"));
     expect(names()).toEqual(["Long Perch"]);
     await click(filter("Era", "No fixed Era"));
-    await click(filter("For whom", "Minor factions"));
+    await click(filter("Faction", "Minor factions"));
     expect(title()).toBe("1 improvement");
     expect(button("Remove the filter Minor factions")).toBeInTheDocument();
     expect(names()).toEqual(["Long Perch"]);
@@ -223,7 +221,7 @@ describe("the list of improvements", () => {
 
   it("says when it is not known what the minor factions bring", async () => {
     await openAt("/cities?faction=minor");
-    expect(screen.getByText("What the minor factions bring could not be loaded.")).toBeInTheDocument();
+    expect(screen.getByText("The improvements of the minor factions could not be loaded.")).toBeInTheDocument();
   });
 
   it("is sorted by a press on a title, and the address keeps it", async () => {
@@ -244,7 +242,7 @@ describe("the list of improvements", () => {
     await click(button("Soup Kitchen"));
     // Whom it is for stands under the name.
     expect(cell("Soup Kitchen", "Improvement")).toContain("Only Reed Folk");
-    expect([hasFact("For whom"), hasFact("Needs")]).toEqual([false, false]);
+    expect([hasFact("Faction"), hasFact("Unlocked by")]).toEqual([false, false]);
   });
 });
 
@@ -252,7 +250,7 @@ describe("a search", () => {
   it("says in the tabs how much each list has, and leads to the one that has it", async () => {
     const router = await openAt("/cities");
     await act(async () => userEvent.type(screen.getByRole("searchbox"), "tall lamp"));
-    expect(tabs().getAllByRole("link").map(wordsOf)).toEqual(["Improvements (0)", "Districts (1)", "Resources (0)", "Neighbours", "Approval"]);
+    expect(tabs().getAllByRole("link").map(wordsOf)).toEqual(["Improvements (0)", "Districts (1)", "Resources (0)", "Adjacency", "Approval"]);
     expect(screen.getByText('No improvement matches "tall lamp".')).toBeInTheDocument();
     await click(screen.getByRole("link", { name: "1 District does." }));
     expect(router.state.location.search).toBe("?q=tall+lamp&view=districts");
@@ -288,10 +286,10 @@ describe("what gives a yield", () => {
   it("shows always and most first, then what depends on something, then the other lists, then what only saves", async () => {
     answer = more(shrine, vault, arcade, improvement("Moth Trap", [], { saves: ["dust"] }));
     await openAt("/cities");
-    await click(filter("What it gives", "Dust"));
+    await click(filter("Helps with", "Dust"));
     expect(names()).toEqual(["Soup Kitchen", "Wax Vault", "Moth Shrine", "Arcade", "Districts 2", "Lamp Post", "Attic", "Saves Dust 1", "Moth Trap"]);
     // The line that was asked for comes first.
-    expect(cell("Moth Shrine", "Gives")).toBe("+5 dust; +2 industry");
+    expect(cell("Moth Shrine", "Effect")).toBe("+5 dust; +2 industry");
     await click(button("Remove the filter Dust"));
     expect(title()).toBe("All 6 improvements");
   });
@@ -299,10 +297,10 @@ describe("what gives a yield", () => {
   it("leaves out what a faction has no use for, and what needs Districts it cannot have", async () => {
     answer = more(vault, reeds);
     await openAt(`/cities?faction=${owl.key}`);
-    expect(within(screen.getByRole("group", { name: "What it gives" })).queryByRole("button", { name: /^Food/ })).not.toBeInTheDocument();
-    expect(cell("Wax Vault", "Gives")).toBe("+9 dust");
-    expect(cell("Reed Barn", "Gives")).toBe("Nothing for the Owl Court");
-    await click(filter("What it gives", "Dust"));
+    expect(within(screen.getByRole("group", { name: "Helps with" })).queryByRole("button", { name: /^Food/ })).not.toBeInTheDocument();
+    expect(cell("Wax Vault", "Effect")).toBe("+9 dust");
+    expect(cell("Reed Barn", "Effect")).toBe("Nothing for the Owl Court");
+    await click(filter("Helps with", "Dust"));
     expect(names()).toContain("Wax Vault");
     expect(names()).not.toContain("Reed Barn");
 
@@ -317,7 +315,7 @@ describe("what gives a yield", () => {
     expect(screen.getByText(/Nothing the Lantern Guild can have by Era 1 helps with Dust\./)).toBeInTheDocument();
     await click(button("Show later Eras"));
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
-    expect(cell("Wax Vault", "Gives")).toContain("+9 dust");
+    expect(cell("Wax Vault", "Effect")).toContain("+9 dust");
   });
 });
 
@@ -338,7 +336,7 @@ describe("the list of Districts", () => {
   it("says in a row what a District gets from which neighbours, and what makes it dearer", async () => {
     await openAt("/cities?view=districts");
     expect(row("Lamp Post")).toEqual([
-      "Lamp Post; Once per Territory; Not for the Reed Folk; Era 2 for the Lantern Guild",
+      "Lamp Post; One per Territory; Not for the Reed Folk; Era 2 for the Lantern Guild",
       "+4 Copper per Level; +10 Night Honey stock capacity on Empire; −10% Labour cost on Soup Kitchen; " +
         "Flame Honey slots on Wicks, more with each District Level; how many is not known",
       "Each Bog +1 Food; Beside a Lamp Post −2 Food",
@@ -346,15 +344,15 @@ describe("the list of Districts", () => {
       "Rope; Ground Lens",
       "1",
     ]);
-    expect(cell("Reed Torch", "District")).toBe("Reed Torch; Only Reed Folk; In place of Lamp Post; Stays at level 1");
-    expect(cell("Reed Torch", "Gives by itself")).toBe("Nothing by itself");
+    expect(cell("Reed Torch", "District")).toBe("Reed Torch; Only Reed Folk; In place of Lamp Post; Level 1 only");
+    expect(cell("Reed Torch", "Base yield")).toBe("–");
     expect(names()).toEqual(["Lamp Post", "Attic", "Reed Torch"]);
-    expect(cell("Attic", "Comes with")).toBe("A Hero builds it out of boxes.");
+    expect(cell("Attic", "Unlocked by")).toBe("A Hero builds it out of boxes.");
   });
 
   it("has what a trait of the chosen faction adds, and not what it takes away", async () => {
     await openAt(`/cities?view=districts&faction=${lantern.key}`);
-    expect(cell("Lamp Post", "Gives by itself")).toMatch(/Soup Kitchen; With the Lantern Guild:; Posts hold no Night Honey\.; \+3 Wicks per Level$/);
+    expect(cell("Lamp Post", "Base yield")).toMatch(/Soup Kitchen; Traits of the Lantern Guild:; Posts hold no Night Honey\.; \+3 Wicks per Level$/);
     expect(screen.getByText(/^With the Lantern Guild, 1 of these also give/)).toHaveTextContent("+2 Moths on Districts of level 2 or higher.");
   });
 
@@ -367,10 +365,18 @@ describe("the list of Districts", () => {
     expect(names()).toEqual([]);
   });
 
+  it("says once in a cell that something has to stand beside it", async () => {
+    const more = { ...post.adjacency[1], of: "dust" as const, amount: 5, beside: [{ name: "Town Hall", districts: [] }] };
+    answer = { ...backendAnswer, districts: [{ ...post, adjacency: [...post.adjacency, more] }] };
+    await openAt("/cities?view=districts");
+    expect(cell("Lamp Post", "Adjacency")).toBe("Each Bog +1 Food; Beside a Lamp Post −2 Food; Town Hall +5 Dust");
+    expect(within(table()).getAllByText(/^Beside a/)).toHaveLength(1);
+  });
+
   it("shows a faction its own Era, and its own way to unlock", async () => {
     await openAt(`/cities?view=districts&faction=${lantern.key}`);
     expect(names()).toEqual(["Attic", "Lamp Post"]);
-    expect(cell("Lamp Post", "Comes with")).toBe("Ground Lens");
+    expect(cell("Lamp Post", "Unlocked by")).toBe("Ground Lens");
   });
 
   it("says once what a level needs, with what is different for the chosen faction", async () => {
@@ -380,10 +386,10 @@ describe("the list of Districts", () => {
     const rule = () => wordsOf(button("How Districts work").parentElement!);
     await click(button("How Districts work"));
     expect(rule()).toContain("Reed Torch does not count.");
-    await click(filter("For whom", lantern.name));
-    expect(rule()).toContain("Level 2 with 3 Districts beside it, level 3 with 5.");
+    await click(filter("Faction", lantern.name));
+    expect(rule()).toContain("Level 2 requires 3 Districts beside it, level 3 requires 5.");
     expect(rule()).toContain("Attic counts as 4.Lamp Post counts as 2.");
-    await click(filter("For whom", owl.name));
+    await click(filter("Faction", owl.name));
     expect(rule()).toContain("Reed Torch: no fixed Era, 6 Moths.");
     expect(cell("Lamp Post", "District")).toContain("Level 2 not certain");
   });
@@ -409,31 +415,31 @@ describe("the details of a District", () => {
   it("works out the price of the first three and what each level gives", async () => {
     await openAt(`/cities?open=District_Post&faction=${lantern.key}`);
     expect(rowAbove()).toHaveTextContent("from 40 Labour");
-    expect(fact("Price")).toMatch(/^The first three: 40, 53, 66 Labour, and 3 more for each other District/);
+    expect(fact("Price")).toMatch(/^First three: 40, 53, 66 Labour. \+3 per other District/);
     expect(section("Levels")).toBe(
-      "Level 1+4 DustLevel 2+8 Dust+4 CopperWith 3 Districts beside itThen called Tall Lamp PostLevel 3+12 Dust+2 Copper per LevelWith 5 Districts beside it",
+      "Level 1+4 DustLevel 2+8 Dust+4 CopperRequires 3 Districts beside itBecomes Tall Lamp PostLevel 3+12 Dust+2 Copper per LevelRequires 5 Districts beside it",
     );
   });
 
   it("says of the neighbours in its row only how they count, and all of it where it has no row", async () => {
     answer = besideAPost;
     const router = await openAt("/cities?open=District_HeroDen");
-    expect(cell("Attic", "From its neighbours")).toBe("Beside a Lamp Post +1 Dust");
-    expect(section("Gains from its neighbours")).toBe("A second Lamp Post adds nothing");
+    expect(cell("Attic", "Adjacency")).toBe("Beside a Lamp Post +1 Dust");
+    expect(section("Adjacency")).toBe("Only the first Lamp Post counts");
     await act(() => router.navigate("/cities?open=District_HeroDen&q=nothing"));
-    expect(section("Gains from its neighbours")).toBe("Beside a Lamp Post +1 Dust A second one adds nothing");
+    expect(section("Adjacency")).toBe("Beside a Lamp Post +1 Dust Only the first counts");
     await click(details().getByRole("button", { name: "Lamp Post" }));
     expect(router.state.location.search).toContain("open=District_Post");
   });
 
   it("names the traits of all factions, and of a chosen one what its row leaves out", async () => {
     const router = await openAt("/cities?open=District_Post");
-    expect(section("With the traits of a faction")).toBe(
-      "For the Lantern Guild:Posts hold no Night Honey.+3 Wicks per Level+2 Moths on Districts of level 2 or higher",
+    expect(section("Faction traits")).toBe(
+      "Lantern Guild:Posts hold no Night Honey.+3 Wicks per Level+2 Moths on Districts of level 2 or higher",
     );
     expect(section("Levels")).toContain("+8 DustMore Honey slots, how many is not known+4 Copper");
     await act(() => router.navigate(`/cities?open=District_Post&view=districts&faction=${lantern.key}`));
-    expect(section("With the Lantern Guild")).toBe("+2 Moths on Districts of level 2 or higher");
+    expect(section("Traits of the Lantern Guild")).toBe("+2 Moths on Districts of level 2 or higher");
     expect(section("Levels")).not.toContain("Honey");
   });
 
@@ -441,7 +447,7 @@ describe("the details of a District", () => {
     answer = besideAPost;
     await openAt("/cities?open=District_Torch");
     // The Lamp Post names it too, but no faction has both.
-    expect(section("Gives to its neighbours")).toBe("Attic +1 Dust A second one adds nothing");
+    expect(section("Effect on neighbors")).toBe("Only the first countsAttic +1 Dust");
     await click(details().getByRole("button", { name: "Attic" }));
     expect(openRow()).toBe("Attic");
   });
@@ -454,26 +460,26 @@ describe("the details of a District", () => {
     ];
     answer = { ...backendAnswer, districts: [attic, { ...post, levels: [{ ...level, needs }, ...rest] }, reedTorch] };
     const router = await openAt("/cities?open=District_HeroDen");
-    expect(section("Gives to its neighbours")).toBe("Level 2 with 1 Attic beside it: Lamp Post");
+    expect(section("Effect on neighbors")).toBe("Level 2 requires 1 Attic beside it: Lamp Post");
     await act(() => router.navigate(`/cities?open=District_HeroDen&faction=${lantern.key}`));
-    expect(details().queryByRole("heading", { name: "Gives to its neighbours" })).not.toBeInTheDocument();
+    expect(details().queryByRole("heading", { name: "Effect on neighbors" })).not.toBeInTheDocument();
   });
 
   it("says who cannot have it or its neighbours, and what is of no use", async () => {
     const router = await openAt("/cities?open=District_Post");
-    expect(fact("For whom")).toBe("All but Reed Folk");
+    expect(fact("Faction")).toBe("All but Reed Folk");
     await act(() => router.navigate(`/cities?open=District_Post&faction=${reed.key}`));
     // It has no row there, so its details say by themselves what it is.
     expect(details().getByRole("heading", { level: 2, name: "Lamp Post" })).toBeInTheDocument();
     expect(details().getByText("Outside the current filters")).toBeInTheDocument();
-    expect(section("Gives to its neighbours")).toMatch(/^Lamp Post −2 Food .*, not for the Reed Folk$/);
+    expect(section("Effect on neighbors")).toMatch(/Lamp Post −2 Food, not for the Reed Folk$/);
     await act(() => router.navigate(`/cities?open=District_Post&faction=${owl.key}`));
-    expect(section("Gains from its neighbours")).toContain("Each Bog +1 Food Each one counts, of no use to the Owl Court");
+    expect(section("Adjacency")).toContain("Each Bog +1 Food of no use to the Owl Court");
   });
 
   it("has the rules for its place, also the one without words", async () => {
     await openAt("/cities?open=District_Post");
-    expect(fact("Its place")).toBe("Beside a wick2 more rulesNot in a Bog.One more rule, the game's data has no words for it");
+    expect(fact("Placement")).toBe("Beside a wick2 more rulesNot in a Bog.1 rule that the game's data does not describe");
   });
 
   it("opens in the list of the improvements where they are asked for what helps", async () => {
@@ -489,46 +495,51 @@ describe("the list of resources", () => {
     await openAt("/cities");
     await click(tabs().getByRole("link", { name: "Resources" }));
     expect(title()).toBe("All 2 resources");
-    expect(names()).toEqual(["Luxury 1", "Night Honey", "Strategic 1", "Lamp Oil"]);
+    expect(names()).toEqual(["Luxury 1 Resource Boosters", "Night Honey", "Strategic 1 Unit and building costs", "Lamp Oil"]);
     expect(row("Lamp Oil")).toEqual(["Lamp Oil", "1 unit, 1 Extractor", "", "Not known"]);
     expect(row("Night Honey")).toEqual(["Night Honey", "−1 Supper eaten; +2 Songs", "25 Labour and 2 Lamp Oil", "50 Dust"]);
     await click(button("How resources work"));
-    expect(screen.getByText(`${backendAnswer.resourceRules.booster} Its price changes with the game speed.`)).toBeVisible();
+    expect(
+      screen.getByText(
+        "A Resource Booster costs 4 of its resource per City (at least 8), and 5 more per Territory beyond one per City. It lasts 6 turns. " +
+          "The game speed changes the price, not the duration.",
+      ),
+    ).toBeVisible();
   });
 
   it("counts for a faction only its own units, and says when it cannot tell whose they are", async () => {
     others["/api/game/units"] = unitsAnswer;
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", use)).toBe("1 Extractor");
+    expect(cell("Lamp Oil", "Use")).toBe("1 Extractor");
     await click(button(`Remove the filter ${owl.name}`));
-    expect(cell("Lamp Oil", use)).toBe("1 unit, 1 Extractor");
+    expect(cell("Lamp Oil", "Use")).toBe("1 unit, 1 Extractor");
 
     cleanup();
     forgetAll();
     delete others["/api/game/units"];
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", use)).toBe("1 unit of all factions, 1 Extractor");
+    expect(cell("Lamp Oil", "Use")).toBe("1 unit of all factions, 1 Extractor");
   });
 
   it("counts a unit that belongs to no faction for each of them", async () => {
     const units = unitsAnswer.units.map((unit) => ({ ...unit, faction: undefined }));
     others["/api/game/units"] = { ...unitsAnswer, units };
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", use)).toBe("1 unit, 1 Extractor");
+    expect(cell("Lamp Oil", "Use")).toBe("1 unit, 1 Extractor");
   });
 
   it("leaves those whose Resource Booster helps", async () => {
     const [oil, honey] = backendAnswer.resources;
     answer = { ...backendAnswer, resources: [oil, { ...honey, booster: [gives(20, "dust").effect] }] };
     await openAt("/cities?view=resources");
-    await click(filter("What it gives", "Dust"));
+    await click(filter("Helps with", "Dust"));
     expect(title()).toBe("1 resource");
-    expect(cell("Night Honey", use)).toContain("+20 dust");
+    expect(cell("Night Honey", "Use")).toContain("+20 dust");
   });
 
   it.each(["songs", "honey press", "soup kitchen"])("is searched for what a resource gives and for who makes it: %s", async (q) => {
     await openAt(`/cities?view=resources&q=${q}`);
-    expect(names()).toEqual(["Luxury 1", "Night Honey"]);
+    expect(names()).toEqual(["Luxury 1 Resource Boosters", "Night Honey"]);
   });
 });
 
@@ -537,11 +548,11 @@ describe("the details of a resource", () => {
     const router = await openAt("/cities?open=Extractor_Honey");
     expect(router.state.location.search).toBe("?open=Resource_Honey&view=resources");
     // What it gives stands in the row above, and here only what is so for every booster.
-    expect(cell("Night Honey", use)).toContain("+2 Songs");
-    expect(section("As a Resource Booster")).not.toContain("+2 Songs");
-    expect(section("Who makes it")).toContain("Honey Press for 25 Labour and 2 Lamp Oil+1 Night Honey per Level");
-    expect(fact("Its price")).toBe("50 Dust at 0 in stock30 Dust at 20 in stock22 Dust at 60 in stock");
-    expect(fact("Marketplace")).toBe(backendAnswer.resources[1].marketPrice!.rule);
+    expect(cell("Night Honey", "Use")).toContain("+2 Songs");
+    expect(section("Resource Booster")).not.toContain("+2 Songs");
+    expect(section("Source")).toContain("Honey Press, 25 Labour and 2 Lamp Oil+1 Night Honey per Level");
+    expect(fact("Price")).toBe("50 Dust at 0 in stock30 Dust at 20 in stock22 Dust at 60 in stock");
+    expect(fact("Marketplace")).toBe("Falls as the stock grows, but not below 22 Dust. Each one bought in the last 7 turns adds 2 Dust.");
 
     // The list beside it stays, and what has no row in it says its name.
     await click(details().getByRole("button", { name: "Soup Kitchen" }));
@@ -555,7 +566,7 @@ describe("the details of a resource", () => {
     const [oil, honey] = backendAnswer.resources;
     answer = { ...backendAnswer, resources: [oil, honey], resourceRules: { ...backendAnswer.resourceRules, buying: 3, selling: 0.5 } };
     await openAt("/cities?view=resources&open=Resource_Honey");
-    expect(fact("Trading")).toBe("You pay 3 times the Marketplace's price, and get half of it when you sell.");
+    expect(fact("Trading")).toBe("You buy at 3 times the Marketplace's price and sell at half of it.");
   });
 
   it("names whatever else gives it, and whose that is", async () => {
@@ -563,7 +574,7 @@ describe("the details of a resource", () => {
     const hive = { ref: { kind: "technology" as const, key: "Tech_Hive", name: "Hive Mind" }, faction: owl, effects: [gives(1, "dust", "on City Hall").effect] };
     answer = { ...backendAnswer, resources: [oil, { ...honey, givenBy: [hive, ...honey.givenBy] }] };
     await openAt("/cities?open=Resource_Honey");
-    expect(section("Who makes it")).toContain(`Hive Mind, ${owl.name}+1 dust on City Hall`);
+    expect(section("Source")).toContain(`Hive Mind, ${owl.name}+1 dust on City Hall`);
     expect(details().getByRole("link", { name: "Hive Mind" })).toHaveAttribute("href", "/tech?open=Tech_Hive");
   });
 
@@ -575,7 +586,7 @@ describe("the details of a resource", () => {
     answer = { ...more(...lamps), resources: [{ ...oil, usedBy: [...oil.usedBy, ...lamps.map((lamp) => lamp.ref)] }, honey] };
     others["/api/game/units"] = unitsAnswer;
     await openAt(`/cities?open=Resource_Oil&faction=${owl.key}`);
-    expect(section("Pays for")).toContain(`1 unitBeacon, ${lantern.name}`);
+    expect(section("Use")).toContain(`1 unitBeacon, ${lantern.name}`);
     const [folded] = document.querySelectorAll("details");
     expect(wordsOf(folded)).toBe(`2 moreLamp 7, ${owl.name}Lamp 0, ${reed.name}`);
 
@@ -591,20 +602,20 @@ describe("the plan", () => {
     answer = more(shrine);
     others["/api/game/technologies"] = technologies;
     await openAt(`/cities?faction=${lantern.key}`);
-    expect(cell("Moth Shrine", "Comes with")).toBe("Ground Lens");
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens");
 
     await click(button("Moth Shrine"));
     await click(button("+ Add Ground Lens to plan"));
     expect(planned()).toEqual([{ key: "Tech_Lens", name: "Ground Lens" }]);
-    expect(fact("Needs")).toContain("In your plan, place 1");
+    expect(fact("Unlocked by")).toContain("Place 1 in your plan");
     expect(screen.getByRole("status")).toHaveTextContent("Ground Lens added at place 1");
     expect(button("Remove Ground Lens from plan")).toHaveFocus();
 
     await click(button("Close details"));
-    expect(cell("Moth Shrine", "Comes with")).toBe("Ground Lens; Place 1 in your plan");
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens; Place 1 in your plan");
     await act(async () => userEvent.keyboard("{Control>}z{/Control}"));
     expect(planned()).toBeUndefined();
-    expect(cell("Moth Shrine", "Comes with")).toBe("Ground Lens");
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens");
   });
 
   it("does not add what the faction starts with", async () => {
@@ -612,7 +623,7 @@ describe("the plan", () => {
     others["/api/game/technologies"] = technologies;
     await openAt(`/cities?faction=${reed.key}`);
     await click(button("Knot Loft"));
-    expect(fact("Needs")).toContain("You start with it");
+    expect(fact("Unlocked by")).toContain("You start with it");
     expect(screen.queryByRole("button", { name: /to plan/ })).not.toBeInTheDocument();
   });
 
@@ -625,7 +636,7 @@ describe("the plan", () => {
     expect(hasAsked()).toBe(false);
     await act(() => router.navigate(`/cities?faction=${lantern.key}&open=Improvement_Moth+Shrine`));
     expect(hasAsked()).toBe(true);
-    expect(fact("Needs")).toBe("Technology: Ground Lens, Era 2");
+    expect(fact("Unlocked by")).toBe("Technology: Ground Lens, Era 2");
     expect(screen.queryByRole("button", { name: /to plan/ })).not.toBeInTheDocument();
 
     cleanup();
@@ -637,7 +648,7 @@ describe("the plan", () => {
     const later = await openAt(`/cities?view=resources&faction=${key}`);
     expect(hasAsked()).toBe(false);
     await act(() => later.navigate(`/cities?faction=${key}`));
-    expect(cell("Moth Shrine", "Comes with")).toBe("Ground Lens; Place 1 in your plan");
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens; Place 1 in your plan");
   });
 });
 
@@ -646,9 +657,9 @@ describe("what goes with what", () => {
     const later = improvement("Reed Loft", [gives(8, "dust", "on Reed Torch", [torch])], { era: 5 });
     answer = more(shrine, later, reeds);
     await openAt(`/cities?open=${reeds.ref.key.replaceAll(" ", "+")}`);
-    expect(fact("Goes with")).toBe("Reed Torch");
+    expect(fact("Districts")).toBe("Reed Torch");
     await click(details().getByRole("button", { name: "Reed Torch" }));
-    expect(section("Improvements for it")).toBe(
+    expect(section("Improvements")).toBe(
       "Soup Kitchen Only Reed Folk Era 1+2 Copper on Reed Torch−15% Copper cost on Lamp Posts Districts" +
         "Reed Barn Era 2+4 dust on Reed TorchReed Loft Era 5+8 dust on Reed Torch",
     );
@@ -660,13 +671,13 @@ describe("what goes with what", () => {
   it("names for a faction only what it can have", async () => {
     answer = more({ ...reeds, onlyFor: [owl] });
     const router = await openAt(`/cities?open=${torch.key}&faction=${reed.key}`);
-    expect(section("Improvements for it")).not.toContain("Reed Barn");
+    expect(section("Improvements")).not.toContain("Reed Barn");
     await act(() => router.navigate(`/cities?open=Improvement_Reed+Barn&faction=${owl.key}`));
-    expect(hasFact("Goes with")).toBe(false);
+    expect(hasFact("Districts")).toBe(false);
   });
 });
 
-describe("Neighbours", () => {
+describe("Adjacency", () => {
   /** Every cell with something in it: "Attic | Lamp Post | +1 Dust". */
   function cells() {
     const [titles, ...rows] = rowsOf(label());
@@ -687,7 +698,7 @@ describe("Neighbours", () => {
     // Seen it is only bold, and the foot says what that means.
     expect(within(table()).getByText("+1", { selector: "strong" })).toBeInTheDocument();
     expect(within(table()).queryByText("−2", { selector: "strong" })).not.toBeInTheDocument();
-    expect(screen.getByText("In bold").closest("p")).toHaveTextContent("every one of them counts");
+    expect(screen.getByText("Bold").closest("p")).toHaveTextContent("Bold: each one counts. Otherwise only the first.");
   });
 
   it("names no neighbours that no faction has together, nor another of what an empire has once", async () => {
@@ -696,7 +707,7 @@ describe("Neighbours", () => {
     const beside = { ...post.adjacency[1], beside: [{ name: "Lamp Post", districts: [torch, post.building.ref, attic.building.ref] }] };
     answer.districts[1].adjacency = [beside];
     await openAt(`/cities?view=neighbours&district=${post.building.ref.key}`);
-    expect(cells()).toEqual(["Attic | It gets | −2 Food"]);
+    expect(cells()).toEqual(["Attic | Adjacency | −2 Food"]);
   });
 
   describe("a neighbour that counts from a higher level on", () => {
@@ -720,11 +731,11 @@ describe("Neighbours", () => {
     it("says at the Districts that get there what they give then, and nothing at the others", async () => {
       onPhone();
       const router = await openAt(`/cities?view=neighbours&district=${post.building.ref.key}`);
-      expect(cells()).toEqual(["Attic | It gives | +1 Food each from level 2"]);
+      expect(cells()).toEqual(["Attic | Effect on neighbor | +1 Food each from level 2"]);
       await act(() => router.navigate(`/cities?view=neighbours&district=${torch.key}`));
-      expect(screen.getByText(/gives nothing to it/)).toBeInTheDocument();
+      expect(screen.getByText("No adjacency")).toBeInTheDocument();
       await act(() => router.navigate("/cities?open=District_Post"));
-      expect(section("Gives to its neighbours")).toBe("Attic +1 Food Each one counts from level 2");
+      expect(section("Effect on neighbors")).toBe("Each one countsAttic +1 Food from level 2");
     });
   });
 
@@ -732,14 +743,14 @@ describe("Neighbours", () => {
     answer = besideAPost;
     await openAt("/cities?view=neighbours");
     expect(title()).toBe("All 3 Districts");
-    await click(filter("For whom", reed.name));
+    await click(filter("Faction", reed.name));
     expect(cells()).toEqual(["Attic | Reed Torch | +1 Dust", "Reed Torch; Only Reed Folk | Pond or Deep Pond | +3 Food each"]);
     expect(title()).toBe("2 Districts");
   });
 
-  it("names the Districts that no neighbour changes", async () => {
+  it("names the Districts without adjacency", async () => {
     await openAt("/cities?view=neighbours");
-    expect(screen.getByText(/No neighbour gives anything to Attic\./)).toBeInTheDocument();
+    expect(screen.getByText("No adjacency: Attic.")).toBeInTheDocument();
   });
 
   it("opens a District in the grid", async () => {
@@ -755,13 +766,13 @@ describe("Neighbours", () => {
     answer = besideAPost;
     onPhone();
     const router = await openAt(`/cities?view=neighbours&faction=${lantern.key}`);
-    expect(cells()).toEqual(["Lamp Post | It gets | +1 Dust"]);
-    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "What I build" }), "Lamp Post"));
+    expect(cells()).toEqual(["Lamp Post | Adjacency | +1 Dust"]);
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "District" }), "Lamp Post"));
     expect(cells()).toEqual([
-      "Attic | It gives | +1 Dust",
-      "Lamp Post | It gets | −2 Food",
-      "Lamp Post | It gives | −2 Food",
-      "Bog | It gets | +1 Food each",
+      "Attic | Effect on neighbor | +1 Dust",
+      "Lamp Post | Adjacency | −2 Food",
+      "Lamp Post | Effect on neighbor | −2 Food",
+      "Bog | Adjacency | +1 Food each",
     ]);
     expect(router.state.location.search).toBe(`?view=neighbours&faction=${lantern.key}&district=${post.building.ref.key}`);
   });
@@ -769,8 +780,8 @@ describe("Neighbours", () => {
   it("shows the same District to somebody who gets the address", async () => {
     onPhone();
     await openAt(`/cities?view=neighbours&district=${attic.building.ref.key}`);
-    expect(screen.getByRole("combobox", { name: "What I build" })).toHaveDisplayValue("Attic");
-    expect(screen.getByText(/gets nothing from what stands beside it/)).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "District" })).toHaveDisplayValue("Attic");
+    expect(screen.getByText("No adjacency")).toBeInTheDocument();
   });
 });
 
@@ -782,7 +793,7 @@ describe("the details", () => {
 
     await click(button("Moth Shrine"));
     expect(router.state.location.search).toBe("?open=Improvement_Moth+Shrine");
-    expect(fact("Needs")).toBe("Technology: Ground Lens, Era 2");
+    expect(fact("Unlocked by")).toBe("Technology: Ground Lens, Era 2");
     // The columns say them.
     expect([hasFact("Price"), hasFact("Limit")]).toEqual([false, false]);
 
@@ -793,14 +804,14 @@ describe("the details", () => {
 
   it("lead from a building to the version of a faction, and back", async () => {
     await openAt("/cities?open=Improvement_Soup");
-    expect(fact("Needs")).toContain("Technology: Rope, Era 1");
-    await click(within(details().getByText("Another for").parentElement!).getByRole("button", { name: "Reed Folk" }));
+    expect(fact("Unlocked by")).toContain("Technology: Rope, Era 1");
+    await click(within(details().getByText("Other versions").parentElement!).getByRole("button", { name: "Reed Folk" }));
     // It shares the row of the common one, so it says itself whose it is and what it gives.
     expect(details().getByRole("heading", { name: "Reed Folk" })).toBeInTheDocument();
     expect(details().getByText("+15% Soup", { exact: false })).toBeInTheDocument();
-    expect(fact("Needs")).toBe("Nothing: it is there from the start");
-    await click(details().getByRole("button", { name: "The common one" }));
-    expect(fact("Needs")).toContain("Technology: Rope, Era 1");
+    expect(fact("Unlocked by")).toBe("From the start");
+    await click(details().getByRole("button", { name: "The common version" }));
+    expect(fact("Unlocked by")).toContain("Technology: Rope, Era 1");
   });
 
   it("show what is known of a thing that no list has", async () => {
@@ -977,7 +988,7 @@ describe("Approval, a page to read", () => {
     expect(rowIn("Gains", "Reed Song")).toBeUndefined();
     expect(wordsOf(list("Councilors (1)"))).toBe("Councilors (1)+40 Approval on Attic: Lullaby");
     expect(wordsOf(list("Populations (1)"))).toBe("Populations (1)+9 Approval: Moths (10 in the empire)");
-    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), "For the Reed Folk"));
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), "Reed Folk"));
     expect(router.state.location.search).toBe("?view=approval&faction=Faction_Reed");
     expect(rowIn("Losses", "Lost Reeds")).toBeDefined();
     expect(rowIn("Gains", "Reeds")?.slice(0, 2)).toEqual(["ReedsTrait", "Adds to Reeds:+1 Approval"]);

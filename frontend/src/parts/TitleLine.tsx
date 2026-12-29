@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { keepsFocus } from "./keepsFocus";
-import { Tabs, type Tab } from "./Tabs";
+import { Tabs, type TabsProps } from "./Tabs";
 import { countPlace } from "./thenToCount";
 import styles from "./TitleLine.module.css";
 
@@ -12,7 +12,7 @@ interface TitleLineProps {
   /** The longest it gets while somebody types into a box beside it. That box stays where it is then. */
   widest?: string;
   /** The parts of the page, as small buttons beside the title. */
-  tabs?: { label: string; tabs: Tab[] };
+  tabs?: TabsProps;
   /** What is on, and what belongs to everything below. */
   children?: ReactNode;
 }
@@ -20,7 +20,7 @@ interface TitleLineProps {
 /** The only line between the bar and what a page is about. */
 export function TitleLine({ title, isCount, widest, tabs, children }: TitleLineProps) {
   return (
-    <div className={tabs ? `${styles.line} ${styles.withTabs}` : styles.line}>
+    <div className={[styles.line, tabs && styles.withTabs, tabs?.isMenuOnPhone && styles.withMenu].filter(Boolean).join(" ")}>
       <h1 data-widest={widest} {...(isCount && { ...countPlace, "aria-live": "polite", ref: keepsFocus(countPlace.id) })}>
         {title}
       </h1>

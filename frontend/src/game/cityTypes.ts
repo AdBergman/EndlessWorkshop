@@ -19,12 +19,17 @@ export interface CitiesAnswer {
     buying: number | null;
     /** A seller gets it so many times. */
     selling: number | null;
-    /** What a Resource Booster costs and how long it lasts. Only for a resource with something in booster. */
-    booster: string | null;
-    /** So many of its resource it costs for each City. The words say what else counts. */
-    boosterForEachCity: number | null;
-    /** The speed of the game changes that price, but not how long it lasts. */
-    boosterFollowsSpeed: boolean;
+    /** What a Resource Booster costs, in its resource, and how long it lasts. Only for a resource with something in booster. */
+    booster: {
+      forEachCity: number;
+      /** So many Cities count at least. */
+      leastCities: number;
+      /** For each Territory beyond one for each City. */
+      forEachOtherTerritory: number;
+      turns: number;
+      /** The speed of the game changes that price, but not how long it lasts. */
+      followsSpeed: boolean;
+    } | null;
   };
 }
 
@@ -176,8 +181,11 @@ export interface Resource extends ThingWithFiles {
 export interface MarketPrice {
   /** While the market has none of it. */
   first: number;
-  /** How it goes on from there, in words. */
-  rule: string;
+  /** It never falls below this. */
+  least: number;
+  /** Each one bought there in the last so many turns adds so much. */
+  forEachBought: number;
+  turns: number;
   /** What it falls to with 0, 20 and 60 in stock, while nobody buys. It can be a half, such as 37.5. Empty: the site cannot tell. */
   atStock: { stock: number; price: number }[];
 }
