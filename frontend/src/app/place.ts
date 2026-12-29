@@ -8,7 +8,8 @@ export const titleId = "title";
 export function showPlace(id: string): boolean {
   const heading = document.getElementById(id);
   if (!heading) return false;
-  heading.closest("details")?.setAttribute("open", "");
+  // A part that is folded can stand in another one.
+  for (let fold = heading.closest("details"); fold; fold = fold.parentElement?.closest("details") ?? null) fold.open = true;
   heading.scrollIntoView?.();
   heading.focus({ preventScroll: true });
   return true;
@@ -72,7 +73,9 @@ function partInView(ids: string[]): string | undefined {
   if (isAtEnd) {
     // The last parts cannot reach the top, so there the one that was asked for counts.
     const asked = headings.find(({ id }) => `#${id}` === window.location.hash);
-    return (asked && asked.getBoundingClientRect().top > 0 ? asked : headings.at(-1))?.id;
+    const here = asked && asked.getBoundingClientRect().top > 0 ? asked : headings.at(-1);
+    // Folded parts are a few lines, and nobody reads the last of them.
+    if (!here?.closest("details:not([open])")) return here?.id;
   }
   return headings.findLast((heading) => heading.getBoundingClientRect().top <= parseFloat(getComputedStyle(heading).scrollMarginTop) + 2)?.id;
 }

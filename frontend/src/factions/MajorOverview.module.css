@@ -1,0 +1,120 @@
+.whole {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+/* It would take a line of its own there. The table and the page of each faction have it too. */
+@media (max-width: 640px) {
+  .whole button {
+    display: none;
+  }
+}
+
+.list {
+  padding: 6px var(--pad) 0;
+  list-style: none;
+}
+
+.list li + li {
+  border-top: 1px solid var(--rule);
+}
+
+/* The whole line is the link. */
+.faction {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 264px) 104px minmax(0, 1fr);
+  gap: 0 24px;
+  align-items: center;
+  min-height: 90px;
+  padding: 12px 0;
+}
+
+.faction:hover {
+  background-image: var(--pointed);
+}
+
+.emblem {
+  grid-area: 1 / 1 / 3 / 2;
+  width: 52px;
+  height: 52px;
+}
+
+.faction strong {
+  grid-area: 1 / 2;
+  align-self: end;
+  color: var(--head);
+  font: 700 var(--part-size)/1.25 var(--serif);
+}
+
+.faction:hover strong {
+  color: var(--orange-soft);
+}
+
+.faction small {
+  grid-area: 2 / 2;
+  align-self: start;
+  font-size: var(--text-size);
+}
+
+.faction b {
+  margin-left: 14px;
+  color: var(--orange);
+  font-weight: 400;
+}
+
+.faction .difficulty {
+  grid-area: 1 / 3 / 3 / 4;
+  align-self: center;
+}
+
+.faction p {
+  grid-area: 1 / 4 / 3 / 5;
+  max-width: 44em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* What it does stands under the name. */
+@media (max-width: 960px) {
+  .faction {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 0 18px;
+    padding: 16px 0;
+  }
+
+  .faction p {
+    grid-area: 3 / 2 / 4 / 4;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .faction {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .faction strong {
+    grid-area: 1 / 1;
+  }
+
+  .faction small {
+    grid-area: 2 / 1;
+  }
+
+  .faction .difficulty {
+    grid-area: 2 / 2;
+  }
+
+  .faction p {
+    grid-area: 3 / 1 / 4 / 3;
+  }
+
+  .emblem {
+    grid-area: 1 / 2;
+    justify-self: end;
+    width: 32px;
+    height: 32px;
+  }
+}

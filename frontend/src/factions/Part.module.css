@@ -50,3 +50,92 @@ summary .heading {
     margin-top: 36px;
   }
 }
+
+/* The whole line opens it. */
+.folded {
+  border-top: 1px solid var(--rule);
+}
+
+.folded > summary {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) 12px;
+  gap: 24px;
+  align-items: center;
+  min-height: 62px;
+  padding: 10px 0;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.folded > summary::-webkit-details-marker {
+  display: none;
+}
+
+.folded > summary:hover {
+  background-image: var(--pointed);
+  color: var(--ink);
+}
+
+/* Down it opens, up it closes. */
+.folded > summary::after {
+  content: "";
+  grid-column: 3;
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.folded[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.behind {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Then it stands below. */
+.folded[open] .behind {
+  visibility: hidden;
+}
+
+.inside {
+  padding: 6px 0 48px;
+}
+
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+
+.inside > a + * {
+  margin-top: 14px;
+}
+
+@media (max-width: 850px) {
+  .folded > summary {
+    grid-template-columns: minmax(0, 1fr) 12px;
+    gap: 2px 16px;
+  }
+
+  .folded > summary::after {
+    grid-area: 1 / 2;
+  }
+
+  .behind {
+    grid-row: 2;
+  }
+
+  .folded[open] .behind {
+    display: none;
+  }
+
+  .jumps a {
+    padding: 8px 0;
+  }
+}

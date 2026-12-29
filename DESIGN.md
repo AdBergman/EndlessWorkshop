@@ -55,6 +55,8 @@ the rows.
 ## The rules
 
 1. **The table is the page.** Full width, all columns, sortable by its heads, numbers aligned right. No box around it.
+   The major factions are the exception, because the site begins there: a list of eight lines, each of them one link with emblem, name,
+   type, difficulty and one sentence. Their table is one press away ("As a table").
 2. **A press on a row opens its details directly under that row.** No detail panel at the side. One row is open at a time, its
    address can be shared, and the row that was pressed does not move, except
    near the top of a page, where nothing above it is left to scroll back; then it moves up with its details in view.
@@ -163,6 +165,9 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **While the data is on its way** no filter says a number and none is off (`isWaiting`): "0" would be an answer.
 - **A jump within the page** ("Losses, Gains, City Cap") has the line of a link (`.jumps`). Without it, it reads as text.
 - **Heading of a group** (an Era, a faction): its name in Georgia 18, count and price muted beside it, never orange.
+- **Parts that open** (the page of a major faction): what most readers want is open, and every later part is one line with its name, its
+  count and what is in it, with an arrow at the right end. It opens in its place, also for a link that leads into it, and stays open for the
+  next faction. "Open all parts" stands over the first of them.
 - **Explanations** ("How research works") stand closed at the foot of the page, not above the table.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same
   from one step to the next is muted.
@@ -178,8 +183,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **Steps with choices** (a story): a muted line begins the step and says when it comes ("Step 2, if you chose Search in step 1"), then each
   choice with what to do. What every choice brings stands once beside them ("Either choice: ..."), and in a row only what it brings besides
   ("Also: ..."). The thing comes first, then its condition.
-- **A head that sorts** has a small double triangle beside it, the sorted one its arrow. Not on Units, before the owner has seen it, and not where
-  the table is narrow (`--sort-sign`).
+- **A head that sorts** has a small double triangle beside it, the sorted one its arrow. Not where the table is
+  narrow.
 - **Column titles** of a long page stay in view. Where the columns stand under each other, each line says what it is ("Objective: ...").
 - **A label for several lines** stands once in its cell, muted before them ("Each", "First"), or over them where the column is narrow
   (`Lines`).

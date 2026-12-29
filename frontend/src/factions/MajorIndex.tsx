@@ -13,10 +13,12 @@ import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import { Waiting } from "@/game/Waiting";
 import { DataTable, type Column } from "@/parts/DataTable";
+import { Link } from "react-router-dom";
 import { Filtered } from "@/parts/Filtered";
 import { RowName } from "@/parts/RowName";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import { comparing } from "./compare/address";
+import { asOverview } from "./MajorOverview";
 import type { ViewProps } from "./views";
 import { beginningOf, howHard, oncePerName } from "./words";
 import styles from "./MajorIndex.module.css";
@@ -24,9 +26,9 @@ import styles from "./MajorIndex.module.css";
 const path = "/factions";
 const nothingYet: MajorFactionLine[] = [];
 
-/** The factions that a player can choose. A press on one leads to its page. */
-export function MajorIndex({ tabs }: ViewProps) {
-  const { params, go, adjust } = useAddress();
+/** The factions that a player can choose, as a table. A press on one leads to its page. */
+export function MajorTable({ tabs }: ViewProps) {
+  const { params, go, adjust, addressWith } = useAddress();
   // Whoever sees this list goes to one of them next.
   useEffect(() => void pages.faction(), []);
   const factions = useExtraOrFailure<FactionsAnswer>(path).answer?.major ?? nothingYet;
@@ -42,6 +44,7 @@ export function MajorIndex({ tabs }: ViewProps) {
       tabs={tabs}
       whole={
         <>
+          <Link to={addressWith(asOverview)}>Overview</Link>
           <button onClick={() => go(comparing([]))}>Compare</button>
           <TakeAlong name="factions" table="Major factions" />
         </>

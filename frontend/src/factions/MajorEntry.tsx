@@ -9,6 +9,7 @@ import { Icon } from "@/parts/Icon";
 import { comparing } from "./compare/address";
 import { OpenComparison } from "./compare/OpenComparison";
 import { FactionEntry } from "./FactionEntry";
+import { Summary } from "./FactionTexts";
 import { linksOf } from "./linksOf";
 import { knownParts, partsOf } from "./partsOf";
 import styles from "./FactionEntry.module.css";
@@ -22,7 +23,7 @@ interface MajorEntryProps {
 
 /** The page of a faction that a player can choose. */
 export function MajorEntry({ line, factions, path }: MajorEntryProps) {
-  const { ref, difficulty, archetype, variantOf } = line;
+  const { ref, difficulty, archetype, variantOf, summary } = line;
   const emblem = emblemOf(ref);
   return (
     <FactionEntry<MajorFactionAnswer>
@@ -30,20 +31,23 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
       path={path}
       groups={[{ factions: factions.map(({ ref }) => ref) }]}
       head={
-        <header className={styles.head}>
-          {emblem && <Icon {...emblem} />}
-          <div>
-            <h1 id={titleId} tabIndex={-1}>
-              {ref.name}
-            </h1>
-            <p>
-              {archetype}, difficulty {difficulty}
-              {variantOf && `, a version of the ${variantOf.name}`}
-            </p>
-          </div>
-          <Compare faction={ref} />
-          <Play faction={ref} />
-        </header>
+        <>
+          <header className={styles.head}>
+            {emblem && <Icon {...emblem} />}
+            <div>
+              <h1 id={titleId} tabIndex={-1}>
+                {ref.name}
+              </h1>
+              <p>
+                {archetype}, difficulty {difficulty}
+                {variantOf && `, a version of the ${variantOf.name}`}
+              </p>
+            </div>
+            <Compare faction={ref} />
+            <Play faction={ref} />
+          </header>
+          <Summary text={summary} />
+        </>
       }
       known={knownParts(line)}
       partsOf={(faction) => partsOf(faction, factions.length - 1)}

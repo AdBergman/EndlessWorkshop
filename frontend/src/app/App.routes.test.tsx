@@ -168,7 +168,7 @@ function renderRoute(initialEntry: string) {
 
 describe("the addresses of the site", () => {
     it.each([
-        ["/", "route-units", "/units"],
+        ["/", "route-factions", "/factions"],
         ["/factions", "route-factions"],
         ["/factions/Faction_Reed", "route-faction"],
         ["/tech", "route-technologies"],

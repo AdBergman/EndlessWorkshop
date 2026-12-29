@@ -6,23 +6,39 @@ import { Names } from "@/game/Names";
 import type { Text } from "@/game/types";
 import { allOf, textInWords } from "@/game/words";
 import { Rows } from "./Rows";
+import { inShort } from "./words";
 import styles from "./FactionTexts.module.css";
 
-/** The faction in a word. The list of all factions knows it too, so it is there first. */
-export const Summary = ({ text }: { text: Text }) => (
-  <p className={styles.summary}>
-    <GameText text={text} />
-  </p>
-);
+/** The faction in a word, large, and what else the game says there. The list of all factions knows it too, so it is there first. */
+export function Summary({ text }: { text: Text }) {
+  const [beginning, rest] = inShort(text);
+  return (
+    <div className={styles.summary}>
+      <p>
+        <GameText text={beginning} />
+      </p>
+      {rest.length > 0 && (
+        <p>
+          <GameText text={rest} />
+        </p>
+      )}
+    </div>
+  );
+}
 
-/** The faction in a word, the cards of the game's own introduction, and what it says about factions of this kind. */
-export const HowItPlays = ({ faction: { summary, howItPlays, archetype, archetypeText } }: { faction: MajorFactionAnswer }) => (
-  <>
-    <Summary text={summary} />
-    <Rows
-      rows={[...howItPlays, { title: archetype, text: archetypeText }].map(({ title, text }) => ({ title, content: <GameText text={text} /> }))}
-    />
-  </>
+/** The cards of the game's own introduction, and what it says about factions of this kind. */
+export const HowItPlays = ({ faction: { howItPlays, archetype, archetypeText } }: { faction: MajorFactionAnswer }) => (
+  <div className={styles.cards}>
+    {[...howItPlays, { title: archetype, text: archetypeText }].map(({ title, text }, index) => (
+      // A card can have the name of its kind of faction.
+      <section key={index}>
+        <h3>{title}</h3>
+        <p>
+          <GameText text={text} />
+        </p>
+      </section>
+    ))}
+  </div>
 );
 
 /** Things of the game that have no page of their own, with what the game says about them. */

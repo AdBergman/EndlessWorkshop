@@ -105,7 +105,6 @@
   position: absolute;
   top: calc(50% - 5px);
   left: calc(100% + max(0px, var(--air) - 6px));
-  display: var(--sort-sign, block);
   width: min(6px, var(--air));
   height: 10px;
   background: currentColor;
@@ -375,8 +374,8 @@
   }
 
   /* No room for it. */
-  .table thead {
-    --sort-sign: none;
+  .table thead button::after {
+    display: none;
   }
 }
 

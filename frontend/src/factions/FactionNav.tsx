@@ -18,14 +18,18 @@ export interface FactionNavProps {
   groups: { title?: ReactNode; factions: Ref[] }[];
   /** Empty while the faction is on the way. */
   parts: Part[];
+  /** The places of those that are closed. */
+  closed: string[];
+  /** What of the address the next faction keeps. */
+  search: string;
 }
 
 /** The other factions, and under this one its parts: beside the page. In a small window these are two lists in a line above it. */
-export function FactionNav({ faction, groups, parts }: FactionNavProps) {
+export function FactionNav({ faction, groups, parts, closed, search }: FactionNavProps) {
   const isSmall = useMedia(small);
   const inView = usePartInView(withOwn(parts).map(({ id }) => id));
-  // Who has read down to the traits of one faction gets the traits of the next.
-  const place = inView && inView !== parts[0].id ? `#${inView}` : "";
+  // Who has read down to the traits of one faction gets the traits of the next. Nobody reads a part that is closed.
+  const place = search + (inView && inView !== parts[0].id && !closed.includes(inView) ? `#${inView}` : "");
   const contents = parts.length > 0 && <Contents parts={parts} inView={inView} />;
   const factions = <Factions faction={faction} groups={groups} place={place} contents={!isSmall && contents} />;
   if (!isSmall) return <SideNav lists={[{ id: "factions", label: faction.name, content: factions }]} />;
@@ -48,7 +52,7 @@ export function FactionNav({ faction, groups, parts }: FactionNavProps) {
   );
 }
 
-interface FactionsProps extends Omit<FactionNavProps, "parts"> {
+interface FactionsProps extends Pick<FactionNavProps, "faction" | "groups"> {
   place: string;
   contents: ReactNode;
 }

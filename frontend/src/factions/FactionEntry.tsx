@@ -1,6 +1,8 @@
-import type { ComponentProps, ReactNode } from "react";
+import { Fragment, type ComponentProps, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
+import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { cutForSearch, titled } from "@/components/Seo/routeSeo";
@@ -12,9 +14,14 @@ import { ForModders } from "@/game/Opened";
 import type { Ref, Text } from "@/game/types";
 import { textInWords } from "@/game/words";
 import { FactionNav, type FactionNavProps } from "./FactionNav";
-import { PartOfPage } from "./Part";
-import { inLines, type Part } from "./parts";
+import { closeAllParts, useOpenParts } from "./openParts";
+import { FoldedPart, PartOfPage } from "./Part";
+import { isFold, unfolded, withOwn, type Part } from "./parts";
 import styles from "./FactionEntry.module.css";
+
+/** In the address: every part is open. */
+const whole = "all";
+const noLinks: LinkTo = () => undefined;
 
 interface FactionEntryProps<Faction> {
   /** What the list of all factions says about it. It is there first. */
@@ -85,32 +92,48 @@ interface EntryProps<Faction> extends FactionEntryProps<Faction> {
 }
 
 function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, known = [], amountsOf, linksOf, faction, children }: EntryProps<Faction>) {
-  const parts = faction ? partsOf(faction) : known;
-  const content = inLines(parts).map(([part, beside]) =>
-    beside ? (
-      <div key={part.id} className={styles.beside}>
-        <PartOfPage part={part} />
-        <PartOfPage part={beside} />
-      </div>
-    ) : (
-      <PartOfPage key={part.id} part={part} />
-    ),
+  const { params, addressWith } = useAddress();
+  const open = useOpenParts();
+  const isWhole = params.has(whole);
+  const all = faction ? partsOf(faction) : known;
+  const firstFold = all.find(isFold)?.id;
+  const parts = isWhole ? all.map(unfolded) : all;
+  const isClosed = (part: Part) => isFold(part) && !open.includes(part.id);
+  const content = parts.map((part) => (
+    <Fragment key={part.id}>
+      {part.id === firstFold && (
+        <p className={styles.all}>
+          {/* Closing them closes also what was opened one by one. */}
+          <Link to={addressWith({ [whole]: isWhole ? null : "1" }, "")} state={{ stays: true }} onClick={() => isWhole && closeAllParts()}>
+            {isWhole ? "Close the parts" : "Open all parts"}
+          </Link>
+        </p>
+      )}
+      {isFold(part) ? <FoldedPart part={part} /> : <PartOfPage part={part} />}
+    </Fragment>
+  ));
+  // What stands in a part that is closed is not in the list either.
+  const inList = parts.map((part) => (isClosed(part) ? { ...part, own: undefined } : part));
+  const closed = withOwn(parts).filter(isClosed).map(({ id }) => id);
+  const article = (
+    <article>
+      {head}
+      {content}
+      {faction && amountsOf && <AboutAmounts things={amountsOf(faction)} />}
+      {faction ? (
+        <div className={styles.key}>
+          <ForModders thing={faction} />
+        </div>
+      ) : (
+        children
+      )}
+    </article>
   );
   return (
     <>
-      <FactionNav groups={groups} faction={line.ref} parts={parts} />
-      <article>
-        {head}
-        {faction && linksOf ? <LinkOnThisPage value={linksOf(faction)}>{content}</LinkOnThisPage> : content}
-        {faction && amountsOf && <AboutAmounts things={amountsOf(faction)} />}
-        {faction ? (
-          <div className={styles.key}>
-            <ForModders thing={faction} />
-          </div>
-        ) : (
-          children
-        )}
-      </article>
+      <FactionNav groups={groups} faction={line.ref} parts={inList} closed={closed} search={isWhole ? `?${whole}=1` : ""} />
+      {/* It is there from the beginning: the name keeps the keyboard when the rest comes. */}
+      <LinkOnThisPage value={(faction && linksOf?.(faction)) ?? noLinks}>{article}</LinkOnThisPage>
     </>
   );
 }

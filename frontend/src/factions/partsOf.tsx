@@ -1,8 +1,9 @@
 import type { MajorFactionAnswer, MajorFactionLine } from "@/game/factionTypes";
+import type { Ref } from "@/game/types";
 import { Actions } from "./Actions";
 import { Buildings } from "./Buildings";
 import { CannotHave } from "./CannotHave";
-import { Explained, HowItPlays, StoryOf, Summary } from "./FactionTexts";
+import { Explained, HowItPlays, StoryOf } from "./FactionTexts";
 import { GaugeSteps } from "./Gauge";
 import { Heroes } from "./Heroes";
 import { OwnPrices, OwnSeats } from "./OwnThings";
@@ -15,14 +16,12 @@ import { StartsWith } from "./StartsWith";
 import { Compared, Versions } from "./Versions";
 import { AllEffects, Traits } from "./Traits";
 import { Units } from "./Units";
-import { isTechnologyFromTheStart, notSaidYet } from "./words";
+import { isTechnologyFromTheStart, notSaidYet, someOf } from "./words";
 
-/* The first two. The list of all factions knows something of both, so they are there before the answer. */
-const playstyle = { id: "plays", title: "Playstyle" };
-const start = { id: "start", title: "Start", isBeside: true } as const;
+/* The list of all factions knows it, so it is there before the answer. */
+const start = { id: "start", title: "Start" };
 
-export const knownParts = ({ summary, startsWith }: MajorFactionLine): Part[] => [
-  { ...playstyle, content: <Summary text={summary} /> },
+export const knownParts = ({ startsWith }: MajorFactionLine): Part[] => [
   { ...start, content: <StartsWith faction={{ startsWith, units: [], heroes: [], traits: [], technologies: [] }} /> },
 ];
 
@@ -36,8 +35,9 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
   const { populations, units, heroes, technologies, buildings, sharedBuildings } = faction;
   const chosen = `faction=${encodeURIComponent(faction.ref.key)}`;
   const original = faction.versions.find(({ isTheOriginal }) => isTheOriginal);
+  const unique = uniqueTo(faction);
   const parts: (Part | false)[] = [
-    { ...playstyle, content: <HowItPlays faction={faction} /> },
+    { id: "plays", title: "Playstyle", content: <HowItPlays faction={faction} /> },
     { ...start, content: <StartsWith faction={faction} /> },
     units.length > 0 && {
       id: "units",
@@ -50,35 +50,45 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       id: "heroes",
       title: "Heroes",
       count: heroes.length,
+      behind: namesOf(heroes),
       more: { to: `/heroes?${chosen}`, words: "Council seats and skills" },
       content: <Heroes faction={faction} />,
     },
-    { id: "systems", title: "Unique", content: null, own: uniqueTo(faction) },
+    { id: "systems", title: "Unique", behind: unique.map(({ title }) => title).join(", "), content: null, own: unique },
     !!original && {
       id: "traits",
       title: `Differences from the ${original.faction.name}`,
+      behind: namesOf(boughtTraits(faction)),
       content: <Compared faction={faction} original={original} traits={boughtTraits(faction)} />,
     },
-    populations.length > 0 && { id: "population", title: "Population", count: populations.length, content: <People faction={faction} /> },
+    populations.length > 0 && { id: "population", title: "Population", count: populations.length, behind: namesOf(populations), content: <People faction={faction} /> },
     technologies.length > 0 && {
       id: "research",
       title: "Research",
       count: technologies.length,
+      behind: namesOf(technologies),
       more: { to: `/tech?${chosen}&own=1`, words: "Prices and requirements" },
       content: <Research faction={faction} others={others} />,
-      isFolded: "onPhone",
     },
     buildings.length + sharedBuildings.length > 0 && {
       id: "buildings",
       title: "Buildings",
       count: buildings.length + sharedBuildings.length,
+      behind: namesOf([...buildings, ...sharedBuildings]),
       more: { to: `/cities?${chosen}`, words: "Prices and all other buildings" },
       content: <Buildings faction={faction} others={others} />,
-      isFolded: "onPhone",
     },
-    { id: "story", title: "Story", content: <StoryOf faction={faction} /> },
+    { id: "story", title: "Story", behind: inStory(faction), content: <StoryOf faction={faction} /> },
   ];
   return parts.filter((part) => part !== false);
+}
+
+const namesOf = (things: { ref: Ref }[]) => someOf(things.map(({ ref }) => ref.name));
+
+/** "6 chapters, 3 side quests, lore". */
+function inStory({ story: { chapters, sideQuests } }: MajorFactionAnswer): string {
+  const several = (amount: number, word: string) => (amount > 0 ? [`${amount} ${word}${amount === 1 ? "" : "s"}`] : []);
+  return [...several(chapters.length, "chapter"), ...several(sideQuests.length, "side quest"), "lore"].join(", ");
 }
 
 /** Out of date: this word says that Eras open the powers, and the gauge says what really does. */
