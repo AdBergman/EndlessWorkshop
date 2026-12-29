@@ -105,8 +105,7 @@ describe("the search in quests and events", () => {
     await openAt("/quests?q=marsh");
 
     const [, hit] = (await hits("Quests")).getAllByRole("row");
-    expect(hit).toHaveTextContent(/Cross the marsh or another task, the game decides.*Otter joins you/);
-    expect(hit).not.toHaveTextContent("Heron");
+    expect(hit).toHaveTextContent(/Cross the marsh ?Otter joins you.*or Light the lamp.*Heron joins you/);
   });
 
   it("shows the sentence where the words are only said", async () => {

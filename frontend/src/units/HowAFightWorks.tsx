@@ -33,6 +33,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
         )}
         {criticalDamagePercent !== null && <p>A Critical Strike does {criticalDamagePercent}% of the highest Damage.</p>}
         <p>Shield is extra Health: it is used up first, and gone after the enemy's next turn.</p>
+        <p>The numbers on this page are exact, with their decimals. How the game rounds them: Not known.</p>
       </Part>
       <Part title="Striking back">
         <p>

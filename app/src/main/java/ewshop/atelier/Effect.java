@@ -39,4 +39,10 @@ record Effect(String effect, Boolean shown, @Nullable Amount amount, @Nullable A
     boolean reachesNothing() {
         return on != null && Boolean.TRUE.equals(on.nothing);
     }
+
+    /** One quest of the game gives a trait only to an empire that has the same trait already. So nobody gets anything new. */
+    boolean isOnlyForThoseWhoHaveIt() {
+        return onlyIf != null && onlyIf.traits.stream().filter(NeededTrait::has)
+                .anyMatch(needed -> records.stream().anyMatch(record -> record.key.equals(needed.trait)));
+    }
 }

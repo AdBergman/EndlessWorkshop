@@ -2,7 +2,6 @@
   /* The room for the line, and where it runs in it. */
   --gutter: 44px;
   --middle: 13px;
-  --line: color-mix(in srgb, var(--tone, var(--rule)) 62%, var(--ground));
 
   position: relative;
   list-style: none;
@@ -16,7 +15,7 @@
   bottom: 0;
   left: calc(var(--middle) - 1px);
   width: 2px;
-  background: var(--line);
+  background: var(--line, color-mix(in srgb, var(--tone, var(--rule)) 62%, var(--ground)));
 }
 
 .steps > li {
@@ -31,6 +30,12 @@
 
 .steps > li:first-child > :is(h2, h3) {
   padding-top: 0;
+}
+
+/* The answers that lead to a chapter. */
+.steps > li > :is(h2, h3) small {
+  margin-left: 14px;
+  font: var(--note-size) var(--sans);
 }
 
 .steps :is(h2, h3):focus {
@@ -74,15 +79,15 @@
   text-align: center;
 }
 
-.step:has(> :is(p, .always)) > .number {
+.step:has(> p) > .number {
   padding-block: 0;
 }
 
-.step > :is(p, .always) {
+.step > p {
   margin-bottom: 8px;
 }
 
-:is(.step, .always, .endings, .endings li) > p {
+:is(.step, .endings, .endings li) > p {
   color: var(--muted);
 }
 
@@ -91,37 +96,38 @@
   list-style: none;
 }
 
-/* Side by side as long as a row keeps its room. */
+/* The column of the answers stays empty where a step asks nothing: so what stands in it is a choice. */
+@container (min-width: 640px) {
+  .step > ul > li:not(:has(> p)) > div > div > p {
+    padding-left: 132px;
+  }
+}
+
+/* The line of all stops where the story parts. Each road has one in no colour. */
 .roads {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 28px var(--between, 40px);
-  /* On the page of a quest no line runs beside them. */
-  margin: 18px 0 0 var(--gutter, 0);
-}
+  --line: var(--rule);
 
-.roads .steps {
-  --gutter: 36px;
-  --middle: 11px;
-
-  margin-top: 12px;
-}
-
-.roads .steps > li > h3 {
-  padding-top: 22px;
+  position: relative;
+  background: var(--ground);
 }
 
 .roads .steps > li:first-child > h3 {
-  padding-top: 0;
+  padding-top: 28px;
 }
 
-.after strong {
-  color: var(--head);
-  font: 700 var(--text-size) var(--serif);
+/* Its line begins with its first number. */
+.roads .steps::before {
+  top: 40px;
+}
+
+/* The number of a step, as beside every other. A chapter has a larger one. */
+.steps > li > .after b {
+  color: var(--muted);
+  font: var(--text-size) var(--sans);
 }
 
 .endings {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .endings ul {
@@ -135,21 +141,8 @@
   color: var(--muted);
 }
 
-/* One road below the other, each with its own line. That line stands close to the one it leaves. */
 @media (max-width: 850px) {
   .steps {
     --gutter: 34px;
-  }
-
-  .steps .roads {
-    margin-left: 26px;
-  }
-
-  .roads .steps {
-    --gutter: 30px;
-  }
-
-  .roads .roads {
-    margin-left: 22px;
   }
 }

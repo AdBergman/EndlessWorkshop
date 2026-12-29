@@ -147,14 +147,14 @@ function Heading({ title, note, faction, heroes }: HeroGroup) {
 /** What nobody is, when only one filter can be the reason: "Archer". */
 function useMissing(): string | undefined {
   const { params } = useAddress();
-  const on = ["q", "class", "council", "way", "helps", "with"].filter((name) => params.get(name));
+  const on = ["q", "class", "council", "way", "helps", "where", "with"].filter((name) => params.get(name));
   return on.length === 1 && (on[0] === "class" || on[0] === "council") ? (params.get(on[0]) ?? undefined) : undefined;
 }
 
 function Nobody({ heroes, tabs }: { heroes: KnownHero[]; tabs: ListTab[] }): ReactNode {
   const { params, adjust } = useAddress();
   const [heroClass, council] = [params.get("class"), params.get("council")];
-  if (!heroClass || !council || ["q", "way", "helps", "with"].some((name) => params.get(name))) {
+  if (!heroClass || !council || ["q", "way", "helps", "where", "with"].some((name) => params.get(name))) {
     const q = params.get("q") ?? "";
     const isHidden = findHeroes(heroes, new URLSearchParams({ q }), undefined).found.length > 0;
     // A faction hides nobody, so it stays.

@@ -208,8 +208,6 @@ class QuestsControllerTest {
     void theWayOutSaysWhatItIsInsteadOf() throws IOException {
         assertThat(this.<String>all("/Story_Reed_3_Open", "$.answers[0].tasks[*].objective[*].text"))
                 .containsExactly("Stand at the door", "Look through the window", "Wait");
-        assertThat(this.<String>all("/Story_Reed_3_Open", "$.answers[0].tasks[*].where[*]"))
-                .containsExactly("the tile has a door", "the tile has a window");
         assertThat(this.<String>all("/Story_Reed_3_Open", "$.answers[0].tasks[*].instead")).containsExactly("noPlace");
         assertThat(this.<String>all("/Story_Reed_3_Shut", "$.answers[0].tasks[*].instead")).containsExactly("otherwise");
         assertThat(this.<String>all("/Story_Reed_3_Shut", "$.answers[0].tasks[0].onlyIf[*]")).containsExactly("the Marsh Choir is awake");

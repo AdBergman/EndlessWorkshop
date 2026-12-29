@@ -160,6 +160,17 @@ describe("the heroes", () => {
     expect(button("Influence 0")).toBeDisabled();
   });
 
+  it("can be asked where they help: a Haven is no use to who looks for a councilor", async () => {
+    const router = await openAt("/heroes?helps=dust");
+    expect(shown()).toContain("Wick");
+    expect(button("In battle 0")).toBeDisabled();
+    await choose("Where it helps", "In a Haven");
+    expect(router.state.location.search).toBe("?helps=dust&where=haven");
+    expect(shown()).toContain("Wick");
+    await choose("Where it helps", "In the Council");
+    expect(shown()).not.toContain("Wick");
+  });
+
   it("that only save what a player is short of count too, stand last and look less loud", async () => {
     await openAt("/heroes?faction=Faction_Lantern&helps=food");
     // Without the filter Ember, with whom the Guild starts, stands first.
