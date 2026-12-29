@@ -113,6 +113,15 @@ describe("adding to the plan", () => {
     expect(said()).toContain("Undone: 26 Science");
   });
 
+  it("says so in this list only, and the keyboard still takes it back", async () => {
+    await openAt(research);
+    await click(button("Add Soap to the plan"));
+    await click(screen.getByRole("link", { name: "Plan (1)" }));
+    expect(said()).toBe("");
+    await press("{Control>}z{/Control}");
+    expect(kept()).toEqual([]);
+  });
+
   it("adds a whole Era", async () => {
     await openAt(research);
     await click(button("Add all of Era 1"));

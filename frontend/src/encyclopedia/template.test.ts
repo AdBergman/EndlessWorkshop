@@ -19,6 +19,10 @@ describe("the html file of the encyclopedia", () => {
     expect(linksIn("footer nav:last-of-type")).toEqual([{ name: "Encyclopedia", address: "/encyclopedia" }, ...namesAndAddresses(morePages)]);
   });
 
+  it("has the search and My faction at the end of its header, each with a way to it", () => {
+    expect([...page.querySelectorAll("header > a:not(.site-brand)")].map((link) => link.getAttribute("href"))).toEqual(["/codex", "/factions#my-game"]);
+  });
+
   it("has one empty place for the page, and is not for a search as it is", () => {
     expect([...page.querySelectorAll("main")].map((main) => main.innerHTML)).toEqual([""]);
     expect(page.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex");

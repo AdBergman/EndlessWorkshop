@@ -98,6 +98,29 @@
   display: none;
 }
 
+/* What one plays. */
+.site-mine {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 9px;
+  color: var(--orange);
+  white-space: nowrap;
+}
+
+.site-mine::after {
+  content: "";
+  flex: none;
+  margin-left: 7px;
+  border: 4.5px solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+}
+
+.site-mine[aria-expanded="true"]::after {
+  rotate: 180deg;
+}
+
 /* Where the field has no room, a button with its sign stands there. */
 @media (max-width: 1399px) {
   .site-search {
@@ -146,6 +169,10 @@
 
   .site-menu {
     display: block;
+  }
+
+  .site-menu,
+  .site-mine {
     min-height: 41px;
   }
 
@@ -206,8 +233,13 @@
     font-size: var(--note-size);
   }
 
-  .site-menu {
+  .site-menu,
+  .site-mine {
     padding-inline: 8px;
+  }
+
+  .site-mine::after {
+    margin-left: 5px;
   }
 }
 

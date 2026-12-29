@@ -1,12 +1,20 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
+import { onMove } from "@/app/place";
 import { isTyping } from "@/parts/isTyping";
 import bar from "@/parts/PickedBar.module.css";
 import styles from "./DoneLine.module.css";
 import type { Plans } from "./usePlans";
 
+interface DoneLineProps {
+  plans: Plans;
+  /** Where its line has the room for it. Elsewhere, and once the title has gone by, it stands at the lower edge of the window. */
+  isInTitle?: true;
+}
+
 /** What the last action has done to the plan, with the way back. It is always there, because only then a change of it is heard. */
-export function DoneLine({ plans: { done, open, undo, forget } }: { plans: Plans }) {
+export function DoneLine({ plans: { done, open, undo, forget }, isInTitle }: DoneLineProps) {
+  const isAtTop = useSyncExternalStore(onMove, () => window.scrollY < 50);
   const line = useRef<HTMLDivElement>(null);
   // The button that was pressed goes away, and the keyboard would start at the top of the page.
   const andStay = (action: (() => void) | undefined) => () => {
@@ -30,7 +38,7 @@ export function DoneLine({ plans: { done, open, undo, forget } }: { plans: Plans
   }, [done, undo]);
 
   return (
-    <div ref={line} role="status" tabIndex={-1} className={done?.words && `${bar.bar} ${styles.line}`}>
+    <div ref={line} role="status" tabIndex={-1} className={done?.words && `${bar.bar} ${styles.line} ${isInTitle && isAtTop ? styles.inTitle : ""}`}>
       {done?.words && (
         <>
           <span>{done.words}</span>

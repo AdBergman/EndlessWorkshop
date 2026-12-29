@@ -56,7 +56,8 @@ export function usePartInView(ids: string[]): string | undefined {
   return useSyncExternalStore(onMove, () => partInView(ids)) ?? ids[0];
 }
 
-function onMove(tell: () => void) {
+/** For useSyncExternalStore: the reader has scrolled, or the window has another size. */
+export function onMove(tell: () => void) {
   window.addEventListener("scroll", tell, { passive: true });
   window.addEventListener("resize", tell);
   return () => {

@@ -151,11 +151,19 @@
 
 :where(.written) form {
   display: flex;
+  align-items: flex-end;
   gap: 8px;
 }
 
 :where(.written) form :is(input, button) {
   min-height: 38px;
+}
+
+:where(.written) form label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
 
 /* A name or a kind at the left, and what belongs to it at the right. */

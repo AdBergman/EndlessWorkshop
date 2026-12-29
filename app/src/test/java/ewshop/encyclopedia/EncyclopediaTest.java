@@ -173,7 +173,7 @@ class EncyclopediaTest {
         assertThat(page.title()).isEqualTo("Page not found | Endless Legend 2");
         assertThat(page.listed()).isFalse();
         assertThat(page.content()).contains("<h1>There is no page here</h1>", "<p>The address may have a slip in it.</p>",
-                "<form action=\"/codex\" role=\"search\"><input type=\"search\" name=\"q\"", "value=\"" + name + "\"",
+                "<form action=\"/codex\" role=\"search\"><label>Search all sections <input type=\"search\" name=\"q\"", "value=\"" + name + "\"",
                 "<a class=\"button\" href=\"/codex\">Open the Codex</a>");
     }
 

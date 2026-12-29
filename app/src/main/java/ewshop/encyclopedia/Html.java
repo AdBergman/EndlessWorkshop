@@ -50,8 +50,8 @@ record Html(String code) {
 
     /** Works without a script: it leads to the search of the Codex. */
     static Html search(String words) {
-        return new Html("<form action=\"/codex\" role=\"search\"><input type=\"search\" name=\"q\" aria-label=\"Search everything\" value=\"" + escaped(words)
-                + "\"><button>Search</button></form>");
+        return new Html("<form action=\"/codex\" role=\"search\"><label>Search all sections <input type=\"search\" name=\"q\" value=\""
+                + escaped(words) + "\"></label><button>Search</button></form>");
     }
 
     /** A place on the page that a link can lead to. */
