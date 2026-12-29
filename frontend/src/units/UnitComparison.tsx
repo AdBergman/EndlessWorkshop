@@ -8,7 +8,7 @@ import { EffectLines } from "@/game/GameText";
 import { textIcon, unitClassIcon } from "@/game/icons";
 import { NotKnown } from "@/game/NotKnown";
 import type { Ability } from "@/game/types";
-import type { Fight, UnitClass } from "@/game/unitTypes";
+import type { Fight, UnitClass, VeterancyLevel } from "@/game/unitTypes";
 import { stepInWords } from "@/game/unitWords";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { signed } from "@/game/words";
@@ -24,7 +24,7 @@ import { firstEraOf, wholePrice, type PathUnit } from "./paths";
 import { abilitiesOf, noComparison } from "./unitList";
 import { UnitPicture } from "./UnitPicture";
 import { Price } from "./values";
-import { gainedInWords, withGained, type Gained } from "./veterancy";
+import { gainedAt, gainedInWords, withGained } from "./veterancy";
 import { eraInWords } from "./words";
 import styles from "./UnitComparison.module.css";
 import details from "./UnitDetails.module.css";
@@ -35,27 +35,38 @@ interface UnitComparisonProps {
   abilities: Map<string, Ability>;
   /** See UnitsAnswer. */
   criticalDamagePercent: number | null;
-  /** The levels of veterancy that are known. The chosen one holds for the table too. */
-  levels: number[];
+  veterancy: VeterancyLevel[];
+  /** That of the table. A unit without a level of its own has it. */
   level: number;
-  gained: Gained;
-  onLevel: (level: number) => void;
   fight: Fight;
   /** Leaves the comparison for the list of who is good against a class. */
   onAgainst: (foe: string) => void;
 }
 
+/** A unit with the values of its level. The enemy's veterancy is not mine. */
+interface AtLevel extends PathUnit {
+  level: number;
+}
+
 /** The comparison is open when the address names the units, so it can be shared and Back closes it. */
 export function UnitComparison(props: UnitComparisonProps) {
-  const keys = useAddress().params.get("compare")?.split(",") ?? [];
-  const compared = keys
-    .flatMap((key) => props.units.find((unit) => unit.ref.key === key) ?? [])
-    .map((unit) => ({ ...unit, combat: unit.combat && withGained(unit.combat, props.gained) }));
+  const { params } = useAddress();
+  const { units, veterancy } = props;
+  const levels = params.get("levels")?.split(",") ?? [];
+  const compared = (params.get("compare")?.split(",") ?? []).flatMap((key, place): AtLevel[] => {
+    const unit = units.find(({ ref }) => ref.key === key);
+    if (!unit) return [];
+    const level = [0, ...veterancy.map((one) => one.level)].find((one) => `${one}` === levels[place]) ?? props.level;
+    return [{ ...unit, level, combat: unit.combat && withGained(unit.combat, gainedAt(level, veterancy)) }];
+  });
   return compared.length > 1 && <Compared {...props} compared={compared} />;
 }
 
+/** As the address has them. */
+const inAddress = (some: AtLevel[]) => ({ compare: some.map(({ ref }) => ref.key).join(","), levels: some.map(({ level }) => level).join(",") });
+
 /** Units beside each other, as large as the window. */
-function Compared({ compared, units, levels, level, gained, onLevel, ...known }: UnitComparisonProps & { compared: PathUnit[] }) {
+function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps & { compared: AtLevel[] }) {
   const { params, go, adjust } = useAddress();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -65,13 +76,16 @@ function Compared({ compared, units, levels, level, gained, onLevel, ...known }:
   const era = readEra(params.get("at")) ?? firstEraOf(...compared);
   const isPair = compared.length === 2;
   const Numbers = isPair ? Pair : Several;
-  const keysOf = (some: PathUnit[]) => some.map(({ ref }) => ref.key).join(",");
-  const sideOf = (unit: PathUnit) => (
+  const levels = [...new Set(compared.map(({ level }) => level))].filter((level) => level > 0).sort();
+  const change = (unit: AtLevel, changes: Partial<AtLevel>) =>
+    adjust(inAddress(compared.map((one) => (one === unit ? { ...one, ...changes } : one))));
+  const sideOf = (unit: AtLevel) => (
     <Side
       unit={unit}
       forms={units.filter((form) => form.line === unit.line && (form.ref.key === unit.ref.key || !compared.some((one) => one.ref.key === form.ref.key)))}
-      onForm={(form) => adjust({ compare: keysOf(compared.map((one) => (one === unit ? form : one))) })}
-      onFirst={isPair ? undefined : () => adjust({ compare: keysOf([unit, ...compared.filter((other) => other !== unit)]) })}
+      onForm={({ ref }) => change(unit, { ref })}
+      onFirst={isPair ? undefined : () => adjust(inAddress([unit, ...compared.filter((other) => other !== unit)]))}
+      choice={<LevelChoice levels={veterancy.map(({ level }) => level)} chosen={unit.level} onChoose={(level) => change(unit, { level })} />}
     />
   );
   return (
@@ -87,12 +101,13 @@ function Compared({ compared, units, levels, level, gained, onLevel, ...known }:
         <button className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}>
           ✕
         </button>
-        <LevelChoice levels={levels} chosen={level} onChoose={onLevel} />
       </div>
       <div className={styles.content}>
         <Numbers compared={compared} sideOf={sideOf} percent={known.criticalDamagePercent}>
           {!isPair && <p>The differences are from the {compared[0].ref.name}. Press another name to measure from that one.</p>}
-          {level > 0 && <p>{gainedInWords(level, gained)}</p>}
+          {levels.map((level) => (
+            <p key={level}>{gainedInWords(level, gainedAt(level, veterancy))}</p>
+          ))}
           <p>This does not say who wins: class, ground and striking back are not counted.</p>
         </Numbers>
         <Fold title="How a fight works">
@@ -127,13 +142,15 @@ interface SideProps {
   onForm: (form: PathUnit) => void;
   /** Makes it the one that the others are measured from. */
   onFirst?: () => void;
+  /** Its level of veterancy. */
+  choice: ReactNode;
 }
 
 /** How a unit looks, and who it is. */
-function Side({ unit, forms, onForm, onFirst }: SideProps) {
+function Side({ unit, forms, onForm, onFirst, choice }: SideProps) {
   const { ref, unitClass, faction, tier } = unit;
   return (
-    <div className={styles.side}>
+    <div role="group" aria-label={ref.name} className={styles.side}>
       <UnitPicture unit={unit} />
       <h3>{onFirst ? <button onClick={onFirst}>{ref.name}</button> : ref.name}</h3>
       <p>
@@ -146,6 +163,7 @@ function Side({ unit, forms, onForm, onFirst }: SideProps) {
         </p>
       )}
       <p>{stepInWords(tier)}</p>
+      <div className={styles.level}>{choice}</div>
       {forms.length > 1 && (
         <ul aria-label={`Forms of the ${unit.line.ref.name}`} className={styles.forms}>
           {forms.map((form) => (
@@ -162,8 +180,8 @@ function Side({ unit, forms, onForm, onFirst }: SideProps) {
 }
 
 interface NumbersProps {
-  compared: PathUnit[];
-  sideOf: (unit: PathUnit) => ReactNode;
+  compared: AtLevel[];
+  sideOf: (unit: AtLevel) => ReactNode;
   /** Of a critical hit, in percent of the highest Damage. */
   percent: number | null;
   /** What to know about the numbers, a paragraph each. */

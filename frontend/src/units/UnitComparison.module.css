@@ -152,6 +152,31 @@
   color: var(--orange-soft);
 }
 
+.side {
+  container-type: inline-size;
+}
+
+.level {
+  margin-top: 12px;
+  font-weight: 400;
+}
+
+/* Beside three others, or on a phone: the word over its numbers. */
+@container (max-width: 270px) {
+  .side .level > div {
+    flex-wrap: wrap;
+  }
+
+  .side .level span {
+    width: 100%;
+  }
+
+  .side .level button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
 .forms {
   display: flex;
   flex-wrap: wrap;

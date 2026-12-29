@@ -111,6 +111,11 @@ const filters = () => within(screen.getByRole("complementary", { name: "Filters"
 const choose = (group: string, option: string) => click(within(filters().getByRole("group", { name: group })).getByRole("button", { name: new RegExp(`^${option}`) }));
 const details = () => within(screen.getByRole("region", { name: "Unit details" }));
 const compared = () => within(screen.getByRole("dialog", { name: "Compare units" }));
+/** The line over the table, while units are chosen for it. */
+const comparison = () => within(screen.getByRole("region", { name: "Comparison" }));
+/** The switch for the level of one of the units that are compared. */
+const levelOf = (unit: string, level: number) =>
+  within(within(compared().getByRole("group", { name: unit })).getByRole("group", { name: "Veterancy" })).getByRole("button", { name: `${level}` });
 /** One of the numbers above the comparison. */
 const numberOf = (group: string, number: number) => within(compared().getByRole("group", { name: group })).getByRole("button", { name: `${number}` });
 
@@ -424,26 +429,46 @@ describe("the units page", () => {
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });
 
-  it("remembers a unit for a comparison, and compares it with the next one that is chosen", async () => {
+  it("puts a comparison together, and opens it only when asked, so that a third unit can be added first", async () => {
     const router = await openAt("/units?open=Unit_Heron");
     expect(screen.queryByRole("region", { name: "Comparison" })).not.toBeInTheDocument();
     await click(details().getByRole("button", { name: "Compare with another unit" }));
-    expect(screen.getByText("with another unit: open it, and choose it there.")).toBeInTheDocument();
-    await click(name("Beacon"));
-    await click(details().getByRole("button", { name: "Compare with the Heron" }));
-    expect(router.state.location.search).toBe("?open=Unit_Beacon&compare=Unit_Heron%2CUnit_Beacon&at=3");
+    // The next unit is another row, so the first one makes room for it.
+    expect(screen.queryByRole("region", { name: "Unit details" })).not.toBeInTheDocument();
+    expect(comparison().getByRole("status")).toHaveTextContent("Open another unit and add it.");
+    expect(comparison().queryByRole("button", { name: /^Compare/ })).not.toBeInTheDocument();
+
+    for (const next of ["Beacon", "Moss"]) {
+      await click(name(next));
+      await click(details().getByRole("button", { name: "Add to comparison" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    }
+    await click(comparison().getByRole("button", { name: "Compare 3 units" }));
+    expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon%2CMoss&at=3");
+  });
+
+  it("finds the enemy's unit by its faction, and who the player is stays as it was", async () => {
+    localStorage.setItem("myGame", '{"faction":{"key":"Faction_Lantern","name":"Lantern Guild"}}');
+    const router = await openAt("/units?faction=Faction_Lantern&open=Unit_Beacon");
+    await click(details().getByRole("button", { name: "Compare with another unit" }));
+    await act(async () => userEvent.selectOptions(comparison().getByLabelText("Show the units of"), "Growers"));
+    expect(router.state.location.search).toBe("?faction=Faction_Necrophage");
+    expect(shownUnits()).toEqual(["Seed", "Fern", "Moss"]);
+    // Not even the unit that is chosen already: it stands in the line over the table.
+    expect(screen.queryByText("Outside the current filters")).not.toBeInTheDocument();
+    expect(comparison().getByRole("button", { name: "Remove Beacon from comparison" })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("myGame")!).faction.key).toBe("Faction_Lantern");
   });
 
   it("compares no more than four units, and says so", async () => {
     localStorage.setItem("units.compared", JSON.stringify(["Unit_Beacon", "Unit_Drifter", "Unit_Heron", 7, "Seed"]));
     await openAt("/units?open=Moss&faction=Faction_Lantern");
-    const chosen = within(screen.getByRole("region", { name: "Comparison" }));
-    expect(chosen.getByText("4 is the most.")).toBeInTheDocument();
+    expect(comparison().getByText("4 is the most.")).toBeInTheDocument();
     expect(details().getByRole("button", { name: "The comparison is full" })).toBeDisabled();
-    await click(chosen.getByRole("button", { name: "Remove Heron from comparison" }));
+    await click(comparison().getByRole("button", { name: "Remove Heron from comparison" }));
     expect(count()).toHaveFocus();
-    expect(details().getByRole("button", { name: "Compare with these 3" })).toBeEnabled();
-    await click(chosen.getByRole("button", { name: "Compare" }));
+    expect(details().getByRole("button", { name: "Add to comparison" })).toBeEnabled();
+    await click(comparison().getByRole("button", { name: "Compare 3 units" }));
     expect(screen.getByRole("dialog", { name: "Compare units" })).toHaveTextContent("Seed");
   });
 
@@ -625,7 +650,8 @@ describe("the units page", () => {
 
     await click(details().getByRole("button", { name: "Compare with another unit" }));
     await click(name("Torch"));
-    await click(button("Compare with the Lamp"));
+    await click(button("Add to comparison"));
+    await click(button("Compare 2 units"));
     expect(compared().queryByText(/\(\+30% Critical/)).toBeInTheDocument();
   });
 
@@ -654,22 +680,27 @@ describe("the units page", () => {
     expect(router.state.location.search).toBe("");
   });
 
-  it("compares all units at the level of veterancy that the table has", async () => {
+  it("compares units at the level that the table has, until one has a level of its own", async () => {
     const router = await openAt("/units?veterancy=2&compare=Unit_Spark,Unit_Beacon,Unit_Lighthouse&at=1");
     const values = (title: string) => within(compared().getByRole("row", { name: new RegExp(`^${title}`) })).getAllByRole("cell").map(wordsOf);
     expect(values("Health")).toEqual(["38.75", "77.5 better +38.75", "Not known"]);
     expect(compared().getByText(/How the game rounds is not in its files/)).toBeInTheDocument();
-    await click(numberOf("Veterancy", 0));
-    expect(values("Health")).toEqual(["31", "62 better +31", "Not known"]);
-    expect(router.state.location.search).toBe("?compare=Unit_Spark%2CUnit_Beacon%2CUnit_Lighthouse&at=1");
-    await click(numberOf("Veterancy", 1));
+    await click(levelOf("Spark", 0));
+    expect(values("Health")).toEqual(["31", "77.5 better +46.5", "Not known"]);
+    const levels = () => new URLSearchParams(router.state.location.search).get("levels");
+    expect(levels()).toBe("0,2,2");
+    // It goes with the unit, whatever place that one has.
+    await click(compared().getByRole("button", { name: "Beacon" }));
+    expect(levels()).toBe("2,0,2");
+    expect(values("Health")).toEqual(["77.5 better ", "31−46.5", "Not known"]);
+    // The table keeps its own.
     await click(compared().getByRole("button", { name: "Close" }));
-    expect(router.state.location.search).toBe("?veterancy=1");
+    expect(router.state.location.search).toBe("?veterancy=2");
   });
 
   it("has no switch for the level when nothing is known of it, and none that an address has made up", async () => {
-    await openAt("/units?compare=Unit_Spark,Unit_Beacon&veterancy=7");
-    expect(numberOf("Veterancy", 0)).toHaveAttribute("aria-pressed", "true");
+    await openAt("/units?compare=Unit_Spark,Unit_Beacon&veterancy=7&levels=9,,x");
+    expect(levelOf("Spark", 0)).toHaveAttribute("aria-pressed", "true");
     cleanup();
     forgetAll();
     answers.mockImplementation(() => Response.json({ ...answer, veterancy: null }));
@@ -685,7 +716,7 @@ describe("the units page", () => {
     localStorage.setItem("units.compared", '["Unit_Spark","Unit_Beacon"]');
     localStorage.setItem("myGame", '{"era":4}');
     const router = await openAt(address);
-    await click(button("Compare"));
+    await click(button("Compare 2 units"));
     expect(new URLSearchParams(router.state.location.search).get("at")).toBe(`${era}`);
   });
 
