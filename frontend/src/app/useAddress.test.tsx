@@ -24,13 +24,13 @@ describe("filters", () => {
     const router = createMemoryRouter([{ path: "*", element: <Reader /> }], { initialEntries: ["/tech", "/units"] });
     render(<RouterProvider router={router} />);
     const search = () => router.state.location.search;
-    act(() => address.filterBy({ class: "Archer" }));
-    act(() => address.filterBy({ q: "a" }));
-    act(() => address.adjust({ sort: "name" }));
-    act(() => address.filterBy({ q: "ar" }));
+    await act(async () => address.filterBy({ class: "Archer" }));
+    await act(async () => address.filterBy({ q: "a" }));
+    await act(async () => address.adjust({ sort: "name" }));
+    await act(async () => address.filterBy({ q: "ar" }));
     // An open row is a step of its own, and so is what is filtered after it.
-    act(() => address.go({ open: "Heron" }));
-    act(() => address.filterBy({ class: null }));
+    await act(async () => address.go({ open: "Heron" }));
+    await act(async () => address.filterBy({ class: null }));
     expect(search()).toBe("?q=ar&sort=name&open=Heron");
     await act(() => router.navigate(-1));
     expect(search()).toBe("?class=Archer&q=ar&sort=name&open=Heron");
