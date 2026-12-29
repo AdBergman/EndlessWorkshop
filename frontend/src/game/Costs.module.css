@@ -35,3 +35,10 @@
   display: block;
   font-size: var(--note-size);
 }
+
+/* But not at the cost of its end. */
+@media (max-width: 320px) {
+  .cost {
+    white-space: normal;
+  }
+}

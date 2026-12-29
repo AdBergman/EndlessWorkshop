@@ -66,7 +66,7 @@
 
 .folds {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
   gap: 4px 32px;
   padding: 14px 10px 0;
 }
@@ -85,7 +85,7 @@
 }
 
 /* The second column begins at one line in all tables of the page. */
-@media (min-width: 851px) {
+@media (width > 850px) {
   .first.first {
     width: 21%;
     white-space: normal;

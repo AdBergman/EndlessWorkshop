@@ -77,7 +77,7 @@ button.how[aria-expanded] {
   /* Under all that stands in the line. */
   order: 1;
   flex-basis: 100%;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
   gap: 24px 32px;
   margin-top: 8px;
   padding-block: 8px 16px;
@@ -91,7 +91,7 @@ button.how[aria-expanded] {
 }
 
 /* A table needs more room than sentences. */
-@media (min-width: 851px) {
+@media (width > 850px) {
   .parts section:is(.wide, :has(table)) {
     grid-column: span 2;
   }
@@ -191,5 +191,13 @@ button.how[aria-expanded] {
   /* High enough for a finger. */
   .parts summary {
     padding-block: 9px;
+  }
+}
+
+@media (max-width: 359px) {
+  .how {
+    flex: initial;
+    text-align: left;
+    white-space: normal;
   }
 }
