@@ -134,6 +134,17 @@ class CitiesControllerTest {
                 .isEqualTo("More \u00a0Honey slots, how many is not known");
     }
 
+    /** The Reed Torch has the same tag, and the Lantern Guild cannot build it. */
+    @Test
+    void whatATraitChangesStandsWithItsFactionAndWhatItTakesAwayIsNotForThem() {
+        assertThat(names("District_Post", "$.traits[*].faction.name")).containsExactly("Lantern Guild");
+        assertThat(names("District_Post", "$.traits[0].lines[*].text[0].text")).containsExactly("Posts hold no Night Honey.", "+3 Wicks per ");
+        assertThat(names("District_Post", "$.traits[0].general[*].text[0].text")).containsExactly("+2 Moths on Districts of level 2 or higher");
+        assertThat(names("District_Post", "$.building.effects[?(@.notFor)].text[1].text")).containsExactly("Wicks");
+        assertThat(names("District_Post", "$.building.effects[*].notFor[*].name")).containsExactly("Lantern Guild");
+        assertThat(names("District_Torch", "$.traits[*].faction.name")).containsExactly("Reed Folk");
+    }
+
     @Test
     void aYieldHasItsNumberAndWhatItDependsOn() {
         assertThat(names("District_Post", "$.building.yields[*].of")).containsExactly("dust", "food");

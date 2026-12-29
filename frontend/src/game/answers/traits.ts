@@ -262,6 +262,49 @@ export const traits: KindAnswer = {
     {
       "ref": {
         "kind": "trait",
+        "key": "Trait_Lantern_Posts",
+        "name": "Dry Posts"
+      },
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Lantern",
+        "name": "Lantern Guild"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "Posts hold no Night Honey."
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Adds an effect to Lamp Post:"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "+3 Wicks per "
+            },
+            {
+              "text": "Level",
+              "link": {
+                "kind": "term",
+                "key": "GameDistrictLevel",
+                "name": "Level"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": {
+        "kind": "trait",
         "key": "Trait_Lantern_Embers",
         "name": "Embers"
       },

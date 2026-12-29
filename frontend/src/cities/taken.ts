@@ -1,9 +1,9 @@
-import type { Player } from "@/game/buildings/forPlayer";
+import { isTakenAway, type Player } from "@/game/buildings/forPlayer";
 import { plainText } from "@/game/plainText";
 import { amountInWords } from "@/game/price";
 import { sourceInWords } from "@/game/sources";
 import type { CsvValue } from "@/parts/csv";
-import { eraOf, sourcesFor, type Dated } from "./cityList";
+import { eraOf, sourcesFor, traitsFor, type Dated } from "./cityList";
 import type { Row } from "./columns";
 import { oncePer } from "./words";
 
@@ -18,8 +18,9 @@ export const takenRows = (rows: Row[], title: string, { faction }: Player): CsvV
     const all: Dated[] = [entry!, ...entry!.versions.map((building) => ({ building }))];
     return all.map(({ building, district }) => {
       const { ref, onlyFor, effects, yields, costs } = building;
+      const gives = [...effects.filter((line) => !isTakenAway(line, faction)), ...((district && traitsFor(district, faction)?.lines) ?? [])];
       return [
-        ...[ref.key, ref.name, onlyFor.map(({ name }) => name).join("; "), effects.map(plainText).join("; ")],
+        ...[ref.key, ref.name, onlyFor.map(({ name }) => name).join("; "), gives.map(plainText).join("; ")],
         district?.adjacency.map(plainText).join("; "),
         yields.map(({ amount, of, when }) => [amount, of, when].filter((part) => part !== undefined).join(" ")).join("; "),
         costs.map((cost) => `${amountInWords(cost)} ${cost.currency.name}`).join("; "),

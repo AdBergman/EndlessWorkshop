@@ -346,6 +346,21 @@ describe("the list of Districts", () => {
     expect(cell("Attic", "Comes with")).toBe("A Hero builds it out of boxes.");
   });
 
+  it("has what a trait of the chosen faction adds, and not what it takes away", async () => {
+    await openAt(`/cities?view=districts&faction=${lantern.key}`);
+    expect(cell("Lamp Post", "Gives by itself")).toMatch(/Soup Kitchen; With the Lantern Guild:; Posts hold no Night Honey\.; \+3 Wicks per Level$/);
+    expect(screen.getByText(/^With the Lantern Guild, 1 of these also give/)).toHaveTextContent("+2 Moths on Districts of level 2 or higher.");
+  });
+
+  it("finds for a faction also what only its traits make give a yield", async () => {
+    const traits = [{ faction: lantern, lines: [gives(3, "approval").effect], general: [] }];
+    answer = { ...backendAnswer, districts: [{ ...attic, traits }, post, reedTorch] };
+    const router = await openAt(`/cities?view=districts&helps=approval&faction=${lantern.key}`);
+    expect(names()).toEqual(["Attic"]);
+    await act(() => router.navigate(`/cities?view=districts&helps=approval&faction=${owl.key}`));
+    expect(names()).toEqual([]);
+  });
+
   it("shows a faction its own Era, and its own way to unlock", async () => {
     await openAt(`/cities?view=districts&faction=${lantern.key}`);
     expect(names()).toEqual(["Attic", "Lamp Post"]);
@@ -391,8 +406,7 @@ describe("the details of a District", () => {
       /^from 40 Labour\+10 for each Lamp Post in the City\+3 for each District in the CityThe first three: 40, 53, 66, and 3 more for each other District/,
     );
     expect(section("Levels")).toBe(
-      "Level 1+4 DustLevel 2+8 DustMore Honey slots, how many is not known+4 CopperWith 3 Districts beside itThen called Tall Lamp Post" +
-        "Level 3+12 DustMore Honey slots, how many is not known+2 Copper per LevelWith 5 Districts beside it",
+      "Level 1+4 DustLevel 2+8 Dust+4 CopperWith 3 Districts beside itThen called Tall Lamp PostLevel 3+12 Dust+2 Copper per LevelWith 5 Districts beside it",
     );
   });
 
@@ -403,6 +417,17 @@ describe("the details of a District", () => {
     expect(section("Gains from its neighbours")).toBe("Lamp Post A second one adds nothing");
     await click(details().getByRole("button", { name: "Lamp Post" }));
     expect(openRow()).toBe("Lamp Post");
+  });
+
+  it("names the traits of all factions, and of a chosen one what its row leaves out", async () => {
+    const router = await openAt("/cities?open=District_Post");
+    expect(section("With the traits of a faction")).toBe(
+      "For the Lantern Guild:Posts hold no Night Honey.+3 Wicks per Level+2 Moths on Districts of level 2 or higher",
+    );
+    expect(section("Levels")).toContain("+8 DustMore Honey slots, how many is not known+4 Copper");
+    await act(() => router.navigate(`/cities?open=District_Post&view=districts&faction=${lantern.key}`));
+    expect(section("With the Lantern Guild")).toBe("+2 Moths on Districts of level 2 or higher");
+    expect(section("Levels")).not.toContain("Honey");
   });
 
   it("turns the lines of its neighbours round, and leads to them", async () => {

@@ -57,7 +57,8 @@ export const cities: CitiesAnswer = {
           ]
         }
       ],
-      "levels": [ ]
+      "levels": [ ],
+      "traits": [ ]
     },
     {
       "building": {
@@ -222,6 +223,13 @@ export const cities: CitiesAnswer = {
               }
             ],
             "districts": [ ],
+            "notFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Lantern",
+                "name": "Lantern Guild"
+              }
+            ],
             "atHigherLevels": [
               {
                 "text": "More "
@@ -471,6 +479,49 @@ export const cities: CitiesAnswer = {
             }
           ]
         }
+      ],
+      "traits": [
+        {
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          },
+          "lines": [
+            {
+              "text": [
+                {
+                  "text": "Posts hold no Night Honey."
+                }
+              ]
+            },
+            {
+              "text": [
+                {
+                  "text": "+3 Wicks per "
+                },
+                {
+                  "text": "Level",
+                  "link": {
+                    "kind": "term",
+                    "key": "GameDistrictLevel",
+                    "name": "Level"
+                  }
+                }
+              ]
+            }
+          ],
+          "general": [
+            {
+              "text": [
+                {
+                  "text": "+2 Moths on Districts of level 2 or higher"
+                }
+              ],
+              "notInTooltip": true
+            }
+          ]
+        }
       ]
     },
     {
@@ -584,7 +635,26 @@ export const cities: CitiesAnswer = {
         }
       ],
       "placement": [ ],
-      "levels": [ ]
+      "levels": [ ],
+      "traits": [
+        {
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Reed",
+            "name": "Reed Folk"
+          },
+          "lines": [
+            {
+              "text": [
+                {
+                  "text": "+1 Whisper per Moth"
+                }
+              ]
+            }
+          ],
+          "general": [ ]
+        }
+      ]
     }
   ],
   "notInPrices": [

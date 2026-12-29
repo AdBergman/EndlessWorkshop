@@ -60,6 +60,8 @@ export interface BuildingLine extends EffectLine {
    * Empty: it names none with a page.
    */
   districts: Ref[];
+  /** These factions begin with a trait that takes the line away. Absent: nobody does. */
+  notFor?: Ref[];
   /** What a District says of the line at its second level and above, where the game's data does not say how much more it gives there. */
   atHigherLevels?: Text;
 }
@@ -93,6 +95,16 @@ export interface District {
     byGame?: true;
   }[];
   levels: DistrictLevel[];
+  /** What a faction's traits add, only for factions whose traits do. What they take away stands on the lines of the building, as notFor. */
+  traits: DistrictTraits[];
+}
+
+export interface DistrictTraits {
+  faction: Ref;
+  /** About this kind of District. */
+  lines: EffectLine[];
+  /** About every District of the faction, or every one of a higher level. */
+  general: EffectLine[];
 }
 
 /** What one kind of neighbour adds. */

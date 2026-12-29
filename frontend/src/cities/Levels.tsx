@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isTakenAway } from "@/game/buildings/forPlayer";
 import type { District, DistrictLevel } from "@/game/cityTypes";
 import { forWhom, theFactions, useFactions } from "@/game/forWhom";
 import { EffectLines, GameText } from "@/game/GameText";
@@ -20,7 +21,7 @@ export function Levels({ district, faction }: { district: District; faction?: Ma
         <Change line={{ of, amount: amount * number, text: [] }} />
       </div>
     ));
-  const more = district.building.effects.flatMap(({ atHigherLevels }) => (atHigherLevels ? [atHigherLevels] : []));
+  const more = district.building.effects.filter((line) => !isTakenAway(line, faction)).flatMap(({ atHigherLevels }) => (atHigherLevels ? [atHigherLevels] : []));
   const rows: [string, ReactNode][] = levels.map((level) => [
     `Level ${level.number}`,
     <>

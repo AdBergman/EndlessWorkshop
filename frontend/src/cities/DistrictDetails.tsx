@@ -23,6 +23,7 @@ import { LevelsForOthers } from "./LevelsForOthers";
 import { iconOf } from "./look";
 import { PriceRules } from "./PriceRules";
 import { eraInWords, fromLevelInWords } from "./words";
+import { WithTraits } from "./WithTraits";
 import styles from "./details.module.css";
 
 interface DistrictDetailsProps {
@@ -71,6 +72,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
             <Gives building={building} player={player} nothing="Nothing by itself" />
           </OpenedSection>
         )}
+        <WithTraits district={district} faction={faction} />
         <OpenedSection title="Levels">
           <Levels district={district} faction={faction} />
         </OpenedSection>

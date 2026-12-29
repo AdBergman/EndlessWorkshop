@@ -1,6 +1,7 @@
 import { useAddress } from "@/app/useAddress";
 import { playerOf } from "@/game/buildings/forPlayer";
 import type { District } from "@/game/cityTypes";
+import { GameText } from "@/game/GameText";
 import type { SearchResult } from "@/game/sentences";
 import { DataTable } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
@@ -10,7 +11,7 @@ import { TakeAlong } from "@/parts/TakeAlong";
 import { phone, useMedia } from "@/parts/useMedia";
 import { nameOfYield } from "@/game/helpsWith";
 import { CityFilters } from "./CityFilters";
-import { asDistrictEntry, eraOf, findDistricts, inOrder, isSaver } from "./cityList";
+import { addedToMost, asDistrictEntry, eraOf, findDistricts, inOrder, isSaver } from "./cityList";
 import { districtColumns, linesBetweenEras, rowOf, sortingOf } from "./columns";
 import { HowDistrictsWork } from "./HowDistrictsWork";
 import type { CityListProps } from "./lists";
@@ -33,6 +34,7 @@ export function Districts(props: DistrictsProps) {
     sorted(entries.filter((entry) => isSaver(entry, filters, player) === saves).map(rowOf), columns, sorting),
   );
   const undated = era ? entries.filter((entry) => eraOf(entry, faction) === undefined).length : 0;
+  const added = addedToMost(result.found, faction);
   return (
     <CityFilters
       one="District"
@@ -67,9 +69,14 @@ export function Districts(props: DistrictsProps) {
         opened={opened}
         empty={empty}
       />
-      {undated > 0 && (
+      {(undated > 0 || added.length > 0) && (
         <Notes>
-          <p>{undated} of these have no fixed Era.</p>
+          {undated > 0 && <p>{undated} of these have no fixed Era.</p>}
+          {added.map(({ line, amount }, index) => (
+            <p key={index}>
+              With the {faction?.name}, {amount} of these also give <GameText text={line.text} />.
+            </p>
+          ))}
         </Notes>
       )}
       {answer && <HowDistrictsWork answer={answer} player={player} onOpen={onOpen} />}

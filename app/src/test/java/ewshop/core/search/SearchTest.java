@@ -193,7 +193,7 @@ class SearchTest {
         add(Kind.DISTRICT, "Lantern Works");
         Ref works = things.getFirst().ref();
         districts.add(new District(Building.builder().ref(works).onlyFor(List.of()).build(), Optional.empty(), List.of(), List.of(), List.of(), List.of(
-                new Level(2, "Grand Lantern Works", List.of(), List.of()), new Level(3, null, List.of(), List.of()))));
+                new Level(2, "Grand Lantern Works", List.of(), List.of()), new Level(3, null, List.of(), List.of())), List.of()));
 
         assertThat(hits("grand lantern")).extracting(Search.Hit::ref)
                 .containsExactly(new Ref(Kind.DISTRICT, works.key(), "Grand Lantern Works"));
