@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { AppRoutes } from "@/app/App";
@@ -40,6 +40,21 @@ describe("Words", () => {
     await userEvent.click(screen.getByRole("button", { name: "Copper" }));
     expect(address()).toBe("/codex?view=words&open=GameDust");
     expect(await screen.findByRole("link", { name: "The page of Copper" })).toHaveAttribute("href", "/codex?view=entry&entry=GameDust");
+  });
+
+  it("has all letters behind the one that stays in view, on a phone", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    await openAt("/codex?view=words");
+    const letter = await screen.findByRole("button", { name: "C" });
+    await userEvent.click(letter);
+    expect(letter).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("navigation", { name: "Letters" })).not.toBeInTheDocument();
+
+    await userEvent.click(letter);
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Letters" })).getByRole("link", { name: "G" }));
+    expect(screen.queryByRole("navigation", { name: "Letters" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "G" }).closest("th")).toHaveFocus();
   });
 
   it("finds a sentence further down, keeps the question in the address, and goes on with the keyboard", async () => {

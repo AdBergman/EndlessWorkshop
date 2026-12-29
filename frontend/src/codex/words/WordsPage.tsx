@@ -1,7 +1,8 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { contentsAddress } from "@/app/addresses";
 import { useAddress } from "@/app/useAddress";
+import { usePopup } from "@/app/usePopup";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
@@ -18,15 +19,18 @@ import { Opened } from "@/parts/Opened";
 import { RowButton } from "@/parts/RowButton";
 import { TakeAlong } from "@/parts/TakeAlong";
 import { SearchBox } from "@/parts/Toolbar";
+import { useLater } from "@/parts/useLater";
 import { useMarks } from "@/parts/useMarks";
+import { useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
 import { useShowsKeys } from "@/parts/useShowsKeys";
 import { CodexFrame } from "../CodexFrame";
-import { EntryInRow } from "../entry/EntryInRow";
 import { allRows, byLetter, findWords, withItsNoun, type WordRow } from "./wordList";
 import styles from "./WordsPage.module.css";
 
 const path = "/words";
+// What an open row says: most readers look at the list first.
+const loadDetails = () => import("../entry/EntryInRow");
 const nothingYet: WordsAnswer["words"] = [];
 const placeOf = (letter: string) => `letter-${letter}`;
 
@@ -44,6 +48,9 @@ export default function WordsPage() {
   const found = useMemo(() => (asked ? findWords(asked, words) : undefined), [asked, words]);
   const opened = useOpened(answer && words);
   const { shown, gone } = opened;
+  const Details = useLater(loadDetails, answer !== undefined)?.EntryInRow;
+  // There the letters are not beside the list.
+  const isSmall = useMedia("(max-width: 1000px)");
   const place = useRef<HTMLDivElement>(null);
   useMarks(place, asked);
 
@@ -52,6 +59,7 @@ export default function WordsPage() {
   // Mostly the row has the first sentence, and the rest is worth reading only together with it.
   const saysAll = !shown?.text || (!!row?.says && textInWords(row.says) === textInWords(shown.text));
   const placeName = question ? `“${question}”` : "Words";
+  const allLetters = <Letters all={letters.map(({ letter }) => letter)} />;
   const lookFurther = question && (
     <p className={styles.further}>
       <Link to={contentsAddress({ q: question })}>Look for “{question}” in the whole Codex</Link>
@@ -64,7 +72,7 @@ export default function WordsPage() {
       <PlaceName value={placeName}>
         <CodexFrame
           title="Words"
-          nav={{ here: "Words", children: !found && <Letters all={letters.map(({ letter }) => letter)} /> }}
+          nav={{ here: "Words", children: !found && allLetters }}
           box={<SearchBox label="Words, and what they mean" value={typed} onChange={(q) => filterBy({ q }, "")} />}
           count={answer && (found ? `${found.length} of ${words.length}` : `${words.length}`)}
           whole={<TakeAlong name="words" table="Words" rows={() => taken(words)} />}
@@ -74,15 +82,25 @@ export default function WordsPage() {
               label="Words"
               columns={columns((key) => opened.open(key))}
               rows={rows}
-              groups={found ? undefined : letters.map(({ letter, rows }) => ({ id: placeOf(letter), heading: <h2>{letter}</h2>, rows }))}
+              groups={
+                found
+                  ? undefined
+                  : letters.map(({ letter, rows }) => ({
+                      id: placeOf(letter),
+                      heading: isSmall ? <LetterToAll letter={letter}>{allLetters}</LetterToAll> : <h2>{letter}</h2>,
+                      rows,
+                    }))
+              }
               rowKey={(row) => row.ref?.key ?? `part ${row.name}`}
               hasKeys
               openKey={shown?.ref.key}
               opened={
-                <Opened kind="Word" opened={opened} inPlaces={2}>
-                  {shown && <EntryInRow key={shown.ref.key} thing={shown.ref} list={placeName} above={row && { names: [], saysLines: saysAll }} />}
-                  {gone && <WithoutRow key={gone} thing={gone} />}
-                </Opened>
+                Details && (
+                  <Opened kind="Word" opened={opened} inPlaces={2}>
+                    {shown && <Details key={shown.ref.key} thing={shown.ref} list={placeName} above={row && { names: [], saysLines: saysAll }} />}
+                    {gone && <WithoutRow key={gone} thing={gone} />}
+                  </Opened>
+                )
               }
               empty={
                 answer ? (
@@ -130,6 +148,24 @@ const columns = (onOpen: (key: string) => void): Column<WordRow>[] => [
 
 /** Every word with the whole text about it, and not only the sentence that stands in the table. */
 const taken = (words: WordsAnswer["words"]) => [["Key", "Word", "What it means"], ...words.map(({ ref, text }) => [ref.key, ref.name, text && textInWords(text)])];
+
+/** In a small window the letter that stays in view leads to all others. */
+function LetterToAll({ letter, children }: { letter: string; children: ReactNode }) {
+  const { button, popup, isOpen, close, toggle } = usePopup();
+  const id = `all-${placeOf(letter)}`;
+  return (
+    <>
+      <h2>
+        <button ref={button} className={styles.letter} aria-expanded={isOpen} aria-controls={id} onClick={toggle}>
+          {letter} <span aria-hidden="true">▾</span>
+        </button>
+      </h2>
+      <section ref={popup} id={id} hidden={!isOpen} className={styles.all} onClick={close}>
+        {isOpen && children}
+      </section>
+    </>
+  );
+}
 
 /** The way down a long list. */
 function Letters({ all }: { all: string[] }) {

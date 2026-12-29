@@ -40,6 +40,59 @@
   background: var(--raised);
 }
 
+/* The whole line of a letter can be pressed. */
+.words .letter {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+/* A finger needs more than the height of the letter. */
+.letter::after {
+  content: "";
+  position: absolute;
+  inset: -14px 0 -4px;
+}
+
+.letter span {
+  color: var(--muted);
+}
+
+.letter[aria-expanded="true"],
+.letter[aria-expanded="true"] span {
+  color: var(--orange);
+}
+
+.all {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  padding: 10px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 0 0 6px 6px;
+  background: var(--raised);
+  box-shadow: 0 12px 24px #0009;
+}
+
+.all[hidden] {
+  display: none;
+}
+
+.all .letters {
+  margin: 0;
+}
+
+/* Over the letters further down, which stick to the same place. */
+.words th:has(> .all:not([hidden])) {
+  z-index: 5;
+}
+
 @media (max-width: 1000px) {
   .letters a {
     min-width: 40px;
