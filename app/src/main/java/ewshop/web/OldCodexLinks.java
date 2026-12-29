@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.ModelAndView;
 
 /**
  * The old Codex had everything at {@code /codex?entry=}, and those links stay out there for good. Each leads to the page that the thing has
@@ -40,17 +41,14 @@ class OldCodexLinks {
         heroes = Set.copyOf(game.oldHeroes());
     }
 
-    /**
-     * Not a permanent redirect: a browser would remember it, but the next version of the game can have another answer. An address with a view is of
-     * the new Codex, where an Elder has an entry of his own.
-     */
+    /** An address with a view is of the new Codex, where an Elder has an entry of his own. */
     @GetMapping(path = {"/codex", "/codex/"}, params = {"entry", "!view"})
-    String open(@RequestParam String entry) {
+    ModelAndView open(@RequestParam String entry) {
         if (entry.isBlank()) {
-            return "forward:/codex.html";
+            return new ModelAndView("forward:/codex.html");
         }
-        return "redirect:" + addresses.ofElder(entry).or(() -> addresses.find(entry).flatMap(addresses::onTheSite)).or(() -> gone(entry))
-                .orElseGet(() -> inTheCodex(entry));
+        return ShortRedirect.to(addresses.ofElder(entry).or(() -> addresses.find(entry).flatMap(addresses::onTheSite)).or(() -> gone(entry))
+                .orElseGet(() -> inTheCodex(entry)));
     }
 
     /** The page says that it is gone and what is known of it, beside the list to look for something else in. */
