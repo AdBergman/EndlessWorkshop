@@ -8,7 +8,6 @@ import ewshop.domain.EffectLine;
 import ewshop.domain.Gift;
 import ewshop.domain.HeroRules;
 import ewshop.domain.HeroRules.Draft;
-import ewshop.domain.Kind;
 import ewshop.domain.Ref;
 import ewshop.domain.Thing;
 import ewshop.domain.Things;

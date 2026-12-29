@@ -1,4 +1,3 @@
-import type { Building } from "@/game/cityTypes";
 import { exceptionsOf, theFactions } from "@/game/forWhom";
 import { isFor } from "@/game/isFor";
 import { listed } from "@/game/listed";

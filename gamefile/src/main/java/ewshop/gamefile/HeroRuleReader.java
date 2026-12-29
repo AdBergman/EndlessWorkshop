@@ -8,7 +8,6 @@ import ewshop.domain.HeroRules.Draft;
 import ewshop.domain.HeroRules.Mercenaries;
 import ewshop.domain.HeroRules.Rise;
 import ewshop.domain.HeroRules.Seat;
-import ewshop.domain.Kind;
 import ewshop.domain.Ref;
 import ewshop.domain.Technologies;
 import java.math.BigDecimal;
