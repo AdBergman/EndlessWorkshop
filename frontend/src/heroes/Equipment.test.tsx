@@ -292,6 +292,16 @@ describe("the details of an item", () => {
     expect([fact("Adds"), fact("Sells for")]).toEqual(["+10 Defense, +2 Strength", "50 Dust"]);
   });
 
+  it("names every faction after whose battle it can be found, under the line when they are many", async () => {
+    const against = ["Reed Folk", "Owl Court", "Lantern Guild", "Marsh Choir"].map((name) => ({ key: name, name, kind: "majorFaction" as const }));
+    equipment = { ...inventedItems, loot: inventedItems.loot.map((place) => (place.where === "battle" ? { ...place, against, names: ["Rats"] } : place)) };
+    equipment.loot = equipment.loot.map((place, index, all) => (index === all.length - 1 ? { ...place, against: [], names: ["Owls"] } : place));
+    await openAt(`${tab}&open=Tin Coat`);
+    expect(fact("Where from")).toContain(
+      "After a battle with one of 4 factions, Rats or Owls, one of 2 itemsThe factions: Lantern Guild, Marsh Choir, Owl Court, Reed Folk",
+    );
+  });
+
   it("says what gives it for sure, after which answer of a quest, and for whom", async () => {
     await openAt(`${tab}&faction=Faction_Lantern&open=Tin Coat`);
     expect(fact("Where from")).toBe(

@@ -5,7 +5,6 @@ import { isFor } from "@/game/isFor";
 import { answerInWords, wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref, Source } from "@/game/types";
-import { Hint } from "@/parts/Hint";
 import { OpenedList } from "@/parts/Opened";
 import type { KnownItem } from "./itemList";
 import { battlesOf, worldHeroesOf, type Battle } from "./itemPlaces";
@@ -39,8 +38,13 @@ export function WhereFrom({ item, items, loot, faction }: WhereFromProps) {
           ))}
         {battlesOf(item, loot, items).map((battle) => (
           <li key={battle.names.join()}>
-            After a battle with <Enemies battle={battle} />
+            After a battle with {enemiesInWords(battle)}
             {sharing(battle.items)}
+            {battle.against.length > fewEnemies && (
+              <p>
+                <small>The factions: {namesOf(battle).join(", ")}</small>
+              </p>
+            )}
           </li>
         ))}
         {heroes.length > 3 && (
@@ -65,18 +69,14 @@ function placeInWords({ where, dangerLevel, names }: LootPlace): string {
   return `In a Curiosity named ${oneOf(names)}`;
 }
 
-/** Many factions are "a faction". */
-function Enemies({ battle: { against, names } }: { battle: Battle }) {
-  const factions = against.map(({ name }) => name).sort();
-  if (factions.length <= 3) return oneOf([...factions, ...names]);
-  return (
-    <>
-      <Hint content={factions.join(", ")}>
-        <span tabIndex={0}>a faction</span>
-      </Hint>
-      {names.length > 0 && `, ${oneOf(names)}`}
-    </>
-  );
+/** More do not fit into the line. They stand under it. */
+const fewEnemies = 3;
+
+const namesOf = ({ against }: Battle) => against.map(({ name }) => name).sort();
+
+function enemiesInWords(battle: Battle): string {
+  const factions = namesOf(battle);
+  return oneOf([...(factions.length > fewEnemies ? [`one of ${factions.length} factions`] : factions), ...battle.names]);
 }
 
 /** The kind of way, its name, and what has to be known of it. */
