@@ -11,7 +11,6 @@ DATA=/srv/practice
 home=/home/visitor-of-the-server
 
 on_server() { docker exec -i ewshop-practice-server "$@"; }
-neon() { docker exec -i ewshop-practice-neon psql -q -At -U postgres "$@"; }
 tell() { IMAGE="$image:${IMAGE_TAG:-new}" ../on-server.sh "$@" || echo "(ended with $?)"; }
 last_log() { on_server cat $home/ewshop-release/last.log; }
 until_said() { until last_log 2> /dev/null | grep -q "$1"; do sleep 0.1; done; }
@@ -39,7 +38,6 @@ after() {
 
 # The old site as the workflow of the branch live starts it.
 old_site() {
-  neon -c 'CREATE DATABASE unused'
   run_old_site
   settings
   after
@@ -56,12 +54,12 @@ run_old_site() {
   echo "The old site answers after $((SECONDS - from)) s."
 }
 
-# Until EW-54 the new site needs an old database too. It gets an empty one of its own.
+# What a person writes on the server once.
 settings() {
   on_server sh -c "cd $home && mkdir -p ewshop-release && cat > ewshop-release/settings && chown -R --reference=. ewshop-release" << END
 DATA=$DATA
 PORT=8080
-OPTIONS=(-e DB_HOST=10.77.0.2 -e DB_PORT=5432 -e DB_NAME=unused -e DB_USER=postgres -e DB_PASSWORD=invented)
+OPTIONS=()
 END
 }
 

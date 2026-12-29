@@ -2,19 +2,19 @@ package ewshop.app.config;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 public class FrontendController {
 
-    @RequestMapping(value = {"", "/"})
+    @GetMapping(value = {"", "/"})
     public String forwardIndexDocument() {
         return "forward:/index.html";
     }
 
-    @RequestMapping(value = {
+    @GetMapping(value = {
             "/{page:factions|tech|units|heroes|cities|summary|codex|quests|mods|info}",
             "/{page:factions|tech|units|heroes|cities|summary|codex|quests|mods|info}/"
     })
@@ -35,12 +35,12 @@ public class FrontendController {
     }
 
     /** The page itself says when there is no such faction. */
-    @RequestMapping(value = {"/factions/{key}", "/factions/{key}/"})
+    @GetMapping(value = {"/factions/{key}", "/factions/{key}/"})
     public String forwardFactionDocument() {
         return "forward:/factions.html";
     }
 
-    @RequestMapping(value = "/quests/**")
+    @GetMapping(value = "/quests/**")
     public String forwardQuestDeepLinkDocument() {
         return "forward:/quests.html";
     }

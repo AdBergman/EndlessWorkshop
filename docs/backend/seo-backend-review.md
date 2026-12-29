@@ -13,7 +13,7 @@ wave. It is no longer the active SEO backlog.
 
 Current source of truth:
 
-- Active SEO backend architecture: `docs/backend/seo-architecture.md`
+- SEO backend architecture of that time: `docs/archive/old-site-2026-12-29/seo-architecture.md`
 - Active public route contract: `docs/frontend/public-route-contract.md`
 
 The reviewed SEO cleanup wave has been completed or deliberately
@@ -236,7 +236,7 @@ Largest classes observed:
 
 Updated: 2026-06-07
 
-- `SEO-001`: done. `docs/backend/seo-architecture.md` documents the SEO pipeline, subsystem ownership, current policy, serving boundaries, and cleanup direction.
+- `SEO-001`: done. `docs/archive/old-site-2026-12-29/seo-architecture.md` documents the SEO pipeline, subsystem ownership, current policy, serving boundaries, and cleanup direction.
 - `SEO-002`: done for the current risk profile. Existing regeneration tests plus focused route/writer tests cover metadata, canonical URLs, noindex variants, sitemap inclusion, related links, audit artifacts, route collisions, and generated route forwarding.
 - `SEO-003`: done. `PageCandidateBuilder` now owns candidate grouping, route choice, variant canonicalization, context labels, and duplicate alias attachment, with focused tests.
 - `SEO-004`: done as pragmatic orchestration cleanup. `SeoRegenerationService` is now a smaller use-case orchestrator around candidate, audit, rendering, sitemap, and storage collaborators; no generic pipeline framework was added.

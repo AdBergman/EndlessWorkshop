@@ -1,5 +1,7 @@
 # Frontend Testing Strategy
 
+> **Describes the site before the rebuild.** Its code is deleted on `main` and kept under the tag `old-world`. Today: [Architecture of the rebuild](../backend/rebuild-architecture.md).
+
 Status: active
 
 EWShop does not target 100% frontend coverage. Tests should protect behavior that would be costly or easy to break: route state, store ownership, backend DTO adaptation, product derivation, and high-risk visual/interaction regressions.

@@ -12,8 +12,7 @@ game data, an export made by Atelier. It is read once at the start and never cha
 repository. The site saves nothing of its visitors.
 
 [docs/backend/rebuild-architecture.md](docs/backend/rebuild-architecture.md) explains the backend, and
-[AGENTS.md](AGENTS.md) how we work. Until the old database code is deleted, the site still opens an empty old database at its
-start (H2 on a developer's machine).
+[AGENTS.md](AGENTS.md) how we work.
 
 ## Run it on your machine
 

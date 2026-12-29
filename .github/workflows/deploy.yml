@@ -37,11 +37,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      # EW-54 takes the old database out of the program, and this step with it.
+      # The old database is out of the program since 2026-12-29. It must not come back unseen, for the server has none for the new site.
       - name: Refuse half a new site
         run: |
           if grep -q 'jdbc:postgresql' app/src/main/resources/application-prod.yml; then
-            echo "::error::The program still needs the old database, so it cannot run on the server yet (EW-54)."
+            echo "::error::The program needs the old database again, so it cannot run on the server."
             exit 1
           fi
 

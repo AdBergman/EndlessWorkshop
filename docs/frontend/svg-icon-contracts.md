@@ -1,5 +1,7 @@
 # EL2 SVG Icon Handoff for EWShop
 
+> **Describes the site before the rebuild.** Its code is deleted on `main` and kept under the tag `old-world`. Today: [Architecture of the rebuild](../backend/rebuild-architecture.md).
+
 ## Current EWShop Status - 2026-06-10
 
 This compact handoff is still the right frontend guidance, with one important

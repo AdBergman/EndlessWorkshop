@@ -1,6 +1,6 @@
 # Architecture of the rebuild
 
-Decided 2026-12-27. New code follows this page, backend and frontend; the older guidelines describe the code it replaces.
+Decided 2026-12-27. All code follows this page, backend and frontend.
 
 ## The idea
 
@@ -184,8 +184,3 @@ Things that bite with SQLite, all tested:
 - Give the read-only file as `jdbc:sqlite:file:...`; without `file:` the driver quietly creates an empty one.
 - Never overwrite the game file under a running site. Give a new file a new name and restart.
 - A query timeout does not stop a query. A forgotten parameter becomes `NULL` without an error.
-
-## Until the old database is deleted
-
-It (H2 locally, Postgres on the live site) stays Spring's default. No page of the site asks it any more.
-New answers live under `/api/game`.

@@ -4,48 +4,29 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.PageHead;
 import ewshop.testing.SiteTest;
-import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Optional;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
-/** Together with the other pages, and with what the old generator may have left in its folder. */
+/** Together with the other pages. */
 @SiteTest
 class EncyclopediaOnTheSiteTest {
-    private static final Path GENERATED = Path.of("target/test-data/generated");
-    private static final Path PAGE = GENERATED.resolve("encyclopedia/units/heron/unit-heron/index.html");
-    private static final Path SITEMAP = GENERATED.resolve("sitemap.xml");
-
     @Autowired
     private MockMvcTester site;
-
-    @AfterEach
-    void removeWhatWasGenerated() throws IOException {
-        Files.deleteIfExists(PAGE);
-        Files.deleteIfExists(SITEMAP);
-    }
-
-    @Test
-    void anOldGeneratedPageOrSitemapIsNotInTheWay() throws IOException {
-        Files.createDirectories(PAGE.getParent());
-        Files.writeString(PAGE, "<!doctype html><title>Old Heron</title>");
-        Files.writeString(SITEMAP, "<urlset>old</urlset>");
-
-        assertThat(site.get().uri("/encyclopedia/units/heron/unit-heron")).hasStatusOk().hasForwardedUrl("/encyclopedia.html");
-        assertThat(site.get().uri("/sitemap.xml")).hasStatusOk().bodyText().contains("/encyclopedia/units/heron/unit-heron<").doesNotContain("old<");
-    }
 
     @Test
     void thePagesOfTheSiteKeepTheirAddresses() {
         assertThat(site.get().uri("/units")).hasStatusOk().hasForwardedUrl("/units.html");
         assertThat(site.get().uri("/heroes/")).hasStatusOk().hasForwardedUrl("/heroes.html");
+        assertThat(site.get().uri("/encyclopedia/units/heron/unit-heron")).hasStatusOk().hasForwardedUrl("/encyclopedia.html");
+        assertThat(site.get().uri("/sitemap.xml")).hasStatusOk().bodyText().contains("/encyclopedia/units/heron/unit-heron<");
     }
 
     @ParameterizedTest
@@ -60,8 +41,20 @@ class EncyclopediaOnTheSiteTest {
     @Test
     void whatIsNoVisitorHearsItInTwoWords() {
         assertThat(site.get().uri("/graphics/gone.png").header("Accept", "image/webp,*/*")).hasStatus(404).hasForwardedUrl(null).hasBodyTextEqualTo("Not found.");
-        assertThat(site.get().uri("/api/gone").header("Accept", "text/html")).hasStatus(404).hasForwardedUrl(null);
         assertThat(site.post().uri("/nonsense").header("Accept", "text/html")).hasStatus(404).hasForwardedUrl(null);
+    }
+
+    /** The site before the rebuild answered some of them, and with those of its admin its data could be changed. */
+    @ParameterizedTest
+    @CsvSource({"GET, /api/techs", "GET, /api/gone", "POST, /api/admin/import/units", "PUT, /api/admin/import/units", "DELETE, /api/admin/import/units"})
+    void whoAsksForDataThatIsNotThereGetsAProblem(HttpMethod method, String address) {
+        assertThat(site.method(method).uri(address).header("Accept", "text/html")).hasStatus(404).hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson().extractingPath("detail").isEqualTo("Nothing is at this address.");
+    }
+
+    @Test
+    void nothingCanBeSentToAPage() {
+        assertThat(site.post().uri("/units").header("Accept", "text/html")).hasStatus(405).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
     }
 
     @Test
