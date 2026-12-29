@@ -83,7 +83,8 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
   const inOrder = sorted(itemsInPageOrder(result.found), columns, sorting);
   const groups = groupsOf(inOrder);
   // Who sorts all of them looks for the best of all, not of each type.
-  const rows = (sorting ? inOrder : groups.flatMap(({ items }) => items)).filter((item) => !isFolded(item));
+  const all = sorting ? inOrder : groups.flatMap(({ items }) => items);
+  const rows = all.filter((item) => !isFolded(item));
 
   const petsButton = !areWanted && (
     <>
@@ -124,7 +125,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
       result={isReady ? result : undefined}
       findWith={findWith}
       tabs={tabs}
-      whole={<TakeAlong name="equipment" table="Equipment" rows={() => itemRows(rows, attributes, loot, faction)} />}
+      whole={<TakeAlong name="equipment" table="Equipment" rows={() => itemRows(all, attributes, loot, faction)} />}
     >
       <DataTable
         label="Equipment"
