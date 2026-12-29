@@ -68,6 +68,10 @@ final class WhoCanHave {
         return givers.containsKey(thing);
     }
 
+    boolean isGivenOnlyBy(Kind kind, Ref thing) {
+        return isGiven(thing) && givers.get(thing).stream().allMatch(giver -> giver.kind() == kind);
+    }
+
     private Set<Ref> of(Ref thing, Set<Ref> seen) {
         if (known.containsKey(thing)) {
             return known.get(thing);

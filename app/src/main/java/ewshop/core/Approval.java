@@ -25,29 +25,37 @@ import org.jspecify.annotations.Nullable;
  * @param takenByEvents and some take it
  * @param overthrow     what comes when the average of all Cities stays at the lowest step
  * @param fromFactions  what raises it because of a trait
+ * @param fromActions   what raises it because an empire does something
  * @param noneByWater   the factions for which a tile beside a River or a Lake gives none, nor any other yield
  * @param ofTheirTile   Districts that give a share of what their own tile gives, and so only where the tile gives some
  */
 public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation> vocations, CityCap cityCap, List<ByTechnology> technologies,
                        @With List<Cause> gains, @With List<Cause> losses, List<ForATime> givenByEvents, List<ForATime> takenByEvents,
-                       @Nullable Overthrow overthrow, List<OfFaction> fromFactions, List<Ref> noneByWater, List<Ref> ofTheirTile) {
+                       @Nullable Overthrow overthrow, List<OfFaction> fromFactions, List<ApprovalAction> fromActions,
+                       List<Ref> noneByWater, List<Ref> ofTheirTile) {
 
     Approval inPlainWords() {
         return withLosses(losses.stream().map(loss -> loss.withLines(Formulas.asSentences(loss.lines))).toList());
     }
 
-    /** What nobody can have is left out, and with it a status that raises it and that nothing gives. */
+    /** What nobody can have is left out, and with it a status that raises it and that nothing gives. What an action leaves stands with it. */
     Approval forWhom(WhoCanHave who) {
-        return withGains(gains.stream().filter(gain -> gain.by.kind() != Kind.STATUS || who.isGiven(gain.by)).flatMap(gain -> gain.forWhom(who)).toList())
+        return withGains(gains.stream().filter(gain -> gain.by.kind() != Kind.STATUS || who.isGiven(gain.by) && !isOfAnAction(gain, who))
+                .flatMap(gain -> gain.forWhom(who)).toList())
                 .withLosses(allStepsAlike(losses.stream().flatMap(loss -> loss.forWhom(who)).toList()));
+    }
+
+    private boolean isOfAnAction(Cause gain, WhoCanHave who) {
+        Set<String> said = fromActions.stream().flatMap(action -> action.gains().stream()).map(one -> one.line().words()).collect(toSet());
+        return who.isGivenOnlyBy(Kind.FACTION_ACTION, gain.by) && gain.lines.stream().map(EffectLine::words).allMatch(said::contains);
     }
 
     /** The steps of a status have one name. Where everybody can have one of them, it could be wrong to hide the others from some. */
     private static List<Cause> allStepsAlike(List<Cause> causes) {
         Set<String> forEverybody = causes.stream().filter(cause -> cause.by.kind() == Kind.STATUS && cause.onlyFor.isEmpty())
                 .map(cause -> cause.by.name()).collect(toSet());
-        return causes.stream().map(cause -> cause.by.kind() == Kind.STATUS && forEverybody.contains(cause.by.name()) ? cause.withOnlyFor(List.of()) : cause)
-                .toList();
+        return causes.stream().map(cause ->
+                cause.by.kind() == Kind.STATUS && forEverybody.contains(cause.by.name()) ? cause.withOnlyFor(List.of()) : cause).toList();
     }
 
     /**
@@ -131,6 +139,17 @@ public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation>
     /**
      * @param quest what gives the trait; empty where the faction begins with it
      * @param lines those that raise it. What stands under a heading comes with it
+     * @param first what has to be built before it raises anything; empty where nothing has to
      */
-    public record OfFaction(Ref faction, Ref trait, Optional<Ref> quest, List<EffectLine> lines) {}
+    public record OfFaction(Ref faction, Ref trait, Optional<Ref> quest, List<EffectLine> lines, Optional<BuiltFirst> first) {}
+
+    /**
+     * @param stages one after the other: the second one is made of the first
+     * @param opener the technology without which the last of them cannot be built; empty when it is not known
+     * @param era    of that technology
+     */
+    public record BuiltFirst(List<Stage> stages, Optional<Ref> opener, Optional<Integer> era) {}
+
+    /** @param turns that it takes; empty when not known */
+    public record Stage(Ref thing, ApprovalAction.Price price, Optional<Integer> turns) {}
 }

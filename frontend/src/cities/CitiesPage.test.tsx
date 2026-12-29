@@ -1021,6 +1021,53 @@ describe("Approval, a page to read", () => {
     expect(rowIn("Gains", "Lamps")).toBeUndefined();
   });
 
+  it("says of a trait what has to be built before it gives anything, and never that it does so from the start", async () => {
+    const term = (name: string) => ({ kind: "term" as const, key: name, name });
+    const hut = { thing: term("Hut"), price: { amount: 50, rises: true, currency: term("Copper") }, turns: 1 };
+    const hall = { thing: term("Hall"), price: { amount: 5, rises: false, currency: term("Wax") }, turns: 2 };
+    const opener = { kind: "technology" as const, key: "Tech_Rope", name: "Rope" };
+    const about = fromTrait("Faction_Owl", "Owl Court", "Old Books", "+5 Approval on Hall");
+    const unknown = { ...fromTrait("Faction_Owl", "Owl Court", "Lost Books", "+6 Approval on Hall"), first: { stages: [] } };
+    others["/api/game/approval"] = { ...all, fromFactions: [{ ...about, first: { stages: [hut, hall], opener, era: 2 } }, unknown] } satisfies Approval;
+    await openAt(`${at}&faction=Faction_Owl`);
+    expect(rowIn("Gains", "Old Books")).toEqual(["Old BooksTrait", "+5 Approval on Hall", "", "Hut from 50 CopperHall 5 Wax in 2 turns", "Rope", "2", ""]);
+    expect(rowIn("Gains", "Lost Books")).toEqual(["Lost BooksTrait", "+6 Approval on Hall", "", "Not known", "Not known", "", ""]);
+    expect(screen.queryByText("From the start")).not.toBeInTheDocument();
+  });
+
+  it("has a row for what an empire does when it wants to, with its price in each stance", async () => {
+    const quest = (name: string) => ({ kind: "quest" as const, key: name, name });
+    const price = (amount: number) => ({ amount, rises: true, currency: { kind: "term" as const, key: "GameScience", name: "Science" } });
+    const nap: Approval["fromActions"][number] = {
+      faction: { kind: "majorFaction", key: owl.key, name: owl.name },
+      action: { kind: "factionAction", key: "Act_Nap", name: "Great Nap" },
+      inOneCity: true,
+      turns: 10,
+      stances: [
+        { name: "Calm", quest: quest("Dusk"), price: price(100) },
+        { name: "Loud", quest: quest("Dawn"), price: price(200) },
+      ],
+      gains: [
+        { stances: [], later: false, line: raises("+5 Approval") },
+        { stances: ["Loud"], later: false, turns: 1, line: raises("+1 Approval per Moth") },
+        { stances: ["Calm", "Loud"], later: true, line: raises("+9 Approval") },
+      ],
+    };
+    others["/api/game/approval"] = { ...all, fromActions: [nap] } satisfies Approval;
+    const router = await openAt(`${at}&faction=Faction_Owl`);
+    expect(rowIn("Gains", "Great Nap")).toEqual([
+      expect.stringMatching(/^Great NapAction/),
+      "+5 ApprovalLoud Stance: +1 Approval per Moth, 1 turnCalm or Loud Stance, later: +9 Approval",
+      "",
+      "from 100 ScienceLoud 200",
+      "Quest Dusk",
+      "",
+      "One Cityat least 10 turns",
+    ]);
+    await act(() => router.navigate(`${at}&faction=Faction_Reed`));
+    expect(rowIn("Gains", "Great Nap")).toBeUndefined();
+  });
+
   it("folds all that costs Approval, with how many there are", async () => {
     await openAt(at);
     expect(screen.getByRole("link", { name: "Toads" })).not.toBeVisible();
@@ -1054,7 +1101,7 @@ describe("Approval, a page to read", () => {
 
   it("leaves out what is not known, and never says a wrong number", async () => {
     const cityCap = { start: null, first: null, further: null, changes: [] };
-    const none = { steps: [], vocations: [], technologies: [], gains: [], losses: [], givenByEvents: [], takenByEvents: [], fromFactions: [], noneByWater: [], ofTheirTile: [] };
+    const none = { steps: [], vocations: [], technologies: [], gains: [], losses: [], givenByEvents: [], takenByEvents: [], fromFactions: [], fromActions: [], noneByWater: [], ofTheirTile: [] };
     others["/api/game/approval"] = { ...none, start: null, cityCap, overthrow: null } satisfies Approval;
     await openAt(at);
     expect(rowsIn("Losses")).toEqual([
