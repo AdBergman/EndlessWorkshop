@@ -87,8 +87,8 @@ better value is also said in words for a screen reader. A loss has no colour of 
 ## Type
 
 Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
-others:** 40, 24, 18, 16 and 14 px. The title of a table page is 24, so that it fits on one line with its controls; 40 is for pages made for
-reading and for the two names in Compare. Text and table cells are 16; 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long.
+others:** 40, 24, 18, 16 and 14 px. The title of a page is 24, so that it fits on one line with its controls; 40 is for the name of the one
+thing that a page is about, such as a faction or an entry of the Codex, and for the two names in Compare. Text and table cells are 16; 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long.
 Text that is spoken in a quest stands upright, not in italics.
 
 ## Parts
@@ -105,7 +105,7 @@ Text that is spoken in a quest stands upright, not in italics.
   again that stands in the row above it, the name least of all; the middle may then hold only the game's own words about it.
 - **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,
   and so does the search.
-- **Compare:** two large pictures with the numbers between them, the better one in orange.
+- **Compare:** two large pictures with the numbers between them, the prices last, the better one in orange.
 
 ## Never
 

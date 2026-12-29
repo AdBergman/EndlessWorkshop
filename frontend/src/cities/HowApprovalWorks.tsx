@@ -38,7 +38,7 @@ export function HowApprovalWorks({ tabs, factions, ...props }: HowApprovalWorksP
   const { adjust } = useAddress();
   return (
     <>
-      <TitleLine isLarge title="How Approval works" tabs={{ label: tabsLabel, tabs }}>
+      <TitleLine title="How Approval works" tabs={{ label: tabsLabel, tabs }}>
         <Choice
           label="Faction"
           all="For every faction"

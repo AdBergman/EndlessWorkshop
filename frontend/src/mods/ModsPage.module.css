@@ -4,36 +4,68 @@
   margin-left: auto;
 }
 
-.part {
-  padding: 24px var(--pad) 0;
+/* ---- the rows ---- */
+
+.group {
+  padding: 8px var(--pad) 0;
 }
 
-.part + .part {
-  margin-top: 40px;
+.group + .group {
+  padding-top: 24px;
 }
 
-.part:last-of-type {
-  padding-bottom: 64px;
+.group:last-of-type {
+  padding-bottom: 48px;
 }
 
-.part h2 + p {
-  margin-top: 6px;
+.group > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.group h2 {
+  font-size: var(--name-size);
 }
 
 /* A script brings the keyboard there. */
-.part h2:focus {
+.group h2:focus {
   outline: 0;
 }
 
-.part > p + a {
-  margin-top: 16px;
+.group > header p {
+  color: var(--muted);
+}
+
+/* At the right edge, over the downloads of the rows. */
+.group > header > a {
+  margin-left: auto;
 }
 
 .mod {
+  /* As wide as a small picture, so that a row of them stands in the columns of the words. */
+  --picture: 200px;
   display: grid;
-  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-  gap: 16px 48px;
-  margin-top: 40px;
+  grid-template:
+    "first name words download" auto
+    "first others others others" 1fr / var(--picture) var(--picture) minmax(0, 75ch) 1fr;
+  gap: 12px 24px;
+  padding: 16px 0;
+}
+
+.mod + .mod {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+
+.mod > h3 {
+  grid-area: name;
+}
+
+.mod > .words {
+  grid-area: words;
 }
 
 .words {
@@ -41,7 +73,7 @@
 }
 
 .words > * + * {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 /* What it is stands first, and more about it under that. */
@@ -53,27 +85,35 @@
   display: inline-block;
 }
 
-.screenshots {
+.download {
+  grid-area: download;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.first {
+  grid-area: first;
+}
+
+.others {
+  grid-area: others;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  align-items: start;
-  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, var(--picture)));
+  gap: 12px 24px;
 }
 
-.screenshots figure {
-  grid-column: span 6;
+.steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
+  padding-top: 16px;
 }
 
-.screenshots figure:nth-child(n + 2) {
-  grid-column: span 3;
-}
+/* ---- the pictures ---- */
 
-.screenshots figure:nth-child(n + 4) {
-  grid-column: span 2;
-}
-
-.screenshots button {
+.screenshot button {
   display: block;
+  width: 100%;
   min-height: 0;
   padding: 0;
   border: 0;
@@ -82,23 +122,19 @@
   cursor: zoom-in;
 }
 
-.screenshots img {
+.screenshot img {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
 }
 
-.screenshots figcaption {
+.screenshot figcaption {
   margin-top: 4px;
   color: var(--muted);
   font-size: var(--note-size);
-}
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 48px;
-  margin-top: 16px;
+  line-height: 1.4;
 }
 
 .enlarged {
@@ -128,22 +164,74 @@
   max-height: calc(100dvh - 75px);
 }
 
+/* The name stands over the words. */
+@media (max-width: 1250px) {
+  .mod {
+    grid-template:
+      "first name download" auto
+      "first words words" auto
+      "first others others" 1fr / var(--picture) minmax(0, 1fr) auto;
+  }
+
+  .mod > .words {
+    margin-top: -6px;
+  }
+
+  .others {
+    gap: 12px;
+  }
+}
+
 @media (max-width: 850px) {
   .links {
     margin-left: 0;
   }
 
   .links a,
-  .words > a {
+  .words > a,
+  .download a {
+    display: inline-block;
     padding: 8px 0;
   }
 
-  .mod,
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
+  .group > header > a {
+    margin-left: 0;
   }
 
-  .screenshots figure:nth-child(n + 2) {
-    grid-column: span 6;
+  .mod {
+    --picture: 128px;
+    grid-template:
+      "first name" auto
+      "first what" 1fr
+      "more more" auto
+      "download download" auto
+      "others others" auto / var(--picture) minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+
+  /* What it is stands beside the picture, and more about it under both. */
+  .mod > .words {
+    display: contents;
+  }
+
+  .mod > .words > p {
+    grid-area: what;
+    margin: 0;
+  }
+
+  .mod > .words > p + p {
+    grid-area: more;
+  }
+
+  .download {
+    text-align: left;
+  }
+
+  .others {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
