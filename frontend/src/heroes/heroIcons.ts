@@ -54,9 +54,6 @@ const itemFiles: Record<string, string> = {
   RestingAura_2: "RestingAura_2",
 };
 
-/** The heroes of no faction have a mark of their own. */
-const markFiles: Record<string, string> = { Hero_World_Hissho: "Hissho", Hero_World_Horatio: "Horatio", Hero_World_Opbot: "Opbot" };
-
 const weapon = "equipment/UI_Hero_Equipment_Weapon";
 const placeFiles: Record<Item["type"], string> = {
   oneHanded: weapon,
@@ -73,7 +70,6 @@ const svg = (file: string | undefined) => file && `/svg/${file}.svg`;
 
 /* Undefined where the game has no picture. */
 export const skillIcon = (key: string) => svg(skillFiles[key]);
-export const markOf = (key: string) => svg(markFiles[key] && `heroes/UI_Hero_World_Heroes_${markFiles[key]}_Icon`);
 export function itemAbilityIcon(key: string) {
   const file = itemFiles[key.replace("UnitAbility_", "")];
   return svg(file && `battle-abilities/UI_UnitAbility_${file}`) ?? abilityIcon(key);
@@ -85,6 +81,5 @@ export const placeIcon = (type: Item["type"]) => svg(placeFiles[type])!;
 export const allHeroIcons = [
   ...Object.keys(skillFiles).map(skillIcon),
   ...Object.keys(itemFiles).map(itemAbilityIcon),
-  ...Object.keys(markFiles).map(markOf),
   ...Object.values(placeFiles).map(svg),
 ];

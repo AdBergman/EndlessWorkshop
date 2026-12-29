@@ -1,8 +1,8 @@
-import { use, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { use, type CSSProperties, type ReactNode } from "react";
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
 import { CopyButton } from "@/parts/CopyButton";
-import { Icon } from "@/parts/Icon";
+import { Icon, type IconProps } from "@/parts/Icon";
 import { Key } from "@/parts/Key";
 import { StandsAlone } from "@/parts/standsAlone";
 import type { Opened as OpenedThing } from "@/parts/useOpened";
@@ -49,18 +49,23 @@ export function Opened({ kind, opened, inPlaces, hidesKey, className = "", style
   );
 }
 
-/** The icon of a thing without a picture, large: how it looks. Its place stays free where the game has none. */
-export const Drawing = (icon: Partial<ComponentProps<typeof Icon>>) => (
-  <div className={styles.drawing}>{icon.src && <Icon {...icon} src={icon.src} />}</div>
-);
+interface NameAloneProps {
+  name: string;
+  /** As in a row. Undefined where the game has none. */
+  icon?: IconProps;
+  isOutside: boolean;
+}
 
-/** Over the places of details that stand alone. In a table the name stands in the row above. */
-export function NameAlone({ name, isOutside }: { name: string; isOutside: boolean }) {
+/** Over the places of details that stand alone. In a table the name stands in the row above, with its icon. */
+export function NameAlone({ name, icon, isOutside }: NameAloneProps) {
   if (!use(StandsAlone)) return null;
   return (
     <div className={styles.name}>
-      <h2>{name}</h2>
-      {isOutside && <small>Outside the current filters</small>}
+      {icon && <Icon {...icon} className={styles.icon} />}
+      <div>
+        <h2>{name}</h2>
+        {isOutside && <small>Outside the current filters</small>}
+      </div>
     </div>
   );
 }

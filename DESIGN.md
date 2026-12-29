@@ -129,8 +129,11 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **Explanations** ("How research works") stand closed at the foot of the page, not above the table.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same
   from one step to the next is muted.
-- **Opened row:** picture or large icon at the left, what it does in the middle, price, source and uses at the right. It says nothing
-  again that stands in the row above it, the name least of all; the middle may then hold only the game's own words about it.
+- **Opened row:** what it does at the left, price, source and uses at the right. A picture of the game (a unit, a technology) stands
+  before it, no larger than it is. **An icon is never enlarged**: it stands beside the name already. The row says nothing again that stands
+  in the one above it, the name least of all; the left may then hold only the game's own words about it.
+- **Round pictures of technologies** (`game/technologies/pictures.ts`): 36 px before the name, reaching into the air of the row so that none
+  is higher for them, 84 px in the opened row. Without one the small sign of its field stands there.
 - **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,
   and so does the search.
 - **A label for several lines** stands once in its cell, muted before them ("Each", "First"), or over them where the column is narrow
