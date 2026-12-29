@@ -96,7 +96,7 @@ class RealEncyclopediaPagesTest {
     @Test
     void everyPopulationHasItsStepsAndEveryUnitItsVision() {
         assertThat(wordsOf(encyclopedia.pageOf(addresses.find("Population_Minor_Noquensii").orElseThrow()).content())).containsSubsequence(
-                "Eats 4 Food each turn", "Base food cost 60 Food", "+3 Approval on Scribes", "With 5", "Opens Noquensii Playhouse", "With 15",
+                "Eats 4 Food each turn", "Base food cost 60 Food", "+3 Approval on Scribes", "With 5", "Unlocks Noquensii Playhouse", "With 15",
                 "+1 Influence on Noquensii Population", "With 30", "+10% Influence");
         assertThat(thingsWithAPage().filter(thing -> thing.kind() == Kind.POPULATION && isListed(thing))).hasSize(28)
                 .allSatisfy(people -> assertThat(encyclopedia.pageOf(people).content()).contains("Bonuses", "<dt>With "));

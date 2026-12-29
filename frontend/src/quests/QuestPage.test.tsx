@@ -376,7 +376,7 @@ describe("the rewards", () => {
     expect(shown).toContain("If you already have it, instead: +300 Copper");
     // Nobody should learn of it only afterwards.
     expect(shown).toContain("−1 Songs Sulking (negative), permanent, not shown in the game");
-    expect(notShown).toBe("You lend a lamp. You hope. Sweet Talk, Trait, permanent, opens Lamp Loan, as soon as the quest begins");
+    expect(notShown).toBe("You lend a lamp. You hope. Sweet Talk, Trait, permanent, unlocks Lamp Loan, as soon as the quest begins");
   });
 
   it("says of what the game calls neither good nor bad that it is both", async () => {

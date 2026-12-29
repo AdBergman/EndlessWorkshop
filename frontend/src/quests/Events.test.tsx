@@ -12,6 +12,7 @@ import type { EventAnswer, EventRow } from "@/game/eventTypes";
 import { forgetAll } from "@/game/load";
 import type { Outcome, TalkPage } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
+import { rowsOf } from "@/parts/rowsOf";
 
 const reed: Ref = { kind: "majorFaction", key: "Faction_Reed", name: "Reed Folk" };
 const owl: Ref = { kind: "majorFaction", key: "Faction_Owl", name: "Owl Court" };
@@ -89,6 +90,16 @@ describe("all events", () => {
     ]);
     expect(wordsOf(rowOf("The Long Storm"))).toMatch(/^The Long StormNot for the Owl CourtHide/);
     expect(wordsOf(rowOf("A Visit"))).toMatch(/^A VisitDoomwraith Influence on a City or Camp fullOnly for the Reed Folk/);
+  });
+
+  it("have one line for the same amount of several things, and a copy has each of them", async () => {
+    const line = (of: string, target: string) => ({ text: [{ text: "-30 " }, { text: ` ${of} on ${target}`, icon: of }] });
+    const does = [line("Food", "City"), line("Dust", "City"), line("Dust", "Camp")];
+    rows = [{ ...fair, answers: [{ ...fair.answers[0], gives: { shown: [{ ...outcome, sort: "status", names: ["Rain"], does }], notShown: [] } }] }];
+    await openAt("/quests?view=events");
+
+    expect(answersIn("The Fair")[0]).toContain("−30 Food, Dust on City−30 Dust on Camp");
+    expect(rowsOf("Events")[1][2]).toContain("−30 Food on City; −30 Dust on City; −30 Dust on Camp; Rain");
   });
 
   it("say once whom most of them leave out, and in a row only what is different", async () => {

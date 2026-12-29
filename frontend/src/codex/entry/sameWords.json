@@ -5,7 +5,7 @@
       "causes": { "Flash": "round" }
     },
     {
-      "says": "It stays until the Battle ends or something takes it away.",
+      "says": "It ends with the Battle, or earlier if removed.",
       "causes": { "Flash": "battle" }
     },
     {
@@ -35,7 +35,7 @@
       "causes": { "Flash": "battle" }
     },
     {
-      "says": "It ends when this Unit's next Battle Round begins, or earlier when something takes it away.",
+      "says": "It ends when this Unit's next Battle Round begins, or earlier if removed.",
       "ends": [{ "on": "itself", "when": "at the start of the round", "onlyIf": ["it is the turn of this Unit's empire"] }],
       "causes": { "Flash": "battle" }
     },

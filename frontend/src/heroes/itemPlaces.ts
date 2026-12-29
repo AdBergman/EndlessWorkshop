@@ -4,7 +4,7 @@ import { answerInWords, wayOf } from "@/game/sources";
 import type { Ref, Source } from "@/game/types";
 import { oneOf } from "./itemWords";
 
-/** "Quest of the Last Lords: The Long Way, if you answer Trust": the thing stands between the words. */
+/** "Quest of the Last Lords: The Long Way, if you choose Trust": the thing stands between the words. */
 export interface Place {
   before?: string;
   thing?: Ref;
@@ -102,7 +102,7 @@ function withHero(hero: Source): Place {
 }
 
 /**
- * "Quest: The Long Way, can give it, if you answer Trust", and without a chosen faction "Quest of the Last Lords: The Long Way". What gives one
+ * "Quest: The Long Way, can give it, if you choose Trust", and without a chosen faction "Quest of the Last Lords: The Long Way". What gives one
  * of several things is no sure way, and says so: "One of 38 from the quest The Long Way".
  */
 function sourceInRow(source: Source, faction: Ref | undefined): Place {

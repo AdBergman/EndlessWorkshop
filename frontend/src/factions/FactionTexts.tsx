@@ -30,8 +30,9 @@ export const Explained = ({ things }: { things: ExplainedRef[] }) => (
   <Rows rows={things.map(({ ref, text }) => ({ title: ref.name, content: text && <GameText text={text} /> }))} />
 );
 
-/** Names only: how it goes on is not told here. */
-export function StoryOf({ faction: { ref, story } }: { faction: MajorFactionAnswer }) {
+/** Its quests by name only, because how they go on is not told here, and then where the faction comes from. */
+export function StoryOf({ faction }: { faction: MajorFactionAnswer }) {
+  const { ref, story } = faction;
   const { chapters, sideQuests, starts } = story;
   const isByChoice = chapters.some(({ steps }) => steps.some((quests) => quests.length > 1));
   const rows = [
@@ -44,7 +45,7 @@ export function StoryOf({ faction: { ref, story } }: { faction: MajorFactionAnsw
         </Fragment>
       )),
     })),
-    ...(sideQuests.length > 0 ? [{ title: "Beside it", content: <Names things={sideQuests} /> }] : []),
+    ...(sideQuests.length > 0 ? [{ title: "Side quests", content: <Names things={sideQuests} /> }] : []),
   ];
   return (
     <>
@@ -52,16 +53,17 @@ export function StoryOf({ faction: { ref, story } }: { faction: MajorFactionAnsw
         {starts.length > 0 && (
           <>The first choice comes {allOf(starts.map(({ speed, turn }) => `${turn ? `on turn ${turn}` : "with the first City"} at ${speed} speed`))}. </>
         )}
-        {isByChoice && "Where a chapter has one quest or another, your choices decide which one comes. "}
-        <Link to={`/quests?faction=${encodeURIComponent(ref.key)}`}>Every step with its answers and rewards</Link>
+        {isByChoice && "Where a chapter names two quests, your choices decide which one comes. "}
+        <Link to={`/quests?faction=${encodeURIComponent(ref.key)}`}>All steps, choices and rewards</Link>
       </p>
       <Rows rows={rows} />
+      <Lore faction={faction} />
     </>
   );
 }
 
-export const Lore = ({ faction: { leader, quote, introduction, lore } }: { faction: MajorFactionAnswer }) => (
-  <div className={styles.lore}>
+const Lore = ({ faction: { leader, quote, introduction, lore } }: { faction: MajorFactionAnswer }) => (
+  <div id="lore" tabIndex={-1} className={styles.lore}>
     <p>“{quote}”</p>
     <p>
       <GameText text={introduction} />

@@ -24,7 +24,7 @@ async function open(file = theFile()) {
 
 const slider = () => screen.getByRole<HTMLInputElement>("slider", { name: "Turn" });
 const goToTurn = (turn: number) => fireEvent.change(slider(), { target: { value: turn } });
-const show = (name: string) => userEvent.selectOptions(screen.getByLabelText("Lines of"), name);
+const show = (name: string) => userEvent.selectOptions(screen.getByLabelText("Measure"), name);
 /** "Reed Folk 2 5,000", from the top. */
 const atTheLines = () => screen.getAllByRole("checkbox", { checked: true }).map((name) => name.textContent);
 /** What is said aloud on a turn, the highest first. */
@@ -155,7 +155,7 @@ describe("a game turn by turn", () => {
     const row = within(screen.getByRole("region", { name: "Empire details" }));
     expect(row.getAllByRole("checkbox").map((name) => name.textContent)).toEqual(["Food 20", "Science 6", "Dust 5", "Industry 4", "Influence 2"]);
     expect(new Set([...row.getByRole("img").querySelectorAll<SVGPathElement>("[data-drawn]")].map((path) => path.style.stroke)).size).toBe(5);
-    expect(row.getAllByRole("definition").map((fact) => fact.textContent)).toEqual(["on 5 of 5 turns", "Reed Folk", "2 technologies", "1 City", "I played this one"]);
+    expect(row.getAllByRole("definition").map((fact) => fact.textContent)).toEqual(["on 5 of 5 turns", "Reed Folk", "2 technologies", "1", "I played this one"]);
     // Both sliders are the same turn.
     fireEvent.change(row.getByRole("slider"), { target: { value: 2 } });
     expect(screen.getByRole("columnheader", { name: "Empire on turn 2" })).toBeInTheDocument();
@@ -173,7 +173,7 @@ describe("a game turn by turn", () => {
     // The same empires are compared in another number.
     await show("Food");
     expect(lines()).toHaveLength(3);
-    await userEvent.click(screen.getByRole("button", { name: "Take all away" }));
+    await userEvent.click(screen.getByRole("button", { name: "Hide all" }));
     expect(lines()).toEqual([]);
     await userEvent.click(screen.getByRole("checkbox", { name: /^Lantern Guild \(you\)/ }));
     expect(lines().map((path) => path.dataset.drawn)).toEqual(["0"]);

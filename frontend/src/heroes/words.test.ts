@@ -8,7 +8,7 @@ describe("a hero", () => {
   it("of a quest says which answer brings it", () => {
     const quest = { way: "quest" as const, from: { kind: "quest" as const, key: "Quest_Dark", name: "Lights Out" }, sometimes: false, onlyFor: [] };
     const hero = { sources: [{ ...quest, answer: "Light a candle" }] } as Partial<Hero> as Hero;
-    expect(waysInWords(hero, undefined)).toEqual(["Quest: Lights Out, if you answer Light a candle"]);
+    expect(waysInWords(hero, undefined)).toEqual(["Quest: Lights Out, if you choose Light a candle"]);
   });
 });
 

@@ -13,7 +13,7 @@ import { textInWords } from "@/game/words";
 import { ForModders } from "@/parts/Opened";
 import { FactionNav, type FactionNavProps } from "./FactionNav";
 import { PartOfPage } from "./Part";
-import type { Part } from "./parts";
+import { inLines, type Part } from "./parts";
 import styles from "./FactionEntry.module.css";
 
 interface FactionEntryProps<Faction> {
@@ -90,7 +90,16 @@ interface EntryProps<Faction> extends FactionEntryProps<Faction> {
 
 function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, known = [], amountsOf, linksOf, faction, children }: EntryProps<Faction>) {
   const parts = faction ? partsOf(faction) : known;
-  const content = parts.map((part) => <PartOfPage key={part.id} part={part} />);
+  const content = inLines(parts).map(([part, beside]) =>
+    beside ? (
+      <div key={part.id} className={styles.beside}>
+        <PartOfPage part={part} />
+        <PartOfPage part={beside} />
+      </div>
+    ) : (
+      <PartOfPage key={part.id} part={part} />
+    ),
+  );
   return (
     <>
       <FactionNav groups={groups} faction={line.ref} parts={parts} />

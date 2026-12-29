@@ -52,7 +52,7 @@ export const TechnologyList = ({ rows, eraOf, noteOf, isInColumns }: ShortListPr
           {noteOf?.(technology)}
           {opens.length + opensToo.length > 0 && (
             <div>
-              Opens <NamesToo things={opens} names={opensToo} />
+              Unlocks <NamesToo things={opens} names={opensToo} />
             </div>
           )}
           {effects.length > 0 && <EffectLines effects={effects} />}

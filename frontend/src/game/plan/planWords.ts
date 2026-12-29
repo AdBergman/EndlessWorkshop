@@ -29,7 +29,7 @@ export function repairInWords(before: Step[], after: Step[]): string {
   const isEarly = ({ kind }: Warning) => kind === "early";
   const repairs = [
     warns(before, isEarly) &&
-      (warns(after, isEarly) ? "fewer technologies are missing before an Era opens" : "every Era opens in time"),
+      (warns(after, isEarly) ? "fewer technologies are missing before an Era unlocks" : "every Era unlocks in time"),
     warns(before, (warning) => warning.kind === "needs" && warning.isLater) && "nothing comes before what it needs",
   ].filter(Boolean);
   return repairs.length > 0 ? `, and now ${repairs.join(" and ")}` : "";
@@ -58,6 +58,6 @@ export function warningInWords(warning: Warning, step: Step, factionName: string
     case "needs":
       return `Requires ${warning.other.name} first`;
     case "early":
-      return `Era ${warning.era} opens at ${warning.opensAt}, here you have ${warning.has}`;
+      return `Era ${warning.era} unlocks at ${warning.opensAt}, here you have ${warning.has}`;
   }
 }

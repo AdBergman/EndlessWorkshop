@@ -108,23 +108,23 @@ class FactsTest {
         assertThat(words("Population_Owls")).containsSubsequence("Eats 8 Soup each turn Base food cost 80 Soup",
                 "Not every faction feeds them: with the Lantern Guild each eats nothing, with the Owl Court each costs as much Copper instead"
                         + " and with the Reed Folk each turns into Copper.", "+2 Songs",
-                "Bonuses The numbers count your whole empire.", "With 2 +1 Lamp Cap With 6 (the Lantern Guild: 5) Opens Long Perch")
-                .doesNotContain("Unlocks");
-        assertThat(SearchResult.of(entry("Population_Owls"), facts.of(entry("Population_Owls"))).description()).isEqualTo("+2 Songs. With 2: +1 Lamp Cap. With 6: opens Long Perch. Eats 8 Soup each turn.");
+                "Bonuses The numbers count your whole empire.", "With 2 +1 Lamp Cap With 6 (the Lantern Guild: 5) Unlocks Long Perch")
+                .containsOnlyOnce("Unlocks");
+        assertThat(SearchResult.of(entry("Population_Owls"), facts.of(entry("Population_Owls"))).description()).isEqualTo("+2 Songs. With 2: +1 Lamp Cap. With 6: unlocks Long Perch. Eats 8 Soup each turn.");
         assertThat(words("Population_Embers")).contains("Eats Not known", "Made by Faction actions Signal Fire").doesNotContain("cost", "enough");
     }
 
     /** One faction has its people alone, so only its own number is said, and what others feed them is nobody's question. */
     @Test
     void thePopulationOfOneFactionHasTheNumberOfThisFaction() {
-        assertThat(words("Population_Wicks")).contains("Eats 4 Soup each turn Base food cost 70 Soup", "With 2 Opens Lamp Post").doesNotContain("Not every");
+        assertThat(words("Population_Wicks")).contains("Eats 4 Soup each turn Base food cost 70 Soup", "With 2 Unlocks Lamp Post").doesNotContain("Not every");
     }
 
     @Test
     void aPopulationThatNoFactionBringsSaysTheSame() {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'minorFaction', 'event') WHERE key = 'Population_Owls' AND field = 'sources'");
 
-        assertThat(changed("Population_Owls").description()).contains("With 6: opens Long Perch.", "Eats 8 Soup each turn.");
+        assertThat(changed("Population_Owls").description()).contains("With 6: unlocks Long Perch.", "Eats 8 Soup each turn.");
     }
 
     @Test
@@ -188,7 +188,7 @@ class FactsTest {
             "Unit_Drifter       | Drifter · Unit | Torchbearer Unit: 17 Health, 1 to 23 Damage, Range 1. Hand Mirror.",
             "Hero_Ember         | Ember · Lantern Guild Hero | Lamplighter of the Lantern Guild. In the Council, as Keeper of the Oil: +5 Warm Nights. +3 Copper on Reed Torch. −10% Soup consumption.",
             "Equipment_Snuffer  | Silver Snuffer · Equipment | Uncommon one-handed weapon for Lamplighters: +10 Defense, +2 Strength. Ability: Blinding Glare. Sells for 50 Dust.",
-            "Tech_Rope          | Rope · Technology, Era 1 | Technology of Era 1, Trade, from 13 Science. Opens Soup Kitchen, Wax Works and Dim the Lamps.",
+            "Tech_Rope          | Rope · Technology, Era 1 | Technology of Era 1, Trade, from 13 Science. Unlocks Soup Kitchen, Wax Works and Dim the Lamps.",
             "Tech_Mirror        | Twin Mirror · Technology, Era 3 | Lantern Guild Technology of Era 3, Shutters, from 57 Science. Gives 1 of 5 Heroes and Silver Snuffer. Strangers offer to carry the lamp.",
             "Improvement_Perch  | Long Perch · Improvement | Improvement. Comes with 2 × Drifter. Not for the Reed Folk. Price: 65 Labour.",
             "Improvement_Soup   | Soup Kitchen · Improvement | −1 Supper eaten. +2 Songs. Era 1, not for the Reed Folk. Price: 80 Labour.",

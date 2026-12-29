@@ -1,3 +1,11 @@
+.people {
+  --row-size: var(--text-size);
+}
+
+p + .people {
+  margin-top: 16px;
+}
+
 .people + .people {
   margin-top: 26px;
 }

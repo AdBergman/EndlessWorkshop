@@ -394,12 +394,9 @@ describe("the details of a hero", () => {
 });
 
 describe("an old address", () => {
-  it("offers a search when it leads to nothing", async () => {
-    const router = await openAt("/heroes?open=Hero_Gone");
-    expect(details().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
-    await type(details().getByRole("searchbox", { name: "Name" }), "wick{Enter}");
-    expect(router.state.location.search).toBe("?q=wick");
-    expect(shown()).toContain("Wick");
+  it("says so when it leads to nothing", async () => {
+    await openAt("/heroes?open=Hero_Gone");
+    expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
   });
 
   it("does not call a hero gone when the answer did not come", async () => {

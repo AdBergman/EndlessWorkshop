@@ -1,10 +1,12 @@
 import { Fragment, use } from "react";
 import { Icon } from "@/parts/Icon";
 import { textIcon } from "./icons";
+import { joinAlike } from "./joinedLines";
 import { promisedInVain, ruledOut } from "./never";
 import { StatusMentions } from "./statusMentions";
 import { ThingLink } from "./ThingLink";
 import type { EffectLine, Piece, Text } from "./types";
+import { withMinus } from "./words";
 import styles from "./GameText.module.css";
 
 /** Said of lines that a tooltip has all the same. */
@@ -23,8 +25,7 @@ export function GameText({ text }: { text: Text }) {
 
 function PieceOfText({ piece }: { piece: Piece }) {
   const icon = piece.icon && textIcon(piece.icon);
-  // The game writes a loss with a hyphen, which many screen readers leave out. And "…" is a word that only a running game
-  // knows: with the full stop after it that would be four dots.
+  // "…" is a word that only a running game knows: with the full stop after it that would be four dots.
   const text = piece.text && withMinus(piece.text).replace(/…\.+/g, "…");
   const does = use(StatusMentions).get(piece);
   // Most texts have a space between a picture and its word. A few of the game's leave it out.
@@ -42,8 +43,6 @@ function PieceOfText({ piece }: { piece: Piece }) {
   );
 }
 
-const withMinus = (text: string) => text.replace(/(^|\s)-(?=\d)/g, "$1−");
-
 interface EffectLinesProps {
   effects: EffectLine[];
   /** What its tooltip says and no battle ever does. */
@@ -57,7 +56,7 @@ export function EffectLines({ effects, never }: EffectLinesProps) {
   return (
     <>
       <ul className={styles.effects}>
-        {effects.map((line, index) => (
+        {joinAlike(effects).map((line, index) => (
           <li key={index} className={line.under ? styles.under : undefined}>
             <RightLine line={line} />
           </li>

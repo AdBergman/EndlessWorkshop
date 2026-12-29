@@ -228,7 +228,7 @@ export function sortedByEra(planned: Named[], { technologies }: PlanRules): Name
 }
 
 /**
- * The lowest total at which every Era opens in time and nothing comes before what it needs, as far as the plan allows it.
+ * The lowest total at which every Era unlocks in time and nothing comes before what it needs, as far as the plan allows it.
  * Of two with the same price the reader's order stays. What no Era opens stays where it is, and the second of two that
  * exclude each other goes to the end.
  */

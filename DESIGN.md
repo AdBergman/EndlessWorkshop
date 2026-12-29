@@ -119,6 +119,10 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   the right for keys, copy and CSV.
   A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. It is therefore short: the
   faction stands after the buttons, like every other filter.
+  The title of a list carries its count ("282 traits", "37 of 282 traits"), and no number stands beside the filters. The search field beside
+  it does not move while somebody types: the title keeps the room of its longest count (`widest`), on a phone the lines.
+- **Nothing at an address:** "Page not found" or "Entry not found", one line, and "Search for ..." with the words of the address where that
+  finds something. It leads to the search of all sections. No second search field.
 - **Heading of a group** (an Era, a faction): its name in Georgia 18, count and price muted beside it, never orange.
 - **Explanations** ("How research works") stand closed at the foot of the page, not above the table.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same

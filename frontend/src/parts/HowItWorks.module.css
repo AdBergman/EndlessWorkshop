@@ -11,23 +11,6 @@
   line-height: 1.4;
 }
 
-.line strong {
-  color: var(--ink);
-  font-weight: 550;
-}
-
-/* A name in the sentence that opens something. */
-.line > p button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--head);
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 3px;
-}
-
-.line > p button:hover,
 .how:hover,
 .parts summary:hover {
   color: var(--orange-soft);
@@ -198,10 +181,6 @@ button.how[aria-expanded] {
 
   .parts :is(th, td) {
     padding-right: 8px;
-  }
-
-  .parts tbody th strong {
-    display: block;
   }
 
   /* High enough for a finger. */

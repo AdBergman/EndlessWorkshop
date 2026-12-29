@@ -92,7 +92,7 @@ describe("what stands beside an entry", () => {
   ])("is also what was found on %s", async (address, name, back) => {
     await openAt(`/codex?view=${address}`);
     await userEvent.click(await screen.findByRole("button", { name }));
-    await userEvent.click(await screen.findByRole("link", { name: `The page of ${name}` }));
+    await userEvent.click(await screen.findByRole("link", { name: "Full entry" }));
     const list = await beside(await screen.findByText(/^\d+ found$/).then(({ textContent }) => textContent!));
     expect(hereIn(list)).toHaveTextContent(name);
     expect(screen.getByRole("link", { name: back })).toBeInTheDocument();

@@ -27,7 +27,7 @@ export function WhatEnoughOfThemBring({ people: { of: people } }: { people: Peop
             <div>
               {opens.length > 0 && (
                 <p>
-                  Opens <Names things={opens} />
+                  Unlocks <Names things={opens} />
                 </p>
               )}
               {effects.length > 0 && <EffectLines effects={effects} />}

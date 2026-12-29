@@ -12,7 +12,7 @@ const groupOf = ({ kind }: Ref) => (kind === "district" || kind === "improvement
 
 /** Names in a row. One that needs more words has a line of its own. */
 export function ByKind({ things }: { things: (Pick<Lost, "thing"> & Partial<Lost>)[] }) {
-  if (things.length === 0) return <p>Nothing</p>;
+  if (things.length === 0) return <p>–</p>;
   return [...Map.groupBy(things, ({ thing }) => groupOf(thing))].map(([group, some]) => {
     const told = some.flatMap(({ thing, era, effects = [], unless = [], instead = [] }) =>
       effects.length + unless.length + instead.length > 0 ? { thing, era, effects, unless, instead } : [],

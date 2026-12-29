@@ -8,7 +8,7 @@ import { ThingLink } from "@/game/ThingLink";
 import { saysTheSame } from "../entry/words";
 import { SaysNothing } from "../SaysNothing";
 
-export function WhatItDoes({ text, effects = [], brings }: KindRow) {
+export function WhatItDoes({ ref, text, effects = [], brings }: KindRow) {
   // A few have the same words twice, as a text and as lines.
   const isTwice = text && saysTheSame(text, effects);
   if (!text && effects.length === 0 && !brings) return <SaysNothing />;
@@ -22,7 +22,7 @@ export function WhatItDoes({ text, effects = [], brings }: KindRow) {
       )}
       {brings && (
         <p>
-          Brings <Names things={brings} />
+          {ref.kind === "eraEffect" ? "Unlocks" : "Gives"} <Names things={brings} />
         </p>
       )}
     </>

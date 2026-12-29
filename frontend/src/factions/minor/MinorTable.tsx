@@ -68,14 +68,14 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
     },
     {
       id: "protectorate",
-      title: "As your Protectorate",
+      title: "Protectorate",
       wraps: 240,
       place: "text",
       cell: ({ alliance }) => alliance.map(({ effects }, index) => <LinesInRow key={index} effects={effects} />),
     },
     {
       id: "people",
-      title: "Each of its people",
+      title: "Per Population",
       wraps: 200,
       place: "text",
       className: ofPeople,
@@ -89,7 +89,7 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
     },
     {
       id: "step",
-      title: first === undefined ? "With enough of them" : `With ${first} in your empire`,
+      title: first === undefined ? "Bonus" : `With ${first} in the empire`,
       wraps: 240,
       leavesBelow: 890,
       foldsInto: "people",
@@ -105,12 +105,12 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
                 <div className="muted">With {needed}</div>
               ) : (
                 <WithoutTitle>
-                  <div className="muted">With {needed} in your empire</div>
+                  <div className="muted">With {needed} in the empire</div>
                 </WithoutTitle>
               )}
               {step.opens.map((thing) => (
                 <div key={thing.key}>
-                  Opens <ThingLink thing={thing} />
+                  Unlocks <ThingLink thing={thing} />
                   <LinesInRow effects={buildings.find((building) => building.ref.key === thing.key)?.effects ?? []} />
                 </div>
               ))}
@@ -121,7 +121,7 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
     },
     {
       id: "units",
-      title: "Its units",
+      title: "Units",
       wraps: 120,
       leavesBelow: 1010,
       foldsInto: "name",
@@ -131,7 +131,7 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
           {units.length > 0 && (
             <>
               <WithoutTitle>
-                <span className="muted">Its units: </span>
+                <span className="muted">Units: </span>
               </WithoutTitle>
               <ThingLink thing={units[0]} />
             </>

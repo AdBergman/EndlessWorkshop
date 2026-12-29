@@ -8,7 +8,7 @@ export function HowSkillsWork({ heroClass }: { heroClass?: HeroClass }) {
     <>
       <Part title="Hero Points">
         <p>Each level gives one Hero Point: for one skill, or to raise an attribute.</p>
-        <p>This page shows the level that opens a skill. The game's window shows the Hero Points spent instead.</p>
+        <p>This page shows the level that unlocks a skill. The game's window shows the Hero Points spent instead.</p>
       </Part>
       {heroClass?.text && (
         <Part title={heroClass.name}>

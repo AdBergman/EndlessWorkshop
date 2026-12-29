@@ -71,10 +71,10 @@ function partsOf(faction: MinorFactionAnswer, answer: FactionsAnswer): Part[] {
   const { joining, quests, introduction, units } = faction;
   const stages = stagesOf({ joining, quests, winningOver, factions: major.map(({ ref }) => ref) });
   const parts: (Part | false)[] = [
-    { id: "gets", title: "What you get", content: <WhatYouGet faction={faction} answer={answer} /> },
+    { id: "gets", title: "Benefits", content: <WhatYouGet faction={faction} answer={answer} /> },
     units.length > 0 && {
       id: "units",
-      title: "Its units",
+      title: "Units",
       count: units.length,
       more: { to: `/units?faction=${encodeURIComponent(faction.ref.key)}`, words: "All numbers, abilities and prices" },
       // No gauge opens them, and nobody begins with one.
@@ -82,7 +82,7 @@ function partsOf(faction: MinorFactionAnswer, answer: FactionsAnswer): Part[] {
     },
     {
       id: "takes",
-      title: "What it takes",
+      title: "Requirements",
       content: (
         <>
           {sameForAll.joining && <p>Prices are the same for all {minor.length} minor factions.</p>}

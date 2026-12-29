@@ -9,7 +9,7 @@ export function CannotHave({ cannotHave: { technologies, buildings, openedByPeop
   const rows = [
     ...row("Technologies", technologies),
     ...row("Buildings", buildings),
-    ...row(`${openedByPeoples.length} opened by other peoples`, openedByPeoples),
+    ...row(`${openedByPeoples.length} unlocked by other Populations`, openedByPeoples),
   ];
-  return rows.length > 0 ? <Rows rows={rows} /> : <p>Nothing that most other factions have.</p>;
+  return rows.length > 0 ? <Rows rows={rows} /> : <p>–</p>;
 }

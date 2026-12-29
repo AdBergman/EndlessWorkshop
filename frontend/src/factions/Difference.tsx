@@ -49,15 +49,15 @@ export function Difference({ faction, original: { faction: { key }, onlyHere, on
           </tr>
         </thead>
         <tbody>
-          {faction.gauges.length + other.gauges.length > 0 && row("Its powers open with", <Gauges faction={faction} />, <Gauges faction={other} />)}
+          {faction.gauges.length + other.gauges.length > 0 && row("Powers", <Gauges faction={faction} />, <Gauges faction={other} />)}
           {row(
-            both.length > 0 ? "Traits that only one has" : "Traits",
+            both.length > 0 ? "Unique traits" : "Traits",
             <TraitList traits={faction.traits.filter(isOneOf(onlyHere))} />,
             <TraitList traits={other.traits.filter(isOneOf(onlyThere))} />,
           )}
           {both.length > 0 && (
             <tr>
-              <th scope="row">Traits of both</th>
+              <th scope="row">Shared traits</th>
               <td colSpan={2}>
                 <TraitList traits={both} />
               </td>
@@ -65,19 +65,18 @@ export function Difference({ faction, original: { faction: { key }, onlyHere, on
           )}
           {actions.length + otherActions.length > 0 &&
             row(
-              "Actions that only one has",
-              actions.length > 0 ? <Names things={actions} /> : "None",
-              otherActions.length > 0 ? <Names things={otherActions} /> : "None",
+              "Unique actions",
+              actions.length > 0 ? <Names things={actions} /> : "–",
+              otherActions.length > 0 ? <Names things={otherActions} /> : "–",
             )}
-          {row("Cannot have", <Closed faction={faction} />, <Closed faction={other} />)}
+          {row("Not available", <Closed faction={faction} />, <Closed faction={other} />)}
         </tbody>
       </table>
       {units && <DifferentUnits units={units} faction={faction} other={other} />}
       {isNothingShared(faction, other) && (
         <p className={styles.after}>
-          Their own people, technologies and buildings are all different. Those of the {faction.ref.name} stand below:{" "}
           <PlaceLink id="population">Population</PlaceLink>, <PlaceLink id="research">Research</PlaceLink> and{" "}
-          <PlaceLink id="buildings">Buildings</PlaceLink>.
+          <PlaceLink id="buildings">Buildings</PlaceLink> have nothing in common.
         </p>
       )}
     </>
@@ -97,10 +96,10 @@ function isNothingShared(faction: MajorFactionAnswer, other: MajorFactionAnswer)
 }
 
 function Gauges({ faction: { gauges } }: { faction: MajorFactionAnswer }) {
-  if (gauges.length === 0) return "None";
+  if (gauges.length === 0) return "–";
   return gauges.map(({ name, unit, steps }) => (
     <p key={name}>
-      <strong>{name}</strong> {allOf(steps.map(({ at }) => numberInWords(at)))} {unit}
+      <strong>{name}</strong> at {allOf(steps.map(({ at }) => numberInWords(at)))} {unit}
     </p>
   ));
 }
@@ -120,11 +119,11 @@ function TraitList({ traits }: { traits: FactionTrait[] }) {
 
 function Closed({ faction: { cannotHave: { buildings, technologies, openedByPeoples } } }: { faction: MajorFactionAnswer }) {
   const things = [...buildings, ...technologies];
-  if (things.length + openedByPeoples.length === 0) return "Nothing that most others have";
+  if (things.length + openedByPeoples.length === 0) return "–";
   return (
     <>
       <Names things={things} />
-      {openedByPeoples.length > 0 && <small>Also what other peoples open, {openedByPeoples.length} in number</small>}
+      {openedByPeoples.length > 0 && <small>Buildings unlocked by other Populations: {openedByPeoples.length}</small>}
     </>
   );
 }

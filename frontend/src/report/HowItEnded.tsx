@@ -12,7 +12,7 @@ import type { Report } from "./readReport";
 /** By what the game was won, and what else could have won it. The names are ours where we have one, and lead to Winning. */
 export function HowItEnded({ report: { wonBy, waysToWin, topScore }, names }: { report: Report; names: Map<number, EmpireName> }) {
   const { answer, hasFailed } = useExtraOrFailure<WinningAnswer>("/winning");
-  if (!answer && !hasFailed) return <Loading of="ways to win" />;
+  if (!answer && !hasFailed) return <Loading of="victory conditions" />;
   const best = topScore === null ? undefined : names.get(topScore);
   return (
     <section>
@@ -20,7 +20,7 @@ export function HowItEnded({ report: { wonBy, waysToWin, topScore }, names }: { 
       <Facts
         facts={[
           [
-            "Won by",
+            "Victory",
             <>
               {wonBy ? <Way word={wonBy} winning={answer} /> : <NotKnown />}{" "}
               <small>{wonBy === "VictoryPath" ? "The report does not say which path or who won." : "The report does not say who won."}</small>

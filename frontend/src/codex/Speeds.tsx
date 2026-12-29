@@ -42,7 +42,7 @@ export function Speeds({ winning: { speeds, maps, turnsToHold, fixedPrices } }: 
         </p>
         {fixedPrices.length > 0 && (
           <details>
-            <summary>These {fixedPrices.length} prices are the same at every speed</summary>
+            <summary>{fixedPrices.length} fixed prices</summary>
             <ul>
               {fixedPrices.map(({ words, factions }) => (
                 <li key={words}>

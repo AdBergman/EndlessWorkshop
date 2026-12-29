@@ -20,6 +20,8 @@ export interface TabsProps {
   tabs: Tab[];
   /** For more of them than one line of a phone has room for: there they are one button, with the name of the open one. */
   isMenuOnPhone?: true;
+  /** On a phone they have a line of their own, and what belongs to the page stands beside its title. */
+  isUnderOnPhone?: true;
 }
 
 export function Tabs({ label, tabs, isMenuOnPhone }: TabsProps) {

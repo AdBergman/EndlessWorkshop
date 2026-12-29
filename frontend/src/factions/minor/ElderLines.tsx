@@ -22,7 +22,7 @@ export const ElderLines = ({ elder: { ref, asCouncilor, asPartner, comesWithIt }
         "Comes with the Protectorate."
       ) : (
         <>
-          How you get one: <NotKnown />
+          Source: <NotKnown />
         </>
       )}
     </p>

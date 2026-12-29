@@ -31,7 +31,7 @@ export function ComesWith({ building, faction, plan, builtBy }: ComesWithProps) 
   ));
 }
 
-/** "Dustlytics", "Ametrine Population", "Quest The Ultimatum, if you answer Yes". */
+/** "Dustlytics", "Ametrine Population", "Quest The Ultimatum, if you choose Yes". */
 function Way({ source, plan }: { source: Source; plan?: OpenPlan }) {
   const name = source.from ? <ThingLink thing={source.from} /> : source.name;
   if (source.way === "technology") {

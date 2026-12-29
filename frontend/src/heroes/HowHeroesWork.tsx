@@ -119,7 +119,7 @@ function Seats({ seats }: { seats: Seat[] }) {
   const waiting = seats.filter(({ monsoons }) => monsoons !== undefined);
   return (
     <>
-      {waiting.length > 0 && <p>With a City, a seat opens once so many Monsoons have started:</p>}
+      {waiting.length > 0 && <p>With a City, a seat unlocks after so many Monsoons have started:</p>}
       <ul>
         {waiting.map(({ name, monsoons }) => (
           <li key={name}>

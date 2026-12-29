@@ -53,7 +53,7 @@ export function GaugeSteps({ gauge: { name, text, unit, lost, steps }, actions, 
                 })}
                 {others.length > 0 && (
                   <p>
-                    Opens <Names things={others} />
+                    Unlocks <Names things={others} />
                   </p>
                 )}
                 <AllEffects effects={effects} />
@@ -64,7 +64,7 @@ export function GaugeSteps({ gauge: { name, text, unit, lost, steps }, actions, 
       />
       {lost && (
         <p className={rows.lead}>
-          A step can be lost again: <GameText text={lost} />
+          Steps can be lost: <GameText text={lost} />
         </p>
       )}
     </>

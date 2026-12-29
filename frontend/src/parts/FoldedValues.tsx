@@ -17,7 +17,7 @@ export function FoldedValues({ of, has }: FoldedValuesProps) {
   const [isOpen, setOpen] = useState(false);
   return (
     <details className={styles.values} onToggle={({ currentTarget }) => setOpen(currentTarget.open)}>
-      <summary>{has === "values" ? "Values in the game's files" : "What depends on it in the game's files"}</summary>
+      <summary>{has === "values" ? "Values in the game's files" : "Interactions in the game's files"}</summary>
       {isOpen && (
         <Answer of="values">
           <Values of={of} />
