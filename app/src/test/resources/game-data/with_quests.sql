@@ -186,7 +186,8 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": []
             {"field": "ActionType", "records": ["Words_Of_Hush"]}, {"key": "%Neighbour"}, {"atRunTime": "somebody"}]},
         "price": [{"what": "money", "amount": {"value": 50.0}}, {"what": "resource", "record": "Resource_Oil", "amount": {"formula": "Rule_Copper", "words": "100 per Moon"}},
             {"what": "units"}]}],
-    "failureConditions": [{"plain": "You turn the light on"}, {"plain": "The sun goes out", "never": true}],
+    "failureConditions": [{"plain": "Fails if you turn the light on", "records": ["Tech_Lens"]},
+        {"plain": "Fails if the sun goes out", "never": true, "records": ["Tech_Lens"]}],
     "picks": {"plain": "Only if the Hero the quest picks is Old Pike", "conditions": [
         {"type": "hero", "plain": "the Hero the quest picks is Old Pike", "records": ["Hero_Pike"]}]},
     "rewards": [
@@ -324,11 +325,12 @@ INSERT INTO derived_fields (path, field, value) VALUES
             {"title": "%Hide", "description": "%Hide says", "dialog": "Under", "onlyIf": {"plain": "Only if both are so", "conditions": [
                     {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "factions": ["Faction_Owl"]},
                     {"type": "faction", "plain": "you do not play the Lantern Guild", "absent": true, "records": ["Faction_Lantern"]},
-                    {"type": "technology", "plain": "you have not learned to hide yet", "absent": true, "closedTo": ["Faction_Reed"]},
+                    {"type": "technology", "plain": "you have not learned to hide yet", "absent": true, "closedTo": ["Faction_Reed"], "records": ["Tech_Lens"]},
                     {"type": "technology", "plain": "you have no chair", "absent": true, "notChecked": true},
                     {"type": "count", "plain": "you have a table"}]},
                 "effects": [{"effect": "SimulationEventEffect_LootEquipment", "records": [{"field": "EquipmentReference", "key": "Equipment_Rod"}]}]},
-            {"title": "%Never", "onlyIf": {"plain": "Never", "never": true, "conditions": []}},
+            {"title": "%Never", "onlyIf": {"plain": "Never", "never": true, "conditions": [
+                {"type": "technology", "plain": "you have the lens", "records": ["Tech_Lens"]}]}},
             {"title": "%Dance", "effects": [
                 {"effect": "SimulationEventEffect_ApplyStatus", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}],
                     "on": {"plain": "the settlement of the event"}, "turns": 5},

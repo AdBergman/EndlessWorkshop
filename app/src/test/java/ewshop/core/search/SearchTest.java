@@ -467,6 +467,8 @@ class SearchTest {
         assertThat(hits("Unit_Lantern")).extracting(hit -> hit.ref().key()).startsWith("Unit_Lantern", "Moth_7");
         assertThat(hits("folk heron tall")).extracting(hit -> hit.ref().key()).containsExactly("Unit_ReedFolk_Heron_Tall");
         assertThat(hits("it")).isEmpty();
+        assertThat(hits("Moth_7" + "_".repeat(100) + "Lantern")).as("read as far as any question").extracting(hit -> hit.ref().key())
+                .containsExactly("Moth_7");
     }
 
     private static Thing withKey(String key, String name) {

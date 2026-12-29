@@ -133,7 +133,7 @@ class QuestsControllerTest {
         assertThat(this.<String>all(REED, "$.afterFailure[*].of.quest.name")).containsExactly("Bang the Drum");
         assertThat(this.<String>all(REED, "$.afterFailure[*].steps[*].quest.name")).containsExactly("Barefoot");
         assertThat(this.<String>one("/Story_Reed_2_Loud", "$.answers[0].tasks[0].ifItFails.quest.name")).isEqualTo("Barefoot");
-        assertThat(this.<String>all("/Story_Reed_2_Loud", "$.answers[0].tasks[0].failsWhen[*]")).containsExactly("You turn the light on");
+        assertThat(this.<String>all("/Story_Reed_2_Loud", "$.answers[0].tasks[0].failsWhen[*]")).containsExactly("Fails if you turn the light on");
     }
 
     @Test

@@ -20,6 +20,11 @@ record Export(JdbcClient database, BadRecords bad) {
 
     private record Broken(String path, String field) {}
 
+    /** Of what a faction looks like on the map even the game's own files are no JSON. The site does not read those. */
+    private static final String BROKEN_RECORDS = """
+            SELECT path, 'record' AS field FROM records WHERE NOT json_valid(json) AND category NOT LIKE '%VisualAffinity%'
+            """;
+
     JdbcClient.StatementSpec sql(String sql) {
         return database.sql(sql);
     }
@@ -29,17 +34,25 @@ record Export(JdbcClient database, BadRecords bad) {
      * file's own view {@code names} reads the values too, so it is made again on top of what is left.
      */
     void hideWhatIsNoJson() {
-        List<Broken> broken = sql("SELECT path, field FROM derived_fields WHERE NOT json_valid(value)").query(Broken.class).list();
-        if (broken.isEmpty()) {
-            return;
+        if (reportBroken("SELECT path, field FROM derived_fields WHERE NOT json_valid(value)")) {
+            sql("CREATE TEMP VIEW derived_fields AS SELECT path, category, key, field, CASE WHEN json_valid(value) THEN value END AS value "
+                    + "FROM main.derived_fields").update();
+            sql(sql("SELECT replace(sql, 'CREATE VIEW', 'CREATE TEMP VIEW') FROM main.sqlite_master WHERE name = 'names'").query(String.class)
+                    .single()).update();
         }
+        if (reportBroken(BROKEN_RECORDS)) { // else the file's own table, which is faster
+            sql("CREATE TEMP VIEW records AS SELECT path, category, key, asset_type, CASE WHEN json_valid(json) THEN json END AS json "
+                    + "FROM main.records").update();
+        }
+    }
+
+    /** @return whether there are any */
+    private boolean reportBroken(String whatIsNoJson) {
+        List<Broken> broken = sql(whatIsNoJson).query(Broken.class).list();
         broken.forEach(one -> bad.leaveOutIfBad(one.path, one.field, () -> {
             throw new IllegalStateException("is no JSON");
         }));
-        sql("CREATE TEMP VIEW derived_fields AS SELECT path, category, key, field, CASE WHEN json_valid(value) THEN value END AS value "
-                + "FROM main.derived_fields").update();
-        sql(sql("SELECT replace(sql, 'CREATE VIEW', 'CREATE TEMP VIEW') FROM main.sqlite_master WHERE name = 'names'").query(String.class).single())
-                .update();
+        return !broken.isEmpty();
     }
 
     /** For fields that a reader joins in its own SQL. */

@@ -16,10 +16,10 @@ class HeroesController {
 
     HeroesController(GameData game, Codex codex) {
         Heroes read = game.heroes();
-        heroes = new HeroesAnswer(Filed.all(read.heroes(), Hero::ref, codex), read);
+        heroes = new HeroesAnswer(ThingWithFiles.all(read.heroes(), Hero::ref, codex), read);
     }
 
-    record HeroesAnswer(List<Filed<Hero>> heroes, @JsonUnwrapped @JsonIgnoreProperties("heroes") Heroes others) {}
+    record HeroesAnswer(List<ThingWithFiles<Hero>> heroes, @JsonUnwrapped @JsonIgnoreProperties("heroes") Heroes others) {}
 
     /** Everything that the lists of heroes and of their skills show, and one opened hero, skill or tree. */
     @GetMapping("/api/game/heroes")

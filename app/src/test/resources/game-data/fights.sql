@@ -33,11 +33,11 @@ INSERT INTO records (path, json) VALUES ('UnitDescriptor/UnitDescriptor_UnitProt
 INSERT INTO derived_fields (path, field, value) VALUES
     ('BattleAbilityDefinition_Class/Torch_Against_Torch.json', 'battleEffects', '{"groups": [
         {"event": {"names": ["PreAttack"], "plain": "before the hit"}, "mainTarget": {"code": 1}, "onlyIf": {"conditions": [
-            {"type": "BattleCondition_HasDescriptor", "not": false, "target": {"code": 3}}]},
+            {"type": "BattleCondition_HasDescriptor", "plain": "the target is a Torchbearer", "not": false, "target": {"code": 3}}]},
          "effects": [{"kind": "addModifier", "receivers": {"code": 1}}]}]}'),
     ('BattleAbilityDefinition_Class/Torch_Against_Hero.json', 'battleEffects', '{"groups": [
         {"event": {"names": ["PreAttack"], "plain": "before the hit"}, "mainTarget": {"code": 1}, "onlyIf": {"conditions": [
-            {"type": "BattleCondition_HasDescriptor", "not": false, "target": {"code": 3}}]},
+            {"type": "BattleCondition_HasDescriptor", "plain": "the target is a Hero", "not": false, "target": {"code": 3}}]},
          "effects": [{"kind": "addModifier", "receivers": {"code": 1}}]}]}'),
     ('BattleAbilityDefinition_Abilities/BattleAbility_Guarding.json', 'battleEffects', '{"groups": [
         {"event": {"names": ["EntityCreated"], "plain": "when the unit enters the battle"}, "effects": [

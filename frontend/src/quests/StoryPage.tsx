@@ -11,7 +11,6 @@ import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestsAnswer, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
-import { anyOf } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
 import { bookAddress, eventsAddress, kindAddress, storyAddress, storyPath, type QuestState, type StoryState } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
@@ -123,7 +122,7 @@ function AfterFailure({ story }: { story: QuestStoryAnswer }) {
         return (
           <section key={quest.key} aria-label={words}>
             <p>{words}</p>
-            <p className="muted">What makes it fail: {reasons.length > 0 ? anyOf(reasons) : <NotKnown />}</p>
+            <p className="muted">{reasons.length > 0 ? `${reasons.join(". ")}.` : <>What makes it fail: <NotKnown /></>}</p>
             <CanGet value={isAmong([story.faction])}>
               <StoryMap steps={steps} heads={headsOf(steps, `after-${quest.key}`)} isRoad />
             </CanGet>
