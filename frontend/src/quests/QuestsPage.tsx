@@ -8,10 +8,10 @@ import { useMyGame } from "@/game/myGame";
 import type { QuestsAnswer } from "@/game/questTypes";
 import { TakeAlong } from "@/parts/TakeAlong";
 import { TitleLine } from "@/parts/TitleLine";
+import { useLater } from "@/parts/useLater";
 import { eventsAddress, storyAddress } from "./addresses";
 import { AllEvents } from "./AllEvents";
 import { AllQuests } from "./AllQuests";
-import { EventPage } from "./EventPage";
 import { Hits } from "./Hits";
 import { count, titleOf } from "./groups";
 import { useIsBeside } from "./listState";
@@ -22,19 +22,26 @@ import { StoryPage } from "./StoryPage";
 import { useQuestSearch } from "./useQuestSearch";
 import styles from "./QuestsPage.module.css";
 
+// One event. Whoever opens it comes from the table of all events, and there it is loaded already.
+const loadEventPage = () => import("./EventPage");
+
 /** One quest or event, the story of a faction, all events, or all quests. */
 export default function QuestsPage() {
   const { key, "*": rest = "" } = useParams();
   const [params] = useSearchParams();
   const [event] = rest.split("/");
+  const isEvents = !key && params.get("view") === "events";
+  const EventPage = useLater(loadEventPage, isEvents || key === "events")?.EventPage;
   if (key === "events" && !event) return <Navigate to={eventsAddress()} replace />;
   return (
     <main className={`page ${styles.page}`}>
-      {!key && params.get("view") === "events" ? (
+      {isEvents ? (
         <Events />
       ) : (
         <WithQuestList head={!key && <TitleOfQuests />}>
-          {!key ? <Quests /> : key === "events" ? <EventPage eventKey={event} /> : <QuestPage questKey={key} />}
+          {!key && <Quests />}
+          {key === "events" && (EventPage ? <EventPage eventKey={event} /> : <Loading of="event" />)}
+          {key && key !== "events" && <QuestPage questKey={key} />}
         </WithQuestList>
       )}
     </main>

@@ -31,6 +31,7 @@ const fair: EventRow = {
 let rows: EventRow[];
 let one: EventAnswer;
 
+beforeAll(() => import("./EventPage"));
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
