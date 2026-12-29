@@ -114,8 +114,6 @@ describe("the list of the treaties", () => {
     expect(section("What it ends")).toBe("Ends your Lamp Loan with them");
 
     await open("Loud Bell");
-    expect(section("Not what the tooltip says")).toContain("This amount comes from the game's own rules; not yet seen in play.");
-    expect(details().getByText(/^The game's tooltip says/)).toHaveTextContent("The game's tooltip says: +1.5 Loud Bell per Coral");
     expect(section("Tribute")).toContain(`60 ${bell.tribute!.paidIn.name} and 4 more for each point between the two war scores`);
     expect(section("What it ends")).toBe("The war. The truce after it has 4 turns");
     expect(section("Not certain")).toMatch(/^Not certain if it is possible in a truce|^If it is possible in a truce/);
@@ -135,7 +133,7 @@ describe("the list of the treaties", () => {
       "Prices at Normal speed, before discounts, at a public opinion of 0. In a price, public opinion is what your people think of the other empire." +
         "From noon on, every price is multiplied by the hours so far." +
         `At Normal speed none goes above 1,500 ${answer.treaties[0].toPropose.paidIn.name}.` +
-        "Discounts: 20% off all with the status Wide Awake for 8 turns; 100% off Cold Porridge with the trait Stare.",
+        "Discounts:20% off all with the status Wide Awake for 8 turns100% off Cold Porridge with the trait Stare",
     );
     expect(page().getByRole("table")).not.toHaveTextContent("the hours so far");
   });
@@ -199,7 +197,7 @@ describe("the list of the treaties", () => {
     await openAt(listed);
     expect(page().getByText(/never yours to propose/)).toHaveTextContent(
       "Owl Court: 3 of the 4 treaties are never yours to propose, and their rows say why. " +
-        "Others can still declare 1 of them to you; the other 2 are muted.",
+        "Others can still declare 1 of them to you, the other 2 are muted.",
     );
     expect(needsOf("Cold Porridge")).toEqual(["Never yours to sign: you have the trait Stare"]);
     expect(needsOf("Polite Nod")).toEqual(["Never yours to declare: only for the Reed Folk", "Only with the Reed Folk or the Lantern Guild"]);

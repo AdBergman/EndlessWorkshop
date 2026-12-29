@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { changed } from "@/app/useAddress";
+import { changed, filteredStep } from "@/app/useAddress";
 import { SearchBox } from "@/parts/Toolbar";
 import type { QuestState } from "./addresses";
 
@@ -16,9 +16,10 @@ export function QuestSearch() {
       onChange={(q) => {
         // The keyboard stays in the box. Only who leaves a quest for the search has a way back to it.
         const isList = pathname === "/quests";
+        const step = filteredStep(isList ? state : null);
         navigate(changed(isList ? pathname + search : "/quests", { q }), {
-          replace: isList,
-          state: { ...(isList && (state as object | null)), stays: true } satisfies Partial<QuestState>,
+          ...step,
+          state: { ...step.state, stays: true } satisfies Partial<QuestState>,
         });
       }}
     />

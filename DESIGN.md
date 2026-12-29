@@ -58,9 +58,10 @@ the rows.
 2. **A press on a row opens its details directly under that row.** No detail panel at the side. One row is open at a time, its
    address can be shared, and the row that was pressed does not move, except
    near the top of a page, where nothing above it is left to scroll back; then it moves up with its details in view.
+   A row that already says everything does not open (Skills); one that opens never repeats what the row says.
 3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom. Between the
    bar and the table stands one line: the title with its count and what belongs to the whole table. The first row (or the heading
-   of the first group) begins within 170 px of the top at 1440 x 900.
+   of the first group) begins within 175 px of the top at 1440 x 900.
 4. **The left side is for filters**, and it is closed at first. Closed it takes no room. What is on also stands in the title, with an
    x to take it off, so nobody wonders where the rows went. On pages made for reading and in the Codex the chapters or
    kinds stand there instead, open at first; they can be closed too.

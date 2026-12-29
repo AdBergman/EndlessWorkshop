@@ -43,7 +43,7 @@ export function Technologies(props: TabProps) {
 
 function Researched({ report, names, you, factions, frame, know }: TabProps & { know?: Today & TechnologiesAnswer }) {
   const step = useStep();
-  const { params, adjust } = step;
+  const { params, adjust, filterBy } = step;
   const navigate = useNavigate();
   const [isPlanning, setPlanning] = useState(false);
   const onPhone = useMedia(phone);
@@ -106,7 +106,7 @@ function Researched({ report, names, you, factions, frame, know }: TabProps & { 
     <ReportFrame
       {...frame}
       title={`${amountOf((found ?? foundRows).length)} of ${one ? inWords(one[1]) : "all empires"}`}
-      step={{ params: withValue(params, "whose", one ? whose : everybody), adjust }}
+      step={{ params: withValue(params, "whose", one ? whose : everybody), filterBy }}
       filters={[
         {
           name: "whose",
@@ -120,9 +120,9 @@ function Researched({ report, names, you, factions, frame, know }: TabProps & { 
         },
       ]}
       others={[{ name: "q", words: question && `“${question}”` }]}
-      search={<SearchBox label="Names or a turn" example="Names, or a turn: 24" short="Name, turn" value={question} onChange={(q) => adjust({ q })} />}
-      onChange={(changes) => adjust("whose" in changes ? { ...changes, sort: null } : changes)}
-      onReset={() => adjust({ q: null, whose: null, sort: null })}
+      search={<SearchBox label="Names or a turn" example="Names, or a turn: 24" short="Name, turn" value={question} onChange={(q) => filterBy({ q })} />}
+      onChange={(changes) => filterBy("whose" in changes ? { ...changes, sort: null } : changes)}
+      onReset={() => filterBy({ q: null, whose: null, sort: null })}
       whole={
         <>
           {planned.length > 0 && (

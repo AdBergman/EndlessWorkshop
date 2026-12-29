@@ -54,7 +54,7 @@ describe("the front of the Codex", () => {
   it("is at the plain address, and leads to every list with the number of its rows, also where several kinds are one list", async () => {
     await openAt("/codex");
     const realm = within(screen.getByRole("region", { name: "Realm" }));
-    expect(await realm.findByRole("link", { name: /^Technologies .* 5$/ })).toHaveAttribute("href", "/tech");
+    expect(await realm.findByRole("link", { name: "Technologies 5" })).toHaveAttribute("href", "/tech");
     // One action for all and four of single factions.
     expect(realm.getByRole("link", { name: /^Actions .* 5$/ })).toHaveAttribute("href", "/codex?kind=action");
     expect(screen.getByRole("link", { name: "Copper" })).toHaveAttribute("href", "/codex?view=entry&entry=GameDust");
@@ -76,7 +76,7 @@ describe("the front of the Codex", () => {
   it("stands there without its numbers when they cannot be loaded", async () => {
     front = undefined;
     await openAt("/codex");
-    expect(within(screen.getByRole("region", { name: "War" })).getByRole("link", { name: /^Units / })).toHaveAttribute("href", "/units");
+    expect(within(screen.getByRole("region", { name: "War" })).getByRole("link", { name: "Units" })).toHaveAttribute("href", "/units");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

@@ -28,7 +28,7 @@ interface UnitFiltersProps {
 
 /** The page with its title and its filters. Every filter stands in the address and nowhere else. */
 export function UnitFilters({ units, known, result, whole, children }: UnitFiltersProps) {
-  const { params, adjust, go } = useAddress();
+  const { params, go, filterBy } = useAddress();
   const value = (name: string) => params.get(name) ?? "";
 
   const filter = (name: keyof typeof passes, title: string, options: FilterOption[], more?: Partial<Filter>): Filter => {
@@ -71,7 +71,7 @@ export function UnitFilters({ units, known, result, whole, children }: UnitFilte
             label="Search units and abilities"
             example="Names and what they do: against flying"
             value={value("q")}
-            onChange={(q) => adjust({ q })}
+            onChange={(q) => filterBy({ q })}
           />
           <MyGameButton />
         </>
@@ -82,12 +82,12 @@ export function UnitFilters({ units, known, result, whole, children }: UnitFilte
           {limits.map(({ id, label }) => (
             <label key={id} className={styles.limit}>
               {label}
-              <TypedInput type="number" min="0" placeholder="Any" value={value(id)} onChange={(amount) => adjust({ [id]: amount })} />
+              <TypedInput type="number" min="0" placeholder="Any" value={value(id)} onChange={(amount) => filterBy({ [id]: amount })} />
             </label>
           ))}
         </div>
       }
-      onReset={() => adjust({ ...noFilters, sort: null })}
+      onReset={() => filterBy({ ...noFilters, sort: null })}
       whole={whole}
     >
       {result && (
@@ -96,7 +96,7 @@ export function UnitFilters({ units, known, result, whole, children }: UnitFilte
           inside={inside.filter(Boolean).join(" ")}
           all="units"
           onShowMore={() => go({ faction: null, era: null })}
-          onNarrow={({ kind, key }) => adjust({ [kind === "unitClass" ? "class" : "with"]: key })}
+          onNarrow={({ kind, key }) => filterBy({ [kind === "unitClass" ? "class" : "with"]: key })}
         />
       )}
       {children}

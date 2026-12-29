@@ -30,7 +30,7 @@ export function Pacifying({ cannotParley, cannotBribe, rebuilding, cheaper }: Wa
             .filter(({ change }) => change.onlyFor.some(({ key }) => key === faction.key))
             .map(({ way, change: { times, by, quest } }, index) => (
               <Fragment key={way + by.key}>
-                {index > 0 && "; "}
+                {index > 0 && <br />}
                 {way === "bribe" ? "Bribe" : "rebuild"} {times === 0 ? "for free" : `for ${Math.round(100 * (1 - times))}% less`} with{" "}
                 <ThingLink thing={by} />
                 {quest && (

@@ -71,12 +71,12 @@ describe("the skills of one class of one faction", () => {
   it("say when and how far they are used, and what they do", async () => {
     await openAt(tree);
     expect(wordsOf(card("Lantern Swing"))).toBe(
-      "Lantern SwingActive, once in a battle; around the Hero, up to 1 tile away" +
+      "Lantern SwingActive, once in a battle, around the Hero, up to 1 tile away" +
         "When swinging:Gives Flames to everybody near: 2 per Patience + 1 per WitWorks once per Night" +
         "Wide Swing takes its place at level 4",
     );
     expect(wordsOf(card("Wide Swing"))).toBe(
-      "Wide SwingActive, twice in a battle; as far as its own attack; hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
+      "Wide SwingActive, twice in a battle, as far as its own attack, hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
     );
   });
 
@@ -115,7 +115,7 @@ describe("the skills of one class of one faction", () => {
     await openAt(address);
     const isAt = (name: string) => expect(document.activeElement).toHaveTextContent(new RegExp(`^${name}`));
     const press = (keys: string) => act(async () => userEvent.keyboard(keys));
-    for (let tabs = 0; tabs < 40 && !document.activeElement?.matches("article, th *"); tabs++) await press("{Tab}");
+    for (let tabs = 0; tabs < 40 && !document.activeElement?.matches("article, tbody th *"); tabs++) await press("{Tab}");
     isAt(names[0]);
     for (const name of names.slice(1)) {
       await press("{ArrowDown}");
@@ -161,6 +161,34 @@ describe("the skills of several classes", () => {
       ["Wide Swing", "Every Fisher"],
       ["Nod", "Every hero"],
     ]);
+  });
+
+  it("say all there is of a skill, so that no row has to be opened", async () => {
+    const effects = [{ text: [{ text: "Makes " }, { text: "Dazzled", link: { kind: "status", key: "Status_Dazzled", name: "Dazzled" } }] }];
+    const skills = invented.skills.map((skill) => (skill.ref.key === "Skill_Swing" ? { ...skill, effects } : skill));
+    vi.stubGlobal("fetch", async (path: string) => Response.json(path === "/api/game/statuses" ? statusWords : { ...invented, skills }));
+    await openAt("/heroes?view=skills");
+    const row = screen.getByRole("row", { name: /^Lantern Swing/ });
+    expect(row).toHaveTextContent("Makes Dazzled (+30% Critical, −20% Flames)");
+    expect(within(row).getAllByRole("cell")[1]).toHaveTextContent("Active, once in a battleAround the Hero, up to 1 tile away");
+    expect(within(row).queryByRole("button", { name: "Lantern Swing" })).toBeNull();
+  });
+
+  it("are one list by name, by level or by who can learn them, and come back under their levels", async () => {
+    const router = await openAt("/heroes?view=skills");
+    const names = () => learners().map(([name]) => name);
+    await click(button("Skill"));
+    expect(names()).toEqual(["Idle Hum", "Lantern Swing", "Nod", "Spark", "Wide Swing"]);
+    expect(screen.queryByRole("rowheader", { name: /^From level 4/ })).toBeNull();
+    expect(screen.getByRole("row", { name: /^Spark/ })).toHaveTextContent("From level 4");
+    await click(button("Who can learn it"));
+    expect(names()).toEqual(["Idle Hum", "Wide Swing", "Lantern Swing", "Nod", "Spark"]);
+    await click(button("Level"));
+    await click(button("Level"));
+    expect(names()[0]).toBe("Nod");
+    await click(button("By level"));
+    expect(addressOf(router)).toBe("/heroes?view=skills");
+    expect(screen.getByRole("rowheader", { name: /^From level 4/ })).toBeInTheDocument();
   });
 
   it("lead to the tree of whoever can learn them, and every tree is one choice away", async () => {

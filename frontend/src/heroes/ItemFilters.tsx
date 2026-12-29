@@ -33,7 +33,7 @@ interface ItemFiltersProps {
 
 /** The page with its title and its filters. Every filter stands in the address and nowhere else. */
 export function ItemFilters({ answer: { heroes, classes }, items, result, findWith, tabs, whole, children }: ItemFiltersProps) {
-  const { params, go, adjust } = useAddress();
+  const { params, go, filterBy } = useAddress();
   const value = (name: string) => params.get(name) ?? "";
   const filter = (name: string, title: string, options: FilterOption[], more?: Partial<Filter>): Filter => {
     const count = (option: string) => {
@@ -84,12 +84,12 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
             label="Search equipment and what it does"
             example="Names and what they do: Shield"
             value={value("q")}
-            onChange={(q) => adjust({ q })}
+            onChange={(q) => filterBy({ q })}
           />
           <MyGameButton />
         </>
       }
-      onReset={() => adjust({ ...noItemFilters, sort: null })}
+      onReset={() => filterBy({ ...noItemFilters, sort: null })}
       whole={whole}
     >
       {result && (
@@ -98,7 +98,7 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
           inside={inside ? `among those ${inside}` : "with these filters"}
           all="equipment"
           onShowMore={() => go({ class: null, type: null, rarity: null, with: null })}
-          onNarrow={({ key }) => adjust({ with: key })}
+          onNarrow={({ key }) => filterBy({ with: key })}
         />
       )}
       {children}

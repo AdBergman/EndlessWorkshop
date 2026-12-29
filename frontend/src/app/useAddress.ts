@@ -19,6 +19,15 @@ function paramsWith(before: URLSearchParams, changes: AddressChanges): URLSearch
   return params;
 }
 
+/**
+ * The first filter is a step of the history and the next ones change it, letter by letter too. So one step back takes all of them away, and
+ * does not leave the page.
+ */
+export const filteredStep = (state: unknown) => ({
+  replace: (state as { isFiltered?: true } | null)?.isFiltered ?? false,
+  state: { ...(state as object | null), isFiltered: true },
+});
+
 /** What a reader has opened, filtered and sorted stands in the address, so it can be shared and Back works. */
 export function useAddress() {
   const location = useLocation();
@@ -36,7 +45,9 @@ export function useAddress() {
     /** For opening something: a new step, so Back undoes it. */
     go: (changes: AddressChanges, stepState?: unknown, place?: string) =>
       navigate(addressWith(changes, place), { state: stepState }),
-    /** For filters and typing: the same step, so Back does not walk through every letter. */
+    /** For filters and searching in a list. */
+    filterBy: (changes: AddressChanges, place?: string) => navigate(addressWith(changes, place), filteredStep(location.state)),
+    /** For what changes the look of the page, such as its order: the same step. */
     adjust: (changes: AddressChanges, place?: string) =>
       navigate(addressWith(changes, place), { replace: true, state: location.state }),
     /** The step before, like the button of the browser. */
@@ -45,7 +56,7 @@ export function useAddress() {
 }
 
 /** What a panel needs of it. */
-export type OpenedAt = Pick<ReturnType<typeof useAddress>, "params" | "go" | "adjust" | "back" | "stepState">;
+export type OpenedAt = Pick<ReturnType<typeof useAddress>, "params" | "go" | "filterBy" | "adjust" | "back" | "stepState">;
 
 /**
  * As useAddress, for what is nobody else's business: it stands in the step and not in the address, which the browser sends to the server
@@ -61,6 +72,10 @@ export function useStep(): OpenedAt {
     params,
     stepState: state as unknown,
     go: (changes, stepState) => navigate(here, { state: stateWith(changes, stepState) }),
+    filterBy: (changes) => {
+      const step = filteredStep(state);
+      return navigate(here, { ...step, state: stateWith(changes, step.state) });
+    },
     adjust: (changes) => navigate(here, { replace: true, state: stateWith(changes, state) }),
     back: () => navigate(-1),
   };

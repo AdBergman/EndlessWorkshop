@@ -48,6 +48,7 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
         </>
       }
       partsOf={(faction) => partsOf(faction, factions.length - 1)}
+      amountsOf={({ traits }) => traits}
       linksOf={linksOf}
     />
   );

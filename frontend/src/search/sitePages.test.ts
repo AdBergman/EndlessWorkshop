@@ -19,6 +19,16 @@ describe("the pages of the site that a search finds", () => {
     ["how do I make my own faction", ["Custom faction"]],
     ["retaliate", ["How a fight works"]],
     ["how does damage work", ["How a fight works"]],
+    ["how research works", ["How research works"]],
+    ["how do eras work", ["How research works"]],
+    ["how heroes work", ["How Heroes work"]],
+    ["how does the council work?", ["How Heroes work"]],
+    ["how do hero points work", ["How skills work"]],
+    ["how equipment works", ["How equipment works"]],
+    ["how do districts work", ["How Districts work"]],
+    ["resource boosters work", ["How resources work"]],
+    ["how do quests work", ["How quests work"]],
+    ["how does a custom faction work", ["Custom faction"]],
     ["mods", ["Mods"]],
     ["install mods", ["Mods"]],
     ["essentials pack", ["Mods"]],
@@ -32,7 +42,7 @@ describe("the pages of the site that a search finds", () => {
   });
 
   // The last one is a page too, but the server knows it as a word of the game.
-  it.each(["wind", "sp", "movement speed", "how to", "game", "endless", "won't rest", "approval failure", "cities", "many", "faction", "my", "pack", "status"])("not %s", (question) => {
+  it.each(["wind", "sp", "movement speed", "how to", "game", "endless", "won't rest", "approval failure", "cities", "many", "faction", "my", "pack", "status", "research", "heroes", "works", "how it works", "hero skills"])("not %s", (question) => {
     expect(sitePagesFor(question)).toEqual([]);
   });
 

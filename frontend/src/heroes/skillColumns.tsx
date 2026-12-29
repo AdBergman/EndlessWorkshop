@@ -1,28 +1,39 @@
 import { Link } from "react-router-dom";
-import { activeInWords } from "@/game/activeWords";
+import { activeFacts } from "@/game/activeWords";
 import { changed } from "@/app/useAddress";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { Ref } from "@/game/types";
+import { WithStatusWords } from "@/game/WithStatusWords";
 import type { Column } from "@/parts/DataTable";
 import { Icon } from "@/parts/Icon";
 import { skillIcon } from "./heroIcons";
 import { LeadsTo } from "./LeadsTo";
 import type { LearnedSkill } from "./skillList";
 import styles from "./skillColumns.module.css";
+import { levelInWords } from "./words";
 
 interface ColumnNeeds {
   all: LearnedSkill[];
   /** The one that stands first. The Tab key comes to it only, and the arrows go on from there. */
   first?: LearnedSkill;
   onJump: (skill: Ref) => void;
+  /** Takes the sorting away. Undefined where there is none, and the rows stand under their levels. */
+  onByLevel?: () => void;
 }
 
-export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<LearnedSkill>[] {
+/** The row says all there is of a skill, also what a status does that it names. So there is nothing to open. */
+export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Column<LearnedSkill>[] {
   return [
     {
       id: "name",
       title: "Skill",
       wraps: 150,
+      beside: onByLevel && (
+        <button className={`link ${styles.byLevel}`} onClick={onByLevel}>
+          By level
+        </button>
+      ),
+      sortValue: ({ ref }) => ref.name,
       cell: (skill) => (
         <div className={styles.its}>
           {skillIcon(skill.ref.key) && <Icon src={skillIcon(skill.ref.key)!} className={styles.icon} />}
@@ -32,6 +43,7 @@ export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<Learne
         </div>
       ),
     },
+    ...(onByLevel ? [level] : []),
     {
       id: "does",
       title: "What it does",
@@ -40,7 +52,9 @@ export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<Learne
       cell: (skill) => (
         <>
           <Used className={styles.folded} {...skill} />
-          <LinesInRow effects={skill.effects} never={skill.never} />
+          <WithStatusWords lines={skill.effects}>
+            <LinesInRow effects={skill.effects} never={skill.never} />
+          </WithStatusWords>
           <LeadsTo skill={skill} all={all} onJump={onJump} />
         </>
       ),
@@ -58,11 +72,30 @@ export function skillColumns({ all, first, onJump }: ColumnNeeds): Column<Learne
       title: "Who can learn it",
       wraps: 130,
       place: "top",
+      sortValue: ({ learners }) => learners,
       // To the tree of a class of a faction, or to all that a class or a faction can learn.
       cell: ({ learners, whose }) => (whose ? <Link to={changed("/heroes", { view: "skills", ...whose })}>{learners}</Link> : learners),
     },
   ];
 }
 
-const Used = ({ active, className }: LearnedSkill & { className?: string }) =>
-  active && <small className={className}>Active, {activeInWords(active)}</small>;
+const sentence = (words: string) => words[0].toUpperCase() + words.slice(1);
+
+const level: Column<LearnedSkill> = {
+  id: "level",
+  title: "Level",
+  place: "text",
+  sortValue: ({ level }) => level,
+  cell: ({ level }) => levelInWords(level),
+};
+
+/** Only some are used by the player. All others work by themselves. */
+function Used({ active, className }: LearnedSkill & { className?: string }) {
+  if (!active) return null;
+  const [use, ...others] = activeFacts(active);
+  return [`Active, ${use}`, ...others.map(sentence)].map((fact) => (
+    <div key={fact} className={className}>
+      {fact}
+    </div>
+  ));
+}

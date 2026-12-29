@@ -1,5 +1,5 @@
 import type { TreatiesAnswer, Treaty } from "@/game/factionTypes";
-import { EffectLines, GameText } from "@/game/GameText";
+import { GameText } from "@/game/GameText";
 import { ForModders, Facts, OpenedList, OpenedSection } from "@/parts/Opened";
 import { endsInWords, opinionsInWords, pricesInWords, tributeInWords, type PriceLine } from "./words";
 
@@ -12,20 +12,13 @@ interface TreatyDetailsProps {
 
 /** Under the row of a treaty: what follows from it, and how its prices change. */
 export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsProps) {
-  const { effects, opinions, ends, tribute, notCertain, truce } = treaty;
+  const { opinions, ends, tribute, notCertain, truce } = treaty;
   const { toPropose, toRevoke } = pricesInWords(treaty, answer, sharedChanges);
   const lines = opinionsInWords(opinions);
-  // The row has the right amount alone.
-  const corrected = effects.filter(({ really }) => really);
-  const hasMore = corrected.length + lines.length + ends.length + notCertain.length > 0 || !!tribute || !!truce;
+  const hasMore = lines.length + ends.length + notCertain.length > 0 || !!tribute || !!truce;
   return (
     <>
       <div>
-        {corrected.length > 0 && (
-          <OpenedSection title="Not what the tooltip says">
-            <EffectLines effects={corrected} />
-          </OpenedSection>
-        )}
         {lines.length > 0 && (
           <OpenedSection title="What people think of it">
             <OpenedList>

@@ -198,8 +198,8 @@ describe("the page of a minor faction", () => {
   it("says each way to get it, with its price and who cannot take it", async () => {
     await openAt("/factions/Minor_Marsh");
     expect(beside("By its quest")).toBe(
-      "The Third Voice. Free, and pacifies all its Villages in the Territory. Parley with one of them to get it. If you attack one, the quest fails; " +
-        "if you bribe or destroy one there yourself, it ends.",
+      "The Third Voice. Free, and pacifies all its Villages in the Territory. Parley with one of them to get it. If you attack one, the quest fails. " +
+        "If you bribe or destroy one there yourself, it ends.",
     );
     expect(beside("By a bribe")).toBe(
       "Pacifies one Village and gives you one of its units. 40 Copper in Era 1, 30 more in each later Era, 10 more for each Village bribed before." +

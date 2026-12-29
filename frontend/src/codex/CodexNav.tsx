@@ -5,7 +5,7 @@ import type { CodexAnswer } from "@/game/codexTypes";
 import { useExtra } from "@/game/load";
 import type { ListKind, SearchAnswer } from "@/game/types";
 import { Icon } from "@/parts/Icon";
-import { pagesFound } from "@/search/found";
+import { pagesFound } from "@/search/allFound";
 import { contents, rowsHere, type ContentsRow } from "./contents/contents";
 import styles from "./CodexNav.module.css";
 

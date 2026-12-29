@@ -29,7 +29,7 @@ export function WhatItDoes({ text, effects = [], brings }: KindRow) {
   );
 }
 
-export function WhereFrom({ faction, from = [], more = 0, origin }: KindRow) {
+export function WhereFrom({ faction, from = [], more = 0 }: KindRow) {
   // A name alone does not say that it is a quest. They stand in the order of their kinds.
   const kinds = [...new Set(from.map(({ kind }) => kind))];
   const isOne = kinds.length === 1 && from.length + more === 1;
@@ -48,7 +48,6 @@ export function WhereFrom({ faction, from = [], more = 0, origin }: KindRow) {
           {more > 0 && <span className="muted"> and {more} more</span>}
         </div>
       )}
-      {origin && <span className="muted">{origin === "nothing" ? "Nothing in the game's files" : "Not known"}</span>}
     </>
   );
 }

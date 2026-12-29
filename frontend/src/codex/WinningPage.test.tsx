@@ -64,7 +64,7 @@ describe("Winning", () => {
     const goal = under("Good Company");
     expect(goal).toHaveTextContent("Every faction can destroy a Village and rebuild it");
     expect(goal).toHaveTextContent(
-      "Reed Folk: Bribe for 25% less with Sweet Talk from the Quest A Lost Slipper; rebuild for free with Sweet Talk from the Quest A Lost Slipper",
+      "Reed Folk: Bribe for 25% less with Sweet Talk from the Quest A Lost Slipperrebuild for free with Sweet Talk from the Quest A Lost Slipper",
     );
     expect(goal).toHaveTextContent("Lantern Guild: Bribe for 25% less with Twin Mirror");
     expect(under("Outshine")).toHaveTextContent("Quests of the Lantern Guild can add: New Shoes (A Long Evening)");

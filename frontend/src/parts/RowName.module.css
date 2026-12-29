@@ -15,8 +15,12 @@
   grid-column: 2;
 }
 
-.name small {
+:is(.name, .plain) small {
   display: block;
+}
+
+.plain {
+  white-space: normal;
 }
 
 /* What the table has no column for goes on under the name. */
@@ -24,7 +28,7 @@
   padding-left: 46px;
 }
 
-.name a[data-opens] {
+:is(.name, .plain) a[data-opens] {
   text-decoration: none;
 }
 

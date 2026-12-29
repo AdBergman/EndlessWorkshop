@@ -29,7 +29,7 @@ interface AllEventsProps {
 
 /** All events, by what lets them come, with everything that their answers do. */
 export function AllEvents({ tabs, results, found }: AllEventsProps) {
-  const { params, adjust } = useAddress();
+  const { params, filterBy } = useAddress();
   const events = useExtra<EventsAnswer>(results ? undefined : "/events")?.events;
   const factions = useExtra<QuestsAnswer>("/quests")?.stories.map(({ faction }) => faction);
   const filters = filtersOf(params);
@@ -44,7 +44,7 @@ export function AllEvents({ tabs, results, found }: AllEventsProps) {
         filters={results ? [] : filtersWith(filters, events, factions)}
         others={[{ name: "q", words: !!q && `“${q}”` }]}
         search={<QuestSearch />}
-        onReset={() => adjust({ q: null, faction: null, stays: null, takes: null })}
+        onReset={() => filterBy({ q: null, faction: null, stays: null, takes: null })}
         whole={<TakeAlong name="events" table="Events" />}
       >
         {results || (

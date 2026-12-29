@@ -30,7 +30,7 @@ export function differencesInWords(units: UnitDifference[]): string {
     .filter(({ amount }) => amount > 0)
     .sort((a, b) => b.amount - a.amount)
     .map(({ name, amount }) => `${name} (${amount})`);
-  return [first, others.length > 0 && `${first ? "also " : ""}another ${allOf(others)}`].filter(Boolean).join("; ");
+  return [first, others.length > 0 && `${first ? "also " : ""}another ${allOf(others)}`].filter(Boolean).join(", ");
 }
 
 const known = <Value>(value: Value | null, inWords: (value: Value) => string, name: string) => (value === null ? `${name} not known` : inWords(value));

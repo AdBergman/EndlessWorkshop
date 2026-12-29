@@ -44,6 +44,9 @@ export function forWhomOf({ onlyFor }: Building, factions: MajorFaction[]): Fact
   return ["For whom", <>{others.length > 0 ? "All but" : "Only"} {listed(names)}</>];
 }
 
+/** "Only Aspects" stands under the name, with its link. */
+export const isOnlyForInRow = ({ onlyFor }: Building, rowSays: ReadonlySet<string>) => rowSays.has("name") && onlyFor.length === 1;
+
 /** The Era for the chosen faction. For all of them also who has it in another one. */
 export function eraFactOf(dated: Dated, faction?: Named): Fact {
   const others = otherErasInWords(dated.building, faction as MajorFaction | undefined);
