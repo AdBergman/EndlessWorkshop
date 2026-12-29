@@ -96,6 +96,6 @@
 @media (max-width: 1000px) {
   .letters a {
     min-width: 40px;
-    height: 42px;
+    height: var(--finger);
   }
 }

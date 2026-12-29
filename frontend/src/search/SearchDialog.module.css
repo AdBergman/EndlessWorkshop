@@ -23,15 +23,15 @@
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 41px;
-  min-height: 41px;
+  width: var(--finger);
+  min-height: var(--finger);
   padding: 0;
 }
 
 /* The close button stands beside it. */
 .box {
   width: calc(100% - 51px);
-  min-height: 41px;
+  min-height: var(--finger);
   margin-bottom: 8px;
   font-size: var(--name-size);
 }

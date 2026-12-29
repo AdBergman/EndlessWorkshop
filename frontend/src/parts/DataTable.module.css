@@ -206,7 +206,7 @@
 
 /* What is said there stands where the first row would. */
 .empty {
-  padding: 32px 10px;
+  padding: 10px;
 }
 
 /* That it is loading, or has failed. */
@@ -461,7 +461,7 @@
 }
 
 .blocks tr > * {
-  padding: 0;
+  padding-block: 0;
 }
 
 .blocks tbody tr.group {
@@ -556,6 +556,19 @@
   width: auto;
   padding: 0;
   white-space: pre;
+/* Between two names under each other a finger would open the row. Their areas meet, and no line gets higher. */
+.blocks tbody tr:not(.details) :is(a, :global(.link)):not([data-opens]) {
+  margin-block: -4px;
+  padding-block: 4px;
+}
+
+/* What stands over the end of its cell would be cut off. */
+.blocks thead .top button::after {
+  position: static;
+  display: inline-block;
+  margin-left: 4px;
+}
+
 }
 
 .blocks tr:has(> .value.shared) > .value ~ .value::before {

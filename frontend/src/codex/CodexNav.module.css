@@ -50,6 +50,6 @@
 /* A finger needs more. */
 @media (max-width: 1000px) {
   .nav li > a {
-    min-height: 42px;
+    min-height: var(--finger);
   }
 }

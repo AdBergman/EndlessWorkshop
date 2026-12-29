@@ -839,6 +839,20 @@ describe("the units page", () => {
   it("says that the unit of a link is gone, and the keys lead from there to the table", async () => {
     answers.mockImplementation((path) => (path.startsWith("/api/game/things/") ? new Response("", { status: 404 }) : Response.json(answer)));
     await openAt("/units?open=Unit_Candle");
+  it("closes long details at their end too, on a phone", async () => {
+    onPhone();
+    const contentRect = { height: 5000 };
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private tell: (seen: object[]) => void) {}
+      observe() { this.tell([{ contentRect }]); }
+      disconnect() {}
+    });
+    await openAt("/units?open=Unit_Lighthouse");
+    await click(button("Close"));
+    expect(screen.queryByRole("region", { name: "Unit details" })).not.toBeInTheDocument();
+    expect(button("Lighthouse")).toHaveFocus();
+  });
+
     expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
     await press("{Escape}");
     expect(names()[0]).toHaveFocus();

@@ -119,7 +119,6 @@
 
   .choices select {
     flex: none;
-    min-height: 41px;
     padding-inline: 6px 2px;
   }
 

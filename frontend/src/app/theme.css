@@ -63,8 +63,17 @@
   --side-room: 152px;
   /* Over that line, and over what stands beside it. */
   --line-top: 14px;
+  /* As high as a button is at least where a finger presses it: in the window of a tablet, and more on a phone. */
+  --finger: 41px;
   /* The bar scrolls away with the page, so nothing has to keep clear of it. */
   --header-height: 53px;
+}
+
+/* A phone believes that the finger is still there after a press. */
+@media (hover: none) {
+  :root {
+    --pointed: none;
+  }
 }
 
 * {
@@ -184,6 +193,21 @@ main.page {
 :where(.page) ::placeholder {
   color: var(--muted);
   opacity: 1;
+
+@media (max-width: 850px) {
+  :root {
+    --finger: 44px;
+  }
+
+  :where(.page) :is(button, input, select) {
+    min-height: var(--finger);
+  }
+
+  :where(.page) summary {
+    padding-block: 10px;
+  }
+}
+
 }
 
 :where(.page) :is(button, select, [type="checkbox"]) {

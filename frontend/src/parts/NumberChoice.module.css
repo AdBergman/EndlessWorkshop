@@ -40,7 +40,6 @@
 @media (max-width: 640px) {
   .choice button {
     min-width: 40px;
-    min-height: 41px;
   }
 }
 

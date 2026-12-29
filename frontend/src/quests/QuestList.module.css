@@ -99,7 +99,7 @@
 
 .over > button {
   float: right;
-  min-height: 42px;
+  min-height: var(--finger);
 }
 
 .over li > a {

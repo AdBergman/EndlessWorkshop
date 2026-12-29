@@ -176,8 +176,8 @@
   }
 
   .site-search {
-    width: 41px;
-    height: 41px;
+    width: var(--finger);
+    height: var(--finger);
   }
 
   .site-menu {
@@ -186,7 +186,7 @@
 
   .site-menu,
   .site-mine {
-    min-height: 41px;
+    min-height: var(--finger);
   }
 
   .site-sections {
@@ -212,6 +212,13 @@
   .site-sections a {
     display: grid;
     min-height: 44px;
+  }
+}
+
+/* The buttons are higher there, and the bar is not. */
+@media (max-width: 850px) {
+  .site-bar {
+    padding-block: 4px;
   }
 }
 
