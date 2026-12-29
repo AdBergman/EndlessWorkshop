@@ -47,7 +47,7 @@ describe("My game", () => {
   it("says first which pages it changes, and has the Era before the factions", async () => {
     await openAt("/units");
     await press(headerButton());
-    expect(panel().getByText("Units, Heroes, Tech, Cities and Quests open with it")).toBeVisible();
+    expect(panel().getByText("Units, Cities and Quests open with both, Heroes and Tech with the faction")).toBeVisible();
     expect(panel().getAllByRole("group").map((one) => one.getAttribute("aria-label"))).toEqual(["My Era", "My faction"]);
   });
 
