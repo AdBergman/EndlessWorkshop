@@ -27,6 +27,8 @@ const blocks = "li, p, small, dd, ul, div";
 function linesOf(node: Node): string[] {
   const lines = [""];
   for (const child of node.childNodes) {
+    // The key of the row has been said.
+    if (child instanceof Element && child.matches("[data-folded=key]")) continue;
     if (child instanceof Element && (child.matches(blocks) || child.querySelector(blocks))) lines.push(...linesOf(child), "");
     else lines[lines.length - 1] += child.textContent;
   }

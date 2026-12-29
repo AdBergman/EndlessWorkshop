@@ -69,6 +69,21 @@
   color: var(--orange);
 }
 
+/* Seven columns beside the contents. */
+@media (min-width: 851px) and (max-width: 1430px) {
+  .box table.wide {
+    min-width: 0;
+  }
+
+  .wide :is(th, td) {
+    padding-inline: 0 10px;
+  }
+
+  .wide.wide :is(tbody th, thead td) {
+    width: 18%;
+  }
+}
+
 @media (max-width: 850px) {
   .box {
     margin-inline: calc(var(--pad) * -1);

@@ -13,6 +13,9 @@ const withPicture = ["Status_Dazzled", "Status_Shaded"];
 
 let isThere = true;
 
+// The page loads it once its list stands.
+beforeAll(() => import("../entry/EntryInRow"));
+
 beforeEach(() => {
   forgetAll();
   isThere = true;

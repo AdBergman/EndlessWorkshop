@@ -125,7 +125,7 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
     {
       id: "gives",
       title: "Gives as a Booster",
-      wraps: 220,
+      wraps: 195,
       place: "text",
       className: styles.booster,
       cell: (resource) =>

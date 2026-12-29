@@ -56,7 +56,8 @@ the rows.
 
 1. **The table is the page.** Full width, all columns, sortable by its heads, numbers aligned right. No box around it.
 2. **A press on a row opens its details directly under that row.** No detail panel at the side. One row is open at a time, its
-   address can be shared, and the row that was pressed does not move.
+   address can be shared, and the row that was pressed does not move, except
+   near the top of a page, where nothing above it is left to scroll back; then it moves up with its details in view.
 3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom. Between the
    bar and the table stands one line: the title with its count and what belongs to the whole table. The first row (or the heading
    of the first group) begins within 170 px of the top at 1440 x 900.

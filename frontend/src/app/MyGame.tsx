@@ -17,7 +17,7 @@ import styles from "./MyGame.module.css";
 export function MyGame() {
   const [{ faction, era }] = useMyGame();
   const { button, popup, isOpen, toggle } = usePopup();
-  const words = [faction?.name, era && `Era ${era}`].filter(Boolean).join(" · ");
+  const words = [faction?.name, era && `Era ${era}`].filter(Boolean).join(", ");
   return (
     <div className={styles.myGame}>
       <button
