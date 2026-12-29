@@ -34,7 +34,7 @@ interface Told {
 
 const kindsOpened: Partial<Record<Kind, string>> = {
   district: "District, can be built",
-  factionAction: "Action, can be used",
+  factionAction: "Faction power, can be used",
   improvement: "Improvement, can be built",
 };
 

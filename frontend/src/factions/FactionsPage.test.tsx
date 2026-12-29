@@ -220,6 +220,7 @@ describe("the page of a faction", () => {
     answers.mockImplementation(() => Response.json({ ...reedFolk, otherPowers }));
     await openAt("/factions/Faction_Reed");
     expect(part("Other faction powers")).toBe("Other faction powers 2Hum Hums along.Knot Ties one.From Rope");
+    expect(page().getByRole("link", { name: "Knot" })).toHaveAttribute("href", "/codex?view=entry&entry=Act_Knot");
 
     cleanup();
     forgetAll();
