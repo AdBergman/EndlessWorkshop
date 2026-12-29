@@ -87,8 +87,8 @@ better value is also said in words for a screen reader. A loss has no colour of 
 ## Type
 
 Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
-others:** 40, 24, 18, 16 and 14 px. The title of a table page is 24, so that it fits on one line with its controls; 40 is for pages made for
-reading and for the two names in Compare. Text and table cells are 16; 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long.
+others:** 40, 24, 18, 16 and 14 px. The title of a page is 24, so that it fits on one line with its controls; 40 is for the name of the one
+thing that a page is about, such as a faction or an entry of the Codex, and for the two names in Compare. Text and table cells are 16; 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long.
 Text that is spoken in a quest stands upright, not in italics.
 
 ## Parts
@@ -97,6 +97,8 @@ Text that is spoken in a quest stands upright, not in italics.
   search at the right. Below 1100 px the menu is one button.
 - **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
   the right for keys, copy and CSV.
+  A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. It is therefore short: the
+  faction stands after the buttons, like every other filter.
 - **Heading of a group** (an Era, a faction): its name in Georgia 18, count and price muted beside it, never orange.
 - **Explanations** ("How research works") stand closed at the foot of the page, not above the table.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same

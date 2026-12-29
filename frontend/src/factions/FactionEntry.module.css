@@ -97,10 +97,6 @@
     flex-basis: calc(100% - 62px);
   }
 
-  .head h1 {
-    font-size: var(--part-size);
-  }
-
   /* Under the name, as high as a finger. */
   .head > button {
     min-height: 41px;

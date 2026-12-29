@@ -79,9 +79,18 @@ main.page {
   text-shadow: none;
 }
 
+/* The title has one size on every page. */
 :where(.page) h1 {
   color: var(--head);
-  font: 700 var(--title-size)/1.12 var(--serif);
+  font: 700 var(--part-size)/1.25 var(--serif);
+}
+
+/* Larger is only the name of the one thing that a page is about, where it has the room. */
+@media (min-width: 851px) {
+  :where(.page) h1:where(#title) {
+    font-size: var(--title-size);
+    line-height: 1.12;
+  }
 }
 
 :where(.page) h2 {

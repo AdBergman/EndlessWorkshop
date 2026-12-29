@@ -16,7 +16,7 @@ export function InsteadOfPage({ title, isAlert, children }: InsteadOfPageProps) 
   return (
     <main className="page">
       <div role={isAlert && "alert"}>
-        <TitleLine isLarge title={title} />
+        <TitleLine title={title} />
         <div className={styles.wayOn}>{children}</div>
       </div>
     </main>

@@ -13,7 +13,6 @@ import { SearchBox } from "@/parts/Toolbar";
 import { iconWith } from "./HeroFilters";
 import { factionOptions, findSkills, heroesOf, skillsOf, type LearnedSkill } from "./skillList";
 import { TreeChoice } from "./TreeChoice";
-import { counted } from "./words";
 
 interface SkillFiltersProps {
   answer: HeroesAnswer;
@@ -49,23 +48,19 @@ export function SkillFilters({ answer, all, faction, heroClass, who, result, tab
     {
       name: "class",
       title: "Class",
-      isInTitle: true as const,
       options: classes.map(({ name }) => ({ value: name, name, icon: iconWith(heroClassIcon(name)) })),
       count: (option: string) => amountFor(faction, option),
     },
     {
       name: "faction",
       title: "Faction",
-      isInTitle: true as const,
       options: factionOptions(heroes).map(({ value, name }) => ({ value, name, icon: <Emblem faction={{ key: value }} /> })),
       count: (option: string) => amountFor(option, heroClass),
     },
   ];
-  const isAll = !faction && !heroClass;
-  const found = result?.found.length ?? 0;
   return (
     <Filtered
-      title={!result ? "Skills" : isAll ? countOf(found, all.length, "skills") : `${counted(found, "skill")} for ${who}`}
+      title={result ? countOf(result.found.length, all.length, "skills") : "Skills"}
       tabs={{ label: "Views of the heroes", tabs }}
       filters={filters}
       others={[{ name: "q", words: q && `“${q}”` }]}

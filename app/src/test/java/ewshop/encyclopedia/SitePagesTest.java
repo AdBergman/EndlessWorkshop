@@ -37,7 +37,7 @@ class SitePagesTest {
         assertThat(head.description()).contains("Turns light off.");
         assertThat(head.address()).contains("/factions/Faction_Reed");
         assertThat(head.listed()).isTrue();
-        assertThat(head.content()).contains("<h1>Reed Folk</h1>", "Turns light off.", "<dt>Units</dt>", "href=\"/encyclopedia/");
+        assertThat(head.content()).contains("<h1 id=\"title\">Reed Folk</h1>", "Turns light off.", "<dt>Units</dt>", "href=\"/encyclopedia/");
     }
 
     @Test
@@ -46,7 +46,7 @@ class SitePagesTest {
 
         assertThat(head.title()).isEqualTo("Marsh Choir · Minor faction | Endless Legend 2");
         assertThat(head.description()).contains("Nobody has heard them twice.");
-        assertThat(head.content()).contains("<h1>Marsh Choir</h1>", "href=\"/factions?view=minor\"");
+        assertThat(head.content()).contains("<h1 id=\"title\">Marsh Choir</h1>", "href=\"/factions?view=minor\"");
     }
 
     /** One function writes both, so the tab says the same before and after the script. */
@@ -61,7 +61,7 @@ class SitePagesTest {
         assertThat(head.title()).isEqualTo(JsonPath.<String>read(json, "$.heading.title"));
         assertThat(head.description()).contains(JsonPath.<String>read(json, "$.heading.description"));
         assertThat(head.address()).contains(address);
-        assertThat(head.content()).contains("<h1>" + JsonPath.<String>read(json, "$.ref.name") + "</h1>");
+        assertThat(head.content()).contains("<h1 id=\"title\">" + JsonPath.<String>read(json, "$.ref.name") + "</h1>");
     }
 
     @Test
@@ -80,7 +80,7 @@ class SitePagesTest {
 
         assertThat(site.get().uri(address)).hasForwardedUrl(file);
         assertThat(head.address()).contains(address);
-        assertThat(head.content()).contains("<h1>" + name + "</h1>", "<li>");
+        assertThat(head.content()).contains("<h1 id=\"title\">" + name + "</h1>", "<li>");
         String words = Files.readString(Path.of("..", "frontend", "src", "components", "Seo", "routeSeo.ts"));
         assertThat(words).contains("path: \"" + address + "\"", "titled(\"" + head.title().replace(" | Endless Legend 2", "") + "\")",
                 "\"" + head.description().orElseThrow() + "\"");

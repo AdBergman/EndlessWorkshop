@@ -300,10 +300,6 @@ noscript {
 }
 
 @media (max-width: 850px) {
-  .written h1 {
-    font-size: 30px;
-  }
-
   .written section {
     margin-top: 30px;
   }

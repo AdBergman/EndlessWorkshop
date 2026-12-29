@@ -59,6 +59,11 @@ record Html(String code) {
         return new Html("<" + name + " id=\"" + escaped(id) + "\">" + all(inside).code + "</" + name + ">");
     }
 
+    /** The name of the one thing that a page is about, under the id by which the site knows it too. It is larger than another title. */
+    static Html nameOnTop(String name) {
+        return place("h1", "title", text(name));
+    }
+
     /** "one, two and three". */
     static Html inOneSentence(List<Html> parts) {
         if (parts.size() < 2) {

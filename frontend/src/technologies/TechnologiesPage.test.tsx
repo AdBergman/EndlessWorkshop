@@ -80,7 +80,8 @@ describe("the technologies page", () => {
       "From quests",
       "Talking to Owls",
     ]);
-    expect(title()).toBe("4 technologies of the Lantern Guild");
+    expect(title()).toBe("4 technologies");
+    expect(button("Remove the filter Lantern Guild")).toBeInTheDocument();
   });
 
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {

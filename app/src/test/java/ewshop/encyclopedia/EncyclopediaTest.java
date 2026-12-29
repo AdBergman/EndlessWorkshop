@@ -95,7 +95,7 @@ class EncyclopediaTest {
         assertThat(pageOf(answer).title()).startsWith(name).endsWith(" | Endless Legend 2");
         assertThat(pageOf(answer).description()).isPresent();
         assertThat(pageOf(answer).address()).contains(address);
-        assertThat(pageOf(answer).content()).containsOnlyOnce("<h1>" + name + "</h1>").contains("Endless Legend 2, version 9.9.1");
+        assertThat(pageOf(answer).content()).containsOnlyOnce("<h1 id=\"title\">" + name + "</h1>").contains("Endless Legend 2, version 9.9.1");
     }
 
     @Test

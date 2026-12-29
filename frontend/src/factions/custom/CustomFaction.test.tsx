@@ -106,7 +106,7 @@ describe("the traits for a custom faction", () => {
 
   it("say what is left for them", async () => {
     await openAt(listed);
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("17 parts for 60 points");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("17 parts, 60 points");
     await press(page().getByRole("button", { name: "How a custom faction works" }));
     expect(page().getByText(/^A custom faction has 60 points/).closest("section")).toHaveTextContent(
       "A custom faction has 60 points. An affinity costs 10 to 20, Units 10, a Battle Affinity 10. " +
@@ -270,7 +270,7 @@ describe("a faction of one's own", () => {
     await press(box("Lantern Guild"));
     await press(box("A Chair at the Top"));
     await press(box("Heavy Boots"));
-    expect(sum()).toBe("35 of 60 points, 25 left");
+    expect(sum()).toBe("25 of 60 points left");
     // What is not chosen says what it will cost, and does not count.
     expect(await costs()).toEqual([
       "AffinityLantern Guild20",
@@ -281,7 +281,7 @@ describe("a faction of one's own", () => {
     ]);
     expect(router.state.location.search).toBe("?view=custom&affinity=Faction_Lantern&take=Trait_Chair%2CTrait_Boots");
     await press(box("Heavy Boots"));
-    expect(sum()).toBe("30 of 60 points, 30 left");
+    expect(sum()).toBe("30 of 60 points left");
   });
 
   it("has the Units of one faction and the Battle Affinity of another", async () => {
@@ -295,7 +295,7 @@ describe("a faction of one's own", () => {
     ]);
     await press(box("Night Eyes"));
     expect((await costs())[2]).toBe("Battle AffinityNight Eyes20");
-    expect(sum()).toBe("30 of 60 points, 30 left");
+    expect(sum()).toBe("30 of 60 points left");
     expect(router.state.location.search).toBe("?view=custom&units=Faction_Lantern&battle=Faction_Lantern");
     expect(box("Late Prize")).toHaveAttribute("aria-disabled", "true");
     await pressInParts("Clear");
@@ -324,14 +324,14 @@ describe("a faction of one's own", () => {
 
   it("can cost too much: that locks nothing", async () => {
     await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Anybody,Trait_Chair,Trait_Borrowed`);
-    expect(sum()).toBe("65 of 60 points, 5 over");
+    expect(sum()).toBe("5 points too many");
     expect(box("Heavy Boots")).not.toHaveAttribute("aria-disabled");
   });
 
   it("says what a trait gives back, and which affinity is missing", async () => {
     await openAt(`${listed}&take=Trait_NoLamps,Trait_Chair`);
     expect((await costs()).at(-1)).toBe("Traitsof which −55");
-    expect(sum()).toBe("5 of 60 points, 55 left");
+    expect(sum()).toBe("55 of 60 points left");
   });
 
   it("locks what cannot go with a trait that it has, and says why where the keyboard is", async () => {
@@ -549,7 +549,7 @@ describe("a faction of one's own", () => {
     await openAt(listed);
     expect(parts()).not.toBeInTheDocument();
     await press(box("Heavy Boots"));
-    expect(sum()).toBe("5 of 60 points, 55 left");
+    expect(sum()).toBe("55 of 60 points left");
     await pressInParts("Mine");
     expect(own().getByText("By our count.")).toBeInTheDocument();
     expect(names()).toEqual(["Heavy Boots"]);
@@ -562,7 +562,7 @@ describe("a faction of one's own", () => {
 
   it("keeps its sum in view when the title has gone by, with all that opens from there", async () => {
     await openAt(`${listed}&affinity=Faction_Lantern&units=Faction_Reed`);
-    const words = "30 of 60 points, 30 left";
+    const words = "30 of 60 points left";
     expect(page().getAllByText(words)).toHaveLength(1);
     act(() => goBy(true));
     expect(page().getAllByText(words)).toHaveLength(2);
@@ -571,6 +571,6 @@ describe("a faction of one's own", () => {
     await press(own().getByRole("button", { name: "Take it out" }));
     expect(ticked()).toEqual(["Lantern Guild"]);
     act(() => goBy(false));
-    expect(page().getAllByText("20 of 60 points, 40 left")).toHaveLength(1);
+    expect(page().getAllByText("40 of 60 points left")).toHaveLength(1);
   });
 });

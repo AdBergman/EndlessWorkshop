@@ -5,7 +5,7 @@ import styles from "./InfoPage.module.css";
 export default function InfoPage() {
   return (
     <main className="page">
-      <TitleLine isLarge title="Endless Workshop" />
+      <TitleLine title="Endless Workshop" />
       <div className={styles.words}>
         <p className={styles.lead}>
           Endless Workshop is an independent fan-made reference and planning tool for <strong>Endless Legend 2</strong>.

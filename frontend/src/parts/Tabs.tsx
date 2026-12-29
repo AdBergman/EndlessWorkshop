@@ -14,11 +14,12 @@ export interface Tab {
 }
 
 export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
+  const isPhone = useMedia(phone);
   return (
     <nav aria-label={label} className={styles.tabs}>
       {tabs.map((tab) => (
         <Link key={tab.name} ref={keepsFocus(`${label}: ${tab.name}`)} to={tab.address} aria-current={tab.current ? "page" : undefined}>
-          {tab.short ? <Shortened {...tab} /> : tab.name}
+          <Name>{(isPhone && tab.short) || tab.name}</Name>
           {tab.found !== undefined && (
             <>
               {" "}
@@ -31,6 +32,9 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
   );
 }
 
-function Shortened({ name, short }: Pick<Tab, "name" | "short">) {
-  return useMedia(phone) ? short : name;
-}
+/** As wide as in bold, so the others do not move when it is the current one. */
+const Name = ({ children }: { children: string }) => (
+  <span data-words={children} className={styles.name}>
+    {children}
+  </span>
+);

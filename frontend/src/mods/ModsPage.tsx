@@ -25,7 +25,7 @@ export default function ModsPage() {
 
   return (
     <main className="page">
-      <TitleLine isLarge title="Mods">
+      <TitleLine title="Mods">
         <p>Requires: BepInEx 5.x Windows x64</p>
         <p className={styles.links}>
           <Download from={bepInEx}>Get BepInEx</Download>
