@@ -41,7 +41,7 @@ export const empireColumns = (turn: number, onOpen: (key: string) => void): Colu
     id: "empire",
     title: "Empire",
     beside: <span className={styles.onTurn}> on turn {turn}</span>,
-    wraps: 190,
+    wraps: 215,
     sortValue: ({ name }) => inWords(name),
     cell: ({ ref, name, now, ...empire }) => {
       const gone = withoutCitySince(empire);
@@ -50,7 +50,7 @@ export const empireColumns = (turn: number, onOpen: (key: string) => void): Colu
           <Emblem faction={name.faction} />
           <span>
             <RowButton onClick={() => onOpen(ref.key)}>{name.name}</RowButton> {name.isYou && "(you) "}
-            {gone !== undefined && gone <= turn && <small>no City since turn {gone} </small>}
+            {gone !== undefined && gone <= turn && <small>no City since turn {gone}</small>}
             {now && now.turn < turn && <small>numbers of turn {now.turn}</small>}
           </span>
         </span>
@@ -74,7 +74,7 @@ export const empireColumns = (turn: number, onOpen: (key: string) => void): Colu
   amount("territories"),
   amount("populations"),
   amount("units"),
-  amount("technologies", { place: "value", share: 1.4 }),
+  amount("technologies", { short: "Tech", place: "value", share: 1.4 }),
   amount("food", { leavesBelow: 1000 }),
   amount("industry", { leavesBelow: 1000 }),
   amount("dust", { leavesBelow: 1000 }),

@@ -120,6 +120,8 @@
   grid-template-columns: 18px auto;
   gap: 9px;
   align-items: start;
+  /* Between two rows of two lines. */
+  padding-block: 6px;
 }
 
 .empireRow > i {
@@ -132,7 +134,7 @@
 }
 
 .empireRow small {
-  margin-left: 6px;
+  display: block;
 }
 
 .empire {
@@ -292,10 +294,6 @@
   /* Nobody drops a file on a phone. */
   .drop {
     display: none;
-  }
-
-  .empireRow small {
-    margin-left: 0;
   }
 
   /* On one line with the choice in it. */
