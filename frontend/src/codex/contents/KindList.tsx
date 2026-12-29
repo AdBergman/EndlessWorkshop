@@ -80,7 +80,6 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
     <CodexFrame
       {...frame}
       title={answer ? countOf(shownRows.length, rows.length, things) : frame.title}
-      widest={`${rows.length} of ${rows.length} ${things}`}
       filters={kindFilters(rows, found, params)}
       onReset={() => filterBy(noKindFilters)}
       whole={<TakeAlong name={frame.title.toLowerCase().replace(/\W+/g, "-")} table={frame.title} />}

@@ -51,7 +51,8 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, w
     filter("helps", "Yield", yieldsToChoose.map(yieldOption)),
     filter("where", "Place", places.map((place) => ({ value: place, name: namesOfPlaces[place] }))),
     filter("way", "Source", ways.map((way) => ({ value: way, name: wayOf({ way }) }))),
-    filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
+    filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, words: `${one.name} first`, icon: <Emblem faction={one} /> })), {
+      hidesNothing: true,
       note: "Own Heroes first, then the others available",
       count: (option) => result?.found.filter((hero) => hero.faction?.key === option).length ?? 0,
     }),

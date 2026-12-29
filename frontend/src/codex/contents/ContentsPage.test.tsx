@@ -48,7 +48,7 @@ async function openAt(address: string) {
 
 const box = () => screen.getByRole("searchbox");
 const hits = () => [...document.querySelectorAll("main tbody [data-opens]")].map(({ textContent }) => textContent);
-const kindsAtTheSide = () => within(screen.getByRole("navigation", { name: "Categories" }));
+const kindsAtTheSide = () => within(screen.getByRole("navigation", { name: "Contents" }));
 
 describe("the front of the Codex", () => {
   it("is at the plain address, and leads to every list with the number of its rows, also where several kinds are one list", async () => {
@@ -57,7 +57,7 @@ describe("the front of the Codex", () => {
     expect(await realm.findByRole("link", { name: "Technologies 5" })).toHaveAttribute("href", "/tech");
     // One action for all and four of single factions.
     expect(realm.getByRole("link", { name: /^Actions 5$/ })).toHaveAttribute("href", "/codex?kind=action");
-    expect(screen.queryByRole("navigation", { name: "Categories" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Contents" })).not.toBeInTheDocument();
   });
 
   it("has every kind of the game somewhere", async () => {

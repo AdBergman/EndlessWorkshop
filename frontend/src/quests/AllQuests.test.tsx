@@ -63,7 +63,7 @@ const table = () => within(page().getByRole("table", { name: "Quests" }));
 const groups = () => table().getAllByRole("rowheader").filter(({ id }) => id.startsWith("heading-")).map(wordsOf);
 const names = () => table().getAllByRole("link").filter((link) => "opens" in link.dataset).map(wordsOf);
 /** All stories and the other kinds, at the left. */
-const list = () => within(page().getByRole("complementary", { name: "Quest list" }));
+const list = () => within(page().getByRole("complementary", { name: "Contents" }));
 
 const [village] = quests.others.filter(({ group }) => group === "village");
 const [curiosity] = quests.others.filter(({ group }) => group === "curiosity");

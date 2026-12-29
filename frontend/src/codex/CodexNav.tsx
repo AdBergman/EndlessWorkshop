@@ -30,7 +30,7 @@ export function CodexNav({ here, found, children }: CodexNavProps) {
     const rows = contents.flatMap((group) => group.rows).filter(({ name, kinds }) => kinds && (countOf(kinds) > 0 || name === here));
     const everything = [...counts.values()].reduce((sum, count) => sum + count, answer ? pagesFound(answer).length : 0);
     return (
-      <nav aria-label="Categories" className={styles.nav}>
+      <nav aria-label="Contents" className={styles.nav}>
         <ul>
           <Row name="Everything" address={contentsAddress({ q: question })} count={everything} isHere={!here} />
           {rows
@@ -45,7 +45,7 @@ export function CodexNav({ here, found, children }: CodexNavProps) {
   return (
     <>
       {children}
-      <nav aria-label="Categories" className={styles.nav}>
+      <nav aria-label="Contents" className={styles.nav}>
         <ul>
           <Row name="All contents" address={contentsAddress()} />
         </ul>

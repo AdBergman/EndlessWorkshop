@@ -82,7 +82,9 @@ describe("the heroes", () => {
       "Rush",
     ]);
     expect(screen.getByText("9 heroes")).toBeInTheDocument();
-    expect(button("Remove the filter Lantern Guild")).toBeInTheDocument();
+    expect(button("Remove the filter Lantern Guild first")).toBeInTheDocument();
+    // It takes nobody away.
+    expect(button("Filters")).toBeInTheDocument();
   });
 
   it("stand under their own factions when none is chosen", async () => {

@@ -516,7 +516,9 @@ describe("the list of resources", () => {
     others["/api/game/units"] = unitsAnswer;
     await openAt(`/cities?view=resources&faction=${owl.key}`);
     expect(cell("Lamp Oil", "Use")).toBe("1 Extractor");
-    await click(button(`Remove the filter ${owl.name}`));
+    // It takes no row away.
+    expect(button("Filters")).toBeInTheDocument();
+    await click(button(`Remove the filter for the ${owl.name}`));
     expect(cell("Lamp Oil", "Use")).toBe("1 unit, 1 Extractor");
 
     cleanup();

@@ -1,51 +1,8 @@
-/* As wide as its short words, and all the room that the line has left. */
 .take {
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
-  justify-content: flex-end;
   gap: 0 20px;
-  width: 210px;
-  container-type: inline-size;
   white-space: nowrap;
-}
-
-:has(> .take) {
-  display: flex;
-  flex: 1 1 auto;
-  justify-content: flex-end;
-}
-
-.withoutKeys {
-  width: 86px;
-  max-width: 224px;
-}
-
-/* What the short words leave out is still heard. */
-@container (max-width: 380px) {
-  .take:not(.withoutKeys) .more {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-}
-
-@container (max-width: 216px) {
-  .withoutKeys .more {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-}
-
-@container (max-width: 237px) {
-  .take > * + * {
-    margin-left: -6px;
-  }
 }
 
 /* Whoever takes tables and keys along sits at a desk. Every opened row has its key here too. */

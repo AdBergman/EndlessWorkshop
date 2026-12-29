@@ -13,16 +13,18 @@ export interface ViewProps {
   tabs: TabsProps;
 }
 
-/** Windows in which the names of the tabs leave no room for the filters of a custom faction. */
-export const narrow = "(max-width: 1200px)";
+/** Windows whose title line has no room for the search and the filters of these lists. */
+export const narrow = "(max-width: 1399px)";
 
 /** The tabs of all four lists, with the one that is open. On the page of a faction none is. */
 export const tabsAt = (view?: keyof typeof views, isNarrow = false): ViewProps["tabs"] => ({
   label: "Views of the factions",
+  isAtEdge: !isNarrow,
   isUnderOnPhone: true,
+  // The title beside them says the whole name.
   tabs: Object.values(views).map((one) => ({
-    ...one,
-    name: isNarrow && "short" in one ? one.short : one.name,
+    name: "short" in one ? one.short : one.name,
+    address: one.address,
     current: view !== undefined && one === views[view],
   })),
 });

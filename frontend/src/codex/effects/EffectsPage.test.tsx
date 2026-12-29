@@ -75,7 +75,10 @@ describe("Abilities and statuses", () => {
   it("keeps what one asks for in the address, and says what is outside it", async () => {
     const address = await openAt("/codex?view=effects");
     await screen.findByRole("button", { name: "Dazzled" });
-    await userEvent.click(screen.getByRole("button", { name: "Filters" }));
+    // A fold in the contents, which are open already.
+    const fold = screen.getByRole("button", { name: "Filters" });
+    expect(fold).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(fold);
     await userEvent.click(within(screen.getByRole("group", { name: "Ability effect" })).getByRole("button", { name: /^Teleport/ }));
     expect(address()).toBe("/codex?view=effects&does=teleport");
     expect(names()).toEqual(["Hand Mirror"]);

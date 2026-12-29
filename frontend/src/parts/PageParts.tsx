@@ -30,13 +30,14 @@ export const PageParts = ({ parts, here, className }: PagePartsProps) => (
 );
 
 interface PagePartsLineProps extends Omit<PagePartsProps, "className"> {
-  /** What else stands in the line, at its end. */
-  children?: ReactNode;
+  /** What stands first in the line. */
+  before?: ReactNode;
 }
 
 /** The same for a small window: a line that stays in view, with the part that one reads. The others are behind it. */
-export const PagePartsLine = ({ parts, here, children }: PagePartsLineProps) => (
-  <SideNav lists={[{ id: "parts", label: parts.find(({ id }) => id === here)?.title, content: <PageParts parts={parts} here={here} /> }]}>
-    {children}
-  </SideNav>
+export const PagePartsLine = ({ parts, here, before }: PagePartsLineProps) => (
+  <SideNav
+    before={before}
+    lists={[{ id: "parts", label: parts.find(({ id }) => id === here)?.title, content: <PageParts parts={parts} here={here} /> }]}
+  />
 );

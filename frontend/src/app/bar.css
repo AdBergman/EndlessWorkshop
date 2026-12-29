@@ -57,8 +57,9 @@
 }
 
 .site-sections a {
-  display: inline-flex;
-  align-items: center;
+  display: inline-grid;
+  align-content: center;
+  justify-items: center;
   min-height: 33px;
   padding: 0 9px;
   border: 1px solid var(--button-line);
@@ -78,6 +79,15 @@
   background: var(--here);
   color: var(--orange);
   font-weight: 600;
+}
+
+/* As wide as in bold, so the others do not move when it is the current one. */
+.site-sections a::after {
+  content: attr(data-words);
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden;
 }
 
 .site-menu {
@@ -199,8 +209,7 @@
   }
 
   .site-sections a {
-    display: flex;
-    justify-content: center;
+    display: grid;
     min-height: 44px;
   }
 }

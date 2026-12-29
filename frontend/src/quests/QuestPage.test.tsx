@@ -481,12 +481,12 @@ describe("the way around a quest", () => {
     onPhone();
     await openAt("/quests/Story_Reed_1_Next");
 
-    await press(screen.getByRole("button", { name: "Quest list" }));
+    await press(screen.getByRole("button", { name: "Contents" }));
     await press(steps().getByRole("link", { name: /Hush Now/ }));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Hush Now");
     expect(screen.queryByRole("group", { name: "The story of the Reed Folk" })).not.toBeInTheDocument();
 
-    await press(screen.getByRole("button", { name: "Quest list" }));
+    await press(screen.getByRole("button", { name: "Contents" }));
     expect(screen.getByRole("link", { name: "Owl Court" })).toHaveAttribute("href", "/quests?faction=Faction_Owl");
   });
 
