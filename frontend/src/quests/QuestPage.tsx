@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { usePlaceOfAddress } from "@/app/place";
 import { NotHere } from "@/components/Seo/NotHere";
@@ -12,7 +12,6 @@ import type { QuestAnswer, QuestAnswerOption, QuestPlace, QuestStop, QuestStoryA
 import { capitalized } from "@/parts/capitalized";
 import { ForModders } from "@/parts/Opened";
 import { bookAddress, isBook, storyPath, type QuestState } from "./addresses";
-import { AnswerColumn, SharedTask } from "./AnswerColumn";
 import { Book } from "./Book";
 import { CanGet, isAmong } from "./canGet";
 import { flatSteps, nextStanceChoice, withRoads } from "./chapters";
@@ -20,9 +19,9 @@ import { Failed } from "./Failed";
 import { Explains, firstWithNumbers } from "./ladder";
 import { AnswersFirst, PageHead, Parts, Said } from "./PageHead";
 import { QuestSeo } from "./QuestSeo";
-import { Rewards } from "./Rewards";
 import { sharedOf, type Shared } from "./shared";
 import { StepLink } from "./StepLink";
+import { StepTable } from "./StepTable";
 import { StoryLink } from "./StoryLink";
 import { WhatFollows } from "./WhatFollows";
 import { inSentence, kindInWords, ownersInWords, placeInWords, stopInWords, waitInWords } from "./words";
@@ -142,17 +141,7 @@ function Answers({ quest }: { quest: QuestAnswer }) {
   return (
     <Explains value={firstWithNumbers([...answers, ...withRoads(follows).flatMap((step) => step.answers)])}>
       <CanGet value={isAmong(quest.factions)}>
-        {shared.task && <SharedTask quest={quest} task={shared.task} story={shared.story} />}
-        <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
-          {answers.map((answer, index) => (
-            <AnswerColumn key={index} quest={quest} answer={answer} story={story} pacifies={pacifies} shared={shared} />
-          ))}
-        </div>
-        {shared.gives && (
-          <div className={styles.shared}>
-            <Rewards gives={shared.gives} faction={place?.faction} pacifies={pacifies} how={`with ${allAnswers(answers)}`} />
-          </div>
-        )}
+        <StepTable quest={quest} story={story} pacifies={pacifies} shared={shared} />
       </CanGet>
       <div className={styles.facts}>
         <Meets quest={quest} shared={shared} />
@@ -161,16 +150,16 @@ function Answers({ quest }: { quest: QuestAnswer }) {
             You choose your stance again in <StepLink stop={again}>{inSentence(placeInWords(again.place))}</StepLink>.
           </p>
         )}
-        {pacifies && <p>{isOne ? "It" : "Each of them"} also pacifies the minor faction that gives the quest.</p>}
+        {pacifies && <p>{isOne ? "It" : "Every objective"} also pacifies the minor faction that gives the quest.</p>}
         {comes && <p>{waitInWords(comes)}.</p>}
         {endsWhen.map(({ failed, text }) => (
           <p key={text}>
-            <strong>{failed ? "Fails when:" : "Cancelled when:"}</strong> {text}.
+            <strong>{failed ? "Failure:" : "Cancellation:"}</strong> {text}.
           </p>
         ))}
         {group && !place && (
           <p>
-            <strong>Who can get it:</strong> {ownersInWords(quest, allFactions)}
+            <strong>Available to:</strong> {ownersInWords(quest, allFactions)}
           </p>
         )}
       </div>
@@ -182,7 +171,7 @@ function Answers({ quest }: { quest: QuestAnswer }) {
   );
 }
 
-const allAnswers = ({ length }: QuestAnswerOption[]) => `${length === 2 ? "both" : `all ${length}`} answers`;
+const allAnswers = ({ length }: QuestAnswerOption[]) => `${length === 2 ? "both" : `all ${length}`} choices`;
 
 /** Whether it matters later which answer is given. */
 function Meets({ quest: { answers, meets, place }, shared: { leadsTo } }: { quest: QuestAnswer; shared: Shared }) {
@@ -196,7 +185,7 @@ function Meets({ quest: { answers, meets, place }, shared: { leadsTo } }: { ques
   if (!meets || answers.length < 2) return null;
   return (
     <p>
-      {answers.length === 2 ? "Both" : `All ${answers.length}`} roads meet again in{" "}
+      {answers.length === 2 ? "Both" : `All ${answers.length}`} paths meet again in{" "}
       <StepLink stop={meets}>{inSentence(stopInWords(meets, place))}</StepLink>.
     </p>
   );

@@ -28,10 +28,6 @@
   margin-top: 10px;
 }
 
-.narrator {
-  color: var(--muted);
-}
-
 .by {
   padding-right: 20px;
   font: var(--note-size)/1.35 var(--sans);

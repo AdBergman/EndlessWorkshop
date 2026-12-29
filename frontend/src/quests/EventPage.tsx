@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
@@ -14,15 +14,17 @@ import { allOf } from "@/game/words";
 import { ForModders } from "@/parts/Opened";
 import { bookAddress, eventsAddress, isBook, type QuestState } from "./addresses";
 import { CanGet } from "./canGet";
-import { canGet, comesInWords, forWhom } from "./events";
+import { canGet, forWhom, triggerInWords } from "./events";
 import { Failed } from "./Failed";
 import { AnswersFirst, PageHead, Parts, Said } from "./PageHead";
 import { linesOf, readersOf, usualReader, withAdvisor, type Reading } from "./reading";
 import { Rewards } from "./Rewards";
+import { Titles } from "./Row";
 import { Buttons, Pages, ReadAs } from "./Talk";
-import columns from "./AnswerColumn.module.css";
 import book from "./Book.module.css";
 import styles from "./QuestPage.module.css";
+import rows from "./Row.module.css";
+import table from "./StepTable.module.css";
 
 /** Everything about one event: what its answers do, or what is said in it. */
 export function EventPage({ eventKey }: { eventKey: string }) {
@@ -77,7 +79,7 @@ const Frame = ({ name, event, children }: { name?: string; event?: EventAnswer; 
   <article className={styles.reading}>
     {event && <PageSeo {...event.heading} path={addressOf(event.ref)} />}
     <PageHead name={name ?? "Event"} facts={["Event"]}>
-      {event && <Parts answers="Answers" />}
+      {event && <Parts answers="Choices" />}
     </PageHead>
     {children}
   </article>
@@ -95,23 +97,28 @@ function Answers({ event }: { event: EventAnswer }) {
           <strong>{who}.</strong>
         </p>
       )}
-      <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
+      <div className={table.table}>
+        <Titles of={["Choice", "Effect"]} />
         {answers.map((answer, index) => (
           <CanGet key={index} value={(faction) => canGet(event, faction) && canGet(answer, faction)}>
-            <WhatItDoes answer={answer} />
+            <Choice answer={answer} />
           </CanGet>
         ))}
       </div>
       <div className={styles.facts}>
-        <p>{comesInWords(event)}.</p>
+        <p>
+          <strong>Trigger:</strong> {triggerInWords(event)}.
+        </p>
         {broughtBy.length > 0 && (
-          <p>Only the {allOf(broughtBy.map(({ name }) => name))} can bring it about. The others in the same game get it then, too.</p>
+          <p>Only the {allOf(broughtBy.map(({ name }) => name))} can trigger it. The other empires in the game then get it too.</p>
         )}
-        <p>{once ? "Once in a game for each empire." : "Can come again, once the other events of its kind have come."}</p>
+        <p>
+          <strong>Limit:</strong> {once ? "once per game for each empire" : "comes again after the other events of its kind"}.
+        </p>
         {who && !isNever && <p>{who}.</p>}
         {nobodys.map(({ word, onlyFor }) => (
           <p key={word} className="muted">
-            Nobody gets the answer “{word}”: it is only for {theFactions(onlyFor)}, and the event never comes to them.
+            Nobody can choose “{word}”: it is only for {theFactions(onlyFor)}, who never get this event.
           </p>
         ))}
       </div>
@@ -123,23 +130,25 @@ function Answers({ event }: { event: EventAnswer }) {
 }
 
 /** One of the buttons that the game shows, and what it does. */
-function WhatItDoes({ answer }: { answer: EventChoice }) {
+function Choice({ answer }: { answer: EventChoice }) {
   const { word, says, when, gives } = answer;
   const [{ faction }] = useMyGame();
   const who = forWhom(answer, faction);
   return (
-    <section className={columns.answer} aria-label={word}>
-      <div>
-        <h2>{word}</h2>
-        {says && (
-          <p className={columns.story}>
-            <GameText text={[{ text: says }]} />
-          </p>
-        )}
-        {who && <p className={columns.note}>{who}.</p>}
-        {when && <p className={columns.note}>Not always offered: only {when}.</p>}
+    <section className={rows.row} aria-label={word}>
+      <div className={rows.line}>
+        <div>
+          <h2>{word}</h2>
+          {says && (
+            <p className={table.story}>
+              <GameText text={[{ text: says }]} />
+            </p>
+          )}
+          {who && <p className={table.note}>{who}.</p>}
+          {when && <p className={table.note}>Only {when}.</p>}
+        </div>
+        <Rewards gives={gives} ofEvent />
       </div>
-      <Rewards gives={gives} ofEvent />
     </section>
   );
 }
@@ -163,7 +172,7 @@ function Dialogue({ event: { ref, opening, after, answers, onlyFor } }: { event:
       <ReadAs readers={readers} as={as} onChange={(as) => change({ as })} />
       <Pages lines={before.lines} />
       <Buttons
-        title="What do you answer?"
+        title="Choice"
         isAnswer
         options={answers.map(({ word }) => word)}
         pressed={picked}

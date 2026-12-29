@@ -69,6 +69,8 @@ const addressOf = ({ state: { location } }: Awaited<ReturnType<typeof openAt>>) 
 const groups = () => page().getAllByRole("rowheader").filter(({ id }) => id.startsWith("heading-")).map(wordsOf);
 const rowOf = (name: string) => page().getByRole("link", { name }).closest("tr")!;
 const answersIn = (name: string) => within(rowOf(name)).getAllByRole("listitem").map(wordsOf);
+/** What stands under the choices. */
+const facts = () => wordsOf(page().getByText("Trigger:").closest("div"));
 /** What a card of an event says. */
 const card = (name: string) => wordsOf(page().getByRole("region", { name }));
 
@@ -77,15 +79,29 @@ describe("all events", () => {
     rows = [visit, { ...stormRow, answers: [hide, { ...dance, gives: { shown: [...hide.gives.shown, ...dance.gives.shown], notShown: [] } }] }, fair];
     await openAt("/quests?view=events");
 
-    expect(groups()).toEqual(["At the start of a turn 2", "On other occasions 1"]);
+    expect(groups()).toEqual(["Start of a turn 2", "Other occasions 1"]);
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("3 events");
     expect(answersIn("The Long Storm")).toEqual([
-      "Hide Not for the Lantern Guild and the Reed Folk, not always offered: only if you have not learned to hide yet, with a table" +
+      "Hide Not for the Lantern Guild and the Reed Folk, only if you have not learned to hide yet, with a table" +
         "Catches moths, too. Fishing Rod, Equipment",
-      "Dance −1 Songs Sulking, a loss, 5 turns, on the settlement of the eventAn enemy army appears: Heron Catches moths, too. Fishing Rod, Equipment",
+      "Dance −1 Songs Sulking (negative), 5 turns, on the settlement of the event" +
+        "An enemy army appears: Heron Catches moths, too. Fishing Rod, Equipment",
     ]);
     expect(wordsOf(rowOf("The Long Storm"))).toMatch(/^The Long StormNot for the Owl CourtHide/);
-    expect(wordsOf(rowOf("A Visit"))).toMatch(/^A Visitwhen the Influence of a Doomwraith on a City or Camp of yours is fullOnly for the Reed Folk/);
+    expect(wordsOf(rowOf("A Visit"))).toMatch(/^A VisitDoomwraith Influence on a City or Camp fullOnly for the Reed Folk/);
+  });
+
+  it("say once whom most of them leave out, and in a row only what is different", async () => {
+    const event = (name: string, notFor: Ref[]): EventRow => ({ ...fair, ref: { ...fair.ref, key: name, name }, onlyFor: [], notFor });
+    rows = [event("One", [owl]), event("Two", [owl]), event("Three", [owl]), event("Four", [owl, reed]), event("Five", [])];
+    const router = await openAt("/quests?view=events");
+
+    expect(page().getByText("Not for the Owl Court, unless noted")).toBeInTheDocument();
+    const says = ["One", "Four", "Five"].map((name) => wordsOf(rowOf(name).querySelector("th")));
+    expect(says).toEqual(["One", "FourAlso not for the Reed Folk", "FiveFor all factions"]);
+
+    await act(async () => router.navigate("/quests?view=events&faction=Faction_Reed"));
+    expect(page().queryByText(/unless noted$/)).not.toBeInTheDocument();
   });
 
   it("can be those that give something that stays, or take something", async () => {
@@ -93,14 +109,14 @@ describe("all events", () => {
     await press(button("Filters"));
     const filter = (group: string, name: string) => within(page().getByRole("group", { name: group })).getByRole("button", { name });
 
-    await press(filter("Takes", "Something 2"));
+    await press(filter("Loss", "Any 2"));
     expect(addressOf(router)).toBe("/quests?view=events&takes=1");
-    expect(filter("Takes", "Something 2")).toHaveAttribute("aria-pressed", "true");
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 events");
+    expect(filter("Loss", "Any 2")).toHaveAttribute("aria-pressed", "true");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 of 3 events");
     expect(page().queryByRole("link", { name: "The Fair" })).not.toBeInTheDocument();
 
-    await press(filter("Gives", "Something that stays 1"));
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("1 event");
+    await press(filter("Gain", "Permanent 1"));
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("1 of 3 events");
     expect(page().getByRole("link", { name: "The Long Storm" })).toBeInTheDocument();
   });
 
@@ -110,12 +126,12 @@ describe("all events", () => {
     const choose = (name: RegExp) => press(within(page().getByRole("group", { name: "Faction" })).getByRole("button", { name }));
 
     await choose(/^Owl Court/);
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("1 event for the Owl Court");
-    expect(groups().at(-1)).toBe("Never for the Owl Court 2");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("1 of 3 events");
+    expect(groups().at(-1)).toBe("Not available to the Owl Court 2");
     expect(page().getAllByRole("link", { name: /A Visit|The Long Storm|The Fair/ }).map(wordsOf)).toEqual(["The Fair", "A Visit", "The Long Storm"]);
 
     await choose(/^Reed Folk/);
-    expect(page().queryByText(/^Never for/)).not.toBeInTheDocument();
+    expect(page().queryByText(/^Not available to/)).not.toBeInTheDocument();
     expect(answersIn("The Long Storm")[0]).toMatch(/^Hide Not for the Lantern Guild and the Reed Folk/);
     expect(page().queryByText("Only for the Reed Folk")).not.toBeInTheDocument();
 
@@ -131,7 +147,7 @@ describe("all events", () => {
 
     // That there are fewer Songs for some turns stands on the page of the event.
     expect(wordsOf(rowOf("The Long Storm"))).toBe(
-      "The Long StormNot for the Owl CourtHide (Not for the Lantern Guild and the Reed Folk, not always offered: only if you have not learned to " +
+      "The Long StormNot for the Owl CourtHide (Not for the Lantern Guild and the Reed Folk, only if you have not learned to " +
         "hide yet, with a table) or DanceDance: An enemy army appears: Heron",
     );
   });
@@ -143,7 +159,7 @@ describe("all events", () => {
     rows = [{ ...fair, answers: [{ ...fair.answers[0], gives: { shown: [drowsy], notShown: [] } }] }];
     await openAt("/quests?view=events");
 
-    expect(wordsOf(rowOf("The Fair"))).toContain("Go: This Hero cannot have a Pillow. Drowsy, a gain and a loss");
+    expect(wordsOf(rowOf("The Fair"))).toContain("Go: This Hero cannot have a Pillow. Drowsy (positive and negative)");
   });
 });
 
@@ -157,13 +173,13 @@ describe("an event", () => {
     expect(page().getByText(/now everybody looks at you/)).toBeInTheDocument();
     expect(card("Hide")).toBe(
       "HideUnder the table, all of you.Not for the Lantern Guild and the Reed Folk." +
-        "Not always offered: only if you have not learned to hide yet, with a table." +
-        "What it doesCatches moths, too. Fishing Rod, Equipment",
+        "Only if you have not learned to hide yet, with a table." +
+        "EffectCatches moths, too. Fishing Rod, Equipment",
     );
     expect(card("Dance")).toMatch(/An enemy army appears: Heron/);
-    const when = "Can come at the start of a turn, from turn 20, with a councilor with an Oil effect, and something the file does not explain.";
-    expect(page().getByText(when)).toBeInTheDocument();
-    expect(page().getByText("Once in a game for each empire.")).toBeInTheDocument();
+    const when = "Trigger: Start of a turn, from turn 20, with a councilor with an Oil effect, and something the file does not explain.";
+    expect(facts()).toContain(when);
+    expect(facts()).toContain("Limit: once per game for each empire.");
     expect(page().getByText("Not for the Owl Court.")).toBeInTheDocument();
     expect(within(page().getByRole("navigation", { name: "Other quests" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");
   });
@@ -171,8 +187,8 @@ describe("an event", () => {
   it("says of an answer that nobody gets it, and has no column for it", async () => {
     await openAt("/quests/events/Event_Storm");
 
-    expect(page().getByText(/^Nobody gets/)).toHaveTextContent(
-      "Nobody gets the answer “Sit in the dark”: it is only for the Owl Court, and the event never comes to them.",
+    expect(page().getByText(/^Nobody can choose/)).toHaveTextContent(
+      "Nobody can choose “Sit in the dark”: it is only for the Owl Court, who never get this event.",
     );
     expect(page().queryByRole("region", { name: "Sit in the dark" })).not.toBeInTheDocument();
   });
@@ -189,7 +205,7 @@ describe("an event", () => {
     one = { ...storm, once: undefined };
     await openAt("/quests/events/Event_Storm");
 
-    expect(page().getByText("Can come again, once the other events of its kind have come.")).toBeInTheDocument();
+    expect(facts()).toContain("Limit: comes again after the other events of its kind.");
   });
 
   it("says whose words they are, and that not everybody hears them", async () => {
@@ -200,12 +216,12 @@ describe("an event", () => {
     expect(page().getByText("Old Pike").parentElement).toHaveTextContent(/Only for the Reed Folk, not always said$/);
   });
 
-  it("says who can bring it about", async () => {
+  it("says who can trigger it", async () => {
     one = { ...storm, moment: "council", broughtBy: [reed], comes: undefined };
     await openAt("/quests/events/Event_Storm");
 
-    expect(page().getByText("Can come when an action of a faction calls for it.")).toBeInTheDocument();
-    expect(page().getByText(/^Only the Reed Folk can bring it about/)).toBeInTheDocument();
+    expect(facts()).toContain("Trigger: Faction action.");
+    expect(facts()).toContain("Only the Reed Folk can trigger it.");
   });
 
   it.each<[string, Partial<Outcome>]>([
@@ -214,18 +230,18 @@ describe("an event", () => {
     ["−50% Health for the lost army", { sort: "health", amount: { value: -50, percent: true }, where: "the lost army" }],
     ["100 Health refilled for the lost army", { sort: "health", amount: { value: 100 }, gain: true, where: "the lost army" }],
     ["The wet tile becomes sterile", { sort: "tileSterile", where: "the wet tile" }],
-    ["You lose the Notable Old Pike for good", { sort: "notableLost", where: "Old Pike" }],
+    ["You lose the Notable Old Pike permanently", { sort: "notableLost", where: "Old Pike" }],
     [
-      "You lose the Notable Old Pike for good Its effect in the Council goes too: +2 Lamps",
+      "You lose the Notable Old Pike permanently Lost with it, in the Council: +2 Lamps",
       { sort: "notableLost", where: "Old Pike", does: [{ text: [{ text: "+2 Lamps" }] }] },
     ],
-    ["You lose the old Notable for good", { sort: "notableLost", where: "the old Notable" }],
+    ["You lose the old Notable permanently", { sort: "notableLost", where: "the old Notable" }],
     ["A new Camp or City at the wet tile", { sort: "settlement", where: "the wet tile" }],
   ])("has words for what no quest does: %s", async (words, what) => {
     one = { ...storm, answers: [{ ...dance, gives: { shown: [{ ...outcome, ...what }], notShown: [] } }] };
     await openAt("/quests/events/Event_Storm");
 
-    expect(card("Dance")).toBe(`DanceWhat it does${words}`);
+    expect(card("Dance")).toBe(`DanceEffect${words}`);
   });
 
   it("says that no event has the address, and leads to all of them", async () => {

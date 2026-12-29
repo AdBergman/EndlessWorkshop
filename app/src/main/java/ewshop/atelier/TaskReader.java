@@ -68,7 +68,7 @@ final class TaskReader {
     /** "Defeat the <b>Guild's Army</b> <a=BattleArmy>Army</a>": the name in the sentence ends with the word that comes next. */
     private static final Pattern WORD_TWICE = Pattern.compile(" (\\w+)</b> (<a=\\w+>\\1</a>)");
     private static final Pattern LINK = Pattern.compile("<a=(\\w+)>");
-    private static final String NO_OTHER = "if no other task is possible";
+    private static final String NO_OTHER = "if no other objective is possible";
     /** The game gives such a small weight to a task that is only there when no other is possible. */
     private static final int WAY_OUT = 100;
     /** As many times as heavy as the next one is a task that comes most often. */

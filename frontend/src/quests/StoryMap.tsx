@@ -80,7 +80,7 @@ function Step({ step, before, next, heads, meets, isRoad, after }: StepProps) {
       {roads.length > 0 && <Roads roads={roads} heads={heads} meets={!!next || meets} />}
       {roads.length > 0 && next && (
         <p className={styles.sign}>
-          {roads.length === 2 ? "Both" : `All ${roads.length}`} roads lead on to {inSentence(placeInWords(next.place))}.
+          {roads.length === 2 ? "Both" : `All ${roads.length}`} paths lead on to {inSentence(placeInWords(next.place))}.
         </p>
       )}
       {!goesOn && answers.length > 0 && <End step={step} />}
@@ -102,10 +102,10 @@ function skippedInWords({ quest, place }: QuestStep, before?: QuestStep): string
 function Answers({ step, goesOn, meets }: { step: QuestStep; goesOn: boolean; meets: boolean }) {
   const { quest, answers, roads } = step;
   const { always, rows } = rowsOf(answers);
-  const nothing = bringsNothing(always) ? "No reward" : "Nothing more";
+  const nothing = bringsNothing(always) ? "No reward" : "No other reward";
   return (
     <ul>
-      {!bringsNothing(always) && <Row className={styles.always} lines={[{ ...always, objective: <span className="muted">Whatever you do</span> }]} />}
+      {!bringsNothing(always) && <Row className={styles.always} lines={[{ ...always, before: "With any choice" }]} />}
       {answers.map(({ word }, index) => {
         const road = roads.find(({ after }) => after.some((one) => one === word));
         return (
@@ -166,7 +166,7 @@ export function Endings({ road, roads }: { road: QuestRoad; roads: QuestRoad[] }
   if (endings.length === 0) return null;
   return (
     <div className={styles.endings}>
-      <p>At the end of this road:</p>
+      <p>At the end of this path:</p>
       <ul>
         {endings.map((gives, index) => (
           <li key={index}>

@@ -47,7 +47,7 @@ export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Co
     ...(onByLevel ? [level] : []),
     {
       id: "does",
-      title: "What it does",
+      title: "Effect",
       wraps: 230,
       place: "text",
       cell: (skill) => (
@@ -60,7 +60,7 @@ export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Co
     },
     {
       id: "used",
-      title: "Used",
+      title: "Use",
       wraps: 150,
       // There, and on a phone, it stands above what the skill does: the class "folded".
       leavesBelow: 770,
@@ -68,7 +68,7 @@ export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Co
     },
     {
       id: "learners",
-      title: "Who can learn it",
+      title: "Heroes",
       wraps: 130,
       place: "top",
       sortValue: ({ learners }) => learners,

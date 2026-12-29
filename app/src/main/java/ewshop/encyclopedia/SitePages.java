@@ -41,8 +41,8 @@ class SitePages implements RouterFunction<ServerResponse> {
             "Every treaty and declaration of Endless Legend 2: what it does, what it costs to propose and to revoke, and when you can use it.");
     static final Heading CUSTOM_FACTION = Heading.of("Custom faction, all traits and points",
             "Every trait for a custom faction in Endless Legend 2: what it does and costs, what it cannot go with, and what an affinity brings.");
-    static final Heading EVENTS = Heading.of("Events, every answer and reward",
-            "Every event of Endless Legend 2 by what lets it come, with all its answers and what each of them gives and takes.");
+    static final Heading EVENTS = Heading.of("Events, every choice and reward",
+            "Every event of Endless Legend 2 by trigger, with every choice and its effects.");
     static final Heading WORDS = Heading.of("Words of the game, what each means",
             "Every word that Endless Legend 2 explains, from A to Z, with the first sentence of what the game says about it.");
     static final Heading EFFECTS = Heading.of("Abilities and statuses, what each does",

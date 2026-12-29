@@ -26,7 +26,7 @@ export function HeroNumbers({ hero, heroes, attributes, traits }: HeroNumbersPro
       </dt>
       <dd>{of(withGear)}</dd>
       <dd className="muted">
-        {[each > 0 && `+${each} a level`, of(start) !== of(withGear) && `${of(start)} without gear`].filter(Boolean).join(", ")}
+        {[each > 0 && `+${each} per level`, of(start) !== of(withGear) && `${of(start)} without gear`].filter(Boolean).join(", ")}
       </dd>
     </div>
   );
@@ -46,7 +46,7 @@ export function HeroNumbers({ hero, heroes, attributes, traits }: HeroNumbersPro
       </dl>
       {counted.length > 0 && (
         <small className={styles.note}>
-          What {counted.map(({ name }) => name).join(" and ")} {counted.length > 1 ? "give" : "gives"} is counted.
+          Traits included: {counted.map(({ name }) => name).join(" and ")}.
         </small>
       )}
       <StrangeDamage hero={hero} heroes={heroes} />

@@ -17,19 +17,19 @@ export function WhatFollows({ quest: { ref, meets }, story }: { quest: QuestAnsw
   const steps = <Roads roads={roads} heads={heads} meets={!!meets} />;
   return (
     <section className={styles.follows} style={{ "--tone": factionColor(story.faction) } as CSSProperties} aria-labelledby="follows">
-      <h2 id="follows">What your answer changes</h2>
+      <h2 id="follows">Consequences</h2>
       {meets ? (
         steps
       ) : (
         <>
-          <p>These roads never meet again.</p>
+          <p>These paths never meet again.</p>
           <div className={styles.ways} style={{ "--answers": roads.length } as CSSProperties}>
             {roads.map((road) => (
               <Way key={road.after.join()} road={road} roads={roads} />
             ))}
           </div>
           <details open={isOpen} onToggle={({ currentTarget: { open } }) => open !== isOpen && keep(() => open)}>
-            <summary>Every step of these roads</summary>
+            <summary>Every step of these paths</summary>
             {steps}
           </details>
         </>

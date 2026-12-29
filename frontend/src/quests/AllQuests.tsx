@@ -52,15 +52,16 @@ function Lists({ kind, factionKey }: AllQuestsProps) {
     <>
       {group && faction && (
         <p className={styles.whose}>
+          For the {faction.name}.{" "}
           <button className="link" onClick={() => thenToCount(() => filterBy({ faction: null }))}>
-            Show those of every faction
+            Show all factions
           </button>
         </p>
       )}
       <Explains value={firstWithNumbers(shown.flatMap((one) => one.quests.flatMap(({ answers }) => answers)))}>
         <QuestTable
           one="Quest"
-          what="What to do and what you get"
+          what="Objective and reward"
           groups={[...(group ? [] : [storiesOf(quests)]), ...shown.map((one) => groupOf(one.of, one.quests, faction, onPhone))]}
           empty={`None${faction ? ` for the ${faction.name}` : ""}.`}
         />
@@ -127,11 +128,11 @@ function HowTheyWork({ group, quests }: { group: GroupOfQuests; quests: QuestRow
   return (
     <Part title={group.name}>
       <p>{group.says}.</p>
-      {isPicked && <p>Of several tasks the game picks one when the quest begins.</p>}
-      {isOfVillages(group) && <p>Every task also pacifies the minor faction that gives the quest, unless its row says something else.</p>}
+      {isPicked && <p>With several objectives the game picks one when the quest begins.</p>}
+      {isOfVillages(group) && <p>Every objective also pacifies the minor faction that gives the quest, unless the row says otherwise.</p>}
       {ends.map(({ failed, text }) => (
         <p key={text}>
-          {failed ? "Fails when:" : "Cancelled when:"} {text}.
+          {failed ? "Failure:" : "Cancellation:"} {text}.
         </p>
       ))}
     </Part>
@@ -176,7 +177,7 @@ function Lines({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages
           const objective = !shared && (
             <>
               <WhatToDo line={line} isAnswer={word !== undefined} />
-              {ofVillages && !pacifies && <small className={styles.more}>With this task no Pacification.</small>}
+              {ofVillages && !pacifies && <small className={styles.more}>No Pacification with this objective.</small>}
             </>
           );
           return (

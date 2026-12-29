@@ -14,7 +14,7 @@ export function HowHeroesWork({ rules, hirePrices, attributes, classes }: Rules)
     <>
       {drafts && (
         <Part title="Hero Draft">
-          <p>You take one of the Heroes that are offered:</p>
+          <p>You pick one of the Heroes on offer:</p>
           <ul>
             {drafts.map((draft) => (
               <DraftLine key={draft.by.key} draft={draft} />
@@ -25,7 +25,7 @@ export function HowHeroesWork({ rules, hirePrices, attributes, classes }: Rules)
       )}
       <Mercenaries {...mercenaries} prices={hirePrices} />
       <Part title="Council">
-        <p>A Hero in the Council stays on the map. What a Councilor gives works in any seat, not only in the one of the same name.</p>
+        <p>A Hero in the Council stays on the map. A Councilor works in any seat, not only in the one of the same name.</p>
         {seats && <Seats seats={seats} />}
         <p>
           Changes are free when a Monsoon starts.
@@ -47,7 +47,6 @@ export function HowHeroesWork({ rules, hirePrices, attributes, classes }: Rules)
       </Part>
       {described.length > 0 && (
         <Part title="Classes">
-          <p>The game says of them:</p>
           <ul>
             {described.map(({ name, text = [] }) => (
               <li key={name}>

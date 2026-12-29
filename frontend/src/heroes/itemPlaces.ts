@@ -53,8 +53,8 @@ export function placesOf({ loot, sources }: Item, places: LootPlace[], faction: 
 
 const withoutTwins = (places: Place[]) => [...new Map(places.map((place) => [inWords(place), place])).values()];
 
-/** A row has no room for more lines, and a line of its column has about so many letters. */
-const [mostInRow, lettersInLine] = [3, 19];
+/** The name of an item takes two lines, so its places take no more. A line of their column has about so many letters. */
+const [mostInRow, lettersInLine] = [2, 24];
 
 /** A line breaks between two words. */
 function linesIn(words: string): number {
@@ -68,14 +68,14 @@ function linesIn(words: string): number {
 
 const linesOf = (places: Place[]) => places.reduce((lines, place) => lines + linesIn(inWords(place)), 0);
 
-/** All of them if they fit into a row, else in fewer words, and as many as fit above "and 2 more". */
+/** All of them if they fit into a row, else in fewer words, and as many as fit, with "(and 2 more)" behind the last. */
 export function shortened(places: Place[]): { first: Place[]; more: number } {
   if (linesOf(places) <= mostInRow) return { first: places, more: 0 };
   const short = places.map((place) => place.short ?? place);
   const all = withoutTwins(short);
   if (linesOf(all) <= mostInRow) return { first: all, more: 0 };
   const first = all.slice(0, 1);
-  for (const place of all.slice(1)) if (linesOf([...first, place]) < mostInRow) first.push(place);
+  for (const place of all.slice(1)) if (linesOf([...first, place]) <= mostInRow) first.push(place);
   const said = first.map(inWords);
   return { first, more: short.filter((place) => !said.includes(inWords(place))).length };
 }
@@ -115,7 +115,7 @@ function sourceInRow(source: Source, faction: Ref | undefined): Place {
       before: `One of ${source.oneOf} from the ${wayOf(source).toLowerCase()} ${before}`,
       thing,
       after: `${whose ? ` (${whose})` : ""}${answer}`,
-      short: { before: `${wayOf(source)} reward, one of ${source.oneOf} items` },
+      short: { before: `${wayOf(source)} reward, one of ${source.oneOf}` },
     };
   }
   const its = `${thing || before ? ": " : ""}${before}`;

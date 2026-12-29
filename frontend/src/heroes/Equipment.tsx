@@ -150,7 +150,6 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
                     attributes={attributes}
                     loot={loot}
                     faction={faction}
-                    inHeading={saidOf(shown)}
                     outsideFilters={!result.found.includes(shown)}
                   />
                 )}
@@ -163,7 +162,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
       />
       {rows.length > 0 && (
         <Notes>
-          <p>You cannot buy an item, and one that you sell is gone. The Dust is what you get before the bonuses of your empire.</p>
+          <p>Items cannot be bought, and a sold item is gone. Sell prices are base prices, before the bonuses of your empire.</p>
         </Notes>
       )}
       {isReady && (

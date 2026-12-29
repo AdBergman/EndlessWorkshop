@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import type { HeroAttribute } from "@/game/heroTypes";
 import { NotKnown } from "@/game/NotKnown";
@@ -10,11 +11,10 @@ import { RowName } from "@/parts/RowName";
 import { shortName } from "./columns";
 import columnStyles from "./columns.module.css";
 import { placeIcon } from "./heroIcons";
+import { ItemAbilities } from "./ItemAbilities";
 import { isOnlyForOthers, onlyFrom, type KnownItem } from "./itemList";
 import { placesOf, shortened, type Place } from "./itemPlaces";
 import { bonusesOf, colorOf, rarityOf, typeOf, type Bonus } from "./itemWords";
-import { WhatItDoes } from "./WhatItDoes";
-import styles from "./WhatItDoes.module.css";
 
 interface ColumnNeeds extends Pick<EquipmentAnswer, "loot"> {
   /** Those in the table. */
@@ -79,22 +79,22 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
     ...(shown.some((item) => item.range !== undefined) ? [range] : []),
     {
       id: "does",
-      title: "What it does",
-      className: `${columnStyles.afterNumbers} ${styles.column}`,
+      title: "Abilities",
+      className: columnStyles.afterNumbers,
       wraps: 200,
       place: "text",
-      cell: (item) => <WhatItDoes item={item} numbers={inWords(item)} without={saidOf(item)} attributes={attributes} foundIn={foundIn} />,
+      cell: (item) => <ItemAbilities item={item} numbers={inWords(item)} without={saidOf(item)} foundIn={foundIn} />,
     },
     {
       id: "from",
-      title: "Where from",
+      title: "Source",
       wraps: 165,
       leavesBelow: 900,
       cell: (item) => (isOnlyForOthers(item, faction) ? onlyFrom([item], ownersOf(item).join(", ")) : someOf(placesOf(item, loot, faction))),
     },
     {
       id: "sale",
-      title: "Sells for",
+      title: "Sell price",
       numeric: true,
       wraps: 76,
       place: "top",
@@ -112,22 +112,23 @@ const ownersOf = ({ sources }: KnownItem) => [...new Set(sources.flatMap(({ only
 /** The details have all of them. */
 function someOf(places: Place[]) {
   const { first, more } = shortened(places);
-  const lines = (some: Place[]) =>
+  const lines = (some: Place[], end?: ReactNode) =>
     some.map(({ before, thing, after }, index) => (
       <div key={index}>
         {before}
         {thing && <ThingLink thing={thing} />}
         {after}
+        {index === some.length - 1 && end}
       </div>
     ));
-  return (
+  if (more === 0) return lines(first);
+  return lines(
+    first,
     <>
-      {lines(first)}
-      {more > 0 && (
-        <Hint content={lines(places)}>
-          <span className="muted">and {more} more</span>
-        </Hint>
-      )}
-    </>
+      {" "}
+      <Hint content={lines(places)}>
+        <span className="muted">(and&nbsp;{more}&nbsp;more)</span>
+      </Hint>
+    </>,
   );
 }

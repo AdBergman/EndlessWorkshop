@@ -81,7 +81,7 @@ const onPhone = () => {
 const press = (target: Element) => act(async () => userEvent.click(target));
 const wordsOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
 const page = () => within(screen.getByRole("main"));
-/** One of the cards by the word on its button. */
+/** One of the rows by the word on its button. */
 const answer = (word: string) => page().getByRole("region", { name: word });
 const steps = () => within(screen.getByRole("group", { name: "The story of the Reed Folk" }));
 
@@ -104,7 +104,7 @@ describe("a quest with a choice", () => {
       "/quests/Story_Reed_2_Quiet",
     );
     expect(wordsOf(answer("Hit the drum"))).toContain("Your stance becomes Loud");
-    expect(page().getByText(/^Both roads meet again in/)).toHaveTextContent("Both roads meet again in chapter 3, step 1.");
+    expect(page().getByText(/^Both paths meet again in/)).toHaveTextContent("Both paths meet again in chapter 3, step 1.");
   });
 
   it("has its key at the end, for who makes mods", async () => {
@@ -115,7 +115,7 @@ describe("a quest with a choice", () => {
   it("has no task to do, says when it can be given, and names the next task", async () => {
     await openAt("/quests/Story_Reed_1_Next");
 
-    expect(wordsOf(answer("Hit the drum"))).toContain("No task: your answer decides at once.Only if nobody sleeps.");
+    expect(wordsOf(answer("Hit the drum"))).toContain("No objective: the choice decides at once.Only if nobody sleeps.");
     expect(wordsOf(answer("Hit the drum"))).toContain('Next: Use action "Hush" and pay');
     expect(wordsOf(answer("Blow it out"))).not.toContain("Next:");
   });
@@ -147,14 +147,14 @@ describe("a quest with a choice", () => {
 });
 
 describe("the roads after a choice", () => {
-  const changes = () => within(page().getByRole("region", { name: "What your answer changes" }));
+  const changes = () => within(page().getByRole("region", { name: "Consequences" }));
   const roads = () => changes().getAllByRole("region", { hidden: true }).map((road) => road.getAttribute("aria-label"));
-  const fold = () => page().getByText("Every step of these roads").closest("details")!;
+  const fold = () => page().getByText("Every step of these paths").closest("details")!;
 
   it("stand open up to where they meet again", async () => {
     await openAt("/quests/Story_Reed_1_Next");
 
-    expect(page().queryByText("Every step of these roads")).not.toBeInTheDocument();
+    expect(page().queryByText("Every step of these paths")).not.toBeInTheDocument();
     expect(roads()).toEqual(["After Blow it out", "After Hit the drum"]);
     expect(page().getByRole("link", { name: /^Chapter 2, step 1, after Hit the drum,/ })).toHaveAttribute("href", "/quests/Story_Reed_2_Loud");
   });
@@ -163,7 +163,7 @@ describe("the roads after a choice", () => {
     const [, , { quest: ref, place }] = story.steps;
     answers.mockImplementation(() => Response.json({ ...quest, ref, place, meets: undefined }));
     await openAt("/quests/Story_Reed_3");
-    expect(changes().getByText("These roads never meet again.")).toBeInTheDocument();
+    expect(changes().getByText("These paths never meet again.")).toBeInTheDocument();
     expect(changes().getAllByRole("listitem").map(wordsOf).slice(0, 2)).toEqual(["Somebody Is There chapter 3", "Nobody Is There chapter 3"]);
     expect(fold()).not.toHaveAttribute("open");
     expect(roads()).toEqual(["After Open the door", "After Bolt the door"]);
@@ -179,7 +179,7 @@ describe("the roads after a choice", () => {
 
   it("are not there where nothing parts", async () => {
     await openAt("/quests/Story_Reed_2_Loud");
-    expect(page().queryByText("What your answer changes")).not.toBeInTheDocument();
+    expect(page().queryByText("Consequences")).not.toBeInTheDocument();
   });
 });
 
@@ -190,9 +190,9 @@ describe("a task", () => {
 
     expect(page().getByRole("link", { name: "Hush" })).toBeInTheDocument();
     expect(words).toContain("Give … something for the noise.");
-    expect(words).toContain("You give away:50 Copper100 to 400 Lamp OilEra 1 to 3: 100 / 200 / 400 Unit");
+    expect(words).toContain("Cost:50 Copper100 to 400 Lamp OilEra 1 to 3: 100 / 200 / 400 Unit");
     expect(words).toContain("Fails if you turn the light on.");
-    expect(page().getByText(/^If it fails:/)).toHaveTextContent("If it fails: chapter 2, step 1, after a failure");
+    expect(page().getByText(/^On failure:/)).toHaveTextContent("On failure: chapter 2, step 1, after a failure");
   });
 
   it("says the price of an action", async () => {
@@ -220,7 +220,7 @@ describe("a task", () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, territory: "unclaimed, with a river" }] });
 
-    expect(page().getByText("The Territory is unclaimed, with a river.")).toBeInTheDocument();
+    expect(page().getByText("Territory: unclaimed, with a river.")).toBeInTheDocument();
   });
 
   it("says once what all answers have in common", async () => {
@@ -230,8 +230,8 @@ describe("a task", () => {
     await openWith({}, { answers: [help, { ...refuse, gives: { shown: [], notShown: [] } }] });
 
     expect(page().getAllByText("Collect 3 owls")).toHaveLength(1);
-    expect(wordsOf(answer("Refuse"))).toBe("RefuseWhat you getNo reward");
-    expect(page().getByText(/^Both answers lead to/)).toHaveTextContent("Both answers lead to chapter 3, step 1.");
+    expect(wordsOf(answer("Refuse"))).toBe("RefuseRewardNo reward");
+    expect(page().getByText(/^Both choices lead to/)).toHaveTextContent("Both choices lead to chapter 3, step 1.");
   });
 
   it("says once what every answer brings", async () => {
@@ -239,8 +239,8 @@ describe("a task", () => {
     const other = one.tasks.map((task) => ({ ...task, objective: [{ text: "Collect 3 owls" }] }));
     await openWith({}, { answers: [{ ...one, word: "Help" }, { ...one, word: "Refuse", tasks: other }] });
 
-    expect(page().getAllByText(/^What you get/)).toHaveLength(1);
-    expect(page().getByText("What you get with both answers")).toBeInTheDocument();
+    expect(wordsOf(answer("With any choice"))).toMatch(/^With any choice: −1 Songs/);
+    expect(wordsOf(answer("Refuse"))).toContain("No other reward");
     expect(wordsOf(answer("Refuse"))).toContain("Collect 3 owls");
   });
 
@@ -248,14 +248,14 @@ describe("a task", () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, slip: true }] });
 
-    expect(page().getByText(/^Its trait comes only to those who have it already\./)).toBeInTheDocument();
+    expect(page().getByText(/^Only players who already have the trait get it\./)).toBeInTheDocument();
   });
 
   it("says of the usual one that it comes most often", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, mostOften: true }, task] });
 
-    expect(page().getAllByText("most often this one")).toHaveLength(1);
+    expect(page().getAllByText("most likely")).toHaveLength(1);
   });
 
   it("is one of several that the game picks, and the way out stands last", async () => {
@@ -310,7 +310,7 @@ describe("a task", () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, failsWhen: [] }] });
 
-    expect(page().getByText(/^What makes it fail:/)).toHaveTextContent("What makes it fail: Not known");
+    expect(page().getByText(/^Failure condition:/)).toHaveTextContent("Failure condition: Not known");
   });
 
   it("has the condition below its task, and what the others need on the map behind a press", async () => {
@@ -320,17 +320,17 @@ describe("a task", () => {
     await openWith({ tasks: [{ ...task, when: ["if it is dark", "if it is late"] }, home, door] });
 
     expect(page().getByText("Only if it is dark or if it is late.")).toBeInTheDocument();
-    const which = page().getByText("When the game gives the others").closest("details");
+    const which = page().getByText("Conditions of the other objectives").closest("details");
     expect(which).not.toHaveAttribute("open");
     expect(wordsOf(which)).not.toContain("it is dark");
-    expect(wordsOf(which)).toContain("Go home: can always come");
+    expect(wordsOf(which)).toContain("Go home: always possible");
     expect(wordsOf(which)).toContain("Knock: only if the tile has a door");
   });
 
   it("keeps them open for who goes on and comes back", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, when: ["if it is dark"] }, task] });
-    const which = () => page().getByText("When the game gives the other one").closest("details")!;
+    const which = () => page().getByText("Condition of the other objective").closest("details")!;
     await act(async () => {
       which().open = true;
       which().dispatchEvent(new Event("toggle"));
@@ -346,7 +346,7 @@ describe("a task", () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [task, { ...task, leadsTo: undefined, last: true, when: ["if it is late"] }] });
 
-    expect(wordsOf(page().getByText("The story ends here").closest("li"))).toMatch(/Only if it is late\..*The story ends here$/);
+    expect(wordsOf(page().getByRole("article"))).toMatch(/Only if it is late\..*The story ends here/);
     expect(page().getByRole("link", { name: "chapter 3, step 1" })).toBeInTheDocument();
   });
 
@@ -363,7 +363,7 @@ const learned: Outcome = { sort: "experience", things: [], names: [], amount: { 
 describe("the rewards", () => {
   /** The lines of what the game shows, and of what it does not. */
   const lines = () => {
-    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "What you get" }).parentElement)!.split("Hidden by the game:");
+    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "Reward" }).parentElement)!.split("Not shown in the game:");
     return { shown, notShown };
   };
 
@@ -371,19 +371,19 @@ describe("the rewards", () => {
     await openAt("/quests/Story_Reed_2_Loud");
     const { shown, notShown } = lines();
 
-    expect(shown).toMatch(/^What you get−1 Songs Sulking, a loss, 3 turns, on Old Pike−1 Night Owls Population in your capital−1 Songs/);
-    expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake, a gain on the whole, 8 turns, and 1 more");
+    expect(shown).toMatch(/^Reward−1 Songs Sulking \(negative\), 3 turns, on Old Pike−1 Night Owls Population in your capital−1 Songs/);
+    expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake (mostly positive), 8 turns, and 1 more");
     expect(shown).toContain("If you already have it, instead: +300 Copper");
     // Nobody should learn of it only afterwards.
-    expect(shown).toContain("−1 Songs Sulking, a loss, for good, hidden by the game");
-    expect(notShown).toBe("You lend a lamp. You hope. Sweet Talk, Trait, for good, opens Lamp Loan, as soon as the quest begins");
+    expect(shown).toContain("−1 Songs Sulking (negative), permanent, not shown in the game");
+    expect(notShown).toBe("You lend a lamp. You hope. Sweet Talk, Trait, permanent, opens Lamp Loan, as soon as the quest begins");
   });
 
   it("says of what the game calls neither good nor bad that it is both", async () => {
     const answer = structuredClone(questWithATask.answers[0]);
     delete answer.gives!.shown.find(({ mixed }) => mixed)!.gain;
     await openWith(answer);
-    expect(lines().shown).toContain("−1 Beds Wide Awake, a gain and a loss, 8 turns");
+    expect(lines().shown).toContain("−1 Beds Wide Awake (positive and negative), 8 turns");
   });
 
   it("calls an army an enemy only where the file does", async () => {
@@ -395,35 +395,35 @@ describe("the rewards", () => {
     expect(page().queryByText(/whose side it takes/)).not.toBeInTheDocument();
   });
 
-  it("says of a line among gains that it is a loss", async () => {
+  it("says of a line among gains that it is negative", async () => {
     const answer = structuredClone(questWithATask.answers[0]);
     const awake = answer.gives!.shown.find(({ mixed }) => mixed)!;
     awake.does[0].change = { how: "gives", of: ["food"] };
     awake.does[1].change = { how: "takes", of: ["food"] };
     await openWith(answer);
 
-    expect(lines().shown).toContain("+4 Songs−2 Naps (a loss)+1 Yawns−1 Beds Wide Awake, a gain on the whole");
+    expect(lines().shown).toContain("+4 Songs−2 Naps (negative)+1 Yawns−1 Beds Wide Awake (mostly positive)");
   });
 
   it("has a condition before what it is about, on the same line", async () => {
     const [loss] = questWithATask.answers[0].gives!.shown;
     await openWith({ gives: { shown: [learned, { ...loss, onlyIf: { text: "it is dark", factions: [] } }], notShown: [] } });
 
-    expect(lines().shown).toBe("What you getIf it is dark: −1 Songs Sulking, a loss, 3 turns, on Old Pike+40 Experience");
+    expect(lines().shown).toBe("RewardIf it is dark: −1 Songs Sulking (negative), 3 turns, on Old Pike+40 Experience");
   });
 
   it("are of no use only to somebody who can get them", async () => {
     const noUseFor = quests.stories.map(({ faction }) => faction);
     await openWith({ gives: { shown: [{ ...learned, noUseFor }], notShown: [] } });
 
-    expect(lines().shown).toBe("What you get+40 Experience does nothing for the Reed Folk");
+    expect(lines().shown).toBe("Reward+40 Experience does nothing for the Reed Folk");
   });
 
   it("do not say it of somebody whom the condition leaves out", async () => {
     const [reed] = questWithATask.factions!;
     await openWith({ gives: { shown: [{ ...learned, noUseFor: [reed], onlyIf: { factions: [reed], not: true } }], notShown: [] } });
 
-    expect(lines().shown).toBe("What you getNot for the Reed Folk: +40 Experience");
+    expect(lines().shown).toBe("RewardNot for the Reed Folk: +40 Experience");
   });
 
   it("names the pieces of which one comes", async () => {
@@ -448,11 +448,11 @@ describe("the rewards", () => {
   it("says once that every task pacifies", async () => {
     await openAt("/quests/Quest_Marsh_1");
 
-    expect(page().getByRole("heading", { name: "What you get besides the Pacification" }).nextElementSibling).toHaveTextContent(
-      /^Hidden by the game: ?If somebody listens and your faction has the affinity of the Reed Folk: .* Not for the Reed Folk: /,
+    expect(page().getByRole("heading", { name: "Reward" }).nextElementSibling).toHaveTextContent(
+      /^Not shown in the game: ?If somebody listens and your faction has the affinity of the Reed Folk: .* Not for the Reed Folk: /,
     );
     expect(page().getByText("It also pacifies the minor faction that gives the quest.")).toBeInTheDocument();
-    expect(wordsOf(page().getByText("Fails when:").parentElement)).toBe("Fails when: Somebody sings a wrong note.");
+    expect(wordsOf(page().getByText("Failure:").parentElement)).toBe("Failure: Somebody sings a wrong note.");
   });
 });
 
@@ -495,18 +495,18 @@ describe("the way around a quest", () => {
     const others = within(screen.getByRole("list", { name: "World Quests" }));
     expect(others.getAllByRole("link").map(wordsOf)).toEqual(["A Lost Slipper", "A Lost Slipper"]);
     expect(screen.getByRole("link", { name: "World Quests 2" })).toHaveAttribute("href", "/quests?kind=world");
-    expect(wordsOf(page().getByText("Who can get it:").parentElement)).toBe("Who can get it: Reed Folk");
+    expect(wordsOf(page().getByText("Available to:").parentElement)).toBe("Available to: Reed Folk");
   });
 
   it.each([
-    [["Reed Folk"], "Reed Folk and a faction of your own"],
-    [["Lantern Guild", "Reed Folk"], "every faction but the Owl Court"],
-    [[], "a faction of your own"],
+    [["Reed Folk"], "Reed Folk and custom factions"],
+    [["Lantern Guild", "Reed Folk"], "all factions except the Owl Court"],
+    [[], "custom factions"],
   ])("says who can get it, or who cannot where those are fewer: %j", async (names, words) => {
     const factions = info.majorFactions.filter(({ name }) => names.includes(name));
     answers.mockImplementation((key) => Response.json({ ...fromStory(key), factions, customFaction: true }));
     await openAt("/quests/Side_Reed_1");
-    expect(wordsOf(page().getByText("Who can get it:").parentElement)).toBe(`Who can get it: ${words}`);
+    expect(wordsOf(page().getByText("Available to:").parentElement)).toBe(`Available to: ${words}`);
   });
 });
 

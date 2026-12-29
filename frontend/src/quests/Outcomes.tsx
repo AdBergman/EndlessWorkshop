@@ -48,7 +48,8 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     );
   /** What it does stands before its name: a name alone tells nothing. */
   const withLines = (...small: ReactNode[]): Told =>
-    lines ? { what: lines, small: [name && <Quiet>{name}</Quiet>, moodOf(outcome), ...small] } : { what: name, small };
+    lines ? { what: lines, small: [name ? <><Quiet>{name}</Quiet>{mood && ` ${mood}`}</> : mood, ...small] } : { what: name, small };
+  const mood = moodOf(outcome);
   const much = amount && amountInWords(amount, era);
   const inPlace = where && `in ${where}`;
   const onIt = where && `${where.startsWith("all your Cities") ? "in" : "on"} ${where}`;
@@ -83,10 +84,10 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "unitAbilityEnds":
       return { what: <>{name ?? "A status"} ends</>, small: [onIt], gone: lines && <>No longer: {lines}</> };
     case "trait":
-      return withLines(<Quiet>Trait</Quiet>, "for good", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
+      return withLines(<Quiet>Trait</Quiet>, "permanent", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
     case "empireEffect":
     case "priceChange":
-      return { what: lines, small: [moodOf(outcome), onIt] };
+      return { what: lines, small: [mood, onIt] };
     case "equipment":
       return outcome.oneOf ? { what: `One of ${things.length} pieces of equipment` } : withLines(<Quiet>Equipment</Quiet>);
     case "technology":
@@ -132,8 +133,8 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return { what: lines ?? name, small: [lines && name && <Quiet>{name}</Quiet>, <Quiet>Notable</Quiet>, lines && "while in the Council"] };
     case "notableLost":
       return {
-        what: <>You lose {name || startsWithAName(where) ? "the Notable " : ""}{name ?? where ?? "a Notable"} for good</>,
-        gone: lines && <>Its effect in the Council goes too: {lines}</>,
+        what: <>You lose {name || startsWithAName(where) ? "the Notable " : ""}{name ?? where ?? "a Notable"} permanently</>,
+        gone: lines && <>Lost with it, in the Council: {lines}</>,
       };
     case "councilorLost":
       return { what: `${capitalized(where ?? "a councilor")} loses the seat` };
@@ -159,16 +160,16 @@ const startsWithAName = (where = "") => /^\p{Lu}/u.test(where);
 /** What is a loss as a whole says so once. In all else a line that takes something is a loss among gains, and says it itself. */
 function lineOf({ gain, mixed }: Outcome, line: EffectLine): EffectLine {
   if (line.change?.how !== "takes" || (gain === false && !mixed)) return { ...line, change: undefined };
-  return { ...line, text: [...line.text, { text: " (a loss)" }] };
+  return { ...line, text: [...line.text, { text: " (negative)" }] };
 }
 
 /** What is good or bad only as a whole says which. Its lines alone would not. */
 function moodOf({ gain, mixed }: Outcome): string | undefined {
-  if (mixed) return gain === undefined ? "a gain and a loss" : `${gain ? "a gain" : "a loss"} on the whole`;
-  return gain === false ? "a loss" : undefined;
+  if (mixed) return gain === undefined ? "(positive and negative)" : `(mostly ${gain ? "positive" : "negative"})`;
+  return gain === false ? "(negative)" : undefined;
 }
 
-const lasts = ({ turns: amount, forGood }: Outcome) => (amount ? turns(amount) : forGood && "for good");
+const lasts = ({ turns: amount, forGood }: Outcome) => (amount ? turns(amount) : forGood && "permanent");
 
 const inThisEra = (amount: QuestAmount, era: number | undefined) => valueInEra(amount, era) !== undefined && `in Era\u00a0${era}`;
 
@@ -221,12 +222,12 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
     atStart && "as soon as the quest begins",
     withoutUse.length > 0 && `does nothing for the ${allOf(withoutUse.map(({ name }) => name))}`,
     moreLines && things[0]?.kind !== "unit" && `and ${moreLines} more`,
-    sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>what it changes</Link>,
-    isHidden && "hidden by the game",
-    notWith.length > 0 && `not with the task “${notWith.map(taskInWords).join("” or “")}”`,
-    notWith.some(({ slip }) => slip) && "it seems to be a slip of the game",
+    sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>effects</Link>,
+    isHidden && "not shown in the game",
+    notWith.length > 0 && `not with the objective “${notWith.map(taskInWords).join("” or “")}”`,
+    notWith.some(({ slip }) => slip) && "probably a bug in the game",
   ].filter(Boolean);
-  const condition = [before, when, conditionOf(outcome)].filter(Boolean).join(", ");
+  const condition = [before, when, conditionOf(outcome)].filter(Boolean).join(", ").replace(/, (If|Not|Only) /g, (word) => word.toLowerCase());
   const besides = small.map((part, index) => (
     <Fragment key={index}>
       {index > 0 && ", "}
@@ -243,10 +244,10 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
 }
 
 /** What happens as well, and the game does not show it. */
-export const Hidden = ({ rewards, ...props }: { rewards: Reward[] } & Pick<OutcomeLineProps, "faction" | "isPlain">) =>
+export const Hidden = ({ rewards, before, ...props }: { rewards: Reward[] } & Pick<OutcomeLineProps, "before" | "faction" | "isPlain">) =>
   rewards.length > 0 && (
     <div className={`muted ${styles.hidden}`}>
-      Hidden by the game:
+      {before ? `${before}, not` : "Not"} shown in the game:
       {rewards.map((reward, index) => (
         <OutcomeLine key={index} {...reward} {...props} />
       ))}
