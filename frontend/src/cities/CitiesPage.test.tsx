@@ -900,6 +900,17 @@ describe("Approval, a page to read", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Too many Cities" })).toHaveFocus();
   });
 
+  it("has its chapters behind the one that is read, on a phone", async () => {
+    onPhone();
+    await openAt(at);
+    // jsdom draws nothing, so here a reader has always reached the last one.
+    const chapters = screen.getByRole("button", { name: "All that costs Approval" });
+    await click(chapters);
+    await click(within(screen.getByRole("navigation", { name: "On this page" })).getByRole("link", { name: "Too many Cities" }));
+    expect(chapters).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("heading", { level: 2, name: "Too many Cities" })).toHaveFocus();
+  });
+
   it("says what each step gives, and what lowers it", async () => {
     await openAt(at);
     const steps = within(screen.getByRole("heading", { name: "What it gives" }).closest("section")!);

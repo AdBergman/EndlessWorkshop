@@ -28,23 +28,6 @@
   border-bottom: 1px solid var(--rule);
 }
 
-.jumps ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  list-style: none;
-}
-
-.jumps small {
-  display: inline;
-}
-
-.jumps a {
-  display: block;
-  padding: 8px 0;
-  text-decoration: underline 1px color-mix(in srgb, var(--orange) 65%, transparent);
-}
-
 .heading {
   margin: 44px 0 12px;
 }
@@ -79,6 +62,17 @@
   margin-top: 5px;
 }
 
+/* Below the line with the chapters. */
+@media (max-width: 1000px) {
+  .content {
+    --place-top: 68px;
+  }
+
+  .content > section:first-of-type > .heading {
+    margin-top: 16px;
+  }
+}
+
 @media (max-width: 850px) {
   .content {
     padding-bottom: 30px;
@@ -86,7 +80,7 @@
 
   /* The name of its path stays above it. */
   .content h4[id^="condition-"] {
-    scroll-margin-top: 48px;
+    scroll-margin-top: 98px;
   }
 
   .heading {

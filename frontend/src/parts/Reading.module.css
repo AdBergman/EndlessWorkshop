@@ -84,21 +84,17 @@
 
 @media (max-width: 1100px) {
   .reading {
-    grid-template-columns: minmax(0, 75ch);
-    gap: 24px;
+    display: block;
+    padding-top: 0;
   }
 
-  .chapters {
-    position: static;
+  .column {
+    max-width: 75ch;
+    padding-top: 16px;
   }
 
-  .chapters ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 20px;
-  }
-
-  .chapters a {
-    padding: 9px 0;
+  /* Below the line with the chapters. */
+  .column h2 {
+    scroll-margin-top: 68px;
   }
 }

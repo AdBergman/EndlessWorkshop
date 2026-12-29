@@ -99,10 +99,11 @@
     gap: 30px;
   }
 
-  /* Whoever is led to a goal in the middle of a path sees whose it is. */
+  /* Whoever is led to a goal in the middle of a path sees whose it is, below the line with the chapters. */
   .card h3 {
     position: sticky;
-    top: 0;
+    z-index: 1;
+    top: 50px;
     padding: 4px 0;
     background: var(--ground);
   }
