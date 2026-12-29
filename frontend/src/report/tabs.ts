@@ -1,5 +1,6 @@
 import type { MajorFaction } from "@/game/types";
 import type { EmpireName } from "./empires";
+import type { LoadedReport } from "./loadedReport";
 import type { FrameNeeds } from "./ReportFrame";
 import type { Report } from "./readReport";
 
@@ -19,7 +20,7 @@ export interface TabProps {
   you: number;
   /** Those of today's game. Empty when they could not be loaded. */
   factions: MajorFaction[];
-  frame: FrameNeeds;
+  frame: FrameNeeds & { loaded: LoadedReport };
 }
 
 /** You first, then in the order of the report. */

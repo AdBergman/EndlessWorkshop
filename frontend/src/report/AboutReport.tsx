@@ -3,6 +3,7 @@ import { Explained, Part } from "@/parts/HowItWorks";
 import { Facts } from "@/parts/Opened";
 import { Choice } from "@/parts/Toolbar";
 import { inWords, type EmpireName } from "./empires";
+import { itStays } from "./HowToGetOne";
 import { setLoadedReport, type LoadedReport } from "./loadedReport";
 import styles from "./ReportPage.module.css";
 
@@ -42,7 +43,7 @@ export function AboutReport({ loaded, names }: { loaded: LoadedReport; names: Ma
         </Part>
       )}
       <Part title="Where it is">
-        <p>The file stays on your computer. Your browser reads it; it is not sent to us or to anybody else.</p>
+        <p>{itStays}</p>
         <p>It is gone when you close this window.</p>
       </Part>
     </Explained>
