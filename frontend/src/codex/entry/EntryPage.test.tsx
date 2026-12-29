@@ -301,6 +301,7 @@ describe("an entry of the Codex", () => {
       "Light subtract 0.5 × min((OwlCount - 1), LampCount)",
       "Naps at least LampCount",
     ]);
+    expect(fold).toHaveTextContent("Only this record's own numbers.");
     expect(fold).toHaveTextContent("InteractionsIf the target has the status Dazzled, badlyAbilitiesUnkind Word");
   });
 
