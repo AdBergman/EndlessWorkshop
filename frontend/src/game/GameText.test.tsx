@@ -34,6 +34,14 @@ test("a table has the same words behind what a thing does", () => {
   expect(container).toHaveTextContent("+2 HoldThe game's text also says “When healing: Applies Dazzled”, but its data has no such effect.");
 });
 
+test("there is one space behind a picture, also when its word stands in the next piece", () => {
+  const { container } = render(
+    <GameText text={[{ icon: "CultureColored" }, { text: " -50 " }, { text: " ", icon: "Focus" }, { text: "Critical", bold: true }, { icon: "FoodColored" }]} />,
+  );
+
+  expect(container.textContent).toBe("\u00a0−50 \u00a0Critical");
+});
+
 test("a word never sticks to the picture before it, and stays on its line", () => {
   const { container } = render(
     <GameText text={[{ text: "+1 " }, { text: "Food on Mud, ", icon: "FoodColored" }, { text: " Food", icon: "FoodColored" }, { text: ".", icon: "FoodColored" }]} />,

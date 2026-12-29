@@ -17,20 +17,25 @@ export function GameText({ text }: { text: Text }) {
   return (
     <span className={styles.text}>
       {text.map((piece, index) => (
-        <PieceOfText key={index} piece={piece} />
+        <PieceOfText key={index} piece={piece} before={text[index - 1]} next={text[index + 1]} />
       ))}
     </span>
   );
 }
 
-function PieceOfText({ piece }: { piece: Piece }) {
+const wordsIn = (piece?: Piece) => piece?.text ?? piece?.link?.name ?? "";
+
+/** The word of a picture can stand in the next piece. */
+const isOnlyPicture = (piece?: Piece) => Boolean(piece?.icon && textIcon(piece.icon)) && wordsIn(piece).trim() === "";
+
+function PieceOfText({ piece, before, next }: { piece: Piece; before?: Piece; next?: Piece }) {
   const icon = piece.icon && textIcon(piece.icon);
   // "…" is a word that only a running game knows: with the full stop after it that would be four dots.
-  const text = withMinus(piece.text ?? piece.link?.name ?? "").replace(/…\.+/g, "…");
+  const text = withMinus(wordsIn(piece)).replace(/…\.+/g, "…");
   const does = use(StatusMentions).get(piece);
-  // Its word can stand in the next piece. A few of the game's texts leave out the space between them.
-  const hasWord = icon && /^(\p{L}|[ \u00a0]|$)/u.test(text);
-  const own = hasWord ? text.replace(/^[ \u00a0]+/, "") : text;
+  // A few of the game's texts leave out the space between a picture and its word.
+  const hasWord = icon && /^[\p{L} \u00a0]/u.test(text || wordsIn(next));
+  const own = hasWord || isOnlyPicture(before) ? text.replace(/^[ \u00a0]+/, "") : text;
   let words = piece.link ? <ThingLink thing={piece.link}>{own}</ThingLink> : <>{own}</>;
   if (piece.bold) words = <strong>{words}</strong>;
   if (piece.italic) words = <em>{words}</em>;
