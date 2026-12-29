@@ -9,6 +9,7 @@ import { ThingLink } from "@/game/ThingLink";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { RowName } from "@/parts/RowName";
+import { WithoutTitle } from "@/parts/WithoutTitle";
 import { isAmong, usualOf } from "../words";
 import { Needs } from "./Needs";
 import { neededFor, needsInWords } from "./words";
@@ -39,6 +40,7 @@ export function MinorTable({ answer, found, openKey, onOpen, opened, empty }: Mi
       groups={groups.filter(({ rows }) => rows.length > 0)}
       rowKey={({ ref }) => ref.key}
       hasKeys
+      roomForKeys={1180}
       openKey={openKey}
       opened={opened}
       empty={empty}
@@ -89,6 +91,8 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
       id: "step",
       title: first === undefined ? "With enough of them" : `With ${first} in your empire`,
       wraps: 240,
+      leavesBelow: 890,
+      foldsInto: "people",
       place: "text",
       className: ofPeople,
       cell: ({ populations, buildings }) =>
@@ -97,7 +101,13 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
           const needed = neededFor(step, faction);
           return (
             <div key={ref.key}>
-              {needed !== first && <div className="muted">With {needed}</div>}
+              {needed !== first ? (
+                <div className="muted">With {needed}</div>
+              ) : (
+                <WithoutTitle>
+                  <div className="muted">With {needed} in your empire</div>
+                </WithoutTitle>
+              )}
               {step.opens.map((thing) => (
                 <div key={thing.key}>
                   Opens <ThingLink thing={thing} />
@@ -113,10 +123,19 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
       id: "units",
       title: "Its units",
       wraps: 120,
+      leavesBelow: 1010,
+      foldsInto: "name",
       place: "top",
       cell: ({ units, unitClasses }) => (
         <>
-          {units.length > 0 && <ThingLink thing={units[0]} />}
+          {units.length > 0 && (
+            <>
+              <WithoutTitle>
+                <span className="muted">Its units: </span>
+              </WithoutTitle>
+              <ThingLink thing={units[0]} />
+            </>
+          )}
           <div className="muted">{unitClasses.map(({ name }) => name).join(", ")}</div>
         </>
       ),

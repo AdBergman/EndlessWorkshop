@@ -94,13 +94,13 @@ describe("the traits for a custom faction", () => {
     expect(cellsOf("No Lamps")).toEqual([
       "No Lamps",
       "It is dark at home.Closes for the whole game: Lamp Post, Soup Kitchen",
-      "Begins with it: No faction",
+      "No faction",
       "Lantern Guild: cannot have itNot with Rope at Once",
       "−5 points",
     ]);
     expect(cellsOf("Heavy Boots")[1]).toContain("−2 Songs on Dancers+4 Moss per open Window");
-    expect(cellsOf("Borrowed Stare").slice(2)).toEqual(["Begins with it: Owl Court", "Already yours with the Owl Court", "20 points"]);
-    expect(cellsOf("A Chair at the Top")[2]).toBe("Begins with it: No faction");
+    expect(cellsOf("Borrowed Stare").slice(2)).toEqual(["Owl Court", "Already yours with the Owl Court", "20 points"]);
+    expect(cellsOf("A Chair at the Top")[2]).toBe("No faction");
   });
 
   it("say what is left for them, as far as anybody knows", async () => {
@@ -210,9 +210,9 @@ describe("what else a player chooses", () => {
     expect(cellsOf("Lantern Guild")).toEqual(["Lantern Guild", "Lantern Guild keeps the Flame light on.", "", "Its only Units: Lamp Crew", "20 points"]);
     expect(cellsOf("Owl Court")[3]).toBe("Its only Units: Lamp CrewBrings Stare, so you cannot buy Borrowed Stare.");
     expect(within(rowOf("Owl Court")).getByRole("link", { name: "Stare" })).toBeInTheDocument();
-    expect(cellsOf("Bird Crew")).toEqual(["Bird Crew", "The units of the Reed Folk", "Begins with it: Reed Folk", "Only with the affinity of the Reed Folk", "10 points"]);
+    expect(cellsOf("Bird Crew")).toEqual(["Bird Crew", "The units of the Reed Folk", "Reed Folk", "Only with the affinity of the Reed Folk", "10 points"]);
     expect(page().getByRole("link", { name: "The units of the Reed Folk" })).toHaveAttribute("href", "/units?faction=Faction_Reed");
-    expect(cellsOf("Night Eyes")).toEqual(["Night Eyes", "They see you first.", "Begins with it: Lantern Guild", "", "10 points"]);
+    expect(cellsOf("Night Eyes")).toEqual(["Night Eyes", "They see you first.", "Lantern Guild", "", "10 points"]);
     expect(cellsOf("Late Prize")[3]).toBe("A quest gives it. Whether you can choose it is Not known");
   });
 
