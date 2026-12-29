@@ -1,4 +1,5 @@
 import { useStep } from "@/app/useAddress";
+import { Emblem } from "@/game/Emblem";
 import { NotKnown } from "@/game/NotKnown";
 import { numberInWords } from "@/game/words";
 import { DataTable, type Column } from "@/parts/DataTable";
@@ -6,7 +7,8 @@ import { GroupHeading } from "@/parts/GroupHeading";
 import { Opened } from "@/parts/Opened";
 import { RowButton } from "@/parts/RowButton";
 import { sorted, sortingFrom } from "@/parts/sorted";
-import { Choice, Toolbar } from "@/parts/Toolbar";
+import { TakeAlong } from "@/parts/TakeAlong";
+import { Choice } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpenedAt } from "@/parts/useOpened";
 import type { City } from "./city";
@@ -14,13 +16,13 @@ import { CityDetails } from "./CityDetails";
 import { approvalInWords, growthInWords, ofRoom, statesOf } from "./cityWords";
 import { inWords, type EmpireName } from "./empires";
 import { EmpireLabel } from "./EmpireLabel";
+import { ReportFrame } from "./ReportFrame";
 import { inOrder, type TabProps } from "./tabs";
-import styles from "./ReportPage.module.css";
 
 type Row = City & { of: EmpireName; ref: { key: string; name: string } };
 
 /** Every City as it was at the end of the game. */
-export function Cities({ report, names, you, factions }: TabProps) {
+export function Cities({ report, names, you, factions, frame }: TabProps) {
   const step = useStep();
   const { params, adjust } = step;
   const onPhone = useMedia(phone);
@@ -38,44 +40,45 @@ export function Cities({ report, names, you, factions }: TabProps) {
     ...columns[0],
     cell: (city) => (
       <>
-        <RowButton className={styles.opens} onClick={() => opened.open(city.id)}>
-          {city.name ?? "Not known"}
-        </RowButton>
-        {statesOf(city).length > 0 && <small className={styles.states}>{statesOf(city).join(" · ")}</small>}
+        <RowButton onClick={() => opened.open(city.id)}>{city.name ?? "Not known"}</RowButton>{" "}
+        {statesOf(city).length > 0 && <small>{statesOf(city).join(", ")}</small>}
       </>
     ),
   };
   return (
-    <>
-      <div className={styles.tab}>
-        <Toolbar>
-          <Choice
-            label="Whose Cities"
-            all="All empires"
-            options={empires.map(([index, one]) => ({ value: `${index}`, name: inWords(one) }))}
-            value={whose ? `${whose[0]}` : ""}
-            onChange={(next) => adjust({ whose: next })}
-          />
-          <button aria-pressed={isByEmpire} onClick={() => adjust({ by: isByEmpire ? null : "empire" })}>
-            By empire
-          </button>
-          {/* The rows of a phone have no titles for the numbers in their last line. */}
-          {onPhone && (
+    <ReportFrame
+      {...frame}
+      title={`${rows.length} ${rows.length === 1 ? "City" : "Cities"}`}
+      step={step}
+      filters={[
+        {
+          name: "whose",
+          title: "Whose",
+          options: empires.map(([index, one]) => ({ value: `${index}`, name: inWords(one), icon: <Emblem faction={one.faction} /> })),
+          count: (value) => cities.filter(({ empire }) => `${empire}` === value).length,
+        },
+        { name: "by", title: "In groups", options: [{ value: "empire", name: "By empire" }] },
+      ]}
+      more={
+        // The rows of a phone have no titles for the numbers in the opened row.
+        onPhone && (
+          <div role="group" aria-label="Order">
+            <h2>Order</h2>
             <Choice
               label="Sorted by"
               options={columns.filter(({ id }) => id !== growth).map(({ id, title, numeric }) => ({ value: numeric ? `-${id}` : id, name: `By ${title}` }))}
               value={`${columns.find(({ id }) => id === sorting.column)?.numeric ? "-" : ""}${sorting.column}`}
               onChange={sortBy}
             />
-          )}
-          <span role="status" className={styles.count}>
-            {rows.length} {rows.length === 1 ? "City" : "Cities"}
-          </span>
-        </Toolbar>
-      </div>
+          </div>
+        )
+      }
+      onReset={() => adjust({ whose: null, by: null })}
+      whole={<TakeAlong name="cities" table={table} withoutKeys />}
+    >
       <DataTable
-        label="Cities at the end"
-        columns={onPhone ? [name, ...columns.slice(1).filter(({ place }) => place), others] : [name, ...columns.slice(1)]}
+        label={table}
+        columns={[name, ...columns.slice(1).filter(({ place }) => place || !onPhone)]}
         rows={rows}
         groups={
           isByEmpire
@@ -94,15 +97,17 @@ export function Cities({ report, names, you, factions }: TabProps) {
         onSort={sortBy}
         openKey={shown?.id}
         opened={
-          <Opened kind="City" opened={opened} hidesKey>
+          <Opened kind="City" opened={opened} inPlaces={2} hidesKey>
             {shown && <CityDetails city={shown} empire={shown.of} factions={factions} />}
           </Opened>
         }
         empty=""
       />
-    </>
+    </ReportFrame>
   );
 }
+
+const table = "Cities at the end";
 
 const amount = (id: "industry" | "districts" | "territories" | "fortification", title: string): Column<Row> => ({
   id,
@@ -148,15 +153,3 @@ const columns: Column<Row>[] = [
   amount("territories", "Territories"),
   amount("fortification", "Fortification"),
 ];
-
-/** The rest of the numbers, for a phone. */
-const others: Column<Row> = {
-  id: "others",
-  title: "More",
-  place: "text",
-  cell: (city) =>
-    ([["Districts", city.districts], ["Territories", city.territories], ["Fortification", city.fortification]] as const)
-      // A space that does not break: the number stays with its word.
-      .map(([title, value]) => `${title}\u00a0${value === null ? "not known" : numberInWords(Math.round(value))}`)
-      .join(" · "),
-};

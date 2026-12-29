@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Everything about one thing on one page: the answer first, then the way into the site, then what it has to do with others. The parts are those
+ * Everything about one thing on one page: the way into the site first, then the answer, then what it has to do with others. The parts are those
  * of an entry of the Codex, in the same order and with the same words. A part without anything in it is not there.
  */
 class EntryPage {
@@ -58,7 +58,7 @@ class EntryPage {
 
     Html of(Entry entry) {
         Facts own = facts.of(entry);
-        return Html.all(head(entry), whatItSays(entry, own), theWayIn(entry), Html.all(own.parts()), whoHasIt(entry), whatBringsIt(entry),
+        return Html.all(head(entry), theWayIn(entry), whatItSays(entry, own), Html.all(own.parts()), whoHasIt(entry), whatBringsIt(entry),
                 whatSpreadsIt(entry), whatItBrings(entry, own), whatNeedsIt(entry), whatTakesItAway(entry), togetherWithOthers(entry), namedIn(entry),
                 theSameName(entry),
                 entry.lore().or(() -> entry.text().filter(_ -> own.onlyATale())).map(tale -> Html.styled("p", "lore", words.text(tale))).orElse(Html.NOTHING));

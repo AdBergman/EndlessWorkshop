@@ -1,5 +1,5 @@
 import type { Ref } from "@/game/types";
-import type { Empire, Measure, Report, Who } from "./readReport";
+import type { Empire, Report, Turn, Who } from "./readReport";
 
 export interface EmpireName {
   /** Undefined when the game has no such faction today, or the report does not say it. */
@@ -37,9 +37,6 @@ export function nameEmpires(
 
 export const inWords = ({ name, isYou }: EmpireName) => (isYou ? `${name} (you)` : name);
 
-/** At the end of the game. Null: not known. */
-export const atTheEnd = ({ turns }: Empire, measure: Measure): number | null => turns.at(-1)?.[measure] ?? null;
-
 /** The turn since which an empire has had no City. Undefined when it has one, never had one, or nobody knows. */
 export function withoutCitySince({ turns }: Empire): number | undefined {
   const last = turns.findLastIndex(({ cities }) => cities !== 0);
@@ -51,4 +48,19 @@ export function beginOfEra({ eraTurns, lastEra }: Empire, era: number): number |
   const turn = eraTurns[era] ?? null;
   // The mod writes 0 for what did not happen. An Era that the empire was in did.
   return turn === 0 && lastEra !== null && lastEra >= era ? null : turn;
+}
+
+/** The numbers of an empire on a turn. Those of its last one before, where the file has no such turn. Undefined: there is none. */
+export const turnOf = ({ turns }: Empire, turn: number): Turn | undefined => turns.findLast((one) => one.turn > 0 && one.turn <= turn);
+
+/** The Era in which an empire was on a turn. Null: not known. */
+export function eraOn(empire: Empire, turn: number): number | null {
+  if (turn >= (empire.turns.at(-1)?.turn ?? 0)) return empire.lastEra;
+  let era = 1;
+  for (let next = 2; next < Math.max(empire.eraTurns.length, (empire.lastEra ?? 0) + 1); next++) {
+    const begin = beginOfEra(empire, next);
+    if (begin === null) return null;
+    if (begin > 0 && begin <= turn) era = next;
+  }
+  return empire.lastEra === null && empire.eraTurns.length === 0 ? null : era;
 }

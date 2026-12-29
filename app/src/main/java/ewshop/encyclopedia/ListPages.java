@@ -42,8 +42,9 @@ class ListPages {
                 .map(listing -> Html.tag("li", Html.link(listing.address(), listing.title), Html.text(" "),
                         Html.tag("small", Html.text(String.valueOf(countOf(listing)))))).toList();
         Html content = Html.all(Html.tag("header", Html.styled("p", "kicker", Html.text(Heading.GAME)), Html.tag("h1", Html.text("Encyclopedia"))),
+                wayIn(Section.CODEX.address, Section.CODEX),
                 Html.styled("div", "says", Html.tag("p", Html.text("Everything in the game by its name. Each has a page that says what it does."))),
-                wayIn(Section.CODEX.address, Section.CODEX), Html.styled("ul", "names", Html.all(lists)));
+                Html.styled("ul", "names", Html.all(lists)));
         return new PageHead(Heading.titled("Encyclopedia, everything by name"),
                 Optional.of("Everything in " + Heading.GAME + " by name: units, heroes, technologies, abilities, statuses, traits, words and more."),
                 Optional.of(Addresses.ENCYCLOPEDIA), true, content.code());
