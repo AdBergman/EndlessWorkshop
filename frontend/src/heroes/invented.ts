@@ -60,6 +60,7 @@ export const invented: HeroesAnswer = {
         ...lines("+1 Pillow", "+2 Blankets"),
         { text: [{ text: "+3 " }, { text: " Soup", icon: "FoodColored" }], change: { how: "gives", of: ["food"] } },
         ...lines("+4 Slippers", "-5 Alarms"),
+        { text: [{ text: "+2 " }, { text: " Naps", icon: "HealthColored" }] },
         { text: [{ text: "+2 " }, { text: " Dreams", icon: "ScienceColored" }], change: { how: "gives", of: ["science"] } },
       ],
     },

@@ -17,7 +17,7 @@ export function WhatFollows({ quest: { ref, meets }, story }: { quest: QuestAnsw
   const steps = <Roads roads={roads} heads={heads} meets={!!meets} />;
   return (
     <section className={styles.follows} style={{ "--tone": factionColor(story.faction) } as CSSProperties} aria-labelledby="follows">
-      <h2 id="follows">Consequences</h2>
+      <h2 id="follows">Effects by choice</h2>
       {meets ? (
         steps
       ) : (

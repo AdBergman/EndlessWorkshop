@@ -22,6 +22,8 @@ export interface PlanRules extends Pick<TechnologiesAnswer, "priceLists" | "eras
   starting: Technology[];
   /** How many technologies the player has when the plan begins, the starting ones included. Which the others are, nobody has said. */
   known: number;
+  /** The plan is what somebody has researched in a game, so nothing is missing in it. */
+  isPlayed?: boolean;
 }
 
 /** @param known for a plan that begins in the middle of a game. Without it, or with fewer than the faction begins with, it begins with the game. */
@@ -68,6 +70,7 @@ export interface Step {
   openEra: number;
   /** Its number. Undefined when it does not count, and then it has no price either. */
   place?: number;
+  /** While technologies are missing before it, the least that anybody can pay: the missing ones count for the price as well. */
   price?: number;
   /** All prices up to here. */
   sum: number;
@@ -81,6 +84,16 @@ export function priceAt({ priceList, lowestPrice = 0 }: Technology, has: number,
   const price = priceList === undefined ? undefined : priceLists[priceList]?.[has];
   return price === undefined ? undefined : Math.max(price, lowestPrice);
 }
+
+/**
+ * The price at a place of a plan, with the technologies that are still missing before it. A plan that begins with a late Era can miss so
+ * many that no price list goes that far. Then it is the price without them.
+ */
+const priceInPlan = (technology: Technology, has: number, missing: number, priceLists: number[][]) =>
+  priceAt(technology, has + missing, priceLists) ?? priceAt(technology, has, priceLists);
+
+/** Nought for the first Era, and for one of which the game file does not say it. */
+const opensAt = (era: number | undefined, eras: EraStart[]) => eras.find((start) => start.era === era)?.technologies ?? 0;
 
 export const eraAt = (has: number, eras: EraStart[]) =>
   Math.max(1, ...eras.filter((start) => start.technologies <= has).map((start) => start.era));
@@ -108,6 +121,8 @@ export function stepsOf(planned: Named[], rules: PlanRules): Step[] {
   const places = new Map<string, number>();
   const seen = new Set(rules.starting.map((technology) => technology.ref.key));
   let has = rules.known;
+  // So many more a player must have by now, or the Eras of the steps up to here would not be open.
+  let missing = 0;
   let sum = 0;
   return planned
     .filter(({ key }) => !seen.has(key))
@@ -120,7 +135,8 @@ export function stepsOf(planned: Named[], rules: PlanRules): Step[] {
       seen.add(one.key);
       const step: Step = { planned: technology?.ref ?? one, technology, openEra, sum, warnings, perhapsKnown };
       if (notCounted) return step;
-      step.price = priceAt(technology!, has, rules.priceLists);
+      if (!rules.isPlayed) missing = Math.max(missing, opensAt(technology!.era, rules.eras) - has);
+      step.price = priceInPlan(technology!, has, missing, rules.priceLists);
       sum += step.price ?? 0;
       has += 1;
       step.sum = sum;
@@ -136,7 +152,7 @@ const keysOf = (some: Named[]) => some.map(({ key }) => key);
 function isPerhapsKnown({ key }: Named, planned: Named[], { technologies, eras, starting, known }: PlanRules): boolean {
   const era = technologies.get(key)?.era;
   if (!era || !beginsLater({ starting, known }) || [...planned, ...starting.map(({ ref }) => ref)].some((one) => one.key === key)) return false;
-  return (eras.find((start) => start.era === era)?.technologies ?? 0) < known;
+  return opensAt(era, eras) < known;
 }
 
 function whyNotCounted(technology: Technology | undefined, places: Map<string, number>, rules: PlanRules): Warning | undefined {
@@ -178,6 +194,7 @@ export const discountsOf = (steps: Step[]): string[] =>
 
 export interface Total {
   technologies: number;
+  /** At least so much, while technologies are missing. */
   science: number;
   /** So many of them have no known price. */
   withoutPrice: number;
@@ -209,7 +226,7 @@ export interface WorkedOut extends PlanRules {
 
 export function workOut(planned: Named[], rules: PlanRules): WorkedOut {
   const steps = stepsOf(planned, rules);
-  const total = totalOf(steps);
+  const total = { ...totalOf(steps), ...(rules.isPlayed && { short: undefined }) };
   return { ...rules, steps, total, has: rules.known + total.technologies };
 }
 
@@ -258,31 +275,33 @@ function cheapestWay(all: InEra[], places: number[], { priceLists, eras }: PlanR
   const known = new Map<string, Way>();
   const needs = ({ requires }: InEra, { ref }: InEra) => requires.some(({ key }) => key === ref.key);
 
-  const wayThrough = (left: InEra[]): Way => {
+  const wayThrough = (left: InEra[], missingBefore: number): Way => {
     if (left.length === 0) return { science: 0, order: [] };
-    const id = left.map(({ ref }) => ref.key).join();
+    const id = [missingBefore, ...left.map(({ ref }) => ref.key)].join();
     const before = known.get(id);
     if (before) return before;
 
     const has = places.at(-left.length)!;
-    const priceOf = (one: InEra) => priceAt(one, has, priceLists) ?? 0;
     const free = left.filter((one) => !left.some((other) => needs(one, other)));
     // When none of their Eras is open, the plan is too short for them, and the lowest is next.
-    const era = Math.max(eraAt(has, eras), Math.min(...free.map((one) => one.era)));
+    const lowest = Math.min(...free.map((one) => one.era));
+    const missing = Math.max(missingBefore, opensAt(lowest, eras) - has);
+    const era = Math.max(eraAt(has + missing, eras), lowest);
+    const priceOf = (one: InEra) => priceInPlan(one, has, missing, priceLists) ?? 0;
     const open = free.filter((one) => one.era <= era);
     const highest = Math.max(...open.map(priceOf));
     const dearest = open.find((one) => priceOf(one) === highest);
     const cheapest = open
       .filter((one) => one === dearest || left.some((other) => needs(other, one)))
       .map((next): Way => {
-        const { science, order } = wayThrough(left.filter((one) => one !== next));
+        const { science, order } = wayThrough(left.filter((one) => one !== next), missing);
         return { science: priceOf(next) + science, order: [next, ...order] };
       })
       .reduce((best, way) => (way.science < best.science ? way : best));
     known.set(id, cheapest);
     return cheapest;
   };
-  return wayThrough(all).order;
+  return wayThrough(all, 0).order;
 }
 
 /** What "Add all" adds from a group, and which it leaves to the reader because only one of each pair can be researched. */

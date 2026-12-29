@@ -112,6 +112,12 @@ export const caseOf = ({ onlyWith, onlyIf }: TalkPage): string | undefined =>
 /** The same for two outcomes that bring the same. */
 export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, onlyIf: conditionOf(outcome) });
 
+/** "Warriors only". Undefined where every Hero can wear it. */
+export function wearersOf({ wornOnlyBy }: Outcome, item: Ref): string | undefined {
+  const heroClass = wornOnlyBy?.[item.key];
+  return heroClass && `${heroClass}s only`;
+}
+
 export const isLoss = ({ gain }: Outcome) => gain === false;
 
 /** Who can get a quest: "Reed Folk and custom factions". A long list is shorter by those who cannot. */

@@ -147,7 +147,7 @@ describe("a quest with a choice", () => {
 });
 
 describe("the roads after a choice", () => {
-  const changes = () => within(page().getByRole("region", { name: "Consequences" }));
+  const changes = () => within(page().getByRole("region", { name: "Effects by choice" }));
   const roads = () => changes().getAllByRole("region", { hidden: true }).map((road) => road.getAttribute("aria-label"));
   const fold = () => page().getByText("Every step of these paths").closest("details")!;
 
@@ -179,7 +179,7 @@ describe("the roads after a choice", () => {
 
   it("are not there where nothing parts", async () => {
     await openAt("/quests/Story_Reed_2_Loud");
-    expect(page().queryByText("Consequences")).not.toBeInTheDocument();
+    expect(page().queryByText("Effects by choice")).not.toBeInTheDocument();
   });
 });
 
@@ -431,7 +431,7 @@ describe("the rewards", () => {
 
     const pieces = page().getByText("Possible items").closest("details");
     expect(pieces?.parentElement).toHaveTextContent("One of 2 pieces of equipment");
-    expect(within(pieces!).getAllByRole("listitem").map(wordsOf)).toEqual(["Fishing Rod", "Firefly"]);
+    expect(within(pieces!).getAllByRole("listitem").map(wordsOf)).toEqual(["Fishing Rod, Fishers only", "Firefly"]);
   });
 
   it.each([

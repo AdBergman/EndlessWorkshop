@@ -32,7 +32,7 @@ public record TechnologyRow(Ref ref, Optional<Integer> era, Optional<Integer> lo
                 .sorted(Comparator.comparing((TechnologyRow row) -> row.era.orElse(0)).thenComparing(TechnologyRow::ref, Ref.BY_NAME)).toList();
     }
 
-    private static TechnologyRow of(Technology technology, List<Technology> all) {
+    static TechnologyRow of(Technology technology, List<Technology> all) {
         Optional<ForOthers> forOthers = ForOthers.mostCommonOf(all.stream()
                 .filter(other -> other.ref().name().equals(technology.ref().name()) && !other.equals(technology))
                 .map(other -> new ForOthers(other.onlyFor().size(), other.era(), doesTheSame(technology, other))));
