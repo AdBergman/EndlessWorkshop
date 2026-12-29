@@ -77,8 +77,13 @@ function linesOf({ councilor, tellingTraits }: KnownHero, place?: Place): Effect
   const inCouncil = councilor?.effects ?? [];
   const ofTraits = tellingTraits.flatMap(({ effects }) => effects);
   if (!place) return [...inCouncil, ...ofTraits];
-  return place === "council" ? inCouncil : ofTraits.filter((line) => onHaven.test(lineInWords(line)) === (place === "haven"));
+  if (place === "council") return inCouncil;
+  const { onIt = [], elsewhere = [] } = Object.groupBy(ofTraits, (line) => (onHaven.test(lineInWords(line)) ? "onIt" : "elsewhere"));
+  return place === "haven" ? onIt : elsewhere.filter((line) => !isExperience(line));
 }
+
+/** Who learns faster fights no better for it. */
+const isExperience = ({ text }: EffectLine) => text.some(({ icon }) => icon === "Experience");
 
 /** What passes the filters. A faction is none of them: it only makes the groups. */
 export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction: Ref | undefined): SearchResult<KnownHero> {
