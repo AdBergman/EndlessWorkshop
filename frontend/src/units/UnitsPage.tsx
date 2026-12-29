@@ -24,7 +24,7 @@ import { rowClass, unitColumns, unknown } from "./columns";
 import { HowAFightWorks } from "./HowAFightWorks";
 import { LevelChoice } from "./LevelChoice";
 import { areWholeLines, eraOf, firstEraOf, inLines, stepInLine, strokesUnder, withPaths, type PathUnit } from "./paths";
-import { mostCompared, Picked, ToCompare } from "./Picking";
+import { mostCompared, Picked, PickedAloud, ToCompare } from "./Picking";
 import picking from "./Picking.module.css";
 import { Strokes } from "./Strokes";
 import { takenRows } from "./taken";
@@ -140,6 +140,7 @@ function Units() {
         }
       >
         <div className={picking.list}>
+          <PickedAloud units={picked} />
           {picked.length > 0 && <Picked units={picked} all={units} onPick={pick} onCompare={() => compare(picked)} />}
           <DataTable
             label="Units"

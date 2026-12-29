@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { usePopup } from "@/app/usePopup";
 import { Emblem } from "@/game/Emblem";
@@ -6,10 +6,16 @@ import { mostPlans, type Plan } from "@/game/plan/keptPlans";
 import { noRoom, type OpenPlan, type Plans } from "@/game/plan/usePlans";
 import styles from "./MyPlans.module.css";
 
-/** Where the keyboard goes on when another plan is open. */
-export const goToMyPlans = () => document.getElementById(id)?.focus();
-
 const id = "my-plans-button";
+
+let isAwaited = false;
+
+/** Where the keyboard goes on when another plan is open. Coming from a shared plan, the button may have to load first. */
+export function goToMyPlans() {
+  const button = document.getElementById(id);
+  isAwaited = !button;
+  button?.focus();
+}
 
 interface MyPlansProps {
   plans: Plans;
@@ -21,6 +27,10 @@ interface MyPlansProps {
 export function MyPlans({ plans, open, onFaction }: MyPlansProps) {
   const { button, popup, isOpen, close, toggle } = usePopup();
   const [isNaming, setNaming] = useState(false);
+  useEffect(() => {
+    if (isAwaited && document.activeElement === document.body) goToMyPlans();
+    isAwaited = false;
+  }, []);
   const isFull = plans.plans.length >= mostPlans;
   /** What was pressed is gone, so the keyboard goes on at the button of the popup. */
   const andClose = (action: () => void) => () => {

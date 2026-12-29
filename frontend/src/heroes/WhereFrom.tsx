@@ -71,7 +71,9 @@ function Enemies({ battle: { against, names } }: { battle: Battle }) {
   if (factions.length <= 3) return oneOf([...factions, ...names]);
   return (
     <>
-      <Hint content={factions.join(", ")}>a faction</Hint>
+      <Hint content={factions.join(", ")}>
+        <span tabIndex={0}>a faction</span>
+      </Hint>
       {names.length > 0 && `, ${oneOf(names)}`}
     </>
   );

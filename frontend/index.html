@@ -23,24 +23,6 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
-    <script>
-        const isPhone = window.innerWidth <= 768; // adjust breakpoint as needed
-        const metaViewport = document.querySelector('meta[name="viewport"]');
-
-        if (metaViewport) {
-            if (isPhone) {
-                metaViewport.setAttribute(
-                    'content',
-                    'width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes'
-                );
-            } else {
-                metaViewport.setAttribute(
-                    'content',
-                    'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
-                );
-            }
-        }
-    </script>
     <title>Endless Workshop | Endless Legend 2 Tools and References</title>
     <script type="module" src="./src/index.tsx"></script>
 

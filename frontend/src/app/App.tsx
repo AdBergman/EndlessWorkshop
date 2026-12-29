@@ -1,5 +1,6 @@
 import { lazy, useEffect, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { NotHere } from "@/components/Seo/NotHere";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -168,6 +169,7 @@ function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = fal
 function NoSuchPage() {
   return (
     <InsteadOfPage title="There is no page here">
+      <NotHere />
       <p>The address may have a slip in it.</p>
       <Link to={contentsAddress()} className="main-action">
         Open the Codex

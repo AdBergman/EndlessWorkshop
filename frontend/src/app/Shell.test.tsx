@@ -92,6 +92,12 @@ describe("the frame around every page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Technologies" })).toHaveFocus();
     await act(() => router.navigate(-1));
     expect(screen.getByRole("heading", { level: 1, name: "Units" })).toHaveFocus();
+    // The bar stays, but its links lead into the page. Without going anywhere there is a button for that.
+    await userEvent.click(within(mainNavigation()).getByRole("link", { name: "Tech" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Technologies" })).toHaveFocus();
+    act(() => within(mainNavigation()).getByRole("link", { name: "Units" }).focus());
+    await userEvent.click(screen.getByRole("button", { name: "Skip to the page" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Technologies" })).toHaveFocus();
     await act(() => router.navigate("/plan"));
     expect(screen.getByLabelText("Build")).toHaveFocus();
   });
