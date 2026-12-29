@@ -90,7 +90,9 @@ export const oftenInWords = ({ mostOften }: QuestTask) => mostOften && "most oft
 export function endInWords(tasks: QuestTask[]): string | undefined {
   const ends = tasks.filter(({ last }) => last);
   if (ends.length === 0) return undefined;
-  return ends.length === tasks.length ? "" : (caseInWords(ends[0]) ?? "Sometimes");
+  if (ends.length === tasks.length) return "";
+  if (ends[0].instead === "noPlace" && tasks.some(({ territory }) => territory)) return "If there is no such Territory";
+  return caseInWords(ends[0]) ?? "Sometimes";
 }
 
 /** "800 / 1,000 / 1,500", for a task with a higher number for those who have more. How long one has to hold stands there where that differs. */

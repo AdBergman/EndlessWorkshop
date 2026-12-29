@@ -64,7 +64,8 @@ export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
     const others = tasks.length > 0 && otherTasksInWords(tasks);
     return (
       <>
-        {objective(tasks.at(0))} {others && <small>{others}</small>}
+        {objective(tasks.at(0))} <Territory task={tasks.at(0)} />
+        {others && <small>{others}</small>}
       </>
     );
   }
@@ -77,12 +78,16 @@ export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
           {[upToInWords(task), oftenInWords(task)].filter(Boolean).map((words) => (
             <small key={words}>{words} </small>
           ))}
+          <Territory task={task} />
         </Fragment>
       ))}
       {index === lines.length - 1 && <small>(the game decides which)</small>}
     </>
   );
 }
+
+/** Which one the game can mark. */
+const Territory = ({ task }: { task?: QuestTask }) => task?.territory && <small className={styles.territory}>{task.territory}</small>;
 
 interface BringsProps {
   line: Pick<Line, "gives" | "hidden" | "ends">;

@@ -153,6 +153,15 @@ describe("the map of a story", () => {
     expect(row(/Stand at the door/)).toMatch(/Stand at the door most often this one, or another task, the game decides ?Heron joins you$/);
   });
 
+  it("says which Territory the game marks, and that the story ends where there is none", async () => {
+    const [, hit] = reedFolk.steps[1].answers;
+    const [task] = hit.tasks;
+    hit.tasks = [{ ...task, territory: "unclaimed, with a river" }, { ...task, last: true, leadsTo: undefined, instead: "noPlace" }];
+    await openAt(map);
+
+    expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/unclaimed, with a river ?If there is no such Territory: the story ends here/);
+  });
+
   it("says which task comes most often", async () => {
     const [step] = reedFolk.steps[2].roads[0].steps;
     const { tasks } = step.answers[0];

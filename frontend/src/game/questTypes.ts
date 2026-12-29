@@ -121,11 +121,11 @@ export interface QuestTask {
   onlyIf: string[];
   /** The game picks it at least twice as often as any other. How often it is, nobody can say. */
   mostOften?: true;
-  /** What the place has to be like that the game picks for it; one of these. */
-  where: string[];
+  /** What the Territory is like that the game marks for it, behind "The Territory is". Absent: it is about none, or the file does not say it. */
+  territory?: string;
   /**
-   * It is the way out: `noPlace`: the game found no place on the map for the others; `otherwise`: what the others ask for in `onlyIf` or `where`
-   * does not hold. Absent also for a way out where a note of the game to itself decides.
+   * It is the way out: `noPlace`: the game found no place on the map for the others; `otherwise`: what the others ask for in `onlyIf` does not
+   * hold. Absent also for a way out where a note of the game to itself decides.
    */
   instead?: "noPlace" | "otherwise";
   /** Nothing comes after it. In a story: with this task it ends here. */

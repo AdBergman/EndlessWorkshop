@@ -29,6 +29,10 @@
   margin-top: 8px;
 }
 
+.territory {
+  display: block;
+}
+
 .rewards {
   --sentence: -webkit-box;
 }

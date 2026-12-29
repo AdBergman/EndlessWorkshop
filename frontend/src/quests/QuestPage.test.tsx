@@ -211,6 +211,13 @@ describe("a task", () => {
     expect(page().getByText(/the higher the number/)).toHaveTextContent("3 / 5The more you already have when the quest begins, the higher the number.");
   });
 
+  it("says which Territories the game can mark for it", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    await openWith({ tasks: [{ ...task, territory: "unclaimed, with a river" }] });
+
+    expect(page().getByText("The Territory is unclaimed, with a river.")).toBeInTheDocument();
+  });
+
   it("says of the usual one that it comes most often", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, mostOften: true }, task] });

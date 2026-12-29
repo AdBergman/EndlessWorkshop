@@ -298,6 +298,18 @@ class QuestReaderTest {
     }
 
     @Test
+    void aMarkedTerritorySaysWhatItIsLike() {
+        change("Story_Reed_3_Open", "Stand at the door", "Claim the marked <a=GameTerritory>Territory</a>");
+        change("Story_Reed_3_Open", "\"plain\":\"the tile has a door\"", """
+                "plain":"the territory the quest picks can be reached by land from your empire within 5 tiles","absent":false,"records":[]},
+                {"type":"territory","plain":"the territory the quest picks is unclaimed and part of it is above the water and it has room for an army
+                 and it has a river\"""".replace("\n", ""));
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open").getFirst().territory())
+                .contains("unclaimed, reachable by land from your empire within 5 tiles, partly above the water, with a river");
+    }
+
+    @Test
     void whatOnlyThoseGetWhoHaveItIsNotSaid() {
         assertThat(outcomes(GameFile.read(file), "Story_Reed_2_Loud")).extracting(Outcome::sort).contains(Outcome.Sort.TRAIT);
         change("Story_Reed_2_Loud", "\"key\":\"Trait_Reed_Flattery\"}]}", """

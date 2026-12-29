@@ -89,6 +89,11 @@ final class TaskReader {
             return all.getFirst().completion().stream().findFirst();
         }
 
+        /** What has to be done. */
+        Optional<String> words() {
+            return completion().flatMap(what -> Optional.ofNullable(what.sentence())).flatMap(sentence -> Optional.ofNullable(sentence.plain()));
+        }
+
         /** The number of the field in the sentence. */
         int number(String field) {
             return completion().orElseThrow().sentence().parameters().stream().filter(parameter -> field.equals(parameter.field()))
@@ -167,7 +172,7 @@ final class TaskReader {
                 .action(completion.flatMap(what -> actionOf(what, place + ".completion[0]", quest.links())))
                 .price(completion.map(what -> prices(what, place + ".completion[0]", quest.links())).orElse(List.of()))
                 .onlyIf(List.of())
-                .where(List.of())
+                .territory(Optional.empty())
                 .instead(Optional.empty())
                 .leadsTo(Optional.ofNullable(quest.next(answer, number)).flatMap(stops))
                 .last(quest.next(answer, number) == null)
@@ -284,8 +289,9 @@ final class TaskReader {
                 .filter(version -> version.weight() * WAY_OUT > all.getFirst().weight()).toList();
         boolean isWayOut = !likely.isEmpty() && task.all().stream().noneMatch(likely::contains) && !task.hasCondition();
         return task.task().toBuilder()
-                .onlyIf(task.task().numbers().isEmpty() ? oneOf(task, TaskReader::aboutThePlayer) : List.of())
-                .where(oneOf(task, TaskReader::aboutThePlace))
+                .onlyIf(task.task().numbers().isEmpty() ? whenItCanCome(task) : List.of())
+                .territory(task.words()
+                        .flatMap(words -> TerritoryWords.of(words, task.all().stream().map(version -> Conditions.of(version.picks())).toList())))
                 .instead(isWayOut ? insteadOf(task, likely) : Optional.empty())
                 .build();
     }
@@ -312,8 +318,8 @@ final class TaskReader {
     }
 
     /** Any one of these is enough. A version without a condition can always come, and then the others say nothing. */
-    private static List<String> oneOf(Joined task, Function<Version, List<Condition>> conditions) {
-        List<List<Condition>> all = task.all().stream().map(conditions).toList();
+    private static List<String> whenItCanCome(Joined task) {
+        List<List<Condition>> all = task.all().stream().map(TaskReader::aboutThePlayer).toList();
         return all.stream().anyMatch(List::isEmpty) ? List.of()
                 : all.stream().map(one -> one.stream().map(Condition::plain).collect(joining(" and "))).distinct().toList();
     }
@@ -321,13 +327,6 @@ final class TaskReader {
     private static List<Condition> aboutThePlayer(Version version) {
         return Stream.concat(Conditions.of(version.onlyIf()).stream(),
                 Conditions.of(version.picks()).stream().filter(condition -> ABOUT_THE_PLAYER.contains(condition.type()))).toList();
-    }
-
-    /** The player cannot see a mark, so it stands here only where nothing else tells two tasks apart. */
-    private static List<Condition> aboutThePlace(Version version) {
-        List<Condition> all = Conditions.of(version.picks()).stream().filter(condition -> !ABOUT_THE_PLAYER.contains(condition.type())).toList();
-        List<Condition> visible = all.stream().filter(not(Condition::isAMark)).toList();
-        return visible.isEmpty() ? all : visible;
     }
 
     /** What all tasks of an answer give, if it is the same for the player. What no page says of it can still differ. */

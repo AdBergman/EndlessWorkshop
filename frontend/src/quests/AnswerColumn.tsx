@@ -112,7 +112,7 @@ interface TaskProps {
 }
 
 function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: TaskProps) {
-  const { atOnce, mostOften, action, price, numbers, onlyIf, failsWhen } = task;
+  const { atOnce, mostOften, territory, action, price, numbers, onlyIf, failsWhen } = task;
   const story = isStorySaid ? undefined : task.story;
   const objective = objectiveOf(task);
   if (atOnce) {
@@ -131,6 +131,7 @@ function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: T
         {objective ? <GameText text={objective} /> : <NotKnown />}
         {mostOften && <small> {oftenInWords(task)}</small>}
       </p>
+      {territory && <p className={styles.note}>The Territory is {territory}.</p>}
       {openCondition && <p className={styles.note}>Only if {openCondition}.</p>}
       {numbers.length > 0 && (
         <p className={styles.note}>
