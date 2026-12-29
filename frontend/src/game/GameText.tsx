@@ -27,12 +27,15 @@ function PieceOfText({ piece }: { piece: Piece }) {
   // knows: with the full stop after it that would be four dots.
   const text = piece.text && withMinus(piece.text).replace(/…\.+/g, "…");
   const does = use(StatusMentions).get(piece);
+  // Most texts have a space between a picture and its word. A few of the game's leave it out.
+  const isGlued = icon && /^\p{L}/u.test(text ?? piece.link?.name ?? "");
   let words = piece.link ? <ThingLink thing={piece.link}>{text ?? piece.link.name}</ThingLink> : <>{text}</>;
   if (piece.bold) words = <strong>{words}</strong>;
   if (piece.italic) words = <em>{words}</em>;
   return (
     <>
       {icon && <Icon {...icon} />}
+      {isGlued && " "}
       {words}
       {does && ` (${withMinus(does)})`}
     </>

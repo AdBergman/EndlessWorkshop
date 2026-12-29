@@ -70,6 +70,13 @@ export function nextEra(has: number, eras: EraStart[]): { era: number; missing: 
   return next && { era: next.era, missing: next.technologies - has };
 }
 
+/** The Eras that a plan opens, each with the Science for everything before it. */
+export const opensEras = ({ steps, has, eras }: Pick<WorkedOut, "steps" | "has" | "eras">): { era: number; science: number }[] =>
+  Array.from({ length: eraAt(has, eras) - 1 }, (_, index) => index + 2).map((era) => ({
+    era,
+    science: steps.findLast((step) => step.openEra < era)?.sum ?? 0,
+  }));
+
 /** Goes through a plan from its beginning, as the game would. */
 export function stepsOf(planned: Named[], rules: PlanRules): Step[] {
   const places = new Map<string, number>();

@@ -1,7 +1,7 @@
 .first {
   display: flex;
   align-items: flex-start;
-  gap: 26px;
+  gap: 14px;
 }
 
 .first small {
@@ -16,7 +16,7 @@
 /* Room for a long name beside its place. */
 @container list (min-width: 1300px) {
   [data-key]:not([data-keys] *) > .name.name {
-    min-width: 312px;
+    min-width: 330px;
   }
 }
 
@@ -38,7 +38,7 @@
   position: absolute;
   z-index: 1;
   top: -11px;
-  left: 53px;
+  left: 47px;
   display: grid;
   place-items: center;
   width: 20px;
@@ -54,6 +54,18 @@
 
 .first .addHere:hover {
   color: var(--orange-soft);
+}
+
+/* Quiet until the row is used. A finger has no way to point at it, so there both are always seen. */
+@media (hover: hover) {
+  tr:not(:hover) .changing input:not(:focus) {
+    border-color: transparent;
+    background: none;
+  }
+
+  tr:not(:hover) .first .addHere:not(:focus-visible) {
+    opacity: 0;
+  }
 }
 
 /* The first of an Era is not on the words above it. */

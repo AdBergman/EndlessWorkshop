@@ -179,12 +179,13 @@ describe("a shared plan", () => {
     expect(await screen.findByRole("heading", { name: "Bright, for the Lantern Guild" })).toBeInTheDocument();
     expect(screen.getByText("Made on 3 November 2025.")).toBeInTheDocument();
     expect(rows()).toEqual([
-      "Era 1 You start with Rope",
+      "Era 1 1 technology for 44 Science You start with Rope",
       expect.stringMatching(/^1Ground Lens/),
-      expect.stringContaining("Era 2 begins"),
+      expect.stringContaining("Era 2 begins after 44 Science"),
       expect.stringMatching(/^–Endless Wick.*Not for the Lantern Guild/),
       expect.stringContaining("No longer in the game: Keystones"),
       expect.stringContaining("Not found: Candle Making"),
+      "Era 3 opens after 1 more technology",
     ]);
     expect(screen.queryByRole("button", { name: /^(Move|Remove|Add) / })).not.toBeInTheDocument();
     expect(plans()).toEqual([mine]);

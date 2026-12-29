@@ -87,6 +87,7 @@ function Cities() {
   const shownDistrict = districts.find((district) => district.building === shown);
   const shownResource = resources.find((resource) => resource === shown);
   const open = (thing: Named) => opened.open(thing.key);
+  const helps = view === "approval" ? view : filters.helps;
   // What single factions have in its place shares the row of the common one.
   const rowKey = foundImprovements.found.find(({ versions }) => versions.some((version) => version === shown))?.building.ref.key ?? shown?.ref.key;
 
@@ -139,7 +140,7 @@ function Cities() {
           improvements={improvements}
           factions={factions}
           player={player}
-          helps={filters.helps}
+          helps={helps}
           plan={plan}
           isVersionOfRow={rowKey !== shownImprovement.ref.key}
           outsideFilters={!foundImprovements.found.some(({ building, versions }) => [building, ...versions].includes(shownImprovement))}
@@ -153,7 +154,7 @@ function Cities() {
           answer={answer}
           factions={factions}
           player={player}
-          helps={filters.helps}
+          helps={helps}
           plan={plan}
           outsideFilters={!foundDistricts.found.includes(shownDistrict)}
           onOpen={open}
@@ -197,7 +198,7 @@ function Cities() {
       {view === "districts" && <Districts {...shared} result={foundDistricts} />}
       {view === "resources" && <Resources {...shared} result={foundResources} />}
       {view === "neighbours" && later && <later.Neighbours {...shared} result={foundDistricts} />}
-      {view === "approval" && later && <later.HowApprovalWorks tabs={tabs} answer={answer} factions={factions} faction={faction} />}
+      {view === "approval" && later && <later.HowApprovalWorks {...shared} />}
       {isLater && !later && (
         <>
           <TitleLine title="Cities" tabs={{ label: tabsLabel, tabs }} />

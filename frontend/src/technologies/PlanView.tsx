@@ -91,25 +91,12 @@ export function PlanView({ plans, cities, factions, tabs, notice, onFaction, ope
       }
       link={<CopyLink plan={open.plan} />}
       tools={
+        onPhone &&
         shown === "order" &&
         open.steps.length > 0 && (
-          <>
-            {onPhone && (
-              <button aria-pressed={isChanging} onClick={() => setChanging(!isChanging)}>
-                Change order
-              </button>
-            )}
-            {(!onPhone || isChanging) && (
-              <>
-                <button className="link" onClick={open.makeCheapest}>
-                  Cheapest order
-                </button>
-                <button className="link" onClick={open.sortByEra}>
-                  Sort by Era
-                </button>
-              </>
-            )}
-          </>
+          <button aria-pressed={isChanging} onClick={() => setChanging(!isChanging)}>
+            Change order
+          </button>
         )
       }
     >
