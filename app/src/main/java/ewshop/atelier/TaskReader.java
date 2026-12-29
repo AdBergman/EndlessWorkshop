@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static java.util.Comparator.comparing;
 import static java.util.function.Predicate.not;
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
@@ -55,7 +56,7 @@ final class TaskReader {
     private static final Set<String> TOLD = Set.of("text", "unfilled");
     /** The conditions for a place that can be about the player instead: whom he plays, and how he stands with others. */
     private static final Set<String> ABOUT_THE_PLAYER = Set.of("relation", "empireAffinity", "empireFaction", "inTheGame", "partnership", "treaty",
-            "playedByAi", Condition.EARLIER_STEP);
+            Condition.EARLIER_STEP);
     /** What the game asks of a place that it looks for on the map. */
     private static final Set<String> ABOUT_A_PLACE = Set.of("tile", "territory", "reachable", "fortress", "biome");
     /** These can be about a place, too, and also about an army. */
@@ -108,14 +109,15 @@ final class TaskReader {
         }
 
         /** Any one of these is enough. A version without a condition can always come, and then the others say nothing. */
-        List<String> anyOf(Function<Version, List<Condition>> conditions) {
-            List<List<Condition>> each = drawn().stream().map(conditions).toList();
+        List<String> anyOf(Function<Version, List<Condition>> conditions, boolean isAlone) {
+            List<Version> drawn = isAlone ? all : drawn();
+            List<List<Condition>> each = drawn.stream().map(conditions).toList();
             if (each.stream().anyMatch(List::isEmpty)) {
                 return List.of();
             }
             Stream<String> words = (task.numbers().isEmpty() ? each : List.of(forAnyNumber(each))).stream()
                     .flatMap(some -> WhenInWords.allOf(some.stream().map(Condition::inPlainWords).toList()).stream()).distinct();
-            return WhenInWords.anyOf(Stream.concat(words, drawn().size() < all.size() ? Stream.of(NO_OTHER) : Stream.empty()).toList());
+            return WhenInWords.anyOf(Stream.concat(words, drawn.size() < all.size() ? Stream.of(NO_OTHER) : Stream.empty()).toList());
         }
 
         /** Without weight it is only there for when nothing else is possible, and then it asks for less. */
@@ -173,13 +175,28 @@ final class TaskReader {
      */
     List<Joined> read(Quest quest, int answer, Function<String, Optional<Stop>> stops) {
         var same = new LinkedHashMap<Task, Joined>();
-        for (int version : quest.versions(answer)) {
+        for (int version : earlier.versions(quest, answer)) {
             Task task = task(quest, answer, version, stops);
-            Version read = earlier.named(quest.flow().choices().get(answer).steps().get(version), quest, stops);
+            Version read = inWords(quest.flow().choices().get(answer).steps().get(version), quest, stops);
             same.merge(task, new Joined(task, List.of(version), List.of(read)), Joined::with);
         }
         List<Joined> tasks = joinNumbers(same.values()).stream().sorted(comparing(Joined::weight, Comparator.reverseOrder())).toList();
         return withTheUsualOne(tasks.stream().map(task -> task.as(whenItComes(task, tasks))).toList());
+    }
+
+    /** With names for what the player did before, and for who has a trait. */
+    private Version inWords(Version version, Quest quest, Function<String, Optional<Stop>> stops) {
+        return version.picks() == null ? version : version.withPicks(version.picks().flatMap(condition ->
+                condition.asksWhomThePlayerPlays() && condition.factions() != null ? withItsFactions(condition, quest)
+                        : earlier.named(condition, quest, stops)));
+    }
+
+    /** Who can get the quest says already what all of its tasks ask for. */
+    private Stream<Condition> withItsFactions(Condition trait, Quest quest) {
+        boolean isAskedByAll = quest.answers().allMatch(answer -> quest.versions(answer).stream().allMatch(version ->
+                Conditions.of(quest.flow().choices().get(answer).steps().get(version).picks()).contains(trait)));
+        String names = trait.factions().stream().map(catalogue::withKey).map(Ref::name).collect(joining(", "));
+        return isAskedByAll ? Stream.empty() : Stream.of(trait.saying(trait.plain() + " (" + names + ")"));
     }
 
     /** The game draws one of those that are possible, by weight. Two that never are possible at once are no rivals. */
@@ -353,11 +370,12 @@ final class TaskReader {
     private static Task whenItComes(Joined task, List<Joined> all) {
         List<Version> likely = all.stream().flatMap(one -> one.all().stream())
                 .filter(version -> version.weight() * WAY_OUT > all.getFirst().weight()).toList();
-        boolean isWayOut = !likely.isEmpty() && task.all().stream().noneMatch(likely::contains) && !task.hasCondition();
-        List<String> when = task.anyOf(TaskReader::aboutThePlayer);
+        boolean isWayOut = !likely.isEmpty() && task.all().stream().noneMatch(likely::contains) && (task.weight() == 0 || !task.hasCondition());
+        boolean isAlone = all.size() == 1;
+        List<String> when = task.anyOf(TaskReader::aboutThePlayer, isAlone);
         return task.task().toBuilder()
                 .when(when)
-                .needs(when.isEmpty() ? task.anyOf(TaskReader::withAName) : List.of())
+                .needs(when.isEmpty() ? task.anyOf(TaskReader::withAName, isAlone) : List.of())
                 .territory(task.words()
                         .flatMap(words -> TerritoryWords.of(words, task.all().stream().map(version -> Conditions.of(version.picks())).toList())))
                 .instead(isWayOut ? insteadOf(task, likely) : Optional.empty())
@@ -373,7 +391,7 @@ final class TaskReader {
             return Optional.of(Instead.NO_PLACE);
         }
         boolean canBeSeen = needed.stream().allMatch(conditions -> !conditions.isEmpty() && conditions.stream().noneMatch(Condition::isAMark));
-        return canBeSeen ? Optional.of(Instead.OTHERWISE) : Optional.empty();
+        return canBeSeen || wayOut.weight() == 0 ? Optional.of(Instead.OTHERWISE) : Optional.empty();
     }
 
     private static Stream<Condition> all(Version version) {
@@ -387,12 +405,14 @@ final class TaskReader {
 
     private static List<Condition> aboutThePlayer(Version version) {
         return Stream.concat(Conditions.of(version.onlyIf()).stream(),
-                Conditions.of(version.picks()).stream().filter(condition -> ABOUT_THE_PLAYER.contains(condition.type()))).toList();
+                Conditions.of(version.picks()).stream()
+                        .filter(condition -> ABOUT_THE_PLAYER.contains(condition.type()) || condition.asksWhomThePlayerPlays()
+                                || condition.countsWhatSomebodyHas())).toList();
     }
 
     /** Those that a player can look for himself. */
     private static List<Condition> withAName(Version version) {
-        return all(version).filter(condition -> !condition.isAMark() && !condition.isBetweenTwoPicks()).toList();
+        return all(version).filter(condition -> !condition.isBetweenTwoPicks()).toList();
     }
 
     /** What all tasks of an answer give, if it is the same for the player. What no page says of it can still differ. */

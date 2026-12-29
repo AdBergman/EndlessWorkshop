@@ -23,7 +23,7 @@ export const event: EventAnswer = {
       "least": 0,
       "most": 9
     },
-    "when": "with a councilor with an Oil effect"
+    "when": "with a councilor with an Oil effect, and something the file does not explain"
   },
   "once": true,
   "question": [

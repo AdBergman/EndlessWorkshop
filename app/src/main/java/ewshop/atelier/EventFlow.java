@@ -1,9 +1,11 @@
 package ewshop.atelier;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import ewshop.atelier.Conditions.Condition;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -39,11 +41,37 @@ record EventFlow(Trigger trigger, String again, @JsonProperty("wait") @Nullable 
         return Optional.ofNullable(pause).map(Pause::after).flatMap(all -> all.stream().findFirst());
     }
 
+    /** All that must hold for it to come. */
+    List<Condition> asked() {
+        return Stream.of(trigger.onlyIf, trigger.picks).flatMap(some -> Conditions.of(some).stream()).toList();
+    }
+
+    /** The answers that somebody can choose. */
+    List<Choice> possible() {
+        return answers.stream().filter(answer -> !answer.isNever() && isForSomebody(answer)).toList();
+    }
+
+    /** An answer can ask for the very trait that keeps the event away. */
+    boolean isForSomebody(Choice answer) {
+        return Conditions.of(answer.onlyIf).stream().noneMatch(one -> asked().stream().anyMatch(other -> !one.records().isEmpty()
+                && one.records().equals(other.records()) && one.type().equals(other.type()) && !one.absent().equals(other.absent())));
+    }
+
     /**
      * @param title       the word on the button
      * @param description the sentence below it
      * @param dialog      what is said after it
      */
     record Choice(@Nullable String title, @Nullable String description, @Nullable Conditions onlyIf, @Nullable String dialog,
-                  List<Effect> effects) {}
+                  List<Effect> effects) {
+
+        boolean isNever() {
+            return Conditions.isNever(onlyIf);
+        }
+
+        /** @param key of the thing */
+        boolean gives(String key) {
+            return effects.stream().flatMap(effect -> effect.records().stream()).anyMatch(record -> record.key().equals(key));
+        }
+    }
 }
