@@ -59,7 +59,8 @@ Each is `release/on-server.sh <command>`, run on a computer whose `ssh ew-shop` 
 | `sudo -n true; command -v flock timeout` | No question for a password, two paths |
 | `df -h /; free -m; swapon --show; date -u` | 5 GB free, 2 GB of swap, the right time |
 
-The folder for the data must be readable for user 10001, with every folder above it: `sudo -u '#10001' ls <folder>`.
+The folder for the data must be readable for user 10001, with every folder above it. When the game file is there (`sudo -u` refuses a user who is not in
+the system): `sudo setpriv --reuid=10001 --regid=10001 --clear-groups head -c 15 <folder>/game/current.sqlite` says `SQLite format 3`.
 
 **Then:** the file `ewshop-release/settings` in the home folder, as described at the top of `release/server.sh`, and `release/send-game-file.sh <file>`.
 The old site does not notice.
