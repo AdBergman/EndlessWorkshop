@@ -8,20 +8,24 @@ import { Emblem } from "@/game/Emblem";
 import { useFactions } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import { useAnswer, useExtra } from "@/game/load";
-import type { QuestAnswer, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
+import type { QuestAnswer, QuestAnswerOption, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
+import { capitalized } from "@/parts/capitalized";
 import { ForModders } from "@/parts/Opened";
 import { bookAddress, isBook, storyPath, type QuestState } from "./addresses";
-import { AnswerColumn } from "./AnswerColumn";
+import { AnswerColumn, SharedTask } from "./AnswerColumn";
 import { Book } from "./Book";
 import { CanGet, isAmong } from "./canGet";
-import { nextStanceChoice } from "./chapters";
+import { flatSteps, nextStanceChoice, withRoads } from "./chapters";
 import { Failed } from "./Failed";
+import { Explains, firstWithNumbers } from "./ladder";
 import { AnswersFirst, PageHead, Parts, Said } from "./PageHead";
 import { QuestSeo } from "./QuestSeo";
+import { Rewards } from "./Rewards";
+import { sharedOf, type Shared } from "./shared";
 import { StepLink } from "./StepLink";
 import { StoryLink } from "./StoryLink";
 import { WhatFollows } from "./WhatFollows";
-import { inSentence, kindInWords, ownersInWords, placeInWords, sameOfAll, stopInWords, waitInWords } from "./words";
+import { inSentence, kindInWords, ownersInWords, placeInWords, stopInWords, waitInWords } from "./words";
 import styles from "./QuestPage.module.css";
 
 /** Everything about one quest: its answers, or what is said in it and after it. */
@@ -133,17 +137,25 @@ function Answers({ quest }: { quest: QuestAnswer }) {
   const again = story && nextStanceChoice(story, quest);
   const allFactions = useFactions([{ onlyFor: quest.factions ?? [] }]);
   const isOne = answers.flatMap(({ tasks }) => tasks).length === 1;
+  const shared = sharedOf(answers);
+  const follows = (story && flatSteps(story).find((step) => step.quest.key === quest.ref.key)?.roads.flatMap(({ steps }) => steps)) ?? [];
   return (
-    <>
-      <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
-        <CanGet value={isAmong(quest.factions)}>
+    <Explains value={firstWithNumbers([...answers, ...withRoads(follows).flatMap((step) => step.answers)])}>
+      <CanGet value={isAmong(quest.factions)}>
+        {shared.task && <SharedTask quest={quest} task={shared.task} story={shared.story} />}
+        <div className={styles.answers} style={{ "--answers": answers.length } as CSSProperties}>
           {answers.map((answer, index) => (
-            <AnswerColumn key={index} quest={quest} answer={answer} story={story} pacifies={pacifies} />
+            <AnswerColumn key={index} quest={quest} answer={answer} story={story} pacifies={pacifies} shared={shared} />
           ))}
-        </CanGet>
-      </div>
+        </div>
+        {shared.gives && (
+          <div className={styles.shared}>
+            <Rewards gives={shared.gives} faction={place?.faction} pacifies={pacifies} how={`with ${allAnswers(answers)}`} />
+          </div>
+        )}
+      </CanGet>
       <div className={styles.facts}>
-        <Meets quest={quest} />
+        <Meets quest={quest} shared={shared} />
         {again && (
           <p>
             You choose your stance again in <StepLink stop={again}>{inSentence(placeInWords(again.place))}</StepLink>.
@@ -166,19 +178,26 @@ function Answers({ quest }: { quest: QuestAnswer }) {
       <div className={styles.key}>
         <ForModders thing={quest} />
       </div>
-    </>
+    </Explains>
   );
 }
 
+const allAnswers = ({ length }: QuestAnswerOption[]) => `${length === 2 ? "both" : `all ${length}`} answers`;
+
 /** Whether it matters later which answer is given. */
-function Meets({ quest: { answers, meets, place } }: { quest: QuestAnswer }) {
+function Meets({ quest: { answers, meets, place }, shared: { leadsTo } }: { quest: QuestAnswer; shared: Shared }) {
+  if (leadsTo) {
+    return (
+      <p>
+        {capitalized(allAnswers(answers))} lead to <StepLink stop={leadsTo}>{inSentence(stopInWords(leadsTo, place))}</StepLink>.
+      </p>
+    );
+  }
   if (!meets || answers.length < 2) return null;
-  const isNext = sameOfAll(answers.flatMap(({ tasks }) => tasks), ({ leadsTo }) => leadsTo?.quest.key) === meets.quest.key;
-  const all = answers.length === 2 ? "Both" : `All ${answers.length}`;
-  if (isNext) return <p>{all} answers lead to the same step.</p>;
   return (
     <p>
-      {all} roads meet again in <StepLink stop={meets}>{inSentence(stopInWords(meets, place))}</StepLink>.
+      {answers.length === 2 ? "Both" : `All ${answers.length}`} roads meet again in{" "}
+      <StepLink stop={meets}>{inSentence(stopInWords(meets, place))}</StepLink>.
     </p>
   );
 }

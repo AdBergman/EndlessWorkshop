@@ -14,10 +14,12 @@ interface RewardsProps {
   pacifies?: boolean;
   /** It belongs to an event. Much of that takes something. */
   ofEvent?: true;
+  /** Several answers bring it: "with both answers". */
+  how?: string;
 }
 
 /** What an answer or one of its tasks brings, and last what the game does not show. */
-export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent }: RewardsProps) {
+export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent, how }: RewardsProps) {
   const [title, nothing] = ofEvent
     ? ["What it does", "Nothing"]
     : pacifies
@@ -27,7 +29,7 @@ export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent
   const [{ gives, hidden }] = linesOf({ tasks: [], gives: { shown: others, notShown } });
   return (
     <div className={ofEvent ? `${styles.rewards} ${styles.ofEvent}` : styles.rewards}>
-      <h3 className="kicker">{title}</h3>
+      <h3 className="kicker">{[title, how].filter(Boolean).join(" ")}</h3>
       <ul>
         {lossesFirst(gives).map((reward, index) => (
           <li key={index}>

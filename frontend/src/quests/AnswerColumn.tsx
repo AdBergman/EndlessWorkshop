@@ -11,7 +11,9 @@ import { actionPrice, actionWait, anyOf, numberInWords, textInWords } from "@/ga
 import { flatSteps } from "./chapters";
 import { KeptFold } from "./KeptFold";
 import { AllValues } from "./Outcomes";
+import { useExplains } from "./ladder";
 import { Rewards } from "./Rewards";
+import type { Shared } from "./shared";
 import { StepLink } from "./StepLink";
 import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, oftenInWords, taskInWords, withoutCondition } from "./tasks";
 import { inSentence, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
@@ -24,17 +26,20 @@ interface AnswerColumnProps {
   story?: QuestStoryAnswer;
   /** Every task of the quest pacifies, and the page says it once. */
   pacifies: boolean;
+  /** What stands above or below all answers. */
+  shared: Shared;
 }
 
 /** One of the buttons that the game shows: what then has to be done, what it brings and where it leads. */
-export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnProps) {
+export function AnswerColumn({ quest, answer, story, pacifies, shared }: AnswerColumnProps) {
   const { word, tasks, gives } = answer;
   const faction = quest.place?.faction;
-  const groups = groupsOf(answer);
+  const groups = shared.task ? [] : groupsOf(answer);
   const others = withoutCondition(answer);
   // What is the same for all tasks stands once, at the end.
-  const isNextShared = sameOfAll(tasks, ({ leadsTo, last }) => leadsTo?.quest.key ?? (last && quest.place && "the end")) !== undefined;
-  const isFailureShared = sameOfAll(tasks, ({ ifItFails }) => ifItFails?.quest.key) !== undefined;
+  const nextOf = ({ leadsTo, last }: QuestTask) => leadsTo?.quest.key ?? (last && quest.place && "the end");
+  const isNextShared = !shared.leadsTo && sameOfAll(tasks, nextOf) !== undefined;
+  const isFailureShared = !shared.task && sameOfAll(tasks, ({ ifItFails }) => ifItFails?.quest.key) !== undefined;
   const [first] = tasks;
   return (
     <section className={styles.answer} aria-label={word}>
@@ -61,7 +66,7 @@ export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnPro
                     isAnswer={word !== undefined}
                   />
                   {!isFailureShared && <Failure task={task} quest={quest} />}
-                  {!isNextShared && <Next task={task} quest={quest} story={story} />}
+                  {!isNextShared && !shared.leadsTo && <Next task={task} quest={quest} story={story} />}
                 </div>
                 {task.gives && <Rewards gives={task.gives} faction={faction} pacifies={pacifies} />}
               </li>
@@ -79,13 +84,14 @@ export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnPro
             {others.map((task, index) => (
               <li key={index}>
                 <strong>{taskInWords(task)}: </strong>
-                {task.needs.length > 0 ? `only if ${anyOf(task.needs)}` : "can always come"}
+                {task.needs.length > 0 ? `only ${anyOf(task.needs)}` : "can always come"}
               </li>
             ))}
           </ul>
         </KeptFold>
       )}
-      {gives && <Rewards gives={gives} faction={faction} pacifies={pacifies} />}
+      {shared.task && !shared.story && <StoryText text={first.story} />}
+      {gives && !shared.gives && <Rewards gives={gives} faction={faction} pacifies={pacifies} />}
       {(isNextShared || isFailureShared) && (
         <footer>
           {isFailureShared && <Failure task={first} quest={quest} />}
@@ -95,6 +101,15 @@ export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnPro
     </section>
   );
 }
+
+/** What has to be done, whatever the answer is. */
+export const SharedTask = ({ quest, task, story }: { quest: QuestAnswer; task: QuestTask; story: QuestTask["story"] }) => (
+  <section className={styles.shared}>
+    <h2 className="kicker">What to do</h2>
+    <Task task={{ ...task, story }} isStorySaid={false} faction={quest.place?.faction} isAnswer />
+    <Failure task={task} quest={quest} />
+  </section>
+);
 
 const textOf = ({ story }: QuestTask) => textInWords(story ?? []);
 
@@ -110,13 +125,14 @@ interface TaskProps {
 }
 
 function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
-  const { atOnce, mostOften, territory, action, price, numbers, onlyIf, failsWhen, slip } = task;
+  const { atOnce, mostOften, territory, action, price, numbers, when, failsWhen, slip } = task;
   const story = isStorySaid ? undefined : task.story;
   const [{ era }] = useMyGame();
+  const explains = useExplains();
   const objective = objectiveOf(task, era);
-  const condition = onlyIf.length > 0 && (
+  const condition = when.length > 0 && (
     <p className={styles.note}>
-      Only if {anyOf(onlyIf)}
+      Only {anyOf(when)}
       {mostOften && `, ${oftenInWords(task)}`}.
     </p>
   );
@@ -141,8 +157,12 @@ function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
       {numbers.length > 0 && (
         <p className={styles.note}>
           <strong>{ladderInWords(task)}</strong>
-          <br />
-          The more you already have when the quest begins, the higher the number.
+          {explains(task) && (
+            <>
+              <br />
+              The more you already have when the quest begins, the higher the number.
+            </>
+          )}
         </p>
       )}
       <StoryText text={story} />

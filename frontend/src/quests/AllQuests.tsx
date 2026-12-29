@@ -14,7 +14,7 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
 import { linesOf } from "./gives";
 import { count, factionWith, groups, groupWith, questsOf, stepInWords, type GroupOfQuests } from "./groups";
-import { useIsBeside } from "./listState";
+import { Explains, firstWithNumbers, useExplains } from "./ladder";
 import { QuestTable, type NameRow } from "./QuestTable";
 import { Objective, Objectives, Row } from "./Row";
 import { StepLink } from "./StepLink";
@@ -30,7 +30,7 @@ interface AllQuestsProps {
   factionKey?: string;
 }
 
-/** The quests that belong to no story. Where the list with the stories is not beside them, those stand first. */
+/** The stories, and after them the quests that belong to none. */
 export const AllQuests = (props: AllQuestsProps) => (
   <Answer of="quests">
     <Lists {...props} />
@@ -39,7 +39,6 @@ export const AllQuests = (props: AllQuestsProps) => (
 
 function Lists({ kind, factionKey }: AllQuestsProps) {
   const quests = use(load<QuestsAnswer>("/quests"));
-  const isBeside = useIsBeside();
   const { filterBy } = useAddress();
   const onPhone = useMedia(phone);
   usePlaceOfAddress(true);
@@ -57,12 +56,14 @@ function Lists({ kind, factionKey }: AllQuestsProps) {
           </button>
         </p>
       )}
-      <QuestTable
-        one="Quest"
-        what="What to do and what you get"
-        groups={[...(isBeside || group ? [] : [storiesOf(quests)]), ...shown.map((one) => groupOf(one.of, one.quests, faction, onPhone))]}
-        empty={`None${faction ? ` for the ${faction.name}` : ""}.`}
-      />
+      <Explains value={firstWithNumbers(shown.flatMap((one) => one.quests.flatMap(({ answers }) => answers)))}>
+        <QuestTable
+          one="Quest"
+          what="What to do and what you get"
+          groups={[...(group ? [] : [storiesOf(quests)]), ...shown.map((one) => groupOf(one.of, one.quests, faction, onPhone))]}
+          empty={`None${faction ? ` for the ${faction.name}` : ""}.`}
+        />
+      </Explains>
       {shown.length > 0 && (
         <Explained id="quests" title="How these quests work">
           {shown.map((one) => (
@@ -106,7 +107,7 @@ function groupOf(group: GroupOfQuests, quests: QuestRow[], faction: Ref | undefi
       // The others are for most, and the quest says for whom.
       says: [stepInWords(quest, quests), quest.minorFaction?.name, !faction && quest.group === "awakening" && ownersInWords(quest)],
       what: onPhone ? (
-        inShort(quest.answers)
+        <InShort answers={quest.answers} />
       ) : (
         <CanGet value={isAmong(faction ? [faction] : quest.factions)}>
           <Lines quest={quest} ofVillages={ofVillages} />
@@ -137,11 +138,12 @@ function HowTheyWork({ group, quests }: { group: GroupOfQuests; quests: QuestRow
 }
 
 /** On a phone: the words on the buttons, or the first task. The quest has the rest. */
-function inShort(answers: QuestAnswerOption[]) {
+function InShort({ answers }: { answers: QuestAnswerOption[] }) {
+  const explains = useExplains();
   const words = answers.flatMap(({ word }) => word ?? []);
   if (words.length > 0) return words.join(" or ");
   const [{ tasks, decided }] = answers;
-  const others = tasks.length > 0 && otherTasksInWords(tasks, decided);
+  const others = tasks.length > 0 && otherTasksInWords(tasks, decided, explains(tasks[0]));
   return (
     <>
       <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small>{others}</small>}

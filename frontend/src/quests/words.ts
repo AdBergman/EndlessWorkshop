@@ -31,10 +31,10 @@ export function backInWords({ leadsTo }: QuestTask, { quest, place }: QuestStop 
 export const startInWords = (starts: QuestStoryAnswer["starts"]) =>
   `begins on turn ${starts.map(({ speed, turn }, index) => `${turn} at ${speed}${index === 0 ? " speed" : ""}`).join(", ")}`;
 
-/** "Comes from turn 10, and 10 turns after chapter 2 began at the earliest, if at least 1 Tidefall has come". */
-export function waitInWords({ fromTurn, afterChapter: last, onlyIf }: QuestWait): string {
+/** "Comes from turn 10, and 10 turns after chapter 2 began at the earliest, after the first Tidefall". */
+export function waitInWords({ fromTurn, afterChapter: last, when }: QuestWait): string {
   const times = [fromTurn && `from turn ${fromTurn}`, last && `${turns(last.turns)} after chapter ${last.chapter} began at the earliest`];
-  return `Comes ${[times.filter(Boolean).join(", and "), onlyIf.length > 0 && `if ${allOf(onlyIf)}`].filter(Boolean).join(", ")}`;
+  return `Comes ${[times.filter(Boolean).join(", and "), when].filter(Boolean).join(", ")}`;
 }
 
 export const plain = (number: number) => `${number < 0 ? "−" : ""}${Math.abs(number).toLocaleString("en")}`;
@@ -102,10 +102,10 @@ export function forWhomInWords({ onlyFor, notFor }: Pick<TalkPage, "onlyFor" | "
 /** Not everybody hears it. */
 export const isNotAlways = ({ onlyWith, onlyIf }: TalkPage) => onlyWith.length > 0 || !!onlyIf;
 
-/** What has to hold for a page, after "only if". Undefined: nothing, or nothing that the game has a name for. */
+/** What has to hold for a page, after "only". Undefined: nothing, or nothing that the game has a name for. */
 export const caseOf = ({ onlyWith, onlyIf }: TalkPage): string | undefined =>
   allOf([
-    ...onlyWith.map(({ faction, other }) => `${other ? "another empire" : "an empire in the game"} plays the ${faction.name}`),
+    ...onlyWith.map(({ faction, other }) => `if ${other ? "another empire" : "an empire in the game"} plays the ${faction.name}`),
     ...(onlyIf?.text ? [onlyIf.text] : []),
   ]) || undefined;
 

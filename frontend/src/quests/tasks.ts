@@ -1,6 +1,7 @@
 import type { QuestAnswerOption, QuestTask } from "@/game/questTypes";
 import type { Text } from "@/game/types";
 import { anyOf, textInWords } from "@/game/words";
+import { capitalized } from "@/parts/capitalized";
 import { numberOf } from "./words";
 
 interface TaskGroup {
@@ -17,7 +18,7 @@ export function groupsOf({ tasks, decided }: Pick<QuestAnswerOption, "tasks" | "
   const noPlace = tasks.filter(({ instead }) => instead === "noPlace");
   const otherwise = tasks.filter(({ instead }) => instead === "otherwise");
   // "Otherwise" needs a condition above it.
-  const isOpen = usual.some(({ onlyIf }) => onlyIf.length > 0);
+  const isOpen = usual.some(({ when }) => when.length > 0);
   const without = isOpen ? "Otherwise" : noOther;
   const groups: TaskGroup[] = [
     ...(decided || otherwise.length > 0
@@ -34,7 +35,7 @@ export function groupsOf({ tasks, decided }: Pick<QuestAnswerOption, "tasks" | "
 /** Those that have no condition below them, beside others that have one. What such a task needs on the map is long and seldom asked. */
 export function withoutCondition({ tasks }: Pick<QuestAnswerOption, "tasks">): QuestTask[] {
   const usual = tasks.filter(({ instead, atOnce }) => !instead && !atOnce);
-  return usual.some(({ onlyIf }) => onlyIf.length > 0) ? usual.filter(({ onlyIf }) => onlyIf.length === 0) : [];
+  return usual.some(({ when }) => when.length > 0) ? usual.filter(({ when }) => when.length === 0) : [];
 }
 
 /** What has to be done. The game writes "Bring some Titanium", and the price of the task says how much that is: "Bring 10 to 35 Titanium". */
@@ -60,8 +61,8 @@ export function objectiveOf(task: QuestTask, era?: number): Text | null {
 export const taskInWords = (task: QuestTask) => textInWords(objectiveIn(task) ?? []);
 
 /** What tells a task from others with the same words: when it comes. Undefined where the file does not say it. */
-export function caseInWords({ onlyIf, instead }: QuestTask): string | undefined {
-  if (onlyIf.length > 0) return `If ${anyOf(onlyIf)}`;
+export function caseInWords({ when, instead }: QuestTask): string | undefined {
+  if (when.length > 0) return capitalized(anyOf(when));
   if (instead === "noPlace") return "If the map has no place for the other task";
   return instead === "otherwise" ? noOther : undefined;
 }
@@ -72,15 +73,15 @@ const noOther = "If the game cannot give that one";
 export const atOnceInWords = (isAnswer: boolean) => (isAnswer ? "No task: your answer decides at once." : "No task: goes on by itself.");
 
 /**
- * What a row says behind the first objective: "or up to 2,000, the more you have, the more it asks", "only if you have a door, otherwise another
+ * What a row says behind the first objective: "or up to 2,000, the more you have, the more it asks", "only with a door, otherwise another
  * task", "most often this one, or another task, the game decides". Tasks with the same words and the same rewards are one for the player.
  */
-export function otherTasksInWords(tasks: QuestTask[], decided?: true): string {
+export function otherTasksInWords(tasks: QuestTask[], decided: true | undefined, explains: boolean): string {
   const [first] = tasks;
   const { twins = [], others = [] } = Object.groupBy(tasks, (task) => (taskInWords(task) === taskInWords(first) ? "twins" : "others"));
   // Where two have the same words and no other is beside them, their rewards say when they come.
   const when = (others.length > 0 || twins.length === 1) && onlyIfInWords(...twins);
-  return [upToInWords(first), when, ...(others.length > 0 ? [oftenInWords(first), otherwiseInWords(tasks, others, decided)] : [])]
+  return [upToInWords(first, explains), when, ...(others.length > 0 ? [oftenInWords(first), otherwiseInWords(tasks, others, decided)] : [])]
     .filter(Boolean)
     .join(", ");
 }
@@ -88,7 +89,7 @@ export function otherTasksInWords(tasks: QuestTask[], decided?: true): string {
 function otherwiseInWords(tasks: QuestTask[], others: QuestTask[], decided?: true): string {
   if (others[0].instead === "noPlace") return "or another task if the map has no place for it";
   if (decided || others[0].instead) return "otherwise another task";
-  return tasks.some(({ onlyIf }) => onlyIf.length > 0) ? "or another task, depending on your game" : "or another task, the game decides";
+  return tasks.some(({ when }) => when.length > 0) ? "or another task, depending on your game" : "or another task, the game decides";
 }
 
 /** The word before a task that is not the first one. "No task: goes on by itself." is a sentence. */
@@ -103,18 +104,18 @@ export function lastDrawn(tasks: QuestTask[], decided?: true): QuestTask[] {
 
 /** When one of these comes. False where one of them can always come. Without a task it stands behind a whole sentence. */
 export function onlyIfInWords(...tasks: QuestTask[]): string | false {
-  const conditions = new Set(tasks.flatMap(({ onlyIf }) => onlyIf));
-  return tasks.every(({ onlyIf }) => onlyIf.length > 0) && `${tasks[0].atOnce ? "Only" : "only"} if ${anyOf([...conditions])}`;
+  const all = new Set(tasks.flatMap(({ when }) => when));
+  return tasks.every(({ when }) => when.length > 0) && `${tasks[0].atOnce ? "Only" : "only"} ${anyOf([...all])}`;
 }
 
 /** "or up to 2,000", for those who have more. */
-export function upToInWords({ numbers }: QuestTask): string | undefined {
+export function upToInWords({ numbers }: QuestTask, explains: boolean): string | undefined {
   const highest = numbers.at(-1);
-  return highest && `or up to ${highest.number.toLocaleString("en")}, the more you have, the more it asks`;
+  return highest && `or up to ${highest.number.toLocaleString("en")}${explains ? ", the more you have, the more it asks" : ""}`;
 }
 
-/** Not "most often" alone: after an objective that would be how often to do it. */
-export const oftenInWords = ({ mostOften, onlyIf }: QuestTask) => mostOften && `${onlyIf.length > 0 ? "then " : ""}most often this one`;
+/** After a condition, "most often" is enough. After an objective that would be how often to do it. */
+export const oftenInWords = ({ mostOften, when }: QuestTask) => mostOften && (when.length > 0 ? "then most often" : "most often this one");
 
 /** When the story ends with one of these tasks: "If the game has less than 3 major empires". Empty: always. Undefined: never. */
 export function endInWords(tasks: QuestTask[]): string | undefined {

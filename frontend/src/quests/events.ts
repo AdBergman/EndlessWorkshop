@@ -1,7 +1,6 @@
 import type { EventAnswer, EventMoment, EventRow } from "@/game/eventTypes";
 import type { QuestWait } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
-import { allOf } from "@/game/words";
 import { forWhomInWords } from "./words";
 
 /** What lets an event come. The words stand after "can come". In the order of the page: what lets most of them come is first. */
@@ -68,9 +67,8 @@ export function chosenOf(events: EventRow[], { faction: key, stays, takes }: Eve
   return { possible: fitting.filter(isPossible), never: fitting.filter((event) => !isPossible(event)) };
 }
 
-/** "Can come at the start of a turn, from turn 30, if you have a councilor". */
+/** "Can come at the start of a turn, from turn 30, with a councilor". */
 export const comesInWords = (event: Pick<EventAnswer, "moment" | "comes">) =>
   `Can come ${[momentInWords(event), ...waitOf(event.comes)].join(", ")}`;
 
-const waitOf = ({ fromTurn, onlyIf }: QuestWait = { onlyIf: [] }) =>
-  [fromTurn && `from turn ${fromTurn}`, onlyIf.length > 0 && `if ${allOf(onlyIf)}`].filter((part) => !!part);
+const waitOf = ({ fromTurn, when }: QuestWait = {}) => [fromTurn && `from turn ${fromTurn}`, when].filter((part) => !!part);

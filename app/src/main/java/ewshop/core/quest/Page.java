@@ -27,7 +27,10 @@ public record Page(Speaker by, List<Piece> text, List<Ref> onlyFor, List<Ref> no
     /** @param other the player's own empire does not count */
     public record InTheSameGame(Ref faction, boolean other) {}
 
-    /** @param text what the game has words for. It can ask for more, and when this is empty nobody can say what it waits for */
+    /**
+     * @param text what the game has words for: "after the first Tidefall". It can ask for more, and when this is empty nobody can say what it
+     *             waits for
+     */
     public record OnlyIf(Optional<String> text) {}
 
     /** @param name empty where it depends on the game that is played */

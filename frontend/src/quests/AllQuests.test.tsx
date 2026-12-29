@@ -102,7 +102,11 @@ describe("the way in to the quests", () => {
       "Events",
     ]);
     // The game of the tests has no quest of Saiadha's Awakening.
-    expect(groups()).toEqual(["World Quests 2 From Curiosities and Heroes of the world", "Pacification Quests 2 From villages, for a Parley"]);
+    expect(groups()).toEqual([
+      "Stories 3 One for each faction",
+      "World Quests 2 From Curiosities and Heroes of the world",
+      "Pacification Quests 2 From villages, for a Parley",
+    ]);
 
     await press(list().getByRole("link", { name: "Owl Court" }));
     expect(addressOf(router)).toBe("/quests?faction=Faction_Owl");
@@ -113,12 +117,10 @@ describe("the way in to the quests", () => {
     expect(names()).toEqual(["The Third Voice", "The Third Voice"]);
   });
 
-  it("has the stories first where the list is closed", async () => {
+  it("begins with the stories, how long they are and how much one chooses", async () => {
     await openAt("/quests");
-    await press(page().getByRole("button", { name: "Quest list" }));
 
-    expect(groups()[0]).toBe("Stories 3 One for each faction");
-    expect(["Lantern Guild", "Owl Court", "Reed Folk"].map((name) => wordsOf(row(name)))).toEqual([
+    expect(["Lantern Guild", "Owl Court", "Reed Folk"].map((name) => wordsOf(table().getByRole("link", { name }).closest("tr")))).toEqual([
       "Lantern Guild3 chapters, 1 choice",
       "Owl Court1 chapter",
       "Reed Folk3 chapters, 3 choices",

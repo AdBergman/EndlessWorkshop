@@ -95,8 +95,8 @@ final class OutcomeReader {
 
     /** Whom an effect reaches by its name alone, where the file says no more. "Then": what is founded or built later goes without. */
     private static final Map<String, String> REACHED = Map.of(
-            "_ApplyStatusOnEmpireSettlements", "all Cities and Camps that you have then",
-            "_ApplyStatusOnEmpireArmiesUnits", "all armies that you have then",
+            "_ApplyStatusOnEmpireSettlements", "all your Cities and Camps",
+            "_ApplyStatusOnEmpireArmiesUnits", "all your armies",
             "_ApplyStatusOnArmyUnits", "an army, which one: Not known",
             "_RemoveStatus", "a unit, which one: Not known");
 

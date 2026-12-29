@@ -6,6 +6,7 @@ import { useMarks } from "@/parts/useMarks";
 import { CanGet, isAmong } from "./canGet";
 import { EventTable } from "./EventTable";
 import { givesOf, linesOf } from "./gives";
+import { Explains, firstWithNumbers } from "./ladder";
 import { QuestTable, type NameRow } from "./QuestTable";
 import { Objectives, Row } from "./Row";
 import { StepLink } from "./StepLink";
@@ -26,7 +27,9 @@ export function Hits({ answer: { q, quests, events }, isEvents, showAll }: HitsP
   useMarks(place, q);
   const ofQuests = (
     <Found key="quests" name="Quests" isOfTab={!isEvents} showAll={showAll} {...quests}>
-      <QuestTable one="Quest" what="What to do and what you get" rows={withTheirCopies(quests.hits).map(questRow)} />
+      <Explains value={firstWithNumbers(quests.hits.flatMap(({ row }) => row.answers))}>
+        <QuestTable one="Quest" what="What to do and what you get" rows={withTheirCopies(quests.hits).map(questRow)} />
+      </Explains>
     </Found>
   );
   const ofEvents = (

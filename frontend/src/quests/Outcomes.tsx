@@ -16,6 +16,9 @@ import { taskInWords } from "./tasks";
 import { amountInWords, conditionOf, numberOf, plain, valueInEra, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
 
+/** The name of what does it, and what kind of thing that is: the least of what an answer brings. */
+const Quiet = ({ children }: { children: ReactNode }) => <span className="muted">{children}</span>;
+
 /** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
 interface Told {
   what: ReactNode;
@@ -44,10 +47,11 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       )
     );
   /** What it does stands before its name: a name alone tells nothing. */
-  const withLines = (...small: ReactNode[]): Told => (lines ? { what: lines, small: [name, moodOf(outcome), ...small] } : { what: name, small });
+  const withLines = (...small: ReactNode[]): Told =>
+    lines ? { what: lines, small: [name && <Quiet>{name}</Quiet>, moodOf(outcome), ...small] } : { what: name, small };
   const much = amount && amountInWords(amount, era);
   const inPlace = where && `in ${where}`;
-  const onIt = where && `on ${where}`;
+  const onIt = where && `${where.startsWith("all your Cities") ? "in" : "on"} ${where}`;
   const forIt = where && `for ${where}`;
 
   switch (sort) {
@@ -79,14 +83,14 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "unitAbilityEnds":
       return { what: <>{name ?? "A status"} ends</>, small: [onIt], gone: lines && <>No longer: {lines}</> };
     case "trait":
-      return withLines("Trait, for good", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
+      return withLines(<Quiet>Trait</Quiet>, "for good", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
     case "empireEffect":
     case "priceChange":
       return { what: lines, small: [moodOf(outcome), onIt] };
     case "equipment":
-      return outcome.oneOf ? { what: `One of ${things.length} pieces of equipment` } : withLines("Equipment");
+      return outcome.oneOf ? { what: `One of ${things.length} pieces of equipment` } : withLines(<Quiet>Equipment</Quiet>);
     case "technology":
-      return withLines("Technology");
+      return withLines(<Quiet>Technology</Quiet>);
     case "unlock":
       // The lines of a Unit are its Health and Damage. They stand on its own page.
       return things[0]?.kind === "unit" ? { what: <>{name} can be built</> } : withLines(kindsOpened[things[0]?.kind]);
@@ -117,7 +121,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "unitAbility":
       return withLines(where ? `for ${where} Units` : "for all your Units");
     case "heroJoins":
-      return { what: <>{name ?? where ?? "A Hero"} joins you</>, small: ["Hero", level && levelInWords(level, era)] };
+      return { what: <>{name ?? where ?? "A Hero"} joins you</>, small: [<Quiet>Hero</Quiet>, level && levelInWords(level, era)] };
     case "heroLevel":
       return { what: `${much} Hero level`, small: [forIt ?? "for all your Heroes", "with its Hero Point"] };
     case "heroTrait":
@@ -125,7 +129,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "experience":
       return { what: `${much} Experience`, small: [forIt] };
     case "notableJoins":
-      return { what: lines ?? name, small: [lines && name, "Notable", lines && "while in the Council"] };
+      return { what: lines ?? name, small: [lines && name && <Quiet>{name}</Quiet>, <Quiet>Notable</Quiet>, lines && "while in the Council"] };
     case "notableLost":
       return {
         what: <>You lose {name || startsWithAName(where) ? "the Notable " : ""}{name ?? where ?? "a Notable"} for good</>,

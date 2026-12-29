@@ -9,6 +9,8 @@ export interface Place {
   before?: string;
   thing?: Ref;
   after?: string;
+  /** For a row that has no room for all of it. */
+  short?: Omit<Place, "short">;
 }
 
 /** Where an item can come from, each in a few words. */
@@ -27,30 +29,63 @@ export function placesOf({ loot, sources }: Item, places: LootPlace[], faction: 
   const [heroes, skills] = [from("heroGear"), from("heroSkill")];
   const all: Place[] = [
     ...some("curiosity").map(({ names }) => ({ before: `Curiosity ${names.join(", ")}` })),
-    ...some("questCuriosity").map(({ names }) => ({ before: `Curiosity of a quest: ${names.join(", ")}` })),
+    ...some("questCuriosity").map(({ names }) => ({
+      before: `Curiosity of a quest: ${names.join(", ")}`,
+      short: { before: "Curiosity of a quest" },
+    })),
     ...(some("fortress").length > 0 ? [{ before: `Fortress${levels.length > 0 ? `, danger ${oneOf(levels.map(String))}` : ""}` }] : []),
     ...(some("battle").length > 0 ? [{ before: "After battles" }] : []),
     ...forUs
       .filter(({ way }) => way !== "heroGear" && way !== "heroSkill" && way !== "worldHero")
       .toSorted((a, b) => Number(!!a.oneOfSeveral) - Number(!!b.oneOfSeveral))
       .map((source) => sourceInRow(source, faction)),
-    ...(heroes.length > 1 ? [{ before: `${heroes.length} heroes come with it` }] : heroes.map((hero) => ({ ...named(hero), after: " comes with it" }))),
+    ...(heroes.length > 1
+      ? [{ before: `${heroes.length} heroes come with it`, short: { before: `With ${heroes.length} heroes` } }]
+      : heroes.map(withHero)),
     ...worldHeroesOf(forUs).map((source) => sourceInRow(source, faction)),
-    ...(skills.length > 1 ? [{ before: `${skills.length} hero skills can give it` }] : skills.map((skill) => sourceInRow(skill, faction))),
+    ...(skills.length > 1
+      ? [{ before: `${skills.length} hero skills can give it`, short: { before: `${skills.length} hero skills` } }]
+      : skills.map((skill) => sourceInRow(skill, faction))),
   ];
   // Some quests stand twice in the game's file, one for each story of a faction.
-  return [...new Map(all.map((place) => [inWords(place), place])).values()];
+  return withoutTwins(all);
 }
 
-/** A row has no room for more. */
-export const mostInRow = 3;
+const withoutTwins = (places: Place[]) => [...new Map(places.map((place) => [inWords(place), place])).values()];
+
+/** A row has no room for more lines, and a line of its column has about so many letters. */
+const [mostInRow, lettersInLine] = [3, 20];
+
+/** A line breaks between two words. */
+function linesIn(words: string): number {
+  let [lines, letters] = [0, lettersInLine];
+  for (const { length } of words.split(" ")) {
+    letters += 1 + length;
+    if (letters > lettersInLine) [lines, letters] = [lines + 1, length];
+  }
+  return lines;
+}
+
+const linesOf = (places: Place[]) => places.reduce((lines, place) => lines + linesIn(inWords(place)), 0);
+
+/** All of them if they fit into a row, else in fewer words, and as many as fit above "and 2 more". */
+export function shortened(places: Place[]): { first: Place[]; more: number } {
+  if (linesOf(places) <= mostInRow) return { first: places, more: 0 };
+  const short = places.map((place) => place.short ?? place);
+  const all = withoutTwins(short);
+  if (linesOf(all) <= mostInRow) return { first: all, more: 0 };
+  const first = all.slice(0, 1);
+  for (const place of all.slice(1)) if (linesOf([...first, place]) < mostInRow) first.push(place);
+  const said = first.map(inWords);
+  return { first, more: short.filter((place) => !said.includes(inWords(place))).length };
+}
 
 /** Whether the row says all that is known: everything in it can be followed, and nothing stands together under a number. */
 export function isAllInRow(item: Item, places: LootPlace[], faction: Ref | undefined): boolean {
-  const inRow = placesOf(item, places, faction);
+  const all = placesOf(item, places, faction);
   return (
-    inRow.length <= mostInRow &&
-    inRow.every(({ thing }) => thing) &&
+    linesOf(all) <= mostInRow &&
+    all.every(({ thing }) => thing) &&
     item.sources.every((source) => isFor(source, faction) && !source.era && !source.sometimes && source.onlyFor.length <= 1)
   );
 }
@@ -60,6 +95,11 @@ export const worldHeroesOf = (sources: Source[]) =>
   sources.filter(({ way, from }) => way === "worldHero" && !sources.some((other) => other.way === "heroGear" && other.from?.key === from?.key));
 
 const named = ({ from, name }: Source): Place => (from ? { thing: from } : { before: name });
+
+function withHero(hero: Source): Place {
+  const { before = "", thing } = named(hero);
+  return { before, thing, after: " comes with it", short: { before: `With ${before}`, thing } };
+}
 
 /**
  * "Quest: The Long Way, can give it, if you answer Trust", and without a chosen faction "Quest of the Last Lords: The Long Way". What gives one
@@ -71,11 +111,18 @@ function sourceInRow(source: Source, faction: Ref | undefined): Place {
   const { before = "", thing } = named(source);
   const answer = source.answer ? `, ${answerInWords(source)}` : "";
   if (source.oneOf) {
-    return { before: `One of ${source.oneOf} from the ${wayOf(source).toLowerCase()} ${before}`, thing, after: `${whose ? ` (${whose})` : ""}${answer}` };
+    return {
+      before: `One of ${source.oneOf} from the ${wayOf(source).toLowerCase()} ${before}`,
+      thing,
+      after: `${whose ? ` (${whose})` : ""}${answer}`,
+      short: { before: `${wayOf(source)}, one of ${source.oneOf}` },
+    };
   }
+  const its = `${thing || before ? ": " : ""}${before}`;
   return {
-    before: `${wayOf(source)}${whose ? ` of the ${whose}` : ""}${thing || before ? ": " : ""}${before}`,
+    before: `${wayOf(source)}${whose ? ` of the ${whose}` : ""}${its}`,
     thing,
+    short: { before: `${wayOf(source)}${its}`, thing },
     after: `${source.oneOfSeveral ? ", can give it" : ""}${answer}`,
   };
 }

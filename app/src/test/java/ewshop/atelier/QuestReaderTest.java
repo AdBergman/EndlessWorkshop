@@ -229,7 +229,7 @@ class QuestReaderTest {
     /** The numbers between them are for somebody, so only the ends say who gets none. */
     @ParameterizedTest
     @CsvSource(textBlock = """
-            you have at least 2 Wicks, you have at least 2 Wicks and you have less than 7 Wicks
+            you have at least 2 Wicks, with 2 to 6 Wicks
             , """)
     void whoHasTooLittleOrTooMuchForEveryNumberIsTold(@Nullable String least, @Nullable String told) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[0].onlyIf', json(?), "
@@ -240,18 +240,8 @@ class QuestReaderTest {
         Task wicks = tasks(GameFile.read(file), "Story_Reed_1").getFirst();
 
         assertThat(wicks.numbers()).hasSize(2);
-        assertThat(wicks.onlyIf()).isEqualTo(Stream.ofNullable(told).toList());
+        assertThat(wicks.when()).isEqualTo(Stream.ofNullable(told).toList());
         assertThat(wicks.needs()).isEmpty();
-    }
-
-    @Test
-    void whatIsNotAndNotIsSaidOnce() {
-        String never = conditions("the reader is not the Heron", "the reader is not the Owl", "you have a door", "the reader is not the Pike");
-        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[0].onlyIf', json(?), "
-                + "'$.choices[0].steps[1].onlyIf', json(?)) WHERE field = 'questFlow' AND key = 'Story_Reed_1'", never, never);
-
-        assertThat(tasks(GameFile.read(file), "Story_Reed_1").getFirst().onlyIf())
-                .containsExactly("the reader is not the Heron or the Owl or the Pike and you have a door");
     }
 
     private static String conditions(String... plain) {
@@ -264,8 +254,8 @@ class QuestReaderTest {
     void aTaskThatNeedsAPlaceCannotAlwaysCome() {
         List<Task> tasks = tasks(GameFile.read(file), "Story_Reed_3_Open");
 
-        assertThat(tasks).allMatch(task -> task.onlyIf().isEmpty());
-        assertThat(tasks).extracting(Task::needs).containsExactly(List.of("the tile has a door"), List.of("the tile has a window"), List.of());
+        assertThat(tasks).allMatch(task -> task.when().isEmpty());
+        assertThat(tasks).extracting(Task::needs).containsExactly(List.of("if the tile has a door"), List.of("if the tile has a window"), List.of());
     }
 
     @Test
@@ -389,9 +379,9 @@ class QuestReaderTest {
         Answer answer = quest(GameFile.read(file), "Story_Reed_3_Open").orElseThrow().answers().getFirst();
 
         assertThat(answer.decided()).isTrue();
-        assertThat(answer.tasks()).noneMatch(Task::mostOften).extracting(Task::onlyIf).containsExactly(
-                List.of("you did the task of “Open the door” in chapter 3, step 1"),
-                List.of("you did not do the task of “Open the door” in chapter 3, step 1"));
+        assertThat(answer.tasks()).noneMatch(Task::mostOften).extracting(Task::when).containsExactly(
+                List.of("if you did the task of “Open the door”"),
+                List.of("if you did not do the task of “Open the door”"));
     }
 
     private static String marked(boolean isMarked) {

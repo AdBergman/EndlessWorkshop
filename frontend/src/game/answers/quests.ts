@@ -58,7 +58,7 @@ export const quests: QuestsAnswer = {
               "atOnce": true,
               "numbers": [ ],
               "price": [ ],
-              "onlyIf": [ ],
+              "when": [ ],
               "needs": [ ],
               "last": true,
               "failsWhen": [ ]
@@ -131,7 +131,7 @@ export const quests: QuestsAnswer = {
               "atOnce": true,
               "numbers": [ ],
               "price": [ ],
-              "onlyIf": [ ],
+              "when": [ ],
               "needs": [ ],
               "last": true,
               "failsWhen": [ ]
@@ -290,7 +290,7 @@ export const quests: QuestsAnswer = {
               "atOnce": true,
               "numbers": [ ],
               "price": [ ],
-              "onlyIf": [ ],
+              "when": [ ],
               "needs": [ ],
               "last": true,
               "failsWhen": [ ]
@@ -407,7 +407,7 @@ export const quests: QuestsAnswer = {
               "atOnce": true,
               "numbers": [ ],
               "price": [ ],
-              "onlyIf": [ ],
+              "when": [ ],
               "needs": [ ],
               "last": true,
               "failsWhen": [ ]
