@@ -1,6 +1,6 @@
 # EWShop Frontend Architecture Next Wave
 
-Status: historical architecture investigation; use `docs/frontend/frontend-architecture-guidelines.md` for current frontend guidance.
+Status: historical architecture investigation; for today's frontend see `docs/backend/rebuild-architecture.md`.
 Date: 2026-05-12
 
 ## Current Position

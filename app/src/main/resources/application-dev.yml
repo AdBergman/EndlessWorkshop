@@ -35,5 +35,3 @@ management:
 
 ewshop:
   game-data-file: ${GAME_DATA_FILE:local-data/game-data.sqlite}
-  cors:
-    allowed-origins: ${EWSHOP_CORS_ALLOWED_ORIGINS:*}

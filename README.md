@@ -24,6 +24,7 @@ You need JDK 25 or newer and Node 24. No Docker and no database server.
    ```bash
    ./mvnw spring-boot:run
    ```
+   In IntelliJ: `ewshop.Application` with the profile `dev` and the root of the repository as working directory, for `local-data/` is looked for there.
 3. Start the frontend, on port 5173:
    ```bash
    cd frontend && npm ci && npm run dev

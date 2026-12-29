@@ -1,8 +1,8 @@
 # The documents of the site before the rebuild
 
 > Archived on 2026-12-29 and not kept up to date. Below is their index as it was then. Where a document names `docs/active/`, the file is now in
-> this folder, and the code that it describes is under the tag `old-world`. `seo-architecture.md`, `seo-backend-review.md`, `routing-diagnosis.md` and the three files with names in
-> capitals came from elsewhere in the repository. What holds today: [docs/active/README.md](../../active/README.md).
+> this folder, and the code that it describes is under the tag `old-world`. `seo-architecture.md`, `seo-backend-review.md`, `routing-diagnosis.md`, the three files with names in
+> capitals, `frontend-architecture-guidelines.md`, `frontend-testing-strategy.md` and `svg-icon-contracts.md` came from elsewhere in the repository. What holds today: [docs/active/README.md](../../active/README.md).
 
 ## The index of that time
 
@@ -56,9 +56,9 @@ index, then select the smallest relevant doc set for the task type.
 | Codex import performance | `docs/active/codex-import-performance-implementation-plan.md` | `docs/active/codex-hydration-performance-investigation.md`, backend import docs |
 | Backend persistence/Flyway change | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/dependency-and-ci-maintenance.md` | Relevant infrastructure migration/roundtrip tests |
 | Backend documentation/architecture review | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/documentation-guidelines.md` | `docs/backend/backend-documentation-and-agent-rules-review-2026-08-17.md` |
-| Frontend implementation | `docs/frontend/frontend-architecture-guidelines.md` | Route/component-specific docs |
+| Frontend implementation | [`docs/frontend/frontend-architecture-guidelines.md`](frontend-architecture-guidelines.md) | Route/component-specific docs |
 | Rewrite and prototype review | [Codex Lab roadmap](codex-lab-roadmap.md) | Live Codex baseline for comparison |
-| Anything a visitor sees | [`DESIGN.md`](../../../DESIGN.md) | `docs/frontend/frontend-architecture-guidelines.md` |
+| Anything a visitor sees | [`DESIGN.md`](../../../DESIGN.md) | [`docs/frontend/frontend-architecture-guidelines.md`](frontend-architecture-guidelines.md) |
 | Docs cleanup | `docs/documentation-guidelines.md` | This active README |
 
 ## Current Priorities
@@ -290,13 +290,13 @@ indexed by `docs/active/db-exporter-ewshop-handoff-ledger.md`.
 
 ## Frontend Architecture
 
-- `docs/frontend/frontend-architecture-guidelines.md`
+- [`docs/frontend/frontend-architecture-guidelines.md`](frontend-architecture-guidelines.md)
   - Purpose: React/TypeScript boundaries for pages, helpers, components, hooks,
     Zustand, CSS, tests, and refactors.
   - Read when: changing frontend code or reviewing AI-generated frontend work.
   - Status: active frontend style guide.
 
-- `docs/frontend/frontend-testing-strategy.md`
+- [`docs/frontend/frontend-testing-strategy.md`](frontend-testing-strategy.md)
   - Purpose: testing shape and AI-assisted test heuristics.
   - Read when: adding or restructuring frontend tests.
   - Status: active guidance.
@@ -316,7 +316,7 @@ indexed by `docs/active/db-exporter-ewshop-handoff-ledger.md`.
   - Read when: a frontend task needs an explicit spec/design/test/runtime loop.
   - Status: active guidance.
 
-- `docs/frontend/svg-icon-contracts.md`
+- [`docs/frontend/svg-icon-contracts.md`](svg-icon-contracts.md)
   - Purpose: icon handoff and SVG usage contract.
   - Read when: adding or resolving icons.
   - Status: active icon contract.

@@ -45,5 +45,5 @@ COPY --from=backend-build /app/app/target/*.jar ./app.jar
 
 EXPOSE 8080
 
-# JAVA_OPTS passed at runtime (from deploy.yml)
+# JAVA_OPTS comes from release/server.sh, which starts the container
 ENTRYPOINT ["sh","-c","exec java $JAVA_OPTS -jar app.jar"]

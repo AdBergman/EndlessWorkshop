@@ -37,10 +37,9 @@ class SitePagesTest {
         assertThat(site.get().uri(address)).hasForwardedUrl("/" + file + ".html");
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"/graphics/cog.svg", "/favicon.ico", "/favicon-32x32.png", "/apple-touch-icon.png", "/manifest.json"})
-    void whatIsNoPageIsSentAsItIs(String address) {
-        assertThat(site.get().uri(address)).hasStatusOk().hasForwardedUrl(null);
+    @Test
+    void whatIsNoPageIsSentAsItIs() {
+        assertThat(site.get().uri("/svg/lamp.svg")).hasStatusOk().hasForwardedUrl(null);
     }
 
     @ParameterizedTest

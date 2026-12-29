@@ -6,7 +6,6 @@ import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.domain.Active;
-import ewshop.domain.Ref;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
