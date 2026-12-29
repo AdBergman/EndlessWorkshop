@@ -129,8 +129,8 @@ function Whose({ faction }: { faction: Ref | undefined }) {
 const draft = wayOf({ way: "draw" });
 const aboutDrafts = `${draft}: you pick one of the Heroes on offer. Some technologies and Deeds start one.`;
 
-/** "Det.", where a table is narrow. */
-export const shortName = (name: string) => (name.length > 6 ? `${name.slice(0, 3)}.` : undefined);
+/** "Determ." and "Resil.", where a table is narrow: no vowel before the dot. */
+export const shortName = (name: string) => (name.length > 8 ? `${name.slice(0, 6).replace(/[aeiou]+$/, "")}.` : undefined);
 
 /** Bold what is above the usual number, muted what is below it. */
 const attributeColumn = ({ number, ref }: HeroAttribute, usual: number): Column<KnownHero> => ({
@@ -139,6 +139,7 @@ const attributeColumn = ({ number, ref }: HeroAttribute, usual: number): Column<
   short: shortName(ref.name),
   // Four long titles over four digits would take the room of the effects.
   shortBelow: 1500,
+  className: styles.attribute,
   numeric: true,
   place: "value",
   isNamed: true,

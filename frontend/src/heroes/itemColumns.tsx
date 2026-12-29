@@ -74,6 +74,7 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       id: number,
       title: name,
       short: shortName(name),
+      className: columnStyles.attribute,
       numeric: true,
       sortValue: ({ bonus }) => bonus[number],
       cell: (item) => bonusesOf(item, attributes).find((bonus) => bonus.number === number)?.amount,

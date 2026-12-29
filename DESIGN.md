@@ -106,8 +106,9 @@ A sentence has one size to its end: a condition in it is muted, not smaller. 14 
 The site speaks as a 4X player does, and Units is the measure here too: Health, Upkeep, Era, Price, Abilities.
 
 - A heading, a column and a label is a noun or a term, one or two words: Effect, Source, Requires, Limit, Adjacency. No question, no
-  "what", "how", "its" or "you". Two say more, because readers stopped at the short word: "How you get it" on an opened unit, where "Needs"
-  read as if all of it were needed, and "What it gets from neighbors" on Districts.
+  "what", "how", "its" or "you". A few say more, because readers stopped at the short word: "How you get it" on an opened unit, where "Needs"
+  read as if all of it were needed, "What it gets from neighbors" on Districts, "With 5 of its Population in your empire" on Minor factions,
+  and on Approval by what an effect goes.
 - The game's term first, then that of the genre, never one of our own. One word for one thing on every page, in the game's spelling
   (neighbor, defense, color).
 - A sentence says one thing, as a player would write it to a friend.

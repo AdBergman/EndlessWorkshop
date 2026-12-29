@@ -43,6 +43,27 @@
   }
 }
 
+/* "Determ.", "Intuit.": the room between them goes to the Council. */
+@container list (min-width: 861px) and (max-width: 1500px) {
+  tr > .attribute {
+    padding-inline: 5px;
+  }
+
+  tr > .attribute + .afterNumbers {
+    padding-left: 18px;
+  }
+}
+
+@container list (min-width: 861px) and (max-width: 1080px) {
+  tr > .attribute {
+    padding-inline: 4px;
+  }
+
+  tr > .attribute + .afterNumbers {
+    padding-left: 14px;
+  }
+}
+
 @container list (min-width: 1500px) {
   .hero > div {
     max-width: none;

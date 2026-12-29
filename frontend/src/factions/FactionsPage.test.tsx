@@ -289,8 +289,8 @@ describe("what a faction is", () => {
   it("has traits, with what the game hides, gets wrong or does not explain", async () => {
     reedFolk.traits.push({ ref: { kind: "trait", key: "Trait_Odd", name: "Odd Smell" }, effects: [], gives: [], statuses: [] });
     await openAt("/factions/Faction_Reed");
-    expect(beside("Whispers")).toBe("They hear everything.+2 EarsAdds an effect to Reed Torch:+1 Whisper per MothNot shown in the game:+3 Moss on Beds");
-    expect(beside("Moss Beds")).toBe("Not shown in the game:+3 Moss on Beds");
+    expect(beside("Whispers")).toBe("They hear everything.+2 EarsAdds an effect to Reed Torch:+1 Whisper per MothAlso, though the game does not tell you:+3 Moss on Beds");
+    expect(beside("Moss Beds")).toBe("The game does not tell you:+3 Moss on Beds");
     expect(beside("Cold Feet")).toContain("+10 Moss per Boot on Beds, +5 Damp per Boot on Beds");
     // This tooltip has no amount, so nothing is wrong in it.
     expect(beside("Late Supper")).toBe(
