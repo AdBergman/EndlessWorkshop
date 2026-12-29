@@ -16,7 +16,7 @@ export const CodexFrame = ({ nav, box, children, ...rest }: CodexFrameProps) => 
   <div onKeyDown={intoNames}>
     <Filtered
       {...rest}
-      nav={nav && { name: "Kinds", content: <CodexNav {...nav} /> }}
+      nav={nav && { name: "Categories", content: <CodexNav {...nav} /> }}
       inLine={box && <div className={styles.search}>{box}</div>}
     >
       {children}

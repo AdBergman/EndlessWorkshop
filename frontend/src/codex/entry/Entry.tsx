@@ -14,7 +14,7 @@ import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
 import { howItEnds } from "./ends";
-import { NamesByKind } from "@/game/NamesByKind";
+import { FirstNames, NamesByKind } from "@/game/NamesByKind";
 import { WhatEnoughOfThemBring, WhatTheyNeed } from "./OfAPopulation";
 import { Part } from "./Part";
 import { RowAbove, useIsNamed } from "./rowAbove";
@@ -214,7 +214,7 @@ function NamedIn({ thing: { ref, namedIn = [] } }: { thing: ThingAnswer }) {
   if (namedIn.length === 0 && !helps) return null;
   return (
     <Part title="Mentioned in" count={namedIn.length}>
-      <NamesByKind things={namedIn.map((ref) => ({ ref }))} most={8} />
+      <FirstNames things={namedIn.map((ref) => ({ ref }))} most={8} />
       {helps && (
         <p className={styles.more}>
           <Link to={`/cities?helps=${helps}`}>{ref.name} sources in Cities</Link>
