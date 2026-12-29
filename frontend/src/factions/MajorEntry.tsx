@@ -3,15 +3,15 @@ import { useAddress } from "@/app/useAddress";
 import { openPopup } from "@/app/usePopup";
 import { emblemOf } from "@/game/emblems";
 import type { MajorFactionAnswer, MajorFactionLine } from "@/game/factionTypes";
-import { GameText } from "@/game/GameText";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import { Icon } from "@/parts/Icon";
 import { comparing } from "./compare/address";
 import { OpenComparison } from "./compare/OpenComparison";
 import { FactionEntry } from "./FactionEntry";
+import { Summary } from "./FactionTexts";
 import { linksOf } from "./linksOf";
-import { partsOf } from "./partsOf";
+import { howItPlays, partsOf } from "./partsOf";
 import styles from "./FactionEntry.module.css";
 
 interface MajorEntryProps {
@@ -31,26 +31,22 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
       path={path}
       groups={[{ factions: factions.map(({ ref }) => ref) }]}
       head={
-        <>
-          <header className={styles.head}>
-            {emblem && <Icon {...emblem} />}
-            <div>
-              <h1 id={titleId} tabIndex={-1}>
-                {ref.name}
-              </h1>
-              <p>
-                {archetype}, difficulty {difficulty}
-                {variantOf && `, a version of the ${variantOf.name}`}
-              </p>
-            </div>
-            <Compare faction={ref} />
-            <Play faction={ref} />
-          </header>
-          <p className={styles.summary}>
-            <GameText text={summary} />
-          </p>
-        </>
+        <header className={styles.head}>
+          {emblem && <Icon {...emblem} />}
+          <div>
+            <h1 id={titleId} tabIndex={-1}>
+              {ref.name}
+            </h1>
+            <p>
+              {archetype}, difficulty {difficulty}
+              {variantOf && `, a version of the ${variantOf.name}`}
+            </p>
+          </div>
+          <Compare faction={ref} />
+          <Play faction={ref} />
+        </header>
       }
+      known={[{ ...howItPlays, content: <Summary text={summary} /> }]}
       partsOf={(faction) => partsOf(faction, factions.length - 1)}
       amountsOf={({ traits }) => traits}
       linksOf={linksOf}
@@ -62,7 +58,7 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
 /** Starts a comparison with it. The other one is chosen there. */
 function Compare({ faction }: { faction: Ref }) {
   const { go } = useAddress();
-  return <button onClick={() => go(comparing([faction]))}>Compare with another faction</button>;
+  return <button onClick={() => go(comparing([faction]))}>Compare</button>;
 }
 
 /** Sets the faction of My game, and leaves the Era alone. A second press does not take it back, it shows where that is done. */

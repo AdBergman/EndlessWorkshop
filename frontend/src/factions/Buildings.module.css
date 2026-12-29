@@ -1,0 +1,7 @@
+.group + .group {
+  margin-top: 6px;
+}
+
+.group h3 {
+  margin-bottom: 4px;
+}

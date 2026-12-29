@@ -15,7 +15,10 @@ import { StartsWith } from "./StartsWith";
 import { Compared, Versions } from "./Versions";
 import { AllEffects, Traits } from "./Traits";
 import { Units } from "./Units";
-import { isTechnologyFromTheStart } from "./words";
+import { isTechnologyFromTheStart, notSaidYet } from "./words";
+
+/** The first part. Something of it is there before the answer. */
+export const howItPlays = { id: "plays", title: "How it plays" };
 
 /**
  * What the page of a faction shows, in its order: first what a player moves about, then what lies behind it. What a faction does not have is
@@ -30,13 +33,13 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
   const systems = systemsOf(faction);
   const original = faction.versions.find(({ isTheOriginal }) => isTheOriginal);
   const parts: (Part | false)[] = [
-    { id: "plays", title: "How it plays", content: <HowItPlays faction={faction} /> },
+    { ...howItPlays, content: <HowItPlays faction={faction} /> },
     { id: "start", title: "You start with", content: <StartsWith faction={faction} /> },
     units.length > 0 && {
       id: "units",
       title: "Units",
       count: units.length,
-      more: { to: `/units?${chosen}`, words: "Damage, abilities and prices" },
+      more: { to: `/units?${chosen}`, words: "All numbers, abilities and prices" },
       content: <Units units={units} faction={faction} />,
     },
     heroes.length > 0 && {
@@ -65,7 +68,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       id: "research",
       title: "Research",
       count: technologies.length,
-      more: { to: `/tech?${chosen}&own=1`, words: "Read them in Technologies" },
+      more: { to: `/tech?${chosen}&own=1`, words: "Prices, and what each one needs first" },
       content: <Research faction={faction} others={others} />,
       isFolded: "onPhone",
     },
@@ -73,7 +76,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       id: "buildings",
       title: "Buildings",
       count: buildings.length + sharedBuildings.length,
-      more: { to: `/cities?${chosen}`, words: "All that its Cities can build" },
+      more: { to: `/cities?${chosen}`, words: "Prices, and all else that its Cities can build" },
       content: <Buildings faction={faction} others={others} />,
       isFolded: "onPhone",
     },
@@ -105,7 +108,14 @@ function systemsOf(faction: MajorFactionAnswer): Part[] {
       id: gaugePlace(index),
       title: gauge.name,
       count: gauge.steps.length,
-      content: <GaugeSteps gauge={gauge} actions={atSteps} place={index === home ? "actions" : undefined} words={words} />,
+      content: (
+        <GaugeSteps
+          gauge={{ ...gauge, text: notSaidYet(gauge, faction) }}
+          actions={atSteps}
+          place={index === home ? "actions" : undefined}
+          words={words}
+        />
+      ),
     })),
     stances.length > 0 && {
       id: "actions",

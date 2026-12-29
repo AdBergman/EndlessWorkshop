@@ -1,17 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 import type { BuildingRow, FactionTrait, MajorFactionAnswer, TechnologyRow, TreatiesAnswer } from "@/game/factionTypes";
-import { EffectLines } from "@/game/GameText";
-import { GiftName } from "@/game/GiftName";
-import { LinesInRow } from "@/game/LinesInRow";
 import { Names } from "@/game/Names";
-import { NotKnown } from "@/game/NotKnown";
 import { eatsInWords } from "@/game/populationWords";
 import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine, Ref } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { Waiting } from "@/game/Waiting";
 import { numberInWords } from "@/game/words";
-import { NamesToo } from "../NamesToo";
+import { BuildingList, TechnologyList } from "../ShortLists";
 import { AllEffects, WhatItDoes } from "../Traits";
 import { whyNever } from "../treaties/treatyList";
 import { isTechnologyFromTheStart, lineInWords, oncePerName } from "../words";
@@ -87,15 +83,15 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
       title: "Technologies only they have",
       rows: eras.flatMap((era) =>
         row(era === noEra ? "No fixed Era" : `Era ${era}`, ({ technologies }) => technologies.filter((one) => eraOf(one) === era), saysTechnology, (some) => (
-          <Technologies technologies={some} />
+          <TechnologyList rows={some} />
         )),
       ),
     },
     {
       title: "Buildings only they have",
       rows: [
-        ...row("Districts", buildingsOf("district"), saysBuilding, (some) => <Buildings buildings={some} />),
-        ...row("Improvements", buildingsOf("improvement"), saysBuilding, (some) => <Buildings buildings={some} />),
+        ...row("Districts", buildingsOf("district"), saysBuilding, (some) => <BuildingList rows={some} eraOf={({ era }) => era} />),
+        ...row("Improvements", buildingsOf("improvement"), saysBuilding, (some) => <BuildingList rows={some} eraOf={({ era }) => era} />),
       ],
     },
   ].filter(({ rows }) => rows.length > 0);
@@ -218,58 +214,6 @@ const Peoples = ({ peoples }: { peoples: MajorFactionAnswer["populations"] }) =>
         </strong>
         <AllEffects effects={people.effects} />
         <p className="muted">{eatsInWords(people)}</p>
-      </li>
-    ))}
-  </ul>
-);
-
-const Technologies = ({ technologies }: { technologies: TechnologyRow[] }) => (
-  <ul className={styles.list}>
-    {technologies.map(({ ref, opens, opensToo, effects, gives }) => (
-      <li key={ref.key}>
-        <strong>
-          <ThingLink thing={ref} />
-        </strong>
-        {opens.length + opensToo.length > 0 && (
-          <div>
-            Opens <NamesToo things={opens} names={opensToo} />
-          </div>
-        )}
-        {effects.length > 0 && <EffectLines effects={effects} />}
-        {gives.map((gift, index) => (
-          <div key={index}>
-            <GiftName gift={gift} />
-          </div>
-        ))}
-        {opens.length + opensToo.length + effects.length + gives.length === 0 && (
-          <div>
-            <NotKnown />
-          </div>
-        )}
-      </li>
-    ))}
-  </ul>
-);
-
-const Buildings = ({ buildings }: { buildings: BuildingRow[] }) => (
-  <ul className={styles.list}>
-    {buildings.map(({ ref, era, effects, givesUnits }) => (
-      <li key={ref.key}>
-        <strong>
-          <ThingLink thing={ref} />
-        </strong>
-        {era !== undefined && <span className="muted"> Era {era}</span>}
-        <LinesInRow effects={effects} />
-        {givesUnits.map(({ unit, amount }) => (
-          <div key={unit.key}>
-            Gives {amount} <ThingLink thing={unit} />
-          </div>
-        ))}
-        {effects.length + givesUnits.length === 0 && (
-          <div>
-            <NotKnown />
-          </div>
-        )}
       </li>
     ))}
   </ul>

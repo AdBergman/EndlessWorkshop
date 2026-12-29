@@ -1,0 +1,31 @@
+.list {
+  list-style: none;
+}
+
+.list > li + li {
+  margin-top: 8px;
+}
+
+.list strong {
+  color: var(--head);
+  font-weight: 600;
+}
+
+.list small {
+  display: block;
+}
+
+/* From the top down, then the next column. A thing never goes on in the next one. */
+.columns {
+  columns: 3 250px;
+  column-gap: 28px;
+}
+
+.columns > li {
+  padding-bottom: 10px;
+  break-inside: avoid;
+}
+
+.columns > li + li {
+  margin-top: 0;
+}
