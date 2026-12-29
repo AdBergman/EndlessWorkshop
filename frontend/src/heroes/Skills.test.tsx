@@ -73,10 +73,10 @@ describe("the skills of one class of one faction", () => {
     expect(wordsOf(card("Lantern Swing"))).toBe(
       "Lantern SwingActive, once in a battle, around the Hero, up to 1 tile away" +
         "When swinging:Gives Flames to everybody near: 2 per Patience + 1 per WitWorks once per Night" +
-        "Wide Swing takes its place at level 4",
+        "Replaced by Wide Swing at level 4",
     );
     expect(wordsOf(card("Wide Swing"))).toBe(
-      "Wide SwingActive, twice in a battle, as far as its own attack, hits 3 tilesReaches everybodyWakes everybodyNeeds Lantern Swing",
+      "Wide SwingActive, twice in a battle, as far as its own attack, hits 3 tilesReaches everybodyWakes everybodyRequires Lantern Swing",
     );
   });
 
@@ -181,7 +181,7 @@ describe("the skills of several classes", () => {
     expect(names()).toEqual(["Idle Hum", "Lantern Swing", "Nod", "Spark", "Wide Swing"]);
     expect(screen.queryByRole("rowheader", { name: /^From level 4/ })).toBeNull();
     expect(screen.getByRole("row", { name: /^Spark/ })).toHaveTextContent("From level 4");
-    await click(button("Who can learn it"));
+    await click(button("Heroes"));
     expect(names()).toEqual(["Idle Hum", "Wide Swing", "Lantern Swing", "Nod", "Spark"]);
     await click(button("Level"));
     await click(button("Level"));
@@ -218,7 +218,7 @@ describe("a link", () => {
     const router = await openAt("/heroes?open=Wick");
     const seen: string[] = [];
     vi.spyOn(window, "scrollTo").mockImplementation(() => void seen.push(addressOf(router)));
-    await click(screen.getByRole("link", { name: /^What these \d+ skills do$/ }));
+    await click(screen.getByRole("link", { name: /^Effects of these \d+ skills$/ }));
     await vi.waitFor(() => expect(seen).toEqual([`${tree}&hero=Wick`]));
     vi.restoreAllMocks();
   });

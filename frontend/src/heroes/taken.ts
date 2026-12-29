@@ -18,8 +18,8 @@ const percent = (chance: number | undefined) => chance && Number((chance * 100).
 export const heroRows = (heroes: KnownHero[], attributes: HeroAttribute[], faction: Ref | undefined): CsvValue[][] => [
   [
     ...["Key", "Hero", "Faction", "Class", "Unit class", ...attributes.map(({ ref }) => ref.name), "Health", "Health each level"],
-    ...["Lowest Damage", "Highest Damage", "Damage each level", "Defense", "Critical %", "Range", "Move", "Councilor", "In the Council"],
-    ...["Traits", "What the traits do", "Gear", "How to get"],
+    ...["Lowest Damage", "Highest Damage", "Damage each level", "Defense", "Critical %", "Range", "Move", "Councilor", "Council effect"],
+    ...["Traits", "Trait effects", "Gear", "Source"],
   ],
   ...heroes.map((hero) => {
     const { ref, withGear, perLevel, councilor } = hero;
@@ -36,7 +36,7 @@ export const heroRows = (heroes: KnownHero[], attributes: HeroAttribute[], facti
 ];
 
 export const skillRows = (skills: LearnedSkill[]): CsvValue[][] => [
-  ["Key", "Skill", "Level", "Who can learn it", "Used", "What it does", "Needs", "Replaced by"],
+  ["Key", "Skill", "Level", "Heroes", "Use", "Effect", "Requires", "Replaced by"],
   ...skills.map(({ ref, level, learners, active, effects, needs, replacedBy }) => [
     ...[ref.key, ref.name, level, learners, active?.use, inOne(effects)],
     ...[needs, replacedBy].map((others) => others.map(({ name }) => name).join("; ")),
@@ -51,7 +51,7 @@ export const itemRows = (
 ): CsvValue[][] => [
   [
     ...["Key", "Item", "Type", "Class", "Rarity", "Defense", ...attributes.map(({ ref }) => ref.name), "Health", "Lowest Damage"],
-    ...["Highest Damage", "Critical %", "Move", "Range", "Abilities", "What it does", "Where from", "Sells for (Dust)"],
+    ...["Highest Damage", "Critical %", "Move", "Range", "Abilities", "Effect", "Source", "Sell price (Dust)"],
   ],
   ...items.map((item) => {
     const { ref, heroClass, bonus, range, does, sale } = item;

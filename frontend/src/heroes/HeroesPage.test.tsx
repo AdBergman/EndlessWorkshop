@@ -95,7 +95,7 @@ describe("the heroes", () => {
     await openAt("/heroes?faction=Faction_Lantern");
     const names = ["Ember", "Bulrush", "Loam", "Old Pike", "Rush"].map((name) => [rowOf(name).name, rowOf(name).cells.at(-1)]);
     expect(names).toEqual([
-      ["Ember", "You start with itMercenaryHero Draft"],
+      ["Ember", "Starting HeroMercenaryHero Draft"],
       ["Bulrush Reed Folk", "Quest: A Gift"],
       ["Loam Mosslings", "MercenaryHero Draft with their Population"],
       ["Old PikeNo faction", "Quest: Afraid of the Dark"],
@@ -145,7 +145,7 @@ describe("the heroes", () => {
 
   it("can be asked for what a player is short of, and mark the line that gives it", async () => {
     const router = await openAt("/heroes");
-    await choose("Helps with", "Science");
+    await choose("Yield", "Science");
     expect(router.state.location.search).toBe("?helps=science");
     expect(shown()).toEqual(["Lantern Guild 1", "Wick"]);
     // Also in a long list, and in no other line.
@@ -153,9 +153,9 @@ describe("the heroes", () => {
     const marked = () => [...button("Wick").closest("tr")!.querySelectorAll("[class*=helps]")].map(wordsOf);
     expect(marked()).toEqual(["+2 Dreams"]);
     // A Haven helps too.
-    await choose("Helps with", "Dust");
+    await choose("Yield", "Dust");
     expect(marked()).toEqual(["Haven: +2 Copper per Hero Level"]);
-    await choose("Helps with", "Dust");
+    await choose("Yield", "Dust");
     expect(screen.getByText("9 heroes")).toBeInTheDocument();
     // Nobody helps with that, and it says so before it is pressed.
     expect(button("Influence 0")).toBeDisabled();
@@ -164,11 +164,11 @@ describe("the heroes", () => {
   it("can be asked where they help: a Haven is no use to who looks for a councilor", async () => {
     const router = await openAt("/heroes?helps=dust");
     expect(shown()).toContain("Wick");
-    expect(button("Has a battle trait 0")).toBeDisabled();
-    await choose("Where it helps", "In a Haven");
+    expect(button("Battle trait 0")).toBeDisabled();
+    await choose("Place", "Haven");
     expect(router.state.location.search).toBe("?helps=dust&where=haven");
     expect(shown()).toContain("Wick");
-    await choose("Where it helps", "In the Council");
+    await choose("Place", "Council");
     expect(shown()).not.toContain("Wick");
   });
 
@@ -194,7 +194,7 @@ describe("the heroes", () => {
 
   it("filter by class, kind of Councilor and way, and say when the chosen faction has none", async () => {
     const router = await openAt("/heroes?faction=Faction_Lantern");
-    await choose("Kind of Councilor", "Seat Warmer");
+    await choose("Councilor", "Seat Warmer");
     expect(shown()).toEqual(["Lantern Guild 1", "Wick"]);
     // Such a class can only come from an address.
     expect(button("Lamplighter 0")).toBeDisabled();
@@ -205,7 +205,7 @@ describe("the heroes", () => {
     expect(screen.getByText("1 of 9 heroes")).toHaveFocus();
     expect(shown()).toContain("Wick");
     await click(button("Take all filters off"));
-    await choose("How to get", "Quest");
+    await choose("Source", "Quest");
     await choose("Faction", "Reed Folk");
     expect(router.state.location.search).toBe("?way=quest&faction=Faction_Reed");
     expect(shown().slice(0, 4)).toEqual(["Reed Folk 2", "Bulrush", "Rush", "For every faction 1"]);
@@ -229,7 +229,7 @@ describe("the heroes", () => {
     expect(shown()).not.toContain("Amber");
     expect(screen.getByRole("link", { name: "Heroes (0)" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /hero does|heroes do/ })).not.toBeInTheDocument();
-    await choose("Helps with", "Science");
+    await choose("Yield", "Science");
     expect(screen.getByRole("link", { name: "Heroes (1)" })).toBeInTheDocument();
   });
 
@@ -326,8 +326,8 @@ describe("the details of a hero", () => {
     await openAt("/heroes?open=Hero_Ember");
     const number = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).closest("div")!);
     expect(["Health", "Damage", "Defense", "Critical", "Range", "Move", "Strength"].map(number)).toEqual([
-      "Health120+8 a level",
-      "Damage12–18+1 a level, 10–14 without gear",
+      "Health120+8 per level",
+      "Damage12–18+1 per level, 10–14 without gear",
       "Defense100 without gear",
       "Critical5%",
       "Range3",
@@ -336,7 +336,7 @@ describe("the details of a hero", () => {
     ]);
     // Its gear changes nothing about the other one, and the row has it.
     expect(details().queryByText("Patience")).not.toBeInTheDocument();
-    expect(fact("Wears")).toBe("Silver Snuffer");
+    expect(fact("Gear")).toBe("Silver Snuffer");
     // It fights as the units of its class do.
     expect(fact("Good against")).toBe("Torchbearer and Heroes9% more Damage to them");
     expect(fact("Weak against")).toBe("Torchbearer9% more Damage from them Torchbearer9% more Damage from them to every Hero");
@@ -353,11 +353,11 @@ describe("the details of a hero", () => {
 
   it("says what it gives to the Council only where the row has no room for all of it", async () => {
     await openAt("/heroes?open=Hero_Ember");
-    expect(fact("In the Council")).toBe("Oil for All, works in any seat");
+    expect(fact("Council")).toBe("Oil for All, works in any seat");
     await click(button("Wick"));
     expect(rowOf("Wick").cells[5]).toContain("more");
     expect(brings("Long Naps")).toContain("+4 Slippers");
-    expect(details().queryByText("In the Council", { selector: "dt" })).not.toBeInTheDocument();
+    expect(details().queryByText("Council", { selector: "dt" })).not.toBeInTheDocument();
   });
 
   it("says of its traits only what is true for them", async () => {
@@ -368,15 +368,15 @@ describe("the details of a hero", () => {
     expect([fact("Class"), fact("Faction")]).toEqual(["Lamplighter, Torchbearer", "Lantern Guild"]);
     expect(brings("Drowsy")).toBe("Drowsy Trait+1 WarmthThis Hero is Drowsy and cannot have a Pillow.");
     expect(brings("Warm Home")).toBe("Warm Home Trait+2 Copper per Hero Level on HavenA Hero needs level 7 to build a Haven.");
-    expect(details().getByText("What Drowsy gives is counted.")).toBeInTheDocument();
+    expect(details().getByText("Traits included: Drowsy.")).toBeInTheDocument();
     await click(button("Wick"));
     expect(details().queryByText("Outside the current filters")).not.toBeInTheDocument();
-    expect(details().queryByText(/is counted/)).not.toBeInTheDocument();
+    expect(details().queryByText(/^Traits included/)).not.toBeInTheDocument();
   });
 
   it("says the price with the Upkeep, and for whom a way is", async () => {
     await openAt("/heroes?open=Hero_Ember");
-    const ways = fact("How to get");
+    const ways = fact("Source");
     expect(ways).toContain("Mercenary10 Dust at level 1 if you have hired none, and 10 Dust more Upkeep each turn");
     expect(ways).toContain("Hero DraftFor the Lantern Guild, and where their Population lives");
     expect(ways).toContain("only for the Lantern Guild");

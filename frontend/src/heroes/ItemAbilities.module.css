@@ -1,31 +1,11 @@
-/* The other columns take only what they need: the more room for these words, the lower the rows. */
-.column {
-  width: 33%;
+.abilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  list-style: none;
 }
 
-.does {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: 8px;
-}
-
-.does + .does {
-  margin-top: 4px;
-}
-
-.does > i {
-  width: 22px;
-  height: 22px;
-}
-
-.does > div {
-  grid-column: 2;
-}
-
-.does strong {
-  font-weight: 600;
-}
-
-.does small {
-  display: block;
+.abilities i {
+  margin-right: 5px;
+  color: var(--muted);
 }
