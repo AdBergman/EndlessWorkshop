@@ -2,7 +2,6 @@ package ewshop.atelier;
 
 import static java.util.Comparator.comparing;
 import static java.util.function.Predicate.not;
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
@@ -31,6 +30,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -65,6 +65,7 @@ final class TaskReader {
             """;
     /** "Defeat the <b>Guild's Army</b> <a=BattleArmy>Army</a>": the name in the sentence ends with the word that comes next. */
     private static final Pattern WORD_TWICE = Pattern.compile(" (\\w+)</b> (<a=\\w+>\\1</a>)");
+    private static final Pattern IS_NOT = Pattern.compile("(.* is not) (the .*)");
     private static final Pattern LINK = Pattern.compile("<a=(\\w+)>");
     private static final String NO_OTHER = "no other task is possible";
     /** The game gives such a small weight to a task that is only there when no other is possible. */
@@ -118,8 +119,16 @@ final class TaskReader {
         }
 
         private static String inWords(List<Condition> all) {
-            return all.stream().filter(one -> all.stream().noneMatch(other -> Opposites.saysMore(other, one)))
-                    .map(Condition::inPlainWords).collect(joining(" and "));
+            var words = new LinkedHashMap<String, String>();
+            for (Condition one : all) {
+                if (all.stream().noneMatch(other -> Opposites.saysMore(other, one))) {
+                    // "The faction is not A and the faction is not B" is one sentence about the faction.
+                    Matcher isNot = IS_NOT.matcher(one.inPlainWords());
+                    words.merge(isNot.matches() ? isNot.group(1) : one.inPlainWords(), one.inPlainWords(),
+                            (before, _) -> isNot.matches() ? before + " or " + isNot.group(2) : before);
+                }
+            }
+            return String.join(" and ", words.values());
         }
 
         /** Without weight it is only there for when nothing else is possible, and then it asks for less. */

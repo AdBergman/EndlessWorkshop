@@ -135,9 +135,9 @@ function questRow({ row, spot, copies = [] }: Hit): NameRow {
           <ul className={table.lines}>
             {answers.map((answer, index) => {
               const { word, tasks } = answer;
-              // The task with the words goes first.
+              // The task with the words goes first, but not a way out: it stands behind what it is the way out of.
               const task = index === spot.answer && spot.task !== undefined ? tasks[spot.task] : undefined;
-              const lines = linesOf(task ? { ...answer, tasks: [task, ...tasks.filter((other) => other !== task)] } : answer);
+              const lines = linesOf(task && !task.instead ? { ...answer, tasks: [task, ...tasks.filter((other) => other !== task)] } : answer);
               return (
                 <Row
                   key={index}

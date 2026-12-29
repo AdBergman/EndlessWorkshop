@@ -223,6 +223,13 @@ describe("a task", () => {
     expect(page().getByText("The Territory is unclaimed, with a river.")).toBeInTheDocument();
   });
 
+  it("says that a slip of the game keeps its trait back", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    await openWith({ tasks: [{ ...task, slip: true }] });
+
+    expect(page().getByText(/^Its trait comes only to those who have it already\./)).toBeInTheDocument();
+  });
+
   it("says of the usual one that it comes most often", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, mostOften: true }, task] });

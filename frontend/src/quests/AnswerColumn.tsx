@@ -110,7 +110,7 @@ interface TaskProps {
 }
 
 function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
-  const { atOnce, mostOften, territory, action, price, numbers, onlyIf, failsWhen } = task;
+  const { atOnce, mostOften, territory, action, price, numbers, onlyIf, failsWhen, slip } = task;
   const story = isStorySaid ? undefined : task.story;
   const [{ era }] = useMyGame();
   const objective = objectiveOf(task, era);
@@ -153,6 +153,7 @@ function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
           {sentence}.
         </p>
       ))}
+      {slip && <p className={styles.note}>Its trait comes only to those who have it already. It seems to be a slip of the game.</p>}
     </>
   );
 }

@@ -244,6 +244,16 @@ class QuestReaderTest {
         assertThat(wicks.needs()).isEmpty();
     }
 
+    @Test
+    void whatIsNotAndNotIsSaidOnce() {
+        String never = conditions("the reader is not the Heron", "the reader is not the Owl", "you have a door", "the reader is not the Pike");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[0].onlyIf', json(?), "
+                + "'$.choices[0].steps[1].onlyIf', json(?)) WHERE field = 'questFlow' AND key = 'Story_Reed_1'", never, never);
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_1").getFirst().onlyIf())
+                .containsExactly("the reader is not the Heron or the Owl or the Pike and you have a door");
+    }
+
     private static String conditions(String... plain) {
         return "{\"plain\": \"\", \"conditions\": [" + Stream.of(plain)
                 .map(one -> "{\"type\": \"count\", \"plain\": \"" + one + "\", \"absent\": false, \"records\": []}")
