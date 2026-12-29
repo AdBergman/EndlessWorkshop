@@ -42,7 +42,7 @@ export function EntryInRow({ thing: ref, list, above }: EntryInRowProps) {
         {thing && !above && <p className="muted">{kindLine(thing)}</p>}
         {thing && <WhatBelongsToIt thing={thing} />}
         <p className={styles.page}>
-          <Link {...linkTo(ref)}>The page of {ref.name}</Link>
+          <Link {...linkTo(ref)}>Full entry</Link>
         </p>
         <ForModders thing={thing ?? { ref }} />
       </div>

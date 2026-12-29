@@ -832,23 +832,9 @@ describe("the details", () => {
     expect(details().getByRole("heading", { level: 2, name: "Soup Kitchen" })).toBeInTheDocument();
   });
 
-  it("offer a search where an old address leads to nothing", async () => {
-    const router = await openAt("/cities?open=Improvement_Bakery");
-    expect(details().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
-    const box = details().getByRole("searchbox", { name: "Name" });
-    expect(box).toHaveFocus();
-    await act(() => userEvent.type(box, "soup{Enter}"));
-    expect(router.state.location.search).toBe("?q=soup");
-    expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
-    expect(button("Soup Kitchen")).toBeInTheDocument();
-  });
-
-  it("have the search ready also when it comes later than the page", async () => {
-    const router = await openAt("/cities?open=Improvement_Bakery");
-    await click(button("Close details"));
-    // Now the panel comes with its answer in it.
-    await act(() => router.navigate("/cities?open=Improvement_Bakery"));
-    expect(screen.getByRole("searchbox", { name: "Name" })).toHaveFocus();
+  it("say so where an old address leads to nothing", async () => {
+    await openAt("/cities?open=Improvement_Bakery");
+    expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
   });
 
   it("do not call a thing gone when its answer did not come", async () => {
@@ -857,7 +843,7 @@ describe("the details", () => {
     expect(details().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
     delete others["/api/game/things/Improvement_Bakery/preview"];
     await click(details().getByRole("button", { name: "Try again" }));
-    expect(details().getByText(/leads to nothing today/)).toBeInTheDocument();
+    expect(details().getByText(/^Entry not found/)).toBeInTheDocument();
   });
 });
 

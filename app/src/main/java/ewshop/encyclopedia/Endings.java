@@ -31,7 +31,7 @@ final class Endings {
     static List<String> of(Status status, List<Cause> broughtBy) {
         List<End> ends = status.ends().orElse(List.of());
         Optional<String> usual = byRule(status).or(() -> status.inBattle() ? withTheBattle(broughtBy, ends)
-                : Optional.of("It stays until something takes it away.").filter(_ -> status.forGood()));
+                : Optional.of("It stays until removed.").filter(_ -> status.forGood()));
         boolean isKnown = usual.isPresent() || !ends.isEmpty() || status.turns().isPresent()
                 || broughtBy.stream().anyMatch(cause -> cause.forGood() || cause.turns().isPresent());
         return isKnown ? usual.stream().toList() : List.of("Duration: Not known.");
@@ -51,7 +51,7 @@ final class Endings {
             return Optional.of("It ends for all friendly Units after the first hit, and at the latest with this Unit's own Battle Round.");
         }
         if (has(ends, ROUND_BEGINS, OWN_TURN)) {
-            return Optional.of("It ends when this Unit's next Battle Round begins, or earlier when something takes it away.");
+            return Optional.of("It ends when this Unit's next Battle Round begins, or earlier if removed.");
         }
         // An attack brings an effect of the same name with it, which goes only after this has been asked.
         boolean asksInItsOwnRound = ends.stream()
@@ -84,21 +84,21 @@ final class Endings {
         if (forRound.isEmpty() && forBattle.isEmpty()) {
             return Optional.empty();
         }
-        // Whoever hits a Unit with it uses it up.
+        // A hit on a Unit with it uses it up.
         boolean endsWithAHit = ends.stream().anyMatch(end -> end.on() == Reach.TARGET && end.when().equals("after the hit"));
         String stop = endsWithAHit ? ", or earlier with a hit that uses it." : ".";
         if (forBattle.isEmpty()) {
             return Optional.of("It ends with the Battle Round" + stop);
         }
         if (forRound.isEmpty()) {
-            return Optional.of(endsWithAHit ? "It ends with the Battle" + stop : "It stays until the Battle ends or something takes it away.");
+            return Optional.of(endsWithAHit ? "It ends with the Battle" + stop : "It ends with the Battle, or earlier if removed.");
         }
         if (forBattle.size() <= Math.min(FEW, forRound.size())) {
             return Optional.of("It ends with the Battle Round (" + EntryWords.inOneSentence(forBattle, "or") + ": with the Battle)" + stop);
         }
         return Optional.of(forRound.size() <= FEW
                 ? "It ends with the Battle (" + EntryWords.inOneSentence(forRound, "or") + ": with the Battle Round)" + stop
-                : "It ends with the Battle Round or with the Battle: that depends on what brings it.");
+                : "It ends with the Battle Round or with the Battle, depending on the source.");
     }
 
     private static List<String> names(List<Cause> causes, Lasts lasting) {

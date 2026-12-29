@@ -162,7 +162,7 @@ describe("a plan that begins in the middle of a game", () => {
   const later = (known: number) => rulesOf({ technologies: all, priceLists: lists, eras }, moles, known);
 
   it("costs what a player pays who reached Era 2 with 8 technologies", () => {
-    // By hand: 245 + 291 + 340 + 393 + 449 + 509 + 572 = 2,799. The eighth costs 639, and with it Era 3 opens after 3,438.
+    // By hand: 245 + 291 + 340 + 393 + 449 + 509 + 572 = 2,799. The eighth costs 639, and with it Era 3 unlocks after 3,438.
     const prices = [...Array<number>(8).fill(30), 245, 291, 340, 393, 449, 509, 572, 639];
     const eight = [1, 2, 3, 4, 5, 6, 7, 8].map((number) => inEra(2, `Pit ${number}`, { priceList: 0, lowestPrice: 245 }));
     const answer = { technologies: eight, priceLists: [prices], eras: [{ era: 2, technologies: 8, brings: [] }, { era: 3, technologies: 16, brings: [] }] };
@@ -264,9 +264,9 @@ describe("the cheapest order", () => {
     it.each([
       ["Bucket Rope Ladder Lamp Rails Rocket Comet", ""],
       ["Rocket Comet Bucket Rope Ladder Lamp Rails", ""],
-      ["Bucket Ladder Lamp Rocket Comet Rope Rails", ", and now every Era opens in time"],
-      ["Bucket Rope Lamp Rocket Comet Ladder Rails", ", and now every Era opens in time and nothing comes before what it needs"],
-      ["Anchor Bucket Ladder Rocket Comet Lamp", ", and now fewer technologies are missing before an Era opens"],
+      ["Bucket Ladder Lamp Rocket Comet Rope Rails", ", and now every Era unlocks in time"],
+      ["Bucket Rope Lamp Rocket Comet Ladder Rails", ", and now every Era unlocks in time and nothing comes before what it needs"],
+      ["Anchor Bucket Ladder Rocket Comet Lamp", ", and now fewer technologies are missing before an Era unlocks"],
     ])("says of %s what it puts right for more Science", (some, words) => {
       const before = some.split(" ");
       expect(repairInWords(stepsIn(before), stepsIn(orderOf(before)))).toBe(words);

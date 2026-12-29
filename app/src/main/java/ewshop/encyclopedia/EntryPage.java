@@ -170,7 +170,7 @@ class EntryPage {
             return part(title, 0, Html.tag("p", Html.text("Some Monsoons give it to the armies of Minor Factions.")));
         }
         if (entry.status().filter(Status::setByTheGame).isPresent()) {
-            return part(title, 0, Html.tag("p", Html.text("The game brings it by a rule of its own.")));
+            return part(title, 0, Html.tag("p", Html.text("Set by a rule of the game.")));
         }
         return entry.origin().filter(_ -> !isAsked(entry)).map(why -> part(title, 0, Html.tag("p", Html.text(EntryWords.origin(why, "gives")))))
                 .orElse(Html.NOTHING);
@@ -195,7 +195,7 @@ class EntryPage {
         return Html.all(rows(ofAbilities),
                 others.isEmpty() ? Html.NOTHING
                         : names.byKind(others.stream().map(cause -> new Named(cause.by(), EntryWords.onlyWhen(cause, status))).toList()),
-                answers ? Html.styled("p", "note", Html.text("In quotes: the answer that brings it.")) : Html.NOTHING);
+                answers ? Html.styled("p", "note", Html.text("In quotes: the choice that gives it.")) : Html.NOTHING);
     }
 
     private static boolean isAnAbility(Cause cause) {

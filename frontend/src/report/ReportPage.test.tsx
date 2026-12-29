@@ -40,13 +40,13 @@ describe("the file of a player", () => {
     await userEvent.click(empire.getByRole("button", { name: "I played this one" }));
     await userEvent.click(screen.getByRole("button", { name: "Territories" }));
     await restOn(within(screen.getByRole("table", { name: "Start of each Era, by turn" })).getAllByRole("link", { name: /Lantern Guild/ })[0]);
-    await userEvent.selectOptions(screen.getByLabelText("Lines of"), "Approval");
+    await userEvent.selectOptions(screen.getByLabelText("Measure"), "Approval");
     fireEvent.change(screen.getAllByRole("slider", { name: "Turn" }).at(-1)!, { target: { value: 4 } });
     await userEvent.click(screen.getAllByRole("checkbox", { name: /^Lantern Guild 1/ }).at(-1)!);
     await userEvent.click(screen.getByRole("button", { name: /as a table$/ }));
     await userEvent.click(screen.getByRole("button", { name: "About this report" }));
-    await userEvent.selectOptions(screen.getByLabelText("You played"), "0");
-    await userEvent.selectOptions(screen.getByLabelText("You played"), "2");
+    await userEvent.selectOptions(screen.getByLabelText("Played empire"), "0");
+    await userEvent.selectOptions(screen.getByLabelText("Played empire"), "2");
     await restOn(await screen.findByRole("link", { name: "Most Applause" }));
     await goTo("Technologies");
     await userEvent.type(await screen.findByLabelText(/^Search by name/), "Knotlore");
@@ -300,7 +300,7 @@ describe("the overview", () => {
       ["Reed Folk 1", "–never", "–never"],
     ]);
     expect(await ending()).toEqual([
-      "Won by: Victory Path The report does not say which path or who won.",
+      "Victory: Victory Path The report does not say which path or who won.",
       "Top score: Reed Folk 2",
       "Victory conditions: Grottoes EmptiedMost Applause",
     ]);
@@ -315,7 +315,7 @@ describe("the overview", () => {
     const [, mine] = rowsOf(await overview());
     expect(mine).toEqual(["Lantern Guild (you)", "1,500", ...Array(12).fill("Not known")]);
     expect(rowsOf(screen.getByRole("table", { name: "Start of each Era, by turn" }))[1]).toEqual(["Lantern Guild (you)", "Not known", "Not known"]);
-    expect(await ending()).toEqual(["Won by: Not known The report does not say who won.", "Top score: Reed Folk 2", "Victory conditions: Not known"]);
+    expect(await ending()).toEqual(["Victory: Not known The report does not say who won.", "Top score: Reed Folk 2", "Victory conditions: Not known"]);
   });
 
   it("lets a guest say whom they played, and that stays on every tab", async () => {
@@ -323,7 +323,7 @@ describe("the overview", () => {
     await choose(theFile());
     await overview();
     await userEvent.click(screen.getByRole("button", { name: "About this report" }));
-    await userEvent.selectOptions(screen.getByLabelText("You played"), "2");
+    await userEvent.selectOptions(screen.getByLabelText("Played empire"), "2");
     expect(rowsOf(await overview()).map(([name]) => name)).toEqual(["Reed Folk (you)", "Lantern Guild 1", "Lantern Guild 2", "Reed Folk no City since turn 4"]);
     // Or in the row of that empire.
     await userEvent.click(screen.getByRole("button", { name: "Lantern Guild 1" }));

@@ -235,7 +235,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
     groups.push({
       id: placeInPlan(next.era),
       rows: [],
-      heading: <GroupHeading title={`Era ${next.era}`} note={`opens after ${next.missing} more ${next.missing === 1 ? "technology" : "technologies"}`} />,
+      heading: <GroupHeading title={`Era ${next.era}`} note={`unlocks after ${next.missing} more ${next.missing === 1 ? "technology" : "technologies"}`} />,
     });
   }
 

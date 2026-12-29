@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import { OpenedList, OpenedSection } from "@/parts/Opened";
+import { OpenedList } from "@/parts/Opened";
 import { forWhom, useFactions } from "./forWhom";
 import { answerInWords, sourcesOf, wayOf } from "./sources";
 import { ThingLink } from "./ThingLink";
 import type { Ref, Source } from "./types";
 
-interface HowToGetItProps {
-  title?: string;
+interface FirstWaysProps {
   thing: { faction?: Ref; sources: Source[] };
   /** What stands behind each way, such as how many others come from it. */
   sharing?: (from: Ref) => ReactNode;
@@ -14,19 +13,8 @@ interface HowToGetItProps {
   more?: (source: Source) => ReactNode;
 }
 
-/** The section of the details with every way to get a thing. */
-export function HowToGetIt({ title = "How to get it", thing, sharing, more }: HowToGetItProps) {
-  const sources = sourcesOf(thing);
-  if (sources.length === 0) return null;
-  return (
-    <OpenedSection title={title}>
-      <Ways sources={sources} faction={thing.faction} sharing={sharing} more={more} />
-    </OpenedSection>
-  );
-}
-
 /** Among the facts of a thing: the surest ways, and the others in a fold. */
-export function FirstWays({ thing, sharing, more }: Omit<HowToGetItProps, "title">) {
+export function FirstWays({ thing, sharing, more }: FirstWaysProps) {
   const sources = sourcesOf(thing);
   if (sources.length === 0) return null;
   const [first, others] = [sources.slice(0, 3), sources.slice(3)];
@@ -45,7 +33,7 @@ export function FirstWays({ thing, sharing, more }: Omit<HowToGetItProps, "title
   );
 }
 
-interface WaysProps extends Pick<HowToGetItProps, "sharing" | "more"> {
+interface WaysProps extends Pick<FirstWaysProps, "sharing" | "more"> {
   sources: Source[];
   faction?: Ref;
 }

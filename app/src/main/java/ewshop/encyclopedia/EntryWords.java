@@ -192,14 +192,14 @@ final class EntryWords {
                 cause.when().map(when -> when == When.SIGNED ? "when signed" : "when cancelled"),
                 cause.who().map(who -> String.join(", ", who.stream().map(Owner::name).toList())),
                 cause.turns().filter(turns -> !status.flatMap(Status::turns).equals(Optional.of(turns))).map(EntryWords::turns),
-                Optional.of("until something takes it away").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
+                Optional.of("until removed").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
                 Optional.of("not always").filter(_ -> cause.notAlways()));
     }
 
     /** The same in front of names, for the results of a search. */
     static String broughtBy(Kind kind) {
         return switch (kind) {
-            case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "Opened by";
+            case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "Unlocked by";
             default -> "Brought by";
         };
     }

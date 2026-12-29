@@ -38,8 +38,6 @@ interface SearchBoxProps {
   short?: string;
   value: string;
   onChange: (text: string) => void;
-  /** Where searching is all that is left to do. */
-  autoFocus?: boolean;
   /** It searches the whole site, so the key "/" leads here. */
   "data-searches-all"?: true;
 }

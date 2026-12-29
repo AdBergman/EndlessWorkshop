@@ -146,7 +146,7 @@ class RealTooltipTest {
                 game.approval().losses().stream().flatMap(loss -> loss.lines().stream())).toList();
 
         assertThat(lines).extracting(EffectLine::words).noneMatch(words -> words.contains("the larger of 1 and") || words.contains("what lessens this loss"));
-        assertThat(lines).anyMatch(line -> line.formula().isPresent()).anyMatch(line -> line.words().startsWith("Whoever hits this Unit recovers"));
+        assertThat(lines).anyMatch(line -> line.formula().isPresent()).anyMatch(line -> line.words().startsWith("The attacker recovers"));
     }
 
     private static Set<String> namesOf(Stream<Thing> things) {

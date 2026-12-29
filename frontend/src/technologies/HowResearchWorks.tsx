@@ -7,7 +7,7 @@ const id = "research";
 export const HowResearchWorks = () => (
   <Explained id={id} title="How research works">
     <Part title="Eras">
-      <p>Each Era opens after a number of technologies. Your starting technologies count.</p>
+      <p>Each Era unlocks after a number of technologies. Your starting technologies count.</p>
     </Part>
     <Part title="Prices">
       <p>Base prices, at Normal speed. They rise with each technology you research.</p>

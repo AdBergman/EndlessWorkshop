@@ -66,13 +66,13 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
         path: "/tech",
         title: titled("Technologies, the tech tree by Era"),
         description:
-            "Look up every Endless Legend 2 technology by Era, with what it opens, gives and costs. Plan your order of research with prices, and share it with a link.",
+            "Look up every Endless Legend 2 technology by Era, with what it unlocks, gives and costs. Plan your order of research with prices, and share it with a link.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
             "@type": "WebPage",
             name: "Technologies, the tech tree by Era",
-            description: "Endless Legend 2 technologies by Era, with what they open, give and cost, and plans for the order of research.",
+            description: "Endless Legend 2 technologies by Era, with what they unlock, give and cost, and plans for the order of research.",
             url: `${SITE_URL}/tech`,
         },
     },

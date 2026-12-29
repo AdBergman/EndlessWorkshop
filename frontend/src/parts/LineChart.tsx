@@ -178,10 +178,10 @@ export function LineChart(props: LineChartProps) {
       </ul>
       <p className={styles.taken}>
         {taken.length === 0 ? (
-          <span>Press a name to take its line away.</span>
+          <span>Press a name to hide its line.</span>
         ) : (
           <>
-            <span>Taken away:</span>
+            <span>Hidden:</span>
             {taken.map((line) => (
               <button key={line.id} role="checkbox" aria-checked={false} aria-label={`${line.name} ${words(line, at)}`} ref={keepsFocus(`line ${line.id}`)} className="link" onClick={() => toggle(line.id)}>
                 {line.name}
@@ -194,7 +194,7 @@ export function LineChart(props: LineChartProps) {
         )}
         {shown.length > 0 && (
           <button className="link" onClick={() => onHide(lines.map(({ id }) => id))}>
-            Take all away
+            Hide all
           </button>
         )}
       </p>

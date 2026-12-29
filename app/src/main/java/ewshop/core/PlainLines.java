@@ -24,19 +24,17 @@ final class PlainLines {
     }
 
     /**
-     * What a bad status gives for Damage goes to whoever deals it, and not to the Unit that has the status. The game's lines leave that out. A
-     * good one with such a line means its own Unit.
+     * What a bad status gives for Damage goes to the Unit that deals it, and not to the one that has the status. The game's lines leave that
+     * out. A good one with such a line means its own Unit.
      */
     private static List<EffectLine> sayingWho(List<EffectLine> lines) {
         return lines.stream().map(line -> IN_RETURN.matcher(Formulas.words(line)).matches() ? line.withText(sayingWho(line)) : line).toList();
     }
 
     private static List<Piece> sayingWho(EffectLine line) {
-        // Under a line such as "When this Unit is attacked:" it is clear who hits whom.
-        String who = line.under() ? "The attacker " : "Whoever hits this Unit ";
         Piece first = line.text().getFirst();
         String does = first.text().orElse("").replaceFirst("^Recovers", "recovers").replaceFirst("^Gains", "gains");
-        return Stream.concat(Stream.of(Formulas.withText(first, who + does)), line.text().stream().skip(1)).toList();
+        return Stream.concat(Stream.of(Formulas.withText(first, "The attacker " + does)), line.text().stream().skip(1)).toList();
     }
 
     /** "When Battle Round ends: Removes Cumbersome", where the rules of the game take it away at another time: that only the game's text says. */

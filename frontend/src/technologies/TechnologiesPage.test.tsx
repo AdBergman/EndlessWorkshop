@@ -73,9 +73,9 @@ describe("the technologies page", () => {
     expect(lines()).toEqual([
       expect.stringMatching(/^Era 1.?1 technology from 13 Science ?Add all to the plan$/),
       "Rope",
-      expect.stringMatching(/^Era 2.?1 technology from 44 Science opens after 2 technologies/),
+      expect.stringMatching(/^Era 2.?1 technology from 44 Science unlocks after 2 technologies/),
       "Ground Lens",
-      expect.stringMatching(/^Era 3.?1 technology from 57 Science opens after 3 technologies/),
+      expect.stringMatching(/^Era 3.?1 technology from 57 Science unlocks after 3 technologies/),
       "Twin Mirror",
       "From quests",
       "Talking to Owls",
@@ -263,10 +263,10 @@ describe("the technologies page", () => {
     expect(answers).toHaveBeenCalledWith("/api/game/units");
   });
 
-  it("offers a search when the technology of a link is gone", async () => {
+  it("says that the technology of a link is gone, and leads from there to the table", async () => {
     answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Candle");
-    expect(details().getByText("This old address leads to nothing today. Search for the name.")).toBeInTheDocument();
+    expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
     await click(details().getByRole("button", { name: "Close details" }));
     expect(document.querySelector("tbody [data-opens]")).toHaveFocus();
   });
