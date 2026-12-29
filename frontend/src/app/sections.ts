@@ -12,8 +12,8 @@ export interface Section {
   startFilters?: (game: MyGame) => AddressChanges;
   /** What its page shows of the minor factions together. Only for a page that has something of theirs beside that of the others. */
   ofMinorFactions?: AddressChanges;
-  /** The place on its page that is then at the top, such as "#era-2". */
-  startPlace?: (game: MyGame) => string;
+  /** Where its page goes when a reader who is on it chooses another Era: "#era-2". It opens at its top all the same. */
+  placeOfChoice?: (game: MyGame) => string;
 }
 
 const units: Section = {
@@ -44,9 +44,9 @@ export const sections: Section[] = [
     name: "Tech",
     address: "/tech",
     prepare: pages.tech,
-    // Its Eras are places and not filters: what comes later stays in view.
+    // Its Eras are places and not filters: what comes later stays in the list.
     startFilters: ({ faction }) => ({ faction: faction?.key }),
-    startPlace: ({ era }) => (era ? `#${placeOfEra(era)}` : ""),
+    placeOfChoice: ({ era }) => (era ? `#${placeOfEra(era)}` : ""),
   },
   {
     name: "Cities",
@@ -83,8 +83,7 @@ export const sections: Section[] = [
 export const morePages = [{ name: "Info", address: "/info", prepare: pages.info }];
 
 /** Where a section opens for a reader who has said what they play. */
-export const openingOf = ({ address, startFilters, startPlace }: Section, game: MyGame) =>
-  (startFilters ? changed(address, startFilters(game)) : address) + (startPlace?.(game) ?? "");
+export const openingOf = ({ address, startFilters }: Section, game: MyGame) => (startFilters ? changed(address, startFilters(game)) : address);
 
 /** The section a reader is in. */
 export const sectionAt = ({ pathname }: { pathname: string }): Section | undefined =>
