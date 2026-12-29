@@ -1,5 +1,5 @@
 import { theFactions } from "@/game/forWhom";
-import type { Hero } from "@/game/heroTypes";
+import type { CouncilorEffect, Hero } from "@/game/heroTypes";
 import { sentencesOf } from "@/game/sentences";
 import { answerInWords, wayOf } from "@/game/sources";
 import type { EffectLine, Ref, Source } from "@/game/types";
@@ -60,3 +60,6 @@ function questsInWords({ sources, faction: own }: Hero, faction: Ref | undefined
 
 /** "From level 4". 0 is from the start. */
 export const levelInWords = (level: number) => (level === 0 ? "From the start" : `From level ${level}`);
+
+/** Whether a row says all that a Councilor gives. More lines are cut short, or one row would be as high as three. */
+export const fitsInRow = ({ effects }: Pick<CouncilorEffect, "effects">) => effects.length <= 4;

@@ -275,6 +275,16 @@ describe("the details of an item", () => {
     expect(details().queryByText("Sells for")).not.toBeInTheDocument();
   });
 
+  it("does not say again what the row above says", async () => {
+    const abilities = () => details().getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
+    // Sorted, no heading says what all of a type do.
+    await openAt(`${tab}&sort=name&open=Reed Rod`);
+    expect(rowOf("Reed Rod")["What it does"]).toContain("At night:Shines");
+    expect(abilities()).toEqual(["Splash"]);
+    expect(details().queryByText("Where from")).not.toBeInTheDocument();
+    expect(within(button("Reed Rod").closest("tr")!).getByRole("link", { name: "Low Water" })).toHaveAttribute("href", "/quests/Low%20Water");
+  });
+
   it("says also what the row would say where the filters hide the row", async () => {
     await openAt(`${tab}&type=armor&open=Equipment_Snuffer`);
     expect(details().getByText("Outside the current filters")).toBeInTheDocument();

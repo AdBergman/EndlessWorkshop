@@ -3,9 +3,7 @@ import type { CouncilorEffect } from "@/game/heroTypes";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { YieldKind } from "@/game/types";
-
-/** More lines of a Councilor than this are cut short, or one row would be as high as three. */
-const mostLines = 4;
+import { fitsInRow } from "./words";
 
 interface InCouncilProps {
   councilor: CouncilorEffect;
@@ -17,8 +15,7 @@ interface InCouncilProps {
 export function InCouncil({ councilor: { ref, seat, effects }, foundIn, helps }: InCouncilProps) {
   // What was searched or asked for stands in the row, also in a long one.
   const found = foundIn.find((one) => one.ref.key === ref.key)?.lines ?? [];
-  const shown =
-    effects.length > mostLines ? effects.filter((line, index) => index < 2 || found.includes(line) || isHelping(line, helps)) : effects;
+  const shown = fitsInRow({ effects }) ? effects : effects.filter((line, index) => index < 2 || found.includes(line) || isHelping(line, helps));
   const others = effects.length - shown.length;
   return (
     <>

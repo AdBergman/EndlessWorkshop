@@ -303,7 +303,7 @@ describe("the details of a hero", () => {
   it("says the numbers with the gear, and those without it where they differ", async () => {
     await openAt("/heroes?open=Hero_Ember");
     const number = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).closest("div")!);
-    expect(["Health", "Damage", "Defense", "Critical", "Range", "Move", "Strength", "Patience"].map(number)).toEqual([
+    expect(["Health", "Damage", "Defense", "Critical", "Range", "Move", "Strength"].map(number)).toEqual([
       "Health120+8 a level",
       "Damage12–18+1 a level, 10–14 without gear",
       "Defense100 without gear",
@@ -311,8 +311,9 @@ describe("the details of a hero", () => {
       "Range3",
       "Move3",
       "Strength64 without gear",
-      "Patience5",
     ]);
+    // Its gear changes nothing about the other one, and the row has it.
+    expect(details().queryByText("Patience")).not.toBeInTheDocument();
     expect(fact("Wears")).toBe("Silver Snuffer");
     // It fights as the units of its class do.
     expect(fact("Good against")).toBe("Torchbearer and Heroes9% more Damage to them");
@@ -328,6 +329,15 @@ describe("the details of a hero", () => {
     expect(details().queryByText(/^Without gear/)).not.toBeInTheDocument();
   });
 
+  it("says what it gives to the Council only where the row has no room for all of it", async () => {
+    await openAt("/heroes?open=Hero_Ember");
+    expect(fact("In the Council")).toBe("Oil for All");
+    await click(button("Wick"));
+    expect(rowOf("Wick").cells[5]).toContain("more");
+    expect(brings("Long Naps")).toContain("+4 Slippers");
+    expect(details().queryByText("In the Council", { selector: "dt" })).not.toBeInTheDocument();
+  });
+
   it("says of its traits only what is true for them", async () => {
     await openAt("/heroes?open=Hero_Ember&class=Fisher");
     // No row above says whose hero it is.
@@ -336,10 +346,10 @@ describe("the details of a hero", () => {
     expect([fact("Class"), fact("Faction")]).toEqual(["Lamplighter, Torchbearer", "Lantern Guild"]);
     expect(brings("Drowsy")).toBe("Drowsy Trait+1 WarmthThis Hero is Drowsy and cannot have a Pillow.");
     expect(brings("Warm Home")).toBe("Warm Home Trait+2 Copper per Hero Level on HavenA Hero needs level 7 to build a Haven.");
-    expect(details().getByText("They count what Drowsy gives.")).toBeInTheDocument();
+    expect(details().getByText("What Drowsy gives is counted.")).toBeInTheDocument();
     await click(button("Wick"));
     expect(details().queryByText("Outside the current filters")).not.toBeInTheDocument();
-    expect(details().queryByText(/^They count/)).not.toBeInTheDocument();
+    expect(details().queryByText(/is counted/)).not.toBeInTheDocument();
   });
 
   it("says the price with the Upkeep, and for whom a way is", async () => {

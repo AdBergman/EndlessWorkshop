@@ -144,6 +144,7 @@ const details = () => within(screen.getByRole("region", { name: /^(Improvement|D
 const section = (name: string) => wordsOf(details().getByRole("heading", { name }).closest("section")!)?.slice(name.length).trim();
 /** What stands beside a name at the right: "Needs", "For whom". */
 const fact = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).nextElementSibling!);
+const rowAbove = () => document.querySelector("tr[aria-current]");
 const hasFact = (name: string) => details().queryByText(name, { selector: "dt" }) !== null;
 const filter = (group: string, name: string) => within(screen.getByRole("group", { name: group })).getByRole("button", { name: new RegExp(`^${name}( \\d+)?$`) });
 const openRow = () => wordsOf(table().querySelector("[data-opens][aria-expanded=true]")!);
@@ -237,8 +238,9 @@ describe("the list of improvements", () => {
     expect(row("Soup Kitchen").join().match(/Lantern Guild/g)).toHaveLength(1);
     expect(cell("Soup Kitchen", "Improvement")).toContain("Not for the Lantern Guild");
     await click(button("Soup Kitchen"));
-    expect(fact("For whom")).toBe("Only Reed Folk");
-    expect(hasFact("Needs")).toBe(false);
+    // Whom it is for stands under the name.
+    expect(cell("Soup Kitchen", "Improvement")).toContain("Only Reed Folk");
+    expect([hasFact("For whom"), hasFact("Needs")]).toEqual([false, false]);
   });
 });
 
@@ -386,9 +388,8 @@ describe("the details of a District", () => {
 
   it("works out the price of the first three and what each level gives", async () => {
     await openAt(`/cities?open=District_Post&faction=${lantern.key}`);
-    expect(fact("Price")).toMatch(
-      /^from 40 Labour\+10 for each Lamp Post in the City\+3 for each District in the CityThe first three: 40, 53, 66, and 3 more for each other District/,
-    );
+    expect(rowAbove()).toHaveTextContent("from 40 Labour");
+    expect(fact("Price")).toMatch(/^The first three: 40, 53, 66 Labour, and 3 more for each other District/);
     expect(section("Levels")).toBe(
       "Level 1+4 DustLevel 2+8 Dust+4 CopperWith 3 Districts beside itThen called Tall Lamp PostLevel 3+12 Dust+2 Copper per LevelWith 5 Districts beside it",
     );
@@ -439,7 +440,9 @@ describe("the details of a District", () => {
 
   it("has the rules for its place, also the one without words", async () => {
     await openAt("/cities?open=District_Post");
-    expect(fact("Its place")).toBe("Beside a wick2 more rulesNot in a Bog.One more rule, the game's data has no words for it");
+    // The one that the game has words for stands under the name.
+    expect(rowAbove()).toHaveTextContent("Beside a wick");
+    expect(fact("Its place")).toBe("2 more rulesNot in a Bog.One more rule, the game's data has no words for it");
   });
 
   it("opens in the list of the improvements where they are asked for what helps", async () => {
@@ -748,8 +751,9 @@ describe("the details", () => {
 
     await click(button("Moth Shrine"));
     expect(router.state.location.search).toBe("?open=Improvement_Moth+Shrine");
-    expect(fact("Limit")).toBe("Once per City");
     expect(fact("Needs")).toBe("Technology: Ground Lens, Era 2");
+    // The columns say them.
+    expect([hasFact("Price"), hasFact("Limit")]).toEqual([false, false]);
 
     await click(button("Close details"));
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();

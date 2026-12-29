@@ -67,12 +67,13 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
   const sorting = sortingFrom(params.get("sort"));
   const groupsOf = (some: KnownItem[]) => groupsOfItems(some, faction);
   const ofOthers = groupsOf(result.found).find(({ type }) => !type)?.items ?? [];
+  const saidOf = (item: KnownItem) => (sorting || ofOthers.includes(item) ? undefined : shared.get(item.type));
   const columns = itemColumns({
     shown: result.found,
     attributes,
     faction,
     loot,
-    saidOf: (item) => (sorting || ofOthers.includes(item) ? undefined : shared.get(item.type)),
+    saidOf,
     foundIn: result.foundIn,
     onPhone,
     onByType: sorting && (() => adjust({ sort: null })),
@@ -148,6 +149,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
                     attributes={attributes}
                     loot={loot}
                     faction={faction}
+                    inHeading={saidOf(shown)}
                     outsideFilters={!result.found.includes(shown)}
                   />
                 )}

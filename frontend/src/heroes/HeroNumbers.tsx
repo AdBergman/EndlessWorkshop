@@ -1,6 +1,8 @@
+import { use } from "react";
 import type { HeroesAnswer, HeroNumbers as Numbers } from "@/game/heroTypes";
 import { textIcon } from "@/game/icons";
 import { Icon } from "@/parts/Icon";
+import { RowSays } from "@/parts/standsAlone";
 import styles from "./HeroNumbers.module.css";
 import type { KnownHero } from "./heroList";
 
@@ -13,9 +15,10 @@ const range = (from: number, to: number) => `${from}–${to}`;
 const damage = ({ damageMin, damageMax }: Numbers) => range(damageMin, damageMax);
 const critical = ({ criticalChance }: Numbers) => `${Number((criticalChance * 100).toFixed(1))}%`;
 
-/** All numbers of a hero at level 1, and beside them what comes with a level and what there would be without the gear. */
+/** The numbers of a hero at level 1, and beside them what comes with a level and what there would be without the gear. */
 export function HeroNumbers({ hero, heroes, attributes, traits }: HeroNumbersProps) {
   const { start, withGear, perLevel } = hero;
+  const rowSays = use(RowSays);
   const line = (title: string, of: (numbers: Numbers) => number | string, { icon = title, each = 0 } = {}) => (
     <div key={title}>
       <dt>
@@ -37,11 +40,13 @@ export function HeroNumbers({ hero, heroes, attributes, traits }: HeroNumbersPro
         {line("Critical", critical, { icon: "Focus" })}
         {line("Range", () => hero.range, { icon: "AttackRange" })}
         {line("Move", ({ movement }) => movement, { icon: "MovementPoints" })}
-        {attributes.map(({ number, ref }) => line(ref.name, (numbers) => numbers[number]))}
+        {attributes
+          .filter(({ number }) => !rowSays.has(number) || start[number] !== withGear[number])
+          .map(({ number, ref }) => line(ref.name, (numbers) => numbers[number]))}
       </dl>
       {counted.length > 0 && (
         <small className={styles.note}>
-          They count what {counted.map(({ name }) => name).join(" and ")} {counted.length > 1 ? "give" : "gives"}.
+          What {counted.map(({ name }) => name).join(" and ")} {counted.length > 1 ? "give" : "gives"} is counted.
         </small>
       )}
       <StrangeDamage hero={hero} heroes={heroes} />
