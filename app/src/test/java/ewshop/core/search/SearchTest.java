@@ -483,7 +483,7 @@ class SearchTest {
         var cities = new Cities(districts, List.of(), List.of(), List.of(), improvements, List.of(), null);
         return new Search(Things.of(things), units, technologies, cities, new Quests(quests, List.of(), List.of()),
                 new Facts(statuses, List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Map.of(), Map.of(), Set.of(), sameAction,
-                        Map.of(), Map.of(), List.of(), Set.of()),
+                        Map.of(), Map.of(), List.of(), Map.of(), Set.of()),
                 status -> broughtBy.getOrDefault(status, List.of()));
     }
 

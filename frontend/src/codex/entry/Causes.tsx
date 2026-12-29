@@ -1,6 +1,6 @@
 import type { Cause, StatusFacts } from "@/game/codexTypes";
 import { ThingLink } from "@/game/ThingLink";
-import { NamesByKind } from "./NamesByKind";
+import { NamesByKind } from "@/game/NamesByKind";
 import { endByRule } from "./ends";
 import { howItComes, onlyWhen, whyNobodyHasIt } from "./words";
 import styles from "./rows.module.css";

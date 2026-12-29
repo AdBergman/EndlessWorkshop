@@ -4,12 +4,13 @@ import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.codex.Codex;
 import ewshop.core.faction.BuildingRow;
-import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MajorFaction.Version;
-import ewshop.core.faction.MinorFaction;
+import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction.Alliance;
 import ewshop.core.faction.MinorFaction.Temper;
+import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.Population;
 import ewshop.core.faction.SameForAll;
 import ewshop.core.faction.UnitRow;
@@ -28,15 +29,15 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 class FactionsController {
     private final FactionsAnswer index;
-    private final Map<String, Record> byKey = new HashMap<>();
+    private final Map<String, Filed<? extends Record>> byKey = new HashMap<>();
 
-    FactionsController(GameData game) {
+    FactionsController(GameData game, Codex codex) {
         index = new FactionsAnswer(game.majorFactions().stream().map(MajorLine::of).toList(),
                 game.minorFactions().stream().map(MinorLine::of).toList(),
                 game.minorFactions().stream().map(MinorFaction::temper).distinct().toList(), game.winningOver(),
                 SameForAll.of(game.minorFactions()));
-        game.majorFactions().forEach(faction -> byKey.put(faction.ref().key(), faction));
-        game.minorFactions().forEach(faction -> byKey.put(faction.ref().key(), faction));
+        game.majorFactions().forEach(faction -> byKey.put(faction.ref().key(), Filed.of(faction, faction.ref(), codex)));
+        game.minorFactions().forEach(faction -> byKey.put(faction.ref().key(), Filed.of(faction, faction.ref(), codex)));
     }
 
     /** @param tempers how the minor factions meet strangers, in the order of those */
@@ -83,7 +84,7 @@ class FactionsController {
 
     /** Everything that is only this faction's, a {@link MajorFaction} or a {@link MinorFaction}. */
     @GetMapping("/api/game/factions/{key}")
-    Record faction(@PathVariable String key) {
+    Filed<? extends Record> faction(@PathVariable String key) {
         return Optional.ofNullable(byKey.get(key))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "The game data has no faction with this key."));
     }

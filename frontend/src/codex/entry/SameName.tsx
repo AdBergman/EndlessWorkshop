@@ -4,7 +4,7 @@ import { kindOf } from "@/game/statusWords";
 import { ThingLink } from "@/game/ThingLink";
 import type { ListKind, Ref } from "@/game/types";
 import { SaysNothing } from "../SaysNothing";
-import { NamesInLine } from "./NamesByKind";
+import { NamesInLine } from "@/game/NamesByKind";
 import { Part } from "./Part";
 import { whatBringsIt, whyNobodyHasIt } from "./words";
 import styles from "./SameName.module.css";

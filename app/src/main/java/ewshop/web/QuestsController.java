@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import ewshop.core.GameData;
 import ewshop.core.Heading;
 import ewshop.core.Ref;
+import ewshop.core.codex.Codex;
 import ewshop.core.quest.Quest;
 import ewshop.core.quest.QuestHeadings;
 import ewshop.core.quest.QuestRow;
@@ -27,15 +28,16 @@ class QuestsController {
     private final Map<String, QuestAnswer> quests;
     private final Map<String, QuestStory> stories;
 
-    QuestsController(GameData game) {
+    QuestsController(GameData game, Codex codex) {
         index = new QuestsAnswer(game.quests().stories().stream().map(StoryLine::of).toList(),
                 game.quests().outsideTheStories().stream().map(QuestRow::of).toList());
         var headings = new QuestHeadings(game.quests());
-        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest -> new QuestAnswer(quest, headings.of(quest))));
+        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest -> new QuestAnswer(Filed.of(quest, quest.ref(), codex),
+                headings.of(quest))));
         stories = game.quests().stories().stream().collect(toMap(story -> story.faction().key(), story -> story));
     }
 
-    record QuestAnswer(@JsonUnwrapped Quest quest, Heading heading) {}
+    record QuestAnswer(@JsonUnwrapped Filed<Quest> quest, Heading heading) {}
 
     /** @param others those that belong to no story */
     record QuestsAnswer(List<StoryLine> stories, List<QuestRow> others) {}

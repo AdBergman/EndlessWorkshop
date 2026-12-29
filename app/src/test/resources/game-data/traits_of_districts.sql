@@ -22,14 +22,16 @@ INSERT INTO texts (text_key, text) VALUES ('%Trait_Lantern_Posts', 'Dry Posts');
 INSERT INTO records (path, json) VALUES
     ('Descriptor/Effect_Lantern_Posts.json', '{"Effects": [
         {"Path": {"PropertyToFollow": ["Settlements", "Districts"], "Validations": [{"Inverted": false, "serializableElementName": "Tag_Post"}]},
-         "PropertyEffects": [{"TargetProperty": "Wicks", "ToTargetOperation": 0}, {"TargetProperty": "HoneySlots", "ToTargetOperation": 1}]},
+         "PropertyEffects": [{"TargetProperty": "Wicks", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 3000}]},
+             {"TargetProperty": "HoneySlots", "ToTargetOperation": 1, "ConstantStack": [{"RawValue": 1000}]}]},
         {"Path": {"PropertyToFollow": ["Settlements", "Districts"], "Validations": [{"Inverted": false, "serializableElementName": "Tag_Tall"}]},
-         "PropertyEffects": [{"TargetProperty": "Moths", "ToTargetOperation": 0}]},
+         "PropertyEffects": [{"TargetProperty": "Moths", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 2000}]}]},
         {"Path": {"PropertyToFollow": ["Settlements", "Districts"], "Validations": [{"Inverted": true, "serializableElementName": "Tag_Lit"},
             {"Inverted": false, "serializableElementName": "Tag_Post"}]},
-         "PropertyEffects": [{"TargetProperty": "Bells", "ToTargetOperation": 0}]}]}'),
+         "PropertyEffects": [{"TargetProperty": "Bells", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 1000}]}]}]}'),
     ('Descriptor/Effect_Honey_Slots.json', '{"Effects": [{"Path": {"PropertyToFollow": ["Settlement"], "Validations": []}, "PropertyEffects": [
-        {"TargetProperty": "HoneySlotCount", "ToTargetOperation": 0, "PropertyLocalName": ["DistrictLevel", "HoneySlots"]}]}]}');
+        {"TargetProperty": "HoneySlotCount", "ToTargetOperation": 0, "RpnOperationStack": [8, 8, 2], "ConstantStack": [],
+         "PropertyLocalName": ["DistrictLevel", "HoneySlots"]}]}]}');
 INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
     ('FactionDefinition/Faction_Lantern.json', '/TraitReferences/12/serializableElementName', 'FactionTrait/Trait_Lantern_Posts.json', NULL),
     ('FactionTrait/Trait_Lantern_Posts.json', '/serializationData/SerializationNodes/9/Data', 'Descriptor/Effect_Lantern_Posts.json', NULL),

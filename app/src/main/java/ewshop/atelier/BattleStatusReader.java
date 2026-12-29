@@ -206,8 +206,16 @@ final class BattleStatusReader {
                 && abilities(other.part).anyMatch(ability::equals));
     }
 
+    Stream<String> partsOf(String ability) {
+        return wholes.entrySet().stream().filter(part -> part.getValue().contains(ability)).map(Map.Entry::getKey).sorted();
+    }
+
+    boolean isAPart(String path) {
+        return wholes.containsKey(path);
+    }
+
     /** Those with this part. A part that belongs to none can be an ability itself. */
-    private Stream<Ref> abilities(String part) {
+    Stream<Ref> abilities(String part) {
         List<Ref> found = wholes.getOrDefault(part, List.of()).stream().flatMap(whole -> catalogue.at(whole).stream()).toList();
         return found.isEmpty() ? catalogue.listedAt(part).stream() : found.stream();
     }

@@ -46,6 +46,11 @@
   margin-top: 28px;
 }
 
+.key {
+  max-width: var(--column);
+  margin-top: 36px;
+}
+
 .facts:empty {
   display: none;
 }

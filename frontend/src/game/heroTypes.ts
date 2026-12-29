@@ -1,6 +1,6 @@
 /** The answer for the tabs Heroes and Skills. The rules at the top of types.ts hold here too. */
 import type { Yield } from "./cityTypes";
-import type { Ability, Active, EffectLine, Ref, Source, Text } from "./types";
+import type { Ability, Active, EffectLine, Filed, Ref, Source, Text } from "./types";
 
 /** GET /api/game/heroes: everything these two tabs show. What heroes share stands once; a hero names it by Ref. */
 export interface HeroesAnswer {
@@ -72,7 +72,7 @@ export interface Seat {
   words: string;
 }
 
-export interface Hero {
+export interface Hero extends Filed {
   /** Six names stand twice, in two factions. Always print the faction. */
   ref: Ref;
   /** Absent: a hero of the world, of no faction. */

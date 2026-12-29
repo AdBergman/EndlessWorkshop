@@ -2,7 +2,16 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Fragment, type ReactNode } from "react";
 import { createMemoryRouter, Link, MemoryRouter, Navigate, Route, RouterProvider, Routes, useLocation } from "react-router-dom";
+import { info } from "@/game/answers/info";
+import { forgetAll } from "@/game/load";
 import { Arrival, Shell } from "./Shell";
+
+beforeEach(() => {
+  forgetAll();
+  vi.stubGlobal("fetch", async () => Response.json(info));
+});
+
+afterEach(() => vi.unstubAllGlobals());
 
 function Address() {
   const { pathname, search } = useLocation();
@@ -40,6 +49,11 @@ describe("the frame around every page", () => {
   ])("marks where the reader is: %s", (address, section) => {
     openAt(address);
     expect(mainNavigation().querySelector("[aria-current=page]")).toHaveTextContent(section);
+  });
+
+  it("says at its foot of which version of the game the numbers are", async () => {
+    openAt("/units");
+    expect(await screen.findByText("Data of game version 9.9.1")).toBeInTheDocument();
   });
 
   it("begins a new page at its top, and leaves the way back to the browser", async () => {

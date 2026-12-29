@@ -180,7 +180,7 @@ describe("Save as CSV", () => {
   it("has the order with place, price and sum behind the headings that it always had", async () => {
     await openAt(plan);
     const { name, lines } = await download();
-    expect(name).toBe("endless-workshop-lantern-guild-techs.csv");
+    expect(name).toBe("endless-workshop-lantern-guild-techs-game-9.9.1.csv");
     expect(lines[0]).toBe('"Name","Era","Type","Unlocks","Description","Place","Price","Sum"');
     expect(lines[1]).toMatch(/^"Öl, “fine”",1,"\w+","",/);
     expect(lines[1]).toMatch(/" \+3 Copper; Gives 7 Dust",1,\d+,\d+$/);
@@ -192,7 +192,7 @@ describe("Save as CSV", () => {
   it("has the values of the other lists under the headings that they always had", async () => {
     await openAt(`${plan}&list=improvements`);
     expect(await download()).toEqual({
-      name: "endless-workshop-lantern-guild-improvements.csv",
+      name: "endless-workshop-lantern-guild-improvements-game-9.9.1.csv",
       lines: ['"Era","Name","Description Lines","Unique","Cost"', '1,"Soup Kitchen"," -1 Supper eaten; +2 Songs","City","80 Labour"'],
     });
     await click(tabs()[2]);

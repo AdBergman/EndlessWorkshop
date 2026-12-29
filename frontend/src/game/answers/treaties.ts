@@ -329,7 +329,8 @@ export const treaties: TreatiesAnswer = {
       },
       "notCertain": [
         "Not certain if it is possible in a truce: its rule forbids it, but it has a price for that."
-      ]
+      ],
+      "inFiles": "values"
     },
     {
       "ref": {

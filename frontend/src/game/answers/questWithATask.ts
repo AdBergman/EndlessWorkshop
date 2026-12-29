@@ -330,6 +330,7 @@ export const questWithATask: QuestAnswer = {
   "endsWhen": [ ],
   "opening": [ ],
   "talks": [ ],
+  "inFiles": "values",
   "heading": {
     "title": "Bang the Drum · Reed Folk Quest | Endless Legend 2",
     "description": "Objective: Use action \"Hush\" and pay. What it gives and leads to."

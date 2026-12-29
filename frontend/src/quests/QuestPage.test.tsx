@@ -107,6 +107,11 @@ describe("a quest with a choice", () => {
     expect(page().getByText(/^Both roads meet again in/)).toHaveTextContent("Both roads meet again in chapter 3, step 1.");
   });
 
+  it("has its key at the end, for who makes mods", async () => {
+    await openAt("/quests/Story_Reed_1_Next");
+    expect(page().getByText("Story_Reed_1_Next")).toBeInTheDocument();
+  });
+
   it("has no task to do, says when it can be given, and names the next task", async () => {
     await openAt("/quests/Story_Reed_1_Next");
 

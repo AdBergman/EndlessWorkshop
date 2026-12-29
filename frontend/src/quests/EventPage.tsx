@@ -10,6 +10,7 @@ import { GameText } from "@/game/GameText";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import { allOf } from "@/game/words";
+import { ForModders } from "@/parts/Opened";
 import { bookAddress, eventsAddress, isBook, type QuestState } from "./addresses";
 import { CanGet } from "./canGet";
 import { canGet, comesInWords, forWhom } from "./events";
@@ -107,6 +108,9 @@ function Answers({ event }: { event: EventAnswer }) {
         )}
         <p>{once ? "Once in a game for each empire." : "Can come again, once the other events of its kind have come."}</p>
         {who && !isNever && <p>{who}.</p>}
+      </div>
+      <div className={styles.key}>
+        <ForModders thing={event} />
       </div>
     </>
   );

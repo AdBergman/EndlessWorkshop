@@ -1,4 +1,4 @@
-import type { Cost, EffectLine, Ref, Source, Text, YieldKind } from "./types";
+import type { Cost, EffectLine, Filed, Ref, Source, Text, YieldKind } from "./types";
 
 /** GET /api/game/cities: everything the page of Districts, improvements and resources shows. */
 export interface CitiesAnswer {
@@ -27,7 +27,7 @@ export interface CitiesAnswer {
 }
 
 /** An improvement, or what a District has in common with one. */
-export interface Building {
+export interface Building extends Filed {
   /** A common improvement and the version of one faction can have the same name. Only the key tells them apart. */
   ref: Ref;
   /** The first Era in which anybody can have it. Absent: it does not come with an Era (see sources). */
@@ -80,7 +80,7 @@ export interface Yield {
 }
 
 /** At its first level. */
-export interface District {
+export interface District extends Filed {
   building: Building;
   /** Who builds it, in a sentence. Only for one that no City builds. */
   builtBy?: string;
@@ -156,7 +156,7 @@ export interface LevelWeight {
   text: Text;
 }
 
-export interface Resource {
+export interface Resource extends Filed {
   ref: Ref;
   group: "luxury" | "strategic";
   text?: Text;
