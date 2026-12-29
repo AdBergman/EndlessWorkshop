@@ -46,6 +46,11 @@
   -webkit-line-clamp: 2;
 }
 
+/* On a phone too, when the game asks for it is no less than what it asks. */
+.when {
+  color: inherit;
+}
+
 .more {
   display: block;
 }

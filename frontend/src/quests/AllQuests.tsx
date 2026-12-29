@@ -174,7 +174,7 @@ function InShort({ answers }: { answers: QuestAnswerOption[] }) {
   const others = tasks.length > 0 && otherTasksInWords(tasks, decided, explains(tasks[0]));
   return (
     <>
-      <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small>{others}</small>}
+      <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small className={styles.when}>{others}</small>}
     </>
   );
 }
