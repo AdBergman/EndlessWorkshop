@@ -1,7 +1,6 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.atelier.Charges.Charge;
@@ -176,7 +175,7 @@ final class EffectReader {
 
     private record Tooltip(String path, String target) {}
 
-    private record Applied(String path, String place, String target) {}
+    private record Applied(String path, String place, @Nullable String target) {}
 
     private record AtAnEvent(String trait, String kind, String amount) {
         /** "+4 Influence per Era". A sum stands behind its word, "Influence, 4 + 2 per Era". */
@@ -244,7 +243,7 @@ final class EffectReader {
         lines = export.field("tooltipLines", Line[].class);
         export.bad().reportIfNone("amount for each level of a District that is not known", lines.values().stream().flatMap(Stream::of)
                 .flatMap(line -> Stream.ofNullable(line.words)).filter(words -> UnknownForEachLevel.formulaOf(words).isPresent()));
-        tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
+        tooltips = export.sql(TOOLTIPS).query(Tooltip.class).toMap(Tooltip::path, Tooltip::target);
         correctTheTooltips(export);
         sayWhatIsTakenOffACost();
         export.sql(GIVEN_AT_AN_EVENT).query(AtAnEvent.class).stream().forEach(this::sayTheAmount);
@@ -385,7 +384,11 @@ final class EffectReader {
     private void sayTheWholeAmounts(String tooltip, Map<Integer, String> amounts) {
         lines.computeIfPresent(tooltip, (_, said) -> {
             Line[] right = said.clone();
-            amounts.forEach((number, amount) -> right[number] = said[number].saying(said[number].text, new Amount(Optional.empty(), amount)));
+            amounts.forEach((number, amount) -> {
+                if (number < said.length) { // else the tooltip itself is damaged, and that is reported
+                    right[number] = said[number].saying(said[number].text, new Amount(Optional.empty(), amount));
+                }
+            });
             return right;
         });
     }

@@ -20,6 +20,18 @@
   grid-column: 1 / -1;
 }
 
+.others {
+  margin-top: 6px;
+}
+
+.others summary {
+  cursor: pointer;
+}
+
+.others > dl {
+  margin-top: 8px;
+}
+
 @container entry (max-width: 560px) {
   .kinds > div {
     grid-template-columns: var(--kind-width, 104px) minmax(0, 1fr);

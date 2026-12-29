@@ -1,6 +1,5 @@
 package ewshop.atelier;
 
-import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.Piece;
 import java.util.List;
@@ -29,7 +28,7 @@ final class NamesWithoutPage {
 
     NamesWithoutPage(Export export, RichText texts) {
         this.texts = texts;
-        byPath = export.sql(NAMES).query(Named.class).stream().collect(toMap(Named::path, named -> named));
+        byPath = export.sql(NAMES).query(Named.class).toMap(Named::path, named -> named);
     }
 
     String name(@Nullable String path) {

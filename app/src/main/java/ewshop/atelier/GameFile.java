@@ -25,6 +25,8 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Stream;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -50,9 +52,11 @@ public final class GameFile {
     }
 
     private static GameData read(JdbcClient database) {
+        database.sql("SELECT 1 FROM manifest, texts, tokens, records, derived_fields, derived_links, edges, names LIMIT 0").query().listOfRows();
         var bad = new BadRecords();
         var export = new Export(database, bad);
         export.hideWhatIsNoJson();
+        Conditions.reportLostSentences(export);
         Map<String, Token> tokens = Token.read(export);
         var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
         var texts = new RichText(tokens, catalogue.byKey());
@@ -114,10 +118,14 @@ public final class GameFile {
     }
 
     private static GameVersion version(Export export) {
-        return new GameVersion(manifest(export, "game.version").split("\\+")[0], manifest(export, "contentHash"));
+        return new GameVersion(manifest(export, "game.version").map(version -> version.split("\\+")[0]).orElse("not known"),
+                // Then every start is a new version, or a browser would keep answers from an older file.
+                manifest(export, "contentHash").orElseGet(() -> UUID.randomUUID().toString()));
     }
 
-    private static String manifest(Export export, String name) {
-        return export.sql("SELECT value FROM manifest WHERE name = :name").param("name", name).query(String.class).single();
+    private static Optional<String> manifest(Export export, String name) {
+        Optional<String> value = export.sql("SELECT value FROM manifest WHERE name = :name").param("name", name).query(String.class).optional();
+        export.bad().reportIfNone(name + " in its manifest", value.stream());
+        return value;
     }
 }

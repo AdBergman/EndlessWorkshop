@@ -48,8 +48,8 @@ final class OtherMealReader {
         List<OtherMeal> byTrait = export.sql(TRAITS).query(Row.class).stream()
                 .flatMap(row -> bad.leaveOutIfBad(row.trait, "what the people of others eat", () -> of(row)).stream()).distinct().toList();
         List<OtherMeal> withoutFood = factions.major().stream().filter(faction -> factions.noUseFor(faction).contains(Yield.Kind.FOOD))
-                .map(faction -> new OtherMeal(catalogue.withKey(faction), Optional.empty(), Optional.of(catalogue.withKey("GameDust")), Optional.empty()))
-                .toList();
+                .flatMap(faction -> bad.leaveOutIfBad(faction, "what it pays for people", () -> new OtherMeal(catalogue.withKey(faction),
+                        Optional.empty(), Optional.of(catalogue.withKey("GameDust")), Optional.empty())).stream()).toList();
         bad.reportIfNone("faction for whom the people of others eat nothing", byTrait.stream().filter(meal -> meal.into().isEmpty()));
         bad.reportIfNone("faction for whom the people of others turn into something else", byTrait.stream().filter(meal -> meal.into().isPresent()));
         bad.reportIfNone("faction that pays for people without Food", withoutFood.stream());

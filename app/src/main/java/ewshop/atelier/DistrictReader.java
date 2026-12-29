@@ -5,7 +5,6 @@ import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.core.Building;
@@ -143,7 +142,7 @@ final class DistrictReader {
         placement = export.field("placement", Condition[].class);
         gates = export.field("factionGate", Gate.class);
         weights = export.field("levelUpWeight", Weight.class);
-        titles = export.sql(TITLES).query(Title.class).stream().collect(toMap(Title::path, Title::title));
+        titles = export.sql(TITLES).query(Title.class).toMap(Title::path, Title::title);
     }
 
     List<District> read() {

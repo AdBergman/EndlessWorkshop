@@ -81,7 +81,8 @@ final class HeroRuleReader {
     private record Deed(String path, @Nullable String text, @Nullable Integer amount, @Nullable Integer fromLevel,
                         @Nullable Integer toLevel) {}
 
-    private record Line(BigDecimal first, BigDecimal more) {}
+    /** Both are always there; what lacks one is reported by the name of its rule. */
+    private record Line(@Nullable BigDecimal first, @Nullable BigDecimal more) {}
 
     private record SeatName(String path, @Nullable String name) {}
 

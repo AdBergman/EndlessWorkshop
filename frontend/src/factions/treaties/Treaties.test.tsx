@@ -76,7 +76,7 @@ describe("the list of the treaties", () => {
       [
         "Lamp Loan12 turns, Also in a truce",
         "You lend a lamp. You hope.+2 Vision on the lamp",
-        "One of you is not the Owl CourtGround Lens researched by the one who proposes" +
+        "One of you is not the Owl CourtGround Lens (proposer)" +
           "Instead of all that: the trait Sweet Talk of the Lantern Guild and the Reed Folk, from Twin Mirror in Era 3 or the quest A Lost Slipper",
         "Free",
         `3 ${paidIn}`,
@@ -108,8 +108,17 @@ describe("the list of the treaties", () => {
     ]);
     expect(page().getByText("4 treaties")).toBeInTheDocument();
     // The heading of the group says it, so it is only heard in the row.
-    expect(rowOf("Lamp Loan").children[3].firstElementChild).toHaveClass("heard");
-    expect(rowOf("Polite Nod").children[3].firstElementChild).not.toHaveClass("heard");
+    const free = (name: string) => within(rowOf(name)).getAllByText("Free")[0];
+    expect(free("Lamp Loan").closest(".heard")).not.toBeNull();
+    expect(free("Polite Nod").closest(".heard")).toBeNull();
+  });
+
+  it("names each price on a phone, where no title stands over it", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    await openAt(listed);
+    const paidIn = answer.treaties[0].toPropose.paidIn.name;
+    expect(rowOf("Cold Porridge")).toHaveTextContent(`Propose 7 ${paidIn}Cannot be revoked`);
+    expect(rowOf("Lamp Loan")).toHaveTextContent(`Revoke 3 ${paidIn}`);
   });
 
   it("says under its row what follows from one, and what changes its prices", async () => {

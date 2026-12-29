@@ -27,7 +27,8 @@ class RequestLoggingFilterTest {
     @Test
     void aPictureOrAScriptLeavesNone(CapturedOutput log) {
         assertThat(site.get().uri("/assets/lamp-1a2b3c4d.js")).hasStatusOk();
+        site.get().uri("/icons/no-lamp.svg").exchange();
 
-        assertThat(log.getOut()).doesNotContain("HTTP GET /assets/");
+        assertThat(log.getOut()).doesNotContain("HTTP GET /assets/", "HTTP GET /icons/");
     }
 }

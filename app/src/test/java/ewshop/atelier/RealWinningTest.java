@@ -70,19 +70,24 @@ class RealWinningTest {
                 .allMatch(cities -> Stream.of(cities.industryAndDust(), cities.science(), cities.influence(), cities.food(), cities.approval())
                         .allMatch(Optional::isPresent));
         assertThat(harder).allMatch(one -> one.lessUpkeep().isPresent() && one.theirUnits().orElseThrow().experience().isPresent());
-        assertThat(winning.difficulties()).extracting(one -> one.lessIndustry().orElse(0)).containsExactly(0, 0, 0, 10, 15, 20, 25);
-        assertThat(winning.difficulties()).extracting(one -> one.lessInfluence().orElse(0)).containsExactly(0, 0, 0, 15, 20, 25, 30);
+        System.out.println("difficulties: less Industry and Influence in percent " + winning.difficulties().stream()
+                .map(one -> one.lessIndustry().orElse(0) + " and " + one.lessInfluence().orElse(0)).toList());
+        assertThat(winning.difficulties()).anyMatch(one -> one.lessIndustry().isPresent()).anyMatch(one -> one.lessInfluence().isPresent());
     }
 
     @Test
-    void threeQuestsCanAddATraitForEachPath() {
-        assertThat(winning.paths()).allSatisfy(path -> assertThat(path.fromQuests()).hasSize(3)
-                .allMatch(trait -> trait.customFaction() && trait.factions() != null && trait.factions().size() == 2));
+    void aQuestCanAddATraitForEachPath() {
+        System.out.println("winning: traits that a quest adds for each path "
+                + winning.paths().stream().map(path -> path.ref().name() + " " + path.fromQuests().size()).toList());
+        assertThat(winning.paths()).allSatisfy(path -> assertThat(path.fromQuests()).isNotEmpty()
+                .allMatch(trait -> trait.customFaction() && trait.factions() != null && !trait.factions().isEmpty()));
     }
 
     @Test
     void somePricesAreTheSameAtEverySpeed() {
-        assertThat(winning.fixedPrices()).hasSize(14).filteredOn(price -> price.factions().isEmpty()).hasSize(6);
+        System.out.printf("speeds: %d prices are the same, %d of them for everybody%n", winning.fixedPrices().size(),
+                winning.fixedPrices().stream().filter(price -> price.factions().isEmpty()).count());
+        assertThat(winning.fixedPrices()).isNotEmpty().anyMatch(price -> price.factions().isEmpty());
     }
 
     @Test

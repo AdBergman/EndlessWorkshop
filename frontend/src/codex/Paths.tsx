@@ -8,21 +8,30 @@ import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine, Ref } from "@/game/types";
 import type { QuestTrait, VictoryPath, WinningAnswer } from "@/game/winningTypes";
 import { Condition } from "./Condition";
-import { Heading } from "./Heading";
 import { mapOf, type GameMap } from "./gameMap";
-import { capital, inWords, ordinal, turnsInWords, turnsOfTidefall } from "./winning";
+import { ordinal, turnsInWords, turnsOfTidefall } from "./winning";
 import { YourMap } from "./YourMap";
 import styles from "./Paths.module.css";
 
+const and = new Intl.ListFormat("en-GB");
+
+/** The paths themselves come first, and under them what holds for all of them. */
 export function Paths({ winning }: { winning: WinningAnswer }) {
   const { params } = useAddress();
   const { paths, reckoning, turnsToHold } = winning;
   const byMap = paths.flatMap(({ conditions }) => conditions.filter(({ byMap }) => byMap?.rule));
   return (
     <section>
-      <Heading id="paths">
-        {capital(inWords(paths.length))} victory paths
-      </Heading>
+      {/* The title of the page stands directly above, and each path has its own name. */}
+      <h2 id="paths" tabIndex={-1} className="heard">
+        Paths
+      </h2>
+      {byMap.length > 0 && <YourMap />}
+      <div className={styles.cards}>
+        {paths.map((path) => (
+          <Path key={path.ref.key} path={path} map={mapOf(params)} />
+        ))}
+      </div>
       <dl className={styles.facts}>
         <dt>Start</dt>
         <dd>{reckoning ? <Reckoning {...winning} reckoning={reckoning} /> : <NotKnown />}</dd>
@@ -31,7 +40,7 @@ export function Paths({ winning }: { winning: WinningAnswer }) {
           Reach the goals of the path and hold them for {turnsToHold ? `${turnsToHold} turns` : <NotKnown />} at Normal speed.{" "}
           <PlaceLink id="speed">Other speeds</PlaceLink>
           <br />
-          The game's texts disagree whether a path needs all its goals or only one. The window where you choose says all, so plan for all.
+          Plan for all goals: the game's texts disagree whether one is enough.
         </dd>
         <dt>Change of path</dt>
         <dd>
@@ -45,13 +54,16 @@ export function Paths({ winning }: { winning: WinningAnswer }) {
             </dd>
           </>
         )}
+        {byMap.length > 0 && (
+          <>
+            <dt>{and.format(byMap.map(({ ref }) => ref.name))}</dt>
+            <dd>
+              An estimate for your map: the rounding, and whether Territories under water count, are not known. The Victory screen of your game
+              has the exact number.
+            </dd>
+          </>
+        )}
       </dl>
-      {byMap.length > 0 && <YourMap goals={byMap.map(({ ref }) => ref.name)} />}
-      <div className={styles.cards}>
-        {paths.map((path) => (
-          <Path key={path.ref.key} path={path} map={mapOf(params)} />
-        ))}
-      </div>
     </section>
   );
 }
@@ -119,8 +131,6 @@ function FromQuests({ traits }: { traits: QuestTrait[] }) {
     </small>
   ));
 }
-
-const and = new Intl.ListFormat("en-GB");
 
 /** "the Order of Zelevas and custom factions". Empty: whoever plays. */
 const factionsOf = ({ factions, customFaction }: QuestTrait) =>

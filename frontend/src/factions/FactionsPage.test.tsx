@@ -587,9 +587,9 @@ describe("what only one faction has", () => {
     ];
     await openAt("/factions/Faction_Reed");
     expect(itemsOf("Research")).toEqual([
-      "Rope Era 1One other faction has another form of it+1 Knot",
+      "Rope Era 1One other faction: own version+1 Knot",
       "Weaving Era 2Unlocks Heron, Loom, Weave for hire+3 Slippers",
-      "Dyeing Era 2Most others have the same, in Era 1Gives 40 Dust",
+      "Dyeing Era 2Other factions: the same, Era 1Gives 40 Dust",
       "EchoQuest The Well, Quest The Cave, if you choose Shout, then it can be researchedNot known",
     ]);
     // Everything else about them stands there, already for this faction.
@@ -620,7 +620,7 @@ describe("what only one faction has", () => {
     const does = "+2 Naps+1 Yawn";
     expect(itemsOf("Buildings")).toEqual([
       "Raft Era 2Not known",
-      `Loft Era 4Most others have another form of it, in Era 1${does}`,
+      `Loft Era 4Other factions: own version, Era 1${does}`,
       `Choir LoftWith 3 Reeds${does}`,
       `BellWith Old Song${does}`,
       `PierTrait ${trait.ref.name}${does}`,

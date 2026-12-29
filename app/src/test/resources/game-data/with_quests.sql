@@ -360,6 +360,15 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('NarrativeEvent/Event_Cloudy.json', 'narrativeEvent', '{"trigger": {"onlyIf": {"plain": "Only if at least 1 Tidefall has come and the sky is cloudy",
         "conditions": [{"type": "property", "plain": "at least 1 Tidefall has come"}, {"type": "sky", "plain": "the sky is cloudy"}]}},
         "wait": {"fromStart": 12, "after": [{"category": "Evenings", "turns": 4}]}}'),
+    -- It opens no window, so nobody meets it. The site knows conditions by these words.
+    ('NarrativeEvent/Event_Sentences.json', 'narrativeEvent', '{"trigger": {"onlyIf": {"plain": "Only if all of it holds", "conditions": [
+        {"type": "any", "plain": "your empire has a trait the game does not name"},
+        {"type": "any", "plain": "your empire does not have the trait Moonlight, which nothing in the game gives", "absent": true},
+        {"type": "any", "plain": "the Lamp the event picked is at most 2 steps from the Owl the event picked"},
+        {"type": "any", "plain": "\"Have 3 Lamps\" is done already"}, {"type": "any", "plain": "\"Do not have a Lamp\" is not done yet"},
+        {"type": "any", "plain": "your empire is not played by the AI"}, {"type": "any", "plain": "you have less than 120 cities"},
+        {"type": "any", "plain": "the empire the quest picks is not played by the AI"},
+        {"type": "any", "plain": "the empire is your empire"}, {"type": "any", "plain": "the owner is your empire"}]}}}'),
     ('NarrativeEvent/Event_Dawn.json', 'narrativeEvent', '{"wait": {"fromStart": 10, "after": [{"category": "Evenings", "turns": 5}]}}'),
     ('NarrativeEvent/Event_Echo.json', 'narrativeEvent', '{"trigger": {
             "picks": {"plain": "Only if somebody listens", "conditions": [{"type": "count", "plain": "somebody listens"}]}},

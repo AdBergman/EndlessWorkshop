@@ -282,7 +282,7 @@ final class ApprovalReader {
     private CityCap cityCap(List<Deed> deeds, List<MajorFaction> majorFactions) {
         Optional<List<BigDecimal>> rule = numbers.ofRule(EMPIRE, "ApprovalMalusFromOverExpension", Operation.ADDS, TOO_MANY_CITIES);
         Optional<List<BigDecimal>> tooMany = rule
-                .filter(all -> all.get(0).equals(all.get(1)) && all.get(3).intValue() == 1 && all.get(4).signum() == 0);
+                .filter(all -> all.size() == 5 && all.get(0).equals(all.get(1)) && all.get(3).intValue() == 1 && all.get(4).signum() == 0);
         if (rule.isPresent() && tooMany.isEmpty()) {
             export.bad().report("Too many Cities cost Approval in another way than the site knows: " + rule.get());
         }
@@ -339,8 +339,8 @@ final class ApprovalReader {
                 whole(always(gift.on(CITIES), Change::added)), row.givesFor);
     }
 
-    private static @Nullable Integer whole(Optional<BigDecimal> number) {
-        return number.map(ApprovalReader::whole).orElse(null);
+    private @Nullable Integer whole(Optional<BigDecimal> number) {
+        return number.flatMap(one -> export.bad().leaveOutIfBad(one + " in the rules of Approval", "whole number", () -> whole(one))).orElse(null);
     }
 
     private static int whole(BigDecimal number) {

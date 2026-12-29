@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import type { Treaty } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { LinesInRow } from "@/game/LinesInRow";
@@ -6,7 +6,8 @@ import { useMyGame } from "@/game/myGame";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { RowName } from "@/parts/RowName";
-import { WithoutTitle } from "@/parts/WithoutTitle";
+import { TitleIsUnseen } from "@/parts/titleIsUnseen";
+import { phone, useMedia } from "@/parts/useMedia";
 import { treatyIcon } from "./treatyIcons";
 import { canBeDeclaredTo, groupsOf, whyNever } from "./treatyList";
 import { TreatyNeeds } from "./TreatyNeeds";
@@ -36,6 +37,7 @@ interface Row {
 /** All treaties, by when one can use them and who decides. What a whole group shares stands in its heading. */
 export function TreatyTable({ treaties, found, openKey, onOpen, opened, empty }: TreatyTableProps) {
   const [{ faction }] = useMyGame();
+  const onPhone = useMedia(phone);
   const groups = groupsOf(treaties).map((group) => {
     const start = sharedStart(group.treaties.flatMap(({ text }) => (text ? [text] : [])));
     const isMixed = new Set(group.treaties.map(({ signedByBoth }) => signedByBoth)).size > 1;
@@ -59,6 +61,7 @@ export function TreatyTable({ treaties, found, openKey, onOpen, opened, empty }:
       groups={groups.filter(({ rows }) => rows.length > 0)}
       rowKey={({ treaty }) => treaty.ref.key}
       rowClass={(row) => (isClosed(row) ? styles.closed : undefined)}
+      hideTitles={onPhone || undefined}
       hasKeys
       roomForKeys={1220}
       openKey={openKey}
@@ -116,15 +119,8 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
     leavesBelow: roomForPrices,
     foldsInto: "needs",
     place: "value",
-    // Whoever hears the table or copies it does not have the heading of the group.
-    cell: ({ treaty, isSaid }) => (
-      <span className={isSaid.free ? "heard" : undefined}>
-        <WithoutTitle>
-          <span className="muted">Propose: </span>
-        </WithoutTitle>
-        {pricesInWords(treaty).toPropose.amount}
-      </span>
-    ),
+    className: styles.price,
+    cell: ({ treaty, isSaid }) => <Price price={pricesInWords(treaty).toPropose} isSaid={isSaid.free} />,
   },
   {
     id: "revoke",
@@ -133,19 +129,24 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
     leavesBelow: roomForPrices,
     foldsInto: "needs",
     place: "value",
-    cell: ({ treaty, isSaid }) => {
-      const { label, amount }: PriceLine = pricesInWords(treaty).toRevoke;
-      return (
-        <span className={isSaid.forever ? "heard" : undefined}>
-          {/* Without a price the words say it themselves: "Cannot be revoked". */}
-          {label && (
-            <WithoutTitle>
-              <span className="muted">{label}: </span>
-            </WithoutTitle>
-          )}
-          {treaty.toRevoke ? amount : <span className="muted">{amount}</span>}
-        </span>
-      );
-    },
+    className: styles.price,
+    cell: ({ treaty, isSaid }) => <Price price={pricesInWords(treaty).toRevoke} isSaid={isSaid.forever} />,
   },
 ];
+
+/** @param isSaid by the heading of the group. Then it is only for who hears the table or copies it, and under the title stands a dash. */
+function Price({ price: { label, amount }, isSaid }: { price: PriceLine; isSaid: boolean }) {
+  const isUnseen = use(TitleIsUnseen);
+  const words = (
+    <>
+      {label && isUnseen && <span className="muted">{label} </span>}
+      <span className={label ? undefined : "muted"}>{amount}</span>
+    </>
+  );
+  if (!isSaid) return words;
+  return (
+    <span className={isUnseen ? "heard" : styles.dash}>
+      <span className={isUnseen ? undefined : "heard"}>{words}</span>
+    </span>
+  );
+}

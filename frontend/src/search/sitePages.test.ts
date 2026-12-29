@@ -2,13 +2,13 @@ import { sitePagesFor } from "./sitePages";
 
 describe("the pages of the site that a search finds", () => {
   it.each([
-    ["win", ["Winning"]],
-    ["how to win the game?", ["Winning"]],
-    ["Victory", ["Winning"]],
-    ["win by influence", ["Winning"]],
-    ["influence victory", ["Winning"]],
-    ["victory paths", ["Winning", "Victory paths"]],
-    ["day of reckoning", ["Victory paths"]],
+    ["win", ["Victory"]],
+    ["how to win the game?", ["Victory"]],
+    ["Victory", ["Victory"]],
+    ["win by influence", ["Victory"]],
+    ["influence victory", ["Victory"]],
+    ["victory paths", ["Victory"]],
+    ["day of reckoning", ["Victory"]],
     ["diffic", ["Difficulty"]],
     ["game speed", ["Game speed"]],
     ["how does approval work", ["Approval"]],
@@ -53,6 +53,6 @@ describe("the pages of the site that a search finds", () => {
 
   it("not where something in the game is called that", () => {
     expect(sitePagesFor("victory gardens", true)).toEqual([]);
-    expect(sitePagesFor("victory", true).map(({ name }) => name)).toEqual(["Winning"]);
+    expect(sitePagesFor("victory", true).map(({ name }) => name)).toEqual(["Victory"]);
   });
 });

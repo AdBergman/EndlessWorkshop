@@ -210,7 +210,8 @@ final class CustomFactionReader {
 
     private List<BattleAffinity> battleAffinities(Things things) {
         return parts(BATTLE_AFFINITY)
-                .map(part -> new BattleAffinity(traits.read(part.path, things), withIt(part.path).stream().findFirst(), part.points))
+                .flatMap(part -> export.bad().leaveOutIfBad(part.path, "battle affinity", () ->
+                        new BattleAffinity(traits.read(part.path, things), withIt(part.path).stream().findFirst(), part.points)).stream())
                 .sorted(comparing((BattleAffinity one) -> one.faction().isEmpty())
                         .thenComparing(one -> one.faction().orElse(one.trait().ref()), Ref.BY_NAME))
                 .toList();

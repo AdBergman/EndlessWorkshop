@@ -17,6 +17,7 @@ final class BadRecords {
 
     private final List<String> leftOut = new ArrayList<>();
     private final Set<String> paths = new HashSet<>();
+    private int reading;
 
     /**
      * @param part what is read of the record, for the log
@@ -27,6 +28,7 @@ final class BadRecords {
         if (paths.contains(path)) {
             return Optional.empty();
         }
+        this.reading++;
         try {
             T value = reading.get();
             List<String> missing = Completeness.missingIn(value);
@@ -36,8 +38,18 @@ final class BadRecords {
             leaveOut(path, part + " has no " + missing);
         } catch (RuntimeException e) {
             leaveOut(path, part + ": " + e);
+        } finally {
+            this.reading--;
         }
         return Optional.empty();
+    }
+
+    /** For a row of the file. Without the row, what {@link #leaveOutIfBad} reads would look complete, so all of that is left out. */
+    void leaveOutRow(String why) {
+        if (reading > 0) {
+            throw new IllegalStateException(why);
+        }
+        report(why);
     }
 
     /** For what takes more than one record away. */

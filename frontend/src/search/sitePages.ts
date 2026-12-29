@@ -25,21 +25,13 @@ const winning = "/codex?view=winning";
 
 const sitePages: (SitePage & Words)[] = [
   {
-    name: "Winning",
+    name: "Victory",
     section: "Codex",
     address: winning,
-    line: "The victory paths and their requirements",
-    words: ["win", "wins", "winning", "won", "victory", "victories"],
-    beside: ["path", "paths", "way", "ways", "condition", "conditions", "goal", "goals", "type", "types"],
-    withAnything: ["win", "victory"],
-  },
-  {
-    name: "Victory paths",
-    section: "Codex",
-    address: `${winning}#paths`,
     line: "Goals and effects of each path, and the Day of Reckoning",
-    words: ["path", "paths", "reckoning"],
-    beside: ["day", "victory"],
+    words: ["win", "wins", "winning", "won", "victory", "victories", "path", "paths", "reckoning"],
+    beside: ["day", "way", "ways", "condition", "conditions", "goal", "goals", "type", "types"],
+    withAnything: ["win", "victory"],
   },
   {
     name: "Difficulty",

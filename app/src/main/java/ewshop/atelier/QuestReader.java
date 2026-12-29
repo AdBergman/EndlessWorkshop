@@ -72,7 +72,8 @@ final class QuestReader {
         bad = export.bad();
         roads = new QuestRoads(quests);
         this.events = events;
-        openedBy = quests.reachable().flatMap(quest -> quest.answers().flatMap(quest::opened)).collect(groupingBy(QuestFlows.Opened::quest));
+        openedBy = quests.reachable().flatMap(quest -> bad.leaveOutIfBad(quest.path(), "quests that come after it",
+                () -> quest.answers().flatMap(quest::opened).toList()).stream()).flatMap(List::stream).collect(groupingBy(QuestFlows.Opened::quest));
     }
 
     Quests read(List<Ref> majorFactions, Things things, List<Event> events) {

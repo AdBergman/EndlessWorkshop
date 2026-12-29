@@ -43,6 +43,7 @@ class RequestLoggingFilter extends OncePerRequestFilter {
                 || path.endsWith(".js")
                 || path.endsWith(".ico")
                 || path.endsWith(".png")
+                || path.endsWith(".svg")
                 || path.endsWith(".jpg")
                 || path.endsWith(".jpeg")
                 || path.endsWith(".webp");

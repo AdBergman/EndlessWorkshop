@@ -24,6 +24,9 @@ export function InTheFiles({ of }: { of: string }) {
   return (
     <>
       {values.length > 0 && (
+        <p className="muted">Only this record's own numbers. Effects from other records, such as adjacency, are not listed.</p>
+      )}
+      {values.length > 0 && (
         <ul>
           {values.map(({ what, how, value }, index) => (
             <li key={index}>

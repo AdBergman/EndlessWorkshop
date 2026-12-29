@@ -9,7 +9,7 @@ import { EmpireLabel } from "./EmpireLabel";
 import type { EmpireName } from "./empires";
 import type { Report } from "./readReport";
 
-/** By what the game was won, and what else could have won it. The names are ours where we have one, and lead to Winning. */
+/** By what the game was won, and what else could have won it. The names are ours where we have one, and lead to Victory. */
 export function HowItEnded({ report: { wonBy, waysToWin, topScore }, names }: { report: Report; names: Map<number, EmpireName> }) {
   const { answer, hasFailed } = useExtraOrFailure<WinningAnswer>("/winning");
   if (!answer && !hasFailed) return <Loading of="victory conditions" />;

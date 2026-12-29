@@ -137,7 +137,8 @@ final class ApprovalCauseReader {
     }
 
     private List<Cause> inOrder(Stream<Cause> causes, List<Building> buildings) {
-        return causes.map(cause -> cause.withOnlyFor(onlyFor(cause, buildings)))
+        return causes.flatMap(cause -> export.bad().leaveOutIfBad(cause.by().key() + " as a cause of Approval", "for whom it is",
+                        () -> cause.withOnlyFor(onlyFor(cause, buildings))).stream())
                 .sorted(comparing((Cause cause) -> cause.by().kind()).thenComparing(this::greatest).thenComparing(Cause::by, Ref.BY_NAME)).toList();
     }
 

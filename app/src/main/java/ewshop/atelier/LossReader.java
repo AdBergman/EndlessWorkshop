@@ -35,7 +35,7 @@ final class LossReader {
         this.catalogue = catalogue;
         ofEras = eras.stream().flatMap(start -> start.brings().stream().filter(brought -> !brought.effects().isEmpty())
                 .map(brought -> new Lost(brought.thing(), Optional.of(start.era()), brought.effects(), List.of(), List.of())))
-                .collect(toMap(Lost::thing, identity()));
+                .collect(toMap(Lost::thing, identity(), (earlier, _) -> earlier));
         others = export.sql(TO_THE_SAME_RELATION).query(Other.class).stream()
                 .filter(one -> catalogue.at(one.closed).isPresent() && catalogue.listedAt(one.other).isPresent())
                 .collect(groupingBy(one -> catalogue.page(one.closed)));

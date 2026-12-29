@@ -4,7 +4,7 @@ import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { WinningAnswer } from "@/game/winningTypes";
 import { Heading } from "./Heading";
-import { capital, inWords } from "./winning";
+import { inWords } from "./winning";
 import styles from "./Paths.module.css";
 
 export function OtherWays({ winning: { paths, otherWays, sharedVictory, speeds } }: { winning: WinningAnswer }) {
@@ -13,7 +13,7 @@ export function OtherWays({ winning: { paths, otherWays, sharedVictory, speeds }
   const normal = speeds.find(({ prices }) => prices === 1);
   return (
     <section>
-      <Heading id="other-ways">{capital(inWords(otherWays.length))} other victories</Heading>
+      <Heading id="other-ways">Other victories</Heading>
       <div className={styles.cards}>
         {otherWays.map(({ key, name, text, atTheLastTurn }) => (
           <article key={key} className={styles.card}>

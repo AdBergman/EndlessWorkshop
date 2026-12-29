@@ -72,7 +72,7 @@ final class ActiveReader {
         used = all.stream().collect(groupingBy(Used::path, mapping(Used::battleSkill, toList())));
         uses = export.field("skillUse", SkillUse.class);
         ranges = export.field("battleSkillRange", BattleSkillRange.class);
-        areas = export.sql(AREAS).query(Area.class).stream().collect(toMap(Area::skill, area -> area));
+        areas = export.sql(AREAS).query(Area.class).toMap(Area::skill, area -> area);
         export.bad().reportIfNone("tiles that a skill hits", areas.values().stream());
         growth = export.field("battleEffects", BattleEffects.class).entrySet().stream()
                 .collect(toMap(Map.Entry::getKey, skill -> growsWith(skill.getValue())));
