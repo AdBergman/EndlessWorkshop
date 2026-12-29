@@ -77,7 +77,9 @@ describe("the map of a story", () => {
     expect(page().getByText("Begins on turn 5 at Night speed.")).toBeInTheDocument();
     const wicks = row(/^Chapter 1, step 1, Have at least 3 Flame Wicks for 1 turn/);
     expect(wicks).toContain("or up to 5, the more you have, the more it asks +100 to 400 Copper");
-    expect(row("Chapter 1, step 2, Hit the drum")).toContain("No task: your answer decides at once. Only if nobody sleepsYour stance becomes Loud");
+    expect(row("Chapter 1, step 2, Hit the drum")).toContain(
+      "No objective: the choice decides at once. Only if nobody sleepsYour stance becomes Loud",
+    );
     expect(page().getByRole("link", { name: "Chapter 1, step 2, Hit the drum" })).toHaveAttribute("href", "/quests/Story_Reed_1_Next");
   });
 
@@ -103,7 +105,7 @@ describe("the map of a story", () => {
     expect(road("After Blow it out").getByRole("heading", { name: "Chapter 2 Hush Now after Blow it out" })).toBeInTheDocument();
     expect(road("After Hit the drum").getByRole("heading", { name: "Chapter 2 Bang the Drum after Hit the drum" })).toBeInTheDocument();
     expect(road("After Hit the drum").queryByText("The story ends here.")).not.toBeInTheDocument();
-    expect(page().getByText("Both roads lead on to chapter 3, step 1.")).toBeInTheDocument();
+    expect(page().getByText("Both paths lead on to chapter 3, step 1.")).toBeInTheDocument();
     expect(road("After Open the door").getByText("The story ends here.")).toBeInTheDocument();
     expect(road("After Bolt the door").getByText("The story ends here.")).toBeInTheDocument();
   });
@@ -124,9 +126,9 @@ describe("the map of a story", () => {
     const tasks = row(/Stand at the door$/);
     expect(tasks).toMatch(/Stand at the door ?Heron joins you ?or Look through the window \(the game decides which\) ?−5 to −10 Lamp Oil/);
     expect(tasks).toMatch(/or if the map has no place for it Wait An army appears: 2 × Heron, 2 Units/);
-    expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking, a loss, 3 turns, on Old Pike");
+    expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking (negative), 3 turns, on Old Pike");
     // The game does not show this one, and nobody should learn of it only afterwards.
-    expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking, a loss, for good, hidden by the game");
+    expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking (negative), permanent, not shown in the game");
   });
 
   it("says before the reward when each comes of two tasks with the same words", async () => {
@@ -136,7 +138,7 @@ describe("the map of a story", () => {
     await openAt(map);
 
     expect(row(/Stand at the door$/)).toMatch(/Stand at the door ?If it is late: −5 to −10 Lamp Oil ?If it is dark: Heron joins you/);
-    expect(row(/Stand at the door$/)).not.toContain("another task");
+    expect(row(/Stand at the door$/)).not.toContain("another objective");
   });
 
   it("says that a reward comes only sometimes where nothing tells two tasks apart", async () => {
@@ -169,7 +171,7 @@ describe("the map of a story", () => {
     step.answers[0] = { gives: first.gives, tasks: [{ ...first, when: ["with a door"] }, { ...second, instead: "otherwise" }] };
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door, otherwise another task ?Heron joins you$/);
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door, otherwise another objective ?Heron joins you$/);
   });
 
   it("does not take two tasks apart that bring the same", async () => {
@@ -180,7 +182,7 @@ describe("the map of a story", () => {
     step.answers[0].tasks = [{ ...first, mostOften: true }, second];
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door most often this one, or another task, the game decides ?Heron joins you$/);
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door most likely, or another objective, the game decides ?Heron joins you$/);
   });
 
   it("has the way out behind all that the game draws from, also where it brings the same as one of them", async () => {
@@ -218,7 +220,7 @@ describe("the map of a story", () => {
     tasks[0].mostOften = true;
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door most often this one ?Heron joins you ?or Look through the window/);
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door most likely ?Heron joins you ?or Look through the window/);
   });
 
   it("has the condition of a task beside it, also where each task brings something else", async () => {
@@ -227,7 +229,7 @@ describe("the map of a story", () => {
     Object.assign(first, { objective: [{ text: "Stand at the door." }], when: ["with a door"], mostOften: true });
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door, then most often ?Heron joins you ?or Look/);
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door, then most likely ?Heron joins you ?or Look/);
   });
 
   it.each([
@@ -256,8 +258,8 @@ describe("the map of a story", () => {
     ];
     await openAt(map);
 
-    const always = page().getByText("Whatever you do").closest("li");
-    expect(wordsOf(always)).toMatch(/^Whatever you do ?Heron joins you.*Hidden by the game: ?A Moth joins you/);
+    const always = page().getByText(/^With any choice:/).closest("li");
+    expect(wordsOf(always)).toMatch(/^With any choice: Heron joins you.*Not shown in the game: ?A Moth joins you/);
     expect(always).not.toHaveTextContent("Lamp Oil");
     expect(page().getAllByText(/A Moth/)).toHaveLength(1);
     expect(row("Chapter 1, step 2, Blow it out")).toContain("Lamp Oil");
@@ -277,8 +279,8 @@ describe("the map of a story", () => {
     hit.gives = { shown: [], notShown: [moth] };
     await openAt(map);
 
-    expect(wordsOf(page().getByText("Whatever you do").closest("li"))).toMatch(
-      /Hidden by the game: ?A Moth joins you not with the task “Look through the window”, it seems to be a slip of the game$/,
+    expect(wordsOf(page().getByText(/^With any choice/).closest("li"))).toMatch(
+      /^With any choice, not shown in the game: ?A Moth joins you not with the objective “Look through the window”, probably a bug in the game$/,
     );
     expect(page().getAllByText(/A Moth/)).toHaveLength(1);
   });
@@ -290,8 +292,8 @@ describe("the map of a story", () => {
     hit.gives = { shown: [heron], notShown: [] };
     await openAt(map);
 
-    expect(row("Chapter 1, step 2, Blow it out")).not.toContain("Nothing more");
-    expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/Nothing more$/);
+    expect(row("Chapter 1, step 2, Blow it out")).not.toContain("No other reward");
+    expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/No other reward$/);
     expect(road("After Bolt the door").getByText("No reward")).toBeInTheDocument();
   });
 
@@ -348,7 +350,7 @@ describe("the map of a story", () => {
     bolt.steps.push({ ...end, quest: { ...end.quest, key: "Story_Reed_4" }, answers: [brings([heron, moth]), brings([moth]), brings([])] });
     await openAt(map);
 
-    const endings = page().getByText("At the end of this road:").parentElement;
+    const endings = page().getByText("At the end of this path:").parentElement;
     expect(endings?.closest("li")).toHaveTextContent("Bolt the door");
     expect(within(endings!).getAllByRole("listitem").map(wordsOf)).toEqual(["Heron joins you A Moth joins you", "orA Moth joins you", "orNo reward"]);
   });
@@ -375,12 +377,12 @@ describe("the map of a story", () => {
     });
     await openAt(map);
 
-    const endings = page().getByText("At the end of this road:").parentElement;
+    const endings = page().getByText("At the end of this path:").parentElement;
     expect(endings?.closest("li")).toHaveTextContent("Bolt the door");
     expect(within(endings!).getAllByRole("listitem").map(wordsOf)).toEqual([
       expect.stringMatching(/^Better Rod(?!.*Fishing)/),
       "orHeron joins you",
-      expect.stringMatching(/^orHidden by the game: ?Fishing Rod/),
+      expect.stringMatching(/^orNot shown in the game: ?Fishing Rod/),
     ]);
   });
 

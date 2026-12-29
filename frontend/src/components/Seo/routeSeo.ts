@@ -108,7 +108,7 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
         path: "/cities",
         title: titled("Districts, improvements, resources"),
         description:
-            "Look up every Endless Legend 2 District and city improvement: what it gives, what it costs, what its neighbours add, and what unlocks it.",
+            "Look up every Endless Legend 2 District and city improvement: effects, prices, adjacency, and what unlocks them.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
@@ -137,13 +137,13 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
         path: "/quests",
         title: titled("Quests, all choices and rewards"),
         description:
-            "Look up every Endless Legend 2 quest: what each answer asks for, what it gives and where it leads, and the whole story of each faction.",
+            "Look up every Endless Legend 2 quest: every choice with its objective and its reward, and the whole story of each faction.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
             name: "Quests, all choices and rewards",
-            description: "Look up every Endless Legend 2 quest: what each answer asks for, what it gives and where it leads, and the whole story of each faction.",
+            description: "Look up every Endless Legend 2 quest: every choice with its objective and its reward, and the whole story of each faction.",
             url: `${SITE_URL}/quests`,
             about: "Endless Legend 2 quests",
         },
@@ -215,9 +215,9 @@ export const viewSeo = {
     },
     events: {
         path: "/quests?view=events",
-        title: titled("Events, every answer and reward"),
+        title: titled("Events, every choice and reward"),
         description:
-            "Every event of Endless Legend 2 by what lets it come, with all its answers and what each of them gives and takes.",
+            "Every event of Endless Legend 2 by trigger, with every choice and its effects.",
     },
     words: {
         path: "/codex?view=words",

@@ -13,13 +13,13 @@ class ResourceReaderTest {
 
     @Test
     void aHalfStaysAHalf() {
-        assertThat(priceOfHoneyAfter("{\"first\": 120, \"least\": 10, \"base\": 60, \"words\": \"It falls.\"}").atStock())
+        assertThat(priceOfHoneyAfter("{\"first\": 120, \"least\": 10, \"base\": 60, \"perBought\": 1, \"turns\": 10}").atStock())
                 .extracting(at -> at.price().toPlainString()).containsExactly("120", "65", "37.5");
     }
 
     @Test
     void whenTheFormulaDoesNotGiveTheFirstPriceTheSiteCannotTellTheOthers() {
-        MarketPrice price = priceOfHoneyAfter("{\"first\": 51, \"least\": 10, \"base\": 25, \"words\": \"It falls.\"}");
+        MarketPrice price = priceOfHoneyAfter("{\"first\": 51, \"least\": 10, \"base\": 25, \"perBought\": 1, \"turns\": 10}");
 
         assertThat(price.first()).isEqualTo(51);
         assertThat(price.atStock()).isEmpty();

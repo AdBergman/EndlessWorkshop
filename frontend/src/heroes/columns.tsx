@@ -71,8 +71,8 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
     })),
     {
       id: "council",
-      // "Discovery Councilor" is the kind of its effect, and no seat it has to have.
-      title: "In the Council, any seat",
+      // "Discovery Councilor" is the kind of its effect, and no seat it has to have: the note under the table says so.
+      title: "Council",
       className: styles.afterNumbers,
       wraps: 190,
       place: "text",
@@ -91,7 +91,7 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
     },
     {
       id: "ways",
-      title: "How to get",
+      title: "Source",
       wraps: 110,
       place: "text",
       cell: (hero) => inLines(waysInWords(hero, faction)),

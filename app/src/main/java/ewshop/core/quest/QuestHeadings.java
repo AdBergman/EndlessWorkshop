@@ -124,26 +124,27 @@ public final class QuestHeadings {
     private static String descriptionOf(Quest quest) {
         List<String> words = quest.answers().stream().flatMap(answer -> answer.word().stream()).toList();
         if (!words.isEmpty()) {
-            return answers(words) + (words.size() == 1 ? " What it asks for, gives and leads to." : " What each asks for, gives and leads to.");
+            return choices(words) + " Objectives, rewards and the next step.";
         }
         List<String> objectives = quest.answers().stream().flatMap(answer -> answer.tasks().stream()).map(Task::objective).filter(Objects::nonNull)
                 .map(EffectLine::words).map(QuestHeadings::inOneLine).distinct().toList();
         return switch (objectives.size()) {
-            case 0 -> kindOf(quest) + ": what it asks for, gives and leads to.";
-            case 1 -> "Objective: " + withAStop(objectives.getFirst()) + " What it gives and leads to.";
-            default -> "One of " + objectives.size() + " objectives: " + withAStop(String.join("; ", objectives)) + " What it gives and leads to.";
+            case 0 -> kindOf(quest) + ": objective, reward and the next step.";
+            case 1 -> "Objective: " + withAStop(objectives.getFirst()) + " Its reward and the next step.";
+            default -> "One of " + objectives.size() + " objectives: " + withAStop(String.join("; ", objectives))
+                    + " Their rewards and the next step.";
         };
     }
 
     /** An event asks for nothing. */
     public Heading of(Event event) {
         List<String> words = event.answers().stream().map(Event.Choice::word).toList();
-        return Heading.of(event.ref().name() + " · Event", answers(words) + (words.size() == 1 ? " What it brings." : " What each answer brings."));
+        return Heading.of(event.ref().name() + " · Event", choices(words) + (words.size() == 1 ? " Its effects." : " The effects of each."));
     }
 
-    /** "Answers: Search or Build." */
-    private static String answers(List<String> words) {
-        return (words.size() == 1 ? "Answer: " : "Answers: ") + withAStop(oneOf(words));
+    /** "Choices: Search or Build." */
+    private static String choices(List<String> words) {
+        return (words.size() == 1 ? "Choice: " : "Choices: ") + withAStop(oneOf(words));
     }
 
     private static String oneOf(List<String> words) {

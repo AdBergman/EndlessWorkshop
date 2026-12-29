@@ -50,11 +50,11 @@
   display: inline-block;
 }
 
-.payers + .payers {
+.kind + .kind {
   margin-top: 12px;
 }
 
-.payers h4 {
+.kind h4 {
   color: var(--muted);
   font-size: var(--note-size);
   font-weight: 400;

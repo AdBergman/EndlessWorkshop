@@ -13,6 +13,9 @@ export const limitInWords = ({ limit }: Building) => limit && limits[limit];
 
 export const oneOf = new Intl.ListFormat("en-GB", { type: "disjunction" });
 
-/** For a line that counts once. */
-export const secondInWords = ({ amount = 0 }: Adjacency, names: string) =>
-  `A second ${names} ${amount < 0 ? "takes no more" : "adds nothing"}`;
+/** For a line that counts once: "Only the first Works counts". */
+export const onlyFirstInWords = (names = "") => `Only the first ${names}`.trimEnd() + " counts";
+
+/** Before the names of what stands beside a District. */
+export const besideInWords = ({ each }: Adjacency, [first = ""]: string[]) =>
+  each ? "Each" : /^[aeiou]/i.test(first) ? "Beside an" : "Beside a";

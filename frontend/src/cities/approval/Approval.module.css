@@ -2,6 +2,11 @@
   padding: 0 var(--pad) 48px;
 }
 
+.choices {
+  display: flex;
+  gap: 14px;
+}
+
 /* In the line of the title: three ways down the page. */
 .parts {
   margin-left: auto;
@@ -59,11 +64,6 @@
   white-space: nowrap;
 }
 
-/* Under the name nobody sees the title of its column. */
-.page [data-folded="with"]::before {
-  content: "Unlocked by: ";
-}
-
 /* What is to be read under a table. */
 .under {
   padding: 10px 10px 0;
@@ -114,6 +114,34 @@
 @media (min-width: 700px) and (max-width: 1250px) {
   .folds {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* All of it in two lines: the ways down beside the title, and what one chooses under it. */
+@media (max-width: 640px) {
+  .parts {
+    order: -1;
+    margin-block: -7px;
+  }
+
+  .choices {
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+    margin-left: -6px;
+  }
+
+  .choices select {
+    flex: none;
+    min-height: 41px;
+    padding-inline: 6px 2px;
+  }
+
+  /* The longest name of a faction has just room, or loses its end on a narrower phone. */
+  .choices select:first-child {
+    flex: 0 1 auto;
+    min-width: 0;
+    text-overflow: ellipsis;
   }
 }
 

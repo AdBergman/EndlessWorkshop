@@ -52,7 +52,19 @@
     min-width: 0;
   }
 
-  /* Or under the title and what stands beside it. */
+  /* A line ends before their menu, so that it stands at one place in all parts of a page. Beside the title is only what comes before it. */
+  .withMenu h1,
+  .withMenu h1 ~ ul {
+    order: -1;
+  }
+
+  .withMenu::before {
+    content: "";
+    flex-basis: 100%;
+    margin-bottom: -10px;
+  }
+
+  /* Or they stand under the title and what is beside it. */
   .tabsUnder {
     row-gap: 8px;
   }

@@ -9,7 +9,7 @@ import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction } from "@/game/types";
 import { eraOf, sourcesFor, type Dated } from "./cityList";
 import { InPlan } from "./InPlan";
-import { eraInWords, isFromTheStart, oncePer, otherErasInWords } from "./words";
+import { eraInWords, isFromTheStart, limitSaid, otherErasInWords } from "./words";
 
 export type Fact = [name: string, value: ReactNode];
 
@@ -25,9 +25,9 @@ interface NeedsProps {
 /** Every way to get a building. Undefined where the chosen faction has none. */
 export function needsOf({ building, faction, plan, builtBy }: NeedsProps): Fact {
   const sources = sourcesFor(building, faction);
-  if (sources.length === 0) return ["Needs", builtBy ?? (isFromTheStart(building, faction) && "Nothing: it is there from the start")];
+  if (sources.length === 0) return ["Unlocked by", builtBy ?? (isFromTheStart(building, faction) && "From the start")];
   return [
-    "Needs",
+    "Unlocked by",
     <FirstWays
       key="ways"
       thing={{ sources }}
@@ -36,12 +36,12 @@ export function needsOf({ building, faction, plan, builtBy }: NeedsProps): Fact 
   ];
 }
 
-/** "Only Aspects", "All but Tahuks", each with a link. */
+/** "Aspects", "All but Tahuks", each with a link. */
 export function forWhomOf({ onlyFor }: Building, factions: MajorFaction[]): Fact {
   const others = exceptionsOf(onlyFor, factions);
   const names = (others.length > 0 ? others : onlyFor).map((one) => <ThingLink key={one.key} thing={one} />);
-  if (names.length === 0) return ["For whom", "Every faction"];
-  return ["For whom", <>{others.length > 0 ? "All but" : "Only"} {listed(names)}</>];
+  if (names.length === 0) return ["Faction", "All"];
+  return ["Faction", <>{others.length > 0 && "All but "}{listed(names)}</>];
 }
 
 /** "Only Aspects" stands under the name, with its link. */
@@ -61,4 +61,4 @@ export function eraFactOf(dated: Dated, faction?: Named): Fact {
   ];
 }
 
-export const limitOf = (building: Building): Fact => ["Limit", building.limit && `Once per ${oncePer(building)}`];
+export const limitOf = (building: Building): Fact => ["Limit", limitSaid(building)];

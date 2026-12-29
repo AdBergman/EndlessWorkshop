@@ -23,13 +23,11 @@ import { TitleLine } from "@/parts/TitleLine";
 import { useKept } from "@/parts/useKept";
 import { useLater } from "@/parts/useLater";
 import { useOpened } from "@/parts/useOpened";
-import { ofMinorFactions, tabsLabel, withoutEra, yieldsOfCities } from "./CityFilters";
+import { ofMinorFactions, tabsOf, withoutEra, yieldsOfCities } from "./CityFilters";
 import { findDistricts, findImprovements, type Filters } from "./cityList";
-import { Districts } from "./Districts";
 import { Improvements } from "./Improvements";
 import type { CityListProps } from "./lists";
 import { findResources } from "./resourceList";
-import { Resources } from "./Resources";
 import styles from "./details.module.css";
 
 export default function CitiesPage() {
@@ -42,7 +40,7 @@ export default function CitiesPage() {
   );
 }
 
-// What an open row says, and the parts that are no lists: most readers look at a list first.
+// What an open row says, and the other parts: most readers look at the first list first.
 const loadLater = () => import("./later");
 
 const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
@@ -65,7 +63,6 @@ function Cities() {
   const faction = factions.find((one) => one.key === params.get("faction"));
   // It is read as a whole, for what a player can build.
   const isList = view !== "neighbours";
-  const isLater = view === "neighbours" || view === "approval";
   const filters: Filters = {
     q: (isList && params.get("q")) || "",
     faction,
@@ -82,7 +79,7 @@ function Cities() {
   const opened = useOpened<Building | Resource>(answer && [...improvements, ...districts.map(({ building }) => building), ...resources]);
   const { shown, gone } = opened;
   const openKey = params.get("open");
-  const later = useLater(loadLater, isLater || answer !== undefined);
+  const later = useLater(loadLater, view !== undefined || answer !== undefined);
   const shownImprovement = improvements.find((improvement) => improvement === shown);
   const shownDistrict = districts.find((district) => district.building === shown);
   const shownResource = resources.find((resource) => resource === shown);
@@ -121,7 +118,7 @@ function Cities() {
     tabFor("Districts", "District", "Districts", "districts", foundDistricts),
     tabFor("Resources", "resource", "resources", "resources", foundResources),
     // Nobody searches in these two.
-    tabFor("Neighbours", "District", "Districts", "neighbours"),
+    tabFor("Adjacency", "District", "Districts", "neighbours"),
     tabFor("Approval", "", "", "approval"),
   ];
 
@@ -185,7 +182,7 @@ function Cities() {
     opened: details,
     onOpen: open,
     empty: minor.hasFailed ? (
-      "What the minor factions bring could not be loaded."
+      "The improvements of the minor factions could not be loaded."
     ) : answer ? (
       <Empty answer={answer} player={player} filters={filters} tabs={tabs} />
     ) : (
@@ -195,13 +192,13 @@ function Cities() {
   return (
     <>
       {!view && <Improvements {...shared} result={foundImprovements} districts={filters.helps ? foundDistricts.found : []} />}
-      {view === "districts" && <Districts {...shared} result={foundDistricts} />}
-      {view === "resources" && <Resources {...shared} result={foundResources} />}
+      {view === "districts" && later && <later.Districts {...shared} result={foundDistricts} />}
+      {view === "resources" && later && <later.Resources {...shared} result={foundResources} />}
       {view === "neighbours" && later && <later.Neighbours {...shared} result={foundDistricts} />}
       {view === "approval" && later && <later.HowApprovalWorks {...shared} />}
-      {isLater && !later && (
+      {view && !later && (
         <>
-          <TitleLine title="Cities" tabs={{ label: tabsLabel, tabs }} />
+          <TitleLine title="Cities" tabs={tabsOf(tabs)} />
           <Loading of="cities" />
         </>
       )}

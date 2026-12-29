@@ -73,7 +73,7 @@ function Brings({ hero, abilities, traits, rules }: { hero: KnownHero } & Pick<H
   return (
     <SignedList>
       {councilor && !isInRow && (
-        <Signed icon={councilIcon} title={councilor.ref.name} note="In the Council, any seat">
+        <Signed icon={councilIcon} title={councilor.ref.name} note="Council, any seat">
           <EffectLines effects={councilor.effects} />
         </Signed>
       )}
@@ -136,7 +136,7 @@ function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer
       {/* The page may be scrolled down to this hero. The skills begin at their top, but only after the step: before it, the browser would
           keep the top as the place to go back to. */}
       <Link to={skillsAddress(hero)} onClick={() => setTimeout(() => window.scrollTo(0, 0))}>
-        What these {own.length} skills do
+        Effects of these {own.length} skills
       </Link>
     </section>
   );
@@ -154,7 +154,7 @@ function HeroFacts({ hero, hirePrices, rules }: { hero: KnownHero } & Pick<Heroe
     ["Class", isAlone && `${hero.heroClass}, ${hero.unitClass.name}`],
     ["Faction", isAlone && hero.faction && <><Emblem faction={hero.faction} /> <ThingLink thing={hero.faction} /></>],
     [
-      "How to get",
+      "Source",
       // Without the faction of the hero: a quest of its faction is not for the others, and that has to be said.
       <FirstWays
         thing={{ sources: hero.sources }}
@@ -162,8 +162,8 @@ function HeroFacts({ hero, hirePrices, rules }: { hero: KnownHero } & Pick<Heroe
       />,
     ],
     // The row says what it gives there, but not what the game calls it.
-    ["In the Council", isCouncilInRow && <><ThingLink thing={hero.councilor!.ref} />, works in any seat</>],
-    ["Wears", hero.gear.length > 0 ? hero.gear.map((item) => <div key={item.key}><ThingLink thing={item} /></div>) : "Nothing"],
+    ["Council", isCouncilInRow && <><ThingLink thing={hero.councilor!.ref} />, works in any seat</>],
+    ["Gear", hero.gear.length > 0 ? hero.gear.map((item) => <div key={item.key}><ThingLink thing={item} /></div>) : "None"],
     ["Good against", bonuses && <Classes of={goodAgainst(unitClass, bonuses)} says="more Damage to them" />],
     [
       "Weak against",

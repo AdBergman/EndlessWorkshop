@@ -51,7 +51,11 @@ final class ApprovalCauseReader {
     /** It takes a share of all yields, which grows with the Districts that it has reached. */
     private static final String CORRUPTION = "Status_Settlement_CorruptionNegative";
 
-    /** Nothing in the file gives these. Whose they are, only the words of the game say: "An action available on the City Panel of Tahuk Cities." */
+    /**
+     * Nothing in the file gives these. Whose they are, only the words of the game say: "Sacrifice for the Realm will turn Minor Faction
+     * Population into Last Lords Population", "This City is knighting its non-Last Lord Populations", "An action available on the City Panel
+     * of Tahuk Cities", and "Called represent aggrieved Tahuks, [...] having too many Called can cause Religious Unrest".
+     */
     private static final Map<String, String> OF_ONE_FACTION = Map.of(
             "Status_City_ForeignPopulationConsumption", "Faction_LastLord",
             "Status_City_ForeignPopulationKnighting", "Faction_LastLord",

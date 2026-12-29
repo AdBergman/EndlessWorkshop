@@ -26,11 +26,12 @@ public record Resource(Ref ref, Group group, Optional<List<Piece>> text, @Nullab
     }
 
     /**
-     * @param first   in Dust, while the market has none of it
-     * @param rule    how the price goes on from there
-     * @param atStock what it falls to while nobody buys, before the share of the buyer and the seller; empty when the site cannot tell
+     * @param first         in Dust, while the market has none of it
+     * @param least         it never falls below this
+     * @param forEachBought each one bought there in the last so many turns adds so much
+     * @param atStock       what it falls to while nobody buys, before the share of the buyer and the seller; empty when the site cannot tell
      */
-    public record MarketPrice(int first, String rule, List<AtStock> atStock) {}
+    public record MarketPrice(int first, int least, int forEachBought, int turns, List<AtStock> atStock) {}
 
     public record AtStock(int stock, BigDecimal price) {}
 

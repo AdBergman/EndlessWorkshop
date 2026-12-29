@@ -3,12 +3,14 @@ import { amountAsText } from "@/game/helpsWith";
 import type { Approval, ApprovalStep, Share } from "@/game/types";
 import { allOf, signed, turns } from "@/game/words";
 import { DataTable, type Column } from "@/parts/DataTable";
+import { phone, useMedia } from "@/parts/useMedia";
 import { WithoutTitle } from "@/parts/WithoutTitle";
 import styles from "./Approval.module.css";
 import { sharesAsText } from "./words";
 
 /** What each level does, in the City and for the empire. */
 export function Levels({ approval: { steps, overthrow } }: { approval: Approval }) {
+  const onPhone = useMedia(phone);
   if (steps.length === 0) return null;
   const isLowest = (step: ApprovalStep) => step === steps[0];
   const columns: Column<ApprovalStep>[] = [
@@ -63,7 +65,7 @@ export function Levels({ approval: { steps, overthrow } }: { approval: Approval 
   ];
   return (
     <>
-      <DataTable label="Levels" columns={columns} rows={steps} rowKey={({ name }) => name} empty={undefined} />
+      <DataTable label="Levels" hideTitles={onPhone || undefined} columns={columns} rows={steps} rowKey={({ name }) => name} empty={undefined} />
       <WhatMatters steps={steps} />
     </>
   );

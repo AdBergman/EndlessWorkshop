@@ -26,8 +26,14 @@ export function ListButton() {
   );
 }
 
+interface WithQuestListProps {
+  /** Over both. */
+  head?: ReactNode;
+  children: ReactNode;
+}
+
 /** A page with all stories and all other quests at its left, or over it in a small window. Closed, the list is gone, also on the next visit. */
-export function WithQuestList({ children }: { children: ReactNode }) {
+export function WithQuestList({ head, children }: WithQuestListProps) {
   const isSmall = useMedia(overPage);
   const [isKeptOpen, keepOpen] = useKept("questListOpen", isNotFalse);
   const [isOver, setOver] = useState(false);
@@ -35,6 +41,7 @@ export function WithQuestList({ children }: { children: ReactNode }) {
   const toggle = () => (isSmall ? setOver(true) : keepOpen(() => !isKeptOpen));
   return (
     <ListContext value={{ isOpen: isBeside || (isSmall && isOver), isBeside, toggle }}>
+      {head}
       <div className={styles.board}>
         {isBeside && (
           <aside id="quest-list" aria-label="Quest list" className={styles.list}>

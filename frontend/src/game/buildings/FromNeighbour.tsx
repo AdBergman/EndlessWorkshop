@@ -6,7 +6,7 @@ import type { YieldKind } from "@/game/types";
 import { Hint } from "@/parts/Hint";
 import { neighboursOf, type Player } from "./forPlayer";
 import styles from "./lines.module.css";
-import { oneOf, secondInWords } from "./words";
+import { besideInWords, oneOf, onlyFirstInWords } from "./words";
 
 interface FromNeighbourProps {
   /** The District that gets it. */
@@ -16,10 +16,12 @@ interface FromNeighbourProps {
   helps?: YieldKind;
   /** Makes a District's name open it. */
   onOpen?: (district: Named) => void;
+  /** "Each" or "Beside a" stands before it already, for several lines at once. */
+  isUnderLabel?: true;
 }
 
 /** "Each Resource Deposit +6 Dust", "Beside a Works +4 Dust". */
-export function FromNeighbour({ building, line, player, helps, onOpen }: FromNeighbourProps) {
+export function FromNeighbour({ building, line, player, helps, onOpen, isUnderLabel }: FromNeighbourProps) {
   const { text, of, amount, each } = line;
   if (!of || amount === undefined) return <GameText text={text} />;
   const neighbours = neighboursOf(building, line, player);
@@ -31,14 +33,16 @@ export function FromNeighbour({ building, line, player, helps, onOpen }: FromNei
   );
   const words = (
     <span className={amount > 0 && of === helps ? styles.helps : undefined}>
-      {each ? "Each" : /^[aeiou]/i.test(names[0]) ? "Beside an" : "Beside a"}{" "}
+      {!isUnderLabel && `${besideInWords(line, names)} `}
       {oneOf.formatToParts(names).map(({ value }, index) => {
         // Between two names stands a comma or an "or".
         const district = index % 2 === 0 ? neighbours[index / 2].district : undefined;
         return onOpen && district ? link({ ...district, name: value }) : value;
       })}{" "}
-      <GameText text={amountAsText(of, amount)} />
+      <span className={styles.amount}>
+        <GameText text={amountAsText(of, amount)} />
+      </span>
     </span>
   );
-  return each || onOpen ? words : <Hint content={secondInWords(line, oneOf.format(names))}>{words}</Hint>;
+  return each || onOpen ? words : <Hint content={onlyFirstInWords(oneOf.format(names))}>{words}</Hint>;
 }

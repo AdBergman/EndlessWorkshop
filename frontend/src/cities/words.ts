@@ -1,32 +1,28 @@
-import { oneOf } from "@/game/buildings/words";
-import type { Building, CitiesAnswer } from "@/game/cityTypes";
+import { limitInWords } from "@/game/buildings/words";
+import type { Building, CitiesAnswer, MarketPrice } from "@/game/cityTypes";
 import { nameOfYield } from "@/game/helpsWith";
 import { forWhom, theFactions } from "@/game/forWhom";
 import { isFor } from "@/game/isFor";
+import type { Named } from "@/game/named";
 import type { MajorFaction, Ref } from "@/game/types";
+import { turns } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
 import { erasOf } from "./cityList";
 
-type Limit = NonNullable<Building["limit"]>;
+/** "One per City". Undefined: as many as the player likes. */
+export const limitSaid = (building: Building) => building.limit && capitalized(limitInWords(building)!);
 
-const placesOf: Record<Limit, string> = {
-  onePerCity: "City",
-  onePerEmpire: "Empire",
-  onePerSettlement: "City or camp",
-  onePerTerritory: "Territory",
-  onePerWorld: "World",
-};
-
-/** "City", for "Once per City". Undefined: as many as the player likes. */
-export const oncePer = ({ limit }: Building) => limit && placesOf[limit];
+/** Over what the traits of a faction change. */
+export const traitsOfInWords = ({ name }: Named) => `Traits of the ${name}`;
 
 export const eraInWords = (era?: number) => (era ? `Era ${era}` : "No fixed Era");
 
 const and = new Intl.ListFormat("en-GB");
 
 export const allOf = (names: string[]) => and.format(names);
-/** "no Bridge, Foundation or Haven". */
-export const noneOf = (names: string[]) => `no ${oneOf.format(names)}`;
+/** Which Districts a price counts: "the Districts of the same City, except Bridge and Haven". */
+export const countedInWords = (notInPrices: CitiesAnswer["notInPrices"]) =>
+  `the Districts of the same City${notInPrices.length > 0 ? `, except ${allOf(notInPrices.map(({ name }) => name))}` : ""}`;
 
 /** Of a chosen faction, or of all of them: who cannot have a building, nor a version of it. Of what a single one has, the row says that. */
 export function notForInWords(building: Building, versions: Building[], factions: MajorFaction[], faction?: MajorFaction): string | undefined {
@@ -56,10 +52,19 @@ export const priceInDust = (price: number) => `${price.toLocaleString("en")}\u00
 
 /** The same for every resource. Undefined when the file does not say it. */
 export const tradingInWords = ({ buying, selling }: CitiesAnswer["resourceRules"]): string | undefined =>
-  buying && selling
-    ? `You pay ${buying} times the Marketplace's price, and get ${selling === 0.5 ? "half of it" : `${selling} times as much`} when you sell.`
-    : undefined;
+  buying && selling ? `You buy at ${buying} times the Marketplace's price and sell at ${selling === 0.5 ? "half of it" : `${selling} times`}.` : undefined;
 
-/** What a Resource Booster costs. Undefined when the file does not say it. */
-export const boosterInWords = ({ booster, boosterFollowsSpeed }: CitiesAnswer["resourceRules"]): string | undefined =>
-  booster ? `${booster}${boosterFollowsSpeed ? " Its price changes with the game speed." : ""}` : undefined;
+/** How the price on the market moves. */
+export const marketInWords = ({ least, forEachBought, turns: within }: MarketPrice): string =>
+  `Falls as the stock grows, but not below ${least} Dust. Each one bought in the last ${turns(within)} adds ${forEachBought} Dust.`;
+
+/** What a Resource Booster costs and how long it lasts. Undefined when the file does not say it. */
+export function boosterInWords({ booster }: CitiesAnswer["resourceRules"]): string | undefined {
+  if (!booster) return undefined;
+  const { forEachCity, leastCities, forEachOtherTerritory, turns: lasts, followsSpeed } = booster;
+  return [
+    `A Resource Booster costs ${forEachCity} of its resource per City (at least ${forEachCity * leastCities}), and`,
+    `${forEachOtherTerritory} more per Territory beyond one per City. It lasts ${turns(lasts)}.`,
+    ...(followsSpeed ? ["The game speed changes the price, not the duration."] : []),
+  ].join(" ");
+}

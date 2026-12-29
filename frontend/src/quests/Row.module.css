@@ -35,17 +35,38 @@
   display: block;
 }
 
+.titles {
+  display: none;
+}
+
 .rewards {
   --sentence: -webkit-box;
 }
 
 @container (min-width: 420px) {
-  .withWord {
+  .row.withWord {
     grid-template-columns: 112px minmax(0, 1fr);
   }
 }
 
 @container (min-width: 640px) {
+  .titles {
+    --answer: 132px;
+
+    display: grid;
+    grid-template-columns: calc(var(--answer) + (100% - var(--answer) - 20px) / 2.25) minmax(0, 1fr);
+    gap: 20px;
+    margin-bottom: 8px;
+  }
+
+  .titles.withWord {
+    grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  .titles + .row {
+    padding-top: 0;
+  }
+
   .line {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   }

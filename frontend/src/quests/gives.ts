@@ -62,7 +62,7 @@ function joined(variants: Variant[]): Variant[] {
 }
 
 /** What is left of some rewards without others. One that comes twice is only taken away as often as it stands there. */
-function without(rewards: Reward[], taken: Reward[]): Reward[] {
+export function without(rewards: Reward[], taken: Reward[] = []): Reward[] {
   const left = taken.map(({ outcome }) => inOneWord(outcome));
   return rewards.filter(({ outcome }) => {
     const place = left.indexOf(inOneWord(outcome));

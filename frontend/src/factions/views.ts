@@ -1,4 +1,4 @@
-import type { PageTabs } from "@/parts/TitleLine";
+import type { TabsProps } from "@/parts/Tabs";
 
 const major = { name: "Major factions", short: "Major", address: "/factions" };
 const minor = { name: "Minor factions", short: "Minor", address: "/factions?view=minor" };
@@ -10,7 +10,7 @@ export const views = { major, minor, treaties, custom };
 
 /** What each of them needs for its title line. */
 export interface ViewProps {
-  tabs: PageTabs;
+  tabs: TabsProps;
 }
 
 /** Windows in which the names of the tabs leave no room for the filters of a custom faction. */

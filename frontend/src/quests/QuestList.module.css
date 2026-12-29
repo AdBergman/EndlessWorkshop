@@ -5,6 +5,11 @@
   padding-inline: var(--pad);
 }
 
+/* Under the title line of the page. */
+* + .board > .list {
+  padding-top: 6px;
+}
+
 /* The page beside the list has the padding of both already. */
 .rest {
   --pad: 0px;

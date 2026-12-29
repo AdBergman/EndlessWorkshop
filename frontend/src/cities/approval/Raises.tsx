@@ -34,9 +34,6 @@ type Giver = Row & { technology?: ApprovalFromTechnology; traits?: ApprovalFromT
 
 const helps = "approval";
 
-/** The words of the columns here. */
-const titles: Record<string, string> = { name: "Source", gives: "Effect", with: "Unlocked by", limit: "Limit" };
-
 /** Everything that gives Approval, by Era, with the columns of the improvements: what it gives besides stands back. */
 export function Raises(props: ApprovalProps) {
   const { approval, answer, factions, player, openKey, opened } = props;
@@ -115,7 +112,7 @@ const isAbout = ({ faction, lines }: ApprovalFromTrait, district: District) =>
 
 function columnsOf({ approval, answer, factions, player, plan, onOpen }: ApprovalProps): Column<Giver>[] {
   const { faction } = player;
-  const linesFrom = (lines: EffectLine[]) => <RowLines lines={lines.map((line) => rowLine(line, helps))} nothing="" />;
+  const linesFrom = (lines: EffectLine[]) => <RowLines lines={lines.map((line) => rowLine(line, helps))} />;
 
   /** What a column says of a row that is no building. Undefined: the same as in the list of improvements. */
   const cells: Record<string, (row: Giver) => ReactNode> = {
@@ -149,14 +146,14 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
       }
       if (traits.length === 0) return undefined;
       const lines = traits.flatMap((one) => one.lines).filter((line) => isHelping(line, helps));
-      return <RowLines lines={[...lines.map((line) => rowLine(line, helps)), ...linesOf(entry.building, player, helps)]} isAsked nothing="" />;
+      return <RowLines lines={[...lines.map((line) => rowLine(line, helps)), ...linesOf(entry.building, player, helps)]} isAsked />;
     },
     resources({ booster, technology }) {
       if (technology?.lowestPrice !== undefined) {
         return <Amount before="from " number={technology.lowestPrice} icon={pictureOf("science")} name={nameOfYield("science")} />;
       }
-      const amount = answer.resourceRules.boosterForEachCity;
-      if (!booster || amount === null) return undefined;
+      const amount = answer.resourceRules.booster?.forEachCity;
+      if (!booster || amount === undefined) return undefined;
       return <Amount number={amount} icon={pictureOfResource(booster)} name={booster.ref.name} after=" per City" />;
     },
     with({ entry, traits: [one] = [] }) {
@@ -169,7 +166,7 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
   const columns = Object.fromEntries(shared.map((column) => [column.id, column]));
   return shared.map((column): Column<Giver> => ({
     ...column,
-    title: titles[column.id] ?? column.title,
+    title: column.id === "name" ? "Source" : column.title,
     cell: (row) => cells[column.id]?.(row) ?? column.cell(row),
     sortValue: column.sortValue && ((row) => valueOf(row, column.id) ?? column.sortValue!(row)),
   }));

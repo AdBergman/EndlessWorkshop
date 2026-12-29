@@ -30,7 +30,7 @@ export const startsWith = (hero: Hero, faction: Pick<Ref, "key"> | undefined) =>
   hero.sources.some(({ way, onlyFor }) => way === "startingArmy" && onlyFor.some((one) => one.key === faction?.key));
 
 /**
- * How a hero comes to a faction, or without one to its own: "You start with it", "Mercenary", "Hero Draft", "Quest: A Long Way".
+ * How a hero comes to a faction, or without one to its own: "Starting Hero", "Mercenary", "Hero Draft", "Quest: A Long Way".
  */
 export function waysInWords(hero: Hero, faction: Ref | undefined): string[] {
   const { sources } = hero;
@@ -38,7 +38,7 @@ export function waysInWords(hero: Hero, faction: Ref | undefined): string[] {
   const [market, draft] = [has("market"), has("draw")];
   const needsPopulation = hero.drawnWithPopulation && faction && faction.key !== hero.faction?.key;
   return [
-    startsWith(hero, faction ?? hero.faction) && "You start with it",
+    startsWith(hero, faction ?? hero.faction) && "Starting Hero",
     market && wayOf(market),
     draft && wayOf(draft) + (needsPopulation && market ? " with their Population" : ""),
     ...questsInWords(hero, faction),
