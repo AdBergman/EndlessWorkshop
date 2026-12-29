@@ -1,6 +1,6 @@
 import { amountAsText, nameOfYield, pictureOf } from "@/game/helpsWith";
 import type { Named } from "@/game/named";
-import type { ForATime, Share, Text, Vocation } from "@/game/types";
+import type { ApprovalAction, ForATime, Share, Text, Vocation } from "@/game/types";
 import { anyOf, signed, turns } from "@/game/words";
 
 /** One behind the other, with a comma between them. */
@@ -44,3 +44,7 @@ export function changeAsText(from: Vocation, to: Vocation, faction?: Named): Tex
     ]),
   );
 }
+
+/** "One City" and "at least 10 turns": it lasts longer at a higher level. */
+export const limitsOfAction = ({ inOneCity, turns: lasts }: ApprovalAction): string[] =>
+  [inOneCity && "One City", lasts !== undefined && `at least ${turns(lasts)}`].filter((limit) => limit !== false);

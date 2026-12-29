@@ -25,10 +25,11 @@ import { findResources, pictureOfResource } from "../resourceList";
 import { RowLines } from "../RowLines";
 import { boosterInWords } from "../words";
 import styles from "./Approval.module.css";
-import { GainsOfAction, limitsOfAction, PriceOfAction, PricesOfStages } from "./byChoice";
+import { GainsOfAction, PriceOfAction, PricesOfStages } from "./byChoice";
 import { Folds } from "./Folds";
 import type { ApprovalProps } from "./HowApprovalWorks";
 import { Section } from "./Section";
+import { limitsOfAction } from "./words";
 
 /** What a City can build or use, a technology, a trait, or something to do. A District can have some only from traits. */
 type Giver = Row & { technology?: ApprovalFromTechnology; traits?: ApprovalFromTrait[]; action?: ApprovalAction };

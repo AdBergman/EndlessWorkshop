@@ -49,10 +49,6 @@ export function PriceOfAction({ stances: [first, ...others] }: { stances: Approv
   );
 }
 
-/** "One City" and "at least 10 turns": it lasts longer at a higher level. */
-export const limitsOfAction = ({ inOneCity, turns: lasts }: ApprovalAction): string[] =>
-  [inOneCity && "One City", lasts !== undefined && `at least ${turns(lasts)}`].filter((limit) => limit !== false);
-
 /** "Observatory from 50 Dust", and "Library 5 Glassteel in 2 turns" that it is made into. */
 export const PricesOfStages = ({ stages }: Pick<NonNullable<ApprovalFromTrait["first"]>, "stages">) =>
   stages.length === 0 ? (
