@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 
 /** Reads where the game gives loot. Many items name the same few tables, and each of them is one place here. */
 final class LootReader {
@@ -34,7 +35,8 @@ final class LootReader {
 
     private record Name(String path, String title) {}
 
-    private record Curiosity(String lootTable, String title, String comes) {}
+    /** @param comes always there; without it the whole place is left out, not only this Curiosity */
+    private record Curiosity(String lootTable, String title, @Nullable String comes) {}
 
     private record Fortress(int dangerLevel) {}
 
