@@ -53,7 +53,8 @@ export const traits: KindAnswer = {
         {
           "text": "Enables Reed Units."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -195,7 +196,8 @@ export const traits: KindAnswer = {
             "amount": "+10 Moss per Boot on Beds, +5 Damp per Boot on Beds"
           }
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -216,7 +218,8 @@ export const traits: KindAnswer = {
             }
           ]
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -257,7 +260,8 @@ export const traits: KindAnswer = {
           "key": "Hero_Ember",
           "name": "Ember"
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -300,7 +304,8 @@ export const traits: KindAnswer = {
             }
           ]
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -472,7 +477,8 @@ export const traits: KindAnswer = {
         {
           "text": "Enables Lantern Units."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -510,7 +516,8 @@ export const traits: KindAnswer = {
             "leftOpen": true
           }
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -550,7 +557,8 @@ export const traits: KindAnswer = {
           "key": "Path_Bright",
           "name": "Outshine"
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -567,7 +575,8 @@ export const traits: KindAnswer = {
         {
           "text": "Never says why."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -579,7 +588,8 @@ export const traits: KindAnswer = {
         "kind": "majorFaction",
         "key": "Faction_Reed",
         "name": "Reed Folk"
-      }
+      },
+      "saysAll": true
     },
     {
       "ref": {
@@ -656,7 +666,8 @@ export const traits: KindAnswer = {
         {
           "text": "They see you first."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -796,7 +807,8 @@ export const traits: KindAnswer = {
           "key": "Path_Late",
           "name": "Outlast"
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -844,7 +856,8 @@ export const traits: KindAnswer = {
           "key": "Hero_Ember",
           "name": "Ember"
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -891,7 +904,8 @@ export const traits: KindAnswer = {
             }
           ]
         }
-      ]
+      ],
+      "saysAll": true
     }
   ]
 };

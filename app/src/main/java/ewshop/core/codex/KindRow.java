@@ -1,5 +1,6 @@
 package ewshop.core.codex;
 
+import static java.util.function.Function.identity;
 import static java.util.function.Predicate.not;
 
 import ewshop.core.EffectLine;
@@ -11,6 +12,7 @@ import ewshop.core.codex.Entry.Cause;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -24,11 +26,13 @@ import java.util.stream.Stream;
  * @param from      the first of those that have it or give it, besides its faction
  * @param more      how many others do. Empty for none
  * @param origin    why nobody stands there
+ * @param saysAll   its entry has nothing besides, so there is nothing to open under it
  */
 public record KindRow(Ref ref, Optional<Ref> faction, Optional<Integer> points, Optional<Integer> era, Optional<String> councilor,
                       Optional<Integer> turns, Optional<List<Piece>> text, Optional<List<EffectLine>> effects, Optional<List<Ref>> brings,
-                      Optional<List<Ref>> from, Optional<Integer> more, Optional<Entry.Origin> origin) {
+                      Optional<List<Ref>> from, Optional<Integer> more, Optional<Entry.Origin> origin, boolean saysAll) {
     private static final int MOST_NAMES = 3;
+    private static final Set<Kind> ACTIONS = Set.of(Kind.ACTION, Kind.CONSTRUCTION_ACTION, Kind.FACTION_ACTION);
 
     /** A second thing of the same name tells a reader nothing. */
     private record Named(Kind kind, String name) {
@@ -44,7 +48,22 @@ public record KindRow(Ref ref, Optional<Ref> faction, Optional<Integer> points, 
                 : entry.brings().map(all -> eachOnce(all.stream().map(Brought::ref))).map(KindRow::first);
         return new KindRow(entry.ref(), entry.faction(), entry.points(), entry.era(), entry.councilor(), entry.status().flatMap(Status::turns),
                 entry.text(), entry.effects(), brings, Optional.of(first(from)).filter(not(List::isEmpty)),
-                Optional.of(from.size() - MOST_NAMES).filter(more -> more > 0), entry.origin());
+                Optional.of(from.size() - MOST_NAMES).filter(more -> more > 0), entry.origin(), saysAll(entry, from, brings.orElse(List.of())));
+    }
+
+    private static boolean saysAll(Entry entry, List<Ref> from, List<Ref> brings) {
+        List<Ref> named = Stream.of(entry.faction().stream(), from.stream(), brings.stream()).flatMap(identity()).toList();
+        // With as many of these as a row has at most, it does not show whether they are all.
+        return entry.isOnlyWordsAndNames() && from.size() <= MOST_NAMES && brings.size() < MOST_NAMES
+                && named.containsAll(Owner.refs(entry.whoHas().orElse(List.of())))
+                && entry.broughtBy().stream().flatMap(List::stream).map(Cause::by).allMatch(named::contains)
+                && entry.brings().stream().flatMap(List::stream).map(Brought::ref).allMatch(named::contains)
+                && entry.sameName().stream().flatMap(List::stream).allMatch(other -> named.contains(other.ref()) || isTwin(other, entry));
+    }
+
+    /** The file has many actions twice, word for word. The page does not name the second one either. */
+    private static boolean isTwin(Entry.Same other, Entry entry) {
+        return other.saysNothingElse() && ACTIONS.contains(other.ref().kind()) && ACTIONS.contains(entry.ref().kind());
     }
 
     private static List<Ref> eachOnce(Stream<Ref> things) {

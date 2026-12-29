@@ -5,14 +5,28 @@ import { byName } from "../lists";
 
 type Word = WordsAnswer["words"][number];
 
-/** A row of the dictionary: a word with one sentence, or a part of a name that leads to the whole name. */
-export type WordRow = { name: string; ref: Ref; says?: Text; see?: undefined } | { name: string; ref?: undefined; says?: undefined; see: Ref[] };
+/** A word with one sentence. */
+interface OneWord {
+  name: string;
+  ref: Ref;
+  says?: Text;
+  /** What is left to read under its row. */
+  rest?: Text;
+  /** Neither its text nor its entry has more. */
+  saysAll: boolean;
+  see?: undefined;
+}
+
+/** A row of the dictionary: a word, or a part of a name that leads to the whole name. */
+export type WordRow = OneWord | { name: string; ref?: undefined; says?: undefined; see: Ref[] };
 
 const endOfSentence = /(?<=[.!?])\s+(?=\S)|\n+/g;
 
+const plain = (text: Text) => text.map((piece) => piece.text ?? "").join("");
+
 /** The text of the game, sentence by sentence. Its icons and links stay in it. */
 export function inSentences(text: Text): Text[] {
-  const whole = text.map((piece) => piece.text ?? "").join("");
+  const whole = plain(text);
   const ends = [...whole.matchAll(endOfSentence)].map(({ index, 0: space }) => ({ last: index, next: index + space.length }));
   const starts = [0, ...ends.map(({ next }) => next)];
   return starts.map((start, index) => cut(text, start, ends[index]?.last ?? whole.length)).filter((sentence) => sentence.length > 0);
@@ -32,15 +46,27 @@ function cut(text: Text, from: number, to: number): Text {
   });
 }
 
-/** A text without a full stop is a list, and says something only as a whole. */
-function firstSentence(text: Text): Text {
+/** The first sentence and the rest. A text without a full stop is a list, and says something only as a whole. */
+function inTwo(text: Text): [first: Text, rest?: Text] {
   const [first = text] = inSentences(text);
-  return /[.!?]\s*$/.test(first.at(-1)?.text ?? "") ? first : text;
+  if (!/[.!?]\s*$/.test(first.at(-1)?.text ?? "")) return [text];
+  const whole = plain(text);
+  const rest = whole.slice(plain(first).length).trimStart();
+  return rest ? [first, cut(text, whole.length - rest.length, whole.length)] : [first];
+}
+
+/** @param sentence that a search has found in it. The first one stands there otherwise. */
+function rowOf({ ref, text, saysAll }: Word, sentence?: Text): OneWord {
+  const [first, more] = text ? inTwo(text) : [];
+  const says = sentence ?? first;
+  // The rest is worth reading only after what comes before it.
+  const rest = first && says && plain(says) !== plain(first) ? text : more;
+  return { name: ref.name, ref, says, rest, saysAll: !!saysAll && !rest };
 }
 
 /** Every word by name, and every name of several words also under its other parts, so that "Vocation" leads to Population Vocation. */
 export function allRows(words: Word[]): WordRow[] {
-  const rows: WordRow[] = words.map(({ ref, text }) => ({ name: ref.name, ref, says: text && firstSentence(text) }));
+  const rows: WordRow[] = words.map((word) => rowOf(word));
   return [...rows, ...partsOfNames(words)].sort((a, b) => byName({ ref: asRef(a) }, { ref: asRef(b) }));
 }
 
@@ -81,8 +107,8 @@ export function findWords(question: string, words: Word[]): WordRow[] {
   }));
   const others = found.filter((word) => !names.includes(word));
   return [
-    ...names.map(({ ref, text }) => ({ name: ref.name, ref, says: text && firstSentence(text) })),
-    ...others.map(({ ref }) => ({ name: ref.name, ref, says: foundIn.find((place) => place.ref.key === ref.key)?.lines[0].text })),
+    ...names.map((word) => rowOf(word)),
+    ...others.map((word) => rowOf(word, foundIn.find((place) => place.ref.key === word.ref.key)?.lines[0].text)),
   ];
 }
 

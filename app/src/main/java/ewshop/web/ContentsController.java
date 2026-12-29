@@ -1,5 +1,7 @@
 package ewshop.web;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
@@ -31,8 +33,12 @@ class ContentsController {
         this.codex = codex;
         contents = Contents.of(game, search);
         words = new WordsAnswer(game.things().byKey().values().stream().filter(thing -> thing.listed() && thing.ref().kind() == Kind.TERM)
-                .sorted(Comparator.comparing(Thing::ref, Ref.BY_NAME)).map(term -> new Word(term.ref(), term.text())).toList());
+                .sorted(Comparator.comparing(Thing::ref, Ref.BY_NAME)).map(term -> new Word(term.ref(), term.text(), saysAll(term.ref()))).toList());
         effects = new EffectsAnswer(EffectRow.all(game, codex));
+    }
+
+    private boolean saysAll(Ref word) {
+        return codex.find(word.key()).map(KindRow::of).filter(KindRow::saysAll).isPresent();
     }
 
     record EffectsAnswer(List<EffectRow> effects) {}
@@ -41,7 +47,8 @@ class ContentsController {
 
     record WordsAnswer(List<Word> words) {}
 
-    record Word(Ref ref, Optional<List<Piece>> text) {}
+    /** @param saysAll its entry has nothing besides the text */
+    record Word(Ref ref, Optional<List<Piece>> text, @JsonInclude(Include.NON_DEFAULT) boolean saysAll) {}
 
     /** The front: what there is, and where to begin. */
     @GetMapping("/api/game/codex")

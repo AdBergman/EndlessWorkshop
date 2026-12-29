@@ -17,6 +17,7 @@ import ewshop.core.Source;
 import ewshop.core.Yield;
 import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.KindRow;
 import ewshop.core.codex.Status;
 import ewshop.core.quest.Amount;
 import ewshop.core.quest.Answer;
@@ -101,6 +102,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Entry.Brought.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Same.class, OnlyWhenTrue.class)
                 .addMixIn(EffectRow.class, OnlyWhenTrue.class)
+                .addMixIn(KindRow.class, OnlyWhenTrue.class)
                 .addMixIn(Status.class, OnlyWhenTrue.class);
     }
 
@@ -138,6 +140,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean percent();
         @JsonInclude(Include.NON_DEFAULT) boolean lastHolds();
         @JsonInclude(Include.NON_DEFAULT) boolean oneOf();
+        @JsonInclude(Include.NON_DEFAULT) boolean saysAll();
         @JsonInclude(Include.NON_DEFAULT) boolean forGood();
         @JsonInclude(Include.NON_DEFAULT) boolean mixed();
         @JsonInclude(Include.NON_DEFAULT) boolean atStart();

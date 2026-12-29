@@ -243,7 +243,7 @@ export interface CodexAnswer {
 
 /** GET /api/game/words: the words that the game explains, by name, with everything it says about them. */
 export interface WordsAnswer {
-  words: { ref: Ref; text?: Text }[];
+  words: { ref: Ref; text?: Text; /** Its entry has nothing besides the text. */ saysAll?: true }[];
 }
 
 /** /api/game/codex/rows?kind=trait: the list of a kind that has no page but the Codex, by name. */
@@ -273,6 +273,8 @@ export interface KindRow {
   more?: number;
   /** Why nobody stands there. */
   origin?: ThingAnswer["origin"];
+  /** Its entry has nothing besides, so there is nothing to open under it. */
+  saysAll?: true;
 }
 
 /** GET /api/game/effects: all abilities and statuses, by group and name. What empires think of each other is not among them. */

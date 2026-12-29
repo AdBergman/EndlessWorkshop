@@ -170,6 +170,12 @@ describe("the list of a kind", () => {
     expect(await screen.findByRole("link", { name: /^The page of / })).toHaveAttribute("href", "/codex?view=entry&entry=Trait_Anybody");
   });
 
+  it("does not open a row that says everything: its name leads to the page of the thing", async () => {
+    await openAt("/codex?kind=trait");
+    expect(await screen.findByRole("link", { name: "Bird Crew" })).toHaveAttribute("href", "/codex?view=entry&entry=Trait_Reed_Crew");
+    expect(screen.queryByRole("button", { name: "Bird Crew" })).not.toBeInTheDocument();
+  });
+
   it("searches only in it, in the order of the server, and keeps the filters", async () => {
     const wanted = [names[2], names[0]];
     find = () => ({ q: "x", all: 2, kinds: [], hits: wanted.map((name) => ({ ref: traits.rows.find(({ ref }) => ref.name === name)!.ref })) });

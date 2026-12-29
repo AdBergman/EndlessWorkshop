@@ -30,6 +30,22 @@ it("says the first sentence, or all of a list, and leads from a part of a name t
   ]);
 });
 
+it("keeps for the opened row what the sentence in the row leaves out, and says where nothing is left", () => {
+  const all = [...words, { ...word("Owl", { text: "It sees." }), saysAll: true as const }, { ...word("Fox", { text: "It runs. It hides." }), saysAll: true as const }];
+  const left = (rows: ReturnType<typeof allRows>) => rows.flatMap((row) => (row.see ? [] : [[row.name, row.rest && plain(row.rest), row.saysAll]]));
+
+  expect(left(allRows(all))).toEqual([
+    ["AI", undefined, false],
+    ["Fox", "It hides.", false],
+    ["Owl", undefined, true],
+    ["Public Wish", undefined, false],
+    ["Retaliation", undefined, false],
+    ["Wick", "It is cut from reeds. 1.5 of them last a night.", false],
+  ]);
+  // The sentence further down is no beginning, so the whole text stands under it.
+  expect(left(findWords("night", all))).toEqual([["Wick", "It burns. It is cut from reeds. 1.5 of them last a night.", false]]);
+});
+
 it("finds names first, and shows of the others the sentence with the words", () => {
   const found = (question: string) => findWords(withItsNoun(question, words), words).map((row) => [row.name, plain((!row.see && row.says) || [])]);
 
