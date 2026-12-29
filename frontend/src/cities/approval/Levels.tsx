@@ -1,9 +1,11 @@
-import type { Approval, ApprovalStep } from "@/game/types";
+import { GameText } from "@/game/GameText";
+import { amountAsText } from "@/game/helpsWith";
+import type { Approval, ApprovalStep, Share } from "@/game/types";
 import { allOf, signed, turns } from "@/game/words";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { WithoutTitle } from "@/parts/WithoutTitle";
 import styles from "./Approval.module.css";
-import { sharesInWords } from "./words";
+import { sharesAsText } from "./words";
 
 /** What each level does, in the City and for the empire. */
 export function Levels({ approval: { steps, overthrow } }: { approval: Approval }) {
@@ -20,15 +22,15 @@ export function Levels({ approval: { steps, overthrow } }: { approval: Approval 
     },
     {
       id: "city",
-      title: "In the City",
+      title: "City",
       wraps: 260,
       place: "text",
       cell: (step) => (
         <>
           <WithoutTitle>
-            <span className="muted">In the City </span>
+            <span className="muted">City </span>
           </WithoutTitle>
-          {sharesInWords(step.inCity)}
+          <Change shares={step.inCity} />
           {isLowest(step) && (
             <p className={styles.also}>
               Rebel Armies appear regularly and use up Population, says the game's text. After how many turns: Not known.
@@ -39,19 +41,20 @@ export function Levels({ approval: { steps, overthrow } }: { approval: Approval 
     },
     {
       id: "empire",
-      title: "The average of your Cities, for the empire",
+      title: "Empire average",
       wraps: 300,
       place: "text",
       cell: (step) => (
         <>
           <WithoutTitle>
-            <span className="muted">The average, for the empire </span>
+            <span className="muted">Empire average </span>
           </WithoutTitle>
-          {sharesInWords(step.inEmpire)}
+          <Change shares={step.inEmpire} />
           {isLowest(step) && overthrow && (
             <p className={styles.also}>
               After {turns(overthrow.after)} there at Normal speed all Councilors lose their seats, all Decrees end, and every City has{" "}
-              {sharesInWords(overthrow.inCities)} for {turns(overthrow.lasts)}. After that {signed(overthrow.gives)} Approval for {turns(overthrow.givesFor)}.
+              <GameText text={sharesAsText(overthrow.inCities)} /> for {turns(overthrow.lasts)}. After that{" "}
+              <GameText text={amountAsText("approval", overthrow.gives)} /> for {turns(overthrow.givesFor)}.
             </p>
           )}
         </>
@@ -60,11 +63,15 @@ export function Levels({ approval: { steps, overthrow } }: { approval: Approval 
   ];
   return (
     <>
-      <DataTable label="What Approval gives" columns={columns} rows={steps} rowKey={({ name }) => name} empty={undefined} />
+      <DataTable label="Levels" columns={columns} rows={steps} rowKey={({ name }) => name} empty={undefined} />
       <WhatMatters steps={steps} />
     </>
   );
 }
+
+/** Without a change it says so, because the other levels have one. */
+const Change = ({ shares }: { shares: Share[] }) =>
+  shares.length > 0 ? <GameText text={sharesAsText(shares)} /> : <span className="muted">No change</span>;
 
 /** "In a City only 25, 60 and 85 matter: below 60 it loses the +15%." */
 function WhatMatters({ steps }: { steps: ApprovalStep[] }) {

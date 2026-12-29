@@ -1180,6 +1180,7 @@ export const cities: CitiesAnswer = {
     "buying": 2,
     "selling": 0.25,
     "booster": "A booster costs 4 of its resource and lasts 6 Turns.",
+    "boosterForEachCity": 4,
     "boosterFollowsSpeed": true
   }
 };

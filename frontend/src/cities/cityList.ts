@@ -65,7 +65,7 @@ export function sourcesFor({ sources, onlyFor }: Building, faction?: MajorFactio
 const needsPopulation = ({ sources }: Building) => sources.some((source) => source.way === "population");
 
 /** What the traits of a faction add to a District. */
-export const traitsFor = ({ traits }: District, faction?: MajorFaction): DistrictTraits | undefined =>
+export const traitsFor = ({ traits }: District, faction?: Pick<Named, "key">): DistrictTraits | undefined =>
   traits.find((one) => one.faction.key === faction?.key);
 
 /** What the traits of a faction add to nearly every District, and to how many of these. */

@@ -13,10 +13,12 @@ interface BuildingNameProps {
   faction?: MajorFaction;
   helps?: YieldKind;
   onOpen: (building: Named) => void;
+  /** Under the rest, such as the trait that it owes something to. */
+  also?: string[];
 }
 
 /** The picture and the name, and under it what a player has to know before anything else, one fact a line. */
-export function BuildingName({ entry: { building, versions, district }, factions, faction, helps, onOpen }: BuildingNameProps) {
+export function BuildingName({ entry: { building, versions, district }, factions, faction, helps, onOpen, also = [] }: BuildingNameProps) {
   const notes = [
     building.onlyFor.length === 1 && <OnlyFor building={building} />,
     // Few Districts have a limit of their own.
@@ -26,6 +28,7 @@ export function BuildingName({ entry: { building, versions, district }, factions
     district && building.standsFor && `In place of ${building.standsFor.name}`,
     district && levelsOf(district, faction).length === 0 && "Stays at level 1",
     district && isLevel2Doubtful(district, faction) && "Level 2 not certain",
+    ...also,
   ];
   return <RowName name={building.ref.name} icon={iconOf(building, helps)} note={notes} onOpen={() => onOpen(building.ref)} />;
 }

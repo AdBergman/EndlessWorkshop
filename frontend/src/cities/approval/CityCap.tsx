@@ -25,7 +25,10 @@ interface CapRow {
 
 /** How many Cities a player can have before the next one costs Approval everywhere. */
 export function CityCap({ cap, faction }: CityCapProps) {
-  const rows = [...forEverybody(cap), ...forSome(cap).filter(({ factions }) => !faction || factions.some(({ key }) => key === faction.key))];
+  const own = forSome(cap, faction);
+  // For who stays at one number nothing else counts.
+  const fixed = faction && own.filter(({ isFixed }) => isFixed);
+  const rows = fixed && fixed.length > 0 ? fixed : [...forEverybody(cap), ...own];
   return (
     <Section id="too-many-cities" title="City Cap" begins={<p>Up to this many Cities cost no Approval.</p>}>
       <DataTable label="City Cap" columns={columns} rows={rows} rowKey={({ key }) => key} empty={<NotKnown />} />
@@ -36,7 +39,7 @@ export function CityCap({ cap, faction }: CityCapProps) {
 const columns: Column<CapRow>[] = [
   {
     id: "name",
-    title: "From",
+    title: "Source",
     className: styles.first,
     cell: ({ name, note }) => (
       <>
@@ -57,7 +60,7 @@ function forEverybody({ start, changes }: Approval["cityCap"]): CapRow[] {
     ...[...byAmount].map(([adds, some]) => ({
       key: `eras ${adds}`,
       name: `Era ${allOf(some.map(({ era }) => `${era}`))}`,
-      cap: `${signed(adds)}${some.length > 1 ? " with each" : ""}`,
+      cap: `${signed(adds)}${some.length > 1 ? " each" : ""}`,
     })),
     ...changes.flatMap((change) =>
       change.deed
@@ -81,19 +84,24 @@ function forEverybody({ start, changes }: Approval["cityCap"]): CapRow[] {
   ];
 }
 
-/** Those that have the same limit stand together. */
-function forSome({ start, changes }: Approval["cityCap"]): (CapRow & { factions: Ref[] })[] {
-  const rowFor = (factions: Ref[], key: string, cap: string) => ({ key, name: capitalized(theFactions(factions)), cap, factions });
+/** Those that have the same limit stand together. Of a chosen faction only its own. */
+function forSome({ start, changes: all }: Approval["cityCap"], faction?: Named): (CapRow & { isFixed?: boolean })[] {
+  const changes = all.flatMap((change) => {
+    const factions = change.factions.filter(({ key }) => !faction || key === faction.key);
+    return factions.length > 0 || change.factions.length === 0 ? { ...change, factions } : [];
+  });
+  const rowFor = (factions: Ref[], key: string, cap: string) => ({ key, name: capitalized(theFactions(factions)), cap });
   const limits = [...new Set(changes.flatMap(({ most }) => most ?? []))];
   const [firstEra] = byEras(changes);
   return [
-    ...limits.map((limit) =>
-      rowFor(
+    ...limits.map((limit) => ({
+      ...rowFor(
         changes.filter(({ most }) => most === limit).flatMap(({ factions }) => factions),
         `most ${limit}`,
-        `It stays at ${limit}`,
+        `${limit}, fixed`,
       ),
-    ),
+      isFixed: true,
+    })),
     ...changes.flatMap((change) => {
       const { adds = 0, territories, factions, gauge } = change;
       const key = factions.map((one) => one.key).join();
@@ -106,4 +114,4 @@ function forSome({ start, changes }: Approval["cityCap"]): (CapRow & { factions:
   ];
 }
 
-const adding = ({ adds }: CapChange) => (adds === undefined ? "No limit any more" : signed(adds));
+const adding = ({ adds }: CapChange) => (adds === undefined ? "No limit" : signed(adds));
