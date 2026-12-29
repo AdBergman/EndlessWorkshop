@@ -1,9 +1,12 @@
 package ewshop.core;
 
+import static java.util.stream.Collectors.toSet;
+
 import ewshop.core.Winning.Deed;
 import ewshop.core.faction.Step.AtFor;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 import lombok.With;
 import org.jspecify.annotations.Nullable;
@@ -36,7 +39,15 @@ public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation>
     /** What nobody can have is left out, and with it a status that raises it and that nothing gives. */
     Approval forWhom(WhoCanHave who) {
         return withGains(gains.stream().filter(gain -> gain.by.kind() != Kind.STATUS || who.isGiven(gain.by)).flatMap(gain -> gain.forWhom(who)).toList())
-                .withLosses(losses.stream().flatMap(loss -> loss.forWhom(who)).toList());
+                .withLosses(allStepsAlike(losses.stream().flatMap(loss -> loss.forWhom(who)).toList()));
+    }
+
+    /** The steps of a status have one name. Where everybody can have one of them, it could be wrong to hide the others from some. */
+    private static List<Cause> allStepsAlike(List<Cause> causes) {
+        Set<String> forEverybody = causes.stream().filter(cause -> cause.by.kind() == Kind.STATUS && cause.onlyFor.isEmpty())
+                .map(cause -> cause.by.name()).collect(toSet());
+        return causes.stream().map(cause -> cause.by.kind() == Kind.STATUS && forEverybody.contains(cause.by.name()) ? cause.withOnlyFor(List.of()) : cause)
+                .toList();
     }
 
     /**
