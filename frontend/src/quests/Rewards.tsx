@@ -1,9 +1,9 @@
 import type { Outcome, Outcomes } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
+import { linesOf, lossesFirst } from "./gives";
 import { KeptFold } from "./KeptFold";
-import { AllValues, OutcomeLine } from "./Outcomes";
-import { conditionOf, lossesFirst } from "./words";
+import { AllValues, Hidden, OutcomeLine } from "./Outcomes";
 import styles from "./Rewards.module.css";
 
 interface RewardsProps {
@@ -16,7 +16,7 @@ interface RewardsProps {
   ofEvent?: true;
 }
 
-/** What an answer or one of its tasks brings, and apart from it what the game does not show. */
+/** What an answer or one of its tasks brings, and last what the game does not show. */
 export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent }: RewardsProps) {
   const [title, nothing] = ofEvent
     ? ["What it does", "Nothing"]
@@ -24,42 +24,37 @@ export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent
       ? ["What you get besides the Pacification", "Nothing"]
       : ["What you get", "No reward"];
   const others = shown.filter(({ sort }) => !(pacifies && sort === "pacification"));
+  const [{ gives, hidden }] = linesOf({ tasks: [], gives: { shown: others, notShown } });
   return (
     <div className={styles.rewards}>
       <h3 className="kicker">{title}</h3>
-      <OutcomeList outcomes={others} faction={faction} />
-      {others.length + notShown.length === 0 && <p className="muted">{nothing}</p>}
-      {notShown.length > 0 && (
-        <>
-          <p className={styles.notShown}>The game does not show this:</p>
-          <OutcomeList outcomes={notShown} faction={faction} />
-        </>
-      )}
+      <ul>
+        {lossesFirst(gives).map((reward, index) => (
+          <li key={index}>
+            <OutcomeLine {...reward} faction={faction} />
+            <Details outcome={reward.outcome} />
+          </li>
+        ))}
+        {hidden.length > 0 && (
+          <li>
+            <Hidden rewards={hidden} faction={faction} />
+            {hidden.map(({ outcome }, index) => (
+              <Details key={index} outcome={outcome} />
+            ))}
+          </li>
+        )}
+      </ul>
+      {gives.length + hidden.length === 0 && <p className="muted">{nothing}</p>}
     </div>
   );
 }
 
-/** Those with the same condition stand together under it, and first those that everybody gets: below a condition they would seem to be part of it. */
-function OutcomeList({ outcomes, faction }: { outcomes: Outcome[]; faction?: Ref }) {
-  const sorted = lossesFirst(outcomes);
-  const conditions = [...new Set(sorted.map((outcome) => conditionOf(outcome) ?? ""))].toSorted((a, b) => Number(!!a) - Number(!!b));
-  return conditions.map((condition) => (
-    <div key={condition}>
-      {condition && <p className={styles.condition}>{condition}:</p>}
-      <ul>
-        {sorted
-          .filter((outcome) => (conditionOf(outcome) ?? "") === condition)
-          .map((outcome, index) => (
-            <li key={index}>
-              <OutcomeLine outcome={outcome} faction={faction} />
-              {outcome.oneOf && <OneOf things={outcome.things} />}
-              <AllValues amount={outcome.amount ?? outcome.level} />
-            </li>
-          ))}
-      </ul>
-    </div>
-  ));
-}
+const Details = ({ outcome: { oneOf, things, amount, level } }: { outcome: Outcome }) => (
+  <>
+    {oneOf && <OneOf things={things} />}
+    <AllValues amount={amount ?? level} />
+  </>
+);
 
 function OneOf({ things }: { things: Ref[] }) {
   return (

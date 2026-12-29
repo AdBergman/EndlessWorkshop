@@ -6,10 +6,10 @@ import type { RowGroup } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
 import { canGet, forWhom, momentInWords } from "./events";
+import { lossesFirst } from "./gives";
 import { OutcomeLine } from "./Outcomes";
 import { QuestTable, type NameRow } from "./QuestTable";
 import { StepLink } from "./StepLink";
-import { lossesFirst } from "./words";
 import styles from "./EventTable.module.css";
 
 export interface ToldEvent {
@@ -72,8 +72,8 @@ function Choices({ event, faction }: Pick<ToldEvent, "event" | "faction">) {
             <strong>{answer.word}</strong> <small>{exceptionIn(answer, faction)}</small>
           </p>
           <CanGet value={faction ? isAmong([faction]) : (one) => canGet(event, one) && canGet(answer, one)}>
-            {lossesFirst(answer.gives.shown).map((outcome, index) => (
-              <OutcomeLine key={index} outcome={outcome} />
+            {lossesFirst(answer.gives.shown.map((outcome) => ({ outcome }))).map((reward, index) => (
+              <OutcomeLine key={index} {...reward} />
             ))}
           </CanGet>
         </li>

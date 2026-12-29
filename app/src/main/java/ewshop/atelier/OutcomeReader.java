@@ -327,7 +327,7 @@ final class OutcomeReader {
 
     private Optional<Outcome> outcome(Found found, Together together) {
         String word = wordOf(found);
-        if (found.effect.reachesNothing() || SETS_THE_SCENE.contains(word)) {
+        if (found.effect.reachesNothing() || found.effect.isOnlyForThoseWhoHaveIt() || SETS_THE_SCENE.contains(word)) {
             return Optional.empty();
         }
         if (!SORTS.containsKey(word)) {

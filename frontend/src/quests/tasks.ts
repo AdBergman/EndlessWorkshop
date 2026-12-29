@@ -56,6 +56,7 @@ export const taskInWords = ({ objective }: QuestTask) => textInWords(objective ?
 /** What tells a task from others with the same words: when it comes. Undefined where the file does not say it. */
 export function caseInWords({ onlyIf, instead }: QuestTask): string | undefined {
   if (onlyIf.length > 0) return `If ${anyOf(onlyIf)}`;
+  if (instead === "noPlace") return "If the map has no place for the other task";
   return instead === "otherwise" ? noOther : undefined;
 }
 
@@ -72,16 +73,21 @@ export function atOnceInWords({ onlyIf }: QuestTask, isAnswer: boolean): string 
  * the same words and the same rewards are one for the player.
  */
 export function otherTasksInWords([first, ...others]: QuestTask[]): string {
-  const highest = first.numbers.at(-1);
-  const objective = taskInWords(first);
-  const isOther = others.some((task) => task.gives || task.last !== first.last || taskInWords(task) !== objective);
-  const canEnd = others.some(({ last }) => last !== first.last);
-  return [
-    highest && `or up to ${highest.number.toLocaleString("en")}`,
-    isOther && `or another task, the game decides${canEnd ? " (with one of them the story ends here)" : ""}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const isOther = others.some((task) => taskInWords(task) !== taskInWords(first));
+  return [upToInWords(first), isOther && "or another task, the game decides"].filter(Boolean).join(", ");
+}
+
+/** "or up to 2,000", for those who have more. */
+export function upToInWords({ numbers }: QuestTask): string | undefined {
+  const highest = numbers.at(-1);
+  return highest && `or up to ${highest.number.toLocaleString("en")}`;
+}
+
+/** When the story ends with one of these tasks: "If the game has less than 3 major empires". Empty: always. Undefined: never. */
+export function endInWords(tasks: QuestTask[]): string | undefined {
+  const ends = tasks.filter(({ last }) => last);
+  if (ends.length === 0) return undefined;
+  return ends.length === tasks.length ? "" : (caseInWords(ends[0]) ?? "Sometimes");
 }
 
 /** "800 / 1,000 / 1,500", for a task with a higher number for those who have more. How long one has to hold stands there where that differs. */

@@ -1,32 +1,44 @@
 import { Fragment, type ReactNode } from "react";
 import { GameText } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
-import type { Outcomes, QuestTask } from "@/game/questTypes";
+import type { QuestTask } from "@/game/questTypes";
 import { phone, useMedia } from "@/parts/useMedia";
-import { isEmpty, type Given as GivenByTask } from "./gives";
-import { OutcomeLine } from "./Outcomes";
-import { atOnceInWords, caseInWords, taskInWords } from "./tasks";
-import { conditionOf, lossesFirst, withoutLinks } from "./words";
+import { bringsNothing, lossesFirst, unlike, type Line } from "./gives";
+import { Hidden, OutcomeLine } from "./Outcomes";
+import { atOnceInWords, otherTasksInWords, taskInWords, upToInWords } from "./tasks";
+import { withoutLinks } from "./words";
 import styles from "./Row.module.css";
 
 interface RowProps {
   /** The word on the button, where the quest asks something. */
   word?: ReactNode;
-  objective: ReactNode;
-  /** What it brings, once for each task that brings something else. */
-  gives: GivenByTask[];
+  /** More than one where each task brings something else. */
+  lines: RowLine[];
   /** The words for a reward that is empty. */
   nothing?: string;
   className?: string;
 }
 
-/** What has to be done and what it brings, side by side as long as the list around it has the room. */
-export const Row = ({ word, objective, gives, nothing, className }: RowProps) => (
+interface RowLine extends Pick<Line, "gives" | "hidden" | "ends"> {
+  objective: ReactNode;
+  /** What stands below all that it brings. */
+  later?: ReactNode;
+}
+
+/** The answer, what then has to be done and what that brings, side by side as long as the list around it has the room. */
+export const Row = ({ word, lines, nothing, className }: RowProps) => (
   <li className={[styles.row, word && styles.withWord, className].filter(Boolean).join(" ")}>
     {word && <p className={styles.word}>{word}</p>}
-    <p className={styles.objective}>{objective}</p>
-    <div className={styles.rewards}>
-      {gives.length === 1 ? <Given gives={gives[0]} nothing={nothing} /> : <DependingOnTask gives={gives} nothing={nothing} isAnswer={!!word} />}
+    <div className={styles.lines}>
+      {lines.map(({ objective, later, ...line }, index) => (
+        <div key={index} className={styles.line}>
+          <p>{objective}</p>
+          <div className={styles.rewards}>
+            <Brings line={line} nothing={nothing} />
+            {later}
+          </div>
+        </div>
+      ))}
     </div>
   </li>
 );
@@ -37,50 +49,62 @@ export function Objective({ task, isAnswer }: { task?: QuestTask; isAnswer: bool
   return task?.objective ? <GameText text={withoutLinks(task.objective)} /> : <NotKnown />;
 }
 
-/** Each task brings something else, and nobody can choose the task. So each stands before what it brings. */
-function DependingOnTask({ gives, nothing, isAnswer }: Pick<RowProps, "gives" | "nothing"> & { isAnswer: boolean }) {
-  const all = gives.flatMap(({ tasks = [] }) => tasks);
-  const words = all.map(taskInWords);
-  // Nothing in the file tells them apart.
-  const areAlike = new Set(words).size === 1 && !all.some(caseInWords);
-  const hasTwin = (task: QuestTask) => words.filter((other) => other === taskInWords(task)).length > 1;
+interface ObjectivesProps {
+  lines: Line[];
+  /** Which of them. */
+  index: number;
+  isAnswer: boolean;
+}
+
+/** The tasks of one line: "Have 2 Works or up to 7, or another task, the game decides". Several lines are one such sentence. */
+export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
+  const { tasks } = lines[index];
+  const objective = (task?: QuestTask) => <Objective task={task} isAnswer={isAnswer} />;
+  if (lines.length === 1) {
+    const others = tasks.length > 0 && otherTasksInWords(tasks);
+    return (
+      <>
+        {objective(tasks.at(0))} {others && <small>{others}</small>}
+      </>
+    );
+  }
   return (
     <>
-      <p className="muted">{areAlike ? "The game decides which:" : "Depends on the task:"}</p>
-      <ol className={styles.different}>
-        {gives.map((ofTask, index) => (
-          <li key={index}>
-            {!areAlike && (
-              <p className={styles.task}>
-                {ofTask.tasks?.map((task, index) => (
-                  <Fragment key={index}>
-                    {index > 0 && " or "}
-                    {(hasTwin(task) && caseInWords(task)) || <Objective task={task} isAnswer={isAnswer} />}
-                  </Fragment>
-                ))}
-              </p>
-            )}
-            <Given gives={ofTask} nothing={nothing} />
-          </li>
-        ))}
-      </ol>
+      {unlike(tasks).map((task, other) => (
+        <Fragment key={taskInWords(task)}>
+          {index + other > 0 && <small>or </small>}
+          {objective(task)} {task.numbers.length > 0 && <small>{upToInWords(task)} </small>}
+        </Fragment>
+      ))}
+      {index === lines.length - 1 && <small>(the game decides which)</small>}
     </>
   );
 }
 
-function Given({ gives, nothing }: { gives: Outcomes; nothing?: string }) {
-  if (isEmpty(gives)) return nothing && <p className="muted">{nothing}</p>;
-  return (
-    <>
-      <OutcomeRows outcomes={gives.shown} />
-      {gives.notShown.length > 0 && <p className="muted">The game does not show this:</p>}
-      <OutcomeRows outcomes={gives.notShown} />
-    </>
-  );
+interface BringsProps {
+  line: Pick<Line, "gives" | "hidden" | "ends">;
+  nothing?: string;
 }
 
-/** On a phone a finger opens the quest, wherever it lands. The names there are words, and the quest has their links. */
-function OutcomeRows({ outcomes }: { outcomes: Outcomes["shown"] }) {
+/**
+ * What a line brings: losses first, and last what the game hides. On a phone a finger opens the quest, wherever it lands, so names there are
+ * words.
+ */
+export function Brings({ line: { gives, hidden, ends }, nothing }: BringsProps) {
   const isPhone = useMedia(phone);
-  return lossesFirst(outcomes).map((outcome, index) => <OutcomeLine key={index} before={conditionOf(outcome)} outcome={outcome} isPlain={isPhone} />);
+  return (
+    <>
+      {ends !== undefined && (
+        <p>
+          {ends && <span className="muted">{ends}: </span>}
+          <strong>{ends ? "the story ends here" : "The story ends here"}</strong>
+        </p>
+      )}
+      {lossesFirst(gives).map((reward, index) => (
+        <OutcomeLine key={index} {...reward} isPlain={isPhone} />
+      ))}
+      <Hidden rewards={hidden} isPlain={isPhone} />
+      {bringsNothing({ gives, hidden }) && nothing && <p className="muted">{nothing}</p>}
+    </>
+  );
 }

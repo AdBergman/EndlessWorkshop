@@ -1,4 +1,4 @@
-.outcome + .outcome {
+.outcome + :is(.outcome, .hidden) {
   margin-top: 4px;
 }
 
@@ -8,6 +8,15 @@
 
 .what > small {
   font-weight: 400;
+}
+
+/* A condition stands before the first line, and the name below the last one. */
+.what > div:first-child {
+  display: inline;
+}
+
+.what:has(> div) + small {
+  display: block;
 }
 
 /* The words of the game are long. A row has room for their beginning, the quest itself for all of them. */
@@ -25,4 +34,13 @@
 
 .all strong {
   color: var(--ink);
+}
+
+/* In a sentence nothing stands on a line of its own. */
+.inText :is(div, .sentence) {
+  display: inline;
+}
+
+.inText div + div::before {
+  content: ", ";
 }

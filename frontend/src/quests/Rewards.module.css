@@ -2,18 +2,8 @@
   list-style: none;
 }
 
-.rewards li + li,
-.rewards > div + div {
+.rewards li + li {
   margin-top: 6px;
-}
-
-.condition,
-.notShown {
-  color: var(--muted);
-}
-
-.notShown {
-  margin-top: 10px;
 }
 
 .oneOf summary {

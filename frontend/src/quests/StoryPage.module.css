@@ -21,13 +21,9 @@
 /* Over the columns of the rows. */
 .titles {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 20px;
   margin: 18px 0 8px 44px;
-}
-
-.titles :first-child {
-  grid-column: 2;
 }
 
 .failure {

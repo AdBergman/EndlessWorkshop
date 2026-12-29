@@ -289,6 +289,16 @@ class QuestReaderTest {
                 .contains("the settlement of yours the quest picks");
     }
 
+    @Test
+    void whatOnlyThoseGetWhoHaveItIsNotSaid() {
+        assertThat(outcomes(GameFile.read(file), "Story_Reed_2_Loud")).extracting(Outcome::sort).contains(Outcome.Sort.TRAIT);
+        change("Story_Reed_2_Loud", "\"key\":\"Trait_Reed_Flattery\"}]}", """
+                "key":"Trait_Reed_Flattery"}],"onlyIf":{"plain":"Only if your empire has the trait Sweet Talk",
+                "traits":[{"trait":"Trait_Reed_Flattery","has":true,"factions":[]}]}}""");
+
+        assertThat(outcomes(GameFile.read(file), "Story_Reed_2_Loud")).extracting(Outcome::sort).doesNotContain(Outcome.Sort.TRAIT);
+    }
+
     /** Only a loss, although the Notable is a gift. */
     @Test
     void aNotableWhoOnlyTakesIsNoGain() {

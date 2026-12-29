@@ -291,7 +291,7 @@ const learned: Outcome = { sort: "experience", things: [], names: [], amount: { 
 describe("the rewards", () => {
   /** The lines of what the game shows, and of what it does not. */
   const lines = () => {
-    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "What you get" }).parentElement)!.split("The game does not show this:");
+    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "What you get" }).parentElement)!.split("Hidden by the game: ");
     return { shown, notShown };
   };
 
@@ -299,11 +299,12 @@ describe("the rewards", () => {
     await openAt("/quests/Story_Reed_2_Loud");
     const { shown, notShown } = lines();
 
-    expect(shown).toMatch(/^What you get−1 Songs Sulking, a loss, 3 turns, Old Pike−1 Night Owls Population your capital\+4 Songs/);
+    expect(shown).toMatch(/^What you get−1 Songs Sulking, a loss, 3 turns, Old Pike−1 Night Owls Population your capital−1 Songs/);
     expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake, a gain on the whole, 8 turns, and 1 more");
     expect(shown).toContain("If you already have it, instead: +300 Copper");
-    expect(notShown).toMatch(/^−1 Songs Sulking, a loss, for good/);
-    expect(notShown).toContain("You lend a lamp. You hope. Sweet Talk, Trait, for good, opens Lamp Loan, as soon as the quest begins");
+    // Nobody should learn of it only afterwards.
+    expect(shown).toContain("−1 Songs Sulking, a loss, for good, hidden by the game");
+    expect(notShown).toBe("You lend a lamp. You hope. (Sweet Talk, Trait, for good, opens Lamp Loan, as soon as the quest begins)");
   });
 
   it("says of what the game calls neither good nor bad that it is both", async () => {
@@ -332,11 +333,11 @@ describe("the rewards", () => {
     expect(lines().shown).toContain("+4 Songs−2 Naps (a loss)+1 Yawns−1 Beds Wide Awake, a gain on the whole");
   });
 
-  it("has those that everybody gets above those with a condition", async () => {
+  it("has a condition before what it is about, on the same line", async () => {
     const [loss] = questWithATask.answers[0].gives!.shown;
-    await openWith({ gives: { shown: [{ ...loss, onlyIf: { text: "it is dark", factions: [] } }, learned], notShown: [] } });
+    await openWith({ gives: { shown: [learned, { ...loss, onlyIf: { text: "it is dark", factions: [] } }], notShown: [] } });
 
-    expect(lines().shown).toMatch(/^What you get\+40 Experience If it is dark:−1 Songs/);
+    expect(lines().shown).toBe("What you getIf it is dark: −1 Songs Sulking, a loss, 3 turns, Old Pike+40 Experience");
   });
 
   it("are of no use only to somebody who can get them", async () => {
@@ -350,7 +351,7 @@ describe("the rewards", () => {
     const [reed] = questWithATask.factions!;
     await openWith({ gives: { shown: [{ ...learned, noUseFor: [reed], onlyIf: { factions: [reed], not: true } }], notShown: [] } });
 
-    expect(lines().shown).toBe("What you getNot for the Reed Folk:+40 Experience");
+    expect(lines().shown).toBe("What you getNot for the Reed Folk: +40 Experience");
   });
 
   it("names the pieces of which one comes", async () => {
@@ -375,10 +376,10 @@ describe("the rewards", () => {
   it("says once that every task pacifies", async () => {
     await openAt("/quests/Quest_Marsh_1");
 
-    expect(page().getByRole("heading", { name: "What you get besides the Pacification" }).nextElementSibling).toHaveTextContent("The game does not show this:");
+    expect(page().getByRole("heading", { name: "What you get besides the Pacification" }).nextElementSibling).toHaveTextContent(
+      /^Hidden by the game: If somebody listens and your faction has the affinity of the Reed Folk: .*; Not for the Reed Folk: /,
+    );
     expect(page().getByText("It also pacifies the minor faction that gives the quest.")).toBeInTheDocument();
-    expect(page().getByText("If somebody listens and your faction has the affinity of the Reed Folk:")).toBeInTheDocument();
-    expect(page().getByText("Not for the Reed Folk:")).toBeInTheDocument();
     expect(wordsOf(page().getByText("Fails when:").parentElement)).toBe("Fails when: Somebody sings a wrong note.");
   });
 });

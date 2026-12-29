@@ -11,7 +11,9 @@ import type { EffectLine, Kind, Ref, Text } from "@/game/types";
 import { allOf, turns } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
 import { CanGet } from "./canGet";
-import { amountInWords, numberOf, plain, valueInEra, withoutLinks } from "./words";
+import type { Reward } from "./gives";
+import { taskInWords } from "./tasks";
+import { amountInWords, conditionOf, numberOf, plain, valueInEra, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
 
 /** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
@@ -48,7 +50,9 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return {
         what: (
           <>
-            <GameText text={[{ icon: iconOfThing(things[0]) }]} /> {much} {name}
+            <GameText text={[{ icon: iconOfThing(things[0]) }]} />
+            {"\u00a0"}
+            {much} {name}
           </>
         ),
         small: [amount && inThisEra(amount, era), where],
@@ -78,7 +82,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return withLines("Technology");
     case "unlock":
       // The lines of a Unit are its Health and Damage. They stand on its own page.
-      return things[0]?.kind === "unit" ? { what: name, small: ["can be built"] } : withLines(kindsOpened[things[0]?.kind]);
+      return things[0]?.kind === "unit" ? { what: <>{name} can be built</> } : withLines(kindsOpened[things[0]?.kind]);
     case "councilSeat":
       return { what: name, small: ["opens in the Council"] };
     case "stance":
@@ -114,7 +118,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "experience":
       return { what: `${much} Experience`, small: [where] };
     case "notableJoins":
-      return { what: lines ? <>In the Council: {lines}</> : name, small: [lines && name, "Notable"] };
+      return { what: lines ?? name, small: [lines && name, "Notable", lines && "while in the Council"] };
     case "notableLost":
       return { what: name ? <>Lost for good: {name} as a Notable</> : `Lost for good: ${where ?? "a Notable"}` };
     case "councilorLost":
@@ -176,18 +180,19 @@ function unitsOf({ things, names, more }: Outcome, nameOf: (thing: Ref) => React
 const isFor = ({ onlyIf }: Outcome, faction: Ref) =>
   !onlyIf || onlyIf.factions.length === 0 || onlyIf.factions.some(({ key }) => key === faction.key) !== !!onlyIf.not;
 
-interface OutcomeLineProps {
-  outcome: Outcome;
-  /** What has to be known first: the answer that brings it, or its condition. */
+interface OutcomeLineProps extends Reward {
+  /** The answer that brings it. */
   before?: string;
   /** Whose story it is: its page has what a stance changes. */
   faction?: Ref;
   /** Only words, where a press anywhere opens the quest. */
   isPlain?: boolean;
+  /** One of several in a sentence, and not a line of its own. */
+  isInText?: true;
 }
 
-/** One thing that an answer brings. A loss has its minus or its word. */
-export function OutcomeLine({ outcome, before, faction, isPlain }: OutcomeLineProps) {
+/** One thing that an answer brings, after its condition. A loss has its minus or its word. */
+export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, faction, isPlain, isInText }: OutcomeLineProps) {
   const [{ era }] = useMyGame();
   const nameOf = (thing: Ref) => (isPlain ? thing.name : <ThingLink thing={thing} />);
   const told = tell(outcome, era, nameOf, isPlain ? withoutLinks : (text) => text);
@@ -201,24 +206,46 @@ export function OutcomeLine({ outcome, before, faction, isPlain }: OutcomeLinePr
     withoutUse.length > 0 && `does nothing for the ${allOf(withoutUse.map(({ name }) => name))}`,
     moreLines && things[0]?.kind !== "unit" && `and ${moreLines} more`,
     sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>what it changes</Link>,
+    isHidden && "hidden by the game",
+    notWith.length > 0 && `not with the task “${notWith.map(taskInWords).join("” or “")}”`,
   ].filter(Boolean);
+  const condition = [before, when, conditionOf(outcome)].filter(Boolean).join(", ");
+  const besides = small.map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && ", "}
+      {part}
+    </Fragment>
+  ));
+  if (isInText) {
+    return (
+      <span className={styles.inText}>
+        {condition && `${condition}: `}
+        {told.what}
+        {besides.length > 0 && <> ({besides})</>}
+      </span>
+    );
+  }
   return (
     <div className={styles.outcome}>
-      {before && <small>{before}: </small>}
-      <span className={styles.what}>{told.what}</span>{" "}
-      {small.length > 0 && (
-        <small>
-          {small.map((part, index) => (
-            <Fragment key={index}>
-              {index > 0 && ", "}
-              {part}
-            </Fragment>
-          ))}
-        </small>
-      )}
+      {condition && <span className="muted">{condition}: </span>}
+      <span className={styles.what}>{told.what}</span> {besides.length > 0 && <small>{besides}</small>}
     </div>
   );
 }
+
+/** What happens as well, and the game does not show it: one muted sentence. */
+export const Hidden = ({ rewards, ...props }: { rewards: Reward[] } & Pick<OutcomeLineProps, "faction" | "isPlain">) =>
+  rewards.length > 0 && (
+    <div className={`muted ${styles.hidden}`}>
+      Hidden by the game:{" "}
+      {rewards.map((reward, index) => (
+        <Fragment key={index}>
+          {index > 0 && "; "}
+          <OutcomeLine {...reward} {...props} isInText />
+        </Fragment>
+      ))}
+    </div>
+  );
 
 const allNames = (things: Ref[], nameOf: (thing: Ref) => ReactNode) =>
   things.map((thing, index) => (

@@ -1,11 +1,11 @@
-import type { Outcomes, QuestRoad, QuestStep } from "@/game/questTypes";
+import type { QuestRoad, QuestStep } from "@/game/questTypes";
 import { anyOf } from "@/game/words";
 import { AnswerRow } from "./AnswerRow";
 import { endingsOf, type ChapterHead } from "./chapters";
-import { alikeInAll, isEmpty } from "./gives";
-import { OutcomeLine } from "./Outcomes";
+import { bringsNothing, linesOf, rowsOf } from "./gives";
+import { Brings, Row } from "./Row";
 import { StepLink } from "./StepLink";
-import { conditionOf, inSentence, lossesFirst, placeInWords, sameOfAll, stopInWords, waitInWords } from "./words";
+import { inSentence, placeInWords, roadInWords, sameOfAll, stopInWords, waitInWords } from "./words";
 import styles from "./StoryMap.module.css";
 
 interface StoryMapProps {
@@ -15,14 +15,24 @@ interface StoryMapProps {
   meets?: boolean;
   /** They stand below something else, so their chapters have smaller titles. */
   isRoad?: true;
+  /** The answers that lead onto this road: "Search". */
+  after?: string;
 }
 
-/** Steps one below the other. Where the story parts, its roads stand side by side as long as there is room. */
-export function StoryMap({ steps, heads, meets = false, isRoad }: StoryMapProps) {
+/** Steps one below the other, also those of the roads where the story parts: everything of a kind stands in one column. */
+export function StoryMap({ steps, heads, meets = false, isRoad, after }: StoryMapProps) {
   return (
     <ol className={styles.steps}>
       {steps.map((step, index) => (
-        <Step key={step.quest.key} step={step} next={steps.at(index + 1)} heads={heads} meets={meets} isRoad={isRoad} />
+        <Step
+          key={step.quest.key}
+          step={step}
+          next={steps.at(index + 1)}
+          heads={heads}
+          meets={meets}
+          isRoad={isRoad}
+          after={index === 0 ? after : undefined}
+        />
       ))}
     </ol>
   );
@@ -34,41 +44,35 @@ interface StepProps extends Omit<StoryMapProps, "steps" | "meets"> {
   meets: boolean;
 }
 
-function Step({ step, next, heads, meets, isRoad }: StepProps) {
+function Step({ step, next, heads, meets, isRoad, after }: StepProps) {
   const { quest, place, answers, roads, comes, canBeSkipped } = step;
   const head = heads.get(quest.key);
   const Title = isRoad ? "h3" : "h2";
-  const goesOn = roads.length > 0 || !!next || meets;
-  const { always, besides } = alikeInAll(answers);
-  const nothing = isEmpty(always) ? "No reward" : besides.flat().every(isEmpty) ? undefined : "Nothing more";
+  const goesOn = roads.some(({ steps }) => steps.length > 0) || !!next || meets;
   return (
     <li>
       {head && (
         <Title id={head.id} tabIndex={-1}>
-          <span className="heard">Chapter</span> <b>{head.number}</b> {head.name}
+          <span className="heard">Chapter</span> <b>{head.number}</b> {head.name}{" "}
+          {isRoad && place.after.length > 0 && <small>{roadInWords(place)}</small>}
         </Title>
       )}
+      {after && !head && (
+        <h3 className={styles.after}>
+          <span className="heard">Step</span> <b>{place.step}</b> After {after}{" "}
+          {/* A road to the end is long, and the next one begins far below the title of its chapter. */}
+          {!meets && <small>chapter {place.chapter}</small>}
+        </h3>
+      )}
       <div className={styles.step}>
-        <span className={styles.number} aria-hidden="true">
-          {place.step}
-        </span>
+        {!(after && !head) && (
+          <span className={styles.number} aria-hidden="true">
+            {place.step}
+          </span>
+        )}
         {comes && <p>{waitInWords(comes)}.</p>}
         {canBeSkipped && <p>(this step comes only sometimes)</p>}
-        {!isEmpty(always) && <Always gives={always} />}
-        <ul>
-          {answers.map((answer, index) => (
-            <AnswerRow
-              key={index}
-              step={step}
-              answer={answer}
-              gives={besides[index]}
-              nothing={nothing}
-              id={index === 0 ? quest.key : undefined}
-              // The end of a road is said there.
-              goesOn={goesOn && !roads.some(({ after, steps }) => steps.length === 0 && after.some((word) => word === answer.word))}
-            />
-          ))}
-        </ul>
+        <Answers step={step} goesOn={goesOn} meets={!!next || meets} />
       </div>
       {roads.length > 0 && <Roads roads={roads} heads={heads} meets={!!next || meets} />}
       {roads.length > 0 && next && (
@@ -76,69 +80,66 @@ function Step({ step, next, heads, meets, isRoad }: StepProps) {
           {roads.length === 2 ? "Both" : `All ${roads.length}`} roads lead on to {inSentence(placeInWords(next.place))}.
         </p>
       )}
-      {!goesOn && <End step={step} />}
+      {!goesOn && answers.length > 0 && <End step={step} />}
     </li>
   );
 }
 
-/** What no answer and no task changes, said once. */
-const Always = ({ gives }: { gives: Outcomes }) => (
-  <div className={styles.always}>
-    <p>Whatever you do:</p>
-    <AllOf gives={gives} />
-  </div>
-);
-
-const AllOf = ({ gives: { shown, notShown } }: { gives: Outcomes }) => (
-  <>
-    <Lines outcomes={shown} />
-    {notShown.length > 0 && <p>The game does not show this:</p>}
-    <Lines outcomes={notShown} />
-  </>
-);
-
-const Lines = ({ outcomes }: { outcomes: Outcomes["shown"] }) =>
-  lossesFirst(outcomes).map((outcome, index) => <OutcomeLine key={index} before={conditionOf(outcome)} outcome={outcome} />);
-
-interface RoadsProps extends Omit<StoryMapProps, "steps" | "isRoad"> {
-  roads: QuestRoad[];
-}
-
-/** Side by side, each up to where they meet or to its end. */
-export const Roads = ({ roads, heads, meets = false }: RoadsProps) => (
-  <div className={styles.roads}>
-    {roads.map((road) => (
-      <Road key={road.after.join()} road={road} others={roads.filter((other) => other !== road)} heads={heads} meets={meets} />
-    ))}
-  </div>
-);
-
-interface RoadProps extends Omit<StoryMapProps, "steps" | "isRoad"> {
-  road: QuestRoad;
-  others: QuestRoad[];
-  meets: boolean;
-}
-
-function Road({ road, others, heads, meets }: RoadProps) {
-  const words = anyOf(road.after);
+/** A row for each answer, and above them once what all of them bring. */
+function Answers({ step, goesOn, meets }: { step: QuestStep; goesOn: boolean; meets: boolean }) {
+  const { quest, answers, roads } = step;
+  const { always, rows } = rowsOf(answers);
+  const nothing = bringsNothing(always) ? "No reward" : rows.flat().every(bringsNothing) ? undefined : "Nothing more";
   return (
-    <section aria-label={`After ${words}`}>
-      <p className={styles.after}>
-        After <strong>{words}</strong>
-      </p>
-      {!meets && <Endings road={road} others={others} />}
-      {road.steps.length > 0 ? (
-        <StoryMap steps={road.steps} heads={heads} meets={meets} isRoad />
-      ) : (
-        <p className={styles.sign}>{meets ? "Leads straight on." : "The story ends here."}</p>
-      )}
-    </section>
+    <ul>
+      {!bringsNothing(always) && <Row className={styles.always} lines={[{ ...always, objective: <span className="muted">Whatever you do</span> }]} />}
+      {answers.map(({ word }, index) => (
+        <AnswerRow
+          key={index}
+          step={step}
+          word={word}
+          // Where it ends for all, the sign below says it.
+          lines={goesOn ? rows[index] : rows[index].map((line) => ({ ...line, ends: undefined }))}
+          nothing={nothing}
+          later={!meets && <Endings road={roads.find(({ after }) => after.some((one) => one === word))} roads={roads} />}
+          id={index === 0 ? quest.key : undefined}
+        />
+      ))}
+    </ul>
   );
 }
 
-/** What one has at the end of a road that never meets the others. */
-export function Endings({ road, others }: { road: QuestRoad; others: QuestRoad[] }) {
-  const endings = endingsOf(road, others);
+interface RoadsProps extends Pick<StoryMapProps, "heads" | "meets"> {
+  roads: QuestRoad[];
+}
+
+/** One below the other, each up to where they meet or to its end. */
+export const Roads = ({ roads, heads, meets = false }: RoadsProps) => (
+  <div className={styles.roads}>
+    {roads.map(({ after, steps }) => {
+      const words = anyOf(after);
+      if (steps.length > 0) {
+        return (
+          <section key={words} aria-label={`After ${words}`}>
+            <StoryMap steps={steps} heads={heads} meets={meets} isRoad after={words} />
+          </section>
+        );
+      }
+      // Where the story ends with the answer, its row says so.
+      return (
+        meets && (
+          <p key={words} className={styles.sign}>
+            {words} leads straight on.
+          </p>
+        )
+      );
+    })}
+  </div>
+);
+
+/** What one has at the end of a road that never meets the others: it stands with the answer that leads there. */
+export function Endings({ road, roads }: { road?: QuestRoad; roads: QuestRoad[] }) {
+  const endings = road ? endingsOf(road, roads.filter((other) => other !== road)) : [];
   if (endings.length === 0) return null;
   return (
     <div className={styles.endings}>
@@ -147,7 +148,9 @@ export function Endings({ road, others }: { road: QuestRoad; others: QuestRoad[]
         {endings.map((gives, index) => (
           <li key={index}>
             {index > 0 && <p>or</p>}
-            {isEmpty(gives) ? "No reward" : <AllOf gives={gives} />}
+            {linesOf({ tasks: [], gives }).map((line, index) => (
+              <Brings key={index} line={line} nothing="No reward" />
+            ))}
           </li>
         ))}
       </ul>
