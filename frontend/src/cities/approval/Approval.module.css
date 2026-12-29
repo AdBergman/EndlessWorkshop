@@ -53,7 +53,9 @@
   text-wrap: pretty;
 }
 
-.amount {
+/* A number and its icon stay together. */
+.amount,
+.amount span {
   white-space: nowrap;
 }
 
