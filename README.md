@@ -65,5 +65,3 @@ Start with [AGENTS.md](AGENTS.md), the rules for working here. Then read only wh
 | A release | [Checklist for a release](docs/backend/backend-deploy-smoke-checklist.md) and [the practice server](release/practice/README.md) |
 | Dependencies, CI, GitHub | [Dependencies, CI and releases](docs/dependency-and-ci-maintenance.md) |
 | Documents | [Documentation guidelines](docs/documentation-guidelines.md) |
-
-`prototypes/codex-lab` is a design study from before the new design. Nothing uses it.

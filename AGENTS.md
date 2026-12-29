@@ -9,8 +9,7 @@ it, and it saves nothing of its visitors.
 
 - **Read [docs/backend/architecture.md](docs/backend/architecture.md) first** for backend work. New code
   follows it.
-- **The look** is described in [DESIGN.md](DESIGN.md), and nowhere else. Read it before any change to what a visitor sees. The Codex Lab
-  prototype is history.
+- **The look** is described in [DESIGN.md](DESIGN.md), and nowhere else. Read it before any change to what a visitor sees.
 - **Order:** database, backend, serving the frontend, then improving the look. The first three are done.
 - **Never invent a game fact.** A missing value is shown as missing, never as 0. A wrong or missing value is fixed in
   Atelier, not worked around here.
