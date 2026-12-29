@@ -146,10 +146,3 @@ code.line {
     text-align: left;
   }
 }
-
-/* A phone has no such keys. */
-@media (hover: none), (max-width: 700px) {
-  .keys {
-    display: none;
-  }
-}
