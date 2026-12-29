@@ -90,8 +90,30 @@
   gap: 8px;
 }
 
+/* The parts of a price. One that has no room in the line begins the next. */
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.value > .words > * {
+  margin-left: 0;
+}
+
+.duel td:last-child .words {
+  justify-content: flex-end;
+}
+
 .notes {
   padding-top: 12px;
+}
+
+.notes > div {
+  margin-bottom: 8px;
+}
+
+.notes > p {
   color: var(--muted);
   font-size: var(--note-size);
   line-height: 1.4;
@@ -233,7 +255,7 @@
   text-align: left;
 }
 
-/* ---- what they do and cost ---- */
+/* ---- what they do ---- */
 
 .title {
   display: flex;
