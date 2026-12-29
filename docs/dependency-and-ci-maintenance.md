@@ -56,18 +56,18 @@ to a release published today. See the [Dependabot options reference](https://doc
 
 ### Current Dependency Follow-Up
 
-The October 2026 backend, security, Node, Actions, frontend tooling, and
-React/router and jest-dom batches (#79–#85) are merged and validated. The Admin Import test
-race is repaired in [#88](https://github.com/AdBergman/EndlessWorkshop/pull/88):
-wait for loaded import data before checking its metadata. PRs are the detailed
-review and validation records.
+On 29 December 2026 the waiting updates went in together, one commit for each group: Qodana 2026.3, Node 24.24.0, Vite 8.4.5,
+Vitest 5.1.2 with jsdom 31.0.1 and jest-dom 8.0.0, React 19.3.1, React Router 7.18.8, Recharts 3.11.3, Zustand 5.1.0, and
+Spring Boot 4.2.1 with springdoc 3.3.0. Apart from Maven, they replace #86, #105, #110, #112, #113, #122, #123 and #124.
 
-[The paired jsdom 30/Vitest 5 upgrade (#86)](https://github.com/AdBergman/EndlessWorkshop/pull/86)
-remains held until **3 October 2026 after 13:31 Europe/Stockholm**, when Vitest
-5.0.3 clears the three-day patch cooldown. Recheck upstream regressions, refresh
-from current main, and rerun the full frontend gates before merging. This pair
-is necessary because Vitest 5.0.3 supplies jsdom 30.1 Blob compatibility; do not
-mask the incompatibility with test stubs or skipped assertions.
+- **Vitest, jsdom and jest-dom go together.** jest-dom 8 is for Vitest 5, and jsdom 31 needs Node 24.15 or newer. Do not hide an
+  incompatibility with test stubs or skipped assertions.
+- **springdoc goes with the line of Spring Boot**: 3.3 is made for 4.2.
+- **Maven stays at 3.9.16.** With 3.10.3 the tests, the build and the image work, but Qodana stops with "Cannot configure project to
+  run inspections", with its analyser 2026.1 and with 2026.3. That is why #105 was red. Try again with a newer analyser: start the
+  workflow "Qodana" by hand on a branch.
+- **A young package can come in through an old one.** `npm install --before=<date> <package>@<version>` keeps the packages it
+  brings to that date. Vite 8.4.6 waited because of its Rolldown.
 
 When integrating overlapping dependency PRs, resolve from current main and apply
 only the named, reviewed package changes. Preserve preceding security fixes and
@@ -75,10 +75,8 @@ mature lock versions; do not copy an older PR's entire lockfile. Rerun tests,
 typecheck, build, lint, and audit on the actual combined result. Release each
 runtime batch and wait for its deploy smoke checks before merging the next.
 
-Framer Motion 13 is explicitly deferred: the current application has no identified
-feature, bug, or security requirement for this major migration. The original proposal is closed;
-revisit in November 2026, or earlier for a relevant fix/security
-advisory. Do not permanently ignore the dependency or suppress security alerts.
+Framer Motion 14 ([#103](https://github.com/AdBergman/EndlessWorkshop/pull/103)) is left out: only pages of the old site use the
+package, and it goes with them. Do not permanently ignore the dependency or suppress security alerts.
 The superseded bot proposals should stay closed; each has a replacement PR or
 this explicit deferral. Keep automatic merging disabled.
 
@@ -99,7 +97,7 @@ These settings are not fully represented by files in the repository:
 
 Dependabot alerts and automatic security-update PRs were enabled on 1 October
 2026. Keep both enabled. The 23 prior default-branch alerts were resolved by
-#80; GitHub reports zero open alerts as of 2 October 2026. Let fixes resolve
+#80; GitHub reports zero open alerts as of 29 December 2026. Let fixes resolve
 alerts rather than dismissing them manually.
 
 ## Live Faction Rollout: Manual Data Refresh
