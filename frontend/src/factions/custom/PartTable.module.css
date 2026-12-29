@@ -18,8 +18,8 @@
 .part input {
   width: 20px;
   height: 20px;
-  /* The keyboard never goes to a box behind the lines that stay above and below. */
-  scroll-margin-block: 90px 140px;
+  /* The keyboard never goes to a box behind the lines that stay above. */
+  scroll-margin-block: 130px 20px;
 }
 
 .part label:has([aria-disabled]) {
