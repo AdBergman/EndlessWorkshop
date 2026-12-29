@@ -166,6 +166,10 @@
   gap: 4px 8px;
 }
 
+:where(.written) form input {
+  flex: 1 1 180px;
+}
+
 /* A name or a kind at the left, and what belongs to it at the right. */
 :where(.written) .kinds {
   line-height: 1.6;
