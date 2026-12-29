@@ -3,11 +3,6 @@ import type { EffectLine, Ref, Source, Text, ThingWithFiles } from "./types";
 /** GET /api/game/technologies: everything the technologies page shows. */
 export interface TechnologiesAnswer {
   technologies: Technology[];
-  /**
-   * Science for the next technology: priceLists[technology.priceList][how many technologies the player has]. At normal speed,
-   * without discounts. The list belongs to the technology; do not take it from the Era.
-   */
-  priceLists: number[][];
   /** Every Era but the first, which is there from the start. */
   eras: EraStart[];
 }
@@ -38,19 +33,13 @@ export interface Technology extends ThingWithFiles {
   field: string;
   /** Only for these factions of the game. Empty: for all of them. */
   onlyFor: Ref[];
-  /** Which of the price lists, for the plan. Absent: it is never researched, a quest gives it finished. With an Era but without
-   *  a price list, its price is not known. */
-  priceList?: number;
   /**
-   * The least Science a player pays for it: the price when its Era begins. Print "from 120 Science, rises with each
-   * technology"; nobody pays the first prices of a list, because every faction begins with some technologies. Absent: it has no
-   * Era, or its price is not known.
+   * The least Science a player pays for it, at normal speed and without discounts: the price when its Era begins. Print "from 120
+   * Science, rises with each technology". Absent: it has no Era, or its price is not known.
    */
   lowestPrice?: number;
   unlocks: Unlock[];
   gives: Gift[];
-  /** The technology itself or what it opens, where research costs less with it. No price here counts that in. */
-  makesResearchCheaper: Ref[];
   /** What it does. An unlock or a gift has a line here only where the game has a sentence for it. */
   effects: EffectLine[];
   /** All of them. */

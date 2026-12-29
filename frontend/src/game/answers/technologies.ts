@@ -27,7 +27,6 @@ export const technologies: TechnologiesAnswer = {
           }
         }
       ],
-      "makesResearchCheaper": [ ],
       "effects": [ ],
       "requires": [ ],
       "excludes": [ ],
@@ -66,7 +65,6 @@ export const technologies: TechnologiesAnswer = {
           "name": "Lantern Guild"
         }
       ],
-      "priceList": 1,
       "lowestPrice": 44,
       "unlocks": [
         {
@@ -79,7 +77,6 @@ export const technologies: TechnologiesAnswer = {
         }
       ],
       "gives": [ ],
-      "makesResearchCheaper": [ ],
       "effects": [
         {
           "text": [
@@ -135,7 +132,6 @@ export const technologies: TechnologiesAnswer = {
       "era": 1,
       "field": "Trade",
       "onlyFor": [ ],
-      "priceList": 0,
       "lowestPrice": 13,
       "unlocks": [
         {
@@ -181,13 +177,6 @@ export const technologies: TechnologiesAnswer = {
         }
       ],
       "gives": [ ],
-      "makesResearchCheaper": [
-        {
-          "kind": "improvement",
-          "key": "Improvement_Soup",
-          "name": "Soup Kitchen"
-        }
-      ],
       "effects": [ ],
       "requires": [ ],
       "excludes": [ ],
@@ -234,14 +223,12 @@ export const technologies: TechnologiesAnswer = {
           "name": "Lantern Guild"
         }
       ],
-      "priceList": 2,
       "unlocks": [ ],
       "gives": [
         {
           "dust": "7 + 3 × Era"
         }
       ],
-      "makesResearchCheaper": [ ],
       "effects": [ ],
       "requires": [ ],
       "excludes": [ ],
@@ -280,7 +267,6 @@ export const technologies: TechnologiesAnswer = {
           "name": "Lantern Guild"
         }
       ],
-      "priceList": 1,
       "lowestPrice": 57,
       "unlocks": [ ],
       "gives": [
@@ -297,13 +283,6 @@ export const technologies: TechnologiesAnswer = {
             "key": "Equipment_Snuffer",
             "name": "Silver Snuffer"
           }
-        }
-      ],
-      "makesResearchCheaper": [
-        {
-          "kind": "technology",
-          "key": "Tech_Mirror",
-          "name": "Twin Mirror"
         }
       ],
       "effects": [
@@ -336,26 +315,6 @@ export const technologies: TechnologiesAnswer = {
         }
       ]
     }
-  ],
-  "priceLists": [
-    [
-      12,
-      13,
-      17,
-      24
-    ],
-    [
-      31,
-      36,
-      44,
-      57
-    ],
-    [
-      70,
-      77,
-      91,
-      118
-    ]
   ],
   "eras": [
     {

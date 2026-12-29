@@ -29,7 +29,7 @@ export default function TechnologiesPage() {
 const loadDetails = () => import("./OpenedTechnology");
 
 const buildings = "/cities";
-const nothingYet: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
+const nothingYet: TechnologiesAnswer = { technologies: [], eras: [] };
 
 function Technologies() {
   const answer = useAnswer<TechnologiesAnswer>("/technologies");

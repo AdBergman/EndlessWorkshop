@@ -61,18 +61,6 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('TechnologyDefinition/Tech_Mirror.json', 'gives', '$[0].effects[1].records[0].key', 'EquipmentDefinition/Equipment_Snuffer.json'),
     ('TechnologyDefinition/Tech_Wick.json',   'gives', '$[0].effects[0].records[0].key', 'FactionTrait/Trait_Lantern_Units.json');
 
--- Research costs less with Twin Mirror itself, and with the Soup Kitchen that Rope opens. Ground Lens makes it dearer.
-INSERT INTO derived_fields (path, field, value) VALUES
-    ('ResearchCostModifierDefinition/Modifier_Study.json', 'costModifier', '{"kind": "research", "costType": "Research", "operation": "multiply",
-        "value": 0.9, "target": {"type": "AllTechnologies", "names": []}}'),
-    ('ResearchCostModifierDefinition/Modifier_Doubt.json', 'costModifier', '{"kind": "research", "costType": "Research", "operation": "multiply",
-        "value": 1.2, "target": {"type": "AllTechnologies", "names": []}}');
-INSERT INTO edges (from_path, json_pointer, to_path) VALUES
-    ('TechnologyDefinition/Tech_Mirror.json', '/serializationData/SerializationNodes/9/Data', 'ResearchCostModifierDefinition/Modifier_Study.json'),
-    ('TechnologyDefinition/Tech_Lens.json',   '/serializationData/SerializationNodes/9/Data', 'ResearchCostModifierDefinition/Modifier_Doubt.json'),
-    ('ImprovementDefinition/Improvement_Soup.json', '/CostModifierReferences/0/serializableElementName',
-        'ResearchCostModifierDefinition/Modifier_Study.json');
-
 -- The title of an action, and the game's one sentence for each kind of gift. The second has a hole that only the running game fills.
 INSERT INTO edges (from_path, json_pointer, to_key) VALUES
     ('ActionTypeUIMappers/Action_Dim.json', '/RawTitle', '%ActionTypeUIMappers/Action_Dim.json title'),

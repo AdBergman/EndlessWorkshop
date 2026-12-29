@@ -52,8 +52,8 @@ export function kindInWords(unlock: Unlock): string {
 }
 
 /** The quest that a technology without an Era comes from, and whether it still has to be researched then. */
-export function questOf({ era, priceList, sources }: Technology) {
+export function questOf({ era, sources }: Technology) {
   if (era) return undefined;
-  const isGiven = priceList === undefined;
-  return { isGiven, source: sources.find(({ way, opens }) => (isGiven ? way === "quest" : opens === "research")) };
+  const research = sources.find(({ opens }) => opens === "research");
+  return { isGiven: !research, source: research ?? sources.find(({ way }) => way === "quest") };
 }

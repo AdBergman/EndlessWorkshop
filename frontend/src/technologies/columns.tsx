@@ -7,7 +7,7 @@ import { NoFixedEra } from "@/game/NoFixedEra";
 import { OwnLines } from "@/game/technologies/OwnLines";
 import { TechnologyName } from "@/game/technologies/TechnologyName";
 import { Unlocks } from "@/game/technologies/Unlocks";
-import { isStartingFor } from "@/game/technologies/words";
+import { isStartingFor, questOf } from "@/game/technologies/words";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, Ref } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
@@ -175,8 +175,8 @@ function ForWhom({ onlyFor, factions }: { onlyFor: Ref[]; factions: Ref[] }): Re
 }
 
 /** "from 24 [sign]": each technology makes the next one dearer. */
-function Price({ technology: { lowestPrice, priceList, era } }: { technology: Technology }) {
-  if (lowestPrice !== undefined) return <InScience amount={lowestPrice} before="from " />;
+function Price({ technology }: { technology: Technology }) {
+  if (technology.lowestPrice !== undefined) return <InScience amount={technology.lowestPrice} before="from " />;
   // What a quest gives finished costs nothing, and its column says that the quest gives it.
-  return priceList === undefined && !era ? null : <span className="muted">Not known</span>;
+  return questOf(technology)?.isGiven ? null : <span className="muted">Not known</span>;
 }
