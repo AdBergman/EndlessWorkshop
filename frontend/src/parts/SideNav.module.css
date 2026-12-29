@@ -31,7 +31,7 @@
 }
 
 /* The box around them would cut the mark of the keyboard. */
-.side li a:focus-visible {
+.side a:focus-visible {
   outline-offset: -2px;
 }
 
