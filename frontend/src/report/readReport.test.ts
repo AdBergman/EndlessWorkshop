@@ -1,7 +1,7 @@
 import { info } from "@/game/answers/info";
-import { atTheEnd, beginOfEra, inWords, nameEmpires, withoutCitySince } from "./empires";
+import { beginOfEra, inWords, nameEmpires, withoutCitySince } from "./empires";
 import { inventedReport } from "./inventedReport";
-import { readReport, type Report } from "./readReport";
+import { readReport, type Empire, type Measure, type Report } from "./readReport";
 
 const { allStats, techOrder, cityBreakdown } = inventedReport;
 
@@ -10,6 +10,8 @@ function read(file: unknown): Report {
   if (!("report" in reading)) throw new Error(reading.problem);
   return reading.report;
 }
+
+const atTheEnd = ({ turns }: Empire, measure: Measure) => turns.at(-1)?.[measure] ?? null;
 
 const namesIn = (report: Report, you = 0, factions = info.majorFactions) => [...nameEmpires(report, factions, you).values()].map(inWords);
 

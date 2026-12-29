@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { apart, roundBetween, valuesAtTheSide } from "./chartScale";
+import { keepsFocus } from "./keepsFocus";
 import styles from "./LineChart.module.css";
 
 export interface ChartLine {
@@ -19,52 +20,68 @@ interface LineChartProps {
   /** What is counted from left to right: "Turn". */
   xName: string;
   lines: ChartLine[];
+  /** Those that the reader has taken away. */
+  hidden: string[];
+  onHide: (ids: string[]) => void;
   from: number;
   to: number;
-  /** Where the reader is. The page says the values there. */
+  /** Where the reader is. The names at the lines have the values there. */
   at: number;
   onAt: (x: number) => void;
-  /** What a screen reader is told there. */
-  says: string;
+  /** The value of a line at one place. */
+  words: (line: ChartLine, x: number) => string;
   /** This one stands out, and the others step back. */
   strong?: string;
+  onStrong: (id: string | undefined) => void;
+  /** It stands in the details of a row. */
+  isLow?: true;
 }
 
 /** Half of the round thing on the slider, so that it stands exactly under the line in the chart. */
 const thumb = 10;
 const top = 26;
 const bottom = 26;
-const nameHeight = 16;
+const right = 16;
+const nameHeight = 24;
 
-/** Lines over time with a slider under them: the mouse, a finger and the arrow keys all lead to the values of one place. */
-export function LineChart({ label, xName, lines, from, to, at, onAt, says, strong }: LineChartProps) {
+const valueAt = ({ points }: ChartLine, at: number) => points.find(({ x }) => x === at)?.y ?? null;
+
+/** Lines over time, each with its name and its value at its end. The mouse, a finger and the arrow keys go to another place. */
+export function LineChart(props: LineChartProps) {
+  const { label, xName, lines, hidden, onHide, from, to, at, onAt, words, strong, onStrong, isLow } = props;
+  const whole = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const isNarrow = useWidth(whole) < 640;
   const width = useWidth(box);
-  const isNarrow = width < 640;
-  const height = isNarrow ? 260 : 420;
+  const height = isNarrow || isLow ? 280 : 420;
 
+  const hiddenIds = hidden.join(" ");
+  // The same list until another one is taken away: the lines are then not drawn again for each place.
+  const shown = useMemo(() => lines.filter(({ id }) => !hiddenIds.split(" ").includes(id)), [lines, hiddenIds]);
+  const taken = lines.filter((line) => !shown.includes(line));
   const [lowest, values] = useMemo(() => {
-    const all = lines.flatMap(({ points }) => points.flatMap(({ y }) => y ?? []));
+    const all = shown.flatMap(({ points }) => points.flatMap(({ y }) => y ?? []));
     const lowest = Math.min(0, ...all);
     return [lowest, valuesAtTheSide(lowest, Math.max(0, ...all))];
-  }, [lines]);
+  }, [shown]);
   const inWords = values.map((value) => value.toLocaleString("en"));
-  const left = 14 + 7.5 * Math.max(...inWords.map((words) => words.length));
-  // A narrow window has no room for names beside the lines. There the list under the chart has the key to them.
-  const right = isNarrow ? 14 : 24 + 7.2 * Math.max(8, ...lines.map(({ name }) => name.length));
-  const plot = { left, right: width - right, top, bottom: height - bottom };
+  const longest = Math.max(...inWords.map((one) => one.length));
+  const plot = { left: 14 + 8 * longest, right: width - right, top, bottom: height - bottom };
   const xOf = (x: number) => plot.left + ((x - from) / Math.max(1, to - from)) * (plot.right - plot.left);
   const yOf = (y: number) => plot.bottom - ((y - lowest) / (values.at(-1)! - lowest)) * (plot.bottom - plot.top);
 
-  const drawn = lines.map((line) => ({ ...line, ends: line.points.findLast(({ y }) => y !== null), here: line.points.find(({ x }) => x === at)?.y ?? null }));
-  const named = isNarrow ? [] : drawn.flatMap(({ ends, ...line }) => (ends && ends.y !== null ? [{ ...line, x: ends.x, y: yOf(ends.y) }] : []));
-  const atTheEnd = named.filter(({ x }) => x === to);
-  const places = apart(atTheEnd.map(({ y }) => y), nameHeight, plot.top, plot.bottom);
+  const ends = shown.map((line) => ({ line, end: line.points.findLast(({ y }) => y !== null) }));
+  const places = apart(ends.map(({ end }) => yOf(end?.y ?? lowest)), nameHeight, plot.top - 6, plot.bottom + 6);
+  const named = ends.map((one, index) => ({ ...one, place: places[index], here: valueAt(one.line, at) }));
+  const byValue = named.toSorted((one, other) => (other.here ?? -Infinity) - (one.here ?? -Infinity) || 0);
+  // As the reader sees them from above: beside the lines where these end, and under them by their value.
+  const inOrder = isNarrow ? byValue : named.toSorted((one, other) => one.place - other.place);
+  const fade = (id: string, to: number) => (strong && strong !== id && shown.some((line) => line.id === strong) ? to : 1);
 
-  // Those that stop earlier have their name where they stop, unless it would cover another one. The list has it, too.
-  const stopped = named
-    .filter(({ x }) => x !== to)
-    .filter((one, index, all) => !all.slice(0, index).some((other) => Math.abs(other.y - one.y) < nameHeight && Math.abs(xOf(other.x) - xOf(one.x)) < 130));
+  const toggle = (id: string) => {
+    onStrong(undefined);
+    onHide(hidden.includes(id) ? hidden.filter((one) => one !== id) : [...hidden, id]);
+  };
 
   const landed = useRef({ x: 0, y: 0 });
   const move = (event: PointerEvent<SVGSVGElement>) => {
@@ -80,63 +97,107 @@ export function LineChart({ label, xName, lines, from, to, at, onAt, says, stron
   };
   const scale = `${from},${to},${plot.left},${plot.right},${plot.top},${plot.bottom},${lowest},${values.at(-1)}`;
   return (
-    <div ref={box} className={styles.chart}>
-      <svg
-        width={width}
-        height={height}
-        role="img"
-        aria-label={label}
-        onPointerDown={({ clientX, clientY }) => (landed.current = { x: clientX, y: clientY })}
-        onPointerMove={move}
-        onClick={go}
-      >
-        {values.map((value, index) => (
-          <g key={value} className={value === 0 ? styles.zero : styles.grid}>
-            <line x1={plot.left} x2={plot.right} y1={yOf(value)} y2={yOf(value)} />
-            <text x={plot.left - 8} y={yOf(value)} textAnchor="end" dominantBaseline="middle">
-              {inWords[index]}
+    <div ref={whole} className={`${styles.chart} ${isNarrow ? "" : styles.wide}`}>
+      <div ref={box} className={styles.box}>
+        <svg
+          width={width}
+          height={height}
+          role="img"
+          aria-label={label}
+          onPointerDown={({ clientX, clientY }) => (landed.current = { x: clientX, y: clientY })}
+          onPointerMove={move}
+          onClick={go}
+        >
+          {values.map((value, index) => (
+            <g key={value} className={styles.grid}>
+              <line x1={plot.left} x2={plot.right} y1={yOf(value)} y2={yOf(value)} />
+              <text x={plot.left - 8} y={yOf(value)} textAnchor="end" dominantBaseline="middle">
+                {inWords[index]}
+              </text>
+            </g>
+          ))}
+          {roundBetween(from, to, (plot.right - plot.left) / 40).map((x) => (
+            <text key={x} x={xOf(x)} y={plot.bottom + 18} textAnchor="middle">
+              {x}
             </text>
-          </g>
-        ))}
-        {roundBetween(from, to, (plot.right - plot.left) / 38).map((x) => (
-          <text key={x} x={xOf(x)} y={plot.bottom + 18} textAnchor="middle">
-            {x}
+          ))}
+          <line className={styles.at} x1={xOf(at)} x2={xOf(at)} y1={plot.top} y2={plot.bottom} />
+          <text className={styles.here} x={Math.min(plot.right - 20, Math.max(plot.left + 26, xOf(at)))} y={14} textAnchor="middle">
+            {xName} {at}
           </text>
-        ))}
-        <line className={styles.at} x1={xOf(at)} x2={xOf(at)} y1={plot.top} y2={plot.bottom} />
-        <text className={styles.here} x={Math.min(plot.right - 26, Math.max(plot.left + 26, xOf(at)))} y={14} textAnchor="middle">
-          {xName} {at}
-        </text>
-        <Lines lines={lines} strong={strong} scale={scale} xOf={xOf} yOf={yOf} />
-        {drawn.map(({ id, color, here }) =>
-          here === null ? null : (
-            <circle key={id} cx={xOf(at)} cy={yOf(here)} r={4} fill={color} className={styles.dot} opacity={strong && strong !== id ? 0.2 : 1} />
-          ),
+          <Lines lines={shown} strong={strong} scale={scale} xOf={xOf} yOf={yOf} />
+          {named.map(({ line: { id, color }, end, here, place }) => (
+            <g key={id} opacity={fade(id, 0.2)}>
+              {here !== null && <circle cx={xOf(at)} cy={yOf(here)} r={4} style={{ fill: color }} className={styles.dot} />}
+              {/* To its name. One that stops before the end goes on as a thin line. */}
+              {!isNarrow && end && (
+                <path className={styles.toName} style={{ stroke: color }} d={`M${xOf(end.x)} ${yOf(end.y!)}H${plot.right + 3}L${width} ${place}`} />
+              )}
+            </g>
+          ))}
+        </svg>
+        <input
+          type="range"
+          aria-label={xName}
+          aria-valuetext={`${xName} ${at}. ${byValue.map(({ line }) => `${line.name} ${words(line, at)}`).join(", ")}`}
+          min={from}
+          max={to}
+          value={at}
+          onChange={(event) => onAt(Number(event.target.value))}
+          style={{ marginLeft: plot.left - thumb, width: plot.right - plot.left + 2 * thumb }}
+        />
+      </div>
+      <ul aria-label={`On ${xName.toLowerCase()} ${at}`} className={styles.names}>
+        {/* At the end the lines and the numbers say the same. */}
+        {!isNarrow && at < to && (
+          <li aria-hidden="true" className={styles.on}>
+            on {xName.toLowerCase()} {at}
+          </li>
         )}
-        {atTheEnd.map(({ id, name, color, y }, index) => (
-          <g key={id} className={styles.name} opacity={strong && strong !== id ? 0.35 : 1}>
-            <path d={`M${plot.right + 2} ${y}L${plot.right + 12} ${places[index]}`} stroke={color} />
-            <text x={plot.right + 16} y={places[index]} dominantBaseline="middle">
-              {name}
-            </text>
-          </g>
+        {inOrder.map(({ line, place }) => (
+          <li key={line.id} style={isNarrow ? undefined : { translate: `0 ${place - nameHeight / 2}px` }}>
+            <button
+              role="checkbox"
+              aria-checked={true}
+              // Pressed it goes to another place, and the keyboard with it.
+              ref={keepsFocus(`line ${line.id}`)}
+              className={`${line.isThick ? styles.thick : ""} ${fade(line.id, 0) === 1 ? "" : styles.back}`}
+              onClick={() => toggle(line.id)}
+              onPointerEnter={() => onStrong(line.id)}
+              onPointerLeave={() => onStrong(undefined)}
+              onFocus={() => onStrong(line.id)}
+              onBlur={() => onStrong(undefined)}
+            >
+              {isNarrow && <LineKey line={line} />}
+              <span>{line.name}</span>{" "}
+              {/* As wide as the longest, or the lines would change with each step. */}
+              <b style={{ minWidth: `${longest}ch` }}>{words(line, at)}</b>
+            </button>
+          </li>
         ))}
-        {stopped.map(({ id, name, x, y }) => (
-          <text key={id} className={styles.stopped} x={xOf(x) + 7} y={y} dominantBaseline="middle" opacity={strong && strong !== id ? 0.35 : 1}>
-            {name}
-          </text>
-        ))}
-      </svg>
-      <input
-        type="range"
-        aria-label={xName}
-        aria-valuetext={says}
-        min={from}
-        max={to}
-        value={at}
-        onChange={(event) => onAt(Number(event.target.value))}
-        style={{ marginLeft: plot.left - thumb, width: plot.right - plot.left + 2 * thumb }}
-      />
+      </ul>
+      <p className={styles.taken}>
+        {taken.length === 0 ? (
+          <span>Press a name to take its line away.</span>
+        ) : (
+          <>
+            <span>Taken away:</span>
+            {taken.map((line) => (
+              <button key={line.id} role="checkbox" aria-checked={false} aria-label={`${line.name} ${words(line, at)}`} ref={keepsFocus(`line ${line.id}`)} className="link" onClick={() => toggle(line.id)}>
+                {line.name}
+              </button>
+            ))}
+            <button className="link" onClick={() => onHide([])}>
+              Show all
+            </button>
+          </>
+        )}
+        {shown.length > 0 && (
+          <button className="link" onClick={() => onHide(lines.map(({ id }) => id))}>
+            Take all away
+          </button>
+        )}
+      </p>
     </div>
   );
 }
@@ -153,18 +214,19 @@ interface LinesProps {
 /** They stay as they are while the reader goes from one place to the next. */
 const Lines = memo(
   function Lines({ lines, strong, xOf, yOf }: LinesProps) {
+    const isOneStrong = lines.some(({ id }) => id === strong);
     // The thick ones on top.
     return lines
       .toSorted((one, other) => Number(one.isThick ?? false) - Number(other.isThick ?? false))
       .map(({ id, color, dash, isThick, points }) => (
         <path
           key={id}
-          data-line={id}
+          data-drawn={id}
           d={pathOf(points, xOf, yOf)}
-          stroke={color}
+          style={{ stroke: color }}
           strokeWidth={isThick ? 3.5 : 2}
           strokeDasharray={dash}
-          opacity={strong && strong !== id ? 0.2 : 1}
+          opacity={isOneStrong && strong !== id ? 0.2 : 1}
           className={styles.line}
         />
       ));
@@ -198,11 +260,9 @@ function useWidth(element: RefObject<HTMLElement | null>): number {
   return width;
 }
 
-/** The line of a list that says which is which. */
-export function LineKey({ line: { color, dash, isThick } }: { line: Pick<ChartLine, "color" | "dash" | "isThick"> }) {
-  return (
-    <svg width={30} height={8} aria-hidden="true" className={styles.key}>
-      <line x1={2} x2={28} y1={4} y2={4} stroke={color} strokeWidth={isThick ? 3.5 : 2} strokeDasharray={dash} />
-    </svg>
-  );
-}
+/** Where the names stand under the chart: which line is whose. */
+const LineKey = ({ line: { color, dash, isThick } }: { line: ChartLine }) => (
+  <svg width={30} height={8} aria-hidden="true">
+    <line x1={2} x2={28} y1={4} y2={4} style={{ stroke: color }} strokeWidth={isThick ? 3.5 : 2} strokeDasharray={dash} />
+  </svg>
+);

@@ -87,7 +87,7 @@ class FactsTest {
 
     @Test
     void aSkillSaysWhereAHeroLearnsItAndWhoCan() {
-        assertThat(words("Ability_Wide_Swing")).contains("Active Skill Wide Swing Hero Skill, level 4 of the Tree of Nets. Twice in a battle",
+        assertThat(words("Ability_Wide_Swing")).contains("Active Skill Wide Swing Open in Heroes", "Hero Skill, level 4 of the Tree of Nets. Twice in a battle",
                 "Which Heroes can learn it 2 Ember and Old Pike").doesNotContain("Who has it");
         assertThat(words("Ability_Swing")).contains("Hero Skill, from the start in the Tree of Lanterns and the Tree of Nets.");
         assertThat(words("Ability_Glow")).doesNotContain("Hero Skill");

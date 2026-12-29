@@ -65,16 +65,15 @@ class EntryPageTest {
     }
 
     @Test
-    void theAnswerStandsFirstThenTheWayInThenTheOthers() {
-        assertThat(words("Status_Dazzled")).startsWith("Negative status · on a Unit, in battle Dazzled While dazzled: −2 Range"
-                        + " It ends with the Battle Round. Shaded makes immune."
-                        + " Open in the Codex Search every word, ability and status")
+    void theWayInStandsFirstThenTheAnswerThenTheOthers() {
+        assertThat(words("Status_Dazzled")).startsWith("Negative status · on a Unit, in battle Dazzled Open in the Codex Search every word, ability and status"
+                        + " While dazzled: −2 Range It ends with the Battle Round. Shaded makes immune.")
                 .containsSubsequence("What brings it Sudden Flash when attacking: on the target; when defending: on enemy Units beside it, for the Battle Round Units Spark",
                         "What spreads it Only from a Unit that has it already. Sudden Flash on enemy Units beside the target",
                         "What takes it away Hand Mirror from itself and friendly Units beside it Units Drifter",
                         "Together with others No effect while the Unit has Dazzled, badly");
         assertThat(page("Status_Dazzled")).startsWith("<header><p class=\"kicker\"><a href=\"/encyclopedia/bonuses\">Negative status · on a Unit, in battle</a></p>"
-                + "<h1>Dazzled</h1></header><div class=\"says\">").contains("<a href=\"/encyclopedia/units/spark/unit-spark\">Spark</a>");
+                + "<h1>Dazzled</h1></header><p class=\"way-in\">").contains("<a href=\"/encyclopedia/units/spark/unit-spark\">Spark</a>");
     }
 
     @ParameterizedTest
@@ -86,7 +85,7 @@ class EntryPageTest {
             "GameDust            | /codex?view=entry&amp;entry=GameDust | Open in the Codex | Search every word, ability and status",
             "Notable_Elder_Marsh | /factions/Minor_Marsh#gets      | Open in Factions  | See what else comes with this minor faction"})
     void theButtonOpensItWhereTheSiteHasIt(String key, String address, String button, String reason) {
-        assertThat(page(key)).contains("<p class=\"way-in\"><a class=\"button\" href=\"" + address + "\">" + button + "</a><small>" + reason + "</small></p>");
+        assertThat(page(key)).contains("</header><p class=\"way-in\"><a class=\"button\" href=\"" + address + "\">" + button + "</a><small>" + reason + "</small></p>");
     }
 
     @Test

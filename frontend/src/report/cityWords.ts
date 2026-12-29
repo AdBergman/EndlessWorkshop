@@ -25,9 +25,3 @@ export function growthInWords({ growsIn, growsBy }: City, isShort = false): stri
   if (growsIn === null) return undefined;
   return growsIn === "never" ? "Does not grow" : `+1 ${isShort ? "" : `${growsBy ?? "Population"} `}in ${turns(Math.ceil(growsIn))}`;
 }
-
-/** "5,450 · level 4". */
-export function fortificationInWords({ fortification, fortificationLevel }: City): string | undefined {
-  if (fortification === null) return undefined;
-  return [numberInWords(fortification), fortificationLevel !== null && `level ${fortificationLevel}`].filter(Boolean).join(" · ");
-}

@@ -55,6 +55,22 @@ describe("an answer of the game data", () => {
     expect(screen.getByText("Ferris")).toBeInTheDocument();
   });
 
+  it("that is a whole page has the look and the title of one when it fails, too", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    fetchMock.mockResolvedValue(answer({}, { status: 500 }));
+    await act(async () =>
+      render(
+        <Answer of="page" isWholePage>
+          <Names path="/names" />
+        </Answer>,
+      ),
+    );
+    expect(screen.getByRole("main")).toHaveClass("page");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("The page could not be loaded");
+    await act(async () => userEvent.click(screen.getByRole("button", { name: "Try again" })));
+    expect(screen.getByRole("button", { name: "Try again" })).toHaveFocus();
+  });
+
   it("comes back with every other one that failed when the reader tries again at one of them", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     fetchMock.mockImplementation(async () => answer({}, { status: 500 }));

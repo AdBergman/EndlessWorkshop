@@ -161,6 +161,11 @@
   padding: 32px 10px;
 }
 
+/* That it is loading, or has failed. */
+.empty > p {
+  padding: 0;
+}
+
 /* ---- as a table ---- */
 
 .table :is(th, td) {
