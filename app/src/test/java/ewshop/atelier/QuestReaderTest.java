@@ -205,6 +205,13 @@ class QuestReaderTest {
         assertThat(tasks(GameFile.read(file), "Story_Reed_1")).hasSize(2).allMatch(task -> task.numbers().isEmpty());
     }
 
+    @Test
+    void numbersOfDifferentThingsAreTwoTasks() {
+        change("Story_Reed_1", "Have at least 5 [Flame] Wicks", "Have at least 5 <a=GameDust>Dust</a>");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_1")).hasSize(2).allMatch(task -> task.numbers().isEmpty());
+    }
+
     /** Only the highest number has to hold for a turn, so its sentence has more to fill in. */
     @Test
     void theHighestNumberMayHaveToHoldLongerThanTheOthers() {

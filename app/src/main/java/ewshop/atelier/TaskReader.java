@@ -65,6 +65,7 @@ final class TaskReader {
             """;
     /** "Defeat the <b>Guild's Army</b> <a=BattleArmy>Army</a>": the name in the sentence ends with the word that comes next. */
     private static final Pattern WORD_TWICE = Pattern.compile(" (\\w+)</b> (<a=\\w+>\\1</a>)");
+    private static final Pattern LINK = Pattern.compile("<a=(\\w+)>");
     /** The game gives such a small weight to a task that is only there when no other is possible. */
     private static final int WAY_OUT = 100;
     /** As many times as heavy as the next one is a task that comes most often. */
@@ -285,13 +286,19 @@ final class TaskReader {
         }
         List<Parameter> left = withoutTurns(here.get());
         List<Parameter> right = withoutTurns(there.get());
-        if (!left.stream().map(Parameter::withoutAmount).toList().equals(right.stream().map(Parameter::withoutAmount).toList())) {
+        if (!thingsIn(one).equals(thingsIn(other))
+                || !left.stream().map(Parameter::withoutAmount).toList().equals(right.stream().map(Parameter::withoutAmount).toList())) {
             return Optional.empty();
         }
         List<@Nullable String> fields = IntStream.range(0, left.size())
                 .filter(index -> !Objects.equals(left.get(index).amount(), right.get(index).amount()))
                 .mapToObj(index -> left.get(index).field()).distinct().toList();
         return fields.size() == 1 ? Optional.ofNullable(fields.getFirst()) : Optional.empty();
+    }
+
+    /** What the sentence links to. "Have 7 Works" and "Have 10 Forums" are two tasks, even if the game counts the same for both. */
+    private static List<String> thingsIn(Joined task) {
+        return LINK.matcher(task.words().orElse("")).results().map(link -> link.group(1)).toList();
     }
 
     /** How long it has to hold differs from number to number, or stands only with the highest one. */
