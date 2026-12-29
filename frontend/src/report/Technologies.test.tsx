@@ -157,9 +157,9 @@ describe("the technologies of all empires", () => {
 
   it("say on a phone who had it first, and with whom", async () => {
     const [mill, rope, lens, lamp] = techOrder.entries;
+    onAPhone();
     await open({ techOrder: { entries: [mill, rope, lens, lamp, { ...rope, empireIndex: 2 }, { ...lamp, empireIndex: 3 }, { ...lamp, empireIndex: 0, turn: 5 }] } });
     await ofOne();
-    onAPhone();
     await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     await whose("All empires");
     const said = rowsOf(await ofAll()).filter(({ length }) => length > 1).map((cells) => `${/^(Rope|Ground Lens|Endless Wick|Tech.*)/.exec(cells[0])![0]}: ${cells.at(-1)}`);
