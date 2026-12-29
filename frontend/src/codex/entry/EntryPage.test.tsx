@@ -179,8 +179,8 @@ describe("an entry of the Codex", () => {
     const who = await screen.findByRole("heading", { name: "Owners 10" });
     expect(who.parentElement).toHaveTextContent("Moth 0 (2), Moth 1, Moth 2, Moth 3, Moth 4, Moth 5 and 3 more");
     await userEvent.click(screen.getByRole("button", { name: "3 more" }));
-    expect(who.parentElement).toHaveTextContent("Moth 7, Moth 8 and fewer");
-    expect(screen.getByRole("button", { name: "fewer" })).toHaveFocus();
+    expect(who.parentElement).toHaveTextContent("Moth 7 and Moth 8 Show fewer");
+    expect(screen.getByRole("button", { name: "Show fewer" })).toHaveFocus();
   });
 
   it("names who has a trait, and what brings a status for longer than it says itself", async () => {
