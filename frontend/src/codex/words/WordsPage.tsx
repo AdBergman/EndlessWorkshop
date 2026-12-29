@@ -4,7 +4,7 @@ import { contentsAddress } from "@/app/addresses";
 import { useAddress } from "@/app/useAddress";
 import { usePopup } from "@/app/usePopup";
 import { PlaceName } from "@/app/whereFrom";
-import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import PageSeo from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
 import type { WordsAnswer } from "@/game/codexTypes";
 import { GameText } from "@/game/GameText";
@@ -69,8 +69,7 @@ export default function WordsPage() {
   );
   return (
     <main className="page">
-      <PageSeo {...viewSeo.words} isThere={false} />
-      {answer && <PageIsThere />}
+      <PageSeo {...viewSeo.words} />
       <PlaceName value={placeName}>
         <CodexFrame
           title={answer ? countOf(found?.length ?? words.length, words.length, "words") : "Words"}

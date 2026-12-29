@@ -5,7 +5,6 @@ import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 
 import ewshop.domain.GameData;
-import ewshop.domain.Kind;
 import ewshop.domain.Ref;
 import ewshop.domain.faction.MajorFaction;
 import ewshop.domain.faction.MinorFaction;
@@ -16,7 +15,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -103,10 +101,10 @@ public record OldThings(Map<String, Ref> pages, Map<String, Ref> successors, Map
      * For a key that nothing has any more.
      *
      * @param name as it stands in an address
-     * @return the only one of these kinds with this name. Of several, the one that this key was a version of, the nearest first
+     * @return the only one with this name. Of several, the one that this key was a version of, the nearest first
      */
-    public Optional<Ref> named(String name, Set<Kind> kinds, String key) {
-        List<Ref> namesakes = names.getOrDefault(name, List.of()).stream().filter(thing -> kinds.contains(thing.kind())).toList();
+    public Optional<Ref> named(String name, String key) {
+        List<Ref> namesakes = names.getOrDefault(name, List.of());
         return namesakes.size() == 1 ? Optional.of(namesakes.getFirst())
                 : namesakes.stream().filter(thing -> inAddress(key).startsWith(inAddress(thing.key()) + "-"))
                         .max(Comparator.comparing(thing -> thing.key().length()));

@@ -9,7 +9,7 @@ plain Java core. Everything else uses that core, and the core uses nothing else.
 
 ```
 game-data.sqlite --> gamefile --> domain <-- application <-- api   JSON for the pages
-                                                         <-- seo   HTML for search engines
+                                                         <-- web   the pages and their heads, old links
 ```
 
 | Package in `app` | What is in it | May use |
@@ -18,7 +18,7 @@ game-data.sqlite --> gamefile --> domain <-- application <-- api   JSON for the 
 | `ewshop.application` | What we work out from it: Codex, search, hints, old links, titles. Plain Java too | `domain` |
 | `ewshop.gamefile` | Reads the export into the domain. The only place that knows its tables and fields | `domain` |
 | `ewshop.api` | Controllers, the shapes only a page needs, how JSON is written, errors | `domain`, `application` |
-| `ewshop.seo` | Pages for search engines, sitemap, old addresses, and which html file an address gets | `domain`, `application` |
+| `ewshop.web` | Serves the React app: which html file an address gets, title and description for whoever gets a link to it, old links, sitemap | `domain`, `application` |
 | `ewshop.config` | The one reading of the game file, cache headers, log | all |
 
 `Application`, the start, stands in `ewshop` itself. A controller that only passes on asks the domain directly.
@@ -58,11 +58,10 @@ What matters is that the export's names stay inside `gamefile`: when Atelier ren
   serves two tabs, Heroes and Skills; `/api/game/equipment` is separate, because the two together are too large.
   `/api/game/treaties` has the rules and prices in parts, each with its words, because they depend on more than a number can
   say. What the game file leaves open stands there in a sentence of its own.
-- **What the page and the encyclopedia both say is written once, on the server.** That holds for a new sentence about the game,
-  such as "How much is not clear from the data." (`TreatyReader`): it stands where its facts are read, a test of the backend
-  sees it, and both show it. On 2026-12-29 147 phrases still stood in both; whoever changes one makes it one. Titles, columns,
-  buttons and sentences that only a page has ("You cannot propose 3 of the 22 treaties") belong to the page. When a page
-  would have to recognize something by its words, the answer lacks a field.
+- **A new sentence about the game is written on the server,** such as "How much is not clear from the data." (`TreatyReader`): it
+  stands where its facts are read, and a test of the backend sees it. Titles, columns, buttons and what a page says about its own
+  list ("You cannot propose 3 of the 22 treaties") belong to the page. When a page would have to recognize something by its
+  words, the answer lacks a field.
 - **One document for winning,** `/api/game/winning`: the paths, the deeds, the difficulties and the speeds. What differs from
   game to game is there as a rule with its numbers, and the page works it out for the reader's own map.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
@@ -173,7 +172,7 @@ No stores, no facades and no `features/` folder.
 - `game/answers/*.ts` is written by the backend's tests with `-Danswers.update=true`. Never edit or merge it by hand.
 - What a second page needs is moved to `game` or `parts` in the first commit of that page. It is moved as it is, not made more general.
 
-**A new page is reachable only when all of these know it:** `FrontendController` (or a reload gives 404), `<name>.html` and its line in
+**A new page is reachable only when all of these know it:** `SitePages` (or a reload gives 404), `<name>.html` and its line in
 `vite.config.ts`, `pages.tsx`, `sections.ts`, `addresses.ts`, `routeSeo.ts` and
 [public-route-contract.md](../frontend/public-route-contract.md). Its old addresses lead to it.
 

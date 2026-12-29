@@ -13,7 +13,7 @@ renderer and audit classes are cleaned up.
 Related docs:
 
 - `docs/frontend/public-route-contract.md` is the active route ownership matrix.
-- `docs/backend/seo-backend-review.md` is historical cleanup context, not the
+- `seo-backend-review.md` is historical cleanup context, not the
   active SEO backlog.
 
 ## Pipeline

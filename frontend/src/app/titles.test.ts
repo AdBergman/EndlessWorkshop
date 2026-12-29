@@ -3,7 +3,6 @@ import { titleOf, titleOfRow } from "./titles";
 const reed = { kind: "majorFaction", key: "Faction_Reed", name: "Reed Folk" } as const;
 const lamp = { ref: { kind: "technology", key: "Tech_Lamp", name: "Lamp" }, onlyFor: [reed], era: 3 } as const;
 
-/** The pages of the encyclopedia have the same: EncyclopediaTest.java. */
 describe("the title of one thing", () => {
   it("has the name first, then whose it is and what", () => {
     expect(titleOf({ ref: { kind: "unit", key: "Unit_Heron", name: "Heron" }, faction: reed })).toBe("Heron · Reed Folk Unit | Endless Legend 2");

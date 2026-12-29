@@ -45,18 +45,6 @@ final class CodexReader {
             WHERE one.value ->> '$.never' IS NULL AND effect.value ->> '$.never' IS NULL
             """;
 
-    /** Every unit has it from its class. What an ability adds stands with the ability. */
-    private static final String VISION = """
-            SELECT class.path, sum(change.value ->> '$.ConstantStack[0].RawValue') / 1000 AS number
-            FROM derived_links class
-            JOIN edges has ON has.from_path = class.to_path AND has.json_pointer LIKE '/DescriptorReferences/%' AND has.proof = 'proven'
-            JOIN records effect ON effect.path = has.to_path, json_each(effect.json, '$.Effects') part, json_each(part.value, '$.PropertyEffects') change
-            WHERE class.field = 'classAbilities' AND class.place LIKE '$.abilities[%'
-                AND change.value ->> '$.TargetProperty' = 'VisionRange' AND change.value ->> '$.ToTargetOperation' = 0
-                AND json_array_length(change.value, '$.RpnOperationStack') = 0 AND change.value ->> '$.ConstantStack[0].RawValue' % 1000 = 0
-            GROUP BY class.path
-            """;
-
     private static final String BASE_FOOD_COST = """
             SELECT kind.path, record.json ->> '$.BaseFoodCost.RawValue' / 1000 AS number
             FROM derived_fields kind JOIN records record ON record.path = kind.path
@@ -119,7 +107,7 @@ final class CodexReader {
                 council.read(), CouncilReader.kindsOfCouncilor(export),
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
                         .map(Catalogue.Entry::ref).collect(toSet()),
-                sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction,
+                sameActions(), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction,
                 valuesOfTheFile(battle), drafts(), inTheGame());
     }
 

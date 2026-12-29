@@ -29,8 +29,8 @@ class ArchitectureTest {
             "application", Set.of("domain"),
             "gamefile", Set.of("domain"),
             "api", Set.of("domain", "application"),
-            "seo", Set.of("domain", "application"),
-            "config", Set.of("domain", "application", "gamefile", "api", "seo"));
+            "web", Set.of("domain", "application"),
+            "config", Set.of("domain", "application", "gamefile", "api", "web"));
     /** Plain Java: no framework in them. */
     private static final Set<String> INSIDE = Set.of("domain", "application");
 

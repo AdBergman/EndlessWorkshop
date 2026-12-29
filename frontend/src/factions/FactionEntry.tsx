@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { PlaceName } from "@/app/whereFrom";
-import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import PageSeo from "@/components/Seo/PageSeo";
 import { cutForSearch, titled } from "@/components/Seo/routeSeo";
 import { AboutAmounts } from "@/game/AboutAmounts";
 import { Answer, Loading } from "@/game/Answer";
@@ -47,7 +47,6 @@ export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryPr
         title={titled(`${ref.name} · ${ref.kind === "majorFaction" ? "Faction, playstyle and traits" : "Minor faction"}`)}
         description={cutForSearch(textInWords(summary).replace(/\s+/g, " "))}
         path={addressOf(ref)}
-        isThere={false}
       />
       <Answer
         key={path}
@@ -73,12 +72,9 @@ function LoadedEntry<Faction extends { ref: Ref }>(props: FactionEntryProps<Fact
   const faction = useAnswer<Faction>(props.path);
   usePlaceOfAddress(!!faction);
   return (
-    <>
-      {faction && <PageIsThere />}
-      <Entry {...props} faction={faction}>
-        <Loading of={props.line.ref.name} />
-      </Entry>
-    </>
+    <Entry {...props} faction={faction}>
+      <Loading of={props.line.ref.name} />
+    </Entry>
   );
 }
 

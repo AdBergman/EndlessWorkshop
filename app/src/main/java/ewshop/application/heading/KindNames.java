@@ -54,15 +54,6 @@ public record KindNames(String one, String all) {
         return new KindNames(one, one + "s");
     }
 
-    /** "A Hero's skill", "An Ability". */
-    public static String aThingOf(Kind kind) {
-        if (kind == Kind.EQUIPMENT) {
-            return "A piece of equipment";
-        }
-        String one = of(kind).one;
-        return ("AEIO".indexOf(one.charAt(0)) >= 0 ? "An " : "A ") + one;
-    }
-
     /** For one thing its entry says more: an ability without a use of its own always works, and the game calls that a Passive Skill. */
     public static String of(Entry entry) {
         if (entry.status().isPresent()) {

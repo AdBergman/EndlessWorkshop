@@ -56,7 +56,7 @@ export const addresses: Openings = [
       "key": "Odd Key & 1/deed",
       "name": "Any Name"
     },
-    "address": null
+    "address": "/codex?view=winning#deed-Odd%20Key%20%26%201%2Fdeed"
   },
   {
     "thing": {
@@ -288,7 +288,7 @@ export const addresses: Openings = [
       "key": "Odd Key & 1/victoryCondition",
       "name": "Any Name"
     },
-    "address": null
+    "address": "/codex?view=winning#condition-Odd%20Key%20%26%201%2FvictoryCondition"
   },
   {
     "thing": {
@@ -296,6 +296,6 @@ export const addresses: Openings = [
       "key": "Odd Key & 1/victoryPath",
       "name": "Any Name"
     },
-    "address": null
+    "address": "/codex?view=winning#path-Odd%20Key%20%26%201%2FvictoryPath"
   }
 ];

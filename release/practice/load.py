@@ -8,7 +8,7 @@ import urllib.parse
 
 PATHS = ["/api/game/" + name for name in ("info", "units", "technologies", "heroes", "equipment", "factions", "cities", "quests", "events", "codex",
                                           "effects", "words", "statuses", "treaties", "winning", "approval", "search?q=stone")]
-PATHS += ["/", "/tech", "/units", "/codex", "/sitemap.xml", "/encyclopedia/units/archer"]
+PATHS += ["/", "/tech", "/units", "/codex", "/sitemap.xml", "/factions/Faction_LastLord"]
 
 
 def visitor(host, first, end, took, faults):
