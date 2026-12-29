@@ -11,6 +11,7 @@ import { TakeAlong } from "@/game/TakeAlong";
 import type { YieldKind } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import { aboutWord } from "@/game/Word";
+import { turns } from "@/game/words";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Explained, Part } from "@/parts/HowItWorks";
@@ -22,7 +23,7 @@ import type { CityListProps } from "./lists";
 import { iconOfResource } from "./look";
 import { boosterOf, findResources, paidInWords } from "./resourceList";
 import { RowLines } from "./RowLines";
-import { boosterInWords, tradingInWords } from "./words";
+import { boosterInWords, boosterPriceInWords, tradingInWords } from "./words";
 import styles from "./columns.module.css";
 
 interface ResourcesProps extends CityListProps {
@@ -37,12 +38,20 @@ export function Resources(props: ResourcesProps) {
   // Only they say whose a unit is.
   const units = useExtra<UnitsAnswer>(player.faction && "/units")?.units;
   const buildings = answer ? [...answer.improvements, ...answer.districts.map(({ building }) => building)] : [];
-  const columns = resourceColumns({ player, helps: filters.helps, buildings, units, onOpen });
+  const booster = answer?.resourceRules.booster;
+  const asBooster = booster ? `As a Booster, for ${turns(booster.turns)}` : "As a Booster";
+  const boosterPrice = answer && boosterPriceInWords(answer.resourceRules);
+  const columns = resourceColumns({ player, helps: filters.helps, buildings, units, onOpen, asBooster });
   const asked = sortingFrom(params.get("sort"));
   const sorting = columns.some(({ id, sortValue }) => id === asked?.column && sortValue) ? asked : undefined;
   const groups = [
-    { id: "luxury", title: "Luxury", note: "Resource Boosters" },
-    { id: "strategic", title: "Strategic", note: "Unit and building costs" },
+    {
+      id: "luxury",
+      title: "Luxury",
+      // A phone has no titles over the columns.
+      note: onPhone ? `${asBooster}. ${boosterPrice ?? ""}` : boosterPrice,
+    },
+    { id: "strategic", title: "Strategic", note: "No Booster, but pays for units and buildings" },
   ]
     .map(({ id, title, note }) => {
       const rows = sorted(
@@ -108,9 +117,11 @@ interface ColumnNeeds {
   /** Undefined while nobody knows whose the units are. */
   units?: Unit[];
   onOpen: (resource: Named) => void;
+  /** With how long one lasts. */
+  asBooster: string;
 }
 
-function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeeds): Column<Resource>[] {
+function resourceColumns({ player, helps, buildings, units, onOpen, asBooster }: ColumnNeeds): Column<Resource>[] {
   const { faction } = player;
   return [
     {
@@ -121,9 +132,10 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
       cell: (resource) => <RowName name={resource.ref.name} icon={iconOfResource(resource)} onOpen={() => onOpen(resource.ref)} />,
     },
     {
-      // Only Luxury resources make a Booster, and only the others pay for anything. Two columns would each be empty for one group.
+      // Only Luxury resources make a Booster, and only the others pay for anything. Two columns would each be empty for one group, so the
+      // heading of the others says what stands there.
       id: "use",
-      title: "Use",
+      title: asBooster,
       wraps: 195,
       place: "text",
       className: styles.use,

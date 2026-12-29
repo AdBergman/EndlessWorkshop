@@ -14,9 +14,11 @@ import ewshop.core.District;
 import ewshop.core.EffectLine;
 import ewshop.core.Equipment;
 import ewshop.core.Fight.ClassBonus;
+import ewshop.core.Fight.GearBonus;
 import ewshop.core.GameData;
 import ewshop.core.Heroes;
 import ewshop.core.Heroes.CouncilorEffect;
+import ewshop.core.Item;
 import ewshop.core.Kind;
 import ewshop.core.OldQuests;
 import ewshop.core.quest.Outcome.Sort;
@@ -167,6 +169,22 @@ class RealGameFileTest {
             assertThat(inFold).as(one.ref().name()).isEqualTo(inPanel);
         });
         assertThat(bonuses).allSatisfy(bonus -> assertThat(bonus.by()).isNotEmpty());
+    }
+
+    /** Units and Equipment say the same of an item. */
+    @Test
+    void aBonusOfGearIsTheOneInTheTextOfItsAbility() {
+        List<GearBonus> bonuses = game.units().fight().gearBonuses();
+        assertThat(bonuses).extracting(bonus -> inOneWord(bonus.against())).contains("Cavalry", "Swarm");
+        assertThat(bonuses).allSatisfy(bonus -> {
+            Item item = game.equipment().items().stream().filter(one -> one.ref().equals(bonus.item())).findFirst().orElseThrow();
+            List<List<String>> lines = item.abilities().stream().map(ability -> game.things().find(ability.key()).orElseThrow().effects().stream()
+                    .map(EffectLine::words).toList()).toList();
+            assertThat(lines).as(item.ref().name()).anySatisfy(said -> {
+                assertThat(AGAINST.matcher(said.getFirst()).replaceFirst("$1")).isEqualTo(inOneWord(bonus.against()));
+                assertThat(MORE_DAMAGE.matcher(said.get(1)).replaceFirst("$1")).isEqualTo(bonus.percent() + "");
+            });
+        });
     }
 
     /** "Flying Ranged" and "Flying Swarm" are "Flying" too. No class is a Hero. */

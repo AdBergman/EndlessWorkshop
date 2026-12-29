@@ -61,7 +61,7 @@ describe("the list of the minor factions", () => {
     await openAt("/factions");
     await press(page().getByRole("link", { name: "Minor" }));
     expect(rows()).toEqual([
-      ["Minor faction", "Protectorate", "Per Population", "With 2 in the empire", "Units"],
+      ["Minor faction", "Protectorate", "Per Population", "With 2 of its Population in your empire", "Units"],
       ["Gentle 1"],
       ["Opens the door."],
       ["Marsh Choir", "+4 Songs", "+2 Songs", "+1 Lamp Cap", ""],
@@ -162,7 +162,7 @@ describe("the list of the minor factions", () => {
     list.minor[0].populations[0].collection.shift();
     playing("Faction_Lantern", "Lantern Guild");
     await openAt(listed);
-    expect(rows()[0][3]).toBe("With 5 in the empire");
+    expect(rows()[0][3]).toBe("With 5 of its Population in your empire");
     expect(page().queryByText(/You can|in your cities/)).toBeNull();
   });
 });
@@ -178,9 +178,9 @@ describe("the page of a minor faction", () => {
     expect(beside("Protectorate")).toBe("Evensong+4 Songs");
     expect(page().getByText(/^A bonus you have reached/)).toHaveTextContent(/Not every faction feeds them: with the Lantern Guild each eats nothing, /);
     expect(beside("Per Population")).toBe("+2 SongsEats 8 Soup each turn");
-    expect(beside("With 2 in the empire")).toBe("+1 Lamp Cap");
-    expect(beside("With 6 in the empire")).toBe("Unlocks Long Perch (65 Labour)Gives 2 Drifters, once");
-    expect(page().getByText("With 6 in the empire")).toHaveTextContent("With 6 in the empire 5 for the Lantern Guild");
+    expect(beside("With 2 of its Population in your empire")).toBe("+1 Lamp Cap");
+    expect(beside("With 6")).toBe("Unlocks Long Perch (65 Labour)Gives 2 Drifters, once");
+    expect(page().getByText("With 6")).toHaveTextContent("With 6 5 for the Lantern Guild");
     expect(beside("Elder")).toBe(
       "Mother Midge, Oil for All+5 Warm Nights+3 Copper on Reed Torch−10% Soup consumptionAs a partner, like every Elder:+3 SongsComes with the Protectorate.",
     );

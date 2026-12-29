@@ -92,7 +92,7 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
     },
     {
       id: "step",
-      title: first === undefined ? "Bonus" : `With ${first} in the empire`,
+      title: first === undefined ? "Bonus" : `With ${first} of its Population in your empire`,
       wraps: 240,
       leavesBelow: 890,
       foldsInto: "people",
@@ -108,7 +108,7 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
                 <div className="muted">With {needed}</div>
               ) : (
                 <WithoutTitle>
-                  <div className="muted">With {needed} in the empire</div>
+                  <div className="muted">With {needed} of its Population in your empire</div>
                 </WithoutTitle>
               )}
               {step.opens.map((thing) => (

@@ -41,7 +41,7 @@ export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Colum
     },
     {
       id: "neighbours",
-      title: "Adjacency",
+      title: "What it gets from neighbors",
       wraps: 190,
       place: "text",
       className: styles.neighbours,
