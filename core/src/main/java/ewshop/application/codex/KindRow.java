@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 /**
  * A row in the list of a kind that has no page but the Codex, such as the traits. Its entry says all of it.
  *
+ * @param onlyFor   who has a power, where it is more than one faction. Then no single one stands there
  * @param points    what a trait costs in a faction that the player puts together
  * @param era       that an Era effect comes with
  * @param councilor what a Notable or an effect in the Council is there
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
  * @param origin    why nobody stands there
  * @param saysAll   its entry has nothing besides but the values for who makes mods, so there is nothing to open under it
  */
-public record KindRow(Ref ref, Optional<Ref> faction, Optional<Integer> points, Optional<Integer> era, Optional<String> councilor,
+public record KindRow(Ref ref, Optional<Ref> faction, Optional<List<Ref>> onlyFor, Optional<Integer> points, Optional<Integer> era, Optional<String> councilor,
                       Optional<Integer> turns, Optional<List<Piece>> text, Optional<List<EffectLine>> effects, Optional<List<Ref>> brings,
                       Optional<List<Ref>> from, Optional<Integer> more, Optional<Entry.Origin> origin, boolean saysAll) {
     private static final int MOST_NAMES = 3;
@@ -43,17 +44,24 @@ public record KindRow(Ref ref, Optional<Ref> faction, Optional<Integer> points, 
     }
 
     public static KindRow of(Entry entry) {
-        List<Ref> from = eachOnce(Stream.concat(entry.whoHas().stream().flatMap(List::stream).map(Owner::ref),
-                entry.broughtBy().stream().flatMap(List::stream).map(Cause::by)).filter(one -> entry.faction().filter(one::equals).isEmpty()));
-        Optional<List<Ref>> brings = entry.effects().isPresent() ? Optional.empty()
-                : entry.brings().map(all -> eachOnce(all.stream().map(Brought::ref))).map(KindRow::first);
-        return new KindRow(entry.ref(), entry.faction(), entry.points(), entry.era(), entry.councilor(), entry.status().flatMap(Status::turns),
-                entry.text(), entry.effects(), brings, Optional.of(first(from)).filter(not(List::isEmpty)),
-                Optional.of(from.size() - MOST_NAMES).filter(more -> more > 0), entry.origin(), saysAll(entry, from, brings.orElse(List.of())));
+        return of(entry, List.of());
     }
 
-    private static boolean saysAll(Entry entry, List<Ref> from, List<Ref> brings) {
-        List<Ref> named = Stream.of(entry.faction().stream(), from.stream(), brings.stream()).flatMap(identity()).toList();
+    /** @param having the factions that have it, if it is a power */
+    public static KindRow of(Entry entry, List<Ref> having) {
+        Optional<List<Ref>> onlyFor = Optional.of(having).filter(all -> all.size() > 1);
+        List<Ref> from = eachOnce(Stream.concat(entry.whoHas().stream().flatMap(List::stream).map(Owner::ref),
+                entry.broughtBy().stream().flatMap(List::stream).map(Cause::by)).filter(one -> entry.faction().filter(one::equals).isEmpty() && !having.contains(one)));
+        Optional<List<Ref>> brings = entry.effects().isPresent() ? Optional.empty()
+                : entry.brings().map(all -> eachOnce(all.stream().map(Brought::ref))).map(KindRow::first);
+        return new KindRow(entry.ref(), entry.faction().filter(_ -> onlyFor.isEmpty()), onlyFor, entry.points(), entry.era(), entry.councilor(),
+                entry.status().flatMap(Status::turns), entry.text(), entry.effects(), brings, Optional.of(first(from)).filter(not(List::isEmpty)),
+                Optional.of(from.size() - MOST_NAMES).filter(more -> more > 0), entry.origin(),
+                saysAll(entry, having, from, brings.orElse(List.of())));
+    }
+
+    private static boolean saysAll(Entry entry, List<Ref> having, List<Ref> from, List<Ref> brings) {
+        List<Ref> named = Stream.of(entry.faction().stream(), having.stream(), from.stream(), brings.stream()).flatMap(identity()).toList();
         // With as many of these as a row has at most, it does not show whether they are all.
         return entry.isOnlyWordsAndNames() && from.size() <= MOST_NAMES && brings.size() < MOST_NAMES
                 && named.containsAll(Owner.refs(entry.whoHas().orElse(List.of())))

@@ -54,6 +54,7 @@ class SearchTest {
     private final Map<Ref, List<Ref>> broughtBy = new HashMap<>();
     private final Map<Ref, Integer> points = new HashMap<>();
     private final Map<Ref, Ref> sameAction = new HashMap<>();
+    private final Map<Ref, List<Ref>> powers = new HashMap<>();
     private final Map<Ref, AsTheGameHasIt> inTheGame = new HashMap<>();
 
     @Test
@@ -167,6 +168,18 @@ class SearchTest {
         things.stream().limit(2).forEach(thing -> sameAction.put(thing.ref(), things.getFirst().ref()));
 
         assertThat(found("light a lamp")).containsExactly("Light a Lamp: For somebody else.", "Light a Lamp: It costs a match.");
+    }
+
+    /** The game has a record for each of them, and the list one row. */
+    @Test
+    void aPowerOfSeveralFactionsNamesThemAll() {
+        add(Kind.FACTION_ACTION, "Hum", "Hums.");
+        add(Kind.FACTION_ACTION, "Hum", "Hums.");
+        things.forEach(thing -> sameAction.put(thing.ref(), things.getFirst().ref()));
+        var owls = new Ref(Kind.MAJOR_FACTION, "Faction_Owl", "Owls");
+        things.forEach(thing -> powers.put(thing.ref(), List.of(owls, REEDS)));
+
+        assertThat(hits("hum")).singleElement().satisfies(hit -> assertThat(hit.onlyFor()).contains(List.of(owls, REEDS)));
     }
 
     @Test
@@ -510,7 +523,7 @@ class SearchTest {
         return new Search(Things.of(things), units, technologies, cities, new Quests(quests, List.of(), List.of()),
                 new Facts(statuses, List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Map.of(), Map.of(), Set.of(), sameAction,
                         Map.of(), List.of(), Map.of(), Set.of(), inTheGame),
-                status -> broughtBy.getOrDefault(status, List.of()));
+                status -> broughtBy.getOrDefault(status, List.of()), powers);
     }
 
     private List<Search.Hit> hits(String typed) {

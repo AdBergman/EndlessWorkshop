@@ -7,12 +7,14 @@ import ewshop.application.codex.EffectRow;
 import ewshop.application.codex.KindRow;
 import ewshop.application.search.Contents;
 import ewshop.application.search.Search;
+import ewshop.domain.FactionPowers;
 import ewshop.domain.GameData;
 import ewshop.domain.Piece;
 import ewshop.domain.Ref;
 import ewshop.domain.Thing;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -27,11 +29,13 @@ class ContentsController {
     private final Contents contents;
     private final WordsAnswer words;
     private final EffectsAnswer effects;
+    private final Map<Ref, List<Ref>> powers;
 
     ContentsController(GameData game, Search search, Codex codex) {
         this.search = search;
         this.codex = codex;
         contents = Contents.of(game, search);
+        powers = FactionPowers.of(game);
         words = new WordsAnswer(ofKind(Set.of("term")).map(term -> game.things().byKey().get(term.key())).sorted(Comparator.comparing(Thing::ref, Ref.BY_NAME))
                 .map(term -> new Word(term.ref(), term.text(), saysAll(term.ref()))).toList());
         effects = new EffectsAnswer(EffectRow.all(game, codex));
@@ -59,7 +63,8 @@ class ContentsController {
     /** The list of one kind, or of a few that stand together, by name. It has what the search has of them, and says more about each. */
     @GetMapping("/api/game/codex/rows")
     KindAnswer rows(@RequestParam(defaultValue = "") Set<String> kind) {
-        return new KindAnswer(ofKind(kind).flatMap(ref -> codex.find(ref.key()).stream()).map(KindRow::of).toList());
+        return new KindAnswer(ofKind(kind).flatMap(ref -> codex.find(ref.key()).stream())
+                .map(entry -> KindRow.of(entry, powers.getOrDefault(entry.ref(), List.of()))).toList());
     }
 
     /** As the search has them, so a list is as long as its count: of two that would look the same there is one. */

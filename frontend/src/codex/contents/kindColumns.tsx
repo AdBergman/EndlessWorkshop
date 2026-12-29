@@ -6,7 +6,7 @@ import { RowName } from "@/parts/RowName";
 import type { useEntryLink } from "../entry/useEntryLink";
 import { thingIcon } from "../thingIcon";
 import { WhatItDoes, WhereFrom } from "./KindCells";
-import { withoutCouncilor } from "./kindFilters";
+import { whoseIs, withoutCouncilor } from "./kindFilters";
 
 interface Needs {
   /** All of the list: a column that no row has a word for is left out. */
@@ -68,15 +68,15 @@ export function kindColumns({ rows, shared, onOpen, linkTo, byKey }: Needs): Col
       cell: ({ turns }) => turns,
     },
     { id: "does", title: "Effect", place: "text", wraps: 235, cell: (row) => <WhatItDoes {...row} shared={shared} /> },
-    has(({ faction, from, origin }) => faction ?? from ?? origin) && {
+    has((row) => whoseIs(row)[0] ?? row.from ?? row.origin) && {
       id: "from",
       title: "Source",
       place: "text",
       wraps: 185,
-      sortValue: ({ faction, from }) => faction?.name ?? from?.[0].name,
+      sortValue: (row) => (whoseIs(row)[0] ?? row.from?.[0])?.name,
       cell: (row) => <WhereFrom {...row} />,
       // Its details say what the game's files have, and what not.
-      unknown: ({ faction, from, origin }) => (origin && !faction && !from ? "Not known" : undefined),
+      unknown: (row) => (row.origin && whoseIs(row).length === 0 && !row.from ? "Not known" : undefined),
     },
   ];
   return columns.filter((column) => column !== false);
