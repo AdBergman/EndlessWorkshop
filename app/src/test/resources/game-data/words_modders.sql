@@ -14,7 +14,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('UnitAbility/Ability_Bully.json', 'abilityEffects', '{"parts": [{"type": "battleAbility", "key": "Part_Bully"}]}'),
     ('BattleAbility/Part_Bully.json',  'battleEffects', '{"groups": [
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "onlyIf": {"operator": "all", "conditions": [
-            {"plain": "the target has the status Dazzled, badly", "not": false}, {"plain": "the target does not have a Wide Hat", "not": true},
+            {"plain": "the target has the status Dazzled, badly", "not": false}, {"plain": "Wide Hat is not on the target", "not": true},
             {"plain": "never, because nobody has a Rumour", "here": "never"}]},
             "effects": [{"kind": "damage", "receivers": {"code": 1}}]},
         {"event": {"plain": "when attacking"}, "mainTarget": {"code": 3}, "never": true, "onlyIf": {"conditions": [{"plain": "the target is Forgotten"}]},

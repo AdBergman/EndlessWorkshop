@@ -186,7 +186,8 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": []
             {"field": "ActionType", "records": ["Words_Of_Hush"]}, {"key": "%Neighbour"}, {"atRunTime": "somebody"}]},
         "price": [{"what": "money", "amount": {"value": 50.0}}, {"what": "resource", "record": "Resource_Oil", "amount": {"formula": "Rule_Copper", "words": "100 per Moon"}},
             {"what": "units"}]}],
-    "failureConditions": [{"plain": "You turn the light on"}, {"plain": "The sun goes out", "never": true}],
+    "failureConditions": [{"plain": "Fails if you turn the light on", "records": ["Tech_Lens"]},
+        {"plain": "Fails if the sun goes out", "never": true, "records": ["Tech_Lens"]}],
     "picks": {"plain": "Only if the Hero the quest picks is Old Pike", "conditions": [
         {"type": "hero", "plain": "the Hero the quest picks is Old Pike", "records": ["Hero_Pike"]}]},
     "rewards": [

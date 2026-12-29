@@ -373,7 +373,7 @@ describe("the way around the map", () => {
       fold().open = true;
       fold().dispatchEvent(new Event("toggle"));
     });
-    expect(within(fold()).getByText(/^What makes it fail:/)).toHaveTextContent("What makes it fail: You turn the light on");
+    expect(within(fold()).getByText("Fails if you turn the light on.")).toBeInTheDocument();
 
     await press(page().getByRole("link", { name: "Chapter 1, step 2, Blow it out" }));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");

@@ -33,7 +33,8 @@ final class AskingReader {
                     AND (link.place LIKE '%].status' OR link.place LIKE '%].descriptor' OR link.place LIKE '%].trait' OR link.place LIKE '%].records[%')),
             asked AS (
                 SELECT named.*, json_extract(value, substr(place, 1, list + instr(substr(place, list), ']') - 1)) AS condition FROM named)
-            SELECT DISTINCT path AS by, to_path AS of, condition ->> '$.plain' AS words, field = 'battleEffects' AS in_battle
+            SELECT DISTINCT path AS by, to_path AS of, condition ->> '$.plain' AS words, place LIKE '%.failureConditions[%' AS says_that_it_fails,
+                field = 'battleEffects' AS in_battle
             FROM asked
             WHERE coalesce(condition ->> '$.notChecked', condition ->> '$.here', condition ->> '$.never',
                     json_extract(value, whole_list || '.never')) IS NULL
@@ -67,7 +68,15 @@ final class AskingReader {
             ORDER BY id
             """;
 
-    private record Condition(String by, String of, @Nullable String words, boolean inBattle) {}
+    private record Condition(String by, String of, @Nullable String words, boolean saysThatItFails, boolean inBattle) {
+        /** "the target has the status Damaged", "Seedbank is not researched", and as a whole sentence "Fails if no unit has the status Sick any more". */
+        String sentence() {
+            if (words == null || words.isBlank()) {
+                throw new IllegalStateException("has no words");
+            }
+            return saysThatItFails ? words : "If " + words;
+        }
+    }
 
     private record Link(String by, String of) {}
 
@@ -107,16 +116,9 @@ final class AskingReader {
     }
 
     private List<Relation> relations(Condition one, Map<String, Set<Ref>> carriers) {
-        if (one.words == null || one.words.isBlank()) {
-            throw new IllegalStateException("has no words");
-        }
+        Optional<String> words = Optional.of(one.sentence());
         return named(one.of, carriers).flatMap(of -> (one.inBattle ? battle.abilities(one.by) : listed(one.by))
-                .map(by -> Relation.start(of, Way.ASKS_FOR, by).words(Optional.of(condition(one.words))).build())).toList();
-    }
-
-    /** "the target has the status Damaged", but also "Fails if no unit has the status Sick any more". */
-    private static String condition(String words) {
-        return Character.isLowerCase(words.charAt(0)) ? "If " + words : words;
+                .map(by -> Relation.start(of, Way.ASKS_FOR, by).words(words).build())).toList();
     }
 
     private Stream<Relation> marks(Map<String, Set<Ref>> carriers) {
