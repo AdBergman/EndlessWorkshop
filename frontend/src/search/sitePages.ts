@@ -67,11 +67,11 @@ const sitePages: (SitePage & Words)[] = [
     questions: ["own faction", "my own faction", "make my own faction"],
   },
   {
-    name: "How Approval works",
+    name: "Approval",
     section: "Cities",
     address: "/cities?view=approval",
     isForAFaction: true,
-    line: "What raises and lowers it, what each level gives, and everything that helps with it",
+    line: "Its gains and losses, the levels, and the City Cap",
     words: ["approval", "unhappy", "unhappiness", "happiness"],
     beside: ["work", "works", "level", "levels", "raise", "raises", "lower", "lowers", "more", "low", "high", "city", "cities"],
     questions: ["too many cities"],
