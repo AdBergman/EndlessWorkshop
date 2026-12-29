@@ -69,7 +69,8 @@ export function gridOf(districts: District[], faction?: MajorFaction) {
       if (known) known.gives.push({ line, fromLevel });
       else sides.push({ beside: { id: ref.key, name: ref.name, districts: [ref] }, gets: [], gives: [{ line, fromLevel }] });
     }
-    return sides.sort((one, other) => inOrder(one.beside, other.beside));
+    // First what helps the District itself: that is what decides where it is built.
+    return sides.sort((one, other) => Number(other.gets.length > 0) - Number(one.gets.length > 0) || inOrder(one.beside, other.beside));
   };
 
   return {

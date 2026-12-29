@@ -61,6 +61,7 @@ export function NeighbourGrid({ grid, openKey, opened, onOpen, empty }: TablePro
 
 /** The same for one District, where the grid has no room: its line and its column, side by side. */
 export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }: TableProps & { district?: District; sides: Side[] }) {
+  const name = district?.building.ref.name ?? "a District";
   const columns: Column<Side>[] = [
     {
       id: "beside",
@@ -76,7 +77,13 @@ export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }:
         );
       },
     },
-    { id: "gets", title: "Adjacency", place: "value", className: styles.values, cell: ({ gets }) => <Changes lines={gets} saysEach /> },
+    {
+      id: "gets",
+      title: `Effect on ${name}`,
+      place: "value",
+      className: styles.values,
+      cell: ({ gets }) => <Changes lines={gets} saysEach />,
+    },
     {
       id: "gives",
       title: "Effect on neighbor",
@@ -88,7 +95,7 @@ export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }:
   ];
   return (
     <DataTable
-      label={`Adjacency of ${district?.building.ref.name ?? "a District"}`}
+      label={`Adjacency of ${name}`}
       columns={columns}
       rows={sides}
       rowKey={({ beside }) => beside.id}
@@ -102,7 +109,7 @@ export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }:
 interface ChangesProps {
   lines: Adjacency[];
   fromLevel?: number;
-  /** In words, where there is room. The grid has it in bold, and says at its foot what that means. */
+  /** In words, where there is room. The grid has it in bold, and says over it what that means. */
   saysEach?: true;
 }
 
