@@ -18,6 +18,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Every number comes from its record. A rule in another form is not known, and that is reported. */
 class ApprovalReaderTest {
@@ -110,7 +111,27 @@ class ApprovalReaderTest {
             assertThat(one.trait().name()).isEqualTo("Stare");
             assertThat(one.lines()).extracting(line -> line.words().replaceAll(" +", " ")).containsExactly("+1 Approval");
         });
-        assertThat(approval.fromEvents()).as("what stays for good is not for a time").containsExactly(new ForATime(5, List.of(-3)));
+        assertThat(approval.takenByEvents()).as("what stays for good is not for a time").containsExactly(new ForATime(5, List.of(-3)));
+    }
+
+    /** For whom something is, the quest, the hero or the faction behind it says. The Owl Court has no Notable with Candlelight, the Reed Folk no Post. */
+    @Test
+    void whatRaisesItIsOnlyForThoseWhoCanHaveIt() {
+        allSay("+3 [PublicOrderColored] Approval", "Council_Oil", "HeroTrait_Warm_Home", "Trait_Choir_1", "Trait_Choir_2",
+                "Status_Sulk", "Trait_Broth", "Population_Toads", "Tech_Lens", "Tech_Mirror");
+        allSay("+2 [PublicOrderColored] Approval on Lamp Post", "Council_Candle");
+        Approval approval = approval();
+
+        assertThat(approval.gains()).extracting(gain -> gain.by().kind() + " " + gain.by().name() + " for " + names(gain.onlyFor()))
+                .containsExactly("councilorEffect Oil for All for [all]", "councilorEffect Candlelight for [Lantern Guild]", "minorFaction Marsh Choir for [all]",
+                        "population Toads for [Lantern Guild, Owl Court]", "trait Warm Home for [all]");
+        assertThat(approval.technologies()).extracting(one -> one.by().name() + " for " + names(one.onlyFor()))
+                .containsExactly("Ground Lens for [Lantern Guild]", "Twin Mirror for [Lantern Guild]");
+        assertThat(approval.fromFactions()).extracting(one -> one.faction().name() + ": " + one.trait().name() + " of " + one.quest().map(Ref::name))
+                .containsExactly();
+        assertThat(approval.losses()).isEmpty();
+        assertThat(approval.givenByEvents()).containsExactly(new ForATime(5, List.of(3)));
+        assertThat(approval.ofTheirTile()).extracting(Ref::name).containsExactly("Reed Torch");
     }
 
     /** Half of the steps would look like all of them. */
@@ -128,6 +149,19 @@ class ApprovalReaderTest {
         assertThat(game.approval().start() == null).isEqualTo("start".equals(lost));
         assertThat(game.approval().overthrow() == null).isEqualTo("overthrow".equals(lost));
         assertThat(game.leftOut()).hasSize(lost == null ? 0 : 1);
+    }
+
+    private void allSay(String line, String... keys) {
+        TestGameFile.change(file, "INSERT OR IGNORE INTO tokens (token, print, word, forms) VALUES ('PublicOrderColored', 'word', 'Approval', '[\"Approval\"]')");
+        TestGameFile.change(file, "DELETE FROM derived_fields WHERE field = 'tooltipLines' AND key IN (SELECT value FROM json_each(?))",
+                JsonMapper.shared().writeValueAsString(keys));
+        TestGameFile.change(file, "INSERT INTO derived_fields (path, field, value) SELECT path, 'tooltipLines', json_array(json_object("
+                + "'kind', 'propertyEffect', 'key', 'Joy', 'state', 'rendered', 'text', ?)) FROM derived_fields kind WHERE field = 'recordKind'"
+                + " AND key IN (SELECT value FROM json_each(?))", line, JsonMapper.shared().writeValueAsString(keys));
+    }
+
+    private static List<String> names(List<Ref> onlyFor) {
+        return onlyFor.isEmpty() ? List.of("all") : onlyFor.stream().map(Ref::name).toList();
     }
 
     private Approval approval() {

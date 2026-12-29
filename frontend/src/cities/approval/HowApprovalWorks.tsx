@@ -2,6 +2,7 @@ import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import type { CitiesAnswer } from "@/game/cityTypes";
+import { erasToChoose } from "@/game/eras";
 import { useAnswer } from "@/game/load";
 import type { Approval } from "@/game/types";
 import { Notes, Proof } from "@/parts/HowItWorks";
@@ -18,9 +19,11 @@ import { Raises } from "./Raises";
 
 type HowApprovalWorksProps = Omit<CityListProps, "empty">;
 
+const eras = Array.from({ length: erasToChoose }, (_, index) => index + 1);
+
 const parts = [
-  { id: "lowers", title: "What lowers it" },
-  { id: "raises", title: "What raises it" },
+  { id: "lowers", title: "Losses" },
+  { id: "raises", title: "Gains" },
   { id: "too-many-cities", title: "City Cap" },
 ];
 
@@ -29,13 +32,20 @@ export function HowApprovalWorks({ tabs, ...props }: HowApprovalWorksProps) {
   const { adjust } = useAddress();
   return (
     <>
-      <TitleLine title="How Approval works" tabs={{ label: tabsLabel, tabs }}>
+      <TitleLine title="Approval" tabs={{ label: tabsLabel, tabs }}>
         <Choice
           label="Faction"
           all="For every faction"
           options={props.factions.map(({ key, name }) => ({ value: key, name: `For the ${name}` }))}
           value={props.player.faction?.key ?? ""}
           onChange={(key) => adjust({ faction: key || null })}
+        />
+        <Choice
+          label="Era"
+          all="Any Era"
+          options={eras.map((era) => ({ value: `${era}`, name: `By Era ${era}` }))}
+          value={`${props.filters.era ?? ""}`}
+          onChange={(era) => adjust({ era: era || null })}
         />
         <PageParts parts={parts} className={styles.parts} />
       </TitleLine>
@@ -57,12 +67,12 @@ export interface ApprovalProps extends Omit<HowApprovalWorksProps, "tabs"> {
 }
 
 function Tables(props: ApprovalProps) {
-  const { approval, answer, player } = props;
+  const { approval, answer, factions, player } = props;
   usePlaceOfAddress(true);
   return (
     <div className={styles.page}>
       <Levels approval={approval} />
-      <Lowers approval={approval} answer={answer} faction={player.faction} />
+      <Lowers approval={approval} answer={answer} factions={factions} faction={player.faction} />
       <Raises {...props} />
       <CityCap cap={approval.cityCap} faction={player.faction} />
       <Notes>

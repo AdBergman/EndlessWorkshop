@@ -1,29 +1,42 @@
 package ewshop.core;
 
 import ewshop.core.Winning.Deed;
+import ewshop.core.faction.Step.AtFor;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import lombok.With;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What Approval is good for, and why it falls. Null and an empty list are not known: the file has the rule in a form that the site cannot read.
+ * What Approval is good for, what raises it and why it falls. Null and an empty list are not known: the file has the rule in a form that the
+ * site cannot read.
  *
- * @param start        every City has it before anything else counts
- * @param steps        the lowest one first
- * @param losses       Improvements, peoples, Councilors and statuses that take some, with the game's own lines about that. Of each kind the
- *                     greatest loss first
- * @param fromEvents   some answers in events take it from a City or from all of them, for a time
- * @param overthrow    what comes when the average of all Cities stays at the lowest step
- * @param fromFactions what raises it because of a trait
- * @param noneByWater  the factions for which a tile beside a River or a Lake gives none, nor any other yield
+ * @param start         every City has it before anything else counts
+ * @param steps         the lowest one first
+ * @param technologies  what raises it as soon as it is researched
+ * @param gains         Councilors, Anomalies, peoples, minor factions as a Protectorate, statuses and traits of Heroes that raise it, with the
+ *                      game's own lines about that. Of each kind the greatest first. What a City builds stands with the Cities
+ * @param losses        Improvements, peoples, Councilors and statuses that take some, in the same way
+ * @param givenByEvents some answers in events give it to a City or to all of them, for a time
+ * @param takenByEvents and some take it
+ * @param overthrow     what comes when the average of all Cities stays at the lowest step
+ * @param fromFactions  what raises it because of a trait
+ * @param noneByWater   the factions for which a tile beside a River or a Lake gives none, nor any other yield
+ * @param ofTheirTile   Districts that give a share of what their own tile gives, and so only where the tile gives some
  */
-public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation> vocations, CityCap cityCap, @With List<Loss> losses,
-                       List<ForATime> fromEvents, @Nullable Overthrow overthrow, List<OfFaction> fromFactions,
-                       List<Ref> noneByWater) {
+public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation> vocations, CityCap cityCap, List<ByTechnology> technologies,
+                       @With List<Cause> gains, @With List<Cause> losses, List<ForATime> givenByEvents, List<ForATime> takenByEvents,
+                       @Nullable Overthrow overthrow, List<OfFaction> fromFactions, List<Ref> noneByWater, List<Ref> ofTheirTile) {
 
     Approval inPlainWords() {
-        return withLosses(losses.stream().map(loss -> new Loss(loss.by, Formulas.asSentences(loss.lines))).toList());
+        return withLosses(losses.stream().map(loss -> loss.withLines(Formulas.asSentences(loss.lines))).toList());
+    }
+
+    /** What nobody can have is left out, and with it a status that raises it and that nothing gives. */
+    Approval forWhom(WhoCanHave who) {
+        return withGains(gains.stream().filter(gain -> gain.by.kind() != Kind.STATUS || who.isGiven(gain.by)).flatMap(gain -> gain.forWhom(who)).toList())
+                .withLosses(losses.stream().flatMap(loss -> loss.forWhom(who)).toList());
     }
 
     /**
@@ -74,10 +87,25 @@ public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation>
     /** @param unit of what the gauge counts, such as Territories; empty when the file has no word for it */
     public record GaugeStep(String name, int at, Optional<String> unit) {}
 
-    /** @param lines empty when how much it takes is not one number */
-    public record Loss(Ref by, List<EffectLine> lines) {}
+    /** @param onlyFor as in {@link Technology} */
+    public record ByTechnology(Ref by, Optional<Integer> era, Optional<Integer> lowestPrice, List<EffectLine> lines, List<Ref> onlyFor) {}
 
-    /** @param amounts what one event or another takes, the smallest first */
+    /**
+     * @param needs   so many of the people an empire must have; empty for what each of them does, and for everything else
+     * @param lines   empty when how much it takes is not one number
+     * @param onlyFor the factions that can have it and get something from it; an empty list means all of them
+     */
+    public record Cause(Ref by, Optional<Needs> needs, @With List<EffectLine> lines, @With List<Ref> onlyFor) {
+
+        private Stream<Cause> forWhom(WhoCanHave who) {
+            return who.onlyFor(by, onlyFor).map(this::withOnlyFor).stream();
+        }
+    }
+
+    /** @param exceptions the factions that need another number */
+    public record Needs(String at, List<AtFor> exceptions) {}
+
+    /** @param amounts what one event or another gives, or below 0 what it takes, the smallest first */
     public record ForATime(int turns, List<Integer> amounts) {}
 
     /**
@@ -89,6 +117,9 @@ public record Approval(@Nullable Integer start, List<Step> steps, List<Vocation>
      */
     public record Overthrow(int after, int lasts, List<Share> inCities, int gives, int givesFor) {}
 
-    /** @param lines those that raise it. What stands under a heading comes with it */
-    public record OfFaction(Ref faction, Ref trait, List<EffectLine> lines) {}
+    /**
+     * @param quest what gives the trait; empty where the faction begins with it
+     * @param lines those that raise it. What stands under a heading comes with it
+     */
+    public record OfFaction(Ref faction, Ref trait, Optional<Ref> quest, List<EffectLine> lines) {}
 }

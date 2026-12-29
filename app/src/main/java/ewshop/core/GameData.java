@@ -22,7 +22,7 @@ import lombok.With;
  *
  * @param codex    what only the Codex says
  * @param statusWords what a status does to a unit, in few words, by its key. A status that takes more to say is not there
- * @param approval what Approval is good for, and why it falls
+ * @param approval what Approval is good for, what raises it and why it falls
  * @param noUseFor the yields that are worth nothing to a faction, by its key
  * @param oldBuildings what an old address of the Codex can name
  * @param oldHeroes the keys of all heroes that the old Codex had, also of those that nobody meets
@@ -34,9 +34,9 @@ public record GameData(GameVersion version, @With Things things, Units units, Te
                        @With Approval approval, Map<String, List<Yield.Kind>> noUseFor, List<OldBuilding> oldBuildings, List<String> oldHeroes,
                        List<String> leftOut) {
 
-    /** Only everything together tells who owns a trait or a skill, and what no player can reach. */
+    /** Only everything together tells who owns a trait or a skill, what no player can reach, and who can have what changes Approval. */
     public GameData withOwnersAndReach() {
-        return withThings(things.withoutInLists(outOfReach()).ownedBy(Owners.of(this)));
+        return withThings(things.withoutInLists(outOfReach()).ownedBy(Owners.of(this))).withApproval(approval.forWhom(new WhoCanHave(this)));
     }
 
     /** Only what is known about a status tells whom its lines are about, and whether they are true. */

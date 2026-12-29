@@ -67,7 +67,7 @@ const sitePages: (SitePage & Words)[] = [
     questions: ["own faction", "my own faction", "make my own faction"],
   },
   {
-    name: "How Approval works",
+    name: "Approval",
     section: "Cities",
     address: "/cities?view=approval",
     isForAFaction: true,
