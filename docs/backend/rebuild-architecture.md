@@ -57,6 +57,10 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   serves two tabs, Heroes and Skills; `/api/game/equipment` is separate, because the two together are too large.
   `/api/game/treaties` has the rules and prices in parts, each with its words, because they depend on more than a number can
   say. What the game file leaves open stands there in a sentence of its own.
+- **What is true comes from the server, how it is called comes from the page.** A sentence that says something about the game
+  ("What the other side pays is not in the file") is built where its facts are read, so a new game file changes it and a test
+  of the backend sees it. A title, a column, a button or a unit after a number ("30 turns") belongs to the page. When a page
+  would have to recognize something by its words to say more about it, the answer lacks a field.
 - **One document for winning,** `/api/game/winning`: the paths, the deeds, the difficulties and the speeds. What differs from
   game to game is there as a rule with its numbers, and the page works it out for the reader's own map.
 - **One document per faction, per quest and per Codex entry.** Major and minor factions are two types.
