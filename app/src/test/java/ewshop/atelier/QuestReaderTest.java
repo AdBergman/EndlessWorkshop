@@ -290,6 +290,14 @@ class QuestReaderTest {
     }
 
     @Test
+    void aTaskIsTheUsualOneIfItIsTwiceAsHeavyAsTheNext() {
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).noneMatch(Task::mostOften);
+        change("Story_Reed_3_Open", "\"weight\":90", "\"weight\":50");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).extracting(Task::mostOften).containsExactly(true, false, false);
+    }
+
+    @Test
     void whatOnlyThoseGetWhoHaveItIsNotSaid() {
         assertThat(outcomes(GameFile.read(file), "Story_Reed_2_Loud")).extracting(Outcome::sort).contains(Outcome.Sort.TRAIT);
         change("Story_Reed_2_Loud", "\"key\":\"Trait_Reed_Flattery\"}]}", """

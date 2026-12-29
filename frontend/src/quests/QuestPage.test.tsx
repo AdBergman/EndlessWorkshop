@@ -211,6 +211,13 @@ describe("a task", () => {
     expect(page().getByText(/the higher the number/)).toHaveTextContent("3 / 5The more you already have when the quest begins, the higher the number.");
   });
 
+  it("says of the usual one that it comes most often", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    await openWith({ tasks: [{ ...task, mostOften: true }, task] });
+
+    expect(page().getAllByText("most often this one")).toHaveLength(1);
+  });
+
   it("is one of several that the game picks, and the way out stands last", async () => {
     await openAt("/quests/Story_Reed_3_Open");
     const words = wordsOf(page().getByRole("article"));

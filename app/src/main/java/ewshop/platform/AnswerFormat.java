@@ -127,6 +127,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean afterFailure();
         @JsonInclude(Include.NON_DEFAULT) boolean canBeSkipped();
         @JsonInclude(Include.NON_DEFAULT) boolean atOnce();
+        @JsonInclude(Include.NON_DEFAULT) boolean mostOften();
         @JsonInclude(Include.NON_DEFAULT) boolean last();
         @JsonInclude(Include.NON_DEFAULT) boolean negative();
         @JsonInclude(Include.NON_DEFAULT) boolean endsEarlier();

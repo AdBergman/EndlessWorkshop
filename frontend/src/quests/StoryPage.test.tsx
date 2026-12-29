@@ -147,10 +147,19 @@ describe("the map of a story", () => {
     const [first, second] = step.answers[0].tasks;
     const [outcome] = first.gives!.shown;
     second.gives = { shown: [], notShown: [{ ...outcome, onlyIf: { text: "you have none", factions: [], had: false } }] };
-    step.answers[0].tasks = [first, second];
+    step.answers[0].tasks = [{ ...first, mostOften: true }, second];
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door or another task, the game decides ?Heron joins you$/);
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door most often this one, or another task, the game decides ?Heron joins you$/);
+  });
+
+  it("says which task comes most often", async () => {
+    const [step] = reedFolk.steps[2].roads[0].steps;
+    const { tasks } = step.answers[0];
+    tasks[0].mostOften = true;
+    await openAt(map);
+
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door most often this one ?Heron joins you ?or Look through the window/);
   });
 
   it("says once what every answer and every task brings, and in the rows only what differs", async () => {

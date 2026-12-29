@@ -5,7 +5,7 @@ import type { QuestTask } from "@/game/questTypes";
 import { phone, useMedia } from "@/parts/useMedia";
 import { bringsNothing, lossesFirst, unlike, type Line } from "./gives";
 import { Hidden, OutcomeLine } from "./Outcomes";
-import { atOnceInWords, otherTasksInWords, taskInWords, upToInWords } from "./tasks";
+import { atOnceInWords, oftenInWords, otherTasksInWords, taskInWords, upToInWords } from "./tasks";
 import { withoutLinks } from "./words";
 import styles from "./Row.module.css";
 
@@ -73,7 +73,10 @@ export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
       {unlike(tasks).map((task, other) => (
         <Fragment key={taskInWords(task)}>
           {index + other > 0 && <small>or </small>}
-          {objective(task)} {task.numbers.length > 0 && <small>{upToInWords(task)} </small>}
+          {objective(task)}{" "}
+          {[upToInWords(task), oftenInWords(task)].filter(Boolean).map((words) => (
+            <small key={words}>{words} </small>
+          ))}
         </Fragment>
       ))}
       {index === lines.length - 1 && <small>(the game decides which)</small>}

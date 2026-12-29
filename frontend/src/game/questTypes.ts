@@ -119,6 +119,8 @@ export interface QuestTask {
   price: QuestPrice[];
   /** The game picks this task only if one of these holds. Empty: it can always come. */
   onlyIf: string[];
+  /** The game picks it at least twice as often as any other. How often it is, nobody can say. */
+  mostOften?: true;
   /** What the place has to be like that the game picks for it; one of these. */
   where: string[];
   /**

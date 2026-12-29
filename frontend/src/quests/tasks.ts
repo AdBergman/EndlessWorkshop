@@ -69,12 +69,12 @@ export function atOnceInWords({ onlyIf }: QuestTask, isAnswer: boolean): string 
 }
 
 /**
- * What a row says behind the first objective: "or up to 2,000, or another task, the game decides". Tasks with
- * the same words and the same rewards are one for the player.
+ * What a row says behind the first objective: "or up to 2,000, or another task, the game decides", "most often this one, or another task, the
+ * game decides". Tasks with the same words and the same rewards are one for the player.
  */
 export function otherTasksInWords([first, ...others]: QuestTask[]): string {
   const isOther = others.some((task) => taskInWords(task) !== taskInWords(first));
-  return [upToInWords(first), isOther && "or another task, the game decides"].filter(Boolean).join(", ");
+  return [upToInWords(first), isOther && oftenInWords(first), isOther && "or another task, the game decides"].filter(Boolean).join(", ");
 }
 
 /** "or up to 2,000", for those who have more. */
@@ -82,6 +82,9 @@ export function upToInWords({ numbers }: QuestTask): string | undefined {
   const highest = numbers.at(-1);
   return highest && `or up to ${highest.number.toLocaleString("en")}`;
 }
+
+/** Not "most often" alone: after an objective that would be how often to do it. */
+export const oftenInWords = ({ mostOften }: QuestTask) => mostOften && "most often this one";
 
 /** When the story ends with one of these tasks: "If the game has less than 3 major empires". Empty: always. Undefined: never. */
 export function endInWords(tasks: QuestTask[]): string | undefined {

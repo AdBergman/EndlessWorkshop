@@ -67,6 +67,8 @@ final class TaskReader {
     private static final Pattern WORD_TWICE = Pattern.compile(" (\\w+)</b> (<a=\\w+>\\1</a>)");
     /** The game gives such a small weight to a task that is only there when no other is possible. */
     private static final int WAY_OUT = 100;
+    /** As many times as heavy as the next one is a task that comes most often. */
+    private static final int MOST = 2;
 
     private record Action(String words, String action) {}
 
@@ -138,7 +140,17 @@ final class TaskReader {
             same.merge(task, new Joined(task, List.of(version), List.of(quest.flow().choices().get(answer).steps().get(version))), Joined::with);
         }
         List<Joined> tasks = joinNumbers(same.values()).stream().sorted(comparing(Joined::weight, Comparator.reverseOrder())).toList();
-        return tasks.stream().map(task -> task.as(whenItComes(task, tasks))).toList();
+        return withTheUsualOne(tasks.stream().map(task -> task.as(whenItComes(task, tasks))).toList());
+    }
+
+    /** The game draws one of those that are possible, by weight. One that needs something besides is not usual, however heavy it is. */
+    private static List<Joined> withTheUsualOne(List<Joined> tasks) {
+        List<Joined> drawn = tasks.stream().filter(task -> task.task().instead().isEmpty()).toList();
+        if (drawn.size() < 2 || drawn.get(0).weight() < MOST * drawn.get(1).weight() || !drawn.getFirst().task().onlyIf().isEmpty()) {
+            return tasks;
+        }
+        Joined usual = drawn.getFirst();
+        return tasks.stream().map(task -> task == usual ? task.as(task.task().toBuilder().mostOften(true).build()) : task).toList();
     }
 
     private Task task(Quest quest, int answer, int number, Function<String, Optional<Stop>> stops) {
@@ -318,9 +330,13 @@ final class TaskReader {
         return visible.isEmpty() ? all : visible;
     }
 
-    /** What all tasks of an answer give, if it is the same. */
+    /** What all tasks of an answer give, if it is the same for the player. What no page says of it can still differ. */
     static Optional<Outcomes> givenByAll(List<Joined> tasks) {
         List<Outcomes> all = tasks.stream().flatMap(task -> task.task().gives().stream()).distinct().toList();
-        return all.size() == 1 ? Optional.of(all.getFirst()) : Optional.empty();
+        if (all.stream().map(one -> List.of(one.shown(), one.notShown())).distinct().count() != 1) {
+            return Optional.empty();
+        }
+        List<Outcome> unsaid = all.stream().flatMap(one -> one.unsaid().stream()).distinct().toList();
+        return Optional.of(new Outcomes(all.getFirst().shown(), all.getFirst().notShown(), unsaid));
     }
 }

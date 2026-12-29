@@ -13,7 +13,7 @@ import { KeptFold } from "./KeptFold";
 import { AllValues } from "./Outcomes";
 import { Rewards } from "./Rewards";
 import { StepLink } from "./StepLink";
-import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, withHiddenConditions } from "./tasks";
+import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, oftenInWords, withHiddenConditions } from "./tasks";
 import { inSentence, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
 import styles from "./AnswerColumn.module.css";
 
@@ -112,7 +112,7 @@ interface TaskProps {
 }
 
 function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: TaskProps) {
-  const { atOnce, action, price, numbers, onlyIf, failsWhen } = task;
+  const { atOnce, mostOften, action, price, numbers, onlyIf, failsWhen } = task;
   const story = isStorySaid ? undefined : task.story;
   const objective = objectiveOf(task);
   if (atOnce) {
@@ -129,6 +129,7 @@ function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: T
       <p className={styles.objective}>
         {before && <span className={styles.says}>{before} </span>}
         {objective ? <GameText text={objective} /> : <NotKnown />}
+        {mostOften && <small> {oftenInWords(task)}</small>}
       </p>
       {openCondition && <p className={styles.note}>Only if {openCondition}.</p>}
       {numbers.length > 0 && (
