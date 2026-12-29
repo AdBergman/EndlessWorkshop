@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { isTakenAway } from "@/game/buildings/forPlayer";
 import type { District, DistrictLevel } from "@/game/cityTypes";
 import { forWhom, theFactions, useFactions } from "@/game/forWhom";
-import { EffectLines, GameText } from "@/game/GameText";
+import { EffectLines, GameLine } from "@/game/GameText";
 import { isFor } from "@/game/isFor";
 import { Facts } from "@/game/Opened";
 import type { MajorFaction } from "@/game/types";
@@ -27,7 +27,7 @@ export function Levels({ district, faction }: { district: District; faction?: Ma
     .flatMap(({ atHigherLevels }) => (atHigherLevels ? [atHigherLevels] : []))
     .map((text, index) => (
       <div key={index}>
-        <GameText text={text} />
+        <GameLine text={text} />
       </div>
     ));
   const needs = levels.flatMap((level) => level.needs.filter((need) => isFor(need, faction)));

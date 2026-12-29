@@ -5,6 +5,7 @@ import ewshop.core.CamelCase;
 import ewshop.core.EffectLine;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.codex.AsTheGameHasIt.OutOfDate;
 import ewshop.core.codex.Relation.Lasts;
 import ewshop.core.codex.Relation.Reach;
 import ewshop.core.codex.Relation.When;
@@ -17,6 +18,8 @@ import lombok.Builder;
  * What the Codex says about one thing. A part without anything in it is not there.
  *
  * @param text                 what the game says about it; the tale stands apart
+ * @param alsoCalled           a sentence with the name that some of the game's texts have for it
+ * @param outOfDate            what the game says about it and is not true any more
  * @param onlyADraft           all that the game has about it is a text that it marks as not finished
  * @param effects              what it does
  * @param never                lines of its tooltip that never happen by the rules of the game
@@ -41,7 +44,8 @@ import lombok.Builder;
  * @param sameName             other things that are called the same
  */
 @Builder(toBuilder = true)
-public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, boolean onlyADraft, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
+public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, Optional<String> alsoCalled, Optional<OutOfDate> outOfDate,
+                    boolean onlyADraft, Optional<List<EffectLine>> effects, Optional<List<EffectLine>> never,
                     Optional<List<Piece>> lore, Optional<Status> status, Optional<Active> active, Optional<People> people, Optional<String> councilor,
                     Optional<Integer> points, Optional<Integer> era, boolean ruleOfBattle, boolean notInTheStandardGame, Optional<List<Owner>> whoHas, Optional<CouncilPeople> council,
                     Optional<List<Cause>> broughtBy, Optional<List<Cause>> spreadBy, Optional<Origin> origin, Optional<List<Cause>> takenAwayBy,
@@ -51,7 +55,7 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
 
     /** It says what it does, and of who has it, what gives it, what it brings and what is called the same only the names. */
     boolean isOnlyWordsAndNames() {
-        return Stream.of(never, lore, status, active, people, points, council, spreadBy, origin, takenAwayBy, neededBy, notWith, askedForBy, takesTheEffectOf,
+        return Stream.of(alsoCalled, outOfDate, never, lore, status, active, people, points, council, spreadBy, origin, takenAwayBy, neededBy, notWith, askedForBy, takesTheEffectOf,
                         namedIn).allMatch(Optional::isEmpty) && !ruleOfBattle && !notInTheStandardGame
                 && effects.stream().flatMap(List::stream).allMatch(line -> line.formula().isEmpty())
                 && broughtBy.stream().flatMap(List::stream).allMatch(cause -> cause.equals(Cause.named(cause.by())))

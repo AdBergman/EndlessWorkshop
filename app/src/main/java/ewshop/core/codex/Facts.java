@@ -24,9 +24,11 @@ import java.util.Set;
  * @param baseFoodCost         what the first of a population costs a City. Not here for one that no Food makes
  * @param peopleOfNoFaction    the populations that no faction begins with or brings
  * @param values               what each thing changes, as the file has it
+ * @param inTheGame            where some of the game's texts have another name for a thing, or an explanation that is not true any more
  * @param drafts               the game has a text about these, and marks it as not finished. Nobody can say whether it is true
  */
 public record Facts(Map<Ref, Status> statuses, List<Relation> relations, Set<Ref> named, Set<Ref> rulesOfBattle, Map<Ref, Active> actives,
                     Map<Ref, Set<Does>> does, Map<Ref, Integer> points, Map<Ref, Integer> eras, Map<Ref, CouncilPeople> council,
                     Map<String, String> councilors, Set<Ref> notInTheStandardGame, Map<Ref, Ref> sameAction, Map<Ref, Integer> vision, Map<Ref, Integer> baseFoodCost,
-                    List<Population> peopleOfNoFaction, Map<Ref, List<FileValue>> values, Set<Ref> drafts) {}
+                    List<Population> peopleOfNoFaction, Map<Ref, List<FileValue>> values, Set<Ref> drafts,
+                    Map<Ref, AsTheGameHasIt> inTheGame) {}

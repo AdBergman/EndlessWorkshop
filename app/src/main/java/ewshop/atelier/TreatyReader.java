@@ -170,6 +170,7 @@ final class TreatyReader {
         return Treaty.builder()
                 .ref(thing.ref())
                 .text(thing.text())
+                .alsoCalled(ByHand.inTheGame(thing.ref()).alsoCalled())
                 .signedByBoth(fact.bilateral == 1)
                 .turns(endsByItself && !isOver ? Optional.of(fact.duration) : Optional.empty())
                 .turnsNotKnown(endsByItself && isOver)

@@ -1,5 +1,6 @@
 import { Fragment, use } from "react";
 import { Icon } from "@/parts/Icon";
+import { explained } from "./gameWords";
 import { textIcon } from "./icons";
 import { joinAlike } from "./joinedLines";
 import { promisedInVain, ruledOut } from "./never";
@@ -22,6 +23,9 @@ export function GameText({ text }: { text: Text }) {
     </span>
   );
 }
+
+/** What a thing does. In a text the game links its words itself, but not in these. */
+export const GameLine = ({ text }: { text: Text }) => <GameText text={text.flatMap(explained)} />;
 
 const wordsIn = (piece?: Piece) => piece?.text ?? piece?.link?.name ?? "";
 
@@ -107,12 +111,12 @@ const isHeading = ({ text }: EffectLine) => text.at(-1)?.text?.endsWith(":");
 
 /** What a line says, with the right amount instead of a wrong one, or behind the words that leave it open. The foot of the page says where it comes from: AboutAmounts. */
 export function RightLine({ line: { text, really } }: { line: EffectLine }) {
-  if (!really) return <GameText text={text} />;
+  if (!really) return <GameLine text={text} />;
   const amount = withMinus(really.amount);
   if (!really.leftOpen) return <>{really.of ? `${really.of}: ${amount}` : amount}</>;
   return (
     <>
-      <GameText text={text} /> {really.of ? `${really.of}, ${amount}` : amount}
+      <GameLine text={text} /> {really.of ? `${really.of}, ${amount}` : amount}
     </>
   );
 }

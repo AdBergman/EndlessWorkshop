@@ -4,7 +4,7 @@
   gap: 1px;
 }
 
-.choice span {
+.choice > span {
   margin-right: 8px;
 }
 

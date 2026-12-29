@@ -9,6 +9,7 @@ import lombok.Builder;
 /**
  * What an empire can agree on with another one, or declare to it. "You" is the empire that proposes it.
  *
+ * @param alsoCalled    a sentence with the name that some of the game's texts have for it
  * @param signedByBoth  the other one has to agree. Without it, it is a declaration
  * @param turns         until it ends by itself; empty when it does not
  * @param turnsNotKnown the game file says two things about how long it lasts: so many turns, and only a moment
@@ -26,8 +27,8 @@ import lombok.Builder;
  * @param notCertain    what the game file leaves open or says twice in different ways, in whole sentences
  */
 @Builder
-public record Treaty(Ref ref, Optional<List<Piece>> text, boolean signedByBoth, Optional<Integer> turns, boolean turnsNotKnown,
-                     Optional<Integer> truce, Price toPropose, Optional<Price> toRevoke, List<Condition> conditions, List<Condition> instead,
+public record Treaty(Ref ref, Optional<List<Piece>> text, Optional<String> alsoCalled, boolean signedByBoth, Optional<Integer> turns,
+                     boolean turnsNotKnown, Optional<Integer> truce, Price toPropose, Optional<Price> toRevoke, List<Condition> conditions, List<Condition> instead,
                      boolean eitherWay, List<String> notIn, List<Ref> ends, List<EffectLine> effects, List<OpinionChange> opinions,
                      Optional<Tribute> tribute, List<String> notCertain) {
 

@@ -113,7 +113,7 @@ public final class Search {
         causes = statuses.keySet().stream().collect(toUnmodifiableMap(Function.identity(), status -> byKind(broughtBy.apply(status))));
         levels = Entry.levels(cities.districts(), things).collect(toUnmodifiableSet());
         List<Thing> listed = things.byKey().values().stream().filter(thing -> thing.listed() && thing.levelOf().isEmpty()).toList();
-        List<Entry> all = Stream.concat(Entry.of(listed, units, technologies, quests).stream(), levels.stream()).toList();
+        List<Entry> all = Stream.concat(Entry.of(listed, units, technologies, quests, codex.inTheGame()).stream(), levels.stream()).toList();
         Set<String> toldAbout = all.stream().filter(entry -> !entry.lines().isEmpty()).map(entry -> entry.ref().name()).collect(toUnmodifiableSet());
         entries = all.stream().sorted(comparing((Entry entry) -> entry.lines().isEmpty() && toldAbout.contains(entry.ref().name()))
                 .thenComparing(entry -> codex.rulesOfBattle().contains(entry.ref())).thenComparing(entry -> placeOf(entry.ref().kind()))

@@ -5,6 +5,7 @@ import { joinAlike, linesIn } from "@/game/joinedLines";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { EffectLine, YieldKind } from "@/game/types";
+import { Word } from "@/game/Word";
 import { TitleIsUnseen } from "@/parts/titleIsUnseen";
 import { fitsInRow } from "./words";
 
@@ -23,12 +24,11 @@ export function InCouncil({ councilor: { ref, seat, effects }, foundIn, helps }:
   const shown = fitsInRow({ effects }) ? lines : lines.filter((line, index) => index < 2 || linesIn(line).some(isWanted));
   const others = lines.length - shown.length;
   // The title of the column says the other word.
-  const kind = use(TitleIsUnseen) ? seat : seat.replace(/ Councilor$/, "");
-  const kindFirst = (line: EffectLine) => (line === shown[0] ? { ...line, text: [{ text: `${kind}: ` }, ...line.text] } : line);
+  const kind = <Word of="GameCouncilor">{use(TitleIsUnseen) ? seat : seat.replace(/ Councilor$/, "")}</Word>;
   return (
     <>
       {shown.length === 0 && kind}
-      <LinesInRow effects={shown} helps={helps} asWritten={kindFirst} />
+      <LinesInRow effects={shown} helps={helps} before={<>{kind}: </>} />
       {others > 0 && <div className="muted">and {others} more</div>}
     </>
   );

@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.KindNames;
 import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;

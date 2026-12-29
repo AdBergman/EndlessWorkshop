@@ -1,12 +1,15 @@
+import { Fragment } from "react";
 import { Emblem } from "@/game/Emblem";
 import type { HeroAttribute, HeroesAnswer } from "@/game/heroTypes";
 import { heroClassIcon } from "@/game/icons";
 import { joinAlike } from "@/game/joinedLines";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
+import { wayOf } from "@/game/sources";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref, YieldKind } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
+import { Hint } from "@/parts/Hint";
 import { RowName } from "@/parts/RowName";
 import { placeFirst, usualAttribute, type KnownHero } from "./heroList";
 import { InCouncil } from "./InCouncil";
@@ -95,7 +98,16 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
       title: "Source",
       wraps: 110,
       place: "text",
-      cell: (hero) => <div className={styles.ways}>{waysInWords(hero, faction).join(", ")}</div>,
+      cell: (hero) => (
+        <div className={styles.ways}>
+          {waysInWords(hero, faction).map((way, index) => (
+            <Fragment key={way}>
+              {index > 0 && ", "}
+              {way.startsWith(draft) ? <Hint content={aboutDrafts}>{way}</Hint> : way}
+            </Fragment>
+          ))}
+        </div>
+      ),
     },
   ];
 }
@@ -113,6 +125,9 @@ function Whose({ faction }: { faction: Ref | undefined }) {
     </>
   );
 }
+
+const draft = wayOf({ way: "draw" });
+const aboutDrafts = `${draft}: you pick one of the Heroes on offer. Some technologies and Deeds start one.`;
 
 /** "Det.", where a table is narrow. */
 export const shortName = (name: string) => (name.length > 6 ? `${name.slice(0, 3)}.` : undefined);

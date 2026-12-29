@@ -81,7 +81,11 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   talk. An event without a window has no page: the game answers it itself, and what it brings stands with the answer that sets it off.
 - **A line that never happens** by the rules of the game stands apart from the effects of an ability or a skill, in `never`, and the page
   says so.
-- **A tooltip** is one small request, `/api/game/things/{key}/preview`.
+- **A tooltip** is one small request, `/api/game/things/{key}/preview`, and an answer in itself: kind, effect, source (`core/hint`). It never
+  tells the story. Where the export knows only the name, it says only the kind; `RealByHandTest` holds how many those are.
+- **What this site says otherwise than the game's texts** is one short list by hand, `ByHand` in the reader: an old name of a thing, an
+  explanation that the rest of the data contradicts, a story that the export does not mark as one. The entry of the thing still tells
+  what the game says (`alsoCalled`, `outOfDate`). A test with the real file fails when a line does not fit any more.
 - **The Codex** has one answer for everything with a key, `/api/game/things/{key}`: what it is and does, who has it, what gives it, needs
   it and takes it away. Only a field that means such a relation counts; that something names another thing is none. `askedForBy` has
   what is different when it is there: the conditions of effects, quests, events and treaties, each with its words. `notWith` has what

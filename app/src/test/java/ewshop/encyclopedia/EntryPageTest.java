@@ -9,6 +9,7 @@ import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.codex.AsTheGameHasIt.OutOfDate;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Owner;
@@ -101,6 +102,15 @@ class EntryPageTest {
         var byARule = new Status(Status.On.EMPIRE, false, true, Optional.empty(), false, Optional.empty(), true, false, Optional.empty(), Optional.empty());
         assertThat(pages.of(shift.toBuilder().status(Optional.of(byARule)).build()).code())
                 .contains("<h2>Source</h2><p>Set by a rule of the game.</p>");
+    }
+
+    @Test
+    void whatTheGameSaysOtherwiseIsStillTold() {
+        Entry entry = rope().alsoCalled(Optional.of("The game also calls it: Cord."))
+                .outOfDate(Optional.of(new OutOfDate("The game's glossary, out of date", text("Only one end.")))).build();
+
+        assertThat(pages.of(entry).code()).contains("</h1><p class=\"muted\">The game also calls it: Cord.</p>")
+                .contains("<h2>The game&#39;s glossary, out of date</h2><p class=\"muted\">Only one end.</p>");
     }
 
     @Test

@@ -1,0 +1,16 @@
+{
+  "BattleCriticalChance": { "name": "Critical Chance", "words": ["Critical"] },
+  "BattleVeterancy": { "name": "Veterancy", "words": [] },
+  "GameAdministrativeCenter": { "name": "Ministry", "words": ["Ministry", "Ministries"] },
+  "GameCouncilor": { "name": "Councilor", "words": [] },
+  "GameCuriosity": { "name": "Curiosity", "words": ["Curiosity", "Curiosities"] },
+  "GameDen": { "name": "Haven", "words": ["Haven", "Havens"] },
+  "GameExtractorBase": { "name": "Extractors", "words": ["Extractor", "Extractors"] },
+  "GameProtectorate": { "name": "Protectorate", "words": ["Protectorate", "Protectorates"] },
+  "GameTechnologicalEra": { "name": "Technological Era", "words": [] },
+  "GameUpkeep": { "name": "Upkeep", "words": ["Upkeep"] },
+  "PopulationCategory_01": { "name": "Citizens", "words": ["Citizen", "Citizens"] },
+  "PopulationCategory_02": { "name": "Artisans", "words": ["Artisan", "Artisans"] },
+  "PopulationCategory_03": { "name": "Scribes", "words": ["Scribe", "Scribes"] },
+  "PopulationCategory_Homeless": { "name": "Destitute", "words": ["Destitute", "Destitutes"] }
+}

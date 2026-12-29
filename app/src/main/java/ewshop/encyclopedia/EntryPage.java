@@ -60,7 +60,7 @@ class EntryPage {
         return Html.all(head(entry), theWayIn(entry), whatItSays(entry, own), Html.all(own.parts()), whoHasIt(entry), whatBringsIt(entry),
                 whatSpreadsIt(entry), whatItBrings(entry, own), whatNeedsIt(entry), whatCannotBeWithIt(entry),
                 whatTakesItAway(entry), whatDependsOnIt(entry), togetherWithOthers(entry), namedIn(entry),
-                theSameName(entry),
+                theSameName(entry), outOfDate(entry),
                 entry.lore().or(() -> entry.text().filter(_ -> own.onlyATale())).map(tale -> Html.styled("p", "lore", words.text(tale))).orElse(Html.NOTHING));
     }
 
@@ -68,7 +68,12 @@ class EntryPage {
         Html kind = Html.link(Listing.of(entry.ref().kind()).orElseThrow().address(), EntryWords.kindLine(entry));
         Html faction = entry.faction().map(owner -> Html.all(Html.text(" · "), Html.link(addresses.of(owner), owner.name()))).orElse(Html.NOTHING);
         Html councilor = entry.councilor().map(one -> Html.styled("p", "muted", Html.text("Kind of Councilor: " + one))).orElse(Html.NOTHING);
-        return Html.tag("header", Html.styled("p", "kicker", kind, faction), Html.nameOnTop(entry.ref().name()), councilor);
+        Html alsoCalled = entry.alsoCalled().map(sentence -> Html.styled("p", "muted", Html.text(sentence))).orElse(Html.NOTHING);
+        return Html.tag("header", Html.styled("p", "kicker", kind, faction), Html.nameOnTop(entry.ref().name()), alsoCalled, councilor);
+    }
+
+    private Html outOfDate(Entry entry) {
+        return entry.outOfDate().map(said -> part(said.heading(), 0, Html.styled("p", "muted", words.text(said.text())))).orElse(Html.NOTHING);
     }
 
     private Html whatItSays(Entry entry, Facts own) {

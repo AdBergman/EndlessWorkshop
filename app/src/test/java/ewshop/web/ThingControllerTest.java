@@ -2,10 +2,15 @@ package ewshop.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.core.EffectLine;
+import ewshop.core.hint.Hint;
+import ewshop.core.hint.Hints;
 import ewshop.testing.AnswerFile;
 import ewshop.testing.SiteTest;
 import java.io.IOException;
 import java.util.Map;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -18,12 +23,14 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 @SiteTest
 class ThingControllerTest {
     @Autowired MockMvcTester site;
+    @Autowired Hints hints;
 
     @Test
     void aTermIsExplainedInPiecesWithLinks() {
         assertThat(preview("GameDust")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {
                   "ref": {"kind": "term", "key": "GameDust", "name": "Copper"},
+                  "is": "Word of the game",
                   "text": [
                     {"text": "Swept up by every "},
                     {"text": "wick", "link": {"kind": "term", "key": "BattleWick", "name": "Wick"}},
@@ -38,6 +45,7 @@ class ThingControllerTest {
         assertThat(preview("Ability_Glow")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {
                   "ref": {"kind": "ability", "key": "Ability_Glow", "name": "Glow"},
+                  "is": "Passive Skill",
                   "effects": [
                     {"text": [{"text": "When it burns:"}]},
                     {"text": [
@@ -50,23 +58,54 @@ class ThingControllerTest {
                 }""");
     }
 
+    /** Kind, what it does, and where it comes from. */
     @ParameterizedTest
-    @CsvSource({
-            "Tech_Lens, Lets a Spark become a Beacon|Unlocks [Hum]|Light ×2 for each Lamp|Light ×3 for each Lantern",
-            "Tech_Mirror, Strangers offer to carry the lamp",
-            "Resource_Oil, Light ×2 for each Lamp|Light ×3 for each Lantern",
-            "Ability_Kindle, +1 Range on everybody",
-            "Improvement_Soup, -1 Supper eaten|+2 Songs",
-            "Population_Owls, +2 Songs",
-            "Ability_Hunter, +3 Speed",
-            "Terrain_Bog, One LampBot|Two|Three|Four|Five"})
-    void otherLinesComeFromTheThingItselfOrFromWhatItAppliesAndGives(String key, String lines) {
-        assertThat(preview(key)).bodyJson().extractingPath("$.effects[*].text[0].text").asArray().containsExactly((Object[]) lines.split("\\|"));
+    @CsvSource(delimiter = ';', quoteCharacter = '`', textBlock = """
+            Tech_Lens;           Technology, Era 2; Lets a Spark become a Beacon|Unlocks [Hum]|Light ×2 for each Lamp|Light ×3 for each Lantern;
+            Tech_Mirror;         Technology, Era 3; Gives 1 of 5 Heroes and Silver Snuffer.|Strangers offer to carry the lamp;
+            Tech_Rope;           Technology, Era 1; Unlocks Soup Kitchen, Wax Works and Dim the Lamps.;
+            Era_Heron;           Era effect, Era 3; Unlocks Heron.;
+            Improvement_Soup;    Improvement, Era 1; -1 Supper eaten|+2 Songs; Needs the technology Rope.
+            Improvement_Perch;   Improvement; Comes with 2 × Drifter.; Needs 6 Night Owls Population.
+            District_Torch;      District; +3 Soup for each adjacent Pond or Deep Pond|+3 Moths cost on Reed Torch; Needs the quest Afraid of the Dark.
+            District_Post_4;     District, a higher level of Lamp Post; ;
+            Resource_Honey;      Luxury resource; As a Booster, for 6 turns:|-1 Supper eaten|+2 Songs; From the Honey Press.
+            Resource_Oil;        Strategic resource; Light ×2 for each Lamp|Light ×3 for each Lantern;
+            Equipment_Snuffer;   One-handed weapon, uncommon, for Lamplighters only; +10 Tin on Hero|+2 Strength; From the Hero Ember or the skill Lantern Swing.
+            Notable_Candle;      Notable; In the Council:|+1 Songs|+1 Naps|+1 Moss|+1 Beds|+50% Soup consumption; From the quest Three Knocks.
+            Status_Night_Shift;  Status, 5 turns; +1,200 Yawns|-20% Songs|-0.5 Light for each Owl with a Lamp|At least one Nap for each Lamp; From the ability Wide Hat.
+            Status_Dazzled;      Negative status, in battle; While dazzled:|-2 Range; From the ability Sudden Flash.
+            Status_Wide_Awake;   Status, 8 turns; +4 Songs|-2 Naps|+1 Yawns|+1 Moss|-1 Beds; From the ability Wide Hat, or one of 4 others.
+            Ability_Hat;         Passive Skill; Brings Night Shift:|+1,200 Yawns|-20% Songs|-0.5 Light for each Owl with a Lamp|At least one Nap for each Lamp;
+            Ability_Bully;       Passive Skill; Brings Dazzled, badly.;
+            Skill_Wide_Swing;    Hero's skill, level 4; Reaches everybody|Wakes everybody;
+            Attack_Poke;         Battle skill; ; Spark has it.
+            Unit_Beacon;         Unit, Torchbearer, Era 2; ; From the technology Ground Lens.
+            Minor_Marsh;         Minor faction, Gentle; In your empire:|+4 Songs;
+            Quest_Dark;          Quest; You choose Light a candle or Go to bed.;
+            Story_Reed_1;        Quest, Chapter 1; Have at least 3 Flame Wicks for 1 turn;
+            Path_Bright;         Path to victory; It asks for:|Research 2 lenses.|Sing with a number of choirs of your neighbours. How many depends on the map and the number of empires.;
+            Win_Nap;             Goal of a path, not in the standard game; ;
+            Terrain_Bog;         Terrain; One LampBot|Two|Three|Four|Five;
+            """)
+    void aHintSaysWhatAThingIsAndDoesAndWhereItComesFrom(String key, String is, @Nullable String does, @Nullable String from) {
+        Hint hint = hints.find(key).orElseThrow();
+
+        assertThat(hint.is()).isEqualTo(is);
+        assertThat(String.join("|", hint.effects().stream().map(line -> EffectLine.words(line.text())).toList())).isEqualTo(does == null ? "" : does);
+        assertThat(hint.from()).isEqualTo(Optional.ofNullable(from));
+    }
+
+    /** "A small light" is the tale of a Spark. */
+    @ParameterizedTest
+    @ValueSource(strings = {"Unit_Spark", "Tech_Lens", "Equipment_Snuffer", "Hero_Ember", "Minor_Marsh", "Quest_Dark", "Notable_Candle"})
+    void aHintNeverTellsATale(String key) {
+        assertThat(hints.find(key).orElseThrow().text()).isEmpty();
     }
 
     @Test
-    void whatEveryHeroHasSaysNothingAboutThisOne() {
-        assertThat(preview("Hero_Nobody")).bodyJson().extractingPath("$.effects").asArray().isEmpty();
+    void theFrontendHasAHint() throws IOException {
+        AnswerFile.isUpToDate("hint", "Preview", preview("Improvement_Soup").getResponse().getContentAsString());
     }
 
     @ParameterizedTest

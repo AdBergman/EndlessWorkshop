@@ -1,6 +1,5 @@
 package ewshop.encyclopedia;
 
-import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
@@ -25,18 +24,9 @@ record Ways(Names names, ForWhom forWhom) {
 
     /** Without evolving a unit: what it evolves from tells that. */
     List<Html> pairs(List<Source> sources, List<Ref> owners) {
-        var byWay = sources.stream().filter(source -> source.way() != Way.EVOLUTION).sorted(comparing(Ways::rank))
+        var byWay = sources.stream().filter(source -> source.way() != Way.EVOLUTION).sorted(Source.SUREST_FIRST)
                 .collect(groupingBy(Source::way, LinkedHashMap::new, toList()));
         return byWay.entrySet().stream().map(way -> Parts.pair(word(way.getKey()), whatGivesIt(way.getValue(), owners))).toList();
-    }
-
-    private static int rank(Source source) {
-        return switch (source.way()) {
-            case STARTING_ARMY -> 0;
-            case TECHNOLOGY, MINOR_FACTION -> source.sometimes() ? 4 : 1;
-            case QUEST, EVENT, WORLD_HERO -> 4;
-            default -> source.sometimes() ? 4 : 2;
-        };
     }
 
     private Html whatGivesIt(List<Source> same, List<Ref> owners) {

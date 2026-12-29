@@ -266,7 +266,7 @@ describe("the technologies page", () => {
   });
 
   it("says that the technology of a link is gone, and leads from there to the table", async () => {
-    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : answerOf(path)));
+    answers.mockImplementation((path) => (path.startsWith("/api/game/things/") ? new Response("", { status: 404 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Candle");
     expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
     await click(details().getByRole("button", { name: "Close details" }));

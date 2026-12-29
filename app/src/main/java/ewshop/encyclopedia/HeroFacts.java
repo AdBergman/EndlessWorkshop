@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.InWords;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.Hero;
@@ -119,9 +120,9 @@ class HeroFacts {
         }
         List<Integer> levels = ofOneAbility.stream().flatMap(skill -> Optional.ofNullable(skills.get(skill.key())).stream()).map(HeroSkill::level)
                 .distinct().sorted().toList();
-        String where = trees.size() > 2 ? trees.size() + " Skill Trees" : EntryWords.inOneSentence(trees.stream().map(HeroFacts::nameOf).toList(), "and");
+        String where = trees.size() > 2 ? trees.size() + " Skill Trees" : InWords.inOneSentence(trees.stream().map(HeroFacts::nameOf).toList(), "and");
         String line = "Hero Skill, " + (levels.getFirst() == 0 ? "from the start in "
-                : "level " + EntryWords.inOneSentence(levels.stream().map(String::valueOf).toList(), "or") + " of ") + where + ".";
+                : "level " + InWords.inOneSentence(levels.stream().map(String::valueOf).toList(), "or") + " of ") + where + ".";
         List<Ref> learners = heroes.heroes().stream().filter(hero -> trees.stream().map(SkillTree::ref).anyMatch(hero.trees()::contains)).map(Hero::ref)
                 .toList();
         return Facts.builder().below(Html.styled("p", "muted", Html.text(line)))

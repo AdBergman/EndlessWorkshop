@@ -101,12 +101,16 @@ A sentence has one size to its end: a condition in it is muted, not smaller. 14 
 The site speaks as a 4X player does, and Units is the measure here too: Health, Upkeep, Era, Price, Abilities.
 
 - A heading, a column and a label is a noun or a term, one or two words: Effect, Source, Requires, Limit, Adjacency. No question, no
-  "what", "how", "its" or "you".
+  "what", "how", "its" or "you". Two say more, because readers stopped at the short word: "How you get it" on an opened unit, where "Needs"
+  read as if all of it were needed, and "What it gets from neighbors" on Districts.
 - The game's term first, then that of the genre, never one of our own. One word for one thing on every page, in the game's spelling
   (neighbor, defense, color).
 - A sentence says one thing, as a player would write it to a friend.
 - A dash or an empty cell instead of a sentence about nothing: "Free", "Needs nothing".
 - A shorter word never drops a fact. The line below the heading says the rest.
+- **A hint answers:** what kind of thing it is, what it does, where it comes from. Never the story. Of what the game's files do not say there is
+  no sentence. A word of the game that stands alone in a table has the game's own explanation as its hint (`gameWords.json`).
+- One thing has one name, its title, in the game's sentences too. Its page says how the game also calls it, so the search finds that name.
 - Not ours to change: the texts of the game, the owner's own words on Mods and Info, addresses and keys.
 
 ## Parts

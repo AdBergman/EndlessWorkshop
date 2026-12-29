@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.KindNames;
 import ewshop.core.GameData;
 import ewshop.core.Heading;
 import ewshop.core.Kind;

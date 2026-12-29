@@ -1,5 +1,7 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.KindNames;
+import ewshop.core.InWords;
 import static java.util.stream.Collectors.groupingBy;
 
 import ewshop.core.Kind;
@@ -87,7 +89,7 @@ record Names(Addresses addresses) {
         }
         List<String> notes = same.stream().map(Named::note).filter(note -> !note.isEmpty()).distinct().toList();
         if (!notes.isEmpty()) {
-            about.add(EntryWords.inOneSentence(notes, "or"));
+            about.add(InWords.inOneSentence(notes, "or"));
         }
         Html link = Html.link(addresses.of(same.getFirst().ref), words);
         return about.isEmpty() ? link : Html.all(link, Html.styled("span", "muted", Html.text(" (" + String.join(", ", about) + ")")));

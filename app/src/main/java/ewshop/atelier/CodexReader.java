@@ -11,6 +11,7 @@ import ewshop.core.Active;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.codex.Does;
+import ewshop.core.codex.AsTheGameHasIt;
 import ewshop.core.codex.Facts;
 import ewshop.core.codex.FileValue;
 import ewshop.core.codex.Relation;
@@ -90,10 +91,13 @@ final class CodexReader {
     private final ActiveReader actives;
     private final TraitReader traits;
     private final CouncilReader council;
+    private final RichText texts;
 
-    CodexReader(Export export, Catalogue catalogue, EffectReader effects, ActiveReader actives, TraitReader traits, CouncilReader council) {
+    CodexReader(Export export, Catalogue catalogue, RichText texts, EffectReader effects, ActiveReader actives, TraitReader traits,
+                CouncilReader council) {
         this.export = export;
         this.catalogue = catalogue;
+        this.texts = texts;
         this.effects = effects;
         this.actives = actives;
         this.traits = traits;
@@ -116,7 +120,7 @@ final class CodexReader {
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
                         .map(Catalogue.Entry::ref).collect(toSet()),
                 sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction,
-                valuesOfTheFile(battle), drafts());
+                valuesOfTheFile(battle), drafts(), inTheGame());
     }
 
     /** Whatever is wrong with the file here, the site starts. Then the pages only do not say what depends on a thing. */
@@ -128,6 +132,11 @@ final class CodexReader {
     private Map<Ref, List<FileValue>> valuesOfTheFile(BattleStatusReader battle) {
         return export.bad().leaveOutIfBad("The numbers as the file has them", "all of them",
                 () -> new FileValueReader(export, catalogue, effects, battle).read()).orElse(Map.of());
+    }
+
+    private Map<Ref, AsTheGameHasIt> inTheGame() {
+        return catalogue.all().stream().map(entry -> Map.entry(entry.ref(), ByHand.inTheGame(entry.ref()).withOutOfDate(entry.outOfDate().flatMap(texts::read))))
+                .filter(one -> !one.getValue().isTheSame()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     private Set<Ref> drafts() {

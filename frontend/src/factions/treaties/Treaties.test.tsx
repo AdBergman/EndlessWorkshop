@@ -65,6 +65,13 @@ const fact = (name: string) => wordsOf(details().getByText(name, { selector: "dt
 const listed = "/factions?view=treaties";
 
 describe("the list of the treaties", () => {
+  it("says by which other name the game calls a treaty", async () => {
+    answer.treaties[0].alsoCalled = "The game also calls it: Old Handshake.";
+    await openAt("/factions?view=treaties");
+    await open(answer.treaties[0].ref.name);
+    expect(details().getByText("The game also calls it: Old Handshake.")).toBeInTheDocument();
+  });
+
   it("says what each one does, needs and costs, by when one can use it and who decides", async () => {
     const paidIn = answer.treaties[0].toPropose.paidIn.name;
     await openAt("/factions");

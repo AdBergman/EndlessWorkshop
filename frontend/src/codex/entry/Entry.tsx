@@ -115,8 +115,18 @@ export const WhatBelongsToIt = ({ thing }: { thing: ThingAnswer }) => (
     <Together thing={thing} />
     <NamedIn thing={thing} />
     <SameName thing={thing} />
+    <OutOfDate thing={thing} />
   </>
 );
+
+const OutOfDate = ({ thing: { outOfDate } }: { thing: ThingAnswer }) =>
+  outOfDate && (
+    <Part title={outOfDate.heading}>
+      <p className="muted">
+        <GameText text={outOfDate.text} />
+      </p>
+    </Part>
+  );
 
 const WhatDependsOnIt = ({ thing: { askedForBy = [] } }: { thing: ThingAnswer }) =>
   askedForBy.length > 0 && (

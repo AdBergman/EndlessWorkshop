@@ -11,6 +11,7 @@ import type { SearchResult } from "@/game/sentences";
 import { TakeAlong } from "@/game/TakeAlong";
 import type { YieldKind } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
+import { aboutWord } from "@/game/Word";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Explained, Part } from "@/parts/HowItWorks";
@@ -148,6 +149,7 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
     {
       id: "extractor",
       title: "Extractor",
+      hint: aboutWord("GameExtractorBase"),
       wraps: 150,
       place: "text",
       className: styles.extractor,
