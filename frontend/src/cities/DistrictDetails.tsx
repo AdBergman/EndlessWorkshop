@@ -143,6 +143,8 @@ export function DistrictDetails(props: DistrictDetailsProps) {
           facts={[
             ["Price", (!isPriceInRow || hasPriceRules(building)) && <PriceRules building={building} notInPrices={notInPrices} isInRow={isPriceInRow} />],
             needsOf({ building, faction, plan, builtBy: builderOf(district) }),
+            // Only here: the row has no room for whole sentences.
+            ["Its place", district.placement.length > 0 && <Place district={district} districts={districts} />],
             ...(isAlone ? [eraFactOf(asDistrictEntry(district), faction)] : []),
             ...(isOnlyForInRow(building, rowSays) ? [] : [forWhomOf(building, factions)]),
             // It stands under the name.
@@ -157,12 +159,6 @@ export function DistrictDetails(props: DistrictDetailsProps) {
                   </div>
                 )),
             ],
-            [
-              "Its place",
-              district.placement.some(({ byGame }) => !byGame || !rowSays.has("name")) && (
-                <Place district={district} districts={districts} isInRow={rowSays.has("name")} />
-              ),
-            ],
           ]}
         />
         <ForModders thing={{ ref, ...district }} />
@@ -174,17 +170,15 @@ export function DistrictDetails(props: DistrictDetailsProps) {
 interface PlaceProps {
   district: District;
   districts: District[];
-  /** The rules that the game has words for stand under the name. */
-  isInRow: boolean;
 }
 
 /** Where it can stand. The rules that the game has words for come first; most of the others are the same for every District. */
-function Place({ district, districts, isInRow }: PlaceProps) {
+function Place({ district, districts }: PlaceProps) {
   const special = district.placement.filter((rule) => rule.byGame);
   const others = district.placement.filter((rule) => !rule.byGame);
   return (
     <>
-      {!isInRow && special.map(({ text }, index) => <div key={index}>{text && <GameText text={text} />}</div>)}
+      {special.map(({ text }, index) => <div key={index}>{text && <GameText text={text} />}</div>)}
       {others.length > 0 && (
         <details>
           <summary>

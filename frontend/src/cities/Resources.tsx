@@ -42,8 +42,8 @@ export function Resources(props: ResourcesProps) {
   const asked = sortingFrom(params.get("sort"));
   const sorting = columns.some(({ id, sortValue }) => id === asked?.column && sortValue) ? asked : undefined;
   const groups = [
-    { id: "strategic", title: "Strategic" },
     { id: "luxury", title: "Luxury" },
+    { id: "strategic", title: "Strategic" },
   ]
     .map(({ id, title }) => {
       const rows = sorted(
@@ -123,28 +123,27 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
       cell: (resource) => <RowName name={resource.ref.name} icon={iconOfResource(resource)} onOpen={() => onOpen(resource.ref)} />,
     },
     {
-      id: "gives",
-      title: "Gives as a Booster",
+      // Only Luxury resources make a Booster, and only the others pay for anything. Two columns would each be empty for one group.
+      id: "use",
+      title: "Booster, or what it pays for",
       wraps: 195,
       place: "text",
-      className: styles.booster,
-      cell: (resource) =>
-        resource.booster.length > 0 && (
-          <RowLines
-            lines={linesOf(boosterOf(resource), player, helps)}
-            isAsked={helps !== undefined}
-            nothing={faction ? `Nothing for the ${faction.name}` : "Nothing"}
-          />
-        ),
-    },
-    {
-      id: "pays",
-      title: "Pays for",
-      wraps: 130,
-      place: "text",
-      className: styles.pays,
-      cell: (resource) =>
-        paidInWords(resource, player, buildings, units).map((words) => <div key={words}>{words}</div>),
+      className: styles.use,
+      cell: (resource) => {
+        const paid = paidInWords(resource, player, buildings, units);
+        return (
+          <>
+            {resource.booster.length > 0 && (
+              <RowLines
+                lines={linesOf(boosterOf(resource), player, helps)}
+                isAsked={helps !== undefined}
+                nothing={faction ? `Nothing for the ${faction.name}` : "Nothing"}
+              />
+            )}
+            {paid.length > 0 && <div className={styles.pays}>{paid.join(", ")}</div>}
+          </>
+        );
+      },
     },
     {
       id: "extractor",
