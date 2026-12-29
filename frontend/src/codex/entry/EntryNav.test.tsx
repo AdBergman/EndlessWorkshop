@@ -8,8 +8,6 @@ import type { KindAnswer, ThingAnswer } from "@/game/codexTypes";
 import { forgetAll } from "@/game/load";
 import type { Hit, Kind, SearchAnswer } from "@/game/types";
 
-vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> }));
-
 const hit = (kind: Kind, name: string): Hit => ({ ref: { kind, key: name, name } });
 const [lamp, wick, moth] = [hit("trait", "Lamp"), hit("action", "Wick"), hit("unit", "Moth")];
 

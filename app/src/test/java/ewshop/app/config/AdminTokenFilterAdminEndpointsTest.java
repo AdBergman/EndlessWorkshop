@@ -3,11 +3,6 @@ package ewshop.app.config;
 import ewshop.api.config.AdminTokenFilter;
 import ewshop.api.controller.ImportAdminController;
 import ewshop.api.controller.TechAdminController;
-import ewshop.app.seo.SeoAdminController;
-import ewshop.app.seo.SeoRegenerationKindResult;
-import ewshop.app.seo.SeoRegenerationResult;
-import ewshop.app.seo.SeoRegenerationService;
-import ewshop.app.seo.audit.CodexMissingReferenceAuditSummary;
 import ewshop.facade.interfaces.CodexImportAdminFacade;
 import ewshop.facade.interfaces.DistrictImportAdminFacade;
 import ewshop.facade.interfaces.FactionImportAdminFacade;
@@ -25,11 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.List;
-import java.util.Map;
-
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -83,11 +74,6 @@ class AdminTokenFilterAdminEndpointsTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("[]"))
                 .andExpect(status().isNoContent());
-
-        mockMvc.perform(post("/api/admin/seo/regenerate")
-                        .header("X-Admin-Token", "secret-token")
-                        .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk());
     }
 
     private static RequestBuilder[] adminEndpointRequests() {
@@ -109,13 +95,8 @@ class AdminTokenFilterAdminEndpointsTest {
                         .content("[]"),
                 token
         );
-        RequestBuilder seoRegenerate = withOptionalToken(
-                post("/api/admin/seo/regenerate")
-                        .accept(MediaType.APPLICATION_JSON),
-                token
-        );
 
-        return new RequestBuilder[]{importCheck, importLatest, techPlacement, seoRegenerate};
+        return new RequestBuilder[]{importCheck, importLatest, techPlacement};
     }
 
     private static RequestBuilder withOptionalToken(
@@ -126,13 +107,9 @@ class AdminTokenFilterAdminEndpointsTest {
     }
 
     private static MockMvc adminMockMvc(String configuredToken) {
-        SeoRegenerationService seoRegenerationService = mock(SeoRegenerationService.class);
-        when(seoRegenerationService.regeneratePrototypePages()).thenReturn(okSeoResult());
-
         return MockMvcBuilders.standaloneSetup(
                         importAdminController(),
-                        new TechAdminController(mock(TechAdminFacade.class)),
-                        new SeoAdminController(seoRegenerationService)
+                        new TechAdminController(mock(TechAdminFacade.class))
                 )
                 .addFilter(new AdminTokenFilter(configuredToken))
                 .build();
@@ -150,21 +127,6 @@ class AdminTokenFilterAdminEndpointsTest {
                 mock(CodexImportAdminFacade.class),
                 mock(QuestExplorerImportAdminFacade.class),
                 mock(ImportHistoryFacade.class)
-        );
-    }
-
-    private static SeoRegenerationResult okSeoResult() {
-        return new SeoRegenerationResult(
-                0,
-                List.of(),
-                0,
-                0,
-                Map.of(),
-                Map.of("tech", new SeoRegenerationKindResult(0, 0, 0)),
-                new CodexMissingReferenceAuditSummary("codex-missing-references-audit.json", 0, 100.0, List.of()),
-                List.of(),
-                List.of(),
-                true
         );
     }
 }

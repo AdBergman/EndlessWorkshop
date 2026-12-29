@@ -19,7 +19,7 @@ class OldQuestLinksTest {
     private static final OldQuests OLD = new OldQuests(OldQuests.of(GameFile.read(TestGameFile.create()).quests().quests()).quests(),
             Map.of("Story_Reed_Old", "Story_Reed_3", "Story_Reed_1", "Story_Reed_3", "Quest_Nowhere", "Story_Reed_3"));
 
-    private final MockMvcTester site = MockMvcTester.of(new OldQuestLinks(OLD), new FrontendController(null));
+    private final MockMvcTester site = MockMvcTester.of(new OldQuestLinks(OLD), new FrontendController());
 
     @ParameterizedTest
     @CsvSource({

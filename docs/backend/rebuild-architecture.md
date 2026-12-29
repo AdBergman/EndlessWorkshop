@@ -153,7 +153,7 @@ frontend tests use the same files.
 
 ## The new frontend
 
-New pages are built beside the old ones, without stores, facades or a `features/` folder.
+No stores, no facades and no `features/` folder.
 
 | Folder in `frontend/src` | What is in it |
 | --- | --- |
@@ -171,7 +171,7 @@ New pages are built beside the old ones, without stores, facades or a `features/
 - What a second page needs is moved to `game` or `parts` in the first commit of that page. It is moved as it is, not made more general.
 
 **A new page is reachable only when all of these know it:** `FrontendController` (or a reload gives 404), `<name>.html` and its line in
-`vite.config.ts`, `pages.tsx`, `sections.ts`, `addresses.ts`, `routeSeo.ts`, `SeoRoutes` and
+`vite.config.ts`, `pages.tsx`, `sections.ts`, `addresses.ts`, `routeSeo.ts` and
 [public-route-contract.md](../frontend/public-route-contract.md). Its old addresses lead to it.
 
 ## The one file
@@ -185,7 +185,7 @@ Things that bite with SQLite, all tested:
 - Never overwrite the game file under a running site. Give a new file a new name and restart.
 - A query timeout does not stop a query. A forgotten parameter becomes `NULL` without an error.
 
-## While old and new live side by side
+## Until the old database is deleted
 
-The old database (H2 locally, Postgres on the live site) stays Spring's default until it is deleted.
+It (H2 locally, Postgres on the live site) stays Spring's default. No page of the site asks it any more.
 New answers live under `/api/game`.

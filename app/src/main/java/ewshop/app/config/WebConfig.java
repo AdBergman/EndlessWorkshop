@@ -1,13 +1,11 @@
 package ewshop.app.config;
 
-import ewshop.app.seo.storage.SeoOutputLocator;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.Arrays;
@@ -18,14 +16,9 @@ public class WebConfig {
 
     private static final String NO_ORIGINS_ALLOWED = "https://cors-disabled.invalid";
 
-    private final SeoOutputLocator seoOutputLocator;
     private final List<String> apiAllowedOrigins;
 
-    public WebConfig(
-            SeoOutputLocator seoOutputLocator,
-            @Value("${ewshop.cors.allowed-origins:}") @Nullable String apiAllowedOrigins
-    ) {
-        this.seoOutputLocator = seoOutputLocator;
+    public WebConfig(@Value("${ewshop.cors.allowed-origins:}") @Nullable String apiAllowedOrigins) {
         this.apiAllowedOrigins = parseAllowedOrigins(apiAllowedOrigins);
     }
 
@@ -46,17 +39,6 @@ public class WebConfig {
                 } else {
                     registration.allowedOrigins(apiAllowedOrigins.toArray(String[]::new));
                 }
-            }
-
-            @Override
-            public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
-                String outputLocation = seoOutputLocator.getOutputRoot().toUri().toString();
-                if (!outputLocation.endsWith("/")) {
-                    outputLocation = outputLocation + "/";
-                }
-
-                registry.addResourceHandler("/sitemap.xml")
-                        .addResourceLocations(outputLocation, "classpath:/static/");
             }
         };
     }

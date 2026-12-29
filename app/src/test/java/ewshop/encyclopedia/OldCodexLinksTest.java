@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Together with the controller that serves the Codex, for both have the address /codex. */
 class OldCodexLinksTest {
-    private final MockMvcTester site = MockMvcTester.of(codexLinks(), new FrontendController(null));
+    private final MockMvcTester site = MockMvcTester.of(codexLinks(), new FrontendController());
 
     private static OldCodexLinks codexLinks() {
         GameData game = GameFile.read(TestGameFile.create());
@@ -115,6 +115,7 @@ class OldCodexLinksTest {
     @CsvSource({
             "/codex?category=abilities&entry=Ability_Hunter, /codex?view=entry&entry=Ability_Hunter",
             "/codex?entry=Ability_Hunter,                    /codex?view=entry&entry=Ability_Hunter",
+            "/codex?old=1&entry=Unit_Heron,                  /units?open=Unit_Heron",
             "/codex?category=units&entry=Unit_Heron,         /units?open=Unit_Heron"})
     void anOldLinkToAnyOtherThingOpensItsPage(String old, String today) {
         assertThat(site.get().uri(URI.create(old))).hasStatus(302).hasHeader("Location", today);
@@ -143,7 +144,7 @@ class OldCodexLinksTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "/codex", "/codex/", "/codex?category=districts", "/codex?entry=", "/codex?category=factions", "/codex?q=heron",
-            "/codex?view=entry&entry=Ability_Hunter", "/codex?old=1&entry=Ability_Hunter"})
+            "/codex?view=entry&entry=Ability_Hunter", "/codex?old=1"})
     void everyOtherAddressIsTheCodex(String address) {
         assertThat(site.get().uri(URI.create(address))).hasStatusOk().hasForwardedUrl("/codex.html");
     }

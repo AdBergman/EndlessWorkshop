@@ -15,7 +15,6 @@ backlog.
 Current source of truth:
 
 - Active public route contract: `docs/frontend/public-route-contract.md`
-- Active SEO backend architecture: `docs/backend/seo-architecture.md`
 
 The core routing issue from this pass is resolved: Quest Explorer deep links,
 nested copied Quest URLs, SPA shell cache headers, and the Codex versus

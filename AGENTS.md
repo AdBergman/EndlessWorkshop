@@ -8,7 +8,7 @@ Since 2026-12-27 the site moves, page by page, from Postgres and JSON imports to
 export. It only reads it, and it saves nothing of its visitors.
 
 - **Read [docs/backend/rebuild-architecture.md](docs/backend/rebuild-architecture.md) first** for backend work. New code
-  follows it. Old code keeps its own rules until the page that replaces it is done.
+  follows it.
 - **The look** is described in [DESIGN.md](DESIGN.md), and nowhere else. Read it before any change to what a visitor sees. The Codex Lab
   prototype and the older UI documents are history.
 - **Order:** database, backend, serving the frontend, then improving the look.
@@ -24,7 +24,7 @@ The plan and the work list are kept outside this repository, because the game da
 
 - Database files (`*.sqlite`, `*.db`), the game data export or extracts of it, database backups, server details, secrets.
   CI refuses database files. Tests use a small made-up game file, written as SQL.
-- `local-imports/`: the old exporter files for local development.
+- `local-imports/`: the files of the old exporter, where a checkout still has them. Nothing reads them any more.
 
 ## Working on `main`
 
@@ -47,10 +47,10 @@ Report what was run and what failed. No coverage target: a few tests that would 
 
 ## Old code, until it is replaced
 
-- Do not refactor it in passing. Routes and deep links, start-up order and tooltip timing are fragile there.
-- `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/java-code-style.md` and
-  `docs/frontend/frontend-architecture-guidelines.md` still describe it.
-- Local start-up imports run only in development profiles and must fail in `prod` and `staging`.
+- What is left of it: the modules `api`, `domain`, `facade` and `infrastructure`, with the old database. No page asks them any more. The
+  pages of before the rebuild are kept under the tag `old-world`.
+- Do not refactor it in passing.
+- `docs/backend/backend-architecture-and-testing-guidelines.md` and `docs/backend/java-code-style.md` still describe it.
 
 ## Other documents
 

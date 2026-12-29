@@ -12,7 +12,7 @@ echo "Building the site at $(git log -1 --format='%h %s')"
 ./mvnw -B -q -pl app -am package -Dmaven.test.skip=true
 
 folder=$(mktemp -d)
-java -Xmx400m -jar app/target/app-*.jar --server.port="$port" --spring.profiles.active=dev --ewshop.local-import.enabled=false \
+java -Xmx400m -jar app/target/app-*.jar --server.port="$port" --spring.profiles.active=dev \
   --ewshop.game-data-file="$file" > "$folder/log" 2>&1 &
 site=$!
 trap 'kill $site 2> /dev/null; rm -rf "$folder"' EXIT

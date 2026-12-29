@@ -20,30 +20,6 @@ npm run build
 
 ## Architecture
 
-- Zustand stores own domain and interactive state.
-- New pages (`src/units`, `src/technologies`) use neither stores nor `apiClient.ts`: see `docs/backend/rebuild-architecture.md`.
-- Route pages are lazy-loaded from `App.tsx`; keep route behavior, query params, redirects, and SEO wrappers stable.
-- Shared pure helpers live under `src/lib`, `src/utils`, and `src/stores/utils`.
-- Backend DTO usage should stay aligned with `src/types`, `src/api/apiClient.ts`, stores, and rendering code.
-
-## Structure
-
-- `src/api`: HTTP client contracts.
-- `src/components`: feature UI and reusable components.
-- `src/hooks`: shared React hooks.
-- `src/lib`: pure domain/helper foundations.
-- `src/pages`: route-level pages.
-- `src/stores`: Zustand stores and store utilities.
-- `src/types`: frontend DTO/domain types.
-- `src/utils`: cross-feature utilities.
-
-## Guardrails
-
-Do not casually refactor route/deep-link hydration, startup ordering, or tooltip timing.
-
-Prefer small, tested changes that follow existing stores, selectors, helpers, and route semantics.
-
-For deeper architecture context, see
-`docs/frontend/frontend-architecture-guidelines.md`,
-`docs/frontend/frontend-testing-strategy.md`, and
-`docs/archive/frontend-refactor-backlog.md`.
+The folders of `src`, how a page asks for its data and where a new page has to be named stand in
+[rebuild-architecture.md](../docs/backend/rebuild-architecture.md#the-new-frontend). There are no stores: what a reader has chosen is
+in the address.

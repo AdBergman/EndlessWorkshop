@@ -2,7 +2,7 @@
 
 Status: active routing and SEO contract.
 
-This matrix keeps SPA routes, generated SEO routes, redirects of old addresses,
+This matrix keeps SPA routes, pages of the server, redirects of old addresses,
 and hard `404`s from drifting into each other. Permanent redirects
 say `Cache-Control: no-cache`: a search engine hears "for good", and a browser
 asks again, because the next version of the game can have another answer.
@@ -22,7 +22,6 @@ asks again, because the next version of the game can have another answer.
 | `/cities` | SPA shell | Forwards to `cities.html`; `open={key}` of a District, an improvement, a resource or an Extractor opens it, whichever list it is in, and `view=districts`, `view=neighbours` (with `district={key}` for the one that a phone shows), `view=resources`, `view=approval` (the levels, and its parts as `#lowers`, `#raises` and `#too-many-cities`), `faction` (a key, or `minor` for what the minor factions bring), `era` (a number, or `none` for what has no fixed one), `helps`, `sort`, `explain` (`districts`, `boosters` or `resources`) and `q` stay frontend-owned. The search leads to `view=approval`. |
 | `/summary` | SPA shell | Forwards to `summary.html`. |
 | `/codex` | SPA shell | The contents of the Codex. `q` is a search over everything, by names, words and the game's keys; `kind` is a kind of the game (as the answers write it, such as `trait`), and both together the search in that kind. `kind` alone is the table of that kind, where `open={key}` opens a row and `faction`, `councilor` and `sort` stay frontend-owned; a kind with a page of its own leads there. `own=1`, once the traits for a faction of one's own, leads to `/factions?view=custom`. `all=1` shows more than the first hundred hits. `view=contents`, which these addresses once had, changes nothing. |
-| `/codex?old=1` | SPA shell | The Codex from before the rebuild, with its own `category` and `entry`. No link leads to it, and it goes when the owner says so. |
 | `/codex?category={name}` | old link | The SPA leads to the list that has these things today: `traits` to `/codex?kind=trait`, `units` to `/units`, and so on. |
 | `/codex?entry={key}`, with or without `category` | old link | The codex deep-link contract. The server answers `302` to the page that the thing has today, or to `/codex?view=entry&entry={key}`; a key of before leads to the thing of today. For what is gone it is `/codex?q={name}`. The rows below say it for the kinds with a page of their own. |
 | `/codex?view=words` | SPA shell | The words that the game explains, from A to Z, each with its first sentence. `q` is a search in their names and sentences, `#letter-{A}` a place, and `open={key}` opens a word under its row. `/codex?kind=term` leads here. |
@@ -48,6 +47,7 @@ asks again, because the next version of the game can have another answer.
 | `/quests?quest={key}` | redirect | Temporary redirect to `/quests/{key}`; `mode=lore` stays. |
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
+| Any of these with `old=1` | old link | Was the page from before the rebuild. It opens the page of today. |
 | `/encyclopedia`, `/encyclopedia/{kind}` | page of the server | The front with all lists, and one list from A to Z. Written from the game data into `encyclopedia.html`, a page without a script. |
 | `/encyclopedia/factions`, `/encyclopedia/minorfactions`, `/encyclopedia/quests` | permanent redirect | `301` to `/factions`, `/factions?view=minor` and `/quests`, which have these lists. |
 | `/encyclopedia/{kind}/{name}`, `/encyclopedia/{kind}/{name}/{key}` | page of the server | The one address of a thing for search engines, with what the Codex says about it and a button that opens it on the site. What had one on the old site keeps it, everything else gets the form with the key, also the words of the game below `/encyclopedia/words`. A page that says next to nothing, or is about something that nobody can get, has `noindex` and is not in the sitemap. |
@@ -59,9 +59,7 @@ asks again, because the next version of the game can have another answer.
 | `/sitemap.xml` | page of the server | Every address that a search engine should show, written from the game data. Each answers `200`, and none leads on. |
 | `/abilities/{name}`, `/heroes/{name}`, `/tech/{name}`, `/units/{name}` | permanent redirect | The same as below `/encyclopedia`, at once: `301` to the last address, `410` or `404`. |
 | Any of these with `/` at its end | permanent redirect | `301` to the last address, also in one step. |
-| `/api/**` | backend API | Never captured by SPA or generated SEO forwarding. |
-| `/__generated-seo/encyclopedia/**` | static generated resource | Files that the old generator has left. No page of the site leads there. |
-| `/__generated-seo/codex-missing-references-audit.*` | hard `404` | Audit artifacts are generated for admins/tooling, not public SEO resources. |
+| `/api/**` | backend API | Never captured by the pages. |
 
 Title, description and text of the pages that a script draws:
 
@@ -85,12 +83,10 @@ Current tests:
 - What the server writes into the pages of the site: `SitePagesTest`; the titles of quests and events: `QuestHeadingsTest`.
 - Where a thing opens, the same on the server and in the browser: `AddressesTest` and `src/app/addresses.test.ts`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
-- Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
 - SPA route metadata scope: `routeSeo.test.ts`.
 
 Related docs:
 
-- `docs/backend/seo-architecture.md` is the active SEO backend architecture.
 - `docs/frontend/routing-diagnosis.md` is historical incident context, not the
   active route backlog.
 - `docs/backend/seo-backend-review.md` is historical SEO cleanup context, not

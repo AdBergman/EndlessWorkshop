@@ -1,5 +1,5 @@
 /* The colours, sizes and controls of the site. DESIGN.md at the root of the repository says what each is for; change both together.
-   Everything hangs on .page: old pages keep their own look (old.css) until they are replaced. */
+   Everything hangs on .page. */
 @font-face {
   font-family: Audiowide;
   src: url("./fonts/audiowide.woff2") format("woff2");

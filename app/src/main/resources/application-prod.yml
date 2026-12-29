@@ -73,9 +73,6 @@ management:
       service.namespace: ewshop
       deployment.environment: prod
 
-seo:
-  output-dir: ${SEO_OUTPUT_DIR:generated-seo}
-
 springdoc:
   api-docs:
     enabled: ${SPRINGDOC_API_DOCS_ENABLED:false}

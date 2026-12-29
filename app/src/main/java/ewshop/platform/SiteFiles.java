@@ -5,12 +5,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.Duration;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.util.DigestUtils;
@@ -26,31 +23,24 @@ import org.springframework.web.servlet.resource.TransformedResource;
 @Configuration
 public class SiteFiles implements WebMvcConfigurer {
     private final SiteVersion version;
-    private final Path generatedPages;
 
-    public SiteFiles(SiteVersion version, @Value("${seo.output-dir:generated-seo}") Path generated) {
+    public SiteFiles(SiteVersion version) {
         this.version = version;
-        this.generatedPages = generated.toAbsolutePath().resolve("encyclopedia");
-    }
-
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry files) {
-        pages(files, "/*.html", new ClassPathResource("static/"));
-        pages(files, "/__generated-seo/encyclopedia/**", new FileSystemResource(generatedPages + "/"));
-        files.addResourceHandler("/assets/**").addResourceLocations(new ClassPathResource("static/assets/")) // their names hold a hash
-                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
     }
 
     /**
      * A browser asks every time whether a page is still the same. The date of the file cannot tell: with new game data the file is the
      * old one, but the version in it is new. So the tag is made from what is sent. It is a weak one, for a strong one stops compression.
      */
-    private void pages(ResourceHandlerRegistry files, String addresses, Resource folder) {
-        files.addResourceHandler(addresses).addResourceLocations(folder)
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry files) {
+        files.addResourceHandler("/*.html").addResourceLocations(new ClassPathResource("static/"))
                 .setCacheControl(CacheControl.noCache())
                 .setUseLastModified(false)
                 .setEtagGenerator(SiteFiles::weakTag)
                 .resourceChain(false).addTransformer(this::withVersion);
+        files.addResourceHandler("/assets/**").addResourceLocations(new ClassPathResource("static/assets/")) // their names hold a hash
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
     }
 
     private Resource withVersion(HttpServletRequest request, Resource page, ResourceTransformerChain chain) throws IOException {
