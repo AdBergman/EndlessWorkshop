@@ -1,6 +1,7 @@
 package ewshop.atelier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import ewshop.core.GameData;
 import ewshop.core.Ref;
@@ -9,8 +10,10 @@ import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.MinorFaction.Price;
 import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.ForOthers;
+import ewshop.core.faction.Forms;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -320,6 +323,18 @@ class FactionReaderTest {
 
         assertThat(major(GameFile.read(file), "Faction_Reed").technologies()).filteredOn(own -> own.ref().name().equals("Lamp")).singleElement()
                 .satisfies(rope -> assertThat(rope.forOthers()).contains(new ForOthers(2, Optional.of(2), false)));
+    }
+
+    /** The first Era in which one of them can have it says where it stands. The Mirror is for one faction only, but nothing else has its name. */
+    @Test
+    void allFormsOfATechnologyStandTogetherWithWhoHasThem() {
+        rename("Tech_Rope", "Lamp", "{\"Faction_Lantern\": false, \"Faction_Owl\": false, \"Faction_Reed\": true}");
+        rename("Tech_Lens", "Lamp", "{\"Faction_Lantern\": true, \"Faction_Owl\": true, \"Faction_Reed\": false}");
+        GameData game = GameFile.read(file);
+
+        assertThat(Forms.of(game.technologies(), game.cities(), game.things()).technologies())
+                .extracting(form -> form.row().ref().name(), form -> form.row().era(), form -> form.factions().stream().map(Ref::name).toList())
+                .containsExactly(tuple("Lamp", Optional.of(1), List.of("Reed Folk")), tuple("Lamp", Optional.of(2), List.of("Lantern Guild", "Owl Court")));
     }
 
     /** It opens the Soup Kitchen too, which is closed to the Reed Folk. */

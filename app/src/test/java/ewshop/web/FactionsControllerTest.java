@@ -28,6 +28,7 @@ class FactionsControllerTest {
     @Test
     void theFrontendHasTheseAnswers() throws IOException {
         AnswerFile.isUpToDate("factions", "FactionsAnswer", "factionTypes", json(""));
+        AnswerFile.isUpToDate("factionForms", "FormsAnswer", "factionTypes", json("/forms"));
         AnswerFile.isUpToDate("majorFaction", "MajorFactionAnswer", "factionTypes", json(REED));
         AnswerFile.isUpToDate("minorFaction", "MinorFactionAnswer", "factionTypes", json(MARSH));
     }
@@ -450,6 +451,13 @@ class FactionsControllerTest {
     void aBuildingWithTheNameOfAnotherSaysWhatOthersHave() throws IOException {
         assertThat(this.<Integer>all(REED, "$.buildings[*].forOthers.factions")).containsExactly(2);
         assertThat(this.<Boolean>all(REED, "$.buildings[*].forOthers.same")).containsExactly(false);
+    }
+
+    @Test
+    void theFormsOfABuildingStandWithWhoHasThem() throws IOException {
+        assertThat(all("/forms", "$.buildings[*].row.ref.name")).containsExactly("Soup Kitchen", "Soup Kitchen");
+        assertThat(all("/forms", "$.buildings[*].factions[*].name")).containsExactlyInAnyOrder("Reed Folk", "Lantern Guild", "Owl Court");
+        assertThat(all("/forms", "$.technologies")).isEmpty();
     }
 
     /** What the page says about a technology or a people would name it only, and the reader would have to look it up. */
