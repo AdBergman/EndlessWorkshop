@@ -105,12 +105,17 @@ main.page {
   font: 700 var(--name-size)/1.25 var(--serif);
 }
 
-/* A name in a text that leads somewhere, and a button that looks like one. Many of them stand together, so their line is quiet. */
+/* A name in a text that leads somewhere, and a button that looks like one. Their line is quiet, but seen in a grey text too. */
 :where(.page) a,
 .page .link {
   color: inherit;
-  text-decoration: underline 1px color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration: underline 1px color-mix(in srgb, currentColor 55%, transparent);
   text-underline-offset: 0.22em;
+}
+
+/* In a table and in what a row opens many of them stand together. */
+:where(.page :is(table, [data-details])) a {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 /* What does something for the whole page. */

@@ -72,6 +72,15 @@ const noOther = "If the game cannot give that one";
 /** What stands instead of an objective where there is nothing to do. */
 export const atOnceInWords = (isAnswer: boolean) => (isAnswer ? "No objective: the choice decides at once." : "No objective: goes on by itself.");
 
+const dependsOnTheGame = "or another objective, depending on your game";
+
+/** The same as below, without what the game asks for before it picks that one. */
+export function otherTasksInShort(tasks: QuestTask[], decided: true | undefined, explains: boolean): string {
+  const hasOther = tasks.some((task) => taskInWords(task) !== taskInWords(tasks[0]));
+  if (!hasOther || tasks.every(({ when }) => when.length === 0)) return otherTasksInWords(tasks, decided, explains);
+  return [upToInWords(tasks[0], explains), dependsOnTheGame].filter(Boolean).join(", ");
+}
+
 /**
  * What a row says behind the first objective: "up to 2,000, rises with your Fortification", "only with a door, otherwise another
  * objective", "most likely, or another objective, the game decides". Tasks with the same words and the same rewards are one for the player.
@@ -89,7 +98,7 @@ export function otherTasksInWords(tasks: QuestTask[], decided: true | undefined,
 function otherwiseInWords(tasks: QuestTask[], others: QuestTask[], decided?: true): string {
   if (others[0].instead === "noPlace") return "or another objective if the map has no place for it";
   if (decided || others[0].instead) return "otherwise another objective";
-  return tasks.some(({ when }) => when.length > 0) ? "or another objective, depending on your game" : "or another objective, the game decides";
+  return tasks.some(({ when }) => when.length > 0) ? dependsOnTheGame : "or another objective, the game decides";
 }
 
 /** The word before a task that is not the first one. "No objective: goes on by itself." is a sentence. */

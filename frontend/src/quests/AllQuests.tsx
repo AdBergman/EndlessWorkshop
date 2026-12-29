@@ -12,7 +12,7 @@ import { Explained, Part } from "@/parts/HowItWorks";
 import { thenToCount } from "@/parts/thenToCount";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
-import { linesOf, type Line } from "./gives";
+import { inShort, linesOf, type Line } from "./gives";
 import { count, factionWith, groups, groupWith, questsOf, stepInWords, type GroupOfQuests } from "./groups";
 import { Explains, firstWithNumbers, useExplains } from "./ladder";
 import { QuestTable, type NameRow } from "./QuestTable";
@@ -99,17 +99,17 @@ const storiesOf = ({ stories }: QuestsAnswer, onPhone: boolean): RowGroup<NameRo
   })),
 });
 
-/** How a story begins, in at most two lines each. Its page has all of it, also what the game does not show. */
+/** How a story begins, short enough that all stories stand on one screen. Its page has all of it, also what the game does not show. */
 const FirstStep = ({ answers }: { answers: QuestAnswerOption[] }) => (
-  <ul className={`${styles.lines} ${styles.short}`}>
+  <ul className={styles.lines}>
     {answers.map((answer, index) => {
       const lines = linesOf(answer);
-      const objective = (line: number) => <Objectives lines={lines} index={line} isAnswer={answer.word !== undefined} />;
+      const objective = (line: number) => <Objectives lines={lines} index={line} isAnswer={answer.word !== undefined} isShort />;
       return (
         <Row
           key={index}
           word={answer.word}
-          lines={lines.map((line, index) => ({ ...line, hidden: [], objective: objective(index) }))}
+          lines={lines.map((line, index) => ({ ...line, gives: line.gives.map(inShort), hidden: [], objective: objective(index) }))}
           nothing="No reward"
           isPlain
         />
