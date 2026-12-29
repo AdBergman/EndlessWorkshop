@@ -64,6 +64,15 @@
     min-height: var(--finger);
     background-color: color-mix(in srgb, var(--raised) 75%, transparent);
   }
+
+  /* Words that begin beside it leave it the end of their first line. */
+  .opened > div:first-of-type > p:first-child::before,
+  .opened > div:first-of-type > div:first-child > p:first-child::before {
+    content: "";
+    float: right;
+    width: 38px;
+    height: 24px;
+  }
 }
 
 .foot {
