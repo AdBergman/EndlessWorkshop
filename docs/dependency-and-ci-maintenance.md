@@ -57,14 +57,15 @@ to a release published today. See the [Dependabot options reference](https://doc
 ### Current Dependency Follow-Up
 
 On 29 December 2026 the waiting updates went in together, one commit for each group: Qodana 2026.3, Node 24.24.0, Vite 8.4.5,
-Vitest 5.1.2 with jsdom 31.0.1 and jest-dom 8.0.0, React 19.3.1, React Router 7.18.8, Recharts 3.11.3, Zustand 5.1.0, Maven 3.10.3,
-and Spring Boot 4.2.1 with springdoc 3.3.0. They replace #86, #105, #110, #112, #113, #122, #123 and #124.
+Vitest 5.1.2 with jsdom 31.0.1 and jest-dom 8.0.0, React 19.3.1, React Router 7.18.8, Recharts 3.11.3, Zustand 5.1.0, and
+Spring Boot 4.2.1 with springdoc 3.3.0. Apart from Maven, they replace #86, #105, #110, #112, #113, #122, #123 and #124.
 
 - **Vitest, jsdom and jest-dom go together.** jest-dom 8 is for Vitest 5, and jsdom 31 needs Node 24.15 or newer. Do not hide an
   incompatibility with test stubs or skipped assertions.
 - **springdoc goes with the line of Spring Boot**: 3.3 is made for 4.2.
-- **The analyser in `qodana.yaml` must know the Maven of the wrapper.** 2026.1 cannot open a project with Maven 3.10 and stops with
-  "Cannot configure project to run inspections". A new version of the action does not change it.
+- **Maven stays at 3.9.16.** With 3.10.3 the tests, the build and the image work, but Qodana stops with "Cannot configure project to
+  run inspections", with its analyser 2026.1 and with 2026.3. That is why #105 was red. Try again with a newer analyser: start the
+  workflow "Qodana" by hand on a branch.
 - **A young package can come in through an old one.** `npm install --before=<date> <package>@<version>` keeps the packages it
   brings to that date. Vite 8.4.6 waited because of its Rolldown.
 
