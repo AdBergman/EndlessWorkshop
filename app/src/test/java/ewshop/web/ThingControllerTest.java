@@ -118,6 +118,13 @@ class ThingControllerTest {
         assertThat(files("Ability_Bully")).hasStatus(404);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"Ability_Swing", "Skill_Swing"})
+    void aHeroSkillHasTheNumbersOfTheAbilityThatItGives(String key) {
+        assertThat(files(key)).bodyJson().extractingPath("$.values").asArray()
+                .containsExactly(Map.of("what", "Flames", "how", "adds", "value", "2 × Determination"));
+    }
+
     @Test
     void theRuleBehindAPriceAndARewardHasTheNamesOfTheFile() {
         assertThat(files("Story_Reed_1")).bodyJson().extractingPath("$.values").asArray().containsExactly(

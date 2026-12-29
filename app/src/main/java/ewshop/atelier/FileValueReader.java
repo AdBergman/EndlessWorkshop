@@ -13,7 +13,6 @@ import ewshop.core.codex.FileValue.How;
 import java.math.BigDecimal;
 import java.util.ArrayDeque;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -82,10 +81,22 @@ final class FileValueReader {
      * @param value   read only when a page has it: the site does not need to know what the others do
      */
     private record Raw(String effect, Optional<String> line, List<BigDecimal> numbers, boolean isSum, Supplier<FileValue> value) {
-        /** The words of its line, or without one the sentences of the thing itself, which often say the same: "Loses -25% Defense". */
         boolean isSaidInAnotherWay(Supplier<String> sentences) {
-            return line.map(words -> isSum || numbers.stream().noneMatch(number -> isSaid(written(number), words))).orElseGet(() -> numbers.stream().anyMatch(number ->
-                    amounts(sentences.get()).contains(written(number.abs().movePointRight(2)) + "%") || isSum && isSaid(written(number), sentences.get())));
+            return line.isPresent() ? tellsMoreThan(line.get()) : isBehind(sentences.get());
+        }
+
+        /** "+20%" does not say 0.2, and no line says how a sum is worked out. */
+        private boolean tellsMoreThan(String line) {
+            return isSum || numbers.stream().noneMatch(number -> isSaid(written(number), line));
+        }
+
+        /** Without a line of its own the sentences of the thing often say it: "Loses -25% Defense". */
+        private boolean isBehind(String sentences) {
+            return numbers.stream().anyMatch(number -> amounts(sentences).contains(asAShare(number)) || isSum && isSaid(written(number), sentences));
+        }
+
+        private static String asAShare(BigDecimal number) {
+            return written(number.abs().movePointRight(2)) + "%";
         }
     }
 
@@ -106,18 +117,20 @@ final class FileValueReader {
 
     Map<Ref, List<FileValue>> read() {
         Map<String, List<Raw>> raw = Stream.concat(changes(), priceChanges()).collect(groupingBy(Raw::effect));
-        var known = new HashMap<Raw, Optional<FileValue>>();
         Map<String, List<FileValue>> rules = rules().collect(groupingBy(Of::path, mapping(Of::value, toList())));
-        Map<Ref, List<FileValue>> all = catalogue.all().stream().map(entry -> Map.entry(entry.ref(), Stream.concat(
-                        Stream.concat(Stream.of(entry.path()), battle.partsOf(entry.path())).flatMap(effects::behind)
-                                .flatMap(effect -> raw.getOrDefault(effect, List.of()).stream())
+        return catalogue.all().stream().map(entry -> Map.entry(entry.ref(), Stream.concat(
+                        effectsOf(entry).flatMap(effect -> raw.getOrDefault(effect, List.of()).stream())
                                 .filter(one -> one.isSaidInAnotherWay(() -> sentences(entry)))
-                                .flatMap(one -> known.computeIfAbsent(one, this::value).stream())
-                                .filter(FileValueReader::changesSomething),
+                                .flatMap(one -> value(one).stream()).filter(FileValueReader::changesSomething),
                         rules.getOrDefault(entry.path(), List.of()).stream()).distinct().toList()))
                 .filter(entry -> !entry.getValue().isEmpty()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
-        export.bad().reportIfNone("number of an effect", known.values().stream().flatMap(Optional::stream));
-        return all;
+    }
+
+    /** A hero skill does what the ability does that it gives. */
+    private Stream<String> effectsOf(Catalogue.Entry entry) {
+        Stream<String> abilities = entry.ref().kind() == Kind.HERO_SKILL ? effects.behind(entry.path()) : Stream.empty();
+        return Stream.concat(Stream.of(entry.path()), abilities).flatMap(path -> Stream.concat(Stream.of(path), battle.partsOf(path)))
+                .flatMap(effects::behind);
     }
 
     /** Some effects add 0, only to have a sentence beside them: "Unlocks Resource trade". */
@@ -136,7 +149,9 @@ final class FileValueReader {
     }
 
     private Stream<Raw> changes() {
-        return export.sql(CHANGES).query(Change.class).stream()
+        List<Change> all = export.sql(CHANGES).query(Change.class).list();
+        export.bad().reportIfNone("number of an effect", all.stream());
+        return all.stream()
                 .flatMap(one -> export.bad().leaveOutIfBad(one.effect, "number of an effect", () -> raw(one)).stream());
     }
 

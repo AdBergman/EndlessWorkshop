@@ -68,6 +68,15 @@ INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Bully.json', '{"Effe
 INSERT INTO derived_fields (path, field, value) VALUES
     ('UnitAbility/Ability_Bully_Low.json', 'tooltipLines', '[
         {"kind": "mapperLine", "key": "Bully", "state": "rendered", "text": "Hurts 25% more, and 3% more for each Rank"}]');
+
+-- The Lantern Swing says "2 per Patience". A hero skill gives this ability.
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('UnitAbility/Ability_Swing.json', '/DescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Swing.json');
+INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Swing.json', '{"Effects": [{"PropertyEffects": [
+    {"TargetProperty": "Flames", "ToTargetOperation": 0, "RpnOperationStack": [10, 8, 2], "ConstantStack": [{"RawValue": 2000}],
+        "PropertyLocalName": ["Determination"]}]}]}');
+
+-- A price that is a rule.
 UPDATE derived_fields SET value = json_patch(value, '{"state": "rule", "text": "25 + (75 × (Moon ^ 2)) - OwlCount",
     "inputs": [{"property": "EraLevel", "word": "Moon"}, {"property": "OwlCount", "atelierWord": "Owls"}]}')
     WHERE path = 'RpnDefinition/Rule_Copper.json' AND field = 'ruleForm';
