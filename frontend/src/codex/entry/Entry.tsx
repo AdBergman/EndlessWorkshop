@@ -1,11 +1,14 @@
 import { use } from "react";
 import { Link } from "react-router-dom";
+import { AboutAmounts } from "@/game/AboutAmounts";
 import { activeInWords } from "@/game/activeWords";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { oneOf } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
+import { ForModders } from "@/parts/Opened";
+import { useMedia } from "@/parts/useMedia";
 import { SaysNothing } from "../SaysNothing";
 import { AskedFor } from "./AskedFor";
 import { Brings } from "./Brings";
@@ -22,20 +25,59 @@ import { WhoHasIt } from "./WhoHasIt";
 import { originInWords, saysTheSame, whatBringsIt } from "./words";
 import styles from "./Entry.module.css";
 
+/** Beside the list and the thing itself there is room for what has to do with it, as in the opened row of a list. */
+const wide = "(min-width: 1200px)";
+
 /** Everything about one thing, always in this order. A part without anything in it is not there. */
-export const Entry = ({ thing }: { thing: ThingAnswer }) => (
-  <>
-    <Head thing={thing} />
-    <WhatItSays thing={thing} />
-    <WhatItDoes thing={thing} />
-    <WhatBelongsToIt thing={thing} />
-    <Lore thing={thing} />
-  </>
-);
+export function Entry({ thing }: { thing: ThingAnswer }) {
+  const isWide = useMedia(wide);
+  const itself = (
+    <>
+      <WhatItSays thing={thing} />
+      <WhatItDoes thing={thing} />
+    </>
+  );
+  const around = <WhatBelongsToIt thing={thing} />;
+  const end = (
+    <>
+      <Lore thing={thing} />
+      <AboutAmounts things={[thing, ...(thing.brings ?? []), ...(thing.sameName ?? []).map(({ ref, says }) => ({ ref, effects: says }))]} />
+    </>
+  );
+  const files = (
+    <div className={styles.files}>
+      <ForModders thing={thing} />
+    </div>
+  );
+  return (
+    <>
+      <Head thing={thing} />
+      {isWide ? (
+        <div className={styles.columns}>
+          <div>
+            {itself}
+            {end}
+          </div>
+          <div>
+            {around}
+            {files}
+          </div>
+        </div>
+      ) : (
+        <>
+          {itself}
+          {around}
+          {end}
+          {files}
+        </>
+      )}
+    </>
+  );
+}
 
 /** Who has it, what brings it and what it brings, and what takes it away. */
 export function WhatItDoes({ thing }: { thing: ThingAnswer }) {
-  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], notWith = [], askedForBy = [], status, people } = thing;
+  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], notWith = [], status, people } = thing;
   return (
     <>
       {people && <WhatEnoughOfThemBring people={people} />}
@@ -63,11 +105,6 @@ export function WhatItDoes({ thing }: { thing: ThingAnswer }) {
           <Causes causes={takenAwayBy} status={status} how="from" />
         </Part>
       )}
-      {askedForBy.length > 0 && (
-        <Part title="What depends on it" count={askedForBy.flatMap(({ by }) => by).length}>
-          <AskedFor askedForBy={askedForBy} />
-        </Part>
-      )}
     </>
   );
 }
@@ -75,11 +112,19 @@ export function WhatItDoes({ thing }: { thing: ThingAnswer }) {
 /** What else has to do with it. */
 export const WhatBelongsToIt = ({ thing }: { thing: ThingAnswer }) => (
   <>
+    <WhatDependsOnIt thing={thing} />
     <Together thing={thing} />
     <NamedIn thing={thing} />
     <SameName thing={thing} />
   </>
 );
+
+const WhatDependsOnIt = ({ thing: { askedForBy = [] } }: { thing: ThingAnswer }) =>
+  askedForBy.length > 0 && (
+    <Part title="What depends on it" count={askedForBy.flatMap(({ by }) => by).length}>
+      <AskedFor askedForBy={askedForBy} />
+    </Part>
+  );
 
 /** The tale of it. */
 export const Lore = ({ thing: { lore } }: { thing: ThingAnswer }) =>
