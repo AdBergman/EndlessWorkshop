@@ -622,6 +622,10 @@
   margin-left: 4px;
 }
 
+.blocks thead .top {
+  overflow: visible;
+}
+
 /* A row with values that are not known says all of its values in one line of words. */
 .blocks tr:has(> .value.shared) > .value {
   width: auto;
@@ -689,6 +693,31 @@
 /* At the end of its first line, which has no less room by it. */
 .blocks > table > tbody > tr::after {
   margin: -6px -12px -4px 4px;
+}
+
+/* A title that sorts is as high as a finger needs it, over the edges of its head, which stays low. */
+@media (max-width: 850px) {
+  .box thead button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -6px;
+    left: -6px;
+    height: var(--finger);
+    translate: 0 -50%;
+  }
+
+  /* Of two lines each reaches outwards, or one would take the taps of the other. */
+  .blocks:has(thead .value:not(:global(.heard))) thead button::before {
+    top: 0;
+    height: 35px;
+    translate: none;
+  }
+
+  .blocks:has(thead .value:not(:global(.heard))) thead :is(.first, .top) button::before {
+    top: auto;
+    bottom: 0;
+  }
 }
 
 /* A phone with very large letters. What stands beside a name goes under it before a word is broken. */
