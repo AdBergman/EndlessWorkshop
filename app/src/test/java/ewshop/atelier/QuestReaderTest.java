@@ -346,6 +346,24 @@ class QuestReaderTest {
                 .singleElement().satisfies(outcome -> assertThat(outcome.gain()).contains(false));
     }
 
+    /** The effect takes "the Notable the quest picks", and only the pick says who that is. */
+    @Test
+    void whoLosesANotableIsToldWhatGoesWithHim() {
+        change("Story_Reed_2_Loud", "\"SimulationEventEffect_ApplyStatus\",\"records\":[{\"field\":\"StatusDefinition\",\"key\":\"Status_Sulk\"}],"
+                + "\"on\":{\"plain\":\"the Hero",
+                "\"SimulationEventEffect_DestroyCourtesanPermanently\",\"records\":[],\"on\":{\"plain\":\"the Notable");
+        change("Story_Reed_2_Loud", "\"the Hero the quest picks is Old Pike\",\"records\":[\"Hero_Pike\"]",
+                "\"the Notable the quest picks is Aunt Candle\",\"records\":[\"Notable_Candle\"]");
+
+        GameData data = GameFile.read(file);
+        List<EffectLine> whatSheGives = outcomes(data, "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS)
+                .findFirst().orElseThrow().does();
+
+        assertThat(whatSheGives).isNotEmpty();
+        assertThat(outcomes(data, "Story_Reed_2_Loud").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_LOST))
+                .singleElement().satisfies(outcome -> assertThat(outcome.does()).isEqualTo(whatSheGives));
+    }
+
     /** The tooltip of the trait only praises. */
     @Test
     void whatATraitTakesFromAHeroForGoodIsALossToo() {

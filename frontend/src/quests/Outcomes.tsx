@@ -20,6 +20,8 @@ import styles from "./Outcomes.module.css";
 interface Told {
   what: ReactNode;
   small?: ReactNode[];
+  /** What the empire no longer has, on lines of its own below. */
+  gone?: ReactNode;
 }
 
 const kindsOpened: Partial<Record<Kind, string>> = {
@@ -75,7 +77,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return withLines(lasts(outcome), onIt);
     case "statusEnds":
     case "unitAbilityEnds":
-      return { what: <>{name ?? "A status"} ends</>, small: [onIt, lines && <>no longer: {lines}</>] };
+      return { what: <>{name ?? "A status"} ends</>, small: [onIt], gone: lines && <>No longer: {lines}</> };
     case "trait":
       return withLines("Trait, for good", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
     case "empireEffect":
@@ -125,7 +127,10 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "notableJoins":
       return { what: lines ?? name, small: [lines && name, "Notable", lines && "while in the Council"] };
     case "notableLost":
-      return { what: <>You lose {name || startsWithAName(where) ? "the Notable " : ""}{name ?? where ?? "a Notable"} for good</> };
+      return {
+        what: <>You lose {name || startsWithAName(where) ? "the Notable " : ""}{name ?? where ?? "a Notable"} for good</>,
+        gone: lines && <>Its effect in the Council goes too: {lines}</>,
+      };
     case "councilorLost":
       return { what: `${capitalized(where ?? "a councilor")} loses the seat` };
     case "unitDies":
@@ -227,6 +232,7 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
     <div className={styles.outcome}>
       {condition && <span className="muted">{condition}: </span>}
       <span className={styles.what}>{told.what}</span> {besides.length > 0 && <small>{besides}</small>}
+      {told.gone && <div className="muted">{told.gone}</div>}
     </div>
   );
 }

@@ -336,7 +336,7 @@ final class OutcomeReader {
         }
         Sort sort = sortOf(SORTS.get(word), found);
         Effect effect = found.effect;
-        List<EffectLine> does = does(sort, found.records);
+        List<EffectLine> does = sort == Sort.NOTABLE_LOST ? whatGoesWith(effect.on(), together.picks) : does(sort, found.records);
         List<Ref> things = CURRENCIES.containsKey(word) ? List.of(catalogue.withKey(CURRENCIES.get(word))) : thingsOf(found);
         boolean hasAPage = !things.isEmpty() && things.stream().noneMatch(thing -> thing.kind() == Kind.NOTABLE);
         List<EffectLine> first = hasAPage ? firstOf(does) : does;
@@ -449,10 +449,17 @@ final class OutcomeReader {
             case TRAIT -> thingAt(path).map(_ -> traits.read(path, things)).map(Trait::effects).orElseGet(() -> effects.appliedByTrait(path));
             case EMPIRE_EFFECT -> effects.shownBy(path);
             case PRICE_CHANGE -> effects.linesOf(List.of(path));
-            case NOTABLE_JOINS, NOTABLE_LOST -> linesAt(behind.get(path));
+            case NOTABLE_JOINS -> linesAt(behind.get(path));
             case AMOUNT, POPULATION, ARMY, ENEMY_ARMY, OTHER_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
             default -> linesAt(path);
         };
+    }
+
+    /** What a Notable gave in the Council. Who it is, only the quest says that picks him: "the Notable the quest picks is Eudi'emil". */
+    private List<EffectLine> whatGoesWith(Effect.@Nullable Target notable, List<Condition> picks) {
+        return picks.stream().filter(condition -> notable != null && !condition.absent() && condition.plain().startsWith(notable.plain() + " " + IS))
+                .flatMap(condition -> condition.records().stream()).flatMap(key -> catalogue.pathOf(key).stream())
+                .flatMap(path -> linesAt(behind.get(path)).stream()).toList();
     }
 
     private List<EffectLine> linesAt(@Nullable String path) {

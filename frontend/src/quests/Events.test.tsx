@@ -204,6 +204,10 @@ describe("an event", () => {
     ["100 Health refilled for the lost army", { sort: "health", amount: { value: 100 }, gain: true, where: "the lost army" }],
     ["The wet tile becomes sterile", { sort: "tileSterile", where: "the wet tile" }],
     ["You lose the Notable Old Pike for good", { sort: "notableLost", where: "Old Pike" }],
+    [
+      "You lose the Notable Old Pike for good Its effect in the Council goes too: +2 Lamps",
+      { sort: "notableLost", where: "Old Pike", does: [{ text: [{ text: "+2 Lamps" }] }] },
+    ],
     ["You lose the old Notable for good", { sort: "notableLost", where: "the old Notable" }],
     ["A new Camp or City at the wet tile", { sort: "settlement", where: "the wet tile" }],
   ])("has words for what no quest does: %s", async (words, what) => {
