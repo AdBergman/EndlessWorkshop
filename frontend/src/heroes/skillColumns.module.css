@@ -60,3 +60,9 @@ tr[aria-current] .name {
     display: block;
   }
 }
+
+@media (max-width: 319px) {
+  .its {
+    grid-template-columns: 34px minmax(min-content, 1fr);
+  }
+}

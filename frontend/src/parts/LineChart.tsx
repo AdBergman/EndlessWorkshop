@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { apart, roundBetween, valuesAtTheSide } from "./chartScale";
+import { inRem, letterScale } from "./inRem";
 import { keepsFocus } from "./keepsFocus";
 import styles from "./LineChart.module.css";
 
@@ -91,7 +92,7 @@ export function LineChart(props: LineChartProps) {
     go(event);
   };
   const go = (event: MouseEvent<SVGSVGElement>) => {
-    const place = event.clientX - event.currentTarget.getBoundingClientRect().left;
+    const place = (event.clientX - event.currentTarget.getBoundingClientRect().left) / letterScale();
     const x = Math.round(from + ((place - plot.left) / (plot.right - plot.left)) * (to - from));
     onAt(Math.min(to, Math.max(from, x)));
   };
@@ -100,8 +101,8 @@ export function LineChart(props: LineChartProps) {
     <div ref={whole} className={`${styles.chart} ${isNarrow ? "" : styles.wide}`}>
       <div ref={box} className={styles.box}>
         <svg
-          width={width}
-          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          style={{ width: inRem(width), height: inRem(height) }}
           role="img"
           aria-label={label}
           onPointerDown={({ clientX, clientY }) => (landed.current = { x: clientX, y: clientY })}
@@ -144,7 +145,7 @@ export function LineChart(props: LineChartProps) {
           max={to}
           value={at}
           onChange={(event) => onAt(Number(event.target.value))}
-          style={{ marginLeft: plot.left - thumb, width: plot.right - plot.left + 2 * thumb }}
+          style={{ marginLeft: inRem(plot.left - thumb), width: inRem(plot.right - plot.left + 2 * thumb) }}
         />
       </div>
       <ul aria-label={`On ${xName.toLowerCase()} ${at}`} className={styles.names}>
@@ -155,7 +156,7 @@ export function LineChart(props: LineChartProps) {
           </li>
         )}
         {inOrder.map(({ line, place }) => (
-          <li key={line.id} style={isNarrow ? undefined : { translate: `0 ${place - nameHeight / 2}px` }}>
+          <li key={line.id} style={isNarrow ? undefined : { translate: `0 ${inRem(place - nameHeight / 2)}` }}>
             <button
               role="checkbox"
               aria-checked={true}
@@ -246,12 +247,12 @@ function pathOf(points: ChartLine["points"], xOf: LinesProps["xOf"], yOf: LinesP
     .join("");
 }
 
-/** The room that it has. jsdom draws nothing, so it has no widths. */
+/** The room that it has, in px at the usual size of the letters. jsdom draws nothing, so it has no widths. */
 function useWidth(element: RefObject<HTMLElement | null>): number {
   const [width, setWidth] = useState(900);
   useLayoutEffect(() => {
     if (!element.current || !window.ResizeObserver) return;
-    const measure = () => setWidth(element.current?.clientWidth || 900);
+    const measure = () => setWidth((element.current?.clientWidth || 900) / letterScale());
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element.current);
@@ -262,7 +263,7 @@ function useWidth(element: RefObject<HTMLElement | null>): number {
 
 /** Where the names stand under the chart: which line is whose. */
 const LineKey = ({ line: { color, dash, isThick } }: { line: ChartLine }) => (
-  <svg width={30} height={8} aria-hidden="true">
+  <svg viewBox="0 0 30 8" className={styles.key} aria-hidden="true">
     <line x1={2} x2={28} y1={4} y2={4} style={{ stroke: color }} strokeWidth={isThick ? 3.5 : 2} strokeDasharray={dash} />
   </svg>
 );

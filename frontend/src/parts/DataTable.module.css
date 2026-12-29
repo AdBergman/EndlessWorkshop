@@ -388,7 +388,7 @@
 }
 
 @container (max-width: 640px) {
-  .table .shared {
+  .table :is(.shared, .unknown) {
     white-space: normal;
   }
 
@@ -659,7 +659,7 @@
   top: calc(var(--row-air, 10px) + 0.5lh - 6px);
 }
 
-@media (min-width: 1241px) {
+@media (width > 1240px) {
   .table:has(button[data-opens]) > table > * > tr:not(.group, .details) > :last-child {
     padding-right: 28px;
   }
@@ -683,4 +683,20 @@
 /* At the end of its first line, which has no less room by it. */
 .blocks > table > tbody > tr::after {
   margin: -6px -12px -4px 4px;
+}
+
+/* A phone with very large letters. What stands beside a name goes under it before a word is broken. */
+@media (max-width: 319px) {
+  .blocks tr {
+    overflow-wrap: break-word;
+  }
+
+  .blocks tr:not(.group, .details) > .first {
+    min-width: min-content;
+    max-width: calc(100% + var(--hang));
+  }
+
+  .blocks .value:not(.named, .wraps) {
+    white-space: normal;
+  }
 }

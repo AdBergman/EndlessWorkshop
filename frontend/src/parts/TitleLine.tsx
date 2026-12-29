@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { keepsFocus } from "./keepsFocus";
 import { Tabs, type TabsProps } from "./Tabs";
 import { countPlace } from "./thenToCount";
-import { useMedia } from "./useMedia";
+import { upTo, useMedia } from "./useMedia";
 import styles from "./TitleLine.module.css";
 
 /** Windows without room for a title and tabs in one line. The same width stands in the CSS module. */
-const isTooNarrow = "(max-width: 640px)";
+const isTooNarrow = upTo(640);
 
 interface TitleLineProps {
   /** What the page has, with the number where it is known: "24 units". */

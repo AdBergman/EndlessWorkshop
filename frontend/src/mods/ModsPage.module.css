@@ -254,3 +254,9 @@
     --picture: 96px;
   }
 }
+
+@media (max-width: 319px) {
+  .mod {
+    grid-template: "pictures" "name" "what" "more" "download" / minmax(0, 1fr);
+  }
+}

@@ -115,7 +115,8 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
     // By the lower end of the range, then by the upper one.
     fight("damage", "Damage", ({ damageMin, damageMax }) => damageMin + damageMax / 10000, damage, {
       gained: inPercent(gained.damage),
-      leavesBelow: undefined,
+      // A phone with very large letters has room for the name and one number.
+      leavesBelow: 276,
       className: gained.damage > 0 ? styles.fractions : undefined,
     }),
     fight("defense", "Defense", ({ defense }) => defense, undefined, { gained: gained.defense > 0 ? signed(gained.defense) : undefined }),

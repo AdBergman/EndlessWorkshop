@@ -7,6 +7,7 @@ import { EffectLines, GameText } from "@/game/GameText";
 import { yieldsToChoose } from "@/game/helpsWith";
 import { ForModders } from "@/game/Opened";
 import { ThingLink } from "@/game/ThingLink";
+import { inRem } from "@/parts/inRem";
 import { useMedia } from "@/parts/useMedia";
 import { SaysNothing } from "../SaysNothing";
 import { AskedFor } from "./AskedFor";
@@ -25,7 +26,7 @@ import { originInWords, saysTheSame, whatBringsIt } from "./words";
 import styles from "./Entry.module.css";
 
 /** Beside the list and the thing itself there is room for what has to do with it, as in the opened row of a list. */
-const wide = "(min-width: 1200px)";
+const wide = `(min-width: ${inRem(1200)})`;
 
 /** Everything about one thing, always in this order. A part without anything in it is not there. */
 export function Entry({ thing }: { thing: ThingAnswer }) {

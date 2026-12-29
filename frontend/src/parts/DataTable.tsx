@@ -2,6 +2,7 @@ import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type M
 import { headingId } from "./groupPlace";
 import { CopyButton } from "./CopyButton";
 import { Hint } from "./Hint";
+import { inRem, letterScale } from "./inRem";
 import { Key } from "./Key";
 import { RowIsOpen } from "./RowButton";
 import { nextSort } from "./sorted";
@@ -271,13 +272,13 @@ function useIsTooWide(box: RefObject<HTMLElement | null>): boolean {
   return isTooWide;
 }
 
-/** The room inside an element. Undefined until it is measured, which is before anybody sees it. */
+/** The room inside an element, in px at the usual size of the letters. Undefined until it is measured, which is before anybody sees it. */
 function useWidth(element: RefObject<HTMLElement | null>): number | undefined {
   // jsdom draws nothing, so it has no widths.
   const [width, setWidth] = useState(window.ResizeObserver ? undefined : Infinity);
   useLayoutEffect(() => {
     if (!element.current || !window.ResizeObserver) return;
-    const measure = () => setWidth(element.current?.clientWidth ?? Infinity);
+    const measure = () => setWidth((element.current?.clientWidth ?? Infinity) / letterScale());
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element.current);
@@ -313,7 +314,7 @@ function classOf<Row>({ numeric, wraps, place, isNamed, className }: Column<Row>
 const shareOf = <Row,>({ place, share = 1 }: Column<Row>) => (place === "value" ? share : 0);
 
 const styleOf = <Row,>(column: Column<Row>) =>
-  ({ "--wraps": column.wraps && `${column.wraps}px`, "--share": shareOf(column) }) as CSSProperties;
+  ({ "--wraps": column.wraps && inRem(column.wraps), "--share": shareOf(column) }) as CSSProperties;
 
 interface CellProps {
   /** The first cell names its row, for a reader who hears the table. */

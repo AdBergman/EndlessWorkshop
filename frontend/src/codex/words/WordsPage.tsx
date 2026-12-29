@@ -23,7 +23,7 @@ import { RowButton } from "@/parts/RowButton";
 import { SearchBox } from "@/parts/Toolbar";
 import { useLater } from "@/parts/useLater";
 import { useMarks } from "@/parts/useMarks";
-import { useMedia } from "@/parts/useMedia";
+import { upTo, useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
 import { useShowsKeys } from "@/parts/useShowsKeys";
 import { CodexFrame } from "../CodexFrame";
@@ -53,7 +53,7 @@ export default function WordsPage() {
   const { shown, gone } = opened;
   const Details = useLater(loadDetails, answer !== undefined)?.EntryInRow;
   // There the letters are not beside the list.
-  const isSmall = useMedia("(max-width: 1000px)");
+  const isSmall = useMedia(upTo(1000));
   const place = useRef<HTMLDivElement>(null);
   useMarks(place, asked);
 

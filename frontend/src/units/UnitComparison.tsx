@@ -15,7 +15,7 @@ import { signed } from "@/game/words";
 import { Fold } from "@/parts/HowItWorks";
 import { Icon } from "@/parts/Icon";
 import { NumberChoice } from "@/parts/NumberChoice";
-import { useMedia } from "@/parts/useMedia";
+import { phone, useMedia } from "@/parts/useMedia";
 import { WholeWindow } from "@/parts/WholeWindow";
 import { AbilitySigns } from "./AbilitySigns";
 import { HowAFightWorks } from "./HowAFightWorks";
@@ -71,7 +71,7 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
   const era = readEra(params.get("at")) ?? firstEraOf(...compared);
   const isPair = compared.length === 2;
   // There the numbers come first, and under them what changes them.
-  const isSmall = useMedia("(max-width: 850px)");
+  const isSmall = useMedia(phone);
   const Numbers = isPair ? Pair : Several;
   const levels = [...new Set(compared.map(({ level }) => level))].filter((level) => level > 0).sort();
   const change = (unit: AtLevel, changes: Partial<AtLevel>) =>

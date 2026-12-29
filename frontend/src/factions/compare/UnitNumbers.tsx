@@ -8,6 +8,7 @@ import { eraOf, inLines, priceAt, priceEra, stepInLine, upgradeInWords, withPath
 import type { Unit } from "@/game/unitTypes";
 import { unknown } from "@/game/unitWords";
 import { Icon } from "@/parts/Icon";
+import { inRem } from "@/parts/inRem";
 import styles from "./UnitNumbers.module.css";
 
 /** The units of one faction with the numbers that stand on Units, each form under the one that it comes from. */
@@ -38,7 +39,7 @@ export function UnitNumbers({ of, units }: { of: string; units: Unit[] }) {
             const costs = priceAt(unit, priceEra(unit));
             return (
               <tr key={unit.ref.key} data-first={unit === unit.line || undefined}>
-                <th scope="row" style={{ paddingLeft: stepInLine(unit) * 14 }}>
+                <th scope="row" style={{ paddingLeft: inRem(stepInLine(unit) * 14) }}>
                   <ThingLink thing={unit.ref} />
                 </th>
                 {figures.map(({ title, words }) => (

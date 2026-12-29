@@ -6,6 +6,8 @@
 }
 
 .picture {
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
 }
 

@@ -52,7 +52,7 @@
 }
 
 /* "Determ.", "Intuit.": the room between them goes to the Council. */
-@container list (min-width: 861px) and (max-width: 1500px) {
+@container list (width > 860px) and (max-width: 1500px) {
   tr > .attribute {
     --air: 5px;
   }
@@ -62,7 +62,7 @@
   }
 }
 
-@container list (min-width: 861px) and (max-width: 1080px) {
+@container list (width > 860px) and (max-width: 1080px) {
   tr > .attribute {
     --air: 4px;
   }
@@ -94,7 +94,7 @@
 }
 
 /* Without the attributes there is nothing to say of them. */
-@media (min-width: 851px) {
+@media (width > 850px) {
   @container list (width < 900px) {
     .key {
       display: none;

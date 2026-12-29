@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import { usePopup } from "@/app/usePopup";
-import { useMedia } from "./useMedia";
+import { small, useMedia } from "./useMedia";
 import styles from "./SideNav.module.css";
-
-/** Windows in which nothing stands beside the page. The same width stands in the CSS modules. */
-export const small = "(max-width: 1100px)";
 
 interface SideList {
   id: string;
