@@ -90,7 +90,7 @@
   margin-top: auto;
 }
 
-.next a {
+.next :is(a, strong) {
   color: var(--head);
   font-weight: 600;
 }

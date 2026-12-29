@@ -200,7 +200,8 @@ describe("an event", () => {
     ["1 Unit of the lost army dies", { sort: "unitDies", where: "the lost army" }],
     ["−50% Health the lost army", { sort: "health", amount: { value: -50, percent: true }, where: "the lost army" }],
     ["The wet tile becomes sterile", { sort: "tileSterile", where: "the wet tile" }],
-    ["Lost for good: the old Notable", { sort: "notableLost", where: "the old Notable" }],
+    ["You lose the Notable Old Pike for good", { sort: "notableLost", where: "Old Pike" }],
+    ["You lose the old Notable for good", { sort: "notableLost", where: "the old Notable" }],
     ["A new Camp or City at the wet tile", { sort: "settlement", where: "the wet tile" }],
   ])("has words for what no quest does: %s", async (words, what) => {
     one = { ...storm, answers: [{ ...dance, gives: { shown: [{ ...outcome, ...what }], notShown: [] } }] };

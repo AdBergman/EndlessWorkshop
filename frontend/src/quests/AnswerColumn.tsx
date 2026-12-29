@@ -215,8 +215,18 @@ interface NextProps {
   isOneOfSeveral?: true;
 }
 
-function Next({ task: { leadsTo, last, atOnce }, quest, story, isOneOfSeveral }: NextProps) {
-  if (last && quest.place) return <p className={styles.next}>{isOneOfSeveral ? "With this task the story ends here." : "The story ends here."}</p>;
+function Next({ task, quest, story, isOneOfSeveral }: NextProps) {
+  const { leadsTo, last, atOnce, onlyIf } = task;
+  if (last && quest.place) {
+    // It decides here, so it does not wait in the fold with the conditions of the others.
+    const condition = isOneOfSeveral && onlyIf.length > 0 && `If ${anyOf(onlyIf)}`;
+    return (
+      <p className={styles.next}>
+        {condition && <span className="muted">{condition}: </span>}
+        <strong>{condition ? "the story ends here" : "The story ends here"}</strong>
+      </p>
+    );
+  }
   if (!leadsTo) return null;
   const isNextPart = leadsTo.quest.name === quest.ref.name && !leadsTo.place;
   return (

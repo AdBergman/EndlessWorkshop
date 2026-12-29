@@ -218,7 +218,7 @@ describe("a task", () => {
     expect(words).toContain("The game picks one of these 2 when the quest begins:Stand at the door");
     expect(words).toContain("If the map has no place for it:Wait");
     expect(words).toContain("An army appears: 2 × Heron, 2 Units that the game picks whose side it takes: Not known");
-    expect(page().getAllByText("The story ends here.")).toHaveLength(1);
+    expect(page().getAllByText("The story ends here")).toHaveLength(1);
   });
 
   it("says openly which one comes, where another one is for everybody else", async () => {
@@ -270,11 +270,11 @@ describe("a task", () => {
     expect(which()).toHaveAttribute("open");
   });
 
-  it("can end the story while the others go on", async () => {
+  it("can end the story while the others go on, and says when", async () => {
     const [task] = questWithATask.answers[0].tasks;
-    await openWith({ tasks: [task, { ...task, leadsTo: undefined, last: true }] });
+    await openWith({ tasks: [task, { ...task, leadsTo: undefined, last: true, onlyIf: ["it is late"] }] });
 
-    expect(page().getByText("With this task the story ends here.")).toBeInTheDocument();
+    expect(wordsOf(page().getByText("the story ends here").parentElement)).toBe("If it is late: the story ends here");
     expect(page().getByRole("link", { name: "chapter 3, step 1" })).toBeInTheDocument();
   });
 

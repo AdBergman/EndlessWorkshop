@@ -120,7 +120,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "notableJoins":
       return { what: lines ?? name, small: [lines && name, "Notable", lines && "while in the Council"] };
     case "notableLost":
-      return { what: name ? <>Lost for good: {name} as a Notable</> : `Lost for good: ${where ?? "a Notable"}` };
+      return { what: <>You lose {name || startsWithAName(where) ? "the Notable " : ""}{name ?? where ?? "a Notable"} for good</> };
     case "councilorLost":
       return { what: `${capitalized(where ?? "a councilor")} loses the seat` };
     case "unitDies":
@@ -137,6 +137,9 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return { what: `You see ${where}` };
   }
 }
+
+/** Where the file names one: "Eudi'emil", and not "the old Notable". */
+const startsWithAName = (where = "") => /^\p{Lu}/u.test(where);
 
 /** What is a loss as a whole says so once. In all else a line that takes something is a loss among gains, and says it itself. */
 function lineOf({ gain, mixed }: Outcome, line: EffectLine): EffectLine {
