@@ -57,6 +57,15 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "-20% Songs"},
         {"kind": "propertyEffect", "key": "Light", "state": "rendered", "text": "-0.5 Light for each Owl with a Lamp"},
         {"kind": "propertyEffect", "key": "Sleep", "state": "hidden", "text": "No Sleep"}]');
+
+-- An effect without a line. The ability says two of its numbers in a sentence, and nothing of the third.
+INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Bully.json', '{"Effects": [{"PropertyEffects": [
+    {"TargetProperty": "Hurt", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 250}]},
+    {"TargetProperty": "Hurt", "ToTargetOperation": 0, "RpnOperationStack": [10, 8, 2], "ConstantStack": [{"RawValue": 30}], "PropertyLocalName": ["Rank"]},
+    {"TargetProperty": "Grudge", "ToTargetOperation": 0, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 7000}]}]}]}');
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('UnitAbility/Ability_Bully_Low.json', 'tooltipLines', '[
+        {"kind": "mapperLine", "key": "Bully", "state": "rendered", "text": "Hurts 25% more, and 3% more for each Rank"}]');
 UPDATE derived_fields SET value = json_patch(value, '{"state": "rule", "text": "25 + (75 × (Moon ^ 2)) - OwlCount",
     "inputs": [{"property": "EraLevel", "word": "Moon"}, {"property": "OwlCount", "atelierWord": "Owls"}]}')
     WHERE path = 'RpnDefinition/Rule_Copper.json' AND field = 'ruleForm';

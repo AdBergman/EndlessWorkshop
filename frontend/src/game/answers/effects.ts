@@ -351,6 +351,15 @@ export const effects: EffectsAnswer = {
         "name": "Rude Word"
       },
       "group": "passiveSkill",
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "Hurts 25% more, and 3% more for each Rank"
+            }
+          ]
+        }
+      ],
       "origin": "nothing"
     },
     {

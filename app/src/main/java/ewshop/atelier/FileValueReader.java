@@ -1,19 +1,24 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
+import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.codex.FileValue;
 import ewshop.core.codex.FileValue.How;
 import java.math.BigDecimal;
 import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -55,7 +60,7 @@ final class FileValueReader {
             "5", "(%s ^ %s)", "6", "max(%s, %s)", "7", "min(%s, %s)");
     private static final String A_NUMBER = "10";
     private static final List<String> A_PROPERTY = List.of("8", "9");
-    private static final Pattern NUMBERS = Pattern.compile("\\d+(?:[.,]\\d+)*");
+    private static final Pattern NUMBERS = Pattern.compile("\\d+(?:[.,]\\d+)*%?");
 
     private record Change(String effect, int place, String property, @Nullable Integer operation, @Nullable String steps, @Nullable String thousandths,
                           @Nullable String properties) {}
@@ -69,7 +74,20 @@ final class FileValueReader {
     /** @param word stands in the text; empty where the text has the property itself */
     private record Input(String property, @Nullable String word) {}
 
-    /** @param path of the effect, or of the thing with the price */
+    /**
+     * @param line    the words for it; empty when it has no line that the site shows
+     * @param numbers all that it counts with
+     * @param value   read only when a page has it: the site does not need to know what the others do
+     */
+    private record Raw(String effect, Optional<String> line, List<BigDecimal> numbers, boolean isSum, Supplier<FileValue> value) {
+        /** The words of its line, or without one the sentences of the thing itself, which often say the same: "Loses -25% Defense". */
+        boolean isSaidInAnotherWay(Supplier<String> sentences) {
+            return line.map(words -> isSum || numbers.stream().noneMatch(number -> isSaid(written(number), words))).orElseGet(() -> numbers.stream().anyMatch(number ->
+                    amounts(sentences.get()).contains(written(number.abs().movePointRight(2)) + "%") || isSum && isSaid(written(number), sentences.get())));
+        }
+    }
+
+    /** @param path of the thing with the price */
     private record Of(String path, FileValue value) {}
 
     private final Export export;
@@ -85,34 +103,40 @@ final class FileValueReader {
     }
 
     Map<Ref, List<FileValue>> read() {
-        Map<String, List<FileValue>> ofEffects = byPath(Stream.concat(changes(), priceChanges()));
-        Map<String, List<FileValue>> rules = byPath(rules());
-        return catalogue.all().stream().map(entry -> Map.entry(entry.ref(), Stream.concat(
+        Map<String, List<Raw>> raw = Stream.concat(changes(), priceChanges()).collect(groupingBy(Raw::effect));
+        var known = new HashMap<Raw, Optional<FileValue>>();
+        Map<String, List<FileValue>> rules = rules().collect(groupingBy(Of::path, mapping(Of::value, toList())));
+        Map<Ref, List<FileValue>> all = catalogue.all().stream().map(entry -> Map.entry(entry.ref(), Stream.concat(
                         Stream.concat(Stream.of(entry.path()), battle.partsOf(entry.path())).flatMap(effects::behind)
-                                .flatMap(effect -> ofEffects.getOrDefault(effect, List.of()).stream()),
+                                .flatMap(effect -> raw.getOrDefault(effect, List.of()).stream())
+                                .filter(one -> one.isSaidInAnotherWay(() -> sentences(entry)))
+                                .flatMap(one -> known.computeIfAbsent(one, this::value).stream()),
                         rules.getOrDefault(entry.path(), List.of()).stream()).distinct().toList()))
                 .filter(entry -> !entry.getValue().isEmpty()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
+        export.bad().reportIfNone("number of an effect", known.values().stream().flatMap(Optional::stream));
+        return all;
     }
 
-    private static Map<String, List<FileValue>> byPath(Stream<Of> all) {
-        return all.collect(groupingBy(Of::path, mapping(Of::value, toList())));
+    private Optional<FileValue> value(Raw one) {
+        return export.bad().leaveOutIfBad(one.effect, "number of an effect", one.value);
     }
 
-    private Stream<Of> changes() {
-        List<Of> found = export.sql(CHANGES).query(Change.class).stream()
-                .flatMap(change -> effects.wordsFor(change.effect, change.place).flatMap(words ->
-                        export.bad().leaveOutIfBad(change.effect, "number of an effect", () -> value(change))
-                                .filter(value -> change.steps != null || !isSaid(value.value(), words))).stream()
-                        .map(value -> new Of(change.effect, value))).toList();
-        export.bad().reportIfNone("number of an effect", found.stream());
-        return found.stream();
+    /** Those of a unit are about its abilities, and never about the numbers of its own that have no line. */
+    private String sentences(Catalogue.Entry entry) {
+        return entry.ref().kind() == Kind.UNIT ? "" : Stream.concat(Stream.ofNullable(entry.description()), effects.of(entry.path(), entry.ref().kind()).stream()
+                .flatMap(line -> line.text().stream()).flatMap(piece -> piece.text().stream())).collect(joining(" "));
     }
 
-    private Stream<Of> priceChanges() {
+    private Stream<Raw> changes() {
+        return export.sql(CHANGES).query(Change.class).stream().map(change -> new Raw(change.effect, effects.wordsFor(change.effect, change.place),
+                numbers(change).toList(), change.steps != null, () -> value(change)));
+    }
+
+    private Stream<Raw> priceChanges() {
         List<PriceChange> all = export.sql(PRICE_CHANGES).query(PriceChange.class).list();
         export.bad().reportIfNone("number that changes a price", all.stream());
-        return all.stream().map(one -> new Of(one.path, new FileValue(one.key, one.multiplies ? How.MULTIPLIES : How.ADDS, written(one.number))))
-                .filter(one -> effects.wordsFor(one.path, 0).filter(words -> !isSaid(one.value.value(), words)).isPresent());
+        return all.stream().map(one -> new Raw(one.path, effects.wordsFor(one.path, 0), List.of(one.number), false,
+                () -> new FileValue(one.key, one.multiplies ? How.MULTIPLIES : How.ADDS, written(one.number))));
     }
 
     private Stream<Of> rules() {
@@ -136,9 +160,13 @@ final class FileValueReader {
     private static FileValue value(Change change) {
         How how = Optional.ofNullable(change.operation).map(CODES::get)
                 .orElseThrow(() -> new IllegalStateException("does something that the site does not know: " + change.operation));
-        var numbers = new ArrayDeque<>(parts(change.thousandths).map(one -> written(new BigDecimal(one).movePointLeft(3))).toList());
+        var numbers = new ArrayDeque<>(numbers(change).map(FileValueReader::written).toList());
         return new FileValue(change.property, how, change.steps == null ? numbers.remove()
                 : sum(parts(change.steps).toList(), numbers, new ArrayDeque<>(parts(change.properties).toList())));
+    }
+
+    private static Stream<BigDecimal> numbers(Change change) {
+        return parts(change.thousandths).map(one -> new BigDecimal(one).movePointLeft(3));
     }
 
     private static String sum(List<String> steps, ArrayDeque<String> numbers, ArrayDeque<String> properties) {
@@ -159,7 +187,12 @@ final class FileValueReader {
 
     private static boolean isSaid(String number, String words) {
         String amount = number.replace("-", "");
-        return NUMBERS.matcher(words).results().anyMatch(said -> said.group().replace(",", "").equals(amount));
+        return amounts(words).stream().anyMatch(said -> said.replace("%", "").equals(amount));
+    }
+
+    /** "1200" and "25%". */
+    private static List<String> amounts(String words) {
+        return NUMBERS.matcher(words).results().map(MatchResult::group).map(said -> said.replace(",", "")).toList();
     }
 
     private static Stream<String> parts(@Nullable String all) {

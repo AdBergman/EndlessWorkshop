@@ -101,6 +101,14 @@ class ThingControllerTest {
         assertThat(files("Status_Dazzled")).hasStatusOk().bodyJson().isStrictlyEqualTo("{}");
     }
 
+    /** The effect has no line. What the ability does not say of it is not told either. */
+    @Test
+    void theFilesSayWhatASentenceOfTheThingSays() {
+        assertThat(files("Ability_Bully_Low")).hasStatusOk().bodyJson().extractingPath("$.values").asArray().containsExactly(
+                Map.of("what", "Hurt", "how", "adds", "value", "0.25"), Map.of("what", "Hurt", "how", "adds", "value", "0.03 × Rank"));
+        assertThat(files("Ability_Bully")).bodyJson().isStrictlyEqualTo("{}");
+    }
+
     @Test
     void theRuleBehindAPriceAndARewardHasTheNamesOfTheFile() {
         assertThat(files("Story_Reed_1")).bodyJson().extractingPath("$.values").asArray().containsExactly(
