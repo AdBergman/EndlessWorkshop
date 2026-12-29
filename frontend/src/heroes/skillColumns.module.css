@@ -1,7 +1,6 @@
-/* No narrower than the longest word of the name. */
 .its {
   display: grid;
-  grid-template-columns: 34px minmax(min-content, 1fr);
+  grid-template-columns: 34px minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -44,6 +43,13 @@ tr[aria-current] .name {
 /* When a skill is used has a column of its own only where there is room. Else it stands above what the skill does. */
 .folded {
   display: none;
+}
+
+/* No narrower than the longest word of a name, which would reach into the next column. */
+@container list (max-width: 1000px) {
+  .its {
+    grid-template-columns: 34px minmax(min-content, 1fr);
+  }
 }
 
 @container list (max-width: 769px) {
