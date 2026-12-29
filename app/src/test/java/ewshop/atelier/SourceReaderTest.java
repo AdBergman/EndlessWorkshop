@@ -6,6 +6,7 @@ import ewshop.core.Item;
 import ewshop.core.Source;
 import ewshop.testing.TestGameFile;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,6 +14,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 /** What happens with the ways to get a thing that cannot be read. */
 class SourceReaderTest {
+    private static final String ROD = "EquipmentDefinition/Equipment_Rod.json";
+
     private final Path file = TestGameFile.create();
 
     /** Most ways lack these, so no single record can tell. */
@@ -33,9 +36,33 @@ class SourceReaderTest {
     @Test
     void aQuestKnowsOfHowManyThingsItGivesOne() {
         TestGameFile.change(file, "UPDATE derived_links SET to_path = 'QuestDefinition/Story_Reed_2_Loud.json' WHERE path = ? AND place = ?",
-                "EquipmentDefinition/Equipment_Rod.json", "$.from[2].key");
+                ROD, "$.from[2].key");
 
         assertThat(GameFile.read(file).equipment().items()).filteredOn(item -> item.ref().key().equals("Equipment_Rod"))
                 .flatExtracting(Item::sources).extracting(Source::oneOf).contains(Optional.of(2));
+    }
+
+    /** The way itself only names the event. */
+    @Test
+    void anEventKnowsWhichOfItsAnswersGivesTheThing() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.from[2].kind', 'event') "
+                + "WHERE path = ? AND field = 'sources'", ROD);
+        TestGameFile.change(file, "UPDATE derived_links SET to_path = 'NarrativeEvent/Event_Storm.json' "
+                + "WHERE path = ? AND place = '$.from[2].key'", ROD);
+        assertThat(answersFor("Equipment_Rod")).containsExactly("Hide");
+
+        letThemDanceForTheRod();
+        // Nobody can choose what is left, so every answer gives it.
+        assertThat(answersFor("Equipment_Rod")).isEmpty();
+    }
+
+    private void letThemDanceForTheRod() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, "
+                + "'$.answers[2].effects', json_extract(value, '$.answers[0].effects')) WHERE path = 'NarrativeEvent/Event_Storm.json'");
+    }
+
+    private List<String> answersFor(String item) {
+        return GameFile.read(file).equipment().items().stream().filter(one -> one.ref().key().equals(item))
+                .flatMap(one -> one.sources().stream()).flatMap(source -> source.answer().stream()).toList();
     }
 }

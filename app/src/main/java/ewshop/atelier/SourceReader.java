@@ -95,15 +95,17 @@ final class SourceReader {
     private final Catalogue catalogue;
     private final Factions factions;
     private final QuestFlows quests;
+    private final EventAnswers events;
     private final Map<String, Sources> sources;
     private final Map<String, Map<String, String>> links;
     private final Map<String, String> names;
     private final Map<String, String> skills;
 
-    SourceReader(Export export, Catalogue catalogue, RichText texts, Factions factions, QuestFlows quests) {
+    SourceReader(Export export, Catalogue catalogue, RichText texts, Factions factions, QuestFlows quests, EventAnswers events) {
         this.catalogue = catalogue;
         this.factions = factions;
         this.quests = quests;
+        this.events = events;
         sources = export.field("sources", Sources.class);
         reportWhatIsGone(export.bad());
         links = export.links("sources");
@@ -214,8 +216,12 @@ final class SourceReader {
     }
 
     /** Empty where every answer brings it. Then two ways are one. */
-    private Optional<String> answer(@Nullable String quest, @Nullable String choice, Map<String, List<String>> choices) {
-        return choice == null || quest == null || quests.areAllAnswers(quest, choices.get(quest)) ? Optional.empty() : quests.words(quest, choice);
+    private Optional<String> answer(String thing, Route route, @Nullable String from, Map<String, List<String>> choices) {
+        if (route.kind.equals("event")) {
+            return catalogue.at(thing).flatMap(ref -> events.thatGive(ref.key(), from));
+        }
+        return route.choice == null || from == null || quests.areAllAnswers(from, choices.get(from)) ? Optional.empty()
+                : quests.words(from, route.choice);
     }
 
     /** The export marks some heroes as internal, also when a quest gives them. They have no page, and the way would say nothing. */
@@ -244,7 +250,7 @@ final class SourceReader {
         Optional<Ref> from = Stream.of(key, links.get(place + ".pathMapper")).flatMap(path -> catalogue.at(path).stream()).findFirst();
         return new Source(isSkill ? Way.HERO_SKILL : way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
                 Optional.ofNullable(route.opens).map(word -> Json.word(Opens.values(), word)),
-                era(route.era), Optional.ofNullable(route.step), answer(named, route.choice, choices), route.drawn != null,
+                era(route.era), Optional.ofNullable(route.step), answer(thing, route, named, choices), route.drawn != null,
                 Boolean.TRUE.equals(route.oneOf), Boolean.TRUE.equals(route.oneOf) ? oneOf(named, thing) : Optional.empty(),
                 route.factions == null ? List.of() : factions.onlyFor(route.factions));
     }

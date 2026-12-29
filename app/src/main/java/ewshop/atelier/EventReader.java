@@ -77,10 +77,10 @@ final class EventReader {
 
     private Event event(String path, Ref ref, EventFlow flow) {
         Moment moment = Json.word(MOMENTS, flow.trigger().event());
-        List<Condition> asked = Stream.of(flow.trigger().onlyIf(), flow.trigger().picks()).flatMap(some -> Conditions.of(some).stream()).toList();
+        List<Condition> asked = flow.asked();
         Map<Boolean, List<Integer>> answers = IntStream.range(0, flow.answers().size())
-                .filter(index -> !Conditions.isNever(flow.answers().get(index).onlyIf())).boxed()
-                .collect(partitioningBy(index -> isForSomebody(flow.answers().get(index), asked)));
+                .filter(index -> !flow.answers().get(index).isNever()).boxed()
+                .collect(partitioningBy(index -> flow.isForSomebody(flow.answers().get(index))));
         List<Integer> possible = answers.get(true);
         return Event.builder()
                 .ref(ref)
@@ -97,12 +97,6 @@ final class EventReader {
                 .opening(talks.read(flow.windows(), flow.opening()))
                 .after(possible.stream().map(index -> talks.read(flow.windows(), flow.answers().get(index).dialog())).toList())
                 .build();
-    }
-
-    /** An answer can ask for the very trait that keeps the event away. */
-    private static boolean isForSomebody(EventFlow.Choice answer, List<Condition> asked) {
-        return Conditions.of(answer.onlyIf()).stream().noneMatch(one -> asked.stream().anyMatch(other -> !one.records().isEmpty()
-                && one.records().equals(other.records()) && one.type().equals(other.type()) && !one.absent().equals(other.absent())));
     }
 
     private String words(EventFlow.Choice answer) {
