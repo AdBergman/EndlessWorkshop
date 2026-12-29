@@ -6,4 +6,5 @@ management:
 
 server:
   tomcat:
-    use-relative-redirects: true # visitors come over https, and behind the proxy the site does not know that
+    servlet:
+      use-relative-redirects: true # visitors come over https, and behind the proxy the site does not know that
