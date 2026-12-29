@@ -26,17 +26,22 @@ export function GameText({ text }: { text: Text }) {
 function PieceOfText({ piece }: { piece: Piece }) {
   const icon = piece.icon && textIcon(piece.icon);
   // "…" is a word that only a running game knows: with the full stop after it that would be four dots.
-  const text = piece.text && withMinus(piece.text).replace(/…\.+/g, "…");
+  const text = withMinus(piece.text ?? piece.link?.name ?? "").replace(/…\.+/g, "…");
   const does = use(StatusMentions).get(piece);
-  // Most texts have a space between a picture and its word. A few of the game's leave it out.
-  const isGlued = icon && /^\p{L}/u.test(text ?? piece.link?.name ?? "");
-  let words = piece.link ? <ThingLink thing={piece.link}>{text ?? piece.link.name}</ThingLink> : <>{text}</>;
+  // Its word can stand in the next piece. A few of the game's texts leave out the space between them.
+  const hasWord = icon && /^(\p{L}|[ \u00a0]|$)/u.test(text);
+  const own = hasWord ? text.replace(/^[ \u00a0]+/, "") : text;
+  let words = piece.link ? <ThingLink thing={piece.link}>{own}</ThingLink> : <>{own}</>;
   if (piece.bold) words = <strong>{words}</strong>;
   if (piece.italic) words = <em>{words}</em>;
   return (
     <>
-      {icon && <Icon {...icon} />}
-      {isGlued && " "}
+      {icon && (
+        <span className={styles.beforeItsWord}>
+          <Icon {...icon} />
+          {hasWord && "\u00a0"}
+        </span>
+      )}
       {words}
       {does && ` (${withMinus(does)})`}
     </>
