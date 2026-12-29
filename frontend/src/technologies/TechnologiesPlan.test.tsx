@@ -239,7 +239,7 @@ describe("the plan", () => {
     expect(known).toHaveValue(2);
     await click(known);
     await press("1{Enter}");
-    expect(said()).toContain("Already researched: 1. Plan: 44 Science");
+    expect(said()).toContain("Already researched: 1. Plan: at least 44 Science");
     expect(kept()[0]).toMatchObject({ known: 1 });
     expect(rowOf("Ground Lens")).toHaveTextContent("Era 2 unlocks at 2, here you have 1");
     // It stands with another Era now, and the keyboard with it.
@@ -356,7 +356,7 @@ describe("the plan", () => {
     await openAt(plan);
     expect(rowOf("Twin Mirror")).toHaveTextContent("Requires Rope first");
     expect(rowOf("Twin Mirror")).toHaveTextContent("Era 3 unlocks at 3, here you have 0");
-    expect(screen.getByText("57 Science, 3 more technologies needed for Era 3")).toBeInTheDocument();
+    expect(screen.getByText("at least 57 Science, 3 more technologies needed for Era 3")).toBeInTheDocument();
     await click(button("Add it before"));
     expect(within(rowOf("Twin Mirror")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();
     expect(keptNames()).toEqual(["Rope", "Twin Mirror"]);
