@@ -4,6 +4,11 @@ import type { InTheFilesAnswer } from "../codexTypes";
 export const thingInTheFiles: InTheFilesAnswer = {
   "values": [
     {
+      "what": "Yawns",
+      "how": "adds",
+      "value": "1200"
+    },
+    {
       "what": "Songs",
       "how": "addsAShare",
       "value": "-0.2"
@@ -17,6 +22,11 @@ export const thingInTheFiles: InTheFilesAnswer = {
       "what": "Naps",
       "how": "atLeast",
       "value": "LampCount"
+    },
+    {
+      "what": "Sleep",
+      "how": "multiplies",
+      "value": "0"
     }
   ]
 };

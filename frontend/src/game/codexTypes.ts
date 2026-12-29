@@ -180,6 +180,8 @@ export interface FileValue {
   how: "adds" | "subtracts" | "multiplies" | "divides" | "addsAShare" | "sets" | "atLeast" | "atMost";
   /** "0.2", or a sum with the names of the file: "0.02 × VeterancyLevel". */
   value: string;
+  /** The key of another record that has it: what a building adds beside a River is not in the record of the building. */
+  in?: string;
 }
 
 export interface CouncilPeople {

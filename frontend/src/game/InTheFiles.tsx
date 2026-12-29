@@ -24,13 +24,26 @@ export function InTheFiles({ of }: { of: string }) {
   return (
     <>
       {values.length > 0 && (
-        <p className="muted">Only this record's own numbers. Effects from other records, such as adjacency, are not listed.</p>
+        <p className="muted">Only this record's own changes. What other records add to it is not listed.</p>
       )}
       {values.length > 0 && (
         <ul>
-          {values.map(({ what, how, value }, index) => (
+          {inRuns(values).map(({ what, how, value, in: where, last }, index) => (
             <li key={index}>
-              <code>{what}</code> {operations[how]} <code>{value}</code>
+              <code>{what}</code>
+              {last && (
+                <>
+                  {" to "}
+                  <code>{last}</code>
+                </>
+              )}{" "}
+              {operations[how]} <code>{value}</code>
+              {where && (
+                <>
+                  {" in "}
+                  <code>{where}</code>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -46,3 +59,17 @@ export function InTheFiles({ of }: { of: string }) {
     </>
   );
 }
+
+/** Some buildings change the store of 20 resources by the same amount: "Resource11MaxStock to Resource26MaxStock". */
+function inRuns(values: FileValue[]): (FileValue & { last?: string })[] {
+  const runs: (FileValue & { last?: string })[] = [];
+  for (const one of values) {
+    const run = runs.at(-1);
+    if (run && run.how === one.how && run.value === one.value && run.in === one.in && follows(run.last ?? run.what, one.what)) run.last = one.what;
+    else runs.push({ ...one });
+  }
+  return runs;
+}
+
+const follows = (name: string, next: string) =>
+  name.replace(/\d+/, (number) => String(Number(number) + 1).padStart(number.length, "0")) === next && name !== next;

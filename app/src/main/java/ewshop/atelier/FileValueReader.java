@@ -1,7 +1,6 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
@@ -17,13 +16,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
-/** Reads the numbers that the words for a player say in another way: 0.2 for 20%, and the rule behind a price or a reward. */
+/** Reads what a thing changes, with the names and the numbers of the file: 0.2 for 20%, and the rule behind a price or a reward. */
 final class FileValueReader {
     /** An effect makes changes, and has one line for each of them in the same order. The file counts in thousandths. */
     private static final String CHANGES = """
@@ -58,6 +58,7 @@ final class FileValueReader {
     /** The game's codes for a sum. It writes both numbers first, and then what to do with them. */
     private static final Map<String, String> SUMS = Map.of("0", "(%s + %s)", "1", "(%s - %s)", "2", "(%s × %s)", "3", "(%s ÷ %s)",
             "5", "(%s ^ %s)", "6", "max(%s, %s)", "7", "min(%s, %s)");
+    private static final String PLUS = "0";
     private static final String A_NUMBER = "10";
     private static final List<String> A_PROPERTY = List.of("8", "9");
     private static final Pattern NUMBERS = Pattern.compile("\\d+(?:[.,]\\d+)*%?");
@@ -81,22 +82,9 @@ final class FileValueReader {
      * @param value   read only when a page has it: the site does not need to know what the others do
      */
     private record Raw(String effect, Optional<String> line, List<BigDecimal> numbers, boolean isSum, Supplier<FileValue> value) {
-        boolean isSaidInAnotherWay(Supplier<String> sentences) {
-            return line.isPresent() ? tellsMoreThan(line.get()) : isBehind(sentences.get());
-        }
-
         /** "+20%" does not say 0.2, and no line says how a sum is worked out. */
-        private boolean tellsMoreThan(String line) {
-            return isSum || numbers.stream().noneMatch(number -> isSaid(written(number), line));
-        }
-
-        /** Without a line of its own the sentences of the thing often say it: "Loses -25% Defense". */
-        private boolean isBehind(String sentences) {
-            return numbers.stream().anyMatch(number -> amounts(sentences).contains(asAShare(number)) || isSum && isSaid(written(number), sentences));
-        }
-
-        private static String asAShare(BigDecimal number) {
-            return written(number.abs().movePointRight(2)) + "%";
+        boolean isSaidInAnotherWay() {
+            return line.filter(words -> isSum || numbers.stream().noneMatch(number -> isSaid(written(number), words))).isPresent();
         }
     }
 
@@ -119,11 +107,26 @@ final class FileValueReader {
         Map<String, List<Raw>> raw = Stream.concat(changes(), priceChanges()).collect(groupingBy(Raw::effect));
         Map<String, List<FileValue>> rules = rules().collect(groupingBy(Of::path, mapping(Of::value, toList())));
         return catalogue.all().stream().map(entry -> Map.entry(entry.ref(), Stream.concat(
-                        effectsOf(entry).flatMap(effect -> raw.getOrDefault(effect, List.of()).stream())
-                                .filter(one -> one.isSaidInAnotherWay(() -> sentences(entry)))
-                                .flatMap(one -> value(one).stream()).filter(FileValueReader::changesSomething),
+                        // A unit has its numbers in its row already, by the names that the game shows.
+                        Stream.concat(valuesOf(effectsOf(entry), raw, one -> entry.ref().kind() != Kind.UNIT || one.isSaidInAnotherWay()),
+                                besideOthers(entry, raw)),
                         rules.getOrDefault(entry.path(), List.of()).stream()).distinct().toList()))
                 .filter(entry -> !entry.getValue().isEmpty()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
+    }
+
+    private Stream<FileValue> valuesOf(Stream<String> records, Map<String, List<Raw>> raw, Predicate<Raw> isWanted) {
+        return records.flatMap(effect -> raw.getOrDefault(effect, List.of()).stream()).filter(isWanted).flatMap(one -> value(one).stream())
+                .filter(FileValueReader::changesSomething);
+    }
+
+    /** What a building adds where it stands beside something. The record of that says beside what, so its name stands with the number. */
+    private Stream<FileValue> besideOthers(Catalogue.Entry entry, Map<String, List<Raw>> raw) {
+        return effects.applied(entry.path(), "OwnSynergyReferences", "SettlementWideSynergyReferences").stream()
+                .flatMap(synergy -> valuesOf(effects.behind(synergy), raw, _ -> true).map(value -> value.withIn(Optional.of(keyOf(synergy)))));
+    }
+
+    private static String keyOf(String path) {
+        return path.substring(path.lastIndexOf('/') + 1).replace(".json", "");
     }
 
     /** A hero skill does what the ability does that it gives. */
@@ -140,12 +143,6 @@ final class FileValueReader {
 
     private Optional<FileValue> value(Raw one) {
         return export.bad().leaveOutIfBad(one.effect, "number of an effect", one.value);
-    }
-
-    /** Those of a unit are about its abilities, and never about the numbers of its own that have no line. */
-    private String sentences(Catalogue.Entry entry) {
-        return entry.ref().kind() == Kind.UNIT ? "" : Stream.concat(Stream.ofNullable(entry.description()), effects.of(entry.path(), entry.ref().kind()).stream()
-                .flatMap(line -> line.text().stream()).flatMap(piece -> piece.text().stream())).collect(joining(" "));
     }
 
     private Stream<Raw> changes() {
@@ -168,12 +165,12 @@ final class FileValueReader {
     private Raw raw(PriceChange one) {
         var number = new BigDecimal(one.number);
         return new Raw(one.path, effects.wordsFor(one.path, 0), List.of(number), false,
-                () -> new FileValue(one.key, one.multiplies ? How.MULTIPLIES : How.ADDS, written(number)));
+                () -> FileValue.of(one.key, one.multiplies ? How.MULTIPLIES : How.ADDS, written(number)));
     }
 
     private Stream<Of> rules() {
         List<Of> found = export.sql(RULES).query(Rule.class).stream().flatMap(one -> export.bad().leaveOutIfBad(one.rule, "rule of an amount",
-                () -> new Of(one.path, new FileValue(one.key, How.SETS, inTheWordsOfTheFile(one.value)))).stream()).toList();
+                () -> new Of(one.path, FileValue.of(one.key, How.SETS, inTheWordsOfTheFile(one.value)))).stream()).toList();
         export.bad().reportIfNone("rule of an amount", found.stream());
         return found.stream();
     }
@@ -192,7 +189,7 @@ final class FileValueReader {
         How how = Optional.ofNullable(change.operation).map(CODES::get)
                 .orElseThrow(() -> new IllegalStateException("does something that the site does not know: " + change.operation));
         var numbers = new ArrayDeque<>(numbers(change).map(FileValueReader::written).toList());
-        return new FileValue(change.property, how, change.steps == null ? numbers.remove()
+        return FileValue.of(change.property, how, change.steps == null ? numbers.remove()
                 : sum(parts(change.steps).toList(), numbers, new ArrayDeque<>(parts(change.properties).toList())));
     }
 
@@ -202,6 +199,7 @@ final class FileValueReader {
 
     private static String sum(List<String> steps, ArrayDeque<String> numbers, ArrayDeque<String> properties) {
         var open = new ArrayDeque<String>();
+        String lastSum = "";
         for (String step : steps) {
             if (step.equals(A_NUMBER)) {
                 open.push(numbers.remove());
@@ -209,11 +207,19 @@ final class FileValueReader {
                 open.push(properties.remove());
             } else {
                 String second = open.pop();
-                open.push(Json.word(SUMS, step).formatted(open.pop(), second));
+                String first = open.pop();
+                // "a + b + c" and not "(a + b) + c": one sum of the file has 32 parts.
+                boolean isOneSum = step.equals(PLUS) && first.equals(lastSum);
+                open.push(Json.word(SUMS, step).formatted(isOneSum ? withoutBrackets(first) : first, second));
+                lastSum = step.equals(PLUS) ? open.peek() : lastSum;
             }
         }
         String all = open.pop();
-        return all.startsWith("(") && all.endsWith(")") ? all.substring(1, all.length() - 1) : all;
+        return all.startsWith("(") && all.endsWith(")") ? withoutBrackets(all) : all;
+    }
+
+    private static String withoutBrackets(String sum) {
+        return sum.substring(1, sum.length() - 1);
     }
 
     private static boolean isSaid(String number, String words) {

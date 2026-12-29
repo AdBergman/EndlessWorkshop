@@ -91,6 +91,7 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('DistrictDefinition/District_Post.json',    '/OwnDescriptorReferences/1/serializableElementName', 'Descriptor/Effect_Post.json'),
     ('DistrictDefinition/District_Post.json',    '/OwnSynergyReferences/0/serializableElementName',    'SynergyDefinition/Synergy_Bog.json'),
     ('DistrictDefinition/District_Post.json',    '/OwnSynergyReferences/1/serializableElementName',    'SynergyDefinition/Synergy_Glare.json'),
+    ('SynergyDefinition/Synergy_Bog.json',       '/Descriptor/serializableElementName',                'Descriptor/Effect_Bog.json'),
     ('DistrictDefinition/District_Torch.json',   '/OwnSynergyReferences/0/serializableElementName',    'SynergyDefinition/Synergy_Water.json'),
     ('DistrictDefinition/District_Post.json',    '/CostModifierOnSettlement/0/serializableElementName', 'CostModifierDefinition/Modifier_Soup.json'),
     ('DistrictDefinition/District_Post_2.json',  '/OwnDescriptorReferences/0/serializableElementName', 'DistrictTagDescriptors/Tag_Post_2.json'),
@@ -100,6 +101,8 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('DistrictDefinition/District_Torch.json',   '/OwnDescriptorReferences/1/serializableElementName', 'DistrictTagDescriptors/Tag_Torch.json'),
     ('DistrictDefinition/District_Torch.json',   '/CostModifierOnSettlement/0/serializableElementName', 'CostModifierDefinition/Modifier_Torch.json'),
     ('ExtractorDefinition/Extractor_Honey.json', '/OwnDescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Press.json');
+INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Bog.json',
+    '{"Effects": [{"PropertyEffects": [{"TargetProperty": "SoupPerValidTile", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 2000}]}]}]}');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('Descriptor/Effect_Post.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "MoneyProduced", "state": "rendered", "text": "+4 [DustColored] Copper per <a=GameDistrictLevel>Level</a>"},

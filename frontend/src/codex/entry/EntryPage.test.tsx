@@ -307,11 +307,13 @@ describe("an entry of the Codex", () => {
     await userEvent.click(within(fold).getByRole("button", { name: "Try again" }));
     const rows = await within(fold).findAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
+      "Yawns add 1200",
       "Songs add a share of -0.2",
       "Light subtract 0.5 × min((OwlCount - 1), LampCount)",
       "Naps at least LampCount",
+      "Sleep multiply by 0",
     ]);
-    expect(fold).toHaveTextContent("Only this record's own numbers.");
+    expect(fold).toHaveTextContent("Only this record's own changes.");
     expect(fold).toHaveTextContent("InteractionsIf the target has the status Dazzled, badlyAbilitiesUnkind Word");
   });
 
