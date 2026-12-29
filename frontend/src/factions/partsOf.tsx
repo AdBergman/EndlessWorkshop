@@ -3,8 +3,7 @@ import type { Ref } from "@/game/types";
 import { Actions } from "./Actions";
 import { Buildings } from "./Buildings";
 import { CannotHave } from "./CannotHave";
-import { Explained, HowItPlays, StoryOf, Summary } from "./FactionTexts";
-import { recruited } from "./forms";
+import { Explained, HowItPlays, StoryOf } from "./FactionTexts";
 import { GaugeSteps } from "./Gauge";
 import { Heroes } from "./Heroes";
 import { OwnPrices, OwnSeats } from "./OwnThings";
@@ -19,12 +18,10 @@ import { AllEffects, Traits } from "./Traits";
 import { Units } from "./Units";
 import { isTechnologyFromTheStart, notSaidYet, someOf } from "./words";
 
-/* The first two. The list of all factions knows something of both, so they are there before the answer. */
-const playstyle = { id: "plays", title: "Playstyle" };
-const start = { id: "start", title: "Start", isBeside: true } as const;
+/* The list of all factions knows it, so it is there before the answer. */
+const start = { id: "start", title: "Start" };
 
-export const knownParts = ({ summary, startsWith }: MajorFactionLine): Part[] => [
-  { ...playstyle, content: <Summary text={summary} /> },
+export const knownParts = ({ startsWith }: MajorFactionLine): Part[] => [
   { ...start, content: <StartsWith faction={{ startsWith, units: [], heroes: [], traits: [], technologies: [] }} /> },
 ];
 
@@ -40,13 +37,12 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
   const original = faction.versions.find(({ isTheOriginal }) => isTheOriginal);
   const unique = uniqueTo(faction);
   const parts: (Part | false)[] = [
-    { ...playstyle, content: <HowItPlays faction={faction} /> },
+    { id: "plays", title: "Playstyle", content: <HowItPlays faction={faction} /> },
     { ...start, content: <StartsWith faction={faction} /> },
     units.length > 0 && {
       id: "units",
       title: "Units",
       count: units.length,
-      behind: namesOf(recruited(units)),
       more: { to: `/units?${chosen}`, words: "All numbers, abilities and prices" },
       content: <Units units={units} faction={faction} />,
     },
@@ -62,6 +58,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
     !!original && {
       id: "traits",
       title: `Differences from the ${original.faction.name}`,
+      behind: namesOf(boughtTraits(faction)),
       content: <Compared faction={faction} original={original} traits={boughtTraits(faction)} />,
     },
     populations.length > 0 && { id: "population", title: "Population", count: populations.length, behind: namesOf(populations), content: <People faction={faction} /> },

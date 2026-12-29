@@ -27,15 +27,17 @@ const units: Section = {
   ofMinorFactions: { faction: "minor" },
 };
 
-/** Where the site begins. */
-export const firstSection = units;
+const factions: Section = {
+  name: "Factions",
+  address: "/factions",
+  prepare: pages.factions,
+};
+
+/** Where the site begins: with whom to play. */
+export const firstSection = factions;
 
 export const sections: Section[] = [
-  {
-    name: "Factions",
-    address: "/factions",
-    prepare: pages.factions,
-  },
+  factions,
   units,
   {
     name: "Heroes",

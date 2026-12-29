@@ -19,17 +19,15 @@ export interface FactionNavProps {
   /** Empty while the faction is on the way. */
   parts: Part[];
   /** What of the address the next faction keeps. */
-  search?: string;
-  /** The part that is open, where a page shows one at a time. */
-  open?: string;
+  search: string;
 }
 
 /** The other factions, and under this one its parts: beside the page. In a small window these are two lists in a line above it. */
-export function FactionNav({ faction, groups, parts, search = "", open }: FactionNavProps) {
+export function FactionNav({ faction, groups, parts, search }: FactionNavProps) {
   const isSmall = useMedia(small);
   const inView = usePartInView(withOwn(parts).map(({ id }) => id));
   // Who has read down to the traits of one faction gets the traits of the next.
-  const place = search + (open ?? (inView && inView !== parts[0].id ? `#${inView}` : ""));
+  const place = search + (inView && inView !== parts[0].id ? `#${inView}` : "");
   const contents = parts.length > 0 && <Contents parts={parts} inView={inView} />;
   const factions = <Factions faction={faction} groups={groups} place={place} contents={!isSmall && contents} />;
   if (!isSmall) return <SideNav lists={[{ id: "factions", label: faction.name, content: factions }]} />;

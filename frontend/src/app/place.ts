@@ -8,7 +8,8 @@ export const titleId = "title";
 export function showPlace(id: string): boolean {
   const heading = document.getElementById(id);
   if (!heading) return false;
-  heading.closest("details")?.setAttribute("open", "");
+  // A part that is folded can stand in another one.
+  for (let fold = heading.closest("details"); fold; fold = fold.parentElement?.closest("details") ?? null) fold.open = true;
   heading.scrollIntoView?.();
   heading.focus({ preventScroll: true });
   return true;

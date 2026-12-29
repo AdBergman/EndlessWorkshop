@@ -94,10 +94,9 @@ describe("My game", () => {
     expect(kept()).toEqual({ faction: lantern, era: 1 });
   });
 
-  it("writes its filters into the link to Units and into the first page of the site", async () => {
+  it("writes its filters into the link to Units", async () => {
     keepGame({ faction: lantern, era: 2 });
-    const router = await openAt("/");
-    expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=2");
+    await openAt("/units");
     expect(unitsLink()).toHaveAttribute("href", "/units?faction=Faction_Lantern&era=2");
   });
 

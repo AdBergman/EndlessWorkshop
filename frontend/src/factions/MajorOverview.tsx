@@ -12,7 +12,7 @@ import { Waiting } from "@/game/Waiting";
 import { Icon } from "@/parts/Icon";
 import { TitleLine } from "@/parts/TitleLine";
 import type { ViewProps } from "./views";
-import { howHard, inShort } from "./words";
+import { howHard, inShort, withoutLinks } from "./words";
 import styles from "./MajorOverview.module.css";
 
 const path = "/factions";
@@ -28,7 +28,6 @@ export function MajorOverview({ tabs }: ViewProps) {
   // Whoever sees this goes to one of them next.
   useEffect(() => void pages.faction(), []);
   const factions = useExtraOrFailure<FactionsAnswer>(path).answer?.major ?? [];
-  const groups = Object.entries(Object.groupBy(factions.toSorted((a, b) => howHard(a) - howHard(b)), ({ difficulty }) => difficulty));
   return (
     <>
       <TitleLine title={factions.length > 0 ? `${factions.length} factions` : "Factions"} tabs={tabs}>
@@ -36,39 +35,35 @@ export function MajorOverview({ tabs }: ViewProps) {
           As a table
         </Link>
       </TitleLine>
-      <div className={styles.groups}>
-        {factions.length === 0 && <Waiting path={path} of="factions" />}
-        {groups.map(([difficulty, those = []]) => (
-          <section key={difficulty} className={styles.group}>
-            <h2>{difficulty}</h2>
-            <ul>
-              {those.map((faction) => (
-                <li key={faction.ref.key}>
-                  <Faction {...faction} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      {factions.length === 0 && <Waiting path={path} of="factions" />}
+      <ul className={styles.list}>
+        {factions
+          .toSorted((a, b) => howHard(a) - howHard(b))
+          .map((faction) => (
+            <li key={faction.ref.key}>
+              <Faction {...faction} />
+            </li>
+          ))}
+      </ul>
     </>
   );
 }
 
-function Faction({ ref, archetype, summary }: MajorFactionLine) {
+function Faction({ ref, archetype, difficulty, summary }: MajorFactionLine) {
   const [{ faction }] = useMyGame();
   const emblem = emblemOf(ref);
   return (
     <Link to={addressOf(ref)} className={styles.faction}>
+      {/* Not every faction has one in the game. The names stand under each other all the same. */}
+      {emblem && <Icon {...emblem} className={styles.emblem} />}
       <strong>{ref.name}</strong>
       <small>
         {archetype}
         {faction?.key === ref.key && <b>Your faction</b>}
       </small>
-      {/* At the end of the line, so that a name without one stands as the others do. */}
-      {emblem && <Icon {...emblem} className={styles.emblem} />}
+      <small className={styles.difficulty}>{difficulty}</small>
       <p>
-        <GameText text={inShort(summary)} />
+        <GameText text={withoutLinks(inShort(summary)[0])} />
       </p>
     </Link>
   );

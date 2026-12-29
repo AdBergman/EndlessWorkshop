@@ -8,23 +8,27 @@ const difficulties = ["Beginner", "Advanced", "Expert"];
 export const howHard = ({ difficulty }: Pick<MajorFactionLine, "difficulty">) =>
   difficulties.includes(difficulty) ? difficulties.indexOf(difficulty) : difficulties.length;
 
-/** The first sentences of a text of the game, or fewer where its first paragraph has no more. A row of a table has no room for the rest. */
-export function beginningOf(text: Text, most = 2): Text {
-  const beginning: Text = [];
+/** A text of the game after so many sentences, or after its first paragraph where that has no more: what comes before, and the rest. */
+function cutAfter(most: number, text: Text): [beginning: Text, rest: Text] {
   let sentences = 0;
-  for (const piece of text) {
+  for (const [index, piece] of text.entries()) {
     const words = piece.text ?? "";
     const end = [...words.matchAll(/\n|[.!?](?=\s|$)/g)].find(([sign]) => sign === "\n" || ++sentences === most);
-    if (end) return [...beginning, { ...piece, text: words.slice(0, end.index + 1).trimEnd() }];
-    beginning.push(piece);
+    if (!end) continue;
+    const cut = end.index + 1;
+    const rest = [{ ...piece, text: words.slice(cut).trimStart() }, ...text.slice(index + 1)];
+    return [[...text.slice(0, index), { ...piece, text: words.slice(0, cut).trimEnd() }], textInWords(rest) ? rest : []];
   }
-  return beginning;
+  return [text, []];
 }
 
-/** A faction in one sentence of the game, or in two where the first is so short that it only begins to say it. */
-export function inShort(summary: Text): Text {
-  const first = beginningOf(summary, 1);
-  return withoutLinks(textInWords(first).split(/\s+/).length < 12 ? beginningOf(summary) : first);
+/** Two sentences of a text of the game, or fewer where its first paragraph has no more. A row of a table has no room for the rest. */
+export const beginningOf = (text: Text): Text => cutAfter(2, text)[0];
+
+/** What a faction is in one sentence of the game, or in two where the first is so short that it only begins to say it, and then the rest. */
+export function inShort(summary: Text): [beginning: Text, rest: Text] {
+  const first = cutAfter(1, summary);
+  return textInWords(first[0]).split(/\s+/).length < 12 ? cutAfter(2, summary) : first;
 }
 
 /** The same words and icons, where the whole of it is one link already. */

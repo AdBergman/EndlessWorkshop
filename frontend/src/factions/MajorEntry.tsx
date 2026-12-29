@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { titleId } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { openPopup } from "@/app/usePopup";
@@ -10,7 +9,7 @@ import { Icon } from "@/parts/Icon";
 import { comparing } from "./compare/address";
 import { OpenComparison } from "./compare/OpenComparison";
 import { FactionEntry } from "./FactionEntry";
-import { FactionParts, inParts, isWhole } from "./FactionParts";
+import { Summary } from "./FactionTexts";
 import { linksOf } from "./linksOf";
 import { knownParts, partsOf } from "./partsOf";
 import styles from "./FactionEntry.module.css";
@@ -24,38 +23,34 @@ interface MajorEntryProps {
 
 /** The page of a faction that a player can choose. */
 export function MajorEntry({ line, factions, path }: MajorEntryProps) {
-  const { ref, difficulty, archetype, variantOf } = line;
+  const { ref, difficulty, archetype, variantOf, summary } = line;
   const emblem = emblemOf(ref);
-  const { params, addressWith } = useAddress();
-  const isAll = isWhole(params);
-  const all = factions.map(({ ref }) => ref);
-  const head = (
-    <header className={styles.head}>
-      {emblem && <Icon {...emblem} />}
-      <div>
-        <h1 id={titleId} tabIndex={-1}>
-          {ref.name}
-        </h1>
-        <p>
-          {archetype}, difficulty {difficulty}
-          {variantOf && `, a version of the ${variantOf.name}`}
-        </p>
-      </div>
-      {isAll && <Link to={addressWith(inParts, "")}>Overview</Link>}
-      <Compare faction={ref} />
-      <Play faction={ref} />
-    </header>
-  );
   return (
     <FactionEntry<MajorFactionAnswer>
       line={line}
       path={path}
-      groups={[{ factions: all }]}
-      head={head}
+      groups={[{ factions: factions.map(({ ref }) => ref) }]}
+      head={
+        <>
+          <header className={styles.head}>
+            {emblem && <Icon {...emblem} />}
+            <div>
+              <h1 id={titleId} tabIndex={-1}>
+                {ref.name}
+              </h1>
+              <p>
+                {archetype}, difficulty {difficulty}
+                {variantOf && `, a version of the ${variantOf.name}`}
+              </p>
+            </div>
+            <Compare faction={ref} />
+            <Play faction={ref} />
+          </header>
+          <Summary text={summary} />
+        </>
+      }
       known={knownParts(line)}
       partsOf={(faction) => partsOf(faction, factions.length - 1)}
-      inParts={isAll ? undefined : (shown) => <FactionParts line={line} factions={all} head={head} {...shown} />}
-      search={isAll ? "?all=1" : undefined}
       amountsOf={({ traits }) => traits}
       linksOf={linksOf}
       over={<OpenComparison />}
