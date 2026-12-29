@@ -45,6 +45,13 @@ export function changeAsText(from: Vocation, to: Vocation, faction?: Named): Tex
   );
 }
 
-/** "One City" and "at least 10 turns": it lasts longer at a higher level. */
-export const limitsOfAction = ({ inOneCity, turns: lasts }: ApprovalAction): string[] =>
-  [inOneCity && "One City", lasts !== undefined && `at least ${turns(lasts)}`].filter((limit) => limit !== false);
+/** How long all that an action gives stays, where the action has no time of its own. */
+export const turnsOfGains = ({ turns: own, gains }: ApprovalAction): number | undefined =>
+  own === undefined && gains.every((gain) => gain.turns === gains[0].turns) ? gains[0].turns : undefined;
+
+/** "One City" and "at least 10 turns": it lasts longer at a higher level. "10 turns" where only what follows has a time. */
+export function limitsOfAction(action: ApprovalAction): string[] {
+  const { inOneCity, turns: own } = action;
+  const after = turnsOfGains(action);
+  return [inOneCity && "One City", own !== undefined && `at least ${turns(own)}`, after !== undefined && turns(after)].filter((limit) => limit !== false);
+}

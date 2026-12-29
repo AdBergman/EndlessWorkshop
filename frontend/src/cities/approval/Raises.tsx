@@ -9,8 +9,9 @@ import { GameText } from "@/game/GameText";
 import { isHelping, nameOfYield, pictureOf } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { ThingLink } from "@/game/ThingLink";
-import type { ApprovalAction, ApprovalFromTechnology, ApprovalFromTrait, EffectLine } from "@/game/types";
-import { textInWords } from "@/game/words";
+import type { ApprovalAction, ApprovalFromTechnology, ApprovalFromTrait, EffectLine, Ref } from "@/game/types";
+import { NoFixedEra } from "@/game/NoFixedEra";
+import { textInWords, turns } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
@@ -24,6 +25,7 @@ import { iconOfResource } from "../look";
 import { findResources, pictureOfResource } from "../resourceList";
 import { RowLines } from "../RowLines";
 import { boosterInWords } from "../words";
+import columnStyles from "../columns.module.css";
 import styles from "./Approval.module.css";
 import { GainsOfAction, PriceOfAction, PricesOfStages } from "./byChoice";
 import { Folds } from "./Folds";
@@ -127,17 +129,17 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
     name({ entry, booster, technology, traits = [], action }) {
       if (entry) {
         const also = traits.map((one) => `Trait ${faction ? one.trait.name : `${one.trait.name} of the ${one.faction.name}`}`);
-        return <BuildingName {...{ entry, factions, faction, helps, onOpen, also }} />;
+        return <BuildingName {...{ entry, factions, faction, helps, onOpen, also }} hasLimits />;
       }
       if (booster) {
         return <RowName name={booster.ref.name} icon={iconOfResource(booster)} note="Resource Booster" onOpen={() => onOpen(booster.ref)} />;
       }
       if (technology) {
-        const who = !faction && capitalized(forWhom(technology.onlyFor, factions) ?? "");
-        return <RowName name={technology.by.name} note={["Technology", who]} link={{ to: addressOf(technology.by) }} />;
+        const who = !faction && forWhom(technology.onlyFor, factions);
+        return <RowName name={technology.by.name} note={["Technology", who].filter(Boolean).join(", ")} link={{ to: addressOf(technology.by) }} />;
       }
       if (action) {
-        const note = [faction ? "Action" : `Action of the ${action.faction.name}`, <span className={styles.noLimit}>{limitsOfAction(action).join(", ")}</span>];
+        const note = [faction ? "Action" : `Action of the ${action.faction.name}`, <span className={columnStyles.onlyWithoutLimits}>{limitsOfAction(action).join(", ")}</span>];
         return <RowName name={action.action.name} icon={emblemOf(action.faction)} note={note} link={{ to: addressOf(action.action) }} />;
       }
       const [{ trait, faction: of }] = traits;
@@ -145,7 +147,7 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
     },
     gives(row) {
       const { entry, technology, traits = [], action } = row;
-      if (action) return <GainsOfAction gains={action.gains} />;
+      if (action) return <GainsOfAction action={action} />;
       if (technology) return linesFrom(technology.lines);
       if (!entry) return traits.length > 0 ? linesFrom(traits[0].lines) : undefined;
       const [example] = approval.gains.filter(({ by }) => by.kind === "pointOfInterest");
@@ -171,14 +173,23 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
       if (!booster || amount === undefined) return undefined;
       return <Amount number={amount} icon={pictureOfResource(booster)} name={booster.ref.name} after=" per City" />;
     },
-    with({ entry, traits: [one] = [], action }) {
-      if (action) return <>Quest <ThingLink thing={action.stances[0].quest} /></>;
+    with({ entry, booster, traits: [one] = [], action }) {
+      // Its extractor needs no technology, but a deposit, so nobody can say when.
+      if (booster) return booster.extractor && <ThingLink thing={booster.extractor.ref} />;
+      if (action) return <FromQuest quest={action.stances[0].quest} />;
       if (entry || !one) return undefined;
       if (one.first) return one.first.opener ? <ThingLink thing={one.first.opener} /> : "Not known";
-      return one.quest ? <>Quest <ThingLink thing={one.quest} /></> : "From the start";
+      return one.quest ? <FromQuest quest={one.quest} /> : "From the start";
     },
-    era: (row) => eraWithout(row),
-    limit: ({ action }) => action && limitsOfAction(action).map((limit) => <div key={limit}>{limit}</div>),
+    era(row) {
+      if (row.booster) return <span className={columnStyles.onlyWide}><NoFixedEra /></span>;
+      return eraWithout(row);
+    },
+    limit({ action, booster }) {
+      const lasts = booster && answer.resourceRules.booster?.turns;
+      const limits = action ? limitsOfAction(action) : lasts !== undefined ? [turns(lasts)] : [];
+      return limits.length > 0 ? limits.map((limit) => <div key={limit}>{limit}</div>) : undefined;
+    },
   };
   const shared = improvementColumns({ factions, player, helps, plan, onOpen });
   const columns = Object.fromEntries(shared.map((column) => [column.id, column]));
@@ -189,6 +200,9 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
     sortValue: column.sortValue && ((row) => valueOf(row, column.id) ?? column.sortValue!(row)),
   }));
 }
+
+/** "Quest Forgotten Power". The first two words stay together, so that the narrow column has room for them and the name takes two lines. */
+const FromQuest = ({ quest }: { quest: Ref }) => <>Quest&nbsp;<ThingLink thing={quest} /></>;
 
 interface AmountProps {
   before?: string;
