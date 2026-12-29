@@ -9,6 +9,8 @@ import { turnsIn, type TechnologyRow } from "./researched";
 import { notToday, TechnologyName, type TableProps } from "./TechnologyName";
 import styles from "./ReportPage.module.css";
 
+export const tableOfAll = "Technologies of all empires";
+
 interface OfAllEmpiresProps extends TableProps {
   rows: TechnologyRow[];
   empires: [number, EmpireName][];
@@ -47,7 +49,7 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, opened, is
     title: "Who had it",
     place: "text",
     // One without a name to press has no details that would say the rest.
-    cell: (row) => (row.technology ? youAndFirst(row, empires, you) : row.entries.map(({ empire, turn }) => `${nameOf(empires, empire)} ${turn}`).join(" · ")),
+    cell: (row) => (row.technology ? youAndFirst(row, empires, you) : row.entries.map(({ empire, turn }) => `${nameOf(empires, empire)}: turn ${turn}`)).map((words) => <div key={words}>{words}</div>),
   };
   const sorting = sortingFrom(sort) ?? { column: "first", down: false };
   const inOrderOf = (some: TechnologyRow[]) => sorted(some, columns, sorting);
@@ -55,7 +57,7 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, opened, is
   const today = inOrderOf(rows.filter((row) => !others.includes(row)));
   return (
     <DataTable
-      label="Technologies of all empires"
+      label={tableOfAll}
       columns={onPhone ? [...columns, onlyOnPhone] : columns}
       rows={[...today, ...others]}
       groups={
@@ -83,12 +85,12 @@ function nameOf(empires: [number, EmpireName][], empire: number): string {
 
 const turnsOf = ({ entries }: TechnologyRow, empire: number) => entries.filter((entry) => entry.empire === empire).map(({ turn }) => turn);
 
-/** "You 8 · first: Aspects, 5", "You 1, among the first". */
-function youAndFirst(row: TechnologyRow, empires: [number, EmpireName][], you: number): string {
+/** "You: turn 8" and "First: Aspects, turn 5", or "You: turn 1, among the first". */
+function youAndFirst(row: TechnologyRow, empires: [number, EmpireName][], you: number): string[] {
   const mine = turnsOf(row, you)[0];
   const [first, ...others] = new Set(row.entries.filter(({ turn }) => turn === row.first).map(({ empire }) => empire));
-  if (mine === row.first) return `You ${mine}, ${others.length > 0 ? "among the first" : "first"}`;
-  return `You ${mine ?? "never"} · first: ${nameOf(empires, first)}${others.length > 0 ? ` and ${others.length} more` : ""}, ${row.first}`;
+  if (mine === row.first) return [`You: turn ${mine}, ${others.length > 0 ? "among the first" : "first"}`];
+  return [`You: ${mine ? `turn ${mine}` : "never"}`, `First: ${nameOf(empires, first)}${others.length > 0 ? ` and ${others.length} more` : ""}, turn ${row.first}`];
 }
 
 function Turns({ turns, asked }: { turns: number[]; asked: number[] }) {

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { isFor } from "@/game/isFor";
 import type { CitiesAnswer } from "@/game/cityTypes";
 import { useExtra } from "@/game/load";
@@ -6,12 +5,11 @@ import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction, Ref } from "@/game/types";
 import { numberInWords } from "@/game/words";
-import { OpenedSection } from "@/parts/Opened";
+import { Facts, OpenedSection } from "@/parts/Opened";
+import { phone, useMedia } from "@/parts/useMedia";
 import type { City } from "./city";
-import { approvalInWords, foodInWords, fortificationInWords, growthInWords, ofRoom, percentInWords, statesOf } from "./cityWords";
+import { foodInWords, growthInWords, percentInWords } from "./cityWords";
 import type { EmpireName } from "./empires";
-import { EmpireLabel } from "./EmpireLabel";
-import styles from "./ReportPage.module.css";
 
 interface CityDetailsProps {
   city: City;
@@ -19,60 +17,45 @@ interface CityDetailsProps {
   factions: MajorFaction[];
 }
 
-/** Everything that the report says of a City. */
+/** What the report says of a City beside what stands in its row. */
 export function CityDetails({ city, empire, factions }: CityDetailsProps) {
-  const { name, industry, districts, territories, militia, builds, foodGain, isCapital, fromCapital } = city;
+  const { industry, districts, territories, fortification, fortificationLevel, militia, builds, foodGain, isCapital, fromCapital } = city;
+  const onPhone = useMedia(phone);
   // Which of our buildings that is. The names are compared here, and nothing of the report is asked for.
   const buildings = useExtra<CitiesAnswer>("/cities");
   const built = builds !== null && buildings && buildingCalled(builds, buildings, factions.find(({ key }) => key === empire.faction?.key));
-  const states = statesOf(city);
   return (
     <>
-      <div className={styles.city}>
-        <h2>{name ?? "A City without a name"}</h2>
-        <small>
-          <EmpireLabel empire={empire} />
-          {states.length > 0 && ` · ${states.join(" · ")}`}
-        </small>
-      </div>
-      <OpenedSection title="Has">
+      <OpenedSection title="Grows and builds">
         <Facts
-          facts={{
-            Population: ofRoom(city),
-            Industry: numberOrNothing(industry),
-            Approval: approvalInWords(city),
-            Districts: numberOrNothing(districts),
-            Territories: numberOrNothing(territories),
-            ...(!isCapital && { "Distance to the Capital": numberOrNothing(fromCapital) }),
-          }}
+          facts={[
+            ["Population", growthInWords(city) ?? <NotKnown />],
+            ["Food", foodInWords(city) ?? <NotKnown />],
+            ["Food gain", percentInWords(foodGain) ?? <NotKnown />],
+            // The row has it as a whole number.
+            ["Industry", industry !== null && !Number.isInteger(industry) && numberInWords(industry)],
+            ["Builds", builds === null ? <NotKnown /> : built ? <ThingLink thing={built}>{builds}</ThingLink> : builds],
+          ]}
         />
       </OpenedSection>
-      <OpenedSection title="Grows">
-        <p className={styles.growth}>{growthInWords(city) ?? <NotKnown />}</p>
-        <Facts facts={{ Food: foodInWords(city), "Food gain": percentInWords(foodGain) }} />
-      </OpenedSection>
-      <OpenedSection title="Builds">{builds === null ? <NotKnown /> : built ? <ThingLink thing={built}>{builds}</ThingLink> : builds}</OpenedSection>
-      <OpenedSection title="Defends">
-        <Facts facts={{ Fortification: fortificationInWords(city), Militia: numberOrNothing(militia) }} />
+      <OpenedSection title="Holds">
+        <Facts
+          facts={[
+            // They have no column there.
+            ["Districts", onPhone && amountOf(districts)],
+            ["Territories", onPhone && amountOf(territories)],
+            ["Fortification", onPhone && amountOf(fortification)],
+            ["Fortified", fortificationLevel === null ? <NotKnown /> : `level ${fortificationLevel}`],
+            ["Militia", amountOf(militia)],
+            ["To the Capital", !isCapital && amountOf(fromCapital)],
+          ]}
+        />
       </OpenedSection>
     </>
   );
 }
 
-const numberOrNothing = (value: number | null) => (value === null ? undefined : numberInWords(value));
-
-function Facts({ facts }: { facts: Record<string, ReactNode> }) {
-  return (
-    <dl className={styles.facts}>
-      {Object.entries(facts).map(([title, value]) => (
-        <div key={title}>
-          <dt>{title}</dt>
-          <dd>{value ?? <NotKnown />}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+const amountOf = (value: number | null) => (value === null ? <NotKnown /> : numberInWords(Math.round(value)));
 
 /** Of two with one name, the one that the faction has of its own. */
 function buildingCalled(name: string, { districts, improvements }: CitiesAnswer, faction: MajorFaction | undefined): Ref | undefined {

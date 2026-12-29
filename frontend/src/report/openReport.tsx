@@ -38,6 +38,8 @@ export const server = {
 export function startServer() {
   forgetAll();
   localStorage.clear();
+  // Whoever works with the filters open finds them open. It is the only thing that the browser keeps.
+  localStorage.setItem("filtersOpen", "true");
   sessionStorage.clear();
   setLoadedReport(null);
   server.sent = [];
@@ -77,7 +79,17 @@ export function openPage(address = "/summary") {
 
 export const choose = async (file: File) => void fireEvent.change(document.querySelector("input[type=file]")!, { target: { files: [file] } });
 
-export const onAPhone = () => vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+export function onAPhone() {
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  // jsdom has no dialogs. The filters are one there.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+}
+
+/** Chooses an empire in the filters: "All empires". */
+export const whose = (name: string) =>
+  userEvent.click(within(screen.getByRole("group", { name: "Whose" })).getByRole("button", { name: (words) => words.replace(/ \d+$/, "") === name }));
 
 /** Long enough for a preview, which would ask the server. */
 export const restOn = async (link: HTMLElement) => {

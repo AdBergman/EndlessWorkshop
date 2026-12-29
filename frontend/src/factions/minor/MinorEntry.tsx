@@ -1,13 +1,15 @@
 import { titleId } from "@/app/place";
+import { emblemOf } from "@/game/emblems";
 import type { FactionsAnswer, MinorFactionAnswer, MinorFactionLine } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { NotKnown } from "@/game/NotKnown";
+import { Icon } from "@/parts/Icon";
 import { FactionEntry } from "../FactionEntry";
 import entry from "../FactionEntry.module.css";
 import texts from "../FactionTexts.module.css";
 import type { Part } from "../parts";
 import { Rows } from "../Rows";
-import { waysFrom } from "../views";
+import { Units } from "../Units";
 import { stagesOf } from "./stages";
 import { WhatYouGet } from "./WhatYouGet";
 import styles from "./MinorEntry.module.css";
@@ -23,46 +25,42 @@ interface MinorEntryProps {
 export function MinorEntry({ line, answer, path }: MinorEntryProps) {
   const { minor, tempers } = answer;
   const temper = tempers.find(({ ref }) => ref.key === line.temper.key);
+  const emblem = emblemOf(line.ref);
   return (
     <FactionEntry<MinorFactionAnswer>
       line={line}
       path={path}
-      navigation={{
-        ways: waysFrom.minor,
-        groups: tempers.map(({ ref: { key, name }, attacksFirst }) => ({
-          title: <span className={attacksFirst ? styles.hostile : undefined}>{name}</span>,
-          factions: minor.filter(({ temper }) => temper.key === key).map(({ ref }) => ref),
-        })),
-      }}
-      head={() => (
+      groups={tempers.map(({ ref: { key, name } }) => ({
+        title: name,
+        factions: minor.filter(({ temper }) => temper.key === key).map(({ ref }) => ref),
+      }))}
+      head={
         <>
           <header className={entry.head}>
+            {emblem && <Icon {...emblem} />}
             <div>
-              <p className="kicker">Minor faction</p>
               <h1 id={titleId} tabIndex={-1}>
                 {line.ref.name}
               </h1>
+              <p>A minor faction{temper && `, ${temper.ref.name.toLowerCase()}`}</p>
             </div>
           </header>
           {temper && (
-            <div className={styles.temper}>
-              <p>
-                <strong className={temper.attacksFirst ? styles.hostile : undefined}>{temper.ref.name}.</strong>{" "}
-                {temper.says.map((line, index) => (
-                  <span key={index}>
-                    <GameText text={line} />{" "}
-                  </span>
-                ))}
-              </p>
-              {temper.attacksFirst && (
-                <small>
-                  Whether a City beside them is safe: <NotKnown />
-                </small>
-              )}
-            </div>
+            <p className={entry.summary}>
+              {temper.says.map((line, index) => (
+                <span key={index}>
+                  <GameText text={line} />{" "}
+                </span>
+              ))}
+            </p>
+          )}
+          {temper?.attacksFirst && (
+            <p>
+              Whether a City beside them is safe: <NotKnown />
+            </p>
           )}
         </>
-      )}
+      }
       partsOf={(faction) => partsOf(faction, answer)}
     />
   );
@@ -70,28 +68,32 @@ export function MinorEntry({ line, answer, path }: MinorEntryProps) {
 
 function partsOf(faction: MinorFactionAnswer, answer: FactionsAnswer): Part[] {
   const { major, minor, winningOver, sameForAll } = answer;
-  const { joining, quests, introduction } = faction;
+  const { joining, quests, introduction, units } = faction;
   const stages = stagesOf({ joining, quests, winningOver, factions: major.map(({ ref }) => ref) });
-  return [
-    {
-      id: "gets",
-      title: "What you get",
-      content: <WhatYouGet faction={faction} answer={answer} />,
+  const parts: (Part | false)[] = [
+    { id: "gets", title: "What you get", content: <WhatYouGet faction={faction} answer={answer} /> },
+    units.length > 0 && {
+      id: "units",
+      title: "Its units",
+      count: units.length,
+      more: { to: `/units?faction=${encodeURIComponent(faction.ref.key)}`, words: "Damage, abilities and prices" },
+      // No gauge opens them, and nobody begins with one.
+      content: <Units units={units} faction={{ startsWith: [], gauges: [] }} />,
     },
     {
       id: "takes",
       title: "What it takes",
       content: (
         <>
+          {sameForAll.joining && <p>Prices are the same for all {minor.length} minor factions.</p>}
           {stages.map(({ title, note, rows }) => (
             <section key={title} className={styles.stage}>
               <h3>
-                {title} {note && <span className="muted">{note}</span>}
+                {title} {note}
               </h3>
               <Rows rows={rows} />
             </section>
           ))}
-          {sameForAll.joining && <small>Prices are the same for all {minor.length} minor factions.</small>}
         </>
       ),
     },
@@ -107,4 +109,5 @@ function partsOf(faction: MinorFactionAnswer, answer: FactionsAnswer): Part[] {
       ),
     },
   ];
+  return parts.filter((part) => part !== false);
 }

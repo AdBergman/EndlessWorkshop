@@ -65,3 +65,6 @@ export function useStep(): OpenedAt {
     back: () => navigate(-1),
   };
 }
+
+/** The state of a link to a page that keeps something with useStep: it is chosen there. */
+export const stepWith = (changes: AddressChanges) => ({ kept: paramsWith(new URLSearchParams(), changes).toString() });

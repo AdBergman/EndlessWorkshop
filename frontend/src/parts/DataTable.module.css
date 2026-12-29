@@ -174,6 +174,11 @@
   padding: 32px 10px;
 }
 
+/* That it is loading, or has failed. */
+.empty > p {
+  padding: 0;
+}
+
 /* ---- as a table ---- */
 
 .table :is(th, td) {
@@ -189,10 +194,10 @@
   height: var(--head-height);
 }
 
-/* Its head stays in view while the page scrolls. */
+/* Its head stays in view while the page scrolls. A page for reading, where a table is one part of many, can say that it does not. */
 .table table:not(:has(thead:global(.heard))) thead tr > th,
 .table table:not(:has(thead:global(.heard))) thead tr > .first {
-  position: sticky;
+  position: var(--head-position, sticky);
   top: 0;
   z-index: 3;
   border-bottom: 1px solid var(--rule);
@@ -256,7 +261,7 @@
 }
 
 .table .group th {
-  position: sticky;
+  position: var(--head-position, sticky);
   top: var(--head-height);
   z-index: 2;
 }
@@ -345,7 +350,7 @@
 }
 
 .blocks thead {
-  position: sticky;
+  position: var(--head-position, sticky);
   top: 0;
   z-index: 3;
   background: var(--ground);
@@ -396,7 +401,7 @@
 }
 
 .blocks tbody tr.group {
-  position: sticky;
+  position: var(--head-position, sticky);
   top: var(--head-height);
   z-index: 2;
   align-content: center;

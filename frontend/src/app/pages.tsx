@@ -9,6 +9,7 @@ type Page = { default: ComponentType };
  */
 export const pages = {
   factions: page(() => import("@/factions/FactionsPage"), "/factions"),
+  faction: page(() => import("@/factions/FactionPage"), "/factions"),
   units: page(() => import("@/units/UnitsPage"), "/units"),
   tech: page(() => import("@/technologies/TechnologiesPage"), "/technologies"),
   cities: page(() => import("@/cities/CitiesPage"), "/cities", "/info"),
@@ -24,8 +25,12 @@ export const pages = {
   oldCodex: page(() => old(import("@/pages/CodexPage"))),
   /** The game report as it was, to be looked at beside the new one: "/summary?old=1". */
   oldSummary: page(() => old(import("@/components/GameSummary/GameSummaryPage"))),
-  mods: page(() => old(import("@/pages/ModsPage"))),
-  info: page(() => old(import("@/components/InfoPage/InfoPage"))),
+  mods: page(() => import("@/mods/ModsPage")),
+  /** Mods as it was: "/mods?old=1". */
+  oldMods: page(() => old(import("@/pages/ModsPage"))),
+  info: page(() => import("@/info/InfoPage")),
+  /** Info as it was: "/info?old=1". */
+  oldInfo: page(() => old(import("@/components/InfoPage/InfoPage"))),
   adminImport: page(() => old(import("@/components/AdminImport/AdminImportPage"))),
 };
 

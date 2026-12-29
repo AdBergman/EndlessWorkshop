@@ -56,11 +56,10 @@ class MissingPages {
         return goal.map(thing -> Html.button(addresses.of(thing), words.formatted(thing.name()))).orElse(Html.NOTHING);
     }
 
-    /** @param name what the address seems to be about. A button to a search that finds nothing is worse than none */
+    /** @param name what the address seems to be about. It stands in the search only if that finds something */
     PageHead neverThere(Optional<String> name) {
-        Html toItsName = name.filter(words -> search.find(words, Set.of(), 0, 1).all() > 0)
-                .map(words -> Html.button(Addresses.address("/codex?q={name}", words), "Search for \"" + words + "\"")).orElse(Html.NOTHING);
-        return page("Page not found", "There is no page here", "The address may have a slip in it.", toItsName, toAll(Section.CODEX));
+        String known = name.filter(words -> search.find(words, Set.of(), 0, 1).all() > 0).orElse("");
+        return page("Page not found", "There is no page here", "The address may have a slip in it.", Html.search(known), toAll(Section.CODEX));
     }
 
     private static Html toAll(Section section) {
@@ -69,7 +68,7 @@ class MissingPages {
 
     private static PageHead page(String title, String heading, String text, Html... buttons) {
         Html content = Html.all(Html.tag("header", Html.tag("h1", Html.text(heading))), Html.styled("div", "says", Html.tag("p", Html.text(text))),
-                Html.styled("p", "way-in", buttons));
+                Html.styled("div", "way-in", buttons));
         return new PageHead(Heading.titled(title), Optional.empty(), Optional.empty(), false, content.code());
     }
 }

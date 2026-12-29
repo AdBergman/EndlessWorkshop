@@ -4,13 +4,12 @@ import type { ClergyView, FactionAction, MajorFactionAnswer, Stance } from "@/ga
 import { EffectLines, GameText } from "@/game/GameText";
 import type { EffectLine, Ref } from "@/game/types";
 import { phone, useMedia } from "@/parts/useMedia";
-import { turns } from "@/game/words";
-import { ActionHead } from "./Actions";
-import part from "./Part.module.css";
+import { allOf, turns } from "@/game/words";
+import { DataTable, type Column } from "@/parts/DataTable";
+import { ActionText } from "./Actions";
 import { growsWith, priceFor } from "./stanceForms";
-import tables from "./table.module.css";
 import { lineInWords, readCount } from "./words";
-import actionStyles from "./Actions.module.css";
+import rows from "./rows.module.css";
 import styles from "./StanceActions.module.css";
 
 /** The word of the glossary that says how these actions work: they are paid beside the research, and not in every season. */
@@ -31,21 +30,47 @@ export function StanceActions({ faction, actions }: StanceActionsProps) {
   const chosen = stances.find(({ name }) => name === params.get("stance")) ?? stances[0];
   const shown = isPhone ? [chosen] : stances;
   const work = terms.find(({ ref }) => ref.key === howTheyWork)?.text;
+  const columns: Column<FactionAction>[] = [
+    {
+      id: "name",
+      title: "Action",
+      wraps: 260,
+      className: styles.action,
+      cell: (action) => (
+        <>
+          <strong>{action.ref.name}</strong>
+          <ActionText action={action} counted={counted} count={count} />
+          <small>{allOf(action.costs.map(({ amount, currency }) => `${amount} ${currency.name}`))}, before the stance</small>
+        </>
+      ),
+    },
+    ...shown.map(({ name, forms: [form] }): Column<FactionAction> => ({
+      id: name,
+      title: name,
+      wraps: 180,
+      place: "text",
+      className: styles.stance,
+      cell: (action) => {
+        const view = form.actions.find((one) => one.action.key === action.ref.key);
+        return view && <InStance view={view} action={action} count={count} />;
+      },
+    })),
+  ];
   return (
     <>
-      <p className={part.lead}>For each stance: the price, what the clergy says, what the action gives, and what follows.</p>
+      <p className={rows.lead}>For each stance: the price, what the clergy says, what the action gives, and what follows.</p>
       {work && (
-        <p className={part.lead}>
+        <p className={rows.lead}>
           <GameText text={work} />
         </p>
       )}
       {howProjectsArePaid && (
-        <p className={part.lead}>
+        <p className={rows.lead}>
           <GameText text={howProjectsArePaid} />
         </p>
       )}
       {beforeTheStances && (
-        <p className={part.lead}>
+        <p className={rows.lead}>
           Before the first stance: “<GameText text={beforeTheStances.text} />”
         </p>
       )}
@@ -72,34 +97,7 @@ export function StanceActions({ faction, actions }: StanceActionsProps) {
           </div>
         )}
       </div>
-      <table className={`${tables.table} ${actionStyles.table} ${styles.actions}`}>
-        <thead>
-          <tr>
-            <th scope="col">Action</th>
-            {shown.map(({ name }) => (
-              <th key={name} scope="col">
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {actions.map((action) => (
-            <tr key={action.ref.key}>
-              <ActionHead
-                action={action}
-                note={action.costs.map(({ amount, currency }) => `${amount} ${currency.name}, before the stance`).join(" · ")}
-                counted={counted}
-                count={count}
-              />
-              {shown.map(({ name, forms: [form] }) => {
-                const view = form.actions.find((one) => one.action.key === action.ref.key);
-                return <td key={name}>{view && <InStance view={view} action={action} count={count} />}</td>;
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DataTable label="Actions" columns={columns} rows={actions} rowKey={({ ref }) => ref.key} hasKeys empty={null} />
       <Statuses stances={stances} />
     </>
   );
@@ -137,7 +135,7 @@ export function InStance({ view, action, count }: InStanceProps) {
   if (forbidden) {
     return (
       <div className={styles.view}>
-        <strong className={styles.forbidden}>{clergy}</strong>
+        <strong>{clergy}</strong>
         <p>You cannot use it</p>
       </div>
     );
@@ -145,7 +143,7 @@ export function InStance({ view, action, count }: InStanceProps) {
   return (
     <div className={styles.view}>
       <strong>{priceFor(action, count, priceTimes)}</strong>
-      <strong>{clergy}</strong>
+      <p>{clergy}</p>
       <Where view={view} />
       <EffectLines effects={gives} />
       <WhatFollows view={view} />
@@ -169,7 +167,7 @@ export function WhatFollows({ view: { then, councilEventChance } }: { view: Cler
                   <em>{text ? <PlaceLink id={placeOf(status)}>{status.name}</PlaceLink> : status.name}</em>
                   {effects.map((line, index) => (
                     <span key={index}>
-                      {index > 0 ? " · " : ": "}
+                      {index > 0 ? ", " : ": "}
                       <GameText text={line.text} />
                       {isEachTurn(line) && " each turn"}
                     </span>

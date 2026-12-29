@@ -1,128 +1,80 @@
-import { useAddress } from "@/app/useAddress";
-import { NotKnown } from "@/game/NotKnown";
-import { numberInWords } from "@/game/words";
-import { DataTable, type Column } from "@/parts/DataTable";
+import { useState } from "react";
+import { useAddress, useStep } from "@/app/useAddress";
+import { DataTable } from "@/parts/DataTable";
+import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
-import { phone, useMedia } from "@/parts/useMedia";
-import { atTheEnd, beginOfEra, inWords, withoutCitySince, type EmpireName } from "./empires";
-import { EmpireLabel } from "./EmpireLabel";
+import { TakeAlong } from "@/parts/TakeAlong";
+import { useOpenedAt } from "@/parts/useOpened";
+import { empireColumns, type EmpireRow } from "./empireColumns";
+import { EmpireDetails } from "./EmpireDetails";
+import { turnOf, type EmpireName } from "./empires";
 import { Eras } from "./Eras";
 import { HowItEnded } from "./HowItEnded";
-import type { Empire, Measure, Report } from "./readReport";
+import { setLoadedReport } from "./loadedReport";
+import { OverTheTurns } from "./OverTheTurns";
+import { measures } from "./readReport";
+import { Match, ReportFrame } from "./ReportFrame";
+import type { TabProps } from "./tabs";
 import styles from "./ReportPage.module.css";
 
-export interface NamedEmpire extends Empire {
-  name: EmpireName;
-  /** Where its turns stop before the game does. */
-  endsOn?: number;
-}
-
-/** How every empire stood at the end, when it came how far, and how the game ended. */
-export function Overview({ report, names }: { report: Report; names: Map<number, EmpireName> }) {
+/** How it went: every empire on one turn, the lines of all of them under it, and how the game ended. */
+export function Overview({ report, names, you, frame }: TabProps) {
   const { params, adjust } = useAddress();
-  const onPhone = useMedia(phone);
-  const empires = report.empires.map((empire): NamedEmpire => {
-    const last = empire.turns.at(-1)!.turn;
-    return { ...empire, name: names.get(empire.index)!, endsOn: last < (report.lastTurn ?? 0) ? last : undefined };
+  const { empires } = report;
+  const played = empires.flatMap(({ turns }) => turns.map(({ turn }) => turn).filter((turn) => turn > 0));
+  const last = Math.max(1, ...played);
+  const first = Math.min(last, ...played);
+  const [turn, setTurn] = useState(last);
+  const [pointedAt, setPointedAt] = useState<string>();
+
+  const rows = empires.map((empire): EmpireRow => {
+    const name = names.get(empire.index)!;
+    return { ...empire, ref: { key: `${empire.index}`, name: name.name }, name, now: turnOf(empire, turn) };
   });
-  const byScore = sorted(empires, columns, { column: "score", down: true });
-  const sorting = sortingFrom(params.get("sort"));
-  const shown = onPhone ? [...columns.filter(({ id, place }) => id === "empire" || place), others] : columns;
+  const opened = useOpenedAt(useStep(), rows);
+  const { shown } = opened;
+  const columns = empireColumns(turn, opened.open);
+  const asked = sortingFrom(params.get("sort"));
+  const sorting = columns.some(({ id }) => id === asked?.column) ? asked! : { column: "score", down: true };
+  const sortBy = (sort: string) => adjust({ sort: sort === "-score" ? null : sort });
+  const measure = measures.find((one) => one === sorting.column) ?? "score";
+  const turns = { first, last, turn, onTurn: setTurn };
   return (
-    <>
-      <div className={styles.table}>
+    <ReportFrame {...frame} title={titleOf(names, you, empires.length)} inLine={<Match loaded={frame.loaded} />} whole={<TakeAlong name="empires" table="The empires" withoutKeys />}>
+      {/* The line of an empire stands out while the reader points at its row. */}
+      <div
+        onPointerOver={({ target }) => setPointedAt((target as Element).closest<HTMLElement>("tr[data-key]")?.dataset.key)}
+        onPointerLeave={() => setPointedAt(undefined)}
+      >
         <DataTable
-          label="The empires at the end"
-          columns={shown.map((column) => (column.id === "score" ? withTopScore(column, report.topScore) : column))}
-          rows={sorted(byScore, columns, sorting)}
-          rowKey={({ index }) => `${index}`}
-          sorting={sorting ?? { column: "score", down: true }}
-          onSort={(sort) => adjust({ sort: sort === "-score" ? null : sort })}
+          label="The empires"
+          columns={columns}
+          rows={sorted(sorted(rows, columns, { column: "score", down: true }), columns, sorting)}
+          rowKey={({ ref }) => ref.key}
+          sorting={sorting}
+          onSort={sortBy}
+          openKey={shown?.ref.key}
+          opened={
+            <Opened kind="Empire" opened={opened} inPlaces={2} hidesKey>
+              {shown && <EmpireDetails key={shown.index} {...turns} empire={shown} report={report} onIsMine={() => setLoadedReport({ ...frame.loaded, you: shown.index })} />}
+            </Opened>
+          }
           empty=""
         />
       </div>
+      <OverTheTurns {...turns} report={report} names={names} you={you} measure={measure} onMeasure={(next) => sortBy(`-${next}`)} strong={pointedAt} />
       <div className={styles.blocks}>
-        <Eras empires={byScore} />
-        <HowItEnded report={report} />
+        <Eras empires={rows} />
+        <HowItEnded report={report} names={names} />
       </div>
-    </>
+    </ReportFrame>
   );
 }
 
-const amount = (id: Measure, title: string): Column<NamedEmpire> => ({
-  id,
-  title,
-  numeric: true,
-  sortValue: (empire) => atTheEnd(empire, id),
-  cell: (empire) => {
-    const value = atTheEnd(empire, id);
-    return value === null ? <NotKnown /> : withNotes(numberInWords(Math.round(value)), onTurn(empire));
-  },
-});
-
-/** A number, and under it what there is to say about it. */
-const withNotes = (number: string, ...notes: (string | false | undefined)[]) => (
-  <span className={styles.number}>
-    {number} {notes.map((note) => note && <small key={note}>{note}</small>)}
-  </span>
-);
-
-/** Whatever is said of the end, for this one it is not the end of the game. */
-const onTurn = ({ endsOn }: NamedEmpire) => endsOn !== undefined && `on\u00a0turn\u00a0${endsOn}`;
-
-const columns: Column<NamedEmpire>[] = [
-  { id: "empire", title: "Empire", sortValue: ({ name }) => inWords(name), cell: ({ name }) => <EmpireLabel empire={name} /> },
-  { ...amount("score", "Score"), place: "value" },
-  {
-    id: "era",
-    title: "Era",
-    numeric: true,
-    place: "value",
-    // Of two in the same Era, the one that was there first.
-    sortValue: ({ lastEra, ...empire }) => lastEra && lastEra * 100_000 - (beginOfEra({ lastEra, ...empire }, lastEra) ?? 99_999),
-    cell: (empire) => {
-      if (empire.lastEra === null) return <NotKnown />;
-      const turn = beginOfEra(empire, empire.lastEra);
-      return withNotes(`${empire.lastEra}`, turn !== null && `since turn ${turn}`);
-    },
-  },
-  amount("technologies", "Technologies"),
-  {
-    ...amount("cities", "Cities"),
-    place: "value",
-    cell: (empire) => {
-      const cities = atTheEnd(empire, "cities");
-      const since = withoutCitySince(empire);
-      return cities === null ? <NotKnown /> : withNotes(numberInWords(cities), since !== undefined && `none since turn ${since}`, onTurn(empire));
-    },
-  },
-  amount("territories", "Territories"),
-  amount("populations", "Population"),
-  amount("units", "Units"),
-];
-
-/** The rest of the numbers, for a phone. */
-const others: Column<NamedEmpire> = {
-  id: "others",
-  title: "More",
-  place: "text",
-  cell: (empire) =>
-    columns
-      .filter(({ id, place }) => id !== "empire" && !place)
-      .map(({ id, title }) => {
-        const value = atTheEnd(empire, id as Measure);
-        // A space that does not break: the number stays with its word.
-        return `${title}\u00a0${value === null ? "not known" : numberInWords(Math.round(value))}`;
-      })
-      .concat(onTurn(empire) || [])
-      // Nor does a line begin with the dot.
-      .join("\u00a0· "),
-};
-
-const withTopScore = (column: Column<NamedEmpire>, topScore: number | null): Column<NamedEmpire> => ({
-  ...column,
-  cell: (empire) => {
-    const score = atTheEnd(empire, "score");
-    return score === null ? <NotKnown /> : withNotes(numberInWords(Math.round(score)), empire.index === topScore && "Top score", onTurn(empire));
-  },
-});
+/** "Necrophage and 7 others". */
+function titleOf(names: Map<number, EmpireName>, you: number, amount: number): string {
+  const mine = names.get(you);
+  if (!mine) return amount === 1 ? "1 empire" : `${amount} empires`;
+  const others = amount - 1;
+  return others > 0 ? `${mine.name} and ${others} ${others === 1 ? "other" : "others"}` : mine.name;
+}

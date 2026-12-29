@@ -5,6 +5,7 @@ import type { StepToThing, WhereFrom } from "@/app/whereFrom";
 import type { Ref } from "@/game/types";
 import { SideNav, small } from "@/parts/SideNav";
 import { Icon } from "@/parts/Icon";
+import { showInList } from "@/parts/showInList";
 import { useMedia } from "@/parts/useMedia";
 import { walkNames } from "@/parts/walkNames";
 import type { CodexList } from "../lists";
@@ -63,7 +64,7 @@ interface NamesProps extends Beside {
 
 function Names({ title, rows, here, from, staysInList }: NamesProps) {
   const current = useRef<HTMLAnchorElement>(null);
-  useLayoutEffect(() => bringIntoView(current.current), [rows, here]);
+  useLayoutEffect(() => showInList(current.current), [rows, here]);
   const isThere = rows?.some(({ key }) => key === here);
   // Whoever goes through the list still gets back to the page they came from. One without steps is not behind them in the browser.
   const back = from && { ...from, steps: from.steps && from.steps + 1 };
@@ -100,13 +101,4 @@ function Names({ title, rows, here, from, staysInList }: NamesProps) {
 function ItsIcon({ thing }: { thing: Ref }) {
   const icon = thingIcon(thing.key);
   return icon && <Icon src={icon} />;
-}
-
-/** Only inside the list: the page itself stays where it is. */
-function bringIntoView(link: HTMLElement | null) {
-  const box = link?.closest<HTMLElement>("aside, section");
-  if (!link || !box) return;
-  const [name, view] = [link.getBoundingClientRect(), box.getBoundingClientRect()];
-  const top = parseFloat(getComputedStyle(link).scrollMarginTop) || 0;
-  if (name.top < view.top + top || name.bottom > view.bottom) box.scrollTop += name.top - view.top - view.height / 2;
 }

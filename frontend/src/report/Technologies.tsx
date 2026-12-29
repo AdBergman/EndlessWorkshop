@@ -1,24 +1,29 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStep } from "@/app/useAddress";
 import { Loading } from "@/game/Answer";
 import type { CitiesAnswer } from "@/game/cityTypes";
+import { Emblem } from "@/game/Emblem";
 import { tryAgain, useExtra, useExtraOrFailure } from "@/game/load";
 import { rulesOf, workOut } from "@/game/plan/plan";
 import { technologies as amountOf } from "@/game/plan/planWords";
 import type { DroppedTechnologiesAnswer, TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
+import { Notes } from "@/parts/HowItWorks";
 import { Opened } from "@/parts/Opened";
-import { Choice, SearchBox, Toolbar } from "@/parts/Toolbar";
-import { phone, useMedia } from "@/parts/useMedia";
+import { TakeAlong } from "@/parts/TakeAlong";
+import { SearchBox } from "@/parts/Toolbar";
 import { useLater } from "@/parts/useLater";
+import { phone, useMedia } from "@/parts/useMedia";
 import { useOpenedAt } from "@/parts/useOpened";
 import { ofGame } from "@/technologies/sharedPlan";
 import { inWords, type EmpireName } from "./empires";
 import { InThisGame } from "./InThisGame";
-import { OfAllEmpires } from "./OfAllEmpires";
-import { OfOneEmpire } from "./OfOneEmpire";
+import { OfAllEmpires, tableOfAll } from "./OfAllEmpires";
+import { OfOneEmpire, tableOfOne } from "./OfOneEmpire";
 import { entriesOf, matches, rowsOf, type TechnologyRow, type Today } from "./researched";
+import { ReportFrame } from "./ReportFrame";
 import { inOrder, type TabProps } from "./tabs";
 import styles from "./ReportPage.module.css";
 
@@ -36,10 +41,11 @@ export function Technologies(props: TabProps) {
   return <Researched {...props} know={{ ...answer, dropped }} />;
 }
 
-function Researched({ report, names, you, factions, know }: TabProps & { know?: Today & TechnologiesAnswer }) {
+function Researched({ report, names, you, factions, frame, know }: TabProps & { know?: Today & TechnologiesAnswer }) {
   const step = useStep();
   const { params, adjust } = step;
   const navigate = useNavigate();
+  const [isPlanning, setPlanning] = useState(false);
   const onPhone = useMedia(phone);
   const opened = useOpenedAt(step, know?.technologies);
   const { shown } = opened;
@@ -84,49 +90,63 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
           factions={factions}
           onOpen={({ key }) => opened.open(key)}
         >
-          <InThisGame row={rows.find((row) => row.technology && isSame(row, shown.ref.key, shown.ref.name))} names={names} order={order} />
+          {/* The row of all empires has their turns, but not on a phone. */}
+          {(one || onPhone) && (
+            <InThisGame row={rows.find((row) => row.technology && isSame(row, shown.ref.key, shown.ref.name))} names={names} order={order} />
+          )}
         </later.TechnologyDetails>
       )}
       {opened.gone && <p>This technology is not in today's game.</p>}
     </Opened>
   );
   const shared = { question, openKey: shown?.ref.key, opened: details, isKnown: know !== undefined, onOpen: opened.open };
+  const amountFor = (value: string) =>
+    value === everybody ? foundRows.length : entries.filter((entry) => `${entry.empire}` === value && matches(question)(entry)).length;
   return (
-    <>
-      <div className={styles.tab}>
-        <Toolbar>
-          <Choice
-            label="Whose technologies"
-            options={[...order.map(([index, name]) => ({ value: `${index}`, name: inWords(name) })), { value: everybody, name: "All empires" }]}
-            value={one ? whose : everybody}
-            onChange={(next) => adjust({ whose: next, sort: null })}
-          />
-          <SearchBox label="Names or a turn" example="Names, or a turn: 24" short="Name, turn" value={question} onChange={(q) => adjust({ q })} />
-          <span role="status" className={styles.count}>
-            {amountOf((found ?? foundRows).length)}
-          </span>
-          {/* A phone has no column for each empire. */}
-          {!one && !onPhone && <span className={styles.count}>– means never</span>}
+    <ReportFrame
+      {...frame}
+      title={`${amountOf((found ?? foundRows).length)} of ${one ? inWords(one[1]) : "all empires"}`}
+      step={{ params: withValue(params, "whose", one ? whose : everybody), adjust }}
+      filters={[
+        {
+          name: "whose",
+          title: "Whose",
+          isInTitle: true,
+          options: [
+            ...order.map(([index, name]) => ({ value: `${index}`, name: inWords(name), icon: <Emblem faction={name.faction} /> })),
+            { value: everybody, name: "All empires" },
+          ],
+          count: amountFor,
+        },
+      ]}
+      others={[{ name: "q", words: question && `“${question}”` }]}
+      search={<SearchBox label="Names or a turn" example="Names, or a turn: 24" short="Name, turn" value={question} onChange={(q) => adjust({ q })} />}
+      onChange={(changes) => adjust("whose" in changes ? { ...changes, sort: null } : changes)}
+      onReset={() => adjust({ q: null, whose: null, sort: null })}
+      whole={
+        <>
           {planned.length > 0 && (
-            <span className={styles.asPlan}>
-              <button onClick={openAsPlan}>
-                Open {whichOnes(inPlan, planned.length, !one)} as a plan
-              </button>
-              <small>
-                This puts {faction && `${isYours ? "your" : "their"} faction and `}these technologies into the address, which our server sees.
-                {fromStart > 0 && ` ${isYours ? "You" : "They"} start with ${planned.length === 1 ? "it" : `${fromStart} of them`}.`}
-              </small>
-            </span>
+            <button className="link" aria-expanded={isPlanning} onClick={() => setPlanning(!isPlanning)}>
+              Open as a plan
+            </button>
           )}
-        </Toolbar>
-      </div>
-      {!know && (
-        <p role="alert" className={styles.failed}>
-          Our names, and what the technologies open, could not be loaded. <button onClick={tryAgain}>Try again</button>
+          <TakeAlong name="technologies" table={one ? tableOfOne : tableOfAll} withoutKeys />
+        </>
+      }
+    >
+      {isPlanning && planned.length > 0 && (
+        <p className={styles.asPlan}>
+          <button onClick={openAsPlan}>Open {whichOnes(inPlan, planned.length, !one)} as a plan</button>
+          <span>
+            This puts {faction && `${isYours ? "your" : "their"} faction and `}these technologies into the address, which our server sees.
+            {fromStart > 0 && ` ${isYours ? "You" : "They"} start with ${planned.length === 1 ? "it" : `${fromStart} of them`}.`}
+          </span>
         </p>
       )}
-      {unknown.length > 0 && (
-        <p className={styles.failed}>The report does not say what they researched: {unknown.map(([, name]) => inWords(name)).join(", ")}.</p>
+      {!know && (
+        <p role="alert" className={styles.notice}>
+          Our names, and what the technologies open, could not be loaded. <button onClick={tryAgain}>Try again</button>
+        </p>
       )}
       {found ? (
         <OfOneEmpire
@@ -146,8 +166,18 @@ function Researched({ report, names, you, factions, know }: TabProps & { know?: 
           onSort={(sort) => adjust({ sort: sort === "first" ? null : sort })}
         />
       )}
-    </>
+      <Notes>
+        {!one && <p>The turn on which each empire had it. – means never.</p>}
+        {unknown.length > 0 && <p>The report does not say what they researched: {unknown.map(([, name]) => inWords(name)).join(", ")}.</p>}
+      </Notes>
+    </ReportFrame>
   );
+}
+
+function withValue(params: URLSearchParams, name: string, value: string) {
+  const all = new URLSearchParams(params);
+  all.set(name, value);
+  return all;
 }
 
 /** How many the plan will count, and how many it will not because the faction starts with them. */

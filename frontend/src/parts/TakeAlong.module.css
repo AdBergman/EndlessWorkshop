@@ -16,9 +16,24 @@
   justify-content: flex-end;
 }
 
+.withoutKeys {
+  width: 86px;
+  max-width: 224px;
+}
+
 /* What the short words leave out is still heard. */
 @container (max-width: 380px) {
-  .more {
+  .take:not(.withoutKeys) .more {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+@container (max-width: 216px) {
+  .withoutKeys .more {
     position: absolute;
     overflow: hidden;
     width: 1px;

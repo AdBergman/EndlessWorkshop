@@ -1,95 +1,50 @@
 .part {
-  margin-top: 26px;
+  margin-top: 44px;
 }
 
 .own {
-  margin-top: 20px;
+  margin-top: 26px;
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: baseline;
-  gap: 2px 16px;
-  margin-bottom: 12px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--rule);
-}
-
-/* What a part begins with, before its table or its list. */
-.lead {
-  max-width: 860px;
-  margin-bottom: 9px;
-  color: var(--ink);
-  line-height: 1.5;
-}
-
-.heading,
-.ownHeading {
-  scroll-margin-top: var(--place-top);
-}
-
-.heading:focus,
-.ownHeading:focus {
-  outline: 0;
+  gap: 2px 28px;
+  margin-bottom: 8px;
 }
 
 .heading {
-  font-size: var(--part-size);
+  scroll-margin-top: var(--place-top);
 }
 
-.ownHeading {
-  margin-bottom: 6px;
-  color: var(--orange);
-  font: 600 var(--text-size)/1.3 system-ui, sans-serif;
+.heading:focus {
+  outline: 0;
 }
 
-.heading span,
-.ownHeading span {
+.heading span {
   margin-left: 3px;
-  font: 400 var(--note-size) system-ui, sans-serif;
+  color: var(--muted);
+  font: 400 var(--text-size)/1 var(--sans);
 }
 
-/* It leads away from the page, so it looks like the links beside the headings of other pages. */
-.part .head a,
-.part .more a {
-  border: 0;
-  color: var(--orange);
+.own > .head {
+  margin-bottom: 4px;
 }
 
-.part .head a:hover,
-.part .more a:hover {
-  color: white;
-}
-
-.more {
-  margin: 8px 0 12px;
-}
-
-.part > summary {
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--rule);
+:is(.part, .own) > summary {
+  width: fit-content;
+  margin-bottom: 4px;
+  color: var(--head);
   cursor: pointer;
 }
 
-.own summary {
-  color: var(--orange);
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-summary .heading,
-summary .ownHeading {
+summary .heading {
   display: inline;
 }
 
 @media (max-width: 850px) {
-  .heading {
-    font-size: var(--part-size);
-  }
-
-  .head a {
-    width: 100%;
+  .part {
+    margin-top: 36px;
   }
 }

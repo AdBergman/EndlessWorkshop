@@ -43,6 +43,12 @@ record Html(String code) {
         return new Html("<a class=\"button\" href=\"" + escaped(address) + "\">" + escaped(words) + "</a>");
     }
 
+    /** Works without a script: it leads to the search of the Codex. */
+    static Html search(String words) {
+        return new Html("<form action=\"/codex\" role=\"search\"><input type=\"search\" name=\"q\" aria-label=\"Search everything\" value=\"" + escaped(words)
+                + "\"><button>Search</button></form>");
+    }
+
     /** A place on the page that a link can lead to. */
     static Html place(String name, String id, Html... inside) {
         return new Html("<" + name + " id=\"" + escaped(id) + "\">" + all(inside).code + "</" + name + ">");

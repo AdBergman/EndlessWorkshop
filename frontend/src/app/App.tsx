@@ -5,6 +5,7 @@ import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
 import type { Kind } from "@/game/types";
+import { InsteadOfPage } from "@/parts/InsteadOfPage";
 import { addressOf, contentsAddress, entryAddress } from "./addresses";
 import { pages } from "./pages";
 import { firstSection, openingOf } from "./sections";
@@ -14,6 +15,7 @@ import "./theme.css";
 import "./written.css";
 
 const FactionsPage = lazy(pages.factions);
+const FactionPage = lazy(pages.faction);
 const UnitsPage = lazy(pages.units);
 const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
@@ -28,7 +30,9 @@ const QuestsPage = lazy(pages.quests);
 const ReportPage = lazy(pages.summary);
 const OldSummaryPage = lazy(pages.oldSummary);
 const ModsPage = lazy(pages.mods);
+const OldModsPage = lazy(pages.oldMods);
 const InfoPage = lazy(pages.info);
+const OldInfoPage = lazy(pages.oldInfo);
 const AdminImportPage = lazy(pages.adminImport);
 
 export default function App() {
@@ -54,16 +58,17 @@ export function AppRoutes() {
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<Start />} />
-          <Route path="factions/:key?" element={page(<FactionsPage />, "factions", { writesItsHead: true })} />
+          <Route path="factions" element={page(<FactionsPage />, "factions", { writesItsHead: true })} />
+          <Route path="factions/:key" element={page(<FactionPage />, "factions", { writesItsHead: true })} />
           <Route path="tech" element={page(<TechnologiesPage />, "tech")} />
           <Route path="units" element={page(<UnitsPage />, "units")} />
           <Route path="heroes" element={page(<HeroesPage />, "heroes")} />
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={<Codex />} />
           <Route path="quests/:key?/*" element={page(<QuestsPage />, "quests", { writesItsHead: true })} />
-          <Route path="summary" element={<GameReport />} />
-          <Route path="mods" element={page(<ModsPage />, "mods")} />
-          <Route path="info" element={page(<InfoPage />, "info")} />
+          <Route path="summary" element={<OrOld now={<ReportPage />} old={<OldSummaryPage />} seoKey="summary" />} />
+          <Route path="mods" element={<OrOld now={<ModsPage />} old={<OldModsPage />} seoKey="mods" />} />
+          <Route path="info" element={<OrOld now={<InfoPage />} old={<OldInfoPage />} seoKey="info" />} />
           <Route path="admin/import" element={page(<AdminImportPage />)} />
           <Route path="*" element={<NoSuchPage />} />
         </Route>
@@ -77,10 +82,10 @@ function Start() {
   return <Navigate to={openingOf(firstSection, game)} replace />;
 }
 
-/** Until the owner has seen both, the old page is still there. No link leads to it. */
-function GameReport() {
+/** Until the owner has seen both, the old page is still there at "?old=1". No link leads to it. */
+function OrOld({ now, old, seoKey }: { now: ReactNode; old: ReactNode; seoKey: AppRouteSeoKey }) {
   const isOld = new URLSearchParams(useLocation().search).get("old") === "1";
-  return isOld ? page(<OldSummaryPage />, "summary", { part: "old" }) : page(<ReportPage />, "summary");
+  return isOld ? page(old, seoKey, { part: "old" }) : page(now, seoKey);
 }
 
 /** What the old Codex had, and the list that has it now. */
@@ -152,7 +157,7 @@ function Codex() {
 function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = false, part = "" } = {}) {
   return (
     // The key gives every page its own place for waiting and failing.
-    <Answer key={`${seoKey ?? "admin"} ${part}`} of="page">
+    <Answer key={`${seoKey ?? "admin"} ${part}`} of="page" isWholePage>
       {seoKey && !writesItsHead && <PageSeo {...publicRouteSeo[seoKey]} />}
       {content}
       <Arrival />
@@ -162,14 +167,13 @@ function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = fal
 
 function NoSuchPage() {
   return (
-    <main className="page" style={{ padding: "60px var(--pad)" }}>
-      <h1>There is no page here</h1>
+    <InsteadOfPage title="There is no page here">
       <p>The address may have a slip in it.</p>
-      <p>
-        <Link to={contentsAddress()}>Open the Codex</Link>
-      </p>
+      <Link to={contentsAddress()} className="main-action">
+        Open the Codex
+      </Link>
       <Arrival />
-    </main>
+    </InsteadOfPage>
   );
 }
 

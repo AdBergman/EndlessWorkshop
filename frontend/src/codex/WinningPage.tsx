@@ -7,6 +7,7 @@ import { PlaceName } from "@/app/whereFrom";
 import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
 import { useExtraOrFailure } from "@/game/load";
+import { Waiting } from "@/game/Waiting";
 import type { WinningAnswer } from "@/game/winningTypes";
 import { useMedia } from "@/parts/useMedia";
 import { CodexFrame } from "./CodexFrame";
@@ -16,7 +17,6 @@ import { Difficulties } from "./Difficulties";
 import { OtherWays } from "./OtherWays";
 import { Paths } from "./Paths";
 import { Speeds } from "./Speeds";
-import { Waiting } from "./Waiting";
 import { capital, inWords } from "./winning";
 import styles from "./WinningPage.module.css";
 

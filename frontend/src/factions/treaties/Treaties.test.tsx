@@ -11,15 +11,11 @@ import { forgetAll } from "@/game/load";
 import type { Ref } from "@/game/types";
 
 let answer: TreatiesAnswer;
-const scrolled = vi.fn<(element: Element) => void>();
 
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
-  scrolled.mockReset();
-  Element.prototype.scrollIntoView = function (this: Element) {
-    scrolled(this);
-  };
+  Element.prototype.scrollIntoView = () => undefined;
   answer = structuredClone(treaties);
   vi.stubGlobal("fetch", async (address: string) => {
     const answers: Record<string, unknown> = { "/info": info, "/factions": factions, "/treaties": answer };
@@ -50,54 +46,83 @@ const press = (target: Element) => act(async () => userEvent.click(target));
 const page = () => within(screen.getByRole("main"));
 const wordsOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
 const rows = () => page().getAllByRole("row").map((row) => [...row.children].map(wordsOf));
-const names = () => page().getAllByRole("rowheader").flatMap((name) => wordsOf(name.querySelector("th > strong")) ?? []);
+const names = () => page().getAllByRole("rowheader").flatMap((name) => wordsOf(name.querySelector("[data-opens]")) ?? []);
 const rowOf = (name: string) => page().getByRole("rowheader", { name: new RegExp(`^${name}`) }).closest("tr")!;
 const needsOf = (name: string) => [...rowOf(name).children[2].querySelectorAll("p")].map(wordsOf);
+
+const open = (name: string) => press(rowOf(name).querySelector("[data-opens]")!);
+const details = () => within(page().getByRole("region", { name: "Treaty details" }));
+/** What stands under the title of one of its sections. */
+const section = (title: string) => wordsOf(details().getByRole("heading", { name: title }).closest("section")!.lastElementChild);
+const fact = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).nextElementSibling);
 
 const listed = "/factions?view=treaties";
 
 describe("the list of the treaties", () => {
   it("says what each one does, needs and costs, by when one can use it and who decides", async () => {
-    const [, , bell] = answer.treaties;
+    const paidIn = answer.treaties[0].toPropose.paidIn.name;
     await openAt("/factions");
     await press(page().getByRole("link", { name: "Treaties" }));
     expect(rows()).toEqual([
-      ["Treaty", "What it does", "What it needs first", "Price"],
+      ["Treaty", "What it does", "What it needs first", "To propose", "To revoke"],
       ["In peace, both sides sign 1 all free to propose"],
       [
-        "Lamp Loan12 turns · Also in a truce",
-        "You lend a lamp. You hope.+2 Vision on the lampPublic opinion of each other: +7 for 10 turns",
+        "Lamp Loan12 turns, Also in a truce",
+        "You lend a lamp. You hope.+2 Vision on the lamp",
         "One of you is not the Owl CourtGround Lens researched by the one who proposes" +
           "Instead of all that: the trait Sweet Talk of the Lantern Guild and the Reed Folk, from Twin Mirror in Era 3 or the quest A Lost Slipper",
-        `To revoke3 ${answer.treaties[0].toPropose.paidIn.name}28 at opinion 100, 1 at −100twice as much at night`,
+        "Free",
+        `3 ${paidIn}`,
       ],
       ["In peace, you decide alone 2"],
       [
         "Cold PorridgeNo set end",
-        "Served without a word.Public opinion of you: −60 for 9 turns with them, −25 for 11 turns with all othersEnds your Lamp Loan with them",
-        "Nothing",
-        `To propose7 ${answer.treaties[0].toPropose.paidIn.name}Cannot be revoked`,
+        "Served without a word.",
+        "Needs nothing",
+        `7 ${paidIn}`,
+        "Cannot be revoked",
       ],
       [
-        "Polite NodHow long: Not known · Also in a war or a truce",
-        "Nobody has to stop walking.Public opinion of each other: +4 for 5 turns, +8 for 5 turns from the 3rd recent one on" +
-          "When you revoke it: −5 for 9 turns with themHow much is not clear from the data.",
-        "Nothing",
-        "FreeFree to revoke",
+        "Polite NodHow long: Not known, Also in a war or a truce",
+        "Nobody has to stop walking.",
+        "Needs nothing",
+        "Free",
+        "Free to revoke",
       ],
       ["During a war 1 none can be revoked, each brings a truce of 4 turns"],
       [
         "Loud Bell",
         "Everybody stops to listen.+1.5 Dust for you and −3 Influence for the other empire per Coral that the non-Aspect empire exploits" +
-          "The game's tooltip says: +1.5 Loud Bell per Coral+50% for the one who has the trait Sweet Talk" +
-          "This amount comes from the game's own rules; not yet seen in play." +
-          `Tribute: 60 ${bell.tribute!.paidIn.name} and 4 more for each point between the two war scores, times the number of Tidefalls so far plus 1, at most 900` +
-          "Not certain if it is possible in a truce: its rule forbids it, but it has a price for that.",
+          "+50% for the one who has the trait Sweet Talk",
         "Your public opinion about the other empire is −30 or higherYour war score is higher than theirs. By how much is not known",
-        `To propose40 ${answer.treaties[0].toPropose.paidIn.name}90 at opinion 100, 25 at −30twice as much during a trucehalf as much if you have the trait Stare (the Owl Court)`,
+        `40 ${paidIn}`,
+        "Cannot be revoked",
       ],
     ]);
     expect(page().getByText("4 treaties")).toBeInTheDocument();
+  });
+
+  it("says under its row what follows from one, and what changes its prices", async () => {
+    const [porridge, , bell] = answer.treaties;
+    await openAt(listed);
+    await open("Lamp Loan");
+    expect(section("What people think of it")).toBe("Public opinion of each other: +7 for 10 turns");
+    expect(fact("To revoke")).toBe(`3 ${porridge.toPropose.paidIn.name}28 at opinion 100, 1 at −100twice as much at night`);
+
+    await open("Cold Porridge");
+    expect(section("What people think of it")).toBe("Public opinion of you: −60 for 9 turns with them, −25 for 11 turns with all others");
+    expect(section("What it ends")).toBe("Ends your Lamp Loan with them");
+
+    await open("Loud Bell");
+    expect(section("Not what the tooltip says")).toContain("This amount comes from the game's own rules; not yet seen in play.");
+    expect(details().getByText(/^The game's tooltip says/)).toHaveTextContent("The game's tooltip says: +1.5 Loud Bell per Coral");
+    expect(section("Tribute")).toContain(`60 ${bell.tribute!.paidIn.name} and 4 more for each point between the two war scores`);
+    expect(section("What it ends")).toBe("The war. The truce after it has 4 turns");
+    expect(section("Not certain")).toMatch(/^Not certain if it is possible in a truce|^If it is possible in a truce/);
+    expect(fact("To propose")).toContain("90 at opinion 100, 25 at −30twice as much during a truce");
+
+    await act(async () => userEvent.keyboard("{Escape}"));
+    expect(page().queryByRole("region", { name: "Treaty details" })).not.toBeInTheDocument();
   });
 
   it("says once what holds for every price", async () => {
@@ -106,10 +131,10 @@ describe("the list of the treaties", () => {
       for (const price of [toPropose, toRevoke]) if (price?.highest) Object.assign(price, { most: 1500, changes: [tide] });
     }
     await openAt(listed);
-    expect(page().getByText(/^Prices at Normal speed/)).toHaveTextContent(
-      "Prices at Normal speed, before discounts, at a public opinion of 0. In a price, public opinion is what your people think of the other empire. " +
-        "From noon on, every price is multiplied by the hours so far. " +
-        `At Normal speed none goes above 1,500 ${answer.treaties[0].toPropose.paidIn.name}. ` +
+    expect(page().getByText(/^Prices at Normal speed/).parentElement).toHaveTextContent(
+      "Prices at Normal speed, before discounts, at a public opinion of 0. In a price, public opinion is what your people think of the other empire." +
+        "From noon on, every price is multiplied by the hours so far." +
+        `At Normal speed none goes above 1,500 ${answer.treaties[0].toPropose.paidIn.name}.` +
         "Discounts: 20% off all with the status Wide Awake for 8 turns; 100% off Cold Porridge with the trait Stare.",
     );
     expect(page().getByRole("table")).not.toHaveTextContent("the hours so far");
@@ -126,7 +151,7 @@ describe("the list of the treaties", () => {
   it("says in the group for a war who decides, where that differs", async () => {
     Object.assign(answer.treaties[0], { notIn: ["Peace"], signedByBoth: false });
     await openAt(listed);
-    expect(wordsOf(rowOf("Cold Porridge").children[0])).toBe("Cold PorridgeNo set end · You decide alone");
+    expect(wordsOf(rowOf("Cold Porridge").children[0])).toBe("Cold PorridgeNo set end, You decide alone");
     expect(wordsOf(rowOf("Loud Bell").children[0])).toBe("Loud BellBoth sides sign");
   });
 
@@ -144,11 +169,18 @@ describe("the list of the treaties", () => {
 
   it("says when there is nothing", async () => {
     const router = await openAt(`${listed}&q=soup spoon`);
-    const nothing = page().getByText(/^Nothing found/);
-    expect(nothing).toHaveTextContent("Nothing found for “soup spoon”.");
-    await press(within(nothing).getByRole("button", { name: "Reset" }));
+    expect(page().getByText('No treaty matches "soup spoon".')).toBeInTheDocument();
+    await press(page().getByRole("button", { name: "Remove the filter “soup spoon”" }));
     expect(names()).toHaveLength(4);
     expect(router.state.location.search).toBe("?view=treaties");
+  });
+
+  it("can be only those for a war", async () => {
+    await openAt(listed);
+    await press(page().getByRole("button", { name: "Filters" }));
+    await press(page().getByRole("button", { name: "During a war 1" }));
+    expect(names()).toEqual(["Loud Bell"]);
+    expect(page().getByRole("heading", { level: 1, name: "1 of 4 treaties" })).toBeInTheDocument();
   });
 
   it("mutes what is never for the faction of the reader, and says why and what others can still declare to it", async () => {
@@ -187,29 +219,23 @@ describe("the list of the treaties", () => {
 });
 
 describe("the address of a treaty", () => {
-  it("marks its row and brings it into view", async () => {
+  it("opens its row", async () => {
     await openAt(`${listed}&open=Declaration_Compliment`);
     expect(rowOf("Polite Nod")).toHaveAttribute("aria-current", "true");
-    expect(document.activeElement).toBe(rowOf("Polite Nod").children[0]);
-    expect(scrolled).toHaveBeenLastCalledWith(rowOf("Polite Nod").children[0]);
+    expect(details().getByRole("heading", { name: "What people think of it" })).toBeInTheDocument();
   });
 
-  it("is where a row leads that names another treaty, also a second time", async () => {
-    const router = await openAt(`${listed}&q=porridge`);
-    await press(within(rowOf("Cold Porridge")).getByRole("link", { name: "Lamp Loan" }));
+  it("is where a row leads that names another treaty", async () => {
+    const router = await openAt(`${listed}&q=porridge&open=Declaration_UnjustifiedWar`);
+    await press(details().getByRole("link", { name: "Lamp Loan" }));
     expect(router.state.location.search).toBe("?view=treaties&open=Treaty_Lamp_Loan");
     expect(names()).toHaveLength(4);
-    expect(scrolled).toHaveBeenLastCalledWith(rowOf("Lamp Loan").children[0]);
-
-    scrolled.mockReset();
-    await press(within(rowOf("Cold Porridge")).getByRole("link", { name: "Lamp Loan" }));
-    expect(scrolled).toHaveBeenLastCalledWith(rowOf("Lamp Loan").children[0]);
+    expect(rowOf("Lamp Loan")).toHaveAttribute("aria-current", "true");
   });
 
   it("shows the whole list, and says so, where it names no treaty of today", async () => {
     await openAt(`${listed}&open=Treaty_Of_Nobody`);
     expect(page().getByText(/not in the game any more/)).toHaveTextContent("The treaty of this address is not in the game any more.");
     expect(names()).toHaveLength(4);
-    expect(scrolled).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,7 @@
 import { factionColor, looksAlike } from "@/game/factionColor";
 import { nameOfYield } from "@/game/helpsWith";
 import type { YieldKind } from "@/game/types";
+import { numberInWords } from "@/game/words";
 import type { ChartLine } from "@/parts/LineChart";
 import { inWords, type EmpireName } from "./empires";
 import type { Empire, Measure, Turn } from "./readReport";
@@ -21,15 +22,6 @@ export const titles: Record<Measure, string> = {
 };
 
 const economy = ["food", "industry", "dust", "science", "influence"] satisfies (Measure & YieldKind)[];
-
-/** Close to those of the game's signs. They were checked together on the ground of the page, also for readers who confuse red and green. */
-const yieldColors: Record<(typeof economy)[number], string> = {
-  food: "#51b573",
-  industry: "#9a5144",
-  dust: "#b18302",
-  science: "#3a66ba",
-  influence: "#a97fea",
-};
 
 /** The second is for the second line of one colour, or of one that some readers take for the same. */
 const dashes = [undefined, "8 6", "1 6", "10 5 1 5"];
@@ -56,8 +48,42 @@ export function linesOfAll(empires: Empire[], order: [number, EmpireName][], mea
   return lines;
 }
 
-/** One line for each of the five things that the Cities of an empire bring in. */
+/** One line for each of the five things that the Cities of an empire bring in, in the colours that these have everywhere (theme.css). */
 export const linesOfEconomy = (empire: Empire): ChartLine[] =>
-  economy.map((kind) => ({ id: kind, name: nameOfYield(kind), color: yieldColors[kind], points: pointsOf(empire, kind) }));
+  economy.map((kind) => ({
+    id: kind,
+    name: nameOfYield(kind),
+    color: `var(--${kind})`,
+    // Without red and green it looks like Industry or Dust. The others stay apart.
+    dash: kind === "food" ? dashes[1] : undefined,
+    points: pointsOf(empire, kind),
+  }));
+
+/** Who has the most on the last turn, since when, and who had it before. Undefined when nobody has more than the others. */
+export function leadOf(lines: ChartLine[]): { name: string; since: number; before?: string } | undefined {
+  const values = new Map<number, { name: string; y: number }[]>();
+  for (const { name, points } of lines) {
+    for (const { x, y } of points) {
+      if (y !== null) values.set(x, [...(values.get(x) ?? []), { name, y }]);
+    }
+  }
+  const firstOn = (turn: number) => {
+    const [first, second] = (values.get(turn) ?? []).toSorted((one, other) => other.y - one.y);
+    return first && first.y !== second?.y ? first.name : undefined;
+  };
+  const turns = [...values.keys()].sort((one, other) => one - other);
+  const name = turns.length > 0 ? firstOn(turns.at(-1)!) : undefined;
+  if (!name) return undefined;
+  const last = turns.findLastIndex((turn) => firstOn(turn) !== name);
+  return { name, since: turns[last + 1], before: last < 0 ? undefined : firstOn(turns[last]) };
+}
 
 export const isSilent = ({ points }: ChartLine) => points.every(({ y }) => y === null);
+
+export function valueInWords({ points }: ChartLine, turn: number): string {
+  const value = points.find(({ x }) => x === turn)?.y ?? null;
+  return value === null ? "not known" : roundInWords(value);
+}
+
+/** "1,595", "−80". Plus 0, or -0.3 would become "-0". */
+export const roundInWords = (value: number) => numberInWords(Math.round(value) + 0).replace("-", "−");

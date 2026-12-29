@@ -1,122 +1,35 @@
-.note {
-  display: none;
-}
-
-.units {
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--raised);
-}
-
-/* Each list begins one column further to the right than the one that it stands in. */
-.columns,
-.units > ul {
-  display: grid;
-  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
-}
-
-.units li,
-.units li > ul {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-}
-
-.units li > ul {
-  grid-column-start: 2;
-  border-left: 1px solid var(--rule);
-}
-
-.units ul {
-  list-style: none;
-}
-
-.columns {
-  background: var(--raised);
-  color: var(--muted);
-  font-size: var(--note-size);
-  font-weight: 500;
-}
-
-.columns span,
 .unit {
-  padding: 9px 13px;
+  display: grid;
+  grid-template-columns: 72px minmax(min-content, 1fr);
+  gap: 14px;
 }
 
-.units li {
-  border-top: 1px solid var(--rule);
+.unit img {
+  width: 72px;
+  height: 60px;
+  border-radius: 4px;
+  object-fit: cover;
 }
 
-.units li li:first-child {
-  border-top: 0;
+/* One without a picture stands under the names, too. */
+.unit > div {
+  grid-column: 2;
 }
 
-.unit {
-  line-height: 1.35;
-}
-
-.unit strong {
-  font-size: var(--text-size);
-  font-weight: 600;
-}
-
-.units .unit strong a {
-  border: 0;
-  color: var(--head);
-}
-
-.units .unit strong a:hover {
-  color: var(--orange);
+.unit a {
+  text-decoration: none;
 }
 
 .unit small {
   display: block;
-  font-size: var(--note-size);
-  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 850px) {
-  .note {
-    display: block;
-    margin-bottom: 4px;
-    font-size: var(--note-size);
-  }
+.next {
+  list-style: none;
+}
 
-  .units {
-    border: 0;
-    background: none;
-  }
-
-  .columns {
-    display: none;
-  }
-
-  .units > ul,
-  .units li,
-  .units li > ul {
-    display: block;
-  }
-
-  .units li > ul {
-    margin-left: 4px;
-    padding-left: 12px;
-  }
-
-  .units > ul > li {
-    padding: 6px 0;
-  }
-
-  .units li li {
-    border: 0;
-  }
-
-  .unit {
-    padding: 2px 0;
-  }
-
-  .unit small {
-    display: inline;
-    margin-left: 4px;
-  }
+.next .next {
+  margin-left: 6px;
+  padding-left: 16px;
+  border-left: 1px solid var(--rule);
 }

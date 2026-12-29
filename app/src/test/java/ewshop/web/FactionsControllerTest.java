@@ -37,6 +37,7 @@ class FactionsControllerTest {
         assertThat(all("", "$.major[*].ref.name")).containsExactly("Lantern Guild", "Owl Court", "Reed Folk");
         assertThat(all("", "$.major[*].archetype")).containsExactly("Neighbours", "Judges", "Neighbours");
         assertThat(all("", "$.major[*].variantOf.name")).containsExactly("Reed Folk");
+        assertThat(all("", "$.major[*].startsWith[*].name")).containsExactly("Spark", "Spark", "Rope", "Rope", "Rope");
         assertThat(this.<Integer>all("", "$.major[*].units")).containsExactly(3, 0, 1);
         assertThat(this.<Integer>all("", "$.major[*].heroes")).containsExactly(1, 0, 0);
         assertThat(all("", "$.minor[*].ref.name")).containsExactly("Marsh Choir", "Bog Drummers");

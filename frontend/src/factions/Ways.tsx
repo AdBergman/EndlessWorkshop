@@ -18,7 +18,9 @@ export function Ways({ sources, traits = [] }: WaysProps) {
   return once.map((source, index) => (
     <Fragment key={index}>
       {index > 0 && ", "}
-      {wayOf(source)} <Name source={source} traits={traits} />
+      {wayOf(source)}
+      {(source.from ?? source.name) && " "}
+      <Name source={source} traits={traits} />
       {source.answer && `, ${answerInWords(source)}`}
       {source.era && `, Era\u00a0${source.era}`}
       {source.sometimes && ", in some versions of it"}

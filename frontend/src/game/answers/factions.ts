@@ -28,6 +28,23 @@ export const factions: FactionsAnswer = {
       "affinity": "Bright Side",
       "archetype": "Neighbours",
       "difficulty": "Mild",
+      "startsWith": [
+        {
+          "kind": "unit",
+          "key": "Unit_Spark",
+          "name": "Spark"
+        },
+        {
+          "kind": "unit",
+          "key": "Unit_Spark",
+          "name": "Spark"
+        },
+        {
+          "kind": "technology",
+          "key": "Tech_Rope",
+          "name": "Rope"
+        }
+      ],
       "units": 3,
       "heroes": 1
     },
@@ -50,6 +67,13 @@ export const factions: FactionsAnswer = {
         "key": "Faction_Reed",
         "name": "Reed Folk"
       },
+      "startsWith": [
+        {
+          "kind": "technology",
+          "key": "Tech_Rope",
+          "name": "Rope"
+        }
+      ],
       "units": 0,
       "heroes": 0
     },
@@ -67,6 +91,13 @@ export const factions: FactionsAnswer = {
       "affinity": "Quiet Side",
       "archetype": "Neighbours",
       "difficulty": "Hard",
+      "startsWith": [
+        {
+          "kind": "technology",
+          "key": "Tech_Rope",
+          "name": "Rope"
+        }
+      ],
       "units": 1,
       "heroes": 0
     }
