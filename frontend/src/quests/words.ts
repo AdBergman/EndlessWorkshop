@@ -54,6 +54,12 @@ export function amountInWords(amount: QuestAmount, era: number | undefined, writ
   return by ? `${write(by.values[0])} to ${plain(by.values[by.values.length - 1])}` : `(${rule})`;
 }
 
+/** What decides how much it is: "in Era 2", or "by Era" as long as nobody has chosen one. Undefined where it is always the same. */
+export function decidedBy(amount: QuestAmount, era: number | undefined): string | undefined {
+  if (valueInEra(amount, era) !== undefined) return `in Era\u00a0${era}`;
+  return amount.by && { era: "by\u00a0Era", tidefalls: "by\u00a0Tidefall" }[amount.by.count];
+}
+
 /** The same without a sign, for a price or a level. */
 export const numberOf = (amount: QuestAmount, era: number | undefined) => amountInWords(amount, era, plain);
 

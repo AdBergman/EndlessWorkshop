@@ -14,7 +14,7 @@ import { capitalized } from "@/parts/capitalized";
 import { CanGet } from "./canGet";
 import type { Reward } from "./gives";
 import { taskInWords } from "./tasks";
-import { amountInWords, conditionOf, numberOf, plain, valueInEra, wearersOf, withoutLinks } from "./words";
+import { amountInWords, conditionOf, decidedBy, numberOf, plain, valueInEra, wearersOf, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
 
 /** The name of what does it, and what kind of thing that is: the least of what an answer brings. */
@@ -36,7 +36,16 @@ const kindsOpened: Partial<Record<Kind, string>> = {
   improvement: "Improvement, can be built",
 };
 
-function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) => ReactNode, asRead: (text: Text) => Text): Told {
+/** How a line says it. */
+interface Saying {
+  era?: number;
+  /** What decides an amount, unless that stands below already. */
+  decided: (amount: QuestAmount) => string | undefined;
+  nameOf: (thing: Ref) => ReactNode;
+  asRead: (text: Text) => Text;
+}
+
+function tell(outcome: Outcome, { era, decided, nameOf, asRead }: Saying): Told {
   const { sort, things, names, amount, level, where, does, text } = outcome;
   const name = things.length > 0 ? nameOf(things[0]) : names.at(0);
   const lines =
@@ -56,6 +65,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       : { what: name, besides };
   const mood = moodOf(outcome);
   const much = amount && amountInWords(amount, era);
+  const atLevel = level && [`level ${numberOf(level, era)}`, decided(level)].filter(Boolean).join(" ");
   const inPlace = where && `in ${where}`;
   const onIt = where && `${where.startsWith("all your Cities") ? "in" : "on"} ${where}`;
   const forIt = where && `for ${where}`;
@@ -71,7 +81,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
             {name}
           </>
         ),
-        besides: [amount && inThisEra(amount, era), inPlace],
+        besides: [amount && decided(amount), inPlace],
       };
     case "population":
       return {
@@ -113,22 +123,22 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       const isOne = many === 1 && things.length + (outcome.more ?? 0) <= 1;
       return {
         what: many > 1 ? <>{many} armies join you, each with {units}</> : <>{units} {isOne ? "joins" : "join"} you</>,
-        besides: [level && levelInWords(level, era), where && `${level ? "" : "and "}${isOne ? "appears" : "appear"} at ${where}`],
+        besides: [atLevel, where && `${level ? "" : "and "}${isOne ? "appears" : "appear"} at ${where}`],
       };
     }
     case "enemyArmy":
-      return { what: <>An enemy army appears: {unitsOf(outcome, nameOf)}</>, besides: [level && levelInWords(level, era), where && `at ${where}`] };
+      return { what: <>An enemy army appears: {unitsOf(outcome, nameOf)}</>, besides: [atLevel, where && `at ${where}`] };
     case "otherArmy":
       return {
         what: <>An army appears: {unitsOf(outcome, nameOf)}</>,
-        besides: [level && levelInWords(level, era), where && `at ${where}`, "whose side it takes: Not known"],
+        besides: [atLevel, where && `at ${where}`, "whose side it takes: Not known"],
       };
     case "unitJoins":
       return { what: "1 Unit joins", besides: [where] };
     case "unitAbility":
       return withLines(where ? `for ${where} Units` : "for all your Units");
     case "heroJoins":
-      return { what: <>{name ?? where ?? "A Hero"} joins you</>, besides: [(name ?? where) && "as a Hero", level && levelInWords(level, era)] };
+      return { what: <>{name ?? where ?? "A Hero"} joins you</>, besides: [(name ?? where) && "as a Hero", atLevel] };
     case "heroLevel":
       return { what: `${much} Hero level`, besides: [forIt ?? "for all your Heroes", "with its Hero Point"] };
     case "heroTrait":
@@ -177,11 +187,6 @@ function moodOf({ gain, mixed }: Outcome): string | undefined {
 
 const lasts = ({ turns: amount, forGood }: Outcome) => (amount ? turns(amount) : forGood && "permanent");
 
-const inThisEra = (amount: QuestAmount, era: number | undefined) => valueInEra(amount, era) !== undefined && `in Era\u00a0${era}`;
-
-const levelInWords = (level: QuestAmount, era: number | undefined) =>
-  [`level ${numberOf(level, era)}`, inThisEra(level, era)].filter(Boolean).join(" ");
-
 /** "Chosen, 2 × Feeder and 1 Unit that the game picks". */
 function unitsOf({ things, names, more }: Outcome, nameOf: (thing: Ref) => ReactNode): ReactNode {
   const kinds = [...new Map(things.map((unit) => [unit.key, unit])).values()];
@@ -212,22 +217,29 @@ interface OutcomeLineProps extends Reward {
   faction?: Ref;
   /** Only words, where a press anywhere opens the quest. */
   isPlain?: boolean;
+  /** All that an amount can be stands below the line. */
+  isListed?: true;
 }
 
 /** One thing that an answer brings, after its condition. A loss has its minus or its word. */
-export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, faction, isPlain }: OutcomeLineProps) {
+export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, faction, isPlain, isListed }: OutcomeLineProps) {
   const [{ era }] = useMyGame();
   const nameOf = (thing: Ref) => (isPlain ? thing.name : <ThingLink thing={thing} />);
-  const told = tell(outcome, era, nameOf, isPlain ? withoutLinks : (text) => text);
+  const told = tell(outcome, {
+    era,
+    decided: (amount) => (isListed && valueInEra(amount, era) === undefined ? undefined : decidedBy(amount, era)),
+    nameOf,
+    asRead: isPlain ? withoutLinks : (text) => text,
+  });
   const { sort, things, opens, moreLines, atStart, noUseFor = [] } = outcome;
   const canGet = use(CanGet);
   const withoutUse = noUseFor.filter((faction) => canGet(faction) && isFor(outcome, faction));
   const besides = [
     ...(told.besides ?? []),
+    moreLines && things[0]?.kind !== "unit" && `${moreLines} more ${moreLines === 1 ? "effect" : "effects"}`,
     opens.length > 0 && <>unlocks {allNames(opens, nameOf)}</>,
     atStart && "as soon as the quest begins",
     withoutUse.length > 0 && `does nothing for the ${allOf(withoutUse.map(({ name }) => name))}`,
-    moreLines && things[0]?.kind !== "unit" && `and ${moreLines} more`,
     sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>effects</Link>,
     isHidden && "not shown in the game",
     notWith.length > 0 && `not with the objective “${notWith.map(taskInWords).join("” or “")}”`,
@@ -257,7 +269,7 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
 const goesOn = (words: ReactNode) => !words || (typeof words === "string" && /^(?:and|as|at|for|in|on|unlocked) |^\(/.test(words));
 
 /** What happens as well, and the game does not show it. */
-export const Hidden = ({ rewards, before, ...props }: { rewards: Reward[] } & Pick<OutcomeLineProps, "before" | "faction" | "isPlain">) =>
+export const Hidden = ({ rewards, before, ...props }: { rewards: Reward[] } & Omit<OutcomeLineProps, keyof Reward>) =>
   rewards.length > 0 && (
     <div className={styles.hidden}>
       <Quiet>{before ? `${before}, not` : "Not"} shown in the game:</Quiet>

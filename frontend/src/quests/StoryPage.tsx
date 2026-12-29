@@ -18,6 +18,7 @@ import { useMedia } from "@/parts/useMedia";
 import { bookAddress, eventsAddress, kindAddress, storyAddress, storyPath, type QuestState, type StoryState } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
 import { flatSteps, headsOf, withRoads } from "./chapters";
+import { ChooseEra } from "./ChooseEra";
 import { Failed } from "./Failed";
 import { groups, questsOf } from "./groups";
 import { KeptFold } from "./KeptFold";
@@ -100,7 +101,7 @@ function Frame({ faction, story, children }: FrameProps) {
     <article className={styles.story} style={{ "--tone": factionColor(faction) } as CSSProperties}>
       <PageHead
         name={faction ? `The story of the ${faction.name}` : "Story"}
-        facts={[story && `${capitalized(startInWords(story.starts))}.`, isSmall && read]}
+        facts={[story && `${capitalized(startInWords(story.starts))}.`, story && <ChooseEra />, isSmall && read]}
         line={isSmall && story && <ChaptersLine story={story} />}
       >
         {read}

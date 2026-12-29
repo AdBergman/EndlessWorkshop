@@ -48,7 +48,7 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
   const { ref, place, answers } = quest;
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
-  const [{ faction: mine }] = useMyGame();
+  const [{ faction: mine, era }] = useMyGame();
   const readers = readersOfQuest(quest);
   const as = reading.as ?? usualReader(readers, mine?.key, !quest.factions);
 
@@ -62,7 +62,7 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
   const before = linesOf(version?.talk?.before ?? [], as, opening.ruledOut);
   const after = linesOf(version?.talk?.after ?? [], as, before.ruledOut);
   const next = version && nextOf(quest, answer!, version);
-  const others = version && version.tasks.length > 0 && otherTasksInWords(version.tasks, answers[answer!].decided, true);
+  const others = version && version.tasks.length > 0 && otherTasksInWords(version.tasks, answers[answer!].decided, true, era);
 
   /** The address goes along with what the reader opens, and a step back leaves the book. */
   const pick = (answer: number, version: number) => {
