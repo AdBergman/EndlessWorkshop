@@ -10,7 +10,15 @@
   /* A page can give its pictures another width. */
   grid-template-columns: var(--look, 300px) minmax(0, 1fr) minmax(300px, 400px);
   gap: 24px 40px;
-  padding: 14px 24px 32px 10px;
+  /* A page can have its own things there, such as the strokes of the upgrade lines. */
+  padding: 14px 24px 32px var(--in, 10px);
+}
+
+/* The words in the middle begin at one line on every page, whatever stands at their left. The signs before them stand further out. */
+@container list (min-width: 1340px) {
+  .places {
+    grid-template-columns: calc(391px - var(--in, 10px)) minmax(0, 1fr) minmax(300px, 400px);
+  }
 }
 
 .two {
@@ -32,7 +40,7 @@
 .flowing {
   columns: 360px;
   column-gap: 40px;
-  padding: 14px 24px 32px 10px;
+  padding: 14px 24px 32px var(--in, 10px);
 }
 
 /* One <section> never goes on in the next column. */
@@ -49,6 +57,11 @@
 
 .section {
   margin-top: 24px;
+}
+
+/* The first heading stands as high as the words at its right. */
+.places > * > .section:first-child {
+  margin-top: 0;
 }
 
 .title {

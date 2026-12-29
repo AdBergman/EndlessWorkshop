@@ -1,11 +1,11 @@
 /* Beside the strokes of the upgrade line, which go on past the details. */
 .details {
   --step: 24px;
-  padding-left: calc(42px + var(--steps) * var(--step));
+  --in: calc(42px + var(--steps) * var(--step));
 }
 
 .flat {
-  padding-left: 38px;
+  --in: 38px;
 }
 
 .lore {
@@ -75,20 +75,27 @@
   display: none;
 }
 
+/* The picture is as wide as in a narrower table, and the words under it are not wider. */
+@container list (min-width: 1340px) {
+  .look {
+    max-width: 300px;
+  }
+}
+
 @container list (max-width: 860px) {
   .details {
-    padding-left: calc(34px + var(--steps) * var(--step));
+    --in: calc(34px + var(--steps) * var(--step));
   }
 }
 
 @container list (max-width: 640px) {
   .details {
     --step: 17px;
-    padding-left: calc(32px + var(--steps) * var(--step));
+    --in: calc(32px + var(--steps) * var(--step));
   }
 
   .flat {
-    padding-left: 10px;
+    --in: 10px;
   }
 
   .figures {

@@ -1,6 +1,9 @@
-/* Over the table, because its rows say the two words from the first one on. */
-.adjacency {
-  margin-bottom: 8px;
+/* What two words mean, or bold numbers. Over the table, because its rows have them from the first one on. */
+.key {
   color: var(--muted);
-  font-size: var(--note-size);
+}
+
+/* A head of several lines has air of its own. */
+.apart {
+  margin-bottom: 8px;
 }

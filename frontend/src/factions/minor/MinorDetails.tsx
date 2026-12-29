@@ -32,13 +32,13 @@ export function MinorDetails({ line, answer }: MinorDetailsProps) {
   const majors = answer.major.map(({ ref }) => ref);
   return (
     <>
-      <div>
+      <div className={styles.look}>
         {picture && <img src={picture} alt="" width={300} height={250} className={styles.picture} />}
         <p className={styles.lore}>
           <GameText text={summary} />
         </p>
       </div>
-      <div>
+      <div className={styles.gives}>
         {!faction && <Waiting path={path} of={ref.name} />}
         {buildings.map(({ ref, costs, givesUnits, forOthers }) => (
           <OpenedSection key={ref.key} title={ref.name}>

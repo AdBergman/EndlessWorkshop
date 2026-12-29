@@ -14,9 +14,28 @@ td.price:not(:has(> div:not(:global(.heard))))::before {
   color: var(--muted);
 }
 
+.price.price > div > :global(.muted) {
+  font-size: inherit;
+}
+
+@container list (min-width: 1200px) {
+  tr > .name.name {
+    min-width: 274px;
+  }
+
+  .needs {
+    width: 30%;
+  }
+}
+
 @media (max-width: 850px) {
   .price > div {
-    display: inline;
+    display: inline-block;
     margin-right: 14px;
+  }
+
+  /* Two prices take two lines where one has no room for them. */
+  .price.price.price {
+    white-space: normal;
   }
 }

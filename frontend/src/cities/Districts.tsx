@@ -52,7 +52,7 @@ export function Districts(props: DistrictsProps) {
       countWith={(changed) => findDistricts(answer?.districts ?? [], changed, playerOf(changed.faction, answer?.districts ?? [])).found.length}
       whole={<TakeAlong name="districts" table="Districts" rows={() => takenRows([...others, ...savers], "District", player)} />}
     >
-      {saysNeighbours && <p className={styles.adjacency}>Adjacency: “First” counts one, “Each” counts all.</p>}
+      {saysNeighbours && <p className={`${styles.key} ${styles.apart}`}>Adjacency: “First” counts one, “Each” counts all.</p>}
       <DataTable
         label="Districts"
         hideTitles={onPhone || undefined}
