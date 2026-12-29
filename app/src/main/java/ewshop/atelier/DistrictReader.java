@@ -37,6 +37,7 @@ final class DistrictReader {
 
     /** The game calls its lines that tell how to level up by this word. They say so once more, and give nothing. */
     private static final String LEVEL_UP = "GameDistrictLevel";
+    private static final String DOUBT = "Not certain: the game's data does not say who can have the level.";
 
     /**
      * What each faction needs for the next level. A faction without an entry never gets there. The next level also has a gate of its own,
@@ -209,8 +210,10 @@ final class DistrictReader {
         if (conditions(path).anyMatch(Condition::isBuiltNowhere)) {
             building = building.toBuilder().costs(List.of()).build(); // the game puts it there, and nobody pays the price in the file
         }
+        List<Level> levels = levels(path, building.onlyFor());
+        Optional<String> doubt = Optional.of(DOUBT).filter(_ -> levels.stream().flatMap(level -> level.needs().stream()).anyMatch(Neighbours::notConfirmed));
         return traits.addTo(path, new District(building, Optional.ofNullable(gates.get(path)).map(Gate::words), adjacency.of(path),
-                effects.linesOf(ownPrice), placement(path), levels(path, building.onlyFor()), List.of()));
+                effects.linesOf(ownPrice), placement(path), levels, doubt, List.of()));
     }
 
     /** The Holy Oculum says how it changes the price of another District on the change, and once more on a record of its own. */

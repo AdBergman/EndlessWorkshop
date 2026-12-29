@@ -156,8 +156,8 @@ class FactsTest {
     void aDistrictSaysItsPriceItsLevelsAndWhoHasAnotherOne() {
         assertThat(words("District_Post")).containsSubsequence("Era 1 Price from 40 Labour · Copper, by a rule Limit One per Territory",
                 "Not for the Reed Folk. Era 2 for the Lantern Guild.", "+4 Copper per Level",
-                "Levels Level 2 Tall Lamp Post with 3 Districts beside it, only for the Lantern Guild with 1 Reed Torch beside it, only for the Owl Court. "
-                        + "Not certain: the game's data does not say it +4 Copper Level 3",
+                "Levels Level 2 Tall Lamp Post with 3 Districts beside it, only for the Lantern Guild with 1 Reed Torch beside it, only for the Owl Court: not certain "
+                        + "+4 Copper Level 3", "Not certain: the game's data does not say who can have the level.",
                 "Placement Beside a wick", "Other versions Reed Folk Reed Torch",
                 "Unlocked by Technology Rope (Era 1, only for the Owl Court) and Ground Lens (Era 2, only for the Lantern Guild)");
         assertThat(words("District_Torch")).contains("Other versions In place of Lamp Post");
