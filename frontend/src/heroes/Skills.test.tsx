@@ -65,7 +65,7 @@ describe("the skills of one class of one faction", () => {
     expect(column("From the start")).toEqual(["Every Fisher, Lantern Guild", "Lantern Swing", "Every Fisher", "Idle Hum"]);
     expect(column(/^From level 4/)).toEqual(["Only Lantern Guild Fishers", "Spark", "Every Fisher", "Wide Swing"]);
     expect(screen.getByText(/^The tree of/)).toHaveTextContent("The tree of Wick and Amber");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("4 of 5 skills");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("4 skills of the Lantern Guild");
   });
 
   it("say when and how far they are used, and what they do", async () => {

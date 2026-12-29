@@ -82,7 +82,7 @@ describe("the heroes", () => {
       "Rush",
     ]);
     expect(screen.getByText("9 heroes")).toBeInTheDocument();
-    expect(button("Remove the filter 4 of the Lantern Guild")).toBeInTheDocument();
+    expect(button("Remove the filter Lantern Guild")).toBeInTheDocument();
   });
 
   it("stand under their own factions when none is chosen", async () => {
@@ -95,9 +95,9 @@ describe("the heroes", () => {
     await openAt("/heroes?faction=Faction_Lantern");
     const names = ["Ember", "Bulrush", "Loam", "Old Pike", "Rush"].map((name) => [rowOf(name).name, rowOf(name).cells.at(-1)]);
     expect(names).toEqual([
-      ["Ember", "Starting HeroMercenaryHero Draft"],
+      ["Ember", "Starting Hero, Mercenary, Hero Draft"],
       ["Bulrush Reed Folk", "Quest: A Gift"],
-      ["Loam Mosslings", "MercenaryHero Draft with their Population"],
+      ["Loam Mosslings", "Mercenary, Hero Draft with their Population"],
       ["Old PikeNo faction", "Quest: Afraid of the Dark"],
       ["Rush Reed Folk", "Quests: Low Water, High Water"],
     ]);
@@ -106,9 +106,9 @@ describe("the heroes", () => {
   it("say what they are good for: the Council, a Haven, and what is more or less than usual", async () => {
     await openAt("/heroes");
     const [heroClass, might, determination, intuition, , council, traits] = rowOf("Wick").cells;
-    expect(heroClass).toBe("FisherTorchbearer");
+    expect(heroClass).toBe("Fisher Torchbearer");
     // A long list is cut short, and a loss has a real minus.
-    expect(council).toBe("Seat Warmer+1 Pillow+2 Blanketsand 4 more");
+    expect(council).toBe("Seat Warmer: +1 Pillow+2 Blanketsand 4 more");
     // The Haven stands first, also when another trait does so in the game's data.
     expect(traits).toBe("Haven: +2 Copper per Hero Level+10% Stories on Hero");
     expect([might, determination, intuition]).toEqual(["6", "4", "2"]);
@@ -123,7 +123,7 @@ describe("the heroes", () => {
     const router = await openAt("/heroes?faction=Faction_Lantern");
     await type(box(), "slippers");
     expect(shown()).toEqual(["Lantern Guild 1", "Wick"]);
-    expect(rowOf("Wick").cells[5]).toBe("Seat Warmer+1 Pillow+2 Blankets+4 Slippersand 3 more");
+    expect(rowOf("Wick").cells[5]).toBe("Seat Warmer: +1 Pillow+2 Blankets+4 Slippersand 3 more");
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&q=slippers");
     await act(async () => userEvent.clear(box()));
     await type(box(), "seat fisher");
@@ -149,7 +149,7 @@ describe("the heroes", () => {
     expect(router.state.location.search).toBe("?helps=science");
     expect(shown()).toEqual(["Lantern Guild 1", "Wick"]);
     // Also in a long list, and in no other line. Naps and Dreams are one line, and what is left out is counted that way too.
-    expect(rowOf("Wick").cells[5]).toBe("Seat Warmer+1 Pillow+2 Blankets+2 Naps, Dreamsand 3 more");
+    expect(rowOf("Wick").cells[5]).toBe("Seat Warmer: +1 Pillow+2 Blankets+2 Naps, Dreamsand 3 more");
     const marked = () => [...button("Wick").closest("tr")!.querySelectorAll("[class*=helps]")].map(wordsOf);
     expect(marked()).toEqual(["+2 Naps, Dreams"]);
     // A Haven helps too.

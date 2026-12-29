@@ -184,7 +184,7 @@ describe("the list of improvements", () => {
   it("shows a faction only its own version, and says what needs others", async () => {
     await openAt("/cities");
     await click(filter("Faction", reed.name));
-    expect(title()).toBe("1 improvement");
+    expect(title()).toBe("1 improvement of the Reed Folk");
     expect(button("Remove the filter Reed Folk")).toBeInTheDocument();
     expect(cell("Soup Kitchen", "Improvement")).toBe("Soup Kitchen; Only Reed Folk");
     expect(cell("Soup Kitchen", "Effect")).toMatch(/^\+15% Soup in this City; /);
@@ -211,7 +211,7 @@ describe("the list of improvements", () => {
     expect(names()).toEqual(["Long Perch"]);
     await click(filter("Era", "No fixed Era"));
     await click(filter("Faction", "Minor factions"));
-    expect(title()).toBe("1 improvement");
+    expect(title()).toBe("1 improvement of the minor factions");
     expect(button("Remove the filter Minor factions")).toBeInTheDocument();
     expect(names()).toEqual(["Long Perch"]);
     // No other list has something of theirs.
@@ -261,14 +261,14 @@ describe("a search", () => {
   it("counts what stands in the list, on its tab and outside the filters too", async () => {
     const router = await openAt(`/cities?faction=${reed.key}&q=night`);
     const tab = () => wordsOf(tabs().getAllByRole("link")[0]);
-    expect(title()).toBe("1 improvement");
+    expect(title()).toBe("1 improvement of the Reed Folk");
     expect(tab()).toBe("Improvements (1)");
     await click(button("Show the 1 outside these filters"));
     expect(title()).toBe("All 2 improvements");
     expect(tab()).toBe("Improvements (2)");
     // The version of the Reed Folk would stand in the same row.
     await act(() => router.navigate(`/cities?faction=${owl.key}&q=soup`));
-    expect(title()).toBe("1 improvement");
+    expect(title()).toBe("1 improvement of the Owl Court");
     expect(screen.queryByText(/outside these filters/)).not.toBeInTheDocument();
   });
 
@@ -329,7 +329,7 @@ describe("the list of Districts", () => {
       helps: "dust",
       view: "districts",
     });
-    expect(title()).toBe("2 Districts");
+    expect(title()).toBe("2 Districts of the Owl Court");
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });
 
@@ -749,7 +749,7 @@ describe("Adjacency", () => {
     expect(title()).toBe("All 3 Districts");
     await click(filter("Faction", reed.name));
     expect(cells()).toEqual(["Attic | Reed Torch | +1 Dust", "Reed Torch; Only Reed Folk | Pond or Deep Pond | +3 Food each"]);
-    expect(title()).toBe("2 Districts");
+    expect(title()).toBe("2 Districts of the Reed Folk");
   });
 
   it("names the Districts without adjacency", async () => {
@@ -922,10 +922,10 @@ describe("Approval, a page to read", () => {
     await openAt(at);
     const [lowest, ...others] = rowsIn("Levels");
     expect(lowest.slice(0, 2)).toEqual(["Grumpy", "0 to below 20"]);
-    expect(lowest[2]).toMatch(/^−10% Food, IndustryRebel Armies appear regularly/);
+    expect(lowest[2]).toBe("−10% Food, IndustryRebel Armies appear (interval not known) and use up Population");
     expect(lowest[3]).toBe(
-      "−5% DustAfter 6 turns there at Normal speed all Councilors lose their seats, all Decrees end, and every City has −30% Food, Science" +
-        " for 3 turns. After that +45 Approval for 8 turns.",
+      "−5% DustAfter 6 turns at Normal speed: all Councilors lose their seats, all Decrees end, every City has −30% Food, Science" +
+        " for 3 turns, then +45 Approval for 8 turns",
     );
     expect(others).toEqual([
       ["Yawning", "20 to below 70", "No change", "No change"],

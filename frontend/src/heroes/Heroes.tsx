@@ -72,7 +72,6 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
       faction={faction}
       result={isThere ? result : undefined}
       tabs={tabs}
-      own={own && { name: own.title, amount: own.heroes.length }}
       whole={<TakeAlong name="heroes" table="Heroes" rows={() => heroRows(rows, answer.attributes, faction)} />}
     >
       <DataTable
