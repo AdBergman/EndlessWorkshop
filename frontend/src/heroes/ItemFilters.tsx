@@ -58,6 +58,7 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
     ),
     filter("faction", "Faction", majorFactions(heroes).map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
       note: "Items only for other factions stand last",
+      hidesNothing: true,
       count: undefined,
     }),
   ];

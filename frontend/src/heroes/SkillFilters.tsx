@@ -11,7 +11,7 @@ import { countOf } from "@/parts/countOf";
 import { Filtered } from "@/parts/Filtered";
 import { SearchBox } from "@/parts/Toolbar";
 import { iconWith } from "./HeroFilters";
-import { factionOptions, findSkills, heroesOf, skillsOf, type LearnedSkill } from "./skillList";
+import { factionOptions, findSkills, heroesOf, noFaction, skillsOf, type LearnedSkill } from "./skillList";
 import { TreeChoice } from "./TreeChoice";
 
 interface SkillFiltersProps {
@@ -54,13 +54,14 @@ export function SkillFilters({ answer, all, faction, heroClass, who, result, tab
     {
       name: "faction",
       title: "Faction",
-      options: factionOptions(heroes).map(({ value, name }) => ({ value, name, icon: <Emblem faction={{ key: value }} /> })),
+      options: factionOptions(heroes).map(({ value, name }) => ({ value, name, whose: whoseIs(value, name), icon: <Emblem faction={{ key: value }} /> })),
       count: (option: string) => amountFor(option, heroClass),
     },
   ];
   return (
     <Filtered
-      title={result ? countOf(result.found.length, all.length, "skills") : "Skills"}
+      // "40 of 171 skills of the Last Lords" would say that these have 171.
+      title={result ? countOf(result.found.length, faction ? result.found.length : all.length, "skills") : "Skills"}
       tabs={{ label: "Views of the heroes", tabs, isMenuOnPhone: true }}
       filters={filters}
       others={[{ name: "q", words: q && `“${q}”` }]}
@@ -91,3 +92,5 @@ export function SkillFilters({ answer, all, faction, heroClass, who, result, tab
     </Filtered>
   );
 }
+
+const whoseIs = (faction: string, name: string) => (faction === noFaction ? "of no faction" : `of the ${name}`);

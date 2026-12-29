@@ -1,5 +1,52 @@
+/* Under the class only where both have no room in one line. */
 .unitClass {
-  display: block;
+  display: inline-block;
+}
+
+/* "Mercenary, Hero Draft" is one line of it. A quest has a long name, and most heroes have none. */
+.ways {
+  max-width: 164px;
+}
+
+@container list (min-width: 1000px) {
+  .ways {
+    min-width: 164px;
+  }
+
+  .hero > div {
+    max-width: 184px;
+  }
+
+  /* Most rows have one or two lines, so what counts is the air around them. The picture stands in it. */
+  tr:has(> .hero) {
+    --row-air: 8px;
+  }
+
+  .hero > div > i {
+    margin-block: -6px;
+  }
+}
+
+/* "Haven: +2 Influence per Hero Level" stands in most rows, and is one line. The rest is for the Council. */
+@container list (min-width: 1320px) {
+  .class {
+    width: 124px;
+  }
+
+  .hero > div {
+    min-width: 184px;
+  }
+
+  /* The keys take the room for it. */
+  div:not([data-keys]) > table .traits > div span {
+    white-space: nowrap;
+  }
+}
+
+@container list (min-width: 1500px) {
+  .hero > div {
+    max-width: none;
+  }
 }
 
 /* Back to the groups. */
@@ -20,5 +67,14 @@ tr > .afterNumbers {
 @media (max-width: 850px) {
   tr > .afterNumbers {
     padding-left: 0;
+  }
+
+  .unitClass {
+    display: block;
+  }
+
+  .ways,
+  .hero > div {
+    max-width: none;
   }
 }

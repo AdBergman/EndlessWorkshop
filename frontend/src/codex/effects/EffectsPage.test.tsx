@@ -47,7 +47,7 @@ describe("Abilities and statuses", () => {
     expect(row("Dazzled")).toHaveTextContent("Negative, at most for the Battle Round");
     expect(row("Dazzled")).toHaveTextContent("While dazzled:−2 Range");
     expect(row("Dazzled")).toHaveTextContent("1 Ability1 Unit");
-    expect(row("Shaded")).toHaveTextContent("The game says nothing about it.");
+    expect(row("Shaded")).toHaveTextContent("No description");
 
     expect(screen.queryByRole("button", { name: "Broth" })).not.toBeInTheDocument();
     await userEvent.click(head(/^Statuses of a City or Camp/));

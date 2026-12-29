@@ -80,7 +80,7 @@ record GameWords(Addresses addresses, Set<Ref> drafts) {
     }
 
     Html nothingAbout(Ref thing) {
-        return Html.styled("p", "muted", Html.text(drafts.contains(thing) ? "Not known: the game's own text is a draft." : "The game says nothing about it."));
+        return Html.styled("p", "muted", Html.text(drafts.contains(thing) ? "Not known: the game's own text is a draft." : "No description"));
     }
 
     private Html line(EffectLine line) {
