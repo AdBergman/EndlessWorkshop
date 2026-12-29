@@ -651,6 +651,13 @@ export const effects: EffectsAnswer = {
               "text": "-0.5 Light for each Owl with a Lamp"
             }
           ]
+        },
+        {
+          "text": [
+            {
+              "text": "At least one Nap for each Lamp"
+            }
+          ]
         }
       ],
       "who": {

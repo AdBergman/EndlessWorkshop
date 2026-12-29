@@ -12,6 +12,11 @@ export const thingInTheFiles: InTheFilesAnswer = {
       "what": "Light",
       "how": "subtracts",
       "value": "0.5 × min((OwlCount - 1), LampCount)"
+    },
+    {
+      "what": "Naps",
+      "how": "atLeast",
+      "value": "LampCount"
     }
   ]
 };

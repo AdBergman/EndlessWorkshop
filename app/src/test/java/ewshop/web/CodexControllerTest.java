@@ -154,7 +154,7 @@ class CodexControllerTest {
     /** Only the Wide Hat has the first mark. Two abilities have the other one, and that is a group without a page. */
     @Test
     void aMarkThatOnlyOneThingHasStandsForThisThing() {
-        assertThat(names("Ability_Hat", "$.askedForBy[*].words")).containsExactly("If the target does not have a Wide Hat");
+        assertThat(names("Ability_Hat", "$.askedForBy[*].words")).containsExactly("If Wide Hat is not on the target");
         assertThat(names("Status_Night_Shift", "$.askedForBy[*].by[*].by.name")).containsExactly("Rumour");
         assertThat(thing("Status_Night_Shift")).bodyJson().doesNotHavePath("$.askedForBy[0].words");
         assertThat(thing("Ability_Bully")).bodyJson().doesNotHavePath("$.askedForBy");

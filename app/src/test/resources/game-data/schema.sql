@@ -10,7 +10,7 @@ CREATE TABLE tokens (token TEXT NOT NULL PRIMARY KEY, print TEXT NOT NULL, word 
 CREATE TABLE records (
     path TEXT NOT NULL PRIMARY KEY,
     json TEXT,
-    asset_type TEXT,
+    asset_type TEXT DEFAULT 'Game.Descriptor, Game, Version=0.0.0.0', -- of an effect; for anything else it does no harm
     category TEXT GENERATED ALWAYS AS (substr(path, 1, instr(path, '/') - 1)),
     key TEXT GENERATED ALWAYS AS (replace(substr(path, instr(path, '/') + 1), '.json', '')));
 CREATE TABLE derived_fields (

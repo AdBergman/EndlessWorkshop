@@ -13,7 +13,6 @@ import ewshop.core.codex.FileValue.How;
 import java.math.BigDecimal;
 import java.util.ArrayDeque;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,13 +27,13 @@ import org.jspecify.annotations.Nullable;
 final class FileValueReader {
     /** An effect makes changes, and has one line for each of them in the same order. The file counts in thousandths. */
     private static final String CHANGES = """
-            WITH rule AS MATERIALIZED (SELECT path, json FROM records WHERE json LIKE '%"PropertyEffects"%')
             SELECT rule.path AS effect, row_number() OVER (PARTITION BY rule.path ORDER BY part.key, change.key) - 1 AS place,
                 change.value ->> '$.TargetProperty' AS property, change.value ->> '$.ToTargetOperation' AS operation,
                 (SELECT group_concat(value, ' ') FROM json_each(change.value, '$.RpnOperationStack')) AS steps,
                 (SELECT group_concat(value ->> '$.RawValue', ' ') FROM json_each(change.value, '$.ConstantStack')) AS thousandths,
                 (SELECT group_concat(value, ' ') FROM json_each(change.value, '$.PropertyLocalName')) AS properties
-            FROM rule, json_each(rule.json, '$.Effects') part, json_each(part.value, '$.PropertyEffects') change
+            FROM records rule, json_each(rule.json, '$.Effects') part, json_each(part.value, '$.PropertyEffects') change
+            WHERE rule.asset_type LIKE '%.Descriptor,%'
             ORDER BY rule.path, place
             """;
 
@@ -45,7 +44,7 @@ final class FileValueReader {
 
     /** The amounts and the prices that a page shows. */
     private static final String RULES = """
-            SELECT DISTINCT link.path, rule.key, rule.value FROM derived_links link
+            SELECT DISTINCT link.path, rule.path AS rule, rule.key, rule.value FROM derived_links link
             JOIN derived_fields rule ON rule.path = link.to_path AND rule.field = 'ruleForm'
             WHERE link.field IN ('productionCost', 'technologyCost', 'instantCosts', 'gives', 'narrativeEvent', 'questFlow', 'factionAction',
                 'minorFactionTerms', 'victoryCondition') AND rule.value ->> '$.state' = 'rule' AND json_array_length(rule.value, '$.inputs') > 0
@@ -54,7 +53,7 @@ final class FileValueReader {
 
     /** The game's codes for what a change does with the number that is there. */
     private static final Map<Integer, How> CODES = Map.of(0, How.ADDS, 1, How.SUBTRACTS, 2, How.MULTIPLIES, 3, How.DIVIDES, 4, How.ADDS_A_SHARE,
-            6, How.SETS, 7, How.AT_MOST);
+            6, How.AT_LEAST, 7, How.AT_MOST);
 
     /** The game's codes for a sum. It writes both numbers first, and then what to do with them. */
     private static final Map<String, String> SUMS = Map.of("0", "(%s + %s)", "1", "(%s - %s)", "2", "(%s × %s)", "3", "(%s ÷ %s)",
@@ -66,9 +65,10 @@ final class FileValueReader {
     private record Change(String effect, int place, String property, @Nullable Integer operation, @Nullable String steps, @Nullable String thousandths,
                           @Nullable String properties) {}
 
-    private record PriceChange(String path, String key, boolean multiplies, BigDecimal number) {}
+    private record PriceChange(String path, String key, boolean multiplies, String number) {}
 
-    private record Rule(String path, String key, String value) {}
+    /** @param path of the thing that shows the amount */
+    private record Rule(String path, String rule, String key, String value) {}
 
     private record Form(String text, List<Input> inputs) {}
 
@@ -81,10 +81,22 @@ final class FileValueReader {
      * @param value   read only when a page has it: the site does not need to know what the others do
      */
     private record Raw(String effect, Optional<String> line, List<BigDecimal> numbers, boolean isSum, Supplier<FileValue> value) {
-        /** The words of its line, or without one the sentences of the thing itself, which often say the same: "Loses -25% Defense". */
         boolean isSaidInAnotherWay(Supplier<String> sentences) {
-            return line.map(words -> isSum || numbers.stream().noneMatch(number -> isSaid(written(number), words))).orElseGet(() -> numbers.stream().anyMatch(number ->
-                    amounts(sentences.get()).contains(written(number.abs().movePointRight(2)) + "%") || isSum && isSaid(written(number), sentences.get())));
+            return line.isPresent() ? tellsMoreThan(line.get()) : isBehind(sentences.get());
+        }
+
+        /** "+20%" does not say 0.2, and no line says how a sum is worked out. */
+        private boolean tellsMoreThan(String line) {
+            return isSum || numbers.stream().noneMatch(number -> isSaid(written(number), line));
+        }
+
+        /** Without a line of its own the sentences of the thing often say it: "Loses -25% Defense". */
+        private boolean isBehind(String sentences) {
+            return numbers.stream().anyMatch(number -> amounts(sentences).contains(asAShare(number)) || isSum && isSaid(written(number), sentences));
+        }
+
+        private static String asAShare(BigDecimal number) {
+            return written(number.abs().movePointRight(2)) + "%";
         }
     }
 
@@ -105,18 +117,20 @@ final class FileValueReader {
 
     Map<Ref, List<FileValue>> read() {
         Map<String, List<Raw>> raw = Stream.concat(changes(), priceChanges()).collect(groupingBy(Raw::effect));
-        var known = new HashMap<Raw, Optional<FileValue>>();
         Map<String, List<FileValue>> rules = rules().collect(groupingBy(Of::path, mapping(Of::value, toList())));
-        Map<Ref, List<FileValue>> all = catalogue.all().stream().map(entry -> Map.entry(entry.ref(), Stream.concat(
-                        Stream.concat(Stream.of(entry.path()), battle.partsOf(entry.path())).flatMap(effects::behind)
-                                .flatMap(effect -> raw.getOrDefault(effect, List.of()).stream())
+        return catalogue.all().stream().map(entry -> Map.entry(entry.ref(), Stream.concat(
+                        effectsOf(entry).flatMap(effect -> raw.getOrDefault(effect, List.of()).stream())
                                 .filter(one -> one.isSaidInAnotherWay(() -> sentences(entry)))
-                                .flatMap(one -> known.computeIfAbsent(one, this::value).stream())
-                                .filter(FileValueReader::changesSomething),
+                                .flatMap(one -> value(one).stream()).filter(FileValueReader::changesSomething),
                         rules.getOrDefault(entry.path(), List.of()).stream()).distinct().toList()))
                 .filter(entry -> !entry.getValue().isEmpty()).collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
-        export.bad().reportIfNone("number of an effect", known.values().stream().flatMap(Optional::stream));
-        return all;
+    }
+
+    /** A hero skill does what the ability does that it gives. */
+    private Stream<String> effectsOf(Catalogue.Entry entry) {
+        Stream<String> abilities = entry.ref().kind() == Kind.HERO_SKILL ? effects.behind(entry.path()) : Stream.empty();
+        return Stream.concat(Stream.of(entry.path()), abilities).flatMap(path -> Stream.concat(Stream.of(path), battle.partsOf(path)))
+                .flatMap(effects::behind);
     }
 
     /** Some effects add 0, only to have a sentence beside them: "Unlocks Resource trade". */
@@ -135,21 +149,31 @@ final class FileValueReader {
     }
 
     private Stream<Raw> changes() {
-        return export.sql(CHANGES).query(Change.class).stream().map(change -> new Raw(change.effect, effects.wordsFor(change.effect, change.place),
-                numbers(change).toList(), change.steps != null, () -> value(change)));
+        List<Change> all = export.sql(CHANGES).query(Change.class).list();
+        export.bad().reportIfNone("number of an effect", all.stream());
+        return all.stream()
+                .flatMap(one -> export.bad().leaveOutIfBad(one.effect, "number of an effect", () -> raw(one)).stream());
+    }
+
+    private Raw raw(Change one) {
+        return new Raw(one.effect, effects.wordsFor(one.effect, one.place), numbers(one).toList(), one.steps != null, () -> value(one));
     }
 
     private Stream<Raw> priceChanges() {
         List<PriceChange> all = export.sql(PRICE_CHANGES).query(PriceChange.class).list();
         export.bad().reportIfNone("number that changes a price", all.stream());
-        return all.stream().map(one -> new Raw(one.path, effects.wordsFor(one.path, 0), List.of(one.number), false,
-                () -> new FileValue(one.key, one.multiplies ? How.MULTIPLIES : How.ADDS, written(one.number))));
+        return all.stream().flatMap(one -> export.bad().leaveOutIfBad(one.path, "number that changes a price", () -> raw(one)).stream());
+    }
+
+    private Raw raw(PriceChange one) {
+        var number = new BigDecimal(one.number);
+        return new Raw(one.path, effects.wordsFor(one.path, 0), List.of(number), false,
+                () -> new FileValue(one.key, one.multiplies ? How.MULTIPLIES : How.ADDS, written(number)));
     }
 
     private Stream<Of> rules() {
-        List<Of> found = export.sql(RULES).query(Rule.class).stream().flatMap(rule -> export.bad()
-                .leaveOutIfBad(rule.path, "rule of an amount", () -> new Of(rule.path, new FileValue(rule.key, How.SETS, inTheWordsOfTheFile(rule.value))))
-                .stream()).toList();
+        List<Of> found = export.sql(RULES).query(Rule.class).stream().flatMap(one -> export.bad().leaveOutIfBad(one.rule, "rule of an amount",
+                () -> new Of(one.path, new FileValue(one.key, How.SETS, inTheWordsOfTheFile(one.value)))).stream()).toList();
         export.bad().reportIfNone("rule of an amount", found.stream());
         return found.stream();
     }

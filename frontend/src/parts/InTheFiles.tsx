@@ -12,6 +12,7 @@ const operations: Record<FileValue["how"], string> = {
   divides: "divide by",
   addsAShare: "add a share of",
   sets: "set to",
+  atLeast: "at least",
   atMost: "at most",
 };
 

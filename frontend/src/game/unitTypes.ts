@@ -1,4 +1,4 @@
-import type { Ability, Cost, EffectLine, Filed, Ref, Source, Text } from "./types";
+import type { Ability, Cost, EffectLine, Ref, Source, Text, ThingWithFiles } from "./types";
 import type { UnitBonus } from "./winningTypes";
 
 /** GET /api/game/units: everything the units page shows. */
@@ -83,7 +83,7 @@ export interface UnitClass {
   effects: EffectLine[];
 }
 
-export interface Unit extends Filed {
+export interface Unit extends ThingWithFiles {
   ref: Ref;
   /** Absent: belongs to no faction. */
   faction?: Ref;

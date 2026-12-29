@@ -18,11 +18,13 @@ class CitiesController {
 
     CitiesController(GameData game, Codex codex) {
         Cities read = game.cities();
-        cities = new CitiesAnswer(Filed.all(read.districts(), district -> district.building().ref(), codex), Filed.all(read.improvements(), Building::ref, codex),
-                Filed.all(read.resources(), Resource::ref, codex), read);
+        cities = new CitiesAnswer(ThingWithFiles.all(read.districts(), district -> district.building().ref(), codex),
+                ThingWithFiles.all(read.improvements(), Building::ref, codex),
+                ThingWithFiles.all(read.resources(), Resource::ref, codex), read);
     }
 
-    record CitiesAnswer(List<Filed<District>> districts, List<Filed<Building>> improvements, List<Filed<Resource>> resources,
+    record CitiesAnswer(List<ThingWithFiles<District>> districts, List<ThingWithFiles<Building>> improvements,
+                        List<ThingWithFiles<Resource>> resources,
                         @JsonUnwrapped @JsonIgnoreProperties({"districts", "improvements", "resources"}) Cities others) {}
 
     /** Everything the cities page shows: Districts, improvements and resources. */

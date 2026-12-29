@@ -12,6 +12,7 @@ import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.codex.Does;
 import ewshop.core.codex.Facts;
+import ewshop.core.codex.FileValue;
 import ewshop.core.codex.Relation;
 import ewshop.core.codex.Relation.Way;
 import ewshop.core.faction.Population;
@@ -107,8 +108,7 @@ final class CodexReader {
         Map<String, VictoryCondition> inTheStandardGame = export.field("victoryCondition", VictoryCondition.class);
         var relations = new RelationReader(export, catalogue, traits);
         return new Facts(new StatusReader(export, catalogue, battle).read(),
-                Stream.of(battle.relations(), relations.read(), new AskingReader(export, catalogue, effects, traits, battle).read())
-                        .flatMap(List::stream).toList(), relations.named(),
+                Stream.of(battle.relations(), relations.read(), whatAsksForThings(battle)).flatMap(List::stream).toList(), relations.named(),
                 battle.rulesOfBattle(), actives(), does(battle.relations()), byRef(points.stream()),
                 byRef(export.field("eraEffect", EraEffect.class).entrySet().stream().filter(effect -> effect.getValue().era != null)
                         .map(effect -> new Numbered(effect.getKey(), effect.getValue().era))),
@@ -116,7 +116,18 @@ final class CodexReader {
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
                         .map(Catalogue.Entry::ref).collect(toSet()),
                 sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction,
-                new FileValueReader(export, catalogue, effects, battle).read(), drafts());
+                valuesOfTheFile(battle), drafts());
+    }
+
+    /** Whatever is wrong with the file here, the site starts. Then the pages only do not say what depends on a thing. */
+    private List<Relation> whatAsksForThings(BattleStatusReader battle) {
+        return export.bad().leaveOutIfBad("What asks for things", "all of it",
+                () -> new AskingReader(export, catalogue, effects, traits, battle).read()).orElse(List.of());
+    }
+
+    private Map<Ref, List<FileValue>> valuesOfTheFile(BattleStatusReader battle) {
+        return export.bad().leaveOutIfBad("The numbers as the file has them", "all of them",
+                () -> new FileValueReader(export, catalogue, effects, battle).read()).orElse(Map.of());
     }
 
     private Set<Ref> drafts() {

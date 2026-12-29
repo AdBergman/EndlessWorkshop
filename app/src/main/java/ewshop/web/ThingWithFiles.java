@@ -9,16 +9,16 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * A thing of an answer as it is, and one word more.
+ * A thing of an answer as it is, and whether the files of the game have more about it.
  *
  * @param inFiles what /api/game/things/{key}/files has about it. A page offers that only where there is something
  */
-record Filed<T>(@JsonUnwrapped T thing, Optional<InTheFiles.Has> inFiles) {
-    static <T> Filed<T> of(T thing, Ref ref, Codex codex) {
-        return new Filed<>(thing, codex.has(ref));
+record ThingWithFiles<T>(@JsonUnwrapped T thing, Optional<InTheFiles.Has> inFiles) {
+    static <T> ThingWithFiles<T> of(T thing, Ref ref, Codex codex) {
+        return new ThingWithFiles<>(thing, codex.has(ref));
     }
 
-    static <T> List<Filed<T>> all(List<T> things, Function<T, Ref> ref, Codex codex) {
+    static <T> List<ThingWithFiles<T>> all(List<T> things, Function<T, Ref> ref, Codex codex) {
         return things.stream().map(thing -> of(thing, ref.apply(thing), codex)).toList();
     }
 }

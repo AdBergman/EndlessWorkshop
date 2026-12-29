@@ -1,7 +1,7 @@
 import { use, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
-import type { Filed } from "@/game/types";
+import type { ThingWithFiles } from "@/game/types";
 import { CopyButton } from "./CopyButton";
 import { FoldedValues } from "./FoldedValues";
 import { Icon } from "./Icon";
@@ -66,7 +66,7 @@ export function NameAlone({ name, isOutside }: { name: string; isOutside: boolea
 }
 
 /** The game's own key, everything the data has of a thing as it is, and what the game's files have besides, if anything. */
-export function ForModders({ thing }: { thing: Filed & { ref: { key: string } } }) {
+export function ForModders({ thing }: { thing: ThingWithFiles & { ref: { key: string } } }) {
   return (
     <div className={styles.forModders}>
       <code>
