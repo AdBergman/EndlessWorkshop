@@ -8,22 +8,28 @@ A hexagon without ceremony. The game data never changes while the site runs, so 
 plain Java core. Everything else uses that core, and the core uses nothing else.
 
 ```
-game-data.sqlite --> gamefile --> domain <-- application <-- api   JSON for the pages
-                                                         <-- web   the pages and their heads, old links
+game-data.sqlite --> gamefile --> core <-- api     JSON for the pages
+                         ^          ^       ^
+                         +-------- app -----+      the start, the pages and their heads, old links
 ```
 
-| Package in `app` | What is in it | May use |
-| --- | --- | --- |
-| `ewshop.domain` | What the game says, and its rules. Plain Java: no Spring, SQL or Jackson | only itself |
-| `ewshop.application` | What we work out from it: Codex, search, hints, old links, titles. Plain Java too | `domain` |
-| `ewshop.gamefile` | Reads the export into the domain. The only place that knows its tables and fields | `domain` |
-| `ewshop.api` | Controllers, the shapes only a page needs, how JSON is written, errors | `domain`, `application` |
-| `ewshop.web` | Serves the React app: which html file an address gets, title and description for whoever gets a link to it, old links, sitemap | `domain`, `application` |
-| `ewshop.config` | The one reading of the game file, cache headers, log | all |
+These are four Maven modules, and each arrow is a dependency in a `pom.xml`:
 
-`Application`, the start, stands in `ewshop` itself. A controller that only passes on asks the domain directly.
+| Module | Package | What is in it | May use |
+| --- | --- | --- | --- |
+| `core` | `ewshop.domain` | What the game says, and its rules. Plain Java: no Spring, SQL or Jackson | only itself |
+| `core` | `ewshop.application` | What we work out from it: Codex, search, hints, old links, titles. Plain Java too | `domain` |
+| `gamefile` | `ewshop.gamefile` | Reads the export into the domain. The only place that knows its tables and fields | `domain` |
+| `api` | `ewshop.api` | Controllers, the shapes only a page needs, how JSON is written, errors | `domain`, `application` |
+| `app` | `ewshop.web` | Serves the React app: which html file an address gets, title and description for whoever gets a link to it, old links, sitemap | `domain`, `application` |
+| `app` | `ewshop.config` | The one reading of the game file, cache headers, log | all |
 
-A test reads the imports and fails when a border is crossed.
+`Application`, the start, stands in `app` too, in `ewshop` itself. A controller that only passes on asks the domain directly.
+
+**The compiler holds the borders between the modules.** `api` cannot import `gamefile`, and `core` has no Spring, no Jackson and no
+database library to import, in its tests neither. `ArchitectureTest` holds the rest: `domain` does not use `application`, `gamefile` uses only
+`domain`, `web` uses neither `gamefile`, `api` nor `config`, SQL stands only in `gamefile`, and every package is in the table above. A
+library is declared in the module that uses it, never in the root.
 
 **The port to the game data is a value, `GameData`, not an interface.** There is one implementation and nothing to swap.
 What matters is that the export's names stay inside `gamefile`: when Atelier renames a field, one reader changes.
@@ -151,6 +157,9 @@ frontend tests use the same files.
 
 - The normal test is a request in, a real SQLite file, JSON out. The file is made from readable SQL with invented names.
 - Rules of the domain and the application get plain unit tests. No mocks of our own classes, no coverage target.
+- A test stands in the module of its code. One of `application` that reads a game file stands in `gamefile`, for `core` has none.
+- The invented file, `TestGameFile`, is test code of `gamefile`; `api` and `app` get it as a test-jar. A test of an answer is an `@ApiTest`
+  and starts only `api`. One that needs the whole site is a `@SiteTest` in `app`.
 - A local check runs all readers against the real export. It never runs on the public build server.
 
 ## The new frontend

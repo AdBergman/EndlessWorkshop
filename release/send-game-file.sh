@@ -10,8 +10,8 @@ port=${PORT_HERE:-8098}
 
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "This checkout has changes. Check out the commit that will read the file."; exit 1; }
 echo "Building the site at $(git log -1 --format='%h %s')"
-rm -f app/target/app-*.jar # one of another version would be started in its place
-./mvnw -B -q -pl app -am package -Dmaven.test.skip=true
+# clean: what another version has left in the target folders would get into this one
+./mvnw -B -q -pl app -am clean package -Dmaven.test.skip=true
 
 folder=$(mktemp -d)
 java -Xmx400m -jar app/target/app-*.jar --server.port="$port" --spring.profiles.active=dev \
