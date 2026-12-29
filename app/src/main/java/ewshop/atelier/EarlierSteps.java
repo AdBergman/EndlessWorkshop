@@ -49,15 +49,22 @@ final class EarlierSteps {
         List<Marking> before = markings.getOrDefault(mark, List.of()).stream().filter(marking -> quests.leadsTo(marking.quest, quest)).toList();
         List<Marking> rightBefore = before.stream().filter(marking -> quests.isRightBefore(marking.quest, quest)).toList();
         List<Marking> possible = rightBefore.isEmpty() ? before : rightBefore;
-        return possible.size() != 1 ? Optional.empty()
-                : stops.apply(possible.getFirst().quest.path()).flatMap(Stop::place).flatMap(place -> words(possible.getFirst(), place, absent));
+        return possible.size() != 1 ? Optional.empty() : stops.apply(possible.getFirst().quest.path()).flatMap(Stop::place)
+                .flatMap(place -> words(possible.getFirst(), quest, place, absent));
     }
 
-    private Optional<String> words(Marking marking, Place place, boolean absent) {
+    private Optional<String> words(Marking marking, Quest quest, Place place, boolean absent) {
         String step = "chapter " + place.chapter() + ", step " + place.step();
-        Optional<String> answer = quests.words(marking.quest.path(), marking.answer).map(word -> "“" + word + "”");
-        return marking.whenDone
-                ? Optional.of((absent ? "you did not do the task of " : "you did the task of ") + answer.map(word -> word + " in ").orElse("") + step)
-                : answer.map(word -> (absent ? "you did not choose " : "you chose ") + word + " in " + step);
+        Optional<String> answer = quests.words(marking.quest.path(), marking.answer)
+                .map(word -> "“" + word + "”" + (isOnlyOnce(word, quest) ? "" : " in " + step));
+        return marking.whenDone ? Optional.of((absent ? "you did not do the task of " : "you did the task of ") + answer.orElse(step))
+                : answer.map((absent ? "you did not choose " : "you chose ")::concat);
+    }
+
+    /** No other step on the way to this one has the same word on a button. */
+    private boolean isOnlyOnce(String word, Quest quest) {
+        return quests.reachable()
+                .filter(earlier -> earlier.answers().anyMatch(answer -> quests.words(earlier.path(), answer).filter(word::equals).isPresent()))
+                .filter(earlier -> quests.leadsTo(earlier, quest)).count() == 1;
     }
 }

@@ -24,7 +24,7 @@ const fair: EventRow = {
   ...stormRow,
   ref: { kind: "narrativeEvent", key: "Event_Fair", name: "The Fair" },
   notFor: [],
-  answers: [{ ...hide, word: "Go", notFor: [], onlyIf: [] }],
+  answers: [{ ...hide, word: "Go", notFor: [] }],
 };
 
 let rows: EventRow[];
@@ -80,7 +80,7 @@ describe("all events", () => {
     expect(groups()).toEqual(["At the start of a turn 2", "On other occasions 1"]);
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("3 events");
     expect(answersIn("The Long Storm")).toEqual([
-      "Hide Not for the Lantern Guild and the Reed Folk, not always offered: only if you have not learned to hide yet and you have a table" +
+      "Hide Not for the Lantern Guild and the Reed Folk, not always offered: only if you have not learned to hide yet, with a table" +
         "Catches moths, too. Fishing Rod, Equipment",
       "Dance −1 Songs Sulking, a loss, 5 turns, on the settlement of the eventAn enemy army appears: Heron Catches moths, too. Fishing Rod, Equipment",
     ]);
@@ -132,7 +132,7 @@ describe("all events", () => {
     // That there are fewer Songs for some turns stands on the page of the event.
     expect(wordsOf(rowOf("The Long Storm"))).toBe(
       "The Long StormNot for the Owl CourtHide (Not for the Lantern Guild and the Reed Folk, not always offered: only if you have not learned to " +
-        "hide yet and you have a table) or DanceDance: An enemy army appears: Heron",
+        "hide yet, with a table) or DanceDance: An enemy army appears: Heron",
     );
   });
 
@@ -156,11 +156,12 @@ describe("an event", () => {
     expect(page().getByRole("heading", { level: 1, name: "The Long Storm" })).toHaveFocus();
     expect(page().getByText(/now everybody looks at you/)).toBeInTheDocument();
     expect(card("Hide")).toBe(
-      "HideUnder the table, all of you.Not for the Lantern Guild and the Reed Folk.Not always offered: only if you have not learned to hide yet and you have a table." +
+      "HideUnder the table, all of you.Not for the Lantern Guild and the Reed Folk." +
+        "Not always offered: only if you have not learned to hide yet, with a table." +
         "What it doesCatches moths, too. Fishing Rod, Equipment",
     );
     expect(card("Dance")).toMatch(/An enemy army appears: Heron/);
-    expect(page().getByText("Can come at the start of a turn, from turn 20, if you have a councilor with an Oil effect.")).toBeInTheDocument();
+    expect(page().getByText("Can come at the start of a turn, from turn 20, with a councilor with an Oil effect.")).toBeInTheDocument();
     expect(page().getByText("Once in a game for each empire.")).toBeInTheDocument();
     expect(page().getByText("Not for the Owl Court.")).toBeInTheDocument();
     expect(within(page().getByRole("navigation", { name: "Other quests" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");
@@ -192,7 +193,7 @@ describe("an event", () => {
 
   it("says whose words they are, and that not everybody hears them", async () => {
     const [words] = storm.question;
-    one = { ...storm, question: [{ ...words, by: { role: "person", name: "Old Pike" }, onlyFor: [reed], onlyIf: { text: "you have a boat" } }] };
+    one = { ...storm, question: [{ ...words, by: { role: "person", name: "Old Pike" }, onlyFor: [reed], onlyIf: { text: "with a boat" } }] };
     await openAt("/quests/events/Event_Storm");
 
     expect(page().getByText("Old Pike").parentElement).toHaveTextContent(/Only for the Reed Folk, not always said$/);

@@ -124,7 +124,7 @@ function Answers({ event }: { event: EventAnswer }) {
 
 /** One of the buttons that the game shows, and what it does. */
 function WhatItDoes({ answer }: { answer: EventChoice }) {
-  const { word, says, onlyIf, gives } = answer;
+  const { word, says, when, gives } = answer;
   const [{ faction }] = useMyGame();
   const who = forWhom(answer, faction);
   return (
@@ -137,7 +137,7 @@ function WhatItDoes({ answer }: { answer: EventChoice }) {
           </p>
         )}
         {who && <p className={columns.note}>{who}.</p>}
-        {onlyIf.length > 0 && <p className={columns.note}>Not always offered: only if {allOf(onlyIf)}.</p>}
+        {when && <p className={columns.note}>Not always offered: only {when}.</p>}
       </div>
       <Rewards gives={gives} ofEvent />
     </section>

@@ -92,7 +92,7 @@ final class TalkReader {
         List<String> known = conditions.stream().filter(not(Condition::isAMark)).map(Condition::plain)
                 .map(plain -> plain.replaceAll("the (\\w+) of yours" + THE_PAGE_NEEDS, "your $1").replace("Hero" + THE_PAGE_NEEDS, "Hero"))
                 .filter(plain -> !plain.contains(THE_PAGE_NEEDS)).toList();
-        return known.isEmpty() ? Optional.empty() : Optional.of(String.join(" and ", known));
+        return WhenInWords.allOf(known);
     }
 
     private InTheSameGame inTheSameGame(OnlyWith with) {

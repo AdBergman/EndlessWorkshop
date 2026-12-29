@@ -147,7 +147,7 @@ final class QuestReader {
                 .flatMap(event -> Stream.ofNullable(event.pause())).flatMap(pause -> Stream.ofNullable(pause.fromStart()))
                 .min(Integer::compare).filter(turn -> turn > 1);
         List<String> always = conditions.getFirst().stream().filter(one -> conditions.stream().allMatch(all -> all.contains(one))).toList();
-        return Optional.of(new Wait(fromTurn, afterChapter(quest, waiting), Optional.empty(), always));
+        return Optional.of(new Wait(fromTurn, afterChapter(quest, waiting), Optional.empty(), WhenInWords.allOf(always)));
     }
 
     /** The events that open the chapters of a story are of one kind, and one waits for the other. */

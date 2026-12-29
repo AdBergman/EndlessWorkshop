@@ -223,6 +223,27 @@ describe("a task", () => {
     expect(page().getByText("The Territory is unclaimed, with a river.")).toBeInTheDocument();
   });
 
+  it("says once what all answers have in common", async () => {
+    const [one] = questWithATask.answers;
+    const next = one.tasks.map((task) => ({ ...task, objective: [{ text: "Collect 3 owls" }] }));
+    const [help, refuse] = ["Help", "Refuse"].map((word) => ({ ...one, word, tasks: next }));
+    await openWith({}, { answers: [help, { ...refuse, gives: { shown: [], notShown: [] } }] });
+
+    expect(page().getAllByText("Collect 3 owls")).toHaveLength(1);
+    expect(wordsOf(answer("Refuse"))).toBe("RefuseWhat you getNo reward");
+    expect(page().getByText(/^Both answers lead to/)).toHaveTextContent("Both answers lead to chapter 3, step 1.");
+  });
+
+  it("says once what every answer brings", async () => {
+    const [one] = questWithATask.answers;
+    const other = one.tasks.map((task) => ({ ...task, objective: [{ text: "Collect 3 owls" }] }));
+    await openWith({}, { answers: [{ ...one, word: "Help" }, { ...one, word: "Refuse", tasks: other }] });
+
+    expect(page().getAllByText(/^What you get/)).toHaveLength(1);
+    expect(page().getByText("What you get with both answers")).toBeInTheDocument();
+    expect(wordsOf(answer("Refuse"))).toContain("Collect 3 owls");
+  });
+
   it("says that a slip of the game keeps its trait back", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, slip: true }] });
@@ -258,7 +279,7 @@ describe("a task", () => {
 
   it("says of each when it comes, where the game never draws one", async () => {
     const [task] = questWithATask.answers[0].tasks;
-    await openWith({ decided: true, tasks: [{ ...task, onlyIf: ["it is dark"] }, { ...task, onlyIf: ["it is not dark"] }] });
+    await openWith({ decided: true, tasks: [{ ...task, when: ["if it is dark"] }, { ...task, when: ["if it is not dark"] }] });
     const words = wordsOf(page().getByRole("article"));
 
     expect(words).toContain("Only if it is dark.");
@@ -268,8 +289,8 @@ describe("a task", () => {
 
   it("does not say otherwise where no condition stands above it", async () => {
     const [task] = questWithATask.answers[0].tasks;
-    const bed: QuestTask = { ...task, objective: [{ text: "Go to bed" }], onlyIf: [], instead: "otherwise" };
-    await openWith({ tasks: [{ ...task, onlyIf: [] }, bed] });
+    const bed: QuestTask = { ...task, objective: [{ text: "Go to bed" }], when: [], instead: "otherwise" };
+    await openWith({ tasks: [{ ...task, when: [] }, bed] });
 
     expect(wordsOf(page().getByRole("article"))).toContain("If the game cannot give that one: Go to bed");
   });
@@ -283,11 +304,11 @@ describe("a task", () => {
 
   it("has the condition below its task, and what the others need on the map behind a press", async () => {
     const [task] = questWithATask.answers[0].tasks;
-    const home: QuestTask = { ...task, objective: [{ text: "Go home" }], onlyIf: [], needs: [] };
-    const door: QuestTask = { ...home, objective: [{ text: "Knock" }], needs: ["the tile has a door"] };
-    await openWith({ tasks: [{ ...task, onlyIf: ["it is dark", "it is late"] }, home, door] });
+    const home: QuestTask = { ...task, objective: [{ text: "Go home" }], when: [], needs: [] };
+    const door: QuestTask = { ...home, objective: [{ text: "Knock" }], needs: ["if the tile has a door"] };
+    await openWith({ tasks: [{ ...task, when: ["if it is dark", "if it is late"] }, home, door] });
 
-    expect(page().getByText("Only if it is dark or it is late.")).toBeInTheDocument();
+    expect(page().getByText("Only if it is dark or if it is late.")).toBeInTheDocument();
     const which = page().getByText("When the game gives the others").closest("details");
     expect(which).not.toHaveAttribute("open");
     expect(wordsOf(which)).not.toContain("it is dark");
@@ -297,7 +318,7 @@ describe("a task", () => {
 
   it("keeps them open for who goes on and comes back", async () => {
     const [task] = questWithATask.answers[0].tasks;
-    await openWith({ tasks: [{ ...task, onlyIf: ["it is dark"] }, task] });
+    await openWith({ tasks: [{ ...task, when: ["if it is dark"] }, task] });
     const which = () => page().getByText("When the game gives the other one").closest("details")!;
     await act(async () => {
       which().open = true;
@@ -312,7 +333,7 @@ describe("a task", () => {
 
   it("can end the story while the others go on", async () => {
     const [task] = questWithATask.answers[0].tasks;
-    await openWith({ tasks: [task, { ...task, leadsTo: undefined, last: true, onlyIf: ["it is late"] }] });
+    await openWith({ tasks: [task, { ...task, leadsTo: undefined, last: true, when: ["if it is late"] }] });
 
     expect(wordsOf(page().getByText("The story ends here").closest("li"))).toMatch(/Only if it is late\..*The story ends here$/);
     expect(page().getByRole("link", { name: "chapter 3, step 1" })).toBeInTheDocument();

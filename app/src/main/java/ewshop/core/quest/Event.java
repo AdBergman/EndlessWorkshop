@@ -62,17 +62,17 @@ public record Event(Ref ref, Moment moment, List<Ref> onlyFor, List<Ref> notFor,
      *
      * @param word    on the button
      * @param says    the sentence below the word
-     * @param onlyIf  all of these must hold. What the event asks for already does not stand here again
+     * @param when    what must hold: "with at least 5 Titanium". What the event asks for already does not stand here again
      * @param onlyFor who can give it, if not all who get the event
      * @param lasting it gives something that stays
      * @param costs   something in it is a loss
      */
-    public record Choice(String word, Optional<String> says, List<String> onlyIf, List<Ref> onlyFor, List<Ref> notFor, Outcomes gives,
+    public record Choice(String word, Optional<String> says, Optional<String> when, List<Ref> onlyFor, List<Ref> notFor, Outcomes gives,
                          boolean lasting, boolean costs) {
 
         /** A row has the word. The sentence is for those who open the event. */
         Choice inARow() {
-            return new Choice(word, Optional.empty(), onlyIf, onlyFor, notFor, gives, lasting, costs);
+            return new Choice(word, Optional.empty(), when, onlyFor, notFor, gives, lasting, costs);
         }
     }
 }

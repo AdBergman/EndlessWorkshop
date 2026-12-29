@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from "react";
 import type { EventChoice, EventRow } from "@/game/eventTypes";
 import type { Outcome } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
-import { allOf } from "@/game/words";
 import type { RowGroup } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
@@ -62,7 +61,7 @@ const rowOf = ({ event, faction, saysMoment, above }: ToldEvent, isPhone: boolea
 
 /** Who does not get an answer, or when it is there. */
 const exceptionIn = (answer: EventChoice, faction?: Ref) =>
-  [forWhom(answer, faction), answer.onlyIf.length > 0 && `not always offered: only if ${allOf(answer.onlyIf)}`].filter(Boolean).join(", ");
+  [forWhom(answer, faction), answer.when && `not always offered: only ${answer.when}`].filter(Boolean).join(", ");
 
 function Choices({ event, faction }: Pick<ToldEvent, "event" | "faction">) {
   return (
