@@ -49,10 +49,10 @@
   white-space: nowrap;
 }
 
-/* For a first visit: what this is, and for which game. */
+/* For a first visit: what this is, and for which game. The two lines stay lower than the bar, or every table begins lower. */
 .site-brand small {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
   color: var(--muted);
   font: 400 var(--note-size)/1.1 var(--sans);
   letter-spacing: 0;
