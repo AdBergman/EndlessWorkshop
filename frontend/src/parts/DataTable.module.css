@@ -104,9 +104,9 @@
   content: "";
   position: absolute;
   top: calc(50% - 5px);
-  left: calc(100% + var(--air) - 6px);
+  left: calc(100% + max(0px, var(--air) - 6px));
   display: var(--sort-sign, block);
-  width: 6px;
+  width: min(6px, var(--air));
   height: 10px;
   background: currentColor;
   clip-path: polygon(50% 0, 100% 40%, 0 40%, 0 60%, 100% 60%, 50% 100%, 0 60%, 0 40%);
