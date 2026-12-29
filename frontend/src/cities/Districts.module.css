@@ -7,3 +7,10 @@
 .apart {
   margin-bottom: 8px;
 }
+
+/* Two short texts take one line, and the first row stays where it is. */
+.beside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
