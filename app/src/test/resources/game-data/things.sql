@@ -62,6 +62,7 @@ INSERT INTO derived_fields (path, field, value)
     SELECT path, 'displayText', json_object('title', '%' || path || ' title', 'description', '%' || path || ' description',
         'lore', '%' || path || ' lore', 'mapper', CASE
             WHEN path = 'UnitAbility/Ability_Glow.json' THEN 'UIMapper/Ability_Glow.json'
+            WHEN path = 'UnitClass_BaseClass/Class_Torch.json' THEN 'UIMapper/Class_Torch.json'
             WHEN path LIKE 'FactionDefinition/%' THEN replace(path, 'FactionDefinition', 'FactionUIMapper') END)
     FROM thing;
 INSERT INTO derived_fields (path, field, value)
@@ -120,8 +121,12 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "mapperLine", "key": "%5", "state": "unrendered", "text": "[DoubleArrow] Sleeps {0} Turns"}]'),
     ('UnitAbility/Ability_Glow.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Hidden", "state": "rendered", "text": "The tooltip goes before this line."}]'),
-    ('UnitClass_BaseClass/Class_Torch.json', 'tooltipLines', '[
-        {"kind": "mapperLine", "key": "%8", "state": "rendered", "text": "When it is dark:\n[DoubleArrow] Is seen from afar"}]'),
+    ('UIMapper/Class_Torch.json', 'tooltipLines', '[
+        {"kind": "mapperLine", "key": "%8", "state": "rendered", "text": "When it is dark:\n[DoubleArrow] Is seen from afar"},
+        {"kind": "mapperLine", "key": "%UnitAbility_TriggerPassive_AttackAfterMove", "state": "rendered", "text": "When attacking after moving at least 4 Tiles:"},
+        {"kind": "mapperLine", "key": "%UnitAbility_Focus_NoCondition", "state": "rendered", "text": "[DoubleArrow] Adds 40% Critical Chance"},
+        {"kind": "mapperLine", "key": "%UnitAbility_TriggerPassive_AdjacentEnemy", "state": "rendered", "text": "When adjacent to an enemy Unit:"},
+        {"kind": "mapperLine", "key": "%UnitAbility_Damage_Decrease", "state": "rendered", "text": "[DoubleArrow] Loses 25% Damage"}]'),
     ('UnitAbility/Ability_Kindle.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Range", "state": "unrendered", "text": "+1 Range on", "words": "+1 Range on everybody"},
         {"kind": "propertyEffect", "key": "LandLeaderPriority", "state": "rendered", "text": "+1 Leader Priority"},

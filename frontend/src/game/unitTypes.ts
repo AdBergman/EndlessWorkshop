@@ -81,6 +81,8 @@ export interface VeterancyLevel {
 export interface UnitClass {
   ref: Ref;
   effects: EffectLine[];
+  /** What only its tooltip says. */
+  never?: EffectLine[];
 }
 
 export interface Unit extends ThingWithFiles {

@@ -133,6 +133,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   and so does the search.
 - **A label for several lines** stands once in its cell, muted before them ("Each", "First"), or over them where the column is narrow
   (`Lines`).
+- **A cell in a narrow column** says two or three words ("Army with a Hero", "Not known"). The rest of the sentence stands muted under what the thing
+  gives, or only in the opened row. No row is taller than its effects because of another column.
 - **Subpages on a phone:** where their buttons and "Filters" do not fit into one line, they are one button with the name of the open one
   (`isMenuOnPhone`). Two that fit stay side by side.
 - **Compare:** two large pictures with the numbers between them, the prices last, the better one in orange.

@@ -54,7 +54,7 @@ class StatusNamesTest {
     private List<String> linksOfTheClass(String line) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$[0].text', ?)"
                 + " WHERE field = 'tooltipLines' AND key = 'Class_Torch'", line);
-        return GameFile.read(file).things().find("Class_Torch").orElseThrow().effects().stream().flatMap(one -> one.text().stream())
+        return GameFile.read(file).things().find("Class_Torch").orElseThrow().effects().getFirst().text().stream()
                 .flatMap(piece -> piece.link().stream()).map(Ref::key).toList();
     }
 

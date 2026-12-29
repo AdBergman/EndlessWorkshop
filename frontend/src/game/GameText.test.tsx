@@ -34,10 +34,22 @@ test("a table has the same words behind what a thing does", () => {
   expect(container).toHaveTextContent("+2 HoldThe game's text also says “When healing: Applies Dazzled”, but its data has no such effect.");
 });
 
-test("a word never sticks to the picture before it", () => {
+test("there is one space behind a picture, also when its word stands in the next piece", () => {
+  const { container } = render(
+    <GameText
+      text={[{ icon: "CultureColored" }, { text: " -50 " }, { text: " ", icon: "Focus" }, { text: "Critical" }, { icon: "FoodColored" }]}
+    />,
+  );
+
+  expect(container.textContent).toBe("\u00a0−50 \u00a0Critical");
+});
+
+test("a word never sticks to the picture before it, and stays on its line", () => {
   const { container } = render(
     <GameText text={[{ text: "+1 " }, { text: "Food on Mud, ", icon: "FoodColored" }, { text: " Food", icon: "FoodColored" }, { text: ".", icon: "FoodColored" }]} />,
   );
 
-  expect([...container.querySelectorAll("i, img")].map((icon) => icon.nextSibling?.textContent)).toEqual([" ", " Food", "."]);
+  const pictures = [...container.querySelectorAll("i, img")];
+  const besideThem = pictures.map((icon) => [icon.nextSibling?.textContent, icon.parentElement?.nextSibling?.textContent]);
+  expect(besideThem).toEqual([["\u00a0", "Food on Mud, "], ["\u00a0", "Food"], [undefined, "."]]);
 });

@@ -4,6 +4,7 @@ import { erasToChoose } from "@/game/eras";
 import { pictureOf, yieldsIn } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Cost, MajorFaction, Ref, Text } from "@/game/types";
+import { capitalized } from "@/parts/capitalized";
 import { eraOf, isUnexplained } from "./cityList";
 
 /* What the page works out about Districts. */
@@ -48,6 +49,13 @@ export const weightsFor = (weights: LevelWeight[], { faction, canHave }: Player)
 /** Who builds a District that no City builds. Such a District has no price. */
 export const builderOf = (district: District): string | undefined =>
   isUnexplained(district) ? "Not known: the game's data does not say how it comes about" : district.builtBy;
+
+/** The same in a row, where a whole sentence has no room: "Army with a Hero", and where it does so. The details say all of it. */
+export function builderInShort(district: District): { who?: string; where?: string } {
+  if (isUnexplained(district)) return { who: "Not known" };
+  const [, who, where] = district.builtBy?.match(/^(?:An? )?(.+?) builds it\b,? ?([^.]*)/) ?? [];
+  return who ? { who: capitalized(who), where: where ? capitalized(where) : undefined } : { who: district.builtBy };
+}
 
 const wordsOf = (text: Text) => text.map((piece) => piece.text ?? "").join("").replace(/\s+/g, " ").trim();
 

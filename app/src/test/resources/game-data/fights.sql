@@ -49,7 +49,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('BattleAbilityDefinition_Class/Torch_Run.json', 'battleEffects', '{"groups": [
         {"event": {"names": ["TileArrival"], "plain": "when the unit arrives on a tile"}, "mainTarget": {"code": 1}, "onlyIf": {"conditions": [
             {"type": "BattleCondition_CompareProperty", "not": false, "leftTarget": {"code": 1}, "propertyName": "TileCount", "value": 4,
-             "comparison": "greaterOrEqual"}]}, "effects": [{"kind": "addStatus", "receivers": {"code": 1}, "records": []}]},
+             "comparison": "greaterOrEqual"}]}, "effects": [{"kind": "addStatus", "receivers": {"code": 1}, "records": [{"key": "Status_Long_Stride"}]}]},
         {"event": {"names": ["PreAttack"], "plain": "before the hit"}, "mainTarget": {"code": 3},
          "effects": [{"kind": "setRetaliation", "receivers": {"code": 1}, "number": 0}]}]}'),
     ('BattleAbilityDefinition_CommonRules/BattleAbility_OpportunityAttack.json', 'battleEffects', '{"groups": [
@@ -73,6 +73,7 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('UnitAbility/Ability_Glow.json',   'abilityEffects', '$.parts[1].key', 'BattleAbilityDefinition_Class/Torch_Run.json'),
     ('UnitAbility/Ability_Glow.json',   'abilityEffects', '$.parts[2].key', 'BattleAbilityDefinition_CommonRules/Rule_Crowded.json'),
     ('BattleAbilityDefinition_CommonRules/Rule_Crowded.json', 'battleEffects', '$.groups[0].effects[0].records[0].key', 'UnitStatusDefinition_Battle/Status_Unit_BreakRangedDamage.json'),
+    ('BattleAbilityDefinition_Class/Torch_Run.json', 'battleEffects', '$.groups[0].effects[0].records[0].key', 'UnitStatusDefinition_Battle/Status_Long_Stride.json'),
     ('UnitAbility/Ability_Upkeep.json', 'abilityEffects', '$.parts[0].key', 'BattleAbilityDefinition_Class/Torch_Against_Hero.json'),
     ('BattleAbilityDefinition_Class/Torch_Against_Torch.json', 'battleEffects', '$.groups[0].onlyIf.conditions[0].descriptor', 'UnitAbility_Class_Descriptor/Tag_Torch.json'),
     ('BattleAbilityDefinition_Class/Torch_Against_Torch.json', 'battleEffects', '$.groups[0].effects[0].records[0].key', 'BattleAbility_Class_Descriptor/Torch_Against_Torch.json'),

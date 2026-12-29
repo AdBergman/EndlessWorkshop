@@ -5,6 +5,7 @@ import type { Column } from "@/parts/DataTable";
 import { traitsFor } from "./cityList";
 import { columnsOf, givesAnything, noPrice, nothingFor, type ColumnNeeds, type Row } from "./columns";
 import { RowLines } from "./RowLines";
+import { WhereBuilt } from "./WhereBuilt";
 import { traitsOfInWords } from "./words";
 import styles from "./columns.module.css";
 
@@ -33,6 +34,7 @@ export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Colum
                 <RowLines lines={changed.map((line) => rowLine(line, helps))} isAsked={isAsked} />
               </>
             )}
+            <WhereBuilt district={entry?.district} />
           </>
         );
       },

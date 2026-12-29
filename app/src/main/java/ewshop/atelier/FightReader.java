@@ -88,18 +88,6 @@ final class FightReader {
                 AND status.to_path LIKE '%/Status_Unit_BreakRangedDamage.json'
             """;
 
-    /** After so many tiles the target of a unit cannot strike back any more. */
-    private static final String CHARGES = WITH_CLASSES + """
-            SELECT DISTINCT given.by_class, asked.value ->> '$.value' AS tiles FROM given
-            JOIN derived_links part ON part.path = given.ability AND part.field = 'abilityEffects'
-            JOIN derived_fields does ON does.path = part.to_path AND does.field = 'battleEffects'
-            JOIN json_each(does.value, '$.groups') step
-            JOIN json_each(step.value, '$.onlyIf.conditions') asked ON asked.value ->> '$.propertyName' = 'TileCount'
-                AND asked.value ->> '$.comparison' = 'greaterOrEqual' AND tiles IS NOT NULL
-            WHERE EXISTS (SELECT 1 FROM json_each(does.value, '$.groups') other, json_each(other.value, '$.effects') effect
-                WHERE effect.value ->> '$.kind' = 'setRetaliation' AND effect.value ->> '$.number' = 0)
-            """;
-
     /** The free hit on whoever walks away asks for a tag that its target must not have, and an ability can give it. */
     private static final String SLIP_AWAY = WITH_CLASSES + """
             SELECT DISTINCT given.by_class FROM given JOIN records ability ON ability.path = given.ability
@@ -120,8 +108,6 @@ final class FightReader {
     private record Bonus(String byClass, String mark, String effect) {}
 
     private record Mark(String byClass, String mark) {}
-
-    private record Charging(String byClass, int tiles) {}
 
     private final Export export;
     private final Catalogue catalogue;
@@ -169,10 +155,10 @@ final class FightReader {
     }
 
     private @Nullable Charge charge() {
-        List<Charging> charging = export.sql(CHARGES).query(Charging.class).list();
-        List<Integer> tiles = charging.stream().map(Charging::tiles).distinct().toList();
+        List<Charges.Charge> charges = Charges.in(export).stream().filter(Charges.Charge::ofUnits).toList();
+        List<Integer> tiles = charges.stream().map(Charges.Charge::tiles).distinct().toList();
         bad.reportIfNone("one number of tiles for a charge", tiles.stream().filter(_ -> tiles.size() == 1));
-        return tiles.size() == 1 ? new Charge(tiles.getFirst(), pages(charging.stream().map(Charging::byClass))) : null;
+        return tiles.size() == 1 ? new Charge(tiles.getFirst(), pages(charges.stream().map(Charges.Charge::byClass))) : null;
     }
 
     private @Nullable BesideEnemy besideEnemy() {
