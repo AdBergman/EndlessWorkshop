@@ -130,6 +130,14 @@ describe("the list of the treaties", () => {
     expect(page().queryByRole("region", { name: "Treaty details" })).not.toBeInTheDocument();
   });
 
+  it("begins with how its price changes where nothing else follows from one", async () => {
+    Object.assign(answer.treaties[1], { opinions: [], ends: [], notCertain: [], tribute: undefined, truce: undefined });
+    await openAt(listed);
+    await open("Lamp Loan");
+    expect(details().getAllByRole("heading").map(wordsOf)).toContain("How its price changes");
+    expect(fact("To revoke")).toContain("28 at opinion 100, 1 at −100");
+  });
+
   it("says once what holds for every price", async () => {
     const tide = { text: "from noon on, that times the hours so far", factions: [] };
     for (const { toPropose, toRevoke } of answer.treaties) {

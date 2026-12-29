@@ -85,9 +85,9 @@ export const questWithATask: QuestAnswer = {
               "what": "units"
             }
           ],
-          "onlyIf": [ ],
+          "when": [ ],
           "needs": [
-            "the Hero the quest picks is Old Pike"
+            "if the Hero the quest picks is Old Pike"
           ],
           "leadsTo": {
             "quest": {

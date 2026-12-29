@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { setLoadedReport } from "./loadedReport";
+import { hasReport, setLoadedReport } from "./loadedReport";
 import { readReport, type Reading } from "./readReport";
 
 const exampleName = "EL2_EndGame_20260221_090536.json";
@@ -12,7 +12,10 @@ export interface Problem {
   browserSays?: string;
 }
 
-/** Opens a file or the example. The report that is open stays until the new one is read. */
+/**
+ * Opens a file or the example. The report that is open stays until the new one is read. Whoever comes without one finds the example: it is
+ * asked for when the page is there already.
+ */
 export function useReading() {
   const [problem, setProblem] = useState<Problem>();
   const [isExampleComing, setExampleComing] = useState(false);
@@ -21,7 +24,23 @@ export function useReading() {
   // Of two that are chosen one after the other the second counts, also when the first is slower.
   const newest = useRef(0);
 
-  const read = useCallback(async (fileName: string, text: Promise<string>, ifItDoesNotCome: string) => {
+  /** Then the page says what it is for, without it. */
+  const [isExampleMissing, setExampleMissing] = useState(false);
+  useEffect(() => {
+    if (hasReport()) return;
+    const example = loadExample().then(readReport);
+    example.then(
+      (result) => {
+        // A file of the reader's own can have been faster.
+        if (hasReport()) return;
+        if ("report" in result) setLoadedReport({ fileName: exampleName, report: result.report, you: 0, isExample: true });
+        else setExampleMissing(true);
+      },
+      () => setExampleMissing(true),
+    );
+  }, []);
+
+  const read = useCallback(async (fileName: string, text: Promise<string>, ifItDoesNotCome: string, isExample?: true) => {
     const mine = ++newest.current;
     const result = await text.then(readReport, (error: Error): Problem => ({ words: ifItDoesNotCome, browserSays: error.message }));
     if (mine !== newest.current) return;
@@ -29,7 +48,7 @@ export function useReading() {
     if ("report" in result) {
       // All at once, or the keyboard would go to a button that is gone a moment later.
       flushSync(() => {
-        setLoadedReport({ fileName, report: result.report, you: 0 });
+        setLoadedReport({ fileName, report: result.report, you: 0, isExample });
         setProblem(undefined);
         setAmount((before) => before + 1);
       });
@@ -52,10 +71,14 @@ export function useReading() {
 
   const openExample = () => {
     setExampleComing(true);
-    void read(exampleName, loadExample(), "The example could not be loaded. Try it again.");
+    void read(exampleName, loadExample(), "The example could not be loaded. Try it again.", true);
   };
 
-  return { problem, isExampleComing, amount, openFile, openExample, forgetProblem: () => setProblem(undefined) };
+  /** The field of the browser. It is always on the page: what comes while a reader looks for the file must not take it away. */
+  const field = useRef<HTMLInputElement>(null);
+  const choose = () => field.current?.click();
+
+  return { problem, isExampleComing, isExampleMissing, amount, field, choose, openFile, openExample, forgetProblem: () => setProblem(undefined) };
 }
 
 export type FileReading = ReturnType<typeof useReading>;

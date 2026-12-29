@@ -27,6 +27,16 @@
   margin-top: 28px;
 }
 
+/* What all of them bring, as wide as one of them. */
+.shared {
+  max-width: var(--column);
+  margin-top: 28px;
+}
+
+.shared h3 {
+  margin-bottom: 4px;
+}
+
 /* A line between two answers, and nothing around them. */
 .answers > * + * {
   position: relative;

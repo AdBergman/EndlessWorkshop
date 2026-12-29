@@ -72,7 +72,7 @@ export const Pages = ({ lines }: { lines: Line[] }) =>
         <OtherCase>
           {others.map((other, index) => (
             <Fragment key={index}>
-              {caseOf(other) && <p className="muted">Only if {caseOf(other)}:</p>}
+              {caseOf(other) && <p className="muted">Only {caseOf(other)}:</p>}
               <Page page={other} />
             </Fragment>
           ))}
@@ -113,7 +113,7 @@ function Page({ page, isAlone, last }: PageProps) {
             (onlyIf ? (
               <details>
                 <summary>Not always said</summary>
-                Only if {onlyIf}.
+                Only {onlyIf}.
               </details>
             ) : (
               <small>Not always said</small>

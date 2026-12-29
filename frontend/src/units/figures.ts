@@ -1,20 +1,21 @@
+import type { ReactNode } from "react";
 import type { Unit } from "@/game/unitTypes";
 import { damage } from "@/game/unitWords";
 import { critical } from "./columns";
 
 /** One of the numbers of a unit. */
-export interface Figure {
+export interface Figure<U extends Unit = Unit> {
   title: string;
-  /** The game's icon of it, by the name that its texts use. */
+  /** The game's icon of it, by the name that its texts use. "" for a price, whose currencies have theirs. */
   icon: string;
   /** Undefined: not known. */
-  words: (unit: Unit) => number | string | undefined;
-  /** What two units are measured by. A range has two numbers. */
-  amounts: (unit: Unit) => number[] | undefined;
+  words: (unit: U) => ReactNode;
+  /** What two units are measured by. A range has two numbers, and a price one of each currency. */
+  amounts: (unit: U) => number[] | undefined;
   /** For a number that a player wants low. */
   lessIsBetter?: true;
   /** Said beside it in a comparison, instead of the difference. */
-  note?: (unit: Unit, criticalDamagePercent: number | null) => string | undefined;
+  note?: (unit: U, criticalDamagePercent: number | null) => string | undefined;
 }
 
 const oneNumber = (title: string, icon: string, of: (unit: Unit) => number | null | undefined): Figure => ({
@@ -48,7 +49,7 @@ export const figures: Figure[] = [
 ];
 
 /** Better in every number that it has, or as good and better in one. Undefined: nobody can say. */
-export function isBetter({ amounts, lessIsBetter }: Figure, one: Unit, other: Unit): boolean {
+export function isBetter<U extends Unit>({ amounts, lessIsBetter }: Figure<U>, one: U, other: U): boolean {
   const [mine, theirs] = [amounts(one), amounts(other)];
   if (!mine || !theirs) return false;
   const gains = mine.map((amount, index) => (amount - theirs[index]) * (lessIsBetter ? -1 : 1));

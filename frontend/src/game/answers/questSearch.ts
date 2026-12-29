@@ -29,7 +29,7 @@ export const questSearch: QuestSearchAnswer = {
                   "atOnce": true,
                   "numbers": [ ],
                   "price": [ ],
-                  "onlyIf": [ ],
+                  "when": [ ],
                   "needs": [ ],
                   "last": true,
                   "failsWhen": [ ]
@@ -274,7 +274,7 @@ export const questSearch: QuestSearchAnswer = {
                   "atOnce": true,
                   "numbers": [ ],
                   "price": [ ],
-                  "onlyIf": [ ],
+                  "when": [ ],
                   "needs": [ ],
                   "last": true,
                   "failsWhen": [ ]
@@ -412,8 +412,8 @@ export const questSearch: QuestSearchAnswer = {
                   ],
                   "numbers": [ ],
                   "price": [ ],
-                  "onlyIf": [
-                    "the Marsh Choir is awake"
+                  "when": [
+                    "if the Marsh Choir is awake"
                   ],
                   "needs": [ ],
                   "last": true,
@@ -427,7 +427,7 @@ export const questSearch: QuestSearchAnswer = {
                   ],
                   "numbers": [ ],
                   "price": [ ],
-                  "onlyIf": [ ],
+                  "when": [ ],
                   "needs": [ ],
                   "instead": "otherwise",
                   "last": true,

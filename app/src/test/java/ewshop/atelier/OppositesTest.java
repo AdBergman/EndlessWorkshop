@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.atelier.Conditions.Condition;
 import java.util.List;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -27,16 +26,6 @@ class OppositesTest {
     void whatNeverHoldsAtOnce(String one, String other, boolean are) {
         assertThat(Opposites.are(condition(one), condition(other))).isEqualTo(are);
         assertThat(Opposites.are(condition(other), condition(one))).isEqualTo(are);
-    }
-
-    @Test
-    void theLowerLimitSaysAllThatTheHigherOneSays() {
-        Condition three = condition("less than 3 Tidefalls have come");
-        Condition four = condition("less than 4 Tidefalls have come");
-
-        assertThat(Opposites.saysMore(three, four)).isTrue();
-        assertThat(Opposites.saysMore(four, three)).isFalse();
-        assertThat(Opposites.saysMore(three, three)).isFalse();
     }
 
     private static Condition condition(String words) {

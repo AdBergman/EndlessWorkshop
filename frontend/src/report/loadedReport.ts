@@ -8,25 +8,33 @@ export interface LoadedReport {
   report: Report;
   /** The number of the empire that the reader played. */
   you: number;
+  /** Ours, for who has no file or wants to see what one gives. */
+  isExample?: boolean;
 }
 
-interface Kept {
-  fileName: string;
+interface Kept extends Omit<LoadedReport, "report"> {
   raw: unknown;
-  you: number;
 }
 
 let loaded = afterReload();
 const listeners = new Set<() => void>();
 
 // Here and not in the page: somebody can go on to another page, load that one again, and come back.
-keepForReload("report", (): Kept | null => loaded && { fileName: loaded.fileName, raw: loaded.report.raw, you: loaded.you });
+keepForReload("report", (): Kept | null => {
+  if (!loaded) return null;
+  const { report, ...rest } = loaded;
+  return { ...rest, raw: report.raw };
+});
 
 function afterReload(): LoadedReport | null {
   const kept = keptBefore<Kept>("report");
-  const report = kept && reportIn(kept.raw);
-  return kept && report ? { fileName: kept.fileName, report, you: kept.you } : null;
+  if (!kept) return null;
+  const { raw, ...rest } = kept;
+  const report = reportIn(raw);
+  return report ? { ...rest, report } : null;
 }
+
+export const hasReport = () => loaded !== null;
 
 export const useLoadedReport = (): LoadedReport | null =>
   useSyncExternalStore(

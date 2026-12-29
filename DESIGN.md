@@ -107,7 +107,7 @@ Text that is spoken in a quest stands upright, not in italics.
   again that stands in the row above it, the name least of all; the middle may then hold only the game's own words about it.
 - **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,
   and so does the search.
-- **Compare:** two large pictures with the numbers between them, the better one in orange.
+- **Compare:** two large pictures with the numbers between them, the prices last, the better one in orange.
 
 ## Never
 

@@ -3,10 +3,6 @@
   white-space: normal;
 }
 
-.name [data-opens] {
-  text-decoration: none;
-}
-
 .name small {
   display: block;
 }

@@ -145,6 +145,8 @@ const section = (name: string) => wordsOf(details().getByRole("heading", { name 
 /** What stands beside a name at the right: "Needs", "For whom". */
 const fact = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).nextElementSibling!);
 const rowAbove = () => document.querySelector("tr[aria-current]");
+/** Of the table of resources. */
+const use = "Booster, or what it pays for";
 const hasFact = (name: string) => details().queryByText(name, { selector: "dt" }) !== null;
 const filter = (group: string, name: string) => within(screen.getByRole("group", { name: group })).getByRole("button", { name: new RegExp(`^${name}( \\d+)?$`) });
 const openRow = () => wordsOf(table().querySelector("[data-opens][aria-expanded=true]")!);
@@ -333,10 +335,10 @@ describe("the list of Districts", () => {
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });
 
-  it("says in a row where a District can stand, what it gets from which neighbours, and what makes it dearer", async () => {
+  it("says in a row what a District gets from which neighbours, and what makes it dearer", async () => {
     await openAt("/cities?view=districts");
     expect(row("Lamp Post")).toEqual([
-      "Lamp Post; Beside a wick; Once per Territory; Not for the Reed Folk; Era 2 for the Lantern Guild",
+      "Lamp Post; Once per Territory; Not for the Reed Folk; Era 2 for the Lantern Guild",
       "+4 Copper per Level; +10 Night Honey stock capacity on Empire; −10% Labour cost on Soup Kitchen; " +
         "Flame Honey slots on Wicks, more with each District Level; how many is not known",
       "Each Bog +1 Food; Beside a Lamp Post −2 Food",
@@ -471,9 +473,7 @@ describe("the details of a District", () => {
 
   it("has the rules for its place, also the one without words", async () => {
     await openAt("/cities?open=District_Post");
-    // The one that the game has words for stands under the name.
-    expect(rowAbove()).toHaveTextContent("Beside a wick");
-    expect(fact("Its place")).toBe("2 more rulesNot in a Bog.One more rule, the game's data has no words for it");
+    expect(fact("Its place")).toBe("Beside a wick2 more rulesNot in a Bog.One more rule, the game's data has no words for it");
   });
 
   it("opens in the list of the improvements where they are asked for what helps", async () => {
@@ -489,9 +489,9 @@ describe("the list of resources", () => {
     await openAt("/cities");
     await click(tabs().getByRole("link", { name: "Resources" }));
     expect(title()).toBe("All 2 resources");
-    expect(names()).toEqual(["Strategic 1", "Lamp Oil", "Luxury 1", "Night Honey"]);
-    expect(row("Lamp Oil")).toEqual(["Lamp Oil", "", "1 unit; 1 Extractor", "", "Not known"]);
-    expect(row("Night Honey")).toEqual(["Night Honey", "−1 Supper eaten; +2 Songs", "", "25 Labour and 2 Lamp Oil", "50 Dust"]);
+    expect(names()).toEqual(["Luxury 1", "Night Honey", "Strategic 1", "Lamp Oil"]);
+    expect(row("Lamp Oil")).toEqual(["Lamp Oil", "1 unit, 1 Extractor", "", "Not known"]);
+    expect(row("Night Honey")).toEqual(["Night Honey", "−1 Supper eaten; +2 Songs", "25 Labour and 2 Lamp Oil", "50 Dust"]);
     await click(button("How resources work"));
     expect(screen.getByText(`${backendAnswer.resourceRules.booster} Its price changes with the game speed.`)).toBeVisible();
   });
@@ -499,22 +499,22 @@ describe("the list of resources", () => {
   it("counts for a faction only its own units, and says when it cannot tell whose they are", async () => {
     others["/api/game/units"] = unitsAnswer;
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "Pays for")).toBe("1 Extractor");
+    expect(cell("Lamp Oil", use)).toBe("1 Extractor");
     await click(button(`Remove the filter ${owl.name}`));
-    expect(cell("Lamp Oil", "Pays for")).toBe("1 unit; 1 Extractor");
+    expect(cell("Lamp Oil", use)).toBe("1 unit, 1 Extractor");
 
     cleanup();
     forgetAll();
     delete others["/api/game/units"];
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "Pays for")).toBe("1 unit of all factions; 1 Extractor");
+    expect(cell("Lamp Oil", use)).toBe("1 unit of all factions, 1 Extractor");
   });
 
   it("counts a unit that belongs to no faction for each of them", async () => {
     const units = unitsAnswer.units.map((unit) => ({ ...unit, faction: undefined }));
     others["/api/game/units"] = { ...unitsAnswer, units };
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "Pays for")).toBe("1 unit; 1 Extractor");
+    expect(cell("Lamp Oil", use)).toBe("1 unit, 1 Extractor");
   });
 
   it("leaves those whose Resource Booster helps", async () => {
@@ -523,7 +523,7 @@ describe("the list of resources", () => {
     await openAt("/cities?view=resources");
     await click(filter("What it gives", "Dust"));
     expect(title()).toBe("1 resource");
-    expect(cell("Night Honey", "Gives as a Booster")).toContain("+20 dust");
+    expect(cell("Night Honey", use)).toContain("+20 dust");
   });
 
   it.each(["songs", "honey press", "soup kitchen"])("is searched for what a resource gives and for who makes it: %s", async (q) => {
@@ -537,7 +537,7 @@ describe("the details of a resource", () => {
     const router = await openAt("/cities?open=Extractor_Honey");
     expect(router.state.location.search).toBe("?open=Resource_Honey&view=resources");
     // What it gives stands in the row above, and here only what is so for every booster.
-    expect(cell("Night Honey", "Gives as a Booster")).toContain("+2 Songs");
+    expect(cell("Night Honey", use)).toContain("+2 Songs");
     expect(section("As a Resource Booster")).not.toContain("+2 Songs");
     expect(section("Who makes it")).toContain("Honey Press for 25 Labour and 2 Lamp Oil+1 Night Honey per Level");
     expect(fact("Its price")).toBe("50 Dust at 0 in stock30 Dust at 20 in stock22 Dust at 60 in stock");

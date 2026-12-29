@@ -16,6 +16,16 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
   const { toPropose, toRevoke } = pricesInWords(treaty, answer, sharedChanges);
   const lines = opinionsInWords(opinions);
   const hasMore = lines.length + ends.length + notCertain.length > 0 || !!tribute || !!truce;
+  const canChange = toPropose.notes.length + toRevoke.notes.length > 0;
+  // The row has the amounts. Here stands what changes them.
+  const prices = (
+    <Facts
+      facts={[
+        ["To propose", toPropose.notes.length > 0 && <Price key="propose" price={toPropose} />],
+        ["To revoke", toRevoke.notes.length > 0 && <Price key="revoke" price={toRevoke} />],
+      ]}
+    />
+  );
   return (
     <>
       <div>
@@ -54,16 +64,10 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
             </OpenedList>
           </OpenedSection>
         )}
-        {!hasMore && <p className="muted">Nothing else follows from it.</p>}
+        {!hasMore && canChange && <OpenedSection title="How its price changes">{prices}</OpenedSection>}
       </div>
       <div>
-        {/* The row has the amounts. Here stands what changes them. */}
-        <Facts
-          facts={[
-            ["To propose", toPropose.notes.length > 0 && <Price key="propose" price={toPropose} />],
-            ["To revoke", toRevoke.notes.length > 0 && <Price key="revoke" price={toRevoke} />],
-          ]}
-        />
+        {hasMore && prices}
         <ForModders thing={treaty} />
       </div>
     </>

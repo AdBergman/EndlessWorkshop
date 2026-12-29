@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { abilityIcon } from "@/game/abilityIcons";
-import { Costs } from "@/game/Costs";
 import { Emblem } from "@/game/Emblem";
 import { erasToChoose, readEra } from "@/game/eras";
 import { EffectLines } from "@/game/GameText";
@@ -9,24 +8,22 @@ import { textIcon, unitClassIcon } from "@/game/icons";
 import { NotKnown } from "@/game/NotKnown";
 import type { Ability } from "@/game/types";
 import type { Fight, UnitClass, VeterancyLevel } from "@/game/unitTypes";
-import { stepInWords } from "@/game/unitWords";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { signed } from "@/game/words";
 import { Fold } from "@/parts/HowItWorks";
 import { Icon } from "@/parts/Icon";
 import { NumberChoice } from "@/parts/NumberChoice";
-import { Facts } from "@/parts/Opened";
 import { WholeWindow } from "@/parts/WholeWindow";
 import { AbilitySigns } from "./AbilitySigns";
 import { figures, isBetter, type Figure } from "./figures";
 import { HowAFightWorks } from "./HowAFightWorks";
 import { LevelChoice } from "./LevelChoice";
-import { firstEraOf, wholePrice, type PathUnit } from "./paths";
+import { firstEraOf, type PathUnit } from "./paths";
+import { priceFigures } from "./priceFigures";
 import { abilitiesOf, noComparison } from "./unitList";
 import { UnitPicture } from "./UnitPicture";
-import { Price } from "./values";
 import { gainedAt, gainedInWords, withGained } from "./veterancy";
-import { eraInWords } from "./words";
+import { stepAndEra } from "./words";
 import styles from "./UnitComparison.module.css";
 import details from "./UnitDetails.module.css";
 
@@ -93,7 +90,18 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
       className={`${styles.content} ${isPair ? styles.pair : ""}`}
       style={{ "--many": compared.length } as CSSProperties}
     >
-      <Numbers compared={compared} sideOf={sideOf} percent={known.criticalDamagePercent}>
+      <Numbers
+        compared={compared}
+        shown={[...figures, ...priceFigures(compared, era)]}
+        sideOf={sideOf}
+        percent={known.criticalDamagePercent}
+      >
+        <NumberChoice
+          label="Prices in Era"
+          numbers={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
+          chosen={era}
+          onChoose={(one) => adjust({ at: `${one}` })}
+        />
         {!isPair && <p>The differences are from the {compared[0].ref.name}. Press another name to measure from that one.</p>}
         {levels.map((level) => (
           <p key={level}>{gainedInWords(level, gainedAt(level, veterancy))}</p>
@@ -104,22 +112,6 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
         <HowAFightWorks {...known} units={units} />
       </Fold>
       <WhatTheyDo compared={compared} {...known} />
-      <section>
-        <div className={styles.title}>
-          <h3>What they cost</h3>
-          <NumberChoice
-            label="Prices in Era"
-            numbers={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
-            chosen={era}
-            onChoose={(one) => adjust({ at: `${one}` })}
-          />
-        </div>
-        <div className={styles.columns}>
-          {compared.map((unit) => (
-            <Getting key={unit.ref.key} unit={unit} chosenEra={era} />
-          ))}
-        </div>
-      </section>
     </WholeWindow>
   );
 }
@@ -137,7 +129,7 @@ interface SideProps {
 
 /** How a unit looks, and who it is. */
 function Side({ unit, forms, onForm, onFirst, choice }: SideProps) {
-  const { ref, unitClass, faction, tier } = unit;
+  const { ref, unitClass, faction } = unit;
   return (
     <div role="group" aria-label={ref.name} className={styles.side}>
       <UnitPicture unit={unit} />
@@ -151,7 +143,9 @@ function Side({ unit, forms, onForm, onFirst, choice }: SideProps) {
           {faction.name}
         </p>
       )}
-      <p>{stepInWords(tier)}</p>
+      <p>{stepAndEra(unit)}</p>
+      {/* The form before the first of its line is another kind of unit. */}
+      {ref.key === unit.line.ref.key && unit.evolvesFrom && <p>Comes from the {unit.evolvesFrom.name}</p>}
       <div className={styles.level}>{choice}</div>
       {forms.length > 1 && (
         <ul aria-label={`Forms of the ${unit.line.ref.name}`} className={styles.forms}>
@@ -170,6 +164,8 @@ function Side({ unit, forms, onForm, onFirst, choice }: SideProps) {
 
 interface NumbersProps {
   compared: AtLevel[];
+  /** The numbers, a line each. */
+  shown: Figure<PathUnit>[];
   sideOf: (unit: AtLevel) => ReactNode;
   /** Of a critical hit, in percent of the highest Damage. */
   percent: number | null;
@@ -178,7 +174,7 @@ interface NumbersProps {
 }
 
 /** Two units, and between them their numbers. */
-function Pair({ compared: [one, other], sideOf, percent, children }: NumbersProps) {
+function Pair({ compared: [one, other], shown, sideOf, percent, children }: NumbersProps) {
   return (
     <div className={styles.duel}>
       {sideOf(one)}
@@ -192,7 +188,7 @@ function Pair({ compared: [one, other], sideOf, percent, children }: NumbersProp
             </tr>
           </thead>
           <tbody>
-            {figures.map((figure) => (
+            {shown.map((figure) => (
               <tr key={figure.title}>
                 <Value figure={figure} unit={one} others={[other]} from={isBetter(figure, one, other) ? other : undefined} percent={percent} />
                 <Title {...figure} />
@@ -209,7 +205,7 @@ function Pair({ compared: [one, other], sideOf, percent, children }: NumbersProp
 }
 
 /** Three or four, measured from the first. */
-function Several({ compared, sideOf, percent, children }: NumbersProps) {
+function Several({ compared, shown, sideOf, percent, children }: NumbersProps) {
   return (
     <>
       <div className={styles.several}>
@@ -226,7 +222,7 @@ function Several({ compared, sideOf, percent, children }: NumbersProps) {
             </tr>
           </thead>
           <tbody>
-            {figures.map((figure) => (
+            {shown.map((figure) => (
               <tr key={figure.title}>
                 <Title {...figure} />
                 {compared.map((unit) => (
@@ -249,14 +245,14 @@ function Several({ compared, sideOf, percent, children }: NumbersProps) {
   );
 }
 
-const Title = ({ title, icon }: Figure) => (
+const Title = ({ title, icon }: Figure<PathUnit>) => (
   <th scope="row">
-    <Icon src={textIcon(icon)?.src ?? ""} color={textIcon(icon)?.color} /> {title}
+    {textIcon(icon) && <Icon {...textIcon(icon)} />} {title}
   </th>
 );
 
 interface ValueProps {
-  figure: Figure;
+  figure: Figure<PathUnit>;
   unit: PathUnit;
   others: PathUnit[];
   /** The one that the difference is from. */
@@ -268,6 +264,7 @@ interface ValueProps {
 function Value({ figure, unit, others, from, percent }: ValueProps) {
   const words = figure.words(unit);
   const isBest = others.some((other) => isBetter(figure, unit, other)) && !others.some((other) => isBetter(figure, other, unit));
+  const Words = isBest ? "strong" : "span";
   const [mine, theirs] = [figure.amounts(unit), from && figure.amounts(from)];
   // A range has no one difference.
   const difference = mine?.length === 1 && theirs ? Number((mine[0] - theirs[0]).toFixed(2)) : 0;
@@ -275,7 +272,7 @@ function Value({ figure, unit, others, from, percent }: ValueProps) {
   return (
     <td>
       <div className={styles.value}>
-        {words === undefined ? <NotKnown /> : isBest ? <strong>{words}</strong> : words}
+        {words === undefined ? <NotKnown /> : <Words className={styles.words}>{words}</Words>}
         {isBest && <span className="heard"> better </span>}
         {note && <small>{note}</small>}
       </div>
@@ -329,25 +326,6 @@ function WhatTheyDo({ compared, classes, abilities }: Pick<UnitComparisonProps, 
           );
         })}
       </div>
-    </section>
-  );
-}
-
-/** What a unit costs in the chosen Era, or if it comes later, in the first Era in which it can be had. */
-function Getting({ unit, chosenEra }: { unit: PathUnit; chosenEra: number }) {
-  const era = Math.max(chosenEra, firstEraOf(unit));
-  const later = era > chosenEra && <small> from Era {era}</small>;
-  return (
-    <section>
-      <h4>{unit.ref.name}</h4>
-      <Facts
-        facts={[
-          ["Era", eraInWords(unit)],
-          ["Last step", <><Price unit={unit} era={era} />{later}</>],
-          ["Whole path", <><Costs costs={wholePrice(unit.path, era)} />{later}</>],
-          ["Comes from", unit.evolvesFrom?.name],
-        ]}
-      />
     </section>
   );
 }

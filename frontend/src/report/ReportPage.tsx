@@ -1,21 +1,22 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
-import { Loading } from "@/game/Answer";
+import { Answer, Loading } from "@/game/Answer";
 import { useExtraOrFailure } from "@/game/load";
 import type { InfoAnswer, MajorFaction } from "@/game/types";
 import { WithoutPreviews } from "@/game/WithoutPreviews";
 import { countPlace } from "@/parts/thenToCount";
-import { Cities } from "./Cities";
 import { nameEmpires } from "./empires";
 import { useLoadedReport, type LoadedReport } from "./loadedReport";
 import { Overview } from "./Overview";
 import { Match, ReportFrame } from "./ReportFrame";
-import { viewAt } from "./tabs";
-import { Technologies } from "./Technologies";
+import { viewAt, views } from "./tabs";
 import { useDrop, useReading, type FileReading } from "./useReading";
 import { WithoutReport } from "./WithoutReport";
 import styles from "./ReportPage.module.css";
+
+const Technologies = lazy(async () => ({ default: (await import("./Technologies")).Technologies }));
+const Cities = lazy(async () => ({ default: (await import("./Cities")).Cities }));
 
 /** The report that a mod writes at the end of a game. It is read here in the browser, and no word of it is sent. */
 export default function ReportPage() {
@@ -24,23 +25,44 @@ export default function ReportPage() {
   const isOver = useDrop(reading.openFile);
   return (
     <main className="page">
+      <input
+        ref={reading.field}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={({ target }) => {
+          const file = target.files?.[0];
+          if (file) reading.openFile(file);
+          // Or the same file could not be chosen again.
+          target.value = "";
+        }}
+      />
       {loaded ? (
         <WithoutPreviews value={true}>
           <Opened key={reading.amount} loaded={loaded} reading={reading} />
         </WithoutPreviews>
-      ) : (
+      ) : reading.isExampleMissing ? (
         <WithoutReport reading={reading} />
+      ) : (
+        <OnItsWay reading={reading} />
       )}
       {isOver && <p className={styles.over}>Drop the file to open it</p>}
     </main>
   );
 }
 
+/** The example, before it is there. A file can be chosen already. */
+const OnItsWay = ({ reading }: { reading: FileReading }) => (
+  <ReportFrame reading={reading} names={new Map()} title="">
+    <Loading of="the example" />
+  </ReportFrame>
+);
+
 function Opened({ loaded, reading }: { loaded: LoadedReport; reading: FileReading }) {
   const { answer, hasFailed } = useExtraOrFailure<InfoAnswer>("/info");
   useForgetStep(reading.amount > 0);
   // A moment, or the empires would change their names and their places.
-  if (!answer && !hasFailed) return <Loading of="report" />;
+  if (!answer && !hasFailed) return loaded.isExample ? <OnItsWay reading={reading} /> : <Loading of="report" />;
   return <Report loaded={loaded} reading={reading} factions={answer?.majorFactions ?? []} />;
 }
 
@@ -66,14 +88,27 @@ function Report({ loaded, reading, factions }: { loaded: LoadedReport; reading: 
   const shared = { report, names, you, factions, frame };
   if (!has[view]) {
     return (
-      <ReportFrame {...frame} title="Game report" inLine={view === "overview" && <Match loaded={loaded} />}>
+      <ReportFrame {...frame} title="Summary" inLine={view === "overview" && <Match loaded={loaded} />}>
         <p className={styles.missing}>{missingWords[view]} The other parts show what it has.</p>
       </ReportFrame>
     );
   }
-  if (view === "technologies") return <Technologies {...shared} />;
-  if (view === "cities") return <Cities {...shared} />;
-  return <Overview {...shared} />;
+  if (view === "overview") return <Overview {...shared} />;
+  const { name } = views.find(({ id }) => id === view)!;
+  const Part = view === "cities" ? Cities : Technologies;
+  return (
+    <Answer of={name} title={name}>
+      <Suspense
+        fallback={
+          <ReportFrame {...frame} title={name}>
+            <Loading of={name} />
+          </ReportFrame>
+        }
+      >
+        <Part {...shared} />
+      </Suspense>
+    </Answer>
+  );
 }
 
 /** What was open, chosen or typed belongs to the report before. */

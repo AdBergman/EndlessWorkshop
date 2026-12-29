@@ -154,7 +154,7 @@ class QuestsControllerTest {
     @Test
     void aQuestThatAnEventBringsSaysWhatItWaitsFor() throws IOException {
         assertThat(this.<Integer>one("/Story_Lantern_2", "$.comes.fromTurn")).isEqualTo(10);
-        assertThat(this.<String>all("/Story_Lantern_2", "$.comes.onlyIf[*]")).containsExactly("at least 1 Tidefall has come");
+        assertThat(this.<String>one("/Story_Lantern_2", "$.comes.when")).isEqualTo("after the first Tidefall");
         assertThat(this.<String>one("/Story_Lantern", "$.answers[0].tasks[0].leadsTo.quest.name")).isEqualTo("A Longer One");
         assertThat(json("/Story_Lantern")).doesNotContain("\"last\"", "\"comes\"");
     }
@@ -190,7 +190,7 @@ class QuestsControllerTest {
     @Test
     void aTaskWithNothingToDoSaysWhenItGoesOn() throws IOException {
         assertThat(this.<Boolean>all("/Story_Reed_1_Next", "$.answers[*].tasks[*].atOnce")).containsExactly(true, true);
-        assertThat(this.<String>all("/Story_Reed_1_Next", "$.answers[1].tasks[0].onlyIf[*]")).containsExactly("nobody sleeps");
+        assertThat(this.<String>all("/Story_Reed_1_Next", "$.answers[1].tasks[0].when[*]")).containsExactly("if nobody sleeps");
         assertThat(this.<Object>one("/Story_Reed_1_Next", "$.answers[1].tasks[0].objective")).isNull();
     }
 
@@ -210,7 +210,7 @@ class QuestsControllerTest {
                 .containsExactly("Stand at the door", "Look through the window", "Wait");
         assertThat(this.<String>all("/Story_Reed_3_Open", "$.answers[0].tasks[*].instead")).containsExactly("noPlace");
         assertThat(this.<String>all("/Story_Reed_3_Shut", "$.answers[0].tasks[*].instead")).containsExactly("otherwise");
-        assertThat(this.<String>all("/Story_Reed_3_Shut", "$.answers[0].tasks[0].onlyIf[*]")).containsExactly("the Marsh Choir is awake");
+        assertThat(this.<String>all("/Story_Reed_3_Shut", "$.answers[0].tasks[0].when[*]")).containsExactly("if the Marsh Choir is awake");
         assertThat(this.<Boolean>all("/Story_Reed_3_Shut", "$.answers[0].tasks[*].last")).containsExactly(true, true);
     }
 
@@ -370,7 +370,7 @@ class QuestsControllerTest {
     @Test
     void aPageThatWaitsForSomethingWithoutANameSaysOnlyThatItWaits() throws IOException {
         assertThat(this.<Object>all("/Story_Reed_1", "$.talks[0].before[*].onlyIf"))
-                .containsExactly(Map.of("text", "it rains and the Hero is Old Rushes and your city has a well"), Map.of());
+                .containsExactly(Map.of("text", "if it rains and the Hero is Old Rushes and your city has a well"), Map.of());
     }
 
     @Test

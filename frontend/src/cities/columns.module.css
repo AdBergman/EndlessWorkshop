@@ -31,8 +31,8 @@ td.industry {
   width: 24%;
 }
 
-.booster {
-  width: 30%;
+.use {
+  width: 36%;
 }
 
 [data-keys] :is(.itself, .neighbours) {
@@ -77,7 +77,7 @@ td.industry {
 
 /* What it gives stands right under the name, and the numbers in one line below. */
 @media (max-width: 850px) {
-  tr > [data-title]:is(.name, .gives, .itself, .neighbours, .price, .booster, .pays, .extractor, .market, .industry, .resources, .era, .with) {
+  tr > [data-title]:is(.name, .gives, .itself, .neighbours, .price, .use, .extractor, .market, .industry, .resources, .era, .with) {
     width: auto;
   }
 
@@ -85,7 +85,7 @@ td.industry {
     flex-basis: 100%;
   }
 
-  tr > [data-title]:is(.gives, .itself, .neighbours, .booster, .pays, .with) {
+  tr > [data-title]:is(.gives, .itself, .neighbours, .use, .with) {
     order: 1;
     padding-left: 44px;
   }
@@ -118,12 +118,15 @@ td.industry {
   }
 
   /* Without its title a number says itself what it is. These words are no part of the table, so nobody copies them. */
-  tr > [data-title]:is(.era, .market, .extractor):not(:empty)::before,
-  tr > [data-title].pays > :first-child::before {
+  tr > [data-title]:is(.era, .market, .extractor):not(:empty)::before {
     content: attr(data-title) " ";
   }
 
-  tr > [data-title].pays > :first-child::before {
+  .use > div:first-child:not(.pays)::before {
+    content: "Booster ";
+  }
+
+  .pays::before {
     content: "Pays for ";
   }
 

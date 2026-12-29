@@ -18,6 +18,7 @@ import { flatSteps, headsOf, withRoads } from "./chapters";
 import { Failed } from "./Failed";
 import { groups, questsOf } from "./groups";
 import { KeptFold } from "./KeptFold";
+import { Explains, firstWithNumbers } from "./ladder";
 import { PageHead } from "./PageHead";
 import { StoryMap } from "./StoryMap";
 import { inSentence, placeInWords, startInWords } from "./words";
@@ -69,10 +70,12 @@ function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
         <span className="kicker">What to do</span>
         <span className="kicker">What you get</span>
       </div>
-      <CanGet value={isAmong([story.faction])}>
-        <StoryMap steps={story.steps} heads={headsOf(story.steps)} />
-      </CanGet>
-      {story.afterFailure.length > 0 && <AfterFailure story={story} />}
+      <Explains value={firstWithNumbers(flatSteps(story).flatMap(({ answers }) => answers))}>
+        <CanGet value={isAmong([story.faction])}>
+          <StoryMap steps={story.steps} heads={headsOf(story.steps)} />
+        </CanGet>
+        {story.afterFailure.length > 0 && <AfterFailure story={story} />}
+      </Explains>
       <OtherQuests faction={story.faction} />
     </Frame>
   );

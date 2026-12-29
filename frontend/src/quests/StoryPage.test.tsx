@@ -81,6 +81,15 @@ describe("the map of a story", () => {
     expect(page().getByRole("link", { name: "Chapter 1, step 2, Hit the drum" })).toHaveAttribute("href", "/quests/Story_Reed_1_Next");
   });
 
+  it("explains only once why a task has several numbers", async () => {
+    const [first, second] = reedFolk.steps;
+    second.answers[0].tasks = [{ ...first.answers[0].tasks[0], objective: [{ text: "Light 3 lamps" }], numbers: [{ number: 3 }, { number: 4000 }] }];
+    await openAt(map);
+
+    expect(wordsOf(screen.getByRole("main"))).toContain("Light 3 lamps or up to 4,000");
+    expect(page().getAllByText(/the more it asks/)).toHaveLength(1);
+  });
+
   it("says how much it is in the Era of My game", async () => {
     localStorage.setItem("myGame", JSON.stringify({ era: 2 }));
     await openAt(map);
@@ -123,7 +132,7 @@ describe("the map of a story", () => {
   it("says before the reward when each comes of two tasks with the same words", async () => {
     const [step] = reedFolk.steps[2].roads[0].steps;
     const [first, second] = step.answers[0].tasks;
-    step.answers[0].tasks = [{ ...first, onlyIf: ["it is dark"] }, { ...first, gives: second.gives, onlyIf: ["it is late"] }];
+    step.answers[0].tasks = [{ ...first, when: ["if it is dark"] }, { ...first, gives: second.gives, when: ["if it is late"] }];
     await openAt(map);
 
     expect(row(/Stand at the door$/)).toMatch(/Stand at the door ?If it is late: −5 to −10 Lamp Oil ?If it is dark: Heron joins you/);
@@ -135,8 +144,8 @@ describe("the map of a story", () => {
     const [first, second] = step.answers[0].tasks;
     const both = { shown: [...first.gives!.shown, ...second.gives!.shown], notShown: [] };
     step.answers[0].tasks = [
-      { ...first, onlyIf: [], instead: undefined },
-      { ...first, onlyIf: [], instead: undefined, gives: both },
+      { ...first, when: [], instead: undefined },
+      { ...first, when: [], instead: undefined, gives: both },
     ];
     await openAt(map);
 
@@ -146,10 +155,10 @@ describe("the map of a story", () => {
   it("says when it is the first task, where nothing is drawn", async () => {
     const [step] = reedFolk.steps[2].roads[0].steps;
     const [first, second, wait] = step.answers[0].tasks;
-    step.answers[0] = { decided: true, tasks: [{ ...first, onlyIf: ["you have a door"] }, { ...second, onlyIf: ["you have no door"] }, wait] };
+    step.answers[0] = { decided: true, tasks: [{ ...first, when: ["with a door"] }, { ...second, when: ["with no door"] }, wait] };
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door only if you have a door .*or Look through the window only if you have no door/);
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door .*or Look through the window only with no door/);
     expect(row(/Stand at the door/)).toMatch(/or if the map has no place for it Wait/);
     expect(row(/Stand at the door/)).not.toContain("the game decides");
   });
@@ -157,10 +166,10 @@ describe("the map of a story", () => {
   it("does not say that the game decides where the first task is for those who can have it", async () => {
     const [step] = reedFolk.steps[2].roads[0].steps;
     const [first, second] = step.answers[0].tasks;
-    step.answers[0] = { gives: first.gives, tasks: [{ ...first, onlyIf: ["you have a door"] }, { ...second, instead: "otherwise" }] };
+    step.answers[0] = { gives: first.gives, tasks: [{ ...first, when: ["with a door"] }, { ...second, instead: "otherwise" }] };
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door only if you have a door, otherwise another task ?Heron joins you$/);
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door, otherwise another task ?Heron joins you$/);
   });
 
   it("does not take two tasks apart that bring the same", async () => {
@@ -178,10 +187,10 @@ describe("the map of a story", () => {
     const [step] = reedFolk.steps[2].roads[0].steps;
     const [first, second] = step.answers[0].tasks;
     const wait = { ...first, objective: [{ text: "Wait" }], instead: "otherwise" as const };
-    step.answers[0].tasks = [{ ...first, onlyIf: ["you have a door"] }, { ...second, onlyIf: ["you have a window"] }, wait];
+    step.answers[0].tasks = [{ ...first, when: ["with a door"] }, { ...second, when: ["with a window"] }, wait];
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/you have a door ?Heron.*or Look through the window only if you have a window.*otherwise Wait ?Heron/);
+    expect(row(/Stand at the door/)).toMatch(/with a door ?Heron.*or Look through the window only with a window.*otherwise Wait ?Heron/);
   });
 
   it("says which Territory the game marks, and that the story ends where there is none", async () => {
@@ -215,10 +224,10 @@ describe("the map of a story", () => {
   it("has the condition of a task beside it, also where each task brings something else", async () => {
     const [step] = reedFolk.steps[2].roads[0].steps;
     const [first] = step.answers[0].tasks;
-    Object.assign(first, { objective: [{ text: "Stand at the door." }], onlyIf: ["you have a door"], mostOften: true });
+    Object.assign(first, { objective: [{ text: "Stand at the door." }], when: ["with a door"], mostOften: true });
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door only if you have a door, then most often this one ?Heron joins you ?or Look/);
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door, then most often ?Heron joins you ?or Look/);
   });
 
   it.each([
@@ -229,7 +238,7 @@ describe("the map of a story", () => {
     const [, hit] = reedFolk.steps[1].answers;
     const objective = [{ text: "Bring some " }, { icon: "Oil", text: " Lamp Oil to the door" }];
     const amount: QuestAmount = { by: { count: "era", from: 1, values: [10, 20] } };
-    hit.tasks = [{ ...hit.tasks[0], atOnce: undefined, onlyIf: [], objective, price: [{ what: "resource", amount }] }];
+    hit.tasks = [{ ...hit.tasks[0], atOnce: undefined, when: [], objective, price: [{ what: "resource", amount }] }];
     await openAt(map);
 
     expect(row("Chapter 1, step 2, Hit the drum")).toContain(words);
@@ -289,7 +298,7 @@ describe("the map of a story", () => {
   it("says where the story ends for some and goes on for others", async () => {
     const [blow, hit] = reedFolk.steps[1].answers;
     blow.tasks = [{ ...blow.tasks[0], last: true, leadsTo: undefined }];
-    hit.tasks = [hit.tasks[0], { ...hit.tasks[0], last: true, leadsTo: undefined, onlyIf: ["it is late"] }];
+    hit.tasks = [hit.tasks[0], { ...hit.tasks[0], last: true, leadsTo: undefined, when: ["if it is late"] }];
     await openAt(map);
 
     expect(row("Chapter 1, step 2, Blow it out")).toContain("The story ends here");
@@ -314,7 +323,7 @@ describe("the map of a story", () => {
     const [step] = road.steps;
     const [answer] = step.answers;
     const task = { ...answer.tasks[0], last: undefined };
-    const early = { ...answer, word: "Whistle", tasks: [task, { ...task, last: true as const, onlyIf: ["it is late"] }] };
+    const early = { ...answer, word: "Whistle", tasks: [task, { ...task, last: true as const, when: ["if it is late"] }] };
     road.steps = [{ ...step, quest: { ...step.quest, key: "Story_Reed_Early" }, answers: [early] }, step];
     await openAt(map);
 
@@ -385,11 +394,11 @@ describe("the map of a story", () => {
 
   it("says what a step waits for, and that it may not come", async () => {
     const afterChapter = { turns: 10, chapter: 1, quest: reedFolk.steps[0].quest };
-    Object.assign(reedFolk.steps[2], { comes: { fromTurn: 10, afterChapter, onlyIf: ["at least 1 Tidefall has come"] }, canBeSkipped: true });
+    Object.assign(reedFolk.steps[2], { comes: { fromTurn: 10, afterChapter, when: "after the first Tidefall" }, canBeSkipped: true });
     await openAt(map);
 
     expect(
-      page().getByText("Comes from turn 10, and 10 turns after chapter 1 began at the earliest, if at least 1 Tidefall has come."),
+      page().getByText("Comes from turn 10, and 10 turns after chapter 1 began at the earliest, after the first Tidefall."),
     ).toBeInTheDocument();
     expect(page().getByText("(this step comes only sometimes)")).toBeInTheDocument();
   });

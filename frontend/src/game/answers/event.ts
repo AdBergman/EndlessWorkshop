@@ -23,9 +23,7 @@ export const event: EventAnswer = {
       "least": 0,
       "most": 9
     },
-    "onlyIf": [
-      "you have a councilor with an Oil effect"
-    ]
+    "when": "with a councilor with an Oil effect"
   },
   "once": true,
   "question": [
@@ -48,10 +46,7 @@ export const event: EventAnswer = {
     {
       "word": "Hide",
       "says": "Under the table, all of you.",
-      "onlyIf": [
-        "you have not learned to hide yet",
-        "you have a table"
-      ],
+      "when": "if you have not learned to hide yet, with a table",
       "onlyFor": [ ],
       "notFor": [
         {
@@ -93,7 +88,6 @@ export const event: EventAnswer = {
     },
     {
       "word": "Dance",
-      "onlyIf": [ ],
       "onlyFor": [ ],
       "notFor": [ ],
       "gives": {
