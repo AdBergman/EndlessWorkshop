@@ -50,15 +50,17 @@
 /* The names, and under them what to do next. */
 @media (max-width: 850px) {
   .list:has(> .picked) {
-    --above: 84px;
+    --above: 100px;
   }
 
   .picked {
     flex-wrap: wrap;
     align-content: center;
     gap: 6px 10px;
-    height: 84px;
+    height: 100px;
     padding-inline: 0;
+    /* The arrows at the end of the rows go by beside it. */
+    box-shadow: 16px 0 0 var(--ground);
   }
 
   .units {
