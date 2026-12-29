@@ -87,6 +87,8 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
       ) : (
         <DataTable
           label="Skills"
+          // A sorted list has the way back in them.
+          hideTitles={(onPhone && !sorting) || undefined}
           columns={skillColumns({ ...needs, first: rows[0], onByLevel: sorting && needs.onByLevel })}
           rows={rows}
           groups={sorting ? undefined : levels.map((level) => groupOf(level, rows))}

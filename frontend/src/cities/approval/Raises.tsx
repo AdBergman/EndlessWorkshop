@@ -140,7 +140,7 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
         return (
           <>
             {columns.gives.cell(row)}
-            <div>Only the yields of its own tile{example && `, such as Approval from ${example.by.name}`}</div>
+            <div>Own tile only{example && `, such as Approval from ${example.by.name}`}</div>
           </>
         );
       }

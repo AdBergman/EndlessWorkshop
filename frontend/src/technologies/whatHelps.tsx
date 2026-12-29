@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Player } from "@/game/buildings/forPlayer";
 import { Helping } from "@/game/buildings/Helping";
+import { Lines } from "@/game/buildings/Lines";
 import { linesOf, neighbourLinesOf, ranks, rowLine, type RowLine } from "@/game/buildings/linesOf";
 import type { CitiesAnswer } from "@/game/cityTypes";
 import { GameText } from "@/game/GameText";
@@ -91,9 +92,7 @@ function helpOfUnlock(unlock: Unlock, { kind, player, cities }: Question): Help[
   const content = (
     <Fact unlock={unlock}>
       <span className={styles.kind}>{priceOf(building)}</span>
-      {lines.map(({ content }, index) => (
-        <div key={index}>{content}</div>
-      ))}
+      <Lines lines={lines} />
     </Fact>
   );
   return [{ of: unlock, rank: lines[0].rank, content }];

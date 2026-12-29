@@ -119,7 +119,8 @@ describe("Helps with", () => {
 
   it("takes what a neighbour of a District adds", async () => {
     await openAt("/tech?helps=food");
-    expect(answersIn("Posts")).toEqual(["Each Bog +1 Food", "+1 Soup on Capital"]);
+    expect(answersIn("Posts")).toEqual(["Bog +1 Food", "+1 Soup on Capital"]);
+    expect(within(rowOf("Posts")).getByText("Each", { selector: "dt" })).toBeInTheDocument();
     expect(buttons()).toContain("Food 2");
   });
 

@@ -76,8 +76,8 @@ function filtersWith(filters: EventFilters, events: EventRow[] | undefined, fact
     },
     {
       name: "takes",
-      title: "Loss",
-      options: [{ value: "1", name: "Any", words: "With a loss" }],
+      title: "Negative effect",
+      options: [{ value: "1", name: "Any", words: "Negative effect" }],
       count: howMany(() => ({ takes: true })),
     },
     {

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
+import { phone, useMedia } from "@/parts/useMedia";
 import styles from "./QuestTable.module.css";
 
 /** A quest, an event or a story. */
@@ -27,6 +28,8 @@ interface QuestTableProps {
 export const QuestTable = ({ one, what, groups, rows = groups?.flatMap((group) => group.rows) ?? [], empty }: QuestTableProps) => (
   <DataTable
     label={`${one}s`}
+    // The title of the page says already what a row is.
+    hideTitles={useMedia(phone) || undefined}
     columns={[
       {
         id: "name",

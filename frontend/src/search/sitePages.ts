@@ -77,6 +77,15 @@ const sitePages: (SitePage & Words)[] = [
     questions: ["too many cities"],
   },
   {
+    name: "Adjacency",
+    section: "Cities",
+    address: "/cities?view=neighbours",
+    isForAFaction: true,
+    line: "Yields of each District from its neighbors",
+    words: ["adjacency", "adjacent", "neighbor", "neighbors", "neighbour", "neighbours", "beside"],
+    beside: ["bonus", "bonuses", "yield", "yields", "district", "districts", "work", "works"],
+  },
+  {
     name: "How a fight works",
     section: "Units",
     address: "/units?explain=fight",

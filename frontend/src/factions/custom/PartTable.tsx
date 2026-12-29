@@ -229,10 +229,10 @@ function Always({ affinity, units, trait, answer, own, why }: AlwaysProps) {
     const only = onlyUnitsOf(affinity, answer);
     return (
       <>
-        {only && <p>Its only Units: {only.ref.name}</p>}
+        {only && <p>Only Units: {only.ref.name}</p>}
         {affinity.brings.length > 0 && (
           <p>
-            Brings <Brings affinity={affinity} answer={answer} />
+            Gives <Brings affinity={affinity} answer={answer} />
           </p>
         )}
       </>

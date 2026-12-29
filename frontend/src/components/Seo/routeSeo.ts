@@ -50,14 +50,14 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
     },
     factions: {
         path: "/factions",
-        title: titled("Factions, how each one plays"),
+        title: titled("Factions, playstyle and difficulty"),
         description:
-            "Read how every Endless Legend 2 faction plays: what it starts with, what it cannot have, its traits, its powers and actions with prices, and its story.",
+            "Every Endless Legend 2 faction: playstyle, difficulty, start, traits, powers and actions with prices, and story.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
             "@type": "WebPage",
-            name: "Factions, how each one plays",
+            name: "Factions, playstyle and difficulty",
             description: "Endless Legend 2 factions with their traits, powers, prices and story.",
             url: `${SITE_URL}/factions`,
         },

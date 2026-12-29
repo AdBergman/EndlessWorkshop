@@ -24,6 +24,7 @@ import { thenToCount } from "@/parts/thenToCount";
 import { phone, useMedia } from "@/parts/useMedia";
 import { technologyColumns } from "./columns";
 import { EraExtras, EraHeading } from "./EraHeading";
+import { EraChoice } from "./EraChoice";
 import { EraLink } from "./EraLink";
 import { placeOnTop } from "./eraPlace";
 import { HowResearchWorks } from "./HowResearchWorks";
@@ -154,8 +155,9 @@ export function Research(props: ResearchProps) {
       onChange={filter}
       whole={
         <>
-          {!faction && isThere && <ToPlan />}
-          {!sorting && rows.length > fewRows && <ToEra eras={shownEras} />}
+          {/* On a phone the filters have it, and the page of the plan. */}
+          {!faction && isThere && !onPhone && <ToPlan />}
+          {!sorting && rows.length > fewRows && (onPhone ? <EraChoice eras={shownEras} /> : <ToEra eras={shownEras} />)}
           <TakeAlong name="technologies" table="Technologies" rows={() => takenRows(rows, { factions, plan })} />
         </>
       }
@@ -169,6 +171,8 @@ export function Research(props: ResearchProps) {
       />
       <DataTable
         label="Technologies"
+        // A sorted list has the way back in them.
+        hideTitles={(onPhone && !sorting) || undefined}
         columns={columns}
         rows={rows}
         groups={!sorting && rows.length > 0 ? groups : undefined}

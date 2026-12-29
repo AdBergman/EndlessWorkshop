@@ -19,9 +19,7 @@
   background: var(--well);
 }
 
-@media (max-width: 640px) {
-  .eras a {
-    min-width: 38px;
-    padding-block: 9px;
-  }
+.choice select {
+  min-height: 41px;
+  padding-inline: 8px 2px;
 }
