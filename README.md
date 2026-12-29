@@ -22,7 +22,7 @@ You need JDK 25 or newer and Node 24. No Docker and no database server.
    git refuses `*.sqlite`.
 2. Start the backend, on port 8080:
    ```bash
-   ./mvnw -q install -DskipTests && ./mvnw -pl app spring-boot:run
+   ./mvnw spring-boot:run
    ```
 3. Start the frontend, on port 5173:
    ```bash

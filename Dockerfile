@@ -17,11 +17,17 @@ WORKDIR /app
 COPY .mvn .mvn
 COPY mvnw ./
 COPY pom.xml ./
+COPY core/pom.xml core/pom.xml
+COPY gamefile/pom.xml gamefile/pom.xml
+COPY api/pom.xml api/pom.xml
 COPY app/pom.xml app/pom.xml
 
 RUN chmod +x mvnw
 
 # Copy sources
+COPY core ./core
+COPY gamefile ./gamefile
+COPY api ./api
 COPY app ./app
 
 # Frontend build output into Spring Boot static resources

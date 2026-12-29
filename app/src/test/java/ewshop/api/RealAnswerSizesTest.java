@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.domain.GameData;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 import java.util.zip.GZIPOutputStream;
@@ -25,7 +27,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @SpringBootTest(classes = ewshop.Application.class, properties = "ewshop.game-data-file=../local-data/game-data.sqlite")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@EnabledIf("ewshop.gamefile.RealGameFileTest#theRealFileIsHere")
+@EnabledIf("theRealFileIsHere")
 class RealAnswerSizesTest {
     private static final double MOST_KB_FOR_A_LIST = 36;
     private static final double MOST_KB_FOR_A_FACTION = 10;
@@ -33,6 +35,10 @@ class RealAnswerSizesTest {
     @Autowired private MockMvcTester site;
     @Autowired private GameData game;
     @Autowired private RequestMappingHandlerMapping requestMappingHandlerMapping;
+
+    static boolean theRealFileIsHere() {
+        return Files.exists(Path.of("..", "local-data", "game-data.sqlite"));
+    }
 
     @Test
     void noListIsTooLongToWaitFor() {

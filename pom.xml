@@ -22,9 +22,17 @@
     <properties>
         <java.version>25</java.version>
         <mockito.version>5.20.0</mockito.version>
+        <!-- For the tests: SQLite is native code, and Spring's tests load Mockito -->
+        <argLine>--enable-native-access=ALL-UNNAMED -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
+        <!-- ./mvnw spring-boot:run asks every module, and only app can be started -->
+        <spring-boot.run.skip>true</spring-boot.run.skip>
     </properties>
 
+    <!-- api and gamefile use core and never each other. Only app sees all of them. -->
     <modules>
+        <module>core</module>
+        <module>gamefile</module>
+        <module>api</module>
         <module>app</module>
     </modules>
 
@@ -32,14 +40,16 @@
         <pluginManagement>
             <plugins>
                 <plugin>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-maven-plugin</artifactId>
-                </plugin>
-                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-surefire-plugin</artifactId>
+                    <artifactId>maven-compiler-plugin</artifactId>
                     <configuration>
-                        <argLine>--enable-native-access=ALL-UNNAMED -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
+                        <!-- For the modules that have Lombok -->
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                            </path>
+                        </annotationProcessorPaths>
                     </configuration>
                 </plugin>
             </plugins>
