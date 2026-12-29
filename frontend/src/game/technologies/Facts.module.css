@@ -18,6 +18,13 @@
   grid-column: 2;
 }
 
+/* On a phone every line begins under the name of the row. */
+@media (max-width: 850px) {
+  .fact > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 .kind {
   color: var(--muted);
   font-size: var(--note-size);

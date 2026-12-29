@@ -44,7 +44,7 @@ async function openAt(address: string) {
 const under = (name: string) => screen.getByRole("heading", { name }).parentElement!;
 /** The cells of a row, without the name of the row. */
 const cells = (table: string, row: string) =>
-  within(within(screen.getByRole("region", { name: table })).getByRole("row", { name: new RegExp(`^${row}`) }))
+  within(within(screen.getByRole("table", { name: table })).getByRole("row", { name: new RegExp(`^${row}`) }))
     .getAllByRole("cell")
     .map((cell) => cell.textContent);
 
@@ -141,6 +141,15 @@ describe("Victory", () => {
       "+4% Damage, +5% Health, +7% Experienceand after each Tidefall +2% Damage, +6.5% Health, +9% Experience more",
     ]);
     expect(row("Player Units")).toEqual(["+25% Damage and Health, +40% Experience", "–", "–"]);
+  });
+
+  it("has the difficulties under each other on a phone, and opens the one that a link leads to", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    await openAt(`${page}#difficulty-Difficulty_Doze`);
+    const name = await screen.findByRole("heading", { name: "Dozing" });
+    expect(name).toHaveFocus();
+    expect(name.closest("details")).toHaveAttribute("open");
+    expect(name.closest("details")).toHaveTextContent(/^DozingNobody wakes you\.Peace with the player/);
   });
 
   it("compares the speeds", async () => {

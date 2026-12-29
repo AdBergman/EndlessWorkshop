@@ -33,11 +33,11 @@
 @container list (max-width: 640px) {
   .its {
     --picture: 32px;
-    --gap: 10px;
+    --gap: 12px;
   }
 
   .its ~ * {
-    padding-left: 42px;
+    padding-left: 44px;
   }
 }
 

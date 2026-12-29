@@ -11,6 +11,10 @@
   border-top: 1px solid var(--rule);
 }
 
+.does > div {
+  max-width: var(--reading);
+}
+
 /* The heading of a group, which opens and closes it. */
 .list button.fold {
   min-height: 0;

@@ -1,5 +1,4 @@
 .short {
-  max-width: 75ch;
   margin-bottom: 18px;
 }
 
@@ -17,6 +16,10 @@
 
 .facts dt {
   color: var(--muted);
+}
+
+.facts dd {
+  max-width: var(--reading);
 }
 
 /* Beside each other, because a player compares them. */
@@ -90,7 +93,6 @@
 }
 
 .below {
-  max-width: 680px;
   margin-top: 20px;
 }
 

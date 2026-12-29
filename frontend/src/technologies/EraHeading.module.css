@@ -4,6 +4,10 @@
   gap: 0 24px;
 }
 
+.sentence {
+  font-size: var(--text-size);
+}
+
 .brings {
   flex: 1;
   margin-left: 12px;

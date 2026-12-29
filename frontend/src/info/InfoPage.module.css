@@ -1,5 +1,4 @@
 .words {
-  max-width: calc(75ch + 2 * var(--pad));
   padding: 8px var(--pad) 48px;
 }
 

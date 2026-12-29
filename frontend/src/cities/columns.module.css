@@ -120,7 +120,6 @@ td.gives {
 
   tr > [data-title]:is(.gives, .itself, .neighbours, .use, .with) {
     order: 1;
-    padding-left: 44px;
   }
 
   tr > [data-title]:is(.era, .price) {
@@ -133,7 +132,6 @@ td.gives {
   /* A long price takes several lines and leaves the Era its place. */
   tr > [data-title].price {
     flex: 1 1 0;
-    padding-left: 44px;
   }
 
   /* Two prices, two lines. */

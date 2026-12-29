@@ -14,3 +14,14 @@
 .page {
   margin-top: 18px;
 }
+
+@container list (min-width: 1340px) {
+  .look {
+    max-width: 300px;
+  }
+
+  /* Nothing here has a sign, and the words stand where they do beside one. */
+  .gives {
+    padding-left: 46px;
+  }
+}

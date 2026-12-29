@@ -97,6 +97,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
     {
       id: "name",
       title: "Technology",
+      className: styles.name,
       wraps: 206,
       beside: onByEra && (
         <button className={`link ${styles.byEra}`} onClick={onByEra}>
@@ -152,6 +153,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
     {
       id: "needs",
       title: "Requires",
+      className: styles.needs,
       wraps: 130,
       leavesBelow: 860,
       place: "text",

@@ -79,6 +79,7 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
   {
     id: "name",
     title: "Treaty",
+    className: styles.name,
     wraps: 200,
     cell: ({ treaty, decides }) => (
       <RowName

@@ -30,14 +30,17 @@ export function NeighbourGrid({ grid, openKey, opened, onOpen, empty }: TablePro
     {
       id: "name",
       title: "District",
-      className: styles.building,
+      className: `${styles.building} ${styles.head}`,
       cell: ({ building }) => <NameAndDot thing={building} dot onOpen={onOpen} />,
     },
     ...columns.map((beside) => ({
       id: beside.id,
       title: beside.name,
-      wraps: 60,
-      className: styles.beside,
+      numeric: true as const,
+      // So that every name takes two lines, not three.
+      wraps: Math.max(60, Math.round(beside.name.length * 3.8)),
+      place: "text" as const,
+      className: `${styles.beside} ${styles.head}`,
       cell: (district: District) => <Changes lines={linesAt(district, beside)} />,
     })),
   ];
@@ -73,11 +76,12 @@ export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }:
         );
       },
     },
-    { id: "gets", title: "Adjacency", place: "value", cell: ({ gets }) => <Changes lines={gets} saysEach /> },
+    { id: "gets", title: "Adjacency", place: "value", className: styles.values, cell: ({ gets }) => <Changes lines={gets} saysEach /> },
     {
       id: "gives",
       title: "Effect on neighbor",
       place: "value",
+      className: styles.values,
       wraps: 60,
       cell: ({ gives }) => gives.map(({ line, fromLevel }, index) => <Changes key={index} lines={[line]} fromLevel={fromLevel} saysEach />),
     },

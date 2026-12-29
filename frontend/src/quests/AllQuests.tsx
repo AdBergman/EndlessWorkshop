@@ -202,7 +202,7 @@ function Lines({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages
           const objective = !shared && (
             <>
               <WhatToDo line={line} isAnswer={word !== undefined} />
-              {ofVillages && !pacifies && <small className={styles.more}>No Pacification with this objective.</small>}
+              {ofVillages && !pacifies && <span className={`muted ${styles.more}`}>No Pacification with this objective.</span>}
             </>
           );
           return (
@@ -223,9 +223,9 @@ const WhatToDo = ({ line, isAnswer }: { line: Line; isAnswer: boolean }) => (
   <>
     <Objectives lines={[line]} index={0} isAnswer={isAnswer} />
     {line.tasks[0].failsWhen.map((sentence) => (
-      <small key={sentence} className={styles.more}>
+      <span key={sentence} className={`muted ${styles.more}`}>
         {sentence}.
-      </small>
+      </span>
     ))}
   </>
 );

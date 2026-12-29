@@ -25,7 +25,7 @@ export function EraHeading({ era, amount, start, saysPrices, children }: EraHead
     // Two of these are all that a phone has room for.
     !(onPhone && start) && technologies(amount),
     start && `${onPhone ? "" : "unlocks "}after ${technologies(start.technologies)}`,
-    saysPrices && !onPhone && "Each technology you research makes the next one dearer.",
+    saysPrices && !onPhone && <span className={styles.sentence}>Each technology you research makes the next one dearer.</span>,
   ];
   return (
     <GroupHeading
