@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
 import type { ThingAnswer } from "@/game/codexTypes";
+import { phone } from "@/parts/useMedia";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
@@ -271,6 +272,14 @@ describe("the heroes", () => {
     expect(rowOf("Bulrush").name).toBe("Bulrush Reed Folk");
     await click(button("By faction"));
     expect(shown()[0]).toBe("Lantern Guild 3");
+  });
+
+  it("can be sorted by an attribute on a phone, where the head of the table does not name it", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === phone, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const router = await openAt("/heroes");
+    await choose("Order", "Strength");
+    expect(router.state.location.search).toContain("sort=-might");
+    expect(button("Remove the filter Highest Strength")).toBeInTheDocument();
   });
 
   it("come with the rules that hold for all, and never a price without the Upkeep", async () => {

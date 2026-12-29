@@ -25,6 +25,21 @@ tr[aria-current] .name {
   color: var(--orange-soft);
 }
 
+.does > div {
+  max-width: var(--reading);
+}
+
+/* Every name takes one line: most skills work by themselves, and their column for the use is empty. */
+@container list (min-width: 1200px) {
+  tr > .skill.skill {
+    min-width: 292px;
+  }
+
+  .used {
+    width: 200px;
+  }
+}
+
 /* When a skill is used has a column of its own only where there is room. Else it stands above what the skill does. */
 .folded {
   display: none;
@@ -37,6 +52,10 @@ tr[aria-current] .name {
 }
 
 @media (max-width: 850px) {
+  .its {
+    gap: 10px;
+  }
+
   .folded {
     display: block;
   }
